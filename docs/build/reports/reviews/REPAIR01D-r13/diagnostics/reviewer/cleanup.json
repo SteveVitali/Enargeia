@@ -1,0 +1,14 @@
+{
+  "owned_worktree": "/private/tmp/enargeia-repair01d-r13-recheck-20261120T090557Z/diagnostics/reviewer/wt",
+  "head": "26bddcbc9f731087457c54de1e1451f6e0a708dc",
+  "removed": true,
+  "disposable_module_copies_removed": 7,
+  "container_created": false,
+  "volume_created": false,
+  "worktree_import_at_setup": "/private/tmp/enargeia-repair01d-r13-recheck-20261120T090557Z/diagnostics/reviewer/wt/engine/__init__.py",
+  "original_uv_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+  "original_isolated_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+  "bytes_before_cleanup": 393782338,
+  "scratch_bytes_after": 49985,
+  "filesystem_free_bytes": 24668672000
+}

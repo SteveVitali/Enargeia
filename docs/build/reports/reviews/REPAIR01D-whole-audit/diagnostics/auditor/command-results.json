@@ -1,0 +1,277 @@
+{
+  "head": "26bddcbc9f731087457c54de1e1451f6e0a708dc",
+  "environment": "Node26.13.0/npm11.20.0 on PATH; guarded diagnostics; private Python physical worktree; clock date -u",
+  "groups": [
+    [
+      "Preflight and custody",
+      [
+        [
+          "read runtime, admission summary, coordinator inbox, self-review skill, checklist, telemetry and process/current thread",
+          0
+        ],
+        [
+          "first held-path name filter in guard",
+          1,
+          "matched macOS /private/tmp alias before source reads"
+        ],
+        [
+          "corrected held-prefix check, verify-delivery.py, physical Node/npm/Chromium/Docker and git checks",
+          0,
+          "167 entries, 27 aliases, 13 reconstructed modified patches"
+        ],
+        [
+          "source_views.py, custody.py and AST assertion conservation",
+          0,
+          "26 independent projected values, both canonical pins, all 17 final product/test files; changed predecessor Python modules retained 276 original assertion expressions"
+        ],
+        [
+          "git diff --check aaeb1491 26bddcbc -- engine frontend tests",
+          0
+        ]
+      ]
+    ],
+    [
+      "Toolchain and full suites",
+      [
+        [
+          "git worktree add --detach <owned physical tree> 26bddcbc",
+          0
+        ],
+        [
+          "UV_PROJECT_ENVIRONMENT=<physical tree>/.venv uv sync --locked --offline",
+          0
+        ],
+        [
+          "npm --prefix frontend ci --offline --ignore-scripts --no-audit --no-fund",
+          0
+        ],
+        [
+          "make lint",
+          0
+        ],
+        [
+          "docker run --pull=never on exact pinned PG test image, first attempt",
+          125,
+          "image missing, no container created"
+        ],
+        [
+          "docker image inspect postgis/postgis:18-3.6",
+          1,
+          "missing locally; inspected both local contexts, same daemon"
+        ],
+        [
+          "docker pull --platform linux/amd64 <pinned test image> and docker image inspect",
+          0,
+          "coordinator supplied explicit dependency restoration clarification"
+        ],
+        [
+          "docker run --pull=never on pinned PG test image with owned 6 GiB tmpfs, connect SELECT 1 and record postgres --version",
+          0
+        ],
+        [
+          "make test with owned responsive loopback ENARGEIA_TEST_PG_DSN",
+          0,
+          "2403 Python, 101 Node, four Playwright. Full suite zero skipped. No PG deselection."
+        ],
+        [
+          "pytest --collect-only -q -m pg",
+          0,
+          "334 PG-marked items of 2403; count-only excluded 2069 others"
+        ],
+        [
+          "make test-pg-teardown (real default) and pg_finalizer_control.py",
+          0,
+          "observed anonymous mount, explicit absence, command-removal sensitivity and external-DSN branch"
+        ],
+        [
+          "docker rm --force --volumes on main owned ID",
+          0
+        ],
+        [
+          "docker container inspect main owned ID",
+          1,
+          "exact no-such-object absence established"
+        ],
+        [
+          "npm --prefix frontend run test:unit and make test-browser standalone",
+          0
+        ],
+        [
+          "tests/test_e1_repairs.py, test_repair01c_second_audit.py and tests/test_pg_teardown.py fixture selections",
+          0,
+          "78 passed"
+        ],
+        [
+          "pytest -q ...::test_a_deep_invalid_ir_chain_completes_quickly (both parameters) and ...[128] alone",
+          0,
+          "2 passed, then 1 passed"
+        ],
+        [
+          "git-object F032/F034 comparison, child_checks.py, child_capture.py",
+          0,
+          "both child programs and original timed depth assertion; eager/ready/exit and old capture loss separately"
+        ],
+        [
+          "unmodified check-build-memory.sh . and . --range aaeb1491..26bddcbc",
+          0,
+          "18 tree warnings, 0 history warnings; locale warning recorded separately"
+        ]
+      ]
+    ],
+    [
+      "Original sources and independent probes",
+      [
+        [
+          "inputs.py check",
+          0
+        ],
+        [
+          "check_accounts.py",
+          0,
+          "21 original substitutions"
+        ],
+        [
+          "check_envelopes.py",
+          0,
+          "23 original substitutions"
+        ],
+        [
+          "check_repair.py",
+          0,
+          "33 separate planning controls"
+        ],
+        [
+          "tools/generate_workbench_wire.py --check",
+          0
+        ],
+        [
+          "specific_controls.py",
+          0,
+          "captures real comparison/exception for each original 21/23"
+        ],
+        [
+          "compare.py",
+          0,
+          "three source eras, 1434 full associations and 44 independently selected documentary substitutions"
+        ],
+        [
+          "first transport_controls.py",
+          1,
+          "probe erroneously closed legitimate replacement on its second notification, retained transport-first-attempt.mjs"
+        ],
+        [
+          "transport_controls.py with subscriber limited to first notification",
+          0,
+          "intact late, unused and later; two copied media/late cleanup removals each exit 1 on zero cancel, no authentication guard changes"
+        ],
+        [
+          "predecessor_transport.py (only ordinary frontend lifetime, aaeb1491)",
+          0,
+          "both child probes exited 1 on zero cancel"
+        ],
+        [
+          "pytest -qs test_terms_display.py",
+          1,
+          "new product finding; 200 default visible, 200 changed invisible, 202 accepted"
+        ],
+        [
+          "ack_render.py",
+          1,
+          "new product finding; exact presentation-field predicate admitted an unrenderable ID"
+        ],
+        [
+          "pytest -qs test_replacement_seam.py",
+          0,
+          "normal entry integration passed"
+        ],
+        [
+          "coordinator phase-release.py first attempt",
+          1,
+          "external mechanical late-admission rejection, no late read until release"
+        ]
+      ]
+    ]
+  ],
+  "late_commands": [
+    [
+      "exact_projection_controls.py, original late/049 and late/051",
+      0,
+      "44 specific failed comparisons; all matched actual stage/operation/field; intact positive"
+    ],
+    [
+      "original late/053 source denial/allowed-neighbor tests (guards intact)",
+      0,
+      "3 passed, temporary auditor module removed"
+    ],
+    [
+      "original late/054 offline lock-version/license/publication checks",
+      0,
+      "138 lock entries, 113 installed, minimum 17 days"
+    ],
+    [
+      "late_custody.py first comparison",
+      1,
+      "omitted one dated 115d contract path from documentary categories; no change to compared files"
+    ],
+    [
+      "first documentary set retry",
+      1,
+      "unset shell variable before diagnostic started"
+    ],
+    [
+      "late_custody.py with exact ticket included",
+      0,
+      "70 named records + both earlier review freezes and 842 historical entries; 49 documentary differences"
+    ],
+    [
+      "fixed-paths working/base/head Git check",
+      0,
+      "1355 paths equal"
+    ],
+    [
+      "frontend_assertions.cjs",
+      0,
+      "131 + 51 original assertion statements in order"
+    ],
+    [
+      "original stream and native peer, predecessor + current + stopped-close removal",
+      0,
+      "decisive pending vs closed; reset neighbor"
+    ],
+    [
+      "unmodified history validator 784ead9f..26bddcbc",
+      0,
+      "zero violations/warnings"
+    ],
+    [
+      "gh pr view 37 and gh run view 44712775724, read-only",
+      0,
+      "open draft and exact successful head"
+    ],
+    [
+      "first post-freeze shell_cleanup_control.py",
+      0,
+      "NOT credited: esbuild output altered the disposable source stylesheet via a scratch symlink"
+    ],
+    [
+      "pre-cleanup clean-tree check",
+      1,
+      "stopped on the generated CSS before worktree removal"
+    ],
+    [
+      "pinned CSS restoration and separate scratch build destination",
+      0,
+      "canonical original unchanged; restored disposable tree clean"
+    ],
+    [
+      "corrected shell_cleanup_control.py, then intact same-browser Playwright test",
+      0,
+      "copy child exit 1 at peer closure; clean tree and restored digest; 1 passed on intact"
+    ],
+    [
+      "remove own clean detached worktree and its temporary files, original env unset uv run --frozen import",
+      0,
+      "returned canonical engine/__init__.py"
+    ]
+  ]
+}

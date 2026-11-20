@@ -132,3 +132,13 @@ All 69 new regression cases passed. On the predecessor, 21 failed and 48 passed.
 Clean detached lint passed. Full tests passed 2,403 Python cases including 334 PostgreSQL, 101 Node and four Chromium. Both ordinary reset and restricted replacement reached a newly authorized registration after the stale session was refused. The separate default PostgreSQL teardown confirmed the new container and its anonymous volume were gone. The three-era comparison, 21/23/44 substitution checks and F032/F034 checks passed. All original maintained assertions, source pins and prior review bytes were conserved in this correction.
 
 Draft PR 37 retains D-REPAIR01D-1, B51/F037 and the parent quality hold. The fresh independent recheck, whole-repair audit, blind whole-A1 audit, F036 disposition and final integration remain with the coordinator.
+
+## Public acknowledgement and signup disclosure
+
+FUND03 now rejects unrenderable retained public request IDs before verification or reset takes effect and when acknowledging an earlier result. The predecessor audit observed a data-predicate and template-rendering failure. An earlier account effect was inferred from source order. The normal generator emits ASCII.
+
+Signup now displays the existing synthetic disclosure for any valid declaration of the same content, including a new ID or version. When the declared content is unavailable, the page explains why signup is disabled and the server refuses submission. All four submitted reference fields must still match. [ADR-055 and the decision table](https://github.com/SteveVitali/Enargeia/blob/stevenvitali/enargeia-v09-repair01d/docs/adr/ADR-055-account-acknowledgement-and-signup-disclosure.md)
+
+Clean detached lint and tests passed on the corrected product. **2,412 Python** including **334 PostgreSQL**, **101 Node**, and **4 Chromium**, with zero skips. Separate default teardown confirmed the new container and anonymous volume were gone. Five data-only predecessor and copied-decision comparisons failed at the intended assertions, with intact neighbors. The frozen ID probe needed two additional evaluator builtins on the corrected predicate. Both account-to-registration journeys, original 21/23/44 source controls, F032/F034 and historical pins passed. All prior maintained assertions were preserved. [Correction evidence and remaining acceptance duties](https://github.com/SteveVitali/Enargeia/blob/stevenvitali/enargeia-v09-repair01d/docs/build/runs/REPAIR01D.md#changes-and-decisive-comparisons)
+
+The second whole-repair audit has returned its two findings. The affected recheck, separate blind whole-A1 audit, F036/F037 disposition and root integration are pending. B51 keeps the original authentication demonstrations UNVERIFIED. PR 37 stays draft.

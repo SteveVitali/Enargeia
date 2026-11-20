@@ -1,0 +1,3 @@
+check-history: range 784ead9f..26bddcbc (784ead9f581e..26bddcbc9f73) in /private/tmp/enargeia-repair01d-whole-audit-20261120T064347Z/diagnostics/auditor/tree
+  ✓ no violations (0 warning(s); 213 record date(s), 118345 changed protected line(s) judged)
+  JSON: /tmp/enargeia-repair01d-whole-audit-20261120T064347Z/diagnostics/auditor/tmp/build-memory-history.V5fVax7S

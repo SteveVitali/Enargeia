@@ -1,0 +1,7 @@
+{
+  "date": "2026-11-20T10:43:10Z",
+  "head": "26bddcbc9f731087457c54de1e1451f6e0a708dc",
+  "freeze_sha256": "5556f1b1de5e39cf07e562f991fc2ef3a268af0ed06e38157983ad087dfac99d",
+  "evidence_verified": 55,
+  "status": "released late evidence after independent freeze and exact-head passing CI"
+}

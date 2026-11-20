@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-20T10:46:48Z",
+  "status": "resolved",
+  "error": "phase-release-error.json",
+  "resolution": "late-estimator-correction.json",
+  "released": "phase-release.json",
+  "complete_original_packet": true,
+  "files": 70,
+  "total": 674161,
+  "actual_ceiling": 700000,
+  "remaining_work": 30000,
+  "future_margin": 11002
+}

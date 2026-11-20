@@ -1,0 +1,84 @@
+{
+  "comparisons": [
+    {
+      "stage": "original",
+      "counts": [
+        84,
+        70,
+        772,
+        478,
+        28
+      ],
+      "manifest_sha256": "85fba9a0ca17c8f8d19d7e0ce267579326b65d952ce831c735f4ea46b932a83f"
+    },
+    {
+      "stage": "O207",
+      "counts": [
+        84,
+        70,
+        772,
+        478,
+        28
+      ],
+      "manifest_sha256": "2d1ac745fe8e0d55e36f2127f4c75e4a3211f6174f8bebb44624a0fca1ea1d46"
+    },
+    {
+      "stage": "O208",
+      "counts": [
+        84,
+        70,
+        772,
+        478,
+        28
+      ],
+      "manifest_sha256": "e6b9512a9de6404e33d2b0186cd2ade2d3833719a582d938fb90f1f14f24a9df"
+    }
+  ],
+  "independent_substitutions": 44,
+  "negative_labels": [
+    "manifest operations_count",
+    "manifest fixed_denominator_rule",
+    "manifest pruned_operations",
+    "manifest route_aliases",
+    "manifest operation_aliases",
+    "manifest study_protocol_binding",
+    "manifest milestone_protocol_binding",
+    "capabilities id",
+    "capabilities title",
+    "capabilities module",
+    "capabilities ui_route",
+    "capabilities panels",
+    "capabilities decisive_fields",
+    "capabilities operation_ids",
+    "capabilities producer_state_authority",
+    "capabilities display_states",
+    "capabilities evidence",
+    "capabilities acceptance_tests",
+    "capabilities permission",
+    "capabilities operations",
+    "capabilities source_row_selector",
+    "capabilities failure_contract",
+    "capabilities history_contract",
+    "resource_registry capability_id",
+    "resource_registry workspace",
+    "resource_registry resource_families",
+    "resource_registry operations",
+    "resource_registry renderers",
+    "resource_registry immutable_rule",
+    "inherited_manual_duties id",
+    "inherited_manual_duties title",
+    "inherited_manual_duties path",
+    "inherited_manual_duties selector",
+    "inherited_manual_duties required_fields",
+    "inherited_manual_duties full_definition",
+    "inherited_manual_duties landing",
+    "inherited_manual_duties execution_state",
+    "inherited_manual_duties required_columns",
+    "operation method",
+    "operation route",
+    "operation request_schema",
+    "operation response_schema",
+    "operation permission",
+    "operation effect_owner"
+  ]
+}

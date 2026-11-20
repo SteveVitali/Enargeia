@@ -1,0 +1,34 @@
+33 adverse controls rejected; all positive comparisons passed.
+wrong method
+wrong route
+wrong request schema
+wrong response schema
+wrong permission
+wrong effect producer
+wrong handler ticket
+resource binding
+resource renderer
+resource operation ordinals
+same descriptor ID, wrong member
+wrong evidence binding
+original capability guard
+original HTTP guard
+O207 capability guard
+O207 HTTP guard
+O208 capability guard
+O208 HTTP guard
+operation_aliases
+inherited_manual_duties
+typed GET parameter
+typed GET response
+transitive typed schema
+typed route owner
+missing owned ID
+inconsistent cross-contributor
+absent contribution condition
+missing global heading
+missing chain dependency
+missing owed REQ
+missing ruling
+return-pass resolution dropped
+new unclassified decision

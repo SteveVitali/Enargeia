@@ -60,3 +60,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-052](ADR-052-account-and-registration-error-contracts.md) | Registration dependency failures and malformed account inputs | REPAIR01D | Proposed, pending independent recheck |
 | [ADR-053](ADR-053-account-input-and-snapshot-domains.md) | Identity snapshot failures and account input domains | REPAIR01D | Proposed, pending independent recheck |
 | [ADR-054](ADR-054-registration-expiry-and-declared-signup-terms.md) | Registration expiry and declared signup terms | REPAIR01D | Proposed, pending independent recheck |
+| [ADR-055](ADR-055-account-acknowledgement-and-signup-disclosure.md) | Renderable account acknowledgements and versioned signup disclosure | REPAIR01D | Proposed, pending independent affected recheck |

@@ -139,7 +139,10 @@ def _declared_reference(terms: tuple[str, str, str, str] | None) -> dict[str, st
     if not isinstance(terms, tuple) or len(terms) != 4:
         return None
     ref = dict(zip(("kind", "id", "version", "digest"), terms, strict=True))
-    return ref if valid_signup_reference(ref) and ref["kind"] == "privacy_terms" else None
+    if not valid_signup_reference(ref) or ref["kind"] != "privacy_terms":
+        return None
+    # This mount has one disclosure body. Its digest can be declared under another ID or version.
+    return ref if ref["digest"] == FIXTURE_TERMS[3] else None
 
 
 def _terms(value: str, rt: Runtime) -> tuple[str, str, str, str]:
@@ -249,12 +252,13 @@ def form_data(request: Any, rt: Runtime) -> dict[str, Any]:
     path = request.path_info
     if not path.startswith("/workbench/"):
         preauth(request)
+    declaration = _declared_reference(rt.terms)
     return {
         "path": path,
         # JSON null carries no declaration. Its unedited submission reaches the
         # configuration check after parsing, including when settings change mid-form.
-        "terms_ref": json.dumps(_declared_reference(rt.terms)),
-        "terms_text": TERMS_TEXT if rt.terms == FIXTURE_TERMS else "",
+        "terms_ref": json.dumps(declaration),
+        "terms_text": TERMS_TEXT if declaration is not None else "",
         "request_key": secrets.token_urlsafe(24),
         "request_intent": intent(request, "requestRecovery") if path == "/recover" else "",
         "complete_intent": intent(request, "completeRecovery") if path == "/recover" else "",

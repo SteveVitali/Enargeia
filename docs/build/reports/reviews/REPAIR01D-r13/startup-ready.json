@@ -1,0 +1,47 @@
+{
+  "date": "2026-11-20T09:43:08Z",
+  "head": "26bddcbc9f731087457c54de1e1451f6e0a708dc",
+  "branch": "stevenvitali/enargeia-v09-repair01d",
+  "base": "66e62a1667bef6902201013467338d0d6d81a3f6",
+  "local_model": "gpt-6.2-astra",
+  "effort": "high",
+  "effective_window": 828400,
+  "peak_last_total_tokens": 45223,
+  "server_identity_verified": false,
+  "thread_id": "01a1f855-79a2-7420-97f8-dbf97ea9ae72",
+  "admission_total": 418594,
+  "ceiling": 700000,
+  "admission_sha256": "06056752991b4aaf97218d458bfd44a09fe56dc985f35334eb610fc3bd17b3d8",
+  "inventory_verified": 97,
+  "provenance_counts": {
+    "direct_alias": 69,
+    "historic_contract": 1,
+    "inherited_named_source_view": 18,
+    "range": 6,
+    "deferral_projection": 1,
+    "patch": 1,
+    "prompt": 1
+  },
+  "changed_code": [
+    "engine/admin/admin01a1/accounts.py",
+    "engine/admin/admin01a1/reader.py",
+    "tests/engine/admin/admin01a1/test_error_precedence.py"
+  ],
+  "policy": {
+    "path": "/Users/stevenvitali/.codex/AGENTS.md",
+    "bytes": 5460,
+    "sha256": "e8ede96cf112b824a13936e69fb1f6544d5836e65333d0ab9000c6c88dccc88b",
+    "custom_dispatch_policy": "ready"
+  },
+  "skills_head": "e981ec57d487a2c41d416672483b5a4df15b1233",
+  "free_bytes": 24002863104,
+  "guard": {
+    "scratch_default": 268435456,
+    "environment_budget": 2147483648,
+    "output": 16777216,
+    "free_default": 10737418240,
+    "project_minimum_strict": 4000000000
+  },
+  "independence": "Only preparation, provenance, paths and checklists inspected. Diff name inspection exposed historical evidence filenames and ADR-054 title, not contents. No prior findings, author controls, rationale, commit subjects or reports read.",
+  "status": "startup ready; awaiting allow-review"
+}

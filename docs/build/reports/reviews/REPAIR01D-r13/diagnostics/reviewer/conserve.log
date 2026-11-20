@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/enargeia-repair01d-r13-recheck-20261120T090557Z/diagnostics/reviewer/conserve.py", line 24, in <module>
+    assert value(86)==reg.semantic_registration()['shapes']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

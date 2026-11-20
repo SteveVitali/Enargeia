@@ -574,3 +574,80 @@ Clean detached product/test snapshot `5805a4907ee609f6a24bf8b1588b412e40bc90dc` 
 The original packet utilities, 21 account substitutions, 23 envelope substitutions, 44 projection substitutions, three-era owner joins and generated wire check ran afresh. Both F032 child programs and the original timeout/reap controls passed. F034 passed standalone and in the full suite. All 1,355 source/configuration pins and the 842-entry historical inventory matched. No prior test file changed from 66e62a16. Historical original-program and frontend-assertion comparisons were reused across 66e62a16 and 5805a490 only on the exact path sets in the handback. The predecessor's full baseline was reused across aef701dd and 66e62a16 after confirming the 52 documentary differences and 36 external tool/oracle pins.
 
 The first startup command lacked tiktoken, and the first baseline wrapper stopped on an empty Bash array. Both are retained with the successful offline checks. The pinned image was absent on first lookup and its exact digest was restored. The initial lint, both predecessor selections, deliberate copy comparisons, historical cleanup-command control and the pre-POST frozen-probe failure are retained. The older 2 GiB exhaustion, alias-path failure, F033 stale CI readings and F034 timing failures remain in their original evidence. The local handback is `/tmp/enargeia-repair01d-r13-20261120T090410Z/handback.json`.
+
+## Second whole-repair audit correction · 2026-11-20T11:20:59Z
+
+Baseline and audit head `26bddcbc9f731087457c54de1e1451f6e0a708dc`. Clean detached product/test head `6f7f75befd58c596904dc09f2d70cd3c3aed7afd`. The audit finished normally. The baseline reuses its lint, 2,403 Python, 101 Node, four Chromium and real default teardown results at the identical tracked tree. Its two findings and evidence limits apply. The before-phase admission covered 167 inputs, 22 original range selections and nine aliases. The author finished those reads before editing. The 11 repeat inputs, final changed product/test files, both skills, general checklist and affected callers informed the final gap review.
+
+### Changes and decisive comparisons
+
+FUND03 checks Unicode scalar text where the public request ID is already checked under the owner lock. Direct and mounted verification and password reset reject unrenderable IDs on fresh and historical public replies. A 256-character ID with valid neighbors on both sides of the surrogate range, an escaped ampersand and astral characters round-trips through the success template. The predecessor auditor observed the predicate decision and actual Django encoding failure. A preceding effect is inferred from the call order. The malformed record has no demonstrated external injection path or observed predecessor account effect.
+
+The signup form resolves the declared reference once. Its existing body is available under the pinned fixture digest, including a different ID or version. Missing content produces a visible explanation and disabled submit. The server independently enforces availability. The exact kind, ID, version and digest still bind every accepted submission. ADR-055 contains the GET/POST decision table. Mounted Chromium confirmed the disclosure appears above the enabled button for the supported new version and the unavailability message appears above the disabled button for an unknown digest.
+
+| Decision in the actual owner | Assertion that failed on 26bddcbc and on the separate single-decision copy |
+|---|---|
+| Public ID text | Predicate accepted an ID containing a lone surrogate. ASCII, maximum-length astral and scalar-edge IDs remained valid. |
+| Disclosure for a nondefault version | Fixture text was absent from the rendered paragraph for the new version. |
+| Availability of declared content | The configuration decision accepted a submitted match for an unknown digest. |
+| Unavailability message | The rendered form lacked the visible explanation. |
+| Unavailable submit | The rendered signup button was enabled. |
+
+Five predecessor comparisons and five copied comparisons exited 1 at their intended assertions. Each checked positive and negative neighbors first. All five intact comparisons passed. The imported owner and template paths and hashes are in the local receipt. Copied and predecessor checks used only a predicate, template or configuration decision. The nine maintained tests reached actual Django responses on the intact tree.
+
+The frozen terms probe passed unchanged. The frozen ID probe's evaluator admits only three builtins and stopped at a NameError on the corrected predicate. Its verbatim run supplies no corrected result. With the two ordinary builtins used by the new comparison available to its evaluator, its original inputs, predicate, template and assertions passed. The ordinary ID was accepted and rendered. The lone surrogate was refused by the predicate and still failed the isolated raw renderer, as expected.
+
+### Author review and gap
+
+The mechanical pass covered Ruff lint and formatting, strict mypy, generated wire parity, TypeScript and ESLint, the full suite, diff hygiene, generated-file ownership, secrets, resources, names and failure paths. The new test file was formatted before the clean snapshot. The design pass traced the public verify/replay and reset paths, both sides of password preparation, form rerendering and fresh declaration comparison. One fixture content binding covers version changes without a second registry or an extra wire field. The original four-field reference determines consent on POST. Neither the restricted redemption contract nor the shared read client needed an edit. The author found no further correction within these findings. Independent affected recheck is pending.
+
+| 115d criterion | Fixture result and remaining proof |
+|---|---|
+| AC1 / R6-01 | Both activation modes and the post-hash owner check passed intact. B51 predecessor and removed-guard receipts remain UNVERIFIED. |
+| AC2 / R6-02 | Fresh and historical event windows, purpose ceilings and legitimate later reliance passed intact. Original B51 pair UNVERIFIED. |
+| AC3 / R6-05 | Restricted replacement, failed preparation, safe replay and old/new read behavior passed intact. Original B51 pair UNVERIFIED. |
+| AC4 / R6-06 | Fresh and historical public text refusals and valid rendered IDs passed for both purposes. The new data-only proof covers scalar text. Original proof, generation, eligibility and replay pairs stay UNVERIFIED. |
+| AC5 / R6-03 | Initial, buffered and per-chunk releases, mixed precedence, operation-specific denials and allowed neighbors passed. Original B51 authorization pairs UNVERIFIED. |
+| AC6 / R6-04 | Current Node and Chromium suites exercised disposal, replacement, retry, visibility and peer closure. Earlier scoped controls are historical. Complete individual decision-pair coverage remains partial. |
+| AC7 | Chromium drove ordinary reset through stale registration and a new login. A separate restricted replacement began with 503, then 200 under the fixture grant, delivered one 64-byte chunk, stopped the stream, rejected the old credential and permitted the same registration after sign-in. Independent recheck, blind whole-A1 audit and root integration are owed. |
+
+| Original 115/115a duty | Current disposition |
+|---|---|
+| D1 and parent D1 | One structural shell, six modules, no-JS navigation and fixed routes. Fixture-tested. |
+| D2 and parent D2 contribution | Seven source-bound account operations. Corrected public acknowledgement and visible signup disclosure. A2 owns common inspection and B owns commands. Durable identity stays at ADMIN02. |
+| D3 | All three source eras, 478 distinct operations, 84 descriptors, 70 resources, 772 memberships and 28 duties per era. FUND05 owns the operational capability GET. |
+| D4 | Browser/direct reads use the same actor, version and scope. Default unavailable and injected permitted paths remain distinct. |
+| D5 | Pinned toolchain and mounted keyboard, axe, 320px reflow, 200% text, 44px controls and served bundle measurement. H105 owns human/AT and representative performance. |
+| D6 | Real default anonymous-volume teardown and command/external-DSN controls passed. F032 and F034 were verified separately. |
+| Parent AC1 | Engineered account and shell contribution present with named unavailable owners. |
+| Parent AC2 | Fresh fixture positives and negatives pass. Original proof and parent acceptance partial under D-REPAIR01D-1. |
+| Parent AC3 | MET-ENGINEERED(D-ADMIN01A1-1). Actual current-control, service/storage, budget/job/receipt and staging proof await the existing owners. |
+| Parent AC4 | MET-ENGINEERED(D-ADMIN01A1-2). Actual human, source, public and commercial evidence retains its own gate. |
+| Parent AC5 / universal | Author verification complete at the fixture layer. B51, F036/F037 and root's quality sequence hold readiness and chain advance. |
+
+The per-ID rows in this run's **Requirement contributions** table retain their assigned owners. REQ-P2-EPI-0001/0005, ELE-0007, ONT-0008 and ADMIN-0001/0002/0004/0021 retain the A1 registration and shell contribution. REQ-UX-0500 gains the visible disclosure and safe unavailability check. REQ-UX-0501 retains bounded rendering, and REQ-P2-ADMIN-0020 retains browser/API fixture parity at A1, with A2 accountable for those three IDs. REQ-SEC-0001/0002 retain FUND03 ownership. The nine manifest invariants were reviewed against source identity, single writers, distinct evidence, mounted parity, study denominators, retained duties, current authority, original evidence layers and mandatory interpreted inputs. No operational activation is claimed.
+
+| Manifest operating rule | Application |
+|---|---|
+| Clock | New dates use the UTC clock. |
+| CI | The exact pushed, PR, boundary and Actions heads are recorded externally after the substantive push. |
+| Status | Local account behavior is fixture-verified. The positive registration witness is injected and remains engineered. |
+| Gates | B22/B48/B50/B51 and existing human/source gates govern. |
+| Production | Isolated, synthetic runtime only. |
+| Tests | Original maintained tests and the terms bytes/digest are conserved. Five isolated data/render comparisons have corresponding intact neighbors. |
+| Harness | Headless Codex, locally requested/reported gpt-6.2-astra at high effort. Server identity independently unverified. |
+| History | One substantive update to draft PR 37, with root's enumerated archive and dated contract/ledger changes preserved. |
+| Deferrals | No new closure trigger. D-FUND03-1/-2/-3 and D-ADMIN01A1-1/-2 retain their owners. D-REPAIR01D-1 stays OPEN. |
+| Reporting | Local handback records exact checks, failed expectations, tooling qualification, resources and final CI. |
+| Read boundary | Authorized checkout and disposable isolated dependencies. Held contents excluded. |
+| Context | Launcher effective window 828,400, retained ceiling 700,000. Actual peak recorded at handback. |
+| Tail | CAP.1–3, GATE-ACCEPT, REC.1–3 and DOC.1–2 remain due in order. |
+| Extension | Existing 115d/115a scope and REPAIR01D PR. |
+
+### Verification evidence
+
+Clean detached `make lint` and `make test` passed. Python 3.13.18 ran **2,412 tests**, including all 334 marked PostgreSQL tests, with zero skips. PostgreSQL 18.6 used the exact pinned amd64 PostGIS image and a 6 GiB tmpfs. Node 26.13.0/npm 11.20.0 ran **101 tests**. Pinned Chromium 156.0.8078.4 revision 1248 ran **four tests** with zero retries. The three mounted pages used 90,899–90,906 gzip bytes for HTML/JS/CSS, below 153,600. Served JS SHA-256 was `99183ec202e8254a5d796662e37bbbbd38ee8d53d151d918211789333cd80609`. The separately invoked default teardown observed its new container and anonymous volume alive and confirmed exact Docker absence afterward. The main tmpfs container was also removed.
+
+Fresh source checks covered the original utilities and **21 account, 23 envelope and 44 projection substitutions**, their specific failed comparisons and unchanged positives, and all 1,434 source-to-product operation associations. All 1,355 source/configuration pins and 842 historical inventory entries matched. All pre-existing test files were byte-identical to the correction baseline. F032 preserved both original child programs and the readiness/output/exit/kill/reap assertions. F034 passed both its standalone and in-suite original five-second depth-128 check. The earlier unexplained timeouts, 2 GiB fixture exhaustion and prior ADR-053 assertion adjustment remain in their historical receipts.
+
+The pinned image was absent on the first local inspection and was restored by digest before either PostgreSQL run. Failed deliberate comparisons and the frozen evaluator's NameError remain in the local handback at `/tmp/enargeia-repair01d-r14-20261120T104545Z/handback.json`. The baseline reused only the exact audit tree. The final full suite and original source/control checks above ran afresh.

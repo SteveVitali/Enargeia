@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-20T09:59:42Z",
+  "head": "26bddcbc9f731087457c54de1e1451f6e0a708dc",
+  "base": "66e62a1667bef6902201013467338d0d6d81a3f6",
+  "findings_sha256": "8c856b3de9b6682bae4dc004219a6d24913a487aba9974323674bda04ddb2eaa",
+  "coverage_sha256": "fd4c0f87fd7601636905d632bc70af83d3d39cd0585ef06f5a9ddaf075c9007e",
+  "evidence_sha256": {
+    "diagnostics/reviewer/base-expiry.log": "bae9f663cbcb5fb36a0d52a80544e5831c877f1678cd2c5e275c9c9ab049d21e",
+    "diagnostics/reviewer/base-form.log": "228c9d64ce110ede056f888dd5e886da3bb4596974a123c25c6ad1a2a69f6c0d",
+    "diagnostics/reviewer/cleanup.json": "ebe36b5fb5d24e235f6edcd8c7dd0e9e497e61b5186d3826e5e9a1e4173fd672",
+    "diagnostics/reviewer/cleanup.log": "96b61302f17e4e101c135d3889585f3726f9c4adec2ea490b3abd0b8535653e1",
+    "diagnostics/reviewer/cleanup.py": "21e3ea33a2fac46f0d8005127690ae026ea88543da23b68ced8efcf78fa5c590",
+    "diagnostics/reviewer/config.log": "fe626a41b68ed002b745b8b873560dfc127c435986ab6900ba2e7b7fb714fe84",
+    "diagnostics/reviewer/conflict-output.log": "43c517845b61780ca5650f57494cc892fe82367780fe368c68fe3d1e9f9deedf",
+    "diagnostics/reviewer/conservation.json": "a0c41d289b69866172a101e9015fbeb667298ac8c22e3ed8e8f42112b3aa8e97",
+    "diagnostics/reviewer/conserve-first.py": "af6ccaa9e567a8e47b2355694940d5f23ec8b0ee2c4073bfe1f0c0cdd2bfb012",
+    "diagnostics/reviewer/conserve-second.log": "005d2998d7b35f1fe5f5e8b38e2d49ace098986b98d9a152df6b2392f02a0065",
+    "diagnostics/reviewer/conserve.log": "2c2884c344f8ed713a7402ce351c231a6d90f178edb1edceb24d1a6e1d3b01f5",
+    "diagnostics/reviewer/conserve.py": "592379fc7215ada02b0aef0034d916598ebcaa7e6301ab798a4b287e2ce07823",
+    "diagnostics/reviewer/controls.log": "6b7c436d2f4d5c6b8603b6beaa4909c3abc290337d9ff57d1f940925c96af672",
+    "diagnostics/reviewer/controls.py": "42ecc1da01ab5347fe1d239f8f9e15541b4f856305b4264336c2161b994f40da",
+    "diagnostics/reviewer/diff-check.log": "5a4b45feeda2d2e99c1a48edd4836698ceaca360f3bd5c3be94c05a160a7dc44",
+    "diagnostics/reviewer/extra_controls.py": "a5f3b9e35d5be2e194c3effad17f941fc175d5af5a4a2c6d6617664972fc78bd",
+    "diagnostics/reviewer/final-controls.log": "2011166c5e95d4867152ec4d0dce90a112df27251ff2d22af314aafa7c3f8855",
+    "diagnostics/reviewer/intact.log": "5af8a9fa631dcb24231ab1cf56c3290c4ee15582c216f15e644871bb5c0337d7",
+    "diagnostics/reviewer/lint.log": "a230f0d9763c8abe72bab14d1140b0114c305300eba423471ea08c3855b32f3d",
+    "diagnostics/reviewer/neighbors.log": "84057f06ca4146b708dce31ce37d192c59a7078a987081bdb91f66083d7a906b",
+    "diagnostics/reviewer/probes.log": "a13f52657d4eff27f127feace7e2b12cfad570e301858dbeea9cdbf6fc2f021c",
+    "diagnostics/reviewer/record.log": "e08bf8b46ed92b25c8913a5045f96556bd8775827b505f807fe1ce2d044b9dcb",
+    "diagnostics/reviewer/render.log": "83dbefe4e807f77928a7e99c6c98a4b752e0c8320112c8487a27d825c7f500c7",
+    "diagnostics/reviewer/setup.log": "1ea65ec48f39fabc722ba7f1e2620ebd55846b5886ac386b7f47495a293913f1",
+    "diagnostics/reviewer/source-form.log": "435a2d4afd87ae1481818852e7a391913f085352980ea7626fc8b090d789fc88",
+    "diagnostics/reviewer/startup.py": "390a33e763531ac67e9e200c3e98ec2be8d623d6e5f065b94c9fdabd016f7a84",
+    "diagnostics/reviewer/status.log": "fe2337d4d306a63cce161b7bd5d1ebcb4f1e5283e0382627a4d1163062711849",
+    "diagnostics/reviewer/suites.log": "38ccb42d2911fad0473bf5784df61d7ae441a3ed67544b3619897d87f9164532",
+    "diagnostics/reviewer/test_final_neighbors.py": "4e9eb7a0ea6965f74eab887b0624a25a10685af0d8755fed1102b7c7b7f52157",
+    "diagnostics/reviewer/test_surfaces.py": "19db779d9af8d6c1f20a6722e226ec320aa2da3a536e22549900a963cc437a19",
+    "startup-ready.json": "0318a17f66580b36ff5179715b8fd352377ebd023312febbe0514e2355eaf4e8"
+  },
+  "file_sha256": {
+    "engine/admin/admin01a1/accounts.py": "8cbd9926535083d58c13a5eac4b76781515d8f56a6cfa27d0fb77eab0fcff9c9",
+    "engine/admin/admin01a1/reader.py": "88e2f1f1ce3974c1dbe85e55840438987b94c86f4461c9a7c31db73d0972623c",
+    "tests/engine/admin/admin01a1/test_error_precedence.py": "3308883e330ea4e9b3ea438f176ee3d888801c86732f68cf54a5ca4f1e9f4eec"
+  },
+  "scope": "affected backend only",
+  "verdict": "PASS within assigned scope; F036/F037 and whole audits pending",
+  "severity_counts": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0
+  }
+}

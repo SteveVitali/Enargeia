@@ -1,0 +1,13 @@
+engine.admin.admin01a1.accounts /private/tmp/enargeia-repair01d-r13-recheck-20261120T090557Z/diagnostics/reviewer/wt/engine/admin/admin01a1/accounts.py
+engine.admin.admin01a1.reader /private/tmp/enargeia-repair01d-r13-recheck-20261120T090557Z/diagnostics/reviewer/wt/engine/admin/admin01a1/reader.py
+engine.foundation.fund03.identity /private/tmp/enargeia-repair01d-r13-recheck-20261120T090557Z/diagnostics/reviewer/copy-record/engine/foundation/fund03/identity.py
+F
+=================================== FAILURES ===================================
+______________________________ test_action_domain ______________________________
+test_surfaces.py:131: in test_action_domain
+    assert record['expected_principal_generation']==g,'conflict record preserves the supplied integer'
+E   AssertionError: conflict record preserves the supplied integer
+E   assert None == 0
+=========================== short test summary info ============================
+FAILED test_surfaces.py::test_action_domain - AssertionError: conflict record...
+1 failed in 1.08s

@@ -498,6 +498,7 @@ class IdentityAuthority:
                 type(public_id) is not str
                 or not public_id.startswith("req_")
                 or len(public_id) > 256
+                or any(0xD800 <= ord(char) <= 0xDFFF for char in public_id)
             ):
                 raise _refuse("proof_required", 403)
         return challenge

@@ -1,0 +1,1 @@
+{"origin": "/private/tmp/enargeia-repair01d-whole-audit-20261120T064347Z/diagnostics/auditor/tree/tests/conftest.py", "intact": ["docker", "rm", "--force", "--volumes", "owned"], "removed": ["docker", "rm", "--force", "owned"], "specific_comparison_failed": true, "external_docker_calls": []}

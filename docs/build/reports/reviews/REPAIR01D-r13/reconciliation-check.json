@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-20T10:01:11Z",
+  "head": "26bddcbc9f731087457c54de1e1451f6e0a708dc",
+  "tested_snapshot": "5805a4907ee609f6a24bf8b1588b412e40bc90dc",
+  "documentary_differences": 49,
+  "product_test_config_fixture_source_differences": 0,
+  "verified_frozen_evidence_files": 31,
+  "verified_product_hashes": 3,
+  "released_inputs": 13,
+  "released_bytes": 150020,
+  "ci_run": "44712775724",
+  "ci_job": 136208399697,
+  "ci_link": "https://github.com/SteveVitali/Enargeia/actions/runs/44712775724/job/136208399697",
+  "conclusion": "success",
+  "pr": {
+    "baseRefName": "main",
+    "headRefOid": "26bddcbc9f731087457c54de1e1451f6e0a708dc",
+    "isDraft": true,
+    "state": "OPEN",
+    "url": "https://github.com/SteveVitali/Enargeia/pull/37"
+  }
+}
