@@ -51,6 +51,7 @@ type SharedRead<T> = {
   promise: Promise<T>;
   delivery: ReadDelivery;
   startedAfter: number;
+  pollEligibleAt: number;
   visible: boolean;
   retire: () => void;
 };
@@ -61,8 +62,12 @@ class RetrySchedule extends EventTarget {
   private readonly deadlines = new Map<string, number>();
   generation = 0;
 
+  deadline(resource: string): number {
+    return this.deadlines.get(resource) ?? 0;
+  }
+
   remaining(resource: string): number {
-    return Math.max(0, (this.deadlines.get(resource) ?? 0) - Date.now());
+    return Math.max(0, this.deadline(resource) - Date.now());
   }
 
   record(resource: string, receivedAt: number, delay: number): void {
@@ -106,7 +111,7 @@ class RetrySchedule extends EventTarget {
 }
 
 // Keep a visible read shareable through asynchronous source composition. A
-// later physical read invalidates it via the normal per-path ownership check.
+// later physical read invalidates it via the normal per-resource ownership check.
 class ReadPool<T> extends Map<string, SharedRead<T>> {
   readonly timing = new RetrySchedule();
   private readonly observed = new Map<string, SharedRead<T>>();
@@ -115,8 +120,8 @@ class ReadPool<T> extends Map<string, SharedRead<T>> {
     this.observed.clear();
   }
 
-  available(path: string, refresh?: Refresh) {
-    const read = this.get(path) ?? (refresh && this.observed.get(path));
+  available(resource: string, refresh?: Refresh) {
+    const read = this.get(resource) ?? (refresh && this.observed.get(resource));
     if (
       read &&
       (!refresh || read.startedAfter >= refresh) &&
@@ -126,16 +131,23 @@ class ReadPool<T> extends Map<string, SharedRead<T>> {
     return undefined;
   }
 
-  override set(path: string, read: SharedRead<T>): this {
-    super.set(path, read);
+  canJoinDuringBackoff(resource: string, refresh?: Refresh): boolean {
+    // A direct GET may start early. After its original deadline, peers can
+    // share this delivery even when the response sets a new wait for another GET.
+    const read = this.available(resource, refresh);
+    return !!read && Date.now() >= read.pollEligibleAt;
+  }
+
+  override set(resource: string, read: SharedRead<T>): this {
+    super.set(resource, read);
     this.timing.dispatchEvent(new Event("change"));
     return this;
   }
 
-  hold(path: string, read: SharedRead<T>) {
-    this.observed.set(path, read);
+  hold(resource: string, read: SharedRead<T>) {
+    this.observed.set(resource, read);
     read.delivery.release = () => {
-      if (this.observed.get(path) === read) this.observed.delete(path);
+      if (this.observed.get(resource) === read) this.observed.delete(resource);
     };
     this.timing.dispatchEvent(new Event("change"));
   }
@@ -627,7 +639,7 @@ export class WorkbenchClient {
   private bind(
     request: PollRequest | undefined,
     delivery: ReadDelivery,
-    path?: string,
+    resource?: string,
   ): void {
     if (!request) return;
     const invocation = invocations.get(request);
@@ -638,11 +650,11 @@ export class WorkbenchClient {
     delivery.timing.addEventListener("change", invocation.reschedule, {
       signal: invocation.lifetime.signal,
     });
-    if (path) {
+    if (resource) {
       // A subsequent physical GET of this resource also supersedes a projection
       // when its policy epoch stays equal. Keep listeners only while observing.
       this.requestStarts.addEventListener(
-        path,
+        resource,
         (event) => {
           // Ordinary reads replace the projection within its generation. A fresh
           // read also retires that generation's claim on later diagnostics.
@@ -736,16 +748,23 @@ export class WorkbenchClient {
       }
       query.set(name, String(value));
     }
-    const path = capabilityRead.path + (query.size ? "?" + query : "");
+    // Transport preserves caller order. Read ownership and retry timing share the sorted key.
+    const fetchPath = capabilityRead.path + (query.size ? "?" + query : "");
     query.sort();
     delivery.resource = capabilityRead.path + (query.size ? "?" + query : "");
-    return this.share(this.pages, path, isWire_arch_c01_4, delivery, request);
+    return this.share(
+      this.pages,
+      fetchPath,
+      isWire_arch_c01_4,
+      delivery,
+      request,
+    );
   }
 
   // Share validation and the authority transition as well as the transport response.
   private share<T extends { policy_epoch: string }>(
     pool: ReadPool<T>,
-    path: string,
+    fetchPath: string,
     accepts: (v: unknown) => v is T,
     delivery: ReadDelivery,
     request?: PollRequest,
@@ -761,7 +780,9 @@ export class WorkbenchClient {
     const batch = invocation?.refreshed;
     const resource = delivery.resource!;
     const remainingDelay = () =>
-      pool.available(path, batch) ? 0 : pool.timing.remaining(resource);
+      pool.canJoinDuringBackoff(resource, batch)
+        ? 0
+        : pool.timing.remaining(resource);
     if (invocation && remainingDelay()) {
       const session = this.session;
       invocation.waiting++;
@@ -775,7 +796,7 @@ export class WorkbenchClient {
             throw superseded();
           }
           delivery.version = this.version;
-          return this.share(pool, path, accepts, delivery, request, fresh);
+          return this.share(pool, fetchPath, accepts, delivery, request, fresh);
         });
     }
 
@@ -785,21 +806,24 @@ export class WorkbenchClient {
       if (delivery.version !== this.version)
         return Promise.reject(superseded());
     }
-    const shared = pool.available(path, batch);
+    const shared = pool.available(resource, batch);
     if (shared) {
-      this.bind(request, shared.delivery, path);
+      this.bind(request, shared.delivery, resource);
       if (batch) shared.visible = true;
       return shared.promise;
     }
 
     // Reserve the new read before aborting its predecessor or calling transport.
     // Either operation can reenter the client synchronously.
-    const previous = pool.get(path);
-    this.requestStarts.dispatchEvent(new CustomEvent(path, { detail: fresh }));
-    delivery.joinable = (refresh) => !!pool.available(path, refresh);
-    this.bind(request, delivery, path);
+    const previous = pool.get(resource);
+    this.requestStarts.dispatchEvent(
+      new CustomEvent(resource, { detail: fresh }),
+    );
+    delivery.joinable = (refresh) =>
+      pool.canJoinDuringBackoff(resource, refresh);
+    this.bind(request, delivery, resource);
     const lifetime = new AbortController();
-    const queryKey = [this.version, this.scope, path, visibilitySequence];
+    const queryKey = [this.version, this.scope, resource, visibilitySequence];
     let resolve!: (read: Promise<T>) => void;
     const promise = new Promise<T>((accept) => {
       resolve = accept;
@@ -808,6 +832,7 @@ export class WorkbenchClient {
       promise,
       delivery,
       startedAfter: visibilitySequence,
+      pollEligibleAt: pool.timing.deadline(resource),
       visible: !!batch,
       retire: () => {
         delivery.superseded = "refresh";
@@ -815,23 +840,23 @@ export class WorkbenchClient {
         lifetime.abort();
       },
     };
-    pool.set(path, started);
+    pool.set(resource, started);
     previous?.retire();
     resolve(
       delivery.owner() === "current"
-        ? this.get(path, accepts, delivery, lifetime, queryKey)
+        ? this.get(fetchPath, accepts, delivery, lifetime, queryKey)
         : Promise.reject(superseded()),
     );
 
     const finished = () => {
-      if (pool.get(path) === started) pool.delete(path);
+      if (pool.get(resource) === started) pool.delete(resource);
       // An epoch transition can clear the pool while its winning read validates.
       if (
         started.visible &&
         delivery.observers &&
         delivery.owner() === "current"
       )
-        pool.hold(path, started);
+        pool.hold(resource, started);
     };
     void promise.then(finished, finished);
     return promise;

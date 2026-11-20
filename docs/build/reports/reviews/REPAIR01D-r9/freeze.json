@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-20T05:55:38Z",
+  "head": "0dd9d7b58f67c7d97b6b4c6a4d4dada7428a5d96",
+  "base": "be1034e3d4b8abfd248e106b39a8ada2aa72c423",
+  "tree": "30a607fc5b23a09ac005e77285ce25f027ad062d",
+  "findings_sha256": "9d75c2ddbf3ff6c74ce6d79ddf9e59be6113dfb99597a68c69f9092bdfb083b7",
+  "coverage_sha256": "3b2169632d8dd311f0d2eec561841bf4be84de6217899e96dd9dff3d27f0d0d7",
+  "evidence_sha256": {
+    "recheck.test.mjs": "c28189d4a443a59976f9ad717e12a6067c3f5815ce8088339f8c9686f46c0506",
+    "intact.log": "aa9c5874dc18d8229902f5e99290c2bb18436aacc8aff0a268a69465aacdfd03",
+    "comparison.py": "092d482f45a6ab0b8a0c9863d953d16fbad47600599e9f6a5bf4a16e9beecc9a",
+    "comparison.log": "27b8245ec7d3259f6ed1913f4a79fbec431a6c2fbb04efd31c95561781b3619b",
+    "base-0.log": "9bcd98017b3777d8bca09130105239d18237ef6e43bfc52b43ccefdab9ac4c67",
+    "base-1.log": "e4aaecd7e8eb04d613b7a1d463e8d55b7660b103a9ba3fe702e3baecfb7bc8c6",
+    "remove-newer-join-0.log": "8f443bd53921784cddd8b8ff2f647ade7a81869cbe2f7f4ea04b3ae97babdfb5",
+    "setup.log": "7a0929168a0e815ae8a98a3e77b5aee3ce8aba40186f803b3e3fb4a843f05f3c",
+    "suites.log": "a75b1f5d53484ea721839902a276c3f282883e0778cf56ad9bddd60c987647da",
+    "cleanup.log": "85392b1b538b2ff6ba259c45cce01e8d01f21dee9e690564929be0652aa9d881",
+    "chromium-pin.log": "e207fae941536900a858201998b38076b27a0867da86509b97bdd59176d203ca",
+    "startup-ready.json": "23d1eb118af1f513b99a84cd4ec82727797e5d5b047c6093c0a8d5103f4af006"
+  },
+  "file_sha256": {
+    "frontend/src/client.ts": "3f3d5f71e26562cd2318e2b672be4704adfc527a381c3a29ac0e3cb1dc307264",
+    "frontend/tests/client.test.ts": "39d921d83791a47850bcdb90c386e9f389161ed320aff76a37dc54e47573c1fe"
+  },
+  "verdict": "MAJOR \u2014 same-resource stale projection; same-ticket repair required",
+  "telemetry_peak_at_freeze": 215315
+}

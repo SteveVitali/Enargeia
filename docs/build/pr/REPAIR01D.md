@@ -98,3 +98,9 @@ A deferred visibility refresh now replaces only the obsolete GET at its own URL.
 Clean detached lint, 93 Node tests, four mounted Chromium journeys, eight R8 probes, 36 earlier supported probes and 192 scheduling combinations passed. Nine new regression cases preserve the entire prior test prefix. Eight isolated substitutions failed the intended timing, delivery, cancellation or diagnostic comparison. Unchanged local Python/PG, default teardown and source evidence was carried forward by exact input comparison. [Evidence and proof scope](../runs/REPAIR01D.md)
 
 AC6/R6-04 gains fixture-level transport evidence. AC7 retains its engineered mounted contribution. F037 and D-REPAIR01D-1 remain open, with B51 authentication demonstrations UNVERIFIED. Draft PR 37 awaits the fresh affected recheck, independent full-ticket review, both broader audits, F036 disposition and final integration before CODEORG01.
+
+## 2026-11-20T06:21:35Z — Equivalent capability queries
+
+A visible refresh now supersedes an older projection of the same capability query in either parameter order. The transport keeps caller order. Changed cursors, limits and filters remain independent. A direct GET made early cannot shorten a poll’s Retry-After, and a peer can join a due result while another observer is projecting it. [ADR-051](../../adr/ADR-051-capability-query-identity.md)
+
+Clean detached lint, 101 Node tests, four mounted Chromium journeys, 49 earlier/frozen cases, 192 delivery combinations and six focused removal controls verified the repair. Native Chromium observed page-3 then 409 for both equivalent orders and page-2 only for the different cursor. Mounted/direct parity and physical peer closure passed. Prior Python/PG, teardown and source evidence is carried by exact input comparison. The draft awaits root’s fresh affected recheck, independent reviews, audits and integration. F037, D-REPAIR01D-1 and the CODEORG01 hold remain. [Run evidence](../runs/REPAIR01D.md)

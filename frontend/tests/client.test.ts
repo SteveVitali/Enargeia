@@ -3910,3 +3910,248 @@ test("only observers in the refused read generation inherit the terminal Problem
     }
   }
 });
+
+test("pending capability reads share exactly the same named parameters and values", async () => {
+  const release = barrier();
+  let gets = 0;
+  const client = new WorkbenchClient("scope", "csrf", async () => {
+    const id = ++gets;
+    if (id > 1) await release.promise;
+    return json({ ...wire, next_cursor: String(id) });
+  });
+  await client.capabilities(); // Establish the epoch before starting independent reads.
+  const params = { limit: 50, cursor: "a&b", filter_ref: "x+y" };
+  try {
+    const first = client.capabilities(params);
+    const reordered = client.capabilities({
+      filter_ref: params.filter_ref,
+      cursor: params.cursor,
+      limit: params.limit,
+    });
+    const neighbors = [
+      { ...params, cursor: "a+b" },
+      { ...params, filter_ref: "x y" },
+      { ...params, limit: 49 },
+      { cursor: params.cursor, filter_ref: params.filter_ref },
+    ].map((query) => client.capabilities(query));
+    release.resolve();
+    const pages = await Promise.all([first, reordered, ...neighbors]);
+    assert.ok(
+      first === reordered,
+      "equivalent pending queries share one promise",
+    );
+    assert.deepEqual(
+      pages.map((p) => p.next_cursor),
+      ["2", "2", "3", "4", "5", "6"],
+    );
+    assert.equal(gets, 6);
+  } finally {
+    release.resolve();
+    client.dispose();
+  }
+});
+
+for (const phase of ["pending", "projecting"] as const) {
+  for (const cursor of ["record", "other"] as const) {
+    test(`visible capability read with reordered parameters: ${phase} peer, cursor ${cursor}`, async () => {
+      const resume = pollDocument();
+      const release = barrier();
+      const signals: AbortSignal[] = [];
+      const client = new WorkbenchClient("scope", "csrf", async (_, init) => {
+        assert.ok(init?.signal);
+        signals.push(init.signal);
+        const id = signals.length;
+        if (id === 2 && phase === "pending") await release.promise;
+        return json({ ...wire, next_cursor: "page-" + id });
+      });
+      const updated: string[] = [];
+      const older: (string | number)[] = [];
+      const stopVisible = poll(
+        async (req) => {
+          const query = req.fresh
+            ? { limit: 2, cursor }
+            : { cursor: "initial" };
+          const page = await client.capabilities(query, req);
+          return {
+            state: page.next_cursor!,
+            terminal: req.fresh,
+            retryAfter: 0,
+          };
+        },
+        (value) => updated.push(value.state),
+        unexpected,
+        resume,
+      );
+      await turn();
+      const stopOlder = poll(
+        {
+          source: (req) =>
+            client.capabilities({ cursor: "record", limit: 2 }, req),
+          project: async (page) => {
+            await release.promise;
+            return { state: page.next_cursor!, terminal: true, retryAfter: 0 };
+          },
+        },
+        (value) => older.push(value.state),
+        (err) => older.push(failureDetails(err).status),
+        pollDocument(),
+      );
+      try {
+        await turn();
+        visibleAgain(resume);
+        await turn();
+        const replaced = cursor === "record";
+        assert.equal(signals.length, 3);
+        assert.equal(signals[1]!.aborted, replaced && phase === "pending");
+        assert.deepEqual(updated, ["page-1", "page-3"]);
+        release.resolve();
+        await turn();
+        assert.deepEqual(older, replaced ? [409] : ["page-2"]);
+      } finally {
+        release.resolve();
+        stopOlder();
+        stopVisible();
+        client.dispose();
+      }
+    });
+  }
+}
+
+for (const earlyDirect of [false, true]) {
+  test(`reordered first-bind peer joins through renewed delay (early direct pending: ${earlyDirect})`, async (t) => {
+    t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 100 });
+    const doc = pollDocument(),
+      directBody = barrier(),
+      bindPeer = barrier(),
+      projecting = barrier();
+    const starts: number[] = [];
+    const seen: number[][] = [[], []];
+    const client = new WorkbenchClient("scope", "csrf", async () => {
+      starts.push(Date.now());
+      const id = starts.length;
+      if (earlyDirect && id === 2) await directBody.promise;
+      return delayedResponse({ ...wire, next_cursor: String(id) }, 7);
+    });
+    await client.capabilities({ limit: 2, cursor: "record" });
+    const stops = seen.map((row, i) =>
+      poll(
+        {
+          source: async (req) => {
+            if (i && req.fresh) await bindPeer.promise;
+            const query = i
+              ? { limit: 2, cursor: "record" }
+              : { cursor: "record", limit: 2 };
+            return client.capabilities(query, req);
+          },
+          project: async (page) => {
+            if (!i) await projecting.promise;
+            return { state: page.next_cursor!, terminal: false, retryAfter: 0 };
+          },
+        },
+        (value) => row.push(Number(value.state)),
+        unexpected,
+        doc,
+      ),
+    );
+    try {
+      visibleAgain(doc);
+      await turn();
+      t.mock.timers.tick(1000);
+      const direct = earlyDirect
+        ? client.capabilities({ limit: 2, cursor: "record" })
+        : undefined;
+      t.mock.timers.tick(5999);
+      await turn();
+      assert.deepEqual(starts, earlyDirect ? [100, 1100] : [100]);
+      t.mock.timers.tick(1);
+      await turn();
+      const firstTwo = [100, earlyDirect ? 1100 : 7100];
+      assert.deepEqual(starts, firstTwo);
+      directBody.resolve();
+      if (direct) assert.equal((await direct).next_cursor, "2");
+      await turn();
+      bindPeer.resolve();
+      await turn();
+      assert.deepEqual(
+        seen,
+        [[], [2]],
+        "the peer joins the observed page immediately",
+      );
+      projecting.resolve();
+      await turn();
+      visibleAgain(doc);
+      t.mock.timers.tick(6999);
+      await turn();
+      assert.deepEqual(starts, firstTwo);
+      t.mock.timers.tick(1);
+      await turn();
+      assert.deepEqual(starts, [...firstTwo, 14100]);
+      assert.deepEqual(seen, [
+        [2, 3],
+        [2, 3],
+      ]);
+    } finally {
+      directBody.resolve();
+      bindPeer.resolve();
+      projecting.resolve();
+      stops.forEach((stop) => stop());
+      client.dispose();
+    }
+  });
+}
+
+test("a visible poll keeps its deadline when a reordered direct GET is sent early", async (t) => {
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 100 });
+  const doc = pollDocument(),
+    directBody = barrier();
+  const starts: number[] = [],
+    seen: string[] = [];
+  const client = new WorkbenchClient("scope", "csrf", async () => {
+    starts.push(Date.now());
+    const id = starts.length;
+    if (id === 2) await directBody.promise;
+    return delayedResponse(
+      { ...wire, next_cursor: String(id) },
+      id === 1 ? 19 : 0,
+    );
+  });
+  const original = { cursor: "record", limit: 2 };
+  await client.capabilities(original);
+  const stop = poll(
+    async (req) => {
+      const page = await client.capabilities(
+        { limit: 2, cursor: "record" },
+        req,
+      );
+      return { state: page.next_cursor!, terminal: true, retryAfter: 0 };
+    },
+    (value) => seen.push(value.state),
+    unexpected,
+    doc,
+  );
+  try {
+    visibleAgain(doc);
+    t.mock.timers.tick(1100);
+    const direct = client.capabilities(original);
+    await turn();
+    directBody.resolve();
+    assert.equal((await direct).next_cursor, "2");
+    await turn();
+    t.mock.timers.tick(17899);
+    await turn();
+    assert.deepEqual(
+      seen,
+      [],
+      "the early direct GET belongs to its direct readers",
+    );
+    assert.deepEqual(starts, [100, 1200]);
+    t.mock.timers.tick(1);
+    await turn();
+    assert.deepEqual(starts, [100, 1200, 19100]);
+    assert.deepEqual(seen, ["3"]);
+  } finally {
+    directBody.resolve();
+    stop();
+    client.dispose();
+  }
+});

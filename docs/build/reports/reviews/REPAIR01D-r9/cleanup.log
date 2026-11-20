@@ -1,0 +1,8 @@
+verified clean detached HEAD, diagnostic bytes before: 377652669
+frontend/src/client.ts 3f3d5f71e26562cd2318e2b672be4704adfc527a381c3a29ac0e3cb1dc307264
+frontend/tests/client.test.ts 39d921d83791a47850bcdb90c386e9f389161ed320aff76a37dc54e47573c1fe
+both revisions match for served protocol, npm lock, mounted spec and Python fixture
+owned worktree and temporary source comparison removed. Diagnostic bytes remaining: 5295048
+free bytes 34020311040
+/Users/stevenvitali/Enargeia/engine/__init__.py
+/Users/stevenvitali/Enargeia/engine/__init__.py

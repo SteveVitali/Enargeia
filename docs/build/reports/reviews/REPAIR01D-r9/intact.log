@@ -1,0 +1,64 @@
+client file:///tmp/enargeia-repair01d-r9-recheck-20261120T052048Z/diagnostics/review-wt/frontend/src/client.ts
+same order {
+  paths: [
+    '/v1/engine/capabilities?cursor=initial',
+    '/v1/engine/capabilities?cursor=record&limit=2',
+    '/v1/engine/capabilities?cursor=record&limit=2'
+  ],
+  oldEvents: [ 409 ],
+  newEvents: [ 'page-1', 'page-3' ]
+}
+✔ visibility supersedes the delayed projection: same order (18.035875ms)
+reversed order {
+  paths: [
+    '/v1/engine/capabilities?cursor=initial',
+    '/v1/engine/capabilities?cursor=record&limit=2',
+    '/v1/engine/capabilities?limit=2&cursor=record'
+  ],
+  oldEvents: [ 'page-2' ],
+  newEvents: [ 'page-1', 'page-3' ]
+}
+✖ visibility supersedes the delayed projection: reversed order (2.299167ms)
+different cursor {
+  paths: [
+    '/v1/engine/capabilities?cursor=initial',
+    '/v1/engine/capabilities?cursor=record&limit=2',
+    '/v1/engine/capabilities?limit=2&cursor=unrelated'
+  ],
+  oldEvents: [ 'page-2' ],
+  newEvents: [ 'page-1', 'page-3' ]
+}
+✔ visibility supersedes the delayed projection: different cursor (1.710542ms)
+✔ an earlier visibility event may join the still-running later GET (1.354375ms)
+✔ pending and settled refusal stays typed for independent poll consumers (2.98325ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111.72775
+
+✖ failing tests:
+
+test at ../../../private/tmp/enargeia-repair01d-r9-recheck-20261120T052048Z/recheck.test.mjs:23:3
+✖ visibility supersedes the delayed projection: reversed order (2.299167ms)
+  AssertionError [ERR_ASSERTION]: Only a different cursor may still present page-2 after page-3
+  + actual - expected
+  
+    [
+  +   'page-2'
+  -   409
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r9-recheck-20261120T052048Z/recheck.test.mjs:55:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'page-2' ],
+    expected: [ 409 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

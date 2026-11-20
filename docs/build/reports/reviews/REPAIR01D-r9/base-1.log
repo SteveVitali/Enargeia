@@ -1,0 +1,19 @@
+client file:///private/tmp/enargeia-repair01d-r9-recheck-20261120T052048Z/diagnostics/comparison/guarded/base/client.ts
+reversed order {
+  paths: [
+    '/v1/engine/capabilities?cursor=initial',
+    '/v1/engine/capabilities?cursor=record&limit=2',
+    '/v1/engine/capabilities?limit=2&cursor=record'
+  ],
+  oldEvents: [ 409 ],
+  newEvents: [ 'page-1', 'page-3' ]
+}
+✔ visibility supersedes the delayed projection: reversed order (16.781958ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.57125

@@ -1,0 +1,152 @@
+v26.13.0
+11.20.0
+[
+  {
+    name: 'chromium-headless-shell',
+    revision: '1248',
+    installByDefault: true,
+    browserVersion: '156.0.8078.4',
+    title: 'Chrome Headless Shell'
+  }
+]
+
+> lint
+> tsc --noEmit && eslint src tests
+
+
+> test:unit
+> node --test tests/*.test.ts
+
+✔ registered GET supplies only same-origin credentials and browser-controlled proof (15.036959ms)
+✔ closed typed response and strict JSON reject a different or ambiguous representation (1.55275ms)
+✔ old response cannot survive realm change, and loss stops further fetches (0.519291ms)
+✔ poll intervals respect elapsed state, hidden tabs and longer server delay (0.086ms)
+✔ poll schedules actual reads, respects Retry-After across visibility, stops on terminal (0.85075ms)
+✔ typed refusal stops polling and preserves the safe Problem (0.6385ms)
+✔ read rejects invalid UTF-8, oversize payloads and wrong successful status (1.443458ms)
+✔ registration requires the exact associated maturity fields and records actual wait (3.047292ms)
+✔ a real state transition resets the one-minute backoff (0.220042ms)
+✔ registration rejects historical stages and nonstring versions even on empty pages (0.369208ms)
+✔ HTTP status must agree before a Problem is exposed (0.251916ms)
+✔ both original E201 descriptor examples and their nested negatives use the typed GET (9.325291ms)
+✔ wire decoding preserves the integer constraint before JavaScript rounding (0.196875ms)
+✔ registration binds empty and populated pages to the server declaration and epoch (1.329583ms)
+✔ changing only the registration version drops a late page (0.247416ms)
+✔ a missing server declaration never starts a registration read (0.131583ms)
+✔ a new current epoch discards earlier observations and in-flight reads (0.444125ms)
+✔ overlapping registration polls share the outcome across epoch changes and invalid pages (0.353584ms)
+✔ a registration started by obsolete body cleanup owns its new lifetime (1.594958ms)
+✔ a retired read cannot detach a new pending registration or change its failure (0.250875ms)
+✔ an outgoing transport cannot reclaim the shared promise after a synchronous reset (0.228792ms)
+✔ registration keeps its declared binding until explicit reset (0.2ms)
+✔ capability and registration reads share one current opaque epoch (2.247292ms)
+✔ visible generation makes a second physical registration read (4.484ms)
+✔ only declared Problem media exposes an error body, preserving refusal status (1.112667ms)
+✔ a capability epoch transition invalidates dependent views and allows the next registration (0.479459ms)
+✔ an authority subscriber can close the session before a replacement page is published (0.208916ms)
+✔ registration 404 retires the shared scope and stops the actual poll (1.805625ms)
+✔ an absent individual page preserves registration authority (0.428209ms)
+✔ registration and capability pages agree on the Unicode scalar epoch limit (0.613583ms)
+✔ list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies (271.53125ms)
+✔ registration retires subscribed display before reading a stalled refusal (1.5935ms)
+✔ invalid registration clears subscribed state and admits a subsequent valid read (0.708292ms)
+✔ reset during a refusal cancels the old diagnostic and preserves the new session (0.359375ms)
+✔ missing bootstrap binding retires prior observations once and permits a new capability read (0.281417ms)
+✔ a subscriber reset supersedes even a typed diagnostic from invalid registration (0.406333ms)
+✔ diagnostic disposal owns unattached, attached and unused bodies (1.722417ms)
+✔ refresh and later polls report the terminal response that retired the client (2.491625ms)
+✔ closing during obsolete body retirement preserves the winning refusal (0.308125ms)
+✔ a capability poll learns why its sibling retired the shared read scope (0.461584ms)
+✔ a poll callback for HTTP 200 can refresh a replacement session (5.98675ms)
+✔ a poll callback for HTTP 503 can refresh a replacement session (0.870416ms)
+✔ coalesced HTTP 200 polls keep the replacement after callback delivery (0.926125ms)
+✔ coalesced HTTP 503 polls keep the replacement after callback delivery (0.708083ms)
+✔ coalesced callers and later polls own independent nested Problem data (0.281542ms)
+✔ a delayed source cannot hand a retired success to the projection (0.4815ms)
+✔ function and wrapped projections retain the request through every await (1.184666ms)
+✔ unbound projections cannot publish a client observation (0.230459ms)
+✔ coalesced successes keep nested registration and capability data intact (0.282792ms)
+✔ an ordinary failure that resumes after a successful read has no stale detail or backoff (0.923583ms)
+✔ supplying the missing binding from the 503 callback keeps the replacement poll (0.561208ms)
+✔ observer mutation and reentrant visibility preserve the producer retry deadline (0.31075ms)
+✔ refresh inside the first 429 callback supersedes both observers' old backoff (0.874708ms)
+✔ same-epoch capability projection belongs to its request and query (0.811875ms)
+✔ an observation accessor cannot deliver data after replacing its request (0.430584ms)
+✔ a retired poll waiting to start cannot invalidate the next visible GET (0.379125ms)
+✔ a projected observation retains the current request's terminal Problem (0.3565ms)
+✔ visible capability polling replaces a pending GET through the same read owner (0.460958ms)
+✔ two resources in a visible projection share its fresh client generation (0.84825ms)
+✔ a compound poll reports the failure that retired its completed reads (6.161292ms)
+✔ one visible transition shares each current resource across asynchronous subscribers (1.431042ms)
+✔ direct and polling subscribers receive stable transport errors from one failed GET (0.507208ms)
+✔ a shared visible refresh respects a peer's later deadline (0.73325ms)
+✔ a concurrent manual read supersedes an earlier visible result before projection (0.536584ms)
+✔ a settled source awaiting projection observes its sibling's current refusal (0.445416ms)
+✔ visibility keeps the Retry-After owned by a compound registration failure (0.91175ms)
+✔ registration Retry-After across a capability read: same epoch (0.76325ms)
+✔ registration Retry-After across a capability read: new epoch (0.525292ms)
+✔ registration Retry-After across a capability read: new session (0.506875ms)
+✔ registration Retry-After across a capability read: first epoch (0.495334ms)
+✔ capability HTTP 200 retains its wait across registration failure and refresh (0.919083ms)
+✔ capability HTTP 429 retains its wait across registration failure and refresh (0.774666ms)
+✔ subscribers can consume fresh class projections of one shared page (0.322ms)
+✔ compound poll honors the successful registration wait while reporting a shorter 429 (0.691875ms)
+✔ compound poll honors the successful capability wait while reporting a shorter 429 (0.623541ms)
+✔ visibility while a successful projection awaits stays fresh at the response deadline (0.427667ms)
+✔ a sibling response completed after Promise.all rejects extends the pending fresh read (0.900792ms)
+✔ a later poll checks its exact query, while ordinary direct GETs remain available (0.809209ms)
+✔ a stalled successful body may be superseded before its Retry-After is validated (0.428375ms)
+✔ a delayed 429 retains its own seconds across body and callback waits (0.512583ms)
+✔ a delayed 429 retains its own HTTP date across body and callback waits (1.324292ms)
+✔ a queued fresh registration resumes when its genuine epoch is replaced (0.659709ms)
+✔ hiding a later subscriber preserves the fresh GET it is already waiting to send (0.43275ms)
+✔ a peer waking just after the shared fresh GET validates can join that delivery (0.663167ms)
+✔ staggered visible resources keep their own GETs (later event: false) (1.045542ms)
+✔ staggered visible resources keep their own GETs (later event: true) (1.208833ms)
+✔ first-bind waiters can join a visible result through renewed delay (epoch changes: false) (0.624208ms)
+✔ first-bind waiters can join a visible result through renewed delay (epoch changes: true) (0.434916ms)
+✔ a delayed visible source meets a newer event with its peer pending (0.536875ms)
+✔ a delayed visible source meets a newer event with its peer projecting (0.47025ms)
+✔ a delayed visible source meets a newer event with its peer released (0.635208ms)
+✔ transport reentry keeps the newest visible GET and direct promise for the resource (0.572542ms)
+✔ only observers in the refused read generation inherit the terminal Problem (1.0415ms)
+ℹ tests 93
+ℹ suites 0
+ℹ pass 93
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 471.095125
+npm --prefix frontend run build
+
+> build
+> esbuild src/index.tsx --bundle --minify --format=esm --target=es2022 --outfile=dist/workbench.js
+
+
+  dist/workbench.js   281.1kb
+  dist/workbench.css    2.6kb
+
+⚡ Done in 24ms
+npm --prefix frontend run test:browser
+
+> test:browser
+> playwright test
+
+
+Running 4 tests using 1 worker
+
+(node:2176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 832 ], [ 287843, 88873 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 d28930cc6a9f22ff24cfb1368e1a110828bee0e83fd4122070a34468e0ad245f
+  ✓  1 tests/shell.spec.ts:96:3 › same browser account lifecycle (7.3s)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 833 ], [ 287843, 88873 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 d28930cc6a9f22ff24cfb1368e1a110828bee0e83fd4122070a34468e0ad245f
+  ✓  2 tests/shell.spec.ts:96:3 › holder changes browser (4.8s)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 828 ], [ 287843, 88873 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 d28930cc6a9f22ff24cfb1368e1a110828bee0e83fd4122070a34468e0ad245f
+  ✓  3 tests/shell.spec.ts:96:3 › separate initiating person and mailbox holder (4.7s)
+  ✓  4 tests/shell.spec.ts:698:1 › account target is measured after a delayed linked stylesheet (1.2s)
+
+  4 passed (18.4s)

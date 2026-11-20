@@ -1,0 +1,29 @@
+client file:///private/tmp/enargeia-repair01d-r9-recheck-20261120T052048Z/diagnostics/comparison/guarded/base/client.ts
+✖ an earlier visibility event may join the still-running later GET (17.0045ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 101.372375
+
+✖ failing tests:
+
+test at ../../recheck.test.mjs:63:1
+✖ an earlier visibility event may join the still-running later GET (17.0045ms)
+  AssertionError [ERR_ASSERTION]: one resumed GET should satisfy both visibility requests
+  
+  3 !== 2
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r9-recheck-20261120T052048Z/recheck.test.mjs:82:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

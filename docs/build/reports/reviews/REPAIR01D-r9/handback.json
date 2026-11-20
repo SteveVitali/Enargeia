@@ -1,0 +1,89 @@
+{
+  "date": "2026-11-20T05:57:19Z",
+  "head": "0dd9d7b58f67c7d97b6b4c6a4d4dada7428a5d96",
+  "base": "be1034e3d4b8abfd248e106b39a8ada2aa72c423",
+  "tree": "30a607fc5b23a09ac005e77285ce25f027ad062d",
+  "pr": 37,
+  "draft": true,
+  "verdict": "RETURN_FOR_SAME_TICKET_REPAIR",
+  "major_findings": [
+    "An older capability projection is published after a fresh observation of the same query when named parameters change insertion order."
+  ],
+  "findings": "findings.md",
+  "coverage": "coverage.md",
+  "reconciliation": "reconciliation.md",
+  "freeze_sha256": "f0a89f87a4628414e81452b116e46681d0da60f89d96e8a92d17c8d88d8e3b66",
+  "reconciliation_sha256": "b3b877a343087a626b3169c64567e0d585a02b08d2280b10193d323295294942",
+  "file_sha256": {
+    "frontend/src/client.ts": "3f3d5f71e26562cd2318e2b672be4704adfc527a381c3a29ac0e3cb1dc307264",
+    "frontend/tests/client.test.ts": "39d921d83791a47850bcdb90c386e9f389161ed320aff76a37dc54e47573c1fe"
+  },
+  "verified_receipts": 12,
+  "verified_late_entries": 58,
+  "commands_and_results": "coverage.md",
+  "local_checks": {
+    "offline_setup_exit": 0,
+    "wire_check_exit": 0,
+    "tsc_eslint_exit": 0,
+    "node_pass": 93,
+    "node_skip": 0,
+    "chromium_pass": 4,
+    "chromium_retries": 0,
+    "chromium_skip": 0,
+    "independent_cases_pass": 4,
+    "independent_cases_fail": 1,
+    "intact_probe_exit": 1,
+    "prior_reordered_neighbor_exit": 0,
+    "prior_newer_event_probe_exit": 1,
+    "newer_event_removal_exit": 1,
+    "newer_event_intact_pass": true
+  },
+  "ci": {
+    "schema": "ci-boundary/1",
+    "pr": 37,
+    "head_sha": "0dd9d7b58f67c7d97b6b4c6a4d4dada7428a5d96",
+    "state": "pass",
+    "read_at": "2026-11-20T05:55:43Z",
+    "required": null,
+    "stack": [
+      {
+        "pr": 37,
+        "head_sha": "0dd9d7b58f67c7d97b6b4c6a4d4dada7428a5d96",
+        "pr_state": "OPEN",
+        "state": "pass"
+      }
+    ],
+    "checks": [
+      {
+        "pr": 37,
+        "name": "check",
+        "bucket": "pass",
+        "run_id": "44683375458",
+        "link": "https://github.com/SteveVitali/Enargeia/actions/runs/44683375458/job/136111810642",
+        "waived": false
+      }
+    ],
+    "line": "ci: pass #37@0dd9d7b (check 44683375458)",
+    "exit": 0
+  },
+  "resource_cleanup": {
+    "worktree_removed": true,
+    "original_editable_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "containers_created": 0,
+    "volumes_created": 0,
+    "free_bytes": 34021330944,
+    "receipt": "cleanup.log"
+  },
+  "runtime": {
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "thread_id": "01a1f77f-1082-7210-8ae9-f7790547ae18",
+    "actual_effective_window": 828400,
+    "active_ceiling": 700000,
+    "peak_active_tokens_observed_at_handback": 259677,
+    "observed_at": "2026-11-20T05:56:46Z",
+    "compaction_observed": false,
+    "server_model_effort_independently_verified": false
+  },
+  "limits": "Full PG/default teardown outside scoped rerun. F037/D-REPAIR01D-1 and B51 authentication evidence UNVERIFIED. Full-ticket independent review, both audits, F036 and integration pending. No readiness, stacking or merge."
+}
