@@ -27,6 +27,7 @@ class Provider:
     def __init__(self, ids):
         self.ids = ids
         self.allow_registration = True
+        self.expired = False
 
     def current(self, context, realm, now):
         if (
@@ -50,7 +51,7 @@ class Provider:
                 else set()
             ),
             "fixture-epoch",
-            context.expires_at,
+            now if self.expired else context.expires_at,
             True,
             True,
             True,
@@ -159,6 +160,10 @@ def main():
                     rt.identity.logout(ctx.secret, rt.now())
                     rt.identity.control = Control()
                     rt.provider = Provider(ctx.metadata)
+                    reply = {"ok": True}
+                elif req["op"] == "expire_registration":
+                    assert isinstance(rt.provider, Provider)
+                    rt.provider.expired = True
                     reply = {"ok": True}
                 elif req["op"] == "deny_registration":
                     assert isinstance(rt.provider, Provider)

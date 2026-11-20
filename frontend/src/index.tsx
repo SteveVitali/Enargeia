@@ -21,9 +21,12 @@ const messages = {
   checking: "Checking current access…",
   current: "Current registration checked.",
   signedOut: "Session ended. Sign in again.",
-  sessionCheck: "This page could not verify your session. Sign in again.",
+  sessionCheck:
+    "Reload this page to check your session. Sign in again if prompted.",
   browser:
     "Use a browser that sends Fetch Metadata and allows same-origin referrer information for this site. Then reload the workbench.",
+  absent: "Registration is inaccessible or absent.",
+  unreadable: "The registration response could not be verified.",
   restricted: "Current access is restricted.",
   unavailable: "Current control unavailable · OPS01",
   unknown: "Connection lost. Current registration is unknown.",
@@ -33,6 +36,8 @@ const messages = {
 function refusalStatus(error: unknown): keyof typeof messages {
   if (!(error instanceof ReadError)) return "unknown";
   if (error.status === 401) return "signedOut";
+  if (error.status === 404)
+    return error.problem?.code === "absent" ? "absent" : "unreadable";
   if (error.status === 503) return "unavailable";
   if (error.status !== 403) return "unknown";
   if (error.transportCode === "fetch_metadata_required") return "browser";
@@ -128,6 +133,8 @@ function Shell({
   const found = [...distinct.values()].filter((op) =>
     op.operation_id.toLowerCase().includes(search.toLowerCase()),
   );
+  const module = modules.find(([key]) => key === root.dataset.module);
+  const modulePath = module ? "/workbench/" + module[0] : "/workbench";
   const results = (
     <>
       {found.length ? (
@@ -162,9 +169,10 @@ function Shell({
       )}
       <div className="layout">
         <nav aria-label="Workbench modules">
-          {(status === "signedOut" ||
-            status === "sessionCheck" ||
-            status === "closed") && (
+          {status === "sessionCheck" && (
+            <a href={modulePath}>Reload this page</a>
+          )}
+          {(status === "signedOut" || status === "closed") && (
             <a href={"/signin?next=" + encodeURIComponent(location.pathname)}>
               Sign in again
             </a>

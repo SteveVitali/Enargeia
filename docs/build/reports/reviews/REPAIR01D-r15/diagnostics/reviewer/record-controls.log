@@ -1,0 +1,3 @@
+current predicate source /private/tmp/enargeia-repair01d-r15-recheck-20261120T125014Z/diagnostics/reviewer/record-control/current/data_only.py 0 
+before predicate source /private/tmp/enargeia-repair01d-r15-recheck-20261120T125014Z/diagnostics/reviewer/record-control/before/data_only.py 1 AssertionError: CR changes in HTML tokenization
+stricter predicate source /private/tmp/enargeia-repair01d-r15-recheck-20261120T125014Z/diagnostics/reviewer/record-control/stricter/data_only.py 1 AssertionError: LF survives in a quoted attribute

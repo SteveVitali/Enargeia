@@ -156,3 +156,11 @@ The retained generation and ID observations concern internal data and rendering.
 ## 2026-11-20T12:59:55Z — Definitive verification after author readback
 
 The three original ASCII journeys and a separate Unicode holder journey ran in the definitive suite on `8255b00e17a3296ebb55db666db3c3d6ce38db81`. Clean lint, 2,419 Python tests with 334 PostgreSQL cases, 102 Node tests and seven Chromium tests passed. The upper measured mounted payload was 91,241 compressed bytes. The earlier wrapper-accounting failure and the successful full rerun are recorded in the run ledger. The original B51/F037 and independent review holds continue.
+
+## 2026-11-20T14:18:18Z — Session recovery, registration status and native password entry
+
+**Draft. Three of the four R15 findings have fixture-level corrections. Finding 2 remains partial.** A stale sibling can reload its original module and recover registration after the holder confirms their password. A genuinely lost session reaches sign-in through the existing safe destination. The shell distinguishes an inaccessible-or-absent registration from a failed fetch. Signup's masked field has a keyboard-operated Show/Hide control.
+
+Enhanced forms refuse observable multiline insertions. The original native direct-assignment comparison still fails all twelve CR/LF/CRLF cases across four forms. Exact form POSTs still accept those passwords. An opaque fill or script-free edit can lose characters before the page sees them. Root retains the representation decision. The sibling-logout test changed its navigation locator as enumerated in ADR-057. All 103 preceding assertion expressions survive in order.
+
+Clean detached `make lint`, `make test` and separate `make test-pg-teardown` passed on dff2834babdbc780af9e569fab266715c6c283f8. The full suite ran 2,425 Python tests including 334 PG, 102 Node and nine Chromium tests. The separately observed container and anonymous volume were removed. The detailed source, comparison, reuse and acceptance dispositions are in the latest run-ledger entry and ADR-057. The five original B51 proof pairs remain UNVERIFIED and individual AC6 proof remains partial. Fresh affected recheck, F036/F037 and final integration remain with root.

@@ -1,0 +1,11 @@
+{
+  "utc": "2026-11-20T13:31:43Z",
+  "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+  "original_tracked_status": "",
+  "removed_worktree": "/private/tmp/enargeia-repair01d-r15-recheck-20261120T125014Z/diagnostics/reviewer/tree",
+  "removed_worktree_registered": false,
+  "reviewer_pg_resources_created": false,
+  "free_bytes": 18899488768,
+  "reviewer_retained_bytes_before_cleanup_record": 113931,
+  "processes": "fixture servers, browser and diagnostics exited"
+}

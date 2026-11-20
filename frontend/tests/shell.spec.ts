@@ -31,10 +31,7 @@ type FixtureReply = {
 
 type Fixture = {
   origin: string;
-  command: (
-    op: string,
-    data?: Record<string, string>,
-  ) => Promise<FixtureReply>;
+  command: (op: string, data?: Record<string, string>) => Promise<FixtureReply>;
 };
 const test = base.extend<{ fixture: Fixture }>({
   fixture: async ({}, use) => {
@@ -109,9 +106,9 @@ async function enterPassword(page: Page, label: string, value: string) {
   ).toBe(true);
 }
 
-async function followSignIn(page: Page) {
+async function followSignIn(page: Page, actionName = "Sign in again") {
   const destination = new URL(page.url()).pathname;
-  const action = page.getByRole("link", { name: "Sign in again", exact: true });
+  const action = page.getByRole("link", { name: actionName, exact: true });
   await expect(action).toBeVisible();
   await action.click();
   expect(new URL(page.url()).pathname).toBe("/signin");
@@ -150,6 +147,24 @@ for (const journey of [
     try {
       await start.goto(fixture.origin + "/signup");
       await start.getByLabel("Email").fill(mailbox);
+      if (same) {
+        const password = start.getByLabel("Password", { exact: true });
+        await expect(password).toHaveAttribute("type", "password");
+        await enterPassword(start, "Password", initial);
+        await password.focus();
+        await start.keyboard.press("Tab");
+        const show = start.getByRole("button", { name: "Show password" });
+        await expect(show).toBeFocused();
+        await start.keyboard.press("Space");
+        await expect(password).toHaveAttribute("type", "text");
+        expect((await password.inputValue()) === initial).toBe(true);
+        await expect(
+          start.getByRole("button", { name: "Hide password" }),
+        ).toBeFocused();
+        await start.keyboard.press("Enter");
+        await expect(password).toHaveAttribute("type", "password");
+        await expect(show).toBeFocused();
+      }
       await enterPassword(start, "Password", initial);
       await start.getByRole("button", { name: "Create your account" }).click();
       await expect(start.getByRole("status")).toHaveAttribute(
@@ -746,12 +761,59 @@ for (const journey of [
           "Current registration checked.",
         );
       }
+      if (same) {
+        const endpoint = fixture.origin + "/workbench/registration";
+        await fixture.command("expire_registration");
+        const absent = holder.waitForResponse(
+          (r) => r.url() === endpoint && r.status() === 404,
+        );
+        await holder.evaluate(() =>
+          document.dispatchEvent(new Event("visibilitychange")),
+        );
+        const result = await absent;
+        expect(result.headers()["content-type"]).toBe(
+          "application/problem+json",
+        );
+        expect((await result.json()).code).toBe("absent");
+        await expect(holder.getByRole("status")).toHaveText(
+          "Registration is inaccessible or absent.",
+        );
+        await expect(holder.locator("time")).toHaveCount(0);
+        await fixture.command("enable", { mailbox, password: chosen });
+        await holder.reload();
+        await expect(holder.getByRole("status")).toHaveText(
+          "Current registration checked.",
+        );
+        await holder.route(endpoint, (route) =>
+          route.abort("connectionfailed"),
+        );
+        await holder.evaluate(() =>
+          document.dispatchEvent(new Event("visibilitychange")),
+        );
+        await expect(holder.getByRole("status")).toHaveText(
+          "Connection lost. Current registration is unknown.",
+        );
+        await holder.unroute(endpoint);
+        await holder.reload();
+        await expect(holder.getByRole("status")).toHaveText(
+          "Current registration checked.",
+        );
+      }
       await fixture.command("disable");
       await expect(holder.getByRole("status")).toContainText("OPS01");
       await expect(
         holder.getByText(visible.operation_id, { exact: false }),
       ).toHaveCount(0);
+      const openBeforeStepUp = same ? await other.newPage() : undefined;
+      if (openBeforeStepUp) {
+        await fixture.command("enable", { mailbox, password: chosen });
+        await openBeforeStepUp.goto(fixture.origin + "/workbench/evaluation");
+        await expect(openBeforeStepUp.getByRole("status")).toHaveText(
+          "Current registration checked.",
+        );
+      }
       await holder.goto(fixture.origin + "/workbench/reauth");
+      if (same) await checkLineBreakRefusal(holder, "Password");
       await enterPassword(holder, "Password", chosen);
       await holder
         .getByRole("button", { name: "Confirm your password" })
@@ -760,6 +822,28 @@ for (const journey of [
         "data-state",
         "reauthenticated",
       );
+      if (openBeforeStepUp) {
+        await openBeforeStepUp.bringToFront();
+        const denied = openBeforeStepUp.waitForResponse(
+          (r) => r.url() === fixture.origin + "/workbench/registration",
+        );
+        await openBeforeStepUp.evaluate(() =>
+          document.dispatchEvent(new Event("visibilitychange")),
+        );
+        const staleToken = await denied;
+        expect(staleToken.status()).toBe(403);
+        expect((await staleToken.json()).code).toBe("csrf_rejected");
+        await openBeforeStepUp
+          .getByRole("link", { name: "Reload this page" })
+          .click();
+        await expect(openBeforeStepUp).toHaveURL(
+          fixture.origin + "/workbench/evaluation",
+        );
+        await expect(openBeforeStepUp.getByRole("status")).toHaveText(
+          "Current registration checked.",
+        );
+        await openBeforeStepUp.close();
+      }
       const sibling = same ? await other.newPage() : undefined;
       if (sibling) {
         await fixture.command("enable", { mailbox, password: chosen });
@@ -784,7 +868,7 @@ for (const journey of [
         await expect(
           sibling.getByText(visible.operation_id, { exact: false }),
         ).toHaveCount(0);
-        const destination = await followSignIn(sibling);
+        const destination = await followSignIn(sibling, "Reload this page");
         await sibling.getByLabel("Email").fill(mailbox);
         await enterPassword(sibling, "Password", chosen);
         await sibling
@@ -903,5 +987,86 @@ test("public acknowledgement IDs survive the browser attribute parser", async ({
     const actual = await page.getByRole("status").getAttribute("data-request");
     expect(actual === id).toBe(supported);
     expect(rendered.supported).toBe(supported);
+  }
+});
+
+async function checkLineBreakRefusal(page: Page, label: string) {
+  const field = page.getByLabel(label, { exact: true });
+  for (const separator of ["\r", "\n", "\r\n"]) {
+    const sample = "test entry" + separator + "with a break";
+    await field.focus();
+    // Chromium may replace breaks with spaces during insertion. Check before that happens.
+    await page.keyboard.insertText(sample);
+    expect((await field.inputValue()) === "").toBe(true);
+    await expect(page.locator("#password-entry-status")).toHaveText(
+      /entry was refused/,
+    );
+    // A rejected paste leaves the previous edit intact but cannot submit it as the new one.
+    await enterPassword(page, label, "ordinary old value");
+    const attempt = await field.evaluate((element, value) => {
+      const input = element as HTMLInputElement;
+      function paste(text: string) {
+        const data = new DataTransfer();
+        data.setData("text/plain", text);
+        return input.dispatchEvent(
+          new ClipboardEvent("paste", {
+            clipboardData: data,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      }
+      return [
+        paste("ordinary scalar 🔑"),
+        paste(value),
+        input.value === "ordinary old value",
+        input.checkValidity(),
+      ];
+    }, sample);
+    expect(attempt).toEqual([true, false, true, false]);
+    await enterPassword(page, label, "single-line🔑 value");
+    expect(
+      await field.evaluate((element) =>
+        (element as HTMLInputElement).checkValidity(),
+      ),
+    ).toBe(true);
+    await field.fill("");
+  }
+}
+
+test("single-line forms refuse observable breaks before submission", async ({
+  page,
+  fixture,
+}) => {
+  for (const [path, label] of [
+    ["/signup", "Password"],
+    ["/recover", "New password"],
+    ["/signin", "Password"],
+  ] as const) {
+    await page.goto(fixture.origin + path);
+    await checkLineBreakRefusal(page, label);
+  }
+});
+
+test("a script-free holder can submit an ordinary single-line signup password", async ({
+  browser,
+  fixture,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto(fixture.origin + "/signup");
+    await page.getByLabel("Email").fill(randomUUID() + "@example.invalid");
+    await enterPassword(page, "Password", randomUUID());
+    await expect(page.locator("#password-help")).toContainText(
+      "single-line entry",
+    );
+    await page.getByRole("button", { name: "Create your account" }).click();
+    await expect(page.getByRole("status")).toHaveAttribute(
+      "data-state",
+      "accepted",
+    );
+  } finally {
+    await context.close();
   }
 });

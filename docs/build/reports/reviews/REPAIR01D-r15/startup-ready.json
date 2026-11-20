@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-20T13:11:11Z",
+  "head": "071489fbb8002f6e433c18f0195fb787ca8228c0",
+  "branch": "stevenvitali/enargeia-v09-repair01d",
+  "policy_sha256": "e8ede96cf112b824a13936e69fb1f6544d5836e65333d0ab9000c6c88dccc88b",
+  "skill_head": "e981ec57d487a2c41d416672483b5a4df15b1233",
+  "resources": {
+    "free_bytes": 17317167104,
+    "default_guard_bytes": 268435456,
+    "locked_environment_guard_bytes": 2147483648
+  },
+  "local_runtime": {
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "thread_id": "01a1f914-394e-7043-82d2-e32e3d778d3d",
+    "model_context_window": 828400,
+    "peak_last_total_tokens": 42261
+  },
+  "server_identity_independently_verified": false,
+  "inputs_validated": 109,
+  "direct_aliases": 80,
+  "ranges": 7,
+  "source_views_with_inherited_inventory_pins": 18,
+  "admission": 569187,
+  "status": "ready for coordinator startup release"
+}

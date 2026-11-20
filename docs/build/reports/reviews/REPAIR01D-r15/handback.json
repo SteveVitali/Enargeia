@@ -1,0 +1,112 @@
+{
+  "utc": "2026-11-20T13:33:00Z",
+  "ticket": "REPAIR01D",
+  "pr": 37,
+  "branch": "stevenvitali/enargeia-v09-repair01d",
+  "base": "52d1128498cb6748feb27ace747888e1ca0704fd",
+  "head": "071489fbb8002f6e433c18f0195fb787ca8228c0",
+  "tree": "011f07962cca7a3497bd55373ec7749dc245c7f8",
+  "status": "normal affected recheck handback; changes required",
+  "verdict": "changes required",
+  "findings": [
+    "Major: still-valid session after sibling step-up cannot complete offered sign-in",
+    "Major: four controls strip CR/LF from supported holder credentials",
+    "Minor: typed registration 404 presented as network loss",
+    "Minor: missing H2 W04 signup password visibility control"
+  ],
+  "prior_cases": "all five concrete routed examples corrected; broad acceptance remains withheld",
+  "findings_sha256": "b7d6fa3a080ef82b3a196c07b1f48fd33fb11d6fee7decaec3ddd87b67b0fe2f",
+  "coverage_sha256": "d476e126db3c61b38c258c67526edd795e31b4bf857d3d97e482f481ffe2f7f3",
+  "freeze_sha256": "5a925fc9c5bfac7f5a76a12fbed3d83f8c56916b268392ac9455247b02bc6feb",
+  "reconciliation_sha256": "2afbf7f60b472cebb92a51bc5a0ffb8332f7651cc1f068d78ff8c1f70fffc371",
+  "freeze_evidence_files": 47,
+  "changed_product_test_files": 9,
+  "late_inputs": 29,
+  "runtime": {
+    "local_model": "gpt-6.2-astra",
+    "local_effort": "high",
+    "effective_window": 828400,
+    "ceiling": 700000,
+    "peak_before_handback": 522693,
+    "thread": "01a1f914-394e-7043-82d2-e32e3d778d3d",
+    "compaction_observed": false,
+    "server_identity_independently_verified": false,
+    "final_peak_source": "launcher telemetry after normal exit",
+    "seconds_since_dispatch": 1366
+  },
+  "ci": {
+    "conclusion": "success",
+    "databaseId": 44740710595,
+    "event": "pull_request",
+    "headSha": "071489fbb8002f6e433c18f0195fb787ca8228c0",
+    "status": "completed",
+    "updatedAt": "2026-11-20T13:07:32Z",
+    "url": "https://github.com/SteveVitali/Enargeia/actions/runs/44740710595"
+  },
+  "pr_draft": true,
+  "independent_checks": {
+    "clean_make_lint": "pass",
+    "python": 761,
+    "pg_deselected": 10,
+    "node": 102,
+    "chromium": 7,
+    "skips": 0,
+    "browser": "156.0.8078.4 rev1248",
+    "node_version": "26.13.0",
+    "npm": "11.20.0",
+    "source_account_specific_comparisons": 21,
+    "all_early_rehashed": 109,
+    "reconstructed_inherited_views": 18,
+    "unchanged_source_config_test_objects": 30,
+    "retained_old_mounted_assertions_in_order": 81,
+    "actual_origin": "071489fbb8002f6e433c18f0195fb787ca8228c0 clean detached environment; original import in cleanup",
+    "comparisons": [
+      "detached current and copied form templates",
+      "inert exact predecessor/current/stricter public ID predicates",
+      "bounded transport presentation",
+      "current/old/misdirected shell destination",
+      "real Chromium sibling step-up and expired-scope 404",
+      "four password forms and real Django holder POST"
+    ],
+    "actual_third_party_manager_or_system_clipboard": false
+  },
+  "author_only": {
+    "full_python": 2419,
+    "postgres": 334,
+    "default_real_volume_teardown": "author observed both exact owned resources absent",
+    "definitive_snapshot": "8255b00e17a3296ebb55db666db3c3d6ce38db81",
+    "publication_delta": "two documentation paths only",
+    "earlier_dedicated_snapshot": "14655ccc78868d372c45813979d16ab61e0173e1",
+    "earlier_delta": "116 documentary paths and frontend/tests/shell.spec.ts",
+    "broader_checks": "23 envelope, 44 historical product, 25 independent, F032/F034, original dedicated AC6; qualifications in reconciliation.md"
+  },
+  "failures": [
+    "First sibling harness shadowed its read helper before product observation; sibling-v2 succeeded at the intended comparison.",
+    "First transport harness selected a CommonJS entry in an ESM bundle; controls-v2 selected the package module entry and verified the exact adverse comparisons.",
+    "First source observer mislabeled the logout substitution; original selector is browser bindings. Corrected observer confirmed 21 exact refusals.",
+    "Initial offline npm install omitted explicit ignore-scripts. Canonical reinstallation and lint, Node and mounted tests passed.",
+    "Some exploratory shell listings/globs and optional source searches returned no matches. Oversize display reads were paged or checked by scoped projection. No such output supplied a pass.",
+    "Expected predecessor/copied comparison failures and four product findings are retained separately."
+  ],
+  "original_sources_and_tests": "No edits by reviewer. All 81 original mounted assertion expressions conserved in order, all nine reviewed file digests verified after execution.",
+  "independence": "Findings and coverage frozen before late release. Coordinator phase helpers and inherited admission pins used for provenance. Supplied early governance text included unrelated older references; no prior corrective verdict, PR body, author controls/rationale, or commit subjects consulted before freeze.",
+  "cleanup": {
+    "utc": "2026-11-20T13:31:43Z",
+    "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "original_tracked_status": "",
+    "removed_worktree": "/private/tmp/enargeia-repair01d-r15-recheck-20261120T125014Z/diagnostics/reviewer/tree",
+    "removed_worktree_registered": false,
+    "reviewer_pg_resources_created": false,
+    "free_bytes": 18899488768,
+    "reviewer_retained_bytes_before_cleanup_record": 113931,
+    "processes": "fixture servers, browser and diagnostics exited",
+    "reviewer_final_directory_bytes": 120003,
+    "final_free_bytes": 18901446656
+  },
+  "remaining": [
+    "Root disposition and affected correction on the same draft PR for the frozen findings",
+    "Five original AC1\u20135 pairs UNVERIFIED; complete per-decision AC6 coverage partial, D-REPAIR01D-1 OPEN",
+    "F036/F037 disposition and final integration; both separate whole audits performed",
+    "Original human/source/staging/commercial and durable/composed producer gates"
+  ]
+}

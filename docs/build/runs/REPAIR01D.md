@@ -742,3 +742,73 @@ The final test suite retains all three original ASCII journeys and adds the 90-c
 A previous run of the seven-case browser suite printed passing tests and confirmed its exact container absent, but the outer wrapper exited 2 after an in-place edit disrupted its final accounting. That attempt supplies no overall pass. The credited complete rerun used a separately named read-only wrapper and a fresh 6 GiB tmpfs. The resource guard and wrapper both returned zero. Earlier read-only Git/Python diagnostics inherited a detached environment setting in the original working directory. They invoked no uv command there. The wrapper now unsets the setting in that directory and the original frozen engine import was verified.
 
 Validator history and hosted CI are verified against the final published SHA in the local handback and on the same draft PR. The tree validator's 18 requirement-index warnings and whitespace in five frozen coordinator archive paths are preserved. The complete before/after path comparisons identify both tested heads and the explicitly reused scope of each result. Both whole audits remain performed. The independent affected recheck and final integration belong to root.
+
+## 2026-11-20T14:18:18Z — Session recovery and password-field correction
+
+Baseline `071489fbb8002f6e433c18f0195fb787ca8228c0`. Final detached product/test snapshot `dff2834babdbc780af9e569fab266715c6c283f8`. Same draft PR 37. The startup verified 194 before-phase inputs, 37 source ranges, nine aliases and eight readback inputs. The later original-source reconstruction matched all 40 derived views and all nine aliases. The complete admitted before-phase texts were read before editing. Earlier truncated displays were paged. Both installed skills were read at e981ec57d487a2c41d416672483b5a4df15b1233.
+
+| Frozen R15 finding | Author result on the final tree |
+|---|---|
+| 1. Sibling step-up | Fixture-verified. The sibling already had the module open when the holder confirmed the password. Its registration read returned the genuine transport 403. Reloading the module restored the same permitted destination and a current registration without another credential POST. Actual reset/401 and sibling logout still completed sign-in and returned to the module. |
+| 2. CR/LF entry | **Partial.** Observable multiline paste, drop and insertion are refused on the enhanced native fields. Exact URL-encoded POSTs still complete signup, reset, sign-in and step-up. On the frozen direct-assignment test, 12 of 40 comparisons still lose characters across the four fields. The 28 neighbors retained their values. The UTF-8 text-insertion fixture separately observed space substitution with scripts disabled. See ADR-057 for the two representation choices requiring root disposition. |
+| 3. Registration 404 | Fixture-verified. A real expired grant returned the closed 404 absent Problem, cleared the previous observation and displayed inaccessible-or-absent. A malformed 404 had a generic verification message. A real fetch abort displayed connection loss. After restoration the same holder obtained a new current read. |
+| 4. Signup Show | Fixture-verified. Signup was masked on arrival. Tab, Space and Enter revealed and hid the same field, retained the value and focus, and left submission to the original form. The separate ASCII and supplementary holder journeys completed. |
+
+**Verification.** Clean detached `make lint` and `make test` passed on Python 3.13.18 with 2,425 Python tests including 334 PG, 102 Node and nine Chromium tests, zero skipped. The suite used the exact pinned PostGIS image and a measured 6 GiB tmpfs. Node 26.13.0, npm 11.20.0 and Chromium 156.0.8078.4 revision 1248 ran with locked offline dependencies. Mounted shell size was 91,343–91,351 compressed bytes. The distinct 320 CSS-pixel and doubled-text checks passed. The historical combined stress observation retains its earlier qualification. Separate real default teardown, observed live and after exit: confirmed absent after session: container 9cceaef0583ad49b4f751f40efac58d6a6694d3e31f2dc26218856c319d95e8a; confirmed absent after session: volume d4835cbd73c325d1135458f9ead3d2d73cbc7d60976a89e907ce597337883131.
+
+**Adverse evidence.** The predecessor failed 16 of the 21 detailed browser comparisons. The intact build passed all 21. Twelve independent presentation-only substitutions separately changed the module destination, absent-message decision, malformed-404 decision, native input/paste/drop handling, noncancelable input handling, reveal visibility, help text, live notice, validity, or reveal toggle. Each produced its intended failure with intact neighboring checks. Each run checked physical Python import roots, the JavaScript source path and the hash of each served JS/CSS file. Source files were rehashed after the copies. The frozen direct-assignment experiment has its own exit 1 and remains a product gap. Already-correct behavior supplies positive or characterization evidence. The original 15–128 character policy, local password check and public acknowledgement decisions are still in FUND03.
+
+**Source and integration.** Ran the 21 account and 23 envelope documentary controls, 44 historical projection substitutions with 46 intact runs, the separate independent 25 substitutions and the 33 planning controls. The three-era comparison checked 1,434 HTTP associations, original stage and owner metadata, 84 descriptors, 70 resources, 772 memberships, 478 operations and 28 manual duties per era. Conservation checked 1,355 current pinned paths and 842 historical entries. Both F032 child programs and their exact results, setup delay, timed kill/reap, F034's depth-128 five-second test, and the B35 command/DSN negatives passed. The standalone replacement integration passed against the genuine account and registration owners. The original inert acknowledgement predicates and native renderer were compared without attempting any withheld transaction.
+
+**Baseline evidence.** The preceding author's 77 hash receipts and 56 outcomes matched. Use the prior full-suite exit 0 from the immutable wrapper on 8255b00e17a3296ebb55db666db3c3d6ce38db81 for baseline only. A complete Git comparison to 071489fbb8002f6e433c18f0195fb787ca8228c0 differs only at docs/build/runs/REPAIR01D.md and docs/build/pr/REPAIR01D.md. The earlier outer-wrapper status 2 supplies no passing evidence. The separate original default teardown on 14655ccc78868d372c45813979d16ab61e0173e1 has identical harness, Makefile, Python configuration/lock and owner inputs to 071489fbb8002f6e433c18f0195fb787ca8228c0. New final runs and their exits are separate. For the two ordinary AC6 physical-close witnesses on the first correction snapshot 1e7010e99e363bf4ba37d003b27798964bd3f3e7, the full tracked tree to dff2834babdbc780af9e569fab266715c6c283f8 differs only in account.ts, password_entry_help.html and shell.spec.ts. Those witnesses execute their own byte-identical scripts and use frontend/src/client.ts, wire.generated.ts, the same frontend manifests/lock, installed dependencies and Node. They leave original AC6 per-decision coverage partial.
+
+**Author review.** Pass 1 covered diff hygiene, secret-free output, the unchanged locks/generated wire, Ruff, format, mypy, TypeScript, ESLint, the full suite and the applicable general checklist. Pass 2 followed the native controls through the fixed form adapters, owner password and session handling, registration retirement and shell bootstrap against the original sources. The first browser run exposed a test that looked for signup's reveal button on sign-in. The corrected run passed. The design pass removed an attempted confirmation control because it could not recover missing characters and added friction for ordinary password managers. A refused cancelable edit now preserves the earlier field value and makes the field invalid. All changed product and test files and all eight final readback inputs were reread. The earlier and final detached suites and their resources have distinct receipts.
+
+**Flag for root.** The sibling-logout test's navigation locator now follows the explicit module reload before the original sign-in assertions. All 103 assertion expressions from the immediate predecessor and all 81 from the preceding blind-audit head survive in order among the final 128. ADR-057 enumerates the navigation adjustment. No existing expected value, fixture digest or authentication rule changed.
+
+| 115d gap | Achieved layer and remaining obligation |
+|---|---|
+| AC1 / R6-01 | Intact pending-owner and recheck-after-hash fixture tests passed. Original protected pre-fix/removal pair UNVERIFIED. |
+| AC2 / R6-02 | Intact redemption and historical time-boundary fixture tests passed. Original protected pair UNVERIFIED. |
+| AC3 / R6-05 | Intact replacement, atomicity, replay and registration integration passed. Original protected pair UNVERIFIED. |
+| AC4 / R6-06 | Corrected-tree proof/refusal and inert public representation tests passed. Original protected pair UNVERIFIED. |
+| AC5 / R6-03 | Guard ordering, closed HTTP response and stream withholding passed. Original protected pair UNVERIFIED. |
+| AC6 / R6-04 | Ordinary lifetime and copied physical-close evidence plus current Node, mounted peer and status tests. Per-decision proof remains partial. |
+| AC7 / universal gate | Genuine reset, restricted replacement, reauthentication, renewed reads and direct/browser equality passed at fixture layer. Finding 2 remains partial. Fresh affected recheck, F036/F037 disposition and final integration belong to root. Both whole audits were performed. |
+
+| Parent deliverable and acceptance | Correction disposition |
+|---|---|
+| 115 D1, 115a D1 / AC1 | Existing bootstrap and six-module read surface verified. The new static asset is a first-party build output. |
+| 115a D2 / AC1–2 | Seven original operations use the fixed owner and closed form shapes. Native CR/LF representation remains outstanding under finding 2. D-FUND03-1/-2/-3 retain their original layers. |
+| 115a D3 / AC1–3 | Source joins, maturity distinctions, original authorization denials, filtering and current grants verified at fixture level. |
+| 115a D4 / AC1–3 | Shared read client, status classification, resets, reentry and retry lifetimes exercised. OPS01/FUND06/OPS02 and PROOF04 own composed proof under D-ADMIN01A1-1. |
+| 115 D2, 115a D5 / AC4 | Keyboard, accessible labels, focus, target size, axe and distinct layouts exercised. A2 owns common inspection. H105/G103 retain actual human and representative-device evidence under D-ADMIN01A1-2. |
+| 115a D6, 115/115a AC5 | Full locked tooling and default container/volume teardown verified. Parent readiness stays held. |
+| 115 AC1–4, 115a AC1–4 | Current product/fixture evidence above. Required staging, independent people, source and commercial evidence retain their original gates. |
+
+| Requirement contribution | Current scope |
+|---|---|
+| REQ-P2-EPI-0001, REQ-P2-ADMIN-0002 | Three-era registry, maturity and fixed denominator. |
+| REQ-P2-EPI-0005, REQ-P2-ELE-0007, REQ-P2-ONT-0008 | Current inspection, unavailable owners and failure/recovery through the shared reader. |
+| REQ-P2-ADMIN-0001, REQ-P2-ADMIN-0004, REQ-P2-ADMIN-0021 | Existing Django authority and shared module routes, controlled browser interaction and parity. |
+| REQ-UX-0500, REQ-UX-0501, REQ-P2-ADMIN-0020 | A1 contributes accessible recovery, keyboard/reflow, bounded shell and mounted tests to A2's ownership. |
+| REQ-SEC-0001, REQ-SEC-0002 | FUND03 retains both. Fixed guarded POSTs and current-authorized reads exercised. |
+
+| Current manifest rule | This run |
+|---|---|
+| Clock | UTC clock for new records. |
+| CI | Exact pushed branch, PR and Actions SHA required for the external stack receipt. |
+| Status | Engineered and fixture results identified separately from outstanding proof. |
+| Gates | Root retains existing decisions, findings and return pass. |
+| Production | Isolated local synthetic tests only. |
+| Tests | Existing assertions, original sources, pins, and the failing native oracle preserved. |
+| Harness | Requested and locally reported gpt-6.2-astra/high. Effective window 828,400, ceiling 700,000. Server identity independently unverified. |
+| History | Batched append-only records on the existing ticket PR. |
+| Deferrals | Read full ledger. D-REPAIR01D-1 remains open. Finding 2 stays active in this ticket. |
+| Reporting | Test failures, superseded attempts and the native representation counterexample retained. |
+| Read boundary | B24 and the held-content prohibition observed. |
+| Context | Fresh noncompacted author, no nested reviewer. |
+| Full tail | CAP/GATE/REC/DOC, human and actual-source obligations retain their routes. |
+| Extension | No new ticket or ownership change. |
+
+All nine cross-cutting invariants retain the preceding per-invariant dispositions. (1) Source identity, type and provenance checked. (2) Sole writers and replay guards retained. (3) Observation, action and effect remain distinct. (4) Shared HTTP and usable workbench inspected, with the specific browser gap open. (5) No synthetic quality or economic generalization. (6) Full I2/J1/I4, manual and capstone duties retain their owners. (7) No new source, human or runtime authority. (8) Original evidence layers preserved. (9) Original contracts, selectors and oracles checked, with the same frozen failed comparison. B22/F018/AM-04 and FUND02, DATA00J0/DATA00F0, FUND04, SEM00F and DATA00F1 ownership continue.

@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-20T13:29:17Z",
+  "head": "071489fbb8002f6e433c18f0195fb787ca8228c0",
+  "initial_forecast": 569187,
+  "measurement": "measured completed retained prefix + complete named late inputs + unchanged remaining work + 8pct margin on remaining inputs/work; completed prefix is measured, not forecast",
+  "observed_context_at": "2026-11-20T13:29:10Z",
+  "observed_active_peak": 471815,
+  "actual_late": 69127,
+  "remaining_work": 30000,
+  "margin8": 7931,
+  "total": 578873,
+  "ceiling": 700000,
+  "approved": true,
+  "freeze_sha256": "5a925fc9c5bfac7f5a76a12fbed3d83f8c56916b268392ac9455247b02bc6feb",
+  "supplement_in_observed_prefix": false
+}
