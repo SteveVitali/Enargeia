@@ -53,3 +53,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-045](ADR-045-registration-delivery-to-multiple-observers.md) | Deliver registration results to each current observer | REPAIR01D | Proposed, pending independent review |
 | [ADR-046](ADR-046-poll-request-ownership-and-refusal-body-synchronization.md) | Bind workbench polling to the originating reads | REPAIR01D | Proposed, pending independent review |
 | [ADR-047](ADR-047-shared-visibility-refresh-and-compound-read-failures.md) | Share visible refreshes and preserve the originating read failure | REPAIR01D | Proposed, pending independent review |
+| [ADR-048](ADR-048-retry-deadlines-and-poll-value-ownership.md) | Preserve HTTP retry deadlines through same-epoch reads | REPAIR01D | Proposed, pending independent review |

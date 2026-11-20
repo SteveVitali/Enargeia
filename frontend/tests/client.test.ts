@@ -2857,3 +2857,203 @@ test("visibility keeps the Retry-After owned by a compound registration failure"
     client.dispose();
   }
 });
+
+const capacityProblem = { ...dependencyProblem, status: 429, code: "capacity" };
+
+function requestLimited() {
+  return Response.json(capacityProblem, {
+    status: 429,
+    headers: {
+      "Content-Type": "application/problem+json",
+      "Retry-After": "19",
+    },
+  });
+}
+
+for (const change of [
+  "same epoch",
+  "new epoch",
+  "new session",
+  "first epoch",
+] as const) {
+  test(`registration Retry-After across a capability read: ${change}`, async (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 100 });
+    const doc = pollDocument(),
+      calls: number[] = [],
+      observed: string[] = [];
+    let epoch = "original";
+    const client = new WorkbenchClient(
+      "scope",
+      "csrf",
+      async (path) => {
+        if (path !== "/workbench/registration")
+          return json({ ...wire, policy_epoch: epoch });
+        calls.push(Date.now());
+        return calls.length === 1 ? requestLimited() : pollPage(epoch);
+      },
+      pollBinding,
+    );
+    if (change !== "first epoch") await client.capabilities();
+    const failures: ReturnType<typeof failureDetails>[] = [];
+    const stop = poll(
+      { source: (req) => client.registration(req), project: summary },
+      (value) => observed.push(value.state),
+      (error) => failures.push(failureDetails(error)),
+      doc,
+    );
+    try {
+      await turn();
+      assert.deepEqual(failures, [
+        { status: 429, retryAfter: 19000, problem: capacityProblem },
+      ]);
+      if (change === "new epoch") epoch = "replacement";
+      if (change === "new session")
+        client.reset("renewed", "new-token", pollBinding);
+      assert.equal((await client.capabilities()).policy_epoch, epoch);
+      doc.dispatchEvent(new Event("visibilitychange"));
+      await turn();
+      if (change === "same epoch" || change === "first epoch") {
+        t.mock.timers.tick(18999);
+        await turn();
+        assert.deepEqual(
+          calls,
+          [100],
+          "registration must wait for its server deadline",
+        );
+        t.mock.timers.tick(1);
+        await turn();
+        assert.deepEqual(calls, [100, 19100]);
+      } else {
+        assert.deepEqual(
+          calls,
+          [100, 100],
+          "a replacement can refresh immediately",
+        );
+      }
+      assert.deepEqual(observed, [epoch]);
+    } finally {
+      stop();
+      client.dispose();
+    }
+  });
+}
+
+for (const status of [200, 429]) {
+  test(`capability HTTP ${status} retains its wait across registration failure and refresh`, async (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 100 });
+    const doc = pollDocument(),
+      calls: number[] = [],
+      observed: number[] = [];
+    let offline = false;
+    const client = new WorkbenchClient(
+      "scope",
+      "csrf",
+      async (path) => {
+        if (path === "/workbench/registration") {
+          if (offline) throw new TypeError("offline");
+          return pollPage(wire.policy_epoch);
+        }
+        calls.push(Date.now());
+        if (calls.length === 1 && status === 429) return requestLimited();
+        return Response.json(wire, { headers: { "Retry-After": "19" } });
+      },
+      pollBinding,
+    );
+    await client.registration();
+    const stop = poll(
+      async (req) => {
+        // Both reads contribute, but only the capability GET sets a wait.
+        await client.registration(req);
+        const page = await client.capabilities({}, req);
+        return {
+          state: page.policy_epoch,
+          terminal: false,
+          retryAfter: client.observation("arch_c01_4")!.retryAfter,
+        };
+      },
+      (value) => observed.push(value.retryAfter),
+      (e) => {
+        assert.deepEqual(failureDetails(e), {
+          status: 429,
+          retryAfter: 19000,
+          problem: capacityProblem,
+        });
+        observed.push(19000);
+      },
+      doc,
+    );
+    try {
+      await turn();
+      assert.deepEqual(observed, [19000]);
+      offline = true;
+      await assert.rejects(client.registration(), TypeError);
+      offline = false;
+      doc.dispatchEvent(new Event("visibilitychange"));
+      await turn();
+      assert.deepEqual(calls, [100], "a failed peer cannot release this wait");
+      assert.equal(
+        (await client.registration(true)).policy_epoch,
+        wire.policy_epoch,
+      );
+      doc.dispatchEvent(new Event("visibilitychange"));
+      t.mock.timers.tick(18999);
+      await turn();
+      assert.deepEqual(
+        calls,
+        [100],
+        "an explicit registration refresh only replaces registration",
+      );
+      t.mock.timers.tick(1);
+      await turn();
+      assert.deepEqual(calls, [100, 19100]);
+      assert.deepEqual(observed, [19000, 19000]);
+    } finally {
+      stop();
+      client.dispose();
+    }
+  });
+}
+
+test("subscribers can consume fresh class projections of one shared page", async () => {
+  class Display {
+    readonly #labels = ["ready"];
+    readonly state: string;
+    readonly terminal = true;
+    readonly retryAfter = 0;
+    constructor(page: { policy_epoch: string }) {
+      this.state = page.policy_epoch;
+    }
+    takeLabel() {
+      return this.#labels.pop();
+    }
+  }
+  let calls = 0;
+  const client = new WorkbenchClient(
+    "scope",
+    "csrf",
+    async () => {
+      calls++;
+      return pollPage("current");
+    },
+    pollBinding,
+  );
+  const doc = pollDocument(),
+    labels: (string | undefined)[] = [];
+  const source = (req: PollRequest) => client.registration(req);
+  const stops = [0, 1].map(() =>
+    poll(
+      { source, project: (page) => new Display(page) },
+      (value: Display) => labels.push(value.takeLabel()),
+      (failure) => assert.fail(String(failure)),
+      doc,
+    ),
+  );
+  try {
+    await turn();
+    assert.deepEqual(labels, ["ready", "ready"]);
+    assert.equal(calls, 1);
+  } finally {
+    stops.forEach((stop) => stop());
+    client.dispose();
+  }
+});

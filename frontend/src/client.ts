@@ -38,6 +38,7 @@ type ReadDelivery = {
   backoffScope: () => number;
   version: number;
   observers: number;
+  retryAfter?: number;
   retiredVersion?: number;
   failure?: { reason: unknown; snapshot: unknown };
   superseded?: boolean;
@@ -382,6 +383,8 @@ export interface ReadObservation {
   status: number;
   retryAfter: number;
 }
+type ReadOperation = "registration" | "arch_c01_4";
+
 export class WorkbenchClient {
   private readonly cache = new QueryClient({
     defaultOptions: {
@@ -396,13 +399,14 @@ export class WorkbenchClient {
     },
   });
   private readonly observations = new Map<string, Readonly<ReadObservation>>();
-  observation(
-    operation: "registration" | "arch_c01_4",
-  ): Readonly<ReadObservation> | undefined {
+  observation(operation: ReadOperation): Readonly<ReadObservation> | undefined {
     return this.observations.get(operation);
   }
   private version = 0;
-  private backoffVersion = 0;
+  private readonly backoffVersions = { registration: 0, arch_c01_4: 0 };
+  // Invalidating displayed data cannot by itself revoke a server's retry
+  // instruction. Remember the last validated epoch only for scheduling.
+  private backoffEpoch?: string;
   private stopped = false;
   private session = 0;
   private readonly authorityEvents = new EventTarget();
@@ -422,6 +426,8 @@ export class WorkbenchClient {
   private policyEpoch?: string;
   private readonly registrations = new ReadPool<Registration>();
   private readonly pages = new ReadPool<Immutable<Wire_arch_c01_4>>();
+  /** Injected transports should reject with native fetch Errors for stable
+   * shared diagnostics. Treat other shared rejection values as read-only. */
   constructor(
     scope: string,
     csrf: string,
@@ -447,6 +453,7 @@ export class WorkbenchClient {
   ): void {
     this.binding = binding && { ...binding };
     this.policyEpoch = undefined;
+    this.replaceBackoffEpoch(undefined);
     this.scope = scope;
     this.token = csrf;
     this.stopped = !scope || !csrf;
@@ -467,13 +474,16 @@ export class WorkbenchClient {
       if (read !== keep) read.abort();
     }
   }
-  private retireReads(keep?: AbortController, visible?: Refresh): number {
+  private replaceBackoffEpoch(epoch: string | undefined): void {
+    this.backoffEpoch = epoch;
+    this.backoffVersions.registration++;
+    this.backoffVersions.arch_c01_4++;
+  }
+
+  private retireReads(keep?: AbortController): number {
     const cache = this.cache.getQueryCache();
     const obsolete = cache.getAll();
     const version = ++this.version;
-    // Siblings may have different server deadlines on this same document.
-    // A visible read alone cannot release another observer from its backoff.
-    if (!visible) this.backoffVersion++;
     this.registrations.clear();
     this.pages.clear();
     this.observations.clear();
@@ -506,11 +516,11 @@ export class WorkbenchClient {
     } else this.reset("", "");
   }
 
-  private delivery(): ReadDelivery {
+  private delivery(operation: ReadOperation): ReadDelivery {
     const session = this.session;
     const delivery: ReadDelivery = {
       client: this,
-      backoffScope: () => this.backoffVersion,
+      backoffScope: () => this.backoffVersions[operation],
       version: this.version,
       observers: 0,
       owner: () =>
@@ -566,7 +576,7 @@ export class WorkbenchClient {
   registration(refresh: boolean | PollRequest = false): Promise<Registration> {
     const request = typeof refresh === "boolean" ? undefined : refresh;
     const fresh = typeof refresh === "boolean" ? refresh : refresh.fresh;
-    const delivery = this.delivery();
+    const delivery = this.delivery("registration");
     if (request && invocations.get(request)?.lifetime.signal.aborted !== false)
       return Promise.reject(superseded());
     if (this.stopped) {
@@ -588,6 +598,7 @@ export class WorkbenchClient {
       this.invalidateRegistration();
       return Promise.reject(reason);
     }
+    if (refresh === true) this.backoffVersions.registration++;
     return this.share(
       this.registrations,
       "/workbench/registration",
@@ -602,7 +613,7 @@ export class WorkbenchClient {
     params: { limit?: number; cursor?: string; filter_ref?: string } = {},
     request?: PollRequest,
   ): Promise<Immutable<Wire_arch_c01_4>> {
-    const delivery = this.delivery();
+    const delivery = this.delivery("arch_c01_4");
     if (request && invocations.get(request)?.lifetime.signal.aborted !== false)
       return Promise.reject(superseded());
     const query = new URLSearchParams();
@@ -657,7 +668,7 @@ export class WorkbenchClient {
     // second resource contributing to this projection shares the new generation.
     if (fresh && !invocation?.refreshed?.has(this)) {
       invocation?.refreshed?.add(this);
-      delivery.version = this.retireReads(undefined, invocation?.refreshed);
+      delivery.version = this.retireReads();
       if (delivery.version !== this.version) {
         this.bind(request, delivery);
         return Promise.reject(superseded());
@@ -881,6 +892,9 @@ export class WorkbenchClient {
     if (result.body.policy_epoch !== this.policyEpoch) {
       const previous = this.policyEpoch;
       this.policyEpoch = result.body.policy_epoch;
+      if (this.backoffEpoch === undefined) this.backoffEpoch = this.policyEpoch;
+      else if (this.backoffEpoch !== this.policyEpoch)
+        this.replaceBackoffEpoch(this.policyEpoch);
       delivery.version = this.retireReads(lifetime);
       if (
         previous !== undefined &&
@@ -895,6 +909,7 @@ export class WorkbenchClient {
       registration ? "registration" : "arch_c01_4",
       Object.freeze(result.info),
     );
+    delivery.retryAfter = result.info.retryAfter;
     freezePage(result.body);
     return result.body;
   }
@@ -916,8 +931,10 @@ export function pollDelay(
   );
 }
 
-// Client-backed callbacks pass their request to each read they project. Independent
-// producers opt into poll-generation ownership and continue receiving a boolean.
+/** Pass the request to each contributing client read. Standalone producers
+ * receive a freshness flag. The producer owns T, including class instances.
+ * Return fresh mutable state for each observer, or share a read-only value.
+ * observe receives that value directly after poll takes its scheduling snapshot. */
 export function poll<T extends Observation, Page extends object = object>(
   read:
     | ((request: PollRequest) => Promise<T>)
@@ -939,7 +956,7 @@ export function poll<T extends Observation, Page extends object = object>(
     serverDeadline = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let presenting = false;
-  let deadlineOwners: (() => boolean)[] = [];
+  let deadlineOwners: { current: () => boolean; until: number }[] = [];
   let visibleDuringDelivery: Refresh | undefined;
   const standalone = typeof read !== "function" && "standalone" in read;
 
@@ -997,19 +1014,32 @@ export function poll<T extends Observation, Page extends object = object>(
     return state;
   }
 
+  function currentDeadline() {
+    let survivingDeadline = 0;
+    let allCurrent = true;
+    for (const owner of deadlineOwners) {
+      if (owner.current())
+        survivingDeadline = Math.max(survivingDeadline, owner.until);
+      else allCurrent = false;
+    }
+    // A composite projection can be replaced while a contributing HTTP
+    // response still requires this poll to wait before requesting it again.
+    return allCurrent ? serverDeadline : survivingDeadline;
+  }
+
   function visibilityChanged(batch: Refresh) {
     if (!active) return;
     if (presenting) {
       if (!visibility.hidden) visibleDuringDelivery = batch;
       return;
     }
-    if (!deadlineOwners.every((current) => current())) serverDeadline = 0;
-    if (visibility.hidden) schedule(Math.max(lastRead + 30000, serverDeadline));
-    else if (now() >= serverDeadline) refresh(batch);
+    const deadline = currentDeadline();
+    if (visibility.hidden) schedule(Math.max(lastRead + 30000, deadline));
+    else if (now() >= deadline) refresh(batch);
     else {
       // The eventual timer read must retain the fresh-visibility intent.
-      freshAtDeadline = batch.at(serverDeadline);
-      schedule(serverDeadline);
+      freshAtDeadline = batch.at(deadline);
+      schedule(deadline);
     }
   }
 
@@ -1039,10 +1069,15 @@ export function poll<T extends Observation, Page extends object = object>(
       serverDeadline = lastRead + after;
       deadlineOwners =
         after > 0
-          ? [...run.owners].map(({ backoffScope }) => {
-              const scope = backoffScope();
-              return () => backoffScope() === scope;
-            })
+          ? (reporting ? [reporting] : [...run.owners]).map(
+              ({ backoffScope, retryAfter }) => {
+                const scope = backoffScope();
+                return {
+                  current: () => backoffScope() === scope,
+                  until: lastRead + Math.min(after, retryAfter ?? 0),
+                };
+              },
+            )
           : [];
       presenting = true;
       visibleDuringDelivery = undefined;
@@ -1060,8 +1095,6 @@ export function poll<T extends Observation, Page extends object = object>(
             stop();
           else {
             if (state === "replaced") {
-              if (!deadlineOwners.every((current) => current()))
-                serverDeadline = 0;
               previous = "";
               since = lastRead;
             }
@@ -1070,7 +1103,7 @@ export function poll<T extends Observation, Page extends object = object>(
             else
               schedule(
                 Math.max(
-                  serverDeadline,
+                  currentDeadline(),
                   lastRead + pollDelay(visibility.hidden, lastRead - since, 0),
                 ),
               );

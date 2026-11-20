@@ -1,0 +1,39 @@
+{
+  "base": {
+    "exit": 1,
+    "module": "/private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/diagnostics/env/pinned-visibility-base/client.ts",
+    "sha256": "db63cd756e4217c5ec008b65b92e2542c1f2929b5c4ed0572e78f4c0896ed553",
+    "command": [
+      "node",
+      "--test",
+      "--test-name-pattern=visible subscribers share the same read with early subscriber terminal=false",
+      "/private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/lifecycle-probe.mjs"
+    ]
+  },
+  "removal": {
+    "exit": 1,
+    "module": "/private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/diagnostics/env/pinned-visibility-removal/client.ts",
+    "sha256": "f145d7465759667a9a7a54e042392a59ffc312bcaff7c9a5883080678f10cf54",
+    "command": [
+      "node",
+      "--test",
+      "--test-name-pattern=visible subscribers share the same read with early subscriber terminal=false",
+      "/private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/lifecycle-probe.mjs"
+    ]
+  },
+  "intact": {
+    "exit": 0,
+    "module": "/private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/diagnostics/env/worktree/frontend/src/client.ts",
+    "sha256": "fc8679b3b119909ddda65f32d8241abeaf5a3ed89f816b82c8df358eb89fae46",
+    "command": [
+      "node",
+      "--test",
+      "--test-name-pattern=visible subscribers share the same read with early subscriber terminal=false",
+      "/private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/lifecycle-probe.mjs"
+    ]
+  },
+  "single_decision": {
+    "replaced": "if (fresh && !invocation?.refreshed?.has(this)) {",
+    "with": "if (fresh) {"
+  }
+}

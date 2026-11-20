@@ -74,3 +74,11 @@ A poll now delivers the server’s current typed refusal even after a successful
 Clean detached lint, 66 Node tests, four Chromium journeys, the supplemental settled-refusal journey, all 30 predecessor observer probes and 192 synthetic combinations passed. The renewed mounted/direct registration bodies matched. Pagehide closed the pending loopback response. The run ledger identifies the earlier local Python/PG, default teardown and source proofs carried forward after input equality, and records the exact failure comparisons.
 
 AC6/R6-04 gains fixture evidence. AC7 retains its engineered contribution and D-ADMIN01A1-1. F037 and D-REPAIR01D-1 remain open. The original B51 demonstrations are UNVERIFIED. The draft awaits the fresh affected recheck, full-ticket review, both broader audits, F036 and final integration. CODEORG01 remains held.
+
+## Retry deadlines across peer reads · 2026-11-20T04:20:45Z
+
+Registration and capability polls now retain a 19-second Retry-After across an unrelated read in the same session and epoch. The second physical GET occurred exactly at the deadline. A changed epoch or replacement session permitted immediate refresh. The mounted suite also witnessed the resumed epoch clearing the prior search and two visibility events producing zero registration GETs after a settled 503.
+
+Local clean lint, 73 Node tests, four Chromium journeys, 30 earlier public-client cases and 192 scheduling combinations passed. The nine individual frontend control changes each failed at the intended comparison. The frozen R6 scripts retain three observable differences from their proposed guarantees. ADR-048 documents producer-owned projections, settled GET lifetime and the supported fetch rejection contract. Original source, Python/PG and default teardown proofs carry forward by exact input equality. [Scoped evidence and outstanding duties](../runs/REPAIR01D.md)
+
+Full-ticket quality remains held under F037 and D-REPAIR01D-1. B51 authentication demonstrations remain UNVERIFIED. A fresh affected recheck, full-ticket review, whole-repair and blind whole-A1 audits, F036 disposition and final integration remain pending.

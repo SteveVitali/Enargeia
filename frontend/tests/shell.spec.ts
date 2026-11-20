@@ -398,11 +398,13 @@ for (const journey of [
         try {
           await pollNow();
           await firstStarted;
+          await search.fill("selection before visibility refresh");
           await pollNow();
           await expect.poll(() => requests).toBeGreaterThanOrEqual(2);
           await expect(holder.getByRole("status")).toHaveText(
             "Current registration checked.",
           );
+          await expect(search).toHaveValue("");
         } finally {
           release();
           await holder.unroute(route);
@@ -617,6 +619,25 @@ for (const journey of [
         expect(refusalRequests).toBe(1);
         expect(refusalMessage).toBe("Current control unavailable · OPS01");
         expect((await fixture.command("peer_closed")).closed).toBe(false);
+        registrations.length = 0;
+        holder.on("request", countRegistration);
+        try {
+          await refresh();
+          await refresh();
+          // Let the browser complete a real subsequent request before counting.
+          expect(
+            await holder.evaluate(async () => {
+              const response = await fetch("/workbench/assets/workbench.css", {
+                cache: "no-store",
+              });
+              return response.ok && (await response.text()).length > 0;
+            }),
+          ).toBe(true);
+          await expect(holder.getByRole("status")).toHaveText(refusalMessage);
+          expect(registrations).toHaveLength(0);
+        } finally {
+          holder.off("request", countRegistration);
+        }
         await fixture.command("enable", { mailbox, password: chosen });
         await holder.reload();
         await expect(holder.getByRole("status")).toHaveText(

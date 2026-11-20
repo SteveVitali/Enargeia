@@ -1,0 +1,29 @@
+Product module file:///private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/diagnostics/env/pinned-visibility-removal/client.ts
+✖ visible subscribers share the same read with early subscriber terminal=false (52.512125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 194.710417
+
+✖ failing tests:
+
+test at ../../../lifecycle-probe.mjs:21:3
+✖ visible subscribers share the same read with early subscriber terminal=false (52.512125ms)
+  AssertionError [ERR_ASSERTION]: initial shared GET plus one GET for the visible transition
+  
+  3 !== 2
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/lifecycle-probe.mjs:36:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

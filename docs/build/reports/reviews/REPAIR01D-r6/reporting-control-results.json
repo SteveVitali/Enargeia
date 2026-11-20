@@ -1,0 +1,39 @@
+{
+  "base": {
+    "exit": 1,
+    "module": "/private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/diagnostics/env/pinned-reporting-base/client.ts",
+    "sha256": "db63cd756e4217c5ec008b65b92e2542c1f2929b5c4ed0572e78f4c0896ed553",
+    "command": [
+      "node",
+      "--test",
+      "--test-name-pattern=compound serial registration failure retains the 429 directive",
+      "/private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/lifecycle-probe.mjs"
+    ]
+  },
+  "removal": {
+    "exit": 1,
+    "module": "/private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/diagnostics/env/pinned-reporting-removal/client.ts",
+    "sha256": "a6fdcc874d729232d15028538cadf1991498036de2bff74181e3fb9767dc468f",
+    "command": [
+      "node",
+      "--test",
+      "--test-name-pattern=compound serial registration failure retains the 429 directive",
+      "/private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/lifecycle-probe.mjs"
+    ]
+  },
+  "intact": {
+    "exit": 0,
+    "module": "/private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/diagnostics/env/worktree/frontend/src/client.ts",
+    "sha256": "fc8679b3b119909ddda65f32d8241abeaf5a3ed89f816b82c8df358eb89fae46",
+    "command": [
+      "node",
+      "--test",
+      "--test-name-pattern=compound serial registration failure retains the 429 directive",
+      "/private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/lifecycle-probe.mjs"
+    ]
+  },
+  "single_decision": {
+    "replaced": "failed(error, 409, origin);",
+    "with": "failed(error, 409);"
+  }
+}

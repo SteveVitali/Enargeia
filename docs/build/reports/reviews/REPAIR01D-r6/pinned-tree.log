@@ -1,0 +1,20 @@
+{
+  "head": "7f826f47ce23c4b9a084702bfe2928aadf963846",
+  "base": "6f093e68cf23d5aff16fa8e5dc01bf212a4a1c58",
+  "tree": "528f55a72a25ff4966ed9ff14b8644d6d309f5df",
+  "base_tree": "45c85978020d0b5f72a448f25aa6f53482cfe6e8",
+  "patch_sha256": "d50ba78469f56be2c1e20f262daa3d8c5b37ccd3f039d85fc79ca11ecc0989d5",
+  "file_sha256": {
+    "frontend/src/client.ts": "fc8679b3b119909ddda65f32d8241abeaf5a3ed89f816b82c8df358eb89fae46",
+    "frontend/tests/client.test.ts": "e35d4287dd317ec12b0322a2af7240bb7b510b753ed83c1eb140934f4df3e582"
+  },
+  "detached": "/private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/diagnostics/env/worktree",
+  "clean_status": true,
+  "linked_repository_inputs_verified": 41,
+  "dist_sha256": "829cad8ae738ba4a909e29a82f250b198b6200b74a37172624c8179fecd3251a",
+  "node": "v26.13.0",
+  "npm": "11.20.0",
+  "python": "Python 3.13.18",
+  "playwright": "Version 1.64.1",
+  "chromium": "Google Chrome for Testing 156.0.8078.4"
+}

@@ -1,0 +1,78 @@
+{
+  "date": "2026-11-20T04:02:12Z",
+  "role": "fresh independent affected frontend recheck",
+  "status": "RETURN_FOR_SAME_TICKET_REPAIR",
+  "base": "6f093e68cf23d5aff16fa8e5dc01bf212a4a1c58",
+  "head": "7f826f47ce23c4b9a084702bfe2928aadf963846",
+  "tree": "528f55a72a25ff4966ed9ff14b8644d6d309f5df",
+  "pr": 37,
+  "draft": true,
+  "verdict": "return for same-ticket repair: two major and two minor residual findings",
+  "major": [
+    "same-session Retry-After cleared by unrelated read",
+    "memoized generic observation mutable between subscribers and affects scheduling"
+  ],
+  "minor": [
+    "terminal subscriber releases the shared GET before delayed peer binds",
+    "cloneable plain-object transport rejection shared by reference across direct readers"
+  ],
+  "freeze_sha256": "0bcdfe448661c7572c0ce9b620955bb6c831a43eb39395ff9ae3b774fe4c5eb1",
+  "findings_sha256": "6261c41ebb81a5bd0e87777bccf8702276555ad671b2257aa49438758d39fa41",
+  "coverage_sha256": "00d7193837d7c9dd3d42b1d717bfef744a756468638c0cd7c93ea2eb5ea2b919",
+  "reconciliation_sha256": "ed4d46053ceeee674809d4489f05ec1febea4506c80a737dbcbb2c1d0676cdf5",
+  "file_sha256": {
+    "frontend/src/client.ts": "fc8679b3b119909ddda65f32d8241abeaf5a3ed89f816b82c8df358eb89fae46",
+    "frontend/tests/client.test.ts": "e35d4287dd317ec12b0322a2af7240bb7b510b753ed83c1eb140934f4df3e582"
+  },
+  "freeze_time": "2026-11-20T04:00:21Z",
+  "late_release": "2026-11-20T04:00:30Z",
+  "late_files_verified": 58,
+  "independent_evidence_verified": 37,
+  "checks": {
+    "locked_offline_python": "3.13.18",
+    "node": "v26.13.0",
+    "npm": "11.20.0",
+    "chromium": "Google Chrome for Testing 156.0.8078.4",
+    "playwright": "Version 1.64.1",
+    "node_test": "66 passed, 0 skipped",
+    "original_chromium": "4 passed, 0 retries/skips",
+    "supplemental_chromium": "1 passed, 0 retries/skips",
+    "wire_tsc_eslint": "pass",
+    "probes": "7 passed, 5 assertion failures across 12",
+    "two_independent_controls": "predecessor failed, removal failed, intact passed for both",
+    "bundle_sha256": "829cad8ae738ba4a909e29a82f250b198b6200b74a37172624c8179fecd3251a",
+    "ci": "44670015466",
+    "commands": "coverage.md",
+    "evidence": "freeze.json"
+  },
+  "runtime": {
+    "harness": "codex exec headless CLI",
+    "local_model": "gpt-6.2-astra",
+    "effort": "high",
+    "configured_window": 872000,
+    "effective_window": 828400,
+    "stop_limit": 700000,
+    "revised_admission": 384210,
+    "peak_observed_before_handback": 244385,
+    "telemetry_at": "2026-11-20T04:01:47Z",
+    "thread": "01a1f711-b642-7392-87a5-cd7d0b7938df",
+    "server_model_effort_independently_verified": false,
+    "compaction_observed": false
+  },
+  "cleanup": {
+    "original_editable_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "worktree_removed": true,
+    "environment_bytes_before_cleanup": 372118589,
+    "environment_bytes_after_cleanup": 0,
+    "pg_containers_or_volumes_created": 0,
+    "fixture_process_exited": true,
+    "available_bytes": 38622601216
+  },
+  "limitations": [
+    "Preliminary Node 25.2.1 receipts excluded; all reported checks and controls repeated on verified pins.",
+    "Prior report filenames and ADR title visible in filename-only inventory before freeze; no earlier report or author rationale read before freeze.",
+    "B51 original authentication pre-fix and authentication guard-removal receipts UNVERIFIED.",
+    "Full-ticket independent review, whole-repair primitive audit, blind whole-A1 audit, F036 disposition, F037/D-REPAIR01D-1 and final integration remain with root.",
+    "Full local PostgreSQL suite and default teardown not rerun in scoped recheck."
+  ]
+}

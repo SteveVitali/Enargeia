@@ -1,0 +1,74 @@
+Product module file:///private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/diagnostics/env/worktree/frontend/src/client.ts
+✔ visible subscribers share the same read with early subscriber terminal=false (100.001834ms)
+✖ visible subscribers share the same read with early subscriber terminal=true (7.487125ms)
+✔ direct coalesced Error transport failures preserve independent details (2.498125ms)
+✖ direct coalesced object transport failures preserve independent details (0.776833ms)
+✔ compound serial registration failure retains the 429 directive (3.916958ms)
+✔ compound parallel registration failure retains the 429 directive (8.358041ms)
+✔ resource backoff survives an unrelated registration transport failure=false (89.835375ms)
+✖ resource backoff survives an unrelated registration transport failure=true (2.787375ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 5
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 408.827916
+
+✖ failing tests:
+
+test at ../../../lifecycle-probe.mjs:21:3
+✖ visible subscribers share the same read with early subscriber terminal=true (7.487125ms)
+  AssertionError [ERR_ASSERTION]: initial shared GET plus one GET for the visible transition
+  
+  3 !== 2
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/lifecycle-probe.mjs:36:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../lifecycle-probe.mjs:42:3
+✖ direct coalesced object transport failures preserve independent details (0.776833ms)
+  AssertionError [ERR_ASSERTION]: later direct observer sees the original detail
+  + actual - expected
+  
+  + []
+  - [
+  -   1
+  - ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/lifecycle-probe.mjs:53:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 1 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../lifecycle-probe.mjs:88:3
+✖ resource backoff survives an unrelated registration transport failure=true (2.787375ms)
+  AssertionError [ERR_ASSERTION]: same-session page has 19s remaining on its server deadline
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/lifecycle-probe.mjs:106:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
