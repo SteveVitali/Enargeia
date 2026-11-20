@@ -1,0 +1,2 @@
+chromium 156.0.8078.4 module sha256 d7e7d5364ce92309bc4454cee10c0230dc79747771a47a0f414e2297b8ef272c source /private/tmp/enargeia-repair01d-r8-recheck-20261120T043614Z/diagnostics/detached/worktree/frontend/src/client.ts
+{"calls":{"A":2,"B":2},"beforeRelease":[["same"],["same","same"]],"serverSawPeerCloseBeforeEnd":false,"outcomes":[["same","same"],["same","same"]]}

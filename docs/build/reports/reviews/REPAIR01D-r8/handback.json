@@ -1,0 +1,105 @@
+{
+  "utc": "2026-11-20T05:19:14Z",
+  "head": "be1034e3d4b8abfd248e106b39a8ada2aa72c423",
+  "base": "c66b90dec9e6d9f553bc34ca52e178f32c2f0ae8",
+  "tree": "a8114915c388d6da3ca797464c9b39b8f7ae5bc2",
+  "pr": 37,
+  "draft": true,
+  "verdict": "RETURN_FOR_SAME_TICKET_REPAIR",
+  "major_findings": [
+    "Differing resource deadlines retire a current visible peer GET twice within one document transition."
+  ],
+  "moderate_findings": [
+    "A first-binding subscriber waits an extra full resource interval for a currently observed same-refresh result."
+  ],
+  "findings": "findings.md",
+  "coverage": "coverage.md",
+  "reconciliation": "reconciliation.md",
+  "freeze_sha256": "7a9ef2c510134e57002ca323a28b8c8f9cb29a37bc1bc61abe82e6b8b51e244a",
+  "reconciliation_sha256": "9058edef81d3ac63af3bbd0a4217e7d88340fabca59498e4e613bd6fbda352e6",
+  "file_sha256": {
+    "frontend/src/client.ts": "bb0e7d85ca50a4b97ca65fda64d75525ed416a19c362bdd73719816409c26835",
+    "frontend/tests/client.test.ts": "25bcdff07ad8c7f0464ed2c4ce5a2c66035e72789cb4bb6c9486eedb9d1d939a"
+  },
+  "frozen_evidence_verified": 36,
+  "prior_evidence_verified": 31,
+  "late_artifacts": 50,
+  "commands_and_results": "coverage.md",
+  "local_checks": {
+    "lint": 0,
+    "node_pass": 84,
+    "node_skip": 0,
+    "chromium_pass": 4,
+    "chromium_retries": 0,
+    "chromium_skip": 0,
+    "independent_node_pass": 6,
+    "independent_node_fail": 2,
+    "independent_node_exit": 1,
+    "real_browser_finding_exit": 1,
+    "real_browser_intact_neighbor_exit": 0,
+    "prior_two_wait_assertions_exit": 1,
+    "individual_wait_removal_exits": [
+      1,
+      1
+    ],
+    "intact_two_wait_assertions_exit": 0
+  },
+  "ci": {
+    "schema": "ci-boundary/1",
+    "pr": 37,
+    "head_sha": "be1034e3d4b8abfd248e106b39a8ada2aa72c423",
+    "state": "pass",
+    "read_at": "2026-11-20T05:17:37Z",
+    "required": null,
+    "stack": [
+      {
+        "pr": 37,
+        "head_sha": "be1034e3d4b8abfd248e106b39a8ada2aa72c423",
+        "pr_state": "OPEN",
+        "state": "pass"
+      }
+    ],
+    "checks": [
+      {
+        "pr": 37,
+        "name": "check",
+        "bucket": "pass",
+        "run_id": "44678603861",
+        "link": "https://github.com/SteveVitali/Enargeia/actions/runs/44678603861/job/136096324905",
+        "waived": false
+      }
+    ],
+    "line": "ci: pass #37@be1034e (check 44678603861)",
+    "exit": 0
+  },
+  "runtime": {
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "actual_effective_window": 828400,
+    "thread_id": "01a1f757-8945-75a2-b273-30d5ee0f0e02",
+    "peak_active_tokens_observed_at_handback": 253680,
+    "configured_limit": 700000,
+    "compaction_observed": false,
+    "server_identity_effort_independently_verified": false
+  },
+  "accounting_correction": "Initial aggregate usage was mistaken for active window occupancy. Same-thread continuation preserved original receipts and prior incomplete handback.",
+  "cleanup": {
+    "date": "2026-11-20T05:15:55Z",
+    "head": "be1034e3d4b8abfd248e106b39a8ada2aa72c423",
+    "clean_tracked_and_untracked_worktree_before_cleanup": true,
+    "detached_root_before_bytes": 377878267,
+    "detached_root_after_bytes": 0,
+    "worktree_removed": true,
+    "timing_variants_removed": true,
+    "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "free_bytes": 34061553664,
+    "containers_started": 0,
+    "volumes_created": 0
+  },
+  "remaining": [
+    "Fresh same-ticket correction and independent affected recheck",
+    "B51 authentication evidence UNVERIFIED, F037 and D-REPAIR01D-1 open",
+    "Full-ticket independent review, whole-repair primitive audit, separate blind whole-A1 audit, F036 disposition and final integration",
+    "Parent quality, readiness, stacking and CODEORG01 hold. Operator-only merge."
+  ]
+}

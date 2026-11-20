@@ -55,3 +55,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-047](ADR-047-shared-visibility-refresh-and-compound-read-failures.md) | Share visible refreshes and preserve the originating read failure | REPAIR01D | Proposed, pending independent review |
 | [ADR-048](ADR-048-retry-deadlines-and-poll-value-ownership.md) | Preserve HTTP retry deadlines through same-epoch reads | REPAIR01D | Proposed, pending independent review |
 | [ADR-049](ADR-049-resource-retry-deadlines.md) | Apply HTTP retry deadlines before a poll repeats a resource | REPAIR01D | Proposed, pending independent review |
+| [ADR-050](ADR-050-resource-freshness-across-visibility-events.md) | Scope visibility refresh to the physical read | REPAIR01D | Proposed, pending independent review |

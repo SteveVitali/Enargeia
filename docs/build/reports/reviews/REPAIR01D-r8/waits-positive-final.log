@@ -1,0 +1,11 @@
+client file:///private/tmp/enargeia-repair01d-r8-recheck-20261120T043614Z/diagnostics/detached/worktree/frontend/src/client.ts
+✔ late subscribers honor wire time even when the projection supplies zero (7.932917ms)
+✔ typed 429 keeps its capability wait through explicit registration refresh (3.370042ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 150.71225

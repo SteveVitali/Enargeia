@@ -3586,3 +3586,327 @@ test("a peer waking just after the shared fresh GET validates can join that deli
     client.dispose();
   }
 });
+
+for (const laterEvent of [false, true]) {
+  test(`staggered visible resources keep their own GETs (later event: ${laterEvent})`, async (t) => {
+    t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 1000 });
+    const doc = pollDocument();
+    const release = barrier();
+    const starts = new Map<string, number[]>();
+    const pending: AbortSignal[] = [];
+    const client = new WorkbenchClient("scope", "csrf", async (url, init) => {
+      const cursor = new URL(String(url), "http://localhost").searchParams.get(
+        "cursor",
+      );
+      if (!cursor) return json(wire);
+      const times = starts.get(cursor) ?? [];
+      times.push(Date.now());
+      starts.set(cursor, times);
+      if (cursor === "A" && times.length > 1) {
+        assert.ok(init?.signal);
+        pending.push(init.signal);
+        await release.promise;
+      }
+      const delay = times.length === 1 ? ({ B: 7, C: 11 }[cursor] ?? 0) : 0;
+      return delayedResponse(wire, delay);
+    });
+    await client.capabilities();
+    const cursors = ["A", "B", "B", "C"];
+    const observed = cursors.map(() => [] as string[]);
+    const stops = cursors.map((cursor, index) =>
+      poll(
+        async (request) => ({
+          ...summary(await client.capabilities({ cursor }, request)),
+          terminal: request.fresh,
+        }),
+        (v) => observed[index]!.push(v.state),
+        (e) => observed[index]!.push(String(failureDetails(e).status)),
+        doc,
+      ),
+    );
+    try {
+      await turn();
+      visibleAgain(doc);
+      await turn();
+      t.mock.timers.tick(6999);
+      await turn();
+      assert.deepEqual(starts.get("B"), [1000]);
+      t.mock.timers.tick(1);
+      await turn();
+      assert.deepEqual(starts.get("B"), [1000, 8000]);
+      assert.deepEqual(
+        pending.map((s) => s.aborted),
+        [false],
+        "B's due GET preserves A",
+      );
+      if (laterEvent) {
+        visibleAgain(doc);
+        assert.deepEqual(
+          pending.map((s) => s.aborted),
+          [true, false],
+        );
+      } else {
+        release.resolve();
+        await turn();
+      }
+      t.mock.timers.tick(3999);
+      await turn();
+      assert.deepEqual(starts.get("C"), [1000]);
+      t.mock.timers.tick(1);
+      await turn();
+      assert.deepEqual(starts.get("C"), [1000, 12000]);
+      assert.equal(pending.at(-1)?.aborted, false);
+      release.resolve();
+      await turn();
+      assert.deepEqual(
+        starts.get("A"),
+        laterEvent ? [1000, 1000, 8000] : [1000, 1000],
+      );
+      assert.deepEqual(
+        observed,
+        cursors.map(() => ["1", "1"]),
+      );
+    } finally {
+      release.resolve();
+      stops.forEach((stop) => stop());
+      client.dispose();
+    }
+  });
+}
+
+for (const replaceEpoch of [false, true]) {
+  test(`first-bind waiters can join a visible result through renewed delay (epoch changes: ${replaceEpoch})`, async (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1000 });
+    const doc = pollDocument(),
+      held = barrier();
+    const calls: number[] = [],
+      seen: number[][] = [[], []];
+    const client = new WorkbenchClient("scope", "csrf", async () => {
+      calls.push(Date.now());
+      return delayedResponse(
+        {
+          ...wire,
+          policy_epoch: replaceEpoch && calls.length > 1 ? "next" : "1",
+        },
+        7,
+      );
+    });
+    await client.capabilities();
+    const stops = seen.map((row, index) =>
+      poll(
+        {
+          source: (req) => client.capabilities({}, req),
+          project: async (page) => {
+            if (!index) await held.promise;
+            return summary(page);
+          },
+        },
+        (_, at) => row.push(at),
+        unexpected,
+        doc,
+      ),
+    );
+    try {
+      let armed = 0;
+      const timer = globalThis.setTimeout;
+      const stagger = t.mock.method(
+        globalThis,
+        "setTimeout",
+        (fn: () => void, ms: number) =>
+          timer(fn, ms === 7000 && ++armed === 2 ? ms + 1 : ms),
+      );
+      visibleAgain(doc);
+      stagger.mock.restore();
+      t.mock.timers.tick(6999);
+      await turn();
+      assert.deepEqual(calls, [1000]);
+      t.mock.timers.tick(1);
+      await turn();
+      t.mock.timers.tick(1);
+      await turn();
+      assert.deepEqual(calls, [1000, 8000]);
+      assert.equal(
+        seen[1]!.length,
+        1,
+        "the peer receives the already projected result at its first wake",
+      );
+      assert.deepEqual(seen[0], []);
+      held.resolve();
+      await turn();
+      assert.deepEqual(seen[0], [8001]);
+    } finally {
+      held.resolve();
+      stops.forEach((stop) => stop());
+      client.dispose();
+    }
+  });
+}
+
+for (const phase of ["pending", "projecting", "released"] as const) {
+  test(`a delayed visible source meets a newer event with its peer ${phase}`, async () => {
+    const older = pollDocument(),
+      newer = pollDocument();
+    const bind = barrier(),
+      body = barrier(),
+      projection = barrier();
+    let gets = 0;
+    const signals: AbortSignal[] = [];
+    const client = new WorkbenchClient("scope", "csrf", async (_, init) => {
+      gets++;
+      assert.ok(init?.signal);
+      signals.push(init.signal);
+      if (gets === 3 && phase === "pending") await body.promise;
+      if (gets === 3 && phase === "projecting") return delayedResponse(wire, 7);
+      return json(wire);
+    });
+    await client.capabilities();
+    const seen: (string | number)[][] = [[], []];
+    const stops = [older, newer].map((doc, i) =>
+      poll(
+        async (req) => {
+          if (!i && req.fresh) await bind.promise;
+          const page = await client.capabilities({}, req);
+          if (i && req.fresh && phase === "projecting")
+            await projection.promise;
+          return { ...summary(page), terminal: req.fresh };
+        },
+        (v) => seen[i]!.push(v.state),
+        (e) => seen[i]!.push(failureDetails(e).status),
+        doc,
+      ),
+    );
+    try {
+      await turn();
+      visibleAgain(older);
+      visibleAgain(newer);
+      await turn();
+      assert.equal(gets, 3);
+      bind.resolve();
+      await turn();
+      assert.equal(
+        signals[2]!.aborted,
+        false,
+        "older event must not cancel newer transport",
+      );
+      assert.equal(
+        gets,
+        phase === "released" ? 4 : 3,
+        "only a released result needs another GET",
+      );
+      body.resolve();
+      projection.resolve();
+      await turn();
+      assert.deepEqual(seen, [
+        ["1", "1"],
+        ["1", "1"],
+      ]);
+    } finally {
+      bind.resolve();
+      body.resolve();
+      projection.resolve();
+      stops.forEach((stop) => stop());
+      client.dispose();
+    }
+  });
+}
+
+test("transport reentry keeps the newest visible GET and direct promise for the resource", async () => {
+  const doc = pollDocument(),
+    held = barrier();
+  const signals: AbortSignal[] = [];
+  const events: (string | number)[] = [];
+  let joined: ReturnType<WorkbenchClient["capabilities"]> | undefined;
+  const client: WorkbenchClient = new WorkbenchClient(
+    "scope",
+    "csrf",
+    async (_, init) => {
+      assert.ok(init?.signal);
+      signals.push(init.signal);
+      if (signals.length === 3) {
+        visibleAgain(doc);
+        joined = client.capabilities();
+      }
+      if (signals.length >= 3) await held.promise;
+      return json(wire);
+    },
+  );
+  await client.capabilities();
+  const stop = poll(
+    async (req) => ({
+      ...summary(await client.capabilities({}, req)),
+      terminal: req.fresh,
+    }),
+    (v) => events.push(v.state),
+    (e) => events.push(failureDetails(e).status),
+    doc,
+  );
+  try {
+    await turn();
+    visibleAgain(doc);
+    assert.deepEqual(
+      signals.map((s) => s.aborted),
+      [false, false, true, false],
+    );
+    assert.equal(client.capabilities(), joined);
+    held.resolve();
+    await joined;
+    await turn();
+    assert.deepEqual(events, ["1", "1"]);
+  } finally {
+    held.resolve();
+    stop();
+    client.dispose();
+  }
+});
+
+test("only observers in the refused read generation inherit the terminal Problem", async () => {
+  for (const refresh of [false, true]) {
+    const held = barrier(),
+      docs = [pollDocument(), pollDocument()];
+    const seen: (string | ReturnType<typeof failureDetails>)[][] = [[], []];
+    let refuse = false;
+    const client = new WorkbenchClient(
+      "scope",
+      "csrf",
+      async () => (refuse ? dependencyRefusal() : pollPage("current")),
+      pollBinding,
+    );
+    await client.registration();
+    const stops = docs.map((doc, i) =>
+      poll(
+        {
+          source: (req) => client.registration(req),
+          project: async (page) => {
+            if (!i) await held.promise;
+            return { ...summary(page), terminal: false };
+          },
+        },
+        (v) => seen[i]!.push(v.state),
+        (e) => seen[i]!.push(failureDetails(e)),
+        doc,
+      ),
+    );
+    try {
+      await turn();
+      refuse = true;
+      if (refresh) visibleAgain(docs[1]!);
+      else await assert.rejects(client.registration(), ReadError);
+      await turn();
+      held.resolve();
+      await turn();
+      const terminal = {
+        status: 503,
+        problem: dependencyProblem,
+        retryAfter: 23000,
+      };
+      assert.deepEqual(seen[0], [
+        refresh ? { status: 401, problem: undefined, retryAfter: 0 } : terminal,
+      ]);
+      assert.deepEqual(seen[1], refresh ? ["current", terminal] : ["current"]);
+    } finally {
+      held.resolve();
+      stops.forEach((stop) => stop());
+      client.dispose();
+    }
+  }
+});

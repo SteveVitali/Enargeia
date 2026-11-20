@@ -40,13 +40,20 @@ type ReadDelivery = {
   joinable?: (batch: Refresh) => boolean;
   version: number;
   observers: number;
+  release?: () => void;
   retryAfter?: number;
   retiredVersion?: number;
   failure?: { reason: unknown; snapshot: unknown };
-  superseded?: boolean;
+  superseded?: "ordinary" | "refresh";
   diagnostic?: Promise<ReadError>;
 };
-type SharedRead<T> = { promise: Promise<T>; delivery: ReadDelivery };
+type SharedRead<T> = {
+  promise: Promise<T>;
+  delivery: ReadDelivery;
+  startedAfter: number;
+  visible: boolean;
+  retire: () => void;
+};
 
 // Only timing survives ordinary cache invalidation. Keys identify physical
 // resources (including query parameters), never pages, Problems or credentials.
@@ -76,7 +83,7 @@ class RetrySchedule extends EventTarget {
   }
 
   // Wake to re-evaluate the path on expiry, replacement or poll teardown.
-  wait(resource: string, signal: AbortSignal): Promise<void> {
+  wait(remainingDelay: () => number, signal: AbortSignal): Promise<void> {
     return new Promise((resolve) => {
       let timer: ReturnType<typeof setTimeout>;
       const wake = () => {
@@ -87,7 +94,7 @@ class RetrySchedule extends EventTarget {
       };
       const check = () => {
         clearTimeout(timer);
-        const remaining = this.remaining(resource);
+        const remaining = remainingDelay();
         if (remaining <= 0) wake();
         else timer = setTimeout(check, Math.min(remaining, 2147483647));
       };
@@ -102,27 +109,35 @@ class RetrySchedule extends EventTarget {
 // later physical read invalidates it via the normal per-path ownership check.
 class ReadPool<T> extends Map<string, SharedRead<T>> {
   readonly timing = new RetrySchedule();
-  private visible = new WeakMap<Refresh, Map<string, SharedRead<T>>>();
+  private readonly observed = new Map<string, SharedRead<T>>();
   override clear() {
     super.clear();
-    this.visible = new WeakMap();
+    this.observed.clear();
   }
-  inRefresh(batch: Refresh) {
-    let reads = this.visible.get(batch);
-    if (!reads) {
-      reads = new Map();
-      this.visible.set(batch, reads);
-    }
-    return reads;
+
+  available(path: string, refresh?: Refresh) {
+    const read = this.get(path) ?? (refresh && this.observed.get(path));
+    if (
+      read &&
+      (!refresh || read.startedAfter >= refresh) &&
+      read.delivery.owner() === "current"
+    )
+      return read;
+    return undefined;
   }
-  available(path: string, batch?: Refresh) {
-    const earlier = batch && this.inRefresh(batch).get(path);
-    return (
-      this.get(path) ??
-      (earlier?.delivery.observers && earlier.delivery.owner() === "current"
-        ? earlier
-        : undefined)
-    );
+
+  override set(path: string, read: SharedRead<T>): this {
+    super.set(path, read);
+    this.timing.dispatchEvent(new Event("change"));
+    return this;
+  }
+
+  hold(path: string, read: SharedRead<T>) {
+    this.observed.set(path, read);
+    read.delivery.release = () => {
+      if (this.observed.get(path) === read) this.observed.delete(path);
+    };
+    this.timing.dispatchEvent(new Event("change"));
   }
 }
 
@@ -144,14 +159,9 @@ type Visibility = Pick<
   Document,
   "hidden" | "addEventListener" | "removeEventListener"
 >;
-class Refresh extends WeakSet<WorkbenchClient> {
-  private deadlines = new Map<number, Refresh>();
-  at(deadline: number) {
-    let batch = this.deadlines.get(deadline);
-    if (!batch) this.deadlines.set(deadline, (batch = new Refresh()));
-    return batch;
-  }
-}
+// Dispatch order, independent of wall-clock deadlines or the number of documents.
+let visibilitySequence = 0;
+type Refresh = number;
 type VisibilityListener = (refresh: Refresh) => void;
 type VisibilityGroup = {
   listeners: Set<VisibilityListener>;
@@ -170,7 +180,7 @@ function subscribeVisibility(
     const listeners = new Set<VisibilityListener>();
     let latest: Refresh;
     const changed = () => {
-      const refresh = (latest = new Refresh());
+      const refresh = (latest = ++visibilitySequence);
       for (const subscriber of [...listeners]) {
         if (latest !== refresh) break;
         if (listeners.has(subscriber)) subscriber(refresh);
@@ -596,10 +606,15 @@ export class WorkbenchClient {
       version: this.version,
       observers: 0,
       owner: () =>
-        this.ownership(session, delivery.version, delivery.superseded),
+        this.ownership(
+          session,
+          delivery.version,
+          delivery.superseded !== undefined,
+        ),
       currentRefusal: () => {
         const winner = this.closedRead?.delivery;
         return winner &&
+          delivery.superseded !== "refresh" &&
           session + 1 === this.session &&
           delivery.version === winner.retiredVersion
           ? winner
@@ -628,10 +643,14 @@ export class WorkbenchClient {
       // when its policy epoch stays equal. Keep listeners only while observing.
       this.requestStarts.addEventListener(
         path,
-        () => {
-          delivery.superseded = true;
+        (event) => {
+          // Ordinary reads replace the projection within its generation. A fresh
+          // read also retires that generation's claim on later diagnostics.
+          if ((event as CustomEvent<boolean>).detail)
+            delivery.superseded = "refresh";
+          else delivery.superseded ??= "ordinary";
         },
-        { once: true, signal: invocation.lifetime.signal },
+        { signal: invocation.lifetime.signal },
       );
     }
   }
@@ -740,20 +759,14 @@ export class WorkbenchClient {
     if (invocation?.lifetime.signal.aborted)
       return Promise.reject(superseded());
     const batch = invocation?.refreshed;
-    const startFresh = fresh && !batch?.has(this);
-    // A new subscriber or a source that chooses a different query cannot know
-    // its dependencies until it calls the client. Check before retiring data
-    // or sending a GET; ordinary direct reads keep their existing semantics.
-    const remaining = invocation && pool.timing.remaining(delivery.resource!);
-    if (
-      invocation &&
-      remaining &&
-      (startFresh || !pool.available(path, batch))
-    ) {
+    const resource = delivery.resource!;
+    const remainingDelay = () =>
+      pool.available(path, batch) ? 0 : pool.timing.remaining(resource);
+    if (invocation && remainingDelay()) {
       const session = this.session;
       invocation.waiting++;
       return pool.timing
-        .wait(delivery.resource!, invocation.lifetime.signal)
+        .wait(remainingDelay, invocation.lifetime.signal)
         .then(() => {
           invocation.waiting--;
           if (invocation.lifetime.signal.aborted) throw superseded();
@@ -765,54 +778,75 @@ export class WorkbenchClient {
           return this.share(pool, path, accepts, delivery, request, fresh);
         });
     }
-    // One visibility refresh retires the prior generation once per client. A
-    // second resource contributing to this projection shares the new generation.
-    if (startFresh) {
-      batch?.add(this);
+
+    if (fresh && !batch) {
+      // Explicit manual registration refresh retains its client-wide replacement semantics.
       delivery.version = this.retireReads();
-      if (delivery.version !== this.version) {
-        this.bind(request, delivery);
+      if (delivery.version !== this.version)
         return Promise.reject(superseded());
-      }
     }
-    const visibleReads = batch && pool.inRefresh(batch);
     const shared = pool.available(path, batch);
     if (shared) {
-      visibleReads?.set(path, shared);
       this.bind(request, shared.delivery, path);
+      if (batch) shared.visible = true;
       return shared.promise;
     }
-    this.requestStarts.dispatchEvent(new Event(path));
-    delivery.joinable = (refresh) =>
-      refresh.has(this) && !!pool.available(path, refresh);
+
+    // Reserve the new read before aborting its predecessor or calling transport.
+    // Either operation can reenter the client synchronously.
+    const previous = pool.get(path);
+    this.requestStarts.dispatchEvent(new CustomEvent(path, { detail: fresh }));
+    delivery.joinable = (refresh) => !!pool.available(path, refresh);
     this.bind(request, delivery, path);
-    const version = this.version;
-    const read = this.get(path, accepts, delivery);
-    const started = { promise: read, delivery };
-    if (version === this.version) {
-      pool.set(path, started);
-      visibleReads?.set(path, started);
-    }
-    const finished = () => {
-      if (pool.get(path)?.promise === read) pool.delete(path);
-      // The response may have established the epoch or invalidated registration,
-      // clearing the old generation's maps. Only its own current result survives.
-      if (batch && delivery.observers && delivery.owner() === "current")
-        pool.inRefresh(batch).set(path, started);
+    const lifetime = new AbortController();
+    const queryKey = [this.version, this.scope, path, visibilitySequence];
+    let resolve!: (read: Promise<T>) => void;
+    const promise = new Promise<T>((accept) => {
+      resolve = accept;
+    });
+    const started: SharedRead<T> = {
+      promise,
+      delivery,
+      startedAfter: visibilitySequence,
+      visible: !!batch,
+      retire: () => {
+        delivery.superseded = "refresh";
+        this.cache.removeQueries({ queryKey, exact: true });
+        lifetime.abort();
+      },
     };
-    void read.then(finished, finished);
-    return read;
+    pool.set(path, started);
+    previous?.retire();
+    resolve(
+      delivery.owner() === "current"
+        ? this.get(path, accepts, delivery, lifetime, queryKey)
+        : Promise.reject(superseded()),
+    );
+
+    const finished = () => {
+      if (pool.get(path) === started) pool.delete(path);
+      // An epoch transition can clear the pool while its winning read validates.
+      if (
+        started.visible &&
+        delivery.observers &&
+        delivery.owner() === "current"
+      )
+        pool.hold(path, started);
+    };
+    void promise.then(finished, finished);
+    return promise;
   }
 
   private async get<T extends { policy_epoch: string }>(
     path: string,
     accepts: (v: unknown) => v is T,
     delivery: ReadDelivery,
+    lifetime: AbortController,
+    queryKey: (string | number)[],
   ): Promise<T> {
-    const lifetime = new AbortController();
     this.reads.add(lifetime);
     try {
-      return await this.read(path, accepts, lifetime, delivery);
+      return await this.read(path, accepts, lifetime, delivery, queryKey);
     } catch (error) {
       if (error instanceof ReadError) Object.freeze(error);
       throw error;
@@ -841,15 +875,21 @@ export class WorkbenchClient {
     accepts: (v: unknown) => v is T,
     lifetime: AbortController,
     delivery: ReadDelivery,
+    queryKey: (string | number)[],
   ): Promise<T> {
     const session = this.session;
     const current = () => {
       if (session !== this.session || this.stopped) {
-        if (session + 1 === this.session && this.closedRead)
+        if (
+          session + 1 === this.session &&
+          this.closedRead &&
+          delivery.superseded !== "refresh"
+        )
           throw this.stoppedRead(delivery);
         throw new ReadError(401, "Session or realm changed.");
       }
-      if (delivery.version !== this.version) throw superseded();
+      if (delivery.version !== this.version || delivery.superseded)
+        throw superseded();
     };
     const registration = path === "/workbench/registration";
     // The local bootstrap has its own bound. E201 §3 limits list responses to 1 MiB.
@@ -863,7 +903,7 @@ export class WorkbenchClient {
     let result: { body: T; info: ReadObservation } | { refused: Response };
     try {
       const candidate = await this.cache.fetchQuery({
-        queryKey: [delivery.version, this.scope, path],
+        queryKey,
         queryFn: async ({ signal }) => {
           const response = await this.fetcher(path, {
             method: "GET",
@@ -1073,7 +1113,9 @@ export function poll<T extends Observation, Page extends object = object>(
 
   const retireInvocation = () => {
     invocation?.lifetime.abort();
-    for (const owner of invocation?.owners ?? []) owner.observers--;
+    for (const owner of invocation?.owners ?? []) {
+      if (--owner.observers === 0) owner.release?.();
+    }
     invocation?.owners.clear();
     if (invocation) {
       invocation.refreshed = undefined;
@@ -1118,6 +1160,7 @@ export function poll<T extends Observation, Page extends object = object>(
         reporting &&
         delivery !== reporting &&
         delivery.client === reporting.client &&
+        delivery.superseded !== "refresh" &&
         delivery.version === reporting.retiredVersion
       )
         continue;
@@ -1158,7 +1201,7 @@ export function poll<T extends Observation, Page extends object = object>(
     } else if (now() >= deadline) refresh(batch);
     else {
       // The eventual timer read must retain the fresh-visibility intent.
-      freshAtDeadline = batch.at(deadline);
+      freshAtDeadline = batch;
       schedule(0);
     }
   }

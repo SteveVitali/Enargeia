@@ -90,3 +90,11 @@ The poll now waits for every repeated resource. In the 37-second capability and 
 Clean detached lint, all 84 Node tests, four Chromium cases, all six frozen R7 probes, 30 prior supported cases and 192 scheduling combinations passed. Twelve isolated timing controls failed their intended comparisons. The run record identifies the exact input comparisons for the carried Python/PG, default teardown and source evidence, plus the failed development attempts. [REPAIR01D evidence](../runs/REPAIR01D.md)
 
 AC6/R6-04 gains fixture evidence. AC7 retains its engineered mounted contribution. F037 and D-REPAIR01D-1 stay open. B51 authentication demonstrations remain UNVERIFIED. The fresh affected recheck, independent full-ticket review, both broader audits, F036 disposition and final integration remain due before CODEORG01.
+
+## Shared visibility reads · 2026-11-20T05:46:00Z
+
+A deferred visibility refresh now replaces only the obsolete GET at its own URL. In native Chromium both cursor reads completed with 200 and the server kept the pending connection open. A first-bind subscriber received its peer’s actively projected result at 8,000 ms, seven seconds earlier, with the same two physical GETs. Later visibility events still cancel obsolete reads. [Decision](../../adr/ADR-050-resource-freshness-across-visibility-events.md)
+
+Clean detached lint, 93 Node tests, four mounted Chromium journeys, eight R8 probes, 36 earlier supported probes and 192 scheduling combinations passed. Nine new regression cases preserve the entire prior test prefix. Eight isolated substitutions failed the intended timing, delivery, cancellation or diagnostic comparison. Unchanged local Python/PG, default teardown and source evidence was carried forward by exact input comparison. [Evidence and proof scope](../runs/REPAIR01D.md)
+
+AC6/R6-04 gains fixture-level transport evidence. AC7 retains its engineered mounted contribution. F037 and D-REPAIR01D-1 remain open, with B51 authentication demonstrations UNVERIFIED. Draft PR 37 awaits the fresh affected recheck, independent full-ticket review, both broader audits, F036 disposition and final integration before CODEORG01.
