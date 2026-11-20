@@ -1,0 +1,10 @@
+{
+  "date": "2026-11-20T23:30:17Z",
+  "head": "9529f8226ce58eacdec6559c5cea71cea7252139",
+  "normal_exit": true,
+  "receipts": 145,
+  "bytes": 101035,
+  "archive_sha256": "335d98eb5c8199e928849e78d70b7042be01de0d0b5eee85f02d4c604179d360",
+  "peak": 244542,
+  "harness": "codex-desktop/model-not-exposed/coordinator"
+}

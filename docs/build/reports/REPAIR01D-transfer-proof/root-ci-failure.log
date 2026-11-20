@@ -1,0 +1,352 @@
+check	Test (PostgreSQL 18 service)	﻿2026-11-20T23:02:14.4005486Z ##[group]Run make test
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:14.4006056Z [36;1mmake test[0m
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:14.4037586Z shell: /usr/bin/bash -e {0}
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:14.4038089Z env:
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:14.4038687Z   AGENT_SKILLS_REPO: https://github.com/SteveVitali/agent-skills.git
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:14.4039563Z   AGENT_SKILLS_SHA: e981ec57d487a2c41d416672483b5a4df15b1233
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:14.4040634Z   ENARGEIA_TEST_PG_DSN: ***localhost:5432/postgres
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:14.4041365Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:14.4042211Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:14.4043053Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:14.4043806Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:14.4044585Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:14.4045422Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:14.4046247Z   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:14.4047334Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:14.4047939Z ##[endgroup]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:14.4125163Z uv run pytest
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:20.3732338Z ============================= test session starts ==============================
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:20.3733810Z platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:20.3734995Z rootdir: /home/runner/work/Enargeia/Enargeia
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:20.3735874Z configfile: pyproject.toml
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:20.3736604Z testpaths: tests
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:20.3737518Z collected 2461 items
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:20.3737997Z 
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:20.6288632Z tests/engine/admin/admin01a1/test_account_disclosure.py .........        [  0%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:20.6665092Z tests/engine/admin/admin01a1/test_acknowledgement_representation.py .... [  0%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:20.6740900Z ...                                                                      [  0%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:23.7858586Z tests/engine/admin/admin01a1/test_catalog.py .................           [  1%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:24.3464593Z tests/engine/admin/admin01a1/test_error_precedence.py .................. [  2%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:25.1692633Z ...................................................                      [  4%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:25.2866559Z tests/engine/admin/admin01a1/test_escaped_password.py .................. [  4%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:25.7858419Z .............                                                            [  5%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:26.1107544Z tests/engine/admin/admin01a1/test_mount.py ............................. [  6%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:26.4541209Z ....................                                                     [  7%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:26.8074865Z tests/engine/admin/admin01a1/test_owner_eligibility.py ................. [  8%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:27.4426144Z .............................................                            [  9%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:27.6728606Z tests/engine/admin/admin01a1/test_password_entry.py ......               [ 10%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:28.6062067Z tests/engine/admin/admin01a1/test_reader.py ............................ [ 11%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:31.0840208Z ........................................................................ [ 14%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:32.8211729Z ........................................................................ [ 17%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:34.5559415Z ..............................................................           [ 19%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:34.6620897Z tests/engine/admin/admin01a1/test_signin_return.py .....                 [ 19%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:35.1302248Z tests/engine/admin/admin01a1/test_snapshot_and_terms.py ................ [ 20%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:35.5711515Z ...................................                                      [ 21%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:42.0294767Z tests/engine/data/data00f0/test_adapter.py ............................. [ 23%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:42.3210803Z ..                                                                       [ 23%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:42.4717628Z tests/engine/data/data00f0/test_companion.py .............               [ 23%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:42.4918063Z tests/engine/data/data00f0/test_consumers.py ........................... [ 24%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:42.5014682Z .............                                                            [ 25%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:02:49.2419448Z tests/engine/data/data00f0/test_e1_repairs.py .......................... [ 26%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:03:00.1110816Z ............                                                             [ 26%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:03:01.1550347Z tests/engine/data/data00f0/test_registry.py ...............              [ 27%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:03:03.3132058Z tests/engine/data/data00f0/test_repair01c_final_recheck.py ............. [ 28%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:03:04.1653687Z ....                                                                     [ 28%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:03:34.2695065Z tests/engine/data/data00f0/test_repair01c_recheck.py ................... [ 28%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:03:36.6036422Z .......                                                                  [ 29%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:03:49.8517166Z tests/engine/data/data00f0/test_repair01c_second_audit.py .............. [ 29%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:02.6525309Z ................                                                         [ 30%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:04.8570365Z tests/engine/data/data00f0/test_validator.py ........................... [ 31%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:04.8636344Z ........                                                                 [ 31%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:10.7064836Z tests/engine/data/data00f1/test_a3.py .............................      [ 33%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:22.1457388Z tests/engine/data/data00f1/test_adverse.py ............................  [ 34%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:22.6215565Z tests/engine/data/data00f1/test_corpus.py ..............                 [ 34%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:22.6817124Z tests/engine/data/data00f1/test_ownership.py ..                          [ 34%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:25.3318576Z tests/engine/data/data00f1/test_recheck.py ......                        [ 35%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:30.8006388Z tests/engine/data/data00f1/test_review.py ..................             [ 35%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:40.4884849Z tests/engine/data/data00f1/test_second_audit.py ........................ [ 36%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:41.8484123Z ........                                                                 [ 37%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:42.9230266Z tests/engine/data/data00j0/test_adverse.py ..........................    [ 38%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:44.8188878Z tests/engine/data/data00j0/test_catalog_pg.py .                          [ 38%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:44.8703148Z tests/engine/data/data00j0/test_companion.py ......                      [ 38%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:45.0164658Z tests/engine/data/data00j0/test_consumers.py ........................... [ 39%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:45.0204710Z .....                                                                    [ 39%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:45.5861679Z tests/engine/data/data00j0/test_e1_repairs.py .......................... [ 40%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:45.7348380Z ...                                                                      [ 40%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:45.8809752Z tests/engine/data/data00j0/test_registry.py ....................         [ 41%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:47.3381393Z tests/engine/data/data00j0/test_second_audit.py ...............          [ 42%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:47.3727676Z tests/engine/data/data00j0/test_shape.py ..............................  [ 43%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:47.5454479Z tests/engine/data/data00j0/test_sources.py ...................           [ 44%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:04:47.9084243Z tests/engine/data/data00j0/test_strictness.py ................           [ 45%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:15.2818496Z tests/engine/foundation/amend01/test_apply_pg.py ....................... [ 45%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:21.4416608Z ..........                                                               [ 46%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:21.4539206Z tests/engine/foundation/amend01/test_policies.py .......                 [ 46%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:25.4190956Z tests/engine/foundation/amend01/test_rls_pg.py ......................... [ 47%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:26.5929289Z ............................                                             [ 48%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:26.5990702Z tests/engine/foundation/fund01_1/test_apply_guards.py ......             [ 49%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:26.6749180Z tests/engine/foundation/fund01_1/test_artifact.py ................       [ 49%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:27.3108872Z tests/engine/foundation/fund01_1/test_base_behavior_pg.py .............. [ 50%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:27.8238656Z ......................                                                   [ 51%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:28.7415162Z tests/engine/foundation/fund01_1/test_base_pg.py .................       [ 51%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:28.7538188Z tests/engine/foundation/fund01_1/test_sqlsplit.py ..................     [ 52%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:34.0494709Z tests/engine/foundation/fund01_2/test_detection_pg.py .................. [ 53%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:38.7519972Z ..........                                                               [ 53%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:38.7641634Z tests/engine/foundation/fund01_2/test_install_offline.py ............... [ 54%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:38.7662695Z ..                                                                       [ 54%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:42.5088772Z tests/engine/foundation/fund01_2/test_install_pg.py .................... [ 55%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:46.9979032Z ........                                                                 [ 55%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:47.3773276Z tests/engine/foundation/fund01_2/test_integrated_guards_pg.py .......... [ 55%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:48.1799572Z .................                                                        [ 56%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:48.3525079Z tests/engine/foundation/fund01_2/test_manifest.py ..................     [ 57%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:48.3765801Z tests/engine/foundation/fund02/test_cjson.py ........................... [ 58%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:48.5947601Z .........................................                                [ 60%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:48.9572283Z tests/engine/foundation/fund02/test_e1_repairs.py ...................... [ 61%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:49.3476419Z ...........                                                              [ 61%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:50.5482730Z tests/engine/foundation/fund02/test_ownership.py .....                   [ 61%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:50.5627281Z tests/engine/foundation/fund02/test_producers.py ....                    [ 61%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:50.6660832Z tests/engine/foundation/fund02/test_profiles.py ........................ [ 62%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:50.6938179Z .............                                                            [ 63%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:50.7827885Z tests/engine/foundation/fund02/test_recheck.py ................          [ 63%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:50.7986157Z tests/engine/foundation/fund02/test_refs.py ..................           [ 64%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:50.8143464Z tests/engine/foundation/fund02/test_review_corrections.py .............. [ 65%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:51.6468779Z .............................                                            [ 66%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:51.6624907Z tests/engine/foundation/fund02/test_second_audit.py .................... [ 67%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:51.9719701Z ..............................                                           [ 68%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:52.5186997Z tests/engine/foundation/fund02/test_storage_seam_pg.py ..                [ 68%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:52.5408859Z tests/engine/foundation/fund02/test_values.py .......................... [ 69%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:52.5428297Z                                                                          [ 69%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:52.8859383Z tests/engine/foundation/fund02/test_vectors.py ........................  [ 70%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:52.9418889Z tests/engine/foundation/fund02_1/test_artifacts.py ..................... [ 71%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:52.9451900Z ...                                                                      [ 71%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:05:59.3303278Z tests/engine/foundation/fund02_1/test_install_pg.py .................... [ 72%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:06:52.1177187Z ...................................................                      [ 74%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:06:52.1260426Z tests/engine/foundation/fund02_1/test_preflight_offline.py ............. [ 75%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:06:52.1319282Z ......                                                                   [ 75%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:06:52.9309046Z tests/engine/foundation/fund02_1/test_schema_pg.py ..................... [ 76%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:06:53.1819204Z .....                                                                    [ 76%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:06:53.3145750Z tests/engine/foundation/fund03/test_account_effects.py ............      [ 76%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:06:53.4598463Z tests/engine/foundation/fund03/test_action_inputs.py ..............      [ 77%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:06:53.6299182Z tests/engine/foundation/fund03/test_authorization.py ................... [ 78%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:06:53.6400065Z ..                                                                       [ 78%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:06:53.6853793Z tests/engine/foundation/fund03/test_browser.py .............             [ 78%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:06:53.6962757Z tests/engine/foundation/fund03/test_catalog.py .............             [ 79%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:06:53.7413836Z tests/engine/foundation/fund03/test_challenge_transitions.py ........... [ 79%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:06:54.2979429Z ........................................................................ [ 82%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:06:54.3146373Z ......                                                                   [ 82%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:06:54.4209814Z tests/engine/foundation/fund03/test_generation_transitions.py .......... [ 83%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:06:54.9545144Z ...................................                                      [ 84%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:06:56.7029129Z tests/engine/foundation/fund03/test_identity.py ........................ [ 85%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:06:57.2656230Z ......                                                                   [ 85%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:07.6195943Z tests/engine/foundation/fund03/test_isolation_pg.py ..........           [ 86%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:07.7674714Z tests/engine/foundation/fund03/test_mailbox_evidence.py ................ [ 86%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:07.8202318Z ....                                                                     [ 87%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:07.8256464Z tests/engine/foundation/fund03/test_services.py .....                    [ 87%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:07.8304663Z tests/engine/foundation/fund03/test_threat_coverage.py .                 [ 87%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:07.8510631Z tests/engine/foundation/fund04/test_codec_bounds.py .....                [ 87%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:08.0324183Z tests/engine/foundation/fund04/test_evaluate.py ........................ [ 88%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:08.4858565Z ................................................                         [ 90%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:08.6211195Z tests/engine/foundation/fund04/test_gate.py ................             [ 91%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:08.6840560Z tests/engine/foundation/fund04/test_registry.py ........................ [ 92%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:08.8295646Z ...................................                                      [ 93%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:08.8512611Z tests/engine/foundation/fund04/test_schemas.py ...........               [ 94%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:09.0733709Z tests/engine/foundation/fund04/test_storage_seam_pg.py ..                [ 94%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:09.2424358Z tests/engine/semantics/sem00f/test_closure.py .......                    [ 94%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:11.3575972Z tests/engine/semantics/sem00f/test_journey.py .......................... [ 95%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:16.1847182Z .............................................................            [ 97%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:16.2544179Z tests/engine/semantics/sem00f/test_registry.py ..............            [ 98%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:16.3958623Z tests/engine/semantics/sem00f/test_source.py .......................     [ 99%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:16.3993070Z tests/test_harness_config.py ....                                        [ 99%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:22.1571175Z tests/test_pg_teardown.py ..........                                     [100%]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:22.1572764Z 
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:22.1573735Z ======================= 2461 passed in 306.09s (0:05:06) =======================
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:22.6609943Z npm --prefix frontend run test:unit
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:22.7694616Z 
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:22.7695628Z > test:unit
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:22.7696433Z > node --test tests/*.test.ts
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:22.7697325Z 
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1892915Z ✔ registered GET supplies only same-origin credentials and browser-controlled proof (50.633628ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1928472Z ✔ closed typed response and strict JSON reject a different or ambiguous representation (4.977324ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1948282Z ✔ old response cannot survive realm change, and loss stops further fetches (1.7206ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1949712Z ✔ poll intervals respect elapsed state, hidden tabs and longer server delay (0.317927ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1951321Z ✔ poll schedules actual reads, respects Retry-After across visibility, stops on terminal (2.639946ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1952755Z ✔ typed refusal stops polling and preserves the safe Problem (2.303815ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1954057Z ✔ read rejects invalid UTF-8, oversize payloads and wrong successful status (4.379102ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1955522Z ✔ registration requires the exact associated maturity fields and records actual wait (6.50961ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1957002Z ✔ a real state transition resets the one-minute backoff (0.854765ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1958385Z ✔ registration rejects historical stages and nonstring versions even on empty pages (1.528059ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1959500Z ✔ HTTP status must agree before a Problem is exposed (1.035174ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1960278Z ✔ both original E201 descriptor examples and their nested negatives use the typed GET (39.791687ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1961090Z ✔ wire decoding preserves the integer constraint before JavaScript rounding (0.6602ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1961914Z ✔ registration binds empty and populated pages to the server declaration and epoch (5.658914ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1962639Z ✔ changing only the registration version drops a late page (0.873189ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1963295Z ✔ a missing server declaration never starts a registration read (0.412995ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1963997Z ✔ a new current epoch discards earlier observations and in-flight reads (1.625432ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1964811Z ✔ overlapping registration polls share the outcome across epoch changes and invalid pages (1.477744ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1965611Z ✔ a registration started by obsolete body cleanup owns its new lifetime (6.380388ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1966379Z ✔ a retired read cannot detach a new pending registration or change its failure (0.806043ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1967992Z ✔ an outgoing transport cannot reclaim the shared promise after a synchronous reset (0.979479ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1969567Z ✔ registration keeps its declared binding until explicit reset (0.801525ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.1971547Z ✔ capability and registration reads share one current opaque epoch (6.914972ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.2043448Z ✔ visible generation makes a second physical registration read (21.272978ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.2066133Z ✔ only declared Problem media exposes an error body, preserving refusal status (6.395486ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.2068641Z ✔ a capability epoch transition invalidates dependent views and allows the next registration (1.962645ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.2072117Z ✔ an authority subscriber can close the session before a replacement page is published (0.879381ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.9882262Z ✔ registration 404 retires the shared scope and stops the actual poll (6.655455ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.9902841Z ✔ an absent individual page preserves registration authority (1.08141ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.9908283Z ✔ registration and capability pages agree on the Unicode scalar epoch limit (1.75203ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.9910161Z ✔ list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies (766.782412ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.9911931Z ✔ registration retires subscribed display before reading a stalled refusal (3.476236ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.9914136Z ✔ invalid registration clears subscribed state and admits a subsequent valid read (2.35978ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.9916012Z ✔ reset during a refusal cancels the old diagnostic and preserves the new session (1.047968ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.9925326Z ✔ missing bootstrap binding retires prior observations once and permits a new capability read (0.918976ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:23.9927757Z ✔ a subscriber reset supersedes even a typed diagnostic from invalid registration (1.043529ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0033857Z ✔ diagnostic disposal owns unattached, attached and unused bodies (5.919153ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0038454Z ✔ refresh and later polls report the terminal response that retired the client (6.859187ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0063405Z ✔ closing during obsolete body retirement preserves the winning refusal (0.68155ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0078050Z ✔ a capability poll learns why its sibling retired the shared read scope (1.03848ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0079616Z ✔ a poll callback for HTTP 200 can refresh a replacement session (2.73249ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0098968Z ✔ a poll callback for HTTP 503 can refresh a replacement session (1.515185ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0128560Z ✔ coalesced HTTP 200 polls keep the replacement after callback delivery (3.140837ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0143103Z ✔ coalesced HTTP 503 polls keep the replacement after callback delivery (2.389105ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0148453Z ✔ coalesced callers and later polls own independent nested Problem data (0.956944ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0160282Z ✔ a delayed source cannot hand a retired success to the projection (1.911709ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0202132Z ✔ function and wrapped projections retain the request through every await (3.507766ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0238586Z ✔ unbound projections cannot publish a client observation (0.961806ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0258443Z ✔ coalesced successes keep nested registration and capability data intact (1.351277ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0278711Z ✔ an ordinary failure that resumes after a successful read has no stale detail or backoff (4.109567ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0305381Z ✔ supplying the missing binding from the 503 callback keeps the replacement poll (2.275362ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0328488Z ✔ observer mutation and reentrant visibility preserve the producer retry deadline (1.183702ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0344152Z ✔ refresh inside the first 429 callback supersedes both observers' old backoff (3.897487ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0370855Z ✔ same-epoch capability projection belongs to its request and query (3.080043ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0386183Z ✔ an observation accessor cannot deliver data after replacing its request (1.611766ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0399351Z ✔ a retired poll waiting to start cannot invalidate the next visible GET (1.212085ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0417167Z ✔ a projected observation retains the current request's terminal Problem (1.326581ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0441260Z ✔ visible capability polling replaces a pending GET through the same read owner (1.690884ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0791183Z ✔ two resources in a visible projection share its fresh client generation (3.016383ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0793614Z ✔ a compound poll reports the failure that retired its completed reads (29.319094ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0824318Z ✔ one visible transition shares each current resource across asynchronous subscribers (5.563655ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0850001Z ✔ direct and polling subscribers receive stable transport errors from one failed GET (1.734136ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0859373Z ✔ a shared visible refresh respects a peer's later deadline (3.071667ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0880713Z ✔ a concurrent manual read supersedes an earlier visible result before projection (1.831398ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0910480Z ✔ a settled source awaiting projection observes its sibling's current refusal (1.51808ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0927087Z ✔ visibility keeps the Retry-After owned by a compound registration failure (2.885076ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0947445Z ✔ registration Retry-After across a capability read: same epoch (2.515393ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0977885Z ✔ registration Retry-After across a capability read: new epoch (1.888225ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.0996747Z ✔ registration Retry-After across a capability read: new session (2.205821ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1013104Z ✔ registration Retry-After across a capability read: first epoch (1.8002ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1039378Z ✔ capability HTTP 200 retains its wait across registration failure and refresh (2.834532ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1062612Z ✔ capability HTTP 429 retains its wait across registration failure and refresh (2.589482ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1079390Z ✔ subscribers can consume fresh class projections of one shared page (1.062124ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1104345Z ✔ compound poll honors the successful registration wait while reporting a shorter 429 (2.751686ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1150738Z ✔ compound poll honors the successful capability wait while reporting a shorter 429 (2.347527ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1170016Z ✔ visibility while a successful projection awaits stays fresh at the response deadline (2.175183ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1218570Z ✔ a sibling response completed after Promise.all rejects extends the pending fresh read (5.628525ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1246121Z ✔ a later poll checks its exact query, while ordinary direct GETs remain available (3.464436ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1261615Z ✔ a stalled successful body may be superseded before its Retry-After is validated (1.586719ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1281844Z ✔ a delayed 429 retains its own seconds across body and callback waits (1.952957ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1301946Z ✔ a delayed 429 retains its own HTTP date across body and callback waits (2.011677ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1322318Z ✔ a queued fresh registration resumes when its genuine epoch is replaced (2.312141ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1338938Z ✔ hiding a later subscriber preserves the fresh GET it is already waiting to send (1.463107ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1373406Z ✔ a peer waking just after the shared fresh GET validates can join that delivery (2.543245ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1404208Z ✔ staggered visible resources keep their own GETs (later event: false) (3.363555ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1439761Z ✔ staggered visible resources keep their own GETs (later event: true) (3.519337ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1464397Z ✔ first-bind waiters can join a visible result through renewed delay (epoch changes: false) (2.153603ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1477713Z ✔ first-bind waiters can join a visible result through renewed delay (epoch changes: true) (1.765715ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1494316Z ✔ a delayed visible source meets a newer event with its peer pending (1.990627ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1514094Z ✔ a delayed visible source meets a newer event with its peer projecting (1.678842ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1649063Z ✔ a delayed visible source meets a newer event with its peer released (12.13416ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1668411Z ✔ transport reentry keeps the newest visible GET and direct promise for the resource (2.900706ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1719175Z ✔ only observers in the refused read generation inherit the terminal Problem (3.566446ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1721565Z ✔ pending capability reads share exactly the same named parameters and values (1.664545ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1738594Z ✔ visible capability read with reordered parameters: pending peer, cursor record (2.432918ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1760150Z ✔ visible capability read with reordered parameters: pending peer, cursor other (2.085235ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1779227Z ✔ visible capability read with reordered parameters: projecting peer, cursor record (1.909816ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1807681Z ✔ visible capability read with reordered parameters: projecting peer, cursor other (1.489106ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1828845Z ✔ reordered first-bind peer joins through renewed delay (early direct pending: false) (2.859969ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1852406Z ✔ reordered first-bind peer joins through renewed delay (early direct pending: true) (2.233413ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.1880501Z ✔ a visible poll keeps its deadline when a reordered direct GET is sent early (2.031494ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.5112929Z ✔ reset releases a refused body between fetch completion and reader attachment (40.79694ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.5139402Z ✔ an unexpected successful response releases its unread body (1.692768ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.7350969Z ✔ only the closed FUND03 JSON 403 supplies browser or session guidance (45.89312ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.7479677Z ℹ tests 104
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.7480577Z ℹ suites 0
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.7481172Z ℹ pass 104
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.7481798Z ℹ fail 0
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.7482350Z ℹ cancelled 0
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.7482968Z ℹ skipped 0
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.7483540Z ℹ todo 0
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.7484223Z ℹ duration_ms 1942.730962
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.7609791Z make test-browser
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.7625804Z make[1]: Entering directory '/home/runner/work/Enargeia/Enargeia'
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.7629260Z npm --prefix frontend run build
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.8677537Z 
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.8678164Z > build
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.8679145Z > esbuild workbench=src/index.tsx account=src/account.ts --bundle --minify --format=esm --target=es2022 --outdir=dist
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.8679663Z 
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.9933255Z 
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.9934010Z   dist/workbench.js   282.9kb
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.9934403Z   dist/workbench.css    2.6kb
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.9934703Z   dist/account.js       995b 
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.9934879Z 
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:24.9935190Z ⚡ Done in 85ms
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:25.0032387Z npm --prefix frontend run test:browser
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:25.1041187Z 
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:25.1042015Z > test:browser
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:25.1042769Z > playwright test
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:25.1043223Z 
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:26.3049953Z 
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:26.3068059Z Running 17 tests using 1 worker
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:26.3068895Z 
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:27.3322043Z   ✓   1 tests/response-body.spec.ts:8:3 › finite fetch bytes require successful transfer of the selected request (211ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:27.6543213Z   ✓   2 tests/response-body.spec.ts:8:3 › finite submission bytes require successful transfer of the selected request (293ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:32.1323330Z Mounted HTML/JS/CSS [raw,gzip] [ [ 1537, 824 ], [ 289713, 89506 ], [ 2713, 1143 ] ]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:32.1326058Z Served JavaScript SHA-256 2e2a5360973e1236efae099be6e6dd78284ffcd3752f412d6ff03c5391f6b868
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:36.7039819Z   ✘   3 tests/shell.spec.ts:130:3 › same browser account lifecycle (8.9s)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:41.9378389Z Mounted HTML/JS/CSS [raw,gzip] [ [ 1537, 825 ], [ 289713, 89506 ], [ 2713, 1143 ] ]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:41.9381467Z Served JavaScript SHA-256 2e2a5360973e1236efae099be6e6dd78284ffcd3752f412d6ff03c5391f6b868
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:44.9546009Z   ✓   4 tests/shell.spec.ts:130:3 › holder changes browser (7.5s)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:49.3728651Z Mounted HTML/JS/CSS [raw,gzip] [ [ 1537, 824 ], [ 289713, 89506 ], [ 2713, 1143 ] ]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:49.3730296Z Served JavaScript SHA-256 2e2a5360973e1236efae099be6e6dd78284ffcd3752f412d6ff03c5391f6b868
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:52.3687584Z   ✓   5 tests/shell.spec.ts:130:3 › separate initiating person and mailbox holder (7.4s)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:56.6478755Z Mounted HTML/JS/CSS [raw,gzip] [ [ 1537, 825 ], [ 289713, 89506 ], [ 2713, 1143 ] ]
+check	Test (PostgreSQL 18 service)	2026-11-20T23:07:56.6484832Z Served JavaScript SHA-256 2e2a5360973e1236efae099be6e6dd78284ffcd3752f412d6ff03c5391f6b868
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:07.3816153Z   ✓   6 tests/shell.spec.ts:130:3 › supplementary-character holder credential (15.0s)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:08.8405955Z   ✓   7 tests/shell.spec.ts:979:1 › account target is measured after a delayed linked stylesheet (1.4s)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:10.1592766Z   ✓   8 tests/shell.spec.ts:1034:1 › password fields count complete characters without truncating input (1.3s)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:11.0123717Z   ✓   9 tests/shell.spec.ts:1059:1 › public acknowledgement IDs survive the browser attribute parser (836ms)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:12.4468975Z   ✓  10 tests/shell.spec.ts:1152:1 › single-line forms refuse observable breaks before submission (1.4s)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:13.6264169Z   ✓  11 tests/shell.spec.ts:1166:1 › a script-free holder can submit an ordinary single-line signup password (1.2s)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:18.2597395Z   ✓  12 tests/shell.spec.ts:1195:5 › escaped CR holder entry with scripts on (4.6s)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:22.8033749Z   ✓  13 tests/shell.spec.ts:1195:5 › escaped LF holder entry with scripts on (4.5s)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:27.4739460Z   ✓  14 tests/shell.spec.ts:1195:5 › escaped CRLF holder entry with scripts on (4.7s)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:31.6810776Z   ✓  15 tests/shell.spec.ts:1195:5 › escaped CR holder entry with scripts off (4.2s)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:35.8767973Z   ✓  16 tests/shell.spec.ts:1195:5 › escaped LF holder entry with scripts off (4.2s)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:39.9896251Z   ✓  17 tests/shell.spec.ts:1195:5 › escaped CRLF holder entry with scripts off (4.1s)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0461041Z 
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0467210Z 
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0482855Z   1) tests/shell.spec.ts:130:3 › same browser account lifecycle ────────────────────────────────────
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0483608Z 
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0484054Z     Error: The observed response transfer did not finish successfully.
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0484621Z 
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0484843Z        at response-body.ts:94
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0485174Z 
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0485731Z       92 |     // Response-stage capture can retain a parseable prefix of a failed transfer.
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0486688Z       93 |     if ((await terminal) !== response.request())
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0487647Z     > 94 |       throw Error(
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0488129Z          |             ^
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0488855Z       95 |         "The observed response transfer did not finish successfully.",
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0489604Z       96 |       );
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0490157Z       97 |     if (captureError) throw captureError;
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0491133Z         at withResponseBody (/home/runner/work/Enargeia/Enargeia/frontend/tests/response-body.ts:94:13)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0493054Z         at checkRegistrationPresentation (/home/runner/work/Enargeia/Enargeia/frontend/tests/registration-presentation.ts:18:17)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0494540Z         at /home/runner/work/Enargeia/Enargeia/frontend/tests/shell.spec.ts:775:11
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0495135Z 
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0495705Z     Error Context: test-results/shell-same-browser-account-lifecycle/error-context.md
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0496355Z 
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0496511Z   1 failed
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0501614Z     tests/shell.spec.ts:130:3 › same browser account lifecycle ─────────────────────────────────────
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0502512Z   16 passed (1.2m)
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0813003Z make[1]: *** [Makefile:41: test-browser] Error 1
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0814033Z make[1]: Leaving directory '/home/runner/work/Enargeia/Enargeia'
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0815106Z make: *** [Makefile:27: test] Error 2
+check	Test (PostgreSQL 18 service)	2026-11-20T23:08:40.0832798Z ##[error]Process completed with exit code 2.

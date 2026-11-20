@@ -1,0 +1,127 @@
+{
+  "ticket": "REPAIR01D",
+  "pr": 37,
+  "status": "Independent affected handback; hosted empty-registration comparison failed; root owns acceptance",
+  "date": "2026-11-20T23:22:44Z",
+  "head": "9529f8226ce58eacdec6559c5cea71cea7252139",
+  "base": "7f3251b325b9a0e4fcf21c1914a9bb2bc5a3bb76",
+  "original": "aaeb149160661e0e815d1eaff1ccaa9a53fd5e8e",
+  "tree": "bfca69eb7cdf9e37d124c5480251b63f61827d05",
+  "freeze_sha256": "c1c1fe040400bc9b55e011da3e8932fda3e6e9b12c29ed88582c8136a25f6ced",
+  "findings_sha256": "1964011478b00b4c84aa6ad80df0c5b597fb4fe700cf6d8c4cdc576e2dc2fcc1",
+  "coverage_sha256": "9eb30d391a19481904e82488ceab277efb62e4b4657caf750e3226cc84db298c",
+  "reconciliation_sha256": "6e781794d883b77fc8c1ccd46b9d4fd140e8e5ec5edd883900faacc60105db2c",
+  "checks": {
+    "lint": "pass with fresh caches",
+    "node": "104 passed",
+    "chromium": "17 passed",
+    "finite_transfer": "60 matrix cases, plus correlation and cleanup checks, before and one-comparison removal both fail both committed negative assertions; intact passes",
+    "cancel": "four paired first-read abort counterexamples plus intact neighbors and header aborts",
+    "decisions": "24 direct client / served Shell before/copy/intact cases; both new AC6 proofs verified",
+    "assets": "three actual mounted fixture assets match build; stage-specific Shell assets verified",
+    "ci": {
+      "schema": "ci-boundary/1",
+      "pr": 37,
+      "head_sha": "9529f8226ce58eacdec6559c5cea71cea7252139",
+      "state": "fail",
+      "read_at": "2026-11-20T23:18:47Z",
+      "required": null,
+      "stack": [
+        {
+          "pr": 37,
+          "head_sha": "9529f8226ce58eacdec6559c5cea71cea7252139",
+          "pr_state": "OPEN",
+          "state": "fail"
+        }
+      ],
+      "checks": [
+        {
+          "pr": 37,
+          "name": "check",
+          "bucket": "fail",
+          "run_id": "44833560687",
+          "link": "https://github.com/SteveVitali/Enargeia/actions/runs/44833560687/job/136624236456",
+          "waived": false
+        }
+      ],
+      "line": "blockedOn: CI fail on #37 (check): fail (run 44833560687)",
+      "exit": 3
+    },
+    "provider": "run 44833560687 attempt 1 failed; 2461 Python and 104 Node passed, 16 of 17 Chromium cases passed",
+    "ci_provenance": "local, pushed, PR, provider head equal; PR open and draft"
+  },
+  "attributed_layers": {
+    "current_author": "596 intact backend tests, tree validator 18 warnings and 0 violations; history validator 0 warnings/violations",
+    "historical": "87 prior client rows, earlier physical/query/poll and whole audits retain their qualified original dispositions. Previous 2461 Python including 334 PG, separate default teardown, F032/depth and source checks attributed only over equal input sets",
+    "verification": "65 late files, 145 current author receipts, 177 prior reviewer and 548 prior author archived receipts, 9 selected historical receipts, 1912/1753/1462 immutable path/mode/object sets and both whole-audit directory identities verified"
+  },
+  "remaining_findings": [
+    "Exact CI failed on the existing empty-registration comparison. Actual winning terminal event is unrecorded. The local aborted-earlier-GET case independently reproduces the message for a later successful request but is not a diagnosis of the hosted event.",
+    "CDP prebuffer changes original cancellation timing. Mandatory server-truncation regression is fixed. Keep the finite-observer claim limited and physical/cancellation checks separate. No treatment of an unbounded input as a finite capture.",
+    "Existing null-Origin forwarded denial is a qualified fixture only; redirects can produce a different upstream exchange. No new server defect inferred. Pre-header timeout and detach-error masking are diagnostic limits.",
+    "AC1\u20135 original historical pairs UNVERIFIED. F037 and D-REPAIR01D-1 remain open. Readiness and stacking remain blocked."
+  ],
+  "failed_attempts": "All failed and expected-negative logs retained. Coverage details npm, initial wrapper Node mismatch, setup/driver corrections; reconciliation records first overlap control outcome and expected exact-head CI exit 3.",
+  "dependency_provenance": "Pinned offline npm ci failed ENOTCACHED. Locked private installed copy matched metadata, 4262 paths, file bytes/modes, confined links and separate inodes. No new tarball verification.",
+  "independence": {
+    "scope": "fresh affected review; no original-first whole-audit claim",
+    "before_freeze": "Supplied issue scope, original sources, current test code and checkout-printed head subject; names-only diff exposed filenames. No author result, prior proof or current ADR rationale read before freeze.",
+    "after_freeze": "Only released late evidence and relevant original custody/provenance checked. No historical authentication or restricted-release demonstrations constructed or retried. No actual tool or provider refusal during this review."
+  },
+  "cleanup": {
+    "date": "2026-11-20T23:21:20Z",
+    "worktree_removed": true,
+    "environment_removed": true,
+    "original_UV_PROJECT_ENVIRONMENT": "unset",
+    "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "environment_bytes_before": 405633402,
+    "diagnostics_bytes_before": 405798775,
+    "diagnostics_bytes_after": 165373,
+    "disk_free_after": 10385285120
+  },
+  "runtime": {
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "thread": "01a1fb33-0719-7893-9cd3-3ab38e222f09",
+    "peak_at_handback": 313546,
+    "telemetry_observed_at": "2026-11-20T23:22:02Z",
+    "effective_window": 828400,
+    "ceiling": 700000,
+    "compaction_observed": false,
+    "server_identity_independently_verified": false
+  },
+  "receipt_root": "/private/tmp/enargeia-repair01d-transfer-recheck-20261120T225211Z",
+  "receipt_inventory": {
+    "frozen": "freeze.json/evidence_sha256",
+    "frozen_count": 79,
+    "remaining": "handback.json/evidence_sha256",
+    "additional_count": 21,
+    "changed_repository_file_inventory": "freeze.json/file_sha256",
+    "current_author": "late/001.txt and original handback identified by its SHA",
+    "all_late": "late-inventory.json"
+  },
+  "evidence_sha256": {
+    "findings.md": "1964011478b00b4c84aa6ad80df0c5b597fb4fe700cf6d8c4cdc576e2dc2fcc1",
+    "coverage.md": "9eb30d391a19481904e82488ceab277efb62e4b4657caf750e3226cc84db298c",
+    "freeze.json": "c1c1fe040400bc9b55e011da3e8932fda3e6e9b12c29ed88582c8136a25f6ced",
+    "late-inventory.json": "e6f74320ba9f4651d542343e88e573e10a1cee37d9e5147b73580d62efb77f12",
+    "late-admission.json": "110ca7f71731feddc623feff5015126355d5bb94ae7b3b0ece0a93198630b514",
+    "phase-release.json": "5b9fee33ca0abd036cb98bd097ddb0b81c0336efc55e7e5e36bdaf8f8fc461f3",
+    "reconciliation.md": "6e781794d883b77fc8c1ccd46b9d4fd140e8e5ec5edd883900faacc60105db2c",
+    "cleanup.json": "f50950fc4b69083f17e62ac12cc1a2f0a07641a638d4504a6701d67748c4c736",
+    "diagnostics/ci.json": "2f05daa6e597ee944ab755468f59e9693b44eeef7725ef3f506ac890652fc76c",
+    "diagnostics/custody.py": "50fd12e547fc349a935ff32355b9fdf45508ac807b3b343e58af9c54bf94fe8d",
+    "diagnostics/finish-clean.py": "0d7823aa5cfa5f53f5b3c4444144b061d830c9a13f9db9b61c3d57154b48254f",
+    "diagnostics/handback-save.py": "081255bc83d4af4dda66daca16bb22670e89170f4c20ea478727fd0d90d582a7",
+    "diagnostics/logs/ci.log": "6a3cdc7622bfaa0a74def96cd61f2e46a3e793e2e48fd512c3778a438254cd04",
+    "diagnostics/logs/cleanup.log": "543058cc19fd918ffedfe2c2b96763de5409fe9ac80e22d88e071a6533ad949a",
+    "diagnostics/logs/custody.log": "7fda3decab8d20e810fee5ac08bb9cc9f0170135d9c0877e1e90b83948a45fae",
+    "diagnostics/logs/lint-fresh.log": "519e6c454a191773c2552246f9a987ae2ba9eb6fdcb49e6d6ff608d83a587539",
+    "diagnostics/logs/reload-abort.log": "5c84ee4afec6ea661725ad901d9b02eecea0b14a9f1c4774f1e0d1706868b3a5",
+    "diagnostics/logs/reload-overlap.log": "91998afb09b369b3cf6f993a823ddb90bd2f36408a99f261580ce0290691f368",
+    "diagnostics/preflight/coordinator-startup-verify.log": "498cc6454d7f4c5cd4614cdc70f0a73919b7f7863f7f2cf1ea23b26014fc8ccc",
+    "diagnostics/reload-abort.mjs": "9872f23bd0d230c567b6ee6cc0aa06158b14dd3721cf9d9144790e82568756ff",
+    "diagnostics/reload-overlap.mjs": "a34b7be86e86bded9c2e2274dd6eb54dd0c586428017621dcd99775caab3012d"
+  },
+  "retained_diagnostics_bytes": 172377
+}

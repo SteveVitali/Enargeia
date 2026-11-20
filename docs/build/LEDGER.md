@@ -21,7 +21,7 @@
 projectStatus:   IN_PROGRESS        # B48 guarded efficient drive resumed
 nextTicket:      REPAIR01D          # grouped current-ticket repair; parent quality held
 lastCompleted:   ADMIN01A1
-blockedOn:       REPAIR01D review: incomplete-transfer observer; original proof completion pending
+blockedOn:       CI fail on #37 (check44833560687@9529f822); request correlation and original proof pending
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-20T22:54:27Z
+updatedAt:       2026-11-20T23:30:17Z
 ```
 
 ## OPEN FINDINGS
@@ -593,3 +593,7 @@ updatedAt:       2026-11-20T22:54:27Z
 - 2026-11-20T22:44:16Z — external-state: origin/main remainsf12d6708; PR37 is sole open draft targetingmain at7f3251b3. No operator merge since the previous reconciliation; accepted non-ancestry remains unchanged, no rebase/retarget/merge. Original editable import reverified at /Users/stevenvitali/Enargeia/engine/__init__.py. Accepted chainTip/lastCompleted/nextTicket retained. · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-20T22:54:27Z — repair — bounded continuation: original grouped proof assignment did not complete its preflight because the worker declined historical protected before/removal witnesses, not because of command permissions. Root resumed the same logical context for finite-transfer observer repair, two narrowAC6 proof gaps and intact regressions; these already-authorized tasks need no new operator permission. Initial83769peak retained, conservative resume forecast627732<700000; startup verified localAstra/high/effective828400 and responsive Docker with9547190272freebytes, no compaction. Original145-input delivery verified before this append; this coordinator record/report are explicit post-release supplements, not product changes. Root batches them with the substantive correction. OriginalAC1–5 stayUNVERIFIED; no done/index/ready/stack/merge/newPR, no inventedB52. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-20T23:30:17Z — repair — review: REPAIR01D9529f822 short-transfer correction and both remainingAC6 decisions independently verified; author145 and R21 review100 unique receipts hash-checked/archived at reports/REPAIR01D-transfer-proof and reports/reviews/REPAIR01D-r21. Both normal exits, retained peaks244542/316282, no compaction; localAstra/high with server identity unverified. Author596intactPython/104Node/17Chromium and reviewer104Node/17Chromium/60transfer cases/24decision cases/clean lint pass. CI44833560687 attempt1/job136624236456 FAIL:2461Python including334PG/104Node pass,16of17Chromium; empty-registration comparison rejected before original200/items assertion. Hosted cause unknown. Reviewer reproduced earlier same-URL abortedGET poisoning later selected successfulGET. Route one bounded same-PR correlation/diagnostics repair with before/copy/intact and affected recheck. Finite prebuffer timing and forwarded-middleware fixture remain explicit limits, not new universal observer or native-exchange requirements. Earlier87client rows, physical controls, both whole audits and unchanged backend/source evidence retain qualified attribution; do not repeat. OriginalAC1–5 historical pairsUNVERIFIED and F037 hold remain; no B52 invented, no done/index/ready/stack/merge/newPR/admin push. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-20T23:47:30Z — repair — REPAIR01D R21 finite-response correlation on draft PR37. Earlier aborted GET reproduced at 9529f822; actual hosted cause unknown. ADR-063 requires the selected Request’s own completion and a uniquely attributable delivered body. Seven original callers unchanged. Clean lint, 104 Node, 25 Chromium, full same-browser flow with controlled earlier abort, eight before comparisons and seven decision-copy controls verified locally. Filed AC1–5 historical pairs remain UNVERIFIED; independent affected recheck and exact-head CI owed. D-REPAIR01D-1 and parent hold continue. · harness: codex-cli/gpt-6.2-astra/high

@@ -1,7 +1,13 @@
-import type { Page, Request, Response } from "@playwright/test";
+import type { Frame, Page, Request, Response } from "@playwright/test";
 
-// Chromium may discard a completed response before Playwright asks for its
-// body. Read just the finite response under assertion, before resuming it.
+type Transfer = {
+  id: number;
+  terminal: Promise<string>;
+  settle: (outcome: string) => void;
+};
+
+// Only for the finite shell, registration and form producers in the mounted
+// fixtures. Whole-body interception changes delivery timing.
 export async function withResponseBody(
   page: Page,
   endpoint: string,
@@ -9,110 +15,221 @@ export async function withResponseBody(
   action: () => Promise<Response | null>,
 ) {
   const target = new URL(endpoint);
+  const matches = (url: string) => {
+    const candidate = new URL(url);
+    return (
+      candidate.origin === target.origin &&
+      candidate.pathname === target.pathname
+    );
+  };
   const method = kind === "submission" ? "POST" : "GET";
+  const resource = kind === "fetch" ? "Fetch" : "Document";
   const session = await page.context().newCDPSession(page);
-  const requests = new Set<Request>();
-  let complete!: (request: Request | null) => void;
-  const terminal = new Promise<Request | null>((resolve) => {
-    complete = resolve;
-  });
-  const onFinished = (request: Request) => {
-    if (requests.has(request)) complete(request);
+  const requests = new Map<Request, Transfer>();
+  const events: string[] = [];
+  let document = 0;
+  const onDocument = (frame: Frame) => {
+    if (frame === page.mainFrame()) events.push(`document ${++document}`);
   };
-  const onFailed = (request: Request) => {
-    if (requests.has(request)) complete(null);
-  };
-  const onClosed = () => complete(null);
-  const resourceType = kind === "fetch" ? "fetch" : "document";
   const onRequest = (request: Request) => {
-    const url = new URL(request.url());
     if (
-      request.method() === method &&
-      request.resourceType() === resourceType &&
-      request.frame() === page.mainFrame() &&
-      url.origin === target.origin &&
-      url.pathname === target.pathname
+      request.method() !== method ||
+      request.resourceType() !== resource.toLowerCase() ||
+      !matches(request.url()) ||
+      request.frame() !== page.mainFrame()
     )
-      requests.add(request);
+      return;
+    let settle!: Transfer["settle"];
+    const terminal = new Promise<string>((resolve) => {
+      settle = resolve;
+    });
+    const id = requests.size + 1;
+    requests.set(request, { id, terminal, settle });
+    events.push(`request ${id} document ${document}`);
   };
-  const received: { url: string; status: number; bytes: Buffer }[] = [];
-  let captureError: unknown;
+  const onResponse = (response: Response) => {
+    const item = requests.get(response.request());
+    if (item) events.push(`response ${item.id} status ${response.status()}`);
+  };
+  const finish = (request: Request, outcome: string) => {
+    const item = requests.get(request);
+    if (item) {
+      events.push(`request ${item.id} ${outcome}`);
+      item.settle(outcome);
+    }
+  };
+  const onFinished = (request: Request) => finish(request, "finished");
+  const onFailed = (request: Request) =>
+    finish(request, `failed ${request.failure()?.errorText ?? ""}`.trimEnd());
+  let close!: (reason: string) => void;
+  const stopped = new Promise<string>((resolve) => {
+    close = resolve;
+  });
+  const onClosed = () => close("page closed");
+  const onCrashed = () => close("page crashed");
+  const untilStopped = <T>(operation: Promise<T>) =>
+    Promise.race([
+      operation,
+      stopped.then((reason) => {
+        throw Error(reason);
+      }),
+    ]);
+
+  // Playwright identifies its request by object. Chromium identifies a paused
+  // body by networkId. Join the two views only for a unique delivered response
+  // with the selected full URL/status, never by request or capture order.
+  const delivered: { id: string; url: string; status: number }[] = [];
+  const captures: {
+    id?: string;
+    url: string;
+    status: number;
+    result: Promise<Buffer | Error>;
+  }[] = [];
+  let failed = false;
   try {
     const { frameTree } = await session.send("Page.getFrameTree");
-    session.on("Fetch.requestPaused", async (event) => {
-      const { request, requestId, responseStatusCode } = event;
-      try {
-        const url = new URL(request.url);
-        if (
-          event.frameId === frameTree.frame.id &&
-          request.method === method &&
-          url.origin === target.origin &&
-          url.pathname === target.pathname &&
-          responseStatusCode !== undefined
-        ) {
-          const body = await session.send("Fetch.getResponseBody", {
-            requestId,
-          });
-          if (!body.base64Encoded)
-            throw Error("Expected binary response capture from Chromium.");
-          received.push({
-            url: request.url,
-            status: responseStatusCode,
-            bytes: Buffer.from(body.body, "base64"),
-          });
-        }
-      } catch (error) {
-        captureError = error;
-      } finally {
-        await session
-          .send("Fetch.continueRequest", { requestId })
-          .catch((error) => {
-            captureError = error;
-          });
+    const frameId = frameTree.frame.id;
+    const methods = new Map<string, string>();
+    session.on("Network.requestWillBeSent", (event) => {
+      if (event.frameId === frameId && matches(event.request.url))
+        methods.set(event.requestId, event.request.method);
+    });
+    session.on("Network.responseReceived", (event) => {
+      if (
+        event.frameId === frameId &&
+        event.type === resource &&
+        methods.get(event.requestId) === method &&
+        matches(event.response.url)
+      ) {
+        delivered.push({
+          id: event.requestId,
+          url: event.response.url,
+          status: event.response.status,
+        });
+        events.push(
+          `network ${event.requestId} status ${event.response.status}`,
+        );
       }
     });
+    session.on("Fetch.requestPaused", (event) => {
+      const { request, requestId, networkId, responseStatusCode } = event;
+      const eligible =
+        event.frameId === frameId &&
+        request.method === method &&
+        matches(request.url) &&
+        responseStatusCode !== undefined;
+      // A prefix-pattern near miss is resumed without reading its body.
+      const read = async () => {
+        const body = await session.send("Fetch.getResponseBody", { requestId });
+        if (!body.base64Encoded)
+          throw Error("Expected binary response capture from Chromium.");
+        return Buffer.from(body.body, "base64");
+      };
+      const resume = () => session.send("Fetch.continueRequest", { requestId });
+      if (!eligible) {
+        void resume().catch(() =>
+          events.push("unmatched pause could not resume"),
+        );
+        return;
+      }
+      const result = read()
+        .then(
+          async (bytes) => {
+            await resume();
+            return bytes;
+          },
+          async (error) => {
+            await resume().catch(() => events.push("resume also failed"));
+            throw error;
+          },
+        )
+        .catch((error: unknown) => {
+          events.push(`capture ${networkId ?? "unidentified"} failed`);
+          return error instanceof Error ? error : Error(String(error));
+        });
+      captures.push({
+        id: networkId,
+        url: request.url,
+        status: responseStatusCode,
+        result,
+      });
+      events.push(
+        `paused ${networkId ?? "unidentified"} status ${responseStatusCode}`,
+      );
+    });
+    await session.send("Network.enable");
     await session.send("Fetch.enable", {
       patterns: [
         {
           urlPattern: target.origin + target.pathname + "*",
           requestStage: "Response",
-          resourceType: kind === "fetch" ? "Fetch" : "Document",
+          resourceType: resource,
         },
       ],
     });
+    page.on("framenavigated", onDocument);
     page.on("request", onRequest);
+    page.on("response", onResponse);
     page.on("requestfinished", onFinished);
     page.on("requestfailed", onFailed);
     page.on("close", onClosed);
-    page.on("crash", onClosed);
-    const response = await action();
-    if (captureError) throw captureError;
-    if (!response || !requests.has(response.request()))
+    page.on("crash", onCrashed);
+    const response = await untilStopped(action());
+    const selected = response && requests.get(response.request());
+    if (!response || !selected)
       throw Error("Expected a response for the observed request.");
-    // Response-stage capture can retain a parseable prefix of a failed transfer.
-    if ((await terminal) !== response.request())
+    events.push(`selected ${selected.id}`);
+    const outcome = await untilStopped(selected.terminal);
+    if (outcome !== "finished")
       throw Error(
-        "The observed response transfer did not finish successfully.",
+        `The observed response transfer did not finish successfully: request ${selected.id} ${outcome}.`,
       );
-    if (captureError) throw captureError;
-    const [captured] = received;
+
+    // Drain previously sent events on our independent CDP connection.
+    await session.send("Page.getFrameTree");
+    const same = (url: string, status: number) =>
+      url === response.url() && status === response.status();
+    const headers = delivered.filter((r) => same(r.url, r.status));
+    const peers = [...requests.keys()].filter((request) => {
+      const other = request.existingResponse();
+      return other && same(other.url(), other.status());
+    });
     if (
-      !captured ||
-      received.length !== 1 ||
-      requests.size !== 1 ||
-      response.url() !== captured.url ||
-      response.status() !== captured.status
+      peers.length !== 1 ||
+      peers[0] !== response.request() ||
+      headers.length !== 1
     )
+      throw Error(
+        "Missing or ambiguous body provenance for the observed response.",
+      );
+    const bodies = captures.filter(
+      (r) => r.id === headers[0]!.id && same(r.url, r.status),
+    );
+    if (bodies.length !== 1)
       throw Error(
         "Expected exactly one captured body for the observed response.",
       );
-    return { response, bytes: captured.bytes };
+    const result = await bodies[0]!.result;
+    if (result instanceof Error) throw result;
+    return { response, bytes: result };
+  } catch (cause) {
+    failed = true;
+    throw Error(
+      `${cause instanceof Error ? cause.message : String(cause)} [${kind} ordering: ${events.join("; ")}]`,
+      { cause },
+    );
   } finally {
+    page.off("framenavigated", onDocument);
     page.off("request", onRequest);
+    page.off("response", onResponse);
     page.off("requestfinished", onFinished);
     page.off("requestfailed", onFailed);
     page.off("close", onClosed);
-    page.off("crash", onClosed);
-    await session.detach();
+    page.off("crash", onCrashed);
+    try {
+      await session.detach();
+    } catch (cause) {
+      if (!failed) throw cause;
+    }
   }
 }

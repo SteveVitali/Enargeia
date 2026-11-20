@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-20T23:18:32Z",
+  "head": "9529f8226ce58eacdec6559c5cea71cea7252139",
+  "handback_sha256": "a840d9136546003f92b6e2ab5b801a788a26c590140c933483b18b4ebdc54f9c",
+  "receipt_hashes_verified": 145,
+  "author_exit": {
+    "exit_code": 0,
+    "thread_id": "01a1fb23-a2cf-7931-800c-9040952089b5",
+    "interrupted": false
+  },
+  "runtime_peak": 244542,
+  "compaction": false,
+  "ci": "fail",
+  "actions": {
+    "conclusion": "failure",
+    "headSha": "9529f8226ce58eacdec6559c5cea71cea7252139",
+    "status": "completed"
+  },
+  "review_freeze_sha256": "c1c1fe040400bc9b55e011da3e8932fda3e6e9b12c29ed88582c8136a25f6ced",
+  "review_receipts_verified": 79,
+  "review_tree_hashes_verified": 29,
+  "status": "bounded author normal handback verified; original declined scope remains incomplete; exact-head CI failure retained"
+}

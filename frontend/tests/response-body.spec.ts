@@ -1,6 +1,6 @@
 import { expect, test, type Request } from "@playwright/test";
 import { once } from "node:events";
-import { createServer } from "node:http";
+import { createServer, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { withResponseBody } from "./response-body.ts";
 
@@ -96,3 +96,171 @@ for (const kind of ["fetch", "submission"] as const) {
     }
   });
 }
+
+const editions = ['{"items":["first"]}', '{"items":[]}'] as const;
+
+// Two finite producers and a server-side gate give each response a distinct
+// identity, even when both requests have identical method, URL and status.
+for (const [first, second, selectedNumber] of [
+  ["abort", "complete", 2],
+  ["pending", "complete", 2],
+  ["complete", "complete", 2],
+  ["ambiguous", "complete", 2],
+  ["complete", "short", 2],
+  ["short", "complete", 1],
+  ["complete", "short", 1],
+] as const) {
+  test(`correlates ${first} then ${second}, selected request ${selectedNumber}`, async ({
+    page,
+  }) => {
+    const selectedShort = (selectedNumber === 1 ? first : second) === "short";
+    let acceptFirst!: (peer: ServerResponse) => void;
+    const firstPeer = new Promise<ServerResponse>((resolve) => {
+      acceptFirst = resolve;
+    });
+    const reply = (peer: ServerResponse, id: 1 | 2) => {
+      const body = editions[id - 1]!;
+      const short = (id === 1 ? first : second) === "short";
+      peer
+        .writeHead(id === 1 && first !== "ambiguous" ? 201 : 200, {
+          "Content-Type": "application/json",
+          "Content-Length": Buffer.byteLength(body) + (short ? 7 : 0),
+          "Cache-Control": "no-store",
+          Connection: "close",
+        })
+        .end(body);
+    };
+    let calls = 0;
+    const server = createServer((req, res) => {
+      if (req.url === "/") {
+        res.setHeader("Content-Type", "text/html");
+        res.end(
+          '<p id="items"></p><script>if(sessionStorage.reloadRead) fetch("/registration",{cache:"no-store"}).then(r=>r.json()).then(v=>document.querySelector("#items").textContent=JSON.stringify(v.items))</script>',
+        );
+      } else if (req.url !== "/registration") res.writeHead(404).end();
+      else if (++calls === 1) acceptFirst(res);
+      else reply(res, 2);
+    });
+    server.listen(0, "127.0.0.1");
+    try {
+      await once(server, "listening");
+      const origin =
+        "http://127.0.0.1:" + (server.address() as AddressInfo).port;
+      const endpoint = origin + "/registration";
+      await page.goto(origin);
+      const matches = (request: Request) => request.url() === endpoint;
+      let chosen: Request | undefined;
+      const terminals = new Map<Request, string>();
+      page.on("requestfinished", (r) => {
+        if (matches(r)) terminals.set(r, "finished");
+      });
+      page.on("requestfailed", (r) => {
+        if (matches(r)) terminals.set(r, r.failure()!.errorText);
+      });
+      const observation = withResponseBody(
+        page,
+        endpoint,
+        "fetch",
+        async () => {
+          const earlier = page.waitForRequest(matches);
+          await page.evaluate(() => {
+            const controller = new AbortController();
+            document.addEventListener("stop-first", () => controller.abort(), {
+              once: true,
+            });
+            void fetch("/registration", {
+              signal: controller.signal,
+              cache: "no-store",
+            })
+              .then((r) => r.text())
+              .catch(() => {});
+          });
+          const one = await earlier;
+          const peer = await firstPeer;
+          const failure = first === "short" || first === "abort";
+          const terminal =
+            first === "pending"
+              ? undefined
+              : failure
+                ? page.waitForEvent("requestfailed", (r) => r === one)
+                : page.waitForEvent("requestfinished", (r) => r === one);
+          if (first === "abort")
+            await page.evaluate(() =>
+              document.dispatchEvent(new Event("stop-first")),
+            );
+          else if (first === "short" || first === "complete") reply(peer, 1);
+          if (first !== "ambiguous") await terminal;
+          const after = page.waitForResponse(
+            (r) => matches(r.request()) && r.request() !== one,
+          );
+          if (first === "abort" || first === "pending") {
+            await page.evaluate(() =>
+              sessionStorage.setItem("reloadRead", "1"),
+            );
+            await page.reload();
+            await expect(page.locator("#items")).toHaveText("[]");
+          } else {
+            await page.evaluate(async () => {
+              try {
+                await (
+                  await fetch("/registration", { cache: "no-store" })
+                ).text();
+              } catch (error) {
+                if (!(error instanceof TypeError)) throw error;
+              }
+            });
+          }
+          const two = await after;
+          if (first === "ambiguous") {
+            await two.finished();
+            reply(peer, 1);
+            await terminal;
+          }
+          chosen = selectedNumber === 1 ? one : two.request();
+          return chosen.response();
+        },
+      );
+      if (selectedShort) {
+        await expect(observation).rejects.toThrow(
+          new RegExp(
+            `transfer did not finish successfully: request ${selectedNumber} failed net::ERR_CONTENT_LENGTH_MISMATCH`,
+          ),
+        );
+      } else if (first === "ambiguous") {
+        await expect(observation).rejects.toThrow(
+          /ambiguous body provenance.*request 2 finished.*request 1 finished.*selected 2/,
+        );
+      } else {
+        const captured = await observation;
+        expect(captured.response.request()).toBe(chosen);
+        expect(captured.bytes.toString()).toBe(editions[selectedNumber - 1]);
+      }
+      expect(terminals.get(chosen!)).toBe(
+        selectedShort ? "net::ERR_CONTENT_LENGTH_MISMATCH" : "finished",
+      );
+      expect(calls).toBe(2);
+    } finally {
+      server.closeAllConnections();
+      await new Promise<void>((resolve, reject) =>
+        server.close((error) => (error ? reject(error) : resolve())),
+      );
+    }
+  });
+}
+
+test("page closure preserves its cause through session detach", async ({
+  page,
+}) => {
+  // No producer or response body is involved in this cleanup path.
+  await expect(
+    withResponseBody(
+      page,
+      "http://127.0.0.1/registration",
+      "fetch",
+      async () => {
+        await page.close();
+        return null;
+      },
+    ),
+  ).rejects.toThrow(/^page closed \[fetch ordering:/);
+});
