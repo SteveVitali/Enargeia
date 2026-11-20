@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-20T22:34:32Z",
+  "head": "7f3251b325b9a0e4fcf21c1914a9bb2bc5a3bb76",
+  "initial_forecast": 414067,
+  "observed_active_peak": 283947,
+  "actual_late": 288933,
+  "remaining_work": 30000,
+  "margin8": 25515,
+  "total": 628395,
+  "ceiling": 700000,
+  "approved": true,
+  "files": 418,
+  "freeze_sha256": "a80547b5fc1cc6ef903daca81d60c85798fa362a398b67dc593da7d0dd30e09a"
+}

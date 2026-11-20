@@ -12,6 +12,17 @@ export async function withResponseBody(
   const method = kind === "submission" ? "POST" : "GET";
   const session = await page.context().newCDPSession(page);
   const requests = new Set<Request>();
+  let complete!: (request: Request | null) => void;
+  const terminal = new Promise<Request | null>((resolve) => {
+    complete = resolve;
+  });
+  const onFinished = (request: Request) => {
+    if (requests.has(request)) complete(request);
+  };
+  const onFailed = (request: Request) => {
+    if (requests.has(request)) complete(null);
+  };
+  const onClosed = () => complete(null);
   const resourceType = kind === "fetch" ? "fetch" : "document";
   const onRequest = (request: Request) => {
     const url = new URL(request.url());
@@ -70,15 +81,25 @@ export async function withResponseBody(
       ],
     });
     page.on("request", onRequest);
+    page.on("requestfinished", onFinished);
+    page.on("requestfailed", onFailed);
+    page.on("close", onClosed);
+    page.on("crash", onClosed);
     const response = await action();
+    if (captureError) throw captureError;
+    if (!response || !requests.has(response.request()))
+      throw Error("Expected a response for the observed request.");
+    // Response-stage capture can retain a parseable prefix of a failed transfer.
+    if ((await terminal) !== response.request())
+      throw Error(
+        "The observed response transfer did not finish successfully.",
+      );
     if (captureError) throw captureError;
     const [captured] = received;
     if (
-      !response ||
       !captured ||
       received.length !== 1 ||
       requests.size !== 1 ||
-      !requests.has(response.request()) ||
       response.url() !== captured.url ||
       response.status() !== captured.status
     )
@@ -88,6 +109,10 @@ export async function withResponseBody(
     return { response, bytes: captured.bytes };
   } finally {
     page.off("request", onRequest);
+    page.off("requestfinished", onFinished);
+    page.off("requestfailed", onFailed);
+    page.off("close", onClosed);
+    page.off("crash", onClosed);
     await session.detach();
   }
 }

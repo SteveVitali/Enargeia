@@ -11,6 +11,7 @@ test("only the closed FUND03 JSON 403 supplies browser or session guidance", asy
       "fetch_metadata_required",
     ],
     [403, "application/json", '{"code":"csrf_rejected"}', "csrf_rejected"],
+    [403, "application/json", "null", undefined],
     [403, "application/json", '{"code":"origin_rejected"}', undefined],
     [
       403,

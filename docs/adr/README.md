@@ -67,3 +67,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-059](ADR-059-account-error-identifier-reflow.md) | Wrap the full request identifier in account error summaries | REPAIR01D | Proposed, pending independent affected recheck |
 | [ADR-060](ADR-060-lossless-html-password-entry.md) | Lossless password entry in the fixed account forms | REPAIR01D | Proposed for independent affected recheck |
 | [ADR-061](ADR-061-capture-finite-browser-response-bodies.md) | Capture finite browser response bodies before Chromium releases them | REPAIR01D | Proposed for affected recheck |
+| [ADR-062](ADR-062-confirm-finite-response-transfer.md) | Confirm completion of the observed browser transfer | REPAIR01D | Proposed for affected recheck |

@@ -66,6 +66,12 @@ export async function checkRegistrationPresentation(
     [
       503,
       "application/problem+json",
+      JSON.stringify({ ...dependency, code: "current_authority_unknown" }),
+      "Current authority could not be verified. OPS01 owns the current-control witness.",
+    ],
+    [
+      503,
+      "application/problem+json",
       JSON.stringify(dependency),
       "A required registration service is unavailable.",
     ],
