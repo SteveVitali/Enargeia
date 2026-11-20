@@ -15,6 +15,7 @@ from django.middleware.csrf import rotate_token
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
 
+from engine.foundation.fund03 import passwords
 from engine.foundation.fund03.catalog import LIMITS, ROLE_PERMISSIONS
 from engine.foundation.fund03.context import SecurityContext
 from engine.foundation.fund03.identity import SafeFailure
@@ -255,6 +256,7 @@ def form_data(request: Any, rt: Runtime) -> dict[str, Any]:
     declaration = _declared_reference(rt.terms)
     return {
         "path": path,
+        "password_pattern": rf"[\s\S]{{{passwords.MIN_LENGTH},{passwords.MAX_LENGTH}}}",
         # JSON null carries no declaration. Its unedited submission reaches the
         # configuration check after parsing, including when settings change mid-form.
         "terms_ref": json.dumps(declaration),

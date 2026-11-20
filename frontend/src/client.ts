@@ -8,9 +8,12 @@ import {
   type Wire_arch_c01_4,
 } from "./wire.generated.ts";
 
+type TransportRefusal = "fetch_metadata_required" | "csrf_rejected";
+
 export class ReadError extends Error {
   readonly status: number;
   readonly retryAfter: number;
+  readonly transportCode?: TransportRefusal;
   readonly #problem?: Problem;
   // Coalesced direct callers share one promise. Its typed arrays belong to
   // the caller inspecting them, never to another observer of that promise.
@@ -22,10 +25,12 @@ export class ReadError extends Error {
     message: string,
     retryAfter = 0,
     problem?: Problem,
+    transportCode?: TransportRefusal,
   ) {
     super(message);
     this.status = status;
     this.retryAfter = retryAfter;
+    this.transportCode = transportCode;
     this.#problem = problem;
   }
 }
@@ -219,6 +224,7 @@ function copyFailure(error: unknown): unknown {
       error.message,
       error.retryAfter,
       error.problem,
+      error.transportCode,
     );
   if (
     error === null ||
@@ -449,7 +455,10 @@ async function refusal(
 ): Promise<ReadError> {
   const header = response.headers.get("Retry-After");
   const after = retryDelay(header, Date.now());
-  if (mediaType(response) === capabilityRead.problem) {
+  const media = mediaType(response);
+  // FUND03 rejects a browser request before the operation can return its E201 Problem.
+  const transport = response.status === 403 && media === "application/json";
+  if (media === capabilityRead.problem || transport) {
     let body: unknown;
     try {
       body = await readJSON(response, current, maximum, signal);
@@ -458,14 +467,29 @@ async function refusal(
       if (!scopeLost) throw error;
     }
     current();
-    if (isProblem(body) && body.status === response.status) {
+    if (
+      transport &&
+      object(body) &&
+      Object.keys(body).length === 1 &&
+      (body.code === "fetch_metadata_required" || body.code === "csrf_rejected")
+    )
+      return new ReadError(
+        response.status,
+        "Read refused.",
+        after,
+        undefined,
+        body.code,
+      );
+    if (
+      media === capabilityRead.problem &&
+      isProblem(body) &&
+      body.status === response.status
+    ) {
       const at = Date.now();
       validated?.(at, retryDelay(header, at), after);
       return new ReadError(response.status, body.code, after, body);
     }
-  }
-  if (mediaType(response) !== capabilityRead.problem)
-    void response.body?.cancel().catch(() => undefined);
+  } else void response.body?.cancel().catch(() => undefined);
   return new ReadError(
     scopeLost ? response.status : 502,
     "Read refused.",

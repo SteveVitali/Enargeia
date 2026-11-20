@@ -1,0 +1,5 @@
+{
+  "date": "2026-11-20T12:05:45Z",
+  "status": "stopped for coordinator assessment",
+  "error": "Command '['python3', '/Users/stevenvitali/.codex/scripts/resource-guard.py', '--root', '/private/tmp/enargeia-admin01a1-blind-audit-20261120T091208Z', '--max-bytes', '2147483648', '--min-free', '4000000001', '--', 'python3', '/private/tmp/enargeia-admin01a1-blind-audit-20261120T091208Z/prepare-late.py']' returned non-zero exit status 1."
+}

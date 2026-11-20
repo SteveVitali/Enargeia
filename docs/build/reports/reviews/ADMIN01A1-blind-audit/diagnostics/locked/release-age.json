@@ -1,0 +1,130 @@
+[
+  {
+    "name": "@tanstack/react-query",
+    "version": "5.105.3",
+    "license": "MIT",
+    "published": "2026-11-02T20:39:13.878Z",
+    "days_before_first_mount": 16,
+    "metadata_command_status": 0
+  },
+  {
+    "name": "jsonc-parser",
+    "version": "3.3.1",
+    "license": "MIT",
+    "published": "2024-06-24T21:12:45.445Z",
+    "days_before_first_mount": 877,
+    "metadata_command_status": 0
+  },
+  {
+    "name": "react",
+    "version": "19.3.1",
+    "license": "MIT",
+    "published": "2026-10-14T16:47:15.290Z",
+    "days_before_first_mount": 35,
+    "metadata_command_status": 0
+  },
+  {
+    "name": "react-dom",
+    "version": "19.3.1",
+    "license": "MIT",
+    "published": "2026-10-14T16:49:10.081Z",
+    "days_before_first_mount": 35,
+    "metadata_command_status": 0
+  },
+  {
+    "name": "@playwright/test",
+    "version": "1.64.1",
+    "license": "Apache-2.0",
+    "published": "2026-10-14T11:58:13.696Z",
+    "days_before_first_mount": 35,
+    "metadata_command_status": 0
+  },
+  {
+    "name": "@types/node",
+    "version": "24.19.2",
+    "license": "MIT",
+    "published": "2026-10-09T18:44:25.189Z",
+    "days_before_first_mount": 40,
+    "metadata_command_status": 0
+  },
+  {
+    "name": "@types/react",
+    "version": "19.3.0",
+    "license": "MIT",
+    "published": "2026-09-09T18:08:49.750Z",
+    "days_before_first_mount": 70,
+    "metadata_command_status": 0
+  },
+  {
+    "name": "@types/react-dom",
+    "version": "19.3.0",
+    "license": "MIT",
+    "published": "2026-09-09T18:07:51.886Z",
+    "days_before_first_mount": 70,
+    "metadata_command_status": 0
+  },
+  {
+    "name": "axe-core",
+    "version": "4.14.0",
+    "license": "MPL-2.0",
+    "published": "2026-10-05T17:43:36.099Z",
+    "days_before_first_mount": 44,
+    "metadata_command_status": 0
+  },
+  {
+    "name": "esbuild",
+    "version": "0.28.2",
+    "license": "MIT",
+    "published": "2026-08-08T20:00:55.454Z",
+    "days_before_first_mount": 102,
+    "metadata_command_status": 0
+  },
+  {
+    "name": "eslint",
+    "version": "10.14.0",
+    "license": "MIT",
+    "published": "2026-10-30T14:12:27.179Z",
+    "days_before_first_mount": 19,
+    "metadata_command_status": 0
+  },
+  {
+    "name": "prettier",
+    "version": "3.6.2",
+    "license": "MIT",
+    "published": "2025-06-27T02:53:53.185Z",
+    "days_before_first_mount": 509,
+    "metadata_command_status": 0
+  },
+  {
+    "name": "typescript",
+    "version": "5.9.3",
+    "license": "Apache-2.0",
+    "published": "2025-09-30T21:19:38.784Z",
+    "days_before_first_mount": 414,
+    "metadata_command_status": 0
+  },
+  {
+    "name": "typescript-eslint",
+    "version": "8.72.1",
+    "license": "MIT",
+    "published": "2026-10-26T17:09:43.677Z",
+    "days_before_first_mount": 23,
+    "metadata_command_status": 0
+  },
+  {
+    "name": "node",
+    "version": "26.13.0",
+    "license": null,
+    "published": "2026-10-29T00:44:20.568Z",
+    "days_before_first_mount": 20,
+    "metadata_command_status": 0
+  },
+  {
+    "name": "npm",
+    "version": "11.20.0",
+    "license": null,
+    "published": "2026-09-22T21:29:31.258Z",
+    "days_before_first_mount": 57,
+    "metadata_command_status": 0
+  }
+]

@@ -1,0 +1,13 @@
+valid synthetic holder: direct reset 200; intended 90 scalar values (170 UTF-16 units); mounted input retained 64; sign-in using that input 401; direct fixed form POST using complete chosen value 200
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+response.json: Protocol error (Network.getResponseBody): No data found for resource with given identifier
+Response body is not available for a response that was navigated away from. Read response.body() before triggering any navigation.
+    at /private/tmp/enargeia-admin01a1-blind-audit-20261120T091208Z/diagnostics/locked/entry-and-fallback.mjs:42:55 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v26.13.0

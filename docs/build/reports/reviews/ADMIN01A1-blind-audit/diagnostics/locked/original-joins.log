@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/private/tmp/enargeia-admin01a1-blind-audit-20261120T091208Z/diagnostics/locked/original-joins.py", line 16, in <module>
+    index=json.loads(file('docs/build/planning/v09/effective-index.json'))
+                     ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/enargeia-admin01a1-blind-audit-20261120T091208Z/diagnostics/locked/original-joins.py", line 14, in file
+    assert p.is_relative_to(repo) and not ('private' in p.parts or 'restricted_raw' in p.parts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

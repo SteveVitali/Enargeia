@@ -1,0 +1,49 @@
+physical copy /private/tmp/enargeia-admin01a1-blind-audit-20261120T091208Z/diagnostics/locked/catalog-oracle-copy/engine/admin/admin01a1/catalog.py oracle 74c559e7ca72efef37e00ac6dec205ff9c633262df18d37ce07017531ef37107 substitutions 055342ff09f4f4344a7538ebf3cb4d75eb903fc96fbc92a295e0b5046c6e8bb0
+baseline positive passed
+verified mutated target /private/tmp/enargeia-admin01a1-blind-audit-20261120T091208Z/diagnostics/locked/catalog-oracle-copy/engine/admin/admin01a1/catalog.py
+manifest | resource-to-capability | <module> | 43 | original | None | /resource_registry/0/capability_id | None | intact restored
+manifest | manual duty title | <module> | 43 | original | None | /inherited_manual_duties/0/title | None | intact restored
+manifest | alias destination | <module> | 43 | original | None | /operation_aliases/sem_c10_1 | None | intact restored
+manifest | membership ordering | <module> | 43 | original | None | /capabilities/0/operation_ids/0 | None | intact restored
+study_enforcement | same SG id; before | <module> | 44 | original | None | /0/before | None | intact restored
+guard_definitions | milestone requirement | <module> | 44 | O207 | None | /O207/0/must | None | intact restored
+kind_permissions | kind permission | <module> | 44 | original | None | /KnowledgeDefinition/read | None | intact restored
+bootstrap | Problem required field | <module> | 59 | original | None | /Problem/required/0 | None | intact restored
+('http', 'original', 'arch_c01_4') | method | check | 26 | original | arch_c01_4 | /method | None | intact restored
+('http', 'original', 'arch_c01_4') | path | check | 26 | original | arch_c01_4 | /path | None | intact restored
+('http', 'original', 'arch_c01_4') | param | check | 26 | original | arch_c01_4 | /operation/parameters/0/schema/maxLength | None | intact restored
+('http', 'original', 'arch_c01_4') | security | check | 26 | original | arch_c01_4 | /operation/security/0/csrfHeader | None | intact restored
+('http', 'original', 'arch_c01_4') | content | check | 26 | original | arch_c01_4 | /operation/responses/200/content{keys} | None | intact restored
+('http', 'original', 'arch_c01_4') | current checks | check | 26 | original | arch_c01_4 | /operation/x-effect-contract/current_checks | None | intact restored
+('http', 'original', 'sem_c07_4') | protocol | check | 26 | original | sem_c07_4 | /operation/x-study-protocol-binding | None | intact restored
+('http', 'original', 'sem_c07_4') | queued schema | check | 26 | original | sem_c07_4 | /operation/x-result-schema/$ref | None | intact restored
+('http', 'original', 'sem_c07_4') | request | check | 26 | original | sem_c07_4 | /operation/requestBody/content/application/json/schema/$ref | None | intact restored
+('http', 'original', 'e201_result_part_bytes') | binary | check | 26 | original | e201_result_part_bytes | /operation/responses/200/content{keys} | None | intact restored
+('field', 'original', 'arch_c01_4') | handler | check | 25 | original | arch_c01_4 |  | FUND05 | intact restored
+('field', 'original', 'arch_c01_4') | permission | check | 25 | original | arch_c01_4 |  | engine.operations.read | intact restored
+('http', 'O207', 'arch_c01_4') | method | check | 26 | O207 | arch_c01_4 | /method | None | intact restored
+('http', 'O207', 'arch_c01_4') | path | check | 26 | O207 | arch_c01_4 | /path | None | intact restored
+('http', 'O207', 'arch_c01_4') | param | check | 26 | O207 | arch_c01_4 | /operation/parameters/0/schema/maxLength | None | intact restored
+('http', 'O207', 'arch_c01_4') | security | check | 26 | O207 | arch_c01_4 | /operation/security/0/csrfHeader | None | intact restored
+('http', 'O207', 'arch_c01_4') | content | check | 26 | O207 | arch_c01_4 | /operation/responses/200/content{keys} | None | intact restored
+('http', 'O207', 'arch_c01_4') | current checks | check | 26 | O207 | arch_c01_4 | /operation/x-effect-contract/current_checks | None | intact restored
+('http', 'O207', 'sem_c07_4') | protocol | check | 26 | O207 | sem_c07_4 | /operation/x-study-protocol-binding | None | intact restored
+('http', 'O207', 'sem_c07_4') | queued schema | check | 26 | O207 | sem_c07_4 | /operation/x-result-schema/$ref | None | intact restored
+('http', 'O207', 'sem_c07_4') | request | check | 26 | O207 | sem_c07_4 | /operation/requestBody/content/application/json/schema/$ref | None | intact restored
+('http', 'O207', 'e201_result_part_bytes') | binary | check | 26 | O207 | e201_result_part_bytes | /operation/responses/200/content{keys} | None | intact restored
+('field', 'O207', 'arch_c01_4') | handler | check | 25 | O207 | arch_c01_4 |  | FUND05 | intact restored
+('field', 'O207', 'arch_c01_4') | permission | check | 25 | O207 | arch_c01_4 |  | engine.operations.read | intact restored
+('http', 'O208', 'arch_c01_4') | method | check | 26 | O208 | arch_c01_4 | /method | None | intact restored
+('http', 'O208', 'arch_c01_4') | path | check | 26 | O208 | arch_c01_4 | /path | None | intact restored
+('http', 'O208', 'arch_c01_4') | param | check | 26 | O208 | arch_c01_4 | /operation/parameters/0/schema/maxLength | None | intact restored
+('http', 'O208', 'arch_c01_4') | security | check | 26 | O208 | arch_c01_4 | /operation/security/0/csrfHeader | None | intact restored
+('http', 'O208', 'arch_c01_4') | content | check | 26 | O208 | arch_c01_4 | /operation/responses/200/content{keys} | None | intact restored
+('http', 'O208', 'arch_c01_4') | current checks | check | 26 | O208 | arch_c01_4 | /operation/x-effect-contract/current_checks | None | intact restored
+('http', 'O208', 'sem_c07_4') | protocol | check | 26 | O208 | sem_c07_4 | /operation/x-study-protocol-binding | None | intact restored
+('http', 'O208', 'sem_c07_4') | queued schema | check | 26 | O208 | sem_c07_4 | /operation/x-result-schema/$ref | None | intact restored
+('http', 'O208', 'sem_c07_4') | request | check | 26 | O208 | sem_c07_4 | /operation/requestBody/content/application/json/schema/$ref | None | intact restored
+('http', 'O208', 'e201_result_part_bytes') | binary | check | 26 | O208 | e201_result_part_bytes | /operation/responses/200/content{keys} | None | intact restored
+('field', 'O208', 'arch_c01_4') | handler | check | 25 | O208 | arch_c01_4 |  | FUND05 | intact restored
+('field', 'O208', 'arch_c01_4') | permission | check | 25 | O208 | arch_c01_4 |  | engine.operations.read | intact restored
+all 44 separately killed
+all 44 expected mismatches verified and 46 intact oracle runs passed

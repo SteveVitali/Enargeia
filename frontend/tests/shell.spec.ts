@@ -19,12 +19,22 @@ declare global {
   }
 }
 
+type FixtureReply = {
+  origin?: string;
+  code?: string | null;
+  html?: string;
+  supported?: boolean;
+  pending?: boolean;
+  closed?: boolean;
+  ok?: boolean;
+};
+
 type Fixture = {
   origin: string;
   command: (
     op: string,
     data?: Record<string, string>,
-  ) => Promise<Record<string, string>>;
+  ) => Promise<FixtureReply>;
 };
 const test = base.extend<{ fixture: Fixture }>({
   fixture: async ({}, use) => {
@@ -40,7 +50,7 @@ const test = base.extend<{ fixture: Fixture }>({
     const lines = createInterface({ input: proc.stdout })[
       Symbol.asyncIterator
     ]();
-    const read = async (): Promise<Record<string, string>> => {
+    const read = async (): Promise<FixtureReply> => {
       const next = await lines.next();
       if (next.done) throw Error("Fixture closed");
       return JSON.parse(next.value);
@@ -87,20 +97,48 @@ async function checkAccountTarget(page: Page, name: string) {
   return link;
 }
 
+async function enterPassword(page: Page, label: string, value: string) {
+  const field = page.getByLabel(label, { exact: true });
+  await field.fill("");
+  await field.focus();
+  await page.keyboard.insertText(value);
+  // Keep secret-bearing values out of assertion diagnostics.
+  expect(
+    (await field.inputValue()) === value,
+    "complete password retained",
+  ).toBe(true);
+}
+
+async function followSignIn(page: Page) {
+  const destination = new URL(page.url()).pathname;
+  const action = page.getByRole("link", { name: "Sign in again", exact: true });
+  await expect(action).toBeVisible();
+  await action.click();
+  expect(new URL(page.url()).pathname).toBe("/signin");
+  expect(new URL(page.url()).searchParams.get("next")).toBe(destination);
+  return destination;
+}
+
 for (const journey of [
   "same browser account lifecycle",
   "holder changes browser",
   "separate initiating person and mailbox holder",
+  "supplementary-character holder credential",
 ]) {
-  const same = journey === "same browser account lifecycle";
+  const unicode = journey === "supplementary-character holder credential";
+  const same = journey === "same browser account lifecycle" || unicode;
   test(journey, async ({ browser, fixture }) => {
     const first = await browser.newContext();
     const other = same ? first : await browser.newContext();
     const start = await first.newPage(),
       holder = same ? start : await other.newPage();
     const mailbox = randomUUID() + "@example.invalid",
-      initial = randomUUID();
-    let chosen = randomUUID();
+      initial = unicode
+        ? "🌍".repeat(80) + randomUUID().slice(0, 10)
+        : randomUUID();
+    const holderPassword = () =>
+      unicode ? "🌷".repeat(80) + randomUUID().slice(0, 10) : randomUUID();
+    let chosen = holderPassword();
     let outside = 0;
     for (const context of new Set([first, other])) {
       await context.route("**/*", (route) =>
@@ -112,7 +150,7 @@ for (const journey of [
     try {
       await start.goto(fixture.origin + "/signup");
       await start.getByLabel("Email").fill(mailbox);
-      await start.getByLabel("Password", { exact: true }).fill(initial);
+      await enterPassword(start, "Password", initial);
       await start.getByRole("button", { name: "Create your account" }).click();
       await expect(start.getByRole("status")).toHaveAttribute(
         "data-state",
@@ -135,7 +173,7 @@ for (const journey of [
       await expect(holder).toHaveURL(/\/signin\?next=/);
       await start.goto(fixture.origin + "/signin");
       await start.getByLabel("Email").fill(mailbox);
-      await start.getByLabel("Password", { exact: true }).fill(initial);
+      await enterPassword(start, "Password", initial);
       await start.getByRole("button", { name: "Sign in" }).click();
       await expect(start.getByRole("alert")).toContainText(
         "could not sign you in",
@@ -156,7 +194,7 @@ for (const journey of [
       await holder
         .getByLabel("Password-setting code", { exact: true })
         .fill(reset.code!);
-      await holder.getByLabel("New password").fill(chosen);
+      await enterPassword(holder, "New password", chosen);
       await holder
         .getByRole("button", { name: "Set password", exact: true })
         .click();
@@ -167,7 +205,7 @@ for (const journey of [
       await checkAccountTarget(holder, "Continue");
       await holder.goto(fixture.origin + "/signin");
       await holder.getByLabel("Email").fill(mailbox);
-      await holder.getByLabel("Password", { exact: true }).fill(chosen);
+      await enterPassword(holder, "Password", chosen);
       await holder
         .getByRole("button", { name: "Sign in", exact: true })
         .click();
@@ -467,11 +505,11 @@ for (const journey of [
           await form
             .getByRole("link", { name: "Enter password-setting code" })
             .click();
-          chosen = randomUUID();
+          chosen = holderPassword();
           await form
             .getByLabel("Password-setting code", { exact: true })
             .fill(reset.code!);
-          await form.getByLabel("New password").fill(chosen);
+          await enterPassword(form, "New password", chosen);
           await form
             .getByRole("button", { name: "Set password", exact: true })
             .click();
@@ -490,9 +528,9 @@ for (const journey of [
         await expect(
           holder.getByText(visible.operation_id, { exact: false }),
         ).toHaveCount(0);
-        await holder.goto(fixture.origin + "/signin");
+        const returnTo = await followSignIn(holder);
         await holder.getByLabel("Email").fill(mailbox);
-        await holder.getByLabel("Password", { exact: true }).fill(chosen);
+        await enterPassword(holder, "Password", chosen);
         await holder
           .getByRole("button", { name: "Sign in", exact: true })
           .click();
@@ -528,6 +566,7 @@ for (const journey of [
         await holder
           .getByRole("link", { name: "Continue to workbench" })
           .click();
+        expect(new URL(holder.url()).pathname).toBe(returnTo);
         const renewed = await checked;
         await observer.dispose();
         const csrf = await holder
@@ -669,13 +708,51 @@ for (const journey of [
           "Current registration checked.",
         );
       }
+      if (same) {
+        const registrationURL = fixture.origin + "/workbench/registration";
+        const fallback = await holder.addInitScript(() => {
+          const send = window.fetch.bind(window);
+          window.fetch = (input, init) =>
+            send(input, { ...init, referrerPolicy: "no-referrer" });
+        });
+        const denied = holder.waitForResponse(
+          (r) => r.url() === registrationURL,
+        );
+        await holder.reload();
+        expect((await denied).status()).toBe(403);
+        await expect(holder.getByRole("status")).toContainText(
+          "same-origin referrer",
+        );
+        await expect(holder.locator("time")).toHaveCount(0);
+        await expect(
+          holder.getByText(visible.operation_id, { exact: false }),
+        ).toHaveCount(0);
+        await fallback.dispose();
+        await fixture.command("deny_registration");
+        const restricted = holder.waitForResponse(
+          (r) => r.url() === registrationURL,
+        );
+        await holder.reload();
+        expect((await restricted).status()).toBe(403);
+        await expect(holder.getByRole("status")).toHaveText(
+          "Current access is restricted.",
+        );
+        await expect(
+          holder.getByRole("link", { name: "Sign in again" }),
+        ).toHaveCount(0);
+        await fixture.command("enable", { mailbox, password: chosen });
+        await holder.reload();
+        await expect(holder.getByRole("status")).toHaveText(
+          "Current registration checked.",
+        );
+      }
       await fixture.command("disable");
       await expect(holder.getByRole("status")).toContainText("OPS01");
       await expect(
         holder.getByText(visible.operation_id, { exact: false }),
       ).toHaveCount(0);
       await holder.goto(fixture.origin + "/workbench/reauth");
-      await holder.getByLabel("Password", { exact: true }).fill(chosen);
+      await enterPassword(holder, "Password", chosen);
       await holder
         .getByRole("button", { name: "Confirm your password" })
         .click();
@@ -683,10 +760,44 @@ for (const journey of [
         "data-state",
         "reauthenticated",
       );
+      const sibling = same ? await other.newPage() : undefined;
+      if (sibling) {
+        await fixture.command("enable", { mailbox, password: chosen });
+        await sibling.goto(fixture.origin + "/workbench/meaning");
+        await expect(sibling.getByRole("status")).toHaveText(
+          "Current registration checked.",
+        );
+      }
       await holder.goto(fixture.origin + "/workbench/logout");
       await holder.getByRole("button", { name: "Sign out" }).click();
       await holder.goto(fixture.origin + "/workbench");
       await expect(holder).toHaveURL(/\/signin\?next=/);
+      if (sibling) {
+        await sibling.bringToFront();
+        await sibling.evaluate(() =>
+          document.dispatchEvent(new Event("visibilitychange")),
+        );
+        await expect(sibling.getByRole("status")).toContainText(
+          "Sign in again",
+        );
+        await expect(sibling.locator("time")).toHaveCount(0);
+        await expect(
+          sibling.getByText(visible.operation_id, { exact: false }),
+        ).toHaveCount(0);
+        const destination = await followSignIn(sibling);
+        await sibling.getByLabel("Email").fill(mailbox);
+        await enterPassword(sibling, "Password", chosen);
+        await sibling
+          .getByRole("button", { name: "Sign in", exact: true })
+          .click();
+        await sibling
+          .getByRole("link", { name: "Continue to workbench" })
+          .click();
+        expect(new URL(sibling.url()).pathname).toBe(destination);
+        await expect(sibling.getByRole("status")).toHaveText(
+          "Current registration checked.",
+        );
+      }
       expect(outside).toBe(0);
     } finally {
       if (other !== first) await other.close();
@@ -747,5 +858,50 @@ test("account target is measured after a delayed linked stylesheet", async ({
     );
   } finally {
     release();
+  }
+});
+
+test("password fields count complete characters without truncating input", async ({
+  page,
+  fixture,
+}) => {
+  for (const [path, label] of [
+    ["/signup", "Password"],
+    ["/recover", "New password"],
+    ["/signin", "Password"],
+  ] as const) {
+    await page.goto(fixture.origin + path);
+    const field = page.getByLabel(label, { exact: true });
+    for (const char of ["x", "🌷"]) {
+      for (const length of [14, 15, 128, 129]) {
+        await enterPassword(page, label, char.repeat(length));
+        const valid = await field.evaluate((input: HTMLInputElement) =>
+          input.checkValidity(),
+        );
+        expect(valid, path + " " + length + " characters").toBe(
+          length >= 15 && length <= 128,
+        );
+      }
+    }
+  }
+});
+
+test("public acknowledgement IDs survive the browser attribute parser", async ({
+  page,
+  fixture,
+}) => {
+  for (const [id, supported] of [
+    ["req_issuer", true],
+    ["req_&<\"'>", true],
+    ["req_A\nB", true],
+    ["req_" + "🌍".repeat(252), true],
+    ["req_A\rB", false],
+    ["req_A\0B", false],
+  ] as const) {
+    const rendered = await fixture.command("render_ack", { request_id: id });
+    await page.setContent(rendered.html!);
+    const actual = await page.getByRole("status").getAttribute("data-request");
+    expect(actual === id).toBe(supported);
+    expect(rendered.supported).toBe(supported);
   }
 });

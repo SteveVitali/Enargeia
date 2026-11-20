@@ -1,0 +1,76 @@
+159 original registered file digests match
+7 product account bindings agree with original source; generated requirement, semantic and account input views match
+original catalog, all descriptors/resources/memberships, operations, HTTP objects, study, kind and owner joins passed
+O207 catalog, all descriptors/resources/memberships, operations, HTTP objects, study, kind and owner joins passed
+O208 catalog, all descriptors/resources/memberships, operations, HTTP objects, study, kind and owner joins passed
+effective 7-definition reader and source-approved transport closure passed
+DOC | same-path form rule | ValueError | browser rows
+DOC | recover action | ValueError | browser rows
+DOC | HTML sign in | ValueError | browser rows
+DOC | GET class | ValueError | browser rows
+DOC | neutral GET | ValueError | browser rows
+DOC | proof | ValueError | browser rows
+DOC | transport | ValueError | browser rows
+DOC | logout method | ValueError | browser rows
+DOC | reauth owner | ValueError | owner rows
+DOC | signup status | ValueError | owner rows
+DOC | verify request | ValueError | VerifyMailboxRequest
+DOC | closed response | ValueError | AccountResult
+DOC | privacy term | ValueError | ArtifactRef
+DOC | purpose | ValueError | RecoveryRequest
+DOC | reset password | ValueError | CompleteRecoveryRequest
+DOC | source proof | ValueError | source digests
+DOC | current declared privacy terms | ValueError | documentary lifecycle
+DOC | another browser | ValueError | documentary lifecycle
+DOC | does not auto-login | ValueError | documentary lifecycle
+DOC | Create your account | ValueError | documentary lifecycle
+DOC | Recovery initiation never changes account privilege | ValueError | documentary lifecycle
+check_accounts 21 comparison failures including additional assertions for the 23 HTTP substitutions
+DOC | /x-kind-permissions/StudyProtocolV1 | ValueError | original full HTTP envelope differs for e201_authoring_create
+DOC | /x-kind-permissions/StudyProtocolV1 | ValueError | original full HTTP source identity differs
+DOC | /x-kind-permissions/KnowledgeDefinition | ValueError | O208 full HTTP envelope differs for e201_authoring_read
+DOC | /x-kind-permissions/KnowledgeDefinition | ValueError | O208 full HTTP source identity differs
+DOC | complete registry with substituted source object | ValueError | O208 full HTTP envelope differs for e201_authoring_read
+DOC | semantic selection with substituted object | ValueError | O208 full HTTP envelope differs for e201_authoring_read
+DOC | /x-effect-contract/current_checks | ValueError | original full HTTP envelope differs for e201_ops_2
+DOC | /x-effect-contract/current_checks | ValueError | original full HTTP source identity differs
+DOC | /x-effect-contract/current_checks | ValueError | O208 full HTTP envelope differs for e201_precondition_read
+DOC | /x-effect-contract/current_checks | ValueError | O208 full HTTP source identity differs
+DOC | /x-read-only | ValueError | O207 full HTTP envelope differs for e201_precondition_read
+DOC | /x-read-only | ValueError | O207 full HTTP source identity differs
+DOC | /x-current-projection | ValueError | O208 full HTTP envelope differs for e201_artifact_content
+DOC | /x-current-projection | ValueError | O208 full HTTP source identity differs
+DOC | complete registry with substituted source object | ValueError | O208 full HTTP envelope differs for e201_artifact_content
+DOC | semantic selection with substituted object | ValueError | O208 full HTTP envelope differs for e201_artifact_content
+DOC | /x-study-protocol-binding | ValueError | original full HTTP envelope differs for sem_c07_4
+DOC | /x-study-protocol-binding | ValueError | original full HTTP source identity differs
+DOC | complete registry with substituted source object | ValueError | original full HTTP envelope differs for sem_c07_4
+DOC | semantic selection with substituted object | ValueError | original full HTTP envelope differs for sem_c07_4
+DOC | /x-milestone-binding | ValueError | O207 full HTTP envelope differs for sem_c07_4
+DOC | /x-milestone-binding | ValueError | O207 full HTTP source identity differs
+DOC | complete registry with substituted source object | ValueError | O207 full HTTP envelope differs for sem_c07_4
+DOC | semantic selection with substituted object | ValueError | O207 full HTTP envelope differs for sem_c07_4
+DOC | /x-mandatory-handler-guards/0 | ValueError | O208 full HTTP envelope differs for sem_c07_4
+DOC | /x-mandatory-handler-guards/0 | ValueError | O208 full HTTP source identity differs
+DOC | /responses/202/content/application~1json/schema/$ref | ValueError | O208 full HTTP envelope differs for sem_c07_4
+DOC | /responses/202/content/application~1json/schema/$ref | ValueError | O208 full HTTP source identity differs
+DOC | /x-result-schema/$ref | ValueError | O208 full HTTP envelope differs for sem_c07_4
+DOC | /x-result-schema/$ref | ValueError | O208 full HTTP source identity differs
+DOC | /responses/200/content | ValueError | O207 full HTTP envelope differs for e201_result_part_bytes
+DOC | /responses/200/content | ValueError | O207 full HTTP source identity differs
+DOC | /security/0 | ValueError | original full HTTP envelope differs for arch_c01_4
+DOC | /security/0 | ValueError | original full HTTP source identity differs
+DOC | /requestBody/content/application~1json/schema/$ref | ValueError | O208 full HTTP envelope differs for e201_ops_2
+DOC | /requestBody/content/application~1json/schema/$ref | ValueError | O208 full HTTP source identity differs
+DOC | unknown extension omitted | ValueError | O208 full HTTP envelope differs for e201_delivery_content
+DOC | O207 | ValueError | wrong milestone stage
+DOC | O208 | ValueError | wrong milestone stage
+DOC | typed Problem body substitution | ValueError | wrong effective typed definition
+DOC | kind-closure | ValueError | wrong semantic permission contract
+DOC | typed reader | ValueError | wrong original typed GET or owner
+DOC | wire-method join | ValueError | original interpreted envelope differs sem_c07_4
+DOC | original protocol join | ValueError | wrong operation-specific stage protocol bindings
+DOC | nonempty applied era | ValueError | wrong operation-specific stage protocol bindings
+check_envelopes 45 comparison failures including additional assertions for the 23 HTTP substitutions
+unchanged function test_signup_cannot_be_pre_claimed_or_squatted
+unchanged function test_a_deep_invalid_ir_chain_completes_quickly

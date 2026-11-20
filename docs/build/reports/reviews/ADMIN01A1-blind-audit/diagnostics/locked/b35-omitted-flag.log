@@ -1,0 +1,14 @@
+fixture origin: /private/tmp/enargeia-admin01a1-blind-audit-20261120T091208Z/diagnostics/locked/teardown-control/tests/conftest.py
+F
+=================================== FAILURES ===================================
+___________ test_session_removes_its_container_and_anonymous_volumes ___________
+tests/test_pg_teardown.py:27: in test_session_removes_its_container_and_anonymous_volumes
+    assert remove.call_args.args[0] == ["docker", "rm", "--force", "--volumes", "owned-container"]
+E   AssertionError: assert ['docker', 'r...ed-container'] == ['docker', 'r...ed-container']
+E     
+E     At index 3 diff: 'owned-container' != '--volumes'
+E     Right contains one more item: 'owned-container'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_pg_teardown.py::test_session_removes_its_container_and_anonymous_volumes
+1 failed in 0.02s

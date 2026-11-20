@@ -1,0 +1,25 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____ test_ready_child_output_is_preserved_when_the_writer_finishes_first ______
+tests/engine/data/data00f0/test_e1_repairs.py:802: in test_ready_child_output_is_preserved_when_the_writer_finishes_first
+    assert output_after_ready(process, "a 40-level shared value").splitlines() == [
+E   AssertionError
+____________ test_shared_row_writer_can_finish_before_parent_reads _____________
+tests/engine/data/data00f0/test_repair01c_second_audit.py:685: in test_shared_row_writer_can_finish_before_parent_reads
+    test_a_shared_container_row_is_refused_quickly_through_the_adapter()
+tests/engine/data/data00f0/test_repair01c_second_audit.py:288: in test_a_shared_container_row_is_refused_quickly_through_the_adapter
+    passed, body, _seconds = json.loads(output)
+                             ^^^^^^^^^^^^^^^^^^
+/Users/stevenvitali/.local/share/uv/python/cpython-3.13.18-macos-aarch64-none/lib/python3.13/json/__init__.py:352: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/stevenvitali/.local/share/uv/python/cpython-3.13.18-macos-aarch64-none/lib/python3.13/json/decoder.py:345: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/stevenvitali/.local/share/uv/python/cpython-3.13.18-macos-aarch64-none/lib/python3.13/json/decoder.py:363: in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+E   json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+=========================== short test summary info ============================
+FAILED tests/engine/data/data00f0/test_e1_repairs.py::test_ready_child_output_is_preserved_when_the_writer_finishes_first
+FAILED tests/engine/data/data00f0/test_repair01c_second_audit.py::test_shared_row_writer_can_finish_before_parent_reads
+2 failed in 0.48s

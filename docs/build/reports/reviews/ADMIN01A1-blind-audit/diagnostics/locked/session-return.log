@@ -1,0 +1,10 @@
+valid synthetic holder: direct reset 200; intended 90 scalar values (170 UTF-16 units); mounted input retained 64; sign-in using that input 401; direct fixed form POST using complete chosen value 200
+/private/tmp/enargeia-admin01a1-blind-audit-20261120T091208Z/diagnostics/locked/tree/frontend/node_modules/playwright-core/lib/coreBundle.js:63972
+          throw new Error("Please use browser.newContext()");
+                ^
+
+Error: Please use browser.newContext()
+    at _BrowserContext.newPage (/private/tmp/enargeia-admin01a1-blind-audit-20261120T091208Z/diagnostics/locked/tree/frontend/node_modules/playwright-core/lib/coreBundle.js:63972:17)
+    at file:///private/tmp/enargeia-admin01a1-blind-audit-20261120T091208Z/diagnostics/locked/session-return.mjs:42:34
+
+Node.js v26.13.0

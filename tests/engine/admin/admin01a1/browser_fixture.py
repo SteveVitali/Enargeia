@@ -9,11 +9,13 @@ import threading
 from wsgiref.simple_server import make_server
 
 from django.core.wsgi import get_wsgi_application
+from django.template.loader import render_to_string
 
 from engine.admin.admin01a1.__main__ import PrivateRequestHandler
 from engine.admin.admin01a1.catalog import catalog
 from engine.admin.admin01a1.reader import Evidence, GrantScope, Subject
 from engine.admin.admin01a1.runtime import runtime
+from engine.foundation.fund03.identity import _public_result_supported
 
 
 class Control:
@@ -24,6 +26,7 @@ class Control:
 class Provider:
     def __init__(self, ids):
         self.ids = ids
+        self.allow_registration = True
 
     def current(self, context, realm, now):
         if (
@@ -43,6 +46,8 @@ class Provider:
                     "engine.operations.read",
                     catalog().operation("e201_semantic_operator_registries_post").permission,
                 }
+                if self.allow_registration
+                else set()
             ),
             "fixture-epoch",
             context.expires_at,
@@ -139,11 +144,25 @@ def main():
                         None,
                     )
                     reply = {"code": delivery.code if delivery else None}
+                elif req["op"] == "render_ack":
+                    # Inert representation only. No account, proof or receipt lookup.
+                    request_id = req["request_id"]
+                    reply = {
+                        "supported": _public_result_supported(request_id, 3),
+                        "html": render_to_string(
+                            "account.html",
+                            {"done": True, "request_id": request_id, "generation": 3},
+                        ),
+                    }
                 elif req["op"] == "enable":
                     ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
                     rt.identity.logout(ctx.secret, rt.now())
                     rt.identity.control = Control()
                     rt.provider = Provider(ctx.metadata)
+                    reply = {"ok": True}
+                elif req["op"] == "deny_registration":
+                    assert isinstance(rt.provider, Provider)
+                    rt.provider.allow_registration = False
                     reply = {"ok": True}
                 elif req["op"] == "stall_refusal":
                     rt.provider = None

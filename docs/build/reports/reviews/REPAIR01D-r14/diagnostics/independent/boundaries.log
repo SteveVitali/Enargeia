@@ -1,0 +1,4 @@
+base 4300 digits exact
+base 4301 digits ValueError at decimal conversion
+head 4300 digits exact
+head 4301 digits ValueError at decimal conversion

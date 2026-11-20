@@ -1,0 +1,6 @@
+actual Django template: 4300-digit generation round trips; 4301-digit generation raises ValueError
+synthetic case 0 exact round trip true
+synthetic case 1 exact round trip true
+synthetic case 2 exact round trip false
+synthetic case 3 exact round trip false
+synthetic case 4 exact round trip true

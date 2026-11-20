@@ -1,0 +1,13 @@
+server owner /private/tmp/enargeia-repair01d-r14-recheck-20261120T110622Z/diagnostics/independent/tree/engine/admin/admin01a1/accounts.py
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(layout.width<=layout.viewport)
+
+    at /private/tmp/enargeia-repair01d-r14-recheck-20261120T110622Z/diagnostics/independent/signup-browser.cjs:35:5 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

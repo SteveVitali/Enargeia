@@ -651,3 +651,94 @@ Clean detached `make lint` and `make test` passed. Python 3.13.18 ran **2,412 te
 Fresh source checks covered the original utilities and **21 account, 23 envelope and 44 projection substitutions**, their specific failed comparisons and unchanged positives, and all 1,434 source-to-product operation associations. All 1,355 source/configuration pins and 842 historical inventory entries matched. All pre-existing test files were byte-identical to the correction baseline. F032 preserved both original child programs and the readiness/output/exit/kill/reap assertions. F034 passed both its standalone and in-suite original five-second depth-128 check. The earlier unexplained timeouts, 2 GiB fixture exhaustion and prior ADR-053 assertion adjustment remain in their historical receipts.
 
 The pinned image was absent on the first local inspection and was restored by digest before either PostgreSQL run. Failed deliberate comparisons and the frozen evaluator's NameError remain in the local handback at `/tmp/enargeia-repair01d-r14-20261120T104545Z/handback.json`. The baseline reused only the exact audit tree. The final full suite and original source/control checks above ran afresh.
+
+
+## 2026-11-20T12:47:45Z — Grouped correction of the five original-assignment findings
+
+Harness: codex-cli/gpt-6.2-astra/headless. Requested and locally reported gpt-6.2-astra, high effort. Effective window 828400, retained ceiling 700000. Server identity independently unverified. Same branch and draft PR 37. ADR-056 records the decisions.
+
+Baseline and reuse. Both independent reviews exited normally at `52d1128498cb6748feb27ace747888e1ca0704fd`. The correction started from that exact commit and tree `5a0c022bf5677d350c1b86fd17712356cc526a3f`. Verified frozen reports, source hashes, late evidence and the credited canonical npm installation, lint, full suite and teardown logs. Reused the blind auditor's clean baseline for that identical tracked tree, including every product, test, config, fixture, tool and oracle path. Only the coordinator ledger and dated ticket note differed in the original working directory. The first audit install omitted ignore-scripts and receives no baseline credit. The before-phase packet and actual findings, probes and qualifications were read before product edits.
+
+| Frozen finding | Corrected behavior at the normal entry | Decisive comparison and intact neighbors |
+|---|---|---|
+| Password truncated at 64 of 90 code points | Signup, reset, sign-in and step-up use native password entry with a character-count pattern from FUND03. The real holder completed reset, sign-in, a subsequent reset, renewed registration and step-up. | Old JS and template reproduced truncation. Separate restored limits on the shared field and reset field failed only their cases. The intact fields retained 170 UTF-16 units for the valid 90-character value. Chromium also checked 14/15 and 128/129 with ASCII and supplementary text. |
+| Transport denial presented as denied permission | Only the exact FUND03 JSON 403 fallback code selects supported-browser instructions. Genuine denied registration permission retains the restricted message. | Prior display lacked the instruction. Separate copies lost the fallback code or its presentation. Other status, media, malformed shape, duplicate member, foreign code and extra detail stayed generic. Independent status/media/shape substitutions each failed their expected comparison. |
+| Session loss had no sign-in action | After another context reset the password and after a sibling tab signed out, the old page cleared rows and observation time. The holder followed the displayed action, supplied credentials and returned to the same permitted module. | Baseline had zero actions. Copies losing the CSRF classification, session message, action or return parameter failed the corresponding comparisons. The original direct 200 and complete renewed-registration body equality still ran. |
+| Decimal generation could fail response construction | Public verify/reset check their prospective counter before the effect and the stored counter on a historical reply. Existing classifier ordering and restricted result semantics continue. | Inert predecessor accepted a 4,301-digit reply and the overflowing successor. Separate copies accepting failed decimal conversion, checking the predecessor only, or selecting the current generation for replay failed their named assertions. Actual 4,300-digit rendering and restricted neighbors passed. |
+| CR and NUL changed in a public request ID | Public classification refuses those values before issuing an acknowledgement. Native Chromium parsed the actual Django markup. | Baseline accepted both. Two single-predicate copies failed CR and NUL separately. LF, escaped punctuation, ordinary issuer IDs and the 256-code-point supplementary neighbor survived exactly. No receipt lookup, bad account effect, external reachability or injection impact was demonstrated. |
+
+The dedicated controls use physical Python imports, native JS module URLs and independently built and served bundles. On `52d11284` the mounted JS SHA-256 was `99183ec202e8254a5d796662e37bbbbd38ee8d53d151d918211789333cd80609`. On the tested product snapshot `14655ccc78868d372c45813979d16ab61e0173e1` it was `b464f02d3335914a3fa04c565e3915441b07d0cb7d4d1f798c2648aa3d238f45`. The intact UI passed all 30 comparisons. Each of eight changed UI copies exited 1 with its exact failed set and intact neighbors. Five inert acknowledgement copies and three additional client decoding copies each exited 1 at the intended comparisons. Their intact panels passed 13 and eight cases respectively. No authentication or authorization guard was removed.
+
+### Acceptance readback
+
+| 115d criterion | Author disposition at the fixture layer |
+|---|---|
+| AC1 / R6-01 | Pending ownership, post-hash recheck, original no-preclaim and valid single consumption passed the intact suite. The original protected before/removal pair is UNVERIFIED. |
+| AC2 / R6-02 | Fresh event and retained mailbox checks passed the intact interval, owner and purpose cases. The original protected pair is UNVERIFIED. |
+| AC3 / R6-05 | Restricted replacement, old-session refusal, new session and fresh registration passed a separate account-to-registration integration. The original protected pair is UNVERIFIED. |
+| AC4 / R6-06 | Existing proof ordering, safe account errors, exact original ID and historical generation passed. The five data-only representation copies establish only their stated comparisons. The original protected pair is UNVERIFIED. |
+| AC5 / R6-03 | All three original authorization denials reached their actual 403 guards with permitted neighbors. Prepared and live evidence, buffered release, first/later chunks and mixed 401/404/503 precedence passed. The original protected pair is UNVERIFIED. |
+| AC6 / R6-04 | Shared client suite and mounted teardown passed. Original 041/057 ran again on aaeb1491, a single stopped-close copy and the intact tested client. Close left the predecessor/copied reader and socket open. On intact close both settled before fixture cleanup. Reset succeeded on all three. Individual proof across all AC6 decisions remains partial. |
+| AC7 | Real browser and direct GET agreed after renewed holder sign-in. Restricted replacement integration verified the old session lost registration, the new session could read, and a fresh mounted login could read the same result. The shipped witness gave 503. Positive fixture provider evidence is engineered. Independent affected recheck and final coordinator integration are owed. |
+
+| Parent deliverable or criterion | Evidence and remaining leg |
+|---|---|
+| 115 D1, 115a D1 | Fixed shell and six authenticated module routes, current-control banner and no-JS links exercised. A2/B and future handler mounts retain their work. |
+| 115 D2, 115a D2 | Seven fixed account bindings match original sources. Holder verification, separate reset, explicit login, reauth, logout and the two recovery actions were exercised. A2 owns common history/inspection. ADMIN02 owns durable identity. |
+| 115a D3 | Fresh original/O207/O208 joins covered 1,434 HTTP associations, 84 descriptors, 70 resources, 772 memberships, 478 operations and 28 manual duties per era. The tested fixture varied each maturity dimension. |
+| 115a D4 | Existing client owns all bounded reads, coalescing, epoch changes, 2/10/30-second polling, Retry-After and disposal. The new transport signal survived poll delivery without exposing arbitrary response fields. |
+| 115a D5 | Locked Python and npm setup, pinned headless Chromium, keyboard, axe, 44 px targets, stylesheet readiness, narrow reflow and measured text enlargement passed. Compressed mounted totals were 91,237–91,240 bytes against 153,600. The inherited 375 px document at combined 320 px/doubled text remains a separately qualified observation. |
+| 115a D6 | Separate real default pytest session observed its exact container and anonymous volume live and absent after teardown. The removal-command copy failed its original flag assertion and the external-DSN control passed. |
+| 115/115a AC1 | Implemented boundaries and honest unavailable owners verified on the isolated tree. |
+| 115/115a AC2 | Intact suites passed. Original protected pairs and full individual AC6 coverage remain owed at D-REPAIR01D-1. |
+| 115/115a AC3 | Same-session direct/mounted parity verified with injected control. Actual service, storage, budgets, jobs and receipts await OPS01/FUND06/OPS02, A2/B and PROOF04 under D-ADMIN01A1-1. |
+| 115/115a AC4 | H105 actual human/AT tasks, H101 runtime and source gates remain with the original owners. D-ADMIN01A1-2 is open. |
+| 115/115a AC5 and 115d universal gate | Author checks complete at the stated layer. B51 holds provisional landing, readiness and stacking. Both whole audits are performed. Root retains the affected recheck, F036/F037 disposition and final integration. |
+
+The requirement-by-requirement dispositions in the blind audit's coverage table apply at their original layers. Fresh three-era and mounted checks support EPI-0001 maturity, EPI-0005 inspection paths, ELE-0007 operation/owner bindings, ONT-0008 producer trace, ADMIN-0001 shared operation parity, ADMIN-0002 denominator, ADMIN-0004 shell/HTTP boundary and ADMIN-0021 early workbench. A1 contributes fixture keyboard/reflow to UX-0500, measured bytes to UX-0501, and same-session adverse and recovery paths to ADMIN-0020. A2 owns those three requirements. SEC-0001/0002 remain with FUND03.
+
+| Manifest invariant | Current disposition |
+|---|---|
+| 1 | Three-era joins and exact browser output preserve typed identity. |
+| 2 | FUND03 retains all effects, generations and replay decisions. |
+| 3 | Browser status, effect history and delivery remain distinct. |
+| 4 | Tested controls use the shared HTTP read and existing account forms. |
+| 5 | Synthetic cases carry no independent truth, population or cost claim. |
+| 6 | The 28 duties, I2/J1/I4 and CAP.2 composed rehearsals keep their owners. |
+| 7 | Only isolated synthetic data and the pinned test dependency were used. |
+| 8 | Engineered, fixture, staging and human legs retain their original distinctions. |
+| 9 | Original sources, guards, complete admitted bodies and decisive comparisons were checked. |
+
+| Operating rule | Current disposition |
+|---|---|
+| Clock | UTC clock supplied all new dates. |
+| CI | The pushed PR head, printed stack boundary and Actions headSha are reconciled in the local handback and on PR 37. |
+| Status | Achieved engineering/fixture behavior and remaining layers are explicit above. |
+| Gates | B22/B35/B43/B47–51 stand. Root owns gate decisions. |
+| Production | Isolated local account, browser and PG fixtures only. |
+| Tests | Source comparisons and behavioral regressions use stable expectations. |
+| Harness | Requested and locally reported model/effort are recorded separately from server identity. |
+| History | Existing ADRs, contracts, deferral history and parent landing are preserved. |
+| Deferrals | Read all 46 rows and appended history. No new trigger closed an open obligation. |
+| Reporting | Missing protected receipts, scoped successes and rejected attempts are recorded. |
+| Read boundary | B24 permits this checkout. Held contents stayed outside the work. |
+| Context | Fresh author under B43's retained ceiling. No nested reviewers. |
+| Full tail | CAP.1–3, GATE-ACCEPT, REC.1–3 and DOC.1–2 remain with the program. |
+| Extension | The dated 115d routing governs these five corrections on the same PR. |
+
+### Verification and author self-review
+
+Fresh clean detached lint and full make test passed 2,419 Python tests including 334 PG, 102 Node tests and six Chromium tests. Zero skipped. Python 3.13.18, Node 26.13.0, npm 11.20.0 and Chromium 156.0.8078.4 revision 1248. The pinned PostGIS image ran with a verified 6 GiB tmpfs. The default teardown fixture confirmed the absence of container `15fda235ddf978b6d51371171dcd9036da44a373b7865fbe1d3b5ff3d56142f8` and volume `f06812de1f976ba8e3b5274b524ebd7574dc6c0eb2f8f1f70c5ac78dd556d9c5`. Source checks ran the original 21/23 documentary substitutions, 44 historical substitutions with 46 intact checks, 25 independent comparison controls and the distinct 33 planning checks. Conservation covered 1,355 current paths and 842 historical entries. F032 preserved both original child programs and assertions against 97cb4401 and 3f15f864. The 5.02 s stall was killed and reaped. F034 passed standalone in a 0.42 s pytest run and in the full suite with its original five-second bound. Earlier timeouts retain their recorded uncertainty.
+
+Pass 1 applied diff hygiene, safety, correctness, consistency and completeness to the changes, with Ruff/format, strict mypy, generated-wire equality, TypeScript and ESLint. Pass 2 reread the complete changed product/tests and the actual callers, including both reset lock entries, retained versus fresh inputs, middleware refusal before the operation, failure copying and polling, shell cleanup and both safe-return checks. The copyable error uses ordinary TypeScript fields compatible with the native Node test runner. No existing assertion required an exception. All 81 original mounted assertion statements are present in order. The maintained no-preclaim, terms bytes/digest, SQL, schema, locks and comparator oracles retain their bindings.
+
+Diagnostic setup failures were excluded. The first full-suite wrapper restored the missing pinned image, then expected a Docker inspection shape inconsistent with its mount syntax. It removed its exact container before any test. The successful wrapper established the live filesystem type and size. The first copied browser build lacked the JSX compiler configuration and timed out before a current registration. A second comparison saw a stale detached bundle before the full suite rebuilt it. The credited copies use the actual tsconfig and verified served hashes. The first assertion-inventory invocation passed a string where Node required an options object. Its corrected comparison established continuity. Local control receipts retain these failures and their subsequent results. No failed attempt supplies passing evidence.
+
+
+## 2026-11-20T12:59:55Z — Definitive verification after author readback
+
+The final test suite retains all three original ASCII journeys and adds the 90-code-point holder as a fourth account journey. The test fixture response type now describes its Boolean observations. The product implementation is byte-identical to the preceding snapshot. At `8255b00e17a3296ebb55db666db3c3d6ce38db81` fresh clean lint and full make test passed **2,419 Python including 334 PostgreSQL, 102 Node and seven Chromium tests**, with zero skips and browser retries. The four mounted measurements ranged from 91,237 to 91,241 compressed bytes. All 81 prior mounted assertion statements remain in order. The single-process fixture remains the evidence layer.
+
+A previous run of the seven-case browser suite printed passing tests and confirmed its exact container absent, but the outer wrapper exited 2 after an in-place edit disrupted its final accounting. That attempt supplies no overall pass. The credited complete rerun used a separately named read-only wrapper and a fresh 6 GiB tmpfs. The resource guard and wrapper both returned zero. Earlier read-only Git/Python diagnostics inherited a detached environment setting in the original working directory. They invoked no uv command there. The wrapper now unsets the setting in that directory and the original frozen engine import was verified.
+
+Validator history and hosted CI are verified against the final published SHA in the local handback and on the same draft PR. The tree validator's 18 requirement-index warnings and whitespace in five frozen coordinator archive paths are preserved. The complete before/after path comparisons identify both tested heads and the explicitly reused scope of each result. Both whole audits remain performed. The independent affected recheck and final integration belong to root.

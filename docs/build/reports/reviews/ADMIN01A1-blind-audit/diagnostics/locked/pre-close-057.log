@@ -1,0 +1,5 @@
+import /private/tmp/enargeia-admin01a1-blind-audit-20261120T091208Z/diagnostics/locked/ordinary-close-pre/frontend/src/client.ts
+close socket closed false promise settled false
+status after fixture cleanup 503
+reset socket closed true promise settled true
+status after fixture cleanup 401

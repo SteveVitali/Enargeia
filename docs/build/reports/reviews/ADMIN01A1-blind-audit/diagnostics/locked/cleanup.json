@@ -1,0 +1,19 @@
+{
+  "utc": "2026-11-20T12:17:02Z",
+  "removed": "/private/tmp/enargeia-admin01a1-blind-audit-20261120T091208Z/diagnostics/locked/tree",
+  "removed_auditor_copies": [
+    "capture-control",
+    "teardown-control",
+    "catalog-oracle-copy",
+    "historical-intact",
+    "ordinary-close-pre",
+    "ordinary-close-copy",
+    "ordinary-close-intact"
+  ],
+  "source_hashes_verified_before_removal": 53,
+  "original_engine": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+  "original_uv_project_environment": "unset",
+  "owned_containers_and_volume_absent": true,
+  "resource_guard_final_scratch_bytes": 8082001,
+  "free_bytes": 18673569792
+}

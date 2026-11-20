@@ -1,0 +1,11 @@
+origins /private/tmp/enargeia-repair01d-r14-recheck-20261120T110622Z/diagnostics/independent/tree/engine/admin/admin01a1/accounts.py /private/tmp/enargeia-repair01d-r14-recheck-20261120T110622Z/diagnostics/independent/tree/engine/foundation/fund03/identity.py worktree /private/tmp/enargeia-repair01d-r14-recheck-20261120T110622Z/diagnostics/independent/tree
+text-only comparison 26bddcbc9f731087457c54de1e1451f6e0a708dc {'differed_from_expected_rejection': ['surrogate']}
+text-only comparison 52d1128498cb6748feb27ace747888e1ca0704fd {'differed_from_expected_rejection': []}
+acknowledgement response construction: decimal conversion limit ValueError 4300
+disclosure fixture usable True
+disclosure punctuation usable True
+disclosure maximum usable True
+disclosure absent usable False
+disclosure unknown-content usable False
+disclosure empty-id usable False
+predecessor HTML-only comparison failed the disabled/unavailable presentation as expected; intact passed

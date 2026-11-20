@@ -142,3 +142,17 @@ Signup now displays the existing synthetic disclosure for any valid declaration 
 Clean detached lint and tests passed on the corrected product. **2,412 Python** including **334 PostgreSQL**, **101 Node**, and **4 Chromium**, with zero skips. Separate default teardown confirmed the new container and anonymous volume were gone. Five data-only predecessor and copied-decision comparisons failed at the intended assertions, with intact neighbors. The frozen ID probe needed two additional evaluator builtins on the corrected predicate. Both account-to-registration journeys, original 21/23/44 source controls, F032/F034 and historical pins passed. All prior maintained assertions were preserved. [Correction evidence and remaining acceptance duties](https://github.com/SteveVitali/Enargeia/blob/stevenvitali/enargeia-v09-repair01d/docs/build/runs/REPAIR01D.md#changes-and-decisive-comparisons)
 
 The second whole-repair audit has returned its two findings. The affected recheck, separate blind whole-A1 audit, F036/F037 disposition and root integration are pending. B51 keeps the original authentication demonstrations UNVERIFIED. PR 37 stays draft.
+
+
+## 2026-11-20T12:47:45Z — Five browser and acknowledgement corrections
+
+ADR-056 records the supported browser input, transport and public-result decisions. In Chromium the legitimate holder entered the complete 90-code-point credential, set it by ordinary recovery, signed in and completed step-up. A refused fallback now offers browser guidance and an actual missing grant gives the restricted message. After reset or logout in another tab the old shell clears its data and offers sign-in with its server-checked local return. Public verification and reset now check that the original request ID and prospective or retained generation survive the supported response representation.
+
+Clean detached verification on product snapshot `14655ccc78868d372c45813979d16ab61e0173e1` passed lint, 2,419 Python tests including 334 PostgreSQL cases, 102 Node tests, six Chromium tests and separate live container/volume teardown. The original 21/23/44 controls, independent 25, planning 33, all three-era joins, F032/F034, source conservation and genuine restricted replacement integration ran. The mounted and data-only controls failed on the old behavior and on their isolated single-decision copies. The new tests preserve all 81 existing mounted assertions. See the dated run-ledger section for the per-AC gap table, bounds and failed diagnostic attempts.
+
+The retained generation and ID observations concern internal data and rendering. External reachability, an incorrect account effect and downstream receipt impact remain unestablished. The inherited 320 px/doubled-text combined overflow stays separately qualified. B51/F037 still leaves the five original AC1–5 proof pairs UNVERIFIED and individual AC6 coverage partial. Both whole audits are performed. Draft pending fresh affected recheck, root's F036/F037 disposition and final integration.
+
+
+## 2026-11-20T12:59:55Z — Definitive verification after author readback
+
+The three original ASCII journeys and a separate Unicode holder journey ran in the definitive suite on `8255b00e17a3296ebb55db666db3c3d6ce38db81`. Clean lint, 2,419 Python tests with 334 PostgreSQL cases, 102 Node tests and seven Chromium tests passed. The upper measured mounted payload was 91,241 compressed bytes. The earlier wrapper-accounting failure and the successful full rerun are recorded in the run ledger. The original B51/F037 and independent review holds continue.

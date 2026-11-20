@@ -1,0 +1,25 @@
+{
+  "checked": "2026-11-20T12:13:02Z",
+  "late_inputs": 85,
+  "freeze_and_evidence_intact": true,
+  "original_ids_in_PR37": {
+    "REQ-P2-EPI-0001": true,
+    "REQ-P2-EPI-0005": true,
+    "REQ-P2-ELE-0007": true,
+    "REQ-P2-ONT-0008": true,
+    "REQ-P2-ADMIN-0001": true,
+    "REQ-P2-ADMIN-0002": true,
+    "REQ-P2-ADMIN-0004": true,
+    "REQ-P2-ADMIN-0021": true
+  },
+  "original_ids_in_ADR035": {
+    "REQ-P2-EPI-0001": true,
+    "REQ-P2-EPI-0005": true,
+    "REQ-P2-ELE-0007": true,
+    "REQ-P2-ONT-0008": true,
+    "REQ-P2-ADMIN-0001": true,
+    "REQ-P2-ADMIN-0002": true,
+    "REQ-P2-ADMIN-0004": true,
+    "REQ-P2-ADMIN-0021": true
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "freeze_sha256": "927912942343a7f534aa080b59d7f863d6d445fef11cd093677365d878bf2555",
+  "frozen_evidence": 27,
+  "late_inputs": {
+    "001.txt": "902f1bac84266dc54d7bbdf25407ad9992e63eba53bef3fb62c46b1ea39a320c",
+    "002.txt": "9c76491ca9095c0d7e15447a3596a507e42cb1937e2718d2ad2f52e6e8f57190",
+    "003.txt": "992b21832fc0c12d5e0b4deb13eb9cd02a1c38df01b6b2779029f07988179255",
+    "004.txt": "3a535e76caef2e19ec7b2081a4779cc19a52301de1e7267b5b9d4c210ba0dd77",
+    "005.txt": "1aa06a968e30cc272e5f4b092b0d329bfbb8425e50a1a780e1151d4f679deddc",
+    "006.txt": "b8b710e34b9c338669263fc393e59714cf35863ddecb3680f39373617e1a4b8c",
+    "007.txt": "72b14d28e8294ca399159901db114b9f60bb9400a5800471abdb408a66e2f3d9",
+    "008.txt": "f08b751d7962e4ae1fd6e930c96736f9d7225e19f9675f84ecab1a0503f9c450",
+    "009.txt": "4f65832e48ccb34835cdf04bd71949ca49801e430f023cd3aaa89ab7da6a6886",
+    "010.txt": "998d1a2dae7215c62162cf8c0f6efd9f30101ed53772e8a2ee7305a01f5c8710",
+    "011.txt": "30dfa1d05180a2b5ccd434dc10d28cea0d5d78339e8806561a685cfc8235f196",
+    "012.txt": "dd76ba012509b0e129d5f4e1046a2e0b7f6bb0a130295d8a3c95f31894c78f1b",
+    "013.txt": "4e976be64001d854e7fee168aa26df744997855ab680533f4381da448dd1f02b"
+  },
+  "author_tested": "6f7f75befd58c596904dc09f2d70cd3c3aed7afd",
+  "head": "52d1128498cb6748feb27ace747888e1ca0704fd",
+  "author_declared_changed_paths": 147,
+  "tested_to_final_documentary_differences": 143,
+  "author_copy_results": 5,
+  "author_command_summaries": 46,
+  "local_ci_run": 44727186824
+}

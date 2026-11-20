@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-20T11:41:37Z",
+  "head": "52d1128498cb6748feb27ace747888e1ca0704fd",
+  "base": "97cb4401fb99e134b210343126d8c14946e0d92b",
+  "branch": "stevenvitali/enargeia-v09-repair01d",
+  "worktree": "/private/tmp/enargeia-admin01a1-blind-audit-20261120T091208Z/diagnostics/locked/tree",
+  "audit_branch": "detached",
+  "policy_sha256": "e8ede96cf112b824a13936e69fb1f6544d5836e65333d0ab9000c6c88dccc88b",
+  "sources": {
+    "inventory": 210,
+    "aliases": 47,
+    "modified_patches": 8,
+    "added_patches": 45,
+    "receipt_bound_views": 39,
+    "changed_files": 53
+  },
+  "admission_sha256": "22ec6c30685ba343ee9166eaf425c158cbba2b4e74c2c55b90130f56cb7e3938",
+  "admission": 695581,
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "effective_window": 828400,
+  "thread_id": "01a1f8c1-33ee-7ca2-81da-dc910fc06dbe",
+  "context_ceiling": 700000,
+  "server_identity_independently_verified": false,
+  "skill_commit": "e981ec57d487a2c41d416672483b5a4df15b1233",
+  "docker": "29.1.3",
+  "free_bytes": 18485575680,
+  "toolchain": {
+    "python": "3.13.18",
+    "uv": "0.12.6",
+    "node": "26.13.0",
+    "npm": "11.20.0",
+    "chromium": "156.0.8078.4",
+    "revision": 1248,
+    "dependencies": "locked offline, own editable environment and npm ci"
+  },
+  "startup_errors": [
+    "Metadata-only exploratory command treated admission.refresh as dict. Corrected after inspecting its type."
+  ],
+  "blindness": "Preflight only. No late documentary input opened."
+}

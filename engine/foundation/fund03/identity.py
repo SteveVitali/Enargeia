@@ -169,6 +169,25 @@ def _generation(value: object) -> bool:
     return type(value) is int and value >= 0
 
 
+def _public_result_supported(request_id: object, generation: object) -> bool:
+    """The public account form must preserve its ID and decimal counter exactly."""
+    if (
+        type(request_id) is not str
+        or not request_id.startswith("req_")
+        or len(request_id) > 256
+        or "\r" in request_id
+        or "\x00" in request_id
+        or any(0xD800 <= ord(char) <= 0xDFFF for char in request_id)
+        or not _generation(generation)
+    ):
+        return False
+    try:
+        str(generation)
+    except ValueError:  # The interpreter bounds decimal integer rendering.
+        return False
+    return True
+
+
 def _utc_clock(value: object) -> TypeGuard[datetime]:
     try:
         return type(value) is datetime and value.utcoffset() == timedelta(0)
@@ -493,13 +512,12 @@ class IdentityAuthority:
             if challenge.state != "pending":
                 raise _refuse("proof_required", 403)
         if public:
-            public_id = vars(challenge).get("public_request_id")
-            if (
-                type(public_id) is not str
-                or not public_id.startswith("req_")
-                or len(public_id) > 256
-                or any(0xD800 <= ord(char) <= 0xDFFF for char in public_id)
-            ):
+            generation = (
+                vars(challenge).get("committed_generation")
+                if challenge.state == "consumed"
+                else principal.security_generation + 1
+            )
+            if not _public_result_supported(vars(challenge).get("public_request_id"), generation):
                 raise _refuse("proof_required", 403)
         return challenge
 

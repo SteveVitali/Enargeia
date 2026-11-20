@@ -1,0 +1,90 @@
+{
+  "date": "2026-11-20T11:38:02Z",
+  "ticket": "REPAIR01D",
+  "role": "independent affected recheck",
+  "status": "normal handback; both routed examples corrected; two minor acknowledgement findings for root disposition",
+  "base": "26bddcbc9f731087457c54de1e1451f6e0a708dc",
+  "head": "52d1128498cb6748feb27ace747888e1ca0704fd",
+  "tree": "5a0c022bf5677d350c1b86fd17712356cc526a3f",
+  "branch": "stevenvitali/enargeia-v09-repair01d",
+  "pr": 37,
+  "is_draft": true,
+  "findings": [
+    "Minor: accepted nonnegative retained generation can exceed the pinned decimal renderer limit.",
+    "Minor: CR and NUL do not survive the DOM request-ID attribute unchanged."
+  ],
+  "layout": "Additional combined 320 CSS px / 200% root text case overflows to 375 px on both versions. Separate required configurations fit; no new frontend regression attributed.",
+  "findings_sha256": "0290f55d276272894814d11c89a9dc0fc5e49968d238c8b71187b18881390982",
+  "coverage_sha256": "3ea3c49fc3fa4a73ebaef7132ec513200464667d071dcd1a7b7dc8b187785c0b",
+  "freeze_sha256": "927912942343a7f534aa080b59d7f863d6d445fef11cd093677365d878bf2555",
+  "reconciliation_sha256": "1c1e43450cf149e7bec0fc49948bd1bf75c7c9baec7385d6f6aa088e9e0b41bd",
+  "late_check_sha256": "158e9aa6eb17b48c2b754cbeb17d6f66681a991cbe3aa55173b2a6f93dfc61a7",
+  "independent_checks": {
+    "lint": "pass",
+    "python_passed": 754,
+    "pg_deselected": 10,
+    "node_passed": 101,
+    "chromium_passed": 4,
+    "browser_version": "156.0.8078.4 rev1248",
+    "node": "26.13.0",
+    "npm": "11.20.0",
+    "controls": "five intended differences on predecessor data and five individual single-decision copies, intact neighbors passed",
+    "signup": "Four configurations checked in mounted Chromium and actual protected form. Zero tagged axe violations. Default and alternate accepted exact tuple; unavailable forms refused.",
+    "schema_and_source": "100 early deliveries and independent selector/original-source comparisons; all inherited tests and normative paths unchanged; one new test file",
+    "ci": {
+      "conclusion": "success",
+      "databaseId": 44727186824,
+      "headSha": "52d1128498cb6748feb27ace747888e1ca0704fd",
+      "status": "completed",
+      "url": "https://github.com/SteveVitali/Enargeia/actions/runs/44727186824"
+    }
+  },
+  "all_failures": [
+    "Initial setup wrapper exit 1 from zsh read-only status variable, recovered with successful locked setup and actual path verification.",
+    "Optional cache glob and one wrong-directory checklist lookup failed, actual paths and repo checklist discovery verified.",
+    "Two independent signup layout runs exited 1 for the combined-width case. Predecessor/head attribution and intact single-axis controls recorded.",
+    "Predecessor and copied data-only comparison exits 1 were intended. Decimal and DOM exceptions/differences recorded in findings."
+  ],
+  "author_only": {
+    "tested": "6f7f75befd58c596904dc09f2d70cd3c3aed7afd",
+    "documentary_deltas_to_final": 143,
+    "python": 2412,
+    "pg": 334,
+    "default_teardown": "author-reported pass",
+    "full_source_controls": [
+      21,
+      23,
+      44
+    ],
+    "F032_F034": "author-reported pass; prior timing failures retained"
+  },
+  "runtime": {
+    "requested_model": "gpt-6.2-astra",
+    "requested_effort": "high",
+    "local_model": "gpt-6.2-astra",
+    "effort": "high",
+    "thread": "01a1f8b1-bce1-7550-b293-89f18584c86c",
+    "effective_window": 828400,
+    "peak_before_handback": 393636,
+    "observed_at": "2026-11-20T11:37:03Z",
+    "final_peak_source": "launcher telemetry after final response",
+    "compaction_observed": false,
+    "ceiling": 700000,
+    "server_identity_independently_verified": false
+  },
+  "independence": "Only filenames of earlier evidence were exposed in a name-only listing before freeze. Current final-file and calibrated prior-claim evidence kept separate. This role is not the blind whole-A1 audit.",
+  "cleanup": {
+    "owned_worktree_removed": true,
+    "retained_reviewer_bytes": 55386,
+    "free_bytes": 18103148544,
+    "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "container_or_volume_created": false,
+    "browser_and_servers_exited": true
+  },
+  "remaining": [
+    "Coordinator disposition of both frozen minor findings and inherited layout observation",
+    "B51/F037 five protected proof pairs UNVERIFIED; AC6 individual proof pairs partial",
+    "F036, separate blind whole-A1 audit, final integration and exact-head disposition before readiness/stacking",
+    "Original H101/H105, source, durable identity, composed control/storage/jobs/receipts and higher gates"
+  ]
+}

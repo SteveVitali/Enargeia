@@ -17,6 +17,29 @@ const modules = [
   ["access", "Access & obligations"],
 ] as const;
 
+const messages = {
+  checking: "Checking current access…",
+  current: "Current registration checked.",
+  signedOut: "Session ended. Sign in again.",
+  sessionCheck: "This page could not verify your session. Sign in again.",
+  browser:
+    "Use a browser that sends Fetch Metadata and allows same-origin referrer information for this site. Then reload the workbench.",
+  restricted: "Current access is restricted.",
+  unavailable: "Current control unavailable · OPS01",
+  unknown: "Connection lost. Current registration is unknown.",
+  closed: "Sign in again to check current access.",
+} as const;
+
+function refusalStatus(error: unknown): keyof typeof messages {
+  if (!(error instanceof ReadError)) return "unknown";
+  if (error.status === 401) return "signedOut";
+  if (error.status === 503) return "unavailable";
+  if (error.status !== 403) return "unknown";
+  if (error.transportCode === "fetch_metadata_required") return "browser";
+  if (error.transportCode === "csrf_rejected") return "sessionCheck";
+  return "restricted";
+}
+
 function Shell({
   root,
   client,
@@ -25,7 +48,7 @@ function Shell({
   client: WorkbenchClient;
 }) {
   const [items, setItems] = useState<Registration["items"]>([]);
-  const [status, setStatus] = useState("Checking current access…");
+  const [status, setStatus] = useState<keyof typeof messages>("checking");
   const [search, setSearch] = useState("");
   const [observed, setObserved] = useState<number>();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -36,7 +59,7 @@ function Shell({
       setItems([]);
       setSearch("");
       setObserved(undefined);
-      setStatus("Checking current access…");
+      setStatus("checking");
     });
     const stop = poll(
       {
@@ -52,7 +75,7 @@ function Shell({
         if (live) {
           setItems(page.items);
           setObserved(at);
-          setStatus("Current registration checked.");
+          setStatus("current");
         }
       },
       (error) => {
@@ -60,15 +83,7 @@ function Shell({
           setItems([]);
           setSearch("");
           setObserved(undefined);
-          setStatus(
-            error instanceof ReadError && error.status === 401
-              ? "Session ended. Sign in again."
-              : error instanceof ReadError && error.status === 403
-                ? "Current access is restricted."
-                : error instanceof ReadError && error.status === 503
-                  ? "Current control unavailable · OPS01"
-                  : "Connection lost. Current registration is unknown.",
-          );
+          setStatus(refusalStatus(error));
         }
       },
       document,
@@ -81,7 +96,7 @@ function Shell({
       setItems([]);
       setObserved(undefined);
       setSearch("");
-      setStatus("Sign in again to check current access.");
+      setStatus("closed");
     };
     if (
       document.referrer &&
@@ -135,7 +150,7 @@ function Shell({
   return (
     <>
       <p role="status" className="banner">
-        {status}
+        {messages[status]}
       </p>
       {observed && (
         <p>
@@ -147,6 +162,13 @@ function Shell({
       )}
       <div className="layout">
         <nav aria-label="Workbench modules">
+          {(status === "signedOut" ||
+            status === "sessionCheck" ||
+            status === "closed") && (
+            <a href={"/signin?next=" + encodeURIComponent(location.pathname)}>
+              Sign in again
+            </a>
+          )}
           {modules.map(([key, label]) => (
             <a
               key={key}
