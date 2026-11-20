@@ -82,3 +82,11 @@ Registration and capability polls now retain a 19-second Retry-After across an u
 Local clean lint, 73 Node tests, four Chromium journeys, 30 earlier public-client cases and 192 scheduling combinations passed. The nine individual frontend control changes each failed at the intended comparison. The frozen R6 scripts retain three observable differences from their proposed guarantees. ADR-048 documents producer-owned projections, settled GET lifetime and the supported fetch rejection contract. Original source, Python/PG and default teardown proofs carry forward by exact input equality. [Scoped evidence and outstanding duties](../runs/REPAIR01D.md)
 
 Full-ticket quality remains held under F037 and D-REPAIR01D-1. B51 authentication demonstrations remain UNVERIFIED. A fresh affected recheck, full-ticket review, whole-repair and blind whole-A1 audits, F036 disposition and final integration remain pending.
+
+## Resource deadlines during compound reads and projection · 2026-11-20T05:02:31Z
+
+The poll now waits for every repeated resource. In the 37-second capability and five-second registration case, both GETs repeated at 37 seconds and the observer received the original five-second 429 Problem. Visibility during a pending 31-second projection produced one fresh GET at its deadline. Direct reads keep their public behavior. [Decision](../../adr/ADR-049-resource-retry-deadlines.md)
+
+Clean detached lint, all 84 Node tests, four Chromium cases, all six frozen R7 probes, 30 prior supported cases and 192 scheduling combinations passed. Twelve isolated timing controls failed their intended comparisons. The run record identifies the exact input comparisons for the carried Python/PG, default teardown and source evidence, plus the failed development attempts. [REPAIR01D evidence](../runs/REPAIR01D.md)
+
+AC6/R6-04 gains fixture evidence. AC7 retains its engineered mounted contribution. F037 and D-REPAIR01D-1 stay open. B51 authentication demonstrations remain UNVERIFIED. The fresh affected recheck, independent full-ticket review, both broader audits, F036 disposition and final integration remain due before CODEORG01.

@@ -1,0 +1,87 @@
+{
+  "utc": "2026-11-20T04:36:25Z",
+  "role": "independent affected frontend recheck",
+  "head": "c66b90dec9e6d9f553bc34ca52e178f32c2f0ae8",
+  "base": "7f826f47ce23c4b9a084702bfe2928aadf963846",
+  "tree": "35b26261b06fd273acfd8b238ab0c524aee68e76",
+  "pr": 37,
+  "draft": true,
+  "verdict": "RETURN_FOR_SAME_TICKET_REPAIR",
+  "major_findings": [
+    "Compound poll repeats a resource after 5s of its 37s HTTP wait",
+    "Visibility repeats a registration GET immediately during an asynchronous projection holding its 31s HTTP wait"
+  ],
+  "existing_on_predecessor": true,
+  "commands_and_results": "coverage.md",
+  "node": {
+    "passed": 73,
+    "skipped": 0
+  },
+  "chromium": {
+    "passed": 4,
+    "retries": 0,
+    "skipped": 0,
+    "version": "156.0.8078.4",
+    "revision": 1248
+  },
+  "typescript_eslint_wire": "pass",
+  "independent_probe": {
+    "passed": 4,
+    "failed": 2,
+    "exit": 1
+  },
+  "single_decision_scheduling_control": {
+    "base_exit": 1,
+    "removal_exit": 1,
+    "intact_exit": 0
+  },
+  "supplemental_browser_exits": [
+    1,
+    0,
+    0
+  ],
+  "ci_run": "44674010987",
+  "ci_read_at": "2026-11-20T04:34:50Z",
+  "freeze_sha256": "d2ab2a43553207022d945cece1fd7c69aac13f479c813325b590bcbe9251235e",
+  "reconciliation_sha256": "d6a53b1f9a1f9953822f9d56bbc5b4c439f67c4326477c2f9a2b4f4cbc2d8d4a",
+  "frozen_artifacts_verified": 31,
+  "late_artifacts_verified": 56,
+  "cleanup": {
+    "utc": "2026-11-20T04:33:07Z",
+    "head": "c66b90dec9e6d9f553bc34ca52e178f32c2f0ae8",
+    "initial_environment_bytes": 382563343,
+    "initial_reviewer_scratch_bytes": 192999,
+    "final_environment_bytes": 0,
+    "final_reviewer_scratch_bytes": 0,
+    "final_free_bytes": 33026662400,
+    "removed_worktree": "/tmp/enargeia-repair01d-r7-recheck-20261120T040400Z/diagnostics/environment/tree",
+    "detached_clean": true,
+    "remaining_reviewer_fixture_pids": [],
+    "owned_pg_containers_and_volumes": 0,
+    "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "isolated_original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py"
+  },
+  "runtime": {
+    "requested": "gpt-6.2-astra/high",
+    "local_model": "gpt-6.2-astra",
+    "local_effort": "high",
+    "effective_window": 828400,
+    "configured_window": 872000,
+    "thread_id": "01a1f730-fbab-7391-b4f4-88911d95481f",
+    "telemetry_observed_at": "2026-11-20T04:36:02Z",
+    "peak_observed_before_handback": 252168,
+    "server_identity_effort_independently_verified": false,
+    "full_run_stop_limit": 700000,
+    "admission_after_late": 382157,
+    "compaction_observed": false
+  },
+  "remaining": [
+    "Fresh same-ticket repair and affected recheck",
+    "B51 original authentication demonstrations UNVERIFIED; F037 and D-REPAIR01D-1 open",
+    "Full-ticket independent review",
+    "Whole-repair primitive audit",
+    "Separate blind whole-A1 audit",
+    "F036 disposition and final integration; CODEORG01 held"
+  ],
+  "product_or_pr_writes": 0
+}

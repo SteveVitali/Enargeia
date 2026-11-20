@@ -3057,3 +3057,532 @@ test("subscribers can consume fresh class projections of one shared page", async
     client.dispose();
   }
 });
+
+const unexpected = (value: unknown): never => assert.fail(String(value));
+const visibleAgain = (doc: EventTarget) =>
+  doc.dispatchEvent(new Event("visibilitychange"));
+
+function delayedResponse(body: unknown, seconds: number, status = 200) {
+  return Response.json(body, {
+    status,
+    headers: {
+      "Content-Type":
+        status === 200 ? "application/json" : "application/problem+json",
+      "Retry-After": String(seconds),
+    },
+  });
+}
+
+for (const successFirst of ["registration", "capability"] as const) {
+  test(`compound poll honors the successful ${successFirst} wait while reporting a shorter 429`, async (t) => {
+    t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 100 });
+    const calls: [string, number][] = [];
+    const failures: ReturnType<typeof failureDetails>[] = [];
+    const client = new WorkbenchClient(
+      "scope",
+      "csrf",
+      async (path) => {
+        const reg = path === "/workbench/registration";
+        calls.push([reg ? "registration" : "capability", Date.now()]);
+        return reg === (successFirst === "registration")
+          ? delayedResponse(
+              reg ? { ...pollBinding, policy_epoch: "1", items: [] } : wire,
+              37,
+            )
+          : delayedResponse(capacityProblem, 5, 429);
+      },
+      pollBinding,
+    );
+    const stop = poll(
+      async (req) => {
+        if (successFirst === "registration") {
+          await client.registration(req);
+          return summary(await client.capabilities({}, req));
+        }
+        await client.capabilities({}, req);
+        return summary(await client.registration(req));
+      },
+      unexpected,
+      (e) => failures.push(failureDetails(e)),
+      pollDocument(),
+    );
+    try {
+      await turn();
+      const issue = { status: 429, retryAfter: 5000, problem: capacityProblem };
+      assert.deepEqual(failures, [issue]);
+      const first: [string, number][] = [
+        [successFirst, 100],
+        [successFirst === "registration" ? "capability" : "registration", 100],
+      ];
+      t.mock.timers.tick(5000);
+      await turn();
+      assert.deepEqual(calls, first);
+      t.mock.timers.tick(31999);
+      await turn();
+      assert.deepEqual(calls, first);
+      t.mock.timers.tick(1);
+      await turn();
+      assert.deepEqual(calls, [
+        ...first,
+        ...first.map(([path]) => [path, 37100]),
+      ]);
+      assert.deepEqual(failures, [issue, issue]);
+    } finally {
+      stop();
+      client.dispose();
+    }
+  });
+}
+
+test("visibility while a successful projection awaits stays fresh at the response deadline", async (t) => {
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 100 });
+  const ready = barrier(),
+    release = barrier(),
+    doc = pollDocument();
+  const calls: number[] = [],
+    fresh: boolean[] = [],
+    seen: number[] = [];
+  const client = new WorkbenchClient(
+    "scope",
+    "csrf",
+    async () => {
+      calls.push(Date.now());
+      return delayedResponse(
+        { ...pollBinding, policy_epoch: "one", items: [] },
+        31,
+      );
+    },
+    pollBinding,
+  );
+  const stop = poll(
+    {
+      source: (req) => {
+        fresh.push(req.fresh);
+        return client.registration(req);
+      },
+      project: async (page: { policy_epoch: string }) => {
+        const wait = client.observation("registration")!.retryAfter;
+        ready.resolve();
+        await release.promise;
+        return { state: page.policy_epoch, terminal: false, retryAfter: wait };
+      },
+    },
+    (_, at) => seen.push(at),
+    unexpected,
+    doc,
+  );
+  try {
+    await ready.promise;
+    visibleAgain(doc);
+    await turn();
+    assert.deepEqual(calls, [100]);
+    t.mock.timers.tick(30000);
+    release.resolve();
+    await turn();
+    assert.deepEqual(seen, [30100]);
+    t.mock.timers.tick(999);
+    await turn();
+    assert.deepEqual(calls, [100]);
+    t.mock.timers.tick(1);
+    await turn();
+    assert.deepEqual(calls, [100, 31100]);
+    assert.deepEqual(fresh, [false, true]);
+    assert.deepEqual(seen, [30100, 31100]);
+  } finally {
+    release.resolve();
+    stop();
+    client.dispose();
+  }
+});
+
+test("a sibling response completed after Promise.all rejects extends the pending fresh read", async (t) => {
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 100 });
+  const doc = pollDocument(),
+    late = barrier();
+  const calls: [string, number][] = [],
+    fresh: boolean[] = [];
+  const failures: ReturnType<typeof failureDetails>[] = [];
+  const client = new WorkbenchClient("scope", "csrf", async (path) => {
+    const cursor = new URL(
+      String(path),
+      "https://fixture.invalid",
+    ).searchParams.get("cursor");
+    if (!cursor) return json(wire);
+    calls.push([cursor, Date.now()]);
+    if (cursor === "slow") {
+      await late.promise;
+      return delayedResponse(wire, 37);
+    }
+    return delayedResponse(capacityProblem, 5, 429);
+  });
+  await client.capabilities();
+  const stop = poll(
+    async (req) => {
+      fresh.push(req.fresh);
+      const [page] = await Promise.all(
+        ["fast", "slow"].map((cursor) => client.capabilities({ cursor }, req)),
+      );
+      return summary(page!);
+    },
+    unexpected,
+    (e) => failures.push(failureDetails(e)),
+    doc,
+  );
+  try {
+    await turn();
+    assert.deepEqual(failures, [
+      { status: 429, retryAfter: 5000, problem: capacityProblem },
+    ]);
+    visibleAgain(doc);
+    t.mock.timers.tick(3000);
+    late.resolve();
+    await turn();
+    t.mock.timers.tick(2000);
+    await turn();
+    const first = [
+      ["fast", 100],
+      ["slow", 100],
+    ];
+    assert.deepEqual(calls, first);
+    t.mock.timers.tick(34999);
+    await turn();
+    assert.deepEqual(calls, first);
+    t.mock.timers.tick(1);
+    await turn();
+    assert.deepEqual(calls, [...first, ["fast", 40100], ["slow", 40100]]);
+    assert.deepEqual(fresh, [false, true]);
+  } finally {
+    late.resolve();
+    stop();
+    client.dispose();
+  }
+});
+
+test("a later poll checks its exact query, while ordinary direct GETs remain available", async (t) => {
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 100 });
+  const calls: [string, number][] = [];
+  const client = new WorkbenchClient("scope", "csrf", async (path) => {
+    const cursor = new URL(
+      String(path),
+      "https://fixture.invalid",
+    ).searchParams.get("cursor")!;
+    calls.push([cursor, Date.now()]);
+    return delayedResponse(wire, calls.length === 1 ? 19 : 0);
+  });
+  const same = { cursor: "one", limit: 2 };
+  await client.capabilities(same);
+  const seen: number[] = [];
+  const subscribe = (cursor: string) =>
+    poll(
+      {
+        source: (req) => client.capabilities({ limit: 2, cursor }, req),
+        project: summary,
+      },
+      (_, at) => seen.push(at),
+      unexpected,
+      pollDocument(),
+    );
+  const stops = [subscribe("one"), subscribe("two"), subscribe("one")];
+  try {
+    stops[2]!();
+    await turn();
+    assert.deepEqual(calls, [
+      ["one", 100],
+      ["two", 100],
+    ]);
+    t.mock.timers.tick(1100);
+    await client.capabilities(same);
+    t.mock.timers.tick(17899);
+    await turn();
+    assert.deepEqual(calls, [
+      ["one", 100],
+      ["two", 100],
+      ["one", 1200],
+    ]);
+    t.mock.timers.tick(1);
+    await turn();
+    assert.deepEqual(calls.at(-1), ["one", 19100]);
+    assert.deepEqual(seen, [100, 19100]);
+  } finally {
+    stops.forEach((stop) => stop());
+    client.dispose();
+  }
+});
+
+test("a stalled successful body may be superseded before its Retry-After is validated", async (t) => {
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 100 });
+  const doc = pollDocument(),
+    attached = barrier();
+  const calls: number[] = [],
+    seen: string[] = [];
+  let cancelled = 0;
+  const client = new WorkbenchClient(
+    "scope",
+    "csrf",
+    async () => {
+      calls.push(Date.now());
+      if (calls.length > 1) return pollPage("current");
+      return new Response(
+        new ReadableStream(
+          {
+            pull: () => attached.resolve(),
+            cancel: () => {
+              cancelled++;
+            },
+          },
+          { highWaterMark: 0 },
+        ),
+        {
+          headers: { "Content-Type": "application/json", "Retry-After": "31" },
+        },
+      );
+    },
+    pollBinding,
+  );
+  const stop = poll(
+    { source: (req) => client.registration(req), project: summary },
+    (value) => seen.push(value.state),
+    unexpected,
+    doc,
+  );
+  try {
+    await attached.promise;
+    t.mock.timers.tick(3000);
+    visibleAgain(doc);
+    await turn();
+    assert.deepEqual(calls, [100, 3100]);
+    assert.equal(cancelled, 1);
+    assert.deepEqual(seen, ["current"]);
+  } finally {
+    stop();
+    client.dispose();
+  }
+});
+
+for (const absolute of [false, true]) {
+  test(`a delayed 429 retains its own ${absolute ? "HTTP date" : "seconds"} across body and callback waits`, async (t) => {
+    t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 1000 });
+    const attached = barrier(),
+      caught = barrier(),
+      release = barrier();
+    const doc = pollDocument(),
+      calls: number[] = [],
+      flags: boolean[] = [];
+    const errors: ReturnType<typeof failureDetails>[] = [];
+    let stream!: ReadableStreamDefaultController<Uint8Array>;
+    const client = new WorkbenchClient(
+      "scope",
+      "csrf",
+      async () => {
+        calls.push(Date.now());
+        if (calls.length > 1) return pollPage("one");
+        return new Response(
+          new ReadableStream<Uint8Array>(
+            {
+              pull(controller) {
+                stream = controller;
+                attached.resolve();
+              },
+            },
+            { highWaterMark: 0 },
+          ),
+          {
+            status: 429,
+            headers: {
+              "Content-Type": "application/problem+json",
+              "Retry-After": absolute ? new Date(21000).toUTCString() : "20",
+            },
+          },
+        );
+      },
+      pollBinding,
+    );
+    const stop = poll(
+      async (req) => {
+        flags.push(req.fresh);
+        try {
+          return summary(await client.registration(req));
+        } catch (error) {
+          caught.resolve();
+          await release.promise;
+          throw error;
+        }
+      },
+      () => {},
+      (e) => errors.push(failureDetails(e)),
+      doc,
+    );
+    try {
+      await attached.promise;
+      t.mock.timers.tick(8000);
+      stream.enqueue(new TextEncoder().encode(JSON.stringify(capacityProblem)));
+      stream.close();
+      await caught.promise;
+      visibleAgain(doc);
+      await turn();
+      assert.deepEqual(calls, [1000]);
+      t.mock.timers.tick(6000);
+      release.resolve();
+      await turn();
+      assert.deepEqual(errors, [
+        { status: 429, retryAfter: 20000, problem: capacityProblem },
+      ]);
+      const deadline = absolute ? 21000 : 29000;
+      t.mock.timers.tick(deadline - 15000 - 1);
+      await turn();
+      assert.deepEqual(calls, [1000]);
+      t.mock.timers.tick(1);
+      await turn();
+      assert.deepEqual(calls, [1000, deadline]);
+      assert.deepEqual(flags, [false, true]);
+    } finally {
+      release.resolve();
+      stop();
+      client.dispose();
+    }
+  });
+}
+
+test("a queued fresh registration resumes when its genuine epoch is replaced", async (t) => {
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 100 });
+  const doc = pollDocument(),
+    calls: number[] = [],
+    fresh: boolean[] = [];
+  const client = new WorkbenchClient(
+    "scope",
+    "csrf",
+    async (path) => {
+      if (path !== "/workbench/registration")
+        return json({ ...wire, policy_epoch: "new" });
+      calls.push(Date.now());
+      return calls.length === 1
+        ? delayedResponse(
+            { ...pollBinding, items: [], policy_epoch: "old" },
+            31,
+          )
+        : pollPage("new");
+    },
+    pollBinding,
+  );
+  const stop = poll(
+    {
+      source: (req) => {
+        fresh.push(req.fresh);
+        return client.registration(req);
+      },
+      project: (page: { policy_epoch: string }) => ({
+        ...summary(page),
+        terminal: false,
+      }),
+    },
+    () => {},
+    unexpected,
+    doc,
+  );
+  try {
+    await turn();
+    visibleAgain(doc);
+    t.mock.timers.tick(3000);
+    await turn();
+    assert.deepEqual(calls, [100]);
+    await client.capabilities();
+    await turn();
+    t.mock.timers.tick(1);
+    await turn();
+    assert.deepEqual(calls, [100, 3101]);
+    assert.deepEqual(fresh, [false, true]);
+  } finally {
+    stop();
+    client.dispose();
+  }
+});
+
+test("hiding a later subscriber preserves the fresh GET it is already waiting to send", async (t) => {
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 100 });
+  const calls: number[] = [],
+    completed: boolean[] = [];
+  const doc = pollDocument();
+  const client = new WorkbenchClient("scope", "csrf", async () => {
+    calls.push(Date.now());
+    return delayedResponse(wire, calls.length === 1 ? 41 : 0);
+  });
+  await client.capabilities();
+  const stop = poll(
+    async (request) => {
+      const page = await client.capabilities({}, request);
+      completed.push(request.fresh);
+      return summary(page);
+    },
+    () => {},
+    unexpected,
+    doc,
+  );
+  try {
+    visibleAgain(doc);
+    doc.hidden = true;
+    doc.dispatchEvent(new Event("visibilitychange"));
+    t.mock.timers.tick(30000);
+    await turn();
+    assert.deepEqual(calls, [100]);
+    t.mock.timers.tick(11000);
+    await turn();
+    assert.deepEqual(calls, [100, 41100]);
+    assert.deepEqual(completed, [true]);
+  } finally {
+    stop();
+    client.dispose();
+  }
+});
+
+test("a peer waking just after the shared fresh GET validates can join that delivery", async (t) => {
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 100 });
+  const calls: number[] = [],
+    seen: number[][] = [[], []];
+  const doc = pollDocument();
+  const client = new WorkbenchClient("scope", "csrf", async () => {
+    calls.push(Date.now());
+    return delayedResponse(wire, 31);
+  });
+  const stops = seen.map((events) =>
+    poll(
+      {
+        source: (request) => client.capabilities({}, request),
+        project: (page: { policy_epoch: string }) => ({
+          ...summary(page),
+          terminal: false,
+          retryAfter: 31000,
+        }),
+      },
+      (_, at) => events.push(at),
+      unexpected,
+      doc,
+    ),
+  );
+  try {
+    await turn();
+    // Model two browser timer tasks with a response microtask checkpoint between them.
+    // Only stagger the second deadline wake by one millisecond.
+    let installed = 0;
+    const original = globalThis.setTimeout;
+    const stagger = t.mock.method(
+      globalThis,
+      "setTimeout",
+      (fn: () => void, ms: number) =>
+        original(fn, ms === 31000 && ++installed === 2 ? ms + 1 : ms),
+    );
+    visibleAgain(doc);
+    stagger.mock.restore();
+    t.mock.timers.tick(31000);
+    await turn();
+    t.mock.timers.tick(1);
+    await turn();
+    assert.deepEqual(calls, [100, 31100]);
+    assert.deepEqual(seen, [
+      [100, 31100],
+      [100, 31101],
+    ]);
+  } finally {
+    stops.forEach((stop) => stop());
+    client.dispose();
+  }
+});

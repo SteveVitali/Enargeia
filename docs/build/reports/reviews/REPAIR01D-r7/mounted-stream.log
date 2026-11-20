@@ -1,0 +1,25 @@
+v26.13.0
+11.20.0
+
+Running 1 test using 1 worker
+
+(node:45256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 830 ], [ 285775, 88193 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 f98d3e2022fadda194b9aa102d7d8c01efc9f77bdf5733cc6c57ea99b905ae62
+Held resumed GET: old success banner coexists with old selection
+Navigating to sign-in
+Arming real refusal
+Mounted read in pending state
+Request counter sampling
+After server release, mounted terminal status and direct 503 Current control unavailable · OPS01 failed
+Network observer failure reason net::ERR_ABORTED
+Reads by mounted production consumer [{"bytes":298,"ended":true,"cancelled":false,"code":"current_authority_unknown"}]
+Extra Playwright finished observation not observed in 1500ms
+Request counter sampling
+Arming real refusal
+Fixture witnessed peer closure during pagehide, before re-enable/teardown
+Finishing scenario
+  ✓  1 ../../../reviewer/mounted/stream.spec.ts:96:3 › same browser account lifecycle (10.7s)
+
+  1 passed (14.2s)

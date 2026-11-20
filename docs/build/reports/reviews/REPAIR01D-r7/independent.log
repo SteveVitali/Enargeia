@@ -1,0 +1,76 @@
+v26.13.0
+11.20.0
+Loaded client file:///private/tmp/enargeia-repair01d-r7-recheck-20261120T040400Z/diagnostics/environment/tree/frontend/src/client.ts
+bound path timestamps 3 [
+  [ '/v1/engine/capabilities', 100 ],
+  [ '/workbench/registration', 100 ],
+  [ '/v1/engine/capabilities', 5100 ],
+  [ '/workbench/registration', 5100 ]
+]
+✔ compound 200 then 429 / capability wait 3 (21.126458ms)
+bound path timestamps 37 [
+  [ '/v1/engine/capabilities', 100 ],
+  [ '/workbench/registration', 100 ],
+  [ '/v1/engine/capabilities', 5100 ],
+  [ '/workbench/registration', 5100 ]
+]
+✖ compound 200 then 429 / capability wait 37 (2.549375ms)
+registration physical GETs at visibility false [ 100 ]
+✔ visible during delivered asynchronous projection (2.438417ms)
+registration physical GETs at visibility true [ 100, 100 ]
+✖ visible during pending asynchronous projection (1.085709ms)
+capability GETs after manual registration refresh [ 100 ]
+✔ surviving capability deadline after manual registration refresh (3.616917ms)
+✔ two peers consume a delayed diagnostic independently; disposal retires the settled cause (1.636875ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 4
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152.073333
+
+✖ failing tests:
+
+test at ../../../independent.test.mjs:21:3
+✖ compound 200 then 429 / capability wait 37 (2.549375ms)
+  AssertionError [ERR_ASSERTION]: compound poll must honor the still-current capability HTTP wait
+  + actual - expected
+  
+    [
+      100,
+  +   5100
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r7-recheck-20261120T040400Z/independent.test.mjs:41:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 100, 5100 ],
+    expected: [ 100 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../independent.test.mjs:47:3
+✖ visible during pending asynchronous projection (1.085709ms)
+  AssertionError [ERR_ASSERTION]: already received Retry-After must survive delayed projection
+  + actual - expected
+  
+    [
+      100,
+  +   100
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r7-recheck-20261120T040400Z/independent.test.mjs:63:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 100, 100 ],
+    expected: [ 100 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

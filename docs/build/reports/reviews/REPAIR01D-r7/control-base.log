@@ -1,0 +1,36 @@
+v26.13.0
+11.20.0
+Loaded client file:///private/tmp/enargeia-repair01d-r7-recheck-20261120T040400Z/diagnostics/reviewer/variants/base/client.ts
+capability GETs after manual registration refresh [ 100, 100 ]
+✖ surviving capability deadline after manual registration refresh (24.257625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 164.69275
+
+✖ failing tests:
+
+test at ../../../independent.test.mjs:71:1
+✖ surviving capability deadline after manual registration refresh (24.257625ms)
+  AssertionError [ERR_ASSERTION]: unrelated manual registration refresh must preserve capability wait
+  + actual - expected
+  
+    [
+      100,
+  +   100
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r7-recheck-20261120T040400Z/independent.test.mjs:89:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 100, 100 ],
+    expected: [ 100 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

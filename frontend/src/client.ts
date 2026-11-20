@@ -35,7 +35,9 @@ type ReadDelivery = {
   client: WorkbenchClient;
   owner: Ownership;
   currentRefusal: () => ReadDelivery | undefined;
-  backoffScope: () => number;
+  timing: RetrySchedule;
+  resource?: string;
+  joinable?: (batch: Refresh) => boolean;
   version: number;
   observers: number;
   retryAfter?: number;
@@ -46,9 +48,60 @@ type ReadDelivery = {
 };
 type SharedRead<T> = { promise: Promise<T>; delivery: ReadDelivery };
 
+// Only timing survives ordinary cache invalidation. Keys identify physical
+// resources (including query parameters), never pages, Problems or credentials.
+class RetrySchedule extends EventTarget {
+  private readonly deadlines = new Map<string, number>();
+  generation = 0;
+
+  remaining(resource: string): number {
+    return Math.max(0, (this.deadlines.get(resource) ?? 0) - Date.now());
+  }
+
+  record(resource: string, receivedAt: number, delay: number): void {
+    if (!delay) return;
+    for (const [key, until] of this.deadlines)
+      if (until <= receivedAt) this.deadlines.delete(key);
+    const until = receivedAt + delay;
+    if (until > (this.deadlines.get(resource) ?? 0)) {
+      this.deadlines.set(resource, until);
+      this.dispatchEvent(new Event("change"));
+    }
+  }
+
+  reset(): void {
+    this.generation++;
+    this.deadlines.clear();
+    this.dispatchEvent(new Event("change"));
+  }
+
+  // Wake to re-evaluate the path on expiry, replacement or poll teardown.
+  wait(resource: string, signal: AbortSignal): Promise<void> {
+    return new Promise((resolve) => {
+      let timer: ReturnType<typeof setTimeout>;
+      const wake = () => {
+        clearTimeout(timer);
+        this.removeEventListener("change", check);
+        signal.removeEventListener("abort", wake);
+        resolve();
+      };
+      const check = () => {
+        clearTimeout(timer);
+        const remaining = this.remaining(resource);
+        if (remaining <= 0) wake();
+        else timer = setTimeout(check, Math.min(remaining, 2147483647));
+      };
+      this.addEventListener("change", check);
+      signal.addEventListener("abort", wake);
+      check();
+    });
+  }
+}
+
 // Keep a visible read shareable through asynchronous source composition. A
 // later physical read invalidates it via the normal per-path ownership check.
 class ReadPool<T> extends Map<string, SharedRead<T>> {
+  readonly timing = new RetrySchedule();
   private visible = new WeakMap<Refresh, Map<string, SharedRead<T>>>();
   override clear() {
     super.clear();
@@ -62,6 +115,15 @@ class ReadPool<T> extends Map<string, SharedRead<T>> {
     }
     return reads;
   }
+  available(path: string, batch?: Refresh) {
+    const earlier = batch && this.inRefresh(batch).get(path);
+    return (
+      this.get(path) ??
+      (earlier?.delivery.observers && earlier.delivery.owner() === "current"
+        ? earlier
+        : undefined)
+    );
+  }
 }
 
 // The request follows the caller through awaits, including before starting a GET.
@@ -71,8 +133,10 @@ export interface PollRequest {
 }
 type Invocation = {
   owners: Set<ReadDelivery>;
+  waiting: number;
   lifetime: AbortController;
   refreshed?: Refresh;
+  reschedule: () => void;
 };
 const invocations = new WeakMap<PollRequest, Invocation>();
 
@@ -355,8 +419,14 @@ async function refusal(
   maximum: number,
   scopeLost: boolean,
   signal: AbortSignal,
+  validated?: (
+    receivedAt: number,
+    wait: number,
+    diagnosticWait: number,
+  ) => void,
 ): Promise<ReadError> {
-  const after = retryDelay(response.headers.get("Retry-After"), Date.now());
+  const header = response.headers.get("Retry-After");
+  const after = retryDelay(header, Date.now());
   if (mediaType(response) === capabilityRead.problem) {
     let body: unknown;
     try {
@@ -366,8 +436,11 @@ async function refusal(
       if (!scopeLost) throw error;
     }
     current();
-    if (isProblem(body) && body.status === response.status)
+    if (isProblem(body) && body.status === response.status) {
+      const at = Date.now();
+      validated?.(at, retryDelay(header, at), after);
       return new ReadError(response.status, body.code, after, body);
+    }
   }
   if (mediaType(response) !== capabilityRead.problem)
     void response.body?.cancel().catch(() => undefined);
@@ -403,7 +476,6 @@ export class WorkbenchClient {
     return this.observations.get(operation);
   }
   private version = 0;
-  private readonly backoffVersions = { registration: 0, arch_c01_4: 0 };
   // Invalidating displayed data cannot by itself revoke a server's retry
   // instruction. Remember the last validated epoch only for scheduling.
   private backoffEpoch?: string;
@@ -476,8 +548,8 @@ export class WorkbenchClient {
   }
   private replaceBackoffEpoch(epoch: string | undefined): void {
     this.backoffEpoch = epoch;
-    this.backoffVersions.registration++;
-    this.backoffVersions.arch_c01_4++;
+    this.registrations.timing.reset();
+    this.pages.timing.reset();
   }
 
   private retireReads(keep?: AbortController): number {
@@ -516,11 +588,11 @@ export class WorkbenchClient {
     } else this.reset("", "");
   }
 
-  private delivery(operation: ReadOperation): ReadDelivery {
+  private delivery(timing: RetrySchedule): ReadDelivery {
     const session = this.session;
     const delivery: ReadDelivery = {
       client: this,
-      backoffScope: () => this.backoffVersions[operation],
+      timing,
       version: this.version,
       observers: 0,
       owner: () =>
@@ -548,6 +620,9 @@ export class WorkbenchClient {
     if (invocation.owners.has(delivery)) return;
     invocation.owners.add(delivery);
     delivery.observers++;
+    delivery.timing.addEventListener("change", invocation.reschedule, {
+      signal: invocation.lifetime.signal,
+    });
     if (path) {
       // A subsequent physical GET of this resource also supersedes a projection
       // when its policy epoch stays equal. Keep listeners only while observing.
@@ -576,7 +651,7 @@ export class WorkbenchClient {
   registration(refresh: boolean | PollRequest = false): Promise<Registration> {
     const request = typeof refresh === "boolean" ? undefined : refresh;
     const fresh = typeof refresh === "boolean" ? refresh : refresh.fresh;
-    const delivery = this.delivery("registration");
+    const delivery = this.delivery(this.registrations.timing);
     if (request && invocations.get(request)?.lifetime.signal.aborted !== false)
       return Promise.reject(superseded());
     if (this.stopped) {
@@ -598,7 +673,8 @@ export class WorkbenchClient {
       this.invalidateRegistration();
       return Promise.reject(reason);
     }
-    if (refresh === true) this.backoffVersions.registration++;
+    if (refresh === true) this.registrations.timing.reset();
+    delivery.resource = "/workbench/registration";
     return this.share(
       this.registrations,
       "/workbench/registration",
@@ -613,7 +689,7 @@ export class WorkbenchClient {
     params: { limit?: number; cursor?: string; filter_ref?: string } = {},
     request?: PollRequest,
   ): Promise<Immutable<Wire_arch_c01_4>> {
-    const delivery = this.delivery("arch_c01_4");
+    const delivery = this.delivery(this.pages.timing);
     if (request && invocations.get(request)?.lifetime.signal.aborted !== false)
       return Promise.reject(superseded());
     const query = new URLSearchParams();
@@ -641,13 +717,10 @@ export class WorkbenchClient {
       }
       query.set(name, String(value));
     }
-    return this.share(
-      this.pages,
-      capabilityRead.path + (query.size ? "?" + query : ""),
-      isWire_arch_c01_4,
-      delivery,
-      request,
-    );
+    const path = capabilityRead.path + (query.size ? "?" + query : "");
+    query.sort();
+    delivery.resource = capabilityRead.path + (query.size ? "?" + query : "");
+    return this.share(this.pages, path, isWire_arch_c01_4, delivery, request);
   }
 
   // Share validation and the authority transition as well as the transport response.
@@ -664,47 +737,68 @@ export class WorkbenchClient {
       return Promise.reject(this.stoppedRead(delivery));
     }
     const invocation = request && invocations.get(request);
+    if (invocation?.lifetime.signal.aborted)
+      return Promise.reject(superseded());
+    const batch = invocation?.refreshed;
+    const startFresh = fresh && !batch?.has(this);
+    // A new subscriber or a source that chooses a different query cannot know
+    // its dependencies until it calls the client. Check before retiring data
+    // or sending a GET; ordinary direct reads keep their existing semantics.
+    const remaining = invocation && pool.timing.remaining(delivery.resource!);
+    if (
+      invocation &&
+      remaining &&
+      (startFresh || !pool.available(path, batch))
+    ) {
+      const session = this.session;
+      invocation.waiting++;
+      return pool.timing
+        .wait(delivery.resource!, invocation.lifetime.signal)
+        .then(() => {
+          invocation.waiting--;
+          if (invocation.lifetime.signal.aborted) throw superseded();
+          if (session !== this.session) {
+            this.bind(request, delivery);
+            throw superseded();
+          }
+          delivery.version = this.version;
+          return this.share(pool, path, accepts, delivery, request, fresh);
+        });
+    }
     // One visibility refresh retires the prior generation once per client. A
     // second resource contributing to this projection shares the new generation.
-    if (fresh && !invocation?.refreshed?.has(this)) {
-      invocation?.refreshed?.add(this);
+    if (startFresh) {
+      batch?.add(this);
       delivery.version = this.retireReads();
       if (delivery.version !== this.version) {
         this.bind(request, delivery);
         return Promise.reject(superseded());
       }
     }
-    const batch = invocation?.refreshed;
     const visibleReads = batch && pool.inRefresh(batch);
-    const earlier = visibleReads?.get(path);
-    // With no observers there was no listener to witness an intervening GET.
-    const pending =
-      pool.get(path) ??
-      (earlier &&
-      earlier.delivery.observers &&
-      earlier.delivery.owner() === "current"
-        ? earlier
-        : undefined);
-    if (pending) {
-      visibleReads?.set(path, pending);
-      this.bind(request, pending.delivery, path);
-      return pending.promise;
+    const shared = pool.available(path, batch);
+    if (shared) {
+      visibleReads?.set(path, shared);
+      this.bind(request, shared.delivery, path);
+      return shared.promise;
     }
     this.requestStarts.dispatchEvent(new Event(path));
+    delivery.joinable = (refresh) =>
+      refresh.has(this) && !!pool.available(path, refresh);
     this.bind(request, delivery, path);
     const version = this.version;
     const read = this.get(path, accepts, delivery);
-    const shared = { promise: read, delivery };
+    const started = { promise: read, delivery };
     if (version === this.version) {
-      pool.set(path, shared);
-      visibleReads?.set(path, shared);
+      pool.set(path, started);
+      visibleReads?.set(path, started);
     }
     const finished = () => {
       if (pool.get(path)?.promise === read) pool.delete(path);
       // The response may have established the epoch or invalidated registration,
       // clearing the old generation's maps. Only its own current result survives.
       if (batch && delivery.observers && delivery.owner() === "current")
-        pool.inRefresh(batch).set(path, shared);
+        pool.inRefresh(batch).set(path, started);
     };
     void read.then(finished, finished);
     return read;
@@ -762,9 +856,13 @@ export class WorkbenchClient {
     const maximum = registration ? 2 * 1024 * 1024 : 1024 * 1024;
     const losesScope = (status: number) =>
       [401, 403, 503].includes(status) || (registration && status === 404);
+    const recordWait = (at: number, wait: number, diagnosticWait = wait) => {
+      delivery.retryAfter = diagnosticWait;
+      delivery.timing.record(delivery.resource!, at, wait);
+    };
     let result: { body: T; info: ReadObservation } | { refused: Response };
     try {
-      result = await this.cache.fetchQuery({
+      const candidate = await this.cache.fetchQuery({
         queryKey: [delivery.version, this.scope, path],
         queryFn: async ({ signal }) => {
           const response = await this.fetcher(path, {
@@ -793,7 +891,7 @@ export class WorkbenchClient {
                 void response.body?.cancel().catch(() => undefined);
             };
             lifetime.signal.addEventListener("abort", discard, { once: true });
-            return { refused: response };
+            return { refused: response } as const;
           }
           if (!response.ok)
             throw await refusal(
@@ -802,6 +900,7 @@ export class WorkbenchClient {
               maximum,
               false,
               lifetime.signal,
+              recordWait,
             );
           if (
             mediaType(response) !== capabilityRead.response ||
@@ -817,24 +916,31 @@ export class WorkbenchClient {
             lifetime.signal,
           );
           current();
-          if (!accepts(body))
-            throw new ReadError(
-              502,
-              "Response differs from the registered operation.",
-            );
+          const observedAt = Date.now();
+          const retryAfter = retryDelay(
+            response.headers.get("Retry-After"),
+            observedAt,
+          );
           return {
             body,
             info: {
-              observedAt: Date.now(),
+              observedAt,
               status: response.status,
-              retryAfter: retryDelay(
-                response.headers.get("Retry-After"),
-                Date.now(),
-              ),
+              retryAfter,
             },
           };
         },
       });
+      current();
+      if (candidate.refused) result = { refused: candidate.refused };
+      else {
+        if (!accepts(candidate.body))
+          throw new ReadError(
+            502,
+            "Response differs from the registered operation.",
+          );
+        result = { body: candidate.body, info: candidate.info };
+      }
     } catch (error) {
       current();
       // A native shared promise also shares its rejection. Keep the transport's
@@ -889,12 +995,17 @@ export class WorkbenchClient {
       sameRefusal();
       throw cause;
     }
-    if (result.body.policy_epoch !== this.policyEpoch) {
-      const previous = this.policyEpoch;
+    const previous = this.policyEpoch;
+    if (result.body.policy_epoch !== previous) {
       this.policyEpoch = result.body.policy_epoch;
       if (this.backoffEpoch === undefined) this.backoffEpoch = this.policyEpoch;
       else if (this.backoffEpoch !== this.policyEpoch)
         this.replaceBackoffEpoch(this.policyEpoch);
+    }
+    // Commit the validated response to its winning epoch before retirement
+    // can notify application code. A losing candidate never installs a wait.
+    recordWait(result.info.observedAt, result.info.retryAfter);
+    if (result.body.policy_epoch !== previous) {
       delivery.version = this.retireReads(lifetime);
       if (
         previous !== undefined &&
@@ -909,7 +1020,6 @@ export class WorkbenchClient {
       registration ? "registration" : "arch_c01_4",
       Object.freeze(result.info),
     );
-    delivery.retryAfter = result.info.retryAfter;
     freezePage(result.body);
     return result.body;
   }
@@ -953,10 +1063,11 @@ export function poll<T extends Observation, Page extends object = object>(
   let previous = "",
     since = now(),
     lastRead = since,
-    serverDeadline = 0;
+    projectionDeadline = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let cadenceDeadline: number | undefined;
   let presenting = false;
-  let deadlineOwners: { current: () => boolean; until: number }[] = [];
+  let projectionScopes: { timing: RetrySchedule; generation: number }[] = [];
   let visibleDuringDelivery: Refresh | undefined;
   const standalone = typeof read !== "function" && "standalone" in read;
 
@@ -973,16 +1084,19 @@ export function poll<T extends Observation, Page extends object = object>(
     active = false;
     retireInvocation();
     visibleDuringDelivery = freshAtDeadline = undefined;
-    deadlineOwners = [];
+    projectionScopes = [];
+    cadenceDeadline = undefined;
     clearTimeout(timer);
     unsubscribe();
   };
-  const schedule = (deadline: number) => {
+  const schedule = (cadence: number) => {
     clearTimeout(timer);
+    cadenceDeadline = cadence;
+    const deadline = Math.max(cadence, currentDeadline());
     const remaining = Math.max(0, deadline - now());
     timer = setTimeout(
       () => {
-        if (now() < deadline) schedule(deadline);
+        if (now() < Math.max(cadence, currentDeadline())) schedule(cadence);
         else refresh();
       },
       Math.min(remaining, 2147483647),
@@ -1014,17 +1128,19 @@ export function poll<T extends Observation, Page extends object = object>(
     return state;
   }
 
-  function currentDeadline() {
-    let survivingDeadline = 0;
-    let allCurrent = true;
-    for (const owner of deadlineOwners) {
-      if (owner.current())
-        survivingDeadline = Math.max(survivingDeadline, owner.until);
-      else allCurrent = false;
-    }
-    // A composite projection can be replaced while a contributing HTTP
-    // response still requires this poll to wait before requesting it again.
-    return allCurrent ? serverDeadline : survivingDeadline;
+  function currentDeadline(batch = freshAtDeadline) {
+    let remaining = 0;
+    for (const owner of invocation?.owners ?? [])
+      if (owner.resource && !(batch && owner.joinable?.(batch)))
+        remaining = Math.max(remaining, owner.timing.remaining(owner.resource));
+    return Math.max(
+      remaining ? now() + remaining : 0,
+      projectionScopes.every(
+        ({ timing, generation }) => timing.generation === generation,
+      )
+        ? projectionDeadline
+        : 0,
+    );
   }
 
   function visibilityChanged(batch: Refresh) {
@@ -1033,13 +1149,17 @@ export function poll<T extends Observation, Page extends object = object>(
       if (!visibility.hidden) visibleDuringDelivery = batch;
       return;
     }
-    const deadline = currentDeadline();
-    if (visibility.hidden) schedule(Math.max(lastRead + 30000, deadline));
-    else if (now() >= deadline) refresh(batch);
+    const deadline = currentDeadline(batch);
+    if (visibility.hidden) {
+      // A source still waiting to send its GET already has a wake-up.
+      // Replacing it with a hidden cadence tick would drop its fresh intent.
+      if (!invocation?.waiting || cadenceDeadline !== undefined)
+        schedule(lastRead + 30000);
+    } else if (now() >= deadline) refresh(batch);
     else {
       // The eventual timer read must retain the fresh-visibility intent.
       freshAtDeadline = batch.at(deadline);
-      schedule(deadline);
+      schedule(0);
     }
   }
 
@@ -1047,11 +1167,20 @@ export function poll<T extends Observation, Page extends object = object>(
   function refresh(batch = freshAtDeadline) {
     if (!active) return;
     clearTimeout(timer);
+    cadenceDeadline = undefined;
+    projectionDeadline = 0;
+    projectionScopes = [];
     retireInvocation();
     const run: Invocation = {
       owners: new Set(),
+      waiting: 0,
       refreshed: batch,
       lifetime: new AbortController(),
+      reschedule: () =>
+        queueMicrotask(() => {
+          if (active && invocation === run && cadenceDeadline !== undefined)
+            schedule(cadenceDeadline);
+        }),
     };
     invocation = run;
     const current = () => active && invocation === run;
@@ -1066,19 +1195,19 @@ export function poll<T extends Observation, Page extends object = object>(
       reporting?: ReadDelivery,
     ) => {
       // Capture the producer's scheduling decision before entering application code.
-      serverDeadline = lastRead + after;
-      deadlineOwners =
-        after > 0
-          ? (reporting ? [reporting] : [...run.owners]).map(
-              ({ backoffScope, retryAfter }) => {
-                const scope = backoffScope();
-                return {
-                  current: () => backoffScope() === scope,
-                  until: lastRead + Math.min(after, retryAfter ?? 0),
-                };
-              },
-            )
-          : [];
+      const contributors = reporting ? [reporting] : [...run.owners];
+      // Forwarding a wire interval does not start it over at presentation.
+      // A producer can also request a distinct delay for its own projection.
+      if (
+        after > 0 &&
+        !contributors.some((owner) => owner.retryAfter === after)
+      ) {
+        projectionDeadline = lastRead + after;
+        projectionScopes = contributors.map(({ timing }) => ({
+          timing,
+          generation: timing.generation,
+        }));
+      }
       presenting = true;
       visibleDuringDelivery = undefined;
       try {
@@ -1100,12 +1229,10 @@ export function poll<T extends Observation, Page extends object = object>(
             }
             if (visibleDuringDelivery && !visibility.hidden)
               visibilityChanged(visibleDuringDelivery);
+            else if (freshAtDeadline && !visibility.hidden) schedule(0);
             else
               schedule(
-                Math.max(
-                  currentDeadline(),
-                  lastRead + pollDelay(visibility.hidden, lastRead - since, 0),
-                ),
+                lastRead + pollDelay(visibility.hidden, lastRead - since, 0),
               );
           }
         }

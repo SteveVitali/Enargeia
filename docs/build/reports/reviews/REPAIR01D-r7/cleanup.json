@@ -1,0 +1,15 @@
+{
+  "utc": "2026-11-20T04:33:07Z",
+  "head": "c66b90dec9e6d9f553bc34ca52e178f32c2f0ae8",
+  "initial_environment_bytes": 382563343,
+  "initial_reviewer_scratch_bytes": 192999,
+  "final_environment_bytes": 0,
+  "final_reviewer_scratch_bytes": 0,
+  "final_free_bytes": 33026662400,
+  "removed_worktree": "/tmp/enargeia-repair01d-r7-recheck-20261120T040400Z/diagnostics/environment/tree",
+  "detached_clean": true,
+  "remaining_reviewer_fixture_pids": [],
+  "owned_pg_containers_and_volumes": 0,
+  "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+  "isolated_original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py"
+}

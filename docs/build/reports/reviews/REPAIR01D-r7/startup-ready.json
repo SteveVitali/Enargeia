@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-20T04:23:01Z",
+  "head": "c66b90dec9e6d9f553bc34ca52e178f32c2f0ae8",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "thread_id": "01a1f730-fbab-7391-b4f4-88911d95481f",
+  "model_context_window": 828400,
+  "configured_context_window": 872000,
+  "server_identity_independently_verified": false,
+  "full_run_stop_limit": 700000,
+  "admission_total": 363438,
+  "verified_early_files": 57,
+  "free_bytes": 33714237440,
+  "guard_free_floor": 10737418240,
+  "environment_budget": 2147483648,
+  "status": "ready; awaiting allow-review"
+}
