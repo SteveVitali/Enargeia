@@ -3,6 +3,8 @@ import { test } from "node:test";
 import {
   poll,
   pollDelay,
+  type PollRequest,
+  type Observation,
   ReadError,
   retryDelay,
   strictJSON,
@@ -121,11 +123,13 @@ test("poll schedules actual reads, respects Retry-After across visibility, stops
   let reads = 0,
     terminal = false;
   const stop = poll(
-    async () => ({
-      state: "active",
-      terminal,
-      retryAfter: ++reads === 1 ? 45000 : 0,
-    }),
+    {
+      standalone: async () => ({
+        state: "active",
+        terminal,
+        retryAfter: ++reads === 1 ? 45000 : 0,
+      }),
+    },
     (_, at) => observed.push(at),
     (err) => {
       throw err;
@@ -201,9 +205,11 @@ test("typed refusal stops polling and preserves the safe Problem", async (t) => 
   let reads = 0;
   const failures: unknown[] = [];
   const stop = poll(
-    async () => {
-      reads++;
-      throw new ReadError(503, "unavailable");
+    {
+      standalone: async () => {
+        reads++;
+        throw new ReadError(503, "unavailable");
+      },
     },
     () => {
       throw Error("unexpected result");
@@ -300,9 +306,11 @@ test("a real state transition resets the one-minute backoff", async (t) => {
   let reads = 0,
     state = "waiting";
   const stop = poll(
-    async () => {
-      reads++;
-      return { state, terminal: false, retryAfter: 0 };
+    {
+      standalone: async () => {
+        reads++;
+        return { state, terminal: false, retryAfter: 0 };
+      },
     },
     () => {},
     () => {},
@@ -999,9 +1007,9 @@ test("registration 404 retires the shared scope and stops the actual poll", asyn
     });
     let polls = 0;
     const stop = poll(
-      async () => {
+      async (request) => {
         polls++;
-        await client.registration();
+        await client.registration(request);
         return { state: "unexpected", terminal: false, retryAfter: 0 };
       },
       () => assert.fail("scope lost"),
@@ -1426,7 +1434,7 @@ test("diagnostic disposal owns unattached, attached and unused bodies", async ()
 });
 
 function observeFailure(
-  read: (fresh: boolean) => Promise<unknown>,
+  read: (fresh: PollRequest) => Promise<unknown>,
   doc: EventTarget & { hidden: boolean },
 ) {
   let report!: (value: unknown) => void;
@@ -1522,7 +1530,7 @@ test("refresh and later polls report the terminal response that retired the clie
     });
     const doc = Object.assign(new EventTarget(), { hidden: false });
     let polls = 0;
-    const read = (fresh: boolean) => {
+    const read = (fresh: PollRequest) => {
       polls++;
       return client.registration(fresh);
     };
@@ -1633,7 +1641,7 @@ test("a capability poll learns why its sibling retired the shared read scope", a
   );
   const doc = Object.assign(new EventTarget(), { hidden: false });
   const observe = () =>
-    observeFailure(() => client.capabilities(), doc).failure;
+    observeFailure((request) => client.capabilities({}, request), doc).failure;
   try {
     const inFlight = observe();
     await attached;
@@ -1850,7 +1858,7 @@ test("coalesced callers and later polls own independent nested Problem data", as
     };
     assert.deepEqual(await second.catch(failureDetails), expected);
     const observed = await observeFailure(
-      (fresh) => client.registration(fresh),
+      (request) => client.registration(request),
       doc,
     ).failure;
     assert.deepEqual(failureDetails(observed), expected);
@@ -1893,6 +1901,526 @@ test("a delayed source cannot hand a retired success to the projection", async (
     assert.deepEqual(projected, []);
     assert.deepEqual(observed, [409]);
     assert.deepEqual(await client.registration(), page);
+  } finally {
+    stop();
+    client.dispose();
+  }
+});
+
+function barrier() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((r) => {
+    resolve = r;
+  });
+  return { promise, resolve };
+}
+
+const turn = () => new Promise<void>((resolve) => setImmediate(resolve));
+const pollDocument = () => Object.assign(new EventTarget(), { hidden: false });
+const pollBinding = { stage: "O208", version: "poll-fixture" };
+const pollPage = (epoch: string) =>
+  json({ ...pollBinding, policy_epoch: epoch, items: [] });
+const summary = (page: { policy_epoch: string }) => ({
+  state: page.policy_epoch,
+  terminal: true,
+  retryAfter: 0,
+});
+
+test("function and wrapped projections retain the request through every await", async () => {
+  for (const wrapped of [false, true]) {
+    for (const replace of [false, true]) {
+      let calls = 0;
+      const client = new WorkbenchClient(
+        "scope",
+        "token",
+        async () => pollPage(String(++calls)),
+        pollBinding,
+      );
+      const ready = barrier(),
+        release = barrier();
+      const delayed = async (request: PollRequest) => {
+        await Promise.resolve();
+        const page = await client.registration(request);
+        ready.resolve();
+        await release.promise;
+        return page;
+      };
+      const events: (string | number)[] = [];
+      const stop = poll(
+        wrapped
+          ? {
+              source: async (request) => ({ page: await delayed(request) }),
+              project: (w) => summary(w.page),
+            }
+          : async (request) => summary(await delayed(request)),
+        (v) => events.push(v.state),
+        (e) => events.push(failureDetails(e).status),
+        pollDocument(),
+      );
+      try {
+        await ready.promise;
+        if (replace)
+          assert.equal((await client.registration(true)).policy_epoch, "2");
+        release.resolve();
+        await turn();
+        assert.deepEqual(events, [replace ? 409 : "1"]);
+      } finally {
+        stop();
+        client.dispose();
+      }
+    }
+  }
+});
+
+test("unbound projections cannot publish a client observation", async () => {
+  const client = new WorkbenchClient(
+    "scope",
+    "token",
+    async () => pollPage("valid"),
+    pollBinding,
+  );
+  const events: (string | number)[] = [];
+  const stop = poll(
+    async () => summary(await client.registration()),
+    (v) => events.push(v.state),
+    (e) => events.push(failureDetails(e).status),
+    pollDocument(),
+  );
+  try {
+    await turn();
+    assert.deepEqual(events, [502]);
+  } finally {
+    stop();
+    client.dispose();
+  }
+});
+
+test("coalesced successes keep nested registration and capability data intact", async () => {
+  let calls = 0;
+  const client = new WorkbenchClient(
+    "scope",
+    "token",
+    async (path) => {
+      calls++;
+      if (path === "/workbench/registration") return pollPage("one");
+      return json({ ...wire, omission_codes: ["z", "a"] });
+    },
+    pollBinding,
+  );
+  try {
+    const first = client.capabilities(),
+      peer = client.capabilities();
+    assert.equal(first, peer);
+    const codes = (await first).omission_codes;
+    assert.deepEqual(codes.toSorted(), ["a", "z"]);
+    assert.throws(() => Array.prototype.sort.call(codes), TypeError);
+    assert.deepEqual((await peer).omission_codes, ["z", "a"]);
+    const reg = client.registration(),
+      other = client.registration();
+    assert.equal(reg, other);
+    const items = (await reg).items;
+    assert.throws(() => Array.prototype.push.call(items, {}), TypeError);
+    assert.deepEqual((await other).items, []);
+    assert.equal(calls, 2);
+  } finally {
+    client.dispose();
+  }
+});
+
+test("an ordinary failure that resumes after a successful read has no stale detail or backoff", async () => {
+  for (const transport of [true, false]) {
+    const started = barrier(),
+      release = barrier();
+    let calls = 0;
+    const client = new WorkbenchClient(
+      "scope",
+      "token",
+      async () => {
+        if (++calls > 1) return pollPage("next");
+        if (transport) throw new TypeError("offline");
+        return new Response(
+          JSON.stringify({
+            ...dependencyProblem,
+            status: 429,
+            code: "capacity",
+          }),
+          {
+            status: 429,
+            headers: {
+              "Content-Type": "application/problem+json",
+              "Retry-After": "67",
+            },
+          },
+        );
+      },
+      pollBinding,
+    );
+    const events: unknown[] = [];
+    const stop = poll(
+      {
+        source: async (request) => {
+          try {
+            return await client.registration(request);
+          } catch (error) {
+            started.resolve();
+            await release.promise;
+            throw error;
+          }
+        },
+        project: summary,
+      },
+      (v) => events.push(v),
+      (e) => events.push(failureDetails(e)),
+      pollDocument(),
+    );
+    try {
+      await started.promise;
+      if (transport) client.reset("replacement", "new", pollBinding);
+      assert.equal((await client.registration(true)).policy_epoch, "next");
+      release.resolve();
+      await turn();
+      assert.deepEqual(events, [
+        { status: 409, retryAfter: 0, problem: undefined },
+      ]);
+    } finally {
+      stop();
+      client.dispose();
+    }
+  }
+});
+
+test("supplying the missing binding from the 503 callback keeps the replacement poll", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1 });
+  const client = new WorkbenchClient("scope", "token", async () =>
+    pollPage("bound"),
+  );
+  const events: (number | string)[] = [];
+  let next: ReturnType<typeof client.registration> | undefined;
+  const stop = poll(
+    { source: (request) => client.registration(request), project: summary },
+    (v) => events.push(v.state),
+    (e) => {
+      events.push(failureDetails(e).status);
+      client.reset("scope", "new", pollBinding);
+      next = client.registration();
+    },
+    pollDocument(),
+  );
+  try {
+    await turn();
+    assert.equal((await next)?.policy_epoch, "bound");
+    t.mock.timers.tick(2000);
+    await turn();
+    assert.deepEqual(events, [503, "bound"]);
+  } finally {
+    stop();
+    client.dispose();
+  }
+});
+
+test("observer mutation and reentrant visibility preserve the producer retry deadline", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1 });
+  const doc = pollDocument();
+  const times: number[] = [];
+  const stop = poll<Observation>(
+    {
+      standalone: async () => {
+        times.push(Date.now());
+        return { state: "running", terminal: false, retryAfter: 67000 };
+      },
+    },
+    (value) => {
+      value.terminal = true;
+      value.retryAfter = 0;
+      doc.dispatchEvent(new Event("visibilitychange"));
+    },
+    (error) => assert.fail(String(error)),
+    doc,
+  );
+  try {
+    await turn();
+    t.mock.timers.tick(66999);
+    await turn();
+    assert.deepEqual(times, [1]);
+    t.mock.timers.tick(1);
+    await turn();
+    assert.deepEqual(times, [1, 67001]);
+  } finally {
+    stop();
+  }
+});
+
+test("refresh inside the first 429 callback supersedes both observers' old backoff", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1 });
+  let calls = 0;
+  const client = new WorkbenchClient(
+    "scope",
+    "token",
+    async () =>
+      ++calls === 1
+        ? new Response(
+            JSON.stringify({
+              ...dependencyProblem,
+              status: 429,
+              code: "capacity",
+            }),
+            {
+              status: 429,
+              headers: {
+                "Content-Type": "application/problem+json",
+                "Retry-After": "67",
+              },
+            },
+          )
+        : pollPage("fresh"),
+    pollBinding,
+  );
+  const events: (string | number)[][] = [[], []];
+  let next: ReturnType<typeof client.registration> | undefined;
+  const stops = events.map((seen, i) =>
+    poll(
+      { source: (request) => client.registration(request), project: summary },
+      (value) => seen.push(value.state),
+      (error) => {
+        const detail = failureDetails(error);
+        seen.push(detail.status);
+        if (i === 0 && detail.status === 429) {
+          assert.equal(detail.problem?.code, "capacity");
+          assert.equal(detail.retryAfter, 67000);
+          next = client.registration(true);
+        } else {
+          assert.equal(detail.problem, undefined);
+          assert.equal(detail.retryAfter, 0);
+        }
+      },
+      pollDocument(),
+    ),
+  );
+  try {
+    await turn();
+    assert.equal((await next)?.policy_epoch, "fresh");
+    t.mock.timers.tick(2000);
+    await turn();
+    assert.deepEqual(events, [
+      [429, "fresh"],
+      [409, "fresh"],
+    ]);
+    assert.equal(calls, 3);
+  } finally {
+    stops.forEach((stop) => stop());
+    client.dispose();
+  }
+});
+
+test("same-epoch capability projection belongs to its request and query", async () => {
+  for (const cursor of ["same", "other"]) {
+    const client = new WorkbenchClient("scope", "token", async () =>
+      json(wire),
+    );
+    const ready = barrier(),
+      release = barrier();
+    const events: (string | number)[] = [];
+    const stop = poll(
+      async (request) => {
+        const page = await client.capabilities({ cursor: "same" }, request);
+        ready.resolve();
+        await release.promise;
+        return summary(page);
+      },
+      (value) => events.push(value.state),
+      (error) => events.push(failureDetails(error).status),
+      pollDocument(),
+    );
+    try {
+      await ready.promise;
+      assert.deepEqual(await client.capabilities({ cursor }), wire);
+      release.resolve();
+      await turn();
+      assert.deepEqual(events, [cursor === "same" ? 409 : wire.policy_epoch]);
+    } finally {
+      stop();
+      client.dispose();
+    }
+  }
+});
+
+test("an observation accessor cannot deliver data after replacing its request", async () => {
+  const client = new WorkbenchClient(
+    "scope",
+    "token",
+    async () => pollPage("current"),
+    pollBinding,
+  );
+  const seen: (number | string)[] = [];
+  const stop = poll(
+    async (request) => {
+      const page = await client.registration(request);
+      return {
+        state: page.policy_epoch,
+        terminal: true,
+        get retryAfter() {
+          client.reset("new", "token", pollBinding);
+          return 0;
+        },
+      };
+    },
+    (v) => seen.push(v.state),
+    (e) => seen.push(failureDetails(e).status),
+    pollDocument(),
+  );
+  try {
+    await turn();
+    assert.deepEqual(seen, [409]);
+    assert.equal((await client.registration()).policy_epoch, "current");
+  } finally {
+    stop();
+    client.dispose();
+  }
+});
+
+test("a retired poll waiting to start cannot invalidate the next visible GET", async () => {
+  const client = new WorkbenchClient(
+    "scope",
+    "token",
+    async () => pollPage("visible"),
+    pollBinding,
+  );
+  const gate = barrier(),
+    oldFinished = barrier();
+  const doc = pollDocument(),
+    seen: (number | string)[] = [];
+  let calls = 0;
+  const stop = poll(
+    async (request) => {
+      if (++calls === 1) {
+        await gate.promise;
+        try {
+          return summary(await client.registration(request));
+        } finally {
+          oldFinished.resolve();
+        }
+      }
+      return summary(await client.registration(request));
+    },
+    (value) => seen.push(value.state),
+    (e) => seen.push(failureDetails(e).status),
+    doc,
+  );
+  try {
+    doc.dispatchEvent(new Event("visibilitychange"));
+    await turn();
+    gate.resolve();
+    await oldFinished.promise;
+    await turn();
+    assert.deepEqual(seen, ["visible"]);
+    assert.equal(client.observation("registration")?.status, 200);
+  } finally {
+    gate.resolve();
+    stop();
+    client.dispose();
+  }
+});
+
+test("a projected observation retains the current request's terminal Problem", async () => {
+  const client = new WorkbenchClient(
+    "scope",
+    "token",
+    async () => dependencyRefusal(),
+    pollBinding,
+  );
+  const events: unknown[] = [];
+  const stop = poll(
+    async (request) => {
+      try {
+        await client.registration(request);
+      } catch {
+        return { state: "fallback", terminal: false, retryAfter: 0 };
+      }
+      throw Error("Expected fixture refusal");
+    },
+    (value) => events.push(value.state),
+    (e) => events.push(failureDetails(e)),
+    pollDocument(),
+  );
+  try {
+    await turn();
+    assert.deepEqual(events, [
+      { status: 503, problem: dependencyProblem, retryAfter: 23000 },
+    ]);
+  } finally {
+    stop();
+    client.dispose();
+  }
+});
+
+test("visible capability polling replaces a pending GET through the same read owner", async () => {
+  const replies: ((response: Response) => void)[] = [];
+  const signals: AbortSignal[] = [];
+  const client = new WorkbenchClient("scope", "token", (_, init) => {
+    assert.ok(init?.signal);
+    signals.push(init.signal);
+    return new Promise((resolve) => replies.push(resolve));
+  });
+  const doc = pollDocument(),
+    events: (string | number)[] = [];
+  const stop = poll(
+    { source: (request) => client.capabilities({}, request), project: summary },
+    (v) => events.push(v.state),
+    (e) => events.push(failureDetails(e).status),
+    doc,
+  );
+  try {
+    assert.equal(replies.length, 1);
+    doc.dispatchEvent(new Event("visibilitychange"));
+    assert.equal(replies.length, 2);
+    assert.deepEqual(
+      signals.map((s) => s.aborted),
+      [true, false],
+    );
+    replies[1]!(json({ ...wire, policy_epoch: "visible" }));
+    replies[0]!(json(wire));
+    await turn();
+    assert.deepEqual(events, ["visible"]);
+    assert.equal(client.observation("arch_c01_4")?.status, 200);
+  } finally {
+    stop();
+    client.dispose();
+  }
+});
+
+test("two resources in a visible projection share its fresh client generation", async () => {
+  let calls = 0;
+  const client = new WorkbenchClient("scope", "token", async () => {
+    calls++;
+    return json(wire);
+  });
+  const doc = pollDocument(),
+    seen: (string | number)[] = [];
+  const read = (cursor: string, request: PollRequest) =>
+    client.capabilities({ cursor }, request);
+  await client.capabilities();
+  const stop = poll(
+    async (request) => {
+      const [left, right] = await Promise.all([
+        read("left", request),
+        read("right", request),
+      ]);
+      return {
+        state: left.policy_epoch + right.policy_epoch,
+        terminal: false,
+        retryAfter: 0,
+      };
+    },
+    (value) => seen.push(value.state),
+    (error) => seen.push(failureDetails(error).status),
+    doc,
+  );
+  try {
+    await turn();
+    doc.dispatchEvent(new Event("visibilitychange"));
+    await turn();
+    assert.deepEqual(seen, ["11", "11"]);
+    assert.equal(calls, 5);
   } finally {
     stop();
     client.dispose();

@@ -1,0 +1,110 @@
+{
+  "utc": "2026-11-20T01:57:38Z",
+  "verdict": "RETURN_FOR_SAME_TICKET_REPAIR",
+  "head": "9dd7f7d33e28ebf1006d77b8dbbf93d6c6ca3a0e",
+  "base": "5fc4db6a2ea9baa2dc39afa6e0d56d67a57ee851",
+  "tree": "6d4eece633a4e119a19f63186452118a6503c1ff",
+  "severity_counts": {
+    "major": 2,
+    "moderate": 3
+  },
+  "findings": [
+    "Generic client-backed projections can publish a superseded successful value.",
+    "Ordinary errors can outlive the read or stop a replacement poll.",
+    "Success payloads alias across coalesced consumers.",
+    "Callbacks can defeat a newly returned Retry-After.",
+    "The browser count passes even if the second visible event occurs after terminal delivery."
+  ],
+  "commands": {
+    "make lint": "0",
+    "npm --prefix frontend run test:unit": "0, 46/46",
+    "make test-browser": "0, 4/4, zero retry/skip",
+    "node --test observer-probe.mjs": "1, 7 passed/9 failed of 16",
+    "nested diagnostic clone selected": "intact 0, predecessor 1, getter-only removal 1",
+    "mounted successful GET before refusal": "intact 0, anchor removal 1; expected 1, received 2",
+    "mounted already terminal before second event": "0; all original assertions still passed"
+  },
+  "exploratory_limits": "response.finished() variants included timeouts; no causal conclusion from these or historical hosted CDP failure",
+  "hosted_ci": {
+    "schema": "ci-boundary/1",
+    "pr": 37,
+    "head_sha": "9dd7f7d33e28ebf1006d77b8dbbf93d6c6ca3a0e",
+    "state": "pass",
+    "read_at": "2026-11-20T01:52:05Z",
+    "required": null,
+    "stack": [
+      {
+        "pr": 37,
+        "head_sha": "9dd7f7d33e28ebf1006d77b8dbbf93d6c6ca3a0e",
+        "pr_state": "OPEN",
+        "state": "pass"
+      }
+    ],
+    "checks": [
+      {
+        "pr": 37,
+        "name": "check",
+        "bucket": "pass",
+        "run_id": "44647595340",
+        "link": "https://github.com/SteveVitali/Enargeia/actions/runs/44647595340/job/135994041008",
+        "waived": false
+      }
+    ],
+    "line": "ci: pass #37@9dd7f7d (check 44647595340)",
+    "exit": 0
+  },
+  "cleanup": {
+    "date": "2026-11-20T00:51:01Z",
+    "worktree": "/tmp/enargeia-repair01d-r4-independent-wt-000735Z",
+    "removed": true,
+    "worktree_tracked_changes_before_removal": false,
+    "exit_of_owned_commands_observed": true,
+    "owned_fixture_processes_remaining": 0,
+    "pg_containers_or_volumes_created": 0,
+    "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "disk_available_bytes": 7874043904
+  },
+  "runtime": {
+    "harness": "local headless Codex CLI",
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "configured_window": 872000,
+    "effective_window": 828400,
+    "last_sampled_peak_occupancy": 283099,
+    "logical_run_ceiling": 700000,
+    "admission_after_late": 365118,
+    "compaction_observed": false,
+    "server_model_effort_independently_verified": false
+  },
+  "qualification": "git worktree add printed HEAD subject; restricted filenames visible in diff name inventory. No prior findings or author controls/rationale bodies opened.",
+  "freeze_sha256": "afaa6d2d8148eb1ccab16e07ce0ab5be63e909c0d2dae62a681f8e254b50ae04",
+  "reconciliation_sha256": "c945c568bdd6daa9c4f23a09e40bf25ee791a0c8e7926d8b6868e1c1cdd1a09f",
+  "range": {
+    "base": "5fc4db6a2ea9baa2dc39afa6e0d56d67a57ee851",
+    "head": "9dd7f7d33e28ebf1006d77b8dbbf93d6c6ca3a0e",
+    "tree": "6d4eece633a4e119a19f63186452118a6503c1ff",
+    "complete_patch_sha256": "e423a9809ff252569db2a9ce854f3c1b4431eb0d543a3ab3e09ce40aec551478",
+    "complete_patch_bytes": 111649,
+    "total_paths": 34,
+    "documentary_paths": 30,
+    "append_only_documents": [
+      "docs/adr/README.md",
+      "docs/build/pr/REPAIR01D.md",
+      "docs/build/runs/REPAIR01D.md"
+    ],
+    "late_files_verified": 37,
+    "prior_review_frozen_files_verified": 22,
+    "r4_frozen_evidence_verified": 18,
+    "r4_findings_coverage_unchanged": true
+  },
+  "remaining": [
+    "same-ticket repair and fresh affected recheck",
+    "F037/D-REPAIR01D-1; B51-withheld evidence UNVERIFIED",
+    "full-ticket independent review",
+    "whole-repair primitive audit",
+    "separate blind whole-A1 audit",
+    "F036, broader local PG/default teardown disposition and integration",
+    "CODEORG01/parent readiness and stacking held"
+  ],
+  "repository_product_edits_commits_pushes_pr_changes": false
+}

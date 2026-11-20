@@ -31,9 +31,37 @@ export class ReadError extends Error {
 }
 
 type Ownership = () => "current" | "replaced" | "closed";
-// Associate delivery with the decoded page or error without adding wire fields.
-type ReadDelivery = { owner: Ownership; diagnostic?: Promise<ReadError> };
-const deliveries = new WeakMap<object, ReadDelivery>();
+type ReadDelivery = {
+  owner: Ownership;
+  version: number;
+  superseded?: boolean;
+  diagnostic?: Promise<ReadError>;
+};
+type SharedRead<T> = { promise: Promise<T>; delivery: ReadDelivery };
+
+// The request follows the caller through awaits, including before starting a GET.
+// Only the client binds a request. Projected values and thrown values carry no authority.
+export interface PollRequest {
+  readonly fresh: boolean;
+}
+type Invocation = {
+  owners: Set<ReadDelivery>;
+  lifetime: AbortController;
+  refreshed: WeakSet<WorkbenchClient>;
+};
+const invocations = new WeakMap<PollRequest, Invocation>();
+
+function superseded(): ReadError {
+  return new ReadError(409, "Read superseded. Refresh current access.");
+}
+
+type Immutable<T> = { readonly [K in keyof T]: Immutable<T[K]> };
+function freezePage(page: object): void {
+  for (const child of Object.values(page)) {
+    if (child !== null && typeof child === "object") freezePage(child);
+  }
+  Object.freeze(page);
+}
 
 function scalarString(text: string): boolean {
   return !/[\uD800-\uDFFF]/u.test(text);
@@ -95,7 +123,7 @@ export type Maturity = {
   runtime_verified: boolean | null;
   quality_demonstrated: boolean | null;
 };
-export type Registration = {
+export type Registration = Immutable<{
   version: string;
   stage: string;
   policy_epoch: string;
@@ -110,7 +138,7 @@ export type Registration = {
     }[];
     evidence: Maturity;
   }[];
-};
+}>;
 function object(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
@@ -285,7 +313,8 @@ export class WorkbenchClient {
   private readonly authorityEvents = new EventTarget();
   private readonly reads = new Set<AbortController>();
   private retiringAfterRefusal = false;
-  private closedRead?: ReadError;
+  private closedRead?: { error: ReadError; delivery: ReadDelivery };
+  private readonly requestStarts = new EventTarget();
 
   onAuthorityChange(clear: () => void): () => void {
     this.authorityEvents.addEventListener("change", clear);
@@ -296,8 +325,11 @@ export class WorkbenchClient {
   private readonly fetcher: typeof fetch;
   private binding?: CatalogBinding;
   private policyEpoch?: string;
-  private readonly registrations = new Map<string, Promise<Registration>>();
-  private readonly pages = new Map<string, Promise<Wire_arch_c01_4>>();
+  private readonly registrations = new Map<string, SharedRead<Registration>>();
+  private readonly pages = new Map<
+    string,
+    SharedRead<Immutable<Wire_arch_c01_4>>
+  >();
   constructor(
     scope: string,
     csrf: string,
@@ -316,7 +348,10 @@ export class WorkbenchClient {
     scope: string,
     csrf: string,
     binding?: CatalogBinding,
-    diagnostic?: { lifetime: AbortController; closedRead: ReadError },
+    diagnostic?: {
+      lifetime: AbortController;
+      closedRead: NonNullable<WorkbenchClient["closedRead"]>;
+    },
   ): void {
     this.binding = binding && { ...binding };
     this.policyEpoch = undefined;
@@ -360,8 +395,8 @@ export class WorkbenchClient {
       this.pages.size > 0;
     const session = this.session;
     this.policyEpoch = undefined;
-    this.retireReads();
-    if (hasDependents && this.session === session)
+    const version = this.retireReads();
+    if (hasDependents && this.session === session && this.version === version)
       this.authorityEvents.dispatchEvent(new Event("change"));
   }
   close(): void {
@@ -376,16 +411,57 @@ export class WorkbenchClient {
     } else this.reset("", "");
   }
 
-  private stoppedRead(): ReadError {
-    if (this.closedRead) return this.closedRead;
+  private delivery(): ReadDelivery {
     const session = this.session;
-    const error = new ReadError(401, "Sign in again.");
-    deliveries.set(error, { owner: () => this.ownership(session) });
-    return error;
+    const delivery: ReadDelivery = {
+      version: this.version,
+      owner: () =>
+        this.ownership(session, delivery.version, delivery.superseded),
+    };
+    return delivery;
   }
 
-  registration(fresh = false): Promise<Registration> {
-    if (this.stopped) return Promise.reject(this.stoppedRead());
+  private bind(
+    request: PollRequest | undefined,
+    delivery: ReadDelivery,
+    path?: string,
+  ): void {
+    if (!request) return;
+    const invocation = invocations.get(request);
+    if (!invocation || invocation.lifetime.signal.aborted) throw superseded();
+    if (invocation.owners.has(delivery)) return;
+    invocation.owners.add(delivery);
+    if (path) {
+      // A subsequent physical GET of this resource also supersedes a projection
+      // when its policy epoch stays equal. Keep listeners only while observing.
+      this.requestStarts.addEventListener(
+        path,
+        () => {
+          delivery.superseded = true;
+        },
+        { once: true, signal: invocation.lifetime.signal },
+      );
+    }
+  }
+
+  private stoppedRead(delivery: ReadDelivery): ReadError {
+    if (this.closedRead) {
+      Object.assign(delivery, this.closedRead.delivery);
+      return this.closedRead.error;
+    }
+    return new ReadError(401, "Sign in again.");
+  }
+
+  registration(refresh: boolean | PollRequest = false): Promise<Registration> {
+    const request = typeof refresh === "boolean" ? undefined : refresh;
+    const fresh = typeof refresh === "boolean" ? refresh : refresh.fresh;
+    const delivery = this.delivery();
+    if (request && invocations.get(request)?.lifetime.signal.aborted !== false)
+      return Promise.reject(superseded());
+    if (this.stopped) {
+      this.bind(request, delivery);
+      return Promise.reject(this.stoppedRead(delivery));
+    }
     const binding = this.binding;
     if (
       typeof binding?.stage !== "string" ||
@@ -393,28 +469,30 @@ export class WorkbenchClient {
       typeof binding.version !== "string" ||
       !binding.version
     ) {
+      this.bind(request, delivery);
+      delivery.version++;
       this.invalidateRegistration();
       return Promise.reject(
         new ReadError(503, "Registration binding unavailable."),
       );
     }
-    if (fresh) {
-      const version = this.retireReads();
-      if (version !== this.version)
-        return Promise.reject(
-          new ReadError(409, "Read superseded. Refresh current access."),
-        );
-    }
     return this.share(
       this.registrations,
       "/workbench/registration",
       (v): v is Registration => isRegistration(v, binding),
+      delivery,
+      request,
+      fresh,
     );
   }
 
   capabilities(
     params: { limit?: number; cursor?: string; filter_ref?: string } = {},
-  ): Promise<Wire_arch_c01_4> {
+    request?: PollRequest,
+  ): Promise<Immutable<Wire_arch_c01_4>> {
+    const delivery = this.delivery();
+    if (request && invocations.get(request)?.lifetime.signal.aborted !== false)
+      return Promise.reject(superseded());
     const query = new URLSearchParams();
     for (const [name, value] of Object.entries(params)) {
       if (name === "limit") {
@@ -424,38 +502,67 @@ export class WorkbenchClient {
           !Number.isInteger(value) ||
           value < minimum ||
           value > maximum
-        )
+        ) {
+          this.bind(request, delivery);
           throw new ReadError(400, "Invalid page size.");
+        }
       } else if (
         (name !== "cursor" && name !== "filter_ref") ||
         typeof value !== "string" ||
         !scalarString(value) ||
         [...value].length < capabilityRead.parameters[name].minLength ||
         [...value].length > capabilityRead.parameters[name].maxLength
-      )
+      ) {
+        this.bind(request, delivery);
         throw new ReadError(400, "Invalid page parameter.");
+      }
       query.set(name, String(value));
     }
     return this.share(
       this.pages,
       capabilityRead.path + (query.size ? "?" + query : ""),
       isWire_arch_c01_4,
+      delivery,
+      request,
     );
   }
 
   // Share validation and the authority transition as well as the transport response.
   private share<T extends { policy_epoch: string }>(
-    pool: Map<string, Promise<T>>,
+    pool: Map<string, SharedRead<T>>,
     path: string,
     accepts: (v: unknown) => v is T,
+    delivery: ReadDelivery,
+    request?: PollRequest,
+    fresh = request?.fresh ?? false,
   ): Promise<T> {
+    if (this.stopped || !this.scope || !this.token) {
+      this.bind(request, delivery);
+      return Promise.reject(this.stoppedRead(delivery));
+    }
+    const invocation = request && invocations.get(request);
+    // One visibility refresh retires the prior generation once per client. A
+    // second resource contributing to this projection shares the new generation.
+    if (fresh && !invocation?.refreshed.has(this)) {
+      invocation?.refreshed.add(this);
+      delivery.version = this.retireReads();
+      if (delivery.version !== this.version) {
+        this.bind(request, delivery);
+        return Promise.reject(superseded());
+      }
+    }
     const pending = pool.get(path);
-    if (pending) return pending;
+    if (pending) {
+      this.bind(request, pending.delivery, path);
+      return pending.promise;
+    }
+    this.requestStarts.dispatchEvent(new Event(path));
+    this.bind(request, delivery, path);
     const version = this.version;
-    const read = this.get(path, accepts);
-    if (version === this.version) pool.set(path, read);
+    const read = this.get(path, accepts, delivery);
+    if (version === this.version) pool.set(path, { promise: read, delivery });
     const finished = () => {
-      if (pool.get(path) === read) pool.delete(path);
+      if (pool.get(path)?.promise === read) pool.delete(path);
     };
     void read.then(finished, finished);
     return read;
@@ -464,16 +571,14 @@ export class WorkbenchClient {
   private async get<T extends { policy_epoch: string }>(
     path: string,
     accepts: (v: unknown) => v is T,
+    delivery: ReadDelivery,
   ): Promise<T> {
-    if (this.stopped || !this.scope || !this.token) throw this.stoppedRead();
-    const session = this.session;
     const lifetime = new AbortController();
     this.reads.add(lifetime);
     try {
-      return await this.read(path, accepts, lifetime);
+      return await this.read(path, accepts, lifetime, delivery);
     } catch (error) {
-      if (error instanceof ReadError && !deliveries.has(error))
-        deliveries.set(error, { owner: () => this.ownership(session) });
+      if (error instanceof ReadError) Object.freeze(error);
       throw error;
     } finally {
       this.reads.delete(lifetime);
@@ -482,9 +587,15 @@ export class WorkbenchClient {
 
   private ownership(
     session: number,
-    version = this.version,
+    version: number,
+    superseded = false,
   ): ReturnType<Ownership> {
-    if (!this.stopped && session === this.session && version === this.version)
+    if (
+      !superseded &&
+      !this.stopped &&
+      session === this.session &&
+      version === this.version
+    )
       return "current";
     return this.stopped ? "closed" : "replaced";
   }
@@ -493,17 +604,16 @@ export class WorkbenchClient {
     path: string,
     accepts: (v: unknown) => v is T,
     lifetime: AbortController,
+    delivery: ReadDelivery,
   ): Promise<T> {
-    let version = this.version;
     const session = this.session;
     const current = () => {
       if (session !== this.session || this.stopped) {
         if (session + 1 === this.session && this.closedRead)
-          throw this.closedRead;
+          throw this.stoppedRead(delivery);
         throw new ReadError(401, "Session or realm changed.");
       }
-      if (version !== this.version)
-        throw new ReadError(409, "Read superseded. Refresh current access.");
+      if (delivery.version !== this.version) throw superseded();
     };
     const registration = path === "/workbench/registration";
     // The local bootstrap has its own bound. E201 §3 limits list responses to 1 MiB.
@@ -513,7 +623,7 @@ export class WorkbenchClient {
     let result: { body: T; info: ReadObservation } | { refused: Response };
     try {
       result = await this.cache.fetchQuery({
-        queryKey: [version, this.scope, path],
+        queryKey: [delivery.version, this.scope, path],
         queryFn: async ({ signal }) => {
           const response = await this.fetcher(path, {
             method: "GET",
@@ -588,7 +698,7 @@ export class WorkbenchClient {
       if (error instanceof ReadError && losesScope(error.status)) this.close();
       else if (registration) {
         // A subscriber can replace the session during the synchronous notification.
-        version++;
+        delivery.version++;
         this.invalidateRegistration();
         current();
       }
@@ -596,21 +706,18 @@ export class WorkbenchClient {
     }
     current();
     if ("refused" in result) {
-      const closedRead = new ReadError(401, "Sign in again.");
-      const owner: Ownership = () =>
+      const error = Object.freeze(new ReadError(401, "Sign in again."));
+      const closedRead = { error, delivery };
+      delivery.owner = () =>
         this.closedRead === closedRead && !lifetime.signal.aborted
           ? "current"
-          : this.ownership(session);
+          : this.ownership(session, delivery.version);
       const sameRefusal = () => {
-        if (owner() !== "current") {
-          const changed = new ReadError(401, "Session or realm changed.");
-          deliveries.set(changed, delivery);
-          throw changed;
-        }
+        if (delivery.owner() !== "current")
+          throw new ReadError(401, "Session or realm changed.");
       };
-      // Publish the terminal owner before retiring siblings or notifying listeners.
-      // Decode its one body only after those synchronous transitions have finished.
-      const diagnostic = Promise.resolve().then(() => {
+      // Bind one diagnostic to the retirement before cancellation calls subscribers.
+      delivery.diagnostic = Promise.resolve().then(() => {
         sameRefusal();
         return refusal(
           result.refused,
@@ -620,22 +727,18 @@ export class WorkbenchClient {
           lifetime.signal,
         );
       });
-      const delivery = { owner, diagnostic };
-      Object.freeze(closedRead);
-      deliveries.set(closedRead, delivery);
       this.changeSession("", "", this.binding, { lifetime, closedRead });
-      const error = await diagnostic;
+      const cause = await delivery.diagnostic;
       sameRefusal();
-      Object.freeze(error);
-      deliveries.set(error, delivery);
-      throw error;
+      throw cause;
     }
     if (result.body.policy_epoch !== this.policyEpoch) {
       const previous = this.policyEpoch;
       this.policyEpoch = result.body.policy_epoch;
-      version = this.retireReads(lifetime);
+      delivery.version = this.retireReads(lifetime);
       if (
         previous !== undefined &&
+        delivery.version === this.version &&
         session === this.session &&
         this.policyEpoch === result.body.policy_epoch
       )
@@ -646,9 +749,7 @@ export class WorkbenchClient {
       registration ? "registration" : "arch_c01_4",
       Object.freeze(result.info),
     );
-    deliveries.set(result.body, {
-      owner: () => this.ownership(session, version),
-    });
+    freezePage(result.body);
     return result.body;
   }
 }
@@ -669,15 +770,16 @@ export function pollDelay(
   );
 }
 
-// Use the source/project form for client-backed polls. It preserves the
-// source read's lifetime even when an asynchronous projection drops the page.
+// Client-backed callbacks pass their request to each read they project. Independent
+// producers opt into poll-generation ownership and continue receiving a boolean.
 export function poll<T extends Observation, Page extends object = object>(
   read:
-    | ((fresh: boolean) => Promise<T>)
+    | ((request: PollRequest) => Promise<T>)
     | {
-        source: (fresh: boolean) => Promise<Page>;
+        source: (request: PollRequest) => Promise<Page>;
         project: (page: Page) => T | Promise<T>;
-      },
+      }
+    | { standalone: (fresh: boolean) => Promise<T> },
   observe: (value: T, observedAt: number) => void,
   unavailable: (failure: unknown) => void,
   visibility: Pick<
@@ -686,129 +788,220 @@ export function poll<T extends Observation, Page extends object = object>(
   >,
   now = Date.now,
 ): () => void {
-  let active = true,
-    generation = 0,
-    fresh = false,
-    previous = "",
+  let active = true;
+  let invocation: Invocation | undefined;
+  let previous = "",
     since = now(),
-    serverDeadline = 0,
-    lastRead = now();
+    lastRead = since,
+    serverDeadline = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let presenting = false,
+    visibleDuringDelivery = false;
+  const standalone = typeof read !== "function" && "standalone" in read;
+
+  const retireInvocation = () => {
+    invocation?.lifetime.abort();
+    invocation?.owners.clear();
+    invocation = undefined;
+  };
   const stop = () => {
     active = false;
-    generation++;
+    retireInvocation();
     clearTimeout(timer);
     visibility.removeEventListener("visibilitychange", visibilityChanged);
   };
   const schedule = (deadline: number) => {
     clearTimeout(timer);
-    // Native browsers clamp long timers to a signed 32-bit range. Recheck the deadline
-    // after each bounded wait so a large Retry-After cannot turn into an immediate retry.
     const remaining = Math.max(0, deadline - now());
     timer = setTimeout(
       () => {
         if (now() < deadline) schedule(deadline);
-        else refresh();
+        else refresh(false);
       },
       Math.min(remaining, 2147483647),
     );
   };
-  const visibilityChanged = () => {
-    if (!active) return;
-    if (!visibility.hidden) {
-      generation++;
-      fresh = true;
-      if (now() >= serverDeadline) refresh();
-      else schedule(serverDeadline);
-    } else {
-      schedule(Math.max(lastRead + 30000, serverDeadline));
+
+  function ownership(run: Invocation): ReturnType<Ownership> | "unbound" {
+    if (standalone) return "current";
+    if (!run.owners.size) return "unbound";
+    let state: ReturnType<Ownership> = "current";
+    for (const delivery of run.owners) {
+      const owner = delivery.owner();
+      if (owner === "closed") return owner;
+      if (owner === "replaced") state = owner;
     }
-  };
-  const refresh = () => {
+    return state;
+  }
+
+  function visibilityChanged() {
+    if (!active) return;
+    if (presenting) {
+      if (!visibility.hidden) visibleDuringDelivery = true;
+      return;
+    }
+    if (invocation && ownership(invocation) === "replaced") serverDeadline = 0;
+    if (visibility.hidden) schedule(Math.max(lastRead + 30000, serverDeadline));
+    else if (now() >= serverDeadline) refresh(true);
+    else {
+      // The eventual timer read must retain the fresh-visibility intent.
+      freshAtDeadline = true;
+      schedule(serverDeadline);
+    }
+  }
+
+  let freshAtDeadline = false;
+  function refresh(visible: boolean) {
     if (!active) return;
     clearTimeout(timer);
-    const invocation = ++generation;
-    const current = () => active && invocation === generation;
-    let pageOwner: Ownership | undefined;
-    const currentRead =
-      typeof read === "function"
-        ? read(fresh)
-        : read.source(fresh).then((page) => {
-            pageOwner = deliveries.get(page)?.owner;
-            if (!current() || (pageOwner && pageOwner() !== "current"))
-              throw new ReadError(
-                409,
-                "Read superseded. Refresh current access.",
+    retireInvocation();
+    const run: Invocation = {
+      owners: new Set(),
+      refreshed: new WeakSet(),
+      lifetime: new AbortController(),
+    };
+    invocation = run;
+    const current = () => active && invocation === run;
+    const request = Object.freeze({ fresh: visible || freshAtDeadline });
+    freshAtDeadline = false;
+    invocations.set(request, run);
+
+    const present = (
+      terminal: boolean,
+      after: number,
+      callback: () => void,
+    ) => {
+      // Capture the producer's scheduling decision before entering application code.
+      serverDeadline = lastRead + after;
+      presenting = true;
+      visibleDuringDelivery = false;
+      try {
+        callback();
+      } finally {
+        presenting = false;
+        if (current()) {
+          const state = ownership(run);
+          if (
+            state === "unbound" ||
+            state === "closed" ||
+            (state === "current" && terminal)
+          )
+            stop();
+          else {
+            if (state === "replaced") {
+              serverDeadline = 0;
+              previous = "";
+              since = lastRead;
+            }
+            if (visibleDuringDelivery && !visibility.hidden)
+              visibilityChanged();
+            else
+              schedule(
+                Math.max(
+                  serverDeadline,
+                  lastRead + pollDelay(visibility.hidden, lastRead - since, 0),
+                ),
               );
-            return read.project(page);
-          });
-    fresh = false;
-    const finish = (terminal: boolean, after: number, owner?: Ownership) => {
-      if (!current()) return;
-      const state = owner?.() ?? "current";
-      if (state === "closed" || (state === "current" && terminal)) {
-        stop();
-        return;
+          }
+        }
       }
-      const delay = state === "replaced" ? 0 : after;
-      serverDeadline = lastRead + delay;
-      schedule(
-        lastRead + pollDelay(visibility.hidden, lastRead - since, delay),
+    };
+    const failed = (failure: unknown, replacedStatus = 409) => {
+      if (!current()) return;
+      let error = failure;
+      if (ownership(run) === "current" && failure instanceof ReadError) {
+        try {
+          error = new ReadError(
+            failure.status,
+            failure.message,
+            failure.retryAfter,
+            failure.problem,
+          );
+        } catch (snapshotError) {
+          error = snapshotError;
+        }
+      }
+      const observedAt = now();
+      if (!current()) return;
+      const state = ownership(run);
+      if (state === "unbound")
+        error = new ReadError(
+          502,
+          "Poll source did not bind a workbench read.",
+        );
+      else if (state !== "current")
+        error = new ReadError(
+          state === "closed" ? 401 : replacedStatus,
+          "Session or realm changed.",
+        );
+      lastRead = observedAt;
+      present(
+        error instanceof ReadError &&
+          [401, 403, 404, 503].includes(error.status),
+        error instanceof ReadError ? error.retryAfter : 0,
+        () => unavailable(error),
       );
     };
-    const failed = (
-      error: unknown,
-      owner?: Ownership,
-      supersededStatus = 409,
-    ) => {
-      if (!current()) return;
-      const state = owner?.() ?? "current";
-      if (state !== "current") {
-        const status = state === "closed" ? 401 : supersededStatus;
-        error = new ReadError(status, "Session or realm changed.");
-      } else if (owner && error instanceof ReadError)
-        error = new ReadError(
-          error.status,
-          error.message,
-          error.retryAfter,
-          error.problem,
-        );
-      const terminal =
-        error instanceof ReadError &&
-        [401, 403, 404, 503].includes(error.status);
-      const after = error instanceof ReadError ? error.retryAfter : 0;
-      lastRead = now();
-      unavailable(error);
-      finish(terminal, after, owner);
+    const diagnostic = () => {
+      for (const owner of run.owners)
+        if (owner.diagnostic) return owner.diagnostic;
+      return undefined;
     };
-    void currentRead.then(
-      (value) => {
-        if (!current()) return;
-        if (pageOwner && pageOwner() !== "current") {
-          failed(undefined, pageOwner);
-          return;
-        }
-        lastRead = now();
-        if (value.state !== previous) {
-          previous = value.state;
-          since = lastRead;
-        }
-        observe(value, lastRead);
-        finish(value.terminal, value.retryAfter, pageOwner);
-      },
-      (error: unknown) => {
-        const delivery =
-          error instanceof ReadError ? deliveries.get(error) : undefined;
-        if (delivery?.diagnostic) {
-          void delivery.diagnostic.then(
-            (cause) => failed(cause, delivery.owner),
-            (cancelled: unknown) => failed(cancelled, delivery.owner, 401),
-          );
-        } else failed(error, delivery?.owner ?? pageOwner);
-      },
-    );
-  };
+    const rejected = (error: unknown) => {
+      if (!current()) return;
+      // A scope-losing response and all reads retired by it share one bounded
+      // decode. Its rejection identifies a cancelled pending body.
+      const pending = diagnostic();
+      if (pending) {
+        void pending.then(
+          (cause) => failed(cause),
+          (cause) => failed(cause, 401),
+        );
+      } else failed(error);
+    };
+    let result: Promise<T>;
+    try {
+      if (typeof read === "function") result = read(request);
+      else if ("standalone" in read) result = read.standalone(request.fresh);
+      else
+        result = read.source(request).then((page) => {
+          if (!current() || ownership(run) !== "current" || diagnostic())
+            throw superseded();
+          return read.project(page);
+        });
+    } catch (error) {
+      result = Promise.reject(error);
+    }
+    void result.then((value) => {
+      if (!current()) return;
+      if (diagnostic() || ownership(run) !== "current") {
+        rejected(undefined);
+        return;
+      }
+      // Projection properties may themselves be accessors. Take a scheduling
+      // snapshot, then check ownership at the actual presentation boundary.
+      let state: string, terminal: boolean, retryAfter: number;
+      try {
+        ({ state, terminal, retryAfter } = value);
+      } catch (error) {
+        rejected(error);
+        return;
+      }
+      const observedAt = now();
+      if (!current()) return;
+      if (ownership(run) !== "current" || diagnostic()) {
+        rejected(undefined);
+        return;
+      }
+      lastRead = observedAt;
+      if (state !== previous) {
+        previous = state;
+        since = observedAt;
+      }
+      present(terminal, retryAfter, () => observe(value, observedAt));
+    }, rejected);
+  }
   visibility.addEventListener("visibilitychange", visibilityChanged);
-  refresh();
+  refresh(false);
   return stop;
 }

@@ -1,0 +1,58 @@
+
+> test:unit
+> node --test tests/*.test.ts
+
+✔ registered GET supplies only same-origin credentials and browser-controlled proof (27.495958ms)
+✔ closed typed response and strict JSON reject a different or ambiguous representation (1.847084ms)
+✔ old response cannot survive realm change, and loss stops further fetches (0.749167ms)
+✔ poll intervals respect elapsed state, hidden tabs and longer server delay (0.131042ms)
+✔ poll schedules actual reads, respects Retry-After across visibility, stops on terminal (0.750334ms)
+✔ typed refusal stops polling and preserves the safe Problem (0.7865ms)
+✔ read rejects invalid UTF-8, oversize payloads and wrong successful status (1.173792ms)
+✔ registration requires the exact associated maturity fields and records actual wait (3.344292ms)
+✔ a real state transition resets the one-minute backoff (0.9715ms)
+✔ registration rejects historical stages and nonstring versions even on empty pages (208.363917ms)
+✔ HTTP status must agree before a Problem is exposed (16.972625ms)
+✔ both original E201 descriptor examples and their nested negatives use the typed GET (42.253542ms)
+✔ wire decoding preserves the integer constraint before JavaScript rounding (0.207291ms)
+✔ registration binds empty and populated pages to the server declaration and epoch (1.412791ms)
+✔ changing only the registration version drops a late page (0.267041ms)
+✔ a missing server declaration never starts a registration read (0.1075ms)
+✔ a new current epoch discards earlier observations and in-flight reads (0.461875ms)
+✔ overlapping registration polls share the outcome across epoch changes and invalid pages (0.390083ms)
+✔ a registration started by obsolete body cleanup owns its new lifetime (1.51925ms)
+✔ a retired read cannot detach a new pending registration or change its failure (0.265584ms)
+✔ an outgoing transport cannot reclaim the shared promise after a synchronous reset (0.246375ms)
+✔ registration keeps its declared binding until explicit reset (0.17925ms)
+✔ capability and registration reads share one current opaque epoch (39.639209ms)
+✔ visible generation makes a second physical registration read (116.623916ms)
+✔ only declared Problem media exposes an error body, preserving refusal status (4.272959ms)
+✔ a capability epoch transition invalidates dependent views and allows the next registration (4.0645ms)
+✔ an authority subscriber can close the session before a replacement page is published (0.32ms)
+✔ registration 404 retires the shared scope and stops the actual poll (5.925792ms)
+✔ an absent individual page preserves registration authority (4.825417ms)
+✔ registration and capability pages agree on the Unicode scalar epoch limit (3.511958ms)
+✔ list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies (1895.423667ms)
+✔ registration retires subscribed display before reading a stalled refusal (1.571542ms)
+✔ invalid registration clears subscribed state and admits a subsequent valid read (0.790917ms)
+✔ reset during a refusal cancels the old diagnostic and preserves the new session (0.411ms)
+✔ missing bootstrap binding retires prior observations once and permits a new capability read (0.674042ms)
+✔ a subscriber reset supersedes even a typed diagnostic from invalid registration (10.090708ms)
+✔ diagnostic disposal owns unattached, attached and unused bodies (1.623084ms)
+✔ refresh and later polls report the terminal response that retired the client (1.583042ms)
+✔ closing during obsolete body retirement preserves the winning refusal (0.290875ms)
+✔ a capability poll learns why its sibling retired the shared read scope (0.276ms)
+✔ a poll callback for HTTP 200 can refresh a replacement session (0.562084ms)
+✔ a poll callback for HTTP 503 can refresh a replacement session (0.494458ms)
+✔ coalesced HTTP 200 polls keep the replacement after callback delivery (1.787875ms)
+✔ coalesced HTTP 503 polls keep the replacement after callback delivery (2.515958ms)
+✔ coalesced callers and later polls own independent nested Problem data (0.652541ms)
+✔ a delayed source cannot hand a retired success to the projection (0.721708ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2658.251792

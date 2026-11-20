@@ -6,7 +6,6 @@ import select
 import socket
 import sys
 import threading
-import time
 from wsgiref.simple_server import make_server
 
 from django.core.wsgi import get_wsgi_application
@@ -81,6 +80,8 @@ class StalledRefusal:
         self.app = app
         self.armed = threading.Event()
         self.closed = threading.Event()
+        self.pending = threading.Event()
+        self.release = threading.Event()
 
     def __call__(self, environ, start_response):
         if not self.armed.is_set() or environ["PATH_INFO"] != "/workbench/registration":
@@ -97,8 +98,8 @@ class StalledRefusal:
         response = self.app(environ, headers)
         try:
             peer = environ["fixture.peer"]
-            deadline = time.monotonic() + 8
-            while time.monotonic() < deadline:
+            self.pending.set()
+            while not self.release.is_set():
                 ready, _, _ = select.select([peer], [], [], 0.1)
                 if ready:
                     try:
@@ -107,10 +108,11 @@ class StalledRefusal:
                         closed = True
                     if closed:
                         self.closed.set()
-                    break
+                        return []
+            return list(response)
         finally:
+            self.pending.clear()
             response.close()
-        return []
 
 
 def main():
@@ -145,9 +147,14 @@ def main():
                     reply = {"ok": True}
                 elif req["op"] == "stall_refusal":
                     rt.provider = None
+                    stall.release.clear()
                     stall.closed.clear()
                     stall.armed.set()
                     reply = {"ok": True}
+                elif req["op"] == "release_refusal":
+                    pending = stall.pending.is_set() and not stall.release.is_set()
+                    stall.release.set()
+                    reply = {"pending": pending and not stall.closed.is_set()}
                 elif req["op"] == "peer_closed":
                     reply = {"closed": stall.closed.is_set()}
                 elif req["op"] == "disable":
@@ -157,6 +164,7 @@ def main():
                     raise ValueError("unknown test request")
                 print(json.dumps(reply), flush=True)
         finally:
+            stall.release.set()
             http.shutdown()
             worker.join()
 

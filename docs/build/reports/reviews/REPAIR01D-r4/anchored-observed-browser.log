@@ -1,0 +1,11 @@
+
+Running 1 test using 1 worker
+
+(node:52243) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 834 ], [ 281141, 86640 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 c04b95bfb95c5c7356366ecc09f72b9cbcb8ace8a247e2ca5ae87843360e0858
+Independent control observed an earlier successful registration GET
+  ✓  1 ../../enargeia-repair01d-r4-recheck-20261120T000735Z/anchored-observed-browser/tests/shell.spec.ts:96:3 › same browser account lifecycle (24.0s)
+
+  1 passed (26.6s)

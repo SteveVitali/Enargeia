@@ -40,7 +40,7 @@ function Shell({
     });
     const stop = poll(
       {
-        source: (fresh) => client.registration(fresh),
+        source: (request) => client.registration(request),
         project: (page) => ({
           page,
           state: page.policy_epoch,

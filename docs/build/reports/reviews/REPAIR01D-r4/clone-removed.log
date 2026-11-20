@@ -1,0 +1,36 @@
+module file:///tmp/enargeia-repair01d-r4-recheck-20261120T000735Z/ordinary-controls/clone/src/client.ts
+✖ consuming a diagnostic field leaves subsequent readers intact (133.158667ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 591.859542
+
+✖ failing tests:
+
+test at observer-probe.mjs:75:1
+✖ consuming a diagnostic field leaves subsequent readers intact (133.158667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     code: 'sample',
+  -     pointer: '/example'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r4-recheck-20261120T000735Z/observer-probe.mjs:82:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { pointer: '/example', code: 'sample' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

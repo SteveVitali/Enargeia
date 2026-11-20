@@ -576,7 +576,28 @@ for (const journey of [
         await expect(
           holder.getByText(visible.operation_id, { exact: false }),
         ).toHaveCount(0);
+        const witnessed = await holder.evaluateHandle(() => {
+          const event = { visible: false, status: "" };
+          document.addEventListener(
+            "visibilitychange",
+            () => {
+              event.visible = !document.hidden;
+              event.status =
+                document.querySelector('[role="status"]')?.textContent ?? "";
+            },
+            { once: true },
+          );
+          return event;
+        });
         await refresh();
+        expect(await witnessed.jsonValue()).toEqual({
+          visible: true,
+          status: "Checking current access…",
+        });
+        await witnessed.dispose();
+        // The server has sent the genuine headers and can finish its body only
+        // after this pipe command. A released or disconnected peer fails here.
+        expect((await fixture.command("release_refusal")).pending).toBe(true);
         await expect(holder.getByRole("status")).not.toHaveText(
           "Checking current access…",
           { timeout: 12000 },

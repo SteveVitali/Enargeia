@@ -57,3 +57,11 @@ A synchronous replacement by one subscriber now supersedes queued results from t
 Clean detached lint, 46 Node tests, all 11 independent frontend probe cases and four real Chromium journeys passed locally. Five isolated client decision removals and the mounted interval removal failed their intended comparisons. A passive preceding 200 yielded a measured count of one, with the rendered OPS01 state, direct 503 and open peer. Explicit disposal closed the loopback peer. Complete mounted/direct 200 JSON equality, keyboard, axe, reflow and enlarged text passed.
 
 The run ledger records the input equality for the earlier 2,245 Python tests including 334 PG selections, default anonymous-volume teardown, F032/F034 and 21/23/44 documentary substitutions. F037 and D-REPAIR01D-1 remain open. The refused authentication demonstrations remain **UNVERIFIED**. The coordinator retains the fresh affected recheck, independent full-ticket review, both audits, F036 and final integration. CODEORG01 stays held.
+
+## Poll ownership and refusal timing · 2026-11-20T02:45:24Z
+
+Addressed both major and all three moderate findings from the fourth affected review. Function and wrapped projections now retain their originating reads. Coalesced success data is immutable, and a callback cannot impose an obsolete terminal decision or shorten server backoff. ADR-046 explains the caller migration, including the explicit standalone producer form.
+
+Clean detached lint, 59 Node tests, four mounted Chromium tests and all 16 observer cases passed on product snapshot `445975b3a28a5c9d212156c913417863ebbdb8b5`. Three standalone calls in the observer copy used the new declaration with their original functions and assertions. Chromium witnessed the second visibility event before server release. Both early release and an omitted event failed the new comparison. Complete renewed HTTP 200 JSON parity and real pagehide peer disposal passed.
+
+The run ledger records the exact input comparisons for the carried local 2,245 Python/334 PG checks, default teardown, F032/F034 and 21/23/44 source controls. F037 and D-REPAIR01D-1 remain open, the withheld authentication receipts remain UNVERIFIED, and the draft awaits the fresh affected recheck and all broader quality gates. CODEORG01 stays held.
