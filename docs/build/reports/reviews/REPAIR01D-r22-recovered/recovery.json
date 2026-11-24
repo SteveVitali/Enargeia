@@ -1,0 +1,13 @@
+{
+  "recovered_at": "2026-11-24T19:48:20Z",
+  "source": "/Users/stevenvitali/.codex/sessions/2026/11/20/rollout-2026-11-20T18-50-13-01a1fb5e-2437-7de0-844c-a53922a62ffb.jsonl",
+  "source_line": 354,
+  "source_sha256": "419deb2b021f5caa3e205530c9439aa25c8a0ccabd228f7cfda8ba7bfc9a24b7",
+  "recovered_files": {
+    "findings.md": "d26fa5dde4c607889120f27935df7c277abdf4807c07e83ec09872f9951b11c2",
+    "coverage.md": "6599c2a8b71198a4726f290e67bc613e79826627ae1c3f7206f152cb4552d1c6"
+  },
+  "method": "Static extraction of original literal heredoc bodies; no session code executed. Original frozen hashes match.",
+  "review_completion": "Session task_complete at2026-11-21T00:04:31.652Z carries usage_limit_exceeded, not successful review exit.",
+  "missing": "Original diagnostics, freeze.json full inventory and final handback not recovered here; files above are review statements, not reconstructed execution receipts."
+}
