@@ -1,6 +1,6 @@
 ## Verification hold
 
-**Draft.** B51 permits the defensive repairs and corrected-tree checks in this PR. For each of AC1–6, the pre-fix demonstration and separate guard-removal demonstration remain **UNVERIFIED**. F037 and D-REPAIR01D-1 block completion, readiness and CODEORG01. Root owns the independent sequence and final integration.
+**Draft.** B51 permits the defensive repairs and corrected-tree checks in this PR. The original AC1–5 pre-fix and guard-removal pairs remain **UNVERIFIED**. R21 accepted the AC6 decision proofs. F037 and D-REPAIR01D-1 block completion, readiness and CODEORG01. Root owns the independent sequence and final integration.
 
 ## Account transitions and registration reads
 
@@ -226,3 +226,8 @@ The finite browser helper keeps a terminal result for each Playwright Request. I
 Clean lint, 104 Node tests and 25 Chromium tests passed locally, including the untouched same-browser journey. Eight added ordering/cleanup cases passed intact and failed their targeted comparisons on the predecessor and on seven individually verified decision copies. The prior helper already refused genuinely ambiguous and incomplete transfers. The new failure assertions also require correct attribution. A second mounted run introduced an earlier aborted request before the original empty comparison and passed the complete account journey.
 
 The earlier independent R21 review closed the two outstanding AC6 decision proofs. The AC1–5 historical pairs, fresh affected review and exact-head hosted result remain separate quality duties. This PR stays draft. Harness codex-cli/gpt-6.2-astra/high, server identity and effort independently unverified.
+
+
+## Native reload and registration
+
+On the same authenticated browser journey, the outgoing document finished a middleware 403 and the reloaded document received a malformed 200. The original check accepted that pairing. The corrected fetch selection made the original denial assertion report the incoming 200. Removing only the request-start condition in a copy restored the false pass. The genuine forwarded middleware 403 and original body and UI expectations passed. Detached lint, 104 Node tests and 25 Chromium tests passed locally. Fresh affected review and exact-head CI remain pending for this change. [ADR-064](https://github.com/SteveVitali/Enargeia/blob/stevenvitali/enargeia-v09-repair01d/docs/adr/ADR-064-bind-registration-checks-to-the-reloaded-document.md) · [Browser receipts](https://github.com/SteveVitali/Enargeia/blob/stevenvitali/enargeia-v09-repair01d/docs/build/reports/REPAIR01D-reload-selection/receipts.json).

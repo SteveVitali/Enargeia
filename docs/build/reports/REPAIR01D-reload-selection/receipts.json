@@ -1,0 +1,92 @@
+{
+  "base": "50b055d80b17adf0f08715f4f7c8899942f524e9",
+  "verified_utc": "2026-11-24T19:57:33Z",
+  "detached_checkout_at_execution": "/private/tmp/enargeia-reload-worker-hwSfRu/clean",
+  "toolchain": {
+    "node": "26.13.0",
+    "npm": "11.20.0",
+    "playwright": "1.64.1",
+    "chromium": "156.0.8078.4",
+    "python": "3.13.18",
+    "workers": 1,
+    "retries": 0
+  },
+  "module_url": "file:///private/tmp/enargeia-reload-worker-hwSfRu/clean/frontend/tests/reload-registration.ts",
+  "presentation_module_url": "file:///private/tmp/enargeia-reload-worker-hwSfRu/clean/frontend/tests/registration-presentation.ts",
+  "python_fixture_import": "/private/tmp/enargeia-reload-worker-hwSfRu/clean/engine/__init__.py",
+  "original_python_import_after_worktree_tests": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+  "served_workbench_js_sha256": "2e2a5360973e1236efae099be6e6dd78284ffcd3752f412d6ff03c5391f6b868",
+  "intact_test_files_sha256": {
+    "registration-presentation.ts": "0129cc20b591ad576bdf4f0edb8380d9d8cd89cbbc3b3aca07badfd3c8ccaf0e",
+    "reload-registration.ts": "1d30b9750194e80e8a005204dfeb082b6b7de835f907aaae5c449115bb1b7adf",
+    "registration-reload-race.ts": "95cf1058922c4149f45299d05db24e5898471165914a950d4f0994019f2698c3",
+    "shell.spec.ts": "3aeec2fc55d5ae38434cf8cab1a9deff046b759eb3469476aa0f1e88f2247881",
+    "response-body.ts": "8ba574db262c06db1e988d3e03547b25a859b9da15f1c6b0174569975670e0be"
+  },
+  "before_presentation_sha256": "ad458c8b9d23ee8b6f0f84503fc0a31e663d7dac83050e62516d575b6e9f5bdb",
+  "removal_selector_sha256": "fe0c09d8d930615dcc265db7a827e4bb7abe58f2cb7ab307640fca265461145f",
+  "runs": [
+    {
+      "selection": "before",
+      "exit": 1,
+      "oldRefusal": {
+        "document": "80B51EE8807CA1AFFDE7FF45BAA78157",
+        "request": "18255.182",
+        "status": 403
+      },
+      "newResponse": {
+        "document": "EBE6C9836FD40BBE6E3FCD1FBBC96999",
+        "request": "18255.188",
+        "status": 200
+      },
+      "outcome": "presentation accepted; new regression failed"
+    },
+    {
+      "selection": "removal",
+      "exit": 1,
+      "oldRefusal": {
+        "document": "1BE60E20AF76CFA2C39C6DA3C8715C4C",
+        "request": "18992.182",
+        "status": 403
+      },
+      "newResponse": {
+        "document": "B9E1F233DE9924FBD05EBD3129D0FB41",
+        "request": "18992.188",
+        "status": 200
+      },
+      "outcome": "presentation accepted; new regression failed"
+    },
+    {
+      "selection": "intact",
+      "exit": 0,
+      "oldRefusal": {
+        "document": "6EBC24E0753BC8E2A2EEC658727E5AE8",
+        "request": "16169.182",
+        "status": 403
+      },
+      "newResponse": {
+        "document": "ADD93DB70B23FA56FD707E3FF66D298A",
+        "request": "16169.188",
+        "status": 200
+      },
+      "outcome": "denial comparison: expected 403, received 200; new regression passed"
+    }
+  ],
+  "suites": {
+    "detached_make_lint_exit": 0,
+    "node": {
+      "passed": 104,
+      "skipped": 0
+    },
+    "chromium": {
+      "passed": 25,
+      "skipped": 0,
+      "flaky": 0
+    }
+  },
+  "guard": {
+    "floor_bytes": 4000000001,
+    "scratch_limit_bytes": 8589934592,
+    "output_limit_bytes": 16777216
+  }
+}

@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { withReloadedRegistration } from "./reload-registration.ts";
 import { withResponseBody } from "./response-body.ts";
 
 export async function checkRegistrationPresentation(
@@ -7,9 +8,11 @@ export async function checkRegistrationPresentation(
 ) {
   const banner = page.getByRole("status");
   const refresh = async () => {
-    const response = page.waitForResponse((r) => r.url() === endpoint);
-    await page.reload();
-    const registration = await response;
+    const { registration } = await withReloadedRegistration(
+      page,
+      endpoint,
+      () => page.reload(),
+    );
     await expect(banner).toBeVisible();
     await expect(banner).not.toHaveText("Checking current access…");
     return registration;

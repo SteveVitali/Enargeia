@@ -12,6 +12,8 @@ import { gzipSync } from "node:zlib";
 import { resolve } from "node:path";
 import axe from "axe-core";
 import { checkRegistrationPresentation } from "./registration-presentation.ts";
+import { checkPreviousDocumentRefusal } from "./registration-reload-race.ts";
+import { withReloadedRegistration } from "./reload-registration.ts";
 import { withResponseBody } from "./response-body.ts";
 import { checkSignInLayout } from "./signin-reflow.ts";
 
@@ -265,14 +267,15 @@ for (const journey of [
         .find(
           (op: { operation_id: string }) => op.operation_id === "arch_c01_4",
         );
-      const [shell, registration] = await Promise.all([
-        withResponseBody(holder, holder.url(), "navigation", () =>
-          holder.reload(),
-        ),
-        holder.waitForResponse(
-          (r) => r.url() === fixture.origin + "/workbench/registration",
-        ),
-      ]);
+      const { navigation: shell, registration } =
+        await withReloadedRegistration(
+          holder,
+          fixture.origin + "/workbench/registration",
+          () =>
+            withResponseBody(holder, holder.url(), "navigation", () =>
+              holder.reload(),
+            ),
+        );
       expect(registration.status()).toBe(200);
       await expect(holder.getByRole("status")).toHaveText(
         "Current registration checked.",
@@ -737,11 +740,12 @@ for (const journey of [
           window.fetch = (input, init) =>
             send(input, { ...init, referrerPolicy: "no-referrer" });
         });
-        const denied = holder.waitForResponse(
-          (r) => r.url() === registrationURL,
+        const { registration: denied } = await withReloadedRegistration(
+          holder,
+          registrationURL,
+          () => holder.reload(),
         );
-        await holder.reload();
-        expect((await denied).status()).toBe(403);
+        expect(denied.status()).toBe(403);
         await expect(holder.getByRole("status")).toContainText(
           "same-origin referrer",
         );
@@ -751,11 +755,12 @@ for (const journey of [
         ).toHaveCount(0);
         await fallback.dispose();
         await fixture.command("deny_registration");
-        const restricted = holder.waitForResponse(
-          (r) => r.url() === registrationURL,
+        const { registration: restricted } = await withReloadedRegistration(
+          holder,
+          registrationURL,
+          () => holder.reload(),
         );
-        await holder.reload();
-        expect((await restricted).status()).toBe(403);
+        expect(restricted.status()).toBe(403);
         await expect(holder.getByRole("status")).toHaveText(
           "Current access is restricted.",
         );
@@ -773,6 +778,7 @@ for (const journey of [
         if (!unicode) {
           await fixture.command("hide_capabilities");
           await checkRegistrationPresentation(holder, endpoint);
+          await checkPreviousDocumentRefusal(holder, endpoint);
           await fixture.command("enable", { mailbox, password: chosen });
           await holder.reload();
           await expect(holder.getByRole("status")).toHaveText(
