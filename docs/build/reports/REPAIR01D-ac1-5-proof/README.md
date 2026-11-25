@@ -1,6 +1,6 @@
 # REPAIR01D AC1–5 single-decision comparisons
 
-- **When:** first pass 2026-11-25T16:53:39Z – 17:35Z; second pass (independent-review gaps) 18:52:53Z – 19:01:42Z; third pass (release-time prepared grant) 19:26:10Z – 19:30:26Z. Each run's `date -u` stamps are in `receipts.json`.
+- **When:** first pass 2026-11-25T16:53:39Z – 17:35Z; second pass (independent-review gaps) 18:52:53Z – 19:01:42Z; third pass (release-time prepared grant) 19:26:10Z – 19:30:26Z; fourth pass (recheck follow-ups) 20:11:19Z – 20:22:58Z. Each run's `date -u` stamps are in `receipts.json`.
 - **Worker:** claude-code/claude-opus-5-5/subagent. The serving identity was not independently verified.
 - **Branch:** local `repair01d-ac15-proof`, forked at `5f680797`. The worktree is `/Users/stevenvitali/Enargeia-wt/repair01d-ac15` with its own `.venv`.
 - **Environment:** macOS 14.4 arm64, Python 3.13.18 (`uv sync --locked --offline`), Node 26.13.0 (nvm, per `.node-version`) and Docker 29.1.3 for the PG harness.
@@ -18,7 +18,7 @@
 
 ## New tests (ADR-066)
 
-`tests/engine/foundation/fund03/test_repair01d_decisions.py` contains 68 cases (40 first pass, 28 second pass). They separate decisions that existing tests mask behind a neighboring guard, or that no existing test reaches:
+`tests/engine/foundation/fund03/test_repair01d_decisions.py` contains 80 cases (40 first pass, 28 second pass, 12 fourth pass). They separate decisions that existing tests mask behind a neighboring guard, or that no existing test reaches:
 
 - the restricted owner precheck before hashing;
 - the fresh interval at each entry form, including the public 403/410 and restricted 400 classifications;
@@ -29,11 +29,15 @@ Each second-pass test has a valid neighbor parameter (`intact`, `own`, `utc`, `c
 
 Third pass: `tests/engine/admin/admin01a1/test_reader.py` gains one appended test, `test_release_needs_the_prepared_grant_unchanged_even_when_still_valid` (15 cases, commit `3de83592`). It covers the release-time prepared-grant comparison at the buffered, first-chunk and later-chunk release points, with an equal-value `intact` neighbor at each. It is appended after the last existing test, so earlier receipt line numbers in that module are unchanged.
 
+Fourth pass (after the independent recheck): `test_same_key_replay_needs_a_utc_event_clock` (12 cases, commit `452199b4`) is appended to the same module. It replays a consumed verify or reset with the same key at both entries, with a naive or +01:00 event clock, and expects 403 `proof_required` with an unchanged store. The `utc` parameter is the valid neighbor and returns the copy.
+
+`test_registration_reader_needs_a_callable_control_witness` calls the private `reader._current` directly. Its failures under removal are exception-class only (an escaped `TypeError`), and this is disclosed rather than counted as a comparison.
+
 Line numbers in first-pass receipts refer to the module at `603cb40a`. The module has since gained four header lines, so those tests now sit four lines lower.
 
 ## Per-AC summary
 
-Notation: "pre" = predecessor outcome on the same nodes (n/a = not run there). Exit = pytest exit on the mutated copy. Intact neighbors are the `ACn-intact` runs on the worktree, all exit 0: AC1 16/16, AC2 102/102, AC3 24/24, AC4 72/72, AC5 234/234 (whole `test_reader.py`).
+Notation: "pre" = predecessor outcome on the same nodes (n/a = not run there). Exit = pytest exit on the mutated copy. Intact neighbors are the `ACn-intact` runs on the worktree, all exit 0: AC1 16/16, AC2 102/102, AC3 24/24, AC4 72/72, AC5 249/249 (whole `test_reader.py`, rerun after the third-pass test was added; 234 before it).
 
 ### AC1 / R6-01 — pending activation ownership (both entries)
 
@@ -73,7 +77,9 @@ Where the classifier is applied:
 | Retained evidence needs the exact principal row (AC2-m-resolver-row) | new `test_verified_mailbox_needs_the_exact_principal_row[other_id]` | fail | Drop `vars(p).get("principal_id") != principal_id` | `assert 'mbx_…' is None` (:184) | 1 | VERIFIED |
 | Change-email replay needs a UTC event clock before its copy (AC2-m-email-clock) | new `test_email_change_replay_needs_a_utc_event_clock` [naive, plus_one] | 2/2 fail (escaped `ValueError` from `_utc(now)`) | Drop the `_utc_clock(now)` refusal in `complete_email_change` | `DID NOT RAISE` (:199) ×2 | 1 | VERIFIED |
 
-The public-entry event nodes `[event-*-True]` are decided first by the `_utc_clock(now)` check in `_wire_challenge`, so they are intact neighbors of AC2-m-clock-utc rather than its selected nodes.
+| Same-key replay needs a UTC event clock before a consumed proof's historical copy (AC2-m-replay-clock, `_wire_challenge`) | new `test_same_key_replay_needs_a_utc_event_clock` [naive/plus_one × verify/reset × restricted/public] ×8 | 8/8 fail (escaped `ValueError: times are timezone-aware UTC` from the predecessor's `_utc(now)`) | Drop the `_utc_clock(now)` refusal in `_wire_challenge` | `Failed: DID NOT RAISE SafeFailure` (test_repair01d_decisions.py:292) ×8: the stored historical result is returned | 1 | VERIFIED |
+
+The public-entry event nodes `[event-*-True]` are decided first by the `_utc_clock(now)` check in `_wire_challenge` when `_proof_event`'s clock check is removed, so they are intact neighbors of AC2-m-clock-utc rather than its selected nodes. They do not depend on the `_wire_challenge` check alone: with only that check removed they still pass, because `_proof_event` refuses the +01:00 event (AC2-m-replay-clock-event-neighbors, 2/2 pass). AC2-replay-clock-intact (12/12) is the replay test's intact run.
 
 Valid lower/upper neighbors (`issued`, `last_instant`), the genuine replay after two days and the surviving change proof are in AC2-intact.
 
@@ -85,11 +91,13 @@ Valid lower/upper neighbors (`issued`, `last_instant`), the genuine replay after
 | Late return metadata before the first write | same [_metadata] | fail | Build `Grant(…_metadata…)` after the index write | `assert False` (:254) | 1 | VERIFIED |
 | Replacement bound to committed generations | same ×2 | fail | Drop `replacement.*_generation` bindings | escaped `SafeFailure: unauthenticated` when authenticating the replacement | 1 | VERIFIED (exception-class) |
 | Action record/replay prepared before `_mutate` | same + 11 neighbors | n/a | Predecessor order (mutate, then record live generations) | none: all 13 pass | 0 | **UNVERIFIED** (not distinguishable: the record/replay steps are non-fallible and give equal values) |
-| Exact nonnegative expected generations (AC3-m-action-gen) | `test_stale_conflict_requires_well_typed_expected_generations` ×8 | n/a (existing test) | Drop the two `_generation()` checks in `apply_account_action` | `assert ('conflict','bool') == (400,'invalid_request')` (test_generation_transitions.py:307), likewise `int`/`float`/`str` | 1 | VERIFIED |
-| Bounded string idempotency key (AC3-m-action-key) | `test_stale_account_action_inputs` [empty, 257 chars, list, None, lone surrogate] | n/a | Drop the idempotency_key check | `assert 'conflict' == 'invalid_request'` (test_action_inputs.py:50) ×4; the list key escapes `TypeError: unhashable` | 1 | VERIFIED (mixed) |
+| Exact nonnegative expected generations (AC3-m-action-gen-auth, AC3-m-action-gen-principal; one removal per field) | `test_stale_conflict_requires_well_typed_expected_generations` [True/-1/10.5/10] ×4 per field | n/a (existing test) | Drop only `_generation(expected_auth_generation)`, or only `_generation(expected_principal_generation)` | `assert ('conflict','bool') == (400,'invalid_request')` (test_generation_transitions.py:307), likewise `int`/`float`/`str`: 4/4 comparison failures for each field | 1 | VERIFIED ×2 |
+| Idempotency key is a `str` (AC3-m-action-key-type) | `test_stale_account_action_inputs` [None] | n/a | Drop only `type(idempotency_key) is not str` | escaped `TypeError: object of type 'NoneType' has no len()` in place of 400 `invalid_request`. The list key is still refused by the length bound (neighbor) | 1 | VERIFIED (exception-class only) |
+| Idempotency key length 1–256 (AC3-m-action-key-length) | same [empty, 257 chars] | n/a | Drop only `not 1 <= len(idempotency_key) <= 256` | `assert 'conflict' == 'invalid_request'` (test_action_inputs.py:50) ×2 | 1 | VERIFIED |
+| Idempotency key has no lone surrogate (AC3-m-action-key-surrogate) | same [`\ud800`] | n/a | Drop only the surrogate scan | `assert 'conflict' == 'invalid_request'` (:50) | 1 | VERIFIED |
 | Action within `ACCOUNT_ACTIONS` (AC3-m-action-domain) | same [`""`, `grant_admin`] | n/a | Keep the `str` type check, drop the membership test | `assert 'refused' == 'invalid_request'` (:50) ×2 | 1 | VERIFIED |
 
-AC3-action-intact runs both test functions intact (22/22 pass).
+AC3-action-intact runs both test functions intact (22/22 pass). The earlier bundled removals AC3-m-action-key (all three key checks at once) and AC3-m-action-gen (both generation checks at once) are listed under `superseded_runs`.
 
 ### AC4 / R6-06 — purpose-specific exact proof
 
@@ -137,20 +145,22 @@ The same `public=True` mutation over the whole non-PG fund03+admin01a1 suite (86
 | 2 | Control witness has a callable `available` (AC5-m-control-callable-direct) | new `test_registration_reader_needs_a_callable_control_witness` [absent, not_callable] | 2/2 fail (escaped `AttributeError`/`TypeError`) | Drop `callable(available)` | escaped `TypeError: 'NoneType'/'bool' object is not callable` in place of the 503 `control` refusal | 1 | VERIFIED (exception-class) |
 | 3 | Incomparable expiry gives 503 (AC5-m-expiry-try) | whole non-PG suite | n/a | Drop the try/except around the offset test and `now >= expiry` | 1 of 866 fails: `test_malformed_current_proof…[expiry_zone]` escapes `ValueError: missing timezone` | 1 | VERIFIED (exception-class) |
 | 8 | Release-time prepared grant still equals the prepared copy: `scope != prepared` (AC5-m-scope-prepared-direct) | new `test_release_needs_the_prepared_grant_unchanged_even_when_still_valid` [buffer/first/next × operations/permissions/policy_epoch/expires_at] | 12/12 pass (pre-existing: the predecessor's single `live_scope != scope` compares the live answer with the changed original object, so it refuses this state too; AC5-pre-scope-prepared) | Keep only `live_scope != prepared` | `assert (200, 'application/json') == (503, 'application/problem+json')` (test_reader.py:1067) ×4; `assert [b'{"stage"…', …] == []` (:1084) ×8 | 1 | VERIFIED |
-
-AC5-pre-rows is recorded as `expect: mixed`. Its 17 passing nodes are pre-existing guards (rows 2, 5 and 6, and pre-serialization). Its two FILTER nodes give 500 on the predecessor (`assert 500 == 503`, test_reader.py:956), which is the wanted predecessor evidence for row 8. The whole-suite scan of the `callable(available)` removal, before the focused test existed, was unobserved (AC5-m-control-callable, `EXISTING_SUITE_SCAN`). AC5-response-intact (22/22) and AC5-control-intact (3/3) are the intact neighbors. The whole-suite scan of the `scope != prepared` removal, before the focused test existed, was likewise unobserved (AC5-m-scope-prepared, 866/866 pass, now `EXISTING_SUITE_SCAN`). The third-pass test changes the grant object the read was prepared from, in place, to another individually valid grant (narrower operations dropping the disclosed `arch_c01_1`, narrower permissions, a different epoch, an earlier unexpired expiry) while every live provider answer is a distinct object equal to the prepared copy. It asserts which objects the provider returned, and that a fresh read from the changed grant alone releases 200. AC5-scope-prepared-intact (15/15, including the three equal-value `intact` neighbors) is its intact run.
 | First chunk | `_chunks` before the first yield | incomplete [first × 24], epoch [first_chunk] | 20 fail, 4 pass, 1 n/a | Recheck only when `offset > 0` | `assert [b'{"stage"…'] == []` (:859) | 1 | VERIFIED |
 | Later chunk | `_chunks` before every later yield | incomplete [next × 24], epoch [later_chunk], large read | 20 fail, 4 pass, 2 n/a | Recheck only the first chunk | `assert [b'…', …] == []` (:859) | 1 | VERIFIED |
 
+AC5-pre-rows is recorded as `expect: mixed`. Its 17 passing nodes are pre-existing guards (rows 2, 5 and 6, and pre-serialization). Its two FILTER nodes give 500 on the predecessor (`assert 500 == 503`, test_reader.py:956), which is the wanted predecessor evidence for row 8. The whole-suite scan of the `callable(available)` removal, before the focused test existed, was unobserved (AC5-m-control-callable, `EXISTING_SUITE_SCAN`). AC5-response-intact (22/22) and AC5-control-intact (3/3) are the intact neighbors. The whole-suite scan of the `scope != prepared` removal, before the focused test existed, was likewise unobserved (AC5-m-scope-prepared, 866/866 pass, now `EXISTING_SUITE_SCAN`). The third-pass test changes the grant object the read was prepared from, in place, to another individually valid grant (narrower operations dropping the disclosed `arch_c01_1`, narrower permissions, a different epoch, an earlier unexpired expiry) while every live provider answer is a distinct object equal to the prepared copy. It asserts which objects the provider returned, and that a fresh read from the changed grant alone releases 200. AC5-scope-prepared-intact (15/15, including the three equal-value `intact` neighbors) is its intact run.
+
 ## Counts
 
-| AC | Mutations | VERIFIED: comparison | VERIFIED: exception-class | VERIFIED: mixed | UNVERIFIED | Joint/informative |
-|---|---|---|---|---|---|---|
-| AC1 | 7 | 4 | 0 | 0 | 2 (redundant principal-ID layers) | 1 |
-| AC2 | 13 | 12 | 1 | 0 | 0 | 0 |
-| AC3 | 7 | 4 | 1 | 1 | 1 (record/replay order not observable) | 0 |
-| AC4 | 12 | 6 | 3 | 3 | 0 | 1 (whole-suite scan) |
-| AC5 | 27 | 17 | 10 | 0 | 0 | 2 (whole-suite scans) |
+| AC | Single-decision removals | VERIFIED: comparison | VERIFIED: exception-class | VERIFIED: mixed | UNVERIFIED | Joint removals (not counted) | Scans and neighbor checks (informative, not counted) |
+|---|---|---|---|---|---|---|---|
+| AC1 | 6 | 4 | 0 | 0 | 2 (redundant principal-ID layers) | 1 (AC1-m-pid-both) | 0 |
+| AC2 | 14 | 13 | 1 | 0 | 0 | 0 | 1 (AC2-m-replay-clock-event-neighbors) |
+| AC3 | 10 | 7 | 2 | 0 | 1 (record/replay order not observable) | 0 | 0 |
+| AC4 | 12 | 6 | 3 | 3 | 0 | 0 | 1 (whole-suite scan AC4-m-prior-restricted) |
+| AC5 | 27 | 17 | 10 | 0 | 0 | 0 | 2 (whole-suite scans AC5-m-control-callable, AC5-m-scope-prepared) |
+
+Single-decision removals = VERIFIED (all three kinds) + UNVERIFIED. Joint removals, whole-suite scans and neighbor checks are listed separately and never counted as single-decision proof. Fourth pass: AC2 gains AC2-m-replay-clock. AC3's bundled key and generation removals are split into five single-decision removals: type (exception-class), length, surrogate, auth generation and principal generation (comparison).
 
 Second pass: AC5-m-policy moved from exception-class to comparison. AC5-m-live and AC5-m-buffered moved from mixed to comparison after the KeyError relabelling. `receipts.json` records the relabelled nodes with kind `comparison_released_body`.
 
@@ -163,10 +173,9 @@ The machine verdicts are in `receipts.json`. Its "mixed" verdict counts a run wi
 - **AC3, ordering of record/replay before `_mutate`.** The steps cannot fail, and both orders give equal values on every exercised action, so no comparison can separate them.
 - **AC5, `scope != prepared`: predecessor leg.** The decision is now VERIFIED by single removal (third pass), but the new test passes on `aaeb1491`. The predecessor compared the live answer with the original grant object itself, so an in-place change to another valid grant already refused there. The state where `scope != prepared` alone decides is one the predecessor also refused. The corrected code's separate prepared copy is what keeps that refusal now that the live operand is compared with the copy.
 - **Not separately mutated (proportionality).** These checks are in the corrected code but were not mutated here:
-  - the `_utc_clock(now)` pre-guard at `_wire_challenge` (the public `[event-*-True]` nodes of the new UTC test depend on it, but no removal run was made);
   - the `prior[0] != purpose` effect-row check (unreachable without store corruption, because the effect key includes the purpose);
   - the `_proof_row` index `request_id` type check (redundant with the record lookup).
-- **Predecessor outcomes that are not comparisons.** On `aaeb1491` the new change-email clock nodes and the four +01:00 event nodes escape `ValueError: times are timezone-aware UTC` from the predecessor's `_utc(now)`. The callable-control nodes escape `AttributeError`/`TypeError`. The restricted-replay nodes fail at their public-refusal neighbor, because the predecessor had no public-fact check. Each corrected-code removal of these decisions does give the comparison or exception class listed above.
+- **Predecessor outcomes that are not comparisons.** On `aaeb1491` the new change-email clock nodes, the eight same-key replay clock nodes (AC2-pre-replay-clock) and the four +01:00 event nodes escape `ValueError: times are timezone-aware UTC` from the predecessor's `_utc(now)`. The callable-control nodes escape `AttributeError`/`TypeError`. The restricted-replay nodes fail at their public-refusal neighbor, because the predecessor had no public-fact check. Each corrected-code removal of these decisions does give the comparison or exception class listed above.
 - **Previously credited, not redone.** AC6, the R11–R13 error-classification controls (identity unavailability and dependency errors) and the AC3 hash-failure controls.
 
 ## Full suite and lint (this branch, worktree tree = `5f680797` + the new test, ADR-066 and this report)
@@ -194,3 +203,10 @@ The machine verdicts are in `receipts.json`. Its "mixed" verdict counts a run wi
 - **Non-PG fund03 + admin01a1.** At 19:32:04Z, `pytest -m "not pg" tests/engine/foundation/fund03 tests/engine/admin/admin01a1` gave **886 passed, 10 deselected** (the PG-marked tests) in 130 s. That is the earlier 871 plus the 15 new cases.
 - **`make lint`.** Run 19:34:18Z–19:34:45Z, exit 0: ruff check, ruff format check, mypy strict, wire `--check`, tsc and eslint.
 - **Not rerun.** The full PG/Node/Chromium `make test` was not rerun. Product code is unchanged, and the only test change is the 15 appended cases.
+
+## Fourth-pass checks (2026-11-25, worktree tree = `452199b4` + this report)
+
+- **New and split-decision tests, twice.** At 20:23:24Z and 20:23:30Z, `pytest test_repair01d_decisions.py::test_same_key_replay_needs_a_utc_event_clock test_action_inputs.py test_generation_transitions.py::test_stale_conflict_requires_well_typed_expected_generations` gave **34 passed** both times.
+- **Non-PG fund03 + admin01a1.** At 20:23:37Z, `pytest -m "not pg" tests/engine/foundation/fund03 tests/engine/admin/admin01a1` gave **898 passed, 10 deselected** in 126 s. That is the earlier 886 plus the 12 new cases.
+- **`make lint`.** Run 20:25:52Z–20:26:46Z, exit 0.
+- **Not rerun.** The full PG/Node/Chromium `make test` was not rerun. Product code is unchanged.

@@ -3,7 +3,7 @@
 - **Date:** 2026-11-25
 - **Status:** Proposed
 - **Ticket:** REPAIR01D, AC1, AC2, AC4 and AC5 (verification.md item 2)
-- **Updated:** 2026-11-25, second pass after the independent review; third pass for the release-time prepared grant (unpushed, amended in place)
+- **Updated:** 2026-11-25, second pass after the independent review; third pass for the release-time prepared grant; fourth pass after the independent recheck (unpushed, amended in place)
 - **Harness:** claude-code/claude-opus-5-5/subagent
 
 ## Context
@@ -27,6 +27,10 @@ The independent review of the first pass found seven more decisions that no exis
 A third pass closes the reader's release-time `scope != prepared` comparison. All 866 non-PG fund03/admin01a1 tests passed with it removed:
 
 11. the grant object the registration result was prepared from must still equal the prepared copy at release, even when the changed grant and the live answer are each individually valid.
+
+The independent recheck found one more decision that no test reaches alone:
+
+12. `_wire_challenge`'s UTC event-clock check before a consumed proof's historical copy. The copy's recorded consumption event is UTC, so `_proof_event` does not decide the replay clock. Without the check, a same-key verify or reset replay with a naive or +01:00 clock returns the stored result at both entries.
 
 ## Decision
 
@@ -52,6 +56,14 @@ Second-pass additions to the same module:
 
 The direct reader test sits in the FUND03 module because this pass may extend only that module. It imports `engine.admin.admin01a1.reader` and needs no mounted fixture.
 
+Fourth-pass addition to `test_repair01d_decisions.py`:
+
+| New test | Original intent (ticket 115d) | Exact difference from existing tests |
+|---|---|---|
+| `test_same_key_replay_needs_a_utc_event_clock` | Criteria 2 and 4: comparable UTC clocks before ordering, and a same-key replay returns a copy only after the exact proof checks. | Existing replay tests use UTC clocks, and the +01:00 fresh-event nodes are already refused by `_proof_event`. This test replays a consumed verify or reset with the same key at both entries, with a naive or +01:00 event clock. It expects 403 `proof_required` and an unchanged store. The `utc` parameter returns the copy. |
+
+`test_registration_reader_needs_a_callable_control_witness` calls the private `reader._current`. Its removal evidence is exception-class only, and the report says so.
+
 Third-pass addition, appended to `tests/engine/admin/admin01a1/test_reader.py` because it needs that module's mounted `reader` fixture and `Scoped` provider:
 
 | New test | Original intent (ticket 115d) | Exact difference from existing tests |
@@ -68,4 +80,4 @@ Editing the existing tests' parameters or assertions would change accepted evide
 
 ## Revisit trigger
 
-Reopen if `_pending_owner`, `_proof_event`, `_redeemable`, `_wire_challenge`, `verified_mailbox`, `complete_email_change`, `_prior_account_effect`, the reader's `_current` or `recheck`, or the reset replay path changes. Also reopen if a later test makes one of these tests redundant.
+Reopen if `_pending_owner`, `_proof_event`, `_redeemable`, `_wire_challenge` (including its event-clock check), `verified_mailbox`, `complete_email_change`, `_prior_account_effect`, the reader's `_current` or `recheck`, or the reset replay path changes. Also reopen if a later test makes one of these tests redundant.
