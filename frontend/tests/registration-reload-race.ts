@@ -1,5 +1,6 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { checkRegistrationPresentation } from "./registration-presentation.ts";
+import type { RegistrationReads } from "./registration-quiescence.ts";
 
 // Hold the native navigation until the outgoing, legitimately signed-in
 // document has finished a real registration poll. Only the incoming response
@@ -7,6 +8,7 @@ import { checkRegistrationPresentation } from "./registration-presentation.ts";
 export async function checkPreviousDocumentRefusal(
   page: Page,
   endpoint: string,
+  tracker: RegistrationReads,
 ) {
   const shell = page.url();
   const wakeURL = new URL("/wake-old-registration-fixture", shell).href;
@@ -21,6 +23,9 @@ export async function checkPreviousDocumentRefusal(
     void fetch(url)
       .then((r) => r.text())
       .then(() => {
+        // The presentation check reports its documents hidden (ADR-067), so
+        // this document's only read during the navigation is this refresh.
+        Reflect.deleteProperty(document, "hidden");
         document.dispatchEvent(new Event("visibilitychange"));
       });
   }, wakeURL);
@@ -66,7 +71,11 @@ export async function checkPreviousDocumentRefusal(
   };
   await page.route(shell, slowReload, { times: 2 });
   try {
-    const outcome = await checkRegistrationPresentation(page, endpoint).then(
+    const outcome = await checkRegistrationPresentation(
+      page,
+      endpoint,
+      tracker,
+    ).then(
       () => "presentation accepted",
       (error: unknown) => error,
     );

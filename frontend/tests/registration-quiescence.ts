@@ -62,3 +62,5 @@ export function trackRegistrationReads(page: Page, endpoint: string) {
     },
   };
 }
+
+export type RegistrationReads = ReturnType<typeof trackRegistrationReads>;

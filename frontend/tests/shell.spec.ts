@@ -640,6 +640,9 @@ for (const journey of [
         const countRegistration = (request: Request) => {
           if (request.url() === registrationURL) registrations.push(request);
         };
+        // A cadence read must not take the stalled refusal before the refresh
+        // below retires it (ADR-067). The first refresh is the reveal.
+        await holderReads!.quiesce();
         holder.on("request", countRegistration);
         await search.fill(visible.operation_id);
         const refused = holder.waitForResponse(
@@ -652,7 +655,7 @@ for (const journey of [
             if (document.hidden) throw Error("Expected visible document.");
             document.dispatchEvent(new Event("visibilitychange"));
           });
-        await refresh();
+        await holderReads!.reveal();
         await expect(holder.getByRole("status")).toHaveText(
           "Checking current access…",
         );
@@ -756,6 +759,8 @@ for (const journey of [
       }
       if (same) {
         const registrationURL = fixture.origin + "/workbench/registration";
+        // The reload must select the new document's GET (ADR-067).
+        await holderReads!.quiesce();
         const fallback = await holder.addInitScript(() => {
           const send = window.fetch.bind(window);
           window.fetch = (input, init) =>
@@ -798,8 +803,8 @@ for (const journey of [
         const endpoint = fixture.origin + "/workbench/registration";
         if (!unicode) {
           await fixture.command("hide_capabilities");
-          await checkRegistrationPresentation(holder, endpoint);
-          await checkPreviousDocumentRefusal(holder, endpoint);
+          await checkRegistrationPresentation(holder, endpoint, holderReads!);
+          await checkPreviousDocumentRefusal(holder, endpoint, holderReads!);
           await fixture.command("enable", { mailbox, password: chosen });
           await holder.reload();
           await expect(holder.getByRole("status")).toHaveText(
