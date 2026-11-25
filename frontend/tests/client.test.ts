@@ -958,6 +958,28 @@ test("a retired read's 403 or 200 is still discarded for its replacement", async
   }
 });
 
+test("a visibility-retired 401 handled after a reset cannot close the new session", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1 });
+  const binding = { stage: "O208", version: "pinned" };
+  const race = racing(binding);
+  try {
+    race.replies[0]!(new Response(null, { status: 401 }));
+    race.doc.dispatchEvent(new Event("visibilitychange"));
+    assert.equal(race.replies.length, 2);
+    race.client.reset("next", "new");
+    await settle();
+    assert.equal(race.notices(), 1);
+    const current = race.client.registration();
+    assert.equal(race.replies.length, 3);
+    race.replies[2]!(json({ ...binding, items: [], policy_epoch: "next" }));
+    assert.equal((await current).policy_epoch, "next");
+    assert.equal(race.notices(), 1);
+  } finally {
+    race.stop();
+    race.client.close();
+  }
+});
+
 test("a read retired by a reset cannot end the new session with its 401", async () => {
   const replies: ((r: Response) => void)[] = [];
   const binding = { stage: "O208", version: "pinned" };
