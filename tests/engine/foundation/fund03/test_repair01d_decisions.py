@@ -272,3 +272,24 @@ def test_restricted_replay_does_not_need_public_acknowledgement_facts(authority,
     except identity.SafeFailure as error:
         copy = (error.status, error.code)
     assert copy == first
+
+
+@pytest.mark.parametrize("public", [False, True])
+@pytest.mark.parametrize("purpose", ["verify_email", "reset_password"])
+@pytest.mark.parametrize("clock", ["utc", "naive", "plus_one"])
+def test_same_key_replay_needs_a_utc_event_clock(authority, owner, public, purpose, clock):
+    """`_wire_challenge` refuses a non-UTC event clock before a consumed proof's historical copy;
+    the copy's own recorded consumption event is UTC, so only that check decides here."""
+    a = authority
+    message = _issue(a, owner, purpose)
+    first = _redeem(a, purpose, public, message.code, T0, key="replay")
+    later = T0 + timedelta(days=2)
+    if clock == "utc":  # valid neighbor: a genuine same-key replay returns its copy
+        assert _redeem(a, purpose, public, message.code, later, key="replay") == first
+        return
+    when = later.replace(tzinfo=None) if clock == "naive" else later.astimezone(PLUS_ONE)
+    before = stores(a)
+    with pytest.raises(identity.SafeFailure) as refused:
+        _redeem(a, purpose, public, message.code, when, key="replay")
+    assert (refused.value.status, refused.value.code) == (403, "proof_required")
+    assert stores(a) == before

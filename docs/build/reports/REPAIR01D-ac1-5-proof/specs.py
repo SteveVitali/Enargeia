@@ -706,3 +706,49 @@ SPECS += [
       "release-time prepared grant unchanged, with the equal-value intact neighbor", "intact",
       "intact", [SP], "pass"),
 ]
+
+# ---------------- Fourth pass: recheck follow-ups ----------------
+RC = NT + "test_same_key_replay_needs_a_utc_event_clock"
+REPLAY_CLOCK = [f"{RC}[{c}-{p}-{b}]" for c in ("naive", "plus_one") for p in P2 for b in BOTH]
+KEY = {k: AI + f"[{k}-change_password-invalid_request]" for k in ("", "key1", "key2", "None", "\\ud800")}
+GEN = {f: [GT + f"test_stale_conflict_requires_well_typed_expected_generations[{v}-{f}]"
+           for v in ("True", "-1", "10.5", "10")]
+       for f in ("expected_auth_generation", "expected_principal_generation")}
+SPECS += [
+    S("AC2-pre-replay-clock", "AC2", "same-key replay needs a UTC event clock, predecessor",
+      "predecessor", "pre", REPLAY_CLOCK, "fail"),
+    S("AC2-m-replay-clock", "AC2",
+      "_wire_challenge: UTC event clock before a consumed proof's historical copy", "mutation",
+      "head", REPLAY_CLOCK, "fail", "_wire_challenge: drop the _utc_clock(now) refusal",
+      [(I, '        if not _utc_clock(now):\n            raise _refuse("proof_required", 403)\n'
+           '        if challenge.state == "consumed":',
+        '        if challenge.state == "consumed":')]),
+    S("AC2-replay-clock-intact", "AC2", "same-key replay clock with the UTC neighbor", "intact",
+      "intact", [RC], "pass"),
+    S("AC3-m-action-key-type", "AC3", "apply_account_action: idempotency key must be a str",
+      "mutation", "head", [KEY["None"]], "fail",
+      "apply_account_action: drop only type(idempotency_key) is not str",
+      [(I, "                type(idempotency_key) is not str\n"
+           "                or not 1 <= len(idempotency_key) <= 256\n",
+        "                not 1 <= len(idempotency_key) <= 256\n")]),
+    S("AC3-m-action-key-length", "AC3", "apply_account_action: idempotency key length 1-256",
+      "mutation", "head", [KEY[""], KEY["key1"]], "fail",
+      "apply_account_action: drop only the 1 <= len(idempotency_key) <= 256 bound",
+      [(I, "                or not 1 <= len(idempotency_key) <= 256\n", "")]),
+    S("AC3-m-action-key-surrogate", "AC3", "apply_account_action: idempotency key has no lone surrogate",
+      "mutation", "head", [KEY["\\ud800"]], "fail",
+      "apply_account_action: drop only the surrogate scan",
+      [(I, "                or any(0xD800 <= ord(char) <= 0xDFFF for char in idempotency_key)\n", "")]),
+    S("AC3-m-action-gen-auth", "AC3", "apply_account_action: exact nonnegative expected_auth_generation",
+      "mutation", "head", GEN["expected_auth_generation"], "fail",
+      "apply_account_action: drop only _generation(expected_auth_generation)",
+      [(I, "            if not _generation(expected_auth_generation) or not _generation(\n",
+        "            if not _generation(\n")]),
+    S("AC3-m-action-gen-principal", "AC3",
+      "apply_account_action: exact nonnegative expected_principal_generation", "mutation", "head",
+      GEN["expected_principal_generation"], "fail",
+      "apply_account_action: drop only _generation(expected_principal_generation)",
+      [(I, "            if not _generation(expected_auth_generation) or not _generation(\n"
+           "                expected_principal_generation\n            ):\n",
+        "            if not _generation(expected_auth_generation):\n")]),
+]
