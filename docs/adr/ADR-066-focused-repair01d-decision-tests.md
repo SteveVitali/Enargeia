@@ -3,7 +3,7 @@
 - **Date:** 2026-11-25
 - **Status:** Proposed
 - **Ticket:** REPAIR01D, AC1, AC2, AC4 and AC5 (verification.md item 2)
-- **Updated:** 2026-11-25, second pass after the independent review (unpushed, amended in place)
+- **Updated:** 2026-11-25, second pass after the independent review; third pass for the release-time prepared grant (unpushed, amended in place)
 - **Harness:** claude-code/claude-opus-5-5/subagent
 
 ## Context
@@ -23,6 +23,10 @@ The independent review of the first pass found seven more decisions that no exis
 8. owner clocks that are aware but not UTC. Existing cases use naive or wrong-typed clocks, so removing the UTC check only lets an exception escape;
 9. the registration reader's callable control witness;
 10. `_prior_account_effect` checking the historical copy without the public acknowledgement facts.
+
+A third pass closes the reader's release-time `scope != prepared` comparison. All 866 non-PG fund03/admin01a1 tests passed with it removed:
+
+11. the grant object the registration result was prepared from must still equal the prepared copy at release, even when the changed grant and the live answer are each individually valid.
 
 ## Decision
 
@@ -48,9 +52,15 @@ Second-pass additions to the same module:
 
 The direct reader test sits in the FUND03 module because this pass may extend only that module. It imports `engine.admin.admin01a1.reader` and needs no mounted fixture.
 
+Third-pass addition, appended to `tests/engine/admin/admin01a1/test_reader.py` because it needs that module's mounted `reader` fixture and `Scoped` provider:
+
+| New test | Original intent (ticket 115d) | Exact difference from existing tests |
+|---|---|---|
+| `test_release_needs_the_prepared_grant_unchanged_even_when_still_valid` | Deliverable 5 row 8: a failed recheck refuses the whole prepared result before headers (typed no-store Problem). After headers, it stops before more bytes. This holds when the release-time scope no longer equals the prepared scope. | Existing release tests delete a member (caught first by `_checked_scope`) or change the live answer (caught by `live_scope != prepared`). This test changes the prepared-from grant in place to another valid grant: narrower operations, narrower permissions, a different epoch or an earlier unexpired expiry. Every live answer stays a distinct object equal to the prepared copy. Expects 503 `application/problem+json` with `private, no-store` and no items when buffered, and a normal empty iterator end at the first or a later chunk. A fresh read from the changed grant alone must release 200. The `intact` parameter writes back an equal value and must release the full original bytes. |
+
 ## Consequences
 
-These tests fail on predecessor `aaeb1491`. Some predecessor failures are escaped errors or neighbor assertions rather than comparisons, and the report lists them. Each also fails when the corresponding single decision is removed from a copy of `5f680797`. The receipts are in `docs/build/reports/REPAIR01D-ac1-5-proof/`. The tests run in the normal suite and add no product code. They do not replace the original tests' observations.
+These tests fail on predecessor `aaeb1491`, except the third-pass test. Its 12 changed-grant cases pass there, because the predecessor compared the live answer with the original grant object itself, so it refused this state too. Some predecessor failures are escaped errors or neighbor assertions rather than comparisons, and the report lists them. Each also fails when the corresponding single decision is removed from a copy of `5f680797`. The receipts are in `docs/build/reports/REPAIR01D-ac1-5-proof/`. The tests run in the normal suite and add no product code. They do not replace the original tests' observations.
 
 ## Alternatives
 
@@ -58,4 +68,4 @@ Editing the existing tests' parameters or assertions would change accepted evide
 
 ## Revisit trigger
 
-Reopen if `_pending_owner`, `_proof_event`, `_redeemable`, `_wire_challenge`, `verified_mailbox`, `complete_email_change`, `_prior_account_effect`, the reader's `_current` or the reset replay path changes. Also reopen if a later test makes one of these tests redundant.
+Reopen if `_pending_owner`, `_proof_event`, `_redeemable`, `_wire_challenge`, `verified_mailbox`, `complete_email_change`, `_prior_account_effect`, the reader's `_current` or `recheck`, or the reset replay path changes. Also reopen if a later test makes one of these tests redundant.
