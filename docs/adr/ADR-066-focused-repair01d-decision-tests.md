@@ -2,7 +2,8 @@
 
 - **Date:** 2026-11-25
 - **Status:** Proposed
-- **Ticket:** REPAIR01D, AC1, AC2 and AC4 (verification.md item 2)
+- **Ticket:** REPAIR01D, AC1, AC2, AC4 and AC5 (verification.md item 2)
+- **Updated:** 2026-11-25, second pass after the independent review (unpushed, amended in place)
 - **Harness:** claude-code/claude-opus-5-5/subagent
 
 ## Context
@@ -12,6 +13,16 @@ Verification item 2 requires each new check to fail on the predecessor, fail aga
 1. The restricted activation owner precheck runs before out-of-lock password hashing. The commit-lock recheck still refuses, so `test_activation_requires_pending_owner_at_commit` stays green without the precheck.
 2. The fresh validity interval is applied at two points. `_wire_challenge` handles the public entry and `_redeemable` the restricted one. `test_redemption_interval_and_boundaries` redeems verification and reset only through the public entry. It does not assert the public status for an invalid interval. Its `inverted` case also fixes the event before moving issuance, so the pre-issue edge decides that case.
 3. A historical reset copy checks its own recorded consumption event, proof reference and proof kind. For verification, `verified_mailbox` re-checks the same challenge. No existing test exercises the reset copy.
+
+The independent review of the first pass found seven more decisions that no existing test reaches on its own:
+
+4. the public principal-ID binding in `_wire_challenge` (403), which the restricted layers would otherwise answer with 400;
+5. change-email's requirement that the old mailbox's reverse-index entry belongs to the same principal, a cross-account effect;
+6. `verified_mailbox` refusing a principal row whose ID differs from its key;
+7. the change-email replay's UTC event clock before it returns its copy;
+8. owner clocks that are aware but not UTC. Existing cases use naive or wrong-typed clocks, so removing the UTC check only lets an exception escape;
+9. the registration reader's callable control witness;
+10. `_prior_account_effect` checking the historical copy without the public acknowledgement facts.
 
 ## Decision
 
@@ -23,9 +34,23 @@ Add `tests/engine/foundation/fund03/test_repair01d_decisions.py`. Existing tests
 | `test_fresh_interval_decides_each_entry_form` | Criterion 2 checks fresh redemption at both entry forms. Criterion 4 defines the public and restricted wire classifiers. | Covers restricted `verify_mailbox`/`complete_password_reset` and public token entries. Checks pre-issue, overlong, inverted (event after the moved issuance) and exact expiry cases. Valid lower/upper edges are neighbors. Asserts public 403 `proof_required`, public 410 `expired` and restricted 400 `invalid_code`. Store snapshots must stay unchanged, apart from the existing elapsed bookkeeping. |
 | `test_historical_reset_copy_requires_its_exact_recorded_proof` | Criteria 2 and 4 require an exact consumed proof with a valid recorded event before a historical copy. | A genuine same-key reset replay after two days is the neighbor. Corrupting `consumed_at` (pre-issue, exact expiry or naive), `proof_ref` or `proof_kind` must give 403 `proof_required` at both entries, with no store change. |
 
+Second-pass additions to the same module:
+
+| New test | Original intent (ticket 115d) | Exact difference from existing tests |
+|---|---|---|
+| `test_public_entry_refuses_a_rebound_principal_row` | Criterion 4's public wire classifier: unresolved exact proof/principal gives 403 `proof_required`. | Changes only the principal row's ID and redeems through both public entries. Expects 403 and an unchanged store. The `intact` parameter commits. |
+| `test_email_change_never_retires_another_principals_index_entry` | Criterion 4's change-email row: distinct change-of-mailbox preconditions. Criterion 1's reverse-owner index. | Points the old mailbox's index entry at a real second principal. Expects 400 `invalid_code`, the other entry unchanged and an unchanged store. The `own` parameter moves the owner's own entry. |
+| `test_verified_mailbox_needs_the_exact_principal_row` | Criterion 2: retained proof uses the exact original owner. | Changes only the principal row's ID. Expects `None`. The `own` parameter resolves the mailbox. |
+| `test_email_change_replay_needs_a_utc_event_clock` | Criteria 2 and 4: comparable UTC clocks before ordering. Criterion 4: same-key change-email replay returns a copy. | Replays with a naive or +01:00 event clock. Expects 400 and an unchanged store. The `utc` parameter returns the copy after two days. |
+| `test_fresh_interval_needs_utc_clocks_not_merely_aware_ones` | Criteria 2 and 4: comparable UTC owner times. | Re-expresses issuance, expiry or the event at +01:00, the same instant. Expects public 403 or restricted 400 and an unchanged store. Valid UTC neighbors are the `issued`/`last_instant` cases above. |
+| `test_registration_reader_needs_a_callable_control_witness` | Criterion 5 row 2: absent provider or control is unknown authority (503). | Calls `reader._current` directly with a control that has no `available`, or a non-callable one. Expects 503 `control` before the provider is asked. The `callable` parameter reaches the provider. |
+| `test_restricted_replay_does_not_need_public_acknowledgement_facts` | Criterion 4: the restricted caller receives its own safe result. Public acknowledgement fields are not imposed on it. | Makes `public_request_id` unrepresentable after a restricted commit. The public replay must refuse 403 (neighbor), and the restricted same-key replay must still return its copy. |
+
+The direct reader test sits in the FUND03 module because this pass may extend only that module. It imports `engine.admin.admin01a1.reader` and needs no mounted fixture.
+
 ## Consequences
 
-These tests fail on predecessor `aaeb1491`. Each also fails when the corresponding single decision is removed from a copy of `5f680797`. The receipts are in `docs/build/reports/REPAIR01D-ac1-5-proof/`. The tests run in the normal suite and add no product code. They do not replace the original tests' observations.
+These tests fail on predecessor `aaeb1491`. Some predecessor failures are escaped errors or neighbor assertions rather than comparisons, and the report lists them. Each also fails when the corresponding single decision is removed from a copy of `5f680797`. The receipts are in `docs/build/reports/REPAIR01D-ac1-5-proof/`. The tests run in the normal suite and add no product code. They do not replace the original tests' observations.
 
 ## Alternatives
 
@@ -33,4 +58,4 @@ Editing the existing tests' parameters or assertions would change accepted evide
 
 ## Revisit trigger
 
-Reopen if `_pending_owner`, `_proof_event`, `_redeemable`, `_wire_challenge` or the reset replay path changes. Also reopen if a later test makes one of these tests redundant.
+Reopen if `_pending_owner`, `_proof_event`, `_redeemable`, `_wire_challenge`, `verified_mailbox`, `complete_email_change`, `_prior_account_effect`, the reader's `_current` or the reset replay path changes. Also reopen if a later test makes one of these tests redundant.

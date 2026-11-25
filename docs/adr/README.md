@@ -70,4 +70,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-062](ADR-062-confirm-finite-response-transfer.md) | Confirm completion of the observed browser transfer | REPAIR01D | Proposed for affected recheck |
 | [ADR-063](ADR-063-correlate-finite-response-evidence.md) | Correlate finite response evidence with the selected browser request | REPAIR01D, AC6–7, parent 115/115a, ADR-061 and ADR-062 | Proposed for affected recheck |
 | [ADR-064](ADR-064-bind-registration-checks-to-the-reloaded-document.md) | Bind registration checks to the reloaded document | REPAIR01D, AC7 and parent 115/115a | Proposed for affected recheck |
-| [ADR-066](ADR-066-focused-repair01d-decision-tests.md) | Focused REPAIR01D decision tests for the AC1–5 comparisons | REPAIR01D, AC1, AC2 and AC4 (verification.md item 2) | Proposed |
+| [ADR-066](ADR-066-focused-repair01d-decision-tests.md) | Focused REPAIR01D decision tests for the AC1–5 comparisons | REPAIR01D, AC1, AC2, AC4 and AC5 (verification.md item 2) | Proposed |

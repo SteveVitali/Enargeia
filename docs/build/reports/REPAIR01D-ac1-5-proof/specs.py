@@ -104,6 +104,14 @@ POLICY = [RD + f"test_missing_policy_fact_refuses_before_lookup_or_release[{b}-{
     RD + "test_missing_policy_epoch_is_unavailable_after_exact_binding"]
 BOOTSTRAP = [RD + "test_refusal_precedes_even_metadata_lookup[operations-value5-403]",
              RD + "test_refusal_precedes_even_metadata_lookup[permissions-value6-403]"]
+TYPED_POLICY = [RD + f"test_refusal_precedes_even_metadata_lookup[{x}]" for x in (
+    "policy_permits-False-503", "lineage_complete-False-503", "retention_permits-False-503",
+    "policy_epoch--503")]
+BOOTSTRAP_NEIGHBORS = [RD + f"test_refusal_precedes_even_metadata_lookup[{x}]" for x in (
+    "realm-other-404", "tenant_id-other-404", "principal_id-other-404",
+    "principal_scope_ref-other-404", "purpose-other-404", "policy_epoch--503",
+    "policy_permits-False-503", "retention_permits-False-503", "lineage_complete-False-503",
+    "expires_at-value11-404")]
 FILTER = [RD + f"test_dependency_failure_uses_the_unavailable_problem[{e}-subject]"
           for e in ("TimeoutError", "ConnectionError")]
 INITIAL = [RD + "test_malformed_current_proof_is_unavailable_before_protected_serialization"
@@ -405,10 +413,10 @@ SPECS = [
     S("AC5-pre", "AC5", "grant member classification and release-point rechecks", "predecessor",
       "pre", ab(FIELDS) + mx(MX) + ig() + list(CO.values()) + OR + SM, "fail"),
     S("AC5-pre-rows", "AC5", "rows 2/5/6, row-8 filter and pre-serialization nodes", "predecessor",
-      "pre", PROVIDER + POLICY + BOOTSTRAP + FILTER + INITIAL, "pass"),
+      "pre", PROVIDER + POLICY + BOOTSTRAP + FILTER + INITIAL, "mixed"),
     S("AC5-m-identity", "AC5", "row 1: expired identity refuses 401", "mutation", "head", [CO[401]],
       "fail", "_current: do not raise unauthenticated for an invalid session",
-      [(I.replace(I, R), '        raise ReadFailure("unauthenticated", 401, "identity") from cause',
+      [(R, '        raise ReadFailure("unauthenticated", 401, "identity") from cause',
         "        pass")]),
     S("AC5-m-provider", "AC5", "row 2: absent provider is unknown authority", "mutation", "head",
       [RD + "test_no_provider_no_control_and_release_recheck"], "fail",
@@ -460,7 +468,7 @@ SPECS = [
         '    if incomplete:\n        raise ReadFailure("current_authority_unknown", 503, "scope")\n'
         '    if elapsed:\n        raise ReadFailure("absent", 404, "scope")')]),
     S("AC5-m-policy", "AC5", "row 5: affirmative policy evidence", "mutation", "head",
-      POLICY, "fail",
+      TYPED_POLICY, "fail",
       "_checked_scope: do not raise on missing/invalid policy evidence",
       [(R, '        raise ReadFailure("current_authority_unknown", 503, "policy")', "        pass")]),
     S("AC5-m-bootstrap", "AC5", "row 6: bootstrap arch_c01_4 permission", "mutation", "head",
@@ -527,4 +535,157 @@ SPECS = [
       [(R, "    recheck()\n    encoded = json.dumps(", "    encoded = json.dumps(")]),
     S("AC5-intact", "AC5", "intact matrix, limited/empty/buffered/streamed neighbors", "intact",
       "intact", ["tests/engine/admin/admin01a1/test_reader.py"], "pass"),
+]
+
+# ---------------- Second pass (independent review gaps, 2026-11-25) ----------------
+NEW_PID = [NT + f"test_public_entry_refuses_a_rebound_principal_row[principal_id-{p}]" for p in P2]
+NEW_IDX = [NT + "test_email_change_never_retires_another_principals_index_entry[other_principal]"]
+NEW_ROW = [NT + "test_verified_mailbox_needs_the_exact_principal_row[other_id]"]
+NEW_ECLOCK = [NT + f"test_email_change_replay_needs_a_utc_event_clock[{c}]"
+              for c in ("naive", "plus_one")]
+
+
+def utc(clocks=("created_at", "expires_at", "event"), purposes=P2, pubs=BOTH):
+    return [NT + f"test_fresh_interval_needs_utc_clocks_not_merely_aware_ones[{c}-{p}-{b}]"
+            for c in clocks for p in purposes for b in pubs]
+
+
+NEW_INTACT = [NT + t for t in (
+    "test_public_entry_refuses_a_rebound_principal_row",
+    "test_email_change_never_retires_another_principals_index_entry",
+    "test_verified_mailbox_needs_the_exact_principal_row",
+    "test_email_change_replay_needs_a_utc_event_clock",
+    "test_fresh_interval_needs_utc_clocks_not_merely_aware_ones")]
+STALE_GEN = [GT + f"test_stale_conflict_requires_well_typed_expected_generations[{v}-{f}]"
+             for v in ("True", "-1", "10.5", "10")
+             for f in ("expected_auth_generation", "expected_principal_generation")]
+AI = F3 + "test_action_inputs.py::test_stale_account_action_inputs"
+KEY_NODES = [AI + f"[{k}-change_password-invalid_request]"
+             for k in ("", "key1", "key2", "None", "\\ud800")]
+ACTION_NODES = [AI + "[x--invalid_request]", AI + "[x-grant_admin-invalid_request]"]
+EP = "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence"
+SL = "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_snapshot_loss"
+STREAM_RESPONSE = ([EP + f"[{ph}-{sig}-{e}]" for ph in ("first", "later")
+                    for sig in ("unreadable", "timeout", "connection") for e in ("live", "expired")]
+                   + [SL + f"[{sig}-response]" for sig in ("None", "revoked", "timeout", "connection")])
+BUFFERED_RESPONSE = [EP + f"[response-{sig}-{e}]"
+                     for sig in ("unreadable", "timeout", "connection") for e in ("live", "expired")]
+WIDE = ["-m", "not pg", "tests/engine/admin/admin01a1", "tests/engine/foundation/fund03"]
+
+SPECS += [
+    S("R2-pre", "AC1-5", "second-pass checks on the predecessor", "predecessor", "pre",
+      NEW_PID + NEW_IDX + NEW_ROW + NEW_ECLOCK + utc(), "fail"),
+    S("AC4-m-pid-wire", "AC4", "public wire classifier: authoritative principal ID (403)",
+      "mutation", "head", NEW_PID, "fail",
+      "_wire_challenge: drop the principal_id equality (restricted 400 decides instead)",
+      [(I, '            or vars(principal).get("principal_id") != challenge.principal_id\n'
+           '        ):\n            raise _refuse("proof_required", 403)',
+        '        ):\n            raise _refuse("proof_required", 403)')]),
+    S("AC4-m-email-owner", "AC4", "change-email: old mailbox index entry belongs to this principal",
+      "mutation", "head", NEW_IDX, "fail",
+      "complete_email_change: drop the reverse-index ownership comparison for the old mailbox",
+      [(I, "            if old_mailbox is None or self._by_mailbox.get(old_mailbox) != principal.principal_id:",
+        "            if old_mailbox is None:")]),
+    S("AC2-m-resolver-row", "AC2", "retained mailbox evidence needs the exact principal row",
+      "mutation", "head", NEW_ROW, "fail",
+      "verified_mailbox: drop the principal row principal_id equality",
+      [(I, '                or vars(p).get("principal_id") != principal_id\n', "")]),
+    S("AC2-m-email-clock", "AC2", "change-email replay needs a UTC event clock before its copy",
+      "mutation", "head", NEW_ECLOCK, "fail",
+      "complete_email_change: drop the _utc_clock(now) refusal",
+      [(I, '            if not _utc_clock(now):\n                raise _refuse("invalid_code", 400)\n'
+           "            if prior is not None:",
+        "            if prior is not None:")]),
+    S("AC2-m-clock-utc", "AC2", "comparable UTC clocks: an aware non-UTC clock is not accepted",
+      "mutation", "head", utc(("created_at", "expires_at")) + utc(("event",), pubs=("False",)),
+      "fail", "_proof_event: never classify absent/incomparable clocks as invalid (as AC2-m-clock)",
+      [(I, "    if not (_utc_clock(issued) and _utc_clock(expiry) and _utc_clock(event)):",
+        "    if False:")]),
+    S("R2-intact", "AC1-5", "second-pass tests intact, including every valid neighbor", "intact",
+      "intact", NEW_INTACT, "pass"),
+    S("AC3-m-action-gen", "AC3", "apply_account_action: exact nonnegative expected generations",
+      "mutation", "head", STALE_GEN, "fail", "apply_account_action: drop the _generation() checks",
+      [(I, "            if not _generation(expected_auth_generation) or not _generation(\n"
+           "                expected_principal_generation\n            ):\n"
+           '                raise _refuse("invalid_request", 400)\n', "")]),
+    S("AC3-m-action-key", "AC3", "apply_account_action: bounded string idempotency key",
+      "mutation", "head", KEY_NODES, "fail", "apply_account_action: drop the idempotency_key check",
+      [(I, "            if (\n                type(idempotency_key) is not str\n"
+           "                or not 1 <= len(idempotency_key) <= 256\n"
+           "                or any(0xD800 <= ord(char) <= 0xDFFF for char in idempotency_key)\n"
+           '            ):\n                raise _refuse("invalid_request", 400)\n', "")]),
+    S("AC3-m-action-domain", "AC3", "apply_account_action: action within ACCOUNT_ACTIONS",
+      "mutation", "head", ACTION_NODES, "fail",
+      "apply_account_action: keep the str type check, drop the ACCOUNT_ACTIONS membership",
+      [(I, "            if type(action) is not str or action not in ACCOUNT_ACTIONS:",
+        "            if type(action) is not str:")]),
+    S("AC3-action-intact", "AC3", "account action input checks intact", "intact", "intact",
+      [GT + "test_stale_conflict_requires_well_typed_expected_generations",
+       F3 + "test_action_inputs.py"], "pass"),
+    S("AC5-m-response-buffered-only", "AC5",
+      "release point: response() rechecks before a streamed response too", "mutation", "head",
+      STREAM_RESPONSE, "fail", "RegistrationRead.response: recheck only on the buffered branch",
+      [(R, "        self._recheck()\n        if len(self._encoded) <= LIMITS.release_chunk_bytes:\n"
+           "            return HttpResponse(",
+        "        if len(self._encoded) <= LIMITS.release_chunk_bytes:\n            self._recheck()\n"
+        "            return HttpResponse(")]),
+    S("AC5-response-intact", "AC5", "streamed and buffered response-construction neighbors intact",
+      "intact", "intact", STREAM_RESPONSE + BUFFERED_RESPONSE, "pass"),
+    S("AC5-bootstrap-neighbors-intact", "AC5",
+      "the 10 non-bootstrap nodes of the first AC5-m-bootstrap run, intact", "intact", "intact",
+      BOOTSTRAP_NEIGHBORS, "pass"),
+    S("AC5-m-control-callable", "AC5", "row 2: control witness must expose a callable available",
+      "mutation", "head", WIDE, "fail", "_current: drop callable(identity.control.available)",
+      [(R, "        not callable(available)\n        or _read_dependency(available",
+        "        _read_dependency(available")]),
+    S("AC5-m-expiry-try", "AC5", "row 3: incomparable expiry becomes 503, not an escaped error",
+      "mutation", "head", WIDE, "fail",
+      "_checked_scope: drop the try/except around the expiry offset and comparison",
+      [(R, "    try:\n        if expiry.utcoffset() is None:\n"
+           '            raise ValueError("missing timezone")\n        elapsed = now >= expiry\n'
+           "    except (TypeError, ValueError, OverflowError):\n"
+           '        raise ReadFailure("current_authority_unknown", 503, "scope") from None\n',
+        "    if expiry.utcoffset() is None:\n"
+        '        raise ValueError("missing timezone")\n    elapsed = now >= expiry\n')]),
+    S("AC5-m-scope-prepared", "AC5", "release: prepared operand unchanged since preparation",
+      "mutation", "head", WIDE, "fail", "recheck: drop scope != prepared",
+      [(R, "        if scope != prepared or live_scope != prepared:",
+        "        if live_scope != prepared:")]),
+    S("AC4-m-prior-restricted", "AC4",
+      "restricted historical copy does not impose public acknowledgement facts", "mutation",
+      "head", WIDE, "fail", "_prior_account_effect: call _committed_challenge with public=True",
+      [(I, "        self._committed_challenge(code, purpose, request_key, now, public=False)",
+        "        self._committed_challenge(code, purpose, request_key, now)")]),
+]
+
+CONTROL = [NT + f"test_registration_reader_needs_a_callable_control_witness[{c}]"
+           for c in ("absent", "not_callable")]
+SPECS += [
+    S("AC5-pre-control", "AC5", "row 2: callable control witness on the predecessor", "predecessor",
+      "pre", CONTROL, "fail"),
+    S("AC5-m-control-callable-direct", "AC5", "row 2: control witness must expose a callable available",
+      "mutation", "head", CONTROL, "fail", "_current: drop callable(identity.control.available)",
+      [(R, "        not callable(available)\n        or _read_dependency(available",
+        "        _read_dependency(available")]),
+    S("AC5-control-intact", "AC5", "callable control witness intact, with the valid neighbor",
+      "intact", "intact",
+      [NT + "test_registration_reader_needs_a_callable_control_witness"], "pass"),
+]
+
+PRIOR = [NT + f"test_restricted_replay_does_not_need_public_acknowledgement_facts[{p}]" for p in P2]
+SPECS += [
+    S("AC4-pre-prior", "AC4", "restricted historical copy without public facts, predecessor",
+      "predecessor", "pre", PRIOR, "fail"),
+    S("AC4-m-prior-restricted-direct", "AC4",
+      "restricted historical copy does not impose public acknowledgement facts", "mutation",
+      "head", PRIOR, "fail", "_prior_account_effect: call _committed_challenge with public=True",
+      [(I, "        self._committed_challenge(code, purpose, request_key, now, public=False)",
+        "        self._committed_challenge(code, purpose, request_key, now)")]),
+    S("AC4-prior-intact", "AC4", "restricted copy and public refusal neighbor intact", "intact",
+      "intact", PRIOR, "pass"),
+]
+
+SPECS += [
+    S("AC5-pre-policy-typed", "AC5", "row 5 typed policy nodes on the predecessor (pre-existing)",
+      "predecessor", "pre", TYPED_POLICY, "pass"),
 ]

@@ -1,6 +1,6 @@
 # REPAIR01D AC1–5 single-decision comparisons
 
-- **When:** 2026-11-25T16:53:39Z – 17:35Z (each run's `date -u` stamps are in `receipts.json`)
+- **When:** first pass 2026-11-25T16:53:39Z – 17:35Z; second pass (independent-review gaps) 18:52:53Z – 19:01:42Z. Each run's `date -u` stamps are in `receipts.json`.
 - **Worker:** claude-code/claude-opus-5-5/subagent. The serving identity was not independently verified.
 - **Branch:** local `repair01d-ac15-proof`, forked at `5f680797`. The worktree is `/Users/stevenvitali/Enargeia-wt/repair01d-ac15` with its own `.venv`.
 - **Environment:** macOS 14.4 arm64, Python 3.13.18 (`uv sync --locked --offline`), Node 26.13.0 (nvm, per `.node-version`) and Docker 29.1.3 for the PG harness.
@@ -18,11 +18,16 @@
 
 ## New tests (ADR-066)
 
-`tests/engine/foundation/fund03/test_repair01d_decisions.py` contains 40 cases. They separate three decisions that existing tests mask behind a neighboring guard:
+`tests/engine/foundation/fund03/test_repair01d_decisions.py` contains 68 cases (40 first pass, 28 second pass). They separate decisions that existing tests mask behind a neighboring guard, or that no existing test reaches:
 
 - the restricted owner precheck before hashing;
 - the fresh interval at each entry form, including the public 403/410 and restricted 400 classifications;
-- the exact recorded proof behind a historical reset copy.
+- the exact recorded proof behind a historical reset copy;
+- second pass: the public principal-ID binding (403) at verify and reset; change-email never retiring another principal's reverse-index entry; `verified_mailbox` refusing a principal row with a different ID; the change-email replay's UTC event clock; owner clocks that are aware but not UTC (+01:00, same instant); the registration reader's callable control witness; a restricted historical copy that needs no public acknowledgement facts.
+
+Each second-pass test has a valid neighbor parameter (`intact`, `own`, `utc`, `callable`, or the public-refusal neighbor inside the restricted-replay test).
+
+Line numbers in first-pass receipts refer to the module at `603cb40a`. The module has since gained four header lines, so those tests now sit four lines lower.
 
 ## Per-AC summary
 
@@ -38,6 +43,7 @@ Notation: "pre" = predecessor outcome on the same nodes (n/a = not run there). E
 | Precheck before out-of-lock hashing | new `…refuses_inconsistent_owner_before_hashing` ×3 | 3/3 fail | First lock calls `_redeemable` without `_pending_owner` | `assert ['a synthetic…password'] == []` (test_repair01d_decisions.py:60) | 1 | VERIFIED |
 | Principal ID (`_pending_owner` layer) | activation [principal_id ×2] | 2/2 fail | Drop the equality in `_pending_owner` only | none: `_redeemable` decides the same fact | 0 | **UNVERIFIED** (redundant guard) |
 | Principal ID (`_redeemable` layer) | same | 2/2 fail | Drop the equality in `_redeemable` only | none: `_pending_owner` (and the public `_wire_challenge`) decide it | 0 | **UNVERIFIED** (redundant guard) |
+| Principal ID (public `_wire_challenge` layer) | see AC4-m-pid-wire below | | | `(400,'invalid_code') == (403,'proof_required')` | 1 | VERIFIED (AC4) |
 | Principal ID, both layers (restricted) | activation [principal_id-False] | fail | Both removed (joint) | `DID NOT RAISE` (:60) | 1 | joint only, not single-decision |
 
 ### AC2 / R6-02 — evidence time at both fresh transitions and retained reliance
@@ -61,6 +67,11 @@ Where the classifier is applied:
 | Public fresh transition (`_wire_challenge`) | fresh [preissue/long/inverted × public] | 6/6 fail | Restore predecessor test; ignore invalid | `assert (400,'invalid_code') == (403,'proof_required')`, `(410,…) == (403,…)` | 1 | VERIFIED |
 | Historical copy's recorded event | new historical [before/expiry/naive × 2 entries] | 6/6 fail | Drop the `_proof_event(consumed_at)` check | `DID NOT RAISE` (test_repair01d_decisions.py:124) | 1 | VERIFIED |
 | Retained mailbox evidence (`verified_mailbox`) | evidence ×14 | 14/14 fail | Restore `isinstance(consumed_at, datetime)` | `assert 'holder@example.invalid' is None` (:192) | 1 | VERIFIED |
+| UTC, not merely aware, owner clocks (AC2-m-clock-utc, same edit as AC2-m-clock) | new `…needs_utc_clocks_not_merely_aware_ones` [created_at/expires_at × 2 purposes × 2 entries, event × 2 purposes × restricted] ×10 | 8 fail on a comparison (`DID NOT RAISE`), 4 event nodes escape `ValueError` from the predecessor's `_utc(now)` | `if False:` | `Failed: DID NOT RAISE SafeFailure` (test_repair01d_decisions.py:221) ×10 | 1 | VERIFIED (clean comparison) |
+| Retained evidence needs the exact principal row (AC2-m-resolver-row) | new `test_verified_mailbox_needs_the_exact_principal_row[other_id]` | fail | Drop `vars(p).get("principal_id") != principal_id` | `assert 'mbx_…' is None` (:184) | 1 | VERIFIED |
+| Change-email replay needs a UTC event clock before its copy (AC2-m-email-clock) | new `test_email_change_replay_needs_a_utc_event_clock` [naive, plus_one] | 2/2 fail (escaped `ValueError` from `_utc(now)`) | Drop the `_utc_clock(now)` refusal in `complete_email_change` | `DID NOT RAISE` (:199) ×2 | 1 | VERIFIED |
+
+The public-entry event nodes `[event-*-True]` are decided first by the `_utc_clock(now)` check in `_wire_challenge`, so they are intact neighbors of AC2-m-clock-utc rather than its selected nodes.
 
 Valid lower/upper neighbors (`issued`, `last_instant`), the genuine replay after two days and the surviving change proof are in AC2-intact.
 
@@ -72,6 +83,11 @@ Valid lower/upper neighbors (`issued`, `last_instant`), the genuine replay after
 | Late return metadata before the first write | same [_metadata] | fail | Build `Grant(…_metadata…)` after the index write | `assert False` (:254) | 1 | VERIFIED |
 | Replacement bound to committed generations | same ×2 | fail | Drop `replacement.*_generation` bindings | escaped `SafeFailure: unauthenticated` when authenticating the replacement | 1 | VERIFIED (exception-class) |
 | Action record/replay prepared before `_mutate` | same + 11 neighbors | n/a | Predecessor order (mutate, then record live generations) | none: all 13 pass | 0 | **UNVERIFIED** (not distinguishable: the record/replay steps are non-fallible and give equal values) |
+| Exact nonnegative expected generations (AC3-m-action-gen) | `test_stale_conflict_requires_well_typed_expected_generations` ×8 | n/a (existing test) | Drop the two `_generation()` checks in `apply_account_action` | `assert ('conflict','bool') == (400,'invalid_request')` (test_generation_transitions.py:307), likewise `int`/`float`/`str` | 1 | VERIFIED |
+| Bounded string idempotency key (AC3-m-action-key) | `test_stale_account_action_inputs` [empty, 257 chars, list, None, lone surrogate] | n/a | Drop the idempotency_key check | `assert 'conflict' == 'invalid_request'` (test_action_inputs.py:50) ×4; the list key escapes `TypeError: unhashable` | 1 | VERIFIED (mixed) |
+| Action within `ACCOUNT_ACTIONS` (AC3-m-action-domain) | same [`""`, `grant_admin`] | n/a | Keep the `str` type check, drop the membership test | `assert 'refused' == 'invalid_request'` (:50) ×2 | 1 | VERIFIED |
+
+AC3-action-intact runs both test functions intact (22/22 pass).
 
 ### AC4 / R6-06 — purpose-specific exact proof
 
@@ -86,6 +102,11 @@ Valid lower/upper neighbors (`issued`, `last_instant`), the genuine replay after
 | Public reset re-establishes ack facts after hashing, before effect | `test_public_reset_rechecks_ack_identity_after_hash_before_commit` | fail | Drop the commit-lock public `_wire_challenge` | `assert 'consumed' == 'pending'` (:258) | 1 | VERIFIED |
 | Public reply needs original public_request_id and generation | that test + `test_acknowledgement_representation.py` (7 of 8; the pure helper test is a neighbor) | 1 fail, 7 n/a | Skip `_public_result_supported` | `DID NOT RAISE` (test_acknowledgement_representation.py:39) | 1 | VERIFIED |
 | Historical copy needs the exact proof_ref and proof_kind | new historical [proof_ref/proof_kind × 2] | 4/4 fail | Drop both checks | `DID NOT RAISE` (:124) | 1 | VERIFIED |
+| Public wire classifier: authoritative principal ID gives 403 (AC4-m-pid-wire) | new `test_public_entry_refuses_a_rebound_principal_row` [principal_id × verify/reset] | 2/2 fail (reset `(400,…) == (403,…)`; verify: store snapshot changed) | Drop `vars(principal).get("principal_id") != challenge.principal_id` in `_wire_challenge` | `assert (400,'invalid_code') == (403,'proof_required')` (:151) ×2 | 1 | VERIFIED |
+| Change-email: the old mailbox's reverse-index entry belongs to this principal (AC4-m-email-owner) | new `test_email_change_never_retires_another_principals_index_entry[other_principal]` | fail | Reduce the check to `if old_mailbox is None:` | `DID NOT RAISE SafeFailure` (:170); without the check the other principal's entry is deleted | 1 | VERIFIED |
+| Restricted historical copy needs no public acknowledgement facts (`_prior_account_effect(public=False)`) | new `test_restricted_replay_does_not_need_public_acknowledgement_facts` [verify/reset] | 2/2 fail, at the public-refusal neighbor (`DID NOT RAISE`, :267): the predecessor had no public-fact check | Call `_committed_challenge` with the default `public=True` | `assert (403,'proof_required') == {…restricted result…}` (:274) ×2 | 1 | VERIFIED |
+
+The same `public=True` mutation over the whole non-PG fund03+admin01a1 suite (866 tests, before the focused test existed) was unobserved (AC4-m-prior-restricted, `EXISTING_SUITE_SCAN`).
 
 ### AC5 / R6-03 — eight-row matrix and release points
 
@@ -100,16 +121,22 @@ Valid lower/upper neighbors (`issued`, `last_instant`), the genuine replay after
 | 4 | Deleted binding member gives 503, not 404 | absent [5 binding members] | 5/5 fail | Missing member raises 404 | `assert (404,'absent') == (503,…)` (:798) | 1 | VERIFIED |
 | 4 | Established mismatch wins over incompleteness | mixed [tenant_id+realm, purpose+expired] | 2/2 fail | 503 at the first missing member | `(503,…) == (404,'absent')` | 1 | VERIFIED |
 | 4 | Elapsed wins over incompleteness | mixed [purpose+expired] | fail | Incomplete tested before elapsed | `(503,…) == (404,'absent')` | 1 | VERIFIED |
-| 5 | Affirmative policy facts | `test_missing_policy_fact…` [4 points × 3], epoch | 13/13 pass (pre-existing) | No raise on policy | escaped `AttributeError` | 1 | VERIFIED (exception-class) |
-| 6 | Bootstrap `arch_c01_4`, empty grants | `test_refusal_precedes…` [operations/permissions empty] | pass (pre-existing) | Drop `require_operation(arch_c01_4)` | `assert (200 == 403)` | 1 | VERIFIED |
+| 5 | Affirmative policy facts | `test_refusal_precedes_even_metadata_lookup` [policy_permits/lineage_complete/retention_permits-False-503, policy_epoch--503] | 4/4 pass (pre-existing, AC5-pre-policy-typed) | No raise on policy | `assert (200 == 503)` (test_reader.py:106) ×4 | 1 | VERIFIED (re-filed; the earlier missing-member nodes escaped `AttributeError` and are superseded) |
+| 6 | Bootstrap `arch_c01_4`, empty grants | `test_refusal_precedes…` [operations/permissions empty] | pass (pre-existing) | Drop `require_operation(arch_c01_4)` | `assert (200 == 403)` | 1 | VERIFIED (narrowed from 12 nodes, 10 pass/2 fail, to the 2 bootstrap nodes; the 10 neighbors pass intact in AC5-bootstrap-neighbors-intact) |
 | 7 | Stored actor / selected op+scope / kind presence (3 mutations) | `test_only_required_stored_subject_members_decide` ×1/×2/×2 | 5/5 fail | Direct attribute reads | escaped `AttributeError` | 1 | VERIFIED (exception-class) ×3 |
 | 8 | Supplied maturity complete | `test_supplied_incomplete_maturity…` ×9 | 9/9 fail | Drop Evidence presence check | escaped `AttributeError` | 1 | VERIFIED (exception-class) |
-| 8 | Only 403 filters a row | `test_dependency_failure…` [Timeout/Connection-subject] | 2/2 fail (500) | Filter every ReadFailure | `assert 200 == 503` (:956) | 1 | VERIFIED |
+| 8 | Only 403 filters a row | `test_dependency_failure…` [Timeout/Connection-subject] | 2/2 fail (`assert 500 == 503`, recorded in AC5-pre-rows) | Filter every ReadFailure | `assert 200 == 503` (:956) | 1 | VERIFIED |
 | Continuity | Installation check before identity | continuity [True-503] | pass (pre-existing) | `_current` before `installed()` | `assert (401 == 503)` (:883) | 1 | VERIFIED |
 | Prepared operand | `_checked_scope(scope)` at release | incomplete [prepared × 12 × 3 points] | 36/36 fail | Drop it | escaped `AttributeError` | 1 | VERIFIED (exception-class) |
-| Live operand | Re-obtain/validate live grant | incomplete [live × 36] | 24 fail, 12 pass (policy members pre-existing) | `live_scope = prepared` | `assert [b'{"stage"…', …] == []` (:859). 12 buffer cases escape `KeyError` on the 200 body | 1 | VERIFIED (mixed) |
+| Live operand | Re-obtain/validate live grant | incomplete [live × 36] | 24 fail, 12 pass (policy members pre-existing) | `live_scope = prepared` | `assert [b'{"stage"…', …] == []` (:859). The 12 buffer cases are 200-vs-503 released-body comparisons: the test reads `json()["code"]` (:849) from a released 200 registration body | 1 | VERIFIED |
 | Initial | Pre-serialization recheck | `…before_protected_serialization[late_visibility]` | pass (pre-existing) | Drop `recheck()` before `json.dumps` | `Failed: malformed proof reached protected serialization` (:713) | 1 | VERIFIED |
-| Buffered | `response()` recheck | incomplete [buffer × 24], continuity ×2, epoch [buffered] | 20 fail, 6 pass, 1 n/a | Drop `self._recheck()` | `assert (200 == 503)` (:644). The 26 others escape `KeyError` on the released 200 body | 1 | VERIFIED (mixed) |
+| Buffered | `response()` recheck | incomplete [buffer × 24], continuity ×2, epoch [buffered] | 20 fail, 6 pass, 1 n/a | Drop `self._recheck()` | `assert (200 == 503)` (:644). The 26 others are 200-vs-503 released-body comparisons: the test reads `json()["code"]` (:849) or `json()["status"]` (:884) from a released 200 registration body | 1 | VERIFIED |
+| Stream construction | `response()` rechecks before a streamed response too (AC5-m-response-buffered-only) | `test_snapshot_error_precedence` [first/later × 3 signals × live/expired], `test_snapshot_loss` [4 signals-response] | n/a | Recheck only on the buffered branch | `assert [b'{"stage"…'] == []` (test_error_precedence.py:54) ×12; `assert 200 == 503` (test_snapshot_and_terms.py:69) ×4 | 1 | VERIFIED |
+| 2 | Control witness has a callable `available` (AC5-m-control-callable-direct) | new `test_registration_reader_needs_a_callable_control_witness` [absent, not_callable] | 2/2 fail (escaped `AttributeError`/`TypeError`) | Drop `callable(available)` | escaped `TypeError: 'NoneType'/'bool' object is not callable` in place of the 503 `control` refusal | 1 | VERIFIED (exception-class) |
+| 3 | Incomparable expiry gives 503 (AC5-m-expiry-try) | whole non-PG suite | n/a | Drop the try/except around the offset test and `now >= expiry` | 1 of 866 fails: `test_malformed_current_proof…[expiry_zone]` escapes `ValueError: missing timezone` | 1 | VERIFIED (exception-class) |
+| Release | `scope != prepared` (AC5-m-scope-prepared) | whole non-PG suite | n/a | Keep only `live_scope != prepared` | none: 866/866 pass | 0 | **UNVERIFIED** (not exercised, see below) |
+
+AC5-pre-rows is recorded as `expect: mixed`. Its 17 passing nodes are pre-existing guards (rows 2, 5 and 6, and pre-serialization). Its two FILTER nodes give 500 on the predecessor (`assert 500 == 503`, test_reader.py:956), which is the wanted predecessor evidence for row 8. The whole-suite scan of the `callable(available)` removal, before the focused test existed, was unobserved (AC5-m-control-callable, `EXISTING_SUITE_SCAN`). AC5-response-intact (22/22) and AC5-control-intact (3/3) are the intact neighbors.
 | First chunk | `_chunks` before the first yield | incomplete [first × 24], epoch [first_chunk] | 20 fail, 4 pass, 1 n/a | Recheck only when `offset > 0` | `assert [b'{"stage"…'] == []` (:859) | 1 | VERIFIED |
 | Later chunk | `_chunks` before every later yield | incomplete [next × 24], epoch [later_chunk], large read | 20 fail, 4 pass, 2 n/a | Recheck only the first chunk | `assert [b'…', …] == []` (:859) | 1 | VERIFIED |
 
@@ -118,23 +145,26 @@ Valid lower/upper neighbors (`issued`, `last_instant`), the genuine replay after
 | AC | Mutations | VERIFIED: comparison | VERIFIED: exception-class | VERIFIED: mixed | UNVERIFIED | Joint/informative |
 |---|---|---|---|---|---|---|
 | AC1 | 7 | 4 | 0 | 0 | 2 (redundant principal-ID layers) | 1 |
-| AC2 | 10 | 9 | 1 | 0 | 0 | 0 |
-| AC3 | 4 | 2 | 1 | 0 | 1 (record/replay order not observable) | 0 |
-| AC4 | 9 | 3 | 3 | 3 | 0 | 0 |
-| AC5 | 23 | 12 | 9 | 2 | 0 | 0 |
+| AC2 | 13 | 12 | 1 | 0 | 0 | 0 |
+| AC3 | 7 | 4 | 1 | 1 | 1 (record/replay order not observable) | 0 |
+| AC4 | 12 | 6 | 3 | 3 | 0 | 1 (whole-suite scan) |
+| AC5 | 27 | 16 | 10 | 0 | 1 (`scope != prepared`) | 1 (whole-suite scan) |
 
-The machine verdicts are in `receipts.json`. Its "mixed" verdict counts a run with both kinds among its failing nodes. The tables above name the decisive comparison. Five early runs used broader node sets (AC2-m-positive, AC5-m-policy/bootstrap/filter/initial). Their non-failing nodes were neighbors inside the same mutation: a pure helper test, or parameters decided by the pre-issue edge or a pre-existing guard. They were rerun on the distinguishing nodes and are listed under `superseded_runs`.
+Second pass: AC5-m-policy moved from exception-class to comparison. AC5-m-live and AC5-m-buffered moved from mixed to comparison after the KeyError relabelling. `receipts.json` records the relabelled nodes with kind `comparison_released_body`.
+
+The machine verdicts are in `receipts.json`. Its "mixed" verdict counts a run with both kinds among its failing nodes. The tables above name the decisive comparison. Five early runs used broader node sets (AC2-m-positive, AC5-m-policy/bootstrap/filter/initial). The missing-member filing of AC5-m-policy is also superseded. Their non-failing nodes were neighbors inside the same mutation: a pure helper test, or parameters decided by the pre-issue edge or a pre-existing guard. They were rerun on the distinguishing nodes and are listed under `superseded_runs`.
 
 ## Not established
 
-- **AC1, principal ID binding.** The ID is checked in `_pending_owner`, in `_redeemable` and, for the public entry, in `_wire_challenge`. No single removal is observable, because each layer covers the others. This is a redundant guard, not a missing check.
+- **AC1, principal-ID binding at the `_pending_owner` and `_redeemable` layers.** Neither single removal is observable, because each of these two layers covers the other at the restricted entry. They are redundant guards, not missing checks. The public `_wire_challenge` layer is observable on its own: it gives 403 `proof_required`, where the later layers give 400 (AC4-m-pid-wire).
 - **AC1, `type(principal) is not _Principal` in `_pending_owner`.** This is also decided earlier by `_redeemable`. It was not separately mutated.
 - **AC3, ordering of record/replay before `_mutate`.** The steps cannot fail, and both orders give equal values on every exercised action, so no comparison can separate them.
+- **AC5, `scope != prepared` in `recheck`.** It decides independently only when the provider's original grant object is changed in place to another valid value while its live answer is a distinct object equal to the prepared copy. A deletion is caught first by `_checked_scope(scope)`, and a provider that returns the changed object is caught by `live_scope != prepared`. No test builds that state. The test needs the admin01a1 mounted reader fixtures, so it falls outside the single test module this pass may extend.
 - **Not separately mutated (proportionality).** These checks are in the corrected code but were not mutated here:
-  - `_utc_clock(now)` event-clock pre-guards at `_wire_challenge` and `complete_email_change`;
+  - the `_utc_clock(now)` pre-guard at `_wire_challenge` (the public `[event-*-True]` nodes of the new UTC test depend on it, but no removal run was made);
   - the `prior[0] != purpose` effect-row check (unreachable without store corruption, because the effect key includes the purpose);
-  - `complete_email_change`'s old-mailbox ownership precondition;
   - the `_proof_row` index `request_id` type check (redundant with the record lookup).
+- **Predecessor outcomes that are not comparisons.** On `aaeb1491` the new change-email clock nodes and the four +01:00 event nodes escape `ValueError: times are timezone-aware UTC` from the predecessor's `_utc(now)`. The callable-control nodes escape `AttributeError`/`TypeError`. The restricted-replay nodes fail at their public-refusal neighbor, because the predecessor had no public-fact check. Each corrected-code removal of these decisions does give the comparison or exception class listed above.
 - **Previously credited, not redone.** AC6, the R11–R13 error-classification controls (identity unavailability and dependency errors) and the AC3 hash-failure controls.
 
 ## Full suite and lint (this branch, worktree tree = `5f680797` + the new test, ADR-066 and this report)
@@ -147,3 +177,11 @@ The machine verdicts are in `receipts.json`. Its "mixed" verdict counts a run wi
   - `npm --prefix frontend run test:unit`: 104 pass, 0 fail, 0 skipped.
   - `make test-browser` (bundle build plus pinned headless Chromium): 25 passed.
 - **`make lint`.** Exit 0: ruff check, ruff format check, mypy strict, wire `--check`, tsc and eslint.
+
+## Second-pass checks (2026-11-25, worktree tree = `603cb40a` + this pass)
+
+- **New module, twice.** At 19:06:18Z and 19:06:25Z, `pytest tests/engine/foundation/fund03/test_repair01d_decisions.py` gave **68 passed** both times.
+- **Non-PG fund03 + admin01a1.** At 19:06:34Z, `pytest -m "not pg" tests/engine/foundation/fund03 tests/engine/admin/admin01a1` gave **871 passed, 10 deselected** (the PG-marked tests) in 86 s.
+- **`make lint`.** At 19:08Z it exited 0: ruff check, ruff format check, mypy strict, wire `--check`, tsc and eslint.
+- **Not rerun in this pass.** The full PG/Node/Chromium `make test` was not rerun. Product code is unchanged, and the only test change is the 28 added cases in this module.
+- **Not rerun after their specs changed.** AC5-m-identity's spec now names `R` directly instead of `I.replace(I, R)`. The edit is the same, so it was not rerun.
