@@ -454,6 +454,9 @@ for (const journey of [
           release = ok;
         });
         let requests = 0;
+        // A cadence read must not take the held or resumed reply (ADR-065).
+        // The held read stops the cadence until the second refresh replaces it.
+        await holderReads!.quiesce();
         await holder.route(route, async (request) => {
           requests++;
           if (requests === 1) {
@@ -467,7 +470,7 @@ for (const journey of [
           }
         });
         try {
-          await pollNow();
+          await holderReads!.reveal();
           await firstStarted;
           await search.fill("selection before visibility refresh");
           await pollNow();
