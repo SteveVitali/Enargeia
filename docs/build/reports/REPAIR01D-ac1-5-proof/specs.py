@@ -689,3 +689,20 @@ SPECS += [
     S("AC5-pre-policy-typed", "AC5", "row 5 typed policy nodes on the predecessor (pre-existing)",
       "predecessor", "pre", TYPED_POLICY, "pass"),
 ]
+
+# ---------------- Third pass: release-time prepared operand (deliverable 5 row 8) ----------------
+SP = RD + "test_release_needs_the_prepared_grant_unchanged_even_when_still_valid"
+SCOPE_CHANGED = [f"{SP}[{r}-{m}]" for r in ("buffer", "first", "next")
+                 for m in ("operations", "permissions", "policy_epoch", "expires_at")]
+SPECS += [
+    S("AC5-pre-scope-prepared", "AC5",
+      "release: prepared operand changed in place to another valid grant, predecessor",
+      "predecessor", "pre", SCOPE_CHANGED, "pass"),
+    S("AC5-m-scope-prepared-direct", "AC5", "release: prepared operand unchanged since preparation",
+      "mutation", "head", SCOPE_CHANGED, "fail", "recheck: drop scope != prepared",
+      [(R, "        if scope != prepared or live_scope != prepared:",
+        "        if live_scope != prepared:")]),
+    S("AC5-scope-prepared-intact", "AC5",
+      "release-time prepared grant unchanged, with the equal-value intact neighbor", "intact",
+      "intact", [SP], "pass"),
+]
