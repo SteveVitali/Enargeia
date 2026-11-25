@@ -752,3 +752,13 @@ SPECS += [
            "                expected_principal_generation\n            ):\n",
         "            if not _generation(expected_auth_generation):\n")]),
 ]
+SPECS += [
+    S("AC2-m-replay-clock-event-neighbors", "AC2",
+      "public fresh +01:00 event nodes without the _wire_challenge UTC check (neighbors)",
+      "mutation", "head",
+      [NT + f"test_fresh_interval_needs_utc_clocks_not_merely_aware_ones[event-{p}-True]" for p in P2],
+      "pass", "_wire_challenge: drop the _utc_clock(now) refusal (same edit as AC2-m-replay-clock)",
+      [(I, '        if not _utc_clock(now):\n            raise _refuse("proof_required", 403)\n'
+           '        if challenge.state == "consumed":',
+        '        if challenge.state == "consumed":')]),
+]
