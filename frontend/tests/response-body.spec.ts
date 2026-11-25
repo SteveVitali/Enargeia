@@ -264,3 +264,93 @@ test("page closure preserves its cause through session detach", async ({
     ),
   ).rejects.toThrow(/^page closed \[fetch ordering:/);
 });
+
+// Chromium can cancel a fetch locally after delivering its whole body
+// (ADR-068). Only a complete JSON body survives that cancellation: a prefix,
+// a body shorter than its declared length, or a complete body whose exchange
+// fails instead of being cancelled still fails the transfer check.
+for (const mode of ["complete", "prefix", "declared", "reset"] as const) {
+  test(`a fetch ${mode === "reset" ? "reset" : "cancelled"} after ${mode === "reset" ? "complete" : mode} bytes`, async ({
+    page,
+  }) => {
+    const body = '{"code":"origin_rejected"}';
+    const sent = mode === "prefix" ? body.slice(0, 12) : body;
+    const server = createServer((req, res) => {
+      if (req.url === "/") {
+        res.setHeader("Content-Type", "text/html");
+        res.end("<p>ready</p>");
+        return;
+      }
+      if (req.url !== "/held") {
+        res.writeHead(404).end();
+        return;
+      }
+      // The exchange never ends; the page cancels it after reading `sent`.
+      res.writeHead(403, {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+        ...(mode === "declared"
+          ? { "Content-Length": Buffer.byteLength(body) + 7 }
+          : {}),
+      });
+      res.write(sent, () => {
+        if (mode === "reset") setTimeout(() => res.socket?.destroy(), 50);
+      });
+    });
+    server.listen(0, "127.0.0.1");
+    try {
+      await once(server, "listening");
+      const origin =
+        "http://127.0.0.1:" + (server.address() as AddressInfo).port;
+      const endpoint = origin + "/held";
+      await page.goto(origin);
+      const matches = (request: Request) => request.url() === endpoint;
+      const terminal = page.waitForEvent("requestfailed", matches);
+      let read: Promise<string> | undefined;
+      const observation = withResponseBody(page, endpoint, "fetch", () => {
+        const selected = page.waitForResponse((r) => matches(r.request()));
+        read = page.evaluate(
+          async ([expected, reset]) => {
+            const response = await fetch("/held", { cache: "no-store" });
+            const reader = response.body!.getReader();
+            const decoder = new TextDecoder();
+            let text = "";
+            try {
+              while (text.length < expected || reset) {
+                const chunk = await reader.read();
+                if (chunk.done) break;
+                text += decoder.decode(chunk.value, { stream: true });
+              }
+            } catch (error) {
+              if (!(error instanceof TypeError)) throw error;
+              return text;
+            }
+            await reader.cancel();
+            return text;
+          },
+          [sent.length, mode === "reset"] as const,
+        );
+        return selected;
+      });
+      if (mode === "complete") {
+        const captured = await observation;
+        expect(captured.response.status()).toBe(403);
+        expect(captured.bytes.toString("utf8")).toBe(body);
+      } else
+        await expect(observation).rejects.toThrow(
+          mode === "reset"
+            ? /transfer did not finish successfully: request 1 failed net::ERR_/
+            : /transfer did not finish successfully: request 1 failed net::ERR_ABORTED/,
+        );
+      expect(await read).toBe(sent);
+      const failure = (await terminal).failure()?.errorText;
+      if (mode === "reset") expect(failure).not.toBe("net::ERR_ABORTED");
+      else expect(failure).toBe("net::ERR_ABORTED");
+    } finally {
+      server.closeAllConnections();
+      await new Promise<void>((resolve, reject) =>
+        server.close((error) => (error ? reject(error) : resolve())),
+      );
+    }
+  });
+}

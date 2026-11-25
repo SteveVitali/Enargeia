@@ -1,8 +1,8 @@
 # ADR-068 — Stream finite fetch bodies from the renderer instead of pausing them
 
 - **Date:** 2026-11-25
-- **Status:** Proposed (partial: see Residual)
-- **Ticket:** REPAIR01D, AC6–7; amends ADR-061 for fetch captures only; ADR-062 and ADR-063 unchanged; corrects the cause recorded in ADR-067
+- **Status:** Proposed
+- **Ticket:** REPAIR01D, AC6–7; amends ADR-061 for fetch captures only; narrows ADR-062 for one locally cancelled fetch case; ADR-063 unchanged; corrects the cause recorded in ADR-067; hardens the ADR-064 and ADR-067 helpers
 - **Harness:** claude-code/claude-opus-5-5/subagent
 
 ## Context
@@ -25,6 +25,23 @@ For `kind: "fetch"`, `withResponseBody` pauses only at the request stage. For th
 
 Navigation and submission captures keep the ADR-061 response-stage pause. ADR-062's requirement is unchanged: the selected request must emit `requestfinished`. ADR-063's correlation is unchanged: full URL, status, frame, method, resource type and network request ID. A streamed capture takes its status from that request's `Network.responseReceived`, and a capture without a status cannot match. All callers, expected values and fixtures are byte-identical.
 
+### Locally cancelled complete fetch bodies (2026-11-25T23:30:00Z)
+
+A second traced run (not committed) isolated the residual below. In both failing refusal captures (a 404 Problem and the stale-token 403), the page read every byte and then saw a normal end of stream (`done: true`, not an error). Chromium emitted `Network.loadingFailed net::ERR_ABORTED canceled=true` with no `loadingFinished`, within about 0.1 ms of that end of stream. Before the cancellation, the document made no reader or stream `cancel` call, aborted no fetch signal and called `AbortController.abort` nowhere. The only later abort is the poll's own invocation lifetime, which is not wired to the fetch signal and came after Playwright had already reported the failure. The client does not cancel a refusal body, so no product change is warranted.
+
+With the capture disabled entirely (no `Fetch.enable`, no streaming; Playwright's context route only), the same `ERR_ABORTED` still hit 3 of 30 journeys: two on 200 registration reads and one on a 403. A second run of 30 had none. The cancellation is therefore Chromium's, not the capture's. In the Blink sources examined, `ResourceLoader::HandleError` aborts the body loader, and the stream ends normally only if the data pipe has already been completed, so a page-visible end of stream means the network exchange completed. The workbench's wsgiref responses carry no `Content-Length`, so no network event can confirm completeness once Chromium reports the cancellation.
+
+For `kind: "fetch"` only, `withResponseBody` accepts a selected request whose terminal is `failed net::ERR_ABORTED` only if all of these hold:
+
+- its own `Network.loadingFailed` reported `canceled: true`, after streaming began;
+- the response is JSON (`application/json` or `+json`) without a non-identity `Content-Encoding`;
+- a declared `Content-Length` equals the byte count;
+- the bytes decode as strict UTF-8 and parse as one JSON object or array.
+
+A strict prefix of a JSON object or array never parses, so a short body still fails. Every other failure keeps ADR-062's message and fails. Its ordering record then shows `request N cancelled after a complete body`. Navigation and submission captures are unchanged.
+
+From an independent review, `withReloadedRegistration` now also binds its selected read to Chromium's per-document loader ID, as `checkPreviousDocumentRefusal` does. It requires exactly one main-frame document request during the reload, the same position among the main frame's registration GETs in both the Playwright and the DevTools order, that document's loader ID and the same status. The registration read tracker clears its pending set on each main-frame commit. The workbench performs no same-document navigation, and a replaced document's reads can no longer report. Both changes ran in every journey above. No seeded-defect control exercises them.
+
 ## Evidence
 
 All counts are same-browser journeys in the 4-CPU container.
@@ -33,7 +50,10 @@ All counts are same-browser journeys in the 4-CPU container.
 | --- | --- | --- |
 | ADR-061 pause (d90e0882) | 23/30 | ERR_ABORTED at the empty, denied and expiry captures, and 2 `checkPreviousDocumentRefusal` failures |
 | Pause plus 100 ms before resume (probe only) | 29/30 | 1 `checkPreviousDocumentRefusal` (second document missing) |
-| Streamed fetch capture (this ADR) | 28/30 | ERR_ABORTED on two 403 refusal captures: denied (line 66) and stale token |
+| Streamed fetch capture | 28/30 | ERR_ABORTED on two 403 refusal captures: denied (line 66) and stale token |
+| Streamed, traced (probe only) | 28/30 | ERR_ABORTED after a complete body on a 404 Problem and the stale-token 403 |
+| No capture at all (probe only) | 27/30, then 30/30 | ERR_ABORTED on two 200 reads and one 403 |
+| Streamed plus complete-cancellation acceptance (this ADR) | 40/40 consecutive (one worker) | none; the full browser suite then passed 31/31 once |
 
 `response-body.spec.ts` passes unchanged on macOS. It covers:
 
@@ -41,16 +61,19 @@ All counts are same-browser journeys in the 4-CPU container.
 - the abort, pending, ambiguous and short correlations;
 - page closure.
 
-The full local browser suite passed except one stale-token 403 capture, which was the same residual.
+Four loopback controls cover the cancellation path. The page reads a held 403 JSON exchange and then cancels it, or the server resets it. The complete body passes. A 12-byte prefix fails, a complete body under a `Content-Length` 7 bytes larger fails, and a complete chunked body ended by a reset fails. Each control was checked against a seeded defect, and the defect was then removed:
 
-## Residual (unresolved)
+- the 94b0f20c helper fails the complete case;
+- dropping the JSON-completeness check fails the prefix and declared cases;
+- dropping the length check fails the declared case;
+- accepting any failure as a cancellation fails the reset case.
 
-With the response no longer paused, the empty 200 capture (the hosted failure) did not fail in 30 runs. A 403 refusal capture still fails about 1 in 15 journeys. In the pause-mode page trace of a 403 capture, the client read all 27 bytes, Chromium then reported `canceled=true`, and only after that did the stream report end. The only `AbortController.abort` came after end of stream, and no reader or stream `cancel` ran before it. That trace was recorded under the pause, so the remaining 403 failures were not traced separately. This change is therefore not a complete fix for determinism. The remaining cause has not been isolated. A Blink cancellation when the stream closes before loader completion has not been ruled out, and neither has a client path specific to the refusal decode.
+The earlier short-transfer, correlation and page-closure controls still pass, and the whole file passed 140/140 in a 10-repeat run. On macOS, `make test-browser` passed 31/31 at default timeouts, and `make lint` and the 108 frontend unit tests passed.
 
 ## Consequences
 
-A streamed fetch body is the bytes the renderer delivered, which is what the page parses. Truncation and transfer failures still fail the selected request's terminal check. If Chromium drops `Network.streamResourceContent`, the capture fails visibly with "Expected exactly one captured body" or a stream error, not silently.
+A streamed fetch body is the bytes the renderer delivered, which is what the page parses. Truncation and transfer failures still fail the selected request's terminal check. A locally cancelled fetch passes only with a complete JSON object or array. A fetch caller with a non-JSON body, or with a bare JSON scalar, cannot use the cancellation path. If Chromium drops `Network.streamResourceContent`, the capture fails visibly with "Expected exactly one captured body" or a stream error, not silently.
 
 ## Revisit trigger
 
-Recheck on any Chromium or Playwright update, any change to fetch body consumption in the client, or any new fetch caller of `withResponseBody`.
+Recheck on any Chromium or Playwright update, any change to fetch body consumption in the client, any server framing change (a declared `Content-Length` would allow an exact length check), or any new fetch caller of `withResponseBody`.
