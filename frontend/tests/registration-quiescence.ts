@@ -8,13 +8,13 @@ import { expect, type Page, type Request } from "@playwright/test";
 export function trackRegistrationReads(page: Page, endpoint: string) {
   const pending = new Set<Request>();
   let started = 0;
+  const matches = (request: Request) =>
+    request.url() === endpoint &&
+    request.method() === "GET" &&
+    request.resourceType() === "fetch" &&
+    request.frame() === page.mainFrame();
   page.on("request", (request) => {
-    if (
-      request.url() === endpoint &&
-      request.method() === "GET" &&
-      request.resourceType() === "fetch" &&
-      request.frame() === page.mainFrame()
-    ) {
+    if (matches(request)) {
       started++;
       pending.add(request);
     }
@@ -25,6 +25,14 @@ export function trackRegistrationReads(page: Page, endpoint: string) {
   return {
     get started() {
       return started;
+    },
+    // Arm before the action that should start the next registration GET.
+    nextRequest(message: string, timeout = 15000) {
+      return page
+        .waitForRequest(matches, { timeout })
+        .catch((cause: unknown) => {
+          throw Error(message, { cause });
+        });
     },
     // Report the current document hidden, so the poll's next cadence read is
     // at least 30 s away, then let every started registration read settle.

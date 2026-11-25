@@ -860,6 +860,128 @@ test("visible generation makes a second physical registration read", async () =>
   }
 });
 
+// F-039: the browser has resolved a cadence read's fetch, and a visibility
+// refresh retires that read before the client handles it.
+const settle = async () => {
+  for (let i = 0; i < 5; i++)
+    await new Promise((resolve) => setImmediate(resolve));
+};
+const racing = (binding: { stage: string; version: string }) => {
+  const replies: ((r: Response) => void)[] = [];
+  const client = new WorkbenchClient(
+    "scope",
+    "csrf",
+    (_path, init) =>
+      new Promise<Response>((resolve, reject) => {
+        replies.push(resolve);
+        init?.signal?.addEventListener(
+          "abort",
+          () => reject(new DOMException("Aborted", "AbortError")),
+          { once: true },
+        );
+      }),
+    binding,
+  );
+  let notices = 0;
+  client.onAuthorityChange(() => notices++);
+  const doc = Object.assign(new EventTarget(), { hidden: false });
+  const seen: (string | number)[] = [];
+  const stop = poll(
+    async (request) => {
+      const page = await client.registration(request);
+      return { state: page.policy_epoch, terminal: false, retryAfter: 0 };
+    },
+    (value) => seen.push(value.state),
+    (error) => seen.push(error instanceof ReadError ? error.status : "other"),
+    doc,
+  );
+  return { client, replies, doc, seen, stop, notices: () => notices };
+};
+const staleToken = () =>
+  new Response(JSON.stringify({ code: "csrf_rejected" }), {
+    status: 403,
+    headers: { "Content-Type": "application/json" },
+  });
+
+test("a retired read's 401 ends the session once before its replacement refusal", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1 });
+  const binding = { stage: "O208", version: "pinned" };
+  const race = racing(binding);
+  try {
+    assert.equal(race.replies.length, 1);
+    race.replies[0]!(new Response(null, { status: 401 }));
+    race.doc.dispatchEvent(new Event("visibilitychange"));
+    assert.equal(race.replies.length, 2);
+    await settle();
+    assert.equal(race.notices(), 1);
+    assert.deepEqual(race.seen, [401]);
+    // The replacement's stale-token refusal cannot replace the 401.
+    race.replies[1]!(staleToken());
+    await settle();
+    t.mock.timers.tick(60000);
+    await settle();
+    assert.deepEqual(race.seen, [401]);
+    assert.equal(race.notices(), 1);
+    await assert.rejects(
+      race.client.registration(),
+      (e: unknown) => e instanceof ReadError && e.status === 401,
+    );
+    assert.equal(race.replies.length, 2);
+  } finally {
+    race.stop();
+    race.client.close();
+  }
+});
+
+test("a retired read's 403 or 200 is still discarded for its replacement", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1 });
+  const binding = { stage: "O208", version: "pinned" };
+  for (const retired of [
+    staleToken,
+    () => json({ ...binding, items: [], policy_epoch: "before" }),
+  ]) {
+    const race = racing(binding);
+    try {
+      race.replies[0]!(retired());
+      race.doc.dispatchEvent(new Event("visibilitychange"));
+      assert.equal(race.replies.length, 2);
+      race.replies[1]!(
+        json({ ...binding, items: [], policy_epoch: "visible" }),
+      );
+      await settle();
+      assert.deepEqual(race.seen, ["visible"]);
+      assert.equal(race.notices(), 0);
+    } finally {
+      race.stop();
+      race.client.close();
+    }
+  }
+});
+
+test("a read retired by a reset cannot end the new session with its 401", async () => {
+  const replies: ((r: Response) => void)[] = [];
+  const binding = { stage: "O208", version: "pinned" };
+  const client = new WorkbenchClient(
+    "scope",
+    "csrf",
+    () => new Promise<Response>((resolve) => replies.push(resolve)),
+    binding,
+  );
+  let notices = 0;
+  client.onAuthorityChange(() => notices++);
+  const old = assert.rejects(client.registration());
+  replies[0]!(new Response(null, { status: 401 }));
+  client.reset("next", "new");
+  await old;
+  assert.equal(notices, 1);
+  const current = client.registration();
+  assert.equal(replies.length, 2);
+  replies[1]!(json({ ...binding, items: [], policy_epoch: "next" }));
+  assert.equal((await current).policy_epoch, "next");
+  assert.equal(notices, 1);
+  client.close();
+});
+
 test("only declared Problem media exposes an error body, preserving refusal status", async () => {
   for (const status of [409, 401, 403, 503]) {
     for (const media of ["application/json", "application/problem+json"]) {

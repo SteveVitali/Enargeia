@@ -132,6 +132,8 @@ for (const journey of [
   const unicode = journey === "supplementary-character holder credential";
   const same = journey === "same browser account lifecycle" || unicode;
   test(journey, async ({ browser, fixture }) => {
+    // The same-browser journeys run 26-39 s on a loaded host.
+    if (same) test.setTimeout(120000);
     const first = await browser.newContext();
     const other = same ? first : await browser.newContext();
     const start = await first.newPage(),
@@ -554,12 +556,14 @@ for (const journey of [
         } finally {
           await recovery.close();
         }
-        const ended = holder.waitForResponse(
-          (r) => r.url() === fixture.origin + "/workbench/registration",
+        const ended = holderReads!.nextRequest(
+          "No registration GET followed the reset refresh.",
         );
         await holderReads!.reveal();
-        expect((await ended).status()).toBe(401);
-        await expect(holder.getByRole("status")).toContainText("Sign in again");
+        expect((await (await ended).response())?.status()).toBe(401);
+        await expect(holder.getByRole("status")).toHaveText(
+          "Session ended. Sign in again.",
+        );
         await expect(holder.locator("time")).toHaveCount(0);
         await expect(
           holder.getByText(visible.operation_id, { exact: false }),
@@ -807,9 +811,19 @@ for (const journey of [
           endpoint,
           "fetch",
           async () => {
-            const absent = holder.waitForResponse(
-              (r) => r.url() === endpoint && r.status() === 404,
-            );
+            const absent = holder
+              .waitForResponse(
+                (r) => r.url() === endpoint && r.status() === 404,
+                { timeout: 15000 },
+              )
+              .catch((cause: unknown) => {
+                throw Error(
+                  "No registration 404 followed the expiry refresh.",
+                  {
+                    cause,
+                  },
+                );
+              });
             await holderReads!.reveal();
             return absent;
           },
@@ -883,11 +897,14 @@ for (const journey of [
           endpoint,
           "fetch",
           async () => {
-            const denied = openBeforeStepUp.waitForResponse(
-              (r) => r.url() === endpoint,
+            const denied = stepUpReads!.nextRequest(
+              "No registration GET followed the stale-token refresh.",
             );
             await stepUpReads!.reveal();
-            return denied;
+            const response = await (await denied).response();
+            if (!response)
+              throw Error("The stale-token registration GET had no response.");
+            return response;
           },
         );
         expect(stepUpReads!.started - before).toBe(1);
@@ -923,8 +940,8 @@ for (const journey of [
         await sibling.evaluate(() =>
           document.dispatchEvent(new Event("visibilitychange")),
         );
-        await expect(sibling.getByRole("status")).toContainText(
-          "Sign in again",
+        await expect(sibling.getByRole("status")).toHaveText(
+          "Reload this page to check your session. Sign in again if prompted.",
         );
         await expect(sibling.locator("time")).toHaveCount(0);
         await expect(
@@ -1006,156 +1023,183 @@ for (const journey of [
 }
 
 // F-039: a visible cadence read reaches the server after a cross-context reset
-// and gets 401, and the server ends that session. The trigger below makes a
-// fresh visibility refresh retire that read before the client handles it, so
-// the replacement GET meets the rotated CSRF token. Pin the safe outcome.
-test("a cadence read racing a cross-context reset ends in the session check", async ({
-  browser,
-  fixture,
-}) => {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  const endpoint = fixture.origin + "/workbench/registration";
-  const reads = trackRegistrationReads(page, endpoint);
-  const statuses: number[] = [];
-  page.on("response", (r) => {
-    if (r.url() === endpoint && r.frame() === page.mainFrame())
-      statuses.push(r.status());
-  });
-  await page.addInitScript(() => {
-    const send = window.fetch;
-    window.fetch = function (...args) {
-      return send.apply(this, args).then((response) => {
-        if (
-          window.resetRace === "armed" &&
-          response.status === 401 &&
-          new URL(response.url).pathname === "/workbench/registration"
-        ) {
-          window.resetRace = "fired";
-          document.dispatchEvent(new Event("visibilitychange"));
-        }
-        return response;
-      });
-    };
-  });
-  try {
-    const mailbox = randomUUID() + "@example.invalid";
-    const password = randomUUID();
-    await page.goto(fixture.origin + "/signup");
-    await page.getByLabel("Email").fill(mailbox);
-    await enterPassword(page, "Password", password);
-    await page.getByRole("button", { name: "Create your account" }).click();
-    await expect(page.getByRole("status")).toHaveAttribute(
-      "data-state",
-      "accepted",
-    );
-    const proof = await fixture.command("delivery", {
-      mailbox,
-      path: "/verify",
+// and gets 401, and the server ends that session and rotates its CSRF token.
+// Forced: the trigger below makes a fresh visibility refresh retire that read
+// before the client handles it, and the replacement GET meets the rotated token.
+// Unforced: the cadence 401 is handled directly. Both must end the session.
+for (const forced of [true, false]) {
+  test(`a cadence read meeting a cross-context reset ends the session (${forced ? "forced race" : "unforced"})`, async ({
+    browser,
+    fixture,
+  }) => {
+    test.setTimeout(90000);
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    const endpoint = fixture.origin + "/workbench/registration";
+    const reads = trackRegistrationReads(page, endpoint);
+    const requests: Request[] = [];
+    page.on("request", (r) => {
+      if (
+        r.url() === endpoint &&
+        r.method() === "GET" &&
+        r.frame() === page.mainFrame()
+      )
+        requests.push(r);
     });
-    await page.goto(fixture.origin + "/verify");
-    await page.getByLabel("Verification code").fill(proof.code!);
-    await page.getByRole("button", { name: "Verify your mailbox" }).click();
-    await expect(page.getByRole("status")).toHaveAttribute(
-      "data-generation",
-      "1",
-    );
-    const setPassword = async (form: Page, generation: string) => {
-      await form.goto(fixture.origin + "/recover");
-      await form.getByLabel("Email").fill(mailbox);
-      await form
-        .getByRole("button", { name: "Request password-setting code" })
-        .click();
-      const reset = await fixture.command("delivery", {
-        mailbox,
-        path: "/recover",
-      });
-      await form
-        .getByRole("link", { name: "Enter password-setting code" })
-        .click();
-      await form
-        .getByLabel("Password-setting code", { exact: true })
-        .fill(reset.code!);
-      await enterPassword(form, "New password", password);
-      await form
-        .getByRole("button", { name: "Set password", exact: true })
-        .click();
-      await expect(form.getByRole("status")).toHaveAttribute(
-        "data-generation",
-        generation,
-      );
-    };
-    await setPassword(page, "2");
-    await page.goto(fixture.origin + "/signin");
-    await page.getByLabel("Email").fill(mailbox);
-    await enterPassword(page, "Password", password);
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await page
-      .getByRole("link", { name: "Continue to workbench", exact: true })
-      .click();
-    await expect(page.getByRole("status")).toContainText("OPS01");
-    await fixture.command("enable", { mailbox, password });
-    await page.reload();
-    await expect(page.getByRole("status")).toHaveText(
-      "Current registration checked.",
-    );
-    const operation = page.getByText("arch_c01_4", { exact: false });
-    await expect(operation.first()).toBeVisible();
-
-    await page.evaluate(() => {
-      window.resetRace = "armed";
-    });
-    const from = statuses.length;
-    const recovery = await browser.newContext();
-    try {
-      await setPassword(await recovery.newPage(), "3");
-    } finally {
-      await recovery.close();
-    }
-    // The visible cadence (2 s) supplies the read; the trigger forces the race.
-    await expect
-      .poll(() => page.evaluate(() => window.resetRace), { timeout: 15000 })
-      .toBe("fired");
-    await expect(page.getByRole("status")).toHaveText(
-      "Reload this page to check your session. Sign in again if prompted.",
-    );
-    const after = statuses.slice(from);
-    const ended = after.indexOf(401);
-    expect(after.slice(0, ended).every((status) => status === 200)).toBe(true);
-    expect(after.slice(ended)).toEqual([401, 403]);
-    await expect(page.locator("time")).toHaveCount(0);
-    await expect(operation).toHaveCount(0);
-    await expect(
-      page.getByRole("link", { name: "Sign in again", exact: true }),
-    ).toHaveCount(0);
-
-    // Reads stop: neither a refresh nor a completed later request adds a GET.
-    const stopped = reads.started;
-    await page.evaluate(() =>
-      document.dispatchEvent(new Event("visibilitychange")),
-    );
-    expect(
-      await page.evaluate(async () => {
-        const response = await fetch("/workbench/assets/workbench.css", {
-          cache: "no-store",
+    await page.addInitScript(() => {
+      const send = window.fetch;
+      window.fetch = function (...args) {
+        return send.apply(this, args).then((response) => {
+          if (
+            window.resetRace === "armed" &&
+            response.status === 401 &&
+            new URL(response.url).pathname === "/workbench/registration"
+          ) {
+            window.resetRace = "fired";
+            document.dispatchEvent(new Event("visibilitychange"));
+          }
+          return response;
         });
-        return response.ok && (await response.text()).length > 0;
-      }),
-    ).toBe(true);
-    expect(reads.started).toBe(stopped);
-    await expect(page.getByRole("status")).toHaveText(
-      "Reload this page to check your session. Sign in again if prompted.",
-    );
+      };
+    });
+    try {
+      const mailbox = randomUUID() + "@example.invalid";
+      const password = randomUUID();
+      await page.goto(fixture.origin + "/signup");
+      await page.getByLabel("Email").fill(mailbox);
+      await enterPassword(page, "Password", password);
+      await page.getByRole("button", { name: "Create your account" }).click();
+      await expect(page.getByRole("status")).toHaveAttribute(
+        "data-state",
+        "accepted",
+      );
+      const proof = await fixture.command("delivery", {
+        mailbox,
+        path: "/verify",
+      });
+      await page.goto(fixture.origin + "/verify");
+      await page.getByLabel("Verification code").fill(proof.code!);
+      await page.getByRole("button", { name: "Verify your mailbox" }).click();
+      await expect(page.getByRole("status")).toHaveAttribute(
+        "data-generation",
+        "1",
+      );
+      const setPassword = async (form: Page, generation: string) => {
+        await form.goto(fixture.origin + "/recover");
+        await form.getByLabel("Email").fill(mailbox);
+        await form
+          .getByRole("button", { name: "Request password-setting code" })
+          .click();
+        const reset = await fixture.command("delivery", {
+          mailbox,
+          path: "/recover",
+        });
+        await form
+          .getByRole("link", { name: "Enter password-setting code" })
+          .click();
+        await form
+          .getByLabel("Password-setting code", { exact: true })
+          .fill(reset.code!);
+        await enterPassword(form, "New password", password);
+        await form
+          .getByRole("button", { name: "Set password", exact: true })
+          .click();
+        await expect(form.getByRole("status")).toHaveAttribute(
+          "data-generation",
+          generation,
+        );
+      };
+      await setPassword(page, "2");
+      await page.goto(fixture.origin + "/signin");
+      await page.getByLabel("Email").fill(mailbox);
+      await enterPassword(page, "Password", password);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page
+        .getByRole("link", { name: "Continue to workbench", exact: true })
+        .click();
+      await expect(page.getByRole("status")).toContainText("OPS01");
+      await fixture.command("enable", { mailbox, password });
+      await page.reload();
+      await expect(page.getByRole("status")).toHaveText(
+        "Current registration checked.",
+      );
+      const operation = page.getByText("arch_c01_4", { exact: false });
+      await expect(operation.first()).toBeVisible();
 
-    await page.getByRole("link", { name: "Reload this page" }).click();
-    await expect(page).toHaveURL(/\/signin\?next=/);
-    await expect(
-      page.getByRole("button", { name: "Sign in", exact: true }),
-    ).toBeVisible();
-  } finally {
-    await context.close();
-  }
-});
+      if (forced)
+        await page.evaluate(() => {
+          window.resetRace = "armed";
+        });
+      const from = requests.length;
+      const recovery = await browser.newContext();
+      try {
+        await setPassword(await recovery.newPage(), "3");
+      } finally {
+        await recovery.close();
+      }
+      // The visible cadence (2 s) supplies the read that meets the reset.
+      const status = async (request: Request) =>
+        (await request.response())?.status();
+      await expect
+        .poll(
+          async () => {
+            for (const r of requests.slice(from))
+              if ((await status(r)) === 401) return true;
+            return false;
+          },
+          { timeout: 15000, message: "a registration GET met the reset" },
+        )
+        .toBe(true);
+      await expect(page.getByRole("status")).toHaveText(
+        "Session ended. Sign in again.",
+      );
+      // response() settles with null for a GET that failed before headers.
+      const after = await Promise.all(requests.slice(from).map(status));
+      const ended = after.indexOf(401);
+      expect(after.slice(0, ended).every((s) => s === 200)).toBe(true);
+      expect(after.indexOf(401, ended + 1)).toBe(-1);
+      if (forced) {
+        expect(await page.evaluate(() => window.resetRace)).toBe("fired");
+        // The race happened: the refresh had already sent a replacement GET.
+        // The client may cancel it before or after its stale-token 403.
+        expect(after.length - ended).toBe(2);
+        expect([undefined, 403]).toContain(after[ended + 1]);
+      } else expect(after.length - ended).toBe(1);
+      await expect(
+        page.getByRole("link", { name: "Sign in again", exact: true }),
+      ).toBeVisible();
+      await expect(page.locator("time")).toHaveCount(0);
+      await expect(operation).toHaveCount(0);
+
+      // Reads stop: neither a refresh nor a completed later request adds a GET.
+      const stopped = reads.started;
+      await page.evaluate(() =>
+        document.dispatchEvent(new Event("visibilitychange")),
+      );
+      expect(
+        await page.evaluate(async () => {
+          const response = await fetch("/workbench/assets/workbench.css", {
+            cache: "no-store",
+          });
+          return response.ok && (await response.text()).length > 0;
+        }),
+      ).toBe(true);
+      expect(reads.started).toBe(stopped);
+      await expect(page.getByRole("status")).toHaveText(
+        "Session ended. Sign in again.",
+      );
+      await page
+        .getByRole("link", { name: "Sign in again", exact: true })
+        .click();
+      await expect(page).toHaveURL(/\/signin\?next=/);
+      await expect(
+        page.getByRole("button", { name: "Sign in", exact: true }),
+      ).toBeVisible();
+    } finally {
+      await context.close();
+    }
+  });
+}
 
 test("account target is measured after a delayed linked stylesheet", async ({
   page,

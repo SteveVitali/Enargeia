@@ -978,6 +978,12 @@ export class WorkbenchClient {
           // A transport may finish after its query has been retired. It still owns a body.
           if (lifetime.signal.aborted) {
             void response.body?.cancel().catch(() => undefined);
+            // Its 401 still ends this session: the server has already ended it
+            // and rotated the token a replacement read would present. A reset
+            // or a winning refusal since the read began (each advances the
+            // session) owns the client instead.
+            if (response.status === 401 && session === this.session)
+              this.close();
             current();
             throw new ReadError(401, "Read disposed.");
           }
