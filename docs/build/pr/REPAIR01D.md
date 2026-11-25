@@ -1,6 +1,14 @@
-## Verification hold
+## Verification status · 2026-11-25T20:32:16Z
 
-**Draft.** B51 permits the defensive repairs and corrected-tree checks in this PR. The original AC1–5 pre-fix and guard-removal pairs remain **UNVERIFIED**. R21 accepted the AC6 decision proofs. F037 and D-REPAIR01D-1 block completion, readiness and CODEORG01. Root owns the independent sequence and final integration.
+**Draft until exact-head CI passes; then ready for the operator.** Claude Code took over as coordinator on 2026-11-25 (B54–B56). The original AC1–5 pre-fix and single-guard-removal comparisons now exist: [REPAIR01D-ac1-5-proof](../reports/REPAIR01D-ac1-5-proof/README.md) (receipts.json, harness.py, specs.py; ADR-066). Two fresh independent reviews accepted AC1–AC5 with the qualifications below and reproduced every receipt they sampled.
+
+Qualifications, retained rather than relabeled as passes:
+- AC1: the principal-ID checks in `_pending_owner` and `_redeemable` each cover the other, so neither can be caught by removing it alone. Removing both fails, and the public `_wire_challenge` layer has its own single-removal proof.
+- AC3: building the action and replay records is infallible and yields identical values in either order, so their ordering cannot be observed. The replacement, metadata and binding order is proven.
+- Exception-class failures (an escaped raw exception where a typed refusal is required) count where they are the deliverable's own defect: R6-03 untyped 500 and R6-06 missing-field dereference. `callable(available)` and the `_checked_scope` expiry guard are exception-only. The private `reader._current` test is disclosed.
+- Several new checks already refused on the predecessor (typed policy nodes, `scope != prepared`, control witness). For these only the single-removal and intact halves apply.
+
+Hosted CI on the pause head 5f5ab3b5 failed one Chromium case (F-038). Cause: the selection raced a 2 s cadence read that a visibility refresh cancelled. It is repaired in tests (ADR-065). The adjacent password-reset race (F-039) exposed a client gap. A superseded read's authority-loss 401 was discarded, so after the server rotated CSRF the replacement got 403 `csrf_rejected` and showed "Reload this page…". `WorkbenchClient` now closes the session on that 401 (client.ts, 6 lines; mutations prove the branch, session guard and status guard). A narrower pre-header abort window is deferred to ADMIN01B as D-REPAIR01D-F039. Independent review and recheck of all frontend changes: no major findings.
 
 ## Account transitions and registration reads
 
