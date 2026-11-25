@@ -21,7 +21,7 @@
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
 nextTicket:      REPAIR01D          # grouped current-ticket repair; parent quality held
 lastCompleted:   ADMIN01A1
-blockedOn:       CI fail on #37 (check): fail (run 45696250309) — same browser account lifecycle at checkRegistrationPresentation (shell.spec.ts:801) request 1 net::ERR_ABORTED (F-038 family); sweep repair in progress
+blockedOn:       CI fail on #37 (check): fail (run 45702461522) — same browser account lifecycle, checkRegistrationPresentation first capture: reloaded document's own bootstrap read aborted after 200 headers (F-041); CI-faithful diagnosis in progress
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-25T20:42:20Z
+updatedAt:       2026-11-25T21:23:48Z
 ```
 
 ## OPEN FINDINGS
@@ -141,6 +141,8 @@ updatedAt:       2026-11-25T20:42:20Z
 - 2026-11-25T20:32:16Z · F-037 · resolution under B56 · A fresh Claude Opus worker produced the original AC1–5 comparisons in plain terms with the same scope, with no refusal and no service flag. A bounded continuation closed the gaps found by the first independent review. A second recheck reproduced every claimed predecessor/removal/intact result and accepted AC1–AC5 with stated qualifications: AC1 mutually covering `_pending_owner`/`_redeemable` layers, AC3 unobservable record/replay ordering, and labelled exception-class and predecessor-already-refused cells. Evidence: reports/REPAIR01D-ac1-5-proof, ADR-066. Earlier Codex refusals and the 2026-11-24 service flag remain on record as history. · RESOLVED · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-25T20:32:16Z · F-040 · validator host dependence · The pinned (e981ec57) and installed (a135161a) build-memory validators in tree mode report varying "ticket file … has no row in the manifest chain table" violations for historical v0.3 ticket files (T11/T14/T15, then T21/T22/REC.3). This happens even in a clean detached macOS worktree of 5f680797, while hosted Linux CI passes the same tracked tree with 0 violations. History mode passes locally. Treat the hosted tree check as authoritative; do not edit the installed skills. · OPEN (tooling observation) · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-25T21:23:48Z · F-041 · hosted-only bootstrap read abort · CI runs 45696250309 (f2b9379a) and 45702461522 (d90e0882, after the ADR-067 sweep) both fail at the first capture of checkRegistrationPresentation (shell.spec.ts ~801/806). The selected request belongs to the RELOADED document (trace: `document 1; request 1 document 1`), receives 200 headers, then its transfer is aborted. The sweep author's outgoing-document hypothesis does not explain this trace. The failure reproduces on hosted Linux but almost never on this loaded Mac. Owner: a fresh worker reproduces in a CI-like linux/amd64 environment, then classifies it (test interaction vs a client retiring its own bootstrap read, deliverable 6) and fixes it. No relaxed oracle. · OPEN · harness: claude-code/claude-opus-5-5/coordinator
 
 ## GATE DECISIONS
 
@@ -636,4 +638,6 @@ updatedAt:       2026-11-25T20:42:20Z
 - 2026-11-25T20:32:16Z — repair — review: AC1–5 proof. A fresh independent review of 603cb40a found five untested checks and minor issues; it accepted the package with qualifications. A bounded continuation (66bc6dc8, 92952239) closed them. A fresh recheck of 603cb40a..92952239 reproduced all 25 new entries and found one near-major gap: the `_wire_challenge` replay UTC clock. Closed in 452199b4/d7e0605c; the coordinator verified the single removal itself (copy imported, 8 × DID NOT RAISE; intact 15/15). Combined into the ticket branch at ae3359ce; only docs/adr/README.md conflicted, regenerated. Push follows with the run ledger, PR body and D-REPAIR01D-F039. D-REPAIR01D-1 flips and the done entry is written only after exact-head CI passes. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-25T20:42:20Z — repair — CI read on combined head f2b9379a: run 45696250309 FAIL. Python 2,556 passed (PostgreSQL ran) and Node passed; Chromium 26/27. The failure is `same browser account lifecycle` at registration-presentation.ts:21, called from shell.spec.ts:801 (`hide_capabilities` step): the selected 200 was aborted. This is the same cadence-read selection race as F-038, at a caller the first author had judged unexposed. Rather than patching one caller per CI run, a fresh worker classifies every response/request-selecting caller in frontend/tests, reproduces each exposed site with the forced trigger, and fixes them in one commit (ADR-067). No readiness, close or stacking. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-25T21:23:48Z — repair — CI read on d90e0882 (merged F-038 caller sweep, ADR-067): run 45702461522 FAIL at the same step. Python 2,556 passed (PostgreSQL ran) and Node passed; Chromium 26/27. New finding F-041: the trace shows the reloaded document's own bootstrap read aborted. Routed to a CI-faithful diagnosis worker. An independent recheck of the sweep continues in parallel. No readiness, close or stacking. · harness: claude-code/claude-opus-5-5/coordinator
 
