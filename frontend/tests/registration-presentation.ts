@@ -1,10 +1,34 @@
 import { expect, type Page } from "@playwright/test";
+import type { RegistrationReads } from "./registration-quiescence.ts";
 import { withReloadedRegistration } from "./reload-registration.ts";
 import { withResponseBody } from "./response-body.ts";
 
+// Each step observes exactly the reloaded document's bootstrap GET (ADR-064).
+// No other registration read may start meanwhile (ADR-067). The document open
+// before this check is quiesced. Every document loaded during it reports
+// hidden, so its poll schedules no cadence read for 30 s after its bootstrap.
 export async function checkRegistrationPresentation(
   page: Page,
   endpoint: string,
+  reads: RegistrationReads,
+) {
+  const quiet = await page.addInitScript(() => {
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      get: () => true,
+    });
+  });
+  try {
+    await presentRegistration(page, endpoint, reads);
+  } finally {
+    await quiet.dispose();
+  }
+}
+
+async function presentRegistration(
+  page: Page,
+  endpoint: string,
+  reads: RegistrationReads,
 ) {
   const banner = page.getByRole("status");
   const refresh = async () => {
@@ -18,6 +42,7 @@ export async function checkRegistrationPresentation(
     return registration;
   };
 
+  await reads.quiesce();
   const empty = await withResponseBody(page, endpoint, "fetch", refresh);
   expect(empty.response.status()).toBe(200);
   expect(JSON.parse(empty.bytes.toString("utf8")).items).toEqual([]);
@@ -31,6 +56,7 @@ export async function checkRegistrationPresentation(
   );
 
   // Ask the actual middleware to reject this local GET before it reaches registration.
+  await reads.quiesce();
   await page.route(endpoint, async (route) => {
     const refused = await route.fetch({
       headers: { ...route.request().headers(), Origin: "null" },
@@ -85,6 +111,7 @@ export async function checkRegistrationPresentation(
       unverified,
     ],
   ] as const) {
+    await reads.quiesce();
     await page.route(endpoint, (route) =>
       route.fulfill({ status, contentType, body }),
     );
