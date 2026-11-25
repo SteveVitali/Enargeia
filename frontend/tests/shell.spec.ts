@@ -13,6 +13,7 @@ import { resolve } from "node:path";
 import axe from "axe-core";
 import { checkRegistrationPresentation } from "./registration-presentation.ts";
 import { checkPreviousDocumentRefusal } from "./registration-reload-race.ts";
+import { trackRegistrationReads } from "./registration-quiescence.ts";
 import { withReloadedRegistration } from "./reload-registration.ts";
 import { withResponseBody } from "./response-body.ts";
 import { checkSignInLayout } from "./signin-reflow.ts";
@@ -149,6 +150,12 @@ for (const journey of [
           : (++outside, route.abort()),
       );
     }
+    const holderReads = same
+      ? trackRegistrationReads(
+          holder,
+          fixture.origin + "/workbench/registration",
+        )
+      : undefined;
     try {
       await start.goto(fixture.origin + "/signup");
       await start.getByLabel("Email").fill(mailbox);
@@ -785,7 +792,9 @@ for (const journey of [
             "Current registration checked.",
           );
         }
+        await holderReads!.quiesce();
         await fixture.command("expire_registration");
+        const before = holderReads!.started;
         const result = await withResponseBody(
           holder,
           endpoint,
@@ -794,12 +803,11 @@ for (const journey of [
             const absent = holder.waitForResponse(
               (r) => r.url() === endpoint && r.status() === 404,
             );
-            await holder.evaluate(() =>
-              document.dispatchEvent(new Event("visibilitychange")),
-            );
+            await holderReads!.reveal();
             return absent;
           },
         );
+        expect(holderReads!.started - before).toBe(1);
         expect(result.response.headers()["content-type"]).toBe(
           "application/problem+json",
         );
@@ -834,12 +842,20 @@ for (const journey of [
         holder.getByText(visible.operation_id, { exact: false }),
       ).toHaveCount(0);
       const openBeforeStepUp = same ? await other.newPage() : undefined;
+      const stepUpReads =
+        openBeforeStepUp &&
+        trackRegistrationReads(
+          openBeforeStepUp,
+          fixture.origin + "/workbench/registration",
+        );
       if (openBeforeStepUp) {
         await fixture.command("enable", { mailbox, password: chosen });
         await openBeforeStepUp.goto(fixture.origin + "/workbench/evaluation");
         await expect(openBeforeStepUp.getByRole("status")).toHaveText(
           "Current registration checked.",
         );
+        // No cadence read may consume or race the stale-token refusal below.
+        await stepUpReads!.quiesce();
       }
       await holder.goto(fixture.origin + "/workbench/reauth");
       if (same) await checkLineBreakRefusal(holder, "Password");
@@ -854,6 +870,7 @@ for (const journey of [
       if (openBeforeStepUp) {
         await openBeforeStepUp.bringToFront();
         const endpoint = fixture.origin + "/workbench/registration";
+        const before = stepUpReads!.started;
         const staleToken = await withResponseBody(
           openBeforeStepUp,
           endpoint,
@@ -862,12 +879,11 @@ for (const journey of [
             const denied = openBeforeStepUp.waitForResponse(
               (r) => r.url() === endpoint,
             );
-            await openBeforeStepUp.evaluate(() =>
-              document.dispatchEvent(new Event("visibilitychange")),
-            );
+            await stepUpReads!.reveal();
             return denied;
           },
         );
+        expect(stepUpReads!.started - before).toBe(1);
         expect(staleToken.response.status()).toBe(403);
         expect(JSON.parse(staleToken.bytes.toString("utf8")).code).toBe(
           "csrf_rejected",
