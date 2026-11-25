@@ -22,6 +22,11 @@ export function trackRegistrationReads(page: Page, endpoint: string) {
   const settled = (request: Request) => pending.delete(request);
   page.on("requestfinished", settled);
   page.on("requestfailed", settled);
+  // A replaced document's reads cannot report any more. The workbench makes no
+  // same-document navigation, so every main-frame commit replaces the document.
+  page.on("framenavigated", (frame) => {
+    if (frame === page.mainFrame()) pending.clear();
+  });
   return {
     get started() {
       return started;
