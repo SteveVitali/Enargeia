@@ -1001,3 +1001,95 @@ def test_provider_programming_error_remains_diagnostic(reader, monkeypatch):
     monkeypatch.setattr(provider, "current", broken)
     with pytest.raises(TypeError, match="fixture provider implementation error"):
         get()
+
+
+@pytest.mark.parametrize(
+    "member",
+    ["intact", "operations", "permissions", "policy_epoch", "expires_at"],
+)
+@pytest.mark.parametrize("release", ["buffer", "first", "next"])
+def test_release_needs_the_prepared_grant_unchanged_even_when_still_valid(
+    reader, monkeypatch, release, member
+):
+    """REPAIR01D deliverable 5 row 8: the grant the result was prepared from must still equal the
+    prepared copy at release. Here it changes in place to another individually valid grant while
+    the provider's live answer is a distinct object equal to the prepared copy, so only that
+    comparison decides; ``intact`` writes back an equal value and releases normally."""
+    import json
+
+    from engine.admin.admin01a1 import reader as production
+
+    provider, get = reader
+    provider.scope = replace(
+        provider.scope,
+        operations=frozenset({"arch_c01_4", "arch_c01_1", "c201_ui01_1"}),
+        permissions=frozenset({"engine.operations.read", "engine.catalog.read"}),
+    )
+    provider.second = replace(provider.scope)
+    held = provider.scope
+    name, value = {
+        "intact": ("operations", frozenset(held.operations)),
+        "operations": ("operations", frozenset({"arch_c01_4", "c201_ui01_1"})),
+        "permissions": ("permissions", frozenset({"engine.operations.read"})),
+        "policy_epoch": ("policy_epoch", "fixture-epoch-2"),
+        "expires_at": ("expires_at", T0 + timedelta(seconds=30)),
+    }[member]
+    expected = get()
+    assert expected.status_code == 200 and b'"arch_c01_1"' in expected.content
+    full = expected.content
+    provider.calls = 0  # The next read is prepared from ``held``; its live answers are ``second``.
+    answers = []
+    answer = provider.current
+
+    def current(context, realm, now):
+        answers.append(answer(context, realm, now))
+        return answers[-1]
+
+    monkeypatch.setattr(provider, "current", current)
+
+    def change():
+        object.__setattr__(held, name, value)
+
+    if release == "buffer":
+        respond = production.RegistrationRead.response
+
+        def response(read):
+            change()
+            return respond(read)
+
+        monkeypatch.setattr(production.RegistrationRead, "response", response)
+        reply = get()
+        assert set(reply.headers["Cache-Control"].split(", ")) == {"private", "no-store"}
+        if member == "intact":
+            assert reply.status_code == 200 and reply.content == full
+        else:
+            problem = (503, "application/problem+json")
+            assert (reply.status_code, reply.headers["Content-Type"]) == problem
+            assert reply.json()["code"] == "current_authority_unknown"
+            assert b'"items"' not in reply.content and b"arch_c01_1" not in reply.content
+    else:
+        monkeypatch.setattr(
+            production, "LIMITS", replace(production.LIMITS, release_chunk_bytes=64)
+        )
+        streamed = get()
+        assert streamed.status_code == 200 and streamed.streaming
+        parts = iter(streamed.streaming_content)
+        released = [next(parts)] if release == "next" else []
+        assert all(len(chunk) == 64 for chunk in released)
+        change()
+        rest = list(parts)
+        if member == "intact":
+            assert b"".join(released + rest) == full
+        else:
+            assert rest == []
+    # Only the prepared operand changed: the read was prepared from ``held`` and every live answer
+    # was the distinct copy equal to the prepared grant.
+    assert answers[0] is held and len(answers) > 2
+    assert all(live is provider.second for live in answers[1:])
+    # Each grant is individually valid: a fresh read prepared and released from the changed grant
+    # alone succeeds and discloses exactly what that grant permits.
+    provider.second, provider.calls = None, 0
+    again = get()
+    body = b"".join(again.streaming_content) if again.streaming else again.content
+    assert again.status_code == 200 and json.loads(body)["policy_epoch"] == held.policy_epoch
+    assert (b'"arch_c01_1"' in body) == (member != "operations")
