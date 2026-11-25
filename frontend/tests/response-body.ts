@@ -7,7 +7,9 @@ type Transfer = {
 };
 
 // Only for the finite shell, registration and form producers in the mounted
-// fixtures. Whole-body interception changes delivery timing.
+// fixtures. Whole-body interception changes delivery timing. A fetch body is
+// therefore streamed from the renderer instead of paused (ADR-068): a paused
+// fetch body can reach the page intact while Chromium reports ERR_ABORTED.
 export async function withResponseBody(
   page: Page,
   endpoint: string,
@@ -82,9 +84,18 @@ export async function withResponseBody(
   const captures: {
     id?: string;
     url: string;
-    status: number;
+    status?: number;
     result: Promise<Buffer | Error>;
   }[] = [];
+  // A fetch body is streamed from the renderer as delivered (ADR-068).
+  const streams = new Map<
+    string,
+    {
+      buffered?: Buffer;
+      chunks: Buffer[];
+      settle: (result: Buffer | Error) => void;
+    }
+  >();
   let failed = false;
   try {
     const { frameTree } = await session.send("Page.getFrameTree");
@@ -106,18 +117,73 @@ export async function withResponseBody(
           url: event.response.url,
           status: event.response.status,
         });
+        if (streams.has(event.requestId))
+          for (const c of captures)
+            if (c.id === event.requestId) c.status = event.response.status;
         events.push(
           `network ${event.requestId} status ${event.response.status}`,
         );
       }
     });
+    session.on("Network.dataReceived", ({ requestId, data }) => {
+      if (data !== undefined)
+        streams.get(requestId)?.chunks.push(Buffer.from(data, "base64"));
+    });
+    session.on("Network.loadingFinished", ({ requestId }) => {
+      const stream = streams.get(requestId);
+      stream?.settle(
+        stream.buffered
+          ? Buffer.concat([stream.buffered, ...stream.chunks])
+          : Error("Body streaming was not enabled before the load finished."),
+      );
+    });
+    session.on("Network.loadingFailed", ({ requestId, errorText }) => {
+      streams.get(requestId)?.settle(Error(`Stream ended: ${errorText}`));
+    });
     session.on("Fetch.requestPaused", (event) => {
       const { request, requestId, networkId, responseStatusCode } = event;
+      const atRequest = kind === "fetch";
       const eligible =
         event.frameId === frameId &&
         request.method === method &&
         matches(request.url) &&
-        responseStatusCode !== undefined;
+        (responseStatusCode === undefined) === atRequest;
+      const resume = () => session.send("Fetch.continueRequest", { requestId });
+      if (eligible && atRequest) {
+        // Ask the renderer's network agent to report every body chunk, then
+        // let the request leave. The command is sent first on this session.
+        // Its reply holds any bytes buffered before streaming began. Neither
+        // send is awaited: a renderer command waits while a main-frame
+        // navigation is pending, and that navigation may wait for this read.
+        let settle!: (result: Buffer | Error) => void;
+        const result = new Promise<Buffer | Error>((resolve) => {
+          settle = resolve;
+        });
+        const id = networkId ?? "unidentified";
+        const stream: {
+          buffered?: Buffer;
+          chunks: Buffer[];
+          settle: typeof settle;
+        } = { chunks: [], settle };
+        if (networkId) streams.set(networkId, stream);
+        const fail = (error: unknown) => {
+          events.push(`capture ${id} failed`);
+          settle(error instanceof Error ? error : Error(String(error)));
+        };
+        if (networkId)
+          session
+            .send("Network.streamResourceContent", { requestId: networkId })
+            .then(({ bufferedData }) => {
+              stream.buffered = Buffer.from(bufferedData, "base64");
+            }, fail);
+        else fail(Error("Expected a Network request ID."));
+        void resume().catch(() =>
+          events.push("streamed request could not resume"),
+        );
+        captures.push({ id: networkId, url: request.url, result });
+        events.push(`streaming ${id}`);
+        return;
+      }
       // A prefix-pattern near miss is resumed without reading its body.
       const read = async () => {
         const body = await session.send("Fetch.getResponseBody", { requestId });
@@ -125,7 +191,6 @@ export async function withResponseBody(
           throw Error("Expected binary response capture from Chromium.");
         return Buffer.from(body.body, "base64");
       };
-      const resume = () => session.send("Fetch.continueRequest", { requestId });
       if (!eligible) {
         void resume().catch(() =>
           events.push("unmatched pause could not resume"),
@@ -162,7 +227,7 @@ export async function withResponseBody(
       patterns: [
         {
           urlPattern: target.origin + target.pathname + "*",
-          requestStage: "Response",
+          requestStage: kind === "fetch" ? "Request" : "Response",
           resourceType: resource,
         },
       ],
@@ -203,13 +268,16 @@ export async function withResponseBody(
         "Missing or ambiguous body provenance for the observed response.",
       );
     const bodies = captures.filter(
-      (r) => r.id === headers[0]!.id && same(r.url, r.status),
+      (r) =>
+        r.id === headers[0]!.id &&
+        r.status !== undefined &&
+        same(r.url, r.status),
     );
     if (bodies.length !== 1)
       throw Error(
         "Expected exactly one captured body for the observed response.",
       );
-    const result = await bodies[0]!.result;
+    const result = await untilStopped(bodies[0]!.result);
     if (result instanceof Error) throw result;
     return { response, bytes: result };
   } catch (cause) {
