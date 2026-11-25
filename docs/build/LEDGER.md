@@ -18,26 +18,26 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   PAUSED             # B53 operator pause; handoff preparation unfinished
+projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
 nextTicket:      REPAIR01D          # grouped current-ticket repair; parent quality held
 lastCompleted:   ADMIN01A1
-blockedOn:       REPAIR01D independent affected review incomplete; original AC1–5 proof held after agent-service safety flag
-pauseRequested:  true
+blockedOn:       CI fail on #37 (check 45503592574): supplementary-character holder credential net::ERR_ABORTED (F-038); REPAIR01D reload recheck and original AC1–5 proof owed (F-037, B56)
+pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_design_spec_v0.9.1.md
 memoryRoot:      docs/build
-dispatchTarget:  headless          # fresh Codex worker per ticket; compaction prohibited
+dispatchTarget:  headless          # sized for fresh noncompacting runs; now dispatched as fresh Claude Code subagents
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-admin01a-r2
+chainTip:        stevenvitali/enargeia-v09-repair01d   # draft PR37 → main; literal main ancestry false only for operator merge nodes
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
-harness:         codex-desktop/model-not-exposed/coordinator     # exact coordinator model ID not exposed
-updatedAt:       2026-11-24T22:42:14Z
+harness:         claude-code/claude-opus-5-5/coordinator
+updatedAt:       2026-11-25T16:34:20Z
 ```
 
 ## OPEN FINDINGS
@@ -130,6 +130,10 @@ updatedAt:       2026-11-24T22:42:14Z
 
 - 2026-11-24T22:42:14Z · F-037 · distinct service interruption · The bounded account-ordering proof child /root/account_ordering_proof returned an agent-service error: "This content was flagged for possible cybersecurity risk." Unlike earlier model-authored refusals, this was a reported service error; no command-permission/automatic approval rejection is inferred. No new proof handback or backend tracked change was produced. Do not retry/rephrase or switch harness to evade the flag. OriginalAC1–5 proof remainsUNVERIFIED; existing intact tests and review receipts are not substitutes. · OPEN · harness: codex-desktop/model-not-exposed/coordinator
 
+- 2026-11-25T16:34:20Z · F-038 · pause-head hosted CI · CI on PR37 head 5f5ab3b5 (run 45503592574, job check) FAILS: 1 of 25 Chromium, tests/shell.spec.ts:132 › supplementary-character holder credential, at shell.spec.ts:789 withResponseBody "fetch": selected request 1 status 404 then net::ERR_ABORTED ("The observed response transfer did not finish successfully"). Python incl. PG and Node passed. The reload correction 0365e4f1 does not change the unicode journey's expire_registration step; the same test passed at 50b055d8 (run 44839567178). Cause unknown: candidate race between the ADR-063 completed-transfer oracle and the client's legitimate body cancellation on authority loss. Owner: REPAIR01D worker reproduces (repeat runs), classifies and repairs on PR37; never relax the oracle or claim green without exact-head CI. · OPEN · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-25T16:34:20Z · F-037 · coordinator change and disposition (B56) · Operator selected "Claude does it openly (Recommended)". The new coordinator assesses the original AC1–5 fail-before / single-guard-removal / intact-neighbor comparisons as ordinary local mutation testing of this repository's own synthetic fixtures, explicitly required by the original brief. The work is briefed in plain terms with the same scope as before; it is not reworded or hidden, and no safeguard is bypassed. Earlier Codex refusals and the 2026-11-24 service flag stay on record as history. If a Claude worker declines or a service flag occurs, stop and record verbatim; no rewording or retry. Original receipts remain UNVERIFIED until actually produced. · OPEN · harness: claude-code/claude-opus-5-5/coordinator
+
 ## GATE DECISIONS
 
 <!-- Append rows at the END, newest last. date = `date -u +%FT%TZ` at receipt; answer = the operator's
@@ -206,6 +210,9 @@ updatedAt:       2026-11-24T22:42:14Z
 | 2026-11-24T19:46:23Z | BUILD / Devin SWE-2 handoff | approved execution plan | B52 | "approved, proceed" (Codex user message approving docs/build/planning/v09/DEVIN_SWE2_HANDOFF_PLAN.md) | Recorder’s reading: execute the reviewed handoff preparation through current quality closure, CODEORG01 and required corrections, bounded 256k sizing/splits, verified model routing and exact final bootstrap. Preserve all proof obligations, one PR per actual ticket and operator-only merge. No immediate harness switch, paid route, source/held/prod authority or quality waiver. | decision |
 
 | 2026-11-24T22:42:14Z | BUILD / handoff preparation | operator pause | B53 | "actually, pause again when you reach a safe pause point. we will resume again tomorrow when credits reset so I can use the add-on-credits for other things" (Codex user message) | Recorder’s reading: stop new model work and preserve a durable safe checkpoint on the same draftPR37, with quality holds and unfinished handoff explicit. Set PAUSED/pauseRequested true. Resume only on the operator’s instruction; no automatic credit purchase, limit increase, new model work or quality waiver. B52’s approved plan remains the next authorized program on resume. | decision |
+| 2026-11-25T16:34:20Z | BUILD / REPAIR01D | resume / coordinator switch | B54 | "ok, proceed with plan to have this session take over as coordinator" (Claude Code user message, following the coordinator's recovery report of the Codex session) | Recorder's reading: lift the B53 pause; this Claude Code session becomes sole coordinator at the REPAIR01D boundary, superseding codex-desktop. projectStatus IN_PROGRESS, pauseRequested false. No merge, waiver, source/held/production authority or new PR. | decision |
+| 2026-11-25T16:34:20Z | BUILD | handoff objective | B55 | "Claude Code carries it (Recommended)" (Claude Code ask-user answer to: is the Devin handoff still the end goal?) | Recorder's reading: B52's Devin SWE-2 bootstrap, 256k split/routing and handoff-package deliverables are withdrawn. REPAIR01D quality closure and CODEORG01 plus its reviewed corrections stay next, then ADMIN01A2 and the unchanged chain, driven by this coordinator with fresh Claude Opus subagent workers and fresh-context independent reviewers. All other B52 operating controls (one PR per ticket, draft until checks and exact-head CI pass, operator-only merge, B50 disk floor, F-018/AM-04/ADMIN02 gates) remain. | decision |
+| 2026-11-25T16:34:20Z | REPAIR01D | original AC1–5 proof / F-037 | B56 | "Claude does it openly (Recommended)" (Claude Code ask-user answer; option text: brief an Opus worker in plain terms with the same scope Codex had, record the coordinator change and why it is ordinary defensive testing; if Claude declines or anything gets flagged, stop and record it with no rewording) | Recorder's reading: dispatch the original isolated synthetic AC1–5 fail-before/single-guard-removal/intact-neighbor proof to a fresh Claude Opus worker under the unchanged acceptance terms; stop and record on any refusal or flag. Not a waiver. | decision |
 
 ## RETURN PASS
 
@@ -611,3 +618,7 @@ updatedAt:       2026-11-24T22:42:14Z
 - 2026-11-24T20:03:45Z — repair — handoff capability: local Devin3000.12.57 catalog identifies swe-2-high with262000context; conservative256000ceiling retained, runtime limit and server identity independently unverified. Noninteractive auto mode rejected the three read-only commands for confirmation; authorized unattended mode then executed them and reused PR37. Devin native child schemas expose no model selector. An explicit Devin-to-fresh-Codex CLI probe succeeded with requested gpt-6.2-astra/high, embedded personal policy and project_doc_max_bytes65536 (default32768 truncated combined project guidance in the first probe). This proves launch/policy/exit plumbing only, not product review or a coordinator harness switch. PR guard24mocked tests pass; no test PR created. Detailed temporary controls remain local, final handoff will carry concise verified instructions. · harness: codex-desktop/model-not-exposed/coordinator
 
 - 2026-11-24T22:42:14Z — pause: B53 stops the approved handoff preparation at a durable held-ticket checkpoint. Substantive reload correction0365e4f1 is committed; independent affected review did not complete (Codex usage limit). Existing-subscription Claude Opus5.5 frontend-only replacement review exited1 immediately with is_error=true/monthly-spend-limit; no review was performed and no limits were changed. Account proof child separately returned the service safety flag recorded underF037; no alternate-model retry of that task. Preserve author’s local104Node/25Chromium/lint and before/removal/intact receipts as authored evidence, not independent acceptance. Four unfinished reviewer probes were copied and hash-verified in ~/.codex/build-controls/enargeia-devin-handoff-20261124/pause-preservation before its owned worktree removal; original engine import checked. Root checkpoints only this existing draft, no successor/CODEORG01/split/harness switch/merge. On resume: verify Git/CI and resource readiness, finish independent frontend recheck; address the exact original proof constraint without fabricated green, then follow approved plan. Local control holds concise model-routing draft, proof inventory and successful limited Devin/Codex bridge records; final Devin bootstrap is NOT ready. · harness: codex-desktop/model-not-exposed/coordinator
+
+- 2026-11-25T16:34:20Z — REPAIR01D harness-switch — codex-desktop/model-not-exposed/coordinator → claude-code/claude-opus-5-5/coordinator (Claude Code 2.1.311; subagent dispatch tier: fresh Claude Opus 5.5 subagents for authors and independent reviewers) · reason: operator moved the drive to Claude Code after Codex credit limits (B53) and withdrew the Devin handoff (B55). Operator: "ok, proceed with plan to have this session take over as coordinator" (Claude Code chat). Orient: Codex session 01a1ef52 (11-18 → 11-24) recovered read-only from ~/.codex/sessions; ledger, handoff plan and Codex intermediate records under ~/.codex/build-controls/enargeia-devin-handoff-20261124 read. Installed agent-skills is now a135161a (descendant of pinned e981ec57; the one later commit changes only build-memory layout.md and check-build-memory.sh validator parsing). Recorded; skills are still used unmodified. Subagents cannot compact: each role must fit one window, stopping and handing back before overflow.
+
+- 2026-11-25T16:34:20Z — repair — resume reconciliation (B54): PR37 OPEN draft → main at 5f5ab3b5d65de4413b79d59eb5ed3914310824b6 (local = origin); CI FAIL run 45503592574 (F-038). origin/main f12d6708f3a9ebfd2687c170a65b692803aff02d unchanged since the pause; its tree equals PR36 head e4f5f001, an ancestor of HEAD. Literal ancestry is false only for the operator merge nodes, as accepted before. No merges or open off-chain PRs since B53. Docker responds; 49,446,268,928 bytes available (> B50 floor). Tracked tree clean; untracked material untouched. Next: one fresh REPAIR01D worker for F-038 and the B56 AC1–5 proof package, then fresh independent affected review, then exact-head CI. Same ticket, branch and draft PR37; no new PR. · harness: claude-code/claude-opus-5-5/coordinator
