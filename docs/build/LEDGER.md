@@ -21,7 +21,7 @@
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
 nextTicket:      REPAIR01D          # grouped current-ticket repair; parent quality held
 lastCompleted:   ADMIN01A1
-blockedOn:       CI pending on #37 at the combined REPAIR01D head (F-038 repair, F-039 client fix, AC1–5 proof); close recorded only after exact-head pass
+blockedOn:       CI fail on #37 (check): fail (run 45696250309) — same browser account lifecycle at checkRegistrationPresentation (shell.spec.ts:801) request 1 net::ERR_ABORTED (F-038 family); sweep repair in progress
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-25T20:32:16Z
+updatedAt:       2026-11-25T20:42:20Z
 ```
 
 ## OPEN FINDINGS
@@ -634,4 +634,6 @@ updatedAt:       2026-11-25T20:32:16Z
 - 2026-11-25T20:32:16Z — repair — review: frontend. A fresh independent review of 0365e4f1..6da5d3c1 found no major issues. Selection mutations M1/M2 fail, there is no hidden-override leak, and the forced race is real. Minors: the deferral was missing from DEFERRALS, the forced race had no control, and waits were unbounded. A fresh recheck of 6da5d3c1..f4fbacbb, covering the client.ts fix, found no major issues: a stale 401 cannot close a newer session, close runs once, and the mutations reproduce. Minors applied in be0e7997: a reset-before-handling neighbour, the ADR-065 CSRF-before-authentication wording, and the residual window → D-REPAIR01D-F039. Small final round verified by the author's tests and mutation. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-25T20:32:16Z — repair — review: AC1–5 proof. A fresh independent review of 603cb40a found five untested checks and minor issues; it accepted the package with qualifications. A bounded continuation (66bc6dc8, 92952239) closed them. A fresh recheck of 603cb40a..92952239 reproduced all 25 new entries and found one near-major gap: the `_wire_challenge` replay UTC clock. Closed in 452199b4/d7e0605c; the coordinator verified the single removal itself (copy imported, 8 × DID NOT RAISE; intact 15/15). Combined into the ticket branch at ae3359ce; only docs/adr/README.md conflicted, regenerated. Push follows with the run ledger, PR body and D-REPAIR01D-F039. D-REPAIR01D-1 flips and the done entry is written only after exact-head CI passes. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-25T20:42:20Z — repair — CI read on combined head f2b9379a: run 45696250309 FAIL. Python 2,556 passed (PostgreSQL ran) and Node passed; Chromium 26/27. The failure is `same browser account lifecycle` at registration-presentation.ts:21, called from shell.spec.ts:801 (`hide_capabilities` step): the selected 200 was aborted. This is the same cadence-read selection race as F-038, at a caller the first author had judged unexposed. Rather than patching one caller per CI run, a fresh worker classifies every response/request-selecting caller in frontend/tests, reproduces each exposed site with the forced trigger, and fixes them in one commit (ADR-067). No readiness, close or stacking. · harness: claude-code/claude-opus-5-5/coordinator
 
