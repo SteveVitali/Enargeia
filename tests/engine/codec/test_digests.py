@@ -346,11 +346,13 @@ def test_logical_artifact_removes_only_its_own_digest(d201_fixtures: Any) -> Non
     assert subject_error(profiles.logical_artifact_subject, ["artifact"]) == "not_an_object"
 
 
-_GOOD_VECTOR = [{"scope_id": "A", "sequence": 2}, {"scope_id": "B", "sequence": 0}]
+def _good_vector() -> list[dict[str, Any]]:
+    """A fresh valid knowledge vector (no test shares a mutable one)."""
+    return [{"scope_id": "A", "sequence": 2}, {"scope_id": "B", "sequence": 0}]
 
 
 def test_knowledge_vector_is_verified_never_repaired() -> None:
-    good = _GOOD_VECTOR
+    good = _good_vector()
     assert digest("knowledge-vector/1", profiles.knowledge_vector_subject(good)).hex
     assert owner_digest("knowledge-vector/1", good) == digest("knowledge-vector/1", good)
     assert profiles.knowledge_vector_subject([{"scope_id": "A", "sequence": cjson.parse(b"2.0")}])
@@ -366,9 +368,9 @@ def test_knowledge_vector_is_verified_never_repaired() -> None:
 @pytest.mark.parametrize(
     ("vector", "code"),
     [
-        pytest.param([_GOOD_VECTOR[1], _GOOD_VECTOR[0]], "unsorted_vector", id="unsorted"),
+        pytest.param([_good_vector()[1], _good_vector()[0]], "unsorted_vector", id="unsorted"),
         pytest.param(
-            [_GOOD_VECTOR[0], dict(_GOOD_VECTOR[0], sequence=3)],
+            [_good_vector()[0], dict(_good_vector()[0], sequence=3)],
             "duplicate_scope",
             id="duplicate-scope",
         ),
@@ -398,6 +400,7 @@ def test_knowledge_vector_is_verified_never_repaired() -> None:
     ],
 )
 def test_an_invalid_knowledge_vector_is_refused_not_repaired(vector: Any, code: str) -> None:
+    """An invalid vector is refused with its code; the subject never repairs it."""
     assert subject_error(profiles.knowledge_vector_subject, vector) == code, vector
 
 

@@ -107,6 +107,7 @@ def test_the_hashing_entries_are_the_entries_with_a_reviewed_hash_site() -> None
         for relative, sites in DUMPS_DIGEST_SITES.items()
         if any(kind == "hashlib" for kind, _ in sites)
     )
+    assert _HASHING_ENTRIES  # the selection is not vacuous
     assert reviewed == _HASHING_ENTRIES
     assert set(DUMPS_DIGEST_ALLOWLIST) - set(_HASHING_ENTRIES)  # a non-hashing entry exists
 

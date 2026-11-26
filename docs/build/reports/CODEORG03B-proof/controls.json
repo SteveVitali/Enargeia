@@ -127,7 +127,7 @@
    "seeded": "fail",
    "expected": "fail",
    "ok": true,
-   "seeded_tail": "1 failed in 0.03s"
+   "seeded_tail": "1 failed in 0.06s"
   },
   {
    "control": "fold: integer *",
@@ -212,7 +212,7 @@
    "seeded": "fail",
    "expected": "fail",
    "ok": true,
-   "seeded_tail": "1 failed in 0.03s"
+   "seeded_tail": "1 failed in 0.04s"
   },
   {
    "control": "parse: json.decoder attribute",
@@ -274,7 +274,7 @@
    "seeded": "fail",
    "expected": "fail",
    "ok": true,
-   "seeded_tail": "1 failed in 0.03s"
+   "seeded_tail": "1 failed in 0.04s"
   },
   {
    "control": "parse: a reference, not only a call",
@@ -289,6 +289,30 @@
    "seeded_tail": "1 failed in 0.03s"
   },
   {
+   "control": "fold: cache per node (linear time)",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_the_folder_stays_linear_and_bounded"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "timed out after 120 s"
+  },
+  {
+   "control": "fold: a run-time list in map(chr, ...) is unknown",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_codec_consumers_and_unrelated_hashing_are_allowed"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.06s"
+  },
+  {
    "control": "tautology replaced: a selection that drifts from the reviewed table",
    "file": "tests/engine/codec/test_digest_allowlist.py",
    "tests": [
@@ -298,7 +322,7 @@
    "seeded": "fail",
    "expected": "fail",
    "ok": true,
-   "seeded_tail": "1 failed in 0.06s"
+   "seeded_tail": "1 failed in 0.07s"
   },
   {
    "control": "second reviewed site: the insertion is what fails the guard",
@@ -310,7 +334,7 @@
    "seeded": "fail",
    "expected": "fail",
    "ok": true,
-   "seeded_tail": "1 failed in 0.07s"
+   "seeded_tail": "1 failed in 0.09s"
   },
   {
    "control": "RecursionError AST check: a handler in the codec",
@@ -346,7 +370,7 @@
    "seeded": "fail",
    "expected": "fail",
    "ok": true,
-   "seeded_tail": "1 failed in 0.04s"
+   "seeded_tail": "1 failed in 0.06s"
   },
   {
    "control": "file-access AST check: a string is not a call",
@@ -358,7 +382,7 @@
    "seeded": "pass",
    "expected": "pass",
    "ok": true,
-   "seeded_tail": "1 passed in 0.03s"
+   "seeded_tail": "1 passed in 0.04s"
   }
  ],
  "all_ok": true

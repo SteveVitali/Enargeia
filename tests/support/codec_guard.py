@@ -120,7 +120,9 @@ DOMAIN = "enargeia/"
 _UNKNOWN = "\x00"  # a part of a string the folder cannot evaluate
 _MAX_CANDIDATES = 64
 _MAX_FOLDED_INT = 2**63  # integer folds stay small: chr/str/index/repeat counts, never big math
-_MAX_FOLDED_TEXT = 4096  # a repeated string longer than this is not folded
+_MAX_FOLDED_TEXT = 4096  # a repeated or method-produced string longer than this is not folded
+_MAX_JOINED_TEXT = 1 << 20  # a concatenation longer than this folds to ``_UNKNOWN`` (memory bound)
+_PLAIN_CODECS = frozenset({"ascii", "utf-8", "utf8", "latin-1", "latin1"})  # exact on ASCII text
 # Pure ``str`` methods the folder applies to fully folded text (ADR-077). ``encode``/``decode``
 # fold only ASCII text, where the latin-1 reading of bytes values is exact.
 _TEXT_METHODS = frozenset(
@@ -164,6 +166,9 @@ class StringFolder:
 
     def __init__(self, tree: ast.Module) -> None:
         self._bindings: dict[str, list[ast.expr]] = {}
+        self._fold_cache: dict[tuple[int, frozenset[str]], list[str] | None] = {}
+        self._integer_cache: dict[tuple[int, frozenset[str]], list[int]] = {}
+        self._tree = tree  # keeps every cached node alive, so ``id`` keys stay unique
         for node in ast.walk(tree):
             if isinstance(node, ast.Assign):
                 for target in node.targets:
@@ -183,7 +188,16 @@ class StringFolder:
                 self._bind(name, item)
 
     def fold(self, node: ast.expr, seen: frozenset[str] = frozenset()) -> list[str] | None:
-        """Candidate values of ``node``, or None when it is not a string expression."""
+        """Candidate values of ``node``, or None when it is not a string expression. Results are
+        cached per node and set of names being resolved, so a chain of names bound to each other
+        folds in linear time (ADR-077)."""
+        key = (id(node), seen)
+        if key not in self._fold_cache:
+            self._fold_cache[key] = self._fold(node, seen)
+        cached = self._fold_cache[key]
+        return None if cached is None else list(cached)
+
+    def _fold(self, node: ast.expr, seen: frozenset[str]) -> list[str] | None:
         if isinstance(node, ast.Constant):
             if isinstance(node.value, str):
                 return [node.value]
@@ -229,7 +243,7 @@ class StringFolder:
         ):
             numbers = self._integers(node.args[0], seen)
             if not numbers:
-                if node.func.id == "str":
+                if node.func.id == "str" and not self._is_bytes(node.args[0], seen):
                     return self.fold(node.args[0], seen)
                 return None
             if node.func.id == "str":
@@ -254,18 +268,22 @@ class StringFolder:
             names = self.fold(node.func.args[1], seen) or []
             if owner is None or len(set(names)) != 1:
                 return None
-            return self._fold_method(owner, names[0], node.args, seen)
+            return self._fold_method(owner, names[0], node.args, node.keywords, seen)
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
             owner = self.fold(node.func.value, seen)
             if owner is not None and node.func.attr == "format":
                 return self._fold_format(owner, node.args, node.keywords, seen)
             if owner is not None and node.func.attr in _TEXT_METHODS | {"__add__"}:
-                return self._fold_method(owner, node.func.attr, node.args, seen)
+                return self._fold_method(owner, node.func.attr, node.args, node.keywords, seen)
             if owner is not None and node.func.attr == "join" and node.args:
                 sequences = self._sequences(node.args[0], seen)
                 mapped = self._mapped_integers(node.args[0], seen)
                 if mapped is not None:
-                    return self._fold_join_of_texts(owner, mapped)
+                    if not mapped:
+                        return [_UNKNOWN]
+                    return [
+                        text for items in mapped for text in self._fold_join_of_texts(owner, items)
+                    ][:_MAX_CANDIDATES]
                 if not sequences:
                     return [_UNKNOWN]
                 results: list[str] = []
@@ -282,7 +300,14 @@ class StringFolder:
     def _integers(self, node: ast.expr, seen: frozenset[str]) -> list[int]:
         """The integer values of an integer constant expression: a literal, a name bound to one,
         ``+ - * // %`` and unary ``-``/``+`` over them, ``ord`` of a one-character string and
-        ``int`` of decimal text (else empty). Values beyond ``_MAX_FOLDED_INT`` are dropped."""
+        ``int`` of decimal text (else empty). Values beyond ``_MAX_FOLDED_INT`` are dropped.
+        Cached like ``fold``."""
+        key = (id(node), seen)
+        if key not in self._integer_cache:
+            self._integer_cache[key] = self._integers_uncached(node, seen)
+        return list(self._integer_cache[key])
+
+    def _integers_uncached(self, node: ast.expr, seen: frozenset[str]) -> list[int]:
         found: list[int] = []
         if isinstance(node, ast.Constant):
             value = node.value
@@ -369,10 +394,17 @@ class StringFolder:
         return results[:_MAX_CANDIDATES] or [_UNKNOWN]
 
     def _fold_method(
-        self, owners: list[str], method: str, args: list[ast.expr], seen: frozenset[str]
+        self,
+        owners: list[str],
+        method: str,
+        args: list[ast.expr],
+        keywords: list[ast.keyword],
+        seen: frozenset[str],
     ) -> list[str]:
-        """A pure ``str`` method (or ``__add__``) applied to fully folded text and arguments."""
-        if method not in _TEXT_METHODS | {"__add__"}:
+        """A pure ``str`` method (or ``__add__``) applied to fully folded text and positional
+        arguments; ``encode``/``decode`` only with no argument or a plain codec (``_PLAIN_CODECS``)
+        on ASCII text. A result longer than ``_MAX_FOLDED_TEXT`` is dropped."""
+        if method not in _TEXT_METHODS | {"__add__"} or keywords:
             return [_UNKNOWN]
         folded = [self.fold(arg, seen) for arg in args]
         if any(values is None for values in folded):
@@ -383,7 +415,10 @@ class StringFolder:
                 if _UNKNOWN in owner or any(_UNKNOWN in value for value in combination):
                     continue
                 if method in {"encode", "decode"}:
-                    if owner.isascii():
+                    plain = not combination or (
+                        len(combination) == 1 and combination[0].lower() in _PLAIN_CODECS
+                    )
+                    if plain and owner.isascii():
                         results.append(owner)
                     continue
                 if method == "__add__":
@@ -395,7 +430,22 @@ class StringFolder:
                     continue
                 if isinstance(result, str):
                     results.append(result)
+        results = [text for text in results if len(text) <= _MAX_FOLDED_TEXT]
         return results[:_MAX_CANDIDATES] or [_UNKNOWN]
+
+    def _is_bytes(self, node: ast.expr, seen: frozenset[str]) -> bool:
+        """``node`` may evaluate to bytes: a bytes literal, ``bytes(...)``/``bytearray(...)``, an
+        ``.encode(...)`` call, or a name bound to one (``str`` of bytes is its ``b'...'`` repr)."""
+        if isinstance(node, ast.Constant):
+            return isinstance(node.value, bytes)
+        if isinstance(node, ast.Call):
+            func = node.func
+            return (isinstance(func, ast.Name) and func.id in {"bytes", "bytearray"}) or (
+                isinstance(func, ast.Attribute) and func.attr == "encode"
+            )
+        if isinstance(node, ast.Name) and node.id not in seen:
+            return any(self._is_bytes(b, seen | {node.id}) for b in self._bindings.get(node.id, []))
+        return False
 
     def _fold_byte_list(self, node: ast.expr, seen: frozenset[str]) -> list[str] | None:
         """``bytes([...])`` of integer constants in 0..255, as the latin-1 text bytes fold to."""
@@ -409,8 +459,12 @@ class StringFolder:
             results += combined
         return results[:_MAX_CANDIDATES] or None
 
-    def _mapped_integers(self, node: ast.expr, seen: frozenset[str]) -> list[list[str]] | None:
-        """The text items of ``map(chr, <integer list>)`` or ``map(str, ...)`` (else None)."""
+    def _mapped_integers(
+        self, node: ast.expr, seen: frozenset[str]
+    ) -> list[list[list[str]]] | None:
+        """For ``map(chr, <integer list>)`` or ``map(str, ...)``, the text items of each list the
+        argument can be (one alternative per binding; empty when none is a list literal); None
+        for any other expression."""
         if not (
             isinstance(node, ast.Call)
             and isinstance(node.func, ast.Name)
@@ -421,12 +475,14 @@ class StringFolder:
         ):
             return None
         convert = chr if node.args[0].id == "chr" else str
-        items: list[list[str]] = []
+        alternatives: list[list[list[str]]] = []
         for elements in self._sequences(node.args[1], seen):
+            items: list[list[str]] = []
             for item in elements:
                 numbers = [n for n in self._integers(item, seen) if 0 <= n <= 0x10FFFF]
                 items.append([convert(n) for n in numbers] or [_UNKNOWN])
-        return items
+            alternatives.append(items)
+        return alternatives
 
     def _fold_join_of_texts(self, owners: list[str], items: list[list[str]]) -> list[str]:
         results: list[str] = []
@@ -552,7 +608,9 @@ class StringFolder:
 
     @staticmethod
     def _product(left: list[str], right: list[str]) -> list[str]:
-        return [a + b for a in left for b in right][:_MAX_CANDIDATES]
+        return [
+            a + b if len(a) + len(b) <= _MAX_JOINED_TEXT else _UNKNOWN for a in left for b in right
+        ][:_MAX_CANDIDATES]
 
 
 def imports_codec(tree: ast.Module) -> bool:
@@ -918,7 +976,7 @@ _CODEC_PARSERS = frozenset({"parse"})
 _JSON_PARSE_MODULES = frozenset({"json", "json.decoder"})
 
 
-def _parses_json(tree: ast.Module) -> bool:
+def _parses_json(tree: ast.Module, scan: DigestScan | None = None) -> bool:
     """The module refers to a JSON parser: stdlib ``json.loads``/``json.load``/
     ``json.JSONDecoder`` (also from ``json.decoder``) or the codec's ``parse``. A reference is
     any use, called or not (``read = json.loads``, ``map(json.loads, …)``,
@@ -927,7 +985,7 @@ def _parses_json(tree: ast.Module) -> bool:
     through ``importlib.import_module``/``__import__``/``sys.modules`` (resolved as
     ``DigestScan`` resolves the hash and json modules) or through the codec's dotted path
     (``import engine.codec`` then ``engine.codec.parse``) (ADR-076 §3, ADR-077)."""
-    scan = DigestScan(tree)
+    scan = scan or DigestScan(tree)
     owner = CODEC_OWNER
     parent, _, leaf = owner.rpartition(".")
 
@@ -1057,6 +1115,7 @@ def sole_owner_violations(text: str) -> list[str]:
     hits: list[str] = []
     if values & POINTER_ESCAPES:
         hits.append("RFC 6901 token escapes ~0/~1: a second JSON pointer")
-    if DigestScan(tree).hashlib_imported and _parses_json(tree):
+    scan = DigestScan(tree)
+    if scan.hashlib_imported and _parses_json(tree, scan):
         hits.append("a hash module with a JSON parse: a second pinned-document loader")
     return hits

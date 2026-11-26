@@ -1,6 +1,6 @@
 {
  "before": 2707,
- "after": 2828,
+ "after": 2829,
  "lost": [],
  "unused_rules": [],
  "renamed": {
@@ -966,6 +966,7 @@
   "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader through getattr]",
   "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader through import_module]",
   "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader through sys.modules]",
+  "tests/architecture/test_codec_sole_owner.py::test_the_folder_stays_linear_and_bounded",
   "tests/architecture/test_library_entry_points.py::test_the_file_access_check_sees_calls_and_references",
   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[codec name decoded from a byte list]",
   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[codec name reversed by a slice]",

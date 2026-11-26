@@ -216,9 +216,23 @@ def test_codec_consumers_and_unrelated_hashing_are_allowed() -> None:
         'E = chr(0x7D) + chr(int("49")) + " ~ 1 ".strip()',
         'import importlib\nimportlib.import_module("json").loads(text)',  # a parse, no hash
         "import hashlib, json\nread = json.dumps\nread(x)\nhashlib.sha256(b'')",  # no parse
+        "def f(xs):\n    return '~' + ''.join(map(chr, xs)) + '1'",  # a run-time list is unknown
+        "codes = [126]\ncodes = [49]\nE = ''.join(map(chr, codes))",  # each binding on its own
+        "E = 'x~ 1'.replace(' ', '', 0)",  # folded exactly: still '~ 1'
     ]
     for source in consumers:
         assert sole_owner_violations(source) == [], source
+
+
+def test_the_folder_stays_linear_and_bounded() -> None:
+    """A chain of names that each double the previous one folds in linear time (results are
+    cached per node), and text grown by method calls is capped instead of being built (ADR-077):
+    both scans finish and report nothing."""
+    chain = "a0 = 'x'\n" + "".join(f"a{i} = a{i - 1} + a{i - 1}\n" for i in range(1, 60))
+    grown = 'E = ("a" * 4096).replace("", "b" * 4096).replace("", "c" * 4096)'
+    for source in (chain, grown):
+        assert sole_owner_violations(source) == []
+        assert codec_violations(source) == []
 
 
 def test_no_other_engine_module_resolves_pointers_or_loads_pinned_documents() -> None:

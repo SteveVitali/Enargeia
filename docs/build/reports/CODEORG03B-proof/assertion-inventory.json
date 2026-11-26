@@ -1,6 +1,6 @@
 {
  "old_conditions": 426,
- "new_conditions": 420,
+ "new_conditions": 423,
  "four_round_files": 143,
  "verbatim": 398,
  "manual": 28,
@@ -351,12 +351,12 @@
     "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error:153",
     "tests/engine/codec/test_digests_at_storage_boundary_pg.py::test_jsonb_is_not_the_preimage:45",
     "tests/engine/codec/test_canonical_json.py::rejection:20",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:94",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:101",
-    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:128",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:199",
-    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:219",
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:235"
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:95",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:103",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:131",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:203",
+    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:223",
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:239"
    ],
    "match": "verbatim"
   },
@@ -389,12 +389,12 @@
     "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error:153",
     "tests/engine/codec/test_digests_at_storage_boundary_pg.py::test_jsonb_is_not_the_preimage:45",
     "tests/engine/codec/test_canonical_json.py::rejection:20",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:94",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:101",
-    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:128",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:199",
-    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:219",
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:235"
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:95",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:103",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:131",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:203",
+    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:223",
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:239"
    ],
    "match": "verbatim"
   },
@@ -434,7 +434,7 @@
    "condition": "cjson.canonicalize(once) == once",
    "new": [
     "tests/engine/codec/test_canonical_json_bounds.py::test_canonicalize_is_idempotent_wherever_it_succeeds_at_the_token_bound:85",
-    "tests/engine/codec/test_canonical_json.py::test_canonicalize_is_idempotent:156"
+    "tests/engine/codec/test_canonical_json.py::test_canonicalize_is_idempotent:159"
    ],
    "match": "verbatim"
   },
@@ -486,7 +486,7 @@
     "tests/engine/codec/test_canonical_json_bounds.py::test_parsed_extreme_exponents_are_unaffected:212",
     "tests/engine/codec/test_canonical_json_bounds.py::test_parse_still_refuses_only_at_encode_for_a_long_canonical_token:222",
     "tests/engine/codec/test_canonical_json.py::test_numeric_token_bound_counts_the_whole_token:65",
-    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:113"
+    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:115"
    ],
    "match": "verbatim"
   },
@@ -552,12 +552,12 @@
     "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error:153",
     "tests/engine/codec/test_digests_at_storage_boundary_pg.py::test_jsonb_is_not_the_preimage:45",
     "tests/engine/codec/test_canonical_json.py::rejection:20",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:94",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:101",
-    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:128",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:199",
-    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:219",
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:235"
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:95",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:103",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:131",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:203",
+    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:223",
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:239"
    ],
    "match": "verbatim"
   },
@@ -568,7 +568,7 @@
    "new": [
     "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth:315",
     "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth:318",
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:237"
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:241"
    ],
    "match": "verbatim"
   },
@@ -589,12 +589,12 @@
     "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error:153",
     "tests/engine/codec/test_digests_at_storage_boundary_pg.py::test_jsonb_is_not_the_preimage:45",
     "tests/engine/codec/test_canonical_json.py::rejection:20",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:94",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:101",
-    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:128",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:199",
-    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:219",
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:235"
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:95",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:103",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:131",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:203",
+    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:223",
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:239"
    ],
    "match": "verbatim"
   },
@@ -605,7 +605,7 @@
    "new": [
     "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth:315",
     "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth:318",
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:237"
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:241"
    ],
    "match": "verbatim"
   },
@@ -655,7 +655,7 @@
     "tests/engine/codec/test_canonical_json_bounds.py::test_the_codec_maps_no_recursion_error"
    ],
    "match": "manual",
-   "why": "source-text grep replaced by an AST check (FOUNDATION-TESTS-21): no Name/Attribute `RecursionError` and no non-docstring string containing it; comments no longer count"
+   "why": "source-text grep replaced by an AST check (FOUNDATION-TESTS-21): no Name/Attribute `RecursionError` and no non-docstring string containing it. The refused set is smaller: a comment or docstring that mentions it now passes (intended; it maps nothing)"
   },
   {
    "old": "tests/engine/codec/test_e1_repairs.py::test_the_bound_covers_every_committed_document_a_landed_consumer_parses:349",
@@ -718,8 +718,8 @@
    "condition": "codec_violations(text, relative) == []",
    "new": [
     "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module:48",
-    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard:148",
-    "tests/engine/codec/test_digest_allowlist.py::test_a_new_sorted_dumps_site_in_the_non_hashing_entry_fails_the_guard:175",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard:149",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_sorted_dumps_site_in_the_non_hashing_entry_fails_the_guard:176",
     "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module:70"
    ],
    "match": "verbatim"
@@ -863,12 +863,12 @@
     "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error:153",
     "tests/engine/codec/test_digests_at_storage_boundary_pg.py::test_jsonb_is_not_the_preimage:45",
     "tests/engine/codec/test_canonical_json.py::rejection:20",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:94",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:101",
-    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:128",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:199",
-    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:219",
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:235"
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:95",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:103",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:131",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:203",
+    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:223",
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:239"
    ],
    "match": "verbatim"
   },
@@ -901,12 +901,12 @@
     "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error:153",
     "tests/engine/codec/test_digests_at_storage_boundary_pg.py::test_jsonb_is_not_the_preimage:45",
     "tests/engine/codec/test_canonical_json.py::rejection:20",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:94",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:101",
-    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:128",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:199",
-    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:219",
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:235"
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:95",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:103",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:131",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:203",
+    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:223",
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:239"
    ],
    "match": "verbatim"
   },
@@ -952,7 +952,7 @@
     "tests/engine/codec/test_canonical_json_bounds.py::test_parsed_extreme_exponents_are_unaffected:212",
     "tests/engine/codec/test_canonical_json_bounds.py::test_parse_still_refuses_only_at_encode_for_a_long_canonical_token:222",
     "tests/engine/codec/test_canonical_json.py::test_numeric_token_bound_counts_the_whole_token:65",
-    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:113"
+    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:115"
    ],
    "match": "verbatim"
   },
@@ -968,7 +968,7 @@
     "tests/engine/codec/test_canonical_json_bounds.py::test_parsed_extreme_exponents_are_unaffected:212",
     "tests/engine/codec/test_canonical_json_bounds.py::test_parse_still_refuses_only_at_encode_for_a_long_canonical_token:222",
     "tests/engine/codec/test_canonical_json.py::test_numeric_token_bound_counts_the_whole_token:65",
-    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:113"
+    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:115"
    ],
    "match": "verbatim"
   },
@@ -984,7 +984,7 @@
     "tests/engine/codec/test_canonical_json_bounds.py::test_parsed_extreme_exponents_are_unaffected:212",
     "tests/engine/codec/test_canonical_json_bounds.py::test_parse_still_refuses_only_at_encode_for_a_long_canonical_token:222",
     "tests/engine/codec/test_canonical_json.py::test_numeric_token_bound_counts_the_whole_token:65",
-    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:113"
+    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:115"
    ],
    "match": "verbatim"
   },
@@ -1037,7 +1037,7 @@
     "tests/engine/codec/test_canonical_json_bounds.py::test_parsed_extreme_exponents_are_unaffected:212",
     "tests/engine/codec/test_canonical_json_bounds.py::test_parse_still_refuses_only_at_encode_for_a_long_canonical_token:222",
     "tests/engine/codec/test_canonical_json.py::test_numeric_token_bound_counts_the_whole_token:65",
-    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:113"
+    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:115"
    ],
    "match": "verbatim"
   },
@@ -1072,7 +1072,7 @@
     "tests/engine/codec/test_canonical_json_bounds.py::test_parsed_extreme_exponents_are_unaffected:212",
     "tests/engine/codec/test_canonical_json_bounds.py::test_parse_still_refuses_only_at_encode_for_a_long_canonical_token:222",
     "tests/engine/codec/test_canonical_json.py::test_numeric_token_bound_counts_the_whole_token:65",
-    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:113"
+    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:115"
    ],
    "match": "verbatim"
   },
@@ -1091,7 +1091,7 @@
    "condition": "cjson.encode(10 ** 5000) == b'1e5000'",
    "new": [
     "tests/engine/codec/test_canonical_json_bounds.py::test_from_int_and_from_decimal_exponents_are_unaffected:229",
-    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:110"
+    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:112"
    ],
    "match": "verbatim"
   },
@@ -1246,8 +1246,8 @@
    "condition": "codec_violations(text, relative) == []",
    "new": [
     "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module:48",
-    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard:148",
-    "tests/engine/codec/test_digest_allowlist.py::test_a_new_sorted_dumps_site_in_the_non_hashing_entry_fails_the_guard:175",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard:149",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_sorted_dumps_site_in_the_non_hashing_entry_fails_the_guard:176",
     "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module:70"
    ],
    "match": "verbatim"
@@ -1257,7 +1257,7 @@
    "kind": "assert",
    "condition": "codec_violations(text + _ADDED_SITES[added], relative)",
    "new": [
-    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard:149"
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard:150"
    ],
    "match": "verbatim"
   },
@@ -1316,12 +1316,12 @@
     "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error:153",
     "tests/engine/codec/test_digests_at_storage_boundary_pg.py::test_jsonb_is_not_the_preimage:45",
     "tests/engine/codec/test_canonical_json.py::rejection:20",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:94",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:101",
-    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:128",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:199",
-    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:219",
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:235"
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:95",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:103",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:131",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:203",
+    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:223",
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:239"
    ],
    "match": "verbatim"
   },
@@ -1371,12 +1371,12 @@
     "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error:153",
     "tests/engine/codec/test_digests_at_storage_boundary_pg.py::test_jsonb_is_not_the_preimage:45",
     "tests/engine/codec/test_canonical_json.py::rejection:20",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:94",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:101",
-    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:128",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:199",
-    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:219",
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:235"
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:95",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:103",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:131",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:203",
+    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:223",
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:239"
    ],
    "match": "verbatim"
   },
@@ -1415,12 +1415,12 @@
     "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error:153",
     "tests/engine/codec/test_digests_at_storage_boundary_pg.py::test_jsonb_is_not_the_preimage:45",
     "tests/engine/codec/test_canonical_json.py::rejection:20",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:94",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:101",
-    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:128",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:199",
-    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:219",
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:235"
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:95",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:103",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:131",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:203",
+    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:223",
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:239"
    ],
    "match": "verbatim"
   },
@@ -1496,12 +1496,12 @@
     "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error:153",
     "tests/engine/codec/test_digests_at_storage_boundary_pg.py::test_jsonb_is_not_the_preimage:45",
     "tests/engine/codec/test_canonical_json.py::rejection:20",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:94",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:101",
-    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:128",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:199",
-    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:219",
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:235"
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:95",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:103",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:131",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:203",
+    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:223",
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:239"
    ],
    "match": "verbatim"
   },
@@ -1588,8 +1588,8 @@
    "condition": "codec_violations(text, relative) == []",
    "new": [
     "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module:48",
-    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard:148",
-    "tests/engine/codec/test_digest_allowlist.py::test_a_new_sorted_dumps_site_in_the_non_hashing_entry_fails_the_guard:175",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard:149",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_sorted_dumps_site_in_the_non_hashing_entry_fails_the_guard:176",
     "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module:70"
    ],
    "match": "verbatim"
@@ -1599,7 +1599,7 @@
    "kind": "assert",
    "condition": "codec_violations(text + added, relative)",
    "new": [
-    "tests/engine/codec/test_digest_allowlist.py::test_a_new_sorted_dumps_site_in_the_non_hashing_entry_fails_the_guard:176"
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_sorted_dumps_site_in_the_non_hashing_entry_fails_the_guard:177"
    ],
    "match": "verbatim"
   },
@@ -1608,7 +1608,7 @@
    "kind": "assert",
    "condition": "codec_violations(text + hashing, relative)",
    "new": [
-    "tests/engine/codec/test_digest_allowlist.py::test_a_new_sorted_dumps_site_in_the_non_hashing_entry_fails_the_guard:178"
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_sorted_dumps_site_in_the_non_hashing_entry_fails_the_guard:179"
    ],
    "match": "verbatim"
   },
@@ -1753,12 +1753,12 @@
     "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error:153",
     "tests/engine/codec/test_digests_at_storage_boundary_pg.py::test_jsonb_is_not_the_preimage:45",
     "tests/engine/codec/test_canonical_json.py::rejection:20",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:94",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:101",
-    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:128",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:199",
-    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:219",
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:235"
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:95",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:103",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:131",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:203",
+    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:223",
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:239"
    ],
    "match": "verbatim"
   },
@@ -1815,12 +1815,12 @@
     "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error:153",
     "tests/engine/codec/test_digests_at_storage_boundary_pg.py::test_jsonb_is_not_the_preimage:45",
     "tests/engine/codec/test_canonical_json.py::rejection:20",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:94",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:101",
-    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:128",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:199",
-    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:219",
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:235"
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:95",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:103",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:131",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:203",
+    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:223",
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:239"
    ],
    "match": "verbatim"
   },
@@ -1890,7 +1890,7 @@
     "tests/engine/codec/test_canonical_json_bounds.py::test_parsed_extreme_exponents_are_unaffected:212",
     "tests/engine/codec/test_canonical_json_bounds.py::test_parse_still_refuses_only_at_encode_for_a_long_canonical_token:222",
     "tests/engine/codec/test_canonical_json.py::test_numeric_token_bound_counts_the_whole_token:65",
-    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:113"
+    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:115"
    ],
    "match": "verbatim"
   },
@@ -1956,12 +1956,12 @@
     "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error:153",
     "tests/engine/codec/test_digests_at_storage_boundary_pg.py::test_jsonb_is_not_the_preimage:45",
     "tests/engine/codec/test_canonical_json.py::rejection:20",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:94",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:101",
-    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:128",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:199",
-    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:219",
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:235"
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:95",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:103",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:131",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:203",
+    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:223",
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:239"
    ],
    "match": "verbatim"
   },
@@ -1970,7 +1970,7 @@
    "kind": "assert",
    "condition": "info.value.code == 'reject_binary_float'",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:96"
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:97"
    ],
    "match": "verbatim"
   },
@@ -1991,12 +1991,12 @@
     "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error:153",
     "tests/engine/codec/test_digests_at_storage_boundary_pg.py::test_jsonb_is_not_the_preimage:45",
     "tests/engine/codec/test_canonical_json.py::rejection:20",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:94",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:101",
-    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:128",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:199",
-    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:219",
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:235"
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:95",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:103",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:131",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:203",
+    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:223",
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:239"
    ],
    "match": "verbatim"
   },
@@ -2005,7 +2005,7 @@
    "kind": "assert",
    "condition": "info.value.code == 'reject_non_json_number'",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:103"
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:105"
    ],
    "match": "verbatim"
   },
@@ -2014,7 +2014,7 @@
    "kind": "assert",
    "condition": "cjson.encode([True, False, None, 0, -0, 1200, Decimal('1.20'), Decimal('-0.00')]) == b'[true,false,null,0,0,1.2e3,1.2e0,0]'",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:107"
+    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:109"
    ],
    "match": "verbatim"
   },
@@ -2024,7 +2024,7 @@
    "condition": "cjson.encode(10 ** 5000) == b'1e5000'",
    "new": [
     "tests/engine/codec/test_canonical_json_bounds.py::test_from_int_and_from_decimal_exponents_are_unaffected:229",
-    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:110"
+    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:112"
    ],
    "match": "verbatim"
   },
@@ -2033,7 +2033,7 @@
    "kind": "assert",
    "condition": "cjson.encode(-10 ** 4000 - 7) == b'-1.' + b'0' * 3999 + b'7e4000'",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:111"
+    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:113"
    ],
    "match": "verbatim"
   },
@@ -2049,7 +2049,7 @@
     "tests/engine/codec/test_canonical_json_bounds.py::test_parsed_extreme_exponents_are_unaffected:212",
     "tests/engine/codec/test_canonical_json_bounds.py::test_parse_still_refuses_only_at_encode_for_a_long_canonical_token:222",
     "tests/engine/codec/test_canonical_json.py::test_numeric_token_bound_counts_the_whole_token:65",
-    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:113"
+    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans:115"
    ],
    "match": "verbatim"
   },
@@ -2070,12 +2070,12 @@
     "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error:153",
     "tests/engine/codec/test_digests_at_storage_boundary_pg.py::test_jsonb_is_not_the_preimage:45",
     "tests/engine/codec/test_canonical_json.py::rejection:20",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:94",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:101",
-    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:128",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:199",
-    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:219",
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:235"
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:95",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:103",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:131",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:203",
+    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:223",
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:239"
    ],
    "match": "verbatim"
   },
@@ -2084,7 +2084,7 @@
    "kind": "assert",
    "condition": "cjson.encode(value) == expected.encode()",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_strings_escape_only_quote_backslash_and_c0_controls:136"
+    "tests/engine/codec/test_canonical_json.py::test_strings_escape_only_quote_backslash_and_c0_controls:139"
    ],
    "match": "verbatim"
   },
@@ -2093,7 +2093,7 @@
    "kind": "assert",
    "condition": "canon('\"\\\\u00e9\\\\/\\\\b\"') == '\"\u00e9/\\\\u0008\"'",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_strings_escape_only_quote_backslash_and_c0_controls:137"
+    "tests/engine/codec/test_canonical_json.py::test_strings_escape_only_quote_backslash_and_c0_controls:140"
    ],
    "match": "verbatim"
   },
@@ -2102,7 +2102,7 @@
    "kind": "assert",
    "condition": "out == '{\"e\u0301\":2e0,\"z\":3e0,\"\u00e9\":1e0}'.encode()",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_unicode_is_never_normalized_and_keys_sort_by_scalar_value:143"
+    "tests/engine/codec/test_canonical_json.py::test_unicode_is_never_normalized_and_keys_sort_by_scalar_value:146"
    ],
    "match": "verbatim"
   },
@@ -2111,7 +2111,7 @@
    "kind": "assert",
    "condition": "cjson.encode({'\ud83d\ude00': 1, '\\ue000': 2}) == '{\"\\ue000\":2e0,\"\ud83d\ude00\":1e0}'.encode()",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_unicode_is_never_normalized_and_keys_sort_by_scalar_value:145"
+    "tests/engine/codec/test_canonical_json.py::test_unicode_is_never_normalized_and_keys_sort_by_scalar_value:148"
    ],
    "match": "verbatim"
   },
@@ -2120,7 +2120,7 @@
    "kind": "assert",
    "condition": "canon(pretty) == '{\"a\":{\"x\":true,\"y\":null},\"b\":[3e0,2e0,1e0]}'",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_whitespace_and_key_order_are_insignificant_array_order_is_kept:150"
+    "tests/engine/codec/test_canonical_json.py::test_whitespace_and_key_order_are_insignificant_array_order_is_kept:153"
    ],
    "match": "verbatim"
   },
@@ -2130,7 +2130,7 @@
    "condition": "cjson.canonicalize(once) == once",
    "new": [
     "tests/engine/codec/test_canonical_json_bounds.py::test_canonicalize_is_idempotent_wherever_it_succeeds_at_the_token_bound:85",
-    "tests/engine/codec/test_canonical_json.py::test_canonicalize_is_idempotent:156"
+    "tests/engine/codec/test_canonical_json.py::test_canonicalize_is_idempotent:159"
    ],
    "match": "verbatim"
   },
@@ -2139,7 +2139,7 @@
    "kind": "assert",
    "condition": "once == '{\"k\":[1.5e0,0,\"1.50\",{\"a\":\"\ud83d\ude00\"}]}'.encode()",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_canonicalize_is_idempotent:157"
+    "tests/engine/codec/test_canonical_json.py::test_canonicalize_is_idempotent:160"
    ],
    "match": "verbatim"
   },
@@ -2148,7 +2148,7 @@
    "kind": "assert",
    "condition": "rejection(text.encode()) == 'reject_duplicate_decoded_key'",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_duplicate_decoded_keys_reject:170"
+    "tests/engine/codec/test_canonical_json.py::test_duplicate_decoded_keys_reject:173"
    ],
    "match": "verbatim"
   },
@@ -2157,7 +2157,7 @@
    "kind": "assert",
    "condition": "rejection(text.encode()) == 'reject_lone_surrogate'",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_lone_surrogates_reject_in_values_and_keys:178"
+    "tests/engine/codec/test_canonical_json.py::test_lone_surrogates_reject_in_values_and_keys:181"
    ],
    "match": "verbatim"
   },
@@ -2166,7 +2166,7 @@
    "kind": "assert",
    "condition": "cjson.parse(b'\"\\\\ud83d\\\\ude00\"') == '\ud83d\ude00'",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_a_valid_escaped_surrogate_pair_is_one_scalar:182"
+    "tests/engine/codec/test_canonical_json.py::test_a_valid_escaped_surrogate_pair_is_one_scalar:185"
    ],
    "match": "verbatim"
   },
@@ -2187,12 +2187,12 @@
     "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error:153",
     "tests/engine/codec/test_digests_at_storage_boundary_pg.py::test_jsonb_is_not_the_preimage:45",
     "tests/engine/codec/test_canonical_json.py::rejection:20",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:94",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:101",
-    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:128",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:199",
-    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:219",
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:235"
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:95",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:103",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:131",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:203",
+    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:223",
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:239"
    ],
    "match": "verbatim"
   },
@@ -2201,7 +2201,7 @@
    "kind": "assert",
    "condition": "info.value.code == code",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:201"
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:205"
    ],
    "match": "verbatim"
   },
@@ -2210,7 +2210,7 @@
    "kind": "assert",
    "condition": "rejection(data) == 'reject_invalid_utf8'",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_invalid_utf8_rejects:209"
+    "tests/engine/codec/test_canonical_json.py::test_invalid_utf8_rejects:213"
    ],
    "match": "verbatim"
   },
@@ -2219,7 +2219,7 @@
    "kind": "assert",
    "condition": "rejection(b'\\xef\\xbb\\xbf{}') == 'reject_utf8_bom'",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_bom_rejects_only_as_a_leading_byte_order_mark:213"
+    "tests/engine/codec/test_canonical_json.py::test_bom_rejects_only_as_a_leading_byte_order_mark:217"
    ],
    "match": "verbatim"
   },
@@ -2228,7 +2228,7 @@
    "kind": "assert",
    "condition": "cjson.parse('\"\\ufeff\"'.encode()) == '\\ufeff'",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_bom_rejects_only_as_a_leading_byte_order_mark:214"
+    "tests/engine/codec/test_canonical_json.py::test_bom_rejects_only_as_a_leading_byte_order_mark:218"
    ],
    "match": "verbatim"
   },
@@ -2237,7 +2237,7 @@
    "kind": "assert",
    "condition": "rejection(b' \\xef\\xbb\\xbf{}') == 'reject_invalid_json'",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_bom_rejects_only_as_a_leading_byte_order_mark:215"
+    "tests/engine/codec/test_canonical_json.py::test_bom_rejects_only_as_a_leading_byte_order_mark:219"
    ],
    "match": "verbatim"
   },
@@ -2258,12 +2258,12 @@
     "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error:153",
     "tests/engine/codec/test_digests_at_storage_boundary_pg.py::test_jsonb_is_not_the_preimage:45",
     "tests/engine/codec/test_canonical_json.py::rejection:20",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:94",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:101",
-    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:128",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:199",
-    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:219",
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:235"
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:95",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:103",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:131",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:203",
+    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:223",
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:239"
    ],
    "match": "verbatim"
   },
@@ -2272,7 +2272,7 @@
    "kind": "assert",
    "condition": "info.value.code == 'reject_not_bytes'",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:221"
+    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:225"
    ],
    "match": "verbatim"
   },
@@ -2281,7 +2281,7 @@
    "kind": "assert",
    "condition": "rejection(text.encode()) == 'reject_invalid_json'",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_non_json_text_rejects:226"
+    "tests/engine/codec/test_canonical_json.py::test_non_json_text_rejects:230"
    ],
    "match": "verbatim"
   },
@@ -2290,7 +2290,7 @@
    "kind": "assert",
    "condition": "rejection(deep) in {'reject_nesting_depth', 'reject_invalid_json'}",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:231"
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:235"
    ],
    "match": "verbatim"
   },
@@ -2311,12 +2311,12 @@
     "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error:153",
     "tests/engine/codec/test_digests_at_storage_boundary_pg.py::test_jsonb_is_not_the_preimage:45",
     "tests/engine/codec/test_canonical_json.py::rejection:20",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:94",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:101",
-    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:128",
-    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:199",
-    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:219",
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:235"
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float:95",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal:103",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction:131",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types:203",
+    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text:223",
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:239"
    ],
    "match": "verbatim"
   },
@@ -2327,7 +2327,7 @@
    "new": [
     "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth:315",
     "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth:318",
-    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:237"
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly:241"
    ],
    "match": "verbatim"
   },
@@ -2336,7 +2336,7 @@
    "kind": "assert",
    "condition": "canon('{\"quantity\":\"1.20\",\"n\":1.20}') == '{\"n\":1.2e0,\"quantity\":\"1.20\"}'",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_decimal_strings_are_retained_exactly:241"
+    "tests/engine/codec/test_canonical_json.py::test_decimal_strings_are_retained_exactly:245"
    ],
    "match": "verbatim"
   },
@@ -2345,7 +2345,7 @@
    "kind": "assert",
    "condition": "canon('[\"000.10\",\"-0\",\"1e3\"]') == '[\"000.10\",\"-0\",\"1e3\"]'",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_decimal_strings_are_retained_exactly:242"
+    "tests/engine/codec/test_canonical_json.py::test_decimal_strings_are_retained_exactly:246"
    ],
    "match": "verbatim"
   },
@@ -2354,7 +2354,7 @@
    "kind": "assert",
    "condition": "cjson.encode(value) != json.dumps(value, sort_keys=True).encode()",
    "new": [
-    "tests/engine/codec/test_canonical_json.py::test_canonical_bytes_differ_from_the_stdlib_rendering:247"
+    "tests/engine/codec/test_canonical_json.py::test_canonical_bytes_differ_from_the_stdlib_rendering:251"
    ],
    "match": "verbatim"
   },
@@ -2364,8 +2364,8 @@
    "condition": "pytest.raises(SubjectError)",
    "new": [
     "tests/engine/codec/test_digests.py::subject_error:31",
-    "tests/engine/codec/test_digests.py::test_subject_digest_values_are_validated:516",
-    "tests/engine/codec/test_digests.py::test_subject_digest_values_are_validated:519"
+    "tests/engine/codec/test_digests.py::test_subject_digest_values_are_validated:519",
+    "tests/engine/codec/test_digests.py::test_subject_digest_values_are_validated:522"
    ],
    "match": "verbatim"
   },
@@ -3127,7 +3127,7 @@
    "kind": "assert",
    "condition": "digest('knowledge-vector/1', profiles.knowledge_vector_subject(good)).hex",
    "new": [
-    "tests/engine/codec/test_digests.py::test_knowledge_vector_is_verified_never_repaired:354"
+    "tests/engine/codec/test_digests.py::test_knowledge_vector_is_verified_never_repaired:356"
    ],
    "match": "verbatim"
   },
@@ -3136,7 +3136,7 @@
    "kind": "assert",
    "condition": "owner_digest('knowledge-vector/1', good) == digest('knowledge-vector/1', good)",
    "new": [
-    "tests/engine/codec/test_digests.py::test_knowledge_vector_is_verified_never_repaired:355"
+    "tests/engine/codec/test_digests.py::test_knowledge_vector_is_verified_never_repaired:357"
    ],
    "match": "verbatim"
   },
@@ -3145,7 +3145,7 @@
    "kind": "assert",
    "condition": "subject_error(profiles.knowledge_vector_subject, vector) == code",
    "new": [
-    "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired:401"
+    "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired:404"
    ],
    "match": "verbatim"
   },
@@ -3154,7 +3154,7 @@
    "kind": "assert",
    "condition": "profiles.knowledge_vector_subject([{'scope_id': 'A', 'sequence': cjson.parse(b'2.0')}])",
    "new": [
-    "tests/engine/codec/test_digests.py::test_knowledge_vector_is_verified_never_repaired:356"
+    "tests/engine/codec/test_digests.py::test_knowledge_vector_is_verified_never_repaired:358"
    ],
    "match": "verbatim"
   },
@@ -3163,7 +3163,7 @@
    "kind": "assert",
    "condition": "[cut['scope_id'] for cut in ordered] == ['\\ue000', '\ud83d\ude00']",
    "new": [
-    "tests/engine/codec/test_digests.py::test_knowledge_vector_is_verified_never_repaired:360"
+    "tests/engine/codec/test_digests.py::test_knowledge_vector_is_verified_never_repaired:362"
    ],
    "match": "verbatim"
   },
@@ -3172,7 +3172,7 @@
    "kind": "assert",
    "condition": "subject_error(profiles.canonical_knowledge_vector, [good[0], good[0]]) == 'duplicate_scope'",
    "new": [
-    "tests/engine/codec/test_digests.py::test_knowledge_vector_is_verified_never_repaired:361"
+    "tests/engine/codec/test_digests.py::test_knowledge_vector_is_verified_never_repaired:363"
    ],
    "match": "verbatim"
   },
@@ -3181,7 +3181,7 @@
    "kind": "assert",
    "condition": "owner_digest('query-ast/1', ast) == digest('query-ast/1', ast)",
    "new": [
-    "tests/engine/codec/test_digests.py::test_query_ast_hashes_the_normalized_ast_as_given:406"
+    "tests/engine/codec/test_digests.py::test_query_ast_hashes_the_normalized_ast_as_given:409"
    ],
    "match": "verbatim"
   },
@@ -3190,7 +3190,7 @@
    "kind": "assert",
    "condition": "subject_error(owner_digest, 'query-ast/1', ['not', 'an', 'object']) == 'not_an_object'",
    "new": [
-    "tests/engine/codec/test_digests.py::test_query_ast_hashes_the_normalized_ast_as_given:407"
+    "tests/engine/codec/test_digests.py::test_query_ast_hashes_the_normalized_ast_as_given:410"
    ],
    "match": "verbatim"
   },
@@ -3199,7 +3199,7 @@
    "kind": "assert",
    "condition": "combined == SubjectDigest('selected-bytes/1', hashlib.sha256(b''.join(parts)).hexdigest())",
    "new": [
-    "tests/engine/codec/test_digests.py::test_selected_bytes_is_plain_sha256_of_parts_in_listed_order:413"
+    "tests/engine/codec/test_digests.py::test_selected_bytes_is_plain_sha256_of_parts_in_listed_order:416"
    ],
    "match": "verbatim"
   },
@@ -3208,7 +3208,7 @@
    "kind": "assert",
    "condition": "profiles.selected_bytes_digest(list(reversed(parts))) != combined",
    "new": [
-    "tests/engine/codec/test_digests.py::test_selected_bytes_is_plain_sha256_of_parts_in_listed_order:416"
+    "tests/engine/codec/test_digests.py::test_selected_bytes_is_plain_sha256_of_parts_in_listed_order:419"
    ],
    "match": "verbatim"
   },
@@ -3217,7 +3217,7 @@
    "kind": "assert",
    "condition": "profiles.part_sha256(parts[0]) == hashlib.sha256(parts[0]).hexdigest()",
    "new": [
-    "tests/engine/codec/test_digests.py::test_selected_bytes_is_plain_sha256_of_parts_in_listed_order:417"
+    "tests/engine/codec/test_digests.py::test_selected_bytes_is_plain_sha256_of_parts_in_listed_order:420"
    ],
    "match": "verbatim"
   },
@@ -3226,7 +3226,7 @@
    "kind": "assert",
    "condition": "subject_error(profiles.selected_bytes_digest, b'abc') == 'not_a_part_list'",
    "new": [
-    "tests/engine/codec/test_digests.py::test_selected_bytes_is_plain_sha256_of_parts_in_listed_order:418"
+    "tests/engine/codec/test_digests.py::test_selected_bytes_is_plain_sha256_of_parts_in_listed_order:421"
    ],
    "match": "verbatim"
   },
@@ -3235,7 +3235,7 @@
    "kind": "assert",
    "condition": "subject_error(profiles.selected_bytes_digest, ['text']) == 'not_bytes'",
    "new": [
-    "tests/engine/codec/test_digests.py::test_selected_bytes_is_plain_sha256_of_parts_in_listed_order:419"
+    "tests/engine/codec/test_digests.py::test_selected_bytes_is_plain_sha256_of_parts_in_listed_order:422"
    ],
    "match": "verbatim"
   },
@@ -3244,7 +3244,7 @@
    "kind": "assert",
    "condition": "list(profiles.CANONICAL_CHANGE_EFFECT_FIELDS) == required",
    "new": [
-    "tests/engine/codec/test_digests.py::test_effect_requires_every_canonical_change_effect_field:429"
+    "tests/engine/codec/test_digests.py::test_effect_requires_every_canonical_change_effect_field:432"
    ],
    "match": "verbatim"
   },
@@ -3253,7 +3253,7 @@
    "kind": "assert",
    "condition": "subject_error(owner_digest, 'canonical-change/2', changed) == 'missing_field'",
    "new": [
-    "tests/engine/codec/test_digests.py::test_effect_requires_every_canonical_change_effect_field:434"
+    "tests/engine/codec/test_digests.py::test_effect_requires_every_canonical_change_effect_field:437"
    ],
    "match": "verbatim"
   },
@@ -3262,7 +3262,7 @@
    "kind": "assert",
    "condition": "subject_error(owner_digest, 'canonical-change/2', changed) == code",
    "new": [
-    "tests/engine/codec/test_digests.py::test_effect_scope_sets_and_vector_are_verified_never_repaired:453"
+    "tests/engine/codec/test_digests.py::test_effect_scope_sets_and_vector_are_verified_never_repaired:456"
    ],
    "match": "verbatim"
   },
@@ -3271,7 +3271,7 @@
    "kind": "assert",
    "condition": "len(release[field]) >= 2",
    "new": [
-    "tests/engine/codec/test_digests.py::test_release_lists_keep_their_canonical_order:467"
+    "tests/engine/codec/test_digests.py::test_release_lists_keep_their_canonical_order:470"
    ],
    "match": "verbatim"
   },
@@ -3280,7 +3280,7 @@
    "kind": "assert",
    "condition": "subject_error(owner_digest, 'release-manifest/2', release) == codes[0]",
    "new": [
-    "tests/engine/codec/test_digests.py::test_release_lists_keep_their_canonical_order:469"
+    "tests/engine/codec/test_digests.py::test_release_lists_keep_their_canonical_order:472"
    ],
    "match": "verbatim"
   },
@@ -3289,7 +3289,7 @@
    "kind": "assert",
    "condition": "subject_error(owner_digest, 'release-manifest/2', duplicated) == codes[1]",
    "new": [
-    "tests/engine/codec/test_digests.py::test_release_lists_keep_their_canonical_order:472"
+    "tests/engine/codec/test_digests.py::test_release_lists_keep_their_canonical_order:475"
    ],
    "match": "verbatim"
   },
@@ -3298,7 +3298,7 @@
    "kind": "assert",
    "condition": "subject_error(owner_digest, 'normalize-effect/1', request) == 'unsorted_vector'",
    "new": [
-    "tests/engine/codec/test_digests.py::test_normalize_base_snapshot_is_a_canonical_vector:480"
+    "tests/engine/codec/test_digests.py::test_normalize_base_snapshot_is_a_canonical_vector:483"
    ],
    "match": "verbatim"
   },
@@ -3307,7 +3307,7 @@
    "kind": "assert",
    "condition": "(source['minItems'], source['maxItems']) == (1, profiles.KNOWLEDGE_VECTOR_MAX)",
    "new": [
-    "tests/engine/codec/test_digests.py::test_knowledge_vector_length_bounds:485"
+    "tests/engine/codec/test_digests.py::test_knowledge_vector_length_bounds:488"
    ],
    "match": "verbatim"
   },
@@ -3316,7 +3316,7 @@
    "kind": "assert",
    "condition": "profiles.knowledge_vector_subject(full) is full",
    "new": [
-    "tests/engine/codec/test_digests.py::test_knowledge_vector_length_bounds:487"
+    "tests/engine/codec/test_digests.py::test_knowledge_vector_length_bounds:490"
    ],
    "match": "verbatim"
   },
@@ -3325,7 +3325,7 @@
    "kind": "assert",
    "condition": "subject_error(profiles.knowledge_vector_subject, vector) == 'invalid_vector_length'",
    "new": [
-    "tests/engine/codec/test_digests.py::test_knowledge_vector_length_bounds:490"
+    "tests/engine/codec/test_digests.py::test_knowledge_vector_length_bounds:493"
    ],
    "match": "verbatim"
   },
@@ -3334,7 +3334,7 @@
    "kind": "assert",
    "condition": "isinstance(huge, JsonNumber)",
    "new": [
-    "tests/engine/codec/test_digests.py::test_huge_sequence_tokens_reject_without_building_the_integer:497"
+    "tests/engine/codec/test_digests.py::test_huge_sequence_tokens_reject_without_building_the_integer:500"
    ],
    "match": "verbatim"
   },
@@ -3343,7 +3343,7 @@
    "kind": "assert",
    "condition": "subject_error(profiles.knowledge_vector_subject, vector) == 'invalid_knowledge_cut'",
    "new": [
-    "tests/engine/codec/test_digests.py::test_huge_sequence_tokens_reject_without_building_the_integer:505"
+    "tests/engine/codec/test_digests.py::test_huge_sequence_tokens_reject_without_building_the_integer:508"
    ],
    "match": "verbatim"
   },
@@ -3352,7 +3352,7 @@
    "kind": "assert",
    "condition": "subject_error(profiles.knowledge_vector_subject, big) == 'invalid_knowledge_cut'",
    "new": [
-    "tests/engine/codec/test_digests.py::test_huge_sequence_tokens_reject_without_building_the_integer:508"
+    "tests/engine/codec/test_digests.py::test_huge_sequence_tokens_reject_without_building_the_integer:511"
    ],
    "match": "verbatim"
   },
@@ -3361,7 +3361,7 @@
    "kind": "assert",
    "condition": "profiles.knowledge_vector_subject(edge) is edge",
    "new": [
-    "tests/engine/codec/test_digests.py::test_huge_sequence_tokens_reject_without_building_the_integer:510"
+    "tests/engine/codec/test_digests.py::test_huge_sequence_tokens_reject_without_building_the_integer:513"
    ],
    "match": "verbatim"
   },
@@ -3370,7 +3370,7 @@
    "kind": "assert",
    "condition": "profiles.knowledge_vector_subject(near) is near",
    "new": [
-    "tests/engine/codec/test_digests.py::test_huge_sequence_tokens_reject_without_building_the_integer:512"
+    "tests/engine/codec/test_digests.py::test_huge_sequence_tokens_reject_without_building_the_integer:515"
    ],
    "match": "verbatim"
   },
@@ -3380,8 +3380,8 @@
    "condition": "pytest.raises(SubjectError)",
    "new": [
     "tests/engine/codec/test_digests.py::subject_error:31",
-    "tests/engine/codec/test_digests.py::test_subject_digest_values_are_validated:516",
-    "tests/engine/codec/test_digests.py::test_subject_digest_values_are_validated:519"
+    "tests/engine/codec/test_digests.py::test_subject_digest_values_are_validated:519",
+    "tests/engine/codec/test_digests.py::test_subject_digest_values_are_validated:522"
    ],
    "match": "verbatim"
   },
@@ -3391,8 +3391,8 @@
    "condition": "pytest.raises(SubjectError)",
    "new": [
     "tests/engine/codec/test_digests.py::subject_error:31",
-    "tests/engine/codec/test_digests.py::test_subject_digest_values_are_validated:516",
-    "tests/engine/codec/test_digests.py::test_subject_digest_values_are_validated:519"
+    "tests/engine/codec/test_digests.py::test_subject_digest_values_are_validated:519",
+    "tests/engine/codec/test_digests.py::test_subject_digest_values_are_validated:522"
    ],
    "match": "verbatim"
   },
@@ -4239,7 +4239,7 @@
    "new": [
     "tests/architecture/test_library_entry_points.py::test_the_codec_package_is_library_only:206",
     "tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_implements_the_codec_or_a_digest_domain:41",
-    "tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_resolves_pointers_or_loads_pinned_documents:226"
+    "tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_resolves_pointers_or_loads_pinned_documents:240"
    ],
    "match": "verbatim"
   },
@@ -4296,7 +4296,7 @@
    "new": [
     "tests/architecture/test_library_entry_points.py::test_the_codec_package_is_library_only:206",
     "tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_implements_the_codec_or_a_digest_domain:41",
-    "tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_resolves_pointers_or_loads_pinned_documents:226"
+    "tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_resolves_pointers_or_loads_pinned_documents:240"
    ],
    "match": "verbatim"
   },
@@ -4306,7 +4306,7 @@
    "condition": "not hits",
    "new": [
     "tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_implements_the_codec_or_a_digest_domain:45",
-    "tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_resolves_pointers_or_loads_pinned_documents:229"
+    "tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_resolves_pointers_or_loads_pinned_documents:243"
    ],
    "match": "verbatim"
   },
@@ -4343,8 +4343,8 @@
    "condition": "codec_violations(text, relative) == []",
    "new": [
     "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module:48",
-    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard:148",
-    "tests/engine/codec/test_digest_allowlist.py::test_a_new_sorted_dumps_site_in_the_non_hashing_entry_fails_the_guard:175",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard:149",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_sorted_dumps_site_in_the_non_hashing_entry_fails_the_guard:176",
     "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module:70"
    ],
    "match": "verbatim"
@@ -4381,7 +4381,8 @@
    "kind": "assert",
    "condition": "sole_owner_violations(source) == []",
    "new": [
-    "tests/architecture/test_codec_sole_owner.py::test_codec_consumers_and_unrelated_hashing_are_allowed:221"
+    "tests/architecture/test_codec_sole_owner.py::test_codec_consumers_and_unrelated_hashing_are_allowed:224",
+    "tests/architecture/test_codec_sole_owner.py::test_the_folder_stays_linear_and_bounded:234"
    ],
    "match": "verbatim"
   },
@@ -4392,7 +4393,7 @@
    "new": [
     "tests/architecture/test_library_entry_points.py::test_the_codec_package_is_library_only:206",
     "tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_implements_the_codec_or_a_digest_domain:41",
-    "tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_resolves_pointers_or_loads_pinned_documents:226"
+    "tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_resolves_pointers_or_loads_pinned_documents:240"
    ],
    "match": "verbatim"
   },
@@ -4402,7 +4403,7 @@
    "condition": "not hits",
    "new": [
     "tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_implements_the_codec_or_a_digest_domain:45",
-    "tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_resolves_pointers_or_loads_pinned_documents:229"
+    "tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_resolves_pointers_or_loads_pinned_documents:243"
    ],
    "match": "verbatim"
   },
@@ -4411,7 +4412,7 @@
    "kind": "assert",
    "condition": "sole_owner_violations(text) == []",
    "new": [
-    "tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails:244"
+    "tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails:258"
    ],
    "match": "verbatim"
   },
@@ -4420,7 +4421,7 @@
    "kind": "assert",
    "condition": "sole_owner_violations(text + '\\n\\n' + FORMER_POINTER_COPY)",
    "new": [
-    "tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails:245"
+    "tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails:259"
    ],
    "match": "verbatim"
   },
@@ -4429,7 +4430,7 @@
    "kind": "assert",
    "condition": "sole_owner_violations(FORMER_LOADER_COPY + '\\n\\n' + text)",
    "new": [
-    "tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails:246"
+    "tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails:260"
    ],
    "match": "verbatim"
   },

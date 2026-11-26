@@ -17,6 +17,7 @@ from pathlib import Path
 
 ROOT, PYTHON = Path(sys.argv[1]).resolve(), sys.argv[2]
 GUARD = "tests/support/codec_guard.py"
+SOLE_FILE = "tests/architecture/test_codec_sole_owner.py"
 SOLE = (
     "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported"
 )
@@ -72,7 +73,7 @@ CONTROLS = [
     (
         "fold: getattr of a method",
         GUARD,
-        "            return self._fold_method(owner, names[0], node.args, seen)\n",
+        "            return self._fold_method(owner, names[0], node.args, node.keywords, seen)\n",
         "            return None\n",
         seed("escape through getattr of a method"),
         "fail",
@@ -80,7 +81,7 @@ CONTROLS = [
     (
         "fold: str methods",
         GUARD,
-        "                return self._fold_method(owner, node.func.attr, node.args, seen)\n",
+        "                return self._fold_method(owner, node.func.attr, node.args, node.keywords, seen)\n",
         "                return [_UNKNOWN]\n",
         seed("escape through a str method", "escape through replace")
         + [f"{SHAPES}[domain prefix lowercased]"],
@@ -223,6 +224,22 @@ CONTROLS = [
         "fail",
     ),
     (
+        "fold: cache per node (linear time)",
+        GUARD,
+        "        if key not in self._fold_cache:\n            self._fold_cache[key] = self._fold(node, seen)\n",
+        "        self._fold_cache[key] = self._fold(node, seen)\n",
+        [f"{SOLE_FILE}::test_the_folder_stays_linear_and_bounded"],
+        "fail",
+    ),
+    (
+        "fold: a run-time list in map(chr, ...) is unknown",
+        GUARD,
+        "                    if not mapped:\n                        return [_UNKNOWN]\n",
+        '                    if not mapped:\n                        return [""]\n',
+        [f"{SOLE_FILE}::test_codec_consumers_and_unrelated_hashing_are_allowed"],
+        "fail",
+    ),
+    (
         "tautology replaced: a selection that drifts from the reviewed table",
         "tests/engine/codec/test_digest_allowlist.py",
         "    return DigestScan(ast.parse(text)).hashlib_imported\n",
@@ -275,13 +292,17 @@ CONTROLS = [
 
 
 def run(tests: list[str]) -> tuple[str, str]:
-    result = subprocess.run(
-        [PYTHON, "-m", "pytest", "-q", "-p", "no:cacheprovider", *tests],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    try:
+        result = subprocess.run(
+            [PYTHON, "-m", "pytest", "-q", "-p", "no:cacheprovider", *tests],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=120,
+        )
+    except subprocess.TimeoutExpired:
+        return "fail", "timed out after 120 s"
     tail = (result.stdout.strip().splitlines() or [""])[-1]
     return ("pass" if result.returncode == 0 else "fail"), tail
 

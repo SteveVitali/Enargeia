@@ -91,6 +91,7 @@ def test_non_json_numbers_reject(text: str) -> None:
     ],
 )
 def test_encode_refuses_a_binary_float(value: object) -> None:
+    """A binary float anywhere in the value is refused, never rendered."""
     with pytest.raises(CodecError) as info:
         cjson.encode(value)  # type: ignore[arg-type]
     assert info.value.code == "reject_binary_float"
@@ -98,6 +99,7 @@ def test_encode_refuses_a_binary_float(value: object) -> None:
 
 @pytest.mark.parametrize("text", ["NaN", "Infinity", "-Infinity", "sNaN"])
 def test_encode_refuses_a_nonfinite_decimal(text: str) -> None:
+    """A NaN or infinite ``Decimal`` is not a JSON number."""
     with pytest.raises(CodecError) as info:
         cjson.encode(Decimal(text))
     assert info.value.code == "reject_non_json_number"
@@ -125,6 +127,7 @@ def test_encode_exact_python_numbers_and_booleans() -> None:
     ],
 )
 def test_jsonnumber_rejects_non_canonical_construction(args: tuple[Any, ...]) -> None:
+    """A ``JsonNumber`` is built only in canonical form."""
     with pytest.raises(CodecError):
         JsonNumber(*args)
 
@@ -196,6 +199,7 @@ def test_a_valid_escaped_surrogate_pair_is_one_scalar() -> None:
 def test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types(
     value: object, code: str
 ) -> None:
+    """A lone surrogate, a non-string key or a foreign type is refused with its code."""
     with pytest.raises(CodecError) as info:
         cjson.encode(value)  # type: ignore[arg-type]
     assert info.value.code == code

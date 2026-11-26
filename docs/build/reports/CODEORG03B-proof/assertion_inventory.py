@@ -110,7 +110,8 @@ MANUAL = {
     ): (
         f"{B}::test_the_codec_maps_no_recursion_error",
         "source-text grep replaced by an AST check (FOUNDATION-TESTS-21): no Name/Attribute "
-        "`RecursionError` and no non-docstring string containing it; comments no longer count",
+        "`RecursionError` and no non-docstring string containing it. The refused set is "
+        "smaller: a comment or docstring that mentions it now passes (intended; it maps nothing)",
     ),
     (
         "test_the_ast_guard_flags_shapes_that_evade_a_substring_check",
