@@ -1,0 +1,70 @@
+{
+ "method": "repair round: uv build --wheel --offline at the codeorg03a-fix worktree (uncommitted repair tree); uv pip --no-deps into a fresh venv under /tmp; locked dependencies by a .pth naming the worktree .venv site-packages; the committed docs/engineering/review/probe_support.py (codec probe now engine.codec) run with python -I from the /tmp directory; values compared after replacing the temporary venv root by <venv-root>, equal when one is a prefix of the other (the probe truncates messages at 110 characters, and the temporary directory names differ in length)",
+ "compared": {
+  "engine.__file__": {
+   "baseline": "<venv-root>/venv/lib/python3.13/site-packages/engine/__init__.py",
+   "after": "<venv-root>/venv/lib/python3.13/site-packages/engine/__init__.py",
+   "equal": true
+  },
+  "codec parse": {
+   "baseline": "ok: {'a': JsonNumber(negative=False, digits='1', exponent=0)}",
+   "after": "ok: {'a': JsonNumber(negative=False, digits='1', exponent=0)}",
+   "equal": true
+  },
+  "core schema base+tail (fund01_2.assemble)": {
+   "baseline": "ok: 645",
+   "after": "ok: 645",
+   "equal": true
+  },
+  "storage artifacts (fund02_1.load_successor)": {
+   "baseline": "ok: 2",
+   "after": "ok: 2",
+   "equal": true
+  },
+  "row security import (amend01)": {
+   "baseline": "ok: 5c9b693195a567f334b9a8ab4056182ee8c1d11a08fafdc7c97e90f1d58fa9aa",
+   "after": "ok: 5c9b693195a567f334b9a8ab4056182ee8c1d11a08fafdc7c97e90f1d58fa9aa",
+   "equal": true
+  },
+  "security import (fund03)": {
+   "baseline": "ok: IdentityAuthority",
+   "after": "ok: IdentityAuthority",
+   "equal": true
+  },
+  "isolation import": {
+   "baseline": "ok: ('serving_gateway',)",
+   "after": "ok: ('serving_gateway',)",
+   "equal": true
+  },
+  "use policy record schemas (fund04.schemas)": {
+   "baseline": "ok: engine.foundation.fund04.schemas",
+   "after": "ok: engine.foundation.fund04.schemas",
+   "equal": true
+  },
+  "schema registry (data00j0.j0_registry)": {
+   "baseline": "FAIL SchemaRegistrationError: source: source-path: docs/design/engine-phase2/C202-contracts.json: [Errno 2] No such file or directory: '/pri",
+   "after": "FAIL SchemaRegistrationError: source: source-path: docs/design/engine-phase2/C202-contracts.json: [Errno 2] No such file or directory: '/pri",
+   "equal": true
+  },
+  "schema validator (data00f0.f0_validator)": {
+   "baseline": "FAIL SchemaRegistrationError: source: source-path: docs/design/engine-phase2/C202-contracts.json: [Errno 2] No such file or directory: '/pri",
+   "after": "FAIL SchemaRegistrationError: source: source-path: docs/design/engine-phase2/C202-contracts.json: [Errno 2] No such file or directory: '/pri",
+   "equal": true
+  },
+  "review journey (sem00f.load_fixture)": {
+   "baseline": "FAIL FixtureSourceError: source-path: docs/design/engine-phase2/C202-contracts.json: [Errno 2] No such file or directory: '/private/tmp",
+   "after": "FAIL FixtureSourceError: source-path: docs/design/engine-phase2/C202-contracts.json: [Errno 2] No such file or directory: '/private/tmp",
+   "equal": true
+  },
+  "workbench capability catalog": {
+   "baseline": "FAIL FileNotFoundError: [Errno 2] No such file or directory: '<venv-root>/venv/lib/python3.13/site-packages/docs",
+   "after": "FAIL FileNotFoundError: [Errno 2] No such file or directory: '<venv-root>/venv/lib/python3.13/site-packages",
+   "equal": true
+  },
+  "workbench account operations": {
+   "baseline": "FAIL FileNotFoundError: [Errno 2] No such file or directory: '<venv-root>/venv/lib/python3.13/site-packages/docs",
+   "after": "FAIL FileNotFoundError: [Errno 2] No such file or directory: '<venv-root>/venv/lib/python3.13/site-packages",
+   "equal": true
+  }
+ }
+}

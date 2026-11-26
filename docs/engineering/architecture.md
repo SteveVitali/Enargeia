@@ -11,7 +11,10 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > moved yet. The *Current layout* section describes the tree at commit `df428f29`.
 > **Update (CODEORG02, ADR-073):** the test layout's `tests/support/`, `tests/architecture/` and
 > `tests/harness/` exist and the dependency rules are enforced on the live tree; no engine package
-> has moved yet. Nineteen
+> has moved yet.
+> **Update (CODEORG03A, ADR-075):** `engine/codec/` is in place (the codec, the one RFC 6901
+> pointer and typed comparison, the one pinned-document loader); its tests are in
+> `tests/engine/codec/`. Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
 > *planned*, the named ticket adds the test; until then only `review/check_review.py map` checks the plan.
@@ -92,7 +95,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 
 | Package | Owns | Public entry points (target) | Support mode (measured baseline) |
 |---|---|---|---|
-| `engine.codec` | the sole engine-cjson/1 codec, digest profiles, typed refs, literals, producer-codec identities, JSON pointer and typed comparison, pinned-document loader, D201 vectors | `parse`, `encode`, `digest`, `owner_digest`, refs, `load_pinned_json`, `json_pointer.resolve` | wheel-owned |
+| `engine.codec` | the sole engine-cjson/1 codec, digest profiles, typed refs, literals, producer-codec identities, JSON pointer and typed comparison, pinned-document loader, D201 vectors | `parse`, `encode`, `digest`, `owner_digest`, refs, `load_pinned_json`/`load_pinned_views`, `resolve_pointer`, `value_problems`/`typed_problems` (all from `engine.codec`); the module `engine.codec.conformance` | wheel-owned |
 | `engine.control` | the current-control witness Protocol and the deny-all witness (OPS01 will own the implementation) | `CurrentControl`, `CONTROL_UNAVAILABLE` | wheel-owned |
 | `engine.database` | ordered schema installation and runtime isolation | `core_contract.install/verify_installation/require_complete_installation`, `storage.*`, `isolation.apply_isolation/require_isolated_installation/tenant_transaction`, `row_security.apply_row_security/require_row_security` | wheel-owned (SQL via `importlib.resources`) |
 | `engine.security` | permissions, security context, release checks, identity authority, browser transport policy | `IdentityAuthority`, `SecurityContext`, `evaluate`, `RouteTable`; Django: `engine.security.middleware.BrowserSecurityMiddleware`, `DJANGO_SECURITY_SETTINGS` | wheel-owned |
@@ -164,7 +167,9 @@ codec      control     checkout          (depend on no engine package)
   ticket that removes each (known edges, internal-module imports, ticket-named paths); each known
   import pins the exact names it takes, and the schema package's re-exports of the case harness
   count as synthetic. The synthetic-import exception table is empty and fails closed (ADR-073,
-  ADR-074).
+  ADR-074). `tests/architecture/test_codec_sole_owner.py` also refuses, outside `engine/codec/`,
+  the RFC 6901 escapes `~0`/`~1` (a second pointer) and a hash module together with a JSON parse
+  (a second pinned-document loader) (ADR-075).
 
 ### Resources and identities that moves must preserve
 
@@ -186,7 +191,7 @@ codec      control     checkout          (depend on no engine package)
 
 | Current path | Responsibility | Target |
 |---|---|---|
-| `engine/foundation/fund02/` | codec | `engine/codec/` (CODEORG03A; tests regrouped CODEORG03B) |
+| `engine/codec/` (CODEORG03A) | codec: `canonical_json`, `digests`, `refs`, `literals`, `producer_codecs`, `json_pointer`, `pinned`, `conformance`; tests `tests/engine/codec/` | unchanged (tests regrouped CODEORG03B) |
 | `engine/foundation/fund01_1/` | J1 base SQL, SQL splitter, catalog inventory, test-only applier | `engine/database/core_contract/`, `engine/database/{sql_script,catalog_inventory}.py`, `tests/support/database/base_fragment.py` (CODEORG04) |
 | `engine/foundation/fund01_2/` | J1 integrated installer | `engine/database/core_contract/` (CODEORG04; shared modules CODEORG05A) |
 | `engine/foundation/fund02_1/` | platform overlay + engine storage installer | `engine/database/storage/` (CODEORG04) |
@@ -194,7 +199,7 @@ codec      control     checkout          (depend on no engine package)
 | `engine/foundation/amend01/` | tenant RLS policies | `engine/database/row_security/` (CODEORG04) |
 | `engine/foundation/fund03/` (rest) | security | `engine/security/` (CODEORG06; identity split CODEORG07) |
 | `engine/foundation/fund04/` | source-use policy | `engine/use_policy/` (CODEORG08) |
-| `engine/data/data00j0/` + `data00f0/` validator part | schema registry and validator | `engine/schemas/` (CODEORG09) |
+| `engine/data/data00j0/` (its `pointer.py` merged into `engine/codec/json_pointer.py`) + `data00f0/` validator part | schema registry and validator | `engine/schemas/` (CODEORG09) |
 | `engine/data/data00f0/` case harness, `data00f1/`, `engine/semantics/sem00f/` | synthetic fixtures | `engine/synthetic/` (CODEORG10A: review journey, contract cases; CODEORG10B: corpus; tests regrouped CODEORG11A/11B) |
 | `engine/admin/admin01a1/` | workbench | `engine/workbench/` (CODEORG12A; tests regrouped CODEORG12B) |
 | `frontend/src/client.ts`, `index.tsx` | workbench client and shell | `frontend/src/{api,polling,shell}/` (CODEORG13A; unit tests split CODEORG13B) |
@@ -212,7 +217,7 @@ after the corrective tickets, without knowing any ticket ID.
 |---|---|---|---|
 | Where is session revocation? | `engine/foundation/fund03/identity.py:699` logout, `_revoke` :1311, generation advance :1350-1396 — "FUND03 = security", then a 1654-line file | `engine/security/identity/sessions.py` (logout, revoke) and `identity/generations.py`; façade `engine.security.IdentityAuthority` | Workbench imports only `engine.security`; no database import |
 | Matching test? | `tests/engine/foundation/fund03/test_identity.py` + `test_authorization.py` + `test_generation_transitions.py`, and admin tests that drive the authority only | `tests/engine/security/identity/test_sessions.py` (+ generations) | — |
-| Where is the codec/digest profile for `release-manifest/2`? | `engine/foundation/fund02/profiles.py:110` `PROFILES`, subject :369 | `engine/codec/digests.py` | codec depends on nothing |
+| Where is the codec/digest profile for `release-manifest/2`? | landed (CODEORG03A): `engine/codec/digests.py` `PROFILES`; at `df428f29` it was `engine/foundation/fund02/profiles.py:110`, subject :369 | `engine/codec/digests.py` | codec depends on nothing |
 | Where is JSON Schema validation? | `engine/data/data00f0/validator.py` (`f0_validator`), registry split over `data00j0/registry.py` and `data00f0/registry.py` | `engine/schemas/validator.py` `schema_validator()`; `engine/schemas/registry.py` `schema_registry()` | schemas → codec, checkout |
 | Where is the fixture factory? | `engine/data/data00f1/factory.py` `build_corpus`, fed by `engine.semantics.sem00f.load_fixture(realm=...)` | `engine/synthetic/corpus/factory.py`, fed by `engine.synthetic.review_journey.load_journey` | production may not import `engine.synthetic` |
 | Where is source-use policy evaluation? | `engine/foundation/fund04/evaluate.py:258` `evaluate_use`, gate :590 | `engine/use_policy/evaluation.py`, `engine/use_policy/gate.py` | use_policy → control, codec (no security, no Django) |
@@ -221,8 +226,10 @@ after the corrective tickets, without knowing any ticket ID.
 | Where is the Playwright server? | `frontend/tests/shell.spec.ts:50` → `tests/engine/admin/admin01a1/browser_fixture.py` | `tests/support/workbench_server.py`, named by one constant | — |
 | Where is polling / Retry-After? | `frontend/src/client.ts:1152` `poll`, `:66` `RetrySchedule`; tests `client.test.ts:2574,2958-3588` | `frontend/src/polling/{poll,schedule}.ts`; `frontend/tests/unit/polling/` | api ← polling (polling uses the client's read API) |
 
-A change exercise: *add a digest profile*. Today: edit `engine/foundation/fund02/profiles.py`, then
-find its tests among four review-round files in `tests/engine/foundation/fund02/`, and update the
-codec sole-owner allowlist hidden in `test_ownership.py`. Target: edit `engine/codec/digests.py`, add
+A change exercise: *add a digest profile*. Today (after CODEORG02 and CODEORG03A): edit
+`engine/codec/digests.py`, then find its tests among four review-round files in
+`tests/engine/codec/` (CODEORG03B regroups them); the codec sole-owner allowlist is the path-keyed
+table in `tests/support/codec_guard.py`. At `df428f29` it was `engine/foundation/fund02/profiles.py`,
+`tests/engine/foundation/fund02/` and an allowlist hidden in `test_ownership.py`. Target: edit `engine/codec/digests.py`, add
 a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 `tests/architecture/test_codec_sole_owner.py` needs no edit unless a new hashing site appears.

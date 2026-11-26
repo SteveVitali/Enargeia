@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any, Final, Literal
 
-from engine.foundation.fund02.refs import (
+from engine.codec import (
     C201Ref,
     C202ArtifactRef,
     PortNativeRef,

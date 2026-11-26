@@ -1,0 +1,231 @@
+{
+ "fail-before-reorder-with-base-test": {
+  "expected": "pass",
+  "outcome": "pass",
+  "ok": true,
+  "exit": 0,
+  "identity": [
+   "/private/tmp/codeorg03a-fix-controls/fail-before-reorder-with-base-test/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/fail-before-reorder-with-base-test/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/fail-before-reorder-with-base-test/tests/support/codec_guard.py",
+   "/private/tmp/codeorg03a-fix-controls/fail-before-reorder-with-base-test/tests/support/codec_guard.py"
+  ],
+  "failed": [],
+  "tail": [
+   "7 passed in 0.02s"
+  ]
+ },
+ "reorder-plain-view-first": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/private/tmp/codeorg03a-fix-controls/reorder-plain-view-first/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/reorder-plain-view-first/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/reorder-plain-view-first/tests/support/codec_guard.py",
+   "/private/tmp/codeorg03a-fix-controls/reorder-plain-view-first/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/engine/codec/test_pinned.py::test_a_strict_parse_failure_stays_a_codec_error_and_no_plain_view_is_read[{\"a\": 1, \"a\": 2}]",
+   "FAILED tests/engine/codec/test_pinned.py::test_a_strict_parse_failure_stays_a_codec_error_and_no_plain_view_is_read[\\xef\\xbb\\xbf{\"a\": 1}]",
+   "FAILED tests/engine/codec/test_pinned.py::test_a_strict_parse_failure_stays_a_codec_error_and_no_plain_view_is_read[{\"a\": NaN}]",
+   "FAILED tests/engine/codec/test_pinned.py::test_a_strict_parse_failure_stays_a_codec_error_and_no_plain_view_is_read[{\"a\": \"\\ud800\"}]",
+   "FAILED tests/engine/codec/test_pinned.py::test_a_strict_parse_failure_stays_a_codec_error_and_no_plain_view_is_read[not json]"
+  ],
+  "tail": [
+   "5 failed in 0.07s"
+  ]
+ },
+ "fail-before-base-loader": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/private/tmp/codeorg03a-fix-controls/fail-before-base-loader/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/fail-before-base-loader/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/fail-before-base-loader/tests/support/codec_guard.py",
+   "/private/tmp/codeorg03a-fix-controls/fail-before-base-loader/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/engine/codec/test_pinned.py::test_only_exact_bytes_are_hashed_or_parsed[bytearray subclass with its own copy]",
+   "FAILED tests/engine/codec/test_pinned.py::test_only_exact_bytes_are_hashed_or_parsed[bytes subclass with its own decode]",
+   "FAILED tests/engine/codec/test_pinned.py::test_only_exact_bytes_are_hashed_or_parsed[memoryview]",
+   "FAILED tests/engine/codec/test_pinned.py::test_only_exact_bytes_are_hashed_or_parsed[str]"
+  ],
+  "tail": [
+   "4 failed in 0.06s"
+  ]
+ },
+ "remove-exact-bytes-check": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/private/tmp/codeorg03a-fix-controls/remove-exact-bytes-check/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/remove-exact-bytes-check/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/remove-exact-bytes-check/tests/support/codec_guard.py",
+   "/private/tmp/codeorg03a-fix-controls/remove-exact-bytes-check/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/engine/codec/test_pinned.py::test_only_exact_bytes_are_hashed_or_parsed[bytearray subclass with its own copy]",
+   "FAILED tests/engine/codec/test_pinned.py::test_only_exact_bytes_are_hashed_or_parsed[bytes subclass with its own decode]",
+   "FAILED tests/engine/codec/test_pinned.py::test_only_exact_bytes_are_hashed_or_parsed[memoryview]",
+   "FAILED tests/engine/codec/test_pinned.py::test_only_exact_bytes_are_hashed_or_parsed[str]"
+  ],
+  "tail": [
+   "4 failed in 0.08s"
+  ]
+ },
+ "weaken-to-isinstance": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/private/tmp/codeorg03a-fix-controls/weaken-to-isinstance/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/weaken-to-isinstance/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/weaken-to-isinstance/tests/support/codec_guard.py",
+   "/private/tmp/codeorg03a-fix-controls/weaken-to-isinstance/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/engine/codec/test_pinned.py::test_only_exact_bytes_are_hashed_or_parsed[bytearray subclass with its own copy]",
+   "FAILED tests/engine/codec/test_pinned.py::test_only_exact_bytes_are_hashed_or_parsed[bytes subclass with its own decode]"
+  ],
+  "tail": [
+   "2 failed, 2 passed in 0.07s"
+  ]
+ },
+ "remove-bytearray-snapshot": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/private/tmp/codeorg03a-fix-controls/remove-bytearray-snapshot/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/remove-bytearray-snapshot/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/remove-bytearray-snapshot/tests/support/codec_guard.py",
+   "/private/tmp/codeorg03a-fix-controls/remove-bytearray-snapshot/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/engine/codec/test_pinned.py::test_a_bytearray_loads_as_its_bytes_through_one_snapshot"
+  ],
+  "tail": [
+   "1 failed in 0.04s"
+  ]
+ },
+ "refuse-bytearray": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/private/tmp/codeorg03a-fix-controls/refuse-bytearray/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/refuse-bytearray/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/refuse-bytearray/tests/support/codec_guard.py",
+   "/private/tmp/codeorg03a-fix-controls/refuse-bytearray/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/engine/codec/test_pinned.py::test_a_bytearray_loads_as_its_bytes_through_one_snapshot"
+  ],
+  "tail": [
+   "1 failed in 0.05s"
+  ]
+ },
+ "fail-before-base-guard": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/private/tmp/codeorg03a-fix-controls/fail-before-base-guard/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/fail-before-base-guard/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/fail-before-base-guard/tests/support/codec_guard.py",
+   "/private/tmp/codeorg03a-fix-controls/fail-before-base-guard/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through a bound code point]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on a stdlib decoder]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on an imported decoder]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader through the codec's dotted path]"
+  ],
+  "tail": [
+   "5 failed, 6 passed in 0.05s"
+  ]
+ },
+ "remove-chr-str-fold": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/private/tmp/codeorg03a-fix-controls/remove-chr-str-fold/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/remove-chr-str-fold/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/remove-chr-str-fold/tests/support/codec_guard.py",
+   "/private/tmp/codeorg03a-fix-controls/remove-chr-str-fold/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through a bound code point]"
+  ],
+  "tail": [
+   "2 failed, 9 passed in 0.06s"
+  ]
+ },
+ "remove-dotted-codec-parse": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/private/tmp/codeorg03a-fix-controls/remove-dotted-codec-parse/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/remove-dotted-codec-parse/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/remove-dotted-codec-parse/tests/support/codec_guard.py",
+   "/private/tmp/codeorg03a-fix-controls/remove-dotted-codec-parse/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader through the codec's dotted path]"
+  ],
+  "tail": [
+   "1 failed, 10 passed in 0.06s"
+  ]
+ },
+ "remove-json-decoder": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/private/tmp/codeorg03a-fix-controls/remove-json-decoder/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/remove-json-decoder/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/remove-json-decoder/tests/support/codec_guard.py",
+   "/private/tmp/codeorg03a-fix-controls/remove-json-decoder/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on a stdlib decoder]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on an imported decoder]"
+  ],
+  "tail": [
+   "2 failed, 9 passed in 0.06s"
+  ]
+ },
+ "intact": {
+  "expected": "pass",
+  "outcome": "pass",
+  "ok": true,
+  "exit": 0,
+  "identity": [
+   "/private/tmp/codeorg03a-fix-controls/intact/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/intact/engine/__init__.py",
+   "/private/tmp/codeorg03a-fix-controls/intact/tests/support/codec_guard.py",
+   "/private/tmp/codeorg03a-fix-controls/intact/tests/support/codec_guard.py"
+  ],
+  "failed": [],
+  "tail": [
+   "423 passed in 18.63s"
+  ]
+ }
+}

@@ -6,9 +6,9 @@ from typing import Any
 
 import pytest
 
+from engine.codec import canonical_json as cjson
 from engine.data.data00j0 import SchemaRegistry, shape_problems
 from engine.data.data00j0.shape import refs
-from engine.foundation.fund02 import cjson
 
 
 def _exact(text: str) -> Any:

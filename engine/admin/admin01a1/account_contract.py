@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import cache
@@ -10,8 +9,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any
 
-from engine.foundation.fund02 import RefError, VersionRef
-from engine.foundation.fund02.conformance import load_source
+from engine.codec import RefError, VersionRef, load_pinned_views
 
 BASE = Path(__file__).resolve().parents[3] / "docs/design/platform_v0_5"
 PINS = {
@@ -47,8 +45,7 @@ class AccountOperation:
 
 def _source(name: str) -> dict[str, Any]:
     data = (BASE / name).read_bytes()
-    load_source(data, PINS[name], name)
-    record: dict[str, Any] = json.loads(data)
+    record: dict[str, Any] = load_pinned_views(data, PINS[name], name).plain
     return record
 
 

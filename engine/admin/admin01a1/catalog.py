@@ -14,7 +14,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Final
 
-from engine.foundation.fund02.conformance import load_source
+from engine.codec import load_pinned_json, load_pinned_views, unescape
 
 ROOT: Final = Path(__file__).resolve().parents[3]
 PLAN: Final = ROOT / "docs/build/planning/v09"
@@ -32,9 +32,7 @@ _OWNERS = "5925651b77e397a9e10131ebfbff71441d4eddfd995707cc7fe81b3221224472"
 
 
 def _document(path: Path, digest: str) -> dict[str, Any]:
-    raw = path.read_bytes()
-    load_source(raw, digest, path.name)
-    obj: dict[str, Any] = json.loads(raw)
+    obj: dict[str, Any] = load_pinned_views(path.read_bytes(), digest, path.name).plain
     return obj
 
 
@@ -54,7 +52,7 @@ def _source(name: str) -> dict[str, Any]:
 
 
 def _replace(doc: dict[str, Any], pointer: str, exists: bool, before: Any, after: Any) -> None:
-    path = [s.replace("~1", "/").replace("~0", "~") for s in pointer.removeprefix("/").split("/")]
+    path = [unescape(s) for s in pointer.removeprefix("/").split("/")]
     node: Any = doc
     for segment in path[:-1]:
         node = node[int(segment)] if isinstance(node, list) else node[segment]
@@ -87,7 +85,7 @@ def _version(name: str, stage: str, overlays: list[dict[str, Any]]) -> dict[str,
     if stage == "O208":
         # This identity uses the packet's indented documentary representation.
         raw = (json.dumps(doc, ensure_ascii=False, indent=2) + "\n").encode()
-        load_source(raw, entry["effective_file_sha256"], name)
+        load_pinned_json(raw, entry["effective_file_sha256"], name)
     return doc
 
 

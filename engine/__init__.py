@@ -5,11 +5,11 @@ PostgreSQL storage schema, security and use-policy authorities, a canonical JSON
 registry and validator, and an engineering workbench. The map, the dependency rules and the
 conventions are in ``docs/engineering/architecture.md`` and ``docs/engineering/conventions.md``.
 
-The packages are moving from ticket-named paths to domain names (ADR-069). Today's paths, each
-with the package it is moving to:
+The packages are moving from ticket-named paths to domain names (ADR-069). Already at its
+domain name: ``engine.codec``, the canonical JSON codec, digest profiles, typed refs, decimal
+literals, producer codecs, the RFC 6901 JSON pointer and pinned-document loading. Today's other
+paths, each with the package it is moving to:
 
-* ``engine/foundation/fund02`` -> ``engine.codec``: the canonical JSON codec, digest
-  profiles, typed refs, decimal literals, producer codecs.
 * ``engine/foundation/{fund01_1,fund01_2,fund02_1,amend01}`` and ``fund03/isolation.py`` ->
   ``engine.database``: PostgreSQL schema installation and runtime isolation, in setup order
   (core contract, storage, isolation, row security).

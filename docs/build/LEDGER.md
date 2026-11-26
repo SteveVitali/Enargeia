@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG03A         # 115g; second of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG02
+nextTicket:      CODEORG03B         # 115g; third of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG03A
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg02   # PR #39 (draft; base stevenvitali/enargeia-v09-codeorg01, PR #38 merged)
+chainTip:        stevenvitali/enargeia-v09-codeorg03a   # PR #40 (to be created by the coordinator; PR #39 merged)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-26T07:53:29Z
+updatedAt:       2026-11-26T11:17:26Z
 ```
 
 ## OPEN FINDINGS
@@ -147,6 +147,8 @@ updatedAt:       2026-11-26T07:53:29Z
 - 2026-11-26T00:03:31Z · F-041 · resolution · Cause established in the CI-like 4-CPU Linux container: Chromium cancels some fully read fetches after the page's stream ends (also with capture disabled). Not a product defect. Test-helper repair ADR-068; independent review found no major issue; latent hardening → D-REPAIR01D-2. ci: pass #37@dc3fa14 (check 45723553325). · RESOLVED · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-26T00:03:31Z · F-038 · hosted confirmation · ci: pass #37@dc3fa14 (check 45723553325); the caller sweep (ADR-067) and F-041 repair close the family on hosted CI. · RESOLVED · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T12:08:51Z · F-042 · codec pointer index defects (pre-existing, found by the CODEORG03A second audit) · engine/codec/json_pointer.py:68-71 (formerly the data00j0/sem00f copies) accepts non-ASCII digit array indexes ('/arr/١', '/arr/１') against RFC 6901 and its own docstring, and '/arr/²' or indexes over 4300 digits raise a bare ValueError that escapes consumers' `except PointerError` (data00j0 registry.py:320, data00f0 adapter.py:529). The move preserved this behaviour by contract (CODEORG03A excludes codec behaviour changes). No current fixture uses such indexes. Routed via D-CODEORG03A-1 to a coordinator-routed correctness repair, a dated REPAIR01A scope note added before its dispatch. · OPEN · harness: claude-code/claude-opus-5-5/coordinator
 
 ## GATE DECISIONS
 
@@ -678,3 +680,14 @@ updatedAt:       2026-11-26T07:53:29Z
 - 2026-11-26T08:12:42Z — repair — review: CODEORG02 at c949bd53 (ci: pass #39@c949bd5, check 45778984957). A fresh independent review found no major issues and AC1–AC6 met, with four minors: the map unmapped-module control cannot fire because map reads the reviewed commit; the stale KNOWN_INTERNAL_IMPORTS check has no removal control; known departures are keyed per module pair so new names hide behind them (incl. synthetic C202 names via a schemas re-export); the "conftest fixtures only" claim is overstated; plus nits. The reviewer confirmed collected-test conservation (2556→2631, 0 lost) and that the Django settings change is not a coverage regression. Routed to one bounded fresh repair worker; the coordinator verifies the guard fixes by mutation. The coordinator also decided CODEORG02 needs no second audit: it is test tooling, not a production sole owner. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-26T08:44:49Z — repair — CODEORG02 review fixes d03f98a8 merged. A live-tree map check runs in make lint; departures are pinned by name; the 12 C202 re-export names count as synthetic; the stale-entry and pg-hook controls are added; the overclaim is corrected with D-CODEORG02-1. The coordinator verified by mutation on an isolated copy (realpath confirmed): a synthetic run_c202_adapter import through engine.data.data00f0 and a new IdentityAuthority name behind a known pair each fail test_dependency_rules with the intended message. Accepted: the teardown probe is now marked pg (its assertions are unchanged; ADR-074). Author receipts: 2650 pytest incl. PG, 356 self-test, 108 node, 31 Chromium, teardown pass. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T08:58:26Z — repair — CODEORG02 external-state: ci: pass #39@81cd61b (check 45785783985) on the pushed head (provider run headSha matches). PR #39 body synced and marked ready for operator review. origin/main 490c0aa6 unchanged. Next: CODEORG03A on stevenvitali/enargeia-v09-codeorg03a from 81cd61b1; PR base stevenvitali/enargeia-v09-codeorg02 while #39 is open. Sole-owner move (codec), so a second independent audit follows the first review. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26 — CODEORG03A done — stevenvitali/enargeia-v09-codeorg03a · PR #40 · base stevenvitali/enargeia-v09-codeorg02 (PR #39 merged) · engine/foundation/fund02 → engine/codec (canonical_json, digests, refs, literals, producer_codecs, conformance; git mv, symbols-only __all__); new engine.codec.pinned (load_pinned_json/views, PinnedSourceError) and json_pointer (one RFC 6901 resolver and typed comparisons, data00j0/data00f1/SEM00F copies merged; differences as error=/key_order=/sort=/unordered=); every consumer on engine.codec; codec tests → tests/engine/codec; frozen-oracle differentials; sole-owner guard also refuses a second pointer or pinned loader; 30 known internal imports and the fund02 ticket name removed. **Verify:** lint 0; 2695 pytest incl. PG18, 356 self-test, 108 node, 31 Chromium; teardown; landed PASS (FAIL at base); 0 tests lost (323 renamed, 45 new); 12 seeds/removals/mutations fail in scratch copies, intact passes; wheel probe equal to baseline; fresh review no major. **Deferrals:** none opened or closed (locator note on D-FUND02-1/-2, D-REPAIR01B-3). **Deviations:** ADR-075 (two comparison contracts, consumer PointerError subclasses, one non-ASCII-index message change, decisive digest seam moved to the codec). · chainTip → stevenvitali/enargeia-v09-codeorg03a · next → CODEORG03B · ci: pending (coordinator records at push) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-11-26T11:19:57Z — repair — external-state: SteveVitali merged PR #39 (CODEORG02) at 2026-11-26T09:00:06Z (merge 13591b60). origin/main 13591b60 has a tree identical to 81cd61b1; literal ancestry is false only for the operator merge node. No open PRs. Per the contract, CODEORG03A's PR targets main. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T12:08:51Z — repair — review: CODEORG03A at 5ffdc0c9 (CI run 45809638353 success, headSha matches). A fresh independent review found no major issue (AC1–AC3 PASS); its minors are an undecisive parse-order test, a typed-comparison guard gap without a DEFERRALS row, and an overstated differential test name. A second whole-diff audit (sole-owner primitive) found no major issue: a 3,891,959-record old/new differential showed zero byte, digest, value or code differences, and every pin mutation failed the right test. Its minors are the pointer index defects (F-042, deferred because the contract excludes codec behaviour changes), a loader that does not require exact bytes, and walkers outside the codec (routed to CODEORG08/10A). One bounded fresh repair worker takes the in-scope items. · harness: claude-code/claude-opus-5-5/coordinator
+
+
+- 2026-11-26T12:40:31Z — repair — CODEORG03A fixes merged (bf8fda82..babd0cfa): a decisive parse-order spy control; the pinned loader takes exact bytes or bytearray (snapshotted), refusing subclasses and memoryview; the sole-owner guard catches chr()-built escapes, dotted-path parse and json.JSONDecoder; D-CODEORG03A-1/-2/-3 recorded; test names and docs corrected. Controls 12/12 against 5ffdc0c9 with realpath recorded. The full make test (2706 incl. PG) last passed before the bytearray adjustment; that adjustment reran its targeted suites (921) and lint. Hosted CI at the merged head is the full verification. · harness: claude-code/claude-opus-5-5/coordinator

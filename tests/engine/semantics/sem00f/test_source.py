@@ -9,7 +9,8 @@ from typing import Any
 
 import pytest
 
-from engine.foundation.fund02 import cjson
+from engine.codec import canonical_json as cjson
+from engine.codec import value_problems
 from engine.semantics import sem00f
 from engine.semantics.sem00f import source
 from engine.semantics.sem00f.source import (
@@ -117,8 +118,8 @@ def test_lossy_number_is_refused_as_typed_value() -> None:
     ],
 )
 def test_typed_value_agreement_catches_each_difference(text: str, view: Any) -> None:
-    assert source.typed_value_problems(cjson.parse(text.encode()), view)
-    assert not source.typed_value_problems(cjson.parse(text.encode()), json.loads(text))
+    assert value_problems(cjson.parse(text.encode()), view, sort=False)
+    assert not value_problems(cjson.parse(text.encode()), json.loads(text), sort=False)
 
 
 @pytest.mark.parametrize("realm", ["production", "staging", "", "Synthetic-Fixture", "live"])

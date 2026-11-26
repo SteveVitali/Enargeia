@@ -14,8 +14,9 @@ from typing import Any
 
 import pytest
 
-from engine.foundation.fund02 import cjson, conformance
-from engine.foundation.fund02.profiles import PROFILES, digest, preimage
+from engine.codec import canonical_json as cjson
+from engine.codec import conformance, load_pinned_json
+from engine.codec.digests import PROFILES, digest, preimage
 from tests.support.paths import REPO_ROOT
 
 POSITIVE_IDS = [
@@ -58,7 +59,7 @@ def test_the_sources_are_the_pinned_accepted_bytes() -> None:
     ):
         assert hashlib.sha256((REPO_ROOT / path).read_bytes()).hexdigest() == sha
     with pytest.raises(ValueError, match="pinned"):
-        conformance.load_source(b"{}", conformance.D201_CONTRACTS_SHA256, "altered")
+        load_pinned_json(b"{}", conformance.D201_CONTRACTS_SHA256, "altered")
 
 
 def test_the_declared_case_set_is_complete(d201_contracts: Any, d201_fixtures: Any) -> None:

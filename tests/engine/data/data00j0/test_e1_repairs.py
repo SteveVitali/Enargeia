@@ -19,6 +19,8 @@ from typing import Any
 
 import pytest
 
+from engine.codec import canonical_json as cjson
+from engine.codec import json_pointer as j0_pointer
 from engine.data import data00j0
 from engine.data.data00j0 import (
     C201,
@@ -32,10 +34,8 @@ from engine.data.data00j0 import (
     Selection,
     register,
 )
-from engine.data.data00j0 import pointer as j0_pointer
 from engine.data.data00j0.selections import J0_SELECTIONS
 from engine.data.data00j0.sources import NESTED_ROOT_URIS
-from engine.foundation.fund02 import cjson
 from engine.semantics.sem00f import source as sem00f_source
 from tests.support.paths import REPO_ROOT
 
@@ -203,7 +203,7 @@ def test_the_import_guard_catches_every_form(form: str) -> None:
 
 def test_the_import_guard_allows_unrelated_text() -> None:
     allowed = [
-        "from engine.foundation.fund02 import cjson",
+        "from engine.codec import canonical_json",
         '"""The SEM00F fixture library is test-only (ADR-016)."""',
         "from engine.semantics import other",
     ]
@@ -218,7 +218,12 @@ def test_no_j0_module_reaches_sem00f() -> None:
         assert sem00f_import_violations(path.read_text(encoding="utf-8")) == [], path.name
 
 
-# --- 10. pointer-helper differential against SEM00F (E1-07-005, accepted duplication) -------
+# --- 10. SEM00F's binding of the codec pointer (E1-07-005) ------------------------------------
+# The duplication E1-07-005 accepted is retired: both now use the codec's ``json_pointer`` (SEM00F
+# through its own ``PointerError`` binding and unsorted report). These tests check that binding
+# and the unsorted report against the codec; they no longer compare two helpers. The differential
+# against the former copies themselves is tests/engine/codec/test_json_pointer.py (ADR-075 §6,
+# ADR-076 §4).
 
 DOCUMENT_TEXT = (
     '{"a/b": {"m~n": [10, {"": null, "x": [true, false]}], "~1": "lit"}, "": 0,'
@@ -257,7 +262,7 @@ def _outcome(resolve: Any, error: type[Exception], document: Any, pointer: str) 
         return ("error",)
 
 
-def test_pointer_resolution_agrees_with_the_sem00f_helper() -> None:
+def test_the_sem00f_pointer_binding_resolves_as_the_codec_pointer() -> None:
     plain = json.loads(DOCUMENT_TEXT)
     exact = cjson.parse(DOCUMENT_TEXT.encode())
     for document in (plain, exact):
@@ -288,17 +293,17 @@ VALUE_PAIRS = [
 ]
 
 
-def test_value_comparison_agrees_with_the_sem00f_helper() -> None:
+def test_the_unsorted_value_report_holds_the_sorted_problems() -> None:
     differing = 0
     for exact_text, plain_text in VALUE_PAIRS:
         exact = cjson.parse(exact_text.encode())
         plain = json.loads(plain_text)
         j0 = j0_pointer.value_problems(exact, plain)
-        sem = sorted(sem00f_source.typed_value_problems(exact, plain))
+        sem = sorted(j0_pointer.value_problems(exact, plain, sort=False))
         assert j0 == sem, (exact_text, plain_text)
         differing += bool(j0)
     assert 0 < differing < len(VALUE_PAIRS)
-    assert j0_pointer.escape("a~b/c") == sem00f_source.escape("a~b/c") == "a~0b~1c"
+    assert j0_pointer.escape("a~b/c") == "a~0b~1c"  # SEM00F's former escape is the codec's now
 
 
 # --- 11. single construction under concurrency (J0 leg of E1-02-003) -----------------------

@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 
-from engine.foundation.fund02 import values
-from engine.foundation.fund02.values import LiteralError
+from engine.codec import literals as values
+from engine.codec.literals import LiteralError
 
 
 def test_patterns_equal_the_source_definitions(c202_contracts: Any) -> None:

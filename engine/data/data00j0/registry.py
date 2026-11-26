@@ -39,9 +39,8 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Final, NoReturn
 
-from engine.foundation.fund02.cjson import Json
+from engine.codec import Json, PointerError, resolve_pointer, unescape, value_problems
 
-from .pointer import PointerError, resolve_pointer, value_problems
 from .shape import _SCHEMA, _SCHEMA_LIST, _SCHEMA_MAP, refs, shape_problems
 from .sources import (
     REPO_ROOT,
@@ -140,7 +139,7 @@ def _schema_position(pointer: str) -> bool:
     when the value there happens to be an object or a boolean (ADR-024)."""
     state = "schema"
     for raw in pointer.split("/")[1:] if pointer else []:
-        token = raw.replace("~1", "/").replace("~0", "~")
+        token = unescape(raw)
         # A member name or an array index under a map or list keyword, or a single-schema keyword.
         if state != "schema" or token in _SCHEMA:
             state = "schema"

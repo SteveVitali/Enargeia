@@ -75,7 +75,8 @@ collection). Passing them is necessary, not sufficient.
     needs a real consumer, one authoritative implementation and a written removal condition.
 14. **Sole owners stay sole.** One codec, registry, validator, evaluator, identity authority and
     loader per concept. Reuse it; do not copy it. Seals, sentinels, singletons and identity-compared
-    classes exist once; a move never re-executes a copy.
+    classes exist once; a move never re-executes a copy. **[checked for the codec, the JSON
+    pointer and the pinned-document loader: `tests/architecture/test_codec_sole_owner.py`]**
 
 ## Errors, types, state and side effects
 

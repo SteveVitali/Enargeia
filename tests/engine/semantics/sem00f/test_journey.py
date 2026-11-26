@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from engine.foundation.fund02.producers import fixture_python_json_ascii_sha256
+from engine.codec.producer_codecs import fixture_python_json_ascii_sha256
 from engine.semantics.sem00f import FixtureIntegrityError, journey_problems, validate_journey
 
 Recipe = Callable[[Any], dict[str, Any]]

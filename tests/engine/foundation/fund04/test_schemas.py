@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from engine.foundation.fund02.cjson import JsonNumber
+from engine.codec.canonical_json import JsonNumber
 from engine.foundation.fund04 import catalog
 from engine.foundation.fund04.schemas import (
     F1_URI,

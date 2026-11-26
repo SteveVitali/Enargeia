@@ -25,8 +25,8 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Final, NoReturn
 
-from . import cjson
-from .cjson import JsonValue
+from . import canonical_json
+from .canonical_json import JsonValue
 from .refs import KnowledgeCut, RefError
 
 DIGEST_ALGORITHM: Final = "sha256"
@@ -69,7 +69,7 @@ class DigestProfile:
 
     @property
     def encoding(self) -> str | None:
-        return cjson.CODEC_ID if self.prefixed else None
+        return canonical_json.CODEC_ID if self.prefixed else None
 
 
 def _profile(id: str, payload: str, *, prefixed: bool = True) -> DigestProfile:
@@ -209,7 +209,7 @@ def preimage(profile_id: str, subject: JsonValue) -> bytes:
     prefix = profile(profile_id).prefix
     if prefix is None:
         _reject("raw_bytes_profile", f"{profile_id} hashes raw bytes; use selected_bytes_digest")
-    return prefix + cjson.encode(subject)
+    return prefix + canonical_json.encode(subject)
 
 
 def digest(profile_id: str, subject: JsonValue) -> SubjectDigest:

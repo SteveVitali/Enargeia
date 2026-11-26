@@ -11,27 +11,31 @@ original identity its own source declares:
 * ``sha256``: SHA-256 of the committed file bytes, the ``artifact_sha256`` convention of the J1
   and D201 schema catalogs. Nothing is re-serialized before hashing.
 
-Parsing uses the sole FUND02 codec (``cjson.parse``: strict, exact numbers). The registry also
-keeps the stdlib view of the same bytes and requires every *selected* body to agree with it
-value-for-value (``pointer.value_problems``), so no registered body carries a number a
-plain ``json`` consumer would round. (Unselected parts of a file, e.g. F2 examples with
-fractional numbers, are not registered and not checked.)
+The pinned loader of the sole codec checks the bytes and parses them (``load_pinned_views``:
+strict canonical parse, exact numbers). The registry also keeps the stdlib view of the same bytes
+and requires every *selected* body to agree with it value-for-value (``value_problems``), so no
+registered body carries a number a plain ``json`` consumer would round. (Unselected parts of a
+file, e.g. F2 examples with fractional numbers, are not registered and not checked.)
 """
 
 from __future__ import annotations
 
-import hashlib
-import json
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Final
 
-from engine.foundation.fund02 import cjson
-from engine.foundation.fund02.cjson import CodecError, Json
-from engine.foundation.fund02.refs import C201_SCHEMA_ID, C202_SCHEMA_ID, D201_SCHEMA_ID
-
-from .pointer import PointerError, resolve_pointer
+from engine.codec import (
+    C201_SCHEMA_ID,
+    C202_SCHEMA_ID,
+    D201_SCHEMA_ID,
+    CodecError,
+    Json,
+    PinnedSourceError,
+    PointerError,
+    load_pinned_views,
+    resolve_pointer,
+)
 
 REPO_ROOT: Final = Path(__file__).resolve().parents[3]
 
@@ -136,26 +140,20 @@ def read_document(document: SchemaDocument, root: Path = REPO_ROOT) -> bytes:
 
 
 def load_document(document: SchemaDocument, data: bytes) -> LoadedDocument:
-    """Hash, strictly parse and identity-check ``data`` as the original ``document``."""
-    mismatch = digest_problems(document, data)
-    if mismatch:
-        raise SchemaSourceError("source-hash", "; ".join(mismatch))
+    """Hash, strictly parse and identity-check ``data`` as the original ``document``.
+
+    The original bytes must hash to the pinned digest before any parse (no re-serialization
+    first); the codec's pinned loader does both."""
     try:
-        exact = cjson.parse(data)
+        views = load_pinned_views(data, document.sha256, document.path)
+    except PinnedSourceError as exc:
+        raise SchemaSourceError("source-hash", str(exc)) from None
     except CodecError as exc:
         raise SchemaSourceError("source-parse", f"{document.path}: {exc}") from exc
-    identity = identity_problems(document, exact)
+    identity = identity_problems(document, views.exact)
     if identity:
         raise SchemaSourceError("source-identity", "; ".join(identity))
-    return LoadedDocument(document, exact, json.loads(data))
-
-
-def digest_problems(document: SchemaDocument, data: bytes) -> list[str]:
-    """The original bytes must hash to the pinned digest (no re-serialization first)."""
-    actual = hashlib.sha256(data).hexdigest()
-    if actual != document.sha256:
-        return [f"{document.path}: sha256 {actual} != pinned {document.sha256}"]
-    return []
+    return LoadedDocument(document, views.exact, views.plain)
 
 
 def identity_problems(document: SchemaDocument, exact: Json) -> list[str]:

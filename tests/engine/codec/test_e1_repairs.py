@@ -15,21 +15,22 @@ from typing import Any
 
 import pytest
 
-from engine.foundation.fund02 import cjson, conformance
-from engine.foundation.fund02.cjson import (
+from engine.codec import canonical_json as cjson
+from engine.codec import conformance
+from engine.codec.canonical_json import (
     MAX_NESTING_DEPTH,
     MAX_NUMERIC_TOKEN,
     CodecError,
     JsonNumber,
 )
-from engine.foundation.fund02.producers import (
+from engine.codec.digests import digest
+from engine.codec.producer_codecs import (
     BindingError,
     fixture_python_json_ascii_sha256,
     verify_fixture_identity,
     verify_native_handle,
 )
-from engine.foundation.fund02.profiles import digest
-from engine.foundation.fund02.refs import (
+from engine.codec.refs import (
     ID_MAX_LENGTH,
     C201Ref,
     C202ArtifactRef,
@@ -352,10 +353,10 @@ def test_the_bound_covers_every_committed_document_a_landed_consumer_parses() ->
 
 EVADING_SHAPES = {
     "split prefix": (
-        'from engine.foundation.fund02 import cjson\nPREFIX = "enargeia/" + "canonical-change/2"'
+        'from engine.codec import canonical_json\nPREFIX = "enargeia/" + "canonical-change/2"'
     ),
     "split prefix through a name": (
-        "from engine.foundation.fund02 import cjson\n"
+        "from engine.codec import canonical_json\n"
         'D = "enargeia/"\nPREFIX = (D + "release-manifest/2\\n").encode()'
     ),
     "computed prefix": 'def prefix(p):\n    return f"enargeia/{p}\\n".encode()',
@@ -386,9 +387,8 @@ def test_the_ast_guard_flags_shapes_that_evade_a_substring_check(shape: str) -> 
 
 def test_the_ast_guard_still_allows_real_consumers() -> None:
     consumers = [
-        "from engine.foundation.fund02 import owner_digest\n"
-        'owner_digest("repair-effect/1", record)',
-        "from engine.foundation import fund02\nKIND = 'release-manifest/2'",
+        'from engine.codec import owner_digest\nowner_digest("repair-effect/1", record)',
+        "from engine import codec\nKIND = 'release-manifest/2'",
         "import hashlib\nhashlib.sha256(original_bytes).hexdigest()",
         "import json\njson.dumps(record)",  # an unsorted rendering without hashing
         'URN = "urn:enargeia:schema:F2:1.0.0"',

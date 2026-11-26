@@ -43,21 +43,19 @@ from datetime import datetime
 from types import MappingProxyType
 from typing import Any, Final, Literal
 
-from engine.foundation.fund02.producers import (
-    BindingError,
-    fixture_python_json_ascii_sha256,
-    verify_fixture_identity,
-)
-from engine.foundation.fund02.refs import (
+from engine.codec import (
     C202_PORT_NATIVE_KINDS,
+    BindingError,
     C201Ref,
     C202ArtifactRef,
     PortNativeRef,
     PortVersionRef,
     RefError,
+    escape,
+    fixture_python_json_ascii_sha256,
+    unescape,
+    verify_fixture_identity,
 )
-
-from .source import escape
 
 # Constants of the original recipe (C202 /x_journey_consistency_recipe/function_source).
 SKIPPED_KEYS: Final = ("consistency_check", "consistency_recipe")
@@ -525,7 +523,7 @@ def _locate(body: Any, locator: Any) -> Any:
         raise _Missing("locator")
     node = body
     for raw in locator[1:].split("/"):
-        token = raw.replace("~1", "/").replace("~0", "~")
+        token = unescape(raw)
         if not isinstance(node, dict) or token not in node:
             raise _Missing(f"locator {locator!r}")
         node = node[token]

@@ -331,3 +331,29 @@ reviewed commit). Known departures in the dependency-rules test pin the exact na
 a new name behind a listed pair fails. The schema package's re-exports of the C202 case harness
 are synthetic imports outside it. A test that reaches the server through
 `request.getfixturevalue` without `pg` fails when it finishes.
+
+## 2026-11-26T09:34:18Z — CODEORG03A engine.codec (ADR-075)
+
+Moved (docs/engineering/review/module-map.json): `engine.foundation.fund02` → `engine.codec`, with
+modules `cjson` → `canonical_json`, `profiles` → `digests`, `values` → `literals`, `producers` →
+`producer_codecs`, `refs` and `conformance` unchanged; `engine/data/data00j0/pointer.py` →
+`engine/codec/json_pointer.py`; `conformance.load_source` → `engine.codec.load_pinned_json` (new
+`engine/codec/pinned.py`); tests `tests/engine/foundation/fund02/` → `tests/engine/codec/`. Read the
+"codecs (FUND02, ADR-007)" bullet of "Engineering commands" with these names. Production code imports
+every codec name from `engine.codec` (one path per symbol; `engine.codec.conformance` is the
+vector-oracle module); tests may import the modules.
+`engine.codec` is also the one owner of the RFC 6901 pointer (`resolve_pointer`, `escape`,
+`unescape`, `PointerError`), the typed comparisons (`value_problems`, `typed_problems`) and pinned
+JSON loading (`load_pinned_json`, `load_pinned_views`, `PinnedSourceError`). data00f1 and SEM00F
+keep their `PointerError` subclasses through `resolve_pointer(..., error=...)`.
+`tests/architecture/test_codec_sole_owner.py` refuses a second pointer or pinned loader under `engine/`.
+
+## 2026-11-26T12:14:49Z — CODEORG03A repair: codec bullet correction (ADR-076)
+
+Correction to the "codecs (FUND02, ADR-007)" bullet of "Engineering commands", which still names the
+pre-move paths (kept as written): read `engine.foundation.fund02` as `engine.codec`, `profiles.owner_digest` /
+`digest` as `engine.codec.owner_digest` / `digest` (module `digests`), `refs` as `engine.codec` refs (module
+`refs`), `values` as `literals`, `producers` as `producer_codecs`, and `fund02.conformance` as
+`engine.codec.conformance`. Import every name from `engine.codec`. The pinned loader takes exactly `bytes` or exactly
+`bytearray` (an exact `bytearray` is copied once before hashing; anything else, subclasses included, is a
+`TypeError` before hashing).

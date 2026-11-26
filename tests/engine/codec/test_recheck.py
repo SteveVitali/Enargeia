@@ -13,8 +13,8 @@ from decimal import Decimal
 
 import pytest
 
-from engine.foundation.fund02 import cjson
-from engine.foundation.fund02.cjson import MAX_NUMERIC_TOKEN, CodecError, JsonNumber
+from engine.codec import canonical_json as cjson
+from engine.codec.canonical_json import MAX_NUMERIC_TOKEN, CodecError, JsonNumber
 from tests.support.codec_guard import DUMPS_DIGEST_ALLOWLIST
 from tests.support.paths import REPO_ROOT
 

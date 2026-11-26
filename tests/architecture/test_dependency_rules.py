@@ -64,9 +64,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.data": "root",
         "engine.semantics": "root",
         "engine.admin": "root",
-        # codec (CODEORG03A: engine.codec)
-        "engine.foundation.fund02": "codec",
-        "engine.data.data00j0.pointer": "codec",
+        # codec
+        "engine.codec": "codec",
         # database (CODEORG04: engine.database)
         "engine.foundation.fund01_1": "database",
         "engine.foundation.fund01_2": "database",
@@ -234,12 +233,6 @@ SYNTHETIC_REEXPORTED_NAMES = frozenset(
 # the entry, the named ticket deletes it by importing from the package (ADR-073).
 KNOWN_INTERNAL_IMPORTS: tuple[KnownEdge, ...] = known(
     (
-        "engine.admin.admin01a1.account_contract",
-        "engine.foundation.fund02.conformance",
-        "CODEORG12A",
-        ("load_source",),
-    ),
-    (
         "engine.admin.admin01a1.accounts",
         "engine.foundation.fund03.passwords",
         "CODEORG12A",
@@ -268,18 +261,6 @@ KNOWN_INTERNAL_IMPORTS: tuple[KnownEdge, ...] = known(
         "engine.foundation.fund03.opaque",
         "CODEORG12A",
         ("new_identifier",),
-    ),
-    (
-        "engine.admin.admin01a1.accounts",
-        "engine.foundation.fund02.cjson",
-        "CODEORG12A",
-        ("CodecError",),
-    ),
-    (
-        "engine.admin.admin01a1.catalog",
-        "engine.foundation.fund02.conformance",
-        "CODEORG12A",
-        ("load_source",),
     ),
     (
         "engine.admin.admin01a1.reader",
@@ -342,116 +323,6 @@ KNOWN_INTERNAL_IMPORTS: tuple[KnownEdge, ...] = known(
         ("new_identifier",),
     ),
     (
-        "engine.data.data00f0.adapter",
-        "engine.data.data00j0.pointer",
-        "CODEORG10A",
-        ("PointerError", "resolve_pointer", "value_problems"),
-    ),
-    ("engine.data.data00f0.adapter", "engine.foundation.fund02.cjson", "CODEORG10A", ("Json",)),
-    (
-        "engine.data.data00f0.adapter",
-        "engine.foundation.fund02.producers",
-        "CODEORG10A",
-        ("BindingError", "fixture_python_json_ascii_sha256"),
-    ),
-    (
-        "engine.data.data00f0.member_order",
-        "engine.data.data00j0.pointer",
-        "CODEORG10A",
-        ("escape",),
-    ),
-    (
-        "engine.data.data00f0.member_order",
-        "engine.foundation.fund02.cjson",
-        "CODEORG10A",
-        ("MAX_NESTING_DEPTH",),
-    ),
-    (
-        "engine.data.data00f0.validator",
-        "engine.data.data00j0.pointer",
-        "CODEORG09",
-        ("escape", "resolve_pointer"),
-    ),
-    (
-        "engine.data.data00f0.validator",
-        "engine.foundation.fund02.cjson",
-        "CODEORG09",
-        ("CodecError", "Json", "JsonNumber", "MAX_NESTING_DEPTH", "MAX_NUMERIC_TOKEN"),
-    ),
-    (
-        "engine.data.data00f1.a3",
-        "engine.foundation.fund02.producers",
-        "CODEORG10B",
-        ("BindingError", "fixture_python_json_ascii_sha256", "verify_fixture_identity"),
-    ),
-    (
-        "engine.data.data00f1.a3",
-        "engine.foundation.fund02.refs",
-        "CODEORG10B",
-        ("RefError", "VersionRef"),
-    ),
-    (
-        "engine.data.data00f1.factory",
-        "engine.foundation.fund02.producers",
-        "CODEORG10B",
-        (
-            "BindingError",
-            "FIXTURE_PYTHON_JSON_ASCII",
-            "fixture_python_json_ascii_sha256",
-            "verify_fixture_identity",
-            "verify_logical_artifact",
-        ),
-    ),
-    (
-        "engine.data.data00f1.factory",
-        "engine.foundation.fund02.refs",
-        "CODEORG10B",
-        ("C202_SCHEMA_ID", "RefError", "VersionRef"),
-    ),
-    (
-        "engine.data.data00f1.resolution",
-        "engine.foundation.fund02.producers",
-        "CODEORG10B",
-        ("BindingError", "verify_fixture_identity", "verify_logical_artifact"),
-    ),
-    (
-        "engine.data.data00f1.resolution",
-        "engine.foundation.fund02.refs",
-        "CODEORG10B",
-        ("C201Ref", "C202ArtifactRef", "C202_SCHEMA_ID", "RefError", "VersionRef"),
-    ),
-    (
-        "engine.data.data00f1.sources",
-        "engine.foundation.fund02.cjson",
-        "CODEORG10B",
-        ("(module)", "CodecError", "Json", "JsonNumber", "parse"),
-    ),
-    (
-        "engine.data.data00j0.pointer",
-        "engine.foundation.fund02.cjson",
-        "CODEORG03A",
-        ("Json", "JsonNumber"),
-    ),
-    ("engine.data.data00j0.registry", "engine.foundation.fund02.cjson", "CODEORG09", ("Json",)),
-    (
-        "engine.data.data00j0.shape",
-        "engine.foundation.fund02.cjson",
-        "CODEORG09",
-        ("CodecError", "Json", "JsonNumber"),
-    ),
-    (
-        "engine.data.data00j0.sources",
-        "engine.foundation.fund02.cjson",
-        "CODEORG09",
-        ("(module)", "CodecError", "Json", "parse"),
-    ),
-    (
-        "engine.data.data00j0.sources",
-        "engine.foundation.fund02.refs",
-        "CODEORG09",
-        ("C201_SCHEMA_ID", "C202_SCHEMA_ID", "D201_SCHEMA_ID"),
-    ),
-    (
         "engine.foundation.amend01.installer",
         "engine.foundation.fund01_2.definition",
         "CODEORG04",
@@ -501,71 +372,9 @@ KNOWN_INTERNAL_IMPORTS: tuple[KnownEdge, ...] = known(
     ),
     (
         "engine.foundation.fund04.evaluate",
-        "engine.foundation.fund02.cjson",
-        "CODEORG08",
-        ("(module)", "encode"),
-    ),
-    (
-        "engine.foundation.fund04.evaluate",
-        "engine.foundation.fund02.refs",
-        "CODEORG08",
-        ("NativeRef",),
-    ),
-    (
-        "engine.foundation.fund04.evaluate",
         "engine.foundation.fund03.authorization",
         "CODEORG08",
         ("CurrentControl",),
-    ),
-    (
-        "engine.foundation.fund04.schemas",
-        "engine.foundation.fund02.cjson",
-        "CODEORG08",
-        ("JsonNumber",),
-    ),
-    (
-        "engine.semantics.sem00f.journey",
-        "engine.foundation.fund02.producers",
-        "CODEORG10A",
-        ("BindingError", "fixture_python_json_ascii_sha256", "verify_fixture_identity"),
-    ),
-    (
-        "engine.semantics.sem00f.journey",
-        "engine.foundation.fund02.refs",
-        "CODEORG10A",
-        (
-            "C201Ref",
-            "C202ArtifactRef",
-            "C202_PORT_NATIVE_KINDS",
-            "PortNativeRef",
-            "PortVersionRef",
-            "RefError",
-        ),
-    ),
-    (
-        "engine.semantics.sem00f.registry",
-        "engine.foundation.fund02.refs",
-        "CODEORG10A",
-        (
-            "C201Ref",
-            "C202ArtifactRef",
-            "PortNativeRef",
-            "VersionRef",
-            "parse_port_logical_ref",
-            "parse_producer_version_ref",
-        ),
-    ),
-    (
-        "engine.semantics.sem00f.source",
-        "engine.foundation.fund02.cjson",
-        "CODEORG10A",
-        ("(module)", "CodecError", "Json", "JsonNumber", "parse"),
-    ),
-    (
-        "engine.semantics.sem00f.source",
-        "engine.foundation.fund02.refs",
-        "CODEORG10A",
-        ("C202_SCHEMA_ID",),
     ),
 )
 # Today's module whose target layer differs from its package's, classified by its package
@@ -586,7 +395,6 @@ class TicketName:
 KNOWN_TICKET_NAMES: tuple[TicketName, ...] = tuple(
     TicketName(*row)
     for row in (
-        ("engine/foundation/fund02", "CODEORG03A"),
         ("engine/foundation/fund01_1", "CODEORG04"),
         ("engine/foundation/fund01_2", "CODEORG04"),
         ("engine/foundation/fund02_1", "CODEORG04"),
@@ -1286,7 +1094,7 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         ),
         pytest.param(
             layer_violations,
-            lambda: seeded(("engine/foundation/fund02/seeded.py", "import tests.support.paths\n")),
+            lambda: seeded(("engine/codec/seeded.py", "import tests.support.paths\n")),
             "engine never imports tests",
             id="engine-imports-tests",
         ),
@@ -1294,7 +1102,7 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
             layer_violations,
             lambda: seeded(
                 ("engine/newpackage/__init__.py", "from . import sibling\n"),
-                ("engine/newpackage/sibling.py", "from engine.foundation import fund02\n"),
+                ("engine/newpackage/sibling.py", "from engine import codec\n"),
             ),
             "has no layer in the layer table",
             id="unmapped-package-is-reported",

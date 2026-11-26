@@ -190,3 +190,7 @@ Further notes:
 ## 2026-11-18T18:10:07Z — ADMIN01A reviewed successor routing (B42/B43)
 
 Deliverable13 rechecks the actual landed ADMIN01A1 and ADMIN01A2 FUND04 importers and full suites. Original O1–O5 rulings, F-028/F-030 and all other dependencies remain unchanged. See manifest Plan extensions and docs/build/planning/v09/admin01a-split/review3.md. Frozen companion packets and original source requirements remain unchanged.
+
+## 2026-11-26T12:09:03Z — coordinator scope note: codec pointer index defects (F-042, D-CODEORG03A-1)
+
+Before dispatch, add to this ticket's correctness scope (reviewed with the ticket's pre-dispatch duties): engine/codec/json_pointer.py array-index parsing must accept only ASCII decimal digits in canonical form, and every malformed index (non-ASCII digits, superscripts, over-long tokens) must raise PointerError. Consumers that catch PointerError (the schemas registry and the case-harness adapter after the CODEORG moves) must no longer see a bare ValueError. Provide fail-before and single-removal tests and a consumer-level test. This is a codec behaviour change, so record it in its own ADR. Harness: claude-code/claude-opus-5-5/coordinator.

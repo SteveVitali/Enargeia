@@ -294,7 +294,7 @@ def test_the_qualification_withholds_runtime_claims(report: AdapterReport) -> No
 def test_a_consistently_forged_fixture_body_is_reported(fixture: sem00f.PopulatedFixture) -> None:
     """Rewriting both SEM00F views of one body (the declared source unchanged) still fails:
     each case row is compared with its pinned original digest."""
-    from engine.foundation.fund02 import cjson
+    from engine.codec import canonical_json as cjson
 
     forged = copy.deepcopy(fixture.parsed.fixture_view)
     forged["schema_instance_checks"][0]["instance"]["changed"] = "forged"
@@ -372,7 +372,7 @@ def _forged_fixture(
 ) -> tuple[sem00f.PopulatedFixture, dict[str, Any]]:
     """Both SEM00F views of ``/schema_instance_checks/<index>`` rewritten consistently (the
     declared source unchanged); returns the fixture and the forged row."""
-    from engine.foundation.fund02 import cjson
+    from engine.codec import canonical_json as cjson
 
     forged = copy.deepcopy(fixture.parsed.fixture_view)
     row = forged["schema_instance_checks"][index]
@@ -388,7 +388,7 @@ def test_a_forged_body_with_a_recomputed_assignment_digest_does_not_pass(
 ) -> None:
     """Replacement review finding 1: a forger who also supplies an assignment with the forged
     row's digest must not pass; only the pinned ``C202_ASSIGNMENTS`` can vouch for a row."""
-    from engine.foundation.fund02.producers import fixture_python_json_ascii_sha256
+    from engine.codec.producer_codecs import fixture_python_json_ascii_sha256
 
     forged, row = _forged_fixture(fixture, 5)
     index = next(

@@ -1,5 +1,6 @@
 """One codec owner: no engine module outside the codec package implements engine-cjson/1, a
-digest domain or a second JSON digest serializer (ADR-007, ADR-022, ADR-023, ADR-024).
+digest domain or a second JSON digest serializer (ADR-007, ADR-022, ADR-023, ADR-024), nor a
+second RFC 6901 pointer or pinned-document loader (ADR-075).
 
 The scan is ``tests.support.codec_guard``; its path-keyed ``ALLOWLIST`` holds the reviewed
 digest/serialization sites of other packages. Adding a digest profile needs no edit here unless
@@ -15,6 +16,7 @@ from tests.support.codec_guard import (
     CODEC_PACKAGE,
     codec_violations,
     python_files,
+    sole_owner_violations,
 )
 from tests.support.paths import REPO_ROOT
 
@@ -29,9 +31,7 @@ def test_the_ownership_check_flags_second_codecs_and_allows_consumers() -> None:
     ]
     for source in offenders:
         assert codec_violations(source), source
-    consumer = (
-        'from engine.foundation.fund02 import owner_digest\nowner_digest("repair-effect/1", r)'
-    )
+    consumer = 'from engine.codec import owner_digest\nowner_digest("repair-effect/1", r)'
     assert codec_violations(consumer) == []
     assert codec_violations("import hashlib\nhashlib.sha256(original_bytes)") == []
 
@@ -70,3 +70,103 @@ def test_a_seeded_digest_site_fails_even_in_an_allowlisted_module(relative: str)
     assert codec_violations(text, relative) == []
     assert codec_violations(text + SEEDED_DIGEST_SITE, relative)
     assert codec_violations(SEEDED_DIGEST_SITE, "engine/x/seeded.py")
+
+
+# --- the pointer and the pinned loader have one owner too (ADR-075) --------------------------
+
+FORMER_POINTER_COPY = (
+    "def resolve_pointer(document, pointer):\n"
+    "    node = document\n"
+    "    for raw in pointer[1:].split('/'):\n"
+    '        node = node[raw.replace("~1", "/").replace("~0", "~")]\n'
+    "    return node\n"
+)
+FORMER_LOADER_COPY = (
+    "import hashlib\nimport json\n\n\n"
+    "def load(data, sha256):\n"
+    "    if hashlib.sha256(data).hexdigest() != sha256:\n"
+    "        raise ValueError('changed')\n"
+    "    return json.loads(data)\n"
+)
+SEEDED_COPIES = {
+    "pointer token grammar": FORMER_POINTER_COPY,
+    "escape through a name": (
+        'TILDE_ONE = "~" + "1"\ndef esc(t):\n    return t.replace("/", TILDE_ONE)'
+    ),
+    "pinned loader": FORMER_LOADER_COPY,
+    "pinned loader on the codec parse": (
+        "import hashlib as h\nfrom engine.codec import parse as p\n"
+        "def load(data, pin):\n    assert h.sha256(data).hexdigest() == pin\n    return p(data)"
+    ),
+    "pinned loader through the codec package": (
+        "from hashlib import sha256\nfrom engine import codec\n"
+        "def load(data):\n    sha256(data)\n    return codec.parse(data)"
+    ),
+    "aliased stdlib parser": (
+        "import hmac\nfrom json import loads as read\ndef load(d, k):\n"
+        "    hmac.new(k, d, 'sha256')\n    return read(d)"
+    ),
+    # ADR-076 §3: the evasions the first guard listed as known limits.
+    "escape spelled with chr": 'def unesc(t):\n    return t.replace(chr(126) + "1", "/")',
+    "escape through a bound code point": (
+        'TILDE = 126\ndef esc(t):\n    return t.replace("/", chr(TILDE) + str(1))'
+    ),
+    "pinned loader through the codec's dotted path": (
+        "import hashlib\nimport engine.codec\ndef load(data):\n"
+        "    hashlib.sha256(data)\n    return engine.codec.parse(data)"
+    ),
+    "pinned loader on a stdlib decoder": (
+        "import hashlib\nimport json\ndef load(data):\n"
+        "    hashlib.sha256(data)\n    return json.JSONDecoder().decode(data.decode())"
+    ),
+    "pinned loader on an imported decoder": (
+        "import hashlib\nfrom json import JSONDecoder as Decoder\ndef load(data):\n"
+        "    hashlib.sha256(data)\n    return Decoder().raw_decode(data.decode())"
+    ),
+}
+
+
+@pytest.mark.parametrize("shape", sorted(SEEDED_COPIES))
+def test_a_seeded_pointer_or_loader_copy_is_reported(shape: str) -> None:
+    """Removal-sensitive control: each former copy shape is a second owner."""
+    assert sole_owner_violations(SEEDED_COPIES[shape]), shape
+
+
+def test_codec_consumers_and_unrelated_hashing_are_allowed() -> None:
+    consumers = [
+        "from engine.codec import load_pinned_views, resolve_pointer, unescape\n"
+        "views = load_pinned_views(data, PIN, 'x.json')\nnode = resolve_pointer(views.plain, p)",
+        "import hashlib\nhashlib.sha256(original_bytes).hexdigest()",
+        "import json\njson.loads(text)",  # a parse without a pin check
+        "import hashlib\nimport json\njson.dumps(x)\nhashlib.sha256(b'')",  # no parse
+        '"""Pointers unescape ``~1`` then ``~0`` (docs only)."""',
+        'SEPARATOR = chr(47)\nLABEL = "item-" + str(1)',  # folded, but no escape
+        "import hashlib\nimport engine.codec\nengine.codec.encode(x)",  # no parse
+    ]
+    for source in consumers:
+        assert sole_owner_violations(source) == [], source
+
+
+def test_no_other_engine_module_resolves_pointers_or_loads_pinned_documents() -> None:
+    files = [path for path in python_files(ENGINE) if CODEC_PACKAGE not in path.parents]
+    assert files, f"no engine module outside {CODEC_PACKAGE} was scanned"
+    for path in files:
+        hits = sole_owner_violations(path.read_text(encoding="utf-8"))
+        assert not hits, f"{path.relative_to(REPO_ROOT)} is a second codec owner: {hits}"
+
+
+@pytest.mark.parametrize(
+    "relative",
+    [
+        "engine/data/data00f1/sources.py",
+        "engine/semantics/sem00f/source.py",
+        "engine/data/data00j0/sources.py",
+        "engine/admin/admin01a1/catalog.py",
+    ],
+)
+def test_a_former_copy_seeded_into_a_former_owner_fails(relative: str) -> None:
+    """Removal-sensitive control on the real files whose copies moved into the codec."""
+    text = (REPO_ROOT / relative).read_text(encoding="utf-8")
+    assert sole_owner_violations(text) == []
+    assert sole_owner_violations(text + "\n\n" + FORMER_POINTER_COPY)
+    assert sole_owner_violations(FORMER_LOADER_COPY + "\n\n" + text)

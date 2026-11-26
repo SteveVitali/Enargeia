@@ -1,11 +1,13 @@
 """Reusable conformance checks over the exact D201 codec and digest vectors.
 
-The vectors live in the accepted design sources, pinned by SHA-256 here; they are read, never
-copied or edited. ``codec_vector_problems`` runs the six positive and five negative engine-cjson
-cases of ``D201-contracts.json /x-codec-vectors``; ``digest_vector_problems`` runs the fourteen
-``D201-fixtures.json /digest_vectors``. Both return a list of problems (empty = conformant), so
-any later writer or second runtime can run the same oracle before relying on the codec. Passing
-them is fixture conformance, not production, runtime or cross-runtime qualification.
+The vectors live in the accepted design sources, pinned by SHA-256 here (this module owns the
+D201 contracts and fixtures pins). The caller reads them with ``load_pinned_json``; they are
+never copied or edited. ``codec_vector_problems`` runs the six positive and five negative
+engine-cjson cases of ``D201-contracts.json /x-codec-vectors``; ``digest_vector_problems`` runs
+the fourteen ``D201-fixtures.json /digest_vectors``. Both return a list of problems (empty =
+conformant), so any later writer or second runtime can run the same oracle before relying on the
+codec. Passing them is fixture conformance, not production, runtime or cross-runtime
+qualification.
 """
 
 from __future__ import annotations
@@ -14,9 +16,9 @@ import hashlib
 from collections.abc import Mapping, Sequence
 from typing import Final
 
-from . import cjson
-from .cjson import CodecError, Json
-from .profiles import PROFILES, SubjectError, logical_artifact_subject, preimage
+from . import canonical_json
+from .canonical_json import CodecError, Json
+from .digests import PROFILES, SubjectError, logical_artifact_subject, preimage
 
 D201_CONTRACTS_PATH: Final = "docs/design/engine-phase2/D201-contracts.json"
 D201_CONTRACTS_SHA256: Final = "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13"
@@ -28,14 +30,6 @@ D201_FIXTURES_SHA256: Final = "9b7791cd6f1c7b0578692509e2c7238af73389bf275950419
 NUMERIC_TOKEN_BOUND_RECIPE: Final = (
     "JSON array containing one number consisting of 4097 decimal digits"
 )
-
-
-def load_source(data: bytes, expected_sha256: str, name: str) -> Json:
-    """Parse a pinned source with engine-cjson/1 after checking its exact bytes."""
-    actual = hashlib.sha256(data).hexdigest()
-    if actual != expected_sha256:
-        raise ValueError(f"{name}: sha256 {actual} != pinned {expected_sha256}")
-    return cjson.parse(data)
 
 
 def _mapping(value: Json, what: str) -> Mapping[str, Json]:
@@ -67,7 +61,7 @@ def codec_vector_problems(x_codec_vectors: Json) -> list[str]:
     """Problems running ``/x-codec-vectors`` (positive canonical bytes/hash, negative rejects)."""
     vectors = _mapping(x_codec_vectors, "x-codec-vectors")
     problems: list[str] = []
-    if vectors.get("codec") != cjson.CODEC_ID or vectors.get("digest") != "sha256":
+    if vectors.get("codec") != canonical_json.CODEC_ID or vectors.get("digest") != "sha256":
         problems.append("x-codec-vectors does not name engine-cjson/1 + sha256")
     positive = vectors.get("positive")
     negative = vectors.get("negative")
@@ -78,15 +72,15 @@ def codec_vector_problems(x_codec_vectors: Json) -> list[str]:
         name = case.get("id")
         text = _text(case["input_json_text"], "input_json_text")
         try:
-            value = cjson.parse(text.encode("utf-8"))
+            value = canonical_json.parse(text.encode("utf-8"))
             pointer = case.get("own_digest_pointer")
             if pointer is not None:
                 if pointer != "/artifact/digest":
                     problems.append(f"{name}: unregistered own-digest pointer {pointer!r}")
                     continue
-                out = cjson.encode(logical_artifact_subject(value))
+                out = canonical_json.encode(logical_artifact_subject(value))
             else:
-                out = cjson.encode(value)
+                out = canonical_json.encode(value)
         except (CodecError, SubjectError) as exc:
             problems.append(f"{name}: rejected a positive case: {exc}")
             continue
@@ -100,7 +94,7 @@ def codec_vector_problems(x_codec_vectors: Json) -> list[str]:
         case = _mapping(raw, "negative case")
         name = case.get("id")
         try:
-            cjson.parse(negative_input(case))
+            canonical_json.parse(negative_input(case))
         except CodecError as exc:
             if exc.code != case["expected"]:
                 problems.append(f"{name}: rejected as {exc.code}, expected {case['expected']}")

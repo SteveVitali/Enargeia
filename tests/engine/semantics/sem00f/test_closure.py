@@ -6,7 +6,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from engine.foundation.fund02.producers import FIXTURE_PYTHON_JSON_ASCII
+from engine.codec.producer_codecs import FIXTURE_PYTHON_JSON_ASCII
 from engine.foundation.fund04 import Binding
 from engine.semantics import sem00f
 from engine.semantics.sem00f import source

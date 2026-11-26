@@ -55,10 +55,15 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any, Final, Protocol
 
+from engine.codec import (
+    BindingError,
+    Json,
+    PointerError,
+    fixture_python_json_ascii_sha256,
+    resolve_pointer,
+    value_problems,
+)
 from engine.data.data00j0 import C202, SchemaLookupError
-from engine.data.data00j0.pointer import PointerError, resolve_pointer, value_problems
-from engine.foundation.fund02.cjson import Json
-from engine.foundation.fund02.producers import BindingError, fixture_python_json_ascii_sha256
 
 from .assignments import C202_ASSIGNMENTS, GROUPS, FixtureSchemaAssignment
 from .member_order import C202_MEMBER_ORDER, member_order_sha256

@@ -25,9 +25,9 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Final, Literal, NoReturn
 
-from . import cjson
-from .cjson import JsonValue
-from .profiles import (
+from . import canonical_json
+from .canonical_json import JsonValue
+from .digests import (
     DigestMismatchError,
     SubjectDigest,
     digest,
@@ -46,7 +46,7 @@ class ProducerCodec:
 
 
 ENGINE_CJSON: Final = ProducerCodec(
-    id=cjson.CODEC_ID,
+    id=canonical_json.CODEC_ID,
     qualification="production-design",
     definition="engine-cjson/1 + domain-separated SHA-256",
     source="docs/design/engine-phase2/08_data_platform.md#4.2",
@@ -82,7 +82,7 @@ def fixture_python_json_ascii_sha256(value: object) -> str:
 
     Refused with ``BindingError`` (ADR-024): a non-string object key (stdlib ``json`` would
     coerce ``1`` and ``True`` to the keys ``"1"`` and ``"true"``, so two different values would
-    share one hash) and nesting deeper than ``cjson.MAX_NESTING_DEPTH`` containers (checked
+    share one hash) and nesting deeper than ``canonical_json.MAX_NESTING_DEPTH`` containers (checked
     iteratively before encoding). A body within that bound, hashed from an ordinary call depth,
     raises no ``RecursionError`` (ADR-025); no stronger claim is made.
     """
@@ -101,9 +101,9 @@ def _check_fixture_view(value: object) -> None:
     while stack:
         item, depth = stack.pop()
         if isinstance(item, dict | list | tuple):
-            if depth >= cjson.MAX_NESTING_DEPTH:
+            if depth >= canonical_json.MAX_NESTING_DEPTH:
                 _reject(
-                    f"value is nested deeper than {cjson.MAX_NESTING_DEPTH} containers "
+                    f"value is nested deeper than {canonical_json.MAX_NESTING_DEPTH} containers "
                     f"({FIXTURE_PYTHON_JSON_ASCII.id})"
                 )
             if isinstance(item, dict):

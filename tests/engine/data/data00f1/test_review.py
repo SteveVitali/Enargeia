@@ -16,6 +16,9 @@ from typing import Any
 
 import pytest
 
+from engine.codec import canonical_json as cjson
+from engine.codec import typed_problems
+from engine.codec.refs import C202ArtifactRef
 from engine.data.data00f0 import SchemaValidator, f0_registry
 from engine.data.data00f1 import a3
 from engine.data.data00f1.a3 import A3PreparationError, prepare_a3_inputs
@@ -25,10 +28,7 @@ from engine.data.data00f1.sources import (
     E201_STATE,
     SOURCE_DOCUMENTS,
     resolve_pointer,
-    typed_problems,
 )
-from engine.foundation.fund02 import cjson
-from engine.foundation.fund02.refs import C202ArtifactRef
 from tests.support.paths import REPO_ROOT
 
 E201 = E201_STATE.path
@@ -189,7 +189,7 @@ def test_a_registry_ignoring_schema_version_is_refused(c202_fixture: Any) -> Non
 
 
 def test_a_registry_identity_of_another_type_is_refused(c202_fixture: Any) -> None:
-    from engine.foundation.fund02.refs import VersionRef
+    from engine.codec.refs import VersionRef
 
     record = next(r for r in c202_fixture.registry if r.origin == "artifact")
     i = record.identity

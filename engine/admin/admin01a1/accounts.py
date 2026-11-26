@@ -53,7 +53,7 @@ def escaped_entry(request: Any) -> bool:
 
 
 def _decoded_password(text: str) -> str:
-    from engine.foundation.fund02 import CodecError, parse
+    from engine.codec import CodecError, parse
 
     if len(text) > MAX_ESCAPED_LENGTH or not text.isascii() or text.strip() != text:
         raise PasswordEntryError()
@@ -194,9 +194,8 @@ def _terms(value: str, rt: Runtime) -> tuple[str, str, str, str]:
     terms = rt.terms
     if terms is None:
         raise SafeFailure("current_authority_unavailable", 503)
+    from engine.codec import CodecError, parse
     from engine.data.data00f0 import InstanceError, json_instance
-    from engine.foundation.fund02 import parse
-    from engine.foundation.fund02.cjson import CodecError
 
     try:
         ref = json_instance(parse(value.encode()))

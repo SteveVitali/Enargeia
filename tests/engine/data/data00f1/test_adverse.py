@@ -82,7 +82,7 @@ def test_identity_is_checked_even_when_the_node_pin_is_rewritten(
     changed body, a wrong digest is still refused by FUND02."""
     import json
 
-    from engine.foundation.fund02.producers import fixture_python_json_ascii_sha256
+    from engine.codec.producer_codecs import fixture_python_json_ascii_sha256
 
     document = json.loads(source_bytes[D201])
     document["correction_registry"][10]["result"] = "rejected"
@@ -326,8 +326,8 @@ def test_a_forged_c202_body_is_a_conflict(c202_fixture: Any) -> None:
 def test_c202_identities_go_only_through_fund02(
     c202_fixture: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    from engine.codec import producer_codecs as producers
     from engine.data.data00f1 import resolution
-    from engine.foundation.fund02 import producers
 
     calls: list[Any] = []
 
@@ -375,7 +375,7 @@ def test_an_inner_artifact_is_verified_on_its_own(
     refused by logical-artifact/1."""
     import json
 
-    from engine.foundation.fund02.producers import fixture_python_json_ascii_sha256 as fixture
+    from engine.codec.producer_codecs import fixture_python_json_ascii_sha256 as fixture
 
     def change(doc: Any) -> None:
         record = doc["records"][207]
@@ -412,7 +412,7 @@ def test_equal_digest_bodies_that_differ_are_a_conflict(rebuild: Rebuild) -> Non
 
 
 def test_typed_comparison_is_strict_both_ways() -> None:
-    from engine.data.data00f1.sources import typed_problems
+    from engine.codec import typed_problems
 
     for expected, actual in (
         (True, 1),

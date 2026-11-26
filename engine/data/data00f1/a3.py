@@ -49,12 +49,14 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, Final
 
-from engine.foundation.fund02.producers import (
+from engine.codec import (
     BindingError,
+    RefError,
+    VersionRef,
     fixture_python_json_ascii_sha256,
+    typed_problems,
     verify_fixture_identity,
 )
-from engine.foundation.fund02.refs import RefError, VersionRef
 
 from .corpus import CORPUS
 from .factory import FixtureCorpus
@@ -73,7 +75,6 @@ from .sources import (
     read_bytes,
     resolve_pointer,
     thaw,
-    typed_problems,
 )
 
 A3_BINDING: Final = FixtureDocument(

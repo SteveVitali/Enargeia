@@ -22,8 +22,7 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Final
 
-from engine.data.data00j0.pointer import escape
-from engine.foundation.fund02.cjson import MAX_NESTING_DEPTH
+from engine.codec import MAX_NESTING_DEPTH, escape
 
 
 def member_pointers(value: object) -> tuple[str, ...] | None:

@@ -6,8 +6,9 @@ from typing import Any
 
 import pytest
 
-from engine.foundation.fund02 import cjson, refs
-from engine.foundation.fund02.refs import (
+from engine.codec import canonical_json as cjson
+from engine.codec import refs
+from engine.codec.refs import (
     C201Digest,
     C201Ref,
     C202ArtifactRef,

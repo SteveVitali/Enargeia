@@ -12,9 +12,10 @@ from typing import Any
 
 import pytest
 
-from engine.foundation.fund02 import cjson, profiles
-from engine.foundation.fund02.cjson import JsonNumber
-from engine.foundation.fund02.profiles import (
+from engine.codec import canonical_json as cjson
+from engine.codec import digests as profiles
+from engine.codec.canonical_json import JsonNumber
+from engine.codec.digests import (
     PROFILES,
     SUBJECT_BUILDERS,
     DigestMismatchError,

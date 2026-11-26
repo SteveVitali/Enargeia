@@ -19,11 +19,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
 
-from engine.foundation import fund02
-from engine.foundation.fund02.profiles import PROFILES
+from engine import codec
+from engine.codec import PROFILES
 
-CODEC_PACKAGE = Path(fund02.__file__).parent
-CODEC_OWNER = fund02.__name__
+CODEC_PACKAGE = Path(codec.__file__).parent
+CODEC_OWNER = codec.__name__
 
 
 def python_files(root: Path) -> list[Path]:
@@ -128,7 +128,8 @@ class StringFolder:
     """Every string (or bytes) value a module's expressions can spell from literals: constants,
     ``+`` concatenation, f-strings, ``%`` (tuple, dict or single right side, or a name bound to
     one), ``.format`` (positional and keyword fields), ``.join`` (over a list/tuple literal or a
-    name bound to one) and names bound to such values anywhere in the module. A part it cannot
+    name bound to one), ``chr``/``str`` of an integer literal (or a name bound to one; ADR-076)
+    and names bound to such values anywhere in the module. A part it cannot
     evaluate becomes ``_UNKNOWN``. A heuristic: it flags these shapes, not every program."""
 
     def __init__(self, tree: ast.Module) -> None:
@@ -185,6 +186,19 @@ class StringFolder:
             for bound in self._bindings[node.id]:
                 values += self.fold(bound, seen | {node.id}) or []
             return values[:_MAX_CANDIDATES] or None
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id in {"chr", "str"}
+            and len(node.args) == 1
+            and not node.keywords
+        ):
+            numbers = self._integers(node.args[0], seen)
+            if not numbers:
+                return None
+            if node.func.id == "str":
+                return [str(n) for n in numbers][:_MAX_CANDIDATES]
+            return [chr(n) for n in numbers if 0 <= n <= 0x10FFFF][:_MAX_CANDIDATES] or None
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
             owner = self.fold(node.func.value, seen)
             if owner is not None and node.func.attr == "format":
@@ -203,6 +217,18 @@ class StringFolder:
                     results += result
                 return results[:_MAX_CANDIDATES]
         return None
+
+    def _integers(self, node: ast.expr, seen: frozenset[str]) -> list[int]:
+        """The integer values of an integer literal or a name bound to one (else empty)."""
+        if isinstance(node, ast.Constant):
+            value = node.value
+            return [value] if type(value) is int else []
+        if isinstance(node, ast.Name) and node.id not in seen:
+            found: list[int] = []
+            for bound in self._bindings.get(node.id, []):
+                found += self._integers(bound, seen | {node.id})
+            return found[:_MAX_CANDIDATES]
+        return []
 
     def _sequences(self, node: ast.expr, seen: frozenset[str]) -> list[list[ast.expr]]:
         """The element lists a ``.join`` argument can be: a list/tuple literal, or a name bound
@@ -668,4 +694,98 @@ def codec_violations(text: str, path: str | None = None) -> list[str]:
                 f"hashlib/dumps sites {scan.reviewed_sites()} differ from the reviewed "
                 f"allowlist entry {dict(DUMPS_DIGEST_SITES[path])}"
             )
+    return hits
+
+
+# --- the codec's other sole owners: the RFC 6901 pointer and the pinned-document loader ---------
+
+POINTER_ESCAPES = frozenset({"~0", "~1"})
+_JSON_PARSERS = frozenset({"loads", "load", "JSONDecoder"})
+_CODEC_PARSERS = frozenset({"parse"})
+
+
+def _parses_json(tree: ast.Module) -> bool:
+    """The module calls a JSON parser: stdlib ``json.loads``/``json.load`` or constructs a
+    ``json.JSONDecoder`` (any import form or alias), or calls the codec's ``parse`` imported by
+    name, read through the codec package or through its dotted path (``import engine.codec``
+    then ``engine.codec.parse``)."""
+    json_modules: set[str] = set()
+    parsers: set[str] = set()
+    codec_modules: set[str] = set()
+    owner = CODEC_OWNER
+    parent, _, leaf = owner.rpartition(".")
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name in _JSON_MODULES:
+                    json_modules.add(alias.asname or alias.name.split(".")[0])
+                elif alias.name == owner or alias.name.startswith(f"{owner}."):
+                    codec_modules.add(alias.asname or alias.name)
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            in_codec = node.module == owner or node.module.startswith(f"{owner}.")
+            for alias in node.names:
+                bound = alias.asname or alias.name
+                if (node.module in _JSON_MODULES and alias.name in _JSON_PARSERS) or (
+                    in_codec and alias.name in _CODEC_PARSERS
+                ):
+                    parsers.add(bound)
+                elif in_codec or (node.module == parent and alias.name == leaf):
+                    codec_modules.add(bound)
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        if isinstance(func, ast.Name) and func.id in parsers:
+            return True
+        if isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
+            if func.value.id in json_modules and func.attr in _JSON_PARSERS:
+                return True
+            if func.value.id in codec_modules and func.attr in _CODEC_PARSERS:
+                return True
+        if isinstance(func, ast.Attribute) and func.attr in _CODEC_PARSERS:
+            dotted = _dotted(func.value)
+            if dotted is not None and (dotted == owner or dotted.startswith(f"{owner}.")):
+                return True
+    return False
+
+
+def _dotted(node: ast.expr) -> str | None:
+    """``a.b.c`` for a chain of attribute reads on a name, else None."""
+    parts: list[str] = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if not isinstance(node, ast.Name):
+        return None
+    return ".".join([node.id, *reversed(parts)])
+
+
+def sole_owner_violations(text: str) -> list[str]:
+    """What a module outside the codec may not carry besides a second codec (ADR-075), an AST
+    check over the same folded strings as ``codec_violations``:
+
+    * the RFC 6901 token escapes ``~0`` or ``~1`` as a string value: a second pointer resolver or
+      token grammar (``engine.codec.escape``/``unescape``/``resolve_pointer`` own it);
+    * a hash module (``hashlib``, ``_hashlib``, ``hmac``) together with a JSON parse
+      (``json.loads``/``json.load`` or the codec's ``parse``): a second pinned-document loader
+      (``engine.codec.load_pinned_json``/``load_pinned_views`` own it).
+
+    The escapes are found also when spelled through ``chr``/``str`` of an integer literal
+    (``chr(126) + "1"``), and the parse also through the codec's dotted path and a
+    ``json.JSONDecoder`` (ADR-076 §3). Known heuristic limits: a token grammar spelled with values
+    computed at run time (``chr(0x7D + 1)``, ``getattr``, ``importlib``), a hash computed in one
+    module for a parse in another, and the typed comparisons are not detected; they are reviewed
+    and covered by the differential tests (D-CODEORG03A-3).
+    """
+    tree = ast.parse(text)
+    folder = StringFolder(tree)
+    values: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.expr):
+            values.update(folder.fold(node) or [])
+    hits: list[str] = []
+    if values & POINTER_ESCAPES:
+        hits.append("RFC 6901 token escapes ~0/~1: a second JSON pointer")
+    if DigestScan(tree).hashlib_imported and _parses_json(tree):
+        hits.append("a hash module with a JSON parse: a second pinned-document loader")
     return hits
