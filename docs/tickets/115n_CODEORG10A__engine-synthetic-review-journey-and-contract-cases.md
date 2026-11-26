@@ -92,3 +92,6 @@ Admitted to the chain. A grouped independent review at 5c9df418 covered the whol
 
 The `engine.schemas` entry in data00f1 `test_ownership` is reconciled by CODEORG09 (see its dated routing note). Deliverable 6 verifies it and does not reconcile it a second time. Harness: claude-code/claude-opus-5-5/coordinator.
 
+## 2026-11-26T12:09:03Z — coordinator routing note (D-CODEORG03A-2)
+
+engine/semantics/sem00f/journey.py:887 parses constant pointer indexes with `isdigit`, a pointer walk outside the codec. When this ticket moves the review journey, use engine.codec.json_pointer, or justify keeping the walk alongside the already-kept `journey._locate` in this ticket's ADR. Harness: claude-code/claude-opus-5-5/coordinator.
