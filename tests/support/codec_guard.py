@@ -68,10 +68,11 @@ ALLOWLIST: Mapping[str, ReviewedModule] = MappingProxyType(
                 ("sorted-dumps", "InstallationEvidence.to_json"): 1,
             },
         ),
-        "engine/database/core_contract/definition.py": ReviewedModule(
+        "engine/database/definition.py": ReviewedModule(
             "definition_digest is the installation-evidence digest of the pg_catalog definition "
-            "snapshot that backs the pinned INTEGRATED_DEFINITION_SHA256; installed_definition "
-            "returns that snapshot key-sorted. Not an engine digest profile",
+            "snapshot that backs the pinned INTEGRATED_DEFINITION_SHA256 and "
+            "STORAGE_DEFINITION_SHA256; installed_definition returns that snapshot key-sorted. "
+            "Not an engine digest profile",
             {
                 ("sorted-items", "installed_definition"): 1,
                 ("dumps", "definition_digest"): 1,
@@ -79,25 +80,18 @@ ALLOWLIST: Mapping[str, ReviewedModule] = MappingProxyType(
                 ("hashlib", "definition_digest"): 1,
             },
         ),
-        "engine/database/core_contract/manifest.py": ReviewedModule(
-            "sequence_digest pins the J1 SQL statement split (an installation-evidence digest "
-            "over the ordered manifest entries); not an engine digest profile",
+        "engine/database/pinned_sql.py": ReviewedModule(
+            "the pinned-SQL verifier's two statement-sequence digests (installation-evidence "
+            "digests): record_sequence_digest pins the J1 split (INTEGRATED.sequence_sha256, "
+            "manifest entry records) and statement_sequence_digest each storage artifact's split "
+            "(ordinal, lines, statement SHA-256); not engine digest profiles",
             {
-                ("hashlib", "verify_tail_bytes"): 1,
-                ("hashlib", "assemble_from"): 2,
-                ("dumps", "sequence_digest"): 1,
-                ("hashlib", "sequence_digest"): 1,
-            },
-        ),
-        "engine/database/storage/artifacts.py": ReviewedModule(
-            "sequence_digest pins the J2 successor SQL statement split (ordinal, lines, statement "
-            "SHA-256); an installation-evidence digest, not an engine digest profile",
-            {
-                ("hashlib", "apply_source_amendments"): 1,
-                ("hashlib", "verify_artifact_bytes"): 1,
+                ("hashlib", "verify_pinned_sql"): 1,
                 ("hashlib", "statement_sha256"): 1,
-                ("hashlib", "sequence_digest"): 1,
-                ("dumps", "sequence_digest"): 1,
+                ("hashlib", "statement_sequence_digest"): 1,
+                ("dumps", "statement_sequence_digest"): 1,
+                ("hashlib", "record_sequence_digest"): 1,
+                ("dumps", "record_sequence_digest"): 1,
             },
         ),
         "engine/database/storage/installer.py": ReviewedModule(

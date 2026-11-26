@@ -13,11 +13,13 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from .migration import MigrationError
+
 _DOLLAR_TAG = re.compile(r"\$([A-Za-z_][A-Za-z0-9_]*)?\$")
 _SPECIAL = re.compile(r"['\";$/-]")
 
 
-class SqlSplitError(ValueError):
+class SqlSplitError(MigrationError, ValueError):
     """The text is not a sequence of complete top-level statements."""
 
 
@@ -150,6 +152,27 @@ def _only_blank_or_comments(rest: str) -> bool:
         return False
 
 
+def strip_leading_comments(text: str) -> str:
+    """``text`` without its leading whitespace and ``--`` / nested ``/* */`` comments.
+
+    Used on statement heads. An unterminated block comment swallows the rest (empty head).
+    """
+    i = 0
+    while True:
+        while i < len(text) and text[i].isspace():
+            i += 1
+        if text.startswith("--", i):
+            newline = text.find("\n", i)
+            i = len(text) if newline < 0 else newline + 1
+        elif text.startswith("/*", i):
+            try:
+                i = _skip_block_comment(text, i)
+            except SqlSplitError:
+                return ""
+        else:
+            return text[i:]
+
+
 def _strip_comments(text: str) -> str:
     """Remove ``--`` and ``/* */`` comments (not quote-aware; use on statement heads)."""
     out: list[str] = []
@@ -166,4 +189,4 @@ def _strip_comments(text: str) -> str:
     return "".join(out)
 
 
-__all__ = ["SqlSplitError", "Statement", "split_statements"]
+__all__ = ["SqlSplitError", "Statement", "split_statements", "strip_leading_comments"]

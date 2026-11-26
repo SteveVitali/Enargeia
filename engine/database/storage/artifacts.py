@@ -11,8 +11,9 @@ Both are packaged copies of accepted design sources, executed whole and in order
    ``engine_p2``; PostGIS is a prerequisite), byte-equal to its source.
 
 ``load_storage_artifacts()`` verifies each file's SHA-256, byte length, line structure,
-statement count and a pinned digest over the ordered statement list, so a changed, truncated
-or reordered artifact is refused before any SQL runs. ``apply_source_amendments`` re-derives
+statement count and a pinned digest over the ordered statement list (the shared
+``engine.database.pinned_sql`` verifier), so a changed, truncated or reordered artifact is
+refused before any SQL runs. ``apply_source_amendments`` re-derives
 the packaged bytes from the source (each amendment's old bytes must occur exactly once).
 
 Two installer-side facts are declared here rather than inferred at run time:
@@ -30,14 +31,17 @@ Two installer-side facts are declared here rather than inferred at run time:
 from __future__ import annotations
 
 import hashlib
-import json
 from dataclasses import dataclass
-from importlib import resources
 
-from engine.database.sql_script import SqlSplitError, Statement, split_statements
+from engine.database import pinned_sql
+from engine.database.migration import MigrationError
+from engine.database.pinned_sql import SqlPin, statement_sha256, verify_pinned_sql
+from engine.database.sql_script import Statement
+
+_PACKAGE = __name__.rpartition(".")[0]
 
 
-class StorageArtifactIntegrityError(ValueError):
+class StorageArtifactIntegrityError(MigrationError, ValueError):
     """A packaged successor artifact is missing, changed, truncated or reordered."""
 
 
@@ -54,7 +58,7 @@ class SqlArtifactIdentity:
     byte_length: int
     line_count: int
     statement_count: int
-    sequence_sha256: str  # over the ordered (ordinal, lines, statement SHA-256) list
+    sequence_sha256: str  # ``statement_sequence_digest``: (ordinal, lines, statement SHA-256)
     schema: str  # the one new schema the artifact creates
 
 
@@ -237,7 +241,7 @@ def load_storage_artifacts() -> tuple[StorageArtifact, ...]:
 
 def _read(identity: SqlArtifactIdentity) -> bytes:
     try:
-        return resources.files(__package__).joinpath(identity.resource).read_bytes()
+        return pinned_sql.packaged_bytes(_PACKAGE, identity.resource)
     except FileNotFoundError as exc:
         raise StorageArtifactIntegrityError(f"missing successor artifact {identity.name}") from exc
 
@@ -246,37 +250,17 @@ def verify_artifact_bytes(data: bytes, identity: SqlArtifactIdentity) -> Storage
     """Return the verified artifact for ``data`` or raise ``StorageArtifactIntegrityError``."""
     if not data:
         raise StorageArtifactIntegrityError(f"missing successor artifact {identity.name}: no bytes")
-    digest = hashlib.sha256(data).hexdigest()
-    if digest != identity.sha256 or len(data) != identity.byte_length:
-        raise StorageArtifactIntegrityError(
-            f"{identity.name} bytes changed: sha256 {digest} ({len(data)} bytes), "
-            f"expected {identity.sha256} ({identity.byte_length} bytes)"
-        )
-    if data.count(b"\n") != identity.line_count or not data.endswith(b"\n"):
-        raise StorageArtifactIntegrityError(f"{identity.name} line structure changed")
-    try:
-        statements = split_statements(data.decode("utf-8"))
-    except (UnicodeDecodeError, SqlSplitError) as exc:
-        raise StorageArtifactIntegrityError(
-            f"{identity.name} is not complete statements: {exc}"
-        ) from exc
-    sequence = sequence_digest(statements)
-    if len(statements) != identity.statement_count or sequence != identity.sequence_sha256:
-        raise StorageArtifactIntegrityError(
-            f"{identity.name} statement sequence {sequence} ({len(statements)} statements) is "
-            f"not pinned {identity.sequence_sha256} ({identity.statement_count})"
-        )
+    pin = SqlPin(
+        sha256=identity.sha256,
+        byte_length=identity.byte_length,
+        line_count=identity.line_count,
+        statement_count=identity.statement_count,
+        sequence_sha256=identity.sequence_sha256,
+    )
+    statements = verify_pinned_sql(
+        data, pin, label=identity.name, error=StorageArtifactIntegrityError
+    )
     return StorageArtifact(identity=identity, sql=data, statements=statements)
-
-
-def statement_sha256(statement: Statement) -> str:
-    return hashlib.sha256(statement.text.encode("utf-8")).hexdigest()
-
-
-def sequence_digest(statements: tuple[Statement, ...]) -> str:
-    """SHA-256 of the canonical JSON list of (ordinal, start, end, statement SHA-256)."""
-    entries = [[s.ordinal, s.start_line, s.end_line, statement_sha256(s)] for s in statements]
-    return hashlib.sha256(json.dumps(entries, separators=(",", ":")).encode()).hexdigest()
 
 
 def deferred_body_check(artifact: str, statement: Statement) -> DeferredBodyCheck | None:

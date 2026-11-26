@@ -11,8 +11,13 @@ from typing import Any
 import psycopg
 import pytest
 
-import engine.database.core_contract.installer as install_module
-from engine.database.core_contract import SAFE_SEARCH_PATH, assemble, verify_installation
+from engine.database import migration
+from engine.database.core_contract import (
+    InstallationFailedError,
+    assemble,
+    verify_installation,
+)
+from engine.database.definition import SAFE_SEARCH_PATH
 
 pytestmark = pytest.mark.pg
 
@@ -113,7 +118,9 @@ def test_installing_without_one_decisive_tail_statement_never_verifies(
     empty_conn.execute("SELECT set_config('search_path', %s, true)", (SAFE_SEARCH_PATH,))
     # Every listed statement is independent of later ones, so the rest still executes and it is
     # verification that must catch the omission (an execution error here means the list changed).
-    install_module._execute(empty_conn, tuple(s for s in statements if s is not omitted))
+    rest = (s for s in statements if s is not omitted)
+    steps = migration.numbered_steps(rest)
+    migration.execute_statements(empty_conn, steps, InstallationFailedError)
     report = verify_installation(empty_conn)
     assert not report.complete, omitted.text
 

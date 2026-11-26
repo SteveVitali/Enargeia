@@ -392,3 +392,20 @@ names (kept as written); the `engine/database/` docstring states the setup order
 `test_sql_script.py`, `test_installation_evidence.py`, `test_migration.py`). `artifact_path` names the
 new paths; evidence with an old path is refused (ADR-069 §5). SQL bytes, digests and the lock key are
 unchanged. Production code imports from the packages, never their internal modules.
+
+## 2026-11-26T17:07:28Z — CODEORG05A engine.database shared migration modules (ADR-080)
+
+Every setup step runs through `engine.database.migration.run_migration` (idle non-autocommit
+connection, one transaction, READ COMMITTED unless the step keeps its own level, the one
+`MIGRATION_LOCK_KEY`, commit only on success). Every database error derives from
+`engine.database.migration.MigrationError` and keeps its built-in base (`ValueError`/`RuntimeError`);
+the connection alias is `migration.Connection`. Packaged SQL is read by `pinned_sql.packaged_bytes`
+and verified by `pinned_sql.verify_pinned_sql` (both statement-sequence digests live there). The
+snapshot helpers moved out of `core_contract` (`SAFE_SEARCH_PATH`, `safe_search_path`,
+`installed_definition(conn, schemas)` — the schema list is now required —, `definition_digest`,
+`non_owner_privileges`, `declared_function_bodies`, `installed_function_bodies`) into
+`engine.database.definition`; foreign-object, undeclared-property and privilege checks are
+`engine.database.hygiene`. Fault-injection tests patch the two named seams
+(`migration.execute_statements`, `pinned_sql.packaged_bytes`; helper
+`tests/support/database/seams.py`), never installer internals. SQL bytes, digests, the lock key,
+grants, policies and refusal messages are unchanged.

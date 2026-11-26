@@ -27,14 +27,15 @@ def _source(relative: str) -> str:
 
 
 def test_the_dumps_allowlist_is_exact() -> None:
-    """The allowlist holds exactly the six reviewed modules (ADR-024 adds four to the two of
-    ADR-022; CODEORG04 moved them into engine/database, ADR-079)."""
+    """The allowlist holds exactly the five reviewed modules (ADR-024 adds four to the two of
+    ADR-022; CODEORG04 moved them into engine/database, ADR-079; CODEORG05A merged the two
+    statement-sequence digests into the one pinned-SQL verifier and moved the definition digest
+    to the shared snapshot module, ADR-080)."""
     assert sorted(DUMPS_DIGEST_ALLOWLIST) == [
-        "engine/database/core_contract/definition.py",
         "engine/database/core_contract/installer.py",
-        "engine/database/core_contract/manifest.py",
+        "engine/database/definition.py",
+        "engine/database/pinned_sql.py",
         "engine/database/row_security/installer.py",
-        "engine/database/storage/artifacts.py",
         "engine/database/storage/installer.py",
     ]
 
@@ -188,6 +189,27 @@ def test_the_lock_key_module_needs_no_entry_until_it_dumps_json() -> None:
     the lock key's move out of the core-contract installer (ADR-069 §6) cannot hide a second
     digest (ADR-079)."""
     relative = "engine/database/migration.py"
+    text = _source(relative)
+    assert relative not in DUMPS_DIGEST_ALLOWLIST
+    assert DigestScan(ast.parse(text)).hashlib_imported
+    assert not needs_digest_review(ast.parse(text))
+    assert codec_violations(text, relative) == []
+    added = "\n\nimport json\n\nEXTRA = hashlib.sha256(json.dumps([1]).encode()).hexdigest()\n"
+    assert needs_digest_review(ast.parse(text + added))
+    assert codec_violations(text + added, relative)
+
+
+@pytest.mark.parametrize(
+    "relative",
+    ["engine/database/core_contract/manifest.py", "engine/database/storage/artifacts.py"],
+)
+def test_a_former_sequence_digest_module_needs_no_entry_until_it_dumps_json(
+    relative: str,
+) -> None:
+    """The manifest and the storage artifacts still hash pinned bytes but no longer serialize
+    JSON (their sequence digests are the pinned-SQL verifier's), so they need no entry and pass;
+    a JSON dump added beside their hash is reported (replaces their former entries' cases,
+    ADR-080)."""
     text = _source(relative)
     assert relative not in DUMPS_DIGEST_ALLOWLIST
     assert DigestScan(ast.parse(text)).hashlib_imported

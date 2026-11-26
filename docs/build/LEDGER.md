@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG05A         # 115i; fifth of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG04
+nextTicket:      CODEORG05B         # 115i; sixth of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG05A
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg04    # PR #42 → main (operator merged #41)
+chainTip:        stevenvitali/enargeia-v09-codeorg05a    # PR #43 → main (operator merged #42)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-26T15:51:04Z
+updatedAt:       2026-11-26T17:24:11Z
 ```
 
 ## OPEN FINDINGS
@@ -710,3 +710,8 @@ updatedAt:       2026-11-26T15:51:04Z
 
 - 2026-11-26T16:18:28Z — repair — review: CODEORG04 at 66f0f2ec (CI run 45853668841 success, headSha matches). A fresh independent review found no major issue, AC1–AC4 PASS. It verified real old-code evidence is accepted at base and refused at head with the existing errors (ADR-069 §5), mutation-checked the lock key and re-pins, and confirmed conservation (2846→2853, 0 lost; the four replaced hashing-site cases keep their intent). A second whole-diff audit (security/sole-owner primitive) found no major or minor issue: full pg_dump, globals and catalog fingerprints of base vs head installs are identical at every stage, verifiers are identical, old evidence is refused per §5, the lock key and race behaviour are unchanged, and the wheel installs the full chain outside the checkout. The review's two minors are routed by dated notes to their owners: narrowed entry-point pins → CODEORG05A; the removed-edges non-empty assertion → CODEORG10A. No repair round is needed. · harness: claude-code/claude-opus-5-5/coordinator
 
+
+- 2026-11-26T16:31:26Z — repair — CODEORG04 external-state: CI success on pushed head aab3b3c0 (provider run headSha matches). PR #42 body synced and marked ready for operator review. origin/main c350d728 unchanged. Next: CODEORG05A on stevenvitali/enargeia-v09-codeorg05a from aab3b3c0; PR base stevenvitali/enargeia-v09-codeorg04 while #42 is open. It reworks the database migration internals (a sole-owner primitive), so a second audit follows. · harness: claude-code/claude-opus-5-5/coordinator
+- 2026-11-26 — CODEORG05A done — stevenvitali/enargeia-v09-codeorg05a · PR #43 · base main (operator merged #42, 50d587b9) · engine.database shared migration modules: one runner (migration.run_migration) for core contract, storage, isolation and row security; error base MigrationError (built-in bases kept); pinned_sql (one reader + verifier, both sequence digests byte for byte); definition.py, hygiene.py; single constants; seams migration.execute_statements / pinned_sql.packaged_bytes; exact entry-point pins for 10 database packages/modules. **Verify:** lint 0; 2908 pytest incl. PG18 (0 skipped), 356 self-test, 108 node, 31 Chromium; test-pg-teardown before/after pass; landed PASS (FAIL at base); 0 tests lost (2853 → 2908); SQL SHA-256, identities and every digest/lock key equal; differential install base vs head 0 differences except MigrationError in error MROs; 26/26 scratch-copy controls; wheel probe equals baseline; independent review: no major, 3 minor fixed. **Deferrals:** none opened or closed. **Deviations:** ADR-080 (isolation keeps its isolation level; owner-role check storage-only; evidence/role-binding/catalog errors get specific subclasses; allowlist 6 → 5; stricter entry-point pins). · chainTip → stevenvitali/enargeia-v09-codeorg05a · next → CODEORG05B · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-11-26T17:25:39Z — repair — external-state: SteveVitali merged PR #42 (CODEORG04) at 2026-11-26T16:33:17Z (merge 50d587b9); main's tree equals aab3b3c0. CODEORG05A's PR targets main; the coordinator filled #43 before the push. Disk is about 5.3 GB free, so the review and second audit run sequentially to keep above the B50 floor. · harness: claude-code/claude-opus-5-5/coordinator

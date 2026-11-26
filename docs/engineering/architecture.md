@@ -25,7 +25,13 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `migration.py`; its docstring states the setup order. Tests are in `tests/engine/database/`; the
 > fixtures are `core_contract_db`, `storage_db`/`storage_factory` and
 > `row_security_db`/`row_security_factory`; the test-only base applier is
-> `tests/support/database/base_fragment.py`. Nineteen
+> `tests/support/database/base_fragment.py`.
+> **Update (CODEORG05A, ADR-080):** the shared migration modules are in place: `migration.py` (the
+> one runner every step runs through, the error base `MigrationError`, the `Connection` alias, the
+> statement-executor seam), `pinned_sql.py` (the one packaged-SQL reader and pinned-SQL verifier
+> with both statement-sequence digests), `definition.py` (the definition snapshot) and
+> `hygiene.py` (foreign objects, undeclared properties, privileges); every database package and
+> shared module pins its full `__all__`. Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
 > *planned*, the named ticket adds the test; until then only `review/check_review.py map` checks the plan.
@@ -67,7 +73,8 @@ engine/
     storage/             2. platform overlay + D201 engine storage objects
     isolation.py         3. runtime roles, PUBLIC revocations, isolation verifier, tenant_transaction
     row_security/        4. tenant row-level-security and the writer-only tenantless path (AM-02)
-    migration.py         shared: lock key, report, runner, errors
+    migration.py         shared: lock key, report, runner, errors, connection alias, executor
+    pinned_sql.py        shared: packaged-SQL reader, pinned-SQL verifier, sequence digests
     definition.py        shared: definition snapshot and digest machinery
     sql_script.py        shared: SQL statement splitter
     catalog_inventory.py shared: declared vs installed catalog objects, completeness guards
@@ -203,7 +210,7 @@ codec      control     checkout          (depend on no engine package)
 | Current path | Responsibility | Target |
 |---|---|---|
 | `engine/codec/` (CODEORG03A) | codec: `canonical_json`, `digests`, `refs`, `literals`, `producer_codecs`, `json_pointer`, `pinned`, `conformance`; tests `tests/engine/codec/`, named by behaviour (CODEORG03B) | unchanged |
-| `engine/database/` (CODEORG04) | setup steps in order: `core_contract/` (J1 base + tail SQL, manifest, installer), `storage/` (overlay + D201), `isolation.py` (runtime roles, isolation, tenant transaction), `row_security/` (AM-02 policies); shared `sql_script.py`, `catalog_inventory.py`, `migration.py`; tests `tests/engine/database/` | unchanged; shared runner, definition and hygiene modules CODEORG05A |
+| `engine/database/` (CODEORG04, CODEORG05A) | setup steps in order: `core_contract/` (J1 base + tail SQL, manifest, installer, J1 definition facts), `storage/` (overlay + D201), `isolation.py` (runtime roles, isolation, tenant transaction), `row_security/` (AM-02 policies); shared `migration.py` (runner, error base, lock, executor), `pinned_sql.py`, `definition.py`, `hygiene.py`, `sql_script.py`, `catalog_inventory.py`; tests `tests/engine/database/` (seam helper `tests/support/database/seams.py`) | unchanged |
 | `engine/foundation/fund03/` (rest) | security | `engine/security/` (CODEORG06; identity split CODEORG07) |
 | `engine/foundation/fund04/` | source-use policy | `engine/use_policy/` (CODEORG08) |
 | `engine/data/data00j0/` (its `pointer.py` merged into `engine/codec/json_pointer.py`) + `data00f0/` validator part | schema registry and validator | `engine/schemas/` (CODEORG09) |

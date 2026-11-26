@@ -15,12 +15,12 @@ import pytest
 from psycopg import errors
 
 from engine.database.core_contract import (
+    SCHEMAS,
     TYPED_DOCUMENT_PROJECTIONS,
     assemble,
-    declared_function_bodies,
-    installed_function_bodies,
     installed_typed_projections,
 )
+from engine.database.definition import declared_function_bodies, installed_function_bodies
 
 pytestmark = pytest.mark.pg
 
@@ -303,7 +303,7 @@ def test_known_invoice_balance_needs_the_current_unexpired_reconciliation(
 
 def test_final_refund_functions_are_the_tail_definitions(core_contract_conn: Conn) -> None:
     declared = declared_function_bodies(assemble().statements)
-    installed = installed_function_bodies(core_contract_conn)
+    installed = installed_function_bodies(core_contract_conn, SCHEMAS)
     for name in (
         "j1_contract.check_refund_capacity",
         "j1_contract.current_refund_invoice",

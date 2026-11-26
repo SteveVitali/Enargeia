@@ -1,0 +1,30 @@
+{
+ "at": "see run ledger",
+ "method": "uv build --wheel --offline from the worktree at the CODEORG05A head (uncommitted tree identical to the commit), installed with --no-deps into a fresh venv under /tmp; locked dependencies exposed by a .pth naming the worktree .venv site-packages; docs/engineering/review/probe_support.py (no entry point renamed by CODEORG05A) run with python -I from the /tmp directory",
+ "results": {
+  "engine.__file__": "/private/tmp/codeorg05a-wheel.BcbP/venv/lib/python3.13/site-packages/engine/__init__.py",
+  "codec parse": "ok: {'a': JsonNumber(negative=False, digits='1', exponent=0)}",
+  "core schema base+tail (fund01_2.assemble)": "ok: 645",
+  "storage artifacts (fund02_1.load_successor)": "ok: 2",
+  "row security import (amend01)": "ok: 5c9b693195a567f334b9a8ab4056182ee8c1d11a08fafdc7c97e90f1d58fa9aa",
+  "security import (fund03)": "ok: IdentityAuthority",
+  "isolation import": "ok: ('serving_gateway',)",
+  "use policy record schemas (fund04.schemas)": "ok: engine.foundation.fund04.schemas",
+  "schema registry (data00j0.j0_registry)": "FAIL SchemaRegistrationError: source: source-path: docs/design/engine-phase2/C202-contracts.json: [Errno 2] No such file or directory: '/pri",
+  "schema validator (data00f0.f0_validator)": "FAIL SchemaRegistrationError: source: source-path: docs/design/engine-phase2/C202-contracts.json: [Errno 2] No such file or directory: '/pri",
+  "review journey (sem00f.load_fixture)": "FAIL FixtureSourceError: source-path: docs/design/engine-phase2/C202-contracts.json: [Errno 2] No such file or directory: '/private/tmp",
+  "workbench capability catalog": "FAIL FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/codeorg05a-wheel.BcbP/venv/lib/python3.13/site-packages/doc",
+  "workbench account operations": "FAIL FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/codeorg05a-wheel.BcbP/venv/lib/python3.13/site-packages/doc"
+ },
+ "differences_from_baseline_after_path_normalization": {
+  "workbench capability catalog": [
+   "FAIL FileNotFoundError: [Errno 2] No such file or directory: '<venv>/lib/python3.13/site-packages/docs",
+   "FAIL FileNotFoundError: [Errno 2] No such file or directory: '<venv>/lib/python3.13/site-packages/doc"
+  ],
+  "workbench account operations": [
+   "FAIL FileNotFoundError: [Errno 2] No such file or directory: '<venv>/lib/python3.13/site-packages/docs",
+   "FAIL FileNotFoundError: [Errno 2] No such file or directory: '<venv>/lib/python3.13/site-packages/doc"
+  ]
+ },
+ "note": "The two listed differences are the probe's 110-character truncation of a longer temporary path ('docs' vs 'doc'); both are the same checkout-only FileNotFoundError as the baseline. Every database, codec, security and use-policy probe equals the baseline."
+}

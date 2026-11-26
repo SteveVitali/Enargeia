@@ -1,0 +1,801 @@
+{
+ "engine_file_in_copy": "/Users/stevenvitali/Enargeia-wt/codeorg05a-scratch/copy/engine/__init__.py",
+ "controls": [
+  {
+   "id": "runner-lock-removed",
+   "file": "engine/database/migration.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed in 0.93s",
+     "tests": [
+      "tests/engine/database/core_contract/test_install_pg.py::test_the_singleton_migration_lock_is_held_for_the_installation"
+     ]
+    },
+    {
+     "rc": 1,
+     "tail": "1 failed in 2.15s",
+     "tests": [
+      "tests/engine/database/storage/test_install_pg.py::test_the_singleton_migration_lock_is_held_for_the_installation"
+     ]
+    },
+    {
+     "rc": 1,
+     "tail": "1 failed in 2.77s",
+     "tests": [
+      "tests/engine/database/test_isolation_pg.py::test_apply_waits_for_the_migration_lock"
+     ]
+    },
+    {
+     "rc": 1,
+     "tail": "1 failed in 3.49s",
+     "tests": [
+      "tests/engine/database/row_security/test_apply_pg.py::test_apply_waits_for_the_migration_lock"
+     ]
+    },
+    {
+     "rc": 1,
+     "tail": "1 failed in 0.04s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_the_runner_prepares_then_runs_one_locked_read_committed_transaction"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "1 passed in 0.63s",
+     "tests": [
+      "tests/engine/database/core_contract/test_install_pg.py::test_the_singleton_migration_lock_is_held_for_the_installation"
+     ]
+    },
+    {
+     "rc": 0,
+     "tail": "1 passed in 1.64s",
+     "tests": [
+      "tests/engine/database/storage/test_install_pg.py::test_the_singleton_migration_lock_is_held_for_the_installation"
+     ]
+    },
+    {
+     "rc": 0,
+     "tail": "1 passed in 2.84s",
+     "tests": [
+      "tests/engine/database/test_isolation_pg.py::test_apply_waits_for_the_migration_lock"
+     ]
+    },
+    {
+     "rc": 0,
+     "tail": "1 passed in 3.38s",
+     "tests": [
+      "tests/engine/database/row_security/test_apply_pg.py::test_apply_waits_for_the_migration_lock"
+     ]
+    },
+    {
+     "rc": 0,
+     "tail": "1 passed in 0.02s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_the_runner_prepares_then_runs_one_locked_read_committed_transaction"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "runner-read-committed-removed",
+   "file": "engine/database/migration.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed, 1 passed, 1 warning in 1.82s",
+     "tests": [
+      "tests/engine/database/core_contract/test_install_pg.py::test_concurrent_installers_serialize_and_exactly_one_wins"
+     ]
+    },
+    {
+     "rc": 1,
+     "tail": "1 failed, 1 passed, 1 warning in 4.90s",
+     "tests": [
+      "tests/engine/database/storage/test_install_pg.py::test_concurrent_installers_serialize_and_exactly_one_wins"
+     ]
+    },
+    {
+     "rc": 1,
+     "tail": "1 failed in 0.03s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_the_runner_prepares_then_runs_one_locked_read_committed_transaction"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "2 passed in 1.80s",
+     "tests": [
+      "tests/engine/database/core_contract/test_install_pg.py::test_concurrent_installers_serialize_and_exactly_one_wins"
+     ]
+    },
+    {
+     "rc": 0,
+     "tail": "2 passed in 5.04s",
+     "tests": [
+      "tests/engine/database/storage/test_install_pg.py::test_concurrent_installers_serialize_and_exactly_one_wins"
+     ]
+    },
+    {
+     "rc": 0,
+     "tail": "1 passed in 0.02s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_the_runner_prepares_then_runs_one_locked_read_committed_transaction"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "runner-no-rollback-on-error",
+   "file": "engine/database/migration.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed in 0.59s",
+     "tests": [
+      "tests/engine/database/core_contract/test_install_pg.py::test_a_failed_statement_rolls_back_the_whole_installation"
+     ]
+    },
+    {
+     "rc": 1,
+     "tail": "1 failed in 1.98s",
+     "tests": [
+      "tests/engine/database/storage/test_install_pg.py::test_a_failed_registration_rolls_back_the_whole_installation"
+     ]
+    },
+    {
+     "rc": 1,
+     "tail": "1 failed in 3.09s",
+     "tests": [
+      "tests/engine/database/row_security/test_apply_pg.py::test_a_failing_statement_rolls_everything_back"
+     ]
+    },
+    {
+     "rc": 1,
+     "tail": "1 failed in 0.03s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_any_exception_in_the_step_rolls_back_and_propagates"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "4 passed in 2.55s",
+     "tests": [
+      "tests/engine/database/core_contract/test_install_pg.py::test_a_failed_statement_rolls_back_the_whole_installation"
+     ]
+    },
+    {
+     "rc": 0,
+     "tail": "1 passed in 1.99s",
+     "tests": [
+      "tests/engine/database/storage/test_install_pg.py::test_a_failed_registration_rolls_back_the_whole_installation"
+     ]
+    },
+    {
+     "rc": 0,
+     "tail": "1 passed in 3.30s",
+     "tests": [
+      "tests/engine/database/row_security/test_apply_pg.py::test_a_failing_statement_rolls_everything_back"
+     ]
+    },
+    {
+     "rc": 0,
+     "tail": "1 passed in 0.02s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_any_exception_in_the_step_rolls_back_and_propagates"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "runner-idle-check-removed",
+   "file": "engine/database/migration.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed, 14 passed in 0.03s",
+     "tests": [
+      "tests/engine/database/core_contract/test_install.py"
+     ]
+    },
+    {
+     "rc": 1,
+     "tail": "1 failed, 17 passed in 0.04s",
+     "tests": [
+      "tests/engine/database/storage/test_preflight.py"
+     ]
+    },
+    {
+     "rc": 1,
+     "tail": "1 failed, 1 passed in 0.03s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_an_unusable_connection_is_refused_before_anything_runs"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "17 passed in 0.01s",
+     "tests": [
+      "tests/engine/database/core_contract/test_install.py"
+     ]
+    },
+    {
+     "rc": 0,
+     "tail": "19 passed in 0.02s",
+     "tests": [
+      "tests/engine/database/storage/test_preflight.py"
+     ]
+    },
+    {
+     "rc": 0,
+     "tail": "3 passed in 0.02s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_an_unusable_connection_is_refused_before_anything_runs"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "executor-seam-bypassed-core",
+   "file": "engine/database/core_contract/installer.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed in 0.85s",
+     "tests": [
+      "tests/engine/database/core_contract/test_install_pg.py::test_a_runtime_grant_appearing_during_installation_fails_verification_and_rolls_back"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "1 passed in 0.86s",
+     "tests": [
+      "tests/engine/database/core_contract/test_install_pg.py::test_a_runtime_grant_appearing_during_installation_fails_verification_and_rolls_back"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "executor-seam-bypassed-storage",
+   "file": "engine/database/storage/installer.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed in 2.07s",
+     "tests": [
+      "tests/engine/database/storage/test_install_pg.py::test_a_runtime_grant_appearing_during_installation_fails_verification_and_rolls_back"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "1 passed in 2.15s",
+     "tests": [
+      "tests/engine/database/storage/test_install_pg.py::test_a_runtime_grant_appearing_during_installation_fails_verification_and_rolls_back"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "executor-seam-bypassed-row-security",
+   "file": "engine/database/row_security/installer.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed in 3.72s",
+     "tests": [
+      "tests/engine/database/row_security/test_apply_pg.py::test_every_declared_statement_runs_through_the_executor_seam"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "1 passed in 3.96s",
+     "tests": [
+      "tests/engine/database/row_security/test_apply_pg.py::test_every_declared_statement_runs_through_the_executor_seam"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "reader-seam-bypassed-base",
+   "file": "engine/database/core_contract/base.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed in 0.03s",
+     "tests": [
+      "tests/engine/database/core_contract/test_base.py::test_changed_packaged_bytes_invalidate_a_recorded_binding"
+     ]
+    },
+    {
+     "rc": 1,
+     "tail": "1 failed in 0.03s",
+     "tests": [
+      "tests/engine/database/core_contract/test_manifest.py::test_changed_or_missing_packaged_base_is_refused"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "1 passed in 0.01s",
+     "tests": [
+      "tests/engine/database/core_contract/test_base.py::test_changed_packaged_bytes_invalidate_a_recorded_binding"
+     ]
+    },
+    {
+     "rc": 0,
+     "tail": "1 passed in 0.01s",
+     "tests": [
+      "tests/engine/database/core_contract/test_manifest.py::test_changed_or_missing_packaged_base_is_refused"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "reader-seam-bypassed-storage",
+   "file": "engine/database/storage/artifacts.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed in 2.06s",
+     "tests": [
+      "tests/engine/database/storage/test_install_pg.py::test_changed_artifact_bytes_are_refused_before_any_sql"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "1 passed in 1.44s",
+     "tests": [
+      "tests/engine/database/storage/test_install_pg.py::test_changed_artifact_bytes_are_refused_before_any_sql"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "verifier-sequence-unchecked",
+   "file": "engine/database/pinned_sql.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed, 5 passed in 0.03s",
+     "tests": [
+      "tests/engine/database/test_pinned_sql.py"
+     ]
+    },
+    {
+     "rc": 1,
+     "tail": "1 failed in 0.04s",
+     "tests": [
+      "tests/engine/database/storage/test_artifacts.py::test_reordered_statements_are_refused_even_with_a_matching_file_digest"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "11 passed in 0.03s",
+     "tests": [
+      "tests/engine/database/test_pinned_sql.py"
+     ]
+    },
+    {
+     "rc": 0,
+     "tail": "1 passed in 0.02s",
+     "tests": [
+      "tests/engine/database/storage/test_artifacts.py::test_reordered_statements_are_refused_even_with_a_matching_file_digest"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "record-digest-changed",
+   "file": "engine/database/pinned_sql.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed in 0.04s",
+     "tests": [
+      "tests/engine/database/test_pinned_sql.py::test_the_record_sequence_digest_reproduces_the_manifest_pin"
+     ]
+    },
+    {
+     "rc": 1,
+     "tail": "1 failed, 2 passed in 0.03s",
+     "tests": [
+      "tests/engine/database/core_contract/test_manifest.py"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "1 passed in 0.06s",
+     "tests": [
+      "tests/engine/database/test_pinned_sql.py::test_the_record_sequence_digest_reproduces_the_manifest_pin"
+     ]
+    },
+    {
+     "rc": 0,
+     "tail": "17 passed in 0.08s",
+     "tests": [
+      "tests/engine/database/core_contract/test_manifest.py"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "owner-role-check-off",
+   "file": "engine/database/storage/installer.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed, 11 passed in 6.79s",
+     "tests": [
+      "tests/engine/database/storage/test_install_pg.py::test_verification_detects_drift"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "24 passed in 11.79s",
+     "tests": [
+      "tests/engine/database/storage/test_install_pg.py::test_verification_detects_drift"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "undeclared-functions-off",
+   "file": "engine/database/storage/installer.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed, 13 passed in 14.33s",
+     "tests": [
+      "tests/engine/database/row_security/test_apply_pg.py::test_the_verifier_reports_each_tampering"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "14 passed in 15.23s",
+     "tests": [
+      "tests/engine/database/row_security/test_apply_pg.py::test_the_verifier_reports_each_tampering"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "comment-skip-not-nested",
+   "file": "engine/database/sql_script.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed, 21 passed in 0.03s",
+     "tests": [
+      "tests/engine/database/test_sql_script.py"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "25 passed in 0.02s",
+     "tests": [
+      "tests/engine/database/test_sql_script.py"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "one-row-check-removed",
+   "file": "engine/database/migration.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed in 0.03s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_one_row_refuses_an_empty_result"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "1 passed in 0.02s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_one_row_refuses_an_empty_result"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "guard-runner-check-blind",
+   "file": "tests/engine/database/test_migration.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed in 0.08s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_the_runner_check_reports_a_seeded_second_lock",
+      "tests/engine/database/test_migration.py::test_the_runner_check_reports_a_step_that_bypasses_the_runner"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "6 passed in 0.19s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_the_runner_check_reports_a_seeded_second_lock",
+      "tests/engine/database/test_migration.py::test_the_runner_check_reports_a_step_that_bypasses_the_runner"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "guard-error-base-blind",
+   "file": "tests/engine/database/test_migration.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed in 0.04s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_the_error_base_check_reports_a_seeded_error"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "1 passed in 0.04s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_the_error_base_check_reports_a_seeded_error"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "guard-assert-blind",
+   "file": "tests/engine/database/test_migration.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed in 0.04s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_no_runtime_check_in_the_database_package_is_an_assert"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "1 passed in 0.04s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_no_runtime_check_in_the_database_package_is_an_assert"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "guard-api-blind",
+   "file": "tests/architecture/test_library_entry_points.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed in 0.13s",
+     "tests": [
+      "tests/architecture/test_library_entry_points.py::test_the_api_check_reports_an_unpinned_and_a_missing_name"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "1 passed in 0.07s",
+     "tests": [
+      "tests/architecture/test_library_entry_points.py::test_the_api_check_reports_an_unpinned_and_a_missing_name"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "guard-main-blind",
+   "file": "tests/architecture/test_library_entry_points.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed in 0.40s",
+     "tests": [
+      "tests/architecture/test_library_entry_points.py::test_the_main_check_reports_each_seeded_entry_point"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "1 passed in 0.03s",
+     "tests": [
+      "tests/architecture/test_library_entry_points.py::test_the_main_check_reports_each_seeded_entry_point"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "seeded-extra-export-migration",
+   "file": "engine/database/migration.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed, 5 passed in 0.04s",
+     "tests": [
+      "tests/architecture/test_library_entry_points.py::test_the_package_publishes_exactly_its_library_api"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "11 passed in 0.02s",
+     "tests": [
+      "tests/architecture/test_library_entry_points.py::test_the_package_publishes_exactly_its_library_api"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "seeded-main-block-isolation",
+   "file": "engine/database/isolation.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed, 4 passed in 0.04s",
+     "tests": [
+      "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "12 passed in 0.03s",
+     "tests": [
+      "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "seeded-assert-definition",
+   "file": "engine/database/definition.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed in 0.05s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_no_runtime_check_in_the_database_package_is_an_assert"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "1 passed in 0.03s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_no_runtime_check_in_the_database_package_is_an_assert"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "guard-bare-raise-blind",
+   "file": "tests/engine/database/test_migration.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed in 0.04s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_the_database_package_raises_only_its_own_errors"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "1 passed in 0.04s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_the_database_package_raises_only_its_own_errors"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "seeded-bare-raise-storage",
+   "file": "engine/database/storage/installer.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed in 0.05s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_the_database_package_raises_only_its_own_errors"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "1 passed in 0.03s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_the_database_package_raises_only_its_own_errors"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "seeded-error-outside-base",
+   "file": "engine/database/hygiene.py",
+   "ok": true,
+   "mutated": [
+    {
+     "rc": 1,
+     "tail": "1 failed in 0.03s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_every_database_error_derives_from_the_one_base_and_keeps_its_builtin_base"
+     ]
+    }
+   ],
+   "restored": [
+    {
+     "rc": 0,
+     "tail": "1 passed in 0.02s",
+     "tests": [
+      "tests/engine/database/test_migration.py::test_every_database_error_derives_from_the_one_base_and_keeps_its_builtin_base"
+     ]
+    }
+   ]
+  }
+ ]
+}

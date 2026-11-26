@@ -14,9 +14,9 @@ from typing import Any
 import psycopg
 import pytest
 
-import engine.database.core_contract.base as base_artifact
+import engine.database.core_contract as core_contract
 import engine.database.core_contract.installer as install_module
-import engine.database.core_contract.manifest as manifest_module
+from engine.database import migration
 from engine.database.catalog_inventory import (
     COMPLETENESS_GUARDS,
     SchemaObjects,
@@ -40,8 +40,11 @@ from engine.database.core_contract import (
     verify_installation,
     verify_installation_evidence,
 )
+from engine.database.core_contract.base import ARTIFACT_RESOURCE
+from engine.database.core_contract.manifest import TAIL_RESOURCE
 from engine.database.migration import MIGRATION_LOCK_KEY
 from tests.support.database.base_fragment import apply_base_fragment
+from tests.support.database.seams import replace_packaged_sql
 
 pytestmark = pytest.mark.pg
 
@@ -92,9 +95,8 @@ def test_evidence_is_invalidated_by_changed_base_bytes(
     core_contract_db: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     stored = json.loads(core_contract_db.evidence.to_json())
-    original = base_artifact._read_packaged_bytes()
-    monkeypatch.setattr(
-        base_artifact, "_read_packaged_bytes", lambda: original.replace(b";", b" ;", 1)
+    replace_packaged_sql(
+        monkeypatch, core_contract, ARTIFACT_RESOURCE, lambda b: b.replace(b";", b" ;", 1)
     )
     with pytest.raises(BaseIntegrityError):
         verify_installation_evidence(stored)
@@ -242,11 +244,13 @@ def test_a_non_utf8_database_is_refused(pg_cluster: Any) -> None:
 def test_changed_or_missing_base_is_refused_before_any_sql(
     empty_conn: Conn, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    original = base_artifact._read_packaged_bytes()
-    monkeypatch.setattr(base_artifact, "_read_packaged_bytes", lambda: original + b"-- marker\n")
+    replace_packaged_sql(
+        monkeypatch, core_contract, ARTIFACT_RESOURCE, lambda b: b + b"-- marker\n"
+    )
     with pytest.raises(BaseIntegrityError):
         install(empty_conn)
-    monkeypatch.setattr(base_artifact, "_read_packaged_bytes", lambda: b"")
+    monkeypatch.undo()
+    replace_packaged_sql(monkeypatch, core_contract, ARTIFACT_RESOURCE, lambda _: b"")
     with pytest.raises(BaseIntegrityError):
         install(empty_conn)
     assert empty_conn.info.transaction_status == psycopg.pq.TransactionStatus.IDLE
@@ -256,7 +260,7 @@ def test_changed_or_missing_base_is_refused_before_any_sql(
 def test_missing_tail_is_refused_before_any_sql(
     empty_conn: Conn, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(manifest_module, "load_tail_bytes", lambda: b"")
+    replace_packaged_sql(monkeypatch, core_contract, TAIL_RESOURCE, lambda _: b"")
     with pytest.raises(ManifestIntegrityError, match="missing tail"):
         install(empty_conn)
     assert j1_schemas(empty_conn) == []
@@ -351,16 +355,19 @@ def test_a_failed_statement_rolls_back_the_whole_installation(
 def test_a_runtime_grant_appearing_during_installation_fails_verification_and_rolls_back(
     pg_cluster: Any, empty_conn: Conn, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A partial successor that grants runtime access is refused before commit."""
+    """A partial successor that grants runtime access is refused before commit (the grant is
+    injected through the statement-executor seam, after the last statement)."""
     probe = pg_cluster.role("fund012_runtime")
-    real_execute = install_module._execute
+    real_execute = migration.execute_statements
+    last = f"statement {INTEGRATED.statement_count} "
 
-    def execute_then_grant(conn: Conn, statements: Any) -> None:
-        real_execute(conn, statements)
-        if statements and statements[-1].ordinal == INTEGRATED.statement_count:
+    def execute_then_grant(conn: Conn, steps: Any, failed: Any) -> None:
+        steps = list(steps)
+        real_execute(conn, steps, failed)
+        if steps and steps[-1].label.startswith(last):
             conn.execute(f'GRANT SELECT ON j1_contract.invoice TO "{probe}"'.encode())
 
-    monkeypatch.setattr(install_module, "_execute", execute_then_grant)
+    monkeypatch.setattr(migration, "execute_statements", execute_then_grant)
     with pytest.raises(
         InstallationFailedError, match=f"SELECT on relation j1_contract.invoice granted to {probe}"
     ):

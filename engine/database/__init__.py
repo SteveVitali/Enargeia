@@ -19,9 +19,14 @@ A database is set up by these steps, each run once, in this order:
 Each step refuses a database that is not exactly the result of the steps before it, and each
 step's verifier composes the previous ones: after step 4 call
 ``isolation.require_isolated_installation``, after step 5 ``row_security.require_row_security``.
-Shared pieces: ``migration`` (the one migration lock key and the verification report),
-``sql_script`` (the SQL statement splitter) and ``catalog_inventory`` (declared versus installed
-catalog objects). The package root imports nothing, so importing a step loads only that step.
+Shared pieces: ``migration`` (the connection type, the error base ``MigrationError``, the one
+migration lock, the one runner every step runs through, the statement executor and the
+verification report), ``pinned_sql`` (the packaged-SQL reader and the one verifier of pinned SQL
+bytes, with both statement-sequence digests), ``sql_script`` (the SQL statement splitter),
+``catalog_inventory`` (declared versus installed catalog objects), ``definition`` (the
+``pg_catalog`` definition snapshot and its digest) and ``hygiene`` (foreign objects, undeclared
+properties and privileges that must be absent). The package root imports nothing, so importing a
+step loads only that step.
 """
 
 __all__: list[str] = []

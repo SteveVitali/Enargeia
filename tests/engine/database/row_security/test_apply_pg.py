@@ -15,6 +15,7 @@ import pytest
 from psycopg import sql
 
 import engine.database.row_security.installer as installer_module
+from engine.database import migration
 from engine.database.isolation import IsolationVerificationError, require_isolated_installation
 from engine.database.migration import MIGRATION_LOCK_KEY
 from engine.database.row_security import (
@@ -165,6 +166,44 @@ def test_a_failing_statement_rolls_everything_back(
     monkeypatch.setattr(installer_module, "declared_objects", lambda b: (policies, broken))
     with pytest.raises(RowSecurityFailedError, match="failed; rolled back"):
         apply_row_security(pre_conn, isolated.binding)
+    assert_pre_state(pre_conn, isolated.binding)
+
+
+def test_every_declared_statement_runs_through_the_executor_seam(
+    pre_conn: Conn, isolated: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The amendment executes exactly its declared statements, in order, through the one
+    statement executor, so a patch of ``migration.execute_statements`` intercepts it (ADR-080)."""
+    real = migration.execute_statements
+    seen: list[str] = []
+
+    def recording(conn: Conn, steps: Any, failed: Any) -> None:
+        steps = list(steps)
+        seen.extend(step.sql for step in steps)
+        real(conn, steps, failed)
+
+    monkeypatch.setattr(migration, "execute_statements", recording)
+    dry_run(pre_conn, isolated.binding)
+    assert seen == list(declared_objects(isolated.binding)[1])
+    assert_pre_state(pre_conn, isolated.binding)
+
+
+def test_apply_waits_for_the_migration_lock(
+    pg_cluster: Any, pre_conn: Conn, isolated: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The amendment runs through the one migration runner: while another session holds the
+    migration lock it waits before executing any declared statement (here: until its
+    lock_timeout) and changes nothing (ADR-080)."""
+    executed: list[object] = []
+    monkeypatch.setattr(migration, "execute_statements", lambda *args: executed.append(args))
+    with pg_cluster.connect(isolated.name) as holder:
+        holder.execute("SELECT pg_advisory_xact_lock(%s)", (MIGRATION_LOCK_KEY,))
+        pre_conn.execute("SET lock_timeout = '300ms'")
+        pre_conn.commit()
+        with pytest.raises(psycopg.errors.LockNotAvailable):
+            apply_row_security(pre_conn, isolated.binding)
+        holder.rollback()
+    assert executed == []
     assert_pre_state(pre_conn, isolated.binding)
 
 
