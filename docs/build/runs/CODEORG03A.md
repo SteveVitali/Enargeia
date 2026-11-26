@@ -74,3 +74,31 @@ AC1 → `check_review.py landed`, `test_library_entry_points.py`, `test_ownershi
 ## Evidence report
 
 See docs/build/pr/CODEORG03A.md (the PR body is this report).
+
+## Repair round — 2026-11-26T12:31:58Z
+
+Bounded repair after the independent review and the second whole-diff audit of PR #40 at 5ffdc0c9 (no major issue; a 3.9M-record old/new differential showed no byte, digest or code difference). Worktree `/Users/stevenvitali/Enargeia-wt/codeorg03a-fix`, branch `codeorg03a-fix` from `origin/stevenvitali/enargeia-v09-codeorg03a` (5ffdc0c9). Decisions: ADR-076 (ADR-075 is pushed and unchanged). Harness: claude-code/claude-opus-5-5/subagent. Closeout records stay as written, with no new PHASE LOG entry and no CURRENT STATE change. `resolve_pointer`'s index semantics are unchanged (Out of scope; routed as D-CODEORG03A-1).
+
+| item | outcome | evidence |
+|---|---|---|
+| 1 parse order decisive | `test_a_strict_parse_failure_stays_a_codec_error_and_no_plain_view_is_read` spies on `pinned.json.loads` and requires no plain read on every strict-parse failure, now including `b"not json"`. It also requires the spy to see the plain read of good bytes | fail-before: with the plain read moved between the pin check and the strict parse, the 5ffdc0c9 `test_pinned.py` passes 7/7. The new test fails 5/5 |
+| 2 exact bytes | `require_pinned_bytes` refuses anything but `type(data) is bytes` with `TypeError` before any hash. Both views read the one accepted object. ADR-076 §2 corrects ADR-075 §2: at 5ffdc0c9 a `memoryview` made `json.loads` raise `TypeError`, and a `bytes` subclass with its own `decode` produced `plain={'forged': 2}` beside the pinned `exact` (reproduced). Callers are unchanged: every one passes `read_bytes()`/`str.encode()`/`bytes` test data, and data00f1 refuses a non-`bytes` input first (`source-type`). The full suite is unchanged | `test_only_exact_bytes_are_hashed_or_parsed` covers a subclass, `bytearray`, `memoryview` and `str`, with a `hashlib` spy recording no hash. `test_both_views_come_from_the_one_accepted_bytes_object`. Fail-before with the 5ffdc0c9 loader: 4/4 fail. Removing the check: 4/4 fail. Weakening it to `isinstance`: the subclass case fails. The optional single-hash change was not made: a mismatch hashes twice so that the patched seam `sha256_problems` stays decisive (ADR-076 §2) |
+| 3 guard | `StringFolder` folds `chr`/`str` of integer literals and of names bound to them. `_parses_json` finds the codec's dotted path and `json.JSONDecoder`. Five seeded shapes and two allowed shapes were added. Typed comparisons, run-time names and a hash and parse split across modules → D-CODEORG03A-3 (landing CODEORG03B) | fail-before with the 5ffdc0c9 guard: 5 new seeds fail. Removing the fold: 2 fail. Removing the dotted parse: 1 fails. Removing the decoder: 2 fail. The real engine tree still passes both scans |
+| 4 test names | `test_pointer_resolution_agrees_with_the_sem00f_helper` → `test_the_sem00f_pointer_binding_resolves_as_the_codec_pointer`; `test_value_comparison_agrees_with_the_sem00f_helper` → `test_the_unsorted_value_report_holds_the_sorted_problems`. The section comment names the oracle, and the assertions are unchanged | collected ids 2695 → 2706: 0 lost, 2 renamed (these), 11 new (6 `test_pinned.py`, 5 `test_codec_sole_owner.py`) |
+| 5 docs | `probe_support.py` probes `engine.codec` (with a dated docstring note). `test_ownership.py` imports the package as `codec`. AGENTS.md has a dated correction note for the pre-move codec bullet; the bullet is not rewritten. architecture.md's codec "Today" row and change exercise describe the landed layout and keep the `df428f29` locations | wheel probe with the committed probe (`reports/CODEORG03A-proof/wheel-probe-repair.json`): all 13 baseline entries equal. Values are compared after normalizing the venv root, by prefix, because the probe truncates at 110 characters and the temporary directory names differ in length |
+| 6 deferrals | appended D-CODEORG03A-1 (pointer index grammar; coordinator-routed REPAIR01A scope note), D-CODEORG03A-2 (fund04 `schemas.py` → CODEORG08, sem00f `journey.py` → CODEORG10A) and D-CODEORG03A-3 (guard limits → CODEORG03B), all OPEN 2026-11-26 | `docs/tickets/DEFERRALS.md` 2026-11-26T12:14:49Z section. The behaviours were confirmed: `'/arr/١'` and `'/arr/１'` resolve to element 1, while `'/arr/²'` and a 5000-digit index raise a bare `ValueError` |
+
+Evidence:
+
+- Controls (`reports/CODEORG03A-proof/repair_controls.py`, `repair-controls.json`, run 2026-11-26 ≈12:20Z): 10 controls, each as expected.
+  - Every copy was first on `sys.path`. `engine.__file__` and its realpath were recorded inside each copy (`/tmp/codeorg03a-fix-controls/<name>/engine/__init__.py` → `/private/tmp/...`).
+  - The intact copy passed 422 tests.
+  - After the run, the committed script splits one `print` line for Ruff.
+- `make lint` exit 0 (inventory/map/live PASS).
+- `make test` exit 0:
+  - 2706 pytest passed, including PostgreSQL 18 (Docker, no skips);
+  - review self-test: 356 passed;
+  - node: 108 pass, 0 fail;
+  - Chromium: 31 passed.
+- `check_review.py landed --ticket CODEORG03A --rev HEAD`, `live`, build-memory history mode and editable import identity: see the next entry.
+- ci: pending (coordinator records at push).

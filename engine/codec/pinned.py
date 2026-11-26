@@ -7,8 +7,13 @@ keys, BOM, lone surrogates and non-JSON numbers refused). ``load_pinned_views`` 
 stdlib ``json`` view of the same bytes, the view a plain consumer (and the declared fixture codec)
 reads.
 
-The caller reads the bytes; this module opens no file. A wrong digest raises
-``PinnedSourceError``; a strict-parse failure raises the codec's own ``CodecError`` unchanged.
+The caller reads the bytes; this module opens no file. The input must be exactly ``bytes``
+(``TypeError`` otherwise, before anything hashes it): an immutable object whose own ``decode``
+and buffer cannot differ, so the hash, the strict parse and the stdlib view all read the same
+bytes. A ``bytes`` subclass could hash as the pinned bytes and hand stdlib ``json`` another text
+through its ``decode``; a ``bytearray`` could change between the reads; stdlib ``json`` refuses a
+``memoryview``. A wrong digest raises ``PinnedSourceError``; a strict-parse failure raises the
+codec's own ``CodecError`` unchanged.
 """
 
 from __future__ import annotations
@@ -53,7 +58,10 @@ def sha256_problems(data: bytes, sha256: str, name: str) -> list[str]:
 
 
 def require_pinned_bytes(data: bytes, sha256: str, name: str) -> bytes:
-    """``data`` itself, after the pin check (``PinnedSourceError`` on a mismatch)."""
+    """``data`` itself, after the type check (exactly ``bytes``, ``TypeError`` otherwise) and the
+    pin check (``PinnedSourceError`` on a mismatch)."""
+    if type(data) is not bytes:
+        raise TypeError(f"{name}: a pinned document is exactly bytes, not {type(data).__name__}")
     if sha256_problems(data, sha256, name):
         raise PinnedSourceError(name, hashlib.sha256(data).hexdigest(), sha256)
     return data
@@ -68,6 +76,7 @@ def load_pinned_views(data: bytes, sha256: str, name: str) -> PinnedJson:
     """Both views of a pinned document: the pin check, the strict parse, then stdlib ``json``.
 
     The stdlib view is read only after the strict parse succeeds, so it never sees a duplicate
-    key, a BOM, a lone surrogate or a non-JSON number."""
+    key, a BOM, a lone surrogate or a non-JSON number. Both views read the one exact ``bytes``
+    object the pin check accepted."""
     exact = load_pinned_json(data, sha256, name)
     return PinnedJson(exact, json.loads(data))

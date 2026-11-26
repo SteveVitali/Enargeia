@@ -128,7 +128,8 @@ class StringFolder:
     """Every string (or bytes) value a module's expressions can spell from literals: constants,
     ``+`` concatenation, f-strings, ``%`` (tuple, dict or single right side, or a name bound to
     one), ``.format`` (positional and keyword fields), ``.join`` (over a list/tuple literal or a
-    name bound to one) and names bound to such values anywhere in the module. A part it cannot
+    name bound to one), ``chr``/``str`` of an integer literal (or a name bound to one; ADR-076)
+    and names bound to such values anywhere in the module. A part it cannot
     evaluate becomes ``_UNKNOWN``. A heuristic: it flags these shapes, not every program."""
 
     def __init__(self, tree: ast.Module) -> None:
@@ -185,6 +186,19 @@ class StringFolder:
             for bound in self._bindings[node.id]:
                 values += self.fold(bound, seen | {node.id}) or []
             return values[:_MAX_CANDIDATES] or None
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id in {"chr", "str"}
+            and len(node.args) == 1
+            and not node.keywords
+        ):
+            numbers = self._integers(node.args[0], seen)
+            if not numbers:
+                return None
+            if node.func.id == "str":
+                return [str(n) for n in numbers][:_MAX_CANDIDATES]
+            return [chr(n) for n in numbers if 0 <= n <= 0x10FFFF][:_MAX_CANDIDATES] or None
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
             owner = self.fold(node.func.value, seen)
             if owner is not None and node.func.attr == "format":
@@ -203,6 +217,18 @@ class StringFolder:
                     results += result
                 return results[:_MAX_CANDIDATES]
         return None
+
+    def _integers(self, node: ast.expr, seen: frozenset[str]) -> list[int]:
+        """The integer values of an integer literal or a name bound to one (else empty)."""
+        if isinstance(node, ast.Constant):
+            value = node.value
+            return [value] if type(value) is int else []
+        if isinstance(node, ast.Name) and node.id not in seen:
+            found: list[int] = []
+            for bound in self._bindings.get(node.id, []):
+                found += self._integers(bound, seen | {node.id})
+            return found[:_MAX_CANDIDATES]
+        return []
 
     def _sequences(self, node: ast.expr, seen: frozenset[str]) -> list[list[ast.expr]]:
         """The element lists a ``.join`` argument can be: a list/tuple literal, or a name bound
@@ -674,13 +700,15 @@ def codec_violations(text: str, path: str | None = None) -> list[str]:
 # --- the codec's other sole owners: the RFC 6901 pointer and the pinned-document loader ---------
 
 POINTER_ESCAPES = frozenset({"~0", "~1"})
-_JSON_PARSERS = frozenset({"loads", "load"})
+_JSON_PARSERS = frozenset({"loads", "load", "JSONDecoder"})
 _CODEC_PARSERS = frozenset({"parse"})
 
 
 def _parses_json(tree: ast.Module) -> bool:
-    """The module calls a JSON parser: stdlib ``json.loads``/``json.load`` (any import form or
-    alias) or the codec's ``parse`` imported by name or read through the codec package."""
+    """The module calls a JSON parser: stdlib ``json.loads``/``json.load`` or constructs a
+    ``json.JSONDecoder`` (any import form or alias), or calls the codec's ``parse`` imported by
+    name, read through the codec package or through its dotted path (``import engine.codec``
+    then ``engine.codec.parse``)."""
     json_modules: set[str] = set()
     parsers: set[str] = set()
     codec_modules: set[str] = set()
@@ -714,7 +742,22 @@ def _parses_json(tree: ast.Module) -> bool:
                 return True
             if func.value.id in codec_modules and func.attr in _CODEC_PARSERS:
                 return True
+        if isinstance(func, ast.Attribute) and func.attr in _CODEC_PARSERS:
+            dotted = _dotted(func.value)
+            if dotted is not None and (dotted == owner or dotted.startswith(f"{owner}.")):
+                return True
     return False
+
+
+def _dotted(node: ast.expr) -> str | None:
+    """``a.b.c`` for a chain of attribute reads on a name, else None."""
+    parts: list[str] = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if not isinstance(node, ast.Name):
+        return None
+    return ".".join([node.id, *reversed(parts)])
 
 
 def sole_owner_violations(text: str) -> list[str]:
@@ -727,10 +770,12 @@ def sole_owner_violations(text: str) -> list[str]:
       (``json.loads``/``json.load`` or the codec's ``parse``): a second pinned-document loader
       (``engine.codec.load_pinned_json``/``load_pinned_views`` own it).
 
-    Known heuristic limits: a token grammar spelled without those strings (``chr(126)``), a hash
-    computed in one module for a parse in another, a parse through a dotted module path
-    (``import engine.codec`` then ``engine.codec.parse``) and ``json.JSONDecoder().decode`` are
-    not detected; the typed comparisons are reviewed, not scanned.
+    The escapes are found also when spelled through ``chr``/``str`` of an integer literal
+    (``chr(126) + "1"``), and the parse also through the codec's dotted path and a
+    ``json.JSONDecoder`` (ADR-076 §3). Known heuristic limits: a token grammar spelled with values
+    computed at run time (``chr(0x7D + 1)``, ``getattr``, ``importlib``), a hash computed in one
+    module for a parse in another, and the typed comparisons are not detected; they are reviewed
+    and covered by the differential tests (D-CODEORG03A-3).
     """
     tree = ast.parse(text)
     folder = StringFolder(tree)
