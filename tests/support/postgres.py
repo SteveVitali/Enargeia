@@ -12,7 +12,11 @@ offline tests, deselect explicitly: ``uv run pytest -m "not pg"``.
 
 Tests never share state through committed data: ``PgCluster.database()`` and
 ``PgCluster.role()`` create uniquely named throwaway objects that are dropped at session
-end, and per-test connections roll back. Role connections are checked to be non-superuser.
+end (roles created another way are registered with ``PgCluster.adopt_roles``), and per-test
+connections come from ``PgCluster.role_conn``, which always rolls back. Role connections are
+checked to be non-superuser. The shared session ``storage_db`` is guarded: a test that commits
+to it fails (``CommittedStateGuard``, wired in ``tests/conftest.py``). Superuser statements on the
+cluster go through ``PgCluster.admin_execute``.
 
 The layered databases follow the setup order of ``engine.database``: ``CoreContractDb`` holds the
 complete integrated J1 installation (``core_contract.install``); ``StorageDb`` additionally holds
@@ -30,13 +34,16 @@ A killed run can leave a container behind; remove it with
 
 from __future__ import annotations
 
+import functools
+import hashlib
 import os
 import secrets
 import shutil
 import subprocess
 import time
 import warnings
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Protocol
 
@@ -99,10 +106,22 @@ class PgCluster:
     def dsn(self, dbname: str) -> str:
         return make_conninfo(self.admin_dsn, dbname=dbname)
 
+    def admin_execute(
+        self, query: str | sql.SQL | sql.Composed, params: Sequence[Any] | None = None
+    ) -> None:
+        """Run one statement as the superuser on the cluster's autocommit admin connection (it
+        takes effect at once and is never rolled back; cluster-wide role changes are the use)."""
+        self._admin.execute(query.encode() if isinstance(query, str) else query, params)
+
+    def adopt_roles(self, names: Iterable[str]) -> None:
+        """Drop ``names`` with the session's other throwaway roles (roles created outside
+        ``role()``, for example by ``administrator_statements``)."""
+        self._roles.extend(names)
+
     def role(self, prefix: str, *, attributes: str = "NOLOGIN NOSUPERUSER NOBYPASSRLS") -> str:
         name = f"{prefix}_{secrets.token_hex(4)}"
-        self._admin.execute(sql.SQL("CREATE ROLE {} " + attributes).format(sql.Identifier(name)))
-        self._roles.append(name)
+        self.admin_execute(sql.SQL("CREATE ROLE {} " + attributes).format(sql.Identifier(name)))
+        self.adopt_roles([name])
         return name
 
     def database(
@@ -117,7 +136,7 @@ class PgCluster:
             stmt = sql.SQL("{} ENCODING {} TEMPLATE template0 LOCALE 'C'").format(
                 stmt, sql.Literal(encoding)
             )
-        self._admin.execute(stmt)
+        self.admin_execute(stmt)
         self._databases.append(name)
         return name
 
@@ -136,6 +155,21 @@ class PgCluster:
             conn.rollback()
         return conn
 
+    @contextmanager
+    def role_conn(self, dbname: str, role: str | None) -> Iterator[Connection]:
+        """A ``connect(dbname, role=role)`` connection (``role=None``: the superuser login) that
+        is rolled back and closed when the block ends, however it ends: nothing it did is
+        committed unless the block itself commits. A block may close the connection."""
+        conn = self.connect(dbname, role=role)
+        try:
+            yield conn
+        finally:
+            if not conn.closed:
+                try:
+                    conn.rollback()
+                finally:
+                    conn.close()
+
     def drop_all(self) -> None:
         """Drop every throwaway database, then every role; one failure does not stop the rest."""
         drops = [sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(n))
@@ -153,6 +187,101 @@ def assert_not_superuser(conn: Connection) -> None:
     """Fail if ``conn`` acts with superuser rights (which bypass RLS and every privilege)."""
     row = conn.execute("SELECT current_user, current_setting('is_superuser')").fetchone()
     assert row is not None and row[1] == "off", f"connection acts as superuser {row}"
+
+
+# The committed state of a database outside the system schemas: objects, their privileges and
+# row-security flags, settings, and every ordinary table's rows (count and an order-independent
+# sum of row hashes). Sequences are left out: ``nextval`` is not transactional.
+_USER_NAMESPACE = "nspname !~ '^pg_' AND nspname <> 'information_schema'"
+_CATALOG_STATE = f"""
+SELECT 'namespace', nspname, nspowner::regrole::text, coalesce(nspacl::text, '')
+  FROM pg_namespace WHERE {_USER_NAMESPACE}
+UNION ALL SELECT 'relation', c.oid::regclass::text,
+  concat_ws(':', c.relkind, c.relowner::regrole, c.relrowsecurity, c.relforcerowsecurity,
+            c.relnatts), coalesce(c.relacl::text, '')
+  FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE {_USER_NAMESPACE}
+UNION ALL SELECT 'column', a.attrelid::regclass::text || '.' || a.attname,
+  concat_ws(':', a.atttypid::regtype, a.attnotnull, a.attisdropped), coalesce(a.attacl::text, '')
+  FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
+  JOIN pg_namespace n ON n.oid = c.relnamespace WHERE {_USER_NAMESPACE} AND a.attnum > 0
+UNION ALL SELECT 'function', p.oid::regprocedure::text,
+  concat_ws(':', p.proowner::regrole, md5(p.prosrc)), coalesce(p.proacl::text, '')
+  FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE {_USER_NAMESPACE}
+UNION ALL SELECT 'type', t.oid::regtype::text, t.typowner::regrole::text,
+  coalesce(t.typacl::text, '')
+  FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace WHERE {_USER_NAMESPACE}
+UNION ALL SELECT 'constraint', c.conrelid::regclass::text || '.' || c.conname,
+  c.convalidated::text, md5(pg_get_constraintdef(c.oid))
+  FROM pg_constraint c JOIN pg_namespace n ON n.oid = c.connamespace WHERE {_USER_NAMESPACE}
+UNION ALL SELECT 'policy', p.polrelid::regclass::text || '.' || p.polname,
+  concat_ws(':', p.polcmd, p.polpermissive, p.polroles::text),
+  md5(concat_ws(':', pg_get_expr(p.polqual, p.polrelid), pg_get_expr(p.polwithcheck, p.polrelid)))
+  FROM pg_policy p
+UNION ALL SELECT 'trigger', t.tgrelid::regclass::text || '.' || t.tgname, t.tgenabled::text, ''
+  FROM pg_trigger t WHERE NOT t.tgisinternal
+UNION ALL SELECT 'extension', extname, extversion, '' FROM pg_extension
+UNION ALL SELECT 'default acl', d.defaclrole::regrole::text, d.defaclobjtype::text,
+  coalesce(d.defaclacl::text, '') FROM pg_default_acl d
+UNION ALL SELECT 'database', datname, coalesce(datacl::text, ''), ''
+  FROM pg_database WHERE datname = current_database()
+UNION ALL SELECT 'setting', s.setrole::text, s.setdatabase::text, s.setconfig::text
+  FROM pg_db_role_setting s
+  WHERE s.setdatabase = (SELECT oid FROM pg_database WHERE datname = current_database())
+"""
+_TABLES = f"""
+SELECT n.nspname, c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+ WHERE c.relkind = 'r' AND {_USER_NAMESPACE} ORDER BY 1, 2
+"""
+
+
+def committed_state(cluster: PgCluster, dbname: str) -> str:
+    """SHA-256 over the committed state of ``dbname`` (objects, privileges, settings and rows
+    outside the system schemas), read by the superuser in a fresh read-only transaction, so
+    nothing another session has not committed is seen."""
+    with psycopg.connect(cluster.dsn(dbname), autocommit=False) as conn:
+        conn.read_only = True
+        catalog = sorted(conn.execute(_CATALOG_STATE).fetchall())
+        tables = conn.execute(_TABLES).fetchall()
+        rows: list[tuple[Any, ...]] = []
+        if tables:
+            counts = sql.SQL(" UNION ALL ").join(
+                sql.SQL(
+                    "SELECT {name}, count(*), coalesce(sum(hashtextextended(t::text, 0)), 0)"
+                    " FROM ONLY {table} t"
+                ).format(name=sql.Literal(f"{schema}.{table}"), table=sql.Identifier(schema, table))
+                for schema, table in tables
+            )
+            rows = sorted(conn.execute(counts).fetchall())
+        conn.rollback()
+    return hashlib.sha256(repr((catalog, rows)).encode()).hexdigest()
+
+
+@dataclass
+class CommittedStateGuard:
+    """The committed state of a shared session database, to show that no test committed to it.
+
+    ``capture`` takes the baseline (``read()``, the database's ``committed_state``). ``changed()``
+    compares the current state with the baseline. ``changed_since_last_check()``, called after each
+    test that uses the database, does the same and then takes the current state as the new
+    baseline, so a test that committed is reported once and every later test is judged only on
+    its own commits (ADR-083)."""
+
+    read: Callable[[], str]
+    baseline: str
+
+    @classmethod
+    def capture(cls, cluster: PgCluster, dbname: str) -> CommittedStateGuard:
+        read = functools.partial(committed_state, cluster, dbname)
+        return cls(read, read())
+
+    def changed(self) -> bool:
+        return self.read() != self.baseline
+
+    def changed_since_last_check(self) -> bool:
+        current = self.read()
+        changed = current != self.baseline
+        self.baseline = current
+        return changed
 
 
 def _docker(*args: str) -> str:
@@ -231,6 +360,14 @@ def open_cluster(dsn: str) -> Iterator[PgCluster]:
             yield cluster
         finally:
             cluster.drop_all()
+
+
+@dataclass(frozen=True)
+class EmptyDb:
+    """A fresh empty database and its NOSUPERUSER NOBYPASSRLS owner."""
+
+    name: str
+    owner: str
 
 
 @dataclass(frozen=True)
@@ -328,20 +465,23 @@ class RowSecurityDb:
     binding: RoleBinding
 
 
-def create_runtime_roles(cluster: PgCluster, dbname: str, prefix: str) -> RoleBinding:
-    """The administrator step (``administrator_statements``) for a fresh, unique binding."""
-    from engine.database.isolation import (
-        RUNTIME_FUNCTIONS,
-        RoleBinding,
-        administrator_statements,
-    )
+def runtime_binding(prefix: str) -> RoleBinding:
+    """A binding of every runtime function to a unique, not yet created role name."""
+    from engine.database.isolation import RUNTIME_FUNCTIONS, RoleBinding
 
     tag = secrets.token_hex(3)
-    binding = RoleBinding({f: f"{prefix}{tag}_{f}" for f in RUNTIME_FUNCTIONS})
+    return RoleBinding({f: f"{prefix}{tag}_{f}" for f in RUNTIME_FUNCTIONS})
+
+
+def create_runtime_roles(cluster: PgCluster, dbname: str, binding: RoleBinding) -> RoleBinding:
+    """The administrator step (``administrator_statements``) for ``binding``; its roles are
+    dropped with the session's other throwaway roles."""
+    from engine.database.isolation import administrator_statements
+
     with psycopg.connect(cluster.dsn(dbname), autocommit=True) as admin:
         for stmt in administrator_statements(binding, dbname):
             admin.execute(stmt)
-    cluster._roles.extend(binding.names.values())  # dropped at session end
+    cluster.adopt_roles(binding.names.values())  # dropped at session end
     return binding
 
 
@@ -354,7 +494,7 @@ def build_row_security_database(
     from engine.database.row_security import apply_row_security
 
     db = build_storage_database(cluster, prefix)
-    binding = create_runtime_roles(cluster, db.name, prefix)
+    binding = create_runtime_roles(cluster, db.name, runtime_binding(prefix))
     with cluster.connect(db.name, role=db.migrator) as conn:
         apply_isolation(conn, binding)
         if with_policies:

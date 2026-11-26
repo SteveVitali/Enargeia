@@ -10,6 +10,7 @@ from __future__ import annotations
 import dataclasses
 import secrets
 from collections.abc import Iterator
+from contextlib import ExitStack
 from dataclasses import dataclass
 from typing import Any
 
@@ -25,7 +26,6 @@ from engine.database.isolation import (
     IsolationVerificationError,
     RoleBinding,
     TenantContextError,
-    administrator_statements,
     apply_isolation,
     require_isolated_installation,
     tenant_transaction,
@@ -39,20 +39,9 @@ from engine.foundation.fund03.opaque import DigestKey
 # Security-test helpers stay in the security tests' conftest until they move to a support module
 # (D-CODEORG02-1).
 from tests.engine.foundation.fund03.conftest import ORIGIN, T0, AlwaysAvailable, later, make_owner
+from tests.support.postgres import create_runtime_roles, runtime_binding
 
 pytestmark = pytest.mark.pg
-
-
-def _binding(prefix: str) -> RoleBinding:
-    tag = secrets.token_hex(3)
-    return RoleBinding({f: f"{prefix}{tag}_{f}" for f in RUNTIME_FUNCTIONS})
-
-
-def _create_roles(cluster: Any, binding: RoleBinding, database: str) -> None:
-    with psycopg.connect(cluster.dsn(database), autocommit=True) as admin:
-        for stmt in administrator_statements(binding, database):
-            admin.execute(stmt)
-    cluster._roles.extend(binding.names.values())  # dropped with the session's other roles
 
 
 @dataclass
@@ -65,8 +54,8 @@ class Isolated:
 @pytest.fixture(scope="module")
 def isolated(pg_cluster: Any, storage_factory: Any) -> Isolated:
     db = storage_factory("iso")
-    binding = _binding("iso")
-    _create_roles(pg_cluster, binding, db.name)
+    binding = runtime_binding("iso")
+    create_runtime_roles(pg_cluster, db.name, binding)
     with pg_cluster.connect(db.name, role=db.migrator) as conn:
         apply_isolation(conn, binding)
     passwords: dict[str, str] = {}
@@ -91,30 +80,29 @@ def _login(pg_cluster: Any, iso: Isolated, function: str) -> psycopg.Connection[
 
 
 @pytest.fixture
-def owner_conn(pg_cluster: Any, isolated: Isolated) -> Iterator[psycopg.Connection[Any]]:
-    with pg_cluster.connect(isolated.db.name, role=isolated.db.migrator) as conn:
+def isolated_owner_conn(pg_cluster: Any, isolated: Isolated) -> Iterator[psycopg.Connection[Any]]:
+    """Idle connection to the module's isolated database as its owner; rolled back."""
+    with pg_cluster.role_conn(isolated.db.name, isolated.db.migrator) as conn:
         yield conn
-        if not conn.closed:
-            conn.rollback()
 
 
 def test_isolated_installation_verifies_and_older_verifiers_see_the_delta(
-    owner_conn: Any, isolated: Isolated
+    isolated_owner_conn: Any, isolated: Isolated
 ) -> None:
-    report = require_isolated_installation(owner_conn, isolated.binding)
+    report = require_isolated_installation(isolated_owner_conn, isolated.binding)
     assert report.complete and report.definition_sha256
     # The storage verifier now reports the revoked PUBLIC type defaults (by design).
-    assert not verify_storage(owner_conn).complete
+    assert not verify_storage(isolated_owner_conn).complete
 
 
-def test_public_type_usage_is_revoked_f001(owner_conn: Any) -> None:
-    rows = owner_conn.execute(
+def test_public_type_usage_is_revoked_f001(isolated_owner_conn: Any) -> None:
+    rows = isolated_owner_conn.execute(
         "SELECT t.oid::regtype::text FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace"
         " WHERE n.nspname IN ('g2_contract','j1_contract','platform_contract','engine_p2')"
         " AND has_type_privilege('public', t.oid, 'USAGE')"
     ).fetchall()
     assert rows == []
-    count = owner_conn.execute(
+    count = isolated_owner_conn.execute(
         "SELECT count(*) FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace"
         " WHERE n.nspname IN ('g2_contract','platform_contract') AND t.typtype IN ('d','e')"
     ).fetchone()
@@ -122,10 +110,10 @@ def test_public_type_usage_is_revoked_f001(owner_conn: Any) -> None:
 
 
 def test_role_attributes_memberships_and_connect_boundary(
-    owner_conn: Any, isolated: Isolated
+    isolated_owner_conn: Any, isolated: Isolated
 ) -> None:
     for function in RUNTIME_FUNCTIONS:
-        row = owner_conn.execute(
+        row = isolated_owner_conn.execute(
             "SELECT rolsuper, rolbypassrls, rolinherit, rolcreaterole, rolcreatedb,"
             " has_database_privilege(rolname, current_database(), 'CONNECT'),"
             " has_database_privilege(rolname, current_database(), 'TEMP')"
@@ -180,8 +168,8 @@ def test_apply_waits_for_the_migration_lock(pg_cluster: Any, storage_factory: An
     """Isolation runs through the one migration runner: while another session holds the
     migration lock it waits (here: until its lock_timeout) and revokes nothing (ADR-080)."""
     db = storage_factory("isolock")
-    binding = _binding("lck")
-    _create_roles(pg_cluster, binding, db.name)
+    binding = runtime_binding("lck")
+    create_runtime_roles(pg_cluster, db.name, binding)
     with (
         pg_cluster.connect(db.name) as holder,
         pg_cluster.connect(db.name, role=db.migrator) as conn,
@@ -200,7 +188,7 @@ def test_apply_refuses_unsafe_roles_and_non_exact_targets(
     pg_cluster: Any, storage_factory: Any
 ) -> None:
     db = storage_factory("isoref")
-    binding = _binding("ref")
+    binding = runtime_binding("ref")
     with (
         pg_cluster.connect(db.name, role=db.migrator) as conn,
         pytest.raises(IsolationRefusedError, match="does not exist"),
@@ -212,7 +200,7 @@ def test_apply_refuses_unsafe_roles_and_non_exact_targets(
             pytest.raises(IsolationRefusedError, match="non-superuser schema owner"),
         ):
             apply_isolation(conn, binding)
-    _create_roles(pg_cluster, binding, db.name)
+    create_runtime_roles(pg_cluster, db.name, binding)
     with psycopg.connect(pg_cluster.dsn(db.name), autocommit=True) as admin:
         admin.execute(sql.SQL("ALTER ROLE {} BYPASSRLS").format(
             sql.Identifier(binding.role("serving_gateway"))))  # fmt: skip
@@ -238,8 +226,8 @@ def test_apply_refuses_unsafe_roles_and_non_exact_targets(
         assert verify_storage(conn).complete
     # A J1-only database (no storage schema) is refused before any change.
     j1_only = storage_factory("isoj1", storage=False)
-    other = _binding("j1o")
-    _create_roles(pg_cluster, other, j1_only.name)
+    other = runtime_binding("j1o")
+    create_runtime_roles(pg_cluster, j1_only.name, other)
     with (
         pg_cluster.connect(j1_only.name, role=j1_only.migrator) as conn,
         pytest.raises(Exception, match=r"storage|not the complete"),
@@ -248,24 +236,25 @@ def test_apply_refuses_unsafe_roles_and_non_exact_targets(
 
 
 def test_isolation_is_not_reapplied_and_drift_is_reported(
-    owner_conn: Any, isolated: Isolated
+    isolated_owner_conn: Any, isolated: Isolated
 ) -> None:
-    owner_conn.commit()
     with pytest.raises(Exception, match=r"not the complete|storage"):
-        apply_isolation(owner_conn, isolated.binding)  # already applied: refused, no change
+        apply_isolation(
+            isolated_owner_conn, isolated.binding
+        )  # already applied: refused, no change
     gw = isolated.binding.role("serving_gateway")
-    with owner_conn.transaction():
-        owner_conn.execute(sql.SQL("GRANT SELECT ON g2_contract.usage_period TO {}").format(
-            sql.Identifier(gw)))  # fmt: skip
-        owner_conn.execute("GRANT USAGE ON TYPE g2_contract.sha256 TO PUBLIC")
-        report = verify_isolation(owner_conn, isolated.binding)
+    with isolated_owner_conn.transaction():
+        grant = sql.SQL("GRANT SELECT ON g2_contract.usage_period TO {}")
+        isolated_owner_conn.execute(grant.format(sql.Identifier(gw)))
+        isolated_owner_conn.execute("GRANT USAGE ON TYPE g2_contract.sha256 TO PUBLIC")
+        report = verify_isolation(isolated_owner_conn, isolated.binding)
         joined = "; ".join(report.problems)
         assert f"runtime role {gw} holds a privilege on or owns g2_contract.usage_period" in joined
         assert "PUBLIC still has USAGE on type g2_contract.sha256" in joined
         with pytest.raises(IsolationVerificationError):
-            require_isolated_installation(owner_conn, isolated.binding)
+            require_isolated_installation(isolated_owner_conn, isolated.binding)
         raise psycopg.Rollback()
-    assert require_isolated_installation(owner_conn, isolated.binding).complete
+    assert require_isolated_installation(isolated_owner_conn, isolated.binding).complete
 
 
 def _contexts(n: int) -> list[Any]:
@@ -305,40 +294,49 @@ def test_pooled_connection_context_a_then_b_and_abort_then_anonymous(
     """
     db = storage_factory("isopool")
     a, b = _contexts(2)
-    conn = pg_cluster.connect(db.name, role=db.migrator)
-    _seed(conn, [a.tenant_id, b.tenant_id])
-    count = "SELECT tenant_id FROM g2_contract.usage_period"
-    with tenant_transaction(conn, a, T0):
-        assert conn.execute(count).fetchall() == [(a.tenant_id,)]
-    with tenant_transaction(conn, b, T0):
-        assert conn.execute(count).fetchall() == [(b.tenant_id,)]
+    with ExitStack() as connections:
+        conn = connections.enter_context(pg_cluster.role_conn(db.name, db.migrator))
+        _seed(conn, [a.tenant_id, b.tenant_id])
+        count = "SELECT tenant_id FROM g2_contract.usage_period"
+        with tenant_transaction(conn, a, T0):
+            assert conn.execute(count).fetchall() == [(a.tenant_id,)]
+        with tenant_transaction(conn, b, T0):
+            assert conn.execute(count).fetchall() == [(b.tenant_id,)]
+            with (
+                pytest.raises(psycopg.errors.InsufficientPrivilege),  # WITH CHECK: no cross write
+                conn.transaction(),
+            ):
+                conn.execute(
+                    "INSERT INTO g2_contract.usage_period VALUES (%s,'p2',now(),"
+                    "now()+interval '1 day','plan',1,0,0)",
+                    (a.tenant_id,),
+                )
+        assert conn.execute("SELECT current_setting('app.tenant_id', true)").fetchone()[0] in (
+            "",
+            None,
+        )
+        assert conn.execute(count).fetchall() == []  # absent context denies
+        conn.rollback()
+        with pytest.raises(RuntimeError, match="boom"), tenant_transaction(conn, a, T0):
+            raise RuntimeError("boom")
+        assert conn.closed  # an aborted A transaction discards the connection
+        fresh = connections.enter_context(pg_cluster.role_conn(db.name, db.migrator))
+        assert fresh.execute(count).fetchall() == []  # anonymous sees nothing
+        fresh.rollback()
+        fresh.execute(sql.SQL("SET app.tenant_id = {}").format(sql.Literal(a.tenant_id)))
+        fresh.commit()  # a stale session-wide SET survives on this pooled connection
+        with pytest.raises(TenantContextError, match="stale"), tenant_transaction(fresh, b, T0):
+            pass
+        assert fresh.closed
+        other = connections.enter_context(pg_cluster.role_conn(db.name, db.migrator))
+        forged = dataclasses.replace(a)  # an unsealed copy of a real allowed decision
         with (
-            pytest.raises(psycopg.errors.InsufficientPrivilege),  # WITH CHECK: no cross write
-            conn.transaction(),
+            pytest.raises(TenantContextError, match="allowed"),
+            tenant_transaction(other, forged, T0),
         ):
-            conn.execute(
-                "INSERT INTO g2_contract.usage_period VALUES (%s,'p2',now(),"
-                "now()+interval '1 day','plan',1,0,0)",
-                (a.tenant_id,),
-            )
-    assert conn.execute("SELECT current_setting('app.tenant_id', true)").fetchone()[0] in ("", None)
-    assert conn.execute(count).fetchall() == []  # absent context denies
-    conn.rollback()
-    with pytest.raises(RuntimeError, match="boom"), tenant_transaction(conn, a, T0):
-        raise RuntimeError("boom")
-    assert conn.closed  # an aborted A transaction discards the connection
-    fresh = pg_cluster.connect(db.name, role=db.migrator)
-    assert fresh.execute(count).fetchall() == []  # anonymous sees nothing
-    fresh.rollback()
-    fresh.execute(sql.SQL("SET app.tenant_id = {}").format(sql.Literal(a.tenant_id)))
-    fresh.commit()  # a stale session-wide SET survives on this pooled connection
-    with pytest.raises(TenantContextError, match="stale"), tenant_transaction(fresh, b, T0):
-        pass
-    assert fresh.closed
-    other = pg_cluster.connect(db.name, role=db.migrator)
-    forged = dataclasses.replace(a)  # an unsealed copy of a real allowed decision
-    with pytest.raises(TenantContextError, match="allowed"), tenant_transaction(other, forged, T0):
-        pass
-    with pytest.raises(TenantContextError, match="stale"), tenant_transaction(other, a, later(6)):
-        pass
-    other.close()
+            pass
+        with (
+            pytest.raises(TenantContextError, match="stale"),
+            tenant_transaction(other, a, later(6)),
+        ):
+            pass

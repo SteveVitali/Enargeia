@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from typing import Any
 
-import psycopg
 import pytest
 
 from engine.database import migration
@@ -18,10 +17,9 @@ from engine.database.core_contract import (
     verify_installation,
 )
 from engine.database.definition import SAFE_SEARCH_PATH
+from tests.support.postgres import Connection as Conn
 
 pytestmark = pytest.mark.pg
-
-Conn = psycopg.Connection[Any]
 
 
 def problems_after(conn: Conn, *statements: str) -> str:
@@ -107,7 +105,7 @@ DECISIVE_TAIL_STATEMENTS = [
 
 @pytest.mark.parametrize("prefix", [*DECISIVE_TAIL_STATEMENTS, "(last statement)"])
 def test_installing_without_one_decisive_tail_statement_never_verifies(
-    empty_conn: Conn, prefix: str
+    empty_db_conn: Conn, prefix: str
 ) -> None:
     manifest = assemble()
     statements = manifest.statements
@@ -115,13 +113,13 @@ def test_installing_without_one_decisive_tail_statement_never_verifies(
         omitted = statements[-1]
     else:  # some statements start with a comment, so match on contained text
         (omitted,) = [s for s in manifest.tail_statements if prefix in s.text]
-    empty_conn.execute("SELECT set_config('search_path', %s, true)", (SAFE_SEARCH_PATH,))
+    empty_db_conn.execute("SELECT set_config('search_path', %s, true)", (SAFE_SEARCH_PATH,))
     # Every listed statement is independent of later ones, so the rest still executes and it is
     # verification that must catch the omission (an execution error here means the list changed).
     rest = (s for s in statements if s is not omitted)
     steps = migration.numbered_steps(rest)
-    migration.execute_statements(empty_conn, steps, InstallationFailedError)
-    report = verify_installation(empty_conn)
+    migration.execute_statements(empty_db_conn, steps, InstallationFailedError)
+    report = verify_installation(empty_db_conn)
     assert not report.complete, omitted.text
 
 
@@ -133,20 +131,21 @@ def test_objects_in_other_schemas_do_not_affect_the_j1_verdict(core_contract_con
 
 
 def test_verification_by_a_role_that_cannot_read_reports_instead_of_aborting(
-    core_contract_conn: Conn, core_contract_db: Any
+    pg_cluster: Any, core_contract_db: Any
 ) -> None:
-    core_contract_conn.execute(f'SET ROLE "{core_contract_db.probe}"'.encode())
-    report = verify_installation(core_contract_conn)
-    assert report.problems == (
-        "role cannot read schemas ['g2_contract', 'j1_contract']; verify as the migration owner",
-    )
-    core_contract_conn.execute("SELECT 1")  # the caller's transaction is still usable
+    with pg_cluster.role_conn(core_contract_db.name, core_contract_db.probe) as probe:
+        report = verify_installation(probe)
+        assert report.problems == (
+            "role cannot read schemas ['g2_contract', 'j1_contract']; "
+            "verify as the migration owner",
+        )
+        probe.execute("SELECT 1")  # the caller's transaction is still usable
 
 
 def test_verification_works_on_an_autocommit_connection_with_another_search_path(
     pg_cluster: Any, core_contract_db: Any
 ) -> None:
-    with pg_cluster.connect(core_contract_db.name, role=core_contract_db.migrator) as conn:
+    with pg_cluster.role_conn(core_contract_db.name, core_contract_db.migrator) as conn:
         conn.autocommit = True
         conn.execute("SET search_path = j1_contract, g2_contract")
         assert verify_installation(conn).complete

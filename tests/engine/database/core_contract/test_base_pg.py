@@ -20,10 +20,9 @@ from engine.database.catalog_inventory import (
 )
 from engine.database.core_contract import BASE, load_base
 from tests.support.database.base_fragment import BaseApplicationError, apply_base_fragment
+from tests.support.postgres import Connection as Conn
 
 pytestmark = pytest.mark.pg
-
-Conn = psycopg.Connection[Any]
 
 
 def rows(conn: Conn, query: str, *params: object) -> list[tuple[Any, ...]]:
@@ -152,7 +151,9 @@ def test_no_runtime_grants_exist(base_conn: Conn, base_db: Any) -> None:
     assert rows(base_conn, "SELECT count(*) FROM pg_default_acl") == [(0,)]
 
 
-def test_unrelated_role_and_public_have_no_access(base_conn: Conn, base_db: Any) -> None:
+def test_unrelated_role_and_public_have_no_access(
+    pg_cluster: Any, base_conn: Conn, base_db: Any
+) -> None:
     objects = catalog_objects(base_conn)
     for role in (base_db.probe, "public"):
         for schema in ("g2_contract", "j1_contract"):
@@ -179,9 +180,11 @@ def test_unrelated_role_and_public_have_no_access(base_conn: Conn, base_db: Any)
             assert rows(
                 base_conn, "SELECT has_function_privilege(%s, %s, 'EXECUTE')", role, signature
             ) == [(False,)], (role, signature)
-    base_conn.execute(f'SET ROLE "{base_db.probe}"'.encode())
-    with pytest.raises(psycopg.errors.InsufficientPrivilege), base_conn.transaction():
-        base_conn.execute("SELECT 1 FROM g2_contract.tenant")
+    with (
+        pg_cluster.role_conn(base_db.name, base_db.probe) as probe,
+        pytest.raises(psycopg.errors.InsufficientPrivilege),
+    ):
+        probe.execute("SELECT 1 FROM g2_contract.tenant")
 
 
 def test_nothing_advertises_installation_or_readiness(base_conn: Conn) -> None:
@@ -212,16 +215,16 @@ def test_guard_probe_reads_the_live_catalog(base_conn: Conn) -> None:
 
 
 def test_apply_runs_every_statement_into_an_empty_database(
-    base_empty_conn: tuple[Conn, str],
+    empty_db_conn: Conn,
 ) -> None:
-    conn, _owner = base_empty_conn
+    conn = empty_db_conn
     assert missing_completeness_guards(conn) == COMPLETENESS_GUARDS
     apply_base_fragment(conn)
     assert catalog_objects(conn) == declared_objects(load_base().statements)
 
 
-def test_failed_apply_leaves_nothing_after_rollback(base_empty_conn: tuple[Conn, str]) -> None:
-    conn, _owner = base_empty_conn
+def test_failed_apply_leaves_nothing_after_rollback(empty_db_conn: Conn) -> None:
+    conn = empty_db_conn
     conn.execute("CREATE SCHEMA j1_contract")
     j1_create = next(
         s for s in load_base().statements if s.text.endswith("\nCREATE SCHEMA j1_contract;")
@@ -243,7 +246,7 @@ def test_reapplying_onto_the_base_fails_closed(base_conn: Conn) -> None:
 
 
 def test_apply_refuses_autocommit(pg_cluster: Any, base_db: Any) -> None:
-    with pg_cluster.connect(base_db.name) as conn:
+    with pg_cluster.role_conn(base_db.name, None) as conn:
         conn.autocommit = True
         with pytest.raises(BaseApplicationError, match="autocommit"):
             apply_base_fragment(conn)

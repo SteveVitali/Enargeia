@@ -53,10 +53,10 @@ from engine.database.storage import (
     verify_installation_evidence,
 )
 from tests.support.database.seams import replace_packaged_sql
+from tests.support.postgres import Connection as Conn
 
 pytestmark = pytest.mark.pg
 
-Conn = psycopg.Connection[Any]
 EMPTY = SchemaObjects()
 
 
@@ -82,19 +82,19 @@ def assert_exactly_j1(conn: Conn) -> None:
 # --- the committed installation and its evidence ----------------------------------------
 
 
-def test_the_installation_verifies_completely(owner_conn: Conn) -> None:
-    report = require_complete_installation(owner_conn)
+def test_the_installation_verifies_completely(storage_owner_conn: Conn) -> None:
+    report = require_complete_installation(storage_owner_conn)
     assert report.complete and report.definition_sha256 == STORAGE_DEFINITION_SHA256
 
 
-def test_the_installation_realizes_exactly_the_declared_sql(owner_conn: Conn) -> None:
+def test_the_installation_realizes_exactly_the_declared_sql(storage_owner_conn: Conn) -> None:
     declared = declared_objects(tuple(s for a in load_storage_artifacts() for s in a.statements))
-    assert storage_objects(owner_conn) == declared
+    assert storage_objects(storage_owner_conn) == declared
     assert declared.schemas == frozenset(NEW_SCHEMAS)
 
 
-def test_j1_is_unchanged_except_the_exact_declared_d201_delta(owner_conn: Conn) -> None:
-    definition = installed_definition(owner_conn, J1_SCHEMAS)
+def test_j1_is_unchanged_except_the_exact_declared_d201_delta(storage_owner_conn: Conn) -> None:
+    definition = installed_definition(storage_owner_conn, J1_SCHEMAS)
     assert {k: definition.get(k) for k in CORE_CONTRACT_CHANGES} == {
         k: v[1] for k, v in CORE_CONTRACT_CHANGES.items()
     }
@@ -109,9 +109,11 @@ def test_j1_is_unchanged_except_the_exact_declared_d201_delta(owner_conn: Conn) 
     )
 
 
-def test_core_contract_verifier_alone_sees_only_the_declared_delta(owner_conn: Conn) -> None:
+def test_core_contract_verifier_alone_sees_only_the_declared_delta(
+    storage_owner_conn: Conn,
+) -> None:
     """Why consumers of the storage objects call the storage verifier (which also proves J1)."""
-    problems = verify_j1(owner_conn).problems
+    problems = verify_j1(storage_owner_conn).problems
     assert len(problems) == 2, problems
     assert "rows differ: missing=[] extra=['D201.SourceRecordHandleV2']" in problems[0]
     assert problems[1].startswith("definition digest ")
@@ -218,33 +220,35 @@ def test_evidence_is_invalidated_by_changed_artifact_bytes(
 # --- rollback / reapply and "once" -------------------------------------------------------
 
 
-def test_dry_run_rolls_back_to_exactly_j1_and_install_then_reapplies(target_conn: Conn) -> None:
-    rehearsal = dry_run(target_conn)
+def test_dry_run_rolls_back_to_exactly_j1_and_install_then_reapplies(
+    storage_target_conn: Conn,
+) -> None:
+    rehearsal = dry_run(storage_target_conn)
     assert rehearsal.committed is False and rehearsal.definition_sha256 == STORAGE_DEFINITION_SHA256
-    assert_exactly_j1(target_conn)  # incl. the dropped/re-added g2 semantic_owner check
-    evidence = install(target_conn)
+    assert_exactly_j1(storage_target_conn)  # incl. the dropped/re-added g2 semantic_owner check
+    evidence = install(storage_target_conn)
     assert evidence.committed is True
-    assert require_complete_installation(target_conn).complete
+    assert require_complete_installation(storage_target_conn).complete
 
 
 def test_a_second_installation_is_refused_and_changes_nothing(
     pg_cluster: Any, storage_db: Any
 ) -> None:
-    with pg_cluster.connect(storage_db.name, role=storage_db.migrator) as conn:
+    with pg_cluster.role_conn(storage_db.name, storage_db.migrator) as conn:
         with pytest.raises(StorageInstallationRefusedError, match="schema:engine_p2"):
             install(conn)
         assert require_complete_installation(conn).complete
 
 
-def test_a_partial_installation_is_refused_and_reported(target_conn: Conn) -> None:
+def test_a_partial_installation_is_refused_and_reported(storage_target_conn: Conn) -> None:
     overlay = load_storage_artifacts()[0]
-    target_conn.execute("SELECT set_config('check_function_bodies', 'off', true)")
+    storage_target_conn.execute("SELECT set_config('check_function_bodies', 'off', true)")
     for statement in overlay.statements:
-        target_conn.execute(statement.text.encode())
-    target_conn.commit()
+        storage_target_conn.execute(statement.text.encode())
+    storage_target_conn.commit()
     with pytest.raises(StorageInstallationRefusedError, match="schema:platform_contract"):
-        install(target_conn)
-    report = verify_installation(target_conn)
+        install(storage_target_conn)
+    report = verify_installation(storage_target_conn)
     assert not report.complete
     assert any("storage schemas are not installed" in p for p in report.problems)
 
@@ -299,71 +303,74 @@ def test_postgis_outside_public_is_refused(pg_cluster: Any) -> None:
 
 @pytest.mark.parametrize("attribute", ["BYPASSRLS", "SUPERUSER"])
 def test_superuser_and_bypassrls_roles_are_refused(
-    pg_cluster: Any, target: Any, attribute: str
+    pg_cluster: Any, storage_target_db: Any, attribute: str
 ) -> None:
-    pg_cluster._admin.execute(
-        sql.SQL("ALTER ROLE {} " + attribute).format(sql.Identifier(target.migrator))
+    pg_cluster.admin_execute(
+        sql.SQL("ALTER ROLE {} " + attribute).format(sql.Identifier(storage_target_db.migrator))
     )
     try:
         with (
             psycopg.connect(
-                pg_cluster.dsn(target.name) + f" options='-c role={target.migrator}'"
+                pg_cluster.dsn(storage_target_db.name)
+                + f" options='-c role={storage_target_db.migrator}'"
             ) as conn,
             pytest.raises(StorageInstallationRefusedError, match="NOSUPERUSER NOBYPASSRLS"),
         ):
             install(conn)
     finally:
-        pg_cluster._admin.execute(
-            sql.SQL("ALTER ROLE {} NOSUPERUSER NOBYPASSRLS").format(sql.Identifier(target.migrator))
+        pg_cluster.admin_execute(
+            sql.SQL("ALTER ROLE {} NOSUPERUSER NOBYPASSRLS").format(
+                sql.Identifier(storage_target_db.migrator)
+            )
         )
-    with pg_cluster.connect(target.name, role=target.migrator) as conn:
+    with pg_cluster.connect(storage_target_db.name, role=storage_target_db.migrator) as conn:
         assert storage_objects(conn) == EMPTY
 
 
 def test_an_owner_role_with_members_is_refused(
-    pg_cluster: Any, target: Any, target_conn: Conn
+    pg_cluster: Any, storage_target_db: Any, storage_target_conn: Conn
 ) -> None:
     """A member would inherit owner access to every table (engine_p2 has no RLS)."""
     grant = sql.SQL("GRANT {} TO {}").format(
-        sql.Identifier(target.migrator), sql.Identifier(target.probe)
+        sql.Identifier(storage_target_db.migrator), sql.Identifier(storage_target_db.probe)
     )
-    pg_cluster._admin.execute(grant)
+    pg_cluster.admin_execute(grant)
     with pytest.raises(StorageInstallationRefusedError, match="members of the owner role"):
-        install(target_conn)
-    assert storage_objects(target_conn) == EMPTY
+        install(storage_target_conn)
+    assert storage_objects(storage_target_conn) == EMPTY
 
 
 def test_admin_only_membership_in_the_owner_is_not_owner_access(
-    pg_cluster: Any, target: Any, target_conn: Conn
+    pg_cluster: Any, storage_target_db: Any, storage_target_conn: Conn
 ) -> None:
     """PostgreSQL 16+ gives a CREATEROLE creator ADMIN-only membership; that grants no access."""
     grant = sql.SQL("GRANT {} TO {} WITH ADMIN TRUE, INHERIT FALSE, SET FALSE").format(
-        sql.Identifier(target.migrator), sql.Identifier(target.probe)
+        sql.Identifier(storage_target_db.migrator), sql.Identifier(storage_target_db.probe)
     )
-    pg_cluster._admin.execute(grant)
-    assert install(target_conn).committed
-    assert require_complete_installation(target_conn).complete
+    pg_cluster.admin_execute(grant)
+    assert install(storage_target_conn).committed
+    assert require_complete_installation(storage_target_conn).complete
 
 
-def test_a_role_that_does_not_own_j1_is_refused(pg_cluster: Any, target: Any) -> None:
+def test_a_role_that_does_not_own_j1_is_refused(pg_cluster: Any, storage_target_db: Any) -> None:
     with (
-        pg_cluster.connect(target.name, role=target.probe) as conn,
+        pg_cluster.connect(storage_target_db.name, role=storage_target_db.probe) as conn,
         pytest.raises(StorageInstallationRefusedError, match="does not own the J1"),
     ):
         install(conn)
 
 
 def test_default_privileges_that_would_grant_runtime_access_are_refused(
-    target: Any, target_conn: Conn
+    storage_target_db: Any, storage_target_conn: Conn
 ) -> None:
-    target_conn.execute(
+    storage_target_conn.execute(
         sql.SQL("ALTER DEFAULT PRIVILEGES GRANT SELECT ON TABLES TO {}").format(
-            sql.Identifier(target.probe)
+            sql.Identifier(storage_target_db.probe)
         )
     )
-    target_conn.commit()
+    storage_target_conn.commit()
     with pytest.raises(StorageInstallationRefusedError, match="default privilege entries"):
-        install(target_conn)
+        install(storage_target_conn)
 
 
 @pytest.mark.parametrize(
@@ -386,13 +393,13 @@ def test_default_privileges_that_would_grant_runtime_access_are_refused(
     ],
 )
 def test_stray_objects_outside_j1_are_refused(
-    pg_cluster: Any, target: Any, target_conn: Conn, marker: str, match: str
+    pg_cluster: Any, storage_target_db: Any, storage_target_conn: Conn, marker: str, match: str
 ) -> None:
-    with pg_cluster.connect(target.name) as admin:
+    with pg_cluster.connect(storage_target_db.name) as admin:
         admin.execute(marker.encode())
         admin.commit()
     with pytest.raises(StorageInstallationRefusedError, match=match):
-        install(target_conn)
+        install(storage_target_conn)
 
 
 # --- failures after SQL ran roll the WHOLE installation back -----------------------------
@@ -429,7 +436,7 @@ def _with_failing_statement(name: str, predicate: Any, replacement: str) -> Any:
 )
 @pytest.mark.parametrize("entrypoint", [install, dry_run])
 def test_a_failed_statement_rolls_back_the_whole_installation(
-    target_conn: Conn,
+    storage_target_conn: Conn,
     monkeypatch: pytest.MonkeyPatch,
     name: str,
     predicate: Any,
@@ -439,23 +446,23 @@ def test_a_failed_statement_rolls_back_the_whole_installation(
     victim, failing = _with_failing_statement(name, predicate, replacement)
     monkeypatch.setattr(installer_module, "load_storage_artifacts", failing)
     with pytest.raises(StorageInstallationFailedError, match=f"{name} statement {victim.ordinal} "):
-        entrypoint(target_conn)
-    assert target_conn.info.transaction_status == psycopg.pq.TransactionStatus.IDLE
-    assert_exactly_j1(target_conn)
+        entrypoint(storage_target_conn)
+    assert storage_target_conn.info.transaction_status == psycopg.pq.TransactionStatus.IDLE
+    assert_exactly_j1(storage_target_conn)
 
 
 def test_a_failed_registration_rolls_back_the_whole_installation(
-    target_conn: Conn, monkeypatch: pytest.MonkeyPatch
+    storage_target_conn: Conn, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     bad = dataclasses.replace(D201_HANDLE_REGISTRATION, semantic_owner="D202")
     monkeypatch.setattr(installer_module, "D201_HANDLE_REGISTRATION", bad)
     with pytest.raises(StorageInstallationFailedError, match="registration failed"):
-        install(target_conn)
-    assert_exactly_j1(target_conn)
+        install(storage_target_conn)
+    assert_exactly_j1(storage_target_conn)
 
 
 def test_a_runtime_grant_appearing_during_installation_fails_verification_and_rolls_back(
-    target: Any, target_conn: Conn, monkeypatch: pytest.MonkeyPatch
+    storage_target_db: Any, storage_target_conn: Conn, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The grant is injected through the statement-executor seam, after the D201 statements."""
     real_execute = migration.execute_statements
@@ -464,43 +471,45 @@ def test_a_runtime_grant_appearing_during_installation_fails_verification_and_ro
         steps = list(steps)
         real_execute(conn, steps, failed)
         if steps and steps[-1].label.startswith("d201_schema "):
-            grant = f'GRANT SELECT ON engine_p2.assertion_version TO "{target.probe}"'
+            grant = f'GRANT SELECT ON engine_p2.assertion_version TO "{storage_target_db.probe}"'
             conn.execute(grant.encode())
 
     monkeypatch.setattr(migration, "execute_statements", execute_then_grant)
     with pytest.raises(
         StorageInstallationFailedError,
-        match=f"SELECT on relation engine_p2.assertion_version granted to {target.probe}",
+        match=(
+            f"SELECT on relation engine_p2.assertion_version granted to {storage_target_db.probe}"
+        ),
     ):
-        install(target_conn)
-    assert_exactly_j1(target_conn)
+        install(storage_target_conn)
+    assert_exactly_j1(storage_target_conn)
 
 
 # --- serialization -----------------------------------------------------------------------
 
 
 def test_the_singleton_migration_lock_is_held_for_the_installation(
-    pg_cluster: Any, target: Any, target_conn: Conn
+    pg_cluster: Any, storage_target_db: Any, storage_target_conn: Conn
 ) -> None:
     """The same lock the core-contract installer takes: one schema migration at a time."""
-    with pg_cluster.connect(target.name) as holder:
+    with pg_cluster.connect(storage_target_db.name) as holder:
         holder.execute("SELECT pg_advisory_xact_lock(%s)", (MIGRATION_LOCK_KEY,))
-        target_conn.execute("SET lock_timeout = '300ms'")
-        target_conn.commit()
+        storage_target_conn.execute("SET lock_timeout = '300ms'")
+        storage_target_conn.commit()
         with pytest.raises(psycopg.errors.LockNotAvailable):
-            install(target_conn)
+            install(storage_target_conn)
         holder.rollback()
-    assert storage_objects(target_conn) == EMPTY
+    assert storage_objects(storage_target_conn) == EMPTY
 
 
 @pytest.mark.parametrize("isolation", [None, psycopg.IsolationLevel.REPEATABLE_READ])
 def test_concurrent_installers_serialize_and_exactly_one_wins(
-    pg_cluster: Any, target: Any, isolation: Any
+    pg_cluster: Any, storage_target_db: Any, isolation: Any
 ) -> None:
     results: list[object] = []
 
     def run() -> None:
-        with pg_cluster.connect(target.name, role=target.migrator) as conn:
+        with pg_cluster.connect(storage_target_db.name, role=storage_target_db.migrator) as conn:
             conn.isolation_level = isolation
             try:
                 results.append(install(conn))
@@ -518,12 +527,12 @@ def test_concurrent_installers_serialize_and_exactly_one_wins(
     ]
     (refusal,) = [r for r in results if isinstance(r, StorageInstallationRefusedError)]
     assert "outside J1 that no extension owns" in str(refusal)
-    with pg_cluster.connect(target.name, role=target.migrator) as conn:
+    with pg_cluster.connect(storage_target_db.name, role=storage_target_db.migrator) as conn:
         assert require_complete_installation(conn).complete
 
 
 def test_changed_artifact_bytes_are_refused_before_any_sql(
-    target_conn: Conn, monkeypatch: pytest.MonkeyPatch
+    storage_target_conn: Conn, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     replace_packaged_sql(
         monkeypatch,
@@ -532,9 +541,9 @@ def test_changed_artifact_bytes_are_refused_before_any_sql(
         lambda data: data.replace(b"CHECK(", b"CHECK (", 1),
     )
     with pytest.raises(StorageArtifactIntegrityError, match="d201_schema bytes changed"):
-        install(target_conn)
-    assert target_conn.info.transaction_status == psycopg.pq.TransactionStatus.IDLE
-    assert_exactly_j1(target_conn)
+        install(storage_target_conn)
+    assert storage_target_conn.info.transaction_status == psycopg.pq.TransactionStatus.IDLE
+    assert_exactly_j1(storage_target_conn)
 
 
 # --- verification detects drift (tampered inside a rolled-back transaction) --------------
@@ -601,18 +610,18 @@ def test_changed_artifact_bytes_are_refused_before_any_sql(
     ],
 )
 def test_verification_detects_drift(
-    admin_conn: Conn, storage_db: Any, tamper: str, match: str
+    storage_superuser_conn: Conn, storage_db: Any, tamper: str, match: str
 ) -> None:
     names = {"probe": storage_db.probe, "owner": storage_db.migrator}
-    admin_conn.execute(tamper.format(**names).encode())
-    report = verify_installation(admin_conn)
+    storage_superuser_conn.execute(tamper.format(**names).encode())
+    report = verify_installation(storage_superuser_conn)
     assert not report.complete
     assert any(match.format(**names) in p for p in report.problems), report.problems
     with pytest.raises(StorageVerificationError):
-        require_complete_installation(admin_conn)
+        require_complete_installation(storage_superuser_conn)
 
 
-def test_a_non_compiling_overlay_body_is_named(admin_conn: Conn) -> None:
+def test_a_non_compiling_overlay_body_is_named(storage_superuser_conn: Conn) -> None:
     """No deferral is declared, so every body must compile. Reinstalling the pre-AM-01 page
     token guard (an un-upgraded installation, ADR-014) is reported as incomplete."""
     statement = load_storage_artifacts()[0].statements[artifacts_module.AM_01.ordinal - 1]
@@ -621,9 +630,9 @@ def test_a_non_compiling_overlay_body_is_named(admin_conn: Conn) -> None:
         "<> CASE WHEN NEW.input_token_digest=NEW.output_token_digest THEN 1 ELSE 2 END",
     ).replace("CREATE FUNCTION", "CREATE OR REPLACE FUNCTION", 1)
     assert original != statement.text
-    admin_conn.execute("SET LOCAL check_function_bodies = off")
-    admin_conn.execute(original.encode())
-    report = verify_installation(admin_conn)
+    storage_superuser_conn.execute("SET LOCAL check_function_bodies = off")
+    storage_superuser_conn.execute(original.encode())
+    report = verify_installation(storage_superuser_conn)
     assert not report.complete
     assert any(
         p.startswith("function platform_contract.check_page_tokens() does not compile")
@@ -637,6 +646,6 @@ def test_a_non_compiling_overlay_body_is_named(admin_conn: Conn) -> None:
 def test_a_role_that_cannot_read_the_schemas_gets_no_verdict(
     pg_cluster: Any, storage_db: Any
 ) -> None:
-    with pg_cluster.connect(storage_db.name, role=storage_db.probe) as conn:
+    with pg_cluster.role_conn(storage_db.name, storage_db.probe) as conn:
         report = verify_installation(conn)
     assert not report.complete and "verify as the migration owner" in report.problems[0]

@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG05B         # 115i; sixth of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG05A
+nextTicket:      CODEORG06          # 115j; seventh of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG05B
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg05a    # PR #43 → main (operator merged #42)
+chainTip:        stevenvitali/enargeia-v09-codeorg05b    # PR #44 → main (operator merged #43)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-26T17:24:11Z
+updatedAt:       2026-11-26T18:30:03Z
 ```
 
 ## OPEN FINDINGS
@@ -149,6 +149,8 @@ updatedAt:       2026-11-26T17:24:11Z
 - 2026-11-26T00:03:31Z · F-038 · hosted confirmation · ci: pass #37@dc3fa14 (check 45723553325); the caller sweep (ADR-067) and F-041 repair close the family on hosted CI. · RESOLVED · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-26T12:08:51Z · F-042 · codec pointer index defects (pre-existing, found by the CODEORG03A second audit) · engine/codec/json_pointer.py:68-71 (formerly the data00j0/sem00f copies) accepts non-ASCII digit array indexes ('/arr/١', '/arr/１') against RFC 6901 and its own docstring, and '/arr/²' or indexes over 4300 digits raise a bare ValueError that escapes consumers' `except PointerError` (data00j0 registry.py:320, data00f0 adapter.py:529). The move preserved this behaviour by contract (CODEORG03A excludes codec behaviour changes). No current fixture uses such indexes. Routed via D-CODEORG03A-1 to a coordinator-routed correctness repair, a dated REPAIR01A scope note added before its dispatch. · OPEN · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T18:45:37Z · F-043 · validator ticket-id grammar · CI run 45876671755 on PR #44 (1325b165) failed only the build-memory tree check (BM-LEDGER-06 vacuous: 11 of 23 PHASE LOG done entries parse). The pinned e981ec57 grammar rejects uppercase-suffixed ids (SEM00F, REPAIR01D, CODEORG03A/05A/05B…). Fix: pin CI to the operator's a135161 build-memory fix (ADR-082), with no check relaxed and no skill edited. · OPEN until hosted CI passes with the new pin · harness: claude-code/claude-opus-5-5/coordinator
 
 ## GATE DECISIONS
 
@@ -715,3 +717,14 @@ updatedAt:       2026-11-26T17:24:11Z
 - 2026-11-26 — CODEORG05A done — stevenvitali/enargeia-v09-codeorg05a · PR #43 · base main (operator merged #42, 50d587b9) · engine.database shared migration modules: one runner (migration.run_migration) for core contract, storage, isolation and row security; error base MigrationError (built-in bases kept); pinned_sql (one reader + verifier, both sequence digests byte for byte); definition.py, hygiene.py; single constants; seams migration.execute_statements / pinned_sql.packaged_bytes; exact entry-point pins for 10 database packages/modules. **Verify:** lint 0; 2908 pytest incl. PG18 (0 skipped), 356 self-test, 108 node, 31 Chromium; test-pg-teardown before/after pass; landed PASS (FAIL at base); 0 tests lost (2853 → 2908); SQL SHA-256, identities and every digest/lock key equal; differential install base vs head 0 differences except MigrationError in error MROs; 26/26 scratch-copy controls; wheel probe equals baseline; independent review: no major, 3 minor fixed. **Deferrals:** none opened or closed. **Deviations:** ADR-080 (isolation keeps its isolation level; owner-role check storage-only; evidence/role-binding/catalog errors get specific subclasses; allowlist 6 → 5; stricter entry-point pins). · chainTip → stevenvitali/enargeia-v09-codeorg05a · next → CODEORG05B · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-11-26T17:25:39Z — repair — external-state: SteveVitali merged PR #42 (CODEORG04) at 2026-11-26T16:33:17Z (merge 50d587b9); main's tree equals aab3b3c0. CODEORG05A's PR targets main; the coordinator filled #43 before the push. Disk is about 5.3 GB free, so the review and second audit run sequentially to keep above the B50 floor. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T17:54:22Z — repair — review: CODEORG05A. A fresh independent review found no major issue; a second whole-diff audit found no major issue and no regression on installable input. Detail and corrections are in runs/CODEORG05A.md. CI success at a2f00cfe (run 45867663554). PR #43 body synced and marked ready for operator review. Disk is about 5.5 GB free (other projects; Docker holds only the pinned PostGIS image), so at most one PostgreSQL-heavy agent runs at a time to stay above the B50 floor. Next: CODEORG05B on stevenvitali/enargeia-v09-codeorg05b from a2f00cfe; PR base stevenvitali/enargeia-v09-codeorg05a while #43 is open. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26 — CODEORG05B done — stevenvitali/enargeia-v09-codeorg05b · PR #44 · base main (operator merged #43, 47d34ec5) · PostgreSQL test support: one core-contract row builder (tests/support/database/contract_rows.py, base + integrated, offer valid_from / job defaults / commit id resolved and tested); PgCluster.role_conn (always rolls back), admin_execute, adopt_roles; no SET ROLE on shared connections; root conftest fails a test that commits to the shared storage_db (CommittedStateGuard); fixtures by shape (core_rows, refused_in_savepoint, empty_db_conn, storage_owner_conn, rls_world, …); row-security loops parametrized; oracles named once; no engine/ change. **Verify:** lint 0; 3101 pytest incl. PG18 (0 skipped; owned tmpfs container via ENARGEIA_TEST_PG_DSN), 356 self-test, 108 node, 31 Chromium; test-pg-teardown before/after pass (default harness); landed PASS (FAIL 11 at base); 0 tests lost (2908 → 3101, test-id-map.json); assertion inventory equal per file; 12/12 scratch-copy mutations fail, intact 27/27 pass. **Deferrals:** none opened or closed; D-CODEORG02-1 database part done (dated note, row stays OPEN for CODEORG12B); locator note. **Deviations:** ADR-081 (SET LOCAL ROLE after in-transaction superuser seeding kept; seeded ids unified; row_security test splits; storage_db only guarded; MigrationError docstring correction not done — contract excludes engine/). · chainTip → stevenvitali/enargeia-v09-codeorg05b · next → CODEORG06 · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-11-26T18:31:47Z — repair — external-state: SteveVitali merged PR #43 (CODEORG05A) at 2026-11-26T17:55:52Z (merge 47d34ec5). CODEORG05B's PR targets main (#44 filled before push). Disk note: during CODEORG05B's baseline run free space dipped to about 3.8 GB, below the B50 floor, driven by other projects. The worker moved later PostgreSQL runs to its own tmpfs container (ENARGEIA_TEST_PG_DSN), and free space stayed at 5.03–5.15 GB; make test-pg-teardown still exercised the default harness. Coordinator control: at most one PostgreSQL-heavy agent at a time; workers pause below 4.3 GB. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T18:45:37Z — repair — CODEORG05B CI read: run 45876671755 on 1325b165 FAILED only at Build-memory validator (tree), the BM-LEDGER-06 vacuity rule (F-043). Python, PostgreSQL, Node and Chromium were not reached by that failure. The coordinator pinned CI's AGENT_SKILLS_SHA to a135161 (ADR-082) on this PR and re-pushes; the independent review continues in parallel. · harness: claude-code/claude-opus-5-5/coordinator
+
+
+- 2026-11-26T18:58:20Z — repair — CI run 45878484570 with the a135161 pin: the ticket-id vacuity rule now passes. The one remaining tree violation was ADR-082 missing a "## Revisit trigger" section, now appended. CODEORG05B review fixes f844a782 merged: the storage_db guard reports only the committing test (control plus removal receipts); the == 18 oracle uses DECLARED_RLS_ALTER_COUNT; ADR-083 corrects ADR-081's cost and cascade claims and lists the omitted effect_key change; role names are unique. Author receipts: 3103 Python with PostgreSQL 18.6 (0 skipped), test-pg-teardown, lint, landed/live PASS. · harness: claude-code/claude-opus-5-5/coordinator

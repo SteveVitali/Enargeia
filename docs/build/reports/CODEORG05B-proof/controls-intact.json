@@ -1,0 +1,20 @@
+[
+ {
+  "control": "M00 intact copy (no mutation)",
+  "file": "tests/support/postgres.py",
+  "old_found": 0,
+  "exit": 0,
+  "summary": "27 passed in 17.81s",
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/postgres.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/database/contract_rows.py"
+  ],
+  "tests": [
+   "tests/harness/test_role_connections_pg.py",
+   "tests/harness/test_storage_db_guard_pg.py",
+   "tests/harness/test_storage_db_guard_wiring.py",
+   "tests/harness/test_contract_rows_pg.py"
+  ]
+ }
+]

@@ -16,6 +16,10 @@ from engine.database.row_security import (
     declared_objects,
 )
 from engine.database.row_security.policies import removal_statements
+from tests.engine.database.row_security.support import (
+    DECLARED_POLICY_COUNT,
+    DECLARED_RLS_ALTER_COUNT,
+)
 
 BINDING = RoleBinding({f: f"deploy_{f}" for f in RUNTIME_FUNCTIONS})
 WRITER = '"deploy_validated_writer"'
@@ -36,7 +40,8 @@ def test_the_statements_are_exactly_the_declared_policies_and_rls_alters() -> No
     policies, statements = declared_objects(BINDING)
     creates = [s for s in statements if s.startswith("CREATE POLICY ")]
     alters = [s for s in statements if s.startswith("ALTER TABLE ")]
-    assert len(creates) == len(policies) == 131 and len(alters) == 18
+    assert len(creates) == len(policies) == DECLARED_POLICY_COUNT
+    assert len(alters) == DECLARED_RLS_ALTER_COUNT
     assert len(statements) == len(creates) + len(alters)
     per_table = Counter(p.table for p in policies)
     assert {per_table[t] for t in SHARED_WRITER_NULLABLE_TENANT} == {4}
@@ -124,4 +129,4 @@ def test_removal_drops_exactly_the_declared_policies_and_rls_flags() -> None:
     assert sorted(drops) == sorted(
         f"DROP POLICY IF EXISTS {p.name} ON {p.table};" for p in policies
     )
-    assert len(removal) - len(drops) == 18
+    assert len(removal) - len(drops) == DECLARED_RLS_ALTER_COUNT

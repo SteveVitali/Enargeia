@@ -45,10 +45,10 @@ from engine.database.core_contract.manifest import TAIL_RESOURCE
 from engine.database.migration import MIGRATION_LOCK_KEY
 from tests.support.database.base_fragment import apply_base_fragment
 from tests.support.database.seams import replace_packaged_sql
+from tests.support.postgres import Connection as Conn
 
 pytestmark = pytest.mark.pg
 
-Conn = psycopg.Connection[Any]
 EMPTY = SchemaObjects()
 
 
@@ -103,9 +103,9 @@ def test_evidence_is_invalidated_by_changed_base_bytes(
 
 
 def test_rehearsal_or_malformed_evidence_is_not_installation_evidence(
-    empty_conn: Conn, core_contract_db: Any
+    empty_db_conn: Conn, core_contract_db: Any
 ) -> None:
-    rehearsal = json.loads(dry_run(empty_conn).to_json())
+    rehearsal = json.loads(dry_run(empty_db_conn).to_json())
     with pytest.raises(ValueError, match="rolled-back rehearsal"):
         verify_installation_evidence(rehearsal)
     incomplete = json.loads(core_contract_db.evidence.to_json())
@@ -145,15 +145,15 @@ def test_tail_diff_against_the_base_interface_is_additive_except_one_drop_not_nu
 
 
 def test_dry_run_installs_verifies_and_rolls_back_to_an_empty_database(
-    empty_conn: Conn,
+    empty_db_conn: Conn,
 ) -> None:
-    evidence = dry_run(empty_conn)
+    evidence = dry_run(empty_db_conn)
     assert not evidence.committed
     assert evidence.definition_sha256 == INTEGRATED_DEFINITION_SHA256
-    assert catalog_objects(empty_conn) == EMPTY
-    empty_conn.rollback()
-    install(empty_conn)  # the rehearsal left nothing that blocks the real installation
-    assert verify_installation(empty_conn).complete
+    assert catalog_objects(empty_db_conn) == EMPTY
+    empty_db_conn.rollback()
+    install(empty_db_conn)  # the rehearsal left nothing that blocks the real installation
+    assert verify_installation(empty_db_conn).complete
 
 
 # --- AC3: refusals before anything runs ---------------------------------------------------
@@ -162,21 +162,21 @@ def test_dry_run_installs_verifies_and_rolls_back_to_an_empty_database(
 def test_reinstalling_onto_a_complete_installation_is_refused(
     pg_cluster: Any, core_contract_db: Any
 ) -> None:
-    with pg_cluster.connect(core_contract_db.name, role=core_contract_db.migrator) as conn:
+    with pg_cluster.role_conn(core_contract_db.name, core_contract_db.migrator) as conn:
         with pytest.raises(InstallationRefusedError, match="not empty"):
             install(conn)
         assert verify_installation(conn).complete
 
 
-def test_a_base_only_partial_installation_is_refused_and_reported(empty_conn: Conn) -> None:
-    apply_base_fragment(empty_conn)
-    empty_conn.commit()
+def test_a_base_only_partial_installation_is_refused_and_reported(empty_db_conn: Conn) -> None:
+    apply_base_fragment(empty_db_conn)
+    empty_db_conn.commit()
     with pytest.raises(InstallationRefusedError, match="not empty"):
-        install(empty_conn)
-    report = verify_installation(empty_conn)
+        install(empty_db_conn)
+    report = verify_installation(empty_db_conn)
     assert any("later guards missing" in p for p in report.problems)
     with pytest.raises(InstallationVerificationError):
-        require_complete_installation(empty_conn)
+        require_complete_installation(empty_db_conn)
 
 
 @pytest.mark.parametrize(
@@ -188,22 +188,22 @@ def test_a_base_only_partial_installation_is_refused_and_reported(empty_conn: Co
         "CREATE TYPE public.installation_record AS (ok boolean)",
     ],
 )
-def test_a_stray_marker_object_is_refused(empty_conn: Conn, marker: str) -> None:
-    empty_conn.execute(marker.encode())
-    empty_conn.commit()
+def test_a_stray_marker_object_is_refused(empty_db_conn: Conn, marker: str) -> None:
+    empty_db_conn.execute(marker.encode())
+    empty_db_conn.commit()
     with pytest.raises(InstallationRefusedError, match="not empty"):
-        install(empty_conn)
+        install(empty_db_conn)
 
 
 def test_default_privileges_that_would_grant_runtime_access_are_refused(
-    pg_cluster: Any, empty_db: Any, empty_conn: Conn
+    pg_cluster: Any, empty_db: Any, empty_db_conn: Conn
 ) -> None:
     probe = pg_cluster.role("fund012_probe")
-    empty_conn.execute(f'ALTER DEFAULT PRIVILEGES GRANT SELECT ON TABLES TO "{probe}"'.encode())
-    empty_conn.commit()
+    empty_db_conn.execute(f'ALTER DEFAULT PRIVILEGES GRANT SELECT ON TABLES TO "{probe}"'.encode())
+    empty_db_conn.commit()
     with pytest.raises(InstallationRefusedError, match="default privilege"):
-        install(empty_conn)
-    assert j1_schemas(empty_conn) == []
+        install(empty_db_conn)
+    assert j1_schemas(empty_db_conn) == []
 
 
 def test_superuser_and_bypassrls_roles_are_refused(pg_cluster: Any, empty_db: Any) -> None:
@@ -242,42 +242,42 @@ def test_a_non_utf8_database_is_refused(pg_cluster: Any) -> None:
 
 
 def test_changed_or_missing_base_is_refused_before_any_sql(
-    empty_conn: Conn, monkeypatch: pytest.MonkeyPatch
+    empty_db_conn: Conn, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     replace_packaged_sql(
         monkeypatch, core_contract, ARTIFACT_RESOURCE, lambda b: b + b"-- marker\n"
     )
     with pytest.raises(BaseIntegrityError):
-        install(empty_conn)
+        install(empty_db_conn)
     monkeypatch.undo()
     replace_packaged_sql(monkeypatch, core_contract, ARTIFACT_RESOURCE, lambda _: b"")
     with pytest.raises(BaseIntegrityError):
-        install(empty_conn)
-    assert empty_conn.info.transaction_status == psycopg.pq.TransactionStatus.IDLE
-    assert j1_schemas(empty_conn) == []
+        install(empty_db_conn)
+    assert empty_db_conn.info.transaction_status == psycopg.pq.TransactionStatus.IDLE
+    assert j1_schemas(empty_db_conn) == []
 
 
 def test_missing_tail_is_refused_before_any_sql(
-    empty_conn: Conn, monkeypatch: pytest.MonkeyPatch
+    empty_db_conn: Conn, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     replace_packaged_sql(monkeypatch, core_contract, TAIL_RESOURCE, lambda _: b"")
     with pytest.raises(ManifestIntegrityError, match="missing tail"):
-        install(empty_conn)
-    assert j1_schemas(empty_conn) == []
+        install(empty_db_conn)
+    assert j1_schemas(empty_db_conn) == []
 
 
 def test_the_singleton_migration_lock_is_held_for_the_installation(
-    pg_cluster: Any, empty_db: Any, empty_conn: Conn
+    pg_cluster: Any, empty_db: Any, empty_db_conn: Conn
 ) -> None:
     """A second installer waits on the same advisory lock (here: until its lock_timeout)."""
     with pg_cluster.connect(empty_db.name) as holder:
         holder.execute("SELECT pg_advisory_xact_lock(%s)", (MIGRATION_LOCK_KEY,))
-        empty_conn.execute("SET lock_timeout = '300ms'")
-        empty_conn.commit()
+        empty_db_conn.execute("SET lock_timeout = '300ms'")
+        empty_db_conn.commit()
         with pytest.raises(psycopg.errors.LockNotAvailable):
-            install(empty_conn)
+            install(empty_db_conn)
         holder.rollback()
-    assert j1_schemas(empty_conn) == []
+    assert j1_schemas(empty_db_conn) == []
 
 
 @pytest.mark.parametrize("isolation", [None, psycopg.IsolationLevel.REPEATABLE_READ])
@@ -337,7 +337,7 @@ def _with_failing_statement(predicate: Any, replacement: str) -> Any:
 )
 @pytest.mark.parametrize("entrypoint", [install, dry_run])
 def test_a_failed_statement_rolls_back_the_whole_installation(
-    empty_conn: Conn,
+    empty_db_conn: Conn,
     monkeypatch: pytest.MonkeyPatch,
     label: str,
     predicate: Any,
@@ -347,13 +347,13 @@ def test_a_failed_statement_rolls_back_the_whole_installation(
     target, failing = _with_failing_statement(predicate, replacement)
     monkeypatch.setattr(install_module, "assemble", failing)
     with pytest.raises(InstallationFailedError, match=f"statement {target.ordinal} "):
-        entrypoint(empty_conn)
-    assert empty_conn.info.transaction_status == psycopg.pq.TransactionStatus.IDLE
-    assert catalog_objects(empty_conn) == EMPTY, label  # base statements were undone too
+        entrypoint(empty_db_conn)
+    assert empty_db_conn.info.transaction_status == psycopg.pq.TransactionStatus.IDLE
+    assert catalog_objects(empty_db_conn) == EMPTY, label  # base statements were undone too
 
 
 def test_a_runtime_grant_appearing_during_installation_fails_verification_and_rolls_back(
-    pg_cluster: Any, empty_conn: Conn, monkeypatch: pytest.MonkeyPatch
+    pg_cluster: Any, empty_db_conn: Conn, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A partial successor that grants runtime access is refused before commit (the grant is
     injected through the statement-executor seam, after the last statement)."""
@@ -371,5 +371,5 @@ def test_a_runtime_grant_appearing_during_installation_fails_verification_and_ro
     with pytest.raises(
         InstallationFailedError, match=f"SELECT on relation j1_contract.invoice granted to {probe}"
     ):
-        install(empty_conn)
-    assert catalog_objects(empty_conn) == EMPTY
+        install(empty_db_conn)
+    assert catalog_objects(empty_db_conn) == EMPTY

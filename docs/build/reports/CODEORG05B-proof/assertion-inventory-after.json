@@ -1,0 +1,58 @@
+{
+"tests/engine/codec/test_digests_at_storage_boundary_pg.py": {
+"assert": 5,
+"raises": 2
+},
+"tests/engine/data/data00j0/test_catalog_pg.py": {
+"assert": 4
+},
+"tests/engine/database/core_contract/test_base_behavior_pg.py": {
+"assert": 5,
+"helper_refusal": 30
+},
+"tests/engine/database/core_contract/test_base_pg.py": {
+"assert": 40,
+"raises": 6
+},
+"tests/engine/database/core_contract/test_detection_pg.py": {
+"assert": 8
+},
+"tests/engine/database/core_contract/test_install_pg.py": {
+"assert": 31,
+"raises": 21
+},
+"tests/engine/database/core_contract/test_integrated_guards_pg.py": {
+"assert": 17,
+"helper_refusal": 31,
+"raises": 2
+},
+"tests/engine/database/row_security/test_apply_pg.py": {
+"assert": 26,
+"raises": 13
+},
+"tests/engine/database/row_security/test_policies.py": {
+"assert": 31
+},
+"tests/engine/database/row_security/test_rls_pg.py": {
+"assert": 26,
+"helper_refusal": 9,
+"raises": 6
+},
+"tests/engine/database/storage/test_install_pg.py": {
+"assert": 49,
+"raises": 22
+},
+"tests/engine/database/storage/test_schema_pg.py": {
+"assert": 21,
+"helper_refusal": 15,
+"raises": 5
+},
+"tests/engine/database/test_isolation_pg.py": {
+"assert": 21,
+"raises": 15
+},
+"tests/engine/foundation/fund04/test_storage_seam_pg.py": {
+"assert": 3,
+"raises": 1
+}
+}

@@ -409,3 +409,20 @@ snapshot helpers moved out of `core_contract` (`SAFE_SEARCH_PATH`, `safe_search_
 (`migration.execute_statements`, `pinned_sql.packaged_bytes`; helper
 `tests/support/database/seams.py`), never installer internals. SQL bytes, digests, the lock key,
 grants, policies and refusal messages are unchanged.
+
+## 2026-11-26T18:21:59Z — CODEORG05B PostgreSQL test support (ADR-081)
+
+Database tests build core-contract rows only through `tests.support.database.contract_rows.
+CoreContractRows(conn, integrated=True|False)` (`seed=False` for a bare builder); open role
+connections only through `pg_cluster.role_conn(db, role)` (always rolled back and closed; `None`
+is the superuser login), run superuser statements with `pg_cluster.admin_execute(...)` and
+register externally created roles with `pg_cluster.adopt_roles(...)` (never `_admin`/`_roles`);
+narrow privileges with a dedicated probe connection, never `SET ROLE` on a fixture connection.
+Never commit to the shared `storage_db`: the root conftest fails the test (use `storage_factory`).
+Renamed fixtures: `seed` → `core_rows`, `rejected` → `refused_in_savepoint`, `base_seed` →
+`base_rows`, `base_rejected` → `base_refused_in_savepoint`, `empty_conn`/`base_empty_conn` →
+`empty_db_conn`, storage `owner_conn`/`admin_conn`/`target`/`target_conn` →
+`storage_owner_conn`/`storage_superuser_conn`/`storage_target_db`/`storage_target_conn`,
+isolation `owner_conn` → `isolated_owner_conn`, row-security `world` → `rls_world` (helpers in
+`tests/engine/database/row_security/support.py`). `create_runtime_roles(cluster, db, binding)`
+takes `runtime_binding(prefix)`.

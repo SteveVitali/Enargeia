@@ -14,7 +14,7 @@ pytestmark = pytest.mark.pg
 def test_installed_catalog_rows_agree_with_registered_uris_and_digests(
     pg_cluster: Any, storage_db: Any, registry: SchemaRegistry
 ) -> None:
-    with pg_cluster.connect(storage_db.name, role=storage_db.migrator) as conn:
+    with pg_cluster.role_conn(storage_db.name, storage_db.migrator) as conn:
         rows = conn.execute(
             "SELECT schema_uri, artifact_sha256 FROM g2_contract.schema_catalog "
             "UNION ALL SELECT schema_uri, schema_artifact_digest FROM j1_contract.schema_catalog"

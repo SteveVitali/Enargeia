@@ -1,0 +1,182 @@
+[
+ {
+  "control": "M01 role_conn commits instead of rolling back",
+  "file": "tests/support/postgres.py",
+  "old_found": 1,
+  "exit": 1,
+  "summary": "1 failed in 0.25s",
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/postgres.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/database/contract_rows.py"
+  ],
+  "tests": [
+   "tests/harness/test_role_connections_pg.py::test_a_write_through_role_conn_is_rolled_back"
+  ]
+ },
+ {
+  "control": "M02 role_conn ignores the role",
+  "file": "tests/support/postgres.py",
+  "old_found": 1,
+  "exit": 1,
+  "summary": "1 failed in 0.18s",
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/postgres.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/database/contract_rows.py"
+  ],
+  "tests": [
+   "tests/harness/test_role_connections_pg.py::test_role_conn_acts_as_the_role_or_the_superuser_login"
+  ]
+ },
+ {
+  "control": "M03 adopt_roles registers nothing",
+  "file": "tests/support/postgres.py",
+  "old_found": 1,
+  "exit": 1,
+  "summary": "1 failed in 0.17s",
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/postgres.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/database/contract_rows.py"
+  ],
+  "tests": [
+   "tests/harness/test_role_connections_pg.py::test_adopted_roles_are_dropped_with_the_cluster[adopted]"
+  ]
+ },
+ {
+  "control": "M04 admin_execute runs nothing",
+  "file": "tests/support/postgres.py",
+  "old_found": 1,
+  "exit": 1,
+  "summary": "1 failed in 0.16s",
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/postgres.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/database/contract_rows.py"
+  ],
+  "tests": [
+   "tests/harness/test_role_connections_pg.py::test_admin_execute_runs_at_once_as_the_superuser"
+  ]
+ },
+ {
+  "control": "M05 guard wiring removed",
+  "file": "tests/conftest.py",
+  "old_found": 1,
+  "exit": 1,
+  "summary": "1 failed, 1 passed in 0.49s",
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/postgres.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/database/contract_rows.py"
+  ],
+  "tests": [
+   "tests/harness/test_storage_db_guard_wiring.py"
+  ]
+ },
+ {
+  "control": "M06 guard ignores rows",
+  "file": "tests/support/postgres.py",
+  "old_found": 1,
+  "exit": 1,
+  "summary": "3 failed, 3 passed in 13.46s",
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/postgres.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/database/contract_rows.py"
+  ],
+  "tests": [
+   "tests/harness/test_storage_db_guard_pg.py"
+  ]
+ },
+ {
+  "control": "M07 guard ignores the catalog",
+  "file": "tests/support/postgres.py",
+  "old_found": 1,
+  "exit": 1,
+  "summary": "1 failed, 5 passed in 13.74s",
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/postgres.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/database/contract_rows.py"
+  ],
+  "tests": [
+   "tests/harness/test_storage_db_guard_pg.py"
+  ]
+ },
+ {
+  "control": "M08 offer validity drift reintroduced (base at now())",
+  "file": "tests/support/database/contract_rows.py",
+  "old_found": 1,
+  "exit": 1,
+  "summary": "1 failed, 1 passed in 1.46s",
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/postgres.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/database/contract_rows.py"
+  ],
+  "tests": [
+   "tests/harness/test_contract_rows_pg.py::test_the_offer_is_valid_from_one_day_before_the_transaction_time"
+  ]
+ },
+ {
+  "control": "M09 commit id drift reintroduced (base)",
+  "file": "tests/support/database/contract_rows.py",
+  "old_found": 1,
+  "exit": 1,
+  "summary": "1 failed, 1 passed in 1.44s",
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/postgres.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/database/contract_rows.py"
+  ],
+  "tests": [
+   "tests/harness/test_contract_rows_pg.py::test_the_seed_rows_are_the_same_in_both_variants"
+  ]
+ },
+ {
+  "control": "M10 job default drift reintroduced",
+  "file": "tests/support/database/contract_rows.py",
+  "old_found": 1,
+  "exit": 1,
+  "summary": "2 failed in 1.48s",
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/postgres.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/database/contract_rows.py"
+  ],
+  "tests": [
+   "tests/harness/test_contract_rows_pg.py::test_the_default_job_and_root_ledger_are_the_same_in_both_variants"
+  ]
+ },
+ {
+  "control": "M11 integrated documents lose their tenant",
+  "file": "tests/support/database/contract_rows.py",
+  "old_found": 1,
+  "exit": 1,
+  "summary": "1 failed, 1 passed in 1.48s",
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/postgres.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/database/contract_rows.py"
+  ],
+  "tests": [
+   "tests/harness/test_contract_rows_pg.py::test_documents_follow_the_variant"
+  ]
+ },
+ {
+  "control": "M12 unseeded builder seeds",
+  "file": "tests/support/database/contract_rows.py",
+  "old_found": 1,
+  "exit": 1,
+  "summary": "1 failed in 0.96s",
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/postgres.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg05b-scratch/controls/copy/tests/support/database/contract_rows.py"
+  ],
+  "tests": [
+   "tests/harness/test_contract_rows_pg.py::test_an_unseeded_builder_inserts_nothing"
+  ]
+ }
+]

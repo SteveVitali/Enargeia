@@ -31,7 +31,13 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > statement-executor seam), `pinned_sql.py` (the one packaged-SQL reader and pinned-SQL verifier
 > with both statement-sequence digests), `definition.py` (the definition snapshot) and
 > `hygiene.py` (foreign objects, undeclared properties, privileges); every database package and
-> shared module pins its full `__all__`. Nineteen
+> shared module pins its full `__all__`.
+> **Update (CODEORG05B, ADR-081):** PostgreSQL test support: one core-contract row builder
+> (`tests/support/database/contract_rows.py`, base and integrated variants), `PgCluster.role_conn`
+> (always rolls back), `admin_execute` and `adopt_roles`; the root conftest fails a test that
+> commits to the shared `storage_db`; database fixtures are named by shape (`core_rows`,
+> `refused_in_savepoint`, `empty_db_conn`, `storage_owner_conn`, `rls_world`, …); the row-security
+> world lives in `tests/engine/database/row_security/support.py`. Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
 > *planned*, the named ticket adds the test; until then only `review/check_review.py map` checks the plan.
@@ -218,7 +224,7 @@ codec      control     checkout          (depend on no engine package)
 | `engine/admin/admin01a1/` | workbench | `engine/workbench/` (CODEORG12A; tests regrouped CODEORG12B) |
 | `frontend/src/client.ts`, `index.tsx` | workbench client and shell | `frontend/src/{api,polling,shell}/` (CODEORG13A; unit tests split CODEORG13B) |
 | `tests/engine/<area>/<ticket>/` | tests | `tests/engine/<package>/` with the package |
-| `tests/support/` (CODEORG02) | importable test support: `paths` (`REPO_ROOT`, packet and design locations), `postgres` (harness types, server, builders), `database/base_fragment.py` (the test-only base applier, CODEORG04), `django` (the one test configuration), `codec_guard` | unchanged; later tickets add contract rows, `workbench_server.py` |
+| `tests/support/` (CODEORG02) | importable test support: `paths` (`REPO_ROOT`, packet and design locations), `postgres` (harness types, server, builders; `PgCluster.role_conn`/`admin_execute`/`adopt_roles`, `CommittedStateGuard`, CODEORG05B), `database/base_fragment.py` (the test-only base applier, CODEORG04), `database/contract_rows.py` (the one core-contract row builder, CODEORG05B), `database/seams.py`, `pytest_session.py` (separate sessions for wiring tests), `django` (the one test configuration), `codec_guard` | unchanged; later tickets add `workbench_server.py` |
 | `tests/architecture/` (CODEORG02) | dependency rules, codec sole-owner guard, library-only entry points | unchanged; each move ticket updates their tables |
 | `tests/harness/` (CODEORG02) | PostgreSQL harness script and its tests (`test_harness_config.py`, `test_pg_teardown.py`) | unchanged |
 

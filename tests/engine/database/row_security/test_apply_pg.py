@@ -35,10 +35,10 @@ from engine.database.row_security import (
     verify_row_security,
 )
 from engine.database.storage import SOURCE_AMENDMENTS, load_storage_artifacts
+from tests.engine.database.row_security.support import DECLARED_POLICY_COUNT
+from tests.support.postgres import Connection as Conn
 
 pytestmark = pytest.mark.pg
-
-Conn = psycopg.Connection[Any]
 
 
 @pytest.fixture(scope="module")
@@ -49,20 +49,16 @@ def isolated(row_security_factory: Any) -> Any:
 
 @pytest.fixture
 def pre_conn(pg_cluster: Any, isolated: Any) -> Iterator[Conn]:
-    conn = pg_cluster.connect(isolated.name, role=isolated.migrator)
-    yield conn
-    if not conn.closed:
-        conn.rollback()
-        conn.close()
+    """Idle owner connection to the module's pre-amendment database; rolled back."""
+    with pg_cluster.role_conn(isolated.name, isolated.migrator) as conn:
+        yield conn
 
 
 @pytest.fixture
 def amended_conn(pg_cluster: Any, row_security_db: Any) -> Iterator[Conn]:
-    conn = pg_cluster.connect(row_security_db.name, role=row_security_db.migrator)
-    yield conn
-    if not conn.closed:
-        conn.rollback()
-        conn.close()
+    """Owner connection to the shared row-security database; rolled back."""
+    with pg_cluster.role_conn(row_security_db.name, row_security_db.migrator) as conn:
+        yield conn
 
 
 def assert_pre_state(conn: Conn, binding: Any) -> None:
@@ -132,7 +128,7 @@ def test_apply_commits_exactly_the_amendment_and_the_verifier_proves_it(
         assert again.definition_sha256 == ROW_SECURITY_POLICY_DIGEST
         live = installer_module._policies(conn)
         declared = {(p.table, p.name) for p in declared_objects(target.binding)[0]}
-        assert declared <= live.keys() and len(declared) == 131
+        assert declared <= live.keys() and len(declared) == DECLARED_POLICY_COUNT
         rls = installer_module._rls(conn)
         assert all(rls[t] == "enabled=True forced=True" for t in ENGINE_RLS_TABLES)
         # The isolation verifier is unchanged: with row security it reports the AM-02 objects.
@@ -196,7 +192,7 @@ def test_apply_waits_for_the_migration_lock(
     lock_timeout) and changes nothing (ADR-080)."""
     executed: list[object] = []
     monkeypatch.setattr(migration, "execute_statements", lambda *args: executed.append(args))
-    with pg_cluster.connect(isolated.name) as holder:
+    with pg_cluster.role_conn(isolated.name, None) as holder:
         holder.execute("SELECT pg_advisory_xact_lock(%s)", (MIGRATION_LOCK_KEY,))
         pre_conn.execute("SET lock_timeout = '300ms'")
         pre_conn.commit()
@@ -226,7 +222,7 @@ def test_apply_refuses_a_superuser_or_non_owner_caller(
     role = {"superuser": None, "probe": isolated.probe,
             "writer": isolated.binding.role("validated_writer")}[who]  # fmt: skip
     with (
-        pg_cluster.connect(isolated.name, role=role) as conn,
+        pg_cluster.role_conn(isolated.name, role) as conn,
         pytest.raises(RowSecurityRefusedError, match="schema owner"),
     ):
         apply_row_security(conn, isolated.binding)
@@ -243,7 +239,7 @@ def test_apply_refuses_a_non_isolated_target(
     pg_cluster: Any, storage_db: Any, isolated: Any
 ) -> None:
     with (
-        pg_cluster.connect(storage_db.name, role=storage_db.migrator) as conn,
+        pg_cluster.role_conn(storage_db.name, storage_db.migrator) as conn,
         pytest.raises(RowSecurityRefusedError, match="AM-01 isolated storage installation"),
     ):
         apply_row_security(conn, isolated.binding)  # roles exist, PUBLIC defaults not revoked
@@ -277,7 +273,7 @@ def test_the_amended_installation_verifies_and_the_pre_state_does_not(
     assert report.complete and report.definition_sha256 == ROW_SECURITY_POLICY_DIGEST
     missing = verify_row_security(pre_conn, isolated.binding)
     assert not missing.complete
-    assert sum(p.startswith("missing policy") for p in missing.problems) == 131
+    assert sum(p.startswith("missing policy") for p in missing.problems) == DECLARED_POLICY_COUNT
     flags = [p for p in missing.problems if p.startswith("changed RLS flags of")]
     assert len(flags) == len(ENGINE_RLS_TABLES)
 
@@ -294,7 +290,7 @@ def test_the_verifier_takes_the_migration_lock_and_reads_as_the_owner_only(
     ).fetchone()
     assert held == (1,)
     amended_conn.rollback()
-    with pg_cluster.connect(row_security_db.name, role=row_security_db.probe) as probe:
+    with pg_cluster.role_conn(row_security_db.name, row_security_db.probe) as probe:
         report = verify_row_security(probe, row_security_db.binding)
         assert report.problems == ("verify the amendment as the migration owner",)
 
@@ -350,7 +346,8 @@ def test_the_verifier_reports_each_tampering(
 
 def test_the_verifier_reports_a_bypassrls_writer(pg_cluster: Any, row_security_db: Any) -> None:
     writer = row_security_db.binding.role("validated_writer")
-    with pg_cluster.connect(row_security_db.name) as admin:  # only the superuser can set BYPASSRLS
+    # only the superuser can set BYPASSRLS
+    with pg_cluster.role_conn(row_security_db.name, None) as admin:
         admin.execute(sql.SQL("ALTER ROLE {} BYPASSRLS").format(sql.Identifier(writer)))
         admin.execute(sql.SQL("SET LOCAL ROLE {}").format(sql.Identifier(row_security_db.migrator)))
         assert admin.execute("SELECT current_setting('is_superuser')").fetchone() == ("off",)
@@ -373,9 +370,8 @@ def test_the_verifier_reports_a_default_tenant_context(
 ) -> None:
     """A default app.tenant_id would turn "no context" into a tenant scope (review finding)."""
     owner, db = sql.Identifier(row_security_db.migrator), sql.Identifier(row_security_db.name)
-    with pg_cluster.connect(
-        row_security_db.name
-    ) as admin:  # superuser sets the default, rolled back
+    # the superuser sets the default, rolled back
+    with pg_cluster.role_conn(row_security_db.name, None) as admin:
         admin.execute(sql.SQL(setting).format(owner=owner, db=db))
         admin.execute(sql.SQL("SET LOCAL ROLE {}").format(owner))
         report = verify_row_security(admin, row_security_db.binding)

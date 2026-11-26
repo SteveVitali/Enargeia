@@ -4,7 +4,6 @@ no durable record and mounts no writer (D-FUND04-2)."""
 
 from __future__ import annotations
 
-import json
 from collections.abc import Iterator
 from typing import Any
 
@@ -15,6 +14,7 @@ from engine.database import core_contract
 from engine.foundation.fund04 import Evaluation, evaluate_use
 from engine.foundation.fund04.evaluate import storage_identity
 from engine.foundation.fund04.schemas import SOURCE_SHA256
+from tests.support.database.contract_rows import CoreContractRows
 
 from .conftest import T1, World
 
@@ -23,13 +23,9 @@ pytestmark = pytest.mark.pg
 
 @pytest.fixture
 def conn(pg_cluster: Any, core_contract_db: Any) -> Iterator[psycopg.Connection[Any]]:
-    connection = pg_cluster.connect(core_contract_db.name, role=core_contract_db.migrator)
-    try:
+    with pg_cluster.role_conn(core_contract_db.name, core_contract_db.migrator) as connection:
         core_contract.require_complete_installation(connection)
         yield connection
-    finally:
-        connection.rollback()
-        connection.close()
 
 
 def test_catalogs_pin_the_vendored_sources(conn: psycopg.Connection[Any]) -> None:
@@ -50,15 +46,18 @@ def test_catalogs_pin_the_vendored_sources(conn: psycopg.Connection[Any]) -> Non
 
 def _insert(conn: psycopg.Connection[Any], record_type: str, object_id: str, version: str,
             body: Any) -> None:  # fmt: skip
-    conn.execute(
-        "INSERT INTO g2_contract.validated_record (storage_id, record_type, object_id, "
-        "version_key, storage_revision, tenant_id, scope_id, knowledge_sequence, body, "
-        "body_sha256, validator_contract_sha256, validated_at, retention_disposition_ref) "
-        "VALUES (%s, %s, %s, %s, 0, 'tenant-a', 'scope-synthetic', 1, %s::jsonb, %s, %s, "
-        "now(), 'rd')",
-        (f"s-{object_id}-{version}", record_type, object_id, version, json.dumps(body),
-         "0" * 64, SOURCE_SHA256["urn:enargeia:schema:F1:1.0.0"]),
-    )  # fmt: skip
+    CoreContractRows(conn, integrated=True, seed=False).validated_record(
+        f"s-{object_id}-{version}",
+        record_type,
+        body=body,
+        object_id=object_id,
+        version_key=version,
+        tenant_id="tenant-a",
+        scope_id="scope-synthetic",
+        body_sha256="0" * 64,
+        validator_sha256=SOURCE_SHA256["urn:enargeia:schema:F1:1.0.0"],
+        retention_ref="rd",
+    )
 
 
 def test_use_evaluation_row_is_unversioned(conn: psycopg.Connection[Any]) -> None:
