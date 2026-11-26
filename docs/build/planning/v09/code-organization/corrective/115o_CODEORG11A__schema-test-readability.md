@@ -1,15 +1,15 @@
 # CODEORG11A — Schema test readability
 
 - **Sequence:** 115o · **Phase:** engineering-quality · **Kind:** ticket
-- **base_branch:** stevenvitali/enargeia-v09-codeorg10
+- **base_branch:** stevenvitali/enargeia-v09-codeorg10b
 - **Branch:** stevenvitali/enargeia-v09-codeorg11a
-- **PR base:** stevenvitali/enargeia-v09-codeorg10 while its PR is open; main only after its operator merge is reconciled
-- **Depends on:** CODEORG10
+- **PR base:** stevenvitali/enargeia-v09-codeorg10b while its PR is open; main only after its operator merge is reconciled
+- **Depends on:** CODEORG10B
 - **Run:** `implement-spec spec=docs/tickets/115o_CODEORG11A__schema-test-readability.md`
 - **Gate status:** B45 authorizes the corrective refactors; draft pending fresh Phase-4 review and coordinator admission. No human approval required.
 - **Live stage:** offline-only
 - **Production mutations:** none
-- **Size budget:** B43 ceiling 700,000 complete-run tokens; actual verified window binds; coordinator preflight measures exact inputs before dispatch. Re-estimated 2026-11-26 (ADR-070 §7): reads ≈ 470 KB = fixed reading 250 KB (AGENTS, full DEFERRALS, SETUP, worker-context, manifest rules, ledger head, the engineering guides, ADR-069/070, this contract, the implement-spec skill) + ticket inputs 220 KB (round-named schema tests and the validator parts of the contract-case round files ≈ 170 KB, conftests 20 KB, ADR-026–030 Decision sections 20 KB, slices 10 KB) ≈ 134k tokens at 3.5 bytes/token; edits ≈ 2,500 rewritten lines ≈ 30k; verification output ≈ 25k; closeout ≈ 15k; review/repair margin 15%. Estimated complete run ≈ 235k tokens.
+- **Size budget:** B43 ceiling 700,000 complete-run tokens; actual verified window binds; coordinator preflight measures exact inputs before dispatch. Re-estimated 2026-11-26 (ADR-070 §7; fixed reading re-measured after the recheck, ADR-071 §3): reads ≈ 505 KB = fixed reading 285 KB (AGENTS, full DEFERRALS, SETUP, worker-context, manifest rules, ledger head, the engineering guides, ADR-069/070/071, this contract, the implement-spec skill) + ticket inputs 220 KB (round-named schema tests and the validator parts of the contract-case round files ≈ 170 KB, conftests 20 KB, ADR-026–030 Decision sections 20 KB, slices 10 KB) ≈ 144k tokens at 3.5 bytes/token; edits ≈ 2,500 rewritten lines ≈ 30k; verification output ≈ 25k; closeout ≈ 15k; review/repair margin 15%. Estimated complete run ≈ 246k tokens. Estimate at the limit (≈ 250k) after the fixed reading was re-measured (ADR-071 §3): the coordinator's measured preflight admits it or splits it by a reviewed scoped extend before dispatch; no seam is pre-decided here.
 
 PR-Identity: CODEORG11A
 
@@ -20,15 +20,15 @@ Regroup the review-round schema tests by invariant: the round-named files in `te
 ## Load (read these — do not re-read others)
 
 - Current recovery order (AGENTS → SETUP → worker-context → full `docs/tickets/DEFERRALS.md` → ledger head), the manifest's global rules and this ticket's chain row. Read this contract again at gap analysis.
-- `docs/engineering/architecture.md`, `docs/engineering/conventions.md`, `docs/engineering/migration-plan.md`, `docs/adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md`, `docs/adr/ADR-070-layout-repairs-synthetic-exception-names-and-landing-checks.md`, and the rows of `docs/engineering/review/module-map.json` and `findings.json` whose `ticket`/`landing` names this ticket.
+- `docs/engineering/architecture.md`, `docs/engineering/conventions.md`, `docs/engineering/migration-plan.md`, `docs/adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md`, `docs/adr/ADR-070-layout-repairs-synthetic-exception-names-and-landing-checks.md`, `docs/adr/ADR-071-recheck-fixes-exception-names-identity-store-and-landing-gates.md`, and the rows of `docs/engineering/review/module-map.json` and `findings.json` whose `ticket`/`landing` names this ticket.
 - `tests/engine/schemas/test_e1_repairs.py`, `test_second_audit.py`, `test_adverse.py` and the schema conftest; the validator/registry parts of `tests/engine/synthetic/contract_cases/{test_e1_repairs,test_repair01c_final_recheck,test_repair01c_recheck,test_repair01c_second_audit}.py` (read in full: this ticket splits them).
 - Slice report app-tests APP-TESTS-01/-02/-03/-04/-05/-14/-15/-19/-20 and §3 candidate names; Decision sections of ADR-026–030 for the invariants.
 
 ## In scope — deliverables
 
-1. Files named by behaviour under `tests/engine/schemas/` (app-tests §3 is the starting point), e.g. `test_plain_json_instances.py`, `test_ref_memo_equivalence.py`, `test_numeric_limits.py`, `test_decisive_checks.py`; each invariant in one place. The three round-named schema files are dissolved; the validator tests in the contract-case round files move here (their adapter tests stay for CODEORG11B).
+1. Files named by behaviour under `tests/engine/schemas/` (app-tests §3 is the starting point): at least `test_plain_json_instances.py`, `test_ref_memo_equivalence.py`, `test_numeric_limits.py` and `test_decisive_checks.py` (these four are module-map `create` rows, ADR-071 §2), the others named by behaviour; each invariant in one place. The three round-named schema files are dissolved; the validator tests in the contract-case round files move here (their adapter tests stay for CODEORG11B).
 2. Shared fakes and registries in `tests/engine/schemas/support.py`; companion decoders shared where they are not deliberately independent (independence stated where kept); no test imports another test module.
-3. SIGALRM `time_limit` replaced by a portable timeout; `set_int_max_str_digits` and class patches scoped by `monkeypatch`; parametrize ids for case tables; fixture names qualified (`schema_companion`, …).
+3. SIGALRM `time_limit` replaced by a portable timeout (module-map `absent` row: no `signal.SIGALRM` under `tests/`); `set_int_max_str_digits` and class patches scoped by `monkeypatch`; parametrize ids for case tables; fixture names qualified (`schema_companion`, …).
 4. Provenance narration in docstrings replaced by stated invariants with IDs last.
 
 ## Out of scope
@@ -67,6 +67,6 @@ B45 and this ticket's local ACs. No canonical REQ id changes owner; functional o
 
 ## Notes
 
-- Owned decisions come from CODEORG01 (ADR-069, ADR-070, conventions.md); a deviation needs a new ADR. Re-confirm every path:line anchor at build time (anchors are at `df428f29`).
+- Owned decisions come from CODEORG01 (ADR-069, ADR-070, ADR-071, conventions.md); a deviation needs a new ADR. Re-confirm every path:line anchor at build time (anchors are at `df428f29`).
 - Findings landed here (all or part, per each finding's `decision` in `docs/engineering/review/findings.json`): APP-TESTS-01 (major, accept), APP-TESTS-02 (major, accept), APP-TESTS-03 (major, accept), APP-TESTS-04 (major, adapt), APP-TESTS-05 (major, accept), APP-TESTS-14 (minor, accept), APP-TESTS-15 (minor, accept), APP-TESTS-19 (minor, accept), APP-TESTS-20 (minor, accept).
-- Forks from the previous corrective ticket's branch; the chain is CODEORG01 → CODEORG02 → CODEORG03A → CODEORG03B → CODEORG04 → CODEORG05A → CODEORG05B → CODEORG06 → CODEORG07 → CODEORG08 → CODEORG09 → CODEORG10 → CODEORG11A → CODEORG11B → CODEORG12A → CODEORG12B → CODEORG13A → CODEORG13B → CODEORG14 → ADMIN01A2.
+- Forks from the previous corrective ticket's branch; the chain is CODEORG01 → CODEORG02 → CODEORG03A → CODEORG03B → CODEORG04 → CODEORG05A → CODEORG05B → CODEORG06 → CODEORG07 → CODEORG08 → CODEORG09 → CODEORG10A → CODEORG10B → CODEORG11A → CODEORG11B → CODEORG12A → CODEORG12B → CODEORG13A → CODEORG13B → CODEORG14 → ADMIN01A2.

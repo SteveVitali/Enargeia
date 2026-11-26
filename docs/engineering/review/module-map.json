@@ -1,12 +1,13 @@
 {
- "about": "Exact current-to-target map for CODEORG01 (reviewed commit df428f29), repaired 2026-11-26 (ADR-070). Proposed, not implemented: each row lands with its ticket; `check_review.py map` simulates every ticket's ideal landing in chain order. See docs/engineering/architecture.md.",
+ "about": "Exact current-to-target map for CODEORG01 (reviewed commit df428f29), repaired 2026-11-26 (ADR-070, ADR-071). Proposed, not implemented: each row lands with its ticket; `check_review.py map` simulates every ticket's ideal landing in chain order. See docs/engineering/architecture.md. An `absent` row (ADR-071) names a pattern that no scanned file under `scope` may still contain after its ticket; its `ideal` text is what the simulation writes over each match (a model, not the required code).",
  "reviewed_commit": "df428f29583c075f5b3bff5eb41922e0d49becb0",
  "kinds": [
   "module",
   "resource",
   "test-dir",
   "symbol",
-  "file"
+  "file",
+  "absent"
  ],
  "tickets": {
   "CODEORG02": "Test support, guardrails and tooling foundation",
@@ -19,7 +20,8 @@
   "CODEORG07": "engine.security.identity by flow",
   "CODEORG08": "engine.use_policy",
   "CODEORG09": "engine.schemas",
-  "CODEORG10": "engine.synthetic",
+  "CODEORG10A": "engine.synthetic review journey and contract cases; engine/semantics removed",
+  "CODEORG10B": "engine.synthetic corpus and generation inputs; engine/data removed",
   "CODEORG11A": "Schema test readability",
   "CODEORG11B": "Synthetic test readability",
   "CODEORG12A": "engine.workbench package, views and templates",
@@ -97,19 +99,19 @@
   {
    "source": "engine/data/data00f0/__init__.py",
    "target": "engine.data.data00f0.adapter",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10A",
    "reason": "engine.schemas does not re-export the synthetic case harness"
   },
   {
    "source": "engine/data/data00f0/__init__.py",
    "target": "engine.data.data00f0.assignments",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10A",
    "reason": "engine.schemas does not re-export the synthetic case harness"
   },
   {
    "source": "engine/data/data00f0/__init__.py",
    "target": "engine.data.data00f0.member_order",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10A",
    "reason": "engine.schemas does not re-export the synthetic case harness"
   }
  ],
@@ -209,14 +211,14 @@
    "use": "load_fixture(realm=...) for tests",
    "new": "engine.synthetic.review_journey.load_journey",
    "support": "checkout-only",
-   "ticket": "CODEORG10"
+   "ticket": "CODEORG10A"
   },
   {
    "old": "engine.data.data00f1.factory",
    "use": "build_corpus for tests and later DATA03B",
    "new": "engine.synthetic.corpus.build_corpus",
    "support": "checkout-only",
-   "ticket": "CODEORG10"
+   "ticket": "CODEORG10B"
   }
  ],
  "rows": [
@@ -647,7 +649,7 @@
    "new": "",
    "old_path": "engine/data/__init__.py",
    "new_path": "",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10B",
    "action": "delete",
    "note": "removed when its last subpackage moves"
   },
@@ -667,7 +669,7 @@
    "new": "engine.schemas",
    "old_path": "engine/data/data00f0/__init__.py",
    "new_path": "engine/schemas/__init__.py",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10A",
    "action": "merge",
    "merge": "one schemas package",
    "note": "CODEORG09 removes its validator re-exports (consumers import engine.schemas); the package keeps only the case harness until CODEORG10 deletes it"
@@ -756,7 +758,7 @@
    "new": "",
    "old_path": "engine/semantics/__init__.py",
    "new_path": "",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10A",
    "action": "delete",
    "note": "held only a test fixture"
   },
@@ -766,7 +768,7 @@
    "new": "engine.synthetic.review_journey",
    "old_path": "engine/semantics/sem00f/__init__.py",
    "new_path": "engine/synthetic/review_journey/__init__.py",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10A",
    "action": "move"
   },
   {
@@ -775,7 +777,7 @@
    "new": "engine.synthetic.review_journey.source",
    "old_path": "engine/semantics/sem00f/source.py",
    "new_path": "engine/synthetic/review_journey/source.py",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10A",
    "action": "move",
    "note": "pointer/typed comparison already in engine.codec"
   },
@@ -785,7 +787,7 @@
    "new": "engine.synthetic.review_journey.records",
    "old_path": "engine/semantics/sem00f/registry.py",
    "new_path": "engine/synthetic/review_journey/records.py",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10A",
    "action": "move"
   },
   {
@@ -794,7 +796,7 @@
    "new": "engine.synthetic.review_journey.integrity",
    "old_path": "engine/semantics/sem00f/journey.py",
    "new_path": "engine/synthetic/review_journey/integrity.py",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10A",
    "action": "move"
   },
   {
@@ -803,7 +805,7 @@
    "new": "engine.synthetic.contract_cases.conformance",
    "old_path": "engine/data/data00f0/adapter.py",
    "new_path": "engine/synthetic/contract_cases/conformance.py",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10A",
    "action": "move",
    "note": "C202 example-case conformance run"
   },
@@ -813,7 +815,7 @@
    "new": "engine.synthetic.contract_cases.assignments",
    "old_path": "engine/data/data00f0/assignments.py",
    "new_path": "engine/synthetic/contract_cases/assignments.py",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10A",
    "action": "move"
   },
   {
@@ -822,7 +824,7 @@
    "new": "engine.synthetic.contract_cases.member_order",
    "old_path": "engine/data/data00f0/member_order.py",
    "new_path": "engine/synthetic/contract_cases/member_order.py",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10A",
    "action": "move"
   },
   {
@@ -831,7 +833,7 @@
    "new": "engine.synthetic.corpus",
    "old_path": "engine/data/data00f1/__init__.py",
    "new_path": "engine/synthetic/corpus/__init__.py",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10B",
    "action": "move"
   },
   {
@@ -840,7 +842,7 @@
    "new": "engine.synthetic.corpus.specs",
    "old_path": "engine/data/data00f1/corpus.py",
    "new_path": "engine/synthetic/corpus/specs.py",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10B",
    "action": "move"
   },
   {
@@ -849,7 +851,7 @@
    "new": "engine.synthetic.corpus.factory",
    "old_path": "engine/data/data00f1/factory.py",
    "new_path": "engine/synthetic/corpus/factory.py",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10B",
    "action": "move"
   },
   {
@@ -858,7 +860,7 @@
    "new": "engine.synthetic.corpus.references",
    "old_path": "engine/data/data00f1/resolution.py",
    "new_path": "engine/synthetic/corpus/references.py",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10B",
    "action": "move"
   },
   {
@@ -867,7 +869,7 @@
    "new": "engine.synthetic.corpus.sources",
    "old_path": "engine/data/data00f1/sources.py",
    "new_path": "engine/synthetic/corpus/sources.py",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10B",
    "action": "move"
   },
   {
@@ -876,7 +878,7 @@
    "new": "engine.synthetic.corpus.generation_inputs",
    "old_path": "engine/data/data00f1/a3.py",
    "new_path": "engine/synthetic/corpus/generation_inputs.py",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10B",
    "action": "move",
    "note": "A3 stays in docstrings and constants"
   },
@@ -1113,21 +1115,21 @@
    "kind": "test-dir",
    "old": "tests/engine/data/data00f0/",
    "new": "tests/engine/synthetic/contract_cases/",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10A",
    "note": "validator/registry/companion tests leave in CODEORG09 (file rows); the rest is the case harness's and moves here; CODEORG11A/B regroup the round-named files"
   },
   {
    "kind": "test-dir",
    "old": "tests/engine/data/data00f1/",
    "new": "tests/engine/synthetic/corpus/",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10B",
    "note": ""
   },
   {
    "kind": "test-dir",
    "old": "tests/engine/semantics/sem00f/",
    "new": "tests/engine/synthetic/review_journey/",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10A",
    "note": ""
   },
   {
@@ -1365,57 +1367,81 @@
    "kind": "symbol",
    "old": "engine.data.data00f0.adapter.run_c202_adapter",
    "new": "engine.synthetic.contract_cases.check_contract_cases",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10A",
    "note": ""
   },
   {
    "kind": "symbol",
    "old": "engine.data.data00f0.assignments.C202_ASSIGNMENTS",
    "new": "engine.synthetic.contract_cases.CASE_ASSIGNMENTS",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10A",
    "note": ""
   },
   {
    "kind": "symbol",
    "old": "engine.data.data00f0.member_order.C202_MEMBER_ORDER",
    "new": "engine.synthetic.contract_cases.CASE_MEMBER_ORDER",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10A",
    "note": ""
   },
   {
    "kind": "symbol",
    "old": "engine.data.data00f1.a3.prepare_a3_inputs",
    "new": "engine.synthetic.corpus.prepare_generation_inputs",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10B",
    "note": ""
   },
   {
    "kind": "symbol",
    "old": "engine.data.data00f1.a3.A3GenerationInputs",
    "new": "engine.synthetic.corpus.GenerationInputs",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10B",
    "note": ""
   },
   {
    "kind": "symbol",
    "old": "engine.data.data00f1.a3.A3PreparationError",
    "new": "engine.synthetic.corpus.GenerationInputsError",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10B",
    "note": ""
   },
   {
    "kind": "symbol",
    "old": "engine.data.data00f1.a3.A3HistoricalUnavailable",
    "new": "engine.synthetic.corpus.HistoricalScopeUnavailable",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10B",
    "note": ""
   },
   {
    "kind": "symbol",
    "old": "engine.semantics.sem00f.load_fixture",
    "new": "engine.synthetic.review_journey.load_journey",
-   "ticket": "CODEORG10",
+   "ticket": "CODEORG10A",
    "note": "realm guard unchanged"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/engine/synthetic/test_checkout.py",
+   "ticket": "CODEORG10A",
+   "action": "create",
+   "note": "checkout-only support check; CODEORG10B adds the corpus and generation-input cases"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/synthetic/__init__.py",
+   "ticket": "CODEORG10A",
+   "action": "create",
+   "note": "package docstring: the synthetic-fixture realm; production may not import it except the ADR-070/071 exception"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/synthetic/contract_cases/__init__.py",
+   "ticket": "CODEORG10A",
+   "action": "create",
+   "note": "public API (__all__): check_contract_cases, CASE_ASSIGNMENTS, CASE_MEMBER_ORDER"
   },
   {
    "kind": "symbol",
@@ -1561,6 +1587,38 @@
   {
    "kind": "file",
    "old": "",
+   "new": "tests/engine/codec/test_canonical_json_bounds.py",
+   "ticket": "CODEORG03B",
+   "action": "create",
+   "note": "behaviour-named home of the dissolved round files (ADR-071 \u00a72)"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/engine/codec/test_adversarial_inputs.py",
+   "ticket": "CODEORG03B",
+   "action": "create",
+   "note": "behaviour-named home of the dissolved round files (ADR-071 \u00a72)"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/engine/codec/test_fixture_identity_subject.py",
+   "ticket": "CODEORG03B",
+   "action": "create",
+   "note": "behaviour-named home of the dissolved round files (ADR-071 \u00a72)"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/engine/codec/test_digest_allowlist.py",
+   "ticket": "CODEORG03B",
+   "action": "create",
+   "note": "behaviour-named home of the dissolved round files (ADR-071 \u00a72)"
+  },
+  {
+   "kind": "file",
+   "old": "",
    "new": "engine/database/__init__.py",
    "ticket": "CODEORG04",
    "action": "create",
@@ -1599,6 +1657,14 @@
   {
    "kind": "file",
    "old": "",
+   "new": "tests/engine/database/test_installation_evidence.py",
+   "ticket": "CODEORG04",
+   "action": "create",
+   "note": "ADR-069 \u00a75: evidence carrying an old artifact_path is refused by both verify_installation_evidence functions"
+  },
+  {
+   "kind": "file",
+   "old": "",
    "new": "engine/database/definition.py",
    "ticket": "CODEORG05A",
    "action": "create",
@@ -1619,6 +1685,42 @@
    "ticket": "CODEORG05B",
    "action": "create",
    "note": "one core-contract row builder (base and integrated variants)"
+  },
+  {
+   "kind": "absent",
+   "old": "^class \\w*Seed\\b",
+   "new": "",
+   "scope": "tests/engine/",
+   "ticket": "CODEORG05B",
+   "note": "the two core-contract seed builders are replaced by tests/support/database/contract_rows.py (FOUNDATION-TESTS-05)",
+   "ideal": "class CoreContractRows"
+  },
+  {
+   "kind": "absent",
+   "old": "\\bpg_cluster\\._admin\\b",
+   "new": "",
+   "scope": "tests/engine/",
+   "ticket": "CODEORG05B",
+   "note": "tests use the public PgCluster.admin_execute (FOUNDATION-TESTS-09)",
+   "ideal": "pg_cluster.admin_execute"
+  },
+  {
+   "kind": "absent",
+   "old": "\\bcluster\\._roles\\b",
+   "new": "",
+   "scope": "tests/engine/",
+   "ticket": "CODEORG05B",
+   "note": "tests use the public PgCluster.adopt_roles (FOUNDATION-TESTS-09)",
+   "ideal": "cluster.adopted_roles"
+  },
+  {
+   "kind": "absent",
+   "old": "\\.execute\\(f?[\\\"']SET ROLE ",
+   "new": "",
+   "scope": "tests/engine/",
+   "ticket": "CODEORG05B",
+   "note": "no SET ROLE narrowing on a shared connection; PgCluster.role_conn instead (FOUNDATION-TESTS-14)",
+   "ideal": ".execute(f'SELECT "
   },
   {
    "kind": "file",
@@ -1763,6 +1865,23 @@
   {
    "kind": "file",
    "old": "",
+   "new": "engine/security/identity/authority.py",
+   "ticket": "CODEORG07",
+   "action": "create",
+   "note": "the IdentityAuthority facade composed from the flow modules; identity/__init__.py resolves it lazily (ADR-071 \u00a74)"
+  },
+  {
+   "kind": "absent",
+   "old": "\\bfrom (?:\\.+|tests(?:\\.\\w+)*\\.)test_\\w+ import\\b",
+   "new": "",
+   "scope": "tests/engine/security/",
+   "ticket": "CODEORG07",
+   "note": "identity helpers (stores, MAILBOX, PASSWORD) in tests/engine/security/identity/support.py; no security test imports another test module (APP-TESTS-02, FOUNDATION-TESTS-07)",
+   "ideal": "from .support import"
+  },
+  {
+   "kind": "file",
+   "old": "",
    "new": "engine/use_policy/gate.py",
    "ticket": "CODEORG08",
    "action": "create",
@@ -1849,6 +1968,47 @@
   },
   {
    "kind": "file",
+   "old": "",
+   "new": "tests/engine/schemas/test_plain_json_instances.py",
+   "ticket": "CODEORG11A",
+   "action": "create",
+   "note": "behaviour-named home of the dissolved validator round tests (ADR-071 \u00a72)"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/engine/schemas/test_ref_memo_equivalence.py",
+   "ticket": "CODEORG11A",
+   "action": "create",
+   "note": "behaviour-named home of the dissolved validator round tests (ADR-071 \u00a72)"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/engine/schemas/test_numeric_limits.py",
+   "ticket": "CODEORG11A",
+   "action": "create",
+   "note": "behaviour-named home of the dissolved validator round tests (ADR-071 \u00a72)"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/engine/schemas/test_decisive_checks.py",
+   "ticket": "CODEORG11A",
+   "action": "create",
+   "note": "behaviour-named home of the dissolved validator round tests (ADR-071 \u00a72)"
+  },
+  {
+   "kind": "absent",
+   "old": "\\bsignal\\.SIGALRM\\b",
+   "new": "",
+   "scope": "tests/",
+   "ticket": "CODEORG11A",
+   "note": "portable timeout instead of SIGALRM (APP-TESTS-15)",
+   "ideal": "portable_timeout"
+  },
+  {
+   "kind": "file",
    "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py",
    "new": "",
    "ticket": "CODEORG11B",
@@ -1918,6 +2078,30 @@
    "ticket": "CODEORG11B",
    "action": "create",
    "note": "shared fakes, forged bodies and mutants"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/engine/synthetic/contract_cases/test_case_forgery.py",
+   "ticket": "CODEORG11B",
+   "action": "create",
+   "note": "ADR-071 \u00a72"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/engine/synthetic/corpus/test_corpus_seal.py",
+   "ticket": "CODEORG11B",
+   "action": "create",
+   "note": "ADR-071 \u00a72"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py",
+   "ticket": "CODEORG11B",
+   "action": "create",
+   "note": "ADR-071 \u00a72"
   },
   {
    "kind": "file",
@@ -1993,6 +2177,31 @@
    "ticket": "CODEORG12B",
    "action": "create",
    "note": "tests regrouped by behaviour (helpers in support.py)"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/workbench/test_mount.py",
+   "new": "",
+   "ticket": "CODEORG12B",
+   "action": "delete",
+   "note": "dissolved into test_account_forms.py, test_session_lifecycle.py and support.py"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/workbench/test_reader.py",
+   "new": "",
+   "ticket": "CODEORG12B",
+   "action": "delete",
+   "note": "dissolved into test_registration_read_refusals.py and the other registration-read files named by behaviour"
+  },
+  {
+   "kind": "absent",
+   "old": "\\bfrom (?:\\.+|tests(?:\\.\\w+)*\\.)test_\\w+ import\\b",
+   "new": "",
+   "scope": "tests/engine/workbench/",
+   "ticket": "CODEORG12B",
+   "note": "no test module imports another test module (APP-TESTS-02)",
+   "ideal": "from .support import"
   },
   {
    "kind": "file",
@@ -2301,32 +2510,45 @@
     "prepare_generation_inputs",
     "GenerationInputs",
     "GenerationInputsError",
+    "resolve_historical_scope_vector",
     "HistoricalScopeUnavailable"
    ],
    "importer": "exactly one production module: the fixed A3 fixture adapter DATA03B creates (DATA03B records its dotted path here and in the dependency-rules test's exception table)",
    "ticket": "DATA03B",
-   "adr": "ADR-070",
-   "reason": "D-DATA00F1-4: DATA03B consumes the prepared generation inputs at its trusted adapter boundary; it receives the sealed corpus from its caller and never builds or loads fixtures itself"
+   "adr": "ADR-070, ADR-071",
+   "reason": "D-DATA00F1-4: DATA03B consumes the prepared generation inputs at its trusted adapter boundary; it receives the sealed corpus from its caller and never builds or loads fixtures itself; resolve_historical_scope_vector is the only raiser of HistoricalScopeUnavailable and answers the A3-OLD-SCOPE-AS-CURRENT history request (ADR-071 \u00a71)"
   }
  ],
  "retained_references": [
   {
    "ticket": "CODEORG04",
-   "source": "tests/engine/database/",
-   "target": "engine/foundation/fund01_1/sql/",
-   "reason": "ADR-069 \u00a75 test: evidence recorded with the old artifact_path is refused (the literal is the input)"
+   "source": "tests/engine/database/storage/test_install_pg.py",
+   "target": "engine/foundation/fund02_1/sql/platform_overlay.sql",
+   "reason": "historical pre-AM-01 overlay record (PRE_AM01_OVERLAY, tests/engine/foundation/fund02_1/test_install_pg.py:122 at df428f29) keeps its recorded path"
   },
   {
    "ticket": "CODEORG04",
-   "source": "tests/engine/database/",
-   "target": "engine/foundation/fund01_2/sql/",
-   "reason": "ADR-069 \u00a75 test: evidence recorded with the old artifact_path is refused"
+   "source": "tests/engine/database/test_installation_evidence.py",
+   "target": "engine/foundation/fund01_1/sql/j1_base_lines_0001_1213.sql",
+   "reason": "ADR-069 \u00a75 test: evidence recorded with this old artifact_path is refused (the literal is the input)"
   },
   {
    "ticket": "CODEORG04",
-   "source": "tests/engine/database/",
-   "target": "engine/foundation/fund02_1/sql/",
-   "reason": "historical pre-AM-01 overlay record (PRE_AM01_OVERLAY, test_install_pg.py:122 at df428f29) and the ADR-069 \u00a75 refusal test keep their recorded paths"
+   "source": "tests/engine/database/test_installation_evidence.py",
+   "target": "engine/foundation/fund01_2/sql/j1_tail_lines_1214_1853.sql",
+   "reason": "ADR-069 \u00a75 test: evidence recorded with this old artifact_path is refused (the literal is the input)"
+  },
+  {
+   "ticket": "CODEORG04",
+   "source": "tests/engine/database/test_installation_evidence.py",
+   "target": "engine/foundation/fund02_1/sql/platform_overlay.sql",
+   "reason": "ADR-069 \u00a75 test: evidence recorded with this old artifact_path is refused (the literal is the input)"
+  },
+  {
+   "ticket": "CODEORG04",
+   "source": "tests/engine/database/test_installation_evidence.py",
+   "target": "engine/foundation/fund02_1/sql/d201_schema.sql",
+   "reason": "ADR-069 \u00a75 test: evidence recorded with this old artifact_path is refused (the literal is the input)"
   }
  ]
 }

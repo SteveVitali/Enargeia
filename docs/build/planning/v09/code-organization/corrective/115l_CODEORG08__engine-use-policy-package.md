@@ -9,7 +9,7 @@
 - **Gate status:** B45 authorizes the corrective refactors; draft pending fresh Phase-4 review and coordinator admission. No human approval required.
 - **Live stage:** offline-only
 - **Production mutations:** none
-- **Size budget:** B43 ceiling 700,000 complete-run tokens; actual verified window binds; coordinator preflight measures exact inputs before dispatch. Re-estimated 2026-11-26 (ADR-070 §7): reads ≈ 473 KB = fixed reading 250 KB (AGENTS, full DEFERRALS, SETUP, worker-context, manifest rules, ledger head, the engineering guides, ADR-069/070, this contract, the implement-spec skill) + ticket inputs 223 KB (policy source 98 KB, policy tests 86 KB, other importers 5 KB, ADR-009/010/026 22 KB, slices 12 KB) ≈ 135k tokens at 3.5 bytes/token; edits ≈ 800 rewritten lines ≈ 10k; verification output ≈ 25k; closeout ≈ 15k; review/repair margin 15%. Estimated complete run ≈ 213k tokens.
+- **Size budget:** B43 ceiling 700,000 complete-run tokens; actual verified window binds; coordinator preflight measures exact inputs before dispatch. Re-estimated 2026-11-26 (ADR-070 §7; fixed reading re-measured after the recheck, ADR-071 §3): reads ≈ 508 KB = fixed reading 285 KB (AGENTS, full DEFERRALS, SETUP, worker-context, manifest rules, ledger head, the engineering guides, ADR-069/070/071, this contract, the implement-spec skill) + ticket inputs 223 KB (policy source 98 KB, policy tests 86 KB, other importers 5 KB, ADR-009/010/026 22 KB, slices 12 KB) ≈ 145k tokens at 3.5 bytes/token; edits ≈ 800 rewritten lines ≈ 10k; verification output ≈ 25k; closeout ≈ 15k; review/repair margin 15%. Estimated complete run ≈ 224k tokens.
 
 PR-Identity: CODEORG08
 
@@ -20,7 +20,7 @@ Move the source-use policy authority from `engine/foundation/fund04` to `engine/
 ## Load (read these — do not re-read others)
 
 - Current recovery order (AGENTS → SETUP → worker-context → full `docs/tickets/DEFERRALS.md` → ledger head), the manifest's global rules and this ticket's chain row. Read this contract again at gap analysis.
-- `docs/engineering/architecture.md`, `docs/engineering/conventions.md`, `docs/engineering/migration-plan.md`, `docs/adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md`, `docs/adr/ADR-070-layout-repairs-synthetic-exception-names-and-landing-checks.md`, and the rows of `docs/engineering/review/module-map.json` and `findings.json` whose `ticket`/`landing` names this ticket.
+- `docs/engineering/architecture.md`, `docs/engineering/conventions.md`, `docs/engineering/migration-plan.md`, `docs/adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md`, `docs/adr/ADR-070-layout-repairs-synthetic-exception-names-and-landing-checks.md`, `docs/adr/ADR-071-recheck-fixes-exception-names-identity-store-and-landing-gates.md`, and the rows of `docs/engineering/review/module-map.json` and `findings.json` whose `ticket`/`landing` names this ticket.
 - All of `engine/foundation/fund04/*.py` (not the body of `schemas.json`); `engine/foundation/__init__.py`; all of `tests/engine/foundation/fund04/`; `tests/engine/data/data00f0/test_repair01c_second_audit.py:589-603` and `test_e1_repairs.py:575` (fund04 imports).
 - Slice reports: foundation-src FOUNDATION-SRC-01/-08/-11/-12/-13/-16/-18/-19/-20/-21/-22 and §6; foundation-tests FOUNDATION-TESTS-10/-13/-16; app-tests APP-TESTS-03. ADR-009, ADR-010 (cited by this code) and ADR-026 (the lone-surrogate boundary the docstring states); REPAIR01A contract F-030 amendment.
 
@@ -68,6 +68,6 @@ B45 and this ticket's local ACs. No canonical REQ id changes owner; functional o
 
 ## Notes
 
-- Owned decisions come from CODEORG01 (ADR-069, ADR-070, conventions.md); a deviation needs a new ADR. Re-confirm every path:line anchor at build time (anchors are at `df428f29`).
+- Owned decisions come from CODEORG01 (ADR-069, ADR-070, ADR-071, conventions.md); a deviation needs a new ADR. Re-confirm every path:line anchor at build time (anchors are at `df428f29`).
 - Findings landed here (all or part, per each finding's `decision` in `docs/engineering/review/findings.json`): FOUNDATION-SRC-01 (major, accept), FOUNDATION-SRC-08 (major, adapt), FOUNDATION-SRC-11 (minor, accept), FOUNDATION-SRC-12 (minor, accept), FOUNDATION-SRC-13 (minor, accept), FOUNDATION-SRC-16 (minor, accept), FOUNDATION-SRC-18 (minor, accept), FOUNDATION-SRC-19 (minor, accept), FOUNDATION-SRC-20 (minor, accept), FOUNDATION-SRC-21 (minor, accept), FOUNDATION-SRC-22 (minor, accept), FOUNDATION-TESTS-01 (major, accept), FOUNDATION-TESTS-10 (minor, accept), FOUNDATION-TESTS-13 (minor, accept), FOUNDATION-TESTS-16 (minor, accept), APP-TESTS-03 (major, accept).
-- Forks from the previous corrective ticket's branch; the chain is CODEORG01 → CODEORG02 → CODEORG03A → CODEORG03B → CODEORG04 → CODEORG05A → CODEORG05B → CODEORG06 → CODEORG07 → CODEORG08 → CODEORG09 → CODEORG10 → CODEORG11A → CODEORG11B → CODEORG12A → CODEORG12B → CODEORG13A → CODEORG13B → CODEORG14 → ADMIN01A2.
+- Forks from the previous corrective ticket's branch; the chain is CODEORG01 → CODEORG02 → CODEORG03A → CODEORG03B → CODEORG04 → CODEORG05A → CODEORG05B → CODEORG06 → CODEORG07 → CODEORG08 → CODEORG09 → CODEORG10A → CODEORG10B → CODEORG11A → CODEORG11B → CODEORG12A → CODEORG12B → CODEORG13A → CODEORG13B → CODEORG14 → ADMIN01A2.

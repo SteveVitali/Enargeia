@@ -9,7 +9,7 @@
 - **Gate status:** B45 authorizes the corrective refactors; draft pending fresh Phase-4 review and coordinator admission. No human approval required.
 - **Live stage:** offline-only
 - **Production mutations:** none
-- **Size budget:** B43 ceiling 700,000 complete-run tokens; actual verified window binds; coordinator preflight measures exact inputs before dispatch. Re-estimated 2026-11-26 (ADR-070 §7): reads ≈ 551 KB = fixed reading 250 KB (AGENTS, full DEFERRALS, SETUP, worker-context, manifest rules, ledger head, the engineering guides, ADR-069/070, this contract, the implement-spec skill) + ticket inputs 301 KB (data00j0 51 KB, data00f0 registry/selections/sources/validator 90 KB, consumer imports 5 KB, tests read selectively ≈ 100 KB, ADR-017/019/021/026–030 Decision sections ≈ 35 KB, slices 20 KB) ≈ 157k tokens at 3.5 bytes/token; edits ≈ 900 rewritten lines ≈ 11k; verification output ≈ 25k; closeout ≈ 15k; review/repair margin 15%. Estimated complete run ≈ 239k tokens.
+- **Size budget:** B43 ceiling 700,000 complete-run tokens; actual verified window binds; coordinator preflight measures exact inputs before dispatch. Re-estimated 2026-11-26 (ADR-070 §7; fixed reading re-measured after the recheck, ADR-071 §3): reads ≈ 586 KB = fixed reading 285 KB (AGENTS, full DEFERRALS, SETUP, worker-context, manifest rules, ledger head, the engineering guides, ADR-069/070/071, this contract, the implement-spec skill) + ticket inputs 301 KB (data00j0 51 KB, data00f0 registry/selections/sources/validator 90 KB, consumer imports 5 KB, tests read selectively ≈ 100 KB, ADR-017/019/021/026–030 Decision sections ≈ 35 KB, slices 20 KB) ≈ 167k tokens at 3.5 bytes/token; edits ≈ 900 rewritten lines ≈ 11k; verification output ≈ 25k; closeout ≈ 15k; review/repair margin 15%. Estimated complete run ≈ 251k tokens. Estimate at the limit (≈ 250k) after the fixed reading was re-measured (ADR-071 §3): the coordinator's measured preflight admits it or splits it by a reviewed scoped extend before dispatch; no seam is pre-decided here.
 
 PR-Identity: CODEORG09
 
@@ -20,7 +20,7 @@ Replace the ticket-split schema registry (`data00j0` + `data00f0`) with `engine/
 ## Load (read these — do not re-read others)
 
 - Current recovery order (AGENTS → SETUP → worker-context → full `docs/tickets/DEFERRALS.md` → ledger head), the manifest's global rules and this ticket's chain row. Read this contract again at gap analysis.
-- `docs/engineering/architecture.md`, `docs/engineering/conventions.md`, `docs/engineering/migration-plan.md`, `docs/adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md`, `docs/adr/ADR-070-layout-repairs-synthetic-exception-names-and-landing-checks.md`, and the rows of `docs/engineering/review/module-map.json` and `findings.json` whose `ticket`/`landing` names this ticket.
+- `docs/engineering/architecture.md`, `docs/engineering/conventions.md`, `docs/engineering/migration-plan.md`, `docs/adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md`, `docs/adr/ADR-070-layout-repairs-synthetic-exception-names-and-landing-checks.md`, `docs/adr/ADR-071-recheck-fixes-exception-names-identity-store-and-landing-gates.md`, and the rows of `docs/engineering/review/module-map.json` and `findings.json` whose `ticket`/`landing` names this ticket.
 - All of `engine/data/data00j0/` and `engine/data/data00f0/{__init__,registry,selections,sources,validator}.py`; imports of these from `engine/data/data00f1`, `engine/semantics/sem00f`, `engine/admin/admin01a1/accounts.py`; `engine/database/storage/artifacts.py` (the D201 constant only); `tests/engine/data/data00j0/` and the validator/registry tests of `tests/engine/data/data00f0/` (`test_validator.py`, `test_registry.py`, `test_companion.py` and validator parts of round files — read imports and fixtures; regrouping is CODEORG11A).
 - Slice reports: app-src APP-01/-03/-04/-05/-09/-11/-12/-20/-24 and §6; foundation-src FOUNDATION-SRC-15/-21; app-tests §6 (identity assertions, patch targets). Decision sections of ADR-017, ADR-019, ADR-021 and ADR-026–030 (the ADRs this code cites).
 
@@ -30,13 +30,13 @@ Replace the ticket-split schema registry (`data00j0` + `data00f0`) with `engine/
 2. One locked-singleton helper with one documented test reset seam per singleton, replacing `_reset_for_tests` copies; `schema_validator().registry is schema_registry()` holds.
 3. `engine/checkout.py`: `repository_root()` found by a marker, not by `parents[N]`; `documents.py` uses it (support mode stays checkout-only).
 4. The D201 contracts digest has one owner, `engine.codec.conformance.D201_CONTRACTS_SHA256` (ADR-070 §6): `engine.schemas.documents` and `engine.database.storage.artifacts` import it instead of repeating the literal; the SQL-embedded copy stays (pinned SQL text).
-5. The data00f0 package keeps only the case harness until CODEORG10: its `__init__` stops re-exporting validator, registry, selection and document symbols, and every consumer (data00f1, sem00f, admin, tests) imports `engine.schemas`. The package, its `__init__` and its remaining re-export edges are CODEORG10's to delete (module-map rows `engine.data.data00f0` and the `removed_edges` name CODEORG10); `engine/data/__init__.py` also stays until CODEORG10.
+5. The data00f0 package keeps only the case harness until CODEORG10A: its `__init__` stops re-exporting validator, registry, selection and document symbols, and every consumer (data00f1, sem00f, admin, tests) imports `engine.schemas`. The package, its `__init__` and its remaining re-export edges are CODEORG10A's to delete (module-map rows `engine.data.data00f0` and the `removed_edges` name CODEORG10A); `engine/data/__init__.py` stays until CODEORG10B.
 6. Tests: registry/validator/document tests → `tests/engine/schemas/` (`test_validator.py` moved; the data00f0 `test_registry.py` and `test_companion.py` merged into the data00j0 files of the same name); tests that asserted the 114/66 split assert the same exact inventory as the two provenance slices of the one table against the same pinned packet companions.
 
 ## Out of scope
 
 - Changing validation results, refusals, digests or selection bodies; the regex-dialect alignment (D-CODEORG01-2).
-- Moving the case harness, corpus or review journey, or deleting `engine/data` (CODEORG10).
+- Moving the case harness, corpus or review journey, or deleting `engine/data` (CODEORG10A/10B).
 - Regrouping round-named tests (CODEORG11A).
 - Everything another CODEORG ticket owns (see `docs/engineering/migration-plan.md`); functional redesign; new codec/registry/validator/evaluator/fixture owners; dependency upgrades.
 
@@ -72,6 +72,6 @@ B45 and this ticket's local ACs. No canonical REQ id changes owner; functional o
 
 ## Notes
 
-- Owned decisions come from CODEORG01 (ADR-069, ADR-070, conventions.md); a deviation needs a new ADR. Re-confirm every path:line anchor at build time (anchors are at `df428f29`).
+- Owned decisions come from CODEORG01 (ADR-069, ADR-070, ADR-071, conventions.md); a deviation needs a new ADR. Re-confirm every path:line anchor at build time (anchors are at `df428f29`).
 - Findings landed here (all or part, per each finding's `decision` in `docs/engineering/review/findings.json`): FOUNDATION-SRC-15 (minor, accept), FOUNDATION-SRC-21 (minor, accept), APP-01 (major, accept), APP-02 (major, accept), APP-03 (major, adapt), APP-04 (major, accept), APP-05 (major, adapt), APP-09 (minor, accept), APP-11 (minor, accept), APP-12 (minor, accept), APP-20 (minor, adapt), APP-24 (minor, adapt), APP-TESTS-04 (major, adapt).
-- Forks from the previous corrective ticket's branch; the chain is CODEORG01 → CODEORG02 → CODEORG03A → CODEORG03B → CODEORG04 → CODEORG05A → CODEORG05B → CODEORG06 → CODEORG07 → CODEORG08 → CODEORG09 → CODEORG10 → CODEORG11A → CODEORG11B → CODEORG12A → CODEORG12B → CODEORG13A → CODEORG13B → CODEORG14 → ADMIN01A2.
+- Forks from the previous corrective ticket's branch; the chain is CODEORG01 → CODEORG02 → CODEORG03A → CODEORG03B → CODEORG04 → CODEORG05A → CODEORG05B → CODEORG06 → CODEORG07 → CODEORG08 → CODEORG09 → CODEORG10A → CODEORG10B → CODEORG11A → CODEORG11B → CODEORG12A → CODEORG12B → CODEORG13A → CODEORG13B → CODEORG14 → ADMIN01A2.

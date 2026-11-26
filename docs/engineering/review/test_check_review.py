@@ -276,6 +276,79 @@ def test_a_directory_entry_is_not_an_exact_dependency(copy: tuple[ModuleType, Pa
     )
 
 
+def test_landed_observes_a_moved_file_under_its_reviewed_name(
+    copy: tuple[ModuleType, Path],
+) -> None:
+    """CODEORG03B deletes tests/engine/codec/* files that exist only after CODEORG03A moves them:
+    on the reviewed tree `landed` still fails, naming them under their reviewed paths."""
+    module, data = copy
+    rev = json.loads((data / "inventory.json").read_text(encoding="utf-8"))["reviewed_commit"]
+    problems = module.check_landed(data, "CODEORG03B", rev)
+    assert (
+        "old file still present (delete): tests/engine/foundation/fund02/test_e1_repairs.py"
+        in problems
+    )
+    assert "target file missing (create): tests/engine/codec/test_canonical_json_bounds.py" in (
+        problems
+    )
+
+
+def test_a_ticket_passing_on_the_reviewed_tree_is_named(copy: tuple[ModuleType, Path]) -> None:
+    """A ticket whose only row deletes a file an earlier ticket creates passes `landed` on the
+    reviewed tree; the simulation names it."""
+    module, data = copy
+    plan = json.loads((data / "module-map.json").read_text(encoding="utf-8"))
+    plan["tickets"] = {"CODEORG02": plan["tickets"]["CODEORG02"], "SEEDED": "seeded"}
+    plan["rows"] = [r for r in plan["rows"] if r["ticket"] == "CODEORG02"]
+    plan["rows"].append(
+        {
+            "kind": "file",
+            "old": "tests/support/paths.py",
+            "new": "",
+            "ticket": "SEEDED",
+            "action": "delete",
+        }
+    )
+    rev = json.loads((data / "inventory.json").read_text(encoding="utf-8"))["reviewed_commit"]
+    assert "plan: SEEDED landed passes on the reviewed tree (vacuous)" in module.simulate_plan(
+        plan, rev
+    )
+
+
+def test_an_absent_row_needs_an_ideal_text_it_does_not_match(
+    copy: tuple[ModuleType, Path],
+) -> None:
+    module, data = copy
+
+    def blank(document: Any) -> None:
+        absent = next(r for r in document["rows"] if r["kind"] == "absent")
+        absent["ideal"] = "class SeededSeed"
+        absent["old"] = r"^class \w*Seed\b"
+
+    edit(data, "module-map.json", blank)
+    assert any(
+        p.startswith("absent row needs a scope and an ideal text it does not match")
+        for p in module.check_map(data, simulate=False)
+    )
+
+
+def test_the_import_exception_names_exactly_five_public_names(
+    copy: tuple[ModuleType, Path],
+) -> None:
+    """ADR-070 §1 as amended by ADR-071 §1: one importer, these names, nothing else."""
+    _, data = copy
+    plan = json.loads((data / "module-map.json").read_text(encoding="utf-8"))
+    (exception,) = plan["import_exceptions"]
+    assert exception["target"] == "engine.synthetic.corpus"
+    assert exception["names"] == [
+        "prepare_generation_inputs",
+        "GenerationInputs",
+        "GenerationInputsError",
+        "resolve_historical_scope_vector",
+        "HistoricalScopeUnavailable",
+    ]
+
+
 def test_a_ticket_without_change_rows_is_vacuous(copy: tuple[ModuleType, Path]) -> None:
     module, data = copy
     plan = json.loads((data / "module-map.json").read_text(encoding="utf-8"))
@@ -378,3 +451,48 @@ def test_one_unlanded_row_fails(
     named = {n for n in named if n} | {n.rstrip("/") for n in named if n}
     assert problems, skipped
     assert any(any(n in p for n in named) for p in problems), (skipped, problems)
+
+
+MAP_ROWS = json.loads((HERE / "module-map.json").read_text(encoding="utf-8"))["rows"]
+ABSENT = [
+    pytest.param(r, id=f"{r['ticket']}-{i}")
+    for i, r in enumerate(MAP_ROWS)
+    if r["kind"] == "absent"
+]
+
+
+@pytest.mark.parametrize("absent", ABSENT)
+def test_an_unlanded_absent_row_is_named(
+    landings: tuple[ModuleType, Any, dict[str, Any]], absent: dict[str, Any]
+) -> None:
+    """Leaving an `absent` pattern in place makes `landed` name the pattern and where it is."""
+    module, plan, before = landings
+    skipped = next(r for r in plan["rows"] if r == absent)
+    after, _ = module.apply_ticket(plan, absent["ticket"], before[absent["ticket"]], skip=skipped)
+    problems = module.landed_problems(plan, absent["ticket"], module.memory_tree(after))
+    assert any(p.startswith(f"pattern still present ({absent['old']}): ") for p in problems)
+
+
+def test_retained_references_are_exact_and_per_ticket(
+    landings: tuple[ModuleType, Any, dict[str, Any]],
+) -> None:
+    """A retained literal is kept only in its named file and only for its own ticket."""
+    module, plan, before = landings
+    after, _ = module.apply_ticket(plan, "CODEORG04", before["CODEORG04"])
+    literal = "engine/foundation/fund02_1/sql/platform_overlay.sql"
+    kept_in = "tests/engine/database/storage/test_install_pg.py"
+    other = "tests/engine/database/storage/test_artifacts.py"
+    seeded = dict(after)
+    seeded[kept_in] += f'\nPRE_AM01 = "{literal}"\n'
+    assert module.landed_problems(plan, "CODEORG04", module.memory_tree(seeded)) == []
+    elsewhere = dict(after)
+    elsewhere[other] += f'\nPATH = "{literal}"\n'
+    assert f"still names a moved path: {other} -> {literal}" in module.landed_problems(
+        plan, "CODEORG04", module.memory_tree(elsewhere)
+    )
+    moved = json.loads(json.dumps(plan))
+    for kept in moved["retained_references"]:
+        kept["ticket"] = "CODEORG05A"
+    assert f"still names a moved path: {kept_in} -> {literal}" in module.landed_problems(
+        moved, "CODEORG04", module.memory_tree(seeded)
+    )

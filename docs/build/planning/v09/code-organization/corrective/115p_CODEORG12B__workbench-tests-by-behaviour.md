@@ -9,7 +9,7 @@
 - **Gate status:** B45 authorizes the corrective refactors; draft pending fresh Phase-4 review and coordinator admission. No human approval required.
 - **Live stage:** offline-only
 - **Production mutations:** none
-- **Size budget:** B43 ceiling 700,000 complete-run tokens; actual verified window binds; coordinator preflight measures exact inputs before dispatch. Re-estimated 2026-11-26 (ADR-070 §7): reads ≈ 412 KB = fixed reading 250 KB (AGENTS, full DEFERRALS, SETUP, worker-context, manifest rules, ledger head, the engineering guides, ADR-069/070, this contract, the implement-spec skill) + ticket inputs 162 KB (workbench tests 142 KB, test support 10 KB, slices 10 KB) ≈ 118k tokens at 3.5 bytes/token; edits ≈ 1,800 rewritten lines ≈ 22k; verification output ≈ 25k; closeout ≈ 15k; review/repair margin 15%. Estimated complete run ≈ 207k tokens.
+- **Size budget:** B43 ceiling 700,000 complete-run tokens; actual verified window binds; coordinator preflight measures exact inputs before dispatch. Re-estimated 2026-11-26 (ADR-070 §7; fixed reading re-measured after the recheck, ADR-071 §3): reads ≈ 447 KB = fixed reading 285 KB (AGENTS, full DEFERRALS, SETUP, worker-context, manifest rules, ledger head, the engineering guides, ADR-069/070/071, this contract, the implement-spec skill) + ticket inputs 162 KB (workbench tests 142 KB, test support 10 KB, slices 10 KB) ≈ 128k tokens at 3.5 bytes/token; edits ≈ 1,800 rewritten lines ≈ 22k; verification output ≈ 25k; closeout ≈ 15k; review/repair margin 15%. Estimated complete run ≈ 218k tokens.
 
 PR-Identity: CODEORG12B
 
@@ -20,13 +20,13 @@ Regroup the workbench tests by behaviour, with their helpers in one support modu
 ## Load (read these — do not re-read others)
 
 - Current recovery order (AGENTS → SETUP → worker-context → full `docs/tickets/DEFERRALS.md` → ledger head), the manifest's global rules and this ticket's chain row. Read this contract again at gap analysis.
-- `docs/engineering/architecture.md`, `docs/engineering/conventions.md`, `docs/engineering/migration-plan.md`, `docs/adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md`, `docs/adr/ADR-070-layout-repairs-synthetic-exception-names-and-landing-checks.md`, and the rows of `docs/engineering/review/module-map.json` and `findings.json` whose `ticket`/`landing` names this ticket.
+- `docs/engineering/architecture.md`, `docs/engineering/conventions.md`, `docs/engineering/migration-plan.md`, `docs/adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md`, `docs/adr/ADR-070-layout-repairs-synthetic-exception-names-and-landing-checks.md`, `docs/adr/ADR-071-recheck-fixes-exception-names-identity-store-and-landing-gates.md`, and the rows of `docs/engineering/review/module-map.json` and `findings.json` whose `ticket`/`landing` names this ticket.
 - All of `tests/engine/workbench/` (moved by CODEORG12A) and `tests/support/workbench_server.py`.
 - Slice reports: app-tests APP-TESTS-01/-02/-05/-14/-15/-20 (workbench items) and §3 candidate names.
 
 ## In scope — deliverables
 
-1. Tests regrouped by behaviour: at least `test_account_forms.py`, `test_session_lifecycle.py` and `test_registration_read_refusals.py`, the others named by behaviour; review-round narration replaced by stated invariants with IDs last.
+1. Tests regrouped by behaviour: at least `test_account_forms.py`, `test_session_lifecycle.py` and `test_registration_read_refusals.py`, the others named by behaviour; `test_mount.py` (into account forms, session lifecycle and `support.py`) and `test_reader.py` (into registration-read files named by behaviour) are dissolved (module-map `delete` rows); review-round narration replaced by stated invariants with IDs last.
 2. Helpers (`test_mount.py` helpers, `test_reader.py` fixtures) in `tests/engine/workbench/support.py`; no test imports another test module; scoped monkeypatching; fixture names qualified.
 
 ## Out of scope
@@ -43,7 +43,7 @@ Regroup the workbench tests by behaviour, with their helpers in one support modu
 
 ## Acceptance criteria
 
-- [ ] **AC1** — Workbench tests are named by behaviour with helpers in `support.py`; `check_review.py landed --ticket CODEORG12B` passes. *(deterministic · layer: engineered)*
+- [ ] **AC1** — Workbench tests are named by behaviour with helpers in `support.py`; `test_mount.py` and `test_reader.py` are gone and no workbench test module imports another (module-map `absent` row); `check_review.py landed --ticket CODEORG12B` passes. *(The rows check file presence and the import pattern; AC2's assertion inventory carries test intent.)* *(deterministic · layer: engineered)*
 - [ ] **AC2** — Every assertion survives (inventory map); full suites pass with no lost test. *(deterministic · layer: fixture-verified)*
 - [ ] **AC3** — verification green; every new automated check has a removal-sensitive control; B45 and this ticket's ACs stamped in the PR; anything not automatically verifiable is a `DEFERRALS.md` row with its compensating control; ADRs written for every deviation and owned decision; architecture.md current-layout section and AGENTS.md dated note updated for what moved; run ledger, PR body, `BUILD_INDEX.md` row and `LEDGER.md` advanced; dates from the clock, PR checks read at the pushed head, no living-record pins, protected records only appended, harness in the run-ledger header. *(agentic — the universal phase-gate AC; layer: engineered)*
 
@@ -64,6 +64,6 @@ B45 and this ticket's local ACs. No canonical REQ id changes owner; functional o
 
 ## Notes
 
-- Owned decisions come from CODEORG01 (ADR-069, ADR-070, conventions.md); a deviation needs a new ADR. Re-confirm every path:line anchor at build time (anchors are at `df428f29`).
+- Owned decisions come from CODEORG01 (ADR-069, ADR-070, ADR-071, conventions.md); a deviation needs a new ADR. Re-confirm every path:line anchor at build time (anchors are at `df428f29`).
 - Findings landed here (all or part, per each finding's `decision` in `docs/engineering/review/findings.json`): APP-TESTS-01 (major, accept), APP-TESTS-02 (major, accept), APP-TESTS-05 (major, accept), APP-TESTS-14 (minor, accept), APP-TESTS-15 (minor, accept), APP-TESTS-20 (minor, accept).
-- Forks from the previous corrective ticket's branch; the chain is CODEORG01 → CODEORG02 → CODEORG03A → CODEORG03B → CODEORG04 → CODEORG05A → CODEORG05B → CODEORG06 → CODEORG07 → CODEORG08 → CODEORG09 → CODEORG10 → CODEORG11A → CODEORG11B → CODEORG12A → CODEORG12B → CODEORG13A → CODEORG13B → CODEORG14 → ADMIN01A2.
+- Forks from the previous corrective ticket's branch; the chain is CODEORG01 → CODEORG02 → CODEORG03A → CODEORG03B → CODEORG04 → CODEORG05A → CODEORG05B → CODEORG06 → CODEORG07 → CODEORG08 → CODEORG09 → CODEORG10A → CODEORG10B → CODEORG11A → CODEORG11B → CODEORG12A → CODEORG12B → CODEORG13A → CODEORG13B → CODEORG14 → ADMIN01A2.
