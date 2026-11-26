@@ -7,8 +7,14 @@ keys, BOM, lone surrogates and non-JSON numbers refused). ``load_pinned_views`` 
 stdlib ``json`` view of the same bytes, the view a plain consumer (and the declared fixture codec)
 reads.
 
-The caller reads the bytes; this module opens no file. A wrong digest raises
-``PinnedSourceError``; a strict-parse failure raises the codec's own ``CodecError`` unchanged.
+The caller reads the bytes; this module opens no file. The input must be exactly ``bytes`` or
+exactly ``bytearray`` (``TypeError`` otherwise, before anything hashes it). A ``bytearray`` is
+copied once into immutable ``bytes`` before the hash, so the hash, the strict parse and the
+stdlib view all read that one snapshot and a later change to the array cannot reach them. A
+subclass of either is refused: it could hash as the pinned bytes and hand stdlib ``json``
+another text through its own ``decode`` (or copy as another text through ``__bytes__``); stdlib
+``json`` refuses a ``memoryview``. A wrong digest raises ``PinnedSourceError``; a strict-parse
+failure raises the codec's own ``CodecError`` unchanged.
 """
 
 from __future__ import annotations
@@ -52,22 +58,35 @@ def sha256_problems(data: bytes, sha256: str, name: str) -> list[str]:
     return []
 
 
-def require_pinned_bytes(data: bytes, sha256: str, name: str) -> bytes:
-    """``data`` itself, after the pin check (``PinnedSourceError`` on a mismatch)."""
-    if sha256_problems(data, sha256, name):
-        raise PinnedSourceError(name, hashlib.sha256(data).hexdigest(), sha256)
-    return data
+def require_pinned_bytes(data: bytes | bytearray, sha256: str, name: str) -> bytes:
+    """The pinned bytes, after the type check and the pin check: ``data`` itself when it is
+    exactly ``bytes``, a one-time immutable ``bytes`` copy when it is exactly ``bytearray``
+    (taken before the hash). Anything else, subclasses included, is a ``TypeError``; a mismatch
+    is a ``PinnedSourceError``."""
+    if type(data) is bytes:
+        snapshot = data
+    elif type(data) is bytearray:
+        snapshot = bytes(data)
+    else:
+        raise TypeError(
+            f"{name}: a pinned document is exactly bytes or bytearray, not {type(data).__name__}"
+        )
+    if sha256_problems(snapshot, sha256, name):
+        raise PinnedSourceError(name, hashlib.sha256(snapshot).hexdigest(), sha256)
+    return snapshot
 
 
-def load_pinned_json(data: bytes, sha256: str, name: str) -> Json:
+def load_pinned_json(data: bytes | bytearray, sha256: str, name: str) -> Json:
     """The engine-cjson/1 value of a pinned document, after the pin check."""
     return canonical_json.parse(require_pinned_bytes(data, sha256, name))
 
 
-def load_pinned_views(data: bytes, sha256: str, name: str) -> PinnedJson:
+def load_pinned_views(data: bytes | bytearray, sha256: str, name: str) -> PinnedJson:
     """Both views of a pinned document: the pin check, the strict parse, then stdlib ``json``.
 
     The stdlib view is read only after the strict parse succeeds, so it never sees a duplicate
-    key, a BOM, a lone surrogate or a non-JSON number."""
-    exact = load_pinned_json(data, sha256, name)
-    return PinnedJson(exact, json.loads(data))
+    key, a BOM, a lone surrogate or a non-JSON number. Both views read the one immutable
+    snapshot the pin check accepted."""
+    snapshot = require_pinned_bytes(data, sha256, name)
+    exact = canonical_json.parse(snapshot)
+    return PinnedJson(exact, json.loads(snapshot))

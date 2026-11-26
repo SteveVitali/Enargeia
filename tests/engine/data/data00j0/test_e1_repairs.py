@@ -218,10 +218,12 @@ def test_no_j0_module_reaches_sem00f() -> None:
         assert sem00f_import_violations(path.read_text(encoding="utf-8")) == [], path.name
 
 
-# --- 10. pointer-helper differential against SEM00F (E1-07-005) ---------------------------------
+# --- 10. SEM00F's binding of the codec pointer (E1-07-005) ------------------------------------
 # The duplication E1-07-005 accepted is retired: both now use the codec's ``json_pointer`` (SEM00F
-# through its own ``PointerError`` binding and unsorted report). The differential against the
-# former copies themselves is tests/engine/codec/test_json_pointer.py (ADR-075).
+# through its own ``PointerError`` binding and unsorted report). These tests check that binding
+# and the unsorted report against the codec; they no longer compare two helpers. The differential
+# against the former copies themselves is tests/engine/codec/test_json_pointer.py (ADR-075 §6,
+# ADR-076 §4).
 
 DOCUMENT_TEXT = (
     '{"a/b": {"m~n": [10, {"": null, "x": [true, false]}], "~1": "lit"}, "": 0,'
@@ -260,7 +262,7 @@ def _outcome(resolve: Any, error: type[Exception], document: Any, pointer: str) 
         return ("error",)
 
 
-def test_pointer_resolution_agrees_with_the_sem00f_helper() -> None:
+def test_the_sem00f_pointer_binding_resolves_as_the_codec_pointer() -> None:
     plain = json.loads(DOCUMENT_TEXT)
     exact = cjson.parse(DOCUMENT_TEXT.encode())
     for document in (plain, exact):
@@ -291,7 +293,7 @@ VALUE_PAIRS = [
 ]
 
 
-def test_value_comparison_agrees_with_the_sem00f_helper() -> None:
+def test_the_unsorted_value_report_holds_the_sorted_problems() -> None:
     differing = 0
     for exact_text, plain_text in VALUE_PAIRS:
         exact = cjson.parse(exact_text.encode())

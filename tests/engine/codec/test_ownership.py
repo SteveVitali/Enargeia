@@ -8,7 +8,7 @@ import hashlib
 import json
 from typing import Any
 
-from engine import codec as fund02
+from engine import codec
 from tests.support.paths import REPO_ROOT, packet
 
 PACKET = packet("FUND02")
@@ -16,8 +16,8 @@ PACKET_CONTRACTS_SHA256 = "8efdf29f4ac12eae263f8daa515cd0dfffd14604d3f2357e1a142
 
 
 def test_public_api_is_exactly_exported() -> None:
-    for name in fund02.__all__:
-        assert hasattr(fund02, name), name
+    for name in codec.__all__:
+        assert hasattr(codec, name), name
 
 
 def _decode(node: Any, nodes: list[Any]) -> Any:

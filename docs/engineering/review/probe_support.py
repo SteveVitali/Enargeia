@@ -4,6 +4,10 @@ Run it with the interpreter of a fresh environment that has the built wheel inst
 directory outside the checkout, with ``python -I``. Each line shows whether an entry point works
 from the installed package alone (wheel-owned) or needs the repository checkout. The names are the
 reviewed-commit names; corrective tickets probe the renamed entry points the same way.
+
+2026-11-26 (CODEORG03A repair, ADR-076 §5): the codec probe names ``engine.codec``, the codec's
+path since CODEORG03A; its result equals the baseline's ``codec parse``. The other probes keep
+the reviewed-commit names until their own tickets move them.
 """
 
 import importlib
@@ -25,7 +29,7 @@ def module(name: str) -> object:
 
 
 results["engine.__file__"] = module("engine").__file__  # type: ignore[attr-defined]
-probe("codec parse", lambda: module("engine.foundation.fund02").parse(b'{"a":1}'))  # type: ignore[attr-defined]
+probe("codec parse", lambda: module("engine.codec").parse(b'{"a":1}'))  # type: ignore[attr-defined]
 probe(
     "core schema base+tail (fund01_2.assemble)",
     lambda: len(module("engine.foundation.fund01_2").assemble().statements),  # type: ignore[attr-defined]

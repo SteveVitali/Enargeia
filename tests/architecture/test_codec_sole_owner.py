@@ -106,6 +106,23 @@ SEEDED_COPIES = {
         "import hmac\nfrom json import loads as read\ndef load(d, k):\n"
         "    hmac.new(k, d, 'sha256')\n    return read(d)"
     ),
+    # ADR-076 §3: the evasions the first guard listed as known limits.
+    "escape spelled with chr": 'def unesc(t):\n    return t.replace(chr(126) + "1", "/")',
+    "escape through a bound code point": (
+        'TILDE = 126\ndef esc(t):\n    return t.replace("/", chr(TILDE) + str(1))'
+    ),
+    "pinned loader through the codec's dotted path": (
+        "import hashlib\nimport engine.codec\ndef load(data):\n"
+        "    hashlib.sha256(data)\n    return engine.codec.parse(data)"
+    ),
+    "pinned loader on a stdlib decoder": (
+        "import hashlib\nimport json\ndef load(data):\n"
+        "    hashlib.sha256(data)\n    return json.JSONDecoder().decode(data.decode())"
+    ),
+    "pinned loader on an imported decoder": (
+        "import hashlib\nfrom json import JSONDecoder as Decoder\ndef load(data):\n"
+        "    hashlib.sha256(data)\n    return Decoder().raw_decode(data.decode())"
+    ),
 }
 
 
@@ -123,6 +140,8 @@ def test_codec_consumers_and_unrelated_hashing_are_allowed() -> None:
         "import json\njson.loads(text)",  # a parse without a pin check
         "import hashlib\nimport json\njson.dumps(x)\nhashlib.sha256(b'')",  # no parse
         '"""Pointers unescape ``~1`` then ``~0`` (docs only)."""',
+        'SEPARATOR = chr(47)\nLABEL = "item-" + str(1)',  # folded, but no escape
+        "import hashlib\nimport engine.codec\nengine.codec.encode(x)",  # no parse
     ]
     for source in consumers:
         assert sole_owner_violations(source) == [], source

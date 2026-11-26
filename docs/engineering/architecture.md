@@ -217,7 +217,7 @@ after the corrective tickets, without knowing any ticket ID.
 |---|---|---|---|
 | Where is session revocation? | `engine/foundation/fund03/identity.py:699` logout, `_revoke` :1311, generation advance :1350-1396 — "FUND03 = security", then a 1654-line file | `engine/security/identity/sessions.py` (logout, revoke) and `identity/generations.py`; façade `engine.security.IdentityAuthority` | Workbench imports only `engine.security`; no database import |
 | Matching test? | `tests/engine/foundation/fund03/test_identity.py` + `test_authorization.py` + `test_generation_transitions.py`, and admin tests that drive the authority only | `tests/engine/security/identity/test_sessions.py` (+ generations) | — |
-| Where is the codec/digest profile for `release-manifest/2`? | `engine/foundation/fund02/profiles.py:110` `PROFILES`, subject :369 | `engine/codec/digests.py` | codec depends on nothing |
+| Where is the codec/digest profile for `release-manifest/2`? | landed (CODEORG03A): `engine/codec/digests.py` `PROFILES`; at `df428f29` it was `engine/foundation/fund02/profiles.py:110`, subject :369 | `engine/codec/digests.py` | codec depends on nothing |
 | Where is JSON Schema validation? | `engine/data/data00f0/validator.py` (`f0_validator`), registry split over `data00j0/registry.py` and `data00f0/registry.py` | `engine/schemas/validator.py` `schema_validator()`; `engine/schemas/registry.py` `schema_registry()` | schemas → codec, checkout |
 | Where is the fixture factory? | `engine/data/data00f1/factory.py` `build_corpus`, fed by `engine.semantics.sem00f.load_fixture(realm=...)` | `engine/synthetic/corpus/factory.py`, fed by `engine.synthetic.review_journey.load_journey` | production may not import `engine.synthetic` |
 | Where is source-use policy evaluation? | `engine/foundation/fund04/evaluate.py:258` `evaluate_use`, gate :590 | `engine/use_policy/evaluation.py`, `engine/use_policy/gate.py` | use_policy → control, codec (no security, no Django) |
@@ -226,8 +226,10 @@ after the corrective tickets, without knowing any ticket ID.
 | Where is the Playwright server? | `frontend/tests/shell.spec.ts:50` → `tests/engine/admin/admin01a1/browser_fixture.py` | `tests/support/workbench_server.py`, named by one constant | — |
 | Where is polling / Retry-After? | `frontend/src/client.ts:1152` `poll`, `:66` `RetrySchedule`; tests `client.test.ts:2574,2958-3588` | `frontend/src/polling/{poll,schedule}.ts`; `frontend/tests/unit/polling/` | api ← polling (polling uses the client's read API) |
 
-A change exercise: *add a digest profile*. Today: edit `engine/foundation/fund02/profiles.py`, then
-find its tests among four review-round files in `tests/engine/foundation/fund02/`, and update the
-codec sole-owner allowlist hidden in `test_ownership.py`. Target: edit `engine/codec/digests.py`, add
+A change exercise: *add a digest profile*. Today (after CODEORG02 and CODEORG03A): edit
+`engine/codec/digests.py`, then find its tests among four review-round files in
+`tests/engine/codec/` (CODEORG03B regroups them); the codec sole-owner allowlist is the path-keyed
+table in `tests/support/codec_guard.py`. At `df428f29` it was `engine/foundation/fund02/profiles.py`,
+`tests/engine/foundation/fund02/` and an allowlist hidden in `test_ownership.py`. Target: edit `engine/codec/digests.py`, add
 a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 `tests/architecture/test_codec_sole_owner.py` needs no edit unless a new hashing site appears.
