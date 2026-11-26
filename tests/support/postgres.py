@@ -74,6 +74,18 @@ def unmarked_server_tests(items: Iterable[pytest.Item]) -> list[str]:
     ]
 
 
+def unmarked_server_use(request: pytest.FixtureRequest) -> str | None:
+    """The node id of a finished test that reached the server at run time without the ``pg``
+    marker: ``request.getfixturevalue("pg_dsn")`` (or a fixture doing so) is not in the
+    collected fixture closure, but it is in the request's active fixtures afterwards."""
+    if (
+        SERVER_FIXTURES & set(request.fixturenames)
+        and request.node.get_closest_marker("pg") is None
+    ):
+        return str(request.node.nodeid)
+    return None
+
+
 @dataclass
 class PgCluster:
     """A superuser handle on the test server that creates and later drops throwaway objects."""

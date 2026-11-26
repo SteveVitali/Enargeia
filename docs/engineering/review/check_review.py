@@ -20,12 +20,18 @@ Commands (run from the repository root)::
 
     python docs/engineering/review/check_review.py inventory  # coverage, exact outside-root files
     python docs/engineering/review/check_review.py map        # map, rules, landing simulation
+    python docs/engineering/review/check_review.py live       # working-tree modules vs the map
     python docs/engineering/review/check_review.py landed --ticket CODEORG03A --rev HEAD
     python docs/engineering/review/check_review.py discover   # print discovered edges (authoring)
 
 ``--rev`` selects the Git revision to read (default: the reviewed commit in inventory.json for
 ``inventory``/``map``, ``HEAD`` for ``landed``); ``--data`` points at another copy of the review
 data (used by the removal-sensitive self-test).
+
+``live`` reads the working tree instead (every Python file under ``engine/``, tracked or not): each
+module must be a map row's current or target module, a file the plan creates, or sit inside a
+target-layout package, so a new module added to a package that a move ticket will move fails
+(``map`` cannot see it: it reads the reviewed commit; ADR-074).
 
 ``map`` also simulates an ideal landing of every corrective ticket, in chain order, on an in-memory
 copy of the reviewed tree. It reports a plan row that cannot be applied (its old path is not there
@@ -719,6 +725,37 @@ def check_map(data: Path, rev: str | Tree | None = None, *, simulate: bool = Tru
     return problems
 
 
+def live_paths(root: Path) -> list[str]:
+    """Every file under ``engine/`` in the working tree at ``root``, tracked or not."""
+    return sorted(
+        path.relative_to(root).as_posix()
+        for path in (root / "engine").rglob("*")
+        if path.is_file() and "__pycache__" not in path.parts
+    )
+
+
+def check_live(data: Path, paths: Iterable[str]) -> list[str]:
+    """Working-tree modules the map does not know: not a module row's ``old`` or ``new``, not a
+    planned file and outside every target-layout package (ADR-074)."""
+    plan = load(data, "module-map.json")
+    rows: list[dict[str, Any]] = plan["rows"]
+    modules = python_modules(paths)
+    if not modules:
+        return ["no Python module under engine/ in the working tree: the check would be vacuous"]
+    planned = {r[k] for r in rows if r["kind"] == "module" for k in ("old", "new") if r[k]}
+    planned |= {
+        module_name(r["new"])
+        for r in rows
+        if r["kind"] == "file" and r["new"].startswith("engine/") and r["new"].endswith(".py")
+    }
+    targets = [prefix for prefix in plan["layers"] if prefix.startswith("engine.")]
+    return [
+        f"working-tree module has no map row and is outside every target package: {name} ({path})"
+        for name, path in sorted(modules.items())
+        if name not in planned and not any(name == t or name.startswith(t + ".") for t in targets)
+    ]
+
+
 def check_rules(
     plan: dict[str, Any], edges: list[Edge], modules: dict[str, dict[str, Any]]
 ) -> list[str]:
@@ -1316,16 +1353,19 @@ def report(problems: list[str], what: str) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n", 1)[0])
-    parser.add_argument("command", choices=("inventory", "map", "landed", "discover"))
+    parser.add_argument("command", choices=("inventory", "map", "live", "landed", "discover"))
     parser.add_argument("--rev")
     parser.add_argument("--ticket")
     parser.add_argument("--data", type=Path, default=HERE)
+    parser.add_argument("--root", type=Path, default=Path.cwd(), help="working tree for live")
     args = parser.parse_args(argv)
     try:
         if args.command == "inventory":
             return report(check_inventory(args.data, args.rev), "inventory")
         if args.command == "map":
             return report(check_map(args.data, args.rev), "map")
+        if args.command == "live":
+            return report(check_live(args.data, live_paths(args.root)), "live")
         if args.command == "landed":
             if not args.ticket:
                 parser.error("landed needs --ticket")

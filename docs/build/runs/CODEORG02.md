@@ -75,3 +75,23 @@ AC1 → `tests/architecture/test_support_imports.py` (+7 seeded forms, 1 negativ
 ## Evidence report
 
 See docs/build/pr/CODEORG02.md (the PR body is this report).
+
+## 2026-11-26T08:42:15Z — Repair round after independent review (ADR-074)
+
+Harness: claude-code/claude-opus-5-5/subagent. Base: c949bd53 (pushed head of PR #39, CI green). Work branch `codeorg02-fix` in /Users/stevenvitali/Enargeia-wt/codeorg02-fix. An independent review found no major issue. Items fixed:
+
+| item | outcome | evidence |
+|---|---|---|
+| 1 unmapped-module control could not fire (`map` reads df428f29) | fixed: `check_review.py live` (working-tree engine modules vs module-map: map row, planned file or inside a target package) runs in `make lint` | seeded `engine/foundation/fund04/unmapped_new.py` in the worktree: `map` PASS, `live` FAIL, `make lint` exit 2; removed → `live` PASS. Self-test +9 (`test_check_review.py -k live`); removal `remove-live-map-check` fails |
+| 2 stale-internal-entry check not removal-sensitive | fixed: seeded control `stale-known-internal-import` | removal `remove-stale-known-internal-import-check` fails exactly that control |
+| 3 departures keyed per pair | fixed: `KnownEdge.names` pins what each importer takes (names; module import = `(module)` + attributes read); new name and stale name both fail. `SYNTHETIC_REEXPORTED_NAMES` (12, equal to the pinned re-export edges) bars taking the case-harness re-exports from `engine.data.data00f0` outside it | the three probes (isolation `install`, urls `Delivery`, workbench `run_c202_adapter`) plus an attribute probe pass at c949bd53 and fail after; 13 new seeded controls; removals of the added/stale-name checks, attribute reads and the re-export rule each fail |
+| 4 AC1 overclaim | corrected: dated AGENTS.md correction (old note untouched), PR body AC1 "partly met", DEFERRALS D-CODEORG02-1 (area conftest helpers and test-to-test imports → CODEORG05B, 07, 08, 11A, 11B, 12B; general scan with CODEORG12B) | ADR-074 §7 |
+| nit: pg hook wiring / `getfixturevalue` | fixed: run-time rule `postgres.unmarked_server_use` in root autouse `_pg_marker_at_run_time`; subprocess sessions load this checkout's root conftest with stand-in server fixtures | new wiring test fails on the c949bd53 conftest (2 `getfixturevalue` cases); removing the run-time check or the collection-hook wiring each fails it. The teardown probe was caught as unmarked and now carries `pg` |
+| nit: aliased `import_module` | fixed (`dynamic_importers`) | seed passes before, fails after; removal fails its control |
+| nit: ALLOWED vs module-map `allowed` | fixed: equality test | drift seed passes before, fails after |
+| nit: AGENTS.md:158 digest location | dated note: `PG_IMAGE` in `tests/support/postgres.py` | AGENTS.md |
+| nit: REPO_ROOT vs rootpath under a symlink | fixed: resolved comparison; conftest found under either root | `pytest --rootdir <symlink>`: before `AssertionError /tmp/cg2-link != …`, after pass |
+
+Controls: `docs/build/reports/CODEORG02-proof/controls-repair.json` (script `controls_repair.py`, every clone first on `sys.path`, identity recorded inside the clone): intact after/before exit 0; 6 seeds exit 0 on c949bd53 and 1 after; new wiring test on the old conftest exit 1; 9 removals exit 1.
+
+Gates at the repair head (before commit, same tree): `make lint` exit 0 (incl. Prettier, mypy 87 files, review ruff/format/`mypy --strict`, `inventory`/`map`/`live` PASS); `make test` exit 0: 2650 pytest passed incl. PostgreSQL 18 via Docker, 0 skipped; review self-test 356 passed; node 108/0; Chromium 31 passed; `make test-pg-teardown` exit 0 (container and volume confirmed absent). Collected ids: 2631 at c949bd53 → 2650, 0 lost, 19 added. `landed`, history check and import identity: see the PR body (recorded after commit). Known host noise: none.

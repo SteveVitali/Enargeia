@@ -44,6 +44,16 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
         )
 
 
+@pytest.fixture(autouse=True)
+def _pg_marker_at_run_time(request: pytest.FixtureRequest) -> Iterator[None]:
+    """Fail a test that reached the server through ``request.getfixturevalue`` without ``pg``
+    (the collection hook sees only the static fixture closure)."""
+    yield
+    unmarked = postgres.unmarked_server_use(request)
+    if unmarked:
+        pytest.fail(f"{unmarked} used the PostgreSQL server without the pg marker", pytrace=False)
+
+
 @pytest.fixture(scope="session")
 def pg_dsn() -> Iterator[str]:
     """Superuser DSN of the session's isolated PostgreSQL 18 server."""

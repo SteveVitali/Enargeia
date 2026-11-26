@@ -1,0 +1,366 @@
+{
+ "intact-after": {
+  "exit": 0,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-intact/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-intact",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-intact/tests/support/postgres.py"
+  ],
+  "tail": [
+   ".....................................................................    [100%]",
+   "69 passed in 3.61s"
+  ]
+ },
+ "intact-before": {
+  "exit": 0,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-intact/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-intact",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-intact/tests/support/postgres.py"
+  ],
+  "tail": [
+   "..................................................                       [100%]",
+   "50 passed in 3.86s"
+  ]
+ },
+ "intact-after-review-live": {
+  "exit": 0,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-intact-review/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-intact-review",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-intact-review/tests/support/postgres.py"
+  ],
+  "tail": [
+   ".........                                                                [100%]",
+   "9 passed, 347 deselected in 0.15s"
+  ]
+ },
+ "before:seed-isolation-takes-install-behind-the-known-fund02_1-edge": {
+  "exit": 0,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-seed-isolation-takes-install-behind-the-known-fund02_1-edge/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-seed-isolation-takes-install-behind-the-known-fund02_1-edge",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-seed-isolation-takes-install-behind-the-known-fund02_1-edge/tests/support/postgres.py"
+  ],
+  "tail": [
+   "...........................................                              [100%]",
+   "43 passed in 4.86s"
+  ]
+ },
+ "after:seed-isolation-takes-install-behind-the-known-fund02_1-edge": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-seed-isolation-takes-install-behind-the-known-fund02_1-edge/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-seed-isolation-takes-install-behind-the-known-fund02_1-edge",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-seed-isolation-takes-install-behind-the-known-fund02_1-edge/tests/support/postgres.py"
+  ],
+  "tail": [
+   "",
+   "tests/architecture/test_dependency_rules.py:1628: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_engine_imports_follow_the_layer_rules",
+   "FAILED tests/architecture/test_dependency_rules.py::test_an_exact_exception_row_admits_exactly_its_importer_and_names",
+   "2 failed, 55 passed in 2.85s"
+  ]
+ },
+ "before:seed-urls-takes-a-new-name-from-fund03-identity": {
+  "exit": 0,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-seed-urls-takes-a-new-name-from-fund03-identity/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-seed-urls-takes-a-new-name-from-fund03-identity",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-seed-urls-takes-a-new-name-from-fund03-identity/tests/support/postgres.py"
+  ],
+  "tail": [
+   "...........................................                              [100%]",
+   "43 passed in 5.29s"
+  ]
+ },
+ "after:seed-urls-takes-a-new-name-from-fund03-identity": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-seed-urls-takes-a-new-name-from-fund03-identity/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-seed-urls-takes-a-new-name-from-fund03-identity",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-seed-urls-takes-a-new-name-from-fund03-identity/tests/support/postgres.py"
+  ],
+  "tail": [
+   "E         Use -v to get more diff",
+   "",
+   "tests/architecture/test_dependency_rules.py:1133: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_no_production_module_imports_another_packages_internal_module",
+   "1 failed, 56 passed in 2.55s"
+  ]
+ },
+ "before:seed-accounts-reads-a-new-attribute-through-the-passwords-module": {
+  "exit": 0,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-seed-accounts-reads-a-new-attribute-through-the-passwords-module/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-seed-accounts-reads-a-new-attribute-through-the-passwords-module",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-seed-accounts-reads-a-new-attribute-through-the-passwords-module/tests/support/postgres.py"
+  ],
+  "tail": [
+   "...........................................                              [100%]",
+   "43 passed in 3.97s"
+  ]
+ },
+ "after:seed-accounts-reads-a-new-attribute-through-the-passwords-module": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-seed-accounts-reads-a-new-attribute-through-the-passwords-module/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-seed-accounts-reads-a-new-attribute-through-the-passwords-module",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-seed-accounts-reads-a-new-attribute-through-the-passwords-module/tests/support/postgres.py"
+  ],
+  "tail": [
+   "E         Use -v to get more diff",
+   "",
+   "tests/architecture/test_dependency_rules.py:1133: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_no_production_module_imports_another_packages_internal_module",
+   "1 failed, 56 passed in 2.57s"
+  ]
+ },
+ "before:seed-workbench-takes-run_c202_adapter-from-the-schema-package": {
+  "exit": 0,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-seed-workbench-takes-run_c202_adapter-from-the-schema-package/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-seed-workbench-takes-run_c202_adapter-from-the-schema-package",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-seed-workbench-takes-run_c202_adapter-from-the-schema-package/tests/support/postgres.py"
+  ],
+  "tail": [
+   "...........................................                              [100%]",
+   "43 passed in 3.76s"
+  ]
+ },
+ "after:seed-workbench-takes-run_c202_adapter-from-the-schema-package": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-seed-workbench-takes-run_c202_adapter-from-the-schema-package/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-seed-workbench-takes-run_c202_adapter-from-the-schema-package",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-seed-workbench-takes-run_c202_adapter-from-the-schema-package/tests/support/postgres.py"
+  ],
+  "tail": [
+   "",
+   "tests/architecture/test_dependency_rules.py:1627: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_production_never_imports_the_synthetic_fixture_realm",
+   "FAILED tests/architecture/test_dependency_rules.py::test_an_exact_exception_row_admits_exactly_its_importer_and_names",
+   "2 failed, 55 passed in 2.50s"
+  ]
+ },
+ "before:seed-aliased-import_module-of-a-forbidden-layer": {
+  "exit": 0,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-seed-aliased-import_module-of-a-forbidden-layer/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-seed-aliased-import_module-of-a-forbidden-layer",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-seed-aliased-import_module-of-a-forbidden-layer/tests/support/postgres.py"
+  ],
+  "tail": [
+   "...........................................                              [100%]",
+   "43 passed in 10.10s"
+  ]
+ },
+ "after:seed-aliased-import_module-of-a-forbidden-layer": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-seed-aliased-import_module-of-a-forbidden-layer/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-seed-aliased-import_module-of-a-forbidden-layer",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-seed-aliased-import_module-of-a-forbidden-layer/tests/support/postgres.py"
+  ],
+  "tail": [
+   "",
+   "tests/architecture/test_dependency_rules.py:1628: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_engine_imports_follow_the_layer_rules",
+   "FAILED tests/architecture/test_dependency_rules.py::test_an_exact_exception_row_admits_exactly_its_importer_and_names",
+   "2 failed, 55 passed in 5.28s"
+  ]
+ },
+ "before:seed-allowed-layers-drift-from-the-module-map": {
+  "exit": 0,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-seed-allowed-layers-drift-from-the-module-map/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-seed-allowed-layers-drift-from-the-module-map",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-seed-allowed-layers-drift-from-the-module-map/tests/support/postgres.py"
+  ],
+  "tail": [
+   "...........................................                              [100%]",
+   "43 passed in 3.82s"
+  ]
+ },
+ "after:seed-allowed-layers-drift-from-the-module-map": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-seed-allowed-layers-drift-from-the-module-map/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-seed-allowed-layers-drift-from-the-module-map",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-seed-allowed-layers-drift-from-the-module-map/tests/support/postgres.py"
+  ],
+  "tail": [
+   "E         Use -v to get more diff",
+   "",
+   "tests/architecture/test_dependency_rules.py:1670: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_the_allowed_layers_equal_the_reviewed_module_map",
+   "1 failed, 56 passed in 2.98s"
+  ]
+ },
+ "before:new-wiring-test-on-the-old-conftest": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-wiring-test/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-wiring-test",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/before-wiring-test/tests/support/postgres.py"
+  ],
+  "tail": [
+   "",
+   "tests/harness/test_pg_marker.py:140: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/harness/test_pg_marker.py::test_the_wired_hooks_enforce_the_marker[unmarked-getfixturevalue-pg-dsn-fails]",
+   "FAILED tests/harness/test_pg_marker.py::test_the_wired_hooks_enforce_the_marker[unmarked-getfixturevalue-through-a-fixture-fails]",
+   "2 failed, 2 passed, 8 deselected in 1.38s"
+  ]
+ },
+ "after:remove-stale-known-internal-import-check": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-stale-known-internal-import-check/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-stale-known-internal-import-check",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-stale-known-internal-import-check/tests/support/postgres.py"
+  ],
+  "tail": [
+   "E        +  where False = any(<generator object test_each_rule_reports_its_seeded_violation.<locals>.<genexpr> at 0x1148c3e00>)",
+   "",
+   "tests/architecture/test_dependency_rules.py:1621: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[stale-known-internal-import]",
+   "1 failed, 56 deselected in 0.34s"
+  ]
+ },
+ "after:remove-new-pinned-name-check": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-new-pinned-name-check/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-new-pinned-name-check",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-new-pinned-name-check/tests/support/postgres.py"
+  ],
+  "tail": [
+   "tests/architecture/test_dependency_rules.py:1621: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[new-name-behind-a-known-edge]",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[new-name-behind-a-known-internal-import]",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[new-attribute-behind-a-known-module-import]",
+   "3 failed, 38 passed, 16 deselected in 2.42s"
+  ]
+ },
+ "after:remove-stale-pinned-name-check": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-stale-pinned-name-check/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-stale-pinned-name-check",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-stale-pinned-name-check/tests/support/postgres.py"
+  ],
+  "tail": [
+   "",
+   "tests/architecture/test_dependency_rules.py:1621: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[stale-pinned-name-on-a-known-edge]",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[stale-pinned-name-on-a-known-internal-import]",
+   "2 failed, 39 passed, 16 deselected in 2.67s"
+  ]
+ },
+ "after:remove-attribute-reads-behind-module-imports": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-attribute-reads-behind-module-imports/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-attribute-reads-behind-module-imports",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-attribute-reads-behind-module-imports/tests/support/postgres.py"
+  ],
+  "tail": [
+   "E        +  where False = any(<generator object test_each_rule_reports_its_seeded_violation.<locals>.<genexpr> at 0x113b22260>)",
+   "",
+   "tests/architecture/test_dependency_rules.py:1621: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[new-attribute-behind-a-known-module-import]",
+   "1 failed, 40 passed, 16 deselected in 6.98s"
+  ]
+ },
+ "after:remove-synthetic-reexport-rule": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-synthetic-reexport-rule/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-synthetic-reexport-rule",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-synthetic-reexport-rule/tests/support/postgres.py"
+  ],
+  "tail": [
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[workbench-takes-the-case-harness-from-the-schema-package]",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[re-exported-name-beside-allowed-schema-names]",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[re-exported-name-read-through-a-module-import]",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[star-import-of-the-schema-package]",
+   "4 failed, 37 passed, 16 deselected in 3.01s"
+  ]
+ },
+ "after:remove-aliased-dynamic-import-detection": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-aliased-dynamic-import-detection/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-aliased-dynamic-import-detection",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-aliased-dynamic-import-detection/tests/support/postgres.py"
+  ],
+  "tail": [
+   "E        +  where False = any(<generator object test_each_rule_reports_its_seeded_violation.<locals>.<genexpr> at 0x109ed0040>)",
+   "",
+   "tests/architecture/test_dependency_rules.py:1621: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[aliased-dynamic-import-is-an-import]",
+   "1 failed, 40 passed, 16 deselected in 2.23s"
+  ]
+ },
+ "after:remove-live-map-check": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-live-map-check/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-live-map-check",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-live-map-check/tests/support/postgres.py"
+  ],
+  "tail": [
+   "=========================== short test summary info ============================",
+   "FAILED docs/engineering/review/test_check_review.py::test_live_names_a_working_tree_module_the_map_does_not_know[moving-package]",
+   "FAILED docs/engineering/review/test_check_review.py::test_live_names_a_working_tree_module_the_map_does_not_know[moving-subpackage]",
+   "FAILED docs/engineering/review/test_check_review.py::test_live_names_a_working_tree_module_the_map_does_not_know[new-top-level-module]",
+   "FAILED docs/engineering/review/test_check_review.py::test_the_live_command_reads_the_given_working_tree",
+   "4 failed, 5 passed, 347 deselected in 0.19s"
+  ]
+ },
+ "after:remove-run-time-pg-marker-check": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-run-time-pg-marker-check/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-run-time-pg-marker-check",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-run-time-pg-marker-check/tests/support/postgres.py"
+  ],
+  "tail": [
+   "",
+   "tests/harness/test_pg_marker.py:140: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/harness/test_pg_marker.py::test_the_wired_hooks_enforce_the_marker[unmarked-getfixturevalue-pg-dsn-fails]",
+   "FAILED tests/harness/test_pg_marker.py::test_the_wired_hooks_enforce_the_marker[unmarked-getfixturevalue-through-a-fixture-fails]",
+   "2 failed, 2 passed, 8 deselected in 1.19s"
+  ]
+ },
+ "after:remove-collection-hook-wiring": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-collection-hook-wiring/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-collection-hook-wiring",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-fix-scratch/after-remove-collection-hook-wiring/tests/support/postgres.py"
+  ],
+  "tail": [
+   "E        +  where 1 = CompletedProcess(args=['/Users/stevenvitali/Enargeia-wt/codeorg02-fix/.venv/bin/python', '-m', 'pytest', '-q', '-p', '...R test_case.py::test_case - Failed: test_case.py::test_case used the Post...\\n1 passed, 1 error in 0.00s\\n', stderr='').returncode",
+   "",
+   "tests/harness/test_pg_marker.py:140: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/harness/test_pg_marker.py::test_the_wired_hooks_enforce_the_marker[unmarked-through-a-fixture-fails-collection]",
+   "1 failed, 3 passed, 8 deselected in 1.20s"
+  ]
+ }
+}

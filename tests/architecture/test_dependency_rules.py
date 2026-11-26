@@ -3,7 +3,8 @@
 One declared layer table (``LAYERS``) maps today's package paths to the target layers of
 architecture.md; ``ALLOWED`` says which layers each layer may import (ADR-069 §2). An AST scan of
 every Python file under ``engine/`` (recursive; a non-empty set is asserted) and ``tests/support/``
-resolves each import, including relative and function-local ones, and fails on:
+resolves each import, including relative, function-local and dynamic ones (``import_module``
+under any alias), and fails on:
 
 * an import across layers that ``ALLOWED`` does not permit, unless it is one of today's edges
   in ``KNOWN_EDGES`` that the named later ticket removes (an entry that no longer occurs fails
@@ -13,12 +14,17 @@ resolves each import, including relative and function-local ones, and fails on:
   (conventions rule 10), unless listed in ``KNOWN_INTERNAL_IMPORTS`` with its ticket;
 * a ticket-ID token in a production path or module name (conventions rule 1), unless it is one of
   today's names in ``KNOWN_TICKET_NAMES``, which each move ticket deletes;
-* a production import of the synthetic-fixture layer, unless its exact importer and exact names
+* a production import of the synthetic-fixture layer, including the names the schema package
+  re-exports from it (``SYNTHETIC_REEXPORTED_NAMES``), unless its exact importer and exact names
   are a row of ``SYNTHETIC_IMPORT_EXCEPTIONS`` citing an ADR. That table is empty and fails closed:
   a row may name only ``SYNTHETIC_EXCEPTION_MODULE`` and only ``SYNTHETIC_EXCEPTION_NAMES``, at most
   one importer may exist, and the table must equal the ``import_exceptions`` rows of
   ``docs/engineering/review/module-map.json`` that record a dotted importer (ADR-070 §1, ADR-071
   §1; DATA03B adds the only planned row to both in one commit).
+
+Every known departure pins the exact names its importer takes (``names_taken``: the imported
+names, or for a module import the attributes read through it), so a new name behind a listed
+module pair is a new violation and a name no longer taken is stale (ADR-074).
 
 Each rule has a seeded control in this module: a synthetic tree carrying the violation, which the
 scan must report. A move ticket updates the table, the known lists and this guide's sources in
@@ -111,39 +117,88 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
 
 @dataclass(frozen=True)
 class KnownEdge:
-    """Today's import of ``target`` by ``importer`` that breaks a rule; ``ticket`` removes it."""
+    """Today's import of exactly ``names`` from ``target`` by ``importer`` that breaks a rule;
+    ``ticket`` removes it."""
 
     importer: str
     target: str
     ticket: str
+    # exactly what the importer takes today (``names_taken``); a new name is a new violation
+    names: frozenset[str]
+
+
+def known(*rows: tuple[str, str, str, tuple[str, ...]]) -> tuple[KnownEdge, ...]:
+    return tuple(
+        KnownEdge(importer, target, ticket, frozenset(names))
+        for importer, target, ticket, names in rows
+    )
 
 
 # Cross-layer edges in today's tree that the target layout removes, each with the ticket that
 # removes it (module-map.json ``removed_edges`` and architecture.md "Forbidden examples").
-KNOWN_EDGES: tuple[KnownEdge, ...] = tuple(
-    KnownEdge(*row)
-    for row in (
-        # the test-only base applier is re-exported by the core-contract package
-        ("engine.foundation.fund01_1", "engine.foundation.fund01_1.apply", "CODEORG04"),
-        # security -> database: the isolation module imports the installers
+KNOWN_EDGES: tuple[KnownEdge, ...] = known(
+    # the test-only base applier is re-exported by the core-contract package
+    (
+        "engine.foundation.fund01_1",
+        "engine.foundation.fund01_1.apply",
+        "CODEORG04",
+        ("BaseApplicationError", "IncompatibleServerError", "apply_base_fragment"),
+    ),
+    # security -> database: the isolation module imports the installers
+    (
+        "engine.foundation.fund03.isolation",
+        "engine.foundation.fund01_2.definition",
+        "CODEORG04",
+        ("safe_search_path",),
+    ),
+    (
+        "engine.foundation.fund03.isolation",
+        "engine.foundation.fund01_2.installer",
+        "CODEORG04",
+        ("InstallationReport", "MIGRATION_LOCK_KEY"),
+    ),
+    (
+        "engine.foundation.fund03.isolation",
+        "engine.foundation.fund02_1",
+        "CODEORG04",
+        ("NEW_SCHEMAS", "require_complete_installation", "verify_installation"),
+    ),
+    # use_policy -> security: the evaluator imports the release-check authorization
+    (
+        "engine.foundation.fund04.evaluate",
+        "engine.foundation.fund03.authorization",
+        "CODEORG08",
+        ("CurrentControl",),
+    ),
+    # schemas -> synthetic: the schema package re-exports the C202 case harness
+    (
+        "engine.data.data00f0",
+        "engine.data.data00f0.adapter",
+        "CODEORG10A",
         (
-            "engine.foundation.fund03.isolation",
-            "engine.foundation.fund01_2.definition",
-            "CODEORG04",
+            "(module)",
+            "AdapterRefusal",
+            "AdapterReport",
+            "CaseOutcome",
+            "PopulatedFixtureLike",
+            "Problem",
+            "evaluate_case",
+            "require_fixture",
+            "run_c202_adapter",
         ),
-        ("engine.foundation.fund03.isolation", "engine.foundation.fund01_2.installer", "CODEORG04"),
-        ("engine.foundation.fund03.isolation", "engine.foundation.fund02_1", "CODEORG04"),
-        # use_policy -> security: the evaluator imports the release-check authorization
-        (
-            "engine.foundation.fund04.evaluate",
-            "engine.foundation.fund03.authorization",
-            "CODEORG08",
-        ),
-        # schemas -> synthetic: the schema package re-exports the C202 case harness
-        ("engine.data.data00f0", "engine.data.data00f0.adapter", "CODEORG10A"),
-        ("engine.data.data00f0", "engine.data.data00f0.assignments", "CODEORG10A"),
-        ("engine.data.data00f0", "engine.data.data00f0.member_order", "CODEORG10A"),
-    )
+    ),
+    (
+        "engine.data.data00f0",
+        "engine.data.data00f0.assignments",
+        "CODEORG10A",
+        ("(module)", "C202_ASSIGNMENTS", "FixtureSchemaAssignment", "GROUPS"),
+    ),
+    (
+        "engine.data.data00f0",
+        "engine.data.data00f0.member_order",
+        "CODEORG10A",
+        ("(module)", "C202_MEMBER_ORDER"),
+    ),
 )
 # The only known edges that may reach the synthetic layer: the schema package's re-exports of
 # the C202 case harness (module-map.json ``removed_edges``, CODEORG10A).
@@ -154,90 +209,364 @@ SYNTHETIC_REEXPORT_EDGES = frozenset(
         ("engine.data.data00f0", "engine.data.data00f0.member_order"),
     }
 )
+# The names the schema package re-exports from those synthetic modules. Taking one of them from
+# the package reaches the synthetic layer through an allowed schemas import, so outside the
+# package and the synthetic layer it is a synthetic import (ADR-074); CODEORG10A drops them.
+SYNTHETIC_REEXPORT_PACKAGES = frozenset(importer for importer, _ in SYNTHETIC_REEXPORT_EDGES)
+SYNTHETIC_REEXPORTED_NAMES = frozenset(
+    {
+        "AdapterRefusal",
+        "AdapterReport",
+        "CaseOutcome",
+        "PopulatedFixtureLike",
+        "Problem",
+        "evaluate_case",
+        "require_fixture",
+        "run_c202_adapter",
+        "C202_ASSIGNMENTS",
+        "FixtureSchemaAssignment",
+        "GROUPS",
+        "C202_MEMBER_ORDER",
+    }
+)
 # Production imports of another package's internal module (that package declares ``__all__``).
 # Each names the later of the importer's and the target's move tickets; an earlier move renames
 # the entry, the named ticket deletes it by importing from the package (ADR-073).
-KNOWN_INTERNAL_IMPORTS: tuple[KnownEdge, ...] = tuple(
-    KnownEdge(*row)
-    for row in (
+KNOWN_INTERNAL_IMPORTS: tuple[KnownEdge, ...] = known(
+    (
+        "engine.admin.admin01a1.account_contract",
+        "engine.foundation.fund02.conformance",
+        "CODEORG12A",
+        ("load_source",),
+    ),
+    (
+        "engine.admin.admin01a1.accounts",
+        "engine.foundation.fund03.passwords",
+        "CODEORG12A",
+        ("(module)", "MAX_LENGTH", "MIN_LENGTH"),
+    ),
+    (
+        "engine.admin.admin01a1.accounts",
+        "engine.foundation.fund03.catalog",
+        "CODEORG12A",
+        ("LIMITS", "ROLE_PERMISSIONS"),
+    ),
+    (
+        "engine.admin.admin01a1.accounts",
+        "engine.foundation.fund03.context",
+        "CODEORG12A",
+        ("SecurityContext",),
+    ),
+    (
+        "engine.admin.admin01a1.accounts",
+        "engine.foundation.fund03.identity",
+        "CODEORG12A",
+        ("SafeFailure",),
+    ),
+    (
+        "engine.admin.admin01a1.accounts",
+        "engine.foundation.fund03.opaque",
+        "CODEORG12A",
+        ("new_identifier",),
+    ),
+    (
+        "engine.admin.admin01a1.accounts",
+        "engine.foundation.fund02.cjson",
+        "CODEORG12A",
+        ("CodecError",),
+    ),
+    (
+        "engine.admin.admin01a1.catalog",
+        "engine.foundation.fund02.conformance",
+        "CODEORG12A",
+        ("load_source",),
+    ),
+    (
+        "engine.admin.admin01a1.reader",
+        "engine.foundation.fund03.authorization",
+        "CODEORG12A",
+        ("CurrentAuthority", "context_problem"),
+    ),
+    (
+        "engine.admin.admin01a1.reader",
+        "engine.foundation.fund03.catalog",
+        "CODEORG12A",
+        ("LIMITS", "OWNING_COMMAND", "authoring_permission"),
+    ),
+    (
+        "engine.admin.admin01a1.reader",
+        "engine.foundation.fund03.context",
+        "CODEORG12A",
+        ("SecurityContext",),
+    ),
+    (
+        "engine.admin.admin01a1.reader",
+        "engine.foundation.fund03.identity",
+        "CODEORG12A",
+        ("IdentityAuthority",),
+    ),
+    (
+        "engine.admin.admin01a1.routes",
+        "engine.foundation.fund03.browser",
+        "CODEORG12A",
+        ("RequestClass", "Route", "RouteTable"),
+    ),
+    (
+        "engine.admin.admin01a1.runtime",
+        "engine.foundation.fund03.identity",
+        "CODEORG12A",
+        ("Delivery", "IdentityAuthority"),
+    ),
+    (
+        "engine.admin.admin01a1.runtime",
+        "engine.foundation.fund03.opaque",
+        "CODEORG12A",
+        ("DigestKey",),
+    ),
+    (
+        "engine.admin.admin01a1.settings",
+        "engine.foundation.fund03.browser",
+        "CODEORG12A",
+        ("DJANGO_SECURITY_SETTINGS",),
+    ),
+    (
+        "engine.admin.admin01a1.urls",
+        "engine.foundation.fund03.identity",
+        "CODEORG12A",
+        ("SafeFailure",),
+    ),
+    (
+        "engine.admin.admin01a1.urls",
+        "engine.foundation.fund03.opaque",
+        "CODEORG12A",
+        ("new_identifier",),
+    ),
+    (
+        "engine.data.data00f0.adapter",
+        "engine.data.data00j0.pointer",
+        "CODEORG10A",
+        ("PointerError", "resolve_pointer", "value_problems"),
+    ),
+    ("engine.data.data00f0.adapter", "engine.foundation.fund02.cjson", "CODEORG10A", ("Json",)),
+    (
+        "engine.data.data00f0.adapter",
+        "engine.foundation.fund02.producers",
+        "CODEORG10A",
+        ("BindingError", "fixture_python_json_ascii_sha256"),
+    ),
+    (
+        "engine.data.data00f0.member_order",
+        "engine.data.data00j0.pointer",
+        "CODEORG10A",
+        ("escape",),
+    ),
+    (
+        "engine.data.data00f0.member_order",
+        "engine.foundation.fund02.cjson",
+        "CODEORG10A",
+        ("MAX_NESTING_DEPTH",),
+    ),
+    (
+        "engine.data.data00f0.validator",
+        "engine.data.data00j0.pointer",
+        "CODEORG09",
+        ("escape", "resolve_pointer"),
+    ),
+    (
+        "engine.data.data00f0.validator",
+        "engine.foundation.fund02.cjson",
+        "CODEORG09",
+        ("CodecError", "Json", "JsonNumber", "MAX_NESTING_DEPTH", "MAX_NUMERIC_TOKEN"),
+    ),
+    (
+        "engine.data.data00f1.a3",
+        "engine.foundation.fund02.producers",
+        "CODEORG10B",
+        ("BindingError", "fixture_python_json_ascii_sha256", "verify_fixture_identity"),
+    ),
+    (
+        "engine.data.data00f1.a3",
+        "engine.foundation.fund02.refs",
+        "CODEORG10B",
+        ("RefError", "VersionRef"),
+    ),
+    (
+        "engine.data.data00f1.factory",
+        "engine.foundation.fund02.producers",
+        "CODEORG10B",
         (
-            "engine.admin.admin01a1.account_contract",
-            "engine.foundation.fund02.conformance",
-            "CODEORG12A",
+            "BindingError",
+            "FIXTURE_PYTHON_JSON_ASCII",
+            "fixture_python_json_ascii_sha256",
+            "verify_fixture_identity",
+            "verify_logical_artifact",
         ),
-        ("engine.admin.admin01a1.accounts", "engine.foundation.fund03.passwords", "CODEORG12A"),
-        ("engine.admin.admin01a1.accounts", "engine.foundation.fund03.catalog", "CODEORG12A"),
-        ("engine.admin.admin01a1.accounts", "engine.foundation.fund03.context", "CODEORG12A"),
-        ("engine.admin.admin01a1.accounts", "engine.foundation.fund03.identity", "CODEORG12A"),
-        ("engine.admin.admin01a1.accounts", "engine.foundation.fund03.opaque", "CODEORG12A"),
-        ("engine.admin.admin01a1.accounts", "engine.foundation.fund02.cjson", "CODEORG12A"),
-        ("engine.admin.admin01a1.catalog", "engine.foundation.fund02.conformance", "CODEORG12A"),
-        ("engine.admin.admin01a1.reader", "engine.foundation.fund03.authorization", "CODEORG12A"),
-        ("engine.admin.admin01a1.reader", "engine.foundation.fund03.catalog", "CODEORG12A"),
-        ("engine.admin.admin01a1.reader", "engine.foundation.fund03.context", "CODEORG12A"),
-        ("engine.admin.admin01a1.reader", "engine.foundation.fund03.identity", "CODEORG12A"),
-        ("engine.admin.admin01a1.routes", "engine.foundation.fund03.browser", "CODEORG12A"),
-        ("engine.admin.admin01a1.runtime", "engine.foundation.fund03.identity", "CODEORG12A"),
-        ("engine.admin.admin01a1.runtime", "engine.foundation.fund03.opaque", "CODEORG12A"),
-        ("engine.admin.admin01a1.settings", "engine.foundation.fund03.browser", "CODEORG12A"),
-        ("engine.admin.admin01a1.urls", "engine.foundation.fund03.identity", "CODEORG12A"),
-        ("engine.admin.admin01a1.urls", "engine.foundation.fund03.opaque", "CODEORG12A"),
-        ("engine.data.data00f0.adapter", "engine.data.data00j0.pointer", "CODEORG10A"),
-        ("engine.data.data00f0.adapter", "engine.foundation.fund02.cjson", "CODEORG10A"),
-        ("engine.data.data00f0.adapter", "engine.foundation.fund02.producers", "CODEORG10A"),
-        ("engine.data.data00f0.member_order", "engine.data.data00j0.pointer", "CODEORG10A"),
-        ("engine.data.data00f0.member_order", "engine.foundation.fund02.cjson", "CODEORG10A"),
-        ("engine.data.data00f0.validator", "engine.data.data00j0.pointer", "CODEORG09"),
-        ("engine.data.data00f0.validator", "engine.foundation.fund02.cjson", "CODEORG09"),
-        ("engine.data.data00f1.a3", "engine.foundation.fund02.producers", "CODEORG10B"),
-        ("engine.data.data00f1.a3", "engine.foundation.fund02.refs", "CODEORG10B"),
-        ("engine.data.data00f1.factory", "engine.foundation.fund02.producers", "CODEORG10B"),
-        ("engine.data.data00f1.factory", "engine.foundation.fund02.refs", "CODEORG10B"),
-        ("engine.data.data00f1.resolution", "engine.foundation.fund02.producers", "CODEORG10B"),
-        ("engine.data.data00f1.resolution", "engine.foundation.fund02.refs", "CODEORG10B"),
-        ("engine.data.data00f1.sources", "engine.foundation.fund02.cjson", "CODEORG10B"),
-        ("engine.data.data00j0.pointer", "engine.foundation.fund02.cjson", "CODEORG03A"),
-        ("engine.data.data00j0.registry", "engine.foundation.fund02.cjson", "CODEORG09"),
-        ("engine.data.data00j0.shape", "engine.foundation.fund02.cjson", "CODEORG09"),
-        ("engine.data.data00j0.sources", "engine.foundation.fund02.cjson", "CODEORG09"),
-        ("engine.data.data00j0.sources", "engine.foundation.fund02.refs", "CODEORG09"),
+    ),
+    (
+        "engine.data.data00f1.factory",
+        "engine.foundation.fund02.refs",
+        "CODEORG10B",
+        ("C202_SCHEMA_ID", "RefError", "VersionRef"),
+    ),
+    (
+        "engine.data.data00f1.resolution",
+        "engine.foundation.fund02.producers",
+        "CODEORG10B",
+        ("BindingError", "verify_fixture_identity", "verify_logical_artifact"),
+    ),
+    (
+        "engine.data.data00f1.resolution",
+        "engine.foundation.fund02.refs",
+        "CODEORG10B",
+        ("C201Ref", "C202ArtifactRef", "C202_SCHEMA_ID", "RefError", "VersionRef"),
+    ),
+    (
+        "engine.data.data00f1.sources",
+        "engine.foundation.fund02.cjson",
+        "CODEORG10B",
+        ("(module)", "CodecError", "Json", "JsonNumber", "parse"),
+    ),
+    (
+        "engine.data.data00j0.pointer",
+        "engine.foundation.fund02.cjson",
+        "CODEORG03A",
+        ("Json", "JsonNumber"),
+    ),
+    ("engine.data.data00j0.registry", "engine.foundation.fund02.cjson", "CODEORG09", ("Json",)),
+    (
+        "engine.data.data00j0.shape",
+        "engine.foundation.fund02.cjson",
+        "CODEORG09",
+        ("CodecError", "Json", "JsonNumber"),
+    ),
+    (
+        "engine.data.data00j0.sources",
+        "engine.foundation.fund02.cjson",
+        "CODEORG09",
+        ("(module)", "CodecError", "Json", "parse"),
+    ),
+    (
+        "engine.data.data00j0.sources",
+        "engine.foundation.fund02.refs",
+        "CODEORG09",
+        ("C201_SCHEMA_ID", "C202_SCHEMA_ID", "D201_SCHEMA_ID"),
+    ),
+    (
+        "engine.foundation.amend01.installer",
+        "engine.foundation.fund01_2.definition",
+        "CODEORG04",
+        ("safe_search_path",),
+    ),
+    (
+        "engine.foundation.amend01.installer",
+        "engine.foundation.fund01_2.installer",
+        "CODEORG04",
+        ("InstallationReport", "MIGRATION_LOCK_KEY"),
+    ),
+    (
+        "engine.foundation.amend01.installer",
+        "engine.foundation.fund03.isolation",
+        "CODEORG04",
         (
-            "engine.foundation.amend01.installer",
-            "engine.foundation.fund01_2.definition",
-            "CODEORG04",
+            "IsolationVerificationError",
+            "RUNTIME_FUNCTIONS",
+            "RoleBinding",
+            "require_isolated_installation",
+            "verify_isolation",
         ),
+    ),
+    (
+        "engine.foundation.amend01.policies",
+        "engine.foundation.fund03.isolation",
+        "CODEORG04",
+        ("RUNTIME_FUNCTIONS", "RoleBinding"),
+    ),
+    (
+        "engine.foundation.fund02_1.installer",
+        "engine.foundation.fund01_2.definition",
+        "CODEORG04",
+        ("SAFE_SEARCH_PATH", "SCHEMAS", "non_owner_privileges", "safe_search_path"),
+    ),
+    (
+        "engine.foundation.fund03.isolation",
+        "engine.foundation.fund01_2.definition",
+        "CODEORG04",
+        ("safe_search_path",),
+    ),
+    (
+        "engine.foundation.fund03.isolation",
+        "engine.foundation.fund01_2.installer",
+        "CODEORG04",
+        ("InstallationReport", "MIGRATION_LOCK_KEY"),
+    ),
+    (
+        "engine.foundation.fund04.evaluate",
+        "engine.foundation.fund02.cjson",
+        "CODEORG08",
+        ("(module)", "encode"),
+    ),
+    (
+        "engine.foundation.fund04.evaluate",
+        "engine.foundation.fund02.refs",
+        "CODEORG08",
+        ("NativeRef",),
+    ),
+    (
+        "engine.foundation.fund04.evaluate",
+        "engine.foundation.fund03.authorization",
+        "CODEORG08",
+        ("CurrentControl",),
+    ),
+    (
+        "engine.foundation.fund04.schemas",
+        "engine.foundation.fund02.cjson",
+        "CODEORG08",
+        ("JsonNumber",),
+    ),
+    (
+        "engine.semantics.sem00f.journey",
+        "engine.foundation.fund02.producers",
+        "CODEORG10A",
+        ("BindingError", "fixture_python_json_ascii_sha256", "verify_fixture_identity"),
+    ),
+    (
+        "engine.semantics.sem00f.journey",
+        "engine.foundation.fund02.refs",
+        "CODEORG10A",
         (
-            "engine.foundation.amend01.installer",
-            "engine.foundation.fund01_2.installer",
-            "CODEORG04",
+            "C201Ref",
+            "C202ArtifactRef",
+            "C202_PORT_NATIVE_KINDS",
+            "PortNativeRef",
+            "PortVersionRef",
+            "RefError",
         ),
-        ("engine.foundation.amend01.installer", "engine.foundation.fund03.isolation", "CODEORG04"),
-        ("engine.foundation.amend01.policies", "engine.foundation.fund03.isolation", "CODEORG04"),
+    ),
+    (
+        "engine.semantics.sem00f.registry",
+        "engine.foundation.fund02.refs",
+        "CODEORG10A",
         (
-            "engine.foundation.fund02_1.installer",
-            "engine.foundation.fund01_2.definition",
-            "CODEORG04",
+            "C201Ref",
+            "C202ArtifactRef",
+            "PortNativeRef",
+            "VersionRef",
+            "parse_port_logical_ref",
+            "parse_producer_version_ref",
         ),
-        (
-            "engine.foundation.fund03.isolation",
-            "engine.foundation.fund01_2.definition",
-            "CODEORG04",
-        ),
-        ("engine.foundation.fund03.isolation", "engine.foundation.fund01_2.installer", "CODEORG04"),
-        ("engine.foundation.fund04.evaluate", "engine.foundation.fund02.cjson", "CODEORG08"),
-        ("engine.foundation.fund04.evaluate", "engine.foundation.fund02.refs", "CODEORG08"),
-        (
-            "engine.foundation.fund04.evaluate",
-            "engine.foundation.fund03.authorization",
-            "CODEORG08",
-        ),
-        ("engine.foundation.fund04.schemas", "engine.foundation.fund02.cjson", "CODEORG08"),
-        ("engine.semantics.sem00f.journey", "engine.foundation.fund02.producers", "CODEORG10A"),
-        ("engine.semantics.sem00f.journey", "engine.foundation.fund02.refs", "CODEORG10A"),
-        ("engine.semantics.sem00f.registry", "engine.foundation.fund02.refs", "CODEORG10A"),
-        ("engine.semantics.sem00f.source", "engine.foundation.fund02.cjson", "CODEORG10A"),
-        ("engine.semantics.sem00f.source", "engine.foundation.fund02.refs", "CODEORG10A"),
-    )
+    ),
+    (
+        "engine.semantics.sem00f.source",
+        "engine.foundation.fund02.cjson",
+        "CODEORG10A",
+        ("(module)", "CodecError", "Json", "JsonNumber", "parse"),
+    ),
+    (
+        "engine.semantics.sem00f.source",
+        "engine.foundation.fund02.refs",
+        "CODEORG10A",
+        ("C202_SCHEMA_ID",),
+    ),
 )
 # Today's module whose target layer differs from its package's, classified by its package
 # until the named ticket moves it (module-map.json gives the target).
@@ -358,16 +687,21 @@ def live_sources() -> dict[str, Source]:
 @dataclass(frozen=True)
 class Import:
     """``importer`` imports ``target`` (a module), taking ``names`` from it (``()`` for a plain
-    ``import``, ``("*",)`` for a star import)."""
+    ``import``, ``("*",)`` for a star import). For a module import bound to a simple name,
+    ``attributes`` are the attributes the importer reads through that name."""
 
     importer: str
     target: str
     names: tuple[str, ...]
     line: int
+    attributes: tuple[str, ...] = ()
 
 
-# ``importlib.import_module("engine.x")`` and ``__import__("engine.x")`` count as imports.
+# ``importlib.import_module("engine.x")`` and ``__import__("engine.x")`` count as imports, also
+# under an alias (``from importlib import import_module as load``).
 DYNAMIC_IMPORTERS = frozenset({"import_module", "__import__"})
+# What a known departure pins for a module import (``import P.m`` or ``from P import m``).
+MODULE_IMPORT = "(module)"
 
 
 def resolve_relative(source: Source, level: int, module: str | None) -> str:
@@ -379,14 +713,48 @@ def resolve_relative(source: Source, level: int, module: str | None) -> str:
     return f"{base}.{module}" if module else base
 
 
+def dynamic_importers(tree: ast.Module) -> frozenset[str]:
+    """The names that call the dynamic importers in this module, aliases included."""
+    names = set(DYNAMIC_IMPORTERS)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module in ("importlib", "builtins"):
+            names.update(
+                alias.asname
+                for alias in node.names
+                if alias.name in DYNAMIC_IMPORTERS and alias.asname
+            )
+    return frozenset(names)
+
+
+def attribute_reads(tree: ast.Module) -> dict[str, set[str]]:
+    """``name -> {attr}`` for every ``name.attr`` read in this module."""
+    reads: dict[str, set[str]] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+            reads.setdefault(node.value.id, set()).add(node.attr)
+    return reads
+
+
+@functools.cache
+def parsed(text: str) -> tuple[ast.Module, frozenset[str], dict[str, set[str]]]:
+    """One parse per distinct file text (the seeded controls rescan the live tree many times)."""
+    tree = ast.parse(text)
+    return tree, dynamic_importers(tree), attribute_reads(tree)
+
+
 def imports(source: Source, modules: Mapping[str, Source]) -> Iterator[Import]:
     """Every import in ``source`` resolved to the module it loads. ``from P import n`` targets
     the submodule ``P.n`` when that is a scanned module, else ``P`` itself."""
-    for node in ast.walk(ast.parse(source.text)):
+    tree, dynamic, reads = parsed(source.text)
+
+    def through(bound: str | None) -> tuple[str, ...]:
+        return tuple(sorted(reads.get(bound, ()))) if bound else ()
+
+    for node in ast.walk(tree):
         if (
             isinstance(node, ast.Call)
             and (
-                (isinstance(node.func, ast.Name) and node.func.id in DYNAMIC_IMPORTERS)
+                (isinstance(node.func, ast.Name) and node.func.id in dynamic)
                 or (isinstance(node.func, ast.Attribute) and node.func.attr in DYNAMIC_IMPORTERS)
             )
             and node.args
@@ -396,7 +764,8 @@ def imports(source: Source, modules: Mapping[str, Source]) -> Iterator[Import]:
             yield Import(source.module, node.args[0].value, (), node.lineno)
         if isinstance(node, ast.Import):
             for alias in node.names:
-                yield Import(source.module, alias.name, (), node.lineno)
+                bound = alias.asname or (None if "." in alias.name else alias.name)
+                yield Import(source.module, alias.name, (), node.lineno, through(bound))
         elif isinstance(node, ast.ImportFrom):
             if node.level:
                 package = resolve_relative(source, node.level, node.module)
@@ -406,11 +775,20 @@ def imports(source: Source, modules: Mapping[str, Source]) -> Iterator[Import]:
             for alias in node.names:
                 submodule = f"{package}.{alias.name}"
                 if alias.name != "*" and submodule in modules:
-                    yield Import(source.module, submodule, (), node.lineno)
+                    bound = alias.asname or alias.name
+                    yield Import(source.module, submodule, (), node.lineno, through(bound))
                 else:
                     direct.append(alias.name)
             if direct:
                 yield Import(source.module, package, tuple(direct), node.lineno)
+
+
+def names_taken(found: Import) -> frozenset[str]:
+    """What an import takes from its target: its names, or for a module import the module and
+    the attributes read through it."""
+    if found.names:
+        return frozenset(found.names)
+    return frozenset({MODULE_IMPORT, *found.attributes})
 
 
 def layer_of(module: str, layers: Mapping[str, str] = LAYERS) -> str | None:
@@ -482,7 +860,7 @@ def layer_violations(tree: Tree) -> list[str]:
     for module in tree.sources:
         if layer_of(module, tree.layers) is None:
             problems.append(f"{module} has no layer in the layer table")
-    seen: set[tuple[str, str]] = set()
+    seen: dict[tuple[str, str], set[str]] = {}
     known = {(e.importer, e.target) for e in tree.known_edges}
     for found in all_imports(tree):
         if found.importer.startswith("engine") and (
@@ -500,7 +878,7 @@ def layer_violations(tree: Tree) -> list[str]:
         if target in ALLOWED[source]:
             continue
         pair = (found.importer, found.target)
-        seen.add(pair)
+        seen.setdefault(pair, set()).update(names_taken(found))
         if target == "synthetic" and source in PRODUCTION_LAYERS:
             continue  # reported by synthetic_import_violations unless known
         if pair not in known:
@@ -511,6 +889,31 @@ def layer_violations(tree: Tree) -> list[str]:
     for edge in tree.known_edges:
         if (edge.importer, edge.target) not in seen:
             problems.append(f"known edge {edge} no longer occurs: {edge.ticket} deletes it")
+    problems += pinned_name_problems("edge", tree.known_edges, seen)
+    return problems
+
+
+def pinned_name_problems(
+    kind: str, entries: tuple[KnownEdge, ...], seen: Mapping[tuple[str, str], set[str]]
+) -> list[str]:
+    """A known departure covers exactly the names it pins: a name its importer takes beyond
+    them is a new violation, a pinned name no longer taken is stale (ADR-074)."""
+    problems: list[str] = []
+    for entry in entries:
+        taken = seen.get((entry.importer, entry.target))
+        if taken is None:
+            continue  # reported as no longer occurring
+        added, gone = sorted(taken - entry.names), sorted(entry.names - taken)
+        if added:
+            problems.append(
+                f"{entry.importer} takes {added} from {entry.target} beyond the known {kind} "
+                f"(pinned {sorted(entry.names)}): a new name is a new violation"
+            )
+        if gone:
+            problems.append(
+                f"known {kind} {entry.importer} -> {entry.target} no longer takes {gone}: "
+                f"{entry.ticket} unpins them"
+            )
     return problems
 
 
@@ -523,7 +926,7 @@ def owning_package(module: str, sources: Mapping[str, Source]) -> str | None:
 def internal_import_violations(tree: Tree) -> list[str]:
     """Imports of a module inside a package that declares ``__all__`` from outside it."""
     problems: list[str] = []
-    seen: set[tuple[str, str]] = set()
+    seen: dict[tuple[str, str], set[str]] = {}
     known = {(e.importer, e.target) for e in tree.known_internal}
     for found in all_imports(tree):
         if not is_production(found.importer):
@@ -537,7 +940,7 @@ def internal_import_violations(tree: Tree) -> list[str]:
         if found.importer == package or found.importer.startswith(package + "."):
             continue
         pair = (found.importer, found.target)
-        seen.add(pair)
+        seen.setdefault(pair, set()).update(names_taken(found))
         if pair not in known:
             problems.append(
                 f"{found.importer} imports {found.target}, an internal module of {package} "
@@ -546,6 +949,7 @@ def internal_import_violations(tree: Tree) -> list[str]:
     for edge in tree.known_internal:
         if (edge.importer, edge.target) not in seen:
             problems.append(f"known internal import {edge} no longer occurs: delete it")
+    problems += pinned_name_problems("internal import", tree.known_internal, seen)
     return problems
 
 
@@ -628,6 +1032,16 @@ def synthetic_import_violations(tree: Tree) -> list[str]:
     for found in all_imports(tree):
         if not is_production(found.importer) or is_synthetic(found.importer, tree.layers):
             continue
+        if found.target in SYNTHETIC_REEXPORT_PACKAGES and not (
+            found.importer == found.target or found.importer.startswith(found.target + ".")
+        ):
+            reached = reexport_reach(found)
+            if reached:
+                problems.append(
+                    f"{found.importer} takes {reached} from {found.target} (line {found.line}): "
+                    "re-exports of the synthetic case harness are synthetic imports (ADR-074)"
+                )
+            continue
         if not is_synthetic(found.target, tree.layers) or (found.importer, found.target) in known:
             continue
         row = rows.get(found.importer)
@@ -644,6 +1058,18 @@ def synthetic_import_violations(tree: Tree) -> list[str]:
             "production never imports the synthetic-fixture realm (ADR-070 §1)"
         )
     return problems
+
+
+def reexport_reach(found: Import) -> list[str]:
+    """The synthetic re-exports an import of a re-exporting package may reach: the names it
+    takes, everything for a star import, or a module import whose attribute reads are unknown."""
+    if found.names:
+        if "*" in found.names:
+            return ["*"]
+        return sorted(set(found.names) & SYNTHETIC_REEXPORTED_NAMES)
+    if not found.attributes:
+        return [MODULE_IMPORT]
+    return sorted(set(found.attributes) & SYNTHETIC_REEXPORTED_NAMES)
 
 
 def all_violations(tree: Tree) -> list[str]:
@@ -830,6 +1256,23 @@ ALLOWED_ROW = SyntheticImportException(
     adr="ADR-070, ADR-071",
 )
 ADAPTER_SOURCE = "from engine.synthetic.corpus import GenerationInputs, prepare_generation_inputs\n"
+ISOLATION = "engine/foundation/fund03/isolation.py"
+URLS = "engine/admin/admin01a1/urls.py"
+ACCOUNTS = "engine/admin/admin01a1/accounts.py"
+WORKBENCH_SEED = "engine/admin/admin01a1/seeded.py"
+
+
+def plus(path: str, text: str) -> tuple[str, str]:
+    """The live file at ``path`` with ``text`` appended (a new import behind an existing one)."""
+    return path, live_tree().sources[module_name(path)].text + text
+
+
+def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tuple[KnownEdge, ...]:
+    """``edges`` with one more pinned name on ``importer``'s first entry."""
+    first = next(e for e in edges if e.importer == importer)
+    return tuple(
+        dataclasses.replace(e, names=e.names | {extra}) if e is first else e for e in edges
+    )
 
 
 @pytest.mark.parametrize(
@@ -859,7 +1302,10 @@ ADAPTER_SOURCE = "from engine.synthetic.corpus import GenerationInputs, prepare_
         pytest.param(
             layer_violations,
             lambda: seeded(
-                known_edges=(*KNOWN_EDGES, KnownEdge("engine.x", "engine.y", "CODEORG04"))
+                known_edges=(
+                    *KNOWN_EDGES,
+                    KnownEdge("engine.x", "engine.y", "CODEORG04", frozenset()),
+                )
             ),
             "no longer occurs",
             id="stale-known-edge",
@@ -869,6 +1315,65 @@ ADAPTER_SOURCE = "from engine.synthetic.corpus import GenerationInputs, prepare_
             lambda: seeded((ADAPTER, 'importlib.import_module("engine.foundation.fund02_1")\n')),
             "not an allowed dependency",
             id="dynamic-import-is-an-import",
+        ),
+        pytest.param(
+            layer_violations,
+            lambda: seeded(
+                (
+                    ADAPTER,
+                    "from importlib import import_module as load\n"
+                    'load("engine.foundation.fund02_1")\n',
+                )
+            ),
+            "not an allowed dependency",
+            id="aliased-dynamic-import-is-an-import",
+        ),
+        pytest.param(
+            layer_violations,
+            lambda: seeded(plus(ISOLATION, "from engine.foundation.fund02_1 import install\n")),
+            "takes ['install'] from engine.foundation.fund02_1 beyond the known edge",
+            id="new-name-behind-a-known-edge",
+        ),
+        pytest.param(
+            layer_violations,
+            lambda: seeded(
+                known_edges=with_pinned(KNOWN_EDGES, "engine.foundation.fund03.isolation", "gone")
+            ),
+            "no longer takes ['gone']",
+            id="stale-pinned-name-on-a-known-edge",
+        ),
+        pytest.param(
+            internal_import_violations,
+            lambda: seeded(plus(URLS, "from engine.foundation.fund03.identity import Delivery\n")),
+            "takes ['Delivery'] from engine.foundation.fund03.identity beyond the known internal",
+            id="new-name-behind-a-known-internal-import",
+        ),
+        pytest.param(
+            internal_import_violations,
+            lambda: seeded(plus(ACCOUNTS, "LIMIT = passwords.hash_password\n")),
+            "takes ['hash_password'] from engine.foundation.fund03.passwords beyond the known",
+            id="new-attribute-behind-a-known-module-import",
+        ),
+        pytest.param(
+            internal_import_violations,
+            lambda: seeded(
+                known_internal=(
+                    *KNOWN_INTERNAL_IMPORTS,
+                    KnownEdge("engine.x", "engine.y", "CODEORG04", frozenset()),
+                )
+            ),
+            "known internal import",
+            id="stale-known-internal-import",
+        ),
+        pytest.param(
+            internal_import_violations,
+            lambda: seeded(
+                known_internal=with_pinned(
+                    KNOWN_INTERNAL_IMPORTS, "engine.admin.admin01a1.urls", "gone"
+                )
+            ),
+            "no longer takes ['gone']",
+            id="stale-pinned-name-on-a-known-internal-import",
         ),
         pytest.param(
             internal_import_violations,
@@ -928,6 +1433,35 @@ ADAPTER_SOURCE = "from engine.synthetic.corpus import GenerationInputs, prepare_
         ),
         pytest.param(
             synthetic_import_violations,
+            lambda: seeded((WORKBENCH_SEED, "from engine.data.data00f0 import run_c202_adapter\n")),
+            "re-exports of the synthetic case harness are synthetic imports",
+            id="workbench-takes-the-case-harness-from-the-schema-package",
+        ),
+        pytest.param(
+            synthetic_import_violations,
+            lambda: seeded(plus(ACCOUNTS, "from engine.data.data00f0 import C202_ASSIGNMENTS\n")),
+            "takes ['C202_ASSIGNMENTS'] from engine.data.data00f0",
+            id="re-exported-name-beside-allowed-schema-names",
+        ),
+        pytest.param(
+            synthetic_import_violations,
+            lambda: seeded(
+                (
+                    WORKBENCH_SEED,
+                    "from engine.data import data00f0\nRUN = data00f0.run_c202_adapter\n",
+                )
+            ),
+            "takes ['run_c202_adapter'] from engine.data.data00f0",
+            id="re-exported-name-read-through-a-module-import",
+        ),
+        pytest.param(
+            synthetic_import_violations,
+            lambda: seeded((WORKBENCH_SEED, "from engine.data.data00f0 import *\n")),
+            "takes ['*'] from engine.data.data00f0",
+            id="star-import-of-the-schema-package",
+        ),
+        pytest.param(
+            synthetic_import_violations,
             lambda: seeded((ADAPTER, 'importlib.import_module("engine.synthetic.corpus")\n')),
             "production never imports the synthetic-fixture realm",
             id="dynamic-import-of-engine-synthetic",
@@ -944,7 +1478,12 @@ ADAPTER_SOURCE = "from engine.synthetic.corpus import GenerationInputs, prepare_
                 (ADAPTER, "from engine.synthetic.corpus import build_corpus\n"),
                 known_edges=(
                     *KNOWN_EDGES,
-                    KnownEdge(module_name(ADAPTER), "engine.synthetic.corpus", "CODEORG10A"),
+                    KnownEdge(
+                        module_name(ADAPTER),
+                        "engine.synthetic.corpus",
+                        "CODEORG10A",
+                        frozenset({"build_corpus"}),
+                    ),
                 ),
             ),
             "targets the synthetic realm",
@@ -1103,6 +1642,32 @@ def _removed_edge_pairs() -> set[tuple[str, str]]:
         (module_name(edge["source"]), edge["target"])
         for edge in _module_map()["removed_edges"]  # type: ignore[attr-defined]
     }
+
+
+def test_the_synthetic_reexported_names_are_what_the_pinned_reexports_take() -> None:
+    """The re-exported names barred outside the package are exactly the names its pinned
+    re-export edges take, so a new re-export cannot slip past the synthetic bar."""
+    taken = {
+        name
+        for edge in KNOWN_EDGES
+        if (edge.importer, edge.target) in SYNTHETIC_REEXPORT_EDGES
+        for name in edge.names
+    }
+    assert taken - {MODULE_IMPORT} == SYNTHETIC_REEXPORTED_NAMES
+
+
+def test_an_allowed_schema_import_beside_the_reexports_is_not_synthetic() -> None:
+    """Negative control: the workbench's validator imports from the schema package stay allowed."""
+    tree = seeded((WORKBENCH_SEED, "from engine.data.data00f0 import InstanceError\n"))
+    assert synthetic_import_violations(tree) == []
+
+
+def test_the_allowed_layers_equal_the_reviewed_module_map() -> None:
+    """``ALLOWED`` is module-map.json ``allowed`` exactly, so the live rules cannot drift from
+    the reviewed plan."""
+    recorded = _module_map()["allowed"]
+    assert isinstance(recorded, dict)
+    assert {layer: frozenset(deps) for layer, deps in recorded.items()} == dict(ALLOWED)
 
 
 def test_synthetic_reexport_edges_are_the_reviewed_removed_edges() -> None:

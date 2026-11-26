@@ -11,7 +11,7 @@ setup:  ## install the locked toolchain into .venv
 
 REVIEW := docs/engineering/review
 
-lint:  ## ruff + format check + mypy (strict: engine/, tools/, tests/support/), Prettier, review checker
+lint:  ## ruff + format check + mypy (strict: engine/, tools/, tests/support/), Prettier, review checker (incl. live tree)
 	uv run ruff check .
 	uv run ruff format --check .
 	uv run mypy
@@ -23,6 +23,7 @@ lint:  ## ruff + format check + mypy (strict: engine/, tools/, tests/support/), 
 	uv run mypy --strict $(REVIEW)
 	uv run python $(REVIEW)/check_review.py inventory
 	uv run python $(REVIEW)/check_review.py map
+	uv run python $(REVIEW)/check_review.py live
 
 format:  ## apply ruff fixes and formatting
 	uv run ruff check --fix .

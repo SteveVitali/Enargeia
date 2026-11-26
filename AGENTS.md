@@ -316,3 +316,18 @@ codec sole-owner guard and the library-entry-point test; every move ticket updat
 the same change (ADR-073). `make lint` adds Prettier `--check`, mypy on `tools/` and `tests/support/`,
 and the review checker (`inventory`, `map`, Ruff and strict mypy on `docs/engineering/review/`);
 `make test` adds `pytest docs/engineering/review/test_check_review.py`.
+
+## 2026-11-26T08:31:29Z — CODEORG02 repair round: correction and added guards (ADR-074)
+
+Correction to the note above: "Conftest files declare fixtures and hooks only" holds for the support
+CODEORG02 moved (the harness, the repository root, the codec guard, the Django settings), not yet
+for area helpers. Area conftests still export helpers that tests import, and some test modules
+import others (`test_mount`, `test_challenge_transitions`, the data00f0 `test_adapter` chain);
+the area tickets remove them (DEFERRALS D-CODEORG02-1). The PG image digest named in "Engineering
+commands" ("pinned digest in `tests/conftest.py`") is now pinned in `tests/support/postgres.py`
+(`PG_IMAGE`). Added: `make lint` runs `check_review.py live` (every Python module under `engine/`
+in the working tree is a map row, a planned file or inside a target package; `map` reads only the
+reviewed commit). Known departures in the dependency-rules test pin the exact names they take, so
+a new name behind a listed pair fails. The schema package's re-exports of the C202 case harness
+are synthetic imports outside it. A test that reaches the server through
+`request.getfixturevalue` without `pg` fails when it finishes.
