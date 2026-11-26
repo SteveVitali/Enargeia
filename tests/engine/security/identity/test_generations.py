@@ -1,14 +1,23 @@
-"""Generation transitions on the restricted identity owner, including its first write boundary."""
+"""Generation advance on the identity authority, including its first-write boundary.
+
+Every advancing transition resolves all affected rows before its first shared write and re-binds
+surviving credentials to their own post-transition generations.
+"""
+
+from __future__ import annotations
 
 from dataclasses import replace
 from datetime import timedelta
 
 import pytest
 
-from engine.security import identity
+from engine.security import SafeFailure
 from engine.security.authorization import context_problem
+from engine.security.identity import store
+from engine.security.permissions import API_KEY
 
-from .conftest import T0, make_owner
+from ..support import T0
+from .support import make_owner
 
 
 @pytest.mark.parametrize(
@@ -56,7 +65,7 @@ def test_generation_preflight_precedes_first_write(authority, owner, monkeypatch
         monkeypatch.setattr(type(obj), "__setattr__", setter)
     monkeypatch.setattr(a, "_revoke", forbidden)
     monkeypatch.setattr(a, "_consume", forbidden)
-    with pytest.raises(identity.SafeFailure) as denied:
+    with pytest.raises(SafeFailure) as denied:
         if operation == "rotate_key":
             a.rotate_api_key(actor, key.metadata["credential_id"], 0, T0)
         elif operation == "suspend_principal":
@@ -95,12 +104,12 @@ def test_plan_requires_each_credentials_own_pretransition_generation(
     current = a._principals[other.principal_id]
     t = a._tenants[other.tenant_id]
     # This row is for pure planning only. It has no indexed or usable secret.
-    record = identity._Credential(
+    record = store._Credential(
         "fixture",
         other.principal_id,
         other.tenant_id,
         other.membership_id,
-        identity.API_KEY,
+        API_KEY,
         "active",
         frozenset(),
         current.security_generation,
@@ -122,7 +131,7 @@ def test_plan_requires_each_credentials_own_pretransition_generation(
             else initial + delta
         )
         setattr(record, counter, fault)
-        with pytest.raises(identity.SafeFailure, match="proof_required"):
+        with pytest.raises(SafeFailure, match="proof_required"):
             a._prepare_advance(principal, None)
         assert getattr(record, counter) is fault and record.state == "active"
 
@@ -223,85 +232,3 @@ def test_valid_advancing_transition_commits_its_intended_effect(
     assert target.state == ("active" if retained else "revoked")
     if retained:
         assert a.authenticate_api_key(key.secret, T0).credential_id == target.credential_id
-
-
-@pytest.mark.parametrize("prepare", ["_prepare_credential", "_metadata"])
-def test_password_change_prepares_replacement_before_any_account_effect(
-    authority, owner, monkeypatch, prepare
-):
-    from .test_challenge_transitions import stores
-
-    a = authority
-    actor = a.authenticate_session(owner.reauth_session, T0)
-    key = a.issue_api_key(actor, frozenset({"data.read"}), T0)
-    change = dict(
-        expected_auth_generation=actor.auth_generation,
-        expected_principal_generation=actor.principal_generation,
-        idempotency_key="replace",
-        now=T0,
-        new_password="the new synthetic holder password",
-    )
-    before = stores(a)
-
-    def unavailable(*_):
-        raise RuntimeError("replacement preparation failed")
-
-    with monkeypatch.context() as blocked:
-        blocked.setattr(a, prepare, unavailable)
-        with pytest.raises(RuntimeError, match="replacement preparation failed"):
-            a.apply_account_action(actor, "change_password", **change)
-    unchanged = stores(a) == before
-    assert unchanged
-    record, rotated = a.apply_account_action(actor, "change_password", **change)
-    restored = a.authenticate_session(rotated.secret, T0)
-    survivor = a.authenticate_api_key(key.secret, T0)
-    assert restored.auth_generation == survivor.auth_generation == record["result_auth_generation"]
-    assert (
-        restored.principal_generation
-        == survivor.principal_generation
-        == record["result_principal_generation"]
-    )
-    for secret in (owner.session, owner.reauth_session):
-        with pytest.raises(identity.SafeFailure, match="unauthenticated"):
-            a.authenticate_session(secret, T0)
-    assert a.apply_account_action(actor, "change_password", **change) == (record, None)
-    assert (
-        sum(c.kind == identity.SESSION and c.state == "active" for c in a._credentials.values())
-        == 1
-    )
-
-
-@pytest.mark.parametrize("field", ["expected_auth_generation", "expected_principal_generation"])
-@pytest.mark.parametrize("invalid", [True, -1, 10.5, "10"])
-def test_stale_conflict_requires_well_typed_expected_generations(authority, owner, field, invalid):
-    from .test_challenge_transitions import stores
-
-    actor = authority.authenticate_session(owner.reauth_session, T0)
-    stale = {
-        "expected_auth_generation": actor.auth_generation + 10,
-        "expected_principal_generation": actor.principal_generation,
-    }
-    before = stores(authority)
-
-    def change(expected):
-        return authority.apply_account_action(
-            actor, "change_password", now=T0, idempotency_key="conflict-only", **expected
-        )
-
-    record, grant = change(stale)
-    assert record["state"] == "conflict" and grant is None
-    for name, value in stale.items():
-        assert type(record[name]) is int and record[name] == value
-    # Every submitted tenant generation still differs from this fixture's current generation.
-    candidate = {**stale, field: invalid}
-    assert candidate["expected_auth_generation"] != actor.auth_generation
-    try:
-        result, grant = change(candidate)
-    except identity.SafeFailure as error:
-        outcome = (error.status, error.code)
-    else:
-        assert result["state"] == "conflict" and grant is None
-        outcome = ("conflict", type(result[field]).__name__)
-    unchanged = stores(authority) == before
-    assert unchanged
-    assert outcome == (400, "invalid_request")

@@ -25,7 +25,8 @@ from engine.security.context import ContextShapeError
 from engine.security.service_credentials import ServicePrincipal, ServiceRegistry
 from engine.security.tokens import DigestKey
 
-from .conftest import ORIGIN, T0, AlwaysAvailable, Owner, later, make_owner
+from .identity.support import Owner, make_owner
+from .support import ORIGIN, T0, AlwaysAvailable, later
 
 OK = ReleaseRequest(
     object_tenant_id="", ordinary_entitlement=True, current_policy="allowed",

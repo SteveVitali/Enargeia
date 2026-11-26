@@ -24,7 +24,7 @@ from engine.security.browser import (
     referer_origin,
 )
 
-from .conftest import EFFECTS, ORIGIN
+from .support import EFFECTS, ORIGIN
 
 TRUSTED = TrustedOrigin("https", "app.example.test", 443)
 SAME = {"HTTP_ORIGIN": ORIGIN}

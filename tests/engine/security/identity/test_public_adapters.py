@@ -4,9 +4,10 @@ from datetime import timedelta
 
 import pytest
 
-from engine.security.identity import SafeFailure
+from engine.security import SafeFailure
+from engine.security.identity import challenges
 
-from .conftest import T0
+from ..support import T0
 
 MAILBOX = "synthetic-owner@example.invalid"
 KEY = "verification-attempt-001"
@@ -205,19 +206,17 @@ def test_stale_generation_and_missing_mailbox_evidence_are_distinct_from_expiry(
 
 
 def test_no_public_ack_or_membership_on_a_failed_commit(authority, monkeypatch):
-    from engine.security import identity
-
     m = authority.begin_signup(MAILBOX, T0, "fixture")
     with pytest.raises(SafeFailure):
         authority._acknowledge(m.code, "verify_email", KEY, T0)
-    original = identity.require_transition
+    original = challenges.require_transition
 
     def fail_commit(lifecycle, old, new):
         if lifecycle == "recovery" and new == "consumed":
             raise ValueError("synthetic precommit refusal")
         return original(lifecycle, old, new)
 
-    monkeypatch.setattr(identity, "require_transition", fail_commit)
+    monkeypatch.setattr(challenges, "require_transition", fail_commit)
     with pytest.raises(ValueError, match="precommit refusal"):
         authority.verify_mailbox_token(m.code, KEY, T0)
     ch = next(iter(authority._challenges.values()))
@@ -227,7 +226,7 @@ def test_no_public_ack_or_membership_on_a_failed_commit(authority, monkeypatch):
         and not authority._tenants
         and not authority._memberships
     )
-    monkeypatch.setattr(identity, "require_transition", original)
+    monkeypatch.setattr(challenges, "require_transition", original)
     assert authority.verify_mailbox_token(m.code, KEY, T0)["generation"] == 1
 
 

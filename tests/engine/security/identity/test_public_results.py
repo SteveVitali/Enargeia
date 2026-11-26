@@ -12,8 +12,8 @@ import pytest
 from django.template.loader import render_to_string
 from django.test import override_settings
 
-from engine.security import DigestKey, IdentityAuthority
-from engine.security.identity import SafeFailure, _public_result_supported
+from engine.security import DigestKey, IdentityAuthority, SafeFailure
+from engine.security.identity.signup import _public_result_supported
 
 # Deliberate copies of the workbench fixture values these tests used before the move
 # (tests/engine/admin/admin01a1/conftest.py and test_mount.py).

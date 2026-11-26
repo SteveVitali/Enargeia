@@ -3,7 +3,8 @@
 import pytest
 
 from engine.admin.admin01a1 import accounts
-from engine.security import context_problem, identity
+from engine.security import SafeFailure, context_problem, passwords
+from engine.security.identity import sessions, store
 
 from .conftest import T0
 from .test_mount import MAILBOX, NEW, PASSWORD, active, form, post
@@ -31,15 +32,15 @@ def forbid(*_args, **_kwargs):
 
 def guard_credential_use(monkeypatch):
     # Both the idle-clock write and context construction must follow eligibility.
-    setter = identity._Credential.__setattr__
+    setter = store._Credential.__setattr__
 
     def before_write(obj, field, value):
         if field == "last_seen_at":
             forbid()
         setter(obj, field, value)
 
-    monkeypatch.setattr(identity._Credential, "__setattr__", before_write)
-    monkeypatch.setattr(identity, "_mint", forbid)
+    monkeypatch.setattr(store._Credential, "__setattr__", before_write)
+    monkeypatch.setattr(sessions, "_mint", forbid)
 
 
 @pytest.mark.parametrize("condition", ["role", "mailbox"])
@@ -50,7 +51,7 @@ def test_signin_requires_current_eligible_owner_at_password_check_and_commit(
     a = mount.identity
     principal, _ = owner
     before = principal.password_hash
-    verify = identity.passwords.verify_password
+    verify = passwords.verify_password
     visited = []
     if not during:
         lose(owner, condition)
@@ -73,7 +74,7 @@ def test_signin_requires_current_eligible_owner_at_password_check_and_commit(
             forbid()
         setter(obj, key, value)
 
-    monkeypatch.setattr(identity.passwords, "verify_password", checked)
+    monkeypatch.setattr(passwords, "verify_password", checked)
     monkeypatch.setattr(type(principal), "__setattr__", guarded_set)
     monkeypatch.setattr(a, "_new_session", forbid)
     fields = {**form(client, "/signin"), "email": MAILBOX, "password": PASSWORD}
@@ -109,7 +110,7 @@ def test_reset_requires_eligible_owner_before_hash_and_at_commit(
         principal.security_generation,
         a.tenant_generation(membership.tenant_id),
     )
-    real_hash = identity._hash
+    real_hash = sessions._hash
     if not during:
         lose(owner, condition)
 
@@ -120,7 +121,7 @@ def test_reset_requires_eligible_owner_before_hash_and_at_commit(
         lose(owner, condition)
         return result
 
-    monkeypatch.setattr(identity, "_hash", checked)
+    monkeypatch.setattr(sessions, "_hash", checked)
     monkeypatch.setattr(a, "_consume", forbid)
     response = post(client, "/recover", fields)
     assert response.status_code in {400, 403}
@@ -185,7 +186,7 @@ def test_historical_account_effect_needs_a_current_owner(
         assert post(client, path, fields).status_code == 403
     else:
         redeem = a.verify_mailbox if purpose == "verify_email" else a.complete_password_reset
-        with pytest.raises(identity.SafeFailure):
+        with pytest.raises(SafeFailure):
             redeem(code, NEW, key, T0)
     assert before == (principal.password_hash, principal.security_generation, len(a._effects))
 
@@ -251,13 +252,13 @@ def test_signin_mailbox_must_match_the_owner_evidence(mount, client, owner, monk
     principal, _ = owner
     alias = "other@example.invalid"
     mount.identity._by_mailbox[alias] = principal.principal_id
-    verify = identity.passwords.verify_password
+    verify = passwords.verify_password
 
     def dummy_only(candidate, encoded, upgrade):
         assert encoded is None, "mailbox mismatch reached real verifier"
         return verify(candidate, None)
 
-    monkeypatch.setattr(identity.passwords, "verify_password", dummy_only)
+    monkeypatch.setattr(passwords, "verify_password", dummy_only)
     monkeypatch.setattr(mount.identity, "_new_session", forbid)
     result = post(
         client, "/signin", {**form(client, "/signin"), "email": alias, "password": PASSWORD}
@@ -271,7 +272,7 @@ def test_replacing_owner_during_password_check_retires_old_verifier(
     from dataclasses import replace
 
     principal, _ = owner
-    verify = identity.passwords.verify_password
+    verify = passwords.verify_password
 
     def replace_owner(candidate, encoded, upgrade):
         valid = verify(candidate, encoded)
@@ -281,7 +282,7 @@ def test_replacing_owner_during_password_check_retires_old_verifier(
             )
         return valid
 
-    monkeypatch.setattr(identity.passwords, "verify_password", replace_owner)
+    monkeypatch.setattr(passwords, "verify_password", replace_owner)
     monkeypatch.setattr(mount.identity, "_new_session", forbid)
     result = post(
         client, "/signin", {**form(client, "/signin"), "email": MAILBOX, "password": PASSWORD}
@@ -310,7 +311,7 @@ def test_step_up_cannot_rotate_with_a_replaced_verifier(mount, client, monkeypat
     ids = active(mount, client)
     principal = a._principals[ids["principal_id"]]
     fields = {**form(client, "/workbench/reauth"), "password": PASSWORD}
-    check = identity.passwords.verify_password
+    check = passwords.verify_password
 
     def replace_after_check(candidate, encoded):
         ok = check(candidate, encoded)
@@ -318,7 +319,7 @@ def test_step_up_cannot_rotate_with_a_replaced_verifier(mount, client, monkeypat
             a._principals[principal.principal_id] = replace(principal, password_hash=None)
         return ok
 
-    monkeypatch.setattr(identity.passwords, "verify_password", replace_after_check)
+    monkeypatch.setattr(passwords, "verify_password", replace_after_check)
     monkeypatch.setattr(a, "_revoke", forbid)
     assert post(client, "/workbench/reauth", fields).status_code == 401
 
@@ -335,7 +336,7 @@ def test_reset_prepares_before_first_effect(mount, client, owner, monkeypatch):
     def unavailable(target, tenant):
         assert target is principal and tenant is None
         visits.append(True)
-        raise identity.SafeFailure("proof_required", 403)
+        raise SafeFailure("proof_required", 403)
 
     monkeypatch.setattr(a, "_prepare_advance", unavailable)
     monkeypatch.setattr(a, "_consume", forbid)

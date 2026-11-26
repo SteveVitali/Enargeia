@@ -22,7 +22,7 @@ from engine.security.service_credentials import (
 )
 from engine.security.tokens import DigestKey
 
-from .conftest import T0
+from .support import T0
 
 
 def test_every_service_function_has_its_own_credential_and_exact_permissions() -> None:

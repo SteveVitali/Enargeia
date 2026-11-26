@@ -1016,7 +1016,7 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         pytest.param(
             internal_import_violations,
             lambda: seeded(
-                (APPLY, "from engine.security.identity import Delivery\n"),
+                (APPLY, "from engine.security.identity.challenges import Delivery\n"),
                 layers=APPLY_LAYERS,
             ),
             "an internal module of engine.security",
@@ -1024,13 +1024,13 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         ),
         pytest.param(
             internal_import_violations,
-            lambda: seeded((ADAPTER, "from engine.security.identity import Delivery\n")),
+            lambda: seeded((ADAPTER, "from engine.security.identity.challenges import Delivery\n")),
             "an internal module of engine.security",
             id="internal-module-import",
         ),
         pytest.param(
             internal_import_violations,
-            lambda: seeded((ADAPTER, "from engine.security import identity\n")),
+            lambda: seeded((ADAPTER, "from engine.security import passwords\n")),
             "an internal module of engine.security",
             id="internal-module-import-from-package",
         ),

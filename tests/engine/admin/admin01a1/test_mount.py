@@ -415,7 +415,7 @@ def test_signup_requests_are_generic_for_active_suppressed_and_new(mount, client
 
 
 def test_reset_checks_live_membership_before_commit_and_again_at_replay(mount, client, monkeypatch):
-    from engine.security import identity
+    from engine.security.identity import sessions
 
     authority = mount.identity
     signup = authority.begin_signup(MAILBOX, T0, "fixture")
@@ -441,7 +441,7 @@ def test_reset_checks_live_membership_before_commit_and_again_at_replay(mount, c
         )
 
     before = snapshot()
-    original_hash = identity._hash
+    original_hash = sessions._hash
 
     def lose_eligibility(candidate):
         result = original_hash(candidate)
@@ -457,7 +457,7 @@ def test_reset_checks_live_membership_before_commit_and_again_at_replay(mount, c
         return sole_membership(subject)
 
     with monkeypatch.context() as patch:
-        patch.setattr(identity, "_hash", lose_eligibility)
+        patch.setattr(sessions, "_hash", lose_eligibility)
         patch.setattr(authority, "_sole_membership", check_membership)
         patch.setattr(
             authority, "_consume", lambda *_: pytest.fail("ineligible reset reached consumption")

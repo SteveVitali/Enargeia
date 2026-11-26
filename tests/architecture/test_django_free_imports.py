@@ -3,9 +3,10 @@
 Django is loaded only by ``engine.security.passwords``, ``engine.security.middleware`` and the
 workbench (conventions rule 11). The suite configures Django for the whole test process
 (``tests.support.django``), so an in-process check could not fail: each check imports in a fresh
-child interpreter and reports whether ``django`` reached ``sys.modules``. A scratch copy of the
-engine with an eager middleware import in the security package root shows the check can fail.
-See ADR-070 §3.
+child interpreter and reports whether ``django`` reached ``sys.modules``. Scratch copies of the
+engine with an eager middleware import in the security package root, an eager façade import in
+the identity package root or a ``passwords`` import in the identity store show the check can
+fail. See ADR-070 §3, ADR-071 §4 and ADR-085.
 """
 
 from __future__ import annotations
@@ -16,11 +17,15 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 from tests.support.paths import REPO_ROOT
 
 # The installers and policy paths that must stay Django-free: the database package and its four
 # setup steps (isolation needs the security package's sealed ``Decision``), the use-policy
-# evaluator, the current-control witness, the codec and the security package root itself.
+# evaluator, the current-control witness, the codec, the security package root itself, the
+# identity package root and the identity store interface (a durable store implements it in
+# ``engine/database/`` without Django, ADR-071 §4).
 DJANGO_FREE_MODULES = (
     "engine.database",
     "engine.database.core_contract",
@@ -31,6 +36,8 @@ DJANGO_FREE_MODULES = (
     "engine.control",
     "engine.codec",
     "engine.security",
+    "engine.security.identity",
+    "engine.security.identity.store",
 )
 
 _CHILD = """
@@ -71,15 +78,36 @@ def test_installers_and_policy_paths_import_without_django() -> None:
     assert result["django"] == []
 
 
-def test_an_eager_middleware_import_in_the_security_root_is_reported(tmp_path: Path) -> None:
-    """Seeded control: a copy of the engine whose security package root imports the Django
-    middleware eagerly makes the same child-process check see Django."""
+@pytest.mark.parametrize(
+    ("module", "seed"),
+    [
+        pytest.param(
+            "security/__init__.py",
+            "from . import middleware  # seeded",
+            id="eager-middleware-in-the-security-root",
+        ),
+        pytest.param(
+            "security/identity/__init__.py",
+            "from .authority import IdentityAuthority  # seeded",
+            id="eager-facade-in-the-identity-root",
+        ),
+        pytest.param(
+            "security/identity/store.py",
+            "from .. import passwords  # seeded",
+            id="passwords-in-the-identity-store",
+        ),
+    ],
+)
+def test_a_seeded_django_import_is_reported(tmp_path: Path, module: str, seed: str) -> None:
+    """Seeded controls: a copy of the engine whose security root imports the Django middleware,
+    whose identity root imports the façade (and so the flows and ``passwords``) eagerly, or whose
+    identity store imports ``passwords`` makes the same child-process check see Django."""
     copy = tmp_path / "engine"
     shutil.copytree(
         REPO_ROOT / "engine", copy, ignore=shutil.ignore_patterns("__pycache__", "*.pyc")
     )
-    root = copy / "security" / "__init__.py"
-    root.write_text(root.read_text("utf-8") + "\nfrom . import middleware  # seeded\n", "utf-8")
+    target = copy / module
+    target.write_text(target.read_text("utf-8") + f"\n{seed}\n", "utf-8")
     result = import_in_child(tmp_path, DJANGO_FREE_MODULES)
     assert result["engine"] == str(copy / "__init__.py")
     assert result["django"] != []
