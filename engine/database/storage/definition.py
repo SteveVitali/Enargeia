@@ -1,7 +1,7 @@
 """What the complete storage-schema installation must look like in ``pg_catalog``.
 
-Two pinned facts, both read with the core contract's ``installed_definition`` (same queries, same
-deparse, role names never enter the snapshot):
+Two pinned facts, both read with the shared ``engine.database.definition.installed_definition``
+(same queries, same deparse, role names never enter the snapshot):
 
 * ``STORAGE_DEFINITION_SHA256``: the definition of the two new schemas (``platform_contract``,
   ``engine_p2``) after the exact overlay + D201 SQL and the declared registration row.
@@ -18,7 +18,8 @@ Deparse output is PostgreSQL-major specific (18 here, as in ADR-003). See ADR-00
 
 from __future__ import annotations
 
-from engine.database.core_contract import INTEGRATED_DEFINITION_SHA256, definition_digest
+from engine.database.core_contract import INTEGRATED_DEFINITION_SHA256
+from engine.database.definition import definition_digest
 
 from .artifacts import NEW_SCHEMAS
 
@@ -70,8 +71,6 @@ CORE_CONTRACT_CHANGES: dict[str, tuple[str | None, str]] = {
     ),
 }
 
-ALLOWED_NON_OWNER_PRIVILEGE = ("type", "PUBLIC", "USAGE")  # finding F-001; owner: isolation
-
 
 def core_contract_change_problems(j1_definition: dict[str, str]) -> list[str]:
     """Problems with the J1 part of the live definition (empty = exactly J1 + declared delta)."""
@@ -96,7 +95,6 @@ def core_contract_change_problems(j1_definition: dict[str, str]) -> list[str]:
 
 
 __all__ = [
-    "ALLOWED_NON_OWNER_PRIVILEGE",
     "CORE_CONTRACT_CHANGES",
     "D201_SEARCH_PATH",
     "NEW_SCHEMAS",

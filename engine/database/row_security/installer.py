@@ -42,9 +42,9 @@ from dataclasses import dataclass
 from typing import Any
 
 import psycopg
-from psycopg.pq import TransactionStatus
 
-from engine.database.core_contract import safe_search_path
+from engine.database import migration
+from engine.database.definition import safe_search_path
 from engine.database.isolation import (
     RUNTIME_FUNCTIONS,
     IsolationVerificationError,
@@ -52,32 +52,39 @@ from engine.database.isolation import (
     require_isolated_installation,
     verify_isolation,
 )
-from engine.database.migration import MIGRATION_LOCK_KEY, InstallationReport
+from engine.database.migration import (
+    Connection,
+    InstallationReport,
+    MigrationError,
+    SqlStep,
+    run_migration,
+    take_migration_lock,
+)
 
 from .policies import (
     AMENDED_SCHEMAS,
     ENGINE_RLS_TABLES,
-    PolicyObject,
     declared_objects,
+    policy_keys,
     removal_statements,
 )
-
-Conn = psycopg.Connection[Any]
 
 # SHA-256 over the sorted canonical JSON of the 131 AM-02 pg_policies rows as PostgreSQL 18
 # deparses them, roles normalized through the binding (ADR-014).
 ROW_SECURITY_POLICY_DIGEST = "5c9b693195a567f334b9a8ab4056182ee8c1d11a08fafdc7c97e90f1d58fa9aa"
 
 
-class RowSecurityRefusedError(RuntimeError):
+class RowSecurityRefusedError(MigrationError, RuntimeError):
     """The target, caller or connection is not acceptable; nothing was changed."""
 
 
-class RowSecurityFailedError(RuntimeError):
+class RowSecurityFailedError(MigrationError, RuntimeError):
     """A statement or the post-apply verification failed; everything was rolled back."""
 
 
-class RowSecurityVerificationError(RuntimeError):
+class RowSecurityVerificationError(MigrationError, RuntimeError):
+    """The connected database is not exactly the AM-02 amended installation."""
+
     def __init__(self, problems: tuple[str, ...]) -> None:
         self.problems = problems
         super().__init__("not the exact AM-02 amended installation: " + "; ".join(problems))
@@ -99,16 +106,16 @@ class PolicyRow:
         return [self.table, self.name, self.permissive, self.command, roles, self.using, self.check]
 
 
-def apply_row_security(conn: Conn, binding: RoleBinding) -> InstallationReport:
+def apply_row_security(conn: Connection, binding: RoleBinding) -> InstallationReport:
     """Apply, verify and COMMIT AM-02, or roll back and raise."""
-    return _run(conn, binding, commit=True)
+    return _run_amendment(conn, binding, commit=True)
 
 
-def dry_run(conn: Conn, binding: RoleBinding) -> InstallationReport:
+def dry_run(conn: Connection, binding: RoleBinding) -> InstallationReport:
     """Apply and verify in a transaction that is always rolled back (migration rehearsal)."""
-    report = _run(conn, binding, commit=False)  # already rolled back
+    report = _run_amendment(conn, binding, commit=False)  # already rolled back
     try:
-        conn.execute("SELECT pg_advisory_xact_lock(%s)", (MIGRATION_LOCK_KEY,))
+        take_migration_lock(conn)
         require_isolated_installation(conn, binding)
     except IsolationVerificationError as exc:
         raise RowSecurityFailedError(f"rollback did not restore the pre-state: {exc}") from exc
@@ -117,21 +124,23 @@ def dry_run(conn: Conn, binding: RoleBinding) -> InstallationReport:
     return report
 
 
-def verify_row_security(conn: Conn, binding: RoleBinding) -> InstallationReport:
+def verify_row_security(conn: Connection, binding: RoleBinding) -> InstallationReport:
     """Read-only proof of the exact AM-02 amended installation (run as the migration owner)."""
     with conn.transaction():
-        conn.execute("SELECT pg_advisory_xact_lock(%s)", (MIGRATION_LOCK_KEY,))
+        take_migration_lock(conn)
         with safe_search_path(conn):
             if not _owns_schemas(conn):
                 return InstallationReport("", ("verify the amendment as the migration owner",))
             live = _policies(conn)
             live_rls = _rls(conn)
             problems = _attribute_problems(conn, binding) + _public_type_problems(conn)
-            pre = _pre_state(conn, binding)
-        if isinstance(pre, str):
-            return InstallationReport("", (*problems, pre))
-        isolation, pre_policies, pre_rls, expected, expected_rls = pre
-        problems += [f"pre-amendment state: {p}" for p in isolation.problems]
+            try:
+                pre = _pre_state(conn, binding)
+            except _PreStateUnavailableError as exc:
+                return InstallationReport("", (*problems, str(exc)))
+        pre_policies, pre_rls = pre.policies, pre.rls
+        expected, expected_rls = pre.expected_policies, pre.expected_rls
+        problems += [f"pre-amendment state: {p}" for p in pre.isolation.problems]
         problems += _difference("policy", live, expected)
         problems += _difference("RLS flags of", live_rls, expected_rls)
         changed = sorted(t for t in expected_rls if expected_rls[t] != pre_rls.get(t))
@@ -149,7 +158,7 @@ def verify_row_security(conn: Conn, binding: RoleBinding) -> InstallationReport:
     return InstallationReport(digest, tuple(problems))
 
 
-def require_row_security(conn: Conn, binding: RoleBinding) -> InstallationReport:
+def require_row_security(conn: Connection, binding: RoleBinding) -> InstallationReport:
     """``verify_row_security`` that raises ``RowSecurityVerificationError``.
 
     Consumers of an amended database call this instead of ``require_isolated_installation``
@@ -171,36 +180,37 @@ def policy_digest(rows: list[PolicyRow], binding: RoleBinding) -> str:
 # --- internals ---------------------------------------------------------------------------
 
 
-def _run(conn: Conn, binding: RoleBinding, *, commit: bool) -> InstallationReport:
-    if conn.autocommit or conn.info.transaction_status != TransactionStatus.IDLE:
-        raise RowSecurityRefusedError("needs an idle, non-autocommit connection (one transaction)")
-    _, statements = declared_objects(binding)
-    try:
-        conn.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED")
-        conn.execute("SELECT pg_advisory_xact_lock(%s)", (MIGRATION_LOCK_KEY,))
-        with safe_search_path(conn):
-            _refuse_unsafe_target(conn, binding)
-            for statement in statements:
-                try:
-                    conn.execute(statement.encode())
-                except psycopg.Error as exc:
-                    raise RowSecurityFailedError(f"{statement} failed; rolled back: {exc}") from exc
-        report = verify_row_security(conn, binding)
-        if not report.complete:
-            raise RowSecurityFailedError(
-                "post-amendment verification failed; rolled back: " + "; ".join(report.problems)
-            )
-    except BaseException:
-        conn.rollback()
-        raise
-    if commit:
-        conn.commit()
-    else:
-        conn.rollback()
+def _run_amendment(conn: Connection, binding: RoleBinding, *, commit: bool) -> InstallationReport:
+    """The amendment as one migration step (``run_migration``: READ COMMITTED, the lock).
+
+    The declared statements are generated before any SQL runs.
+    """
+    return run_migration(
+        conn,
+        lambda: declared_objects(binding)[1],
+        lambda statements: _apply(conn, binding, statements),
+        commit=commit,
+        refused=RowSecurityRefusedError,
+        connection_refusal="needs an idle, non-autocommit connection (one transaction)",
+    )
+
+
+def _apply(
+    conn: Connection, binding: RoleBinding, statements: tuple[str, ...]
+) -> InstallationReport:
+    with safe_search_path(conn):
+        _refuse_unsafe_target(conn, binding)
+        steps = (SqlStep(statement, statement) for statement in statements)
+        migration.execute_statements(conn, steps, RowSecurityFailedError)
+    report = verify_row_security(conn, binding)
+    if not report.complete:
+        raise RowSecurityFailedError(
+            "post-amendment verification failed; rolled back: " + "; ".join(report.problems)
+        )
     return report
 
 
-def _refuse_unsafe_target(conn: Conn, binding: RoleBinding) -> None:
+def _refuse_unsafe_target(conn: Connection, binding: RoleBinding) -> None:
     row = conn.execute(
         "SELECT current_setting('is_superuser') = 'on', rolbypassrls FROM pg_roles"
         " WHERE rolname = current_user"
@@ -218,7 +228,7 @@ def _refuse_unsafe_target(conn: Conn, binding: RoleBinding) -> None:
         ) from exc
 
 
-def _owns_schemas(conn: Conn) -> bool:
+def _owns_schemas(conn: Connection) -> bool:
     row = conn.execute(
         "SELECT count(*) = %(n)s AND bool_and(nspowner = current_user::regrole::oid)"
         " FROM pg_namespace WHERE nspname = ANY(%(s)s)",
@@ -227,23 +237,19 @@ def _owns_schemas(conn: Conn) -> bool:
     return bool(row and row[0])
 
 
-def _amendment_objects(conn: Conn) -> list[str]:
-    keys = {(p.table, p.name) for p in _declared_keys()}
+def _amendment_objects(conn: Connection) -> list[str]:
+    keys = {(p.table, p.name) for p in policy_keys()}
     found = [f"policy {t}.{n}" for t, n in sorted(keys & set(_policies(conn)))]
     found += [f"RLS on {t}" for t, flags in sorted(_rls(conn).items())
               if t in ENGINE_RLS_TABLES and flags != "enabled=False forced=False"]  # fmt: skip
     return found
 
 
-def _declared_keys() -> tuple[PolicyObject, ...]:
-    return declared_objects(RoleBinding({f: f"any_{f}" for f in RUNTIME_FUNCTIONS}))[0]
-
-
 _POLICIES = """SELECT schemaname||'.'||tablename, policyname, permissive, cmd,
   roles::text[], qual, with_check FROM pg_policies WHERE schemaname = ANY(%s)"""
 
 
-def _policies(conn: Conn) -> dict[tuple[str, str], PolicyRow]:
+def _policies(conn: Connection) -> dict[tuple[str, str], PolicyRow]:
     rows = conn.execute(_POLICIES, (list(AMENDED_SCHEMAS),)).fetchall()
     return {
         (t, n): PolicyRow(t, n, perm, cmd, tuple(sorted(roles)), using, check)
@@ -251,7 +257,7 @@ def _policies(conn: Conn) -> dict[tuple[str, str], PolicyRow]:
     }
 
 
-def _rls(conn: Conn) -> dict[str, str]:
+def _rls(conn: Connection) -> dict[str, str]:
     rows = conn.execute(
         "SELECT n.nspname||'.'||c.relname, c.relrowsecurity, c.relforcerowsecurity"
         " FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace"
@@ -261,17 +267,27 @@ def _rls(conn: Conn) -> dict[str, str]:
     return {t: f"enabled={e} forced={f}" for t, e, f in rows}
 
 
-_PreState = tuple[
-    InstallationReport,
-    dict[tuple[str, str], PolicyRow],
-    dict[str, str],
-    dict[tuple[str, str], PolicyRow],
-    dict[str, str],
-]
+@dataclass(frozen=True, slots=True)
+class _PreState:
+    """The pre-amendment state and the declared statements' deparse on it."""
+
+    isolation: InstallationReport  # ``verify_isolation`` of the pre-amendment state
+    policies: dict[tuple[str, str], PolicyRow]
+    rls: dict[str, str]
+    expected_policies: dict[tuple[str, str], PolicyRow]  # after the declared statements
+    expected_rls: dict[str, str]
 
 
-def _pre_state(conn: Conn, binding: RoleBinding) -> _PreState | str:
-    """The pre-amendment state and the declared deparse, both read in a rolled-back savepoint."""
+class _PreStateUnavailableError(MigrationError, RuntimeError):
+    """The pre-amendment state cannot be read; the message is the verifier's problem."""
+
+
+def _pre_state(conn: Connection, binding: RoleBinding) -> _PreState:
+    """The pre-amendment state and the declared deparse, both read in a rolled-back savepoint.
+
+    Raises ``_PreStateUnavailableError`` when the caller is not the owner or the declared
+    statements do not apply.
+    """
     holder: list[_PreState] = []
     _, statements = declared_objects(binding)
     try:
@@ -283,12 +299,16 @@ def _pre_state(conn: Conn, binding: RoleBinding) -> _PreState | str:
                 pre_policies, pre_rls = _policies(conn), _rls(conn)
                 for statement in statements:
                     conn.execute(statement.encode())
-                holder.append((isolation, pre_policies, pre_rls, _policies(conn), _rls(conn)))
+                holder.append(
+                    _PreState(isolation, pre_policies, pre_rls, _policies(conn), _rls(conn))
+                )
             raise psycopg.Rollback()
-    except psycopg.errors.InsufficientPrivilege:
-        return "verify the amendment as the migration owner"
+    except psycopg.errors.InsufficientPrivilege as exc:
+        raise _PreStateUnavailableError("verify the amendment as the migration owner") from exc
     except psycopg.Error as exc:
-        return f"the declared AM-02 statements do not apply to the pre-amendment state: {exc}"
+        raise _PreStateUnavailableError(
+            f"the declared AM-02 statements do not apply to the pre-amendment state: {exc}"
+        ) from exc
     return holder[0]
 
 
@@ -303,7 +323,7 @@ def _difference(kind: str, live: dict[Any, Any], expected: dict[Any, Any]) -> li
     return problems
 
 
-def _attribute_problems(conn: Conn, binding: RoleBinding) -> list[str]:
+def _attribute_problems(conn: Connection, binding: RoleBinding) -> list[str]:
     rows = conn.execute(
         "SELECT rolname, rolsuper, rolbypassrls FROM pg_roles WHERE rolname = ANY(%s)"
         " OR oid = (SELECT nspowner FROM pg_namespace WHERE nspname = 'j1_contract')",
@@ -328,7 +348,7 @@ def _attribute_problems(conn: Conn, binding: RoleBinding) -> list[str]:
     return problems
 
 
-def _public_type_problems(conn: Conn) -> list[str]:
+def _public_type_problems(conn: Connection) -> list[str]:
     rows = conn.execute(
         "SELECT t.oid::regtype::text FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace"
         " WHERE n.nspname = ANY(%s) AND has_type_privilege('public', t.oid, 'USAGE') ORDER BY 1",

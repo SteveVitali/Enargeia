@@ -37,19 +37,23 @@ from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Any, Final
+from typing import Final
 
 import psycopg
 from psycopg import sql
 from psycopg.pq import TransactionStatus
 
-from engine.database.core_contract import safe_search_path
-from engine.database.migration import MIGRATION_LOCK_KEY, InstallationReport
+from engine.database.definition import safe_search_path
+from engine.database.migration import (
+    Connection,
+    InstallationReport,
+    MigrationError,
+    one_row,
+    run_migration,
+)
 from engine.database.storage import NEW_SCHEMAS, require_complete_installation
 from engine.database.storage import verify_installation as verify_storage
 from engine.foundation.fund03 import Decision
-
-Conn = psycopg.Connection[Any]
 
 ISOLATED_SCHEMAS: Final = ("g2_contract", "j1_contract", *NEW_SCHEMAS)
 RUNTIME_FUNCTIONS: Final = (
@@ -69,18 +73,24 @@ DECISION_TTL: Final = timedelta(seconds=5)  # a decision is used immediately, ne
 _IDENT = re.compile(r"^[a-z_][a-z0-9_]{0,62}$")
 
 
-class IsolationRefusedError(RuntimeError):
+class IsolationRefusedError(MigrationError, RuntimeError):
     """The target or role binding is not acceptable; nothing was changed."""
 
 
-class IsolationVerificationError(RuntimeError):
+class IsolationVerificationError(MigrationError, RuntimeError):
+    """The connected database is not exactly the isolated storage installation."""
+
     def __init__(self, problems: tuple[str, ...]) -> None:
         self.problems = problems
         super().__init__("not an isolated storage installation: " + "; ".join(problems))
 
 
-class TenantContextError(RuntimeError):
+class TenantContextError(MigrationError, RuntimeError):
     """A pooled connection carried stale tenant context or was not idle; it was discarded."""
+
+
+class RoleBindingError(MigrationError, ValueError):
+    """A role binding does not name exactly every runtime function with distinct safe names."""
 
 
 @dataclass(frozen=True)
@@ -91,10 +101,10 @@ class RoleBinding:
 
     def __post_init__(self) -> None:
         if set(self.names) != set(RUNTIME_FUNCTIONS):
-            raise ValueError("bind exactly every runtime function")
+            raise RoleBindingError("bind exactly every runtime function")
         values = list(self.names.values())
         if len(set(values)) != len(values) or not all(_IDENT.match(v) for v in values):
-            raise ValueError("role names must be distinct lower-case identifiers")
+            raise RoleBindingError("role names must be distinct lower-case identifiers")
 
     def role(self, function: str) -> str:
         return self.names[function]
@@ -114,47 +124,52 @@ def administrator_statements(binding: RoleBinding, database: str) -> list[sql.Co
     return out
 
 
-def apply_isolation(conn: Conn, binding: RoleBinding) -> InstallationReport:
-    """Apply and verify the isolation configuration; commit only if every check passes."""
-    if conn.autocommit or conn.info.transaction_status != TransactionStatus.IDLE:
-        raise IsolationRefusedError("needs an idle, non-autocommit connection")
-    try:
-        with conn.transaction():
-            conn.execute("SELECT pg_advisory_xact_lock(%s)", (MIGRATION_LOCK_KEY,))
-            row = conn.execute(
-                "SELECT current_setting('is_superuser') = 'on' OR rolbypassrls OR"
-                " current_user::regrole::oid <> (SELECT nspowner FROM pg_namespace"
-                " WHERE nspname = 'j1_contract') FROM pg_roles WHERE rolname = current_user"
-            ).fetchone()
-            if row is None or row[0] is not False:
-                raise IsolationRefusedError("run as the non-superuser schema owner")
-            require_complete_installation(conn)
-            problems = _role_problems(conn, binding)
-            if problems:
-                raise IsolationRefusedError("; ".join(problems))
-            with safe_search_path(conn):
-                for name in _public_usage_types(conn):
-                    conn.execute(
-                        sql.SQL("REVOKE USAGE ON TYPE {} FROM PUBLIC").format(sql.SQL(name))
-                    )
-                db = sql.Identifier(_database(conn))
-                conn.execute(sql.SQL("REVOKE ALL ON DATABASE {} FROM PUBLIC").format(db))
-                for function in sorted(DATABASE_FUNCTIONS):
-                    conn.execute(
-                        sql.SQL("GRANT CONNECT ON DATABASE {} TO {}").format(
-                            db, sql.Identifier(binding.role(function))
-                        )
-                    )
-            report = verify_isolation(conn, binding)
-            if not report.complete:
-                raise IsolationVerificationError(report.problems)
-            return report
-    finally:
-        if conn.info.transaction_status != TransactionStatus.IDLE:
-            conn.rollback()
+def apply_isolation(conn: Connection, binding: RoleBinding) -> InstallationReport:
+    """Apply and verify the isolation configuration; commit only if every check passes.
+
+    One migration step (``run_migration``) that keeps the connection's isolation level.
+    """
+    return run_migration(
+        conn,
+        lambda: None,
+        lambda _: _apply(conn, binding),
+        commit=True,
+        refused=IsolationRefusedError,
+        connection_refusal="needs an idle, non-autocommit connection",
+        read_committed=False,
+    )
 
 
-def verify_isolation(conn: Conn, binding: RoleBinding) -> InstallationReport:
+def _apply(conn: Connection, binding: RoleBinding) -> InstallationReport:
+    row = conn.execute(
+        "SELECT current_setting('is_superuser') = 'on' OR rolbypassrls OR"
+        " current_user::regrole::oid <> (SELECT nspowner FROM pg_namespace"
+        " WHERE nspname = 'j1_contract') FROM pg_roles WHERE rolname = current_user"
+    ).fetchone()
+    if row is None or row[0] is not False:
+        raise IsolationRefusedError("run as the non-superuser schema owner")
+    require_complete_installation(conn)
+    problems = _role_problems(conn, binding)
+    if problems:
+        raise IsolationRefusedError("; ".join(problems))
+    with safe_search_path(conn):
+        for name in _public_usage_types(conn):
+            conn.execute(sql.SQL("REVOKE USAGE ON TYPE {} FROM PUBLIC").format(sql.SQL(name)))
+        db = sql.Identifier(_database(conn))
+        conn.execute(sql.SQL("REVOKE ALL ON DATABASE {} FROM PUBLIC").format(db))
+        for function in sorted(DATABASE_FUNCTIONS):
+            conn.execute(
+                sql.SQL("GRANT CONNECT ON DATABASE {} TO {}").format(
+                    db, sql.Identifier(binding.role(function))
+                )
+            )
+    report = verify_isolation(conn, binding)
+    if not report.complete:
+        raise IsolationVerificationError(report.problems)
+    return report
+
+
+def verify_isolation(conn: Connection, binding: RoleBinding) -> InstallationReport:
     """Read-only (savepoint-rolled-back) proof of the isolated storage installation."""
     with conn.transaction():
         problems = _role_problems(conn, binding)
@@ -167,14 +182,14 @@ def verify_isolation(conn: Conn, binding: RoleBinding) -> InstallationReport:
     return InstallationReport(storage.definition_sha256, (*problems, *storage.problems))
 
 
-def require_isolated_installation(conn: Conn, binding: RoleBinding) -> InstallationReport:
+def require_isolated_installation(conn: Connection, binding: RoleBinding) -> InstallationReport:
     report = verify_isolation(conn, binding)
     if not report.complete:
         raise IsolationVerificationError(report.problems)
     return report
 
 
-def _storage_report(conn: Conn, revoked: list[str]) -> InstallationReport:
+def _storage_report(conn: Connection, revoked: list[str]) -> InstallationReport:
     """The storage verifier with the revoked PUBLIC type defaults restored, then rolled back."""
     holder: list[InstallationReport] = []
     try:
@@ -189,10 +204,9 @@ def _storage_report(conn: Conn, revoked: list[str]) -> InstallationReport:
     return holder[0]
 
 
-def _database(conn: Conn) -> str:
-    row = conn.execute("SELECT current_database()").fetchone()
-    assert row is not None
-    return str(row[0])
+def _database(conn: Connection) -> str:
+    (database,) = one_row(conn, "SELECT current_database()")
+    return str(database)
 
 
 _TYPES = """SELECT t.oid::regtype::text FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace
@@ -201,7 +215,7 @@ _TYPES = """SELECT t.oid::regtype::text FROM pg_type t JOIN pg_namespace n ON n.
 """
 
 
-def _public_usage_types(conn: Conn) -> list[str]:
+def _public_usage_types(conn: Connection) -> list[str]:
     rows = conn.execute(
         _TYPES + " AND EXISTS (SELECT 1 FROM aclexplode(coalesce(t.typacl,"
         " acldefault('T', t.typowner))) a WHERE a.grantee = 0) ORDER BY 1",
@@ -210,12 +224,12 @@ def _public_usage_types(conn: Conn) -> list[str]:
     return [r[0] for r in rows]
 
 
-def _revoked_types(conn: Conn) -> list[str]:
+def _revoked_types(conn: Connection) -> list[str]:
     rows = conn.execute(_TYPES + " ORDER BY 1", {"s": list(ISOLATED_SCHEMAS)}).fetchall()
     return [r[0] for r in rows]
 
 
-def _type_problems(conn: Conn) -> list[str]:
+def _type_problems(conn: Connection) -> list[str]:
     """No PUBLIC USAGE on any type, domain or row type (array types follow their element)."""
     problems = [f"PUBLIC still has USAGE on type {n}" for n in _public_usage_types(conn)]
     rows = conn.execute(
@@ -227,28 +241,27 @@ def _type_problems(conn: Conn) -> list[str]:
     return problems
 
 
-def _database_problems(conn: Conn, binding: RoleBinding) -> list[str]:
+def _database_problems(conn: Connection, binding: RoleBinding) -> list[str]:
     problems = []
-    row = conn.execute(
+    row = one_row(
+        conn,
         "SELECT has_database_privilege('public', current_database(), 'CONNECT'),"
         " has_database_privilege('public', current_database(), 'TEMP'),"
-        " has_database_privilege('public', current_database(), 'CREATE')"
-    ).fetchone()
-    assert row is not None
+        " has_database_privilege('public', current_database(), 'CREATE')",
+    )
     if any(row):
         problems.append("PUBLIC keeps CONNECT/TEMP/CREATE on the database")
     for function in RUNTIME_FUNCTIONS:
         role = binding.role(function)
-        got = conn.execute(
+        connect, temp, create, owns = one_row(
+            conn,
             "SELECT has_database_privilege(%(r)s, current_database(), 'CONNECT'),"
             " has_database_privilege(%(r)s, current_database(), 'TEMP'),"
             " has_database_privilege(%(r)s, current_database(), 'CREATE'),"
             " (SELECT datdba = (SELECT oid FROM pg_roles WHERE rolname=%(r)s) FROM pg_database"
             "   WHERE datname = current_database())",
             {"r": role},
-        ).fetchone()
-        assert got is not None
-        connect, temp, create, owns = got
+        )
         if connect != (function in DATABASE_FUNCTIONS):
             problems.append(f"{function} CONNECT is {connect}")
         if temp or create or owns:
@@ -256,7 +269,7 @@ def _database_problems(conn: Conn, binding: RoleBinding) -> list[str]:
     return problems
 
 
-def _runtime_privilege_problems(conn: Conn, binding: RoleBinding) -> list[str]:
+def _runtime_privilege_problems(conn: Connection, binding: RoleBinding) -> list[str]:
     """No runtime role holds or owns anything in the J1/storage schemas (no fixed grants yet)."""
     roles = [binding.role(f) for f in RUNTIME_FUNCTIONS]
     rows = conn.execute(
@@ -282,7 +295,7 @@ def _runtime_privilege_problems(conn: Conn, binding: RoleBinding) -> list[str]:
     return [f"runtime role {role} holds a privilege on or owns {name}" for role, name in rows]
 
 
-def _role_problems(conn: Conn, binding: RoleBinding) -> list[str]:
+def _role_problems(conn: Connection, binding: RoleBinding) -> list[str]:
     problems = []
     owner_row = conn.execute(
         "SELECT nspowner FROM pg_namespace WHERE nspname='j1_contract'"
@@ -333,7 +346,7 @@ def _role_problems(conn: Conn, binding: RoleBinding) -> list[str]:
 
 
 @contextmanager
-def tenant_transaction(conn: Conn, decision: Decision, now: datetime) -> Iterator[Conn]:
+def tenant_transaction(conn: Connection, decision: Decision, now: datetime) -> Iterator[Connection]:
     """One transaction with the server-derived tenant as transaction-local ``app.tenant_id``.
 
     The tenant comes only from an allowed ``Decision`` of the current ReleaseCheck (server
@@ -363,12 +376,12 @@ def tenant_transaction(conn: Conn, decision: Decision, now: datetime) -> Iterato
     _require_clean(conn)
 
 
-def _setting(conn: Conn) -> str:
+def _setting(conn: Connection) -> str:
     row = conn.execute("SELECT current_setting(%s, true)", (TENANT_SETTING,)).fetchone()
     return "" if row is None or row[0] is None else str(row[0])
 
 
-def _require_clean(conn: Conn) -> None:
+def _require_clean(conn: Connection) -> None:
     if conn.closed or conn.autocommit or conn.info.transaction_status != TransactionStatus.IDLE:
         conn.close()
         raise TenantContextError("connection is not an idle, non-autocommit connection")
@@ -389,6 +402,7 @@ __all__ = [
     "IsolationRefusedError",
     "IsolationVerificationError",
     "RoleBinding",
+    "RoleBindingError",
     "TenantContextError",
     "administrator_statements",
     "apply_isolation",

@@ -202,7 +202,7 @@ def declared_objects(binding: RoleBinding) -> tuple[tuple[PolicyObject, ...], tu
 
 def removal_statements() -> tuple[str, ...]:
     """What the verifier runs inside a rolled-back savepoint to recover the pre-state."""
-    out = [f"DROP POLICY IF EXISTS {p.name} ON {p.table};" for p in _policy_keys()]
+    out = [f"DROP POLICY IF EXISTS {p.name} ON {p.table};" for p in policy_keys()]
     for table in ENGINE_RLS_TABLES:
         out += [
             f"ALTER TABLE {table} NO FORCE ROW LEVEL SECURITY;",
@@ -211,7 +211,7 @@ def removal_statements() -> tuple[str, ...]:
     return tuple(out)
 
 
-def _policy_keys() -> tuple[PolicyObject, ...]:
+def policy_keys() -> tuple[PolicyObject, ...]:
     """The declared policies; table, name and command do not depend on the role names."""
     return declared_objects(RoleBinding({f: f"any_{f}" for f in RUNTIME_FUNCTIONS}))[0]
 
@@ -237,5 +237,6 @@ __all__ = [
     "PolicyObject",
     "child_expression",
     "declared_objects",
+    "policy_keys",
     "removal_statements",
 ]

@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 
-import engine.database.core_contract.base as base_artifact
+import engine.database.core_contract as core_contract
 import engine.database.core_contract.manifest as manifest_module
 from engine.database.catalog_inventory import COMPLETENESS_GUARDS, declared_objects
 from engine.database.core_contract import (
@@ -27,15 +27,22 @@ from engine.database.core_contract import (
     assemble,
     assemble_from,
     assembly_binding,
-    declared_function_bodies,
     load_base,
     verify_assembly_binding,
 )
+from engine.database.core_contract.base import ARTIFACT_RESOURCE
+from engine.database.core_contract.manifest import TAIL_RESOURCE
+from engine.database.definition import declared_function_bodies
 from engine.database.sql_script import split_statements
+from tests.support.database.seams import packaged_sql, replace_packaged_sql
 from tests.support.paths import REPO_ROOT, packet
 
 ORIGINAL = REPO_ROOT / "docs/research/J1_artifacts/P01_schema.sql"
 PACKET = packet("FUND01.2")
+
+
+def packaged_tail() -> bytes:
+    return packaged_sql(core_contract, TAIL_RESOURCE)
 
 
 def original_bytes() -> bytes:
@@ -46,7 +53,7 @@ def original_bytes() -> bytes:
 
 def test_tail_is_exactly_the_original_line_range_and_the_packet_copy() -> None:
     lines = original_bytes().splitlines(keepends=True)
-    tail = manifest_module.load_tail_bytes()
+    tail = packaged_tail()
     assert tail == b"".join(lines[TAIL.source_first_line - 1 : TAIL.source_last_line])
     assert tail == (PACKET / "P01_schema-1214-1853.sql").read_bytes()
     recipe = json.loads((PACKET / "recipe.json").read_text())
@@ -128,14 +135,14 @@ def test_missing_tail_is_refused() -> None:
 
 
 def test_changed_tail_byte_is_refused() -> None:
-    tail = bytearray(manifest_module.load_tail_bytes())
+    tail = bytearray(packaged_tail())
     tail[-10] ^= 0x01
     with pytest.raises(ManifestIntegrityError, match="tail bytes changed"):
         assemble_from(load_base(), bytes(tail))
 
 
 def test_reordered_tail_statements_are_refused() -> None:
-    lines = manifest_module.load_tail_bytes().splitlines(keepends=True)
+    lines = packaged_tail().splitlines(keepends=True)
     swapped = b"".join([lines[0], lines[2], lines[1], *lines[3:]])  # two catalog rows swapped
     assert sorted(swapped) == sorted(b"".join(lines))
     with pytest.raises(ManifestIntegrityError, match="tail bytes changed"):
@@ -143,7 +150,7 @@ def test_reordered_tail_statements_are_refused() -> None:
 
 
 def test_duplicated_tail_statement_is_refused() -> None:
-    tail = manifest_module.load_tail_bytes()
+    tail = packaged_tail()
     with pytest.raises(ManifestIntegrityError, match="tail bytes changed"):
         assemble_from(load_base(), tail + tail.splitlines(keepends=True)[-1])
 
@@ -153,15 +160,18 @@ def test_changed_base_is_refused_even_if_handed_over_unverified() -> None:
     forged_sql = base.sql.replace(b"(", b"( ", 1)
     forged = BaseArtifact(identity=base.identity, sql=forged_sql, statements=base.statements)
     with pytest.raises(ManifestIntegrityError, match="not the original"):
-        assemble_from(forged, manifest_module.load_tail_bytes())
+        assemble_from(forged, packaged_tail())
 
 
 def test_changed_or_missing_packaged_base_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
-    original = base_artifact._read_packaged_bytes()
-    monkeypatch.setattr(base_artifact, "_read_packaged_bytes", lambda: original[:-2] + b"X\n")
+    """Through the packaged-SQL reader seam: a changed and an empty base are both refused."""
+    replace_packaged_sql(
+        monkeypatch, core_contract, ARTIFACT_RESOURCE, lambda original: original[:-2] + b"X\n"
+    )
     with pytest.raises(BaseIntegrityError, match="base bytes changed"):
         assemble()
-    monkeypatch.setattr(base_artifact, "_read_packaged_bytes", lambda: b"")
+    monkeypatch.undo()
+    replace_packaged_sql(monkeypatch, core_contract, ARTIFACT_RESOURCE, lambda _: b"")
     with pytest.raises(BaseIntegrityError):
         assemble()
 

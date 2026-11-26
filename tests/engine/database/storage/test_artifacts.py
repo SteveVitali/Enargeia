@@ -12,6 +12,7 @@ from importlib import resources
 import pytest
 
 import engine.database.storage.artifacts as artifacts_module
+from engine.database.pinned_sql import statement_sequence_digest, statement_sha256
 from engine.database.storage import (
     D201_CONTRACTS_PATH,
     D201_CONTRACTS_SCHEMA_ID,
@@ -31,8 +32,6 @@ from engine.database.storage.artifacts import (
     AM_01,
     DeferredBodyCheck,
     deferred_body_check,
-    sequence_digest,
-    statement_sha256,
 )
 from tests.support.paths import REPO_ROOT, packet
 
@@ -159,7 +158,7 @@ def test_statements_cover_every_byte_in_original_order(identity: object) -> None
         gap = text[pos : statement.start_offset]
         assert all(line.strip() == "" or line.strip().startswith("--") for line in gap.split("\n"))
         pos = statement.end_offset
-    assert sequence_digest(artifact.statements) == identity.sequence_sha256
+    assert statement_sequence_digest(artifact.statements) == identity.sequence_sha256
 
 
 @pytest.mark.parametrize(

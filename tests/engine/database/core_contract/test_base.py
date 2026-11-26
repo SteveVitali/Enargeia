@@ -11,7 +11,7 @@ import hashlib
 
 import pytest
 
-import engine.database.core_contract.base as artifact_module
+import engine.database.core_contract as core_contract
 from engine.database.catalog_inventory import COMPLETENESS_GUARDS, declared_objects
 from engine.database.core_contract import (
     BASE,
@@ -21,7 +21,9 @@ from engine.database.core_contract import (
     verify_assembly_binding,
     verify_base_bytes,
 )
+from engine.database.core_contract.base import ARTIFACT_RESOURCE
 from engine.database.sql_script import split_statements
+from tests.support.database.seams import replace_packaged_sql
 from tests.support.paths import REPO_ROOT, packet
 
 PACKET_COPY = packet("FUND01.1") / "P01_schema-1-1213.sql"
@@ -122,7 +124,7 @@ def test_changed_packaged_bytes_invalidate_a_recorded_binding(
     """AC3: evidence recorded against the base stops verifying once the bytes change."""
     recorded = assembly_binding()
     changed = load_base().sql.replace(b"g2_contract.tenant", b"g2_contract.tenanT", 1)
-    monkeypatch.setattr(artifact_module, "_read_packaged_bytes", lambda: changed)
+    replace_packaged_sql(monkeypatch, core_contract, ARTIFACT_RESOURCE, lambda _: changed)
     with pytest.raises(BaseIntegrityError, match="base bytes changed"):
         verify_assembly_binding(recorded)
     with pytest.raises(BaseIntegrityError):

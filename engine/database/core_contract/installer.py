@@ -29,53 +29,57 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-import psycopg
-from psycopg.pq import TransactionStatus
-
+from engine.database import migration
 from engine.database.catalog_inventory import (
     SchemaObjects,
     catalog_interface,
     catalog_objects,
     declared_objects,
     missing_completeness_guards,
+    object_difference,
+    objects_within,
     refuse_incomplete_installation,
 )
-from engine.database.migration import MIGRATION_LOCK_KEY, InstallationReport
-from engine.database.sql_script import Statement
+from engine.database.definition import (
+    SAFE_SEARCH_PATH,
+    definition_digest,
+    function_body_problems,
+    installed_definition,
+    safe_search_path,
+    unreadable_schemas,
+)
+from engine.database.hygiene import privilege_problems, uninventoried_objects
+from engine.database.migration import (
+    MIGRATION_LOCK_KEY,
+    Connection,
+    InstallationEvidenceError,
+    InstallationReport,
+    MigrationError,
+    numbered_steps,
+    one_row,
+    run_migration,
+)
 
 from .base import verify_assembly_binding
 from .definition import (
     INTEGRATED_DEFINITION_SHA256,
-    SAFE_SEARCH_PATH,
     SCHEMAS,
     TYPED_GUARD_TGTYPE,
     contract_typed_projections,
-    declared_function_bodies,
-    definition_digest,
-    installed_definition,
-    installed_function_bodies,
     installed_typed_projections,
-    non_owner_privileges,
-    safe_search_path,
 )
 from .manifest import INTEGRATED, InstallationManifest, assemble
 
-# The only non-owner privilege the canonical SQL leaves: PostgreSQL's default PUBLIC USAGE on
-# the types it creates. It is unreachable while schema USAGE is revoked (finding F-001; the
-# privilege-isolation step, engine.database.isolation, decides; the canonical bytes are not
-# changed here).
-ALLOWED_NON_OWNER_PRIVILEGE = ("type", "PUBLIC", "USAGE")
 
-
-class InstallationRefusedError(RuntimeError):
+class InstallationRefusedError(MigrationError, RuntimeError):
     """The target is incompatible or not empty; nothing was executed."""
 
 
-class InstallationFailedError(RuntimeError):
+class InstallationFailedError(MigrationError, RuntimeError):
     """A statement or a post-install check failed; the whole installation was rolled back."""
 
 
-class InstallationVerificationError(RuntimeError):
+class InstallationVerificationError(MigrationError, RuntimeError):
     """The connected database is not exactly the complete integrated installation."""
 
     def __init__(self, problems: tuple[str, ...]) -> None:
@@ -105,14 +109,14 @@ class InstallationEvidence:
         return json.dumps(asdict(self), sort_keys=True, indent=2)
 
 
-def install(conn: psycopg.Connection[Any]) -> InstallationEvidence:
+def install(conn: Connection) -> InstallationEvidence:
     """Install, verify and COMMIT the complete integrated J1 schema, or roll back and raise."""
-    return _run(conn, commit=True)
+    return _run_installation(conn, commit=True)
 
 
-def dry_run(conn: psycopg.Connection[Any]) -> InstallationEvidence:
+def dry_run(conn: Connection) -> InstallationEvidence:
     """Install and verify in a transaction that is always rolled back (migration rehearsal)."""
-    evidence = _run(conn, commit=False)  # already rolled back
+    evidence = _run_installation(conn, commit=False)  # already rolled back
     try:
         leftover = catalog_objects(conn)
     finally:
@@ -122,7 +126,7 @@ def dry_run(conn: psycopg.Connection[Any]) -> InstallationEvidence:
     return evidence
 
 
-def verify_installation(conn: psycopg.Connection[Any]) -> InstallationReport:
+def verify_installation(conn: Connection) -> InstallationReport:
     """Read-only check that the database holds exactly the complete integrated installation.
 
     Runs in a savepoint inside the caller's open transaction, or in its own short read-only
@@ -132,7 +136,7 @@ def verify_installation(conn: psycopg.Connection[Any]) -> InstallationReport:
     """
     manifest = assemble()
     with conn.transaction():
-        unreadable = _unreadable_schemas(conn)
+        unreadable = unreadable_schemas(conn, SCHEMAS)
         if unreadable:
             return InstallationReport(
                 "", (f"role cannot read schemas {unreadable}; verify as the migration owner",)
@@ -140,7 +144,7 @@ def verify_installation(conn: psycopg.Connection[Any]) -> InstallationReport:
         return _verify(conn, manifest)
 
 
-def require_complete_installation(conn: psycopg.Connection[Any]) -> InstallationReport:
+def require_complete_installation(conn: Connection) -> InstallationReport:
     """``verify_installation`` that raises ``InstallationVerificationError`` on any problem.
 
     Consumers call this before relying on the integrated schema. It proves structure only:
@@ -159,67 +163,67 @@ def verify_installation_evidence(evidence: Mapping[str, Any]) -> None:
     """Accept only evidence of a committed complete installation of the current exact bytes.
 
     Raises ``BaseIntegrityError`` when the base changed, ``ManifestIntegrityError``
-    when the tail changed, ``ValueError`` when the record is malformed, a rolled-back rehearsal,
-    incomplete or names other bytes.
+    when the tail changed, ``InstallationEvidenceError`` (a ``ValueError``) when the record is
+    malformed, a rolled-back rehearsal, incomplete or names other bytes.
     """
     manifest = assemble()
     try:
         recorded, binding = evidence["manifest"], evidence["manifest"]["base_binding"]
         committed, missing = evidence["committed"], evidence["later_guards_missing_after_tail"]
     except (KeyError, TypeError) as exc:
-        raise ValueError(f"malformed installation evidence: missing {exc}") from exc
+        raise InstallationEvidenceError(f"malformed installation evidence: missing {exc}") from exc
     if committed is not True:
-        raise ValueError("evidence is from a rolled-back rehearsal, not a committed installation")
+        raise InstallationEvidenceError(
+            "evidence is from a rolled-back rehearsal, not a committed installation"
+        )
     if list(missing):
-        raise ValueError(f"evidence records missing later guards after the tail: {missing}")
+        raise InstallationEvidenceError(
+            f"evidence records missing later guards after the tail: {missing}"
+        )
     verify_assembly_binding(binding)
     if recorded != manifest.record():
-        raise ValueError("evidence manifest does not match the current integrated SQL")
+        raise InstallationEvidenceError(
+            "evidence manifest does not match the current integrated SQL"
+        )
     if evidence["definition_sha256"] != INTEGRATED_DEFINITION_SHA256:
-        raise ValueError("evidence definition digest is not the pinned integrated definition")
+        raise InstallationEvidenceError(
+            "evidence definition digest is not the pinned integrated definition"
+        )
 
 
 # --- internals ---------------------------------------------------------------------------
 
-Conn = psycopg.Connection[Any]
-
 _EMPTY = SchemaObjects()  # no object in any user schema
 
 
-def _run(conn: psycopg.Connection[Any], *, commit: bool) -> InstallationEvidence:
-    if conn.autocommit:
-        raise InstallationRefusedError("refusing autocommit: the installation is one transaction")
-    if conn.info.transaction_status != TransactionStatus.IDLE:
-        raise InstallationRefusedError(
-            "connection must be idle so the installation is its own transaction "
-            f"(status {conn.info.transaction_status.name})"
-        )
-    manifest = assemble()  # missing/changed base or tail raises here, before any SQL runs
-    try:
-        evidence = _install_in_transaction(conn, manifest, commit=commit)
-    except BaseException:
-        conn.rollback()
-        raise
-    if commit:
-        conn.commit()
-    else:
-        conn.rollback()
-    return evidence
+def _run_installation(conn: Connection, *, commit: bool) -> InstallationEvidence:
+    """The installation as one migration step (``run_migration``: READ COMMITTED, the lock).
+
+    The manifest is assembled before any SQL runs, so a missing or changed base or tail raises
+    first.
+    """
+    return run_migration(
+        conn,
+        assemble,
+        lambda manifest: _install_in_transaction(conn, manifest, commit=commit),
+        commit=commit,
+        refused=InstallationRefusedError,
+    )
 
 
 def _install_in_transaction(
-    conn: psycopg.Connection[Any], manifest: InstallationManifest, *, commit: bool
+    conn: Connection, manifest: InstallationManifest, *, commit: bool
 ) -> InstallationEvidence:
-    # READ COMMITTED: each statement takes a fresh snapshot, so the emptiness check after the
-    # lock wait sees a concurrent installer's commit (a REPEATABLE READ snapshot would not).
-    conn.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED")
-    conn.execute("SELECT pg_advisory_xact_lock(%s)", (MIGRATION_LOCK_KEY,))
     conn.execute("SELECT set_config('search_path', %s, true)", (SAFE_SEARCH_PATH,))
     facts = _preflight(conn)
-    _execute(conn, manifest.base_statements)
+    migration.execute_statements(
+        conn, numbered_steps(manifest.base_statements), InstallationFailedError
+    )
     missing_after_base = missing_completeness_guards(conn)
     interface_after_base = catalog_interface(conn)
-    _execute(conn, manifest.tail_statements)
+    migration.execute_statements(
+        conn, numbered_steps(manifest.tail_statements), InstallationFailedError
+    )
     interface_after_tail = catalog_interface(conn)
     report = _verify(conn, manifest)
     if not report.complete:
@@ -289,17 +293,17 @@ def preflight_problems(facts: PreflightFacts) -> list[str]:
     return problems
 
 
-def _preflight(conn: psycopg.Connection[Any]) -> PreflightFacts:
-    row = conn.execute(
+def _preflight(conn: Connection) -> PreflightFacts:
+    row = one_row(
+        conn,
         "SELECT current_database(), current_user, current_setting('server_version'),"
         " current_setting('server_version_num')::int, now()::text,"
         " pg_encoding_to_char(d.encoding), r.rolsuper, r.rolbypassrls,"
         " has_database_privilege(current_database(), 'CREATE'),"
         " (SELECT count(*) FROM pg_default_acl)"
         " FROM pg_database d, pg_roles r"
-        " WHERE d.datname = current_database() AND r.rolname = current_user"
-    ).fetchone()
-    assert row is not None
+        " WHERE d.datname = current_database() AND r.rolname = current_user",
+    )
     database, role, version, version_num, started, encoding, superuser, bypass, create, acls = row
     facts = PreflightFacts(
         database=database,
@@ -313,7 +317,7 @@ def _preflight(conn: psycopg.Connection[Any]) -> PreflightFacts:
         can_create=create,
         default_acl_entries=acls,
         existing_objects=catalog_objects(conn),
-        other_objects=tuple(r[0] for r in conn.execute(_OTHER_OBJECTS).fetchall()),
+        other_objects=uninventoried_objects(conn),
     )
     problems = preflight_problems(facts)
     if problems:
@@ -321,48 +325,7 @@ def _preflight(conn: psycopg.Connection[Any]) -> PreflightFacts:
     return facts
 
 
-# Objects catalog_objects does not inventory, so a marker cannot hide in them.
-# (Row types of tables/views and array types come with their relation and are not listed.)
-_OTHER_OBJECTS = """
-SELECT 'relation:'||n.nspname||'.'||c.relname FROM pg_class c
-  JOIN pg_namespace n ON n.oid=c.relnamespace
-  WHERE c.relkind IN ('S','c','f')
-    AND n.nspname NOT LIKE 'pg\\_%' AND n.nspname<>'information_schema'
-UNION ALL SELECT 'type:'||n.nspname||'.'||t.typname FROM pg_type t
-  JOIN pg_namespace n ON n.oid=t.typnamespace
-  WHERE t.typtype IN ('b','e','r','m') AND t.typelem=0
-    AND n.nspname NOT LIKE 'pg\\_%' AND n.nspname<>'information_schema'
-UNION ALL SELECT 'extension:'||extname FROM pg_extension WHERE extname<>'plpgsql'
-UNION ALL SELECT 'event_trigger:'||evtname FROM pg_event_trigger
-"""
-
-
-def _unreadable_schemas(conn: Conn) -> list[str]:
-    return [
-        schema
-        for schema in SCHEMAS
-        if conn.execute(
-            "SELECT n.oid IS NOT NULL AND NOT has_schema_privilege(n.oid, 'USAGE')"
-            " FROM (SELECT 1) one LEFT JOIN pg_namespace n ON n.nspname = %s",
-            (schema,),
-        ).fetchone()
-        == (True,)
-    ]
-
-
-def _execute(conn: psycopg.Connection[Any], statements: tuple[Statement, ...]) -> None:
-    with conn.cursor() as cur:
-        for statement in statements:
-            try:
-                cur.execute(statement.text.encode("utf-8"))
-            except psycopg.Error as exc:
-                raise InstallationFailedError(
-                    f"statement {statement.ordinal} (line {statement.start_line}) failed; "
-                    f"rolled back: {exc}"
-                ) from exc
-
-
-def _verify(conn: psycopg.Connection[Any], manifest: InstallationManifest) -> InstallationReport:
+def _verify(conn: Connection, manifest: InstallationManifest) -> InstallationReport:
     problems: list[str] = []
     major = conn.info.server_version // 10000
     if major != INTEGRATED.postgres_major:
@@ -370,59 +333,36 @@ def _verify(conn: psycopg.Connection[Any], manifest: InstallationManifest) -> In
     with safe_search_path(conn):
         # Objects in other schemas are not inventoried here; an additive schema that alters J1
         # (the storage installer's D201) is verified by its own installer (ADR-005).
-        objects = _within_j1_schemas(catalog_objects(conn))
+        objects = objects_within(catalog_objects(conn), SCHEMAS)
         declared = declared_objects(manifest.statements)
         if objects != declared:
-            problems.append(_object_difference(declared, objects))
+            problems.append(object_difference(declared, objects, subject="catalog objects"))
         missing = missing_completeness_guards(conn)
         if missing:
             names = ", ".join(f"{g.kind}:{g.name}" for g in missing)
             problems.append(f"later guards missing: {names}")
         if not set(SCHEMAS) <= objects.schemas:
             return InstallationReport("", (*problems, "J1 schemas are not installed"))
-        problems += _function_body_problems(conn, manifest)
+        problems += function_body_problems(
+            conn, manifest.statements, SCHEMAS, report_undeclared=False
+        )
         problems += _typed_guard_problems(conn, objects)
         problems += _catalog_row_problems(conn, manifest, objects)
-        definition = installed_definition(conn)
-        problems += _privilege_problems(conn, definition)
+        definition = installed_definition(conn, SCHEMAS)
+        problems += privilege_problems(
+            conn,
+            definition,
+            SCHEMAS,
+            owners_problem="installed objects have {count} owners, expected one migration role",
+            check_owner_role=False,
+        )
     digest = definition_digest(definition)
     if digest != INTEGRATED_DEFINITION_SHA256:
         problems.append(f"definition digest {digest} is not the pinned integrated definition")
     return InstallationReport(digest, tuple(problems))
 
 
-def _within_j1_schemas(objects: SchemaObjects) -> SchemaObjects:
-    def keep(name: str) -> bool:
-        return name.split(".", 1)[0] in SCHEMAS
-
-    return SchemaObjects(
-        **{
-            kind: frozenset(n for n in getattr(objects, kind) if keep(n))
-            for kind in SchemaObjects.__dataclass_fields__
-        }
-    )
-
-
-def _object_difference(declared: SchemaObjects, found: SchemaObjects) -> str:
-    parts = []
-    for kind in declared.__dataclass_fields__:
-        want, have = getattr(declared, kind), getattr(found, kind)
-        if want != have:
-            parts.append(f"{kind} missing={sorted(want - have)} extra={sorted(have - want)}")
-    return "catalog objects differ from the declared SQL: " + "; ".join(parts)
-
-
-def _function_body_problems(conn: Conn, manifest: InstallationManifest) -> list[str]:
-    declared = declared_function_bodies(manifest.statements)
-    installed = installed_function_bodies(conn)
-    return [
-        f"function {name} is not its final declared definition"
-        for name, body in sorted(declared.items())
-        if installed.get(name) != body
-    ]
-
-
-def _typed_guard_problems(conn: Conn, objects: SchemaObjects) -> list[str]:
+def _typed_guard_problems(conn: Connection, objects: SchemaObjects) -> list[str]:
     expected = contract_typed_projections()
     installed = installed_typed_projections(conn)
     problems = [f"typed guard missing: {p}" for p in sorted(expected - installed.keys())]
@@ -443,7 +383,7 @@ def _typed_guard_problems(conn: Conn, objects: SchemaObjects) -> list[str]:
 
 
 def _catalog_row_problems(
-    conn: Conn, manifest: InstallationManifest, objects: SchemaObjects
+    conn: Connection, manifest: InstallationManifest, objects: SchemaObjects
 ) -> list[str]:
     problems = []
     for schema in SCHEMAS:
@@ -463,30 +403,6 @@ def _catalog_row_problems(
                 f"{schema}.schema_catalog rows differ: missing={sorted(declared - stored)} "
                 f"extra={sorted(stored - declared)}"
             )
-    return problems
-
-
-def _privilege_problems(conn: psycopg.Connection[Any], definition: dict[str, str]) -> list[str]:
-    problems = [
-        f"runtime privilege {privilege} on {kind} {name} granted to {grantee}"
-        for kind, name, grantee, privilege in non_owner_privileges(definition)
-        if (kind, grantee, privilege) != ALLOWED_NON_OWNER_PRIVILEGE
-    ]
-    owners = conn.execute(
-        "SELECT DISTINCT r FROM (SELECT nspowner AS r FROM pg_namespace WHERE nspname = ANY(%(s)s)"
-        " UNION SELECT relowner FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace"
-        "  WHERE n.nspname = ANY(%(s)s)"
-        " UNION SELECT proowner FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace"
-        "  WHERE n.nspname = ANY(%(s)s)"
-        " UNION SELECT typowner FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace"
-        "  WHERE n.nspname = ANY(%(s)s)) o",
-        {"s": list(SCHEMAS)},
-    ).fetchall()
-    if len(owners) != 1:
-        problems.append(f"installed objects have {len(owners)} owners, expected one migration role")
-    (default_acls,) = conn.execute("SELECT count(*) FROM pg_default_acl").fetchone() or (0,)
-    if default_acls:
-        problems.append(f"{default_acls} default privilege entries exist")
     return problems
 
 

@@ -12,13 +12,12 @@ fails closed until the core-contract installer has run the tail.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import Literal
 
-import psycopg
-
-from .sql_script import Statement
+from .migration import CatalogReadError, Connection, MigrationError
+from .sql_script import Statement, strip_leading_comments
 
 # Every user schema, so an object created outside the two base schemas is seen too.
 _USER = "n.nspname NOT LIKE 'pg\\_%' AND n.nspname <> 'information_schema'"
@@ -58,7 +57,7 @@ def declared_objects(statements: Iterable[Statement]) -> SchemaObjects:
     """Objects the given statements create (or enable RLS on), by statement head."""
     found: dict[str, set[str]] = {kind: set() for kind in _PATTERNS}
     for statement in statements:
-        head = _lstrip_comments(statement.text)
+        head = strip_leading_comments(statement.text)
         for kind, pattern in _PATTERNS.items():
             match = pattern.match(head)
             if match is None:
@@ -100,7 +99,7 @@ _CATALOG_QUERIES: dict[str, str] = {
 }
 
 
-def catalog_objects(conn: psycopg.Connection[Any]) -> SchemaObjects:
+def catalog_objects(conn: Connection) -> SchemaObjects:
     """The same inventory, read from ``pg_catalog`` across every user schema."""
     found: dict[str, frozenset[str]] = {}
     with conn.cursor() as cur:
@@ -108,6 +107,26 @@ def catalog_objects(conn: psycopg.Connection[Any]) -> SchemaObjects:
             cur.execute(query.encode())
             found[kind] = frozenset(row[0] for row in cur.fetchall())
     return SchemaObjects(**found)
+
+
+def objects_within(objects: SchemaObjects, schemas: Sequence[str]) -> SchemaObjects:
+    """Only the objects whose database schema is one of ``schemas``."""
+    return SchemaObjects(
+        **{
+            kind: frozenset(n for n in getattr(objects, kind) if n.split(".", 1)[0] in schemas)
+            for kind in SchemaObjects.__dataclass_fields__
+        }
+    )
+
+
+def object_difference(declared: SchemaObjects, found: SchemaObjects, *, subject: str) -> str:
+    """One problem naming, per kind, the declared objects missing and the extra ones found."""
+    parts = []
+    for kind in declared.__dataclass_fields__:
+        want, have = getattr(declared, kind), getattr(found, kind)
+        if want != have:
+            parts.append(f"{kind} missing={sorted(want - have)} extra={sorted(have - want)}")
+    return f"{subject} differ from the declared SQL: " + "; ".join(parts)
 
 
 _INTERFACE_QUERY = f"""
@@ -131,7 +150,7 @@ FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace WHERE t.typtype='d' A
 """
 
 
-def catalog_interface(conn: psycopg.Connection[Any]) -> dict[str, str]:
+def catalog_interface(conn: Connection) -> dict[str, str]:
     """Column types/defaults, every constraint definition and domain base types, by key.
 
     Keys are ``column:schema.table.column``, ``constraint:schema.table_or_domain.name`` and
@@ -141,7 +160,8 @@ def catalog_interface(conn: psycopg.Connection[Any]) -> dict[str, str]:
     rows = conn.execute(_INTERFACE_QUERY.encode()).fetchall()
     interface = {key: definition for key, definition in sorted(rows)}
     if len(interface) != len(rows):
-        raise RuntimeError("ambiguous catalog interface keys")  # e.g. a domain named like a table
+        # e.g. a domain named like a table
+        raise CatalogReadError("ambiguous catalog interface keys")
     return interface
 
 
@@ -173,7 +193,7 @@ COMPLETENESS_GUARDS: tuple[CompletenessGuard, ...] = (
 )
 
 
-class IncompleteInstallationError(RuntimeError):
+class IncompleteInstallationError(MigrationError, RuntimeError):
     """The database holds the denied base without the integrated tail."""
 
     def __init__(self, missing: tuple[CompletenessGuard, ...]) -> None:
@@ -185,15 +205,13 @@ class IncompleteInstallationError(RuntimeError):
         )
 
 
-def missing_completeness_guards(
-    conn: psycopg.Connection[Any],
-) -> tuple[CompletenessGuard, ...]:
+def missing_completeness_guards(conn: Connection) -> tuple[CompletenessGuard, ...]:
     """The ``COMPLETENESS_GUARDS`` absent from the connected database, in declared order."""
     present = catalog_objects(conn)
     return tuple(g for g in COMPLETENESS_GUARDS if g.name not in getattr(present, g.kind))
 
 
-def refuse_incomplete_installation(conn: psycopg.Connection[Any]) -> None:
+def refuse_incomplete_installation(conn: Connection) -> None:
     """Fail closed (``IncompleteInstallationError``) while any tail guard is missing.
 
     Passing this check is necessary, not sufficient: it is never installation-complete
@@ -202,22 +220,6 @@ def refuse_incomplete_installation(conn: psycopg.Connection[Any]) -> None:
     missing = missing_completeness_guards(conn)
     if missing:
         raise IncompleteInstallationError(missing)
-
-
-def _lstrip_comments(text: str) -> str:
-    """Drop leading whitespace and ``--`` / ``/* */`` comments from a statement head."""
-    i = 0
-    while True:
-        while i < len(text) and text[i].isspace():
-            i += 1
-        if text.startswith("--", i):
-            newline = text.find("\n", i)
-            i = len(text) if newline < 0 else newline + 1
-        elif text.startswith("/*", i):
-            close = text.find("*/", i + 2)
-            i = len(text) if close < 0 else close + 2
-        else:
-            return text[i:]
 
 
 __all__ = [
@@ -229,5 +231,7 @@ __all__ = [
     "catalog_objects",
     "declared_objects",
     "missing_completeness_guards",
+    "object_difference",
+    "objects_within",
     "refuse_incomplete_installation",
 ]

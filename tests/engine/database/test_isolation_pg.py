@@ -31,6 +31,7 @@ from engine.database.isolation import (
     tenant_transaction,
     verify_isolation,
 )
+from engine.database.migration import MIGRATION_LOCK_KEY
 from engine.database.storage import verify_installation as verify_storage
 from engine.foundation.fund03 import IdentityAuthority, ReleaseRequest
 from engine.foundation.fund03.opaque import DigestKey
@@ -173,6 +174,26 @@ def test_connected_gateway_cannot_escalate_or_touch_storage(
         gw.rollback()
         path = gw.execute("SHOW search_path").fetchone()
         assert path[0] == "pg_catalog, pg_temp"
+
+
+def test_apply_waits_for_the_migration_lock(pg_cluster: Any, storage_factory: Any) -> None:
+    """Isolation runs through the one migration runner: while another session holds the
+    migration lock it waits (here: until its lock_timeout) and revokes nothing (ADR-080)."""
+    db = storage_factory("isolock")
+    binding = _binding("lck")
+    _create_roles(pg_cluster, binding, db.name)
+    with (
+        pg_cluster.connect(db.name) as holder,
+        pg_cluster.connect(db.name, role=db.migrator) as conn,
+    ):
+        holder.execute("SELECT pg_advisory_xact_lock(%s)", (MIGRATION_LOCK_KEY,))
+        conn.execute("SET lock_timeout = '300ms'")
+        conn.commit()
+        with pytest.raises(psycopg.errors.LockNotAvailable):
+            apply_isolation(conn, binding)
+        holder.rollback()
+        assert verify_storage(conn).complete  # the PUBLIC defaults are still in place
+        conn.rollback()
 
 
 def test_apply_refuses_unsafe_roles_and_non_exact_targets(

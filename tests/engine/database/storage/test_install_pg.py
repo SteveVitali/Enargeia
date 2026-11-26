@@ -17,16 +17,26 @@ import psycopg
 import pytest
 from psycopg import sql
 
+import engine.database.storage as storage
 import engine.database.storage.artifacts as artifacts_module
 import engine.database.storage.installer as installer_module
-from engine.database.catalog_inventory import SchemaObjects, catalog_objects, declared_objects
-from engine.database.core_contract import INTEGRATED_DEFINITION_SHA256, installed_definition
+from engine.database import migration
+from engine.database.catalog_inventory import (
+    SchemaObjects,
+    catalog_objects,
+    declared_objects,
+    objects_within,
+)
+from engine.database.core_contract import INTEGRATED_DEFINITION_SHA256
+from engine.database.core_contract import SCHEMAS as J1_SCHEMAS
 from engine.database.core_contract import install as install_j1
 from engine.database.core_contract import verify_installation as verify_j1
+from engine.database.definition import installed_definition
 from engine.database.migration import MIGRATION_LOCK_KEY
 from engine.database.storage import (
     CORE_CONTRACT_CHANGES,
     D201_HANDLE_REGISTRATION,
+    ENGINE_STORAGE,
     NEW_SCHEMAS,
     PLATFORM_OVERLAY,
     STORAGE_DEFINITION_SHA256,
@@ -42,6 +52,7 @@ from engine.database.storage import (
     verify_installation,
     verify_installation_evidence,
 )
+from tests.support.database.seams import replace_packaged_sql
 
 pytestmark = pytest.mark.pg
 
@@ -50,7 +61,7 @@ EMPTY = SchemaObjects()
 
 
 def storage_objects(conn: Conn) -> SchemaObjects:
-    objects = installer_module._within(catalog_objects(conn), NEW_SCHEMAS)
+    objects = objects_within(catalog_objects(conn), NEW_SCHEMAS)
     conn.rollback()
     return objects
 
@@ -83,7 +94,7 @@ def test_the_installation_realizes_exactly_the_declared_sql(owner_conn: Conn) ->
 
 
 def test_j1_is_unchanged_except_the_exact_declared_d201_delta(owner_conn: Conn) -> None:
-    definition = installed_definition(owner_conn)
+    definition = installed_definition(owner_conn, J1_SCHEMAS)
     assert {k: definition.get(k) for k in CORE_CONTRACT_CHANGES} == {
         k: v[1] for k, v in CORE_CONTRACT_CHANGES.items()
     }
@@ -198,7 +209,8 @@ def test_malformed_evidence_is_rejected(storage_db: Any) -> None:
 def test_evidence_is_invalidated_by_changed_artifact_bytes(
     storage_db: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(artifacts_module, "_read", lambda identity: b"-- changed\n")
+    for identity in (PLATFORM_OVERLAY, ENGINE_STORAGE):
+        replace_packaged_sql(monkeypatch, storage, identity.resource, lambda _: b"-- changed\n")
     with pytest.raises(StorageArtifactIntegrityError):
         verify_installation_evidence(json.loads(storage_db.evidence.to_json()))
 
@@ -445,15 +457,17 @@ def test_a_failed_registration_rolls_back_the_whole_installation(
 def test_a_runtime_grant_appearing_during_installation_fails_verification_and_rolls_back(
     target: Any, target_conn: Conn, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    real_execute = installer_module._execute
+    """The grant is injected through the statement-executor seam, after the D201 statements."""
+    real_execute = migration.execute_statements
 
-    def execute_then_grant(conn: Conn, artifact: Any) -> None:
-        real_execute(conn, artifact)
-        if artifact.identity.name == "d201_schema":
+    def execute_then_grant(conn: Conn, steps: Any, failed: Any) -> None:
+        steps = list(steps)
+        real_execute(conn, steps, failed)
+        if steps and steps[-1].label.startswith("d201_schema "):
             grant = f'GRANT SELECT ON engine_p2.assertion_version TO "{target.probe}"'
             conn.execute(grant.encode())
 
-    monkeypatch.setattr(installer_module, "_execute", execute_then_grant)
+    monkeypatch.setattr(migration, "execute_statements", execute_then_grant)
     with pytest.raises(
         StorageInstallationFailedError,
         match=f"SELECT on relation engine_p2.assertion_version granted to {target.probe}",
@@ -511,13 +525,12 @@ def test_concurrent_installers_serialize_and_exactly_one_wins(
 def test_changed_artifact_bytes_are_refused_before_any_sql(
     target_conn: Conn, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    real = artifacts_module._read
-
-    def changed(identity: Any) -> bytes:
-        data = real(identity)
-        return data.replace(b"CHECK(", b"CHECK (", 1) if identity.name == "d201_schema" else data
-
-    monkeypatch.setattr(artifacts_module, "_read", changed)
+    replace_packaged_sql(
+        monkeypatch,
+        storage,
+        ENGINE_STORAGE.resource,
+        lambda data: data.replace(b"CHECK(", b"CHECK (", 1),
+    )
     with pytest.raises(StorageArtifactIntegrityError, match="d201_schema bytes changed"):
         install(target_conn)
     assert target_conn.info.transaction_status == psycopg.pq.TransactionStatus.IDLE

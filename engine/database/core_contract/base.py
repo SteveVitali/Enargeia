@@ -14,18 +14,20 @@ raise, and any binding recorded from other bytes stops verifying.
 
 from __future__ import annotations
 
-import hashlib
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
-from importlib import resources
 from typing import Literal
 
-from engine.database.sql_script import SqlSplitError, Statement, split_statements
+from engine.database import pinned_sql
+from engine.database.migration import MigrationError
+from engine.database.pinned_sql import SqlPin, verify_pinned_sql
+from engine.database.sql_script import Statement
 
 ARTIFACT_RESOURCE = "sql/core_base.sql"
+_PACKAGE = __name__.rpartition(".")[0]
 
 
-class BaseIntegrityError(ValueError):
+class BaseIntegrityError(MigrationError, ValueError):
     """The base bytes, or a binding to them, do not match the pinned identity."""
 
 
@@ -80,31 +82,19 @@ class BaseArtifact:
 
 def load_base() -> BaseArtifact:
     """Read the packaged base bytes and verify them against ``BASE``."""
-    return verify_base_bytes(_read_packaged_bytes())
-
-
-def _read_packaged_bytes() -> bytes:
-    return resources.files(__package__).joinpath(ARTIFACT_RESOURCE).read_bytes()
+    return verify_base_bytes(pinned_sql.packaged_bytes(_PACKAGE, ARTIFACT_RESOURCE))
 
 
 def verify_base_bytes(data: bytes, identity: BaseIdentity = BASE) -> BaseArtifact:
     """Return the artifact for ``data`` or raise ``BaseIntegrityError``."""
-    digest = hashlib.sha256(data).hexdigest()
-    if digest != identity.sha256 or len(data) != identity.byte_length:
-        raise BaseIntegrityError(
-            f"base bytes changed: sha256 {digest} ({len(data)} bytes), "
-            f"expected {identity.sha256} ({identity.byte_length} bytes)"
-        )
-    if data.count(b"\n") != identity.line_count or not data.endswith(b"\n"):
-        raise BaseIntegrityError("base line structure changed")
-    try:
-        statements = split_statements(data.decode("utf-8"), first_line=identity.source_first_line)
-    except (UnicodeDecodeError, SqlSplitError) as exc:
-        raise BaseIntegrityError(f"base is not complete statements: {exc}") from exc
-    if len(statements) != identity.statement_count:
-        raise BaseIntegrityError(
-            f"base has {len(statements)} statements, expected {identity.statement_count}"
-        )
+    pin = SqlPin(
+        sha256=identity.sha256,
+        byte_length=identity.byte_length,
+        line_count=identity.line_count,
+        statement_count=identity.statement_count,
+        first_line=identity.source_first_line,
+    )
+    statements = verify_pinned_sql(data, pin, label="base", error=BaseIntegrityError)
     return BaseArtifact(identity=identity, sql=data, statements=statements)
 
 

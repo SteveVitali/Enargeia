@@ -15,19 +15,26 @@ part of the base bytes; no G2 source is ever concatenated separately.
 from __future__ import annotations
 
 import hashlib
-import json
 from dataclasses import dataclass
-from importlib import resources
 from typing import Literal
 
-from engine.database.sql_script import SqlSplitError, Statement, split_statements
+from engine.database import pinned_sql
+from engine.database.migration import MigrationError
+from engine.database.pinned_sql import (
+    SqlPin,
+    record_sequence_digest,
+    statement_sha256,
+    verify_pinned_sql,
+)
+from engine.database.sql_script import Statement, split_statements
 
 from .base import BASE, BaseArtifact, assembly_binding, load_base
 
 TAIL_RESOURCE = "sql/core_tail.sql"
+_PACKAGE = __name__.rpartition(".")[0]
 
 
-class ManifestIntegrityError(ValueError):
+class ManifestIntegrityError(MigrationError, ValueError):
     """The tail bytes, the assembled SQL or its statement sequence is not the original."""
 
 
@@ -64,7 +71,7 @@ class IntegratedIdentity:
     byte_length: int
     line_count: int
     statement_count: int
-    # SHA-256 over the ordered statement list (see ``sequence_digest``): pins the split.
+    # SHA-256 over the ordered entry records (``record_sequence_digest``): pins the split.
     sequence_sha256: str
     postgres_major: int
 
@@ -140,36 +147,25 @@ class InstallationManifest:
         }
 
 
-def load_tail_bytes() -> bytes:
-    return resources.files(__package__).joinpath(TAIL_RESOURCE).read_bytes()
+_TAIL_PIN = SqlPin(
+    sha256=TAIL.sha256,
+    byte_length=TAIL.byte_length,
+    line_count=TAIL.line_count,
+    statement_count=TAIL.statement_count,
+    first_line=TAIL.source_first_line,
+)
 
 
 def verify_tail_bytes(data: bytes) -> tuple[Statement, ...]:
     """Return the tail statements (numbered by original line) or raise."""
     if not data:
         raise ManifestIntegrityError("missing tail: no bytes for original lines 1214-1853")
-    digest = hashlib.sha256(data).hexdigest()
-    if digest != TAIL.sha256 or len(data) != TAIL.byte_length:
-        raise ManifestIntegrityError(
-            f"tail bytes changed: sha256 {digest} ({len(data)} bytes), "
-            f"expected {TAIL.sha256} ({TAIL.byte_length} bytes)"
-        )
-    if data.count(b"\n") != TAIL.line_count or not data.endswith(b"\n"):
-        raise ManifestIntegrityError("tail line structure changed")
-    try:
-        statements = split_statements(data.decode("utf-8"), first_line=TAIL.source_first_line)
-    except (UnicodeDecodeError, SqlSplitError) as exc:
-        raise ManifestIntegrityError(f"tail is not complete statements: {exc}") from exc
-    if len(statements) != TAIL.statement_count:
-        raise ManifestIntegrityError(
-            f"tail has {len(statements)} statements, expected {TAIL.statement_count}"
-        )
-    return statements
+    return verify_pinned_sql(data, _TAIL_PIN, label="tail", error=ManifestIntegrityError)
 
 
 def assemble() -> InstallationManifest:
     """Build and verify the manifest from the packaged base and tail bytes."""
-    return assemble_from(load_base(), load_tail_bytes())
+    return assemble_from(load_base(), pinned_sql.packaged_bytes(_PACKAGE, TAIL_RESOURCE))
 
 
 def assemble_from(base: BaseArtifact, tail_bytes: bytes) -> InstallationManifest:
@@ -203,11 +199,11 @@ def assemble_from(base: BaseArtifact, tail_bytes: bytes) -> InstallationManifest
             segment="base" if s.ordinal <= BASE.statement_count else "tail",
             start_line=s.start_line,
             end_line=s.end_line,
-            sha256=hashlib.sha256(s.text.encode("utf-8")).hexdigest(),
+            sha256=statement_sha256(s),
         )
         for s in statements
     )
-    sequence = sequence_digest(entries)
+    sequence = record_sequence_digest([e.as_record() for e in entries])
     if len(entries) != INTEGRATED.statement_count or sequence != INTEGRATED.sequence_sha256:
         raise ManifestIntegrityError(
             f"statement sequence digest {sequence} ({len(entries)} statements) is not pinned "
@@ -220,9 +216,3 @@ def assemble_from(base: BaseArtifact, tail_bytes: bytes) -> InstallationManifest
         entries=entries,
         base_binding=assembly_binding(),
     )
-
-
-def sequence_digest(entries: tuple[ManifestEntry, ...]) -> str:
-    """SHA-256 of the canonical JSON list of entry records (order-sensitive)."""
-    payload = json.dumps([e.as_record() for e in entries], separators=(",", ":"))
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()

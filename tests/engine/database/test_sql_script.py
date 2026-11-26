@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from engine.database.sql_script import SqlSplitError, split_statements
+from engine.database.sql_script import SqlSplitError, split_statements, strip_leading_comments
 
 
 def texts(script: str) -> list[str]:
@@ -62,3 +62,23 @@ def test_trailing_comments_and_blank_lines_are_allowed() -> None:
 def test_incomplete_scripts_raise(script: str) -> None:
     with pytest.raises(SqlSplitError):
         split_statements(script)
+
+
+@pytest.mark.parametrize(
+    ("text", "head"),
+    [
+        pytest.param("  CREATE TABLE a.t;", "CREATE TABLE a.t;", id="whitespace"),
+        pytest.param("-- one\n-- two\nCREATE TABLE a.t;", "CREATE TABLE a.t;", id="line"),
+        pytest.param("/* c */ CREATE TABLE a.t;", "CREATE TABLE a.t;", id="block"),
+        pytest.param(
+            "/* outer /* inner */ still */\nCREATE TABLE a.t;", "CREATE TABLE a.t;", id="nested"
+        ),
+        pytest.param("-- c\n/* d */\n  CREATE x; -- e", "CREATE x; -- e", id="mixed-keeps-rest"),
+        pytest.param("/* never closed CREATE TABLE a.t;", "", id="unterminated"),
+        pytest.param("-- only a comment", "", id="comment-only"),
+    ],
+)
+def test_leading_comments_are_skipped_with_nesting(text: str, head: str) -> None:
+    """The one nesting-aware comment skip: PostgreSQL block comments nest, so a statement head
+    after ``/* a /* b */ c */`` is still found (the splitter uses the same skip)."""
+    assert strip_leading_comments(text) == head

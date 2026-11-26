@@ -12,9 +12,8 @@ consumer runs before use) and ``verify_installation_evidence``. Nothing here gra
 access, mounts an API or admits a source/customer/payment/provider/runtime operation; the
 database guards never replace current actor/remedy/root/G5 authority.
 
-The later setup steps build on the definition machinery exported here: ``SCHEMAS``,
-``SAFE_SEARCH_PATH`` / ``safe_search_path``, ``installed_definition``, ``definition_digest`` and
-``non_owner_privileges``.
+The later setup steps use ``SCHEMAS`` and ``INTEGRATED_DEFINITION_SHA256`` with the shared
+snapshot machinery of ``engine.database.definition``.
 """
 
 from .base import (
@@ -29,16 +28,9 @@ from .base import (
 )
 from .definition import (
     INTEGRATED_DEFINITION_SHA256,
-    SAFE_SEARCH_PATH,
     SCHEMAS,
     TYPED_DOCUMENT_PROJECTIONS,
-    declared_function_bodies,
-    definition_digest,
-    installed_definition,
-    installed_function_bodies,
     installed_typed_projections,
-    non_owner_privileges,
-    safe_search_path,
 )
 from .installer import (
     InstallationEvidence,
@@ -69,7 +61,6 @@ __all__ = [
     "BASE",
     "INTEGRATED",
     "INTEGRATED_DEFINITION_SHA256",
-    "SAFE_SEARCH_PATH",
     "SCHEMAS",
     "TAIL",
     "TYPED_DOCUMENT_PROJECTIONS",
@@ -89,18 +80,12 @@ __all__ = [
     "assemble",
     "assemble_from",
     "assembly_binding",
-    "declared_function_bodies",
-    "definition_digest",
     "dry_run",
     "install",
-    "installed_definition",
-    "installed_function_bodies",
     "installed_typed_projections",
     "load_base",
-    "non_owner_privileges",
     "preflight_problems",
     "require_complete_installation",
-    "safe_search_path",
     "verify_assembly_binding",
     "verify_base_bytes",
     "verify_installation",
