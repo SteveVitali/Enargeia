@@ -7,8 +7,8 @@ The review data lives next to this file:
   prefix group with an exclusion reason, plus the small explicit table of computed references
   (``computed_references``) that static analysis cannot resolve;
 * ``module-map.json``: the exact current-to-target map for every Python module, test directory,
-  resource, entry point and planned file move, the target dependency rules and the corrective
-  ticket that owns each row.
+  resource, entry point and planned file move, the patterns a ticket must leave absent, the target
+  dependency rules and the corrective ticket that owns each row.
 
 The oracles are independent of those files: the complete tracked tree comes from Git, and the
 dependency edges are discovered here from the source text (Python ASTs, dotted module strings,
@@ -29,9 +29,17 @@ data (used by the removal-sensitive self-test).
 ``map`` also simulates an ideal landing of every corrective ticket, in chain order, on an in-memory
 copy of the reviewed tree. It reports a plan row that cannot be applied (its old path is not there
 when its ticket starts, or it overwrites another file), a change row that is already satisfied
-before its ticket lands (a check that could pass vacuously), and any ``landed`` problem left after
-the ideal landing. So ``landed`` is proven able to pass and able to fail for every ticket before
-any ticket runs it.
+before its ticket lands, a ticket whose ``landed`` check already passes on the reviewed tree (both
+would let the check pass vacuously), a retained reference whose file the landing does not leave,
+and any ``landed`` problem left after the ideal landing.
+
+The limit of that evidence: the simulation is textual. It models an *ideal* landing (files moved,
+created or deleted as the rows say, consumers renamed by text substitution, each match of an
+``absent`` pattern replaced by the row's ``ideal`` text). It shows that each ticket's ``landed``
+check can pass on such a landing and fails on the reviewed tree, before the ticket, and with any
+one change row left unlanded. It does not prove that a real landing is complete or correct: a
+created file is checked only for existence, and behaviour, test intent and code that the rows do
+not name are verified by the ticket's own acceptance criteria, its test suites and its review.
 """
 
 from __future__ import annotations
@@ -585,7 +593,8 @@ def layer_of(module: str, layers: dict[str, str]) -> str | None:
 
 
 def row_key(row: dict[str, Any]) -> tuple[str, str, str]:
-    return (row["kind"], row["old"], row["new"] if row["kind"] == "file" else "")
+    second = {"file": row["new"], "absent": row.get("scope", "")}
+    return (row["kind"], row["old"], second.get(row["kind"], ""))
 
 
 FILE_ACTIONS = ("move", "merge", "create", "delete")
@@ -619,6 +628,16 @@ def check_map(data: Path, rev: str | Tree | None = None, *, simulate: bool = Tru
                 action == "delete"
             ):
                 problems.append(f"file row paths do not fit its action {action}: {row}")
+        if row["kind"] == "absent":
+            try:
+                pattern = re.compile(row["old"], re.MULTILINE)
+            except re.error as exc:
+                problems.append(f"absent row pattern does not compile: {row['old']} ({exc})")
+                continue
+            if not row.get("scope") or "ideal" not in row or pattern.search(str(row["ideal"])):
+                problems.append(
+                    f"absent row needs a scope and an ideal text it does not match: {row}"
+                )
     for ticket in tickets:
         if not any(is_change(r) for r in rows if r["ticket"] == ticket):
             problems.append(f"{ticket} has no change row: its landed check would be vacuous")
@@ -823,10 +842,63 @@ def entry_target(entry: dict[str, Any]) -> str | None:
     return match.group(0) if match else None
 
 
+def origins(path: str, plan: dict[str, Any], ticket: str) -> set[str]:
+    """The earlier names of ``path``: undo the moves of every ticket before ``ticket``.
+
+    A delete row names a path as it is when its ticket starts (``tests/engine/codec/x.py``); on a
+    tree where the earlier ticket has not landed the same file still has its reviewed name
+    (``tests/engine/foundation/fund02/x.py``), so ``landed`` checks both.
+    """
+    order = list(plan["tickets"])
+    if ticket not in order:
+        return set()
+    names = {path}
+    for earlier in reversed(order[: order.index(ticket)]):
+        found: set[str] = set()
+        for row in (r for r in plan["rows"] if r["ticket"] == earlier):
+            kind = row["kind"]
+            for name in names:
+                if kind == "test-dir" and row["old"] != row["new"] and name.startswith(row["new"]):
+                    found.add(row["old"] + name[len(row["new"]) :])
+                elif kind == "file" and row.get("action") in ("move", "merge"):
+                    if name == row["new"]:
+                        found.add(row["old"])
+                elif kind == "module" and row["new_path"] and row["old_path"] != row["new_path"]:
+                    if name == row["new_path"]:
+                        found.add(row["old_path"])
+                elif kind == "resource" and row["old"] != row["new"] and name == row["new"]:
+                    found.add(row["old"])
+        names |= found
+    return names - {path}
+
+
+def absent_matches(row: dict[str, Any], tree: Tree, scopes: Iterable[str] = ()) -> list[str]:
+    """``path:line`` of every match of an ``absent`` row's pattern inside its scope.
+
+    ``scopes`` adds the scope's earlier names (the directory before an earlier ticket moved it).
+    """
+    pattern = re.compile(row["old"], re.MULTILINE)
+    prefixes = (row["scope"], *scopes)
+    inside = [p for p in tree.paths if p.startswith(prefixes) and scanned(p)]
+    found: list[str] = []
+    for path, text in tree.texts(inside).items():
+        for match in pattern.finditer(text):
+            found.append(f"{path}:{text.count(chr(10), 0, match.start()) + 1}")
+    return found
+
+
 def row_problems(
-    row: dict[str, Any], rows: list[dict[str, Any]], paths: set[str], tree: Tree
+    row: dict[str, Any],
+    rows: list[dict[str, Any]],
+    paths: set[str],
+    tree: Tree,
+    earlier: Callable[[str], set[str]] = lambda _: set(),
 ) -> list[str]:
-    """What is not yet true of ``row`` in ``paths`` (empty when the row has landed)."""
+    """What is not yet true of ``row`` in ``paths`` (empty when the row has landed).
+
+    ``earlier`` gives a path's names before the earlier tickets moved it, so a file that a row
+    deletes or moves must be gone under those names too.
+    """
     problems: list[str] = []
     kind = row["kind"]
     if kind == "module":
@@ -843,9 +915,13 @@ def row_problems(
     elif kind == "symbol":
         if not bound(row["new"], tree, paths):
             problems.append(f"target symbol not defined: {row['new']}")
+    elif kind == "absent":
+        for where in absent_matches(row, tree, earlier(row["scope"])):
+            problems.append(f"pattern still present ({row['old']}): {where}")
     elif kind == "file":
         action, old, new = row["action"], row["old"], row["new"]
-        for stale in {old, translate(old, rows)} - {"", new}:
+        stale_names = {old, translate(old, rows), *(earlier(old) if old else set())}
+        for stale in sorted(stale_names - {"", new}):
             if present(stale, paths):
                 problems.append(f"old file still present ({action}): {stale}")
         if new and not present(new, paths):
@@ -862,8 +938,12 @@ def landed_problems(plan: dict[str, Any], ticket: str, tree: Tree) -> list[str]:
         return [f"{ticket} has no change row: the check would pass vacuously"]
     paths = set(tree.paths)
     problems: list[str] = []
+
+    def earlier(path: str) -> set[str]:
+        return origins(path, plan, ticket)
+
     for row in rows:
-        problems.extend(row_problems(row, rows, paths, tree))
+        problems.extend(row_problems(row, rows, paths, tree, earlier))
     for entry in plan["entry_points"]:
         target = entry_target(entry)
         if entry["ticket"] == ticket and target and not bound(target, tree, paths):
@@ -890,10 +970,15 @@ def landed_problems(plan: dict[str, Any], ticket: str, tree: Tree) -> list[str]:
             old_paths.add(row["old"].rstrip("/"))
             if row["old"].endswith(".py") and module_name(row["old"]) not in kept_names:
                 old_names.add(module_name(row["old"]))
-    retained = [(r["source"], r["target"]) for r in plan.get("retained_references", [])]
+    # exact (file, literal) pairs this ticket keeps on purpose; another ticket's rows never apply
+    retained = {
+        (r["source"], r["target"])
+        for r in plan.get("retained_references", [])
+        if r["ticket"] == ticket
+    }
 
     def kept(source: str, target: str) -> bool:
-        return any(source.startswith(s) and target.startswith(t) for s, t in retained)
+        return (source, target) in retained
 
     named: set[str] = set()
     for edge in discover(tree):
@@ -1072,7 +1157,7 @@ def apply_ticket(
     for row in rows:
         if row["kind"] in ("module", "symbol") and row["old"] != row["new"]:
             name_moves.append((row["old"], row["new"] or REMOVED))
-    bindings = [r["new"] for r in rows if r["kind"] == "symbol"]
+    bindings = [r["new"] for r in rows if r["kind"] == "symbol" and r["new"]]
     bindings += [
         t for e in plan["entry_points"] if e["ticket"] == ticket and (t := entry_target(e))
     ]
@@ -1084,6 +1169,9 @@ def apply_ticket(
             problems.append(f"plan: {ticket} target {dotted} has no module created by a row")
             continue
         path, rest = found
+        if "." in rest:  # only an ancestor package exists: no row creates the defining module
+            problems.append(f"plan: {ticket} target {dotted} has no module created by a row")
+            continue
         if rest and rest.split(".")[0] not in top_level_names(state[path]):
             state[path] += f"\n{rest.split('.')[0]} = None\n"
     renamed = {o: n for o, n in name_moves}
@@ -1099,29 +1187,52 @@ def apply_ticket(
             if literal in text:  # cheap filter: most files name none of the moved paths
                 text = pattern.sub(replacement, text)
         state[path] = text
+    for row in rows:  # the ideal landing writes the row's ``ideal`` text over every match
+        if row["kind"] == "absent":
+            pattern = re.compile(row["old"], re.MULTILINE)
+            ideal = str(row["ideal"]).replace("\\", "\\\\")  # literal text, not a template
+            for path in [p for p in state if p.startswith(row["scope"]) and scanned(p)]:
+                state[path] = pattern.sub(ideal, state[path])
     return state, problems
 
 
 def simulate_plan(plan: dict[str, Any], source: str | Tree) -> list[str]:
-    """Land every ticket ideally, in chain order: each change row fails before and passes after."""
-    files = base_files(as_tree(source))
+    """Land every ticket ideally, in chain order: each change row fails before and passes after.
+
+    Also: every ticket's ``landed`` check fails on the reviewed tree itself, and every retained
+    reference names a file its ticket's ideal landing leaves in place.
+    """
+    reviewed = as_tree(source)
+    files = base_files(reviewed)
     problems: list[str] = []
     for ticket in plan["tickets"]:
         before = memory_tree(files)
         paths = set(before.paths)
         rows = [r for r in plan["rows"] if r["ticket"] == ticket]
+
+        def earlier(path: str, ticket: str = ticket) -> set[str]:
+            return origins(path, plan, ticket)
+
         for row in rows:
-            if is_change(row) and not row_problems(row, rows, paths, before):
+            if is_change(row) and not row_problems(row, rows, paths, before, earlier):
                 problems.append(
                     f"plan: {ticket} row is satisfied before the ticket lands (vacuous): "
                     f"{row['kind']} {row['old'] or row['new']}"
                 )
+        if not landed_problems(plan, ticket, reviewed):
+            problems.append(f"plan: {ticket} landed passes on the reviewed tree (vacuous)")
         files, applied = apply_ticket(plan, ticket, files)
         problems.extend(applied)
         problems.extend(
             f"plan: ideal landing of {ticket} fails: {p}"
             for p in landed_problems(plan, ticket, memory_tree(files))
         )
+        for kept in plan.get("retained_references", []):
+            if kept["ticket"] == ticket and kept["source"] not in files:
+                problems.append(
+                    f"plan: retained reference names a file {ticket} does not leave: "
+                    f"{kept['source']}"
+                )
     return problems
 
 

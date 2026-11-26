@@ -7,10 +7,10 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 [review/module-map.json](review/module-map.json). Review evidence:
 [code-organization-review.md](code-organization-review.md).
 
-> **Status (2026-11-26, CODEORG01, repaired after independent review; ADR-070):** the layout below under *Target* is **proposed**. Nothing has
-> moved yet. The *Current layout* section describes the tree at commit `df428f29`. Thirteen
+> **Status (2026-11-26, CODEORG01, repaired after independent review; ADR-070, ADR-071):** the layout below under *Target* is **proposed**. Nothing has
+> moved yet. The *Current layout* section describes the tree at commit `df428f29`. Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
-> 05B, 06, 07, 08, 09, 10, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7). Where this guide says a rule is
+> 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
 > *planned*, the named ticket adds the test; until then only `review/check_review.py map` checks the plan.
 
 ## What the engine is
@@ -57,7 +57,8 @@ engine/
     hygiene.py           shared: foreign-object and undeclared-property checks
   security/            accounts and access: permissions, limits, SecurityContext, ReleaseCheck,
                        identity/ (signup, mailbox, sessions, API keys, account actions, recovery,
-                       email change behind IdentityAuthority), tokens, passwords, service credentials,
+                       email change; authority.py = the IdentityAuthority facade; store.py = the
+                       Django-free store interface; lazy package root), tokens, passwords, service credentials,
                        browser transport policy; middleware.py = Django settings and middleware
   use_policy/          source-use authority: evaluation, gate and seal, registry, vocabulary,
                        records, scope rules, entitlement, record_schemas (+ packaged JSON)
@@ -126,10 +127,11 @@ codec      control     checkout          (depend on no engine package)
   use-policy evaluator and gate, one migration lock. `engine.use_policy.record_schemas` is the
   deliberate, documented second validator for policy records only (ADR-009, ADR-026–028; REPAIR01A
   F-030 owns any consolidation).
-- **One named exception** (ADR-070 §1): exactly one production module, the fixed A3 fixture adapter
-  DATA03B creates, may import `prepare_generation_inputs`, `GenerationInputs`,
-  `GenerationInputsError` and `HistoricalScopeUnavailable` from `engine.synthetic.corpus`, and
-  nothing else from `engine.synthetic`. It receives the sealed corpus from its caller. The exception
+- **One named exception** (ADR-070 §1, names amended by ADR-071 §1): exactly one production module,
+  the fixed A3 fixture adapter DATA03B creates, may import `prepare_generation_inputs`,
+  `GenerationInputs`, `GenerationInputsError`, `resolve_historical_scope_vector` and
+  `HistoricalScopeUnavailable` from `engine.synthetic.corpus`, and nothing else from
+  `engine.synthetic`. It receives the sealed corpus from its caller. The exception
   is a row of `review/module-map.json` (`import_exceptions`) and of the dependency-rules test's
   exception table; any other production import of `engine.synthetic` fails.
 - **Tests** (`tests/`, including the importable `tests/support/` layer) may import every engine
@@ -140,9 +142,11 @@ codec      control     checkout          (depend on no engine package)
   `tenant_transaction`'s sealed `Decision`. `engine/security/__init__.py` imports only Django-free
   modules and resolves the identity names lazily (PEP 562 `__getattr__`), so importing an installer
   never imports `engine.security.passwords` or `engine.security.middleware`, and never loads Django.
-  CODEORG06 proves it in a child process.
-- **Durable identity** (ADR-070 §4, for ADMIN02): `engine.security.identity` owns the store
-  interface; the PostgreSQL store will live in `engine/database/` (it implements a security
+  `engine/security/identity/__init__.py` is lazy the same way, and `identity/store.py` imports no
+  flow module and no Django (ADR-071 §4). CODEORG06 proves it in a child process; CODEORG07 adds
+  `engine.security.identity.store` to that test.
+- **Durable identity** (ADR-070 §4, ADR-071 §4, for ADMIN02): `engine.security.identity.store` owns
+  the Django-free store interface; the PostgreSQL store will live in `engine/database/` (it implements a security
   interface, `database → security`); wiring it into the workbench needs a `workbench → database`
   edge, which ADMIN02 adds by its own ADR (cycle-free).
 - **Names.** In package and module names "schema" means JSON Schema only (`engine.schemas`,
@@ -182,7 +186,7 @@ codec      control     checkout          (depend on no engine package)
 | `engine/foundation/fund03/` (rest) | security | `engine/security/` (CODEORG06; identity split CODEORG07) |
 | `engine/foundation/fund04/` | source-use policy | `engine/use_policy/` (CODEORG08) |
 | `engine/data/data00j0/` + `data00f0/` validator part | schema registry and validator | `engine/schemas/` (CODEORG09) |
-| `engine/data/data00f0/` case harness, `data00f1/`, `engine/semantics/sem00f/` | synthetic fixtures | `engine/synthetic/` (CODEORG10; tests regrouped CODEORG11A/11B) |
+| `engine/data/data00f0/` case harness, `data00f1/`, `engine/semantics/sem00f/` | synthetic fixtures | `engine/synthetic/` (CODEORG10A: review journey, contract cases; CODEORG10B: corpus; tests regrouped CODEORG11A/11B) |
 | `engine/admin/admin01a1/` | workbench | `engine/workbench/` (CODEORG12A; tests regrouped CODEORG12B) |
 | `frontend/src/client.ts`, `index.tsx` | workbench client and shell | `frontend/src/{api,polling,shell}/` (CODEORG13A; unit tests split CODEORG13B) |
 | `tests/engine/<area>/<ticket>/` | tests | `tests/engine/<package>/` with the package |

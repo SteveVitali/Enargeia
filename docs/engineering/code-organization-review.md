@@ -5,10 +5,11 @@
   pyproject.toml .github` is empty).
 - **Scope:** operator directive B45 (`docs/build/planning/v09/code-organization/directive.md`); ticket
   `docs/tickets/115c_CODEORG01__code-organization-readability-and-engineering-quality-review.md`.
-- **Status:** findings, target and plan are **proposed**. No product code has changed. Eighteen
-  corrective tickets (CODEORG02, 03A, 03B, 04, 05A, 05B, 06, 07, 08, 09, 10, 11A, 11B, 12A, 12B, 13A,
-  13B, 14) implement them before ADMIN01A2. A repair round after the grouped independent review
-  (2026-11-26) changed the plan as recorded in ADR-070 and the dated section at the end.
+- **Status:** findings, target and plan are **proposed**. No product code has changed. Nineteen
+  corrective tickets (CODEORG02, 03A, 03B, 04, 05A, 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B,
+  13A, 13B, 14) implement them before ADMIN01A2. A repair round after the grouped independent review
+  (2026-11-26) changed the plan as recorded in ADR-070 and the dated section at the end; the fixes
+  after the independent recheck are recorded in ADR-071.
 - **Machine-readable data:** [review/inventory.json](review/inventory.json) (every tracked path),
   [review/findings.json](review/findings.json) (every finding, disposition and landing),
   [review/module-map.json](review/module-map.json) (exact current-to-target map),
@@ -169,7 +170,7 @@ No corrective ticket is owed; the row closes at this ticket's close.
   verification commands, rollback and compatibility decisions.
 - [ADR-069](../adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md): layout,
   dependency rules, `artifact_path` re-pin, lock-key preimage, no aliases.
-- Corrective contract drafts: `docs/build/planning/v09/code-organization/corrective/`.
+- Corrective contracts: installed as `docs/tickets/115f…115r` (drafts' history and the installation plan: `docs/build/planning/v09/code-organization/corrective/`).
 
 `review/check_review.py map` checks the map mechanically against the reviewed tree: every current
 module, resource and test directory has exactly one row; several sources share one target only with
@@ -199,7 +200,10 @@ change (dates from `date -u`):
 - Subjective naming quality is not machine-checked; the independent reviewer judges it.
 - The `landed` mode of `check_review.py` was, in the first version, exercised only on the reviewed
   tree. Since the repair round it is also exercised on a simulated ideal landing of every ticket
-  (pass) and with one change row left unlanded (fail); a real landing is first checked by CODEORG02.
+  (pass) and with one change row left unlanded (fail); since the recheck fixes (ADR-071 §2) the
+  map check also requires it to fail on the reviewed tree for every ticket. The simulation is a
+  textual model of an ideal landing; it does not prove a real landing complete, and a real landing
+  is first checked by CODEORG02.
 - The three PostgreSQL deparse digests were re-verified only through the inherited test suite.
 - `registry_inputs.py` was read at the interface level (imports, file reads, function list), not
   line by line; it is a documentary oracle whose content no corrective ticket edits.

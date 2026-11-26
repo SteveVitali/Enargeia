@@ -9,7 +9,7 @@
 - **Gate status:** B45 authorizes the corrective refactors; draft pending fresh Phase-4 review and coordinator admission. No human approval required.
 - **Live stage:** offline-only
 - **Production mutations:** none
-- **Size budget:** B43 ceiling 700,000 complete-run tokens; actual verified window binds; coordinator preflight measures exact inputs before dispatch. Re-estimated 2026-11-26 (ADR-070 §7): reads ≈ 427 KB = fixed reading 250 KB (AGENTS, full DEFERRALS, SETUP, worker-context, manifest rules, ledger head, the engineering guides, ADR-069/070, this contract, the implement-spec skill) + ticket inputs 177 KB (remaining contract-case round files ≈ 60 KB, corpus round files ≈ 70 KB, conftests and child_output 25 KB, ADR-031–034 Decision sections 12 KB, slices 10 KB) ≈ 122k tokens at 3.5 bytes/token; edits ≈ 2,500 rewritten lines ≈ 30k; verification output ≈ 25k; closeout ≈ 15k; review/repair margin 15%. Estimated complete run ≈ 221k tokens.
+- **Size budget:** B43 ceiling 700,000 complete-run tokens; actual verified window binds; coordinator preflight measures exact inputs before dispatch. Re-estimated 2026-11-26 (ADR-070 §7; fixed reading re-measured after the recheck, ADR-071 §3): reads ≈ 462 KB = fixed reading 285 KB (AGENTS, full DEFERRALS, SETUP, worker-context, manifest rules, ledger head, the engineering guides, ADR-069/070/071, this contract, the implement-spec skill) + ticket inputs 177 KB (remaining contract-case round files ≈ 60 KB, corpus round files ≈ 70 KB, conftests and child_output 25 KB, ADR-031–034 Decision sections 12 KB, slices 10 KB) ≈ 132k tokens at 3.5 bytes/token; edits ≈ 2,500 rewritten lines ≈ 30k; verification output ≈ 25k; closeout ≈ 15k; review/repair margin 15%. Estimated complete run ≈ 232k tokens.
 
 PR-Identity: CODEORG11B
 
@@ -20,13 +20,13 @@ Regroup the review-round synthetic tests (contract-case adapter, corpus) by inva
 ## Load (read these — do not re-read others)
 
 - Current recovery order (AGENTS → SETUP → worker-context → full `docs/tickets/DEFERRALS.md` → ledger head), the manifest's global rules and this ticket's chain row. Read this contract again at gap analysis.
-- `docs/engineering/architecture.md`, `docs/engineering/conventions.md`, `docs/engineering/migration-plan.md`, `docs/adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md`, `docs/adr/ADR-070-layout-repairs-synthetic-exception-names-and-landing-checks.md`, and the rows of `docs/engineering/review/module-map.json` and `findings.json` whose `ticket`/`landing` names this ticket.
+- `docs/engineering/architecture.md`, `docs/engineering/conventions.md`, `docs/engineering/migration-plan.md`, `docs/adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md`, `docs/adr/ADR-070-layout-repairs-synthetic-exception-names-and-landing-checks.md`, `docs/adr/ADR-071-recheck-fixes-exception-names-identity-store-and-landing-gates.md`, and the rows of `docs/engineering/review/module-map.json` and `findings.json` whose `ticket`/`landing` names this ticket.
 - The remaining `tests/engine/synthetic/contract_cases/` round files (after CODEORG11A), `tests/engine/synthetic/corpus/{test_review,test_recheck,test_second_audit,test_adverse}.py`, the synthetic conftests and `child_output.py`.
 - Slice report app-tests APP-TESTS-01/-02/-04/-05/-14/-15/-18/-19/-20 and §3 candidate names; Decision sections of ADR-031–034.
 
 ## In scope — deliverables
 
-1. Files named by behaviour, e.g. `test_case_forgery.py`, `test_corpus_seal.py`, `test_generation_inputs.py`; each invariant in one place; the round-named files listed in module-map.json are dissolved.
+1. Files named by behaviour: at least `contract_cases/test_case_forgery.py`, `corpus/test_corpus_seal.py` and `corpus/test_generation_inputs.py` (module-map `create` rows, ADR-071 §2), the others named by behaviour; each invariant in one place; the round-named files listed in module-map.json are dissolved (their `delete` rows also fail on a tree where CODEORG10A/10B have not moved them, because `landed` checks their reviewed names).
 2. Shared fakes (`FakeFixture`, forged bodies, mutants) in `tests/engine/synthetic/support.py`; no test imports another test module.
 3. `child_output` self-tests next to it; monkeypatch-scoped global state; parametrize ids; fixture names qualified (`corpus_companion`, …).
 4. Provenance narration in docstrings replaced by stated invariants with IDs last.
@@ -66,6 +66,6 @@ B45 and this ticket's local ACs. No canonical REQ id changes owner; functional o
 
 ## Notes
 
-- Owned decisions come from CODEORG01 (ADR-069, ADR-070, conventions.md); a deviation needs a new ADR. Re-confirm every path:line anchor at build time (anchors are at `df428f29`).
+- Owned decisions come from CODEORG01 (ADR-069, ADR-070, ADR-071, conventions.md); a deviation needs a new ADR. Re-confirm every path:line anchor at build time (anchors are at `df428f29`).
 - Findings landed here (all or part, per each finding's `decision` in `docs/engineering/review/findings.json`): APP-TESTS-01 (major, accept), APP-TESTS-02 (major, accept), APP-TESTS-04 (major, adapt), APP-TESTS-05 (major, accept), APP-TESTS-14 (minor, accept), APP-TESTS-15 (minor, accept), APP-TESTS-18 (minor, accept), APP-TESTS-19 (minor, accept), APP-TESTS-20 (minor, accept).
-- Forks from the previous corrective ticket's branch; the chain is CODEORG01 → CODEORG02 → CODEORG03A → CODEORG03B → CODEORG04 → CODEORG05A → CODEORG05B → CODEORG06 → CODEORG07 → CODEORG08 → CODEORG09 → CODEORG10 → CODEORG11A → CODEORG11B → CODEORG12A → CODEORG12B → CODEORG13A → CODEORG13B → CODEORG14 → ADMIN01A2.
+- Forks from the previous corrective ticket's branch; the chain is CODEORG01 → CODEORG02 → CODEORG03A → CODEORG03B → CODEORG04 → CODEORG05A → CODEORG05B → CODEORG06 → CODEORG07 → CODEORG08 → CODEORG09 → CODEORG10A → CODEORG10B → CODEORG11A → CODEORG11B → CODEORG12A → CODEORG12B → CODEORG13A → CODEORG13B → CODEORG14 → ADMIN01A2.
