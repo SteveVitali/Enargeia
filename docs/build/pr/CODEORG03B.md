@@ -76,6 +76,13 @@ ADR-077:
   cases assert the property it stood for.
 - D-CODEORG03A-3 is verified, not flipped, because a same-day flip is refused (F-005).
 
+ADR-078 (repair round):
+
+- The folds get a work budget that fails closed.
+- The guard's scope is stated exactly.
+- Conservation is read per executed group.
+- Two of ADR-077's statements are corrected.
+
 ## Verification
 
 - `make lint` exit 0 (inventory, map, live PASS).
@@ -106,6 +113,45 @@ ADR-077:
 | AC2 every assertion present; tautology fails on a seeded defect | engineered | engineered | met | `assertion-inventory.json`, `assertion-counts.json`; `controls.json` tautology control (+ old test passes the defect) |
 | AC3 full suites, no lost test | fixture-verified | fixture-verified | met | `make test` exit 0; `test-id-map.json` 0 lost |
 | AC4 phase gate | engineered | engineered | met; CI pending | lint/test green, 29 controls, ADR-077, architecture.md, AGENTS.md note, run ledger, BUILD_INDEX, LEDGER; CI at push by coordinator |
+
+## Repair round (independent review of bc0b7648; ADR-078)
+
+The review found no major issue (AC1–AC4 met). It asked for these fixes:
+
+1. **The guard could stall and then pass a module.**
+   - `E = A.replace(A, A, A)`, with `A` bound 64 times, took 14.4 s. A 20-step replace chain
+     took 34 s. Both then reported nothing.
+   - Now all the folding for one module is charged to a work budget. A module over the budget is
+     reported (`FOLD_BUDGET_HIT`) by both scans in about 0.2 s and never passes.
+   - Method folds, `_product` and slice folds are lazy and stop at the 64th result. A `replace`
+     is sized before it is built.
+   - A 3000-term `+` chain still raises `RecursionError`.
+   - Real-tree scan time is unchanged.
+2. **The guard's scope is stated honestly.**
+   - It now folds `E += "1"`, `| & ^ << >> **` inside `chr`, and constant tuple, list and dict
+     items. That adds 12 seeded shapes and 6 exactness consumers.
+   - The classes still undetected are listed in ADR-078 §2 and in a dated note on
+     D-CODEORG03A-3. They include `str.__add__`, `ljust`, attributes, function returns,
+     constant regex unescapes, char-by-char unescapes and namespace access to a parser.
+   - The same note corrects the earlier "closed where an exact signature exists" overclaim.
+   - The compensating control is review plus the differential pointer tests and the
+     pinned-loader tests.
+3. **Conservation.** The source-level count is 426 → 423 because the three shape-table asserts
+   merged into one, as deliverable 2 requires. Conservation was read per executed group: 414
+   groups, asserts 1712 → 1714, raises 1629 → 1629.
+4. **ADR-077 §1** should have named `test_producer_codecs.py`, not `test_producers.py`.
+5. **The no-`RecursionError` AST check** ignores comments and docstrings. This literal narrowing
+   is justified in ADR-078 §5.
+
+Nits: the review-round test name is now
+`test_a_bound_token_whose_canonical_form_is_longer_is_refused_on_encode`, and `test_literals.py`
+imports `literals`.
+
+Repair evidence (`docs/build/reports/CODEORG03B-proof/`):
+
+- `repair-controls.json`: 19/19 removal controls fail as expected on a scratch copy.
+- `controls-after-repair.json`: the 31 earlier controls, still 31/31.
+- `collect-repair.txt`: 2829 → 2846 collected ids, 0 lost, 17 new, 1 renamed.
 
 ## Requirement ids
 

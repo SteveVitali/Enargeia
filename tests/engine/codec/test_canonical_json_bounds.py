@@ -40,7 +40,7 @@ def _sweep_tokens() -> Iterator[str]:
     for length in (4094, 4095, 4096):
         for sign in ("", "-"):
             room = length - len(sign)
-            yield sign + "1" + "0" * (room - 2) + "1"  # the audit shape
+            yield sign + "1" + "0" * (room - 2) + "1"  # canonical form is longer
             yield sign + "9" * room
             yield sign + "1" + "0" * (room - 1)  # trailing zeros
             yield sign + "0." + "0" * (room - 3) + "1"  # leading zeros
@@ -52,7 +52,7 @@ def _sweep_tokens() -> Iterator[str]:
             yield sign + "0" * 1 + "." + "0" * (room - 4) + "e5"
 
 
-def test_the_audit_token_is_refused_on_encode_not_emitted_unparseable() -> None:
+def test_a_bound_token_whose_canonical_form_is_longer_is_refused_on_encode() -> None:
     """A 4096-character input token whose canonical form is longer parses, and is refused on
     encode and canonicalize rather than emitted as a token parse would refuse."""
     token = "1" + "0" * 4094 + "1"

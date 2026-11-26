@@ -106,3 +106,58 @@ records, history validator.
 ## Evidence report
 
 See docs/build/pr/CODEORG03B.md (the PR body is this report).
+
+## Repair round — 2026-11-26T14:27:18Z to 2026-11-26T14:49:15Z (independent review of bc0b7648)
+
+Harness: claude-code/claude-opus-5-5/subagent. Worktree `/Users/stevenvitali/Enargeia-wt/codeorg03b-fix`, branch
+`codeorg03b-fix` from `origin/stevenvitali/enargeia-v09-codeorg03b` (bc0b7648). Decisions: ADR-078 (ADR-077 is pushed
+and unchanged). No `engine/` change. No PHASE LOG entry; CURRENT STATE untouched.
+
+The review found no major issue (AC1–AC4 met). Each item and what was done about it:
+
+| # | finding | outcome | evidence |
+|---|---|---|---|
+| 1 | `_fold_method` tried the whole product before trimming: `E = A.replace(A, A, A)` with `A` bound 64 times took 14.4 s, and a 20-step replace chain took 34 s (here 30 s and 57 s under host load), both passing | fixed: a per-module work budget (`_FOLD_BUDGET`, 200,000 units) charged by every fold, binding and uncached recursion; `FoldBudgetExceeded` becomes `FOLD_BUDGET_HIT` in both scans (fails closed); lazy method, `_product` and slice folds stop at the 64th result (same results); `replace` is sized before it is built | `test_a_fold_beyond_its_work_budget_fails_closed_and_fast` (2 shapes, about 0.2 s each, `< 1.0 s` asserted), `test_a_wide_fold_with_results_stays_fast_and_exact` (2), `test_a_fold_too_deep_to_evaluate_fails_closed` (a 3000-term `+` chain still raises `RecursionError`); removal receipts in `repair-controls.json`: without the budget, a pass after 18.9 s; without fail-closed (either scan), a pass; without lazy stopping, a budget hit on a valid chain; without `replace` sizing, 7.9 s |
+| 2 | constant-only evasions; the D-CODEORG03A-3 note overclaimed | fixed where trivially exact: `E += "1"` (walk-order combination with the earlier value), `| & ^ << >> **` in `chr`/`str` (shift or exponent 0..64), constant tuple, list and dict items (also through bound names; exact key types). 12 seeded shapes, 6 exactness consumers, 13 removal controls. The rest is listed exactly in ADR-078 §2 and in a dated note on D-CODEORG03A-3, which corrects "closed where an exact signature exists", names the compensating control and leaves the status unchanged (OPEN, flip owed at the next boundary) | `repair-controls.json` (fold rows); probes: `str.__add__`, `ljust`, class attribute, function return, `re.sub(r"~([01])", …)`, char-by-char, `vars(json)["loads"]`, `json.__dict__`, `attrgetter`, module in a dict are each still unreported (as documented) |
+| 3 | distinct asserted conditions 426 → 423 | recorded in ADR-078 §3: the three shape-table asserts merged into one (deliverable 2); conservation read per executed group | `assertion-inventory.json` (3 rows → one target), `assertion-counts.json` (414 groups; asserts 1712 → 1714, raises 1629 → 1629) |
+| 4 | ADR-077 §1 names `test_producers.py` | corrected in ADR-078 §4 (`test_producer_codecs.py`) | — |
+| 5 | the no-`RecursionError` check now ignores comments and docstrings | recorded and justified in ADR-078 §5 (a code invariant; the behavioural tests cover broader handlers) | `controls.json` "a comment is not code" |
+| nit | test named after a review round; `literals as values` | `test_the_audit_token_is_refused_on_encode_not_emitted_unparseable` → `test_a_bound_token_whose_canonical_form_is_longer_is_refused_on_encode` (body unchanged); `test_literals.py` imports `literals` (no longer a byte-identical rename of `test_values.py`) | `collect-repair.txt` |
+
+Verification (this worktree, uncommitted tree before the repair commit, Python and Node from `.python-version` and
+`.node-version`):
+
+- `make lint`: exit 0. This covers ruff, format, mypy strict, the wire check, tsc and eslint, Prettier, the review
+  tooling, and inventory, map and live PASS.
+- `make test`: exit 0.
+  - pytest: 2846 passed, including 333 PostgreSQL tests on the throwaway PostGIS 18 container, with no skips and
+    `ENARGEIA_TEST_PG_DSN` unset.
+  - Review self-test: 356 passed.
+  - Node: 108 pass, 0 fail, 0 skipped.
+  - Chromium: 31 passed.
+- Collected ids go from 2829 to 2846 (`docs/build/reports/CODEORG03B-proof/collect-repair.txt` against
+  `collect-after.txt`). None is lost. 17 are new: 12 seeded shapes, 2 budget, 2 fast and 1 depth. One is renamed,
+  as in the nit row.
+- Removal controls (`repair-controls.py`, `repair-controls.json`): 19/19 as expected.
+  - The copy is `/tmp/c3bfix/copy` and was run from inside the copy.
+  - realpath `engine.__file__` = `/private/tmp/c3bfix/copy/engine/__init__.py` and `codec_guard` =
+    `/private/tmp/c3bfix/copy/tests/support/codec_guard.py`.
+  - The intact copy passed each listed test first.
+- The earlier `controls.py` was rerun on the repaired tree (copy `/tmp/c3bfix/copy2`, same identity check):
+  31/31 as expected (`controls-after-repair.json`). Removing the fold cache now ends in a budget hit, where it
+  used to time out.
+- Guard runtime on the real tree, both scans over the 73 engine modules outside the codec, best of 3: 0.78 s.
+  bc0b7648 took 0.76 s. No module reports anything. The module that costs most is
+  `engine/foundation/fund03/identity.py` at 14,628 units, under a tenth of the budget.
+- Run alone, each touched file passes: `test_codec_sole_owner.py` 72, `test_canonical_json_bounds.py` 45,
+  `test_literals.py` 26.
+- From the original checkout with `UV_PROJECT_ENVIRONMENT` unset, `uv run --frozen python -c "import engine;
+  print(engine.__file__)"` prints `/Users/stevenvitali/Enargeia/engine/__init__.py`.
+- Scratch copies are under `/tmp/c3bfix`. Disk stayed at 7.4 GB or more free.
+- Checks at the repair commit:
+  - `check_review.py landed --ticket CODEORG03B --rev HEAD`: PASS (0 problems). `live`: PASS.
+  - Build-memory history mode over `origin/stevenvitali/enargeia-v09-codeorg03b..HEAD`: no violations.
+    The first attempt flagged the D-CODEORG03A-3 note as "rewritten", because literal `|` characters in the note
+    split its cell. The operators are now spelled out in words.
+  - Tree mode: no violations (18 pre-existing warnings, F-040).
+- ci: pending (the coordinator records it at push).

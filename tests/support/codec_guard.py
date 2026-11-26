@@ -122,6 +122,11 @@ _MAX_CANDIDATES = 64
 _MAX_FOLDED_INT = 2**63  # integer folds stay small: chr/str/index/repeat counts, never big math
 _MAX_FOLDED_TEXT = 4096  # a repeated or method-produced string longer than this is not folded
 _MAX_JOINED_TEXT = 1 << 20  # a concatenation longer than this folds to ``_UNKNOWN`` (memory bound)
+# The work one module's folds may spend: a unit is one candidate combination, 1 KiB of text a
+# method scans or 64 KiB of text a concatenation copies. Beyond it ``FoldBudgetExceeded`` is
+# raised and both scans report the module: a fold that cannot finish fails closed, never
+# silently passes (ADR-078). The engine tree's largest module spends under a tenth of it.
+_FOLD_BUDGET = 200_000
 _PLAIN_CODECS = frozenset({"ascii", "utf-8", "utf8", "latin-1", "latin1"})  # exact on ASCII text
 # Pure ``str`` methods the folder applies to fully folded text (ADR-077). ``encode``/``decode``
 # fold only ASCII text, where the latin-1 reading of bytes values is exact.
@@ -144,10 +149,41 @@ _TEXT_METHODS = frozenset(
     }
 )
 _INT_OPERATORS = (ast.Add, ast.Sub, ast.Mult, ast.FloorDiv, ast.Mod)
+# ADR-078: the bitwise operators, shifts and ``**`` (each with operands that keep it small).
+_BIT_OPERATORS = (ast.BitOr, ast.BitAnd, ast.BitXor, ast.LShift, ast.RShift, ast.Pow)
 # A printf-style field: optional ``(name)``, flags, width, precision, then the conversion.
 _PERCENT_FIELD = re.compile(
     r"%(?:\(([^)]*)\))?[-#0 +]*(?:\*|[0-9]+)?(?:\.(?:\*|[0-9]+))?([a-zA-Z%])"
 )
+
+
+class FoldBudgetExceeded(Exception):
+    """One module's folds spent more than ``_FOLD_BUDGET`` work units (ADR-078). The scan cannot
+    vouch for the module, so ``codec_violations`` and ``sole_owner_violations`` report it."""
+
+
+FOLD_BUDGET_HIT = (
+    "constant folding exceeded its work budget: the module is not scanned (simplify its "
+    "constant expressions, or review it)"
+)
+
+
+def _bit_operation(op: ast.operator, a: int, b: int) -> int | None:
+    """``a <op> b`` for the operators of ``_BIT_OPERATORS``, or None when the result would not
+    stay small (a shift or exponent beyond 64, a negative shift or exponent)."""
+    if isinstance(op, ast.BitOr):
+        return a | b
+    if isinstance(op, ast.BitAnd):
+        return a & b
+    if isinstance(op, ast.BitXor):
+        return a ^ b
+    if b < 0 or (b > 64 and not (isinstance(op, ast.Pow) and abs(a) <= 1)):
+        return None
+    if isinstance(op, ast.LShift):
+        return a << b
+    if isinstance(op, ast.RShift):
+        return a >> b
+    return int(a**b)
 
 
 class StringFolder:
@@ -160,25 +196,45 @@ class StringFolder:
     and ``int`` of decimal text inside ``chr``/``str``; ``str * int``; indexing and slicing with
     constant bounds; the pure ``str`` methods of ``_TEXT_METHODS`` called directly or through
     ``getattr(text, "<method>")`` (also ``__add__``); ``str`` of text; ``bytes``/``bytearray`` of
-    an integer list; and ``.join`` over ``map(chr|str, <integer list>)``. A part it cannot
-    evaluate becomes ``_UNKNOWN``. A heuristic: it flags these shapes, not every program; a value
-    computed from run-time input is never folded."""
+    an integer list; and ``.join`` over ``map(chr|str, <integer list>)``. ADR-078 adds an
+    augmented assignment (``E += "1"``) as a binding of the name to its previous value combined
+    with the new one, the bitwise operators, shifts and ``**`` inside ``chr``/``str``, and an item
+    of a constant tuple, list or dict (``("~", "x")[0]``, ``{"a": "~"}["a"]``). A part it cannot
+    evaluate becomes ``_UNKNOWN``. All the work of one module is charged to ``_FOLD_BUDGET``;
+    beyond it ``FoldBudgetExceeded`` is raised (fail closed). A heuristic bounded to these exact
+    shapes: it flags them, not every program; a value computed from run-time input is never
+    folded, and the shapes ADR-078 lists stay unfolded."""
 
     def __init__(self, tree: ast.Module) -> None:
         self._bindings: dict[str, list[ast.expr]] = {}
         self._fold_cache: dict[tuple[int, frozenset[str]], list[str] | None] = {}
         self._integer_cache: dict[tuple[int, frozenset[str]], list[int]] = {}
         self._tree = tree  # keeps every cached node alive, so ``id`` keys stay unique
+        self._work = 0
+        # The value each name holds at this point of the walk, and the ``BinOp`` nodes an
+        # augmented assignment makes of it (kept alive here, like the tree, for the ``id`` keys).
+        current: dict[str, ast.expr] = {}
+        self._combined: list[ast.expr] = []
         for node in ast.walk(tree):
             if isinstance(node, ast.Assign):
                 for target in node.targets:
                     self._bind(target, node.value)
+                    if isinstance(target, ast.Name):
+                        current[target.id] = node.value
             elif (
                 isinstance(node, ast.AnnAssign | ast.AugAssign | ast.NamedExpr)
                 and isinstance(node.target, ast.Name)
                 and node.value is not None
             ):
-                self._bindings.setdefault(node.target.id, []).append(node.value)
+                name = node.target.id
+                self._bindings.setdefault(name, []).append(node.value)
+                if isinstance(node, ast.AugAssign) and name in current:
+                    combined = ast.BinOp(left=current[name], op=node.op, right=node.value)
+                    self._combined.append(combined)
+                    self._bindings[name].append(combined)
+                    current[name] = combined
+                else:
+                    current[name] = node.value
 
     def _bind(self, target: ast.expr, value: ast.expr) -> None:
         if isinstance(target, ast.Name):
@@ -186,6 +242,12 @@ class StringFolder:
         elif isinstance(target, ast.Tuple | ast.List) and isinstance(value, ast.Tuple | ast.List):
             for name, item in zip(target.elts, value.elts, strict=False):
                 self._bind(name, item)
+
+    def _charge(self, units: int = 1) -> None:
+        """Spend ``units`` of the module's work budget; raise ``FoldBudgetExceeded`` beyond it."""
+        self._work += units
+        if self._work > _FOLD_BUDGET:
+            raise FoldBudgetExceeded(f"{self._work} work units > {_FOLD_BUDGET}")
 
     def fold(self, node: ast.expr, seen: frozenset[str] = frozenset()) -> list[str] | None:
         """Candidate values of ``node``, or None when it is not a string expression. Results are
@@ -198,6 +260,7 @@ class StringFolder:
         return None if cached is None else list(cached)
 
     def _fold(self, node: ast.expr, seen: frozenset[str]) -> list[str] | None:
+        self._charge()
         if isinstance(node, ast.Constant):
             if isinstance(node.value, str):
                 return [node.value]
@@ -232,6 +295,7 @@ class StringFolder:
                 return None
             values: list[str] = []
             for bound in self._bindings[node.id]:
+                self._charge()
                 values += self.fold(bound, seen | {node.id}) or []
             return values[:_MAX_CANDIDATES] or None
         if (
@@ -304,6 +368,7 @@ class StringFolder:
         Cached like ``fold``."""
         key = (id(node), seen)
         if key not in self._integer_cache:
+            self._charge()
             self._integer_cache[key] = self._integers_uncached(node, seen)
         return list(self._integer_cache[key])
 
@@ -322,6 +387,7 @@ class StringFolder:
             lefts, rights = self._integers(node.left, seen), self._integers(node.right, seen)
             for a in lefts:
                 for b in rights:
+                    self._charge()
                     if isinstance(node.op, ast.Add):
                         found.append(a + b)
                     elif isinstance(node.op, ast.Sub):
@@ -330,6 +396,14 @@ class StringFolder:
                         found.append(a * b)
                     elif b:  # ``//`` and ``%`` by zero fold to nothing
                         found.append(a // b if isinstance(node.op, ast.FloorDiv) else a % b)
+        elif isinstance(node, ast.BinOp) and isinstance(node.op, _BIT_OPERATORS):
+            lefts, rights = self._integers(node.left, seen), self._integers(node.right, seen)
+            for a in lefts:
+                for b in rights:
+                    self._charge()
+                    value = _bit_operation(node.op, a, b)
+                    if value is not None:
+                        found.append(value)
         elif (
             isinstance(node, ast.Call)
             and isinstance(node.func, ast.Name)
@@ -358,6 +432,7 @@ class StringFolder:
             counts = self._integers(count_side, seen)
             if not counts:
                 return [_UNKNOWN]
+            self._charge(len(texts) * len(counts))
             return [
                 text * n for text in texts for n in counts if len(text) * n <= _MAX_FOLDED_TEXT
             ][:_MAX_CANDIDATES] or [_UNKNOWN]
@@ -371,27 +446,73 @@ class StringFolder:
         return list(values) or None
 
     def _fold_subscript(self, node: ast.Subscript, seen: frozenset[str]) -> list[str] | None:
-        """``text[i]`` or ``text[a:b:c]`` with constant bounds."""
+        """``text[i]`` or ``text[a:b:c]`` with constant bounds, and an item of a constant tuple,
+        list or dict (``_container_items``)."""
+        items = self._container_items(node, seen)
         texts = self.fold(node.value, seen)
         if texts is None:
-            return None
+            return None if items is None else items[:_MAX_CANDIDATES] or [_UNKNOWN]
         known = [text for text in texts if _UNKNOWN not in text]
+        results: list[str] = []
         if isinstance(node.slice, ast.Slice):
             parts = [self._bound(b, seen) for b in (node.slice.lower, node.slice.upper)]
             steps = self._bound(node.slice.step, seen)
             if parts[0] is None or parts[1] is None or steps is None or 0 in steps:
                 return [_UNKNOWN]
-            results = [
-                text[lower:upper:step]
-                for text in known
-                for lower in parts[0]
-                for upper in parts[1]
-                for step in steps
-            ]
+            for combination in itertools.product(known, parts[0], parts[1], steps):
+                self._charge()
+                text, lower, upper, step = combination
+                results.append(text[lower:upper:step])
+                if len(results) >= _MAX_CANDIDATES:
+                    break
         else:
             indexes = self._integers(node.slice, seen)
+            self._charge(len(known) * len(indexes))
             results = [text[i] for text in known for i in indexes if -len(text) <= i < len(text)]
+        results += items or []
         return results[:_MAX_CANDIDATES] or [_UNKNOWN]
+
+    def _container_items(self, node: ast.Subscript, seen: frozenset[str]) -> list[str] | None:
+        """The folded item of ``(a, b)[i]``, ``[a, b][i]`` or ``{"k": v}[key]`` (a constant
+        string or integer key), also on a name bound to such a literal (ADR-078); None when the
+        subscripted value is no such literal."""
+        if isinstance(node.slice, ast.Slice):
+            return None
+        sequences = self._sequences(node.value, seen)
+        mappings = self._dicts(node.value, seen)
+        if not sequences and not mappings:
+            return None
+        indexes = self._integers(node.slice, seen)
+        keys: set[str | int] = {text for text in self.fold(node.slice, seen) or []}
+        keys |= set(indexes)
+        results: list[str] = []
+        for elements in sequences:
+            for i in indexes:
+                self._charge()
+                if -len(elements) <= i < len(elements):
+                    results += self.fold(elements[i], seen) or [_UNKNOWN]
+        for mapping in mappings:
+            for key, value in zip(mapping.keys, mapping.values, strict=True):
+                self._charge()
+                if (
+                    isinstance(key, ast.Constant)
+                    and type(key.value) in {str, int}
+                    and key.value in keys
+                ):
+                    results += self.fold(value, seen) or [_UNKNOWN]
+        return results[:_MAX_CANDIDATES]
+
+    def _dicts(self, node: ast.expr, seen: frozenset[str]) -> list[ast.Dict]:
+        """The dict literals ``node`` can be: one, or a name bound to one."""
+        self._charge()
+        if isinstance(node, ast.Dict):
+            return [node]
+        if isinstance(node, ast.Name) and node.id not in seen:
+            found: list[ast.Dict] = []
+            for bound in self._bindings.get(node.id, []):
+                found += self._dicts(bound, seen | {node.id})
+            return found
+        return []
 
     def _fold_method(
         self,
@@ -411,31 +532,43 @@ class StringFolder:
             return [_UNKNOWN]
         results: list[str] = []
         for owner in owners:
+            if _UNKNOWN in owner:
+                continue
+            # Lazy: each combination is charged as it is tried, and the loop stops at the
+            # ``_MAX_CANDIDATES``-th result (the same results as trimming the full product).
             for combination in itertools.product(*[values or [] for values in folded]):
-                if _UNKNOWN in owner or any(_UNKNOWN in value for value in combination):
+                self._charge(1 + (len(owner) >> 10))  # a method scans its text: per KiB
+                if any(_UNKNOWN in value for value in combination):
                     continue
                 if method in {"encode", "decode"}:
                     plain = not combination or (
                         len(combination) == 1 and combination[0].lower() in _PLAIN_CODECS
                     )
-                    if plain and owner.isascii():
+                    if plain and owner.isascii() and len(owner) <= _MAX_FOLDED_TEXT:
                         results.append(owner)
-                    continue
-                if method == "__add__":
-                    results += [owner + value for value in combination]
-                    continue
-                try:
-                    result = getattr(str, method)(owner, *combination)
-                except (TypeError, ValueError):
-                    continue
-                if isinstance(result, str):
-                    results.append(result)
-        results = [text for text in results if len(text) <= _MAX_FOLDED_TEXT]
+                elif method == "__add__":
+                    results += [
+                        owner + value
+                        for value in combination
+                        if len(owner) + len(value) <= _MAX_FOLDED_TEXT
+                    ]
+                elif method != "replace" or _replaced_length(owner, *combination) <= (
+                    _MAX_FOLDED_TEXT
+                ):
+                    try:
+                        result = getattr(str, method)(owner, *combination)
+                    except (TypeError, ValueError):
+                        continue
+                    if isinstance(result, str) and len(result) <= _MAX_FOLDED_TEXT:
+                        results.append(result)
+                if len(results) >= _MAX_CANDIDATES:
+                    return results[:_MAX_CANDIDATES]
         return results[:_MAX_CANDIDATES] or [_UNKNOWN]
 
     def _is_bytes(self, node: ast.expr, seen: frozenset[str]) -> bool:
         """``node`` may evaluate to bytes: a bytes literal, ``bytes(...)``/``bytearray(...)``, an
         ``.encode(...)`` call, or a name bound to one (``str`` of bytes is its ``b'...'`` repr)."""
+        self._charge()
         if isinstance(node, ast.Constant):
             return isinstance(node.value, bytes)
         if isinstance(node, ast.Call):
@@ -498,6 +631,7 @@ class StringFolder:
     def _sequences(self, node: ast.expr, seen: frozenset[str]) -> list[list[ast.expr]]:
         """The element lists a ``.join`` argument can be: a list/tuple literal, or a name bound
         to one."""
+        self._charge()
         if isinstance(node, ast.List | ast.Tuple):
             return [list(node.elts)]
         if isinstance(node, ast.Name) and node.id not in seen:
@@ -555,6 +689,7 @@ class StringFolder:
 
     def _fold_formatted(self, node: ast.expr, seen: frozenset[str]) -> list[str]:
         """A value interpolated into a string: a string expression, a number or ``_UNKNOWN``."""
+        self._charge()
         if isinstance(node, ast.Constant) and not isinstance(node.value, str | bytes):
             return [str(node.value)]
         if isinstance(node, ast.Name) and node.id not in seen:
@@ -606,11 +741,28 @@ class StringFolder:
             results += combined
         return results[:_MAX_CANDIDATES]
 
-    @staticmethod
-    def _product(left: list[str], right: list[str]) -> list[str]:
-        return [
-            a + b if len(a) + len(b) <= _MAX_JOINED_TEXT else _UNKNOWN for a in left for b in right
-        ][:_MAX_CANDIDATES]
+    def _product(self, left: list[str], right: list[str]) -> list[str]:
+        """Each ``a + b`` in order, up to ``_MAX_CANDIDATES``; one longer than
+        ``_MAX_JOINED_TEXT`` is ``_UNKNOWN``. Lazy, and charged per pair and per 64 KiB copied
+        (a copy costs about what one combination costs per 64 KiB)."""
+        results: list[str] = []
+        for a in left:
+            for b in right:
+                size = len(a) + len(b)
+                self._charge(1 + (size >> 16))
+                results.append(a + b if size <= _MAX_JOINED_TEXT else _UNKNOWN)
+                if len(results) >= _MAX_CANDIDATES:
+                    return results
+        return results
+
+
+def _replaced_length(text: str, old: str = "", new: str = "", *rest: str) -> int:
+    """The length ``text.replace(old, new)`` would have, without building it (a third argument
+    is never folded: it is an integer, and folded arguments are strings)."""
+    if rest:
+        return 0  # ``str.replace`` refuses a string count; nothing is built
+    occurrences = text.count(old) if old else len(text) + 1
+    return len(text) + occurrences * (len(new) - len(old))
 
 
 def imports_codec(tree: ast.Module) -> bool:
@@ -807,6 +959,7 @@ class DigestScan:
 
     def _mapping_sorts(self, value: ast.expr, seen: frozenset[str] = frozenset()) -> bool:
         """Whether a ``**`` mapping may carry a true ``sort_keys`` (unknown ones may)."""
+        self._folder._charge()
         if isinstance(value, ast.Dict):
             for key, item in zip(value.keys, value.values, strict=True):
                 if key is None:
@@ -931,11 +1084,19 @@ def codec_violations(text: str, path: str | None = None) -> list[str]:
       ``sorted(x.items())``, unless ``path`` is allowlisted and its reviewed sites equal the
       pinned ``DUMPS_DIGEST_SITES`` entry exactly (ADR-024).
 
-    Known heuristic limits (ADR-024, narrowed by ADR-077): a name built from run-time input and
-    a hand-written encoder are not detected. A name spelled from constants through the folds of
-    ``StringFolder`` (``.lower()``, ``[::-1]``, ``bytes([...])``, ``.replace``, integer
-    arithmetic, …) is.
+    Known heuristic limits (ADR-024, narrowed by ADR-077 and ADR-078): a name built from run-time
+    input and a hand-written encoder are not detected. A name spelled from constants through the
+    folds of ``StringFolder`` (``.lower()``, ``[::-1]``, ``bytes([...])``, ``.replace``, integer
+    arithmetic, …) is. A module whose folds exceed ``_FOLD_BUDGET`` is reported
+    (``FOLD_BUDGET_HIT``), never passed.
     """
+    try:
+        return _codec_violations(text, path)
+    except FoldBudgetExceeded:
+        return [FOLD_BUDGET_HIT]
+
+
+def _codec_violations(text: str, path: str | None) -> list[str]:
     tree = ast.parse(text)
     folder = StringFolder(tree)
     values: set[str] = set()
@@ -1104,8 +1265,17 @@ def sole_owner_violations(text: str) -> list[str]:
     (D-CODEORG03A-3, ADR-077): a token grammar built from run-time input, a hash computed in one
     module for a parse in another, and the typed comparisons (no syntactic signature separates a
     copy from the reviewed comparisons that differ on purpose). Review and the differential tests
-    cover them.
+    cover them. ADR-078 lists the further constant shapes left unfolded (the guard is a review aid
+    bounded to exact signatures). A module whose folds exceed ``_FOLD_BUDGET`` is reported
+    (``FOLD_BUDGET_HIT``), never passed.
     """
+    try:
+        return _sole_owner_violations(text)
+    except FoldBudgetExceeded:
+        return [FOLD_BUDGET_HIT]
+
+
+def _sole_owner_violations(text: str) -> list[str]:
     tree = ast.parse(text)
     folder = StringFolder(tree)
     values: set[str] = set()

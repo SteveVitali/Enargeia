@@ -9,11 +9,14 @@ a new hashing site appears outside the codec.
 
 from __future__ import annotations
 
+import time
+
 import pytest
 
 from tests.support.codec_guard import (
     ALLOWLIST,
     CODEC_PACKAGE,
+    FOLD_BUDGET_HIT,
     codec_violations,
     python_files,
     sole_owner_violations,
@@ -192,6 +195,19 @@ SEEDED_COPIES = {
         "import hashlib, json\ndef load(ds):\n    [hashlib.sha256(d) for d in ds]\n"
         "    return list(map(json.loads, ds))"
     ),
+    # ADR-078: the trivially exact constant shapes the independent review found unfolded.
+    "escape built by an augmented assignment": 'E = "~"\nE += "1"',
+    "escape through an augmented code point": 'n = 120\nn += 6\nE = chr(n) + "1"',
+    "escape spelled with chr bitwise or": 'E = chr(0x7C | 2) + "1"',
+    "escape spelled with chr bitwise and": 'E = chr(0x7E & 0xFF) + "0"',
+    "escape spelled with chr bitwise xor": 'E = chr(0xFE ^ 0x80) + "0"',
+    "escape spelled with chr left shift": 'E = chr(63 << 1) + "1"',
+    "escape spelled with chr right shift": 'E = chr(252 >> 1) + "0"',
+    "escape spelled with chr power": 'E = chr(2**7 - 2) + "1"',
+    "escape through a constant tuple item": 'E = ("~", "x")[0] + "1"',
+    "escape through an item of a name bound to a list": 'T = ["0", "~"]\nE = T[-1] + "1"',
+    "escape through a constant dict item": 'E = {"a": "~"}["a"] + "1"',
+    "escape through an integer dict key": 'D = {0: "~"}\nE = D[0] + "1"',
 }
 
 
@@ -219,6 +235,13 @@ def test_codec_consumers_and_unrelated_hashing_are_allowed() -> None:
         "def f(xs):\n    return '~' + ''.join(map(chr, xs)) + '1'",  # a run-time list is unknown
         "codes = [126]\ncodes = [49]\nE = ''.join(map(chr, codes))",  # each binding on its own
         "E = 'x~ 1'.replace(' ', '', 0)",  # folded exactly: still '~ 1'
+        # ADR-078: the new folds are exact (each would be an escape with one value changed)
+        'E = "~"\nE += "2"',
+        'E = chr(0x7C | 1) + "1"',
+        'E = chr(2**70) + chr(1 << 99) + "~"',  # too large: not folded, and no escape
+        'E = ("~", "x")[1] + "1"',
+        'E = {"a": "~", "b": "x"}["b"] + "1"',
+        'E = {"0": "~"}[0] + "1"',  # a string key is not the integer 0
     ]
     for source in consumers:
         assert sole_owner_violations(source) == [], source
@@ -233,6 +256,58 @@ def test_the_folder_stays_linear_and_bounded() -> None:
     for source in (chain, grown):
         assert sole_owner_violations(source) == []
         assert codec_violations(source) == []
+
+
+_SIXTY_FOUR_BINDINGS = "".join(f"A = 'a{i}'\n" for i in range(64))
+# ADR-078: each folds every combination of a name bound 64 times. Before the work budget the
+# first took about 14 s and the replace chain about 34 s; each must finish well under a second.
+BUDGET_SHAPES = {
+    "a method over every combination of its arguments": _SIXTY_FOUR_BINDINGS
+    + "E = A.replace(A, A, A)\n",
+    "a chain of methods on a name bound 64 times": _SIXTY_FOUR_BINDINGS
+    + "B0 = A\n"
+    + "".join(f"B{i} = B{i - 1}.replace(A, A, A)\n" for i in range(1, 21)),
+}
+# Folds that are cheap and exact only because each method call stops at its 64th result and a
+# replace is sized before it is built: they finish fast and report nothing.
+FAST_SHAPES = {
+    "a chain of replaces with results": _SIXTY_FOUR_BINDINGS
+    + "B0 = A\n"
+    + "".join(f"B{i} = B{i - 1}.replace(A, A)\n" for i in range(1, 21)),
+    "a replace that would grow every binding": "".join("G = 'g' * 4096\n" for _ in range(64))
+    + "E = G.replace('', G)\n",
+}
+
+
+@pytest.mark.parametrize("shape", sorted(BUDGET_SHAPES))
+def test_a_fold_beyond_its_work_budget_fails_closed_and_fast(shape: str) -> None:
+    """Removal-sensitive control (ADR-078): a module whose folds exceed the work budget is
+    reported by both scans, never passed, and the scans stop well under a second."""
+    start = time.perf_counter()
+    assert sole_owner_violations(BUDGET_SHAPES[shape]) == [FOLD_BUDGET_HIT]
+    assert codec_violations(BUDGET_SHAPES[shape]) == [FOLD_BUDGET_HIT]
+    assert time.perf_counter() - start < 1.0
+
+
+@pytest.mark.parametrize("shape", sorted(FAST_SHAPES))
+def test_a_wide_fold_with_results_stays_fast_and_exact(shape: str) -> None:
+    """Removal-sensitive control (ADR-078): method folds are lazy (each stops at its 64th
+    result) and a replace is sized before it is built, so these finish well under a second
+    inside the budget and report nothing."""
+    start = time.perf_counter()
+    assert sole_owner_violations(FAST_SHAPES[shape]) == []
+    assert codec_violations(FAST_SHAPES[shape]) == []
+    assert time.perf_counter() - start < 1.0
+
+
+def test_a_fold_too_deep_to_evaluate_fails_closed() -> None:
+    """A constant chain deeper than the interpreter's recursion limit raises ``RecursionError``
+    from both scans: the module fails the guard's tests instead of passing (ADR-078)."""
+    deep = "E = " + " + ".join(["'a'"] * 3000) + "\n"
+    with pytest.raises(RecursionError):
+        sole_owner_violations(deep)
+    with pytest.raises(RecursionError):
+        codec_violations(deep)
 
 
 def test_no_other_engine_module_resolves_pointers_or_loads_pinned_documents() -> None:
