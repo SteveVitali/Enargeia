@@ -82,3 +82,9 @@ The predecessor REPAIR01D closed: PR #37 is ready for operator review, ci: pass 
 
 Role partition (B43 standing split authority; the operator does not need to approve these splits). The provisional main-role projection (about 645k) exceeds the measured practical window of this harness's workers. So the single test/support auditor becomes four read-only slice auditors that together read every handwritten production, test and frontend file in full: docs/build/reports/reviews/CODEORG01-slice-audit (README lists coverage and counts). The one integration worker then runs full implement-spec on this contract from those reports plus targeted source reads. It alone owns the target layout, conventions, ADR and corrective contracts. It freezes the package and yields NOT CLOSED for the grouped independent review (whole deliverable plus Phase 4 of every corrective contract), then resumes for its own close. AC1's whole-surface coverage is the union of the slice reports and the integration worker's own reads; the independent reviewer checks that union for omissions. No other term of this contract changes. Harness: claude-code/claude-opus-5-5/coordinator.
 
+
+## 2026-11-26T01:28:39Z — PR identity (B48 guard)
+
+PR-Identity: CODEORG01
+
+The guarded creation path requires this one-line declaration; nothing else changes. Harness: claude-code/claude-opus-5-5/coordinator.
