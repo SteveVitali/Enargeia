@@ -100,3 +100,15 @@ differential install base vs head; scratch-copy controls; wheel probe.
 See docs/build/pr/CODEORG05A.md (the PR body). Deviations and owned decisions: ADR-080. Not run
 here: hosted CI (the coordinator reads it at the pushed head); no runtime, staging or human layer
 is claimed (fixture-verified at most).
+
+## 2026-11-26T17:54:22Z — coordinator review record and corrections
+
+A fresh independent review at a2f00cfe found no major issue. AC1–AC3 are met, and seam interception was proven by four mutations on a verified copy. A second whole-diff audit found no major issue and no regression on installable input. It compared full pg_dump and catalog fingerprints at all five stages, 117 refusal and transaction cases per version, 192 verifier results, isolation levels under SERIALIZABLE and REPEATABLE READ defaults, and pinned_sql outputs over pinned and mutated bytes. Every waiting installer blocked on the same-database advisory lock. CI at a2f00cfe passed (run 45867663554).
+
+Corrections, recorded here because ADR-080 is immutable:
+- ADR-080 gives the test-id map as "2853 → 2904". The map, this ledger, the PR body and the reviewer's run all show 2908 collected tests.
+- The `MigrationError` docstring and ADR-080 §2 ("base of every error the database package raises") overstate the hierarchy. A missing core base or tail file still raises a bare FileNotFoundError, and a failing isolation GRANT or REVOKE still raises the raw psycopg error, both exactly as at base. The wording correction lands with the next ticket that edits engine/database (CODEORG05B or later).
+- `_PreStateUnavailableError` is new (it replaced a string sentinel). The error-base test's "original RuntimeError base" label is a misnomer and does not change behaviour.
+- Disclosed behaviour difference, unchanged for all pinned SQL: comment skipping now also covers `/* */` comments, including nested ones (ADR-080 §7).
+Harness: claude-code/claude-opus-5-5/coordinator.
+
