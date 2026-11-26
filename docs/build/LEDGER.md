@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG02          # 115f; first of the 19 admitted CODEORG corrective tickets before ADMIN01A2
-lastCompleted:   CODEORG01
+nextTicket:      CODEORG03A         # 115g; second of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG02
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg01   # draft PR38 → base stevenvitali/enargeia-v09-repair01d (PR37 ready, unmerged)
+chainTip:        stevenvitali/enargeia-v09-codeorg02   # PR #39 (draft; base stevenvitali/enargeia-v09-codeorg01, PR #38 merged)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-26T06:42:18Z
+updatedAt:       2026-11-26T07:53:29Z
 ```
 
 ## OPEN FINDINGS
@@ -670,3 +670,5 @@ updatedAt:       2026-11-26T06:42:18Z
 - 2026-11-26 — CODEORG01 done — stevenvitali/enargeia-v09-codeorg01 · PR #38 · base stevenvitali/enargeia-v09-repair01d (PR #37 ready, unmerged) · strict code-organization review: commit-bound inventory of all tracked paths, 107 adjudicated findings (37 major: 29 accept, 8 adapt), one domain-named target layout with exact map, dependency rules, conventions, migration plan, measured wheel/checkout support modes; 19 corrective tickets 115f–115r admitted before ADMIN01A2; no runtime package change. **Verify:** ci: pass #38@4967c31 (check 45768440614); local 2556 pytest incl. PG18, 108 node, 31 Chromium, teardown, lint on unchanged product code; check_review inventory/map PASS and self-test at the close head; grouped independent review → repair → recheck → fixes → focused recheck → coordinator-verified fixes, no major open. **Deferrals:** opened D-CODEORG01-2 (regex dialect), D-CODEORG01-3 (identity store growth → ADMIN02); closed D-CODEORG01-1; D-REPAIR01D-2 routed to CODEORG14. **Deviations:** ADR-069–ADR-072 (layout and compatibility; DATA03B synthetic import exception; JSON-Schema-only "schema"; landing checks). · chainTip → stevenvitali/enargeia-v09-codeorg01 · next CODEORG02 · ci: pass #38@4967c31 (check 45768440614) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-11-26T06:52:19Z — repair — CODEORG01 external-state: run 45770193227 succeeded on the pushed close head 1f1c5a1a (ci-boundary printed the earlier SHA label 4967c31 for this new check, the F-033 head race; matched against the provider run headSha). PR #38 body synced and marked ready for operator review. Next: CODEORG02 on stevenvitali/enargeia-v09-codeorg02 from 1f1c5a1a. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26 — CODEORG02 done — stevenvitali/enargeia-v09-codeorg02 · PR #39 · base stevenvitali/enargeia-v09-codeorg01 (PR #38 merged) · tests/support package (paths REPO_ROOT/packet, postgres harness, one Django test configuration in pytest_configure, codec_guard with one path-keyed allowlist); tests/architecture dependency-rules (layer table, 8 known edges, 53 internal imports, 12 ticket names, each owned and stale-checked; empty fail-closed synthetic exception table pinned to the five ADR-071 names), codec sole-owner, library entry points, support-import scan; harness tests in tests/harness, pg-marker collection rule, _offline suffixes dropped, no parents[N] roots; make lint adds Prettier, mypy tools/ and tests/support/, review checker inventory/map; make test adds its self-test; no engine behaviour change. **Verify:** lint 0; 2631 pytest incl. PG18, 347 review self-test, 108 node, 31 Chromium; teardown; landed PASS; subsets admin 555/fund03 353; 0 tests lost; 13 seeds and 18 removals fail in scratch copies; fresh review 1 major/6 minor fixed. **Deferrals:** none opened or closed. **Deviations:** ADR-073 (layer-table readings, owned known departures, Django base, harness seams). · chainTip → stevenvitali/enargeia-v09-codeorg02 · next → CODEORG03A · ci: pending (coordinator records at push) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
