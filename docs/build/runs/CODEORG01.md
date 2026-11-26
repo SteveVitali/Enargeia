@@ -94,3 +94,5 @@ the record above: `mypy --strict docs/engineering/review/` failed at 5c9df418
 (test_check_review.py:45); it passes after this round. Per-finding outcomes and verification:
 docs/build/reports/CODEORG01-handoff.md § Repair round. Status unchanged: NOT CLOSED; the original
 author resumes for close.
+
+Repair-round history check (2026-11-26T03:01:09Z): `check-build-memory.sh . --range origin/stevenvitali/enargeia-v09-codeorg01..HEAD` over 5c9df418..b43638c7: no violations (0 warnings). Editable-import identity from the original checkout (UV_PROJECT_ENVIRONMENT unset): /Users/stevenvitali/Enargeia/engine/__init__.py. Tree mode not run (unreliable on this macOS host, F-040).
