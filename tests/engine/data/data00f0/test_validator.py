@@ -12,6 +12,8 @@ from typing import Any
 import pytest
 from referencing.exceptions import Unresolvable
 
+from engine.codec import resolve_pointer
+from engine.codec.canonical_json import JsonNumber
 from engine.data.data00f0 import (
     InstanceError,
     SchemaValidator,
@@ -33,8 +35,6 @@ from engine.data.data00j0 import (
     j0_registry,
     register,
 )
-from engine.data.data00j0.pointer import resolve_pointer
-from engine.foundation.fund02.cjson import JsonNumber
 
 from .conftest import file_bytes
 
@@ -330,7 +330,7 @@ def test_pattern_inventory_includes_content_schema_patterns() -> None:
 
 def test_json_instance_converts_exact_fund02_values(validator: SchemaValidator) -> None:
     """Replacement review finding 5: the public converter from FUND02 values."""
-    from engine.foundation.fund02 import cjson
+    from engine.codec import canonical_json as cjson
 
     parsed = cjson.parse(b'{"algorithm":"sha256","subject":"manifest","hex":"' + b"a" * 64 + b'"}')
     instance = json_instance(parsed)

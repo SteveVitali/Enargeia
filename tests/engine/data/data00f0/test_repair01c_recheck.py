@@ -22,6 +22,7 @@ import pytest
 from referencing import Registry
 from referencing.jsonschema import DRAFT202012
 
+from engine.codec import resolve_pointer
 from engine.data import data00f0
 from engine.data.data00f0 import (
     C202_ASSIGNMENTS,
@@ -37,7 +38,6 @@ from engine.data.data00f0 import (
 )
 from engine.data.data00f0.validator import _objects, instance_problems, plain
 from engine.data.data00j0 import SchemaDocument, SchemaRegistry, Selection, register
-from engine.data.data00j0.pointer import resolve_pointer
 from engine.semantics import sem00f
 
 from .test_adapter import ARTIFACTS, FakeFixture, FakeRegistry

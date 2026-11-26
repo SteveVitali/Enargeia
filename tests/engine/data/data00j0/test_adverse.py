@@ -30,6 +30,7 @@ from typing import Any
 
 import pytest
 
+from engine.codec import pinned as pinned_module
 from engine.data.data00j0 import (
     C201,
     C202,
@@ -266,8 +267,8 @@ def _unknown_keyword_source(originals: dict[str, bytes]) -> tuple[SchemaDocument
 DECISIVE: list[tuple[str, Any, str, Callable[[dict[str, bytes], dict[str, Any]], Any]]] = [
     (
         "digest",
-        sources_module,
-        "digest_problems",
+        pinned_module,
+        "sha256_problems",
         lambda o, c: register(
             "X",
             [Selection(C201, "/$defs/Digest")],

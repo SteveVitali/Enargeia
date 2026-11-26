@@ -18,14 +18,14 @@ from typing import Any
 
 import pytest
 
-from engine.foundation.fund02 import cjson
-from engine.foundation.fund02.cjson import MAX_NESTING_DEPTH, CodecError, JsonNumber
-from engine.foundation.fund02.producers import (
+from engine.codec import canonical_json as cjson
+from engine.codec.canonical_json import MAX_NESTING_DEPTH, CodecError, JsonNumber
+from engine.codec.producer_codecs import (
     BindingError,
     fixture_python_json_ascii_sha256,
     verify_fixture_identity,
 )
-from engine.foundation.fund02.refs import C202ArtifactRef
+from engine.codec.refs import C202ArtifactRef
 from tests.support.codec_guard import codec_violations
 from tests.support.paths import REPO_ROOT
 

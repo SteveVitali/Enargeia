@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from engine.foundation.fund02.refs import NativeRef
+from engine.codec.refs import NativeRef
 from engine.foundation.fund03.authorization import UNAVAILABLE_UNTIL_OPS01, ReleaseRequest
 from engine.foundation.fund04 import (
     UNAVAILABLE_POLICY,

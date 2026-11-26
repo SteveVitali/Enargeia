@@ -19,11 +19,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
 
-from engine.foundation import fund02
-from engine.foundation.fund02.profiles import PROFILES
+from engine import codec
+from engine.codec import PROFILES
 
-CODEC_PACKAGE = Path(fund02.__file__).parent
-CODEC_OWNER = fund02.__name__
+CODEC_PACKAGE = Path(codec.__file__).parent
+CODEC_OWNER = codec.__name__
 
 
 def python_files(root: Path) -> list[Path]:
@@ -668,4 +668,79 @@ def codec_violations(text: str, path: str | None = None) -> list[str]:
                 f"hashlib/dumps sites {scan.reviewed_sites()} differ from the reviewed "
                 f"allowlist entry {dict(DUMPS_DIGEST_SITES[path])}"
             )
+    return hits
+
+
+# --- the codec's other sole owners: the RFC 6901 pointer and the pinned-document loader ---------
+
+POINTER_ESCAPES = frozenset({"~0", "~1"})
+_JSON_PARSERS = frozenset({"loads", "load"})
+_CODEC_PARSERS = frozenset({"parse"})
+
+
+def _parses_json(tree: ast.Module) -> bool:
+    """The module calls a JSON parser: stdlib ``json.loads``/``json.load`` (any import form or
+    alias) or the codec's ``parse`` imported by name or read through the codec package."""
+    json_modules: set[str] = set()
+    parsers: set[str] = set()
+    codec_modules: set[str] = set()
+    owner = CODEC_OWNER
+    parent, _, leaf = owner.rpartition(".")
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name in _JSON_MODULES:
+                    json_modules.add(alias.asname or alias.name.split(".")[0])
+                elif alias.name == owner or alias.name.startswith(f"{owner}."):
+                    codec_modules.add(alias.asname or alias.name)
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            in_codec = node.module == owner or node.module.startswith(f"{owner}.")
+            for alias in node.names:
+                bound = alias.asname or alias.name
+                if (node.module in _JSON_MODULES and alias.name in _JSON_PARSERS) or (
+                    in_codec and alias.name in _CODEC_PARSERS
+                ):
+                    parsers.add(bound)
+                elif in_codec or (node.module == parent and alias.name == leaf):
+                    codec_modules.add(bound)
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        if isinstance(func, ast.Name) and func.id in parsers:
+            return True
+        if isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
+            if func.value.id in json_modules and func.attr in _JSON_PARSERS:
+                return True
+            if func.value.id in codec_modules and func.attr in _CODEC_PARSERS:
+                return True
+    return False
+
+
+def sole_owner_violations(text: str) -> list[str]:
+    """What a module outside the codec may not carry besides a second codec (ADR-075), an AST
+    check over the same folded strings as ``codec_violations``:
+
+    * the RFC 6901 token escapes ``~0`` or ``~1`` as a string value: a second pointer resolver or
+      token grammar (``engine.codec.escape``/``unescape``/``resolve_pointer`` own it);
+    * a hash module (``hashlib``, ``_hashlib``, ``hmac``) together with a JSON parse
+      (``json.loads``/``json.load`` or the codec's ``parse``): a second pinned-document loader
+      (``engine.codec.load_pinned_json``/``load_pinned_views`` own it).
+
+    Known heuristic limits: a token grammar spelled without those strings (``chr(126)``), a hash
+    computed in one module for a parse in another, a parse through a dotted module path
+    (``import engine.codec`` then ``engine.codec.parse``) and ``json.JSONDecoder().decode`` are
+    not detected; the typed comparisons are reviewed, not scanned.
+    """
+    tree = ast.parse(text)
+    folder = StringFolder(tree)
+    values: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.expr):
+            values.update(folder.fold(node) or [])
+    hits: list[str] = []
+    if values & POINTER_ESCAPES:
+        hits.append("RFC 6901 token escapes ~0/~1: a second JSON pointer")
+    if DigestScan(tree).hashlib_imported and _parses_json(tree):
+        hits.append("a hash module with a JSON parse: a second pinned-document loader")
     return hits

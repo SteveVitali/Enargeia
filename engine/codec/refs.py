@@ -18,7 +18,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import ClassVar, Final, NoReturn, Self
 
-from .cjson import JsonNumber, JsonValue
+from .canonical_json import JsonNumber, JsonValue
 
 D201_SCHEMA_ID: Final = "urn:enargeia:phase2:D201:contracts:1"
 C201_SCHEMA_ID: Final = "urn:enargeia:phase2:c201:candidate:1"

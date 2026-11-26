@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
+from engine.codec import refs as fund02_refs
 from engine.data import data00j0
 from engine.data.data00j0 import C202, F2, SchemaRegistry
-from engine.foundation.fund02 import refs as fund02_refs
 from engine.foundation.fund04 import schemas as fund04
 from engine.semantics import sem00f
 

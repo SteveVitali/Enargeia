@@ -22,7 +22,7 @@ from typing import Any
 
 import pytest
 
-from engine.foundation.fund02.cjson import MAX_NESTING_DEPTH, MAX_NUMERIC_TOKEN, CodecError
+from engine.codec.canonical_json import MAX_NESTING_DEPTH, MAX_NUMERIC_TOKEN, CodecError
 from engine.foundation.fund04 import Evaluation, evaluate_use
 from engine.foundation.fund04.evaluate import POLICY_BINDING, _canonical
 from engine.foundation.fund04.records import USE_EVALUATION

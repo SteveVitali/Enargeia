@@ -45,19 +45,19 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Final, Protocol
 
-from engine.data.data00f0 import f0_validator
-from engine.foundation.fund02.producers import (
-    BindingError,
-    verify_fixture_identity,
-    verify_logical_artifact,
-)
-from engine.foundation.fund02.refs import (
+from engine.codec import (
     C202_SCHEMA_ID,
+    BindingError,
     C201Ref,
     C202ArtifactRef,
     RefError,
     VersionRef,
+    escape,
+    typed_problems,
+    verify_fixture_identity,
+    verify_logical_artifact,
 )
+from engine.data.data00f0 import f0_validator
 
 from .sources import (
     D201_FIXTURES,
@@ -66,13 +66,11 @@ from .sources import (
     FixtureSourceError,
     LoadedDocument,
     PointerError,
-    escape,
     freeze,
     load,
     read_bytes,
     resolve_pointer,
     thaw,
-    typed_problems,
 )
 
 C202_REGISTRY: Final = "C202"

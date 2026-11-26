@@ -16,9 +16,7 @@ import re
 from collections.abc import Iterator
 from typing import Final
 
-from engine.foundation.fund02.cjson import CodecError, Json, JsonNumber
-
-from .pointer import escape
+from engine.codec import CodecError, Json, JsonNumber, escape
 
 TYPE_NAMES: Final = frozenset({"null", "boolean", "object", "array", "number", "string", "integer"})
 _SCHEMA: Final = frozenset(

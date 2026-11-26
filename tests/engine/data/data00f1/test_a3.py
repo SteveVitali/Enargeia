@@ -14,6 +14,7 @@ from typing import Any
 
 import pytest
 
+from engine.codec import typed_problems
 from engine.data.data00f1 import a3
 from engine.data.data00f1.a3 import (
     A3HistoricalUnavailable,
@@ -28,7 +29,7 @@ from engine.data.data00f1.resolution import (
     ResolutionStatus,
     reference_occurrences,
 )
-from engine.data.data00f1.sources import E201_STATE, FixtureDocument, typed_problems
+from engine.data.data00f1.sources import E201_STATE, FixtureDocument
 from tests.support.paths import REPO_ROOT
 
 from .conftest import PACKET, Rebuild

@@ -23,6 +23,9 @@ from typing import Any
 
 import pytest
 
+from engine.codec import canonical_json as cjson
+from engine.codec import resolve_pointer
+from engine.codec.canonical_json import MAX_NESTING_DEPTH
 from engine.data import data00f0
 from engine.data.data00f0 import (
     C202_ASSIGNMENTS,
@@ -47,9 +50,6 @@ from engine.data.data00j0 import (
     Selection,
     register,
 )
-from engine.data.data00j0.pointer import resolve_pointer
-from engine.foundation.fund02 import cjson
-from engine.foundation.fund02.cjson import MAX_NESTING_DEPTH
 from engine.semantics import sem00f
 from tests.support.paths import REPO_ROOT
 

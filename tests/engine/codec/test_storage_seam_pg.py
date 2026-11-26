@@ -10,10 +10,10 @@ from typing import Any
 import psycopg
 import pytest
 
+from engine.codec import canonical_json as cjson
+from engine.codec.canonical_json import CodecError
+from engine.codec.digests import digest
 from engine.foundation import fund02_1
-from engine.foundation.fund02 import cjson
-from engine.foundation.fund02.cjson import CodecError
-from engine.foundation.fund02.profiles import digest
 
 pytestmark = pytest.mark.pg
 

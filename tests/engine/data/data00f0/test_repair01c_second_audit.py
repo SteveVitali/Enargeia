@@ -22,6 +22,9 @@ from typing import Any
 
 import pytest
 
+from engine.codec import canonical_json as cjson
+from engine.codec import resolve_pointer
+from engine.codec.canonical_json import JsonNumber
 from engine.data import data00f0
 from engine.data.data00f0 import (
     C202_ASSIGNMENTS,
@@ -35,9 +38,6 @@ from engine.data.data00f0 import (
 from engine.data.data00f0.member_order import member_pointers
 from engine.data.data00f0.validator import instance_problems
 from engine.data.data00j0 import C201, C202, SchemaEntry
-from engine.data.data00j0.pointer import resolve_pointer
-from engine.foundation.fund02 import cjson
-from engine.foundation.fund02.cjson import JsonNumber
 from engine.semantics import sem00f
 from tests.support.paths import REPO_ROOT
 
@@ -199,8 +199,8 @@ def test_the_exact_parse_is_held_to_the_pinned_digest_not_the_callers(
     """Finding 1 (mutant A7): a forged exact parse with the original member order and an
     assignment recomputed for it is still reported: the exact row is compared with the pinned
     original digest, never the caller's assignment."""
+    from engine.codec.producer_codecs import fixture_python_json_ascii_sha256
     from engine.data.data00f0 import FixtureSchemaAssignment
-    from engine.foundation.fund02.producers import fixture_python_json_ascii_sha256
 
     case = "/schema_instance_checks/0"
     pinned = _assignment(case)

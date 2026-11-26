@@ -39,6 +39,17 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Final, Protocol
 
+from engine.codec import (
+    C202_SCHEMA_ID,
+    FIXTURE_PYTHON_JSON_ASCII,
+    BindingError,
+    RefError,
+    VersionRef,
+    fixture_python_json_ascii_sha256,
+    typed_problems,
+    verify_fixture_identity,
+    verify_logical_artifact,
+)
 from engine.data.data00f0 import (
     F0_DOCUMENTS,
     InstanceError,
@@ -47,14 +58,6 @@ from engine.data.data00f0 import (
     f0_validator,
     json_instance,
 )
-from engine.foundation.fund02.producers import (
-    FIXTURE_PYTHON_JSON_ASCII,
-    BindingError,
-    fixture_python_json_ascii_sha256,
-    verify_fixture_identity,
-    verify_logical_artifact,
-)
-from engine.foundation.fund02.refs import C202_SCHEMA_ID, RefError, VersionRef
 
 from . import sources as _sources
 from .corpus import CORPUS, KEY_ORDER_RELAXED, CorpusSpec, IdentityRule
@@ -77,7 +80,6 @@ from .sources import (
     read_bytes,
     resolve_pointer,
     thaw,
-    typed_problems,
 )
 
 SYNTHETIC_REALM: Final = "synthetic-fixture"

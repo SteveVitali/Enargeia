@@ -9,6 +9,7 @@ from dataclasses import replace
 
 import pytest
 
+from engine.codec.refs import C201_SCHEMA_ID, C202_SCHEMA_ID, D201_SCHEMA_ID
 from engine.data.data00j0 import (
     C201,
     C202,
@@ -20,7 +21,6 @@ from engine.data.data00j0 import (
     load_document,
     read_document,
 )
-from engine.foundation.fund02.refs import C201_SCHEMA_ID, C202_SCHEMA_ID, D201_SCHEMA_ID
 from engine.foundation.fund02_1 import artifacts as fund02_1
 from engine.foundation.fund04 import schemas as fund04
 from tests.support.paths import REPO_ROOT

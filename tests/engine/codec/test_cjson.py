@@ -7,8 +7,8 @@ from decimal import Decimal
 
 import pytest
 
-from engine.foundation.fund02 import cjson
-from engine.foundation.fund02.cjson import CodecError, JsonNumber
+from engine.codec import canonical_json as cjson
+from engine.codec.canonical_json import CodecError, JsonNumber
 
 
 def canon(text: str) -> str:

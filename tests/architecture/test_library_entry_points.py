@@ -16,10 +16,10 @@ from types import ModuleType
 
 import pytest
 
+import engine.codec as codec
 import engine.foundation.amend01 as row_security
 import engine.foundation.fund01_1 as core_contract_base
 import engine.foundation.fund01_2 as core_contract
-import engine.foundation.fund02 as codec
 import engine.foundation.fund02_1 as storage
 from tests.support.paths import REPO_ROOT
 

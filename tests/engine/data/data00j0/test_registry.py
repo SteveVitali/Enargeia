@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from engine.codec.canonical_json import JsonNumber
 from engine.data.data00j0 import (
     C201,
     C202,
@@ -22,7 +23,6 @@ from engine.data.data00j0 import (
     j0_registry,
     register,
 )
-from engine.foundation.fund02.cjson import JsonNumber
 
 
 def test_lookup_by_uri_and_by_file_return_the_same_exact_entry(registry: SchemaRegistry) -> None:

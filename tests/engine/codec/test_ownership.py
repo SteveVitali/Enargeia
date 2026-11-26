@@ -8,7 +8,7 @@ import hashlib
 import json
 from typing import Any
 
-from engine.foundation import fund02
+from engine import codec as fund02
 from tests.support.paths import REPO_ROOT, packet
 
 PACKET = packet("FUND02")

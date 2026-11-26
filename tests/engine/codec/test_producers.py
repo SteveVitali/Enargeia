@@ -8,8 +8,9 @@ from typing import Any
 
 import pytest
 
-from engine.foundation.fund02 import producers
-from engine.foundation.fund02.producers import (
+from engine.codec import producer_codecs as producers
+from engine.codec.digests import digest
+from engine.codec.producer_codecs import (
     ENGINE_CJSON,
     FIXTURE_PYTHON_JSON_ASCII,
     PRODUCER_CODECS,
@@ -18,8 +19,7 @@ from engine.foundation.fund02.producers import (
     verify_logical_artifact,
     verify_native_handle,
 )
-from engine.foundation.fund02.profiles import digest
-from engine.foundation.fund02.refs import NativeRef, PortNativeRef, VersionRef
+from engine.codec.refs import NativeRef, PortNativeRef, VersionRef
 
 
 def test_producer_codecs_are_registered_exactly(c202_contracts: Any, d201_fixtures: Any) -> None:

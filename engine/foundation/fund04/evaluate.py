@@ -31,8 +31,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Final, Protocol
 
-from engine.foundation.fund02 import cjson
-from engine.foundation.fund02.refs import NativeRef
+from engine.codec import NativeRef, encode
 from engine.foundation.fund03.authorization import CurrentControl
 
 from .catalog import BLOCKING_STATES as _BLOCKING
@@ -210,7 +209,7 @@ _SEALED: Final[weakref.WeakKeyDictionary[object, tuple[object, ...]]] = weakref.
 
 
 def _canonical(record: Mapping[str, Any]) -> bytes:
-    return cjson.encode(record)
+    return encode(record)
 
 
 def _seal[T: (Evaluation, Binding)](value: T) -> T:

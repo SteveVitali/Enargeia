@@ -11,6 +11,8 @@ import hashlib
 import json
 from typing import Any
 
+from engine.codec import canonical_json as cjson
+from engine.codec import resolve_pointer, value_problems
 from engine.data import data00f0
 from engine.data.data00f0 import (
     C202_ASSIGNMENTS,
@@ -22,8 +24,6 @@ from engine.data.data00f0 import (
     inventory_problems,
 )
 from engine.data.data00j0 import C201, C202, SchemaRegistry, j0_registry
-from engine.data.data00j0.pointer import resolve_pointer, value_problems
-from engine.foundation.fund02 import cjson
 from tests.support.paths import REPO_ROOT, packet
 
 from .conftest import COMPANION, decode, file_bytes

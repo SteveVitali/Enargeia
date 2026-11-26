@@ -14,8 +14,8 @@ from typing import Any
 
 import pytest
 
-from engine.foundation.fund02 import conformance
-from engine.foundation.fund02.cjson import Json
+from engine.codec import conformance, load_pinned_json
+from engine.codec.canonical_json import Json
 from tests.support.paths import ENGINE_PHASE2_DESIGN, REPO_ROOT
 
 DESIGN = ENGINE_PHASE2_DESIGN
@@ -32,7 +32,7 @@ def _pinned_bytes(path: Path, sha256: str) -> bytes:
 @pytest.fixture(scope="session")
 def d201_contracts() -> Json:
     data = (REPO_ROOT / conformance.D201_CONTRACTS_PATH).read_bytes()
-    return conformance.load_source(data, conformance.D201_CONTRACTS_SHA256, "D201-contracts")
+    return load_pinned_json(data, conformance.D201_CONTRACTS_SHA256, "D201-contracts")
 
 
 @pytest.fixture(scope="session")
@@ -44,7 +44,7 @@ def d201_contracts_stdlib() -> Any:
 @pytest.fixture(scope="session")
 def d201_fixtures() -> Json:
     data = (REPO_ROOT / conformance.D201_FIXTURES_PATH).read_bytes()
-    return conformance.load_source(data, conformance.D201_FIXTURES_SHA256, "D201-fixtures")
+    return load_pinned_json(data, conformance.D201_FIXTURES_SHA256, "D201-fixtures")
 
 
 @pytest.fixture(scope="session")

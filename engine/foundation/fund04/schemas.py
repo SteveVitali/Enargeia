@@ -22,7 +22,7 @@ from decimal import Decimal
 from importlib import resources
 from typing import Any, Final, NoReturn
 
-from engine.foundation.fund02.cjson import JsonNumber
+from engine.codec import JsonNumber
 
 F1_URI: Final = "urn:enargeia:schema:F1:1.0.0"
 F2_URI: Final = "urn:enargeia:schema:F2:1.0.0"

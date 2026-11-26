@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from engine.foundation.fund02.refs import (
+from engine.codec.refs import (
     C201Digest,
     C201Ref,
     C202ArtifactRef,

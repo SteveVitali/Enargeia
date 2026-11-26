@@ -15,18 +15,19 @@ from typing import Any
 
 import pytest
 
-from engine.data.data00f0 import f0_registry, f0_validator
-from engine.data.data00f1 import CORPUS, IdentityRule, inventory_problems
-from engine.data.data00f1.corpus import KEY_ORDER_RELAXED
-from engine.data.data00f1.factory import FixtureCorpus
-from engine.data.data00f1.sources import SOURCE_DOCUMENTS, resolve_pointer, typed_problems
-from engine.foundation.fund02 import cjson
-from engine.foundation.fund02.producers import (
+from engine.codec import canonical_json as cjson
+from engine.codec import typed_problems
+from engine.codec.producer_codecs import (
     BindingError,
     fixture_python_json_ascii_sha256,
     verify_logical_artifact,
 )
-from engine.foundation.fund02.refs import VersionRef
+from engine.codec.refs import VersionRef
+from engine.data.data00f0 import f0_registry, f0_validator
+from engine.data.data00f1 import CORPUS, IdentityRule, inventory_problems
+from engine.data.data00f1.corpus import KEY_ORDER_RELAXED
+from engine.data.data00f1.factory import FixtureCorpus
+from engine.data.data00f1.sources import SOURCE_DOCUMENTS, resolve_pointer
 from tests.support.paths import REPO_ROOT
 from tests.support.paths import packet as packet_directory
 
@@ -221,7 +222,7 @@ def test_c202_references_verify_under_the_logical_subject_only(
     """B27 seam note: every C202 body DATA00F1 resolves verifies through FUND02's repaired
     ``verify_fixture_identity`` (full record, ``/artifact/digest`` excluded) and none under the
     whole record."""
-    from engine.foundation.fund02.producers import verify_fixture_identity
+    from engine.codec.producer_codecs import verify_fixture_identity
 
     c202 = [r for rec in corpus.records for r in rec.references if r.registry == "C202"]
     assert len(c202) >= 24
@@ -288,8 +289,8 @@ def _c202_records(node: Any, at: str = "") -> Any:
 def test_c202_records_of_the_seam_files_verify_under_the_logical_subject_not_the_whole() -> None:
     """B27 seam note, over the three named files: no C202-envelope record verifies under its
     whole body; all but the five named successors verify under the C202 logical subject."""
-    from engine.foundation.fund02.producers import verify_fixture_identity
-    from engine.foundation.fund02.refs import C202ArtifactRef
+    from engine.codec.producer_codecs import verify_fixture_identity
+    from engine.codec.refs import C202ArtifactRef
 
     counts: dict[str, int] = {}
     for path, sha in _SEAM_FILES.items():

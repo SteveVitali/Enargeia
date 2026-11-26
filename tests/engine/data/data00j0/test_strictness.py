@@ -11,6 +11,8 @@ from typing import Any
 
 import pytest
 
+from engine.codec import PointerError, resolve_pointer, value_problems
+from engine.codec import canonical_json as cjson
 from engine.data.data00j0 import (
     C201,
     C202,
@@ -25,9 +27,7 @@ from engine.data.data00j0 import (
     register,
     selection_problems,
 )
-from engine.data.data00j0.pointer import PointerError, resolve_pointer, value_problems
 from engine.data.data00j0.registry import SchemaEntry
-from engine.foundation.fund02 import cjson
 
 from .conftest import PACKETS, decode_companion
 

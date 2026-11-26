@@ -81,15 +81,17 @@ from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
 from referencing.jsonschema import DRAFT202012
 
-from engine.data.data00j0 import SchemaDocument, SchemaEntry, SchemaLookupError, SchemaRegistry
-from engine.data.data00j0.pointer import escape, resolve_pointer
-from engine.foundation.fund02.cjson import (
+from engine.codec import (
     MAX_NESTING_DEPTH,
     MAX_NUMERIC_TOKEN,
     CodecError,
     Json,
     JsonNumber,
+    escape,
+    resolve_pointer,
+    unescape,
 )
+from engine.data.data00j0 import SchemaDocument, SchemaEntry, SchemaLookupError, SchemaRegistry
 
 from .registry import QUALIFICATION, f0_registry
 
@@ -602,7 +604,7 @@ class SchemaValidator:
                 continue
             projection = projections.setdefault(entry.document, {"$schema": DIALECT, "$defs": {}})
             body = plain(entry.body())
-            projection["$defs"][name.replace("~1", "/").replace("~0", "~")] = body
+            projection["$defs"][unescape(name)] = body
             locations.update((id(node), (entry.uri, at)) for at, node in _objects("", body))
         for document, contents in projections.items():
             problems.extend(_dialect_problems(document, contents["$defs"]))
@@ -733,7 +735,7 @@ class SchemaValidator:
 
     def _projected(self, entry: SchemaEntry) -> Any:
         """The live projection node the engine validates against (never handed out)."""
-        name = entry.selector.rpartition("/")[2].replace("~1", "/").replace("~0", "~")
+        name = unescape(entry.selector.rpartition("/")[2])
         return self._projections[entry.document]["$defs"][name]
 
 

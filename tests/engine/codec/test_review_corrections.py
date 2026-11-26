@@ -13,12 +13,12 @@ from typing import Any
 
 import pytest
 
-from engine.foundation.fund02.producers import (
+from engine.codec.producer_codecs import (
     BindingError,
     fixture_python_json_ascii_sha256,
     verify_fixture_identity,
 )
-from engine.foundation.fund02.refs import C202ArtifactRef
+from engine.codec.refs import C202ArtifactRef
 from tests.support.codec_guard import (
     DUMPS_DIGEST_ALLOWLIST,
     DUMPS_DIGEST_SITES,
@@ -27,7 +27,7 @@ from tests.support.codec_guard import (
 )
 from tests.support.paths import REPO_ROOT
 
-_FUND02 = "from engine.foundation.fund02 import cjson\n"
+_FUND02 = "from engine.codec import canonical_json\n"
 
 # --- finding 1: shapes the first AST guard missed ------------------------------------------
 
