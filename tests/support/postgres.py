@@ -34,6 +34,7 @@ A killed run can leave a container behind; remove it with
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import os
 import secrets
@@ -41,7 +42,7 @@ import shutil
 import subprocess
 import time
 import warnings
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Protocol
@@ -255,21 +256,32 @@ def committed_state(cluster: PgCluster, dbname: str) -> str:
     return hashlib.sha256(repr((catalog, rows)).encode()).hexdigest()
 
 
-@dataclass(frozen=True)
+@dataclass
 class CommittedStateGuard:
-    """The committed state of a shared session database when it was built, to show that no test
-    committed to it (``changed()`` after each test that uses it)."""
+    """The committed state of a shared session database, to show that no test committed to it.
 
-    cluster: PgCluster
-    dbname: str
+    ``capture`` takes the baseline (``read()``, the database's ``committed_state``). ``changed()``
+    compares the current state with the baseline. ``changed_since_last_check()``, called after each
+    test that uses the database, does the same and then takes the current state as the new
+    baseline, so a test that committed is reported once and every later test is judged only on
+    its own commits (ADR-083)."""
+
+    read: Callable[[], str]
     baseline: str
 
     @classmethod
     def capture(cls, cluster: PgCluster, dbname: str) -> CommittedStateGuard:
-        return cls(cluster, dbname, committed_state(cluster, dbname))
+        read = functools.partial(committed_state, cluster, dbname)
+        return cls(read, read())
 
     def changed(self) -> bool:
-        return committed_state(self.cluster, self.dbname) != self.baseline
+        return self.read() != self.baseline
+
+    def changed_since_last_check(self) -> bool:
+        current = self.read()
+        changed = current != self.baseline
+        self.baseline = current
+        return changed
 
 
 def _docker(*args: str) -> str:

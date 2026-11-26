@@ -3,6 +3,7 @@ and ``adopt_roles`` and ``admin_execute`` replace the harness's private attribut
 
 from __future__ import annotations
 
+import secrets
 from collections.abc import Iterator
 
 import psycopg
@@ -102,7 +103,7 @@ def own_cluster(pg_dsn: str) -> Iterator[PgCluster]:
 def test_admin_execute_runs_at_once_as_the_superuser(
     pg_cluster: PgCluster, own_cluster: PgCluster
 ) -> None:
-    role = "harness_admin_execute_probe"
+    role = f"harness_admin_probe_{secrets.token_hex(4)}"  # unique: a killed run may leave one
     own_cluster.admin_execute(sql.SQL("CREATE ROLE {} NOLOGIN").format(sql.Identifier(role)))
     own_cluster.adopt_roles([role])
     assert role_exists(pg_cluster, role)  # committed: visible to another session
@@ -112,7 +113,7 @@ def test_admin_execute_runs_at_once_as_the_superuser(
 def test_adopted_roles_are_dropped_with_the_cluster(
     pg_cluster: PgCluster, own_cluster: PgCluster, adopted: bool
 ) -> None:
-    role = f"harness_adopted_{'yes' if adopted else 'no'}"
+    role = f"harness_adopted_{'yes' if adopted else 'no'}_{secrets.token_hex(4)}"
     own_cluster.admin_execute(sql.SQL("CREATE ROLE {} NOLOGIN").format(sql.Identifier(role)))
     if adopted:
         own_cluster.adopt_roles([role])

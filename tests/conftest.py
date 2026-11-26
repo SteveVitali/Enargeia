@@ -87,13 +87,14 @@ def storage_db_guard(pg_cluster: PgCluster, storage_db: StorageDb) -> CommittedS
 @pytest.fixture(autouse=True)
 def _storage_db_never_committed(request: pytest.FixtureRequest) -> Iterator[None]:
     """Fail a test that uses the shared ``storage_db`` and leaves a commit in it: tests that need
-    committed state use a fresh database (``storage_factory``) or roll back (``role_conn``)."""
+    committed state use a fresh database (``storage_factory``) or roll back (``role_conn``). Only
+    that test fails: the guard then takes the current state as its baseline (ADR-083)."""
     if "storage_db" not in request.fixturenames:
         yield
         return
     guard: CommittedStateGuard = request.getfixturevalue("storage_db_guard")
     yield
-    if guard.changed():
+    if guard.changed_since_last_check():  # re-baselines: later tests are judged on their own
         pytest.fail(
             f"{request.node.nodeid} committed to the shared storage_db; use storage_factory for "
             "committed state, or roll back",
