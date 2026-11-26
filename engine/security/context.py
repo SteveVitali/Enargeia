@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Final
 
-from .catalog import API_KEY, API_KEY_SCOPES, PERMISSIONS, SESSION, SESSION_ONLY_SCOPES
+from .permissions import API_KEY, API_KEY_SCOPES, PERMISSIONS, SESSION, SESSION_ONLY_SCOPES
 
 TRUSTED_AUTHENTICATOR: Final = "trusted_authenticator"
 _MINT: Final = object()

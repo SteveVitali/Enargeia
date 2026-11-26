@@ -322,7 +322,7 @@ def test_original_cases_traverse_the_mounted_filter(reader, monkeypatch, key, ta
 def test_large_authorized_registration_rechecks_before_every_chunk(reader):
     import json
 
-    from engine.foundation.fund03.catalog import LIMITS
+    from engine.security import LIMITS
 
     p, get = reader
     c = catalog()
@@ -368,7 +368,7 @@ def test_registration_uses_fund03_kind_authority_and_opaque_owning_command_grant
     reader, monkeypatch
 ):
     from engine.admin.admin01a1 import reader as production
-    from engine.foundation.fund03.catalog import OWNING_COMMAND
+    from engine.security import OWNING_COMMAND
 
     provider, _ = reader
     op = catalog().operation("e201_authoring_create")

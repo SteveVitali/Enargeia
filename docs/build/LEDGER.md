@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG06          # 115j; seventh of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG05B
+nextTicket:      CODEORG07          # 115k; eighth of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG06
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg05b    # PR #44 → main (operator merged #43)
+chainTip:        stevenvitali/enargeia-v09-codeorg06    # PR #45 → main (operator merged #44)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-26T18:30:03Z
+updatedAt:       2026-11-26T19:35:22Z
 ```
 
 ## OPEN FINDINGS
@@ -151,6 +151,8 @@ updatedAt:       2026-11-26T18:30:03Z
 - 2026-11-26T12:08:51Z · F-042 · codec pointer index defects (pre-existing, found by the CODEORG03A second audit) · engine/codec/json_pointer.py:68-71 (formerly the data00j0/sem00f copies) accepts non-ASCII digit array indexes ('/arr/١', '/arr/１') against RFC 6901 and its own docstring, and '/arr/²' or indexes over 4300 digits raise a bare ValueError that escapes consumers' `except PointerError` (data00j0 registry.py:320, data00f0 adapter.py:529). The move preserved this behaviour by contract (CODEORG03A excludes codec behaviour changes). No current fixture uses such indexes. Routed via D-CODEORG03A-1 to a coordinator-routed correctness repair, a dated REPAIR01A scope note added before its dispatch. · OPEN · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-26T18:45:37Z · F-043 · validator ticket-id grammar · CI run 45876671755 on PR #44 (1325b165) failed only the build-memory tree check (BM-LEDGER-06 vacuous: 11 of 23 PHASE LOG done entries parse). The pinned e981ec57 grammar rejects uppercase-suffixed ids (SEM00F, REPAIR01D, CODEORG03A/05A/05B…). Fix: pin CI to the operator's a135161 build-memory fix (ADR-082), with no check relaxed and no skill edited. · OPEN until hosted CI passes with the new pin · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T19:08:54Z · F-043 · resolution · With CI pinned to a135161 (ADR-082, revisit trigger appended), run on PR #44 head d19a1efb passed: build-memory tree check 0 violations (18 warnings), history check 0 violations, full suite green. · RESOLVED · harness: claude-code/claude-opus-5-5/coordinator
 
 ## GATE DECISIONS
 
@@ -728,3 +730,9 @@ updatedAt:       2026-11-26T18:30:03Z
 
 
 - 2026-11-26T18:58:20Z — repair — CI run 45878484570 with the a135161 pin: the ticket-id vacuity rule now passes. The one remaining tree violation was ADR-082 missing a "## Revisit trigger" section, now appended. CODEORG05B review fixes f844a782 merged: the storage_db guard reports only the committing test (control plus removal receipts); the == 18 oracle uses DECLARED_RLS_ALTER_COUNT; ADR-083 corrects ADR-081's cost and cascade claims and lists the omitted effect_key change; role names are unique. Author receipts: 3103 Python with PostgreSQL 18.6 (0 skipped), test-pg-teardown, lint, landed/live PASS. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T19:08:54Z — repair — CODEORG05B external-state: CI success on pushed head d19a1efb (provider run headSha matches; both validators pass under the a135161 pin). PR #44 body synced and marked ready for operator review. origin/main 47d34ec5 unchanged. Next: CODEORG06 on stevenvitali/enargeia-v09-codeorg06 from d19a1efb; PR base stevenvitali/enargeia-v09-codeorg05b while #44 is open. It moves engine.security and engine.control (security primitive), so a second audit follows the review. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26 — CODEORG06 done — stevenvitali/enargeia-v09-codeorg06 · PR #45 · base main (operator merged #44, b07e24e4) · engine/foundation/fund03 → engine.security (permissions, limits, context, authorization, identity.py whole, tokens, passwords, service_credentials, browser, middleware = Django adapter with the ADR-008 pin note); light package root (identity names lazy; never imports passwords/middleware); engine/control.py CurrentControl + CONTROL_UNAVAILABLE (was UNAVAILABLE_UNTIL_OPS01, same object); fund04 imports engine.control (use_policy→security edge gone); context_problem exported; middleware dotted string updated; tests to tests/engine/security, identity-only workbench tests moved, threat marker, packet fixtures; child-process no-Django test, single-object test, three-list test. **Verify:** lint 0; 3122 pytest incl. PG18 (0 skipped), 356 self-test, 108 node, 31 Chromium; test-pg-teardown pass; landed PASS (FAIL 253 at base); 0 tests lost (3103 → 3122, test-id-map.json); 13/13 scratch-copy mutations fail, intact passes; base fail-before (isolation and fund04 loaded Django); wheel probe equals baseline. **Deferrals:** none opened or closed; locator notes (D-FUND03-1/-2/-3, D-CODEORG01-3, D-FUND04-1/-4, D-REPAIR01A-1, D-CODEORG02-1). **Deviations:** ADR-084 (identity.py not identity/; middleware imports Django at module level; two known internal imports kept with the moved target under CODEORG12A; moved tests use local fixtures and copied constants). · chainTip → stevenvitali/enargeia-v09-codeorg06 · next → CODEORG07 · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-11-26T19:36:55Z — repair — external-state: SteveVitali merged PR #44 (CODEORG05B) at 2026-11-26T19:10:28Z (merge b07e24e4). CODEORG06's PR targets main (#45 filled before push). The coordinator accepts the author's three ADR-084 decisions: identity at engine/security/identity.py, matching the contract, ADR-070 and the module map (the coordinator brief was wrong); two known-departure entries retargeted under ADR-073's rename rule and still owned by CODEORG12A; middleware importing Django at module load, a timing change only. · harness: claude-code/claude-opus-5-5/coordinator

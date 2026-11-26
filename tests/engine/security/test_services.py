@@ -10,9 +10,8 @@ from datetime import timedelta
 
 import pytest
 
-from engine.foundation.fund03.catalog import ROLE_PERMISSIONS, SERVICE_ROLES
-from engine.foundation.fund03.opaque import DigestKey
-from engine.foundation.fund03.services import (
+from engine.security.permissions import ROLE_PERMISSIONS, SERVICE_ROLES
+from engine.security.service_credentials import (
     CAPABILITIES,
     PRIVILEGED_FUNCTIONS,
     ServiceAuthError,
@@ -21,6 +20,7 @@ from engine.foundation.fund03.services import (
     agent_tool_allowed,
     support_read_allowed,
 )
+from engine.security.tokens import DigestKey
 
 from .conftest import T0
 
@@ -45,6 +45,7 @@ def test_every_service_function_has_its_own_credential_and_exact_permissions() -
         registry.authenticate("not-a-secret", "parser")
 
 
+@pytest.mark.threat("G3-SEC-33")
 def test_rotation_revokes_the_old_backing_credential() -> None:
     """G3-SEC-33: the old compromised credential fails; the new consumer works."""
     registry = ServiceRegistry(DigestKey.generate())
@@ -59,6 +60,7 @@ def test_rotation_revokes_the_old_backing_credential() -> None:
         ServiceRegistry(DigestKey.generate()).authenticate(new, "collector")
 
 
+@pytest.mark.threat("G3-SEC-08")
 def test_capability_envelopes_keep_functions_apart() -> None:
     assert set(CAPABILITIES) == SERVICE_ROLES
     for role in ("parser", "agent_sandbox"):
@@ -75,6 +77,7 @@ def test_capability_envelopes_keep_functions_apart() -> None:
     assert {"deployer", "database_owner"} == PRIVILEGED_FUNCTIONS
 
 
+@pytest.mark.threat("G3-SEC-31")
 def test_support_grant_is_exact_time_bounded_and_never_secret() -> None:
     """G3-SEC-31: grant expiry or another tenant denies; secrets are never diagnostics."""
     registry = ServiceRegistry(DigestKey.generate())
@@ -95,6 +98,7 @@ def test_support_grant_is_exact_time_bounded_and_never_secret() -> None:
                                     "tenant-a", "request_id", T0)  # fmt: skip
 
 
+@pytest.mark.threat("G3-SEC-11")
 def test_untrusted_content_cannot_grant_agent_tools() -> None:
     """G3-SEC-11: only task-bound tools fixed outside the model; forbidden tools never bind."""
     task = frozenset({"read_fixture", "propose_patch", "network", "deploy", "http_get", "psql"})

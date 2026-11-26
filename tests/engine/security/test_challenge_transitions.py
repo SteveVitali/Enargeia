@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
-from engine.foundation.fund03 import identity
+from engine.security import identity
 
 from .conftest import T0
 

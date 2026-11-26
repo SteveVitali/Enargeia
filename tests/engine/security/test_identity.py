@@ -14,9 +14,10 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from engine.foundation.fund03 import IdentityAuthority, SafeFailure, passwords
-from engine.foundation.fund03.catalog import API_KEY_SCOPES, LIMITS
-from engine.foundation.fund03.opaque import DigestKey, well_formed_secret
+from engine.security import IdentityAuthority, SafeFailure, passwords
+from engine.security.limits import LIMITS
+from engine.security.permissions import API_KEY_SCOPES
+from engine.security.tokens import DigestKey, well_formed_secret
 
 from .conftest import ORIGIN, T0, Owner, later, make_owner
 from .test_challenge_transitions import stores
@@ -34,6 +35,7 @@ def refused(fn: Any, *args: Any, **kwargs: Any) -> SafeFailure:
     return info.value
 
 
+@pytest.mark.threat("G3-SEC-26")
 def test_signup_is_generic_and_verification_is_single_use(authority: IdentityAuthority) -> None:
     pw = "correct horse battery staple x"
     first = authority.begin_signup("mbx_dup", T0, "ip1")
@@ -54,6 +56,7 @@ def test_signup_is_generic_and_verification_is_single_use(authority: IdentityAut
     assert membership["tenant_id"] == ids["tenant_id"]
 
 
+@pytest.mark.threat("G3-SEC-23")
 def test_concurrent_verification_creates_exactly_one_tenant(authority: IdentityAuthority) -> None:
     """G3-SEC-23: concurrent redemptions -> one tenant/owner effect; others no new effect."""
     delivery = authority.begin_signup("mbx_race", T0, "ip")
@@ -97,6 +100,7 @@ def test_pending_principal_has_no_session_or_tenant(authority: IdentityAuthority
     assert refused(authority.login, "mbx_pend", pw, T0, "ip").code == "unauthenticated"
 
 
+@pytest.mark.threat("G3-SEC-27")
 def test_login_failures_are_uniform_and_throttled_without_permanent_lock(
     authority: IdentityAuthority, owner: Owner
 ) -> None:
@@ -176,6 +180,7 @@ def test_api_keys_are_scoped_revealed_once_and_digest_only(
                    grant.metadata["expires_at"]).status == 401  # fmt: skip
 
 
+@pytest.mark.threat("G3-SEC-33")
 def test_rotation_overlap_is_bounded_and_emergency_revocation_is_immediate(
     authority: IdentityAuthority, owner: Owner
 ) -> None:
@@ -273,6 +278,7 @@ def test_suspension_and_erasure_revoke_everything(
     assert refused(authority.login, owner.mailbox, owner.password, T0, "ip").status == 401
 
 
+@pytest.mark.threat("G3-SEC-24")
 def test_password_reset_is_single_use_concurrent_safe_and_never_logs_in(
     authority: IdentityAuthority, owner: Owner
 ) -> None:
@@ -300,6 +306,7 @@ def test_password_reset_is_single_use_concurrent_safe_and_never_logs_in(
     assert authority.login(owner.mailbox, "reset password long enough", T0, "ip").secret
 
 
+@pytest.mark.threat("G3-SEC-24")
 def test_reset_rejects_expired_wrong_user_and_superseded_codes(
     authority: IdentityAuthority, owner: Owner
 ) -> None:
@@ -325,6 +332,7 @@ def test_reset_rejects_expired_wrong_user_and_superseded_codes(
                    "z", T0).code == "invalid_code"  # fmt: skip
 
 
+@pytest.mark.threat("G3-SEC-27")
 def test_recovery_sends_are_bounded_with_identical_responses(
     authority: IdentityAuthority, owner: Owner
 ) -> None:
@@ -334,6 +342,7 @@ def test_recovery_sends_are_bounded_with_identical_responses(
     assert later_one is not None
 
 
+@pytest.mark.threat("G3-SEC-25")
 def test_compromise_recovery_never_accepts_mailbox_only_proof(
     authority: IdentityAuthority, owner: Owner
 ) -> None:
@@ -495,7 +504,7 @@ def test_forged_or_copied_contexts_grant_nothing_extra(
 ) -> None:
     import dataclasses
 
-    from engine.foundation.fund03 import ReleaseRequest
+    from engine.security import ReleaseRequest
 
     ok = ReleaseRequest(owner.tenant_id, ordinary_entitlement=True, current_policy="allowed",
                         lineage_complete=True, retention_allowed=True)  # fmt: skip
@@ -588,7 +597,7 @@ def test_hand_built_context_cannot_read_back_an_action_record(
 ) -> None:
     import dataclasses
 
-    from engine.foundation.fund03 import SecurityContext
+    from engine.security import SecurityContext
 
     reauth = authority.authenticate_session(owner.reauth_session, T0)
     key = authority.issue_api_key(reauth, frozenset({"data.read"}), T0)

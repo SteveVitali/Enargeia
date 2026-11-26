@@ -1,9 +1,9 @@
-"""FUND03 fixtures: the pinned packet, the security tests' Django layer and identity helpers.
+"""Security test fixtures: the pinned packet, the security tests' Django layer and identity helpers.
 
 Django is configured once for the whole test process by ``tests.support.django`` (the package's
 exact security settings, an in-memory session cache, a fast MD5 hasher). Every test here runs
 inside one ``override_settings`` layer that adds a test-only route table, its URLconf module
-``fund03_test_urls`` and the test origin and host. Every credential, code and key is generated
+``security_test_urls`` and the test origin and host. Every credential, code and key is generated
 at test time; nothing here is a real secret.
 """
 
@@ -14,7 +14,7 @@ import json
 import secrets
 import sys
 import types
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -22,8 +22,8 @@ from typing import Any
 import pytest
 from django.test import override_settings
 
-from engine.foundation.fund03 import IdentityAuthority, browser
-from engine.foundation.fund03.opaque import DigestKey
+from engine.security import IdentityAuthority, browser
+from engine.security.tokens import DigestKey
 from tests.support.paths import packet
 
 PACKET = packet("FUND03")
@@ -59,7 +59,7 @@ def _views() -> types.ModuleType:
         EFFECTS.append(f"{request.method} {request.path}")
         return JsonResponse({"ok": True}, headers={"Access-Control-Allow-Origin": "*"})
 
-    module = types.ModuleType("fund03_test_urls")
+    module = types.ModuleType("security_test_urls")
     module.urlpatterns = [  # type: ignore[attr-defined]
         path("app", app),
         path("app/account/keys", app),
@@ -93,7 +93,7 @@ ROUTES = browser.RouteTable(
     ]
 )  # fmt: skip
 
-URLCONF = "fund03_test_urls"
+URLCONF = "security_test_urls"
 
 
 @pytest.fixture(scope="session")
@@ -134,6 +134,23 @@ def packet_contracts() -> list[Any]:
         return x
 
     return [dec(r) for r in doc["roots"]]
+
+
+@pytest.fixture(scope="session")
+def packet_roots() -> list[Any]:
+    """The decoded security packet's roots, loaded once per session (not at import)."""
+    return packet_contracts()
+
+
+@pytest.fixture(scope="session")
+def packet_root(packet_roots: list[Any]) -> Callable[[str], Any]:
+    """Look up the one packet root value at an exact selector."""
+
+    def lookup(selector: str) -> Any:
+        (value,) = [r["value"] for r in packet_roots if r["source"]["selector"] == selector]
+        return value
+
+    return lookup
 
 
 class AlwaysAvailable:

@@ -5,9 +5,9 @@ restricted in-process store. Every mutation and every check runs under one lock,
 challenge is consumed exactly once and a revocation is visible to the very next check. Secrets
 are returned once to the caller and never stored: the store keeps keyed digests only.
 
-ADMIN01A1 mounts selected account forms on this in-process authority with a fixture Delivery
-sink. The durable J1 identity and evidence store remains ADMIN02's D-FUND03-2 obligation.
-Restarting the process discards the fixture identities and sessions.
+The workbench mounts selected account forms on this in-process authority with a fixture
+Delivery sink. Restarting the process discards the fixture identities and sessions; the durable
+J1 identity and evidence store is still owed (DEFERRALS D-FUND03-2).
 """
 
 from __future__ import annotations
@@ -20,27 +20,27 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Final, TypeGuard
 
+from engine.control import CONTROL_UNAVAILABLE, CurrentControl
+
 from . import passwords
 from .authorization import (
-    UNAVAILABLE_UNTIL_OPS01,
     CurrentAuthority,
-    CurrentControl,
     Decision,
     ReleaseRequest,
     context_problem,
     evaluate,
     recent_reauthentication,
 )
-from .catalog import (
+from .context import SecurityContext, _mint, is_minted
+from .limits import LIMITS
+from .permissions import (
     API_KEY,
     API_KEY_SCOPES,
-    LIMITS,
     ROLE_PERMISSIONS,
     SESSION,
     require_transition,
 )
-from .context import SecurityContext, _mint, is_minted
-from .opaque import DigestKey, digests_equal, new_identifier, new_secret, well_formed_secret
+from .tokens import DigestKey, digests_equal, new_identifier, new_secret, well_formed_secret
 
 # Account actions that strictly advance the affected tenant and principal generations.
 ADVANCING: Final = frozenset(
@@ -257,7 +257,7 @@ class IdentityAuthority:
     """Sole current principal/membership/credential/challenge authority (in-process store).
 
     ``origin`` is the configured canonical HTTPS origin for neutral links (never a caller Host).
-    ``control`` is the current-control witness; the default denies until OPS01.
+    ``control`` is the current-control witness; the default ``CONTROL_UNAVAILABLE`` denies.
     ``proof_verifier`` checks enrolled recovery codes/second factors/reviewed prior evidence;
     no mechanism is selected yet (G5), so the default accepts nothing.
     """
@@ -267,7 +267,7 @@ class IdentityAuthority:
         digest_key: DigestKey,
         *,
         origin: str,
-        control: CurrentControl = UNAVAILABLE_UNTIL_OPS01,
+        control: CurrentControl = CONTROL_UNAVAILABLE,
         proof_verifier: ProofVerifier | None = None,
     ) -> None:
         from .browser import parse_origin

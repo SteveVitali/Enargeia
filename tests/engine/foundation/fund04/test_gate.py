@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 
 from engine.codec.refs import NativeRef
-from engine.foundation.fund03.authorization import UNAVAILABLE_UNTIL_OPS01, ReleaseRequest
+from engine.control import CONTROL_UNAVAILABLE
 from engine.foundation.fund04 import (
     UNAVAILABLE_POLICY,
     Binding,
@@ -27,6 +27,7 @@ from engine.foundation.fund04.evaluate import (
     storage_identity,
 )
 from engine.foundation.fund04.schemas import validate
+from engine.security import ReleaseRequest
 
 from .conftest import DAY, R1, T0, T1, World, dim, ref, resource_json, value_input
 
@@ -98,7 +99,7 @@ def test_restriction_after_evaluation_blocks_publication(ready: World) -> None:
 
 def test_gate_reads_current_state_itself(ready: World) -> None:
     evaluation = _evaluate(ready)
-    _failure(_gate(ready, evaluation, control=UNAVAILABLE_UNTIL_OPS01), "current_epoch_unavailable")
+    _failure(_gate(ready, evaluation, control=CONTROL_UNAVAILABLE), "current_epoch_unavailable")
     _failure(_gate(ready, evaluation, policy=UNAVAILABLE_POLICY), "policy_service_unavailable")
     hold = SourceHold("H1", frozenset({R1}), frozenset(), "synthetic", False, "collector", T0)
     ready.registry.install_hold(hold, now=T0)  # no caller-supplied epoch can hide this

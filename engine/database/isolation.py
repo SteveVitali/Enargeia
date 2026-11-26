@@ -53,7 +53,7 @@ from engine.database.migration import (
 )
 from engine.database.storage import NEW_SCHEMAS, require_complete_installation
 from engine.database.storage import verify_installation as verify_storage
-from engine.foundation.fund03 import Decision
+from engine.security import Decision
 
 ISOLATED_SCHEMAS: Final = ("g2_contract", "j1_contract", *NEW_SCHEMAS)
 RUNTIME_FUNCTIONS: Final = (

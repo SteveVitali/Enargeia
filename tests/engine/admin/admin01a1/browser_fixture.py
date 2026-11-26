@@ -15,7 +15,7 @@ from engine.admin.admin01a1.__main__ import PrivateRequestHandler
 from engine.admin.admin01a1.catalog import catalog
 from engine.admin.admin01a1.reader import Evidence, GrantScope, Subject
 from engine.admin.admin01a1.runtime import runtime
-from engine.foundation.fund03.identity import _public_result_supported
+from engine.security.identity import _public_result_supported
 
 
 class Control:

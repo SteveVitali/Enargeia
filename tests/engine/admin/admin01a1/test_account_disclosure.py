@@ -8,7 +8,7 @@ import pytest
 
 from engine.admin.admin01a1 import accounts
 from engine.admin.admin01a1.terms import FIXTURE_TERMS, TERMS_TEXT
-from engine.foundation.fund03.identity import SafeFailure
+from engine.security import SafeFailure
 
 from .test_mount import MAILBOX, NEW, PASSWORD, Fields, form, post
 

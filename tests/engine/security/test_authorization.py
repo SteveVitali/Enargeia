@@ -12,8 +12,8 @@ from datetime import timedelta
 
 import pytest
 
-from engine.foundation.fund03 import (
-    UNAVAILABLE_UNTIL_OPS01,
+from engine.control import CONTROL_UNAVAILABLE
+from engine.security import (
     CorrectionAuthority,
     IdentityAuthority,
     NoticeCheck,
@@ -21,9 +21,9 @@ from engine.foundation.fund03 import (
     SecurityContext,
     evaluate_notice,
 )
-from engine.foundation.fund03.context import ContextShapeError
-from engine.foundation.fund03.opaque import DigestKey
-from engine.foundation.fund03.services import ServicePrincipal, ServiceRegistry
+from engine.security.context import ContextShapeError
+from engine.security.service_credentials import ServicePrincipal, ServiceRegistry
+from engine.security.tokens import DigestKey
 
 from .conftest import ORIGIN, T0, AlwaysAvailable, Owner, later, make_owner
 
@@ -51,12 +51,13 @@ def test_positive_control_own_tenant_read(authority: IdentityAuthority, owner: O
 def test_default_witness_denies_every_check_until_ops01(owner: Owner) -> None:
     del owner
     plain = IdentityAuthority(DigestKey.generate(), origin=ORIGIN)
-    assert plain.control is UNAVAILABLE_UNTIL_OPS01
+    assert plain.control is CONTROL_UNAVAILABLE
     o = make_owner(plain)
     d = plain.authorize(plain.authenticate_session(o.session, T0), "getUsage", ok_for(o), T0)
     assert (d.allowed, d.code, d.status) == (False, "unavailable", 503)
 
 
+@pytest.mark.threat("G3-SEC-14")
 def test_other_tenant_and_absent_object_are_the_same_not_found(
     authority: IdentityAuthority, owner: Owner
 ) -> None:
@@ -68,6 +69,7 @@ def test_other_tenant_and_absent_object_are_the_same_not_found(
         assert d.detail and "tenant" not in d.code  # internal detail only
 
 
+@pytest.mark.threat("G3-SEC-20")
 @pytest.mark.parametrize(
     ("changes", "code"),
     [
@@ -97,6 +99,7 @@ def test_unknown_operation_and_expired_context_deny(
     assert authority.authorize(c, "getCase", ok_for(owner), c.expires_at).code == "unauthenticated"
 
 
+@pytest.mark.threat("G3-SEC-19")
 def test_revocation_takes_effect_at_the_gate_not_at_expiry(
     authority: IdentityAuthority, owner: Owner
 ) -> None:
@@ -107,6 +110,7 @@ def test_revocation_takes_effect_at_the_gate_not_at_expiry(
     assert (d.allowed, d.code) == (False, "unauthenticated")
 
 
+@pytest.mark.threat("G3-SEC-22")
 def test_stale_generation_context_is_reset_not_widened(
     authority: IdentityAuthority, owner: Owner
 ) -> None:
@@ -126,6 +130,7 @@ def test_stale_generation_context_is_reset_not_widened(
     assert authority.authorize(fresh, "getCase", ok_for(owner), later(2)).allowed
 
 
+@pytest.mark.threat("G3-SEC-29")
 def test_account_service_cannot_reach_content_by_relabelling(
     authority: IdentityAuthority, owner: Owner
 ) -> None:
@@ -152,6 +157,7 @@ def _correction(owner: Owner, **changes: object) -> CorrectionAuthority:
     return dataclasses.replace(base, **changes)  # type: ignore[arg-type]
 
 
+@pytest.mark.threat("G3-SEC-29")
 def test_required_correction_lane_succeeds_without_entitlement_only_when_exact(
     authority: IdentityAuthority, owner: Owner
 ) -> None:
@@ -226,6 +232,7 @@ def test_permission_outside_scopes_or_role_is_denied(
     assert authority.authorize(k, "createReference", ok_for(owner), T0).code == "forbidden"
 
 
+@pytest.mark.threat("G3-SEC-13")
 def test_contexts_cannot_be_built_from_request_data(
     authority: IdentityAuthority, owner: Owner
 ) -> None:
@@ -259,6 +266,7 @@ def test_context_shape_rules(authority: IdentityAuthority, owner: Owner) -> None
         dataclasses.replace(c, role="serving_gateway")
 
 
+@pytest.mark.threat("G3-SEC-29")
 def test_notice_release_is_independent_and_exact() -> None:
     check = NoticeCheck(
         tenant_id="t1", obligation_id="o", service_basis_ref="s", recipient_basis_ref="r",
@@ -280,7 +288,7 @@ def test_notice_release_is_independent_and_exact() -> None:
                                      permissions=frozenset({"notice.send"}))  # fmt: skip
     assert not relabelled.authenticated
     assert not evaluate_notice(relabelled, check, live, T0).allowed
-    assert not evaluate_notice(worker, check, UNAVAILABLE_UNTIL_OPS01, T0).allowed
+    assert not evaluate_notice(worker, check, CONTROL_UNAVAILABLE, T0).allowed
     for change in (
         {"actual_payload_digest": "1" * 64},
         {"current_policy": "unknown"},

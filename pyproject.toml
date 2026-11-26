@@ -30,7 +30,10 @@ packages = ["engine"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["--import-mode=importlib", "--strict-markers", "-ra"]
-markers = ["pg: needs the isolated PostgreSQL 18 test server (see tests/support/postgres.py)"]
+markers = [
+    "pg: needs the isolated PostgreSQL 18 test server (see tests/support/postgres.py)",
+    "threat(*case_ids): the G3-SEC threat cases a security test exercises (tests/engine/security/test_threat_coverage.py)",
+]
 xfail_strict = true
 
 [tool.ruff]

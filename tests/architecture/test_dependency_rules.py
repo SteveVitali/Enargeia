@@ -68,8 +68,9 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.codec": "codec",
         # database (CODEORG04)
         "engine.database": "database",
-        # security (CODEORG06: engine.security)
-        "engine.foundation.fund03": "security",
+        # control and security (CODEORG06)
+        "engine.control": "control",
+        "engine.security": "security",
         # use_policy (CODEORG08: engine.use_policy)
         "engine.foundation.fund04": "use_policy",
         # schemas (CODEORG09: engine.schemas)
@@ -131,13 +132,6 @@ def known(*rows: tuple[str, str, str, tuple[str, ...]]) -> tuple[KnownEdge, ...]
 # Cross-layer edges in today's tree that the target layout removes, each with the ticket that
 # removes it (module-map.json ``removed_edges`` and architecture.md "Forbidden examples").
 KNOWN_EDGES: tuple[KnownEdge, ...] = known(
-    # use_policy -> security: the evaluator imports the release-check authorization
-    (
-        "engine.foundation.fund04.evaluate",
-        "engine.foundation.fund03.authorization",
-        "CODEORG08",
-        ("CurrentControl",),
-    ),
     # schemas -> synthetic: the schema package re-exports the C202 case harness
     (
         "engine.data.data00f0",
@@ -201,101 +195,20 @@ SYNTHETIC_REEXPORTED_NAMES = frozenset(
 # Each names the later of the importer's and the target's move tickets; an earlier move renames
 # the entry, the named ticket deletes it by importing from the package (ADR-073).
 KNOWN_INTERNAL_IMPORTS: tuple[KnownEdge, ...] = known(
+    # The workbench takes the password length bounds from the Django-backed password module,
+    # which the security package root never imports (ADR-070 §3).
     (
         "engine.admin.admin01a1.accounts",
-        "engine.foundation.fund03.passwords",
+        "engine.security.passwords",
         "CODEORG12A",
         ("(module)", "MAX_LENGTH", "MIN_LENGTH"),
     ),
-    (
-        "engine.admin.admin01a1.accounts",
-        "engine.foundation.fund03.catalog",
-        "CODEORG12A",
-        ("LIMITS", "ROLE_PERMISSIONS"),
-    ),
-    (
-        "engine.admin.admin01a1.accounts",
-        "engine.foundation.fund03.context",
-        "CODEORG12A",
-        ("SecurityContext",),
-    ),
-    (
-        "engine.admin.admin01a1.accounts",
-        "engine.foundation.fund03.identity",
-        "CODEORG12A",
-        ("SafeFailure",),
-    ),
-    (
-        "engine.admin.admin01a1.accounts",
-        "engine.foundation.fund03.opaque",
-        "CODEORG12A",
-        ("new_identifier",),
-    ),
-    (
-        "engine.admin.admin01a1.reader",
-        "engine.foundation.fund03.authorization",
-        "CODEORG12A",
-        ("CurrentAuthority", "context_problem"),
-    ),
-    (
-        "engine.admin.admin01a1.reader",
-        "engine.foundation.fund03.catalog",
-        "CODEORG12A",
-        ("LIMITS", "OWNING_COMMAND", "authoring_permission"),
-    ),
-    (
-        "engine.admin.admin01a1.reader",
-        "engine.foundation.fund03.context",
-        "CODEORG12A",
-        ("SecurityContext",),
-    ),
-    (
-        "engine.admin.admin01a1.reader",
-        "engine.foundation.fund03.identity",
-        "CODEORG12A",
-        ("IdentityAuthority",),
-    ),
-    (
-        "engine.admin.admin01a1.routes",
-        "engine.foundation.fund03.browser",
-        "CODEORG12A",
-        ("RequestClass", "Route", "RouteTable"),
-    ),
-    (
-        "engine.admin.admin01a1.runtime",
-        "engine.foundation.fund03.identity",
-        "CODEORG12A",
-        ("Delivery", "IdentityAuthority"),
-    ),
-    (
-        "engine.admin.admin01a1.runtime",
-        "engine.foundation.fund03.opaque",
-        "CODEORG12A",
-        ("DigestKey",),
-    ),
+    # The workbench settings take the exact security settings from the Django adapter module.
     (
         "engine.admin.admin01a1.settings",
-        "engine.foundation.fund03.browser",
+        "engine.security.middleware",
         "CODEORG12A",
         ("DJANGO_SECURITY_SETTINGS",),
-    ),
-    (
-        "engine.admin.admin01a1.urls",
-        "engine.foundation.fund03.identity",
-        "CODEORG12A",
-        ("SafeFailure",),
-    ),
-    (
-        "engine.admin.admin01a1.urls",
-        "engine.foundation.fund03.opaque",
-        "CODEORG12A",
-        ("new_identifier",),
-    ),
-    (
-        "engine.foundation.fund04.evaluate",
-        "engine.foundation.fund03.authorization",
-        "CODEORG08",
-        ("CurrentControl",),
     ),
 )
 # Today's module whose target layer differs from its package's, classified by its package
@@ -314,7 +227,6 @@ class TicketName:
 KNOWN_TICKET_NAMES: tuple[TicketName, ...] = tuple(
     TicketName(*row)
     for row in (
-        ("engine/foundation/fund03", "CODEORG06"),
         ("engine/foundation/fund04", "CODEORG08"),
         ("engine/data/data00j0", "CODEORG09"),
         ("engine/data/data00f0", "CODEORG10A"),
@@ -982,8 +894,8 @@ ALLOWED_ROW = SyntheticImportException(
     adr="ADR-070, ADR-071",
 )
 ADAPTER_SOURCE = "from engine.synthetic.corpus import GenerationInputs, prepare_generation_inputs\n"
-EVALUATE = "engine/foundation/fund04/evaluate.py"  # importer of a known edge (CODEORG08)
-URLS = "engine/admin/admin01a1/urls.py"
+SCHEMAS = "engine/data/data00f0/__init__.py"  # importer of known edges (CODEORG10A)
+SETTINGS = "engine/admin/admin01a1/settings.py"  # importer of a known internal import (CODEORG12A)
 ACCOUNTS = "engine/admin/admin01a1/accounts.py"
 WORKBENCH_SEED = "engine/admin/admin01a1/seeded.py"
 
@@ -1056,28 +968,28 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         ),
         pytest.param(
             layer_violations,
-            lambda: seeded(
-                plus(EVALUATE, "from engine.foundation.fund03.authorization import Decision\n")
-            ),
-            "takes ['Decision'] from engine.foundation.fund03.authorization beyond the known edge",
+            lambda: seeded(plus(SCHEMAS, "from .adapter import evaluate_cases\n")),
+            "takes ['evaluate_cases'] from engine.data.data00f0.adapter beyond the known edge",
             id="new-name-behind-a-known-edge",
         ),
         pytest.param(
             layer_violations,
-            lambda: seeded(known_edges=with_pinned(KNOWN_EDGES, module_name(EVALUATE), "gone")),
+            lambda: seeded(known_edges=with_pinned(KNOWN_EDGES, module_name(SCHEMAS), "gone")),
             "no longer takes ['gone']",
             id="stale-pinned-name-on-a-known-edge",
         ),
         pytest.param(
             internal_import_violations,
-            lambda: seeded(plus(URLS, "from engine.foundation.fund03.identity import Delivery\n")),
-            "takes ['Delivery'] from engine.foundation.fund03.identity beyond the known internal",
+            lambda: seeded(
+                plus(SETTINGS, "from engine.security.middleware import settings_problems\n")
+            ),
+            "takes ['settings_problems'] from engine.security.middleware beyond the known internal",
             id="new-name-behind-a-known-internal-import",
         ),
         pytest.param(
             internal_import_violations,
             lambda: seeded(plus(ACCOUNTS, "LIMIT = passwords.hash_password\n")),
-            "takes ['hash_password'] from engine.foundation.fund03.passwords beyond the known",
+            "takes ['hash_password'] from engine.security.passwords beyond the known",
             id="new-attribute-behind-a-known-module-import",
         ),
         pytest.param(
@@ -1095,7 +1007,7 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
             internal_import_violations,
             lambda: seeded(
                 known_internal=with_pinned(
-                    KNOWN_INTERNAL_IMPORTS, "engine.admin.admin01a1.urls", "gone"
+                    KNOWN_INTERNAL_IMPORTS, "engine.admin.admin01a1.settings", "gone"
                 )
             ),
             "no longer takes ['gone']",
@@ -1104,22 +1016,22 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         pytest.param(
             internal_import_violations,
             lambda: seeded(
-                (APPLY, "from engine.foundation.fund03.identity import Delivery\n"),
+                (APPLY, "from engine.security.identity import Delivery\n"),
                 layers=APPLY_LAYERS,
             ),
-            "an internal module of engine.foundation.fund03",
+            "an internal module of engine.security",
             id="internal-import-from-an-engine-module-mapped-to-test-support",
         ),
         pytest.param(
             internal_import_violations,
-            lambda: seeded((ADAPTER, "from engine.foundation.fund03.identity import Delivery\n")),
-            "an internal module of engine.foundation.fund03",
+            lambda: seeded((ADAPTER, "from engine.security.identity import Delivery\n")),
+            "an internal module of engine.security",
             id="internal-module-import",
         ),
         pytest.param(
             internal_import_violations,
-            lambda: seeded((ADAPTER, "from engine.foundation.fund03 import identity\n")),
-            "an internal module of engine.foundation.fund03",
+            lambda: seeded((ADAPTER, "from engine.security import identity\n")),
+            "an internal module of engine.security",
             id="internal-module-import-from-package",
         ),
         pytest.param(

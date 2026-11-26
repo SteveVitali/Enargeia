@@ -1,0 +1,7 @@
+{
+ "engine": "/Users/stevenvitali/Enargeia-wt/codeorg06/engine/__init__.py",
+ "identity._hash": "intercepted",
+ "identity._mint": "intercepted",
+ "identity.passwords.verify_password": "intercepted",
+ "identity.require_transition": "intercepted"
+}

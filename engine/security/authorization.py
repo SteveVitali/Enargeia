@@ -5,9 +5,10 @@ check time (never the context's own claims), the request's server-classified fac
 current-control witness, and returns an allow decision or one safe failure. Failure codes are
 safe: an absent object and another tenant's object both give the same ``not_found``.
 
-Until OPS01 lands the independent current-control witness, ``UNAVAILABLE_UNTIL_OPS01`` is the
-only witness and every check fails closed with ``unavailable`` (AC1). Policy, lineage and
-retention facts come from their owners (FUND04/OPS03); ``unknown`` denies.
+Until the independent current-control service is connected, ``engine.control``'s
+``CONTROL_UNAVAILABLE`` is the only witness and every check fails closed with ``unavailable``.
+Policy, lineage and retention facts come from their owners (the use-policy evaluator and the
+retention owner); ``unknown`` denies.
 """
 
 from __future__ import annotations
@@ -15,20 +16,22 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Final, Protocol
+from typing import Final
 
-from .catalog import (
+from engine.control import CurrentControl
+
+from .context import SecurityContext, is_minted
+from .limits import LIMITS
+from .permissions import (
     API_KEY,
     CORRECTIVE_OPERATIONS,
     DISABLED_ROLES,
-    LIMITS,
     OPERATIONS,
     ROLE_PERMISSIONS,
     SESSION,
     Purpose,
 )
-from .context import SecurityContext, is_minted
-from .services import ServicePrincipal
+from .service_credentials import ServicePrincipal
 
 _SHA256 = re.compile(r"^[a-f0-9]{64}$")
 
@@ -42,21 +45,6 @@ STATUS: Final = {
     "invalid_request": 400,
     "unavailable": 503,
 }
-
-
-class CurrentControl(Protocol):
-    """The OPS01 current-control witness: is the authoritative control state available now?"""
-
-    def available(self, tenant_id: str, now: datetime) -> bool: ...
-
-
-@dataclass(frozen=True, slots=True)
-class _Unavailable:
-    def available(self, tenant_id: str, now: datetime) -> bool:
-        return False
-
-
-UNAVAILABLE_UNTIL_OPS01: Final[CurrentControl] = _Unavailable()
 
 
 @dataclass(frozen=True, slots=True)
@@ -377,13 +365,12 @@ def evaluate_notice(
 
 __all__ = [
     "STATUS",
-    "UNAVAILABLE_UNTIL_OPS01",
     "CorrectionAuthority",
     "CurrentAuthority",
-    "CurrentControl",
     "Decision",
     "NoticeCheck",
     "ReleaseRequest",
+    "context_problem",
     "evaluate",
     "evaluate_notice",
     "recent_reauthentication",

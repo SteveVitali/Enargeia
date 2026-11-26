@@ -12,7 +12,8 @@ from django.test import Client, override_settings
 
 from engine.admin.admin01a1 import accounts, routes
 from engine.admin.admin01a1.account_contract import account_operations
-from engine.foundation.fund03 import browser
+from engine.security import RequestClass
+from engine.security import middleware as security_middleware
 from tests.support.paths import REPO_ROOT
 
 from .conftest import ORIGIN, T0
@@ -80,7 +81,7 @@ def test_bindings_match_original_forms_and_wire(mount, client):
         key = row["operation_id"]
         (path,) = [p for p, ops in routes.ACCOUNT.items() if key in ops]
         binding = routes.BINDINGS[path, "POST"]
-        assert binding.route.request_class is browser.RequestClass.FORM_POST
+        assert binding.route.request_class is RequestClass.FORM_POST
         assert binding.route.preauthentication is not row["owner_session_required"]
         assert key in binding.operations
         assert policy["operation_id"] == key and (policy["method"], policy["path"]) == (
@@ -115,7 +116,7 @@ def test_bindings_match_original_forms_and_wire(mount, client):
             fields.add("purpose")
         assert fields == set(schemas[row["request_schema"]]["required"])
         assert resolve(path).func in [p.callback for p in urls.urlpatterns]
-    assert browser.settings_problems(settings) == []
+    assert security_middleware.settings_problems(settings) == []
     for p in ("/signup", "/verify", "/recover", "/signin"):
         assert client.get(p).status_code == 200
     assert not mount.deliveries
@@ -184,7 +185,7 @@ def test_session_rotation_and_revoke_reach_real_guards(mount, client):
     )
     assert reply.status_code == 200
     assert old != client.session.session_key and client.session[accounts.SESSION] != secret
-    from engine.foundation.fund03.identity import SafeFailure
+    from engine.security import SafeFailure
 
     with pytest.raises(SafeFailure):
         mount.identity.authenticate_session(secret, T0)
@@ -298,8 +299,7 @@ def test_a_realm_change_invalidates_bootstrap_and_never_replays_the_previous_pos
     assert post(client, "/workbench/reauth", {**fields, "password": PASSWORD}).status_code == 401
     assert client.session.session_key != old and accounts.SESSION not in client.session
     # A distinct environment owns a distinct FUND03 identity store and verifier key.
-    from engine.foundation.fund03 import IdentityAuthority
-    from engine.foundation.fund03.opaque import DigestKey
+    from engine.security import DigestKey, IdentityAuthority
 
     mount.identity = IdentityAuthority(DigestKey.generate(), origin=ORIGIN)
     fresh = form(client, "/signin")
@@ -415,7 +415,7 @@ def test_signup_requests_are_generic_for_active_suppressed_and_new(mount, client
 
 
 def test_reset_checks_live_membership_before_commit_and_again_at_replay(mount, client, monkeypatch):
-    from engine.foundation.fund03 import identity
+    from engine.security import identity
 
     authority = mount.identity
     signup = authority.begin_signup(MAILBOX, T0, "fixture")
@@ -481,34 +481,6 @@ def test_reset_checks_live_membership_before_commit_and_again_at_replay(mount, c
     assert post(client, "/recover", fields).status_code == 403
     unchanged = snapshot() == committed
     assert unchanged
-
-
-def test_restricted_and_public_reset_share_a_single_effect(mount):
-    from concurrent.futures import ThreadPoolExecutor
-    from threading import Barrier
-
-    from engine.foundation.fund03.identity import SafeFailure
-
-    authority = mount.identity
-    signup = authority.begin_signup(MAILBOX, T0, "fixture")
-    authority.verify_mailbox_token(signup.code, "verify", T0)
-    reset = authority.request_password_reset(MAILBOX, T0, "fixture")
-    both = Barrier(2)
-
-    def redeem(method):
-        both.wait(timeout=5)
-        return method(reset.code, NEW, "same-effect", T0)
-
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        public = pool.submit(redeem, authority.reset_password_token)
-        restricted = pool.submit(redeem, authority.complete_password_reset)
-        assert public.result()["generation"] == 2
-        assert restricted.result()["outcome"] == "password_reset"
-    assert len(authority._effects) == 2  # this signup plus one reset
-    assert not authority._credentials
-    with pytest.raises(SafeFailure):
-        authority.reset_password_token(reset.code, NEW, "different-effect", T0)
-    assert authority.login(MAILBOX, NEW, T0, "fixture").secret
 
 
 @pytest.mark.parametrize(

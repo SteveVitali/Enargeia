@@ -4,7 +4,7 @@ import os
 import secrets
 from pathlib import Path
 
-from engine.foundation.fund03.browser import DJANGO_SECURITY_SETTINGS
+from engine.security.middleware import DJANGO_SECURITY_SETTINGS
 
 globals().update(DJANGO_SECURITY_SETTINGS)
 SECRET_KEY = secrets.token_urlsafe(64)
@@ -19,7 +19,7 @@ ROOT_URLCONF = "engine.admin.admin01a1.urls"
 MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
-    "engine.foundation.fund03.browser.BrowserSecurityMiddleware",
+    "engine.security.middleware.BrowserSecurityMiddleware",
 ]
 INSTALLED_APPS = ["django.contrib.sessions"]
 SESSION_ENGINE = "django.contrib.sessions.backends.cache"

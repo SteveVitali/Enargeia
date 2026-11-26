@@ -6,7 +6,7 @@ Packages that need more layer it per test with ``django.test.override_settings``
 tests add their route table and test URLconf, the workbench tests the workbench's own settings.
 
 The settings are the package's exact browser security settings
-(``browser.DJANGO_SECURITY_SETTINGS``), its security middleware, an in-memory session cache and
+(``middleware.DJANGO_SECURITY_SETTINGS``), its security middleware, an in-memory session cache and
 no database. The only test deviation is a fast MD5 hasher for the bulk identity tests (one test
 exercises the production PBKDF2 path); it is fixture speed, not a production setting. The secret
 key is generated at configuration time; nothing here is a real secret.
@@ -26,13 +26,13 @@ INSTALLED_APPS = (
 MIDDLEWARE = (
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
-    "engine.foundation.fund03.browser.BrowserSecurityMiddleware",
+    "engine.security.middleware.BrowserSecurityMiddleware",
 )
 
 
 def base_settings() -> dict[str, Any]:
     """The settings ``configure`` applies (a fresh secret key on each call)."""
-    from engine.foundation.fund03 import browser
+    from engine.security import middleware
 
     return {
         "DEBUG": False,
@@ -45,7 +45,7 @@ def base_settings() -> dict[str, Any]:
         "DATABASES": {},
         "PASSWORD_HASHERS": ["django.contrib.auth.hashers.MD5PasswordHasher"],
         "USE_TZ": True,
-        **browser.DJANGO_SECURITY_SETTINGS,
+        **middleware.DJANGO_SECURITY_SETTINGS,
     }
 
 

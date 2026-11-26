@@ -7,8 +7,7 @@ from threading import Lock
 
 from django.conf import settings
 
-from engine.foundation.fund03.identity import Delivery, IdentityAuthority
-from engine.foundation.fund03.opaque import DigestKey
+from engine.security import Delivery, DigestKey, IdentityAuthority
 
 from .reader import DiscoveryProvider
 from .terms import FIXTURE_TERMS

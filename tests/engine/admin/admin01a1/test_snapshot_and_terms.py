@@ -7,7 +7,7 @@ from dataclasses import replace
 import pytest
 
 from engine.admin.admin01a1 import reader as registration
-from engine.foundation.fund03.authorization import CurrentAuthority
+from engine.security import CurrentAuthority
 
 from .test_mount import MAILBOX, PASSWORD, form, post
 from .test_reader import reader  # noqa: F401 -- fixture for the actual mounted registration GET

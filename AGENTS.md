@@ -426,3 +426,18 @@ Renamed fixtures: `seed` → `core_rows`, `rejected` → `refused_in_savepoint`,
 isolation `owner_conn` → `isolated_owner_conn`, row-security `world` → `rls_world` (helpers in
 `tests/engine/database/row_security/support.py`). `create_runtime_roles(cluster, db, binding)`
 takes `runtime_binding(prefix)`.
+
+## 2026-11-26T19:27:36Z — CODEORG06 engine.security and engine.control (ADR-084)
+
+Moved (docs/engineering/review/module-map.json): `engine/foundation/fund03` → `engine.security`
+(`catalog` → `permissions` + `limits`, `opaque` → `tokens`, `services` → `service_credentials`,
+`browser` split into the framework-free `browser` and the Django adapter `middleware`
+(`BrowserSecurityMiddleware`, `DJANGO_SECURITY_SETTINGS`, `settings_problems`), `identity.py` moved
+whole; CODEORG07 splits it). The current-control witness is `engine.control`: `CurrentControl` and
+`CONTROL_UNAVAILABLE` (formerly `UNAVAILABLE_UNTIL_OPS01`, the same object). Import from
+`engine.security` (identity names resolve lazily; the root never imports `passwords` or
+`middleware`, so it loads no Django); Django names `engine.security.middleware.BrowserSecurityMiddleware`.
+Read the "Security (FUND03, ADR-008)" bullet of "Engineering commands" with these names (kept as
+written). Tests are in `tests/engine/security/` (threat coverage by the registered `threat` marker);
+`tests/architecture/test_django_free_imports.py` proves in a child process that the installers, the
+policy evaluator, `engine.control`, `engine.codec` and `engine.security` load no Django.

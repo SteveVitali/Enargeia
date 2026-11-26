@@ -37,7 +37,18 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > (always rolls back), `admin_execute` and `adopt_roles`; the root conftest fails a test that
 > commits to the shared `storage_db`; database fixtures are named by shape (`core_rows`,
 > `refused_in_savepoint`, `empty_db_conn`, `storage_owner_conn`, `rls_world`, …); the row-security
-> world lives in `tests/engine/database/row_security/support.py`. Nineteen
+> world lives in `tests/engine/database/row_security/support.py`.
+> **Update (CODEORG06, ADR-084):** `engine/security/` is in place (`permissions`, `limits`,
+> `context`, `authorization`, `identity.py` moved whole, `tokens`, `passwords`,
+> `service_credentials`, `browser`, `middleware`) with a light package root (identity names
+> resolved lazily; `middleware` and `passwords` never imported by the root), and
+> `engine/control.py` holds `CurrentControl` and `CONTROL_UNAVAILABLE` (formerly
+> `UNAVAILABLE_UNTIL_OPS01`, the same object). Django is named by
+> `engine.security.middleware.BrowserSecurityMiddleware`. Security tests are in
+> `tests/engine/security/` (threat coverage by the registered `threat` marker);
+> `tests/architecture/test_django_free_imports.py` proves in a child process that the installers,
+> the policy evaluator, `engine.control`, `engine.codec` and `engine.security` load no Django.
+> Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
 > *planned*, the named ticket adds the test; until then only `review/check_review.py map` checks the plan.
@@ -151,7 +162,8 @@ codec      control     checkout          (depend on no engine package)
   `use_policy → control, codec`; `schemas → codec, checkout`;
   `synthetic → schemas, codec, checkout`; `workbench → security, schemas, control, codec, checkout`.
 - Forbidden examples: `security → database` (until CODEORG04 `fund03.isolation` imported the installers),
-  `use_policy → security` (today the evaluator imports `fund03.authorization`), any production
+  `use_policy → security` (until CODEORG06 the evaluator imported `fund03.authorization`; it now
+  imports `engine.control`), any production
   package `→ synthetic`, any `engine` module `→ tests`.
 - One owner each: one codec, one schema registry, one schema validator, one identity authority, one
   use-policy evaluator and gate, one migration lock. `engine.use_policy.record_schemas` is the
@@ -173,8 +185,9 @@ codec      control     checkout          (depend on no engine package)
   modules and resolves the identity names lazily (PEP 562 `__getattr__`), so importing an installer
   never imports `engine.security.passwords` or `engine.security.middleware`, and never loads Django.
   `engine/security/identity/__init__.py` is lazy the same way, and `identity/store.py` imports no
-  flow module and no Django (ADR-071 §4). CODEORG06 proves it in a child process; CODEORG07 adds
-  `engine.security.identity.store` to that test.
+  flow module and no Django (ADR-071 §4). CODEORG06 proves it in a child process
+  (`tests/architecture/test_django_free_imports.py`, with a seeded eager-middleware control);
+  CODEORG07 adds `engine.security.identity.store` to that test.
 - **Durable identity** (ADR-070 §4, ADR-071 §4, for ADMIN02): `engine.security.identity.store` owns
   the Django-free store interface; the PostgreSQL store will live in `engine/database/` (it implements a security
   interface, `database → security`); wiring it into the workbench needs a `workbench → database`
@@ -217,7 +230,8 @@ codec      control     checkout          (depend on no engine package)
 |---|---|---|
 | `engine/codec/` (CODEORG03A) | codec: `canonical_json`, `digests`, `refs`, `literals`, `producer_codecs`, `json_pointer`, `pinned`, `conformance`; tests `tests/engine/codec/`, named by behaviour (CODEORG03B) | unchanged |
 | `engine/database/` (CODEORG04, CODEORG05A) | setup steps in order: `core_contract/` (J1 base + tail SQL, manifest, installer, J1 definition facts), `storage/` (overlay + D201), `isolation.py` (runtime roles, isolation, tenant transaction), `row_security/` (AM-02 policies); shared `migration.py` (runner, error base, lock, executor), `pinned_sql.py`, `definition.py`, `hygiene.py`, `sql_script.py`, `catalog_inventory.py`; tests `tests/engine/database/` (seam helper `tests/support/database/seams.py`) | unchanged |
-| `engine/foundation/fund03/` (rest) | security | `engine/security/` (CODEORG06; identity split CODEORG07) |
+| `engine/security/` (CODEORG06) | security: `permissions`, `limits`, `context` (mint seal), `authorization` (ReleaseCheck/NoticeReleaseCheck, `context_problem`), `identity.py` (whole), `tokens`, `passwords`, `service_credentials`, `browser` (transport policy), `middleware` (Django adapter, the one user of Django's private CSRF API); tests `tests/engine/security/` | identity split into `identity/` (CODEORG07) |
+| `engine/control.py` (CODEORG06) | current-control witness: `CurrentControl`, `CONTROL_UNAVAILABLE` | unchanged |
 | `engine/foundation/fund04/` | source-use policy | `engine/use_policy/` (CODEORG08) |
 | `engine/data/data00j0/` (its `pointer.py` merged into `engine/codec/json_pointer.py`) + `data00f0/` validator part | schema registry and validator | `engine/schemas/` (CODEORG09) |
 | `engine/data/data00f0/` case harness, `data00f1/`, `engine/semantics/sem00f/` | synthetic fixtures | `engine/synthetic/` (CODEORG10A: review journey, contract cases; CODEORG10B: corpus; tests regrouped CODEORG11A/11B) |

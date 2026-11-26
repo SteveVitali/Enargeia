@@ -9,7 +9,7 @@ import pytest
 from engine.admin.admin01a1 import accounts, urls
 from engine.admin.admin01a1 import reader as registration
 from engine.admin.admin01a1.terms import FIXTURE_TERMS
-from engine.foundation.fund03.identity import SafeFailure
+from engine.security import SafeFailure
 
 from .test_mount import MAILBOX, PASSWORD, Fields, form, post
 from .test_reader import reader  # noqa: F401 -- mounted registration fixture
