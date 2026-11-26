@@ -291,7 +291,8 @@ def snapshot(store: IdentityStore) -> dict[str, dict[Any, Any]]:
     Taken under the store lock. Each dataclass row is copied as its recorded field dict (a
     deleted field stays absent); any other value, including a deliberately foreign row, is
     deep-copied as is. Mutating the result never changes the store. The rate windows are not
-    included: a refused attempt reserves them by design.
+    included: a refused attempt reserves them by design. The copy holds the keyed verifier
+    digests and password hashes the rows keep (never a secret): it is for tests, not for output.
     """
     with store._lock:
         return {

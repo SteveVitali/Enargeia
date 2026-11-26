@@ -88,6 +88,8 @@ tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_v
 tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[internal-import-from-an-engine-module-mapped-to-test-support]
 tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[internal-module-import-from-package]
 tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[internal-module-import]
+tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[internal-subpackage-import-from-package]
+tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[internal-subpackage-import]
 tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[known-edge-cannot-cover-a-synthetic-import]
 tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[new-attribute-behind-a-known-module-import]
 tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[new-name-behind-a-known-edge]
@@ -113,6 +115,7 @@ tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_v
 tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[unused-exception-row]
 tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[workbench-takes-the-case-harness-from-the-schema-package]
 tests/architecture/test_dependency_rules.py::test_engine_imports_follow_the_layer_rules
+tests/architecture/test_dependency_rules.py::test_every_internal_subpackage_is_a_scanned_package
 tests/architecture/test_dependency_rules.py::test_every_known_entry_names_a_corrective_ticket
 tests/architecture/test_dependency_rules.py::test_no_production_module_imports_another_packages_internal_module
 tests/architecture/test_dependency_rules.py::test_no_production_path_or_module_name_carries_a_ticket_id

@@ -328,6 +328,9 @@
   "tests/engine/security/test_repair01d_decisions.py::test_verified_mailbox_needs_the_exact_principal_row[own]": "tests/engine/security/identity/test_challenges.py::test_verified_mailbox_needs_the_exact_principal_row[own]"
  },
  "added": [
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[internal-subpackage-import-from-package]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[internal-subpackage-import]",
+  "tests/architecture/test_dependency_rules.py::test_every_internal_subpackage_is_a_scanned_package",
   "tests/architecture/test_django_free_imports.py::test_a_seeded_django_import_is_reported[eager-facade-in-the-identity-root]",
   "tests/architecture/test_django_free_imports.py::test_a_seeded_django_import_is_reported[passwords-in-the-identity-store]",
   "tests/engine/security/identity/test_challenges.py::test_redemption_interval_and_boundaries[later-reset_password-restricted]",

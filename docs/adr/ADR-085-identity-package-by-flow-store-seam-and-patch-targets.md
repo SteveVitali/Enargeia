@@ -51,7 +51,11 @@ fixed by the contract and are recorded here.
    re-validation threat model once (inconsistent or foreign rows fail closed; `vars().get` never
    falls back to a dataclass class default; `type() is` so no subclass or lookalike vouches).
    The store interface is `IdentityStore`'s attributes and readers; no `Protocol` class is added
-   (D-FUND03-2/ADMIN02 shapes the durable interface).
+   (D-FUND03-2/ADMIN02 shapes the durable interface). `engine.security.identity.store` is an
+   internal module of a package that declares `__all__`, so ADMIN02's `engine/database/` store
+   importing it is an internal import the dependency rule reports: ADMIN02 either exports the
+   interface names from the package (lazily, keeping the root Django-free) or records the edge,
+   by its own ADR.
 3. **Lazy package root.** `identity/__init__.py` declares the eight names in `__all__`, gives the
    type checker their real types under `TYPE_CHECKING` and resolves each on first access through
    `__getattr__` with a function-local import of only its home module (constant, so the
@@ -62,7 +66,9 @@ fixed by the contract and are recorded here.
    password (signup verification, reset, password change) calls it as `sessions._hash`, so one
    patch target intercepts all three, as `identity._hash` did. The other targets move with
    their objects: `sessions._mint`, `store._Credential`, `challenges.require_transition` (the
-   binding `_consume` reads), `signup._public_result_supported`; `passwords.verify_password` is
+   binding `_consume` reads; narrower than the old module-wide name, since `signup` and
+   `account_actions` hold their own bindings for the principal transitions, and the one test that
+   patches it needs only the consume step), `signup._public_result_supported`; `passwords.verify_password` is
    patched on the `passwords` module. `docs/build/reports/CODEORG07-proof/patch-targets.json`
    shows each intercepts (for `_hash`, from all three flows).
 5. **Inspection seam.** `store.snapshot(store)` is a module function (the façade's public API is
@@ -101,8 +107,13 @@ fixed by the contract and are recorded here.
    tree `engine.security.identity` loads Django). Three dependency-rule seeded controls named
    `engine.security.identity` as an internal module; the rule treats packages as public (by design
    for `engine.database`'s step packages), so they now name `engine.security.identity.challenges`
-   and `engine.security.passwords`, still reported as internal modules. No known-departure entry
-   is added or removed.
+   and `engine.security.passwords`, still reported as internal modules. That rule skips package
+   targets (on purpose, for `engine.database`'s public step packages), so the split would have
+   let production code import `engine.security.identity` from outside security. A one-entry
+   table, `INTERNAL_SUBPACKAGES = {"engine.security.identity"}`, keeps that subpackage internal to
+   `engine.security`; two seeded controls (`from engine.security.identity import
+   IdentityAuthority`, `from engine.security import identity`) and a staleness test keep it able
+   to fail. No known-departure entry is added or removed.
 
 ## Consequences
 
@@ -113,10 +124,8 @@ fixed by the contract and are recorded here.
   (stricter by the signup table; dict keys lose the underscore); the identity constants the
   tests read through `identity.` (`API_KEY`, `SESSION`, `LIMITS`, `CONTROL_UNAVAILABLE`) come from
   their owners; the three retargeted dependency-rule controls; the parametrized Django control.
-- The package root `engine.security.identity` is a public subpackage to the internal-import rule,
-  so a production `from engine.security.identity import IdentityAuthority` outside security is
-  not flagged (its modules still are). Conventions rule 10 (import from `engine.security`) is
-  reviewer-checked for it until CODEORG12A decides the public-module rule (ADR-084 §5).
+- One import path for the identity names stays checked: production code outside
+  `engine.security` importing `engine.security.identity` or any module under it is reported.
 
 ## Alternatives considered
 
@@ -134,5 +143,5 @@ fixed by the contract and are recorded here.
 ## Revisit trigger
 
 ADMIN02 implements the durable store behind `IdentityStore`'s interface (and may extract a
-`Protocol`); CODEORG12A decides the public-module rule for subpackages; a flow needs a method of a
-layer it does not subclass.
+`Protocol`, or export it from the package); another package gains an internal subpackage; a flow
+needs a method of a layer it does not subclass.

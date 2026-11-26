@@ -19,11 +19,20 @@ CHECKOUT, SCRATCH = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
 S = "tests/engine/security/"
 ID = S + "identity/"
 DJ = "tests/architecture/test_django_free_imports.py"
+DR = "tests/architecture/test_dependency_rules.py"
 LEAK = "test_a_seeded_binding_in_a_module_nobody_imported_is_reported"
 
 # (control, file, old text, new text, tests, expected exit)
 CONTROLS = [
-    ("intact", None, None, None, [DJ, S + "test_single_objects.py", ID, S], 0),
+    ("intact", None, None, None, [DJ, DR, S + "test_single_objects.py", ID, S], 0),
+    (
+        "identity-subpackage-not-internal",
+        DR,
+        'INTERNAL_SUBPACKAGES = frozenset({"engine.security.identity"})',
+        "INTERNAL_SUBPACKAGES: frozenset[str] = frozenset()",
+        [DR + "::test_each_rule_reports_its_seeded_violation"],
+        1,
+    ),
     (
         "eager-facade-in-the-identity-root",
         "engine/security/identity/__init__.py",

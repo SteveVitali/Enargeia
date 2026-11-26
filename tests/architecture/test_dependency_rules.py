@@ -552,6 +552,12 @@ def pinned_name_problems(
     return problems
 
 
+# Subpackages internal to their parent package: code outside the parent imports their names from
+# the parent (``engine.security.IdentityAuthority``), never from the subpackage (one import path
+# per symbol, ADR-085 §9). Every other subpackage is public, as ``engine.database``'s steps are.
+INTERNAL_SUBPACKAGES = frozenset({"engine.security.identity"})
+
+
 def owning_package(module: str, sources: Mapping[str, Source]) -> str | None:
     """The package whose internal module ``module`` is: its parent package, if scanned."""
     parent = module.rpartition(".")[0]
@@ -567,7 +573,7 @@ def internal_import_violations(tree: Tree) -> list[str]:
         if not is_production(found.importer):
             continue  # tests may import anything (ADR-069 §2)
         target = tree.sources.get(found.target)
-        if target is None or target.is_package:
+        if target is None or (target.is_package and found.target not in INTERNAL_SUBPACKAGES):
             continue
         package = owning_package(found.target, tree.sources)
         if package is None or not declares_all(tree.sources[package]):
@@ -754,6 +760,16 @@ def test_the_scan_reads_every_engine_module_and_every_table_entry_matches_one() 
         assert any(m == prefix or m.startswith(prefix + ".") for m in sources), prefix
     for module in PENDING_LAYER_MOVES:
         assert module in sources, module
+
+
+def test_every_internal_subpackage_is_a_scanned_package() -> None:
+    """Each internal-subpackage entry still names a package whose parent declares ``__all__``,
+    so a moved package cannot leave an entry that silently guards nothing."""
+    sources = live_tree().sources
+    for name in INTERNAL_SUBPACKAGES:
+        assert name in sources and sources[name].is_package, name
+        parent = owning_package(name, sources)
+        assert parent is not None and declares_all(sources[parent]), name
 
 
 def test_engine_imports_follow_the_layer_rules() -> None:
@@ -1033,6 +1049,18 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
             lambda: seeded((ADAPTER, "from engine.security import passwords\n")),
             "an internal module of engine.security",
             id="internal-module-import-from-package",
+        ),
+        pytest.param(
+            internal_import_violations,
+            lambda: seeded((ADAPTER, "from engine.security.identity import IdentityAuthority\n")),
+            "imports engine.security.identity, an internal module of engine.security (",
+            id="internal-subpackage-import",
+        ),
+        pytest.param(
+            internal_import_violations,
+            lambda: seeded((ADAPTER, "from engine.security import identity\n")),
+            "imports engine.security.identity, an internal module of engine.security (",
+            id="internal-subpackage-import-from-package",
         ),
         pytest.param(
             ticket_name_violations,

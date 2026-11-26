@@ -5,13 +5,27 @@
    "mutation": null,
    "tests": [
     "tests/architecture/test_django_free_imports.py",
+    "tests/architecture/test_dependency_rules.py",
     "tests/engine/security/test_single_objects.py",
     "tests/engine/security/identity/",
     "tests/engine/security/"
    ],
    "exit": 0,
    "summary": [
-    "395 passed in 9.05s"
+    "455 passed in 41.94s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "identity-subpackage-not-internal",
+   "mutation": "tests/architecture/test_dependency_rules.py",
+   "tests": [
+    "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed, 15 passed in 5.00s"
    ],
    "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/ctrl/engine/__init__.py",
    "as_expected": true
@@ -24,7 +38,7 @@
    ],
    "exit": 1,
    "summary": [
-    "1 failed in 0.46s"
+    "1 failed in 1.92s"
    ],
    "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/ctrl/engine/__init__.py",
    "as_expected": true
@@ -38,7 +52,7 @@
    ],
    "exit": 1,
    "summary": [
-    "1 failed in 0.40s"
+    "1 failed in 1.13s"
    ],
    "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/ctrl/engine/__init__.py",
    "as_expected": true
@@ -51,7 +65,7 @@
    ],
    "exit": 1,
    "summary": [
-    "1 failed, 1 passed in 0.68s"
+    "1 failed, 1 passed in 2.27s"
    ],
    "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/ctrl/engine/__init__.py",
    "as_expected": true
@@ -64,7 +78,7 @@
    ],
    "exit": 1,
    "summary": [
-    "1 failed in 0.07s"
+    "1 failed in 0.35s"
    ],
    "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/ctrl/engine/__init__.py",
    "as_expected": true
@@ -77,7 +91,7 @@
    ],
    "exit": 1,
    "summary": [
-    "1 failed, 1 passed in 0.28s"
+    "1 failed, 1 passed in 0.67s"
    ],
    "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/ctrl/engine/__init__.py",
    "as_expected": true
@@ -90,7 +104,7 @@
    ],
    "exit": 1,
    "summary": [
-    "1 failed, 1 passed in 0.05s"
+    "1 failed, 1 passed in 0.04s"
    ],
    "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/ctrl/engine/__init__.py",
    "as_expected": true
@@ -103,7 +117,7 @@
    ],
    "exit": 1,
    "summary": [
-    "1 failed in 0.04s"
+    "1 failed in 0.06s"
    ],
    "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/ctrl/engine/__init__.py",
    "as_expected": true
@@ -116,7 +130,7 @@
    ],
    "exit": 1,
    "summary": [
-    "1 failed, 40 passed in 0.28s"
+    "1 failed, 40 passed in 1.04s"
    ],
    "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/ctrl/engine/__init__.py",
    "as_expected": true
@@ -129,7 +143,7 @@
    ],
    "exit": 1,
    "summary": [
-    "1 failed in 0.05s"
+    "1 failed in 0.21s"
    ],
    "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/ctrl/engine/__init__.py",
    "as_expected": true

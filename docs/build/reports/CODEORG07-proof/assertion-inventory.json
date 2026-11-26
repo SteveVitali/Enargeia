@@ -1,6 +1,6 @@
 {
  "old_functions": 193,
- "new_functions": 197,
+ "new_functions": 198,
  "conditions": 708,
  "functions_not_kept_by_name": [
   "test_an_eager_middleware_import_in_the_security_root_is_reported",
