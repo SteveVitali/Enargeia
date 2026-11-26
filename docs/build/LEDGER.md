@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG04          # 115h; fourth of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG03B
+nextTicket:      CODEORG05A         # 115i; fifth of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG04
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg03b   # PR41 → main (operator merged #40)
+chainTip:        stevenvitali/enargeia-v09-codeorg04    # PR #pending → stevenvitali/enargeia-v09-codeorg03b (PR41 open)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-26T14:00:02Z
+updatedAt:       2026-11-26T15:51:04Z
 ```
 
 ## OPEN FINDINGS
@@ -703,3 +703,5 @@ updatedAt:       2026-11-26T14:00:02Z
 - 2026-11-26T14:55:28Z — repair — CODEORG03B fixes cb0ea1a6 merged: a fail-closed fold work budget with lazily bounded folds, more exact constant folds, and an honest guard scope (ADR-078, D-CODEORG03A-3 note). The coordinator verified on an isolated copy (realpath confirmed): with _FOLD_BUDGET raised to 10**12 both adversarial shapes pass silently ([]) after 210 s and the budget test fails; intact, the 72 sole-owner tests pass in 1.6 s. Author receipts: 2846 pytest incl. 333 PG, 356 self-test, 108 node, 31 Chromium; 19/19 removal controls. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-26T15:08:08Z — repair — CODEORG03B external-state: CI success on pushed head 9fcb6dfb (provider run headSha matches). PR #41 body synced and marked ready for operator review. origin/main 2b9542df unchanged. Next: CODEORG04 on stevenvitali/enargeia-v09-codeorg04 from 9fcb6dfb; PR base stevenvitali/enargeia-v09-codeorg03b while #41 is open. It moves database installers, isolation and row security (a sole-owner/security primitive), so a second independent audit follows the first review. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26 — CODEORG04 done — stevenvitali/enargeia-v09-codeorg04 · PR #pending · base stevenvitali/enargeia-v09-codeorg03b (PR #41 open) · the ordered database setup in one package: engine/database/{core_contract,storage,isolation.py,row_security} + sql_script, catalog_inventory, migration (lock key with its literal preimage, InstallationReport); package seams only, security no longer imports the installers; artifact_path re-pinned with a separate resource lookup, old-path evidence refused (test_installation_evidence.py, pre-AM-01 same-path variant); lock key pinned (test_migration.py); mapped renames; fixtures core_contract_db / row_security_db / row_security_factory; test-only base applier in tests/support; tests in tests/engine/database. **Verify:** lint 0; 2853 pytest incl. PG18 (0 skipped), 356 self-test, 108 node, 31 Chromium (rerun after the shared Playwright cache was deleted outside the run); test-pg-teardown before/after pass; landed PASS (FAIL at base, 518); 0 tests lost (2846 → 2853, 490 renamed, 11 new); SQL SHA-256 and every digest/lock key/identity equal; wheel probe outside the checkout equals the baseline; 20/20 scratch-copy controls. **Deferrals:** none opened; locator notes. **Deviations:** ADR-079 (resource field, unmapped renames, listed expected-value changes, codec allowlist entry now non-hashing with replaced cases, retargeted controls, isolation tests import security conftest helpers until CODEORG07). · chainTip → stevenvitali/enargeia-v09-codeorg04 · next → CODEORG05A · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
