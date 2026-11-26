@@ -1,0 +1,115 @@
+{
+ "about": "Differential identity-flow corpus (docs/build/reports/CODEORG07-proof/identity_corpus.py; seeded `secrets`, so both runs draw the same secrets): per seed, 60 scripted owner journeys through every flow (signup, token and restricted verification, login, step-up, API key issue/list/rotate/revoke, authorize, account actions, email change, reset, compromise recovery, suspension) with seeded good/bad variations, then 4000 random calls over 25 operations with fault injection on the private rows. The base single-module authority (2e694c76 engine/security/identity.py) and the split package give identical traces (each return value, refusal code/status, or exception type and message) and identical final store state (every private row map, index, effect, action and signup record, and the rate-window hit lists under 'rate'; the four RateWindow object reprs, which name the defining module and an address, are excluded). Sensitivity: a mutant answering reauthentication_required with 401 instead of 403 changes the trace.",
+ "runs": [
+  {
+   "seed": 1,
+   "calls": 5208,
+   "journey_calls": 1208,
+   "outcomes": {
+    "ok": 1914,
+    "refused": 3121,
+    "ValueError": 100,
+    "AttributeError": 70,
+    "KeyError": 2,
+    "TransitionRefusedError": 1
+   },
+   "distinct_refusals": 57,
+   "base_engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/base/engine/__init__.py",
+   "new_engine": "/Users/stevenvitali/Enargeia-wt/codeorg07/engine/__init__.py",
+   "trace_equal": true,
+   "state_equal": true
+  },
+  {
+   "seed": 2,
+   "calls": 5193,
+   "journey_calls": 1193,
+   "outcomes": {
+    "ok": 1969,
+    "refused": 3015,
+    "ValueError": 118,
+    "AttributeError": 89,
+    "TransitionRefusedError": 1,
+    "KeyError": 1
+   },
+   "distinct_refusals": 57,
+   "base_engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/base/engine/__init__.py",
+   "new_engine": "/Users/stevenvitali/Enargeia-wt/codeorg07/engine/__init__.py",
+   "trace_equal": true,
+   "state_equal": true
+  },
+  {
+   "seed": 3,
+   "calls": 5193,
+   "journey_calls": 1193,
+   "outcomes": {
+    "ok": 1932,
+    "refused": 3050,
+    "AttributeError": 80,
+    "ValueError": 118,
+    "TransitionRefusedError": 11,
+    "KeyError": 2
+   },
+   "distinct_refusals": 57,
+   "base_engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/base/engine/__init__.py",
+   "new_engine": "/Users/stevenvitali/Enargeia-wt/codeorg07/engine/__init__.py",
+   "trace_equal": true,
+   "state_equal": true
+  },
+  {
+   "seed": 4,
+   "calls": 5183,
+   "journey_calls": 1183,
+   "outcomes": {
+    "ok": 1933,
+    "refused": 3046,
+    "AttributeError": 81,
+    "ValueError": 120,
+    "TransitionRefusedError": 2,
+    "ContextShapeError": 1
+   },
+   "distinct_refusals": 57,
+   "base_engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/base/engine/__init__.py",
+   "new_engine": "/Users/stevenvitali/Enargeia-wt/codeorg07/engine/__init__.py",
+   "trace_equal": true,
+   "state_equal": true
+  },
+  {
+   "seed": 5,
+   "calls": 5161,
+   "journey_calls": 1161,
+   "outcomes": {
+    "ok": 1933,
+    "refused": 3023,
+    "ValueError": 108,
+    "ContextShapeError": 3,
+    "AttributeError": 87,
+    "TransitionRefusedError": 6,
+    "KeyError": 1
+   },
+   "distinct_refusals": 53,
+   "base_engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/base/engine/__init__.py",
+   "new_engine": "/Users/stevenvitali/Enargeia-wt/codeorg07/engine/__init__.py",
+   "trace_equal": true,
+   "state_equal": true
+  }
+ ],
+ "sensitivity": {
+  "mutant": "sessions._owner_step_up answers reauthentication_required with 401",
+  "trace_equal": false,
+  "differing_calls": 22,
+  "first": [
+   [
+    "j.issue_plain",
+    "refused",
+    "reauthentication_required",
+    403
+   ],
+   [
+    "j.issue_plain",
+    "refused",
+    "reauthentication_required",
+    401
+   ]
+  ]
+ }
+}

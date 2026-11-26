@@ -1,0 +1,139 @@
+{
+ "controls": [
+  {
+   "control": "intact",
+   "mutation": null,
+   "tests": [
+    "tests/architecture/test_django_free_imports.py",
+    "tests/engine/security/test_single_objects.py",
+    "tests/engine/security/identity/",
+    "tests/engine/security/"
+   ],
+   "exit": 0,
+   "summary": [
+    "395 passed in 9.05s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "eager-facade-in-the-identity-root",
+   "mutation": "engine/security/identity/__init__.py",
+   "tests": [
+    "tests/architecture/test_django_free_imports.py::test_installers_and_policy_paths_import_without_django"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.46s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "passwords-in-the-identity-store",
+   "mutation": "engine/security/identity/store.py",
+   "tests": [
+    "tests/architecture/test_django_free_imports.py::test_installers_and_policy_paths_import_without_django",
+    "tests/engine/security/identity/test_store.py"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.40s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "identity-modules-dropped-from-the-django-free-list",
+   "mutation": "tests/architecture/test_django_free_imports.py",
+   "tests": [
+    "tests/architecture/test_django_free_imports.py::test_a_seeded_django_import_is_reported"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed, 1 passed in 0.68s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "seal-scan-without-importing-every-module",
+   "mutation": "tests/engine/security/test_single_objects.py",
+   "tests": [
+    "tests/engine/security/test_single_objects.py::test_a_seeded_binding_in_a_module_nobody_imported_is_reported"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.07s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "seal-bound-in-a-flow-module",
+   "mutation": "engine/security/identity/generations.py",
+   "tests": [
+    "tests/engine/security/test_single_objects.py::test_each_seal_is_bound_only_in_its_owner_module"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed, 1 passed in 0.28s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "snapshot-not-a-deep-copy",
+   "mutation": "engine/security/identity/store.py",
+   "tests": [
+    "tests/engine/security/identity/test_store.py"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed, 1 passed in 0.05s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "snapshot-drops-a-row-map",
+   "mutation": "engine/security/identity/store.py",
+   "tests": [
+    "tests/engine/security/identity/test_store.py"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.04s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "interval-upper-bound-off-by-one",
+   "mutation": "engine/security/identity/challenges.py",
+   "tests": [
+    "tests/engine/security/identity/test_challenges.py::test_redemption_interval_and_boundaries"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed, 40 passed in 0.28s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "hash-called-directly-in-signup",
+   "mutation": "engine/security/identity/signup.py",
+   "tests": [
+    "tests/engine/security/identity/test_signup.py::test_restricted_verify_rechecks_the_index_after_hashing"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.05s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  }
+ ],
+ "all_as_expected": true
+}

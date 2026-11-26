@@ -206,7 +206,7 @@ def test_fresh_generation_requires_an_exact_nonnegative_integer(authority, publi
         else:
             a.verify_mailbox(msg.code, PASSWORD, "verify", T0)
     assert rejected.value.status == (403 if public else 400)
-    assert ch.state == "pending" and not a._effects
+    assert ch.state == "pending" and not snapshot(a)["effects"]
 
 
 @pytest.mark.parametrize("field", [None, "index_missing", "index_other", "pending_mailbox"])

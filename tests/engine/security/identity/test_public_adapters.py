@@ -6,6 +6,7 @@ import pytest
 
 from engine.security import SafeFailure
 from engine.security.identity import challenges
+from engine.security.identity.store import snapshot
 
 from ..support import T0
 
@@ -100,12 +101,12 @@ def test_restricted_and_token_redemption_share_one_atomic_commit(authority):
         public, ids = t.result(), r.result()
     assert public["generation"] == 1 and set(public) == {"state", "generation", "request_id"}
     assert (
-        len(authority._tenants)
-        == len(authority._memberships)
-        == len(authority._mailbox_evidence)
+        len(snapshot(authority)["tenants"])
+        == len(snapshot(authority)["memberships"])
+        == len(snapshot(authority)["mailbox_evidence"])
         == 1
     )
-    assert not authority._credentials
+    assert not snapshot(authority)["credentials"]
     verifier = authority._principals[ids["principal_id"]].password_hash
     authority.verify_mailbox(message.code, PASSWORD, KEY, T0)
     authority.verify_mailbox_token(message.code, KEY, T0)
@@ -149,7 +150,11 @@ def test_signup_retry_scope_terms_and_bound(authority):
     from engine.security.limits import LIMITS
 
     rid, first = authority.request_signup(MAILBOX, PASSWORD, TERMS, KEY, "one", T0, "client")
-    assert not authority._credentials and not authority._memberships and not authority._tenants
+    assert (
+        not snapshot(authority)["credentials"]
+        and not snapshot(authority)["memberships"]
+        and not snapshot(authority)["tenants"]
+    )
     assert next(iter(authority._challenges.values())).accepted_terms == TERMS
     with pytest.raises(SafeFailure):
         authority.request_signup(
@@ -197,7 +202,7 @@ def test_stale_generation_and_missing_mailbox_evidence_are_distinct_from_expiry(
     with pytest.raises(SafeFailure) as changed:
         authority.verify_mailbox_token(message.code, KEY, T0)
     assert (changed.value.code, changed.value.status) == ("stale_generation", 409)
-    assert not authority._memberships
+    assert not snapshot(authority)["memberships"]
     with pytest.raises(SafeFailure) as expired:
         authority.verify_mailbox_token(
             message.code, KEY, T0 + timedelta(seconds=LIMITS.verification_token_seconds)
@@ -222,9 +227,9 @@ def test_no_public_ack_or_membership_on_a_failed_commit(authority, monkeypatch):
     ch = next(iter(authority._challenges.values()))
     assert (
         ch.state == "pending"
-        and not authority._mailbox_evidence
-        and not authority._tenants
-        and not authority._memberships
+        and not snapshot(authority)["mailbox_evidence"]
+        and not snapshot(authority)["tenants"]
+        and not snapshot(authority)["memberships"]
     )
     monkeypatch.setattr(challenges, "require_transition", original)
     assert authority.verify_mailbox_token(m.code, KEY, T0)["generation"] == 1
@@ -234,4 +239,4 @@ def test_no_public_ack_or_membership_on_a_failed_commit(authority, monkeypatch):
 def test_public_redemption_diagnostics_precede_any_effect(authority, code, expected):
     with pytest.raises(SafeFailure) as denied:
         authority.verify_mailbox_token(code, KEY, T0)
-    assert denied.value.status == expected and not authority._effects
+    assert denied.value.status == expected and not snapshot(authority)["effects"]

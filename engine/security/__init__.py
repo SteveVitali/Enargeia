@@ -9,7 +9,8 @@ J1 effective-security and E201 authoring additions:
 * ``authorization``: the ReleaseCheck/NoticeReleaseCheck over current authoritative state and
   the current-control witness (``engine.control``);
 * ``identity``: principal, membership, credential and challenge generation, verification,
-  recovery, revocation and generation advance (in-process restricted store);
+  recovery, revocation and generation advance, one module per account flow over one
+  in-process restricted store (``identity.store``, Django-free) behind ``IdentityAuthority``;
 * ``tokens``: 256-bit opaque secrets and keyed verifier digests;
 * ``passwords``: password policy over Django's maintained hashers;
 * ``service_credentials``: separate per-function service credentials, capability envelopes,

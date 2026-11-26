@@ -48,6 +48,14 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `tests/engine/security/` (threat coverage by the registered `threat` marker);
 > `tests/architecture/test_django_free_imports.py` proves in a child process that the installers,
 > the policy evaluator, `engine.control`, `engine.codec` and `engine.security` load no Django.
+> **Update (CODEORG07, ADR-085):** `engine/security/identity/` replaces `identity.py`: one module
+> per flow (`signup`, `sessions`, `api_keys`, `account_actions`, `recovery`, `email_change`,
+> `challenges`, `generations`) as mixins over `store.IdentityStore` (rows, indexes, the one lock,
+> rate windows, record readers, the `snapshot` test seam; Django-free), composed by
+> `authority.IdentityAuthority`; the package root resolves its eight names lazily. The child-process
+> test also imports `engine.security.identity` and `engine.security.identity.store`. Identity tests
+> are in `tests/engine/security/identity/` by flow, with `support.py` helpers; the security
+> conftest declares fixtures only (helpers in `tests/engine/security/support.py`).
 > Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
@@ -187,7 +195,8 @@ codec      control     checkout          (depend on no engine package)
   `engine/security/identity/__init__.py` is lazy the same way, and `identity/store.py` imports no
   flow module and no Django (ADR-071 §4). CODEORG06 proves it in a child process
   (`tests/architecture/test_django_free_imports.py`, with a seeded eager-middleware control);
-  CODEORG07 adds `engine.security.identity.store` to that test.
+  CODEORG07 added `engine.security.identity` and `engine.security.identity.store` to that test
+  (seeded controls: an eager façade import in the identity root, `passwords` in the store).
 - **Durable identity** (ADR-070 §4, ADR-071 §4, for ADMIN02): `engine.security.identity.store` owns
   the Django-free store interface; the PostgreSQL store will live in `engine/database/` (it implements a security
   interface, `database → security`); wiring it into the workbench needs a `workbench → database`
@@ -230,7 +239,7 @@ codec      control     checkout          (depend on no engine package)
 |---|---|---|
 | `engine/codec/` (CODEORG03A) | codec: `canonical_json`, `digests`, `refs`, `literals`, `producer_codecs`, `json_pointer`, `pinned`, `conformance`; tests `tests/engine/codec/`, named by behaviour (CODEORG03B) | unchanged |
 | `engine/database/` (CODEORG04, CODEORG05A) | setup steps in order: `core_contract/` (J1 base + tail SQL, manifest, installer, J1 definition facts), `storage/` (overlay + D201), `isolation.py` (runtime roles, isolation, tenant transaction), `row_security/` (AM-02 policies); shared `migration.py` (runner, error base, lock, executor), `pinned_sql.py`, `definition.py`, `hygiene.py`, `sql_script.py`, `catalog_inventory.py`; tests `tests/engine/database/` (seam helper `tests/support/database/seams.py`) | unchanged |
-| `engine/security/` (CODEORG06) | security: `permissions`, `limits`, `context` (mint seal), `authorization` (ReleaseCheck/NoticeReleaseCheck, `context_problem`), `identity.py` (whole), `tokens`, `passwords`, `service_credentials`, `browser` (transport policy), `middleware` (Django adapter, the one user of Django's private CSRF API); tests `tests/engine/security/` | identity split into `identity/` (CODEORG07) |
+| `engine/security/` (CODEORG06, CODEORG07) | security: `permissions`, `limits`, `context` (mint seal), `authorization` (ReleaseCheck/NoticeReleaseCheck, `context_problem`), `identity/` (by flow: `signup`, `sessions`, `api_keys`, `account_actions`, `recovery`, `email_change`, `challenges`, `generations`; `store.py` the Django-free store and `snapshot` seam; `authority.py` the `IdentityAuthority` façade; lazy root), `tokens`, `passwords`, `service_credentials`, `browser` (transport policy), `middleware` (Django adapter, the one user of Django's private CSRF API); tests `tests/engine/security/`, identity tests by flow in `tests/engine/security/identity/` | unchanged |
 | `engine/control.py` (CODEORG06) | current-control witness: `CurrentControl`, `CONTROL_UNAVAILABLE` | unchanged |
 | `engine/foundation/fund04/` | source-use policy | `engine/use_policy/` (CODEORG08) |
 | `engine/data/data00j0/` (its `pointer.py` merged into `engine/codec/json_pointer.py`) + `data00f0/` validator part | schema registry and validator | `engine/schemas/` (CODEORG09) |

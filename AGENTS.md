@@ -441,3 +441,16 @@ Read the "Security (FUND03, ADR-008)" bullet of "Engineering commands" with thes
 written). Tests are in `tests/engine/security/` (threat coverage by the registered `threat` marker);
 `tests/architecture/test_django_free_imports.py` proves in a child process that the installers, the
 policy evaluator, `engine.control`, `engine.codec` and `engine.security` load no Django.
+
+## 2026-11-26T21:04:09Z — CODEORG07 engine.security.identity by flow (ADR-085)
+
+`engine/security/identity.py` is now the package `engine/security/identity/`: one module per account
+flow (`signup`, `sessions`, `api_keys`, `account_actions`, `recovery`, `email_change`, `challenges`,
+`generations`) as mixins over `store.IdentityStore` (rows, indexes, the one lock, rate windows,
+record readers; Django-free), composed by `authority.IdentityAuthority`. Import the eight names from
+`engine.security` as before; the identity package root resolves them lazily. Tests read store state
+through `engine.security.identity.store.snapshot`; fault-injection patch targets are
+`identity.sessions._hash` (every flow that sets a password), `identity.sessions._mint`,
+`identity.store._Credential` and `identity.challenges.require_transition`. Identity tests are in
+`tests/engine/security/identity/` by flow (helpers in its `support.py`); security-wide helpers are
+in `tests/engine/security/support.py`; conftests declare fixtures only.

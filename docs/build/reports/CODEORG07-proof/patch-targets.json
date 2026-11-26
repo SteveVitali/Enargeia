@@ -1,0 +1,30 @@
+{
+ "engine": "/Users/stevenvitali/Enargeia-wt/codeorg07/engine/__init__.py",
+ "engine.security.identity.sessions._hash": {
+  "calls": [
+   "signup",
+   "reset",
+   "change_password"
+  ],
+  "intercepted": true
+ },
+ "engine.security.identity.sessions._mint": {
+  "calls": 1,
+  "intercepted": true
+ },
+ "engine.security.identity.store._Credential.__setattr__": {
+  "fields": [
+   "last_seen_at"
+  ],
+  "intercepted": true
+ },
+ "engine.security.identity.challenges.require_transition": {
+  "calls": 2,
+  "intercepted": true
+ },
+ "engine.security.passwords.verify_password": {
+  "calls": 1,
+  "intercepted": true
+ },
+ "all_intercepted": true
+}

@@ -179,7 +179,11 @@ def test_missing_deciding_proof_field_is_a_safe_refusal(authority, public, field
     assert (failure.value.status, failure.value.code) == (
         (403, "proof_required") if public else (400, "invalid_code")
     )
-    assert not authority._effects and not authority._memberships and not authority._mailbox_evidence
+    assert (
+        not snapshot(authority)["effects"]
+        and not snapshot(authority)["memberships"]
+        and not snapshot(authority)["mailbox_evidence"]
+    )
 
 
 @pytest.mark.parametrize("purpose", ["verify_email", "reset_password"])

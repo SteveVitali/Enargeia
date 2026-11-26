@@ -11,6 +11,7 @@ import pytest
 
 from engine.security import DigestKey, IdentityAuthority, SafeFailure, context_problem
 from engine.security.identity import sessions, store
+from engine.security.identity.store import snapshot
 from engine.security.limits import LIMITS
 
 # Deliberate copies of the workbench fixture values these tests used before the move
@@ -153,7 +154,7 @@ def test_exact_proof_row_is_independent_of_redemption(workbench_authority, field
         assert row is not None
         setattr(row, field, wrong)
         assert a._proof_row(delivery.code, "verify_email") is None
-        assert row.state == "pending" and not a._effects
+        assert row.state == "pending" and not snapshot(a)["effects"]
 
 
 @pytest.mark.parametrize("public", [False, True])
@@ -295,8 +296,8 @@ def test_restricted_and_public_reset_share_a_single_effect(workbench_authority):
         restricted = pool.submit(redeem, authority.complete_password_reset)
         assert public.result()["generation"] == 2
         assert restricted.result()["outcome"] == "password_reset"
-    assert len(authority._effects) == 2  # this signup plus one reset
-    assert not authority._credentials
+    assert len(snapshot(authority)["effects"]) == 2  # this signup plus one reset
+    assert not snapshot(authority)["credentials"]
     with pytest.raises(SafeFailure):
         authority.reset_password_token(reset.code, NEW, "different-effect", T0)
     assert authority.login(MAILBOX, NEW, T0, "fixture").secret
