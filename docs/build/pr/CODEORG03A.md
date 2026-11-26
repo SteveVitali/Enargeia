@@ -72,8 +72,10 @@ After the independent review and the second whole-diff audit, neither of which f
 - **Parse order is now decisive.** The strict-parse-failure test spies on `pinned.json.loads` and
   requires no plain read, also for `b"not json"`. The 5ffdc0c9 test passed with the plain read
   reordered. The new test fails.
-- **Exact bytes only.** `require_pinned_bytes` refuses anything but `type(data) is bytes` with
-  `TypeError` before hashing, so both views read one immutable object. At 5ffdc0c9 a `bytes`
+- **Exact bytes, or an exact bytearray snapshot.** `require_pinned_bytes` accepts exact `bytes`,
+  or an exact `bytearray` copied once with `bytes(data)` before hashing, so consumer behaviour is
+  kept. It refuses subclasses of either, `memoryview` and everything else with `TypeError` before
+  hashing. The hash and both views read one immutable object. At 5ffdc0c9 a `bytes`
   subclass with its own `decode` produced a forged plain view beside the pinned exact view, and a
   `memoryview` raised from `json.loads`. ADR-076 corrects ADR-075 §2. No current caller changes.
 - **Guard.** It now finds the escape spelled with `chr`/`str` of integer literals, the codec's
@@ -86,10 +88,10 @@ After the independent review and the second whole-diff audit, neither of which f
     coordinator-routed REPAIR01A scope note. `resolve_pointer` is unchanged here.
   - D-CODEORG03A-2: pointer walkers in `fund04/schemas.py` (CODEORG08) and `sem00f/journey.py`
     (CODEORG10A).
-- **Controls.** 10 scratch-copy controls, each as expected
+- **Controls.** 12 scratch-copy controls, each as expected
   (`reports/CODEORG03A-proof/repair-controls.json`).
-- **Gates.** `make lint` 0. `make test` 0: 2706 pytest incl. PostgreSQL 18, no skips; 356
-  self-test; 108 node; 31 Chromium. Collected ids 2695 → 2706: 0 lost, 2 renamed, 11 new.
+- **Gates.** `make lint` 0. `make test` 0: 2706 pytest incl. PostgreSQL 18, no skips (before the bytearray adjustment; the targeted suites were rerun after it); 356
+  self-test; 108 node; 31 Chromium. Collected ids 2695 → 2707: 0 lost, 2 renamed, 12 new.
 - **Wheel probe.** The committed probe (now `engine.codec`) matches the baseline on all 13 entries
   (`wheel-probe-repair.json`).
 

@@ -98,9 +98,16 @@ class _Decoding(bytes):
         return '{"forged": true}'
 
 
+class _CopyingArray(bytearray):
+    """A ``bytearray`` subclass whose copy (``bytes(...)``) is another document."""
+
+    def __bytes__(self) -> bytes:
+        return b'{"forged": true}'
+
+
 NOT_EXACT_BYTES = {
     "bytes subclass with its own decode": lambda: _Decoding(DATA),
-    "bytearray": lambda: bytearray(DATA),
+    "bytearray subclass with its own copy": lambda: _CopyingArray(DATA),
     "memoryview": lambda: memoryview(DATA),
     "str": lambda: DATA.decode(),
 }
@@ -108,8 +115,9 @@ NOT_EXACT_BYTES = {
 
 @pytest.mark.parametrize("kind", sorted(NOT_EXACT_BYTES))
 def test_only_exact_bytes_are_hashed_or_parsed(kind: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    """ADR-076 §2: a subclass, a mutable buffer or a view is refused before any hash, so the
-    hash, the strict parse and the stdlib view always read one immutable object."""
+    """ADR-076 §2: a subclass of ``bytes`` or ``bytearray``, a view or text is refused before
+    any hash, so the hash, the strict parse and the stdlib view always read one immutable
+    object."""
     data = NOT_EXACT_BYTES[kind]()
     if kind != "str":
         assert hashlib.sha256(data).hexdigest() == PIN  # it would pass the pin check
@@ -121,7 +129,7 @@ def test_only_exact_bytes_are_hashed_or_parsed(kind: str, monkeypatch: pytest.Mo
 
     monkeypatch.setattr(pinned_module, "hashlib", SimpleNamespace(sha256=spy))
     for load in (load_pinned_json, load_pinned_views, require_pinned_bytes):
-        with pytest.raises(TypeError, match="exactly bytes"):
+        with pytest.raises(TypeError, match="exactly bytes or bytearray"):
             load(data, PIN, "doc.json")
     assert hashed == []
 
@@ -145,3 +153,41 @@ def test_both_views_come_from_the_one_accepted_bytes_object(
     views = load_pinned_views(DATA, PIN, "doc.json")
     assert len(seen) == 2 and all(item is DATA for item in seen)
     assert views.plain == json.loads(DATA)
+
+
+def test_a_bytearray_loads_as_its_bytes_through_one_snapshot(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """ADR-076 §2: an exact ``bytearray`` gives the result of the equal ``bytes``, read from one
+    immutable copy taken before the hash; changing the array afterwards changes nothing."""
+    array = bytearray(DATA)
+    assert load_pinned_json(array, PIN, "doc.json") == load_pinned_json(DATA, PIN, "doc.json")
+    snapshot = require_pinned_bytes(array, PIN, "doc.json")
+    assert type(snapshot) is bytes and snapshot == DATA
+    with pytest.raises(PinnedSourceError):
+        load_pinned_views(bytearray(b"[1]"), PIN, "doc.json")
+
+    seen: list[object] = []
+    real_parse = pinned_module.canonical_json.parse
+    real_hash = hashlib.sha256
+
+    def hashed(value: Any) -> Any:
+        seen.append(value)
+        return real_hash(value)
+
+    def strict(document: bytes) -> Any:
+        seen.append(document)
+        return real_parse(document)
+
+    def plain(document: object) -> Any:
+        seen.append(document)
+        return json.loads(document)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(pinned_module, "hashlib", SimpleNamespace(sha256=hashed))
+    monkeypatch.setattr(pinned_module.canonical_json, "parse", strict)
+    monkeypatch.setattr(pinned_module, "json", SimpleNamespace(loads=plain))
+    views = load_pinned_views(array, PIN, "doc.json")
+    assert len(seen) == 3 and type(seen[0]) is bytes and all(item is seen[0] for item in seen)
+    expected = load_pinned_views(DATA, PIN, "doc.json")
+    array[:] = b'{"b": 2}'  # mutated after the call
+    assert views == expected and views.plain == json.loads(DATA)

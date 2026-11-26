@@ -42,6 +42,7 @@ SO = "tests/architecture/test_codec_sole_owner.py"
 TP = "tests/engine/codec/test_pinned.py"
 ORDER_TEST = TP + "::test_a_strict_parse_failure_stays_a_codec_error_and_no_plain_view_is_read"
 BYTES_TEST = TP + "::test_only_exact_bytes_are_hashed_or_parsed"
+ARRAY_TEST = TP + "::test_a_bytearray_loads_as_its_bytes_through_one_snapshot"
 SEEDED = SO + "::test_a_seeded_pointer_or_loader_copy_is_reported"
 
 
@@ -83,10 +84,10 @@ def reorder(copy: Path) -> None:
     replace(
         copy,
         PINNED,
-        "    exact = load_pinned_json(data, sha256, name)\n"
-        "    return PinnedJson(exact, json.loads(data))",
-        "    plain = json.loads(require_pinned_bytes(data, sha256, name))\n"
-        "    return PinnedJson(canonical_json.parse(data), plain)",
+        "    exact = canonical_json.parse(snapshot)\n"
+        "    return PinnedJson(exact, json.loads(snapshot))",
+        "    plain = json.loads(snapshot)\n"
+        "    return PinnedJson(canonical_json.parse(snapshot), plain)",
     )
 
 
@@ -101,15 +102,40 @@ CONTROLS = {
     # 2. exact bytes: removing or weakening the check fails the new test
     "fail-before-base-loader": (lambda c: from_base(c, PINNED), [BYTES_TEST], "fail"),
     "remove-exact-bytes-check": (
-        lambda c: replace(c, PINNED, "    if type(data) is not bytes:\n", "    if False:\n"),
+        lambda c: replace(
+            c,
+            PINNED,
+            "    else:\n        raise TypeError(\n",
+            "    else:\n        snapshot = data\n    if False:\n        raise TypeError(\n",
+        ),
         [BYTES_TEST],
         "fail",
     ),
     "weaken-to-isinstance": (
-        lambda c: replace(
-            c, PINNED, "    if type(data) is not bytes:\n", "    if not isinstance(data, bytes):\n"
+        lambda c: (
+            replace(
+                c, PINNED, "    if type(data) is bytes:\n", "    if isinstance(data, bytes):\n"
+            ),
+            replace(
+                c,
+                PINNED,
+                "    elif type(data) is bytearray:\n",
+                "    elif isinstance(data, bytearray):\n",
+            ),
         ),
         [BYTES_TEST],
+        "fail",
+    ),
+    "remove-bytearray-snapshot": (
+        lambda c: replace(
+            c, PINNED, "        snapshot = bytes(data)\n", "        snapshot = data\n"
+        ),
+        [ARRAY_TEST],
+        "fail",
+    ),
+    "refuse-bytearray": (
+        lambda c: replace(c, PINNED, "    elif type(data) is bytearray:\n", "    elif False:\n"),
+        [ARRAY_TEST],
         "fail",
     ),
     # 3. guard extensions: the base guard and each removal miss the new seeded shapes

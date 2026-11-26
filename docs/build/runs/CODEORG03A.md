@@ -107,3 +107,25 @@ Evidence:
   - build-memory history mode `--range origin/stevenvitali/enargeia-v09-codeorg03a..HEAD` → no violations (0 warnings, 644 protected lines judged).
   - Tree mode → no violations (18 pre-existing warnings, F-040).
   - From the original checkout, with `UV_PROJECT_ENVIRONMENT` unset, `import engine` → `/Users/stevenvitali/Enargeia/engine/__init__.py`.
+
+### Coordinator adjustment — 2026-11-26T12:39:59Z: exact bytearray snapshot
+
+- **What changed.** The coordinator asked that consumer behaviour be kept: an exact `bytearray` loaded at 5ffdc0c9. Snapshot rule (ADR-076 §2, edited in place before any push):
+  - `require_pinned_bytes` accepts `type(data) is bytes` as is, or `type(data) is bytearray` copied once with `bytes(data)` before the hash.
+  - It returns that snapshot, and both views parse it.
+  - Subclasses of either, `memoryview` and everything else get a `TypeError` before any hash.
+  - This supersedes the "exactly `bytes`" wording of item 2 above; the AGENTS note and PR body are updated to match.
+- **New control.** `test_a_bytearray_loads_as_its_bytes_through_one_snapshot`:
+  - a `bytearray` gives the same result as the equal `bytes`;
+  - the hash, the strict parse and the plain read see one `bytes` object;
+  - mutating the array after the call changes no view.
+  - The refused set now also has a `bytearray` subclass with a forging `__bytes__`.
+- **Controls rerun** against base 5ffdc0c9: 12 of 12 as expected (`repair-controls.json`; intact copy 423 passed). The two new controls fail as intended:
+  - `remove-bytearray-snapshot` fails 1;
+  - `refuse-bytearray` fails 1.
+  - `weaken-to-isinstance` now fails both subclass cases.
+- **Tests and lint.**
+  - Targeted suites (`tests/engine/codec`, data00j0, data00f1, sem00f, `tests/architecture`): 921 passed.
+  - Collected ids: 2707 (0 lost, 2 renamed, 12 new).
+  - `make lint` exit 0.
+  - The full `make test` above (2706, exit 0) predates this adjustment and was not rerun.

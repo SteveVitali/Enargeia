@@ -31,22 +31,47 @@ The review found no major issue. It found these gaps:
    test requires a `CodecError` and no plain read. It also checks that the spy sees the one
    plain read of good bytes, so the spy cannot be bypassed without the test noticing. If the plain
    read moves before the strict parse, the test fails.
-2. **Only exact `bytes` are hashed or parsed.** `require_pinned_bytes` checks
-   `type(data) is bytes` before any hash and raises
-   `TypeError("<name>: a pinned document is exactly bytes, not <type>")`. `load_pinned_json` and
-   `load_pinned_views` pass through it, and both views then read the same object. Exact `bytes`
-   is immutable, and its `decode` and buffer cannot be overridden, so that object is the snapshot.
-   No copy is taken: `bytes(x)` would call a subclass's `__bytes__`. This corrects ADR-075 §2:
-   `json.loads` cannot fail after the strict parse *for exact `bytes`*, and only exact `bytes`
-   now reach it. The loader raises `TypeError`, not `PinnedSourceError`, because the input has
-   the wrong type; its digest was never compared. Every current caller passes `Path.read_bytes()`
-   output or test bytes built with `bytes(...)`/literals. data00f1 refuses a non-`bytes` input
-   first with its own `source-type` code (ADR-033). So no caller-visible result changes, and the
-   full suite is unchanged. Tests: `test_only_exact_bytes_are_hashed_or_parsed` (a `bytes`
-   subclass with a forging `decode`, `bytearray`, `memoryview`, `str`; a `hashlib` spy records
-   no hash) and `test_both_views_come_from_the_one_accepted_bytes_object`. A mismatch still hashes
-   twice (once in the patched seam `sha256_problems`, once for the message). That keeps the seam
-   decisive for data00j0's control, and the extra hash is on the failure path only.
+2. **Only exact `bytes` or exact `bytearray` are hashed or parsed, through one snapshot.**
+   `require_pinned_bytes` accepts `type(data) is bytes` (used as is) or `type(data) is bytearray`.
+   A `bytearray` is copied once with `bytes(data)` *before* the hash. For an exact `bytearray`,
+   `bytes()` cannot be overridden. Everything else raises
+   `TypeError("<name>: a pinned document is exactly bytes or bytearray, not <type>")` before any
+   hash: a subclass of either, a `memoryview`, `str`. `require_pinned_bytes` returns the snapshot.
+   `load_pinned_json` and `load_pinned_views` parse that snapshot, and the stdlib view reads the
+   same object. So the hash, the strict parse and the plain view read one immutable object, and a
+   later change to a caller's array cannot reach them.
+
+   Why `bytearray` stays accepted: a `bytearray` loaded at 5ffdc0c9 (hashlib, the codec's `parse`
+   and `json.loads` all take it). Keeping it keeps every consumer's results and exception
+   behaviour, as the contract requires. No current caller passes one.
+
+   Why subclasses are refused:
+   - A `bytes` subclass hashes as its buffer, but stdlib `json` reads it through the subclass's
+     own `decode`.
+   - A `bytearray` subclass could copy as another text through `__bytes__`.
+
+   Copying either would not help, so both are refused. That matches data00f1's own `source-type`
+   rule (ADR-033), which data00f1 still applies first.
+
+   This corrects ADR-075 §2. `json.loads` cannot fail after the strict parse for the immutable
+   snapshot. At 5ffdc0c9, though, a `memoryview` made `json.loads` raise `TypeError`, and a
+   `bytes` subclass produced a forged plain view (reproduced). The loader raises `TypeError`, not
+   `PinnedSourceError`, because the input has the wrong type and its digest was never compared.
+   Every current caller passes `Path.read_bytes()` output, `str.encode()` output or `bytes`
+   test data, so the full suite is unchanged.
+
+   Tests:
+   - `test_only_exact_bytes_are_hashed_or_parsed`: a `bytes` subclass with a forging `decode`, a
+     `bytearray` subclass with a forging `__bytes__`, `memoryview`, `str`. A `hashlib` spy records
+     no hash.
+   - `test_a_bytearray_loads_as_its_bytes_through_one_snapshot`: the same result as the equal
+     `bytes`. The hash, the strict parse and the plain read see one `bytes` object. Mutating the
+     array after the call changes no view.
+   - `test_both_views_come_from_the_one_accepted_bytes_object`.
+
+   A mismatch still hashes twice, once in the patched seam `sha256_problems` and once for the
+   message. That keeps the seam decisive for data00j0's control, and the extra hash is on the
+   failure path only.
 3. **Guard extensions.** These are checked by seeded controls in
    `tests/architecture/test_codec_sole_owner.py`.
    - `StringFolder` now folds `chr(n)` and `str(n)` of an integer literal, or of a name bound to
@@ -97,9 +122,11 @@ The review found no major issue. It found these gaps:
 
 ## Alternatives considered
 
-- **Copy the input with `bytes(data)`.** This calls a subclass's `__bytes__`, so the copy could
-  differ from the hashed buffer. Rejected in favour of refusing anything but exact `bytes`
-  (ADR-033 made the same choice).
+- **Copy any buffer with `bytes(data)`.** For a subclass this calls its `__bytes__`, so the copy
+  could differ from the buffer the caller meant. Rejected: only an exact `bytearray` is copied,
+  and subclasses are refused (ADR-033 made the same choice).
+- **Refuse `bytearray` too.** It was accepted at 5ffdc0c9, so refusing it would change a
+  consumer's exception behaviour. Rejected for the one-time snapshot.
 - **Raise `PinnedSourceError` for the wrong type.** Its message and fields describe a digest
   mismatch. Rejected.
 - **Fold arbitrary constant arithmetic in the guard.** That is close to an evaluator, for no
@@ -107,6 +134,6 @@ The review found no major issue. It found these gaps:
 
 ## Revisit trigger
 
-- A caller needs to load a pinned document from a buffer that is not `bytes`.
+- A caller needs to load a pinned document from a buffer that is neither `bytes` nor `bytearray`.
 - CODEORG03B finds a sound signature for a typed-comparison copy.
 - REPAIR01A changes the index grammar (D-CODEORG03A-1).

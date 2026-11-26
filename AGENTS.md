@@ -354,5 +354,6 @@ Correction to the "codecs (FUND02, ADR-007)" bullet of "Engineering commands", w
 pre-move paths (kept as written): read `engine.foundation.fund02` as `engine.codec`, `profiles.owner_digest` /
 `digest` as `engine.codec.owner_digest` / `digest` (module `digests`), `refs` as `engine.codec` refs (module
 `refs`), `values` as `literals`, `producers` as `producer_codecs`, and `fund02.conformance` as
-`engine.codec.conformance`. Import every name from `engine.codec`. The pinned loader takes exactly `bytes`
-(`TypeError` otherwise, before hashing).
+`engine.codec.conformance`. Import every name from `engine.codec`. The pinned loader takes exactly `bytes` or exactly
+`bytearray` (an exact `bytearray` is copied once before hashing; anything else, subclasses included, is a
+`TypeError` before hashing).
