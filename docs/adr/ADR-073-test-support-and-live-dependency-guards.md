@@ -28,7 +28,11 @@ PostgreSQL harness's fault-injection seams live once `tests/conftest.py` declare
    (security) until CODEORG04 moves it (`PENDING_LAYER_MOVES`), so today's
    security → database imports of the installers are visible known edges, as CODEORG04's
    acceptance criterion expects. A test compares every mapped module with module-map.json's
-   target layer, and every table prefix must still name code.
+   target layer, and every table prefix must still name code. The "root" containers
+   (`engine`, `engine.foundation`, `engine.data`, `engine.semantics`, `engine.admin`) match only
+   themselves, so a new package missing from the table is reported, never silently "root".
+   Imports include function-local ones and `import_module`/`__import__` calls with a constant
+   name.
 2. **Known departures, each owned.** Today's rule departures are listed, not allowed:
    `KNOWN_EDGES` (the module-map `removed_edges`, the security → database installer imports
    and `fund04.evaluate` → `fund03.authorization`), `KNOWN_INTERNAL_IMPORTS` (53 production
@@ -36,19 +40,25 @@ PostgreSQL harness's fault-injection seams live once `tests/conftest.py` declare
    (the 12 ticket-named package directories). Every entry names a corrective ticket from
    module-map.json `tickets`. An internal import names the later of the importer's and the
    target's move tickets; an earlier move renames the entry. An entry that no longer occurs
-   fails, so the ticket that removes a departure deletes its entry. The internal-module rule
-   applies to production importers only (ADR-069 §2: tests may import anything); the owning
-   package is the target's parent package.
+   fails, so the ticket that removes a departure deletes its entry. The internal-module and
+   synthetic rules apply to every module under `engine/` (production code, whatever its target
+   layer, including `fund01_1.apply`); tests may import anything (ADR-069 §2). The owning
+   package of an internal module is its parent package. A known edge may reach the synthetic
+   layer only if it is one of the three pinned schema re-exports of the case harness
+   (`SYNTHETIC_REEXPORT_EDGES`, a subset of module-map `removed_edges`); any other known edge
+   with a synthetic target fails, so the known lists cannot bypass the exception table.
 3. **Ticket-ID token.** A ticket prefix of the manifest followed by its number
    (`fund0…`, `data00…`, `ops01`, `human-h101`, `cap.1`, `gate-accept`, …), case-insensitive, in
-   any production path segment. A test checks that every manifest ticket matches and that no
+   any production path segment: every file under `engine/` is scanned, not only Python. A test checks that every manifest ticket matches and that no
    design-contract ID (C201, D201, E201, F1, J1, A3, O207, …) does.
 4. **The synthetic-import exception table is empty and fails closed.** A row may name only
    `engine.synthetic.corpus` and a non-empty subset of exactly the five ADR-071 §1 names; at most
    one row may exist; its importer must be an existing production engine module outside the
-   synthetic layer; it must cite an existing ADR; and its importer may import only listed names
-   with `from engine.synthetic.corpus import …` (a module import or any other name fails). The
-   table must equal the module-map.json `import_exceptions` rows that record a dotted importer,
+   synthetic layer (or under `engine/synthetic/`); it must cite ADR-070 and ADR-071; its names
+   must equal exactly the names its importer takes from the module (an unused or over-broad row
+   fails); and its importer may import only those names with
+   `from engine.synthetic.corpus import …` (a module or dynamic import, or any other name,
+   fails). The table must equal (names and ADR included) the module-map.json `import_exceptions` rows that record a dotted importer,
    so DATA03B adds its row to both in one commit; today the module-map importer is a placeholder
    and the table is empty. A production import of today's synthetic modules or of the future
    `engine.synthetic` package fails unless covered.

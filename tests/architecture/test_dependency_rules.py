@@ -145,6 +145,15 @@ KNOWN_EDGES: tuple[KnownEdge, ...] = tuple(
         ("engine.data.data00f0", "engine.data.data00f0.member_order", "CODEORG10A"),
     )
 )
+# The only known edges that may reach the synthetic layer: the schema package's re-exports of
+# the C202 case harness (module-map.json ``removed_edges``, CODEORG10A).
+SYNTHETIC_REEXPORT_EDGES = frozenset(
+    {
+        ("engine.data.data00f0", "engine.data.data00f0.adapter"),
+        ("engine.data.data00f0", "engine.data.data00f0.assignments"),
+        ("engine.data.data00f0", "engine.data.data00f0.member_order"),
+    }
+)
 # Production imports of another package's internal module (that package declares ``__all__``).
 # Each names the later of the importer's and the target's move tickets; an earlier move renames
 # the entry, the named ticket deletes it by importing from the package (ADR-073).
@@ -291,6 +300,10 @@ SYNTHETIC_EXCEPTION_NAMES = frozenset(
 )
 
 
+# The decisions that define the exception; every row cites them.
+EXCEPTION_ADRS = frozenset({"ADR-070", "ADR-071"})
+
+
 @dataclass(frozen=True)
 class SyntheticImportException:
     """The one production module allowed to import exactly ``names`` from ``module``."""
@@ -353,6 +366,10 @@ class Import:
     line: int
 
 
+# ``importlib.import_module("engine.x")`` and ``__import__("engine.x")`` count as imports.
+DYNAMIC_IMPORTERS = frozenset({"import_module", "__import__"})
+
+
 def resolve_relative(source: Source, level: int, module: str | None) -> str:
     package = source.module if source.is_package else source.module.rpartition(".")[0]
     parts = package.split(".")
@@ -366,6 +383,17 @@ def imports(source: Source, modules: Mapping[str, Source]) -> Iterator[Import]:
     """Every import in ``source`` resolved to the module it loads. ``from P import n`` targets
     the submodule ``P.n`` when that is a scanned module, else ``P`` itself."""
     for node in ast.walk(ast.parse(source.text)):
+        if (
+            isinstance(node, ast.Call)
+            and (
+                (isinstance(node.func, ast.Name) and node.func.id in DYNAMIC_IMPORTERS)
+                or (isinstance(node.func, ast.Attribute) and node.func.attr in DYNAMIC_IMPORTERS)
+            )
+            and node.args
+            and isinstance(node.args[0], ast.Constant)
+            and isinstance(node.args[0].value, str)
+        ):
+            yield Import(source.module, node.args[0].value, (), node.lineno)
         if isinstance(node, ast.Import):
             for alias in node.names:
                 yield Import(source.module, alias.name, (), node.lineno)
@@ -386,11 +414,21 @@ def imports(source: Source, modules: Mapping[str, Source]) -> Iterator[Import]:
 
 
 def layer_of(module: str, layers: Mapping[str, str] = LAYERS) -> str | None:
+    """The layer of the longest matching prefix. A "root" container matches only itself, so a
+    new package outside the table is unmapped (``None``), never silently "root"."""
     best = ""
     for prefix in layers:
         if (module == prefix or module.startswith(prefix + ".")) and len(prefix) > len(best):
             best = prefix
-    return layers.get(best)
+    layer = layers.get(best)
+    if layer == "root" and module != best:
+        return None
+    return layer
+
+
+def is_production(module: str) -> bool:
+    """Every module under ``engine`` is production code, whatever its target layer."""
+    return module == "engine" or module.startswith("engine.")
 
 
 def declares_all(source: Source) -> bool:
@@ -415,6 +453,8 @@ class Tree:
     known_internal: tuple[KnownEdge, ...] = KNOWN_INTERNAL_IMPORTS
     known_names: tuple[TicketName, ...] = KNOWN_TICKET_NAMES
     exceptions: tuple[SyntheticImportException, ...] = SYNTHETIC_IMPORT_EXCEPTIONS
+    # every file under engine/ (Python or not), repository-relative, for the name rule
+    paths: tuple[str, ...] = ()
 
 
 SYNTHETIC_PACKAGE = "engine.synthetic"  # the target package; today's modules map by LAYERS
@@ -486,7 +526,7 @@ def internal_import_violations(tree: Tree) -> list[str]:
     seen: set[tuple[str, str]] = set()
     known = {(e.importer, e.target) for e in tree.known_internal}
     for found in all_imports(tree):
-        if layer_of(found.importer, tree.layers) not in PRODUCTION_LAYERS:
+        if not is_production(found.importer):
             continue  # tests may import anything (ADR-069 §2)
         target = tree.sources.get(found.target)
         if target is None or target.is_package:
@@ -512,10 +552,11 @@ def internal_import_violations(tree: Tree) -> list[str]:
 def ticket_name_violations(tree: Tree) -> list[str]:
     """Production path segments (packages and modules) that carry a ticket-ID token."""
     named: set[str] = set()
-    for source in tree.sources.values():
-        if not source.path.startswith("engine/"):
+    for path in sorted({s.path for s in tree.sources.values()} | set(tree.paths)):
+        if not path.startswith("engine/"):
             continue
-        parts = source.path.removesuffix(".py").split("/")
+        parts = path.split("/")
+        parts[-1] = parts[-1].split(".", 1)[0]
         for depth in range(1, len(parts) + 1):
             if TICKET_TOKEN.search(parts[depth - 1]):
                 named.add("/".join(parts[:depth]))
@@ -546,11 +587,25 @@ def exception_table_problems(tree: Tree) -> list[str]:
             problems.append(f"{row.importer}: names {extra} are not allowed by ADR-071 §1")
         if row.importer not in sources or not sources[row.importer].path.startswith("engine/"):
             problems.append(f"{row.importer}: the importer is not an existing engine module")
-        elif layer_of(row.importer, tree.layers) not in PRODUCTION_LAYERS - {"synthetic"}:
+        elif is_synthetic(row.importer, tree.layers):
             problems.append(f"{row.importer}: the importer is not a production module")
-        cited = re.findall(r"ADR-\d{3}", row.adr)
-        if not cited or not all(any(ADR_DIRECTORY.glob(f"{adr}-*.md")) for adr in cited):
-            problems.append(f"{row.importer}: the row must cite an existing ADR ({row.adr!r})")
+        else:
+            taken = {
+                name
+                for found in imports(sources[row.importer], sources)
+                if found.target == row.module
+                for name in found.names
+            }
+            if taken != set(row.names):
+                problems.append(
+                    f"{row.importer}: the row allows {sorted(row.names)} but the module imports "
+                    f"{sorted(taken)} from {row.module}: a row names exactly what it imports"
+                )
+        cited = set(re.findall(r"ADR-\d{3}", row.adr))
+        if not cited >= EXCEPTION_ADRS or not all(
+            any(ADR_DIRECTORY.glob(f"{adr}-*.md")) for adr in cited
+        ):
+            problems.append(f"{row.importer}: the row must cite ADR-070 and ADR-071 ({row.adr!r})")
     return problems
 
 
@@ -558,10 +613,20 @@ def synthetic_import_violations(tree: Tree) -> list[str]:
     """Production imports of the synthetic layer not covered by an exact exception row."""
     problems = exception_table_problems(tree)
     rows = {row.importer: row for row in tree.exceptions}
-    known = {(e.importer, e.target) for e in tree.known_edges}
+    # A known edge may cover a synthetic target only if it is one of the pinned re-exports.
+    known = {
+        (e.importer, e.target)
+        for e in tree.known_edges
+        if (e.importer, e.target) in SYNTHETIC_REEXPORT_EDGES
+    }
+    for edge in tree.known_edges:
+        pair = (edge.importer, edge.target)
+        if is_synthetic(edge.target, tree.layers) and pair not in SYNTHETIC_REEXPORT_EDGES:
+            problems.append(
+                f"known edge {edge} targets the synthetic realm: only an exception row may"
+            )
     for found in all_imports(tree):
-        source = layer_of(found.importer, tree.layers)
-        if source not in PRODUCTION_LAYERS - {"synthetic"}:
+        if not is_production(found.importer) or is_synthetic(found.importer, tree.layers):
             continue
         if not is_synthetic(found.target, tree.layers) or (found.importer, found.target) in known:
             continue
@@ -599,10 +664,21 @@ def require_files(root: Path) -> list[Path]:
     return files
 
 
+def engine_paths() -> tuple[str, ...]:
+    """Every file under ``engine/`` (templates, SQL, JSON too), for the name rule."""
+    return tuple(
+        sorted(
+            p.relative_to(REPO_ROOT).as_posix()
+            for p in ENGINE.rglob("*")
+            if p.is_file() and "__pycache__" not in p.parts
+        )
+    )
+
+
 @functools.cache
 def live_tree() -> Tree:
     require_files(ENGINE)
-    return Tree(live_sources())
+    return Tree(live_sources(), paths=engine_paths())
 
 
 def test_the_scan_reads_every_engine_module_and_every_table_entry_matches_one() -> None:
@@ -673,11 +749,11 @@ def test_the_exception_table_equals_the_module_map_rows_that_record_an_importer(
     """DATA03B records its adapter in both places in one commit; until then neither names a
     dotted importer, and the table is empty."""
     recorded = {
-        (row["importer"], row["target"], frozenset(row["names"]))
+        (row["importer"], row["target"], frozenset(row["names"]), row["adr"])
         for row in _module_map()["import_exceptions"]  # type: ignore[attr-defined]
         if DOTTED_MODULE.fullmatch(row["importer"])
     }
-    assert {(r.importer, r.module, r.names) for r in SYNTHETIC_IMPORT_EXCEPTIONS} == recorded
+    assert {(r.importer, r.module, r.names, r.adr) for r in SYNTHETIC_IMPORT_EXCEPTIONS} == recorded
     assert exception_table_problems(live_tree()) == []
 
 
@@ -746,6 +822,7 @@ def seeded(*files: tuple[str, str], **tables: object) -> Tree:
 
 
 ADAPTER = "engine/foundation/fund04/generation_adapter.py"
+APPLY = "engine/foundation/fund01_1/apply.py"  # production code mapped to the test-support layer
 ALLOWED_ROW = SyntheticImportException(
     importer=module_name(ADAPTER),
     module=SYNTHETIC_EXCEPTION_MODULE,
@@ -776,8 +853,8 @@ ADAPTER_SOURCE = "from engine.synthetic.corpus import GenerationInputs, prepare_
                 ("engine/newpackage/__init__.py", "from . import sibling\n"),
                 ("engine/newpackage/sibling.py", "from engine.foundation import fund02\n"),
             ),
-            "not an allowed dependency",
-            id="unmapped-package-falls-to-root",
+            "has no layer in the layer table",
+            id="unmapped-package-is-reported",
         ),
         pytest.param(
             layer_violations,
@@ -786,6 +863,18 @@ ADAPTER_SOURCE = "from engine.synthetic.corpus import GenerationInputs, prepare_
             ),
             "no longer occurs",
             id="stale-known-edge",
+        ),
+        pytest.param(
+            layer_violations,
+            lambda: seeded((ADAPTER, 'importlib.import_module("engine.foundation.fund02_1")\n')),
+            "not an allowed dependency",
+            id="dynamic-import-is-an-import",
+        ),
+        pytest.param(
+            internal_import_violations,
+            lambda: seeded((APPLY, "from engine.foundation.fund03.identity import Delivery\n")),
+            "an internal module of engine.foundation.fund03",
+            id="internal-import-from-an-engine-module-mapped-to-test-support",
         ),
         pytest.param(
             internal_import_violations,
@@ -813,6 +902,18 @@ ADAPTER_SOURCE = "from engine.synthetic.corpus import GenerationInputs, prepare_
         ),
         pytest.param(
             ticket_name_violations,
+            lambda: seeded(paths=("engine/foundation/fund04/ops01.sql",)),
+            "engine/foundation/fund04/ops01 carries a ticket ID",
+            id="ticket-id-resource-name",
+        ),
+        pytest.param(
+            ticket_name_violations,
+            lambda: seeded(paths=("engine/x/ops01/template.html",)),
+            "engine/x/ops01 carries a ticket ID",
+            id="ticket-id-directory-without-python",
+        ),
+        pytest.param(
+            ticket_name_violations,
             lambda: seeded(
                 known_names=(*KNOWN_TICKET_NAMES, TicketName("engine/gone01", "CODEORG04"))
             ),
@@ -824,6 +925,30 @@ ADAPTER_SOURCE = "from engine.synthetic.corpus import GenerationInputs, prepare_
             lambda: seeded((ADAPTER, "from engine.synthetic.corpus import build_corpus\n")),
             "production never imports the synthetic-fixture realm",
             id="production-imports-engine-synthetic",
+        ),
+        pytest.param(
+            synthetic_import_violations,
+            lambda: seeded((ADAPTER, 'importlib.import_module("engine.synthetic.corpus")\n')),
+            "production never imports the synthetic-fixture realm",
+            id="dynamic-import-of-engine-synthetic",
+        ),
+        pytest.param(
+            synthetic_import_violations,
+            lambda: seeded((APPLY, "from engine.semantics.sem00f import load_fixture\n")),
+            "production never imports the synthetic-fixture realm",
+            id="synthetic-import-from-an-engine-module-mapped-to-test-support",
+        ),
+        pytest.param(
+            synthetic_import_violations,
+            lambda: seeded(
+                (ADAPTER, "from engine.synthetic.corpus import build_corpus\n"),
+                known_edges=(
+                    *KNOWN_EDGES,
+                    KnownEdge(module_name(ADAPTER), "engine.synthetic.corpus", "CODEORG10A"),
+                ),
+            ),
+            "targets the synthetic realm",
+            id="known-edge-cannot-cover-a-synthetic-import",
         ),
         pytest.param(
             synthetic_import_violations,
@@ -899,8 +1024,35 @@ ADAPTER_SOURCE = "from engine.synthetic.corpus import GenerationInputs, prepare_
                 (ADAPTER, ADAPTER_SOURCE),
                 exceptions=(dataclasses.replace(ALLOWED_ROW, adr="none"),),
             ),
-            "must cite an existing ADR",
+            "must cite ADR-070 and ADR-071",
             id="exception-row-without-an-adr",
+        ),
+        pytest.param(
+            synthetic_import_violations,
+            lambda: seeded(
+                (ADAPTER, ADAPTER_SOURCE),
+                exceptions=(dataclasses.replace(ALLOWED_ROW, adr="ADR-001"),),
+            ),
+            "must cite ADR-070 and ADR-071",
+            id="exception-row-citing-another-adr",
+        ),
+        pytest.param(
+            synthetic_import_violations,
+            lambda: seeded(
+                (ADAPTER, "import json\n"),
+                exceptions=(dataclasses.replace(ALLOWED_ROW, names=SYNTHETIC_EXCEPTION_NAMES),),
+            ),
+            "a row names exactly what it imports",
+            id="unused-exception-row",
+        ),
+        pytest.param(
+            synthetic_import_violations,
+            lambda: seeded(
+                ("engine/synthetic/inside.py", ADAPTER_SOURCE),
+                exceptions=(dataclasses.replace(ALLOWED_ROW, importer="engine.synthetic.inside"),),
+            ),
+            "not a production module",
+            id="exception-row-for-an-importer-inside-engine-synthetic",
         ),
         pytest.param(
             synthetic_import_violations,
@@ -944,3 +1096,18 @@ def test_the_scan_refuses_an_empty_tree(tmp_path: Path) -> None:
     assert python_files(empty) == []
     with pytest.raises(AssertionError, match="no Python files"):
         require_files(empty)
+
+
+def _removed_edge_pairs() -> set[tuple[str, str]]:
+    return {
+        (module_name(edge["source"]), edge["target"])
+        for edge in _module_map()["removed_edges"]  # type: ignore[attr-defined]
+    }
+
+
+def test_synthetic_reexport_edges_are_the_reviewed_removed_edges() -> None:
+    """The only known edges allowed to reach the synthetic layer are module-map ``removed_edges``,
+    and every removed edge of the plan is a listed known edge."""
+    known = {(e.importer, e.target) for e in KNOWN_EDGES}
+    assert _removed_edge_pairs() >= SYNTHETIC_REEXPORT_EDGES
+    assert known >= _removed_edge_pairs()

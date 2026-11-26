@@ -15,7 +15,12 @@ import sys
 import tempfile
 from pathlib import Path
 
+from tests.support import paths
 from tests.support.paths import REPO_ROOT
+
+# The support package must be this checkout's: the probe tests the harness next to this script.
+if Path(paths.__file__).resolve() != Path(__file__).resolve().parent.parent / "support/paths.py":
+    raise RuntimeError(f"tests.support resolves outside this checkout: {paths.__file__}")
 
 # Observe the container ID returned by the real run in the fixture, before its teardown.
 PROBE = """
