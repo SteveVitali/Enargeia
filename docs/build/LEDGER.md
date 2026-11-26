@@ -691,3 +691,5 @@ updatedAt:       2026-11-26T11:17:26Z
 
 
 - 2026-11-26T12:40:31Z — repair — CODEORG03A fixes merged (bf8fda82..babd0cfa): a decisive parse-order spy control; the pinned loader takes exact bytes or bytearray (snapshotted), refusing subclasses and memoryview; the sole-owner guard catches chr()-built escapes, dotted-path parse and json.JSONDecoder; D-CODEORG03A-1/-2/-3 recorded; test names and docs corrected. Controls 12/12 against 5ffdc0c9 with realpath recorded. The full make test (2706 incl. PG) last passed before the bytearray adjustment; that adjustment reran its targeted suites (921) and lint. Hosted CI at the merged head is the full verification. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T12:53:13Z — repair — CODEORG03A external-state: CI success on pushed head f49bdf1b (provider run headSha matches). PR #40 body synced and marked ready for operator review. origin/main 13591b60 unchanged. Next: CODEORG03B on stevenvitali/enargeia-v09-codeorg03b from f49bdf1b; PR base stevenvitali/enargeia-v09-codeorg03a while #40 is open. · harness: claude-code/claude-opus-5-5/coordinator
