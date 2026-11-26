@@ -13,6 +13,9 @@ the reviewed-commit names until their own tickets move them.
 name ``engine.database``; their results equal the baseline's (labels kept). The ``fund01_2`` /
 ``fund02_1`` / ``amend01`` / ``fund03.isolation`` names in the labels are the reviewed-commit
 names.
+
+2026-11-26 (CODEORG06, ADR-084): the security probe names ``engine.security`` (label kept; result
+equals the baseline's); a new ``control witness`` probe names ``engine.control``.
 """
 
 import importlib
@@ -49,7 +52,11 @@ probe(
 )
 probe(
     "security import (fund03)",
-    lambda: module("engine.foundation.fund03").IdentityAuthority.__name__,  # type: ignore[attr-defined]
+    lambda: module("engine.security").IdentityAuthority.__name__,  # type: ignore[attr-defined]
+)
+probe(
+    "control witness (engine.control)",
+    lambda: module("engine.control").CONTROL_UNAVAILABLE.available("t", None),  # type: ignore[attr-defined]
 )
 probe(
     "isolation import",
