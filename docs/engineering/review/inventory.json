@@ -1,0 +1,2087 @@
+{
+ "about": "Commit-bound inventory of every Git-tracked path for CODEORG01. Checked by check_review.py inventory.",
+ "reviewed_commit": "df428f29583c075f5b3bff5eb41922e0d49becb0",
+ "product_identical_to": "ffbaf5a64f583c62c939f889b78f9877faacd558 (slice-audit commit; git diff of engine, tests, tools, frontend, Makefile, pyproject.toml, .github is empty)",
+ "readers": {
+  "foundation-src": "docs/build/reports/reviews/CODEORG01-slice-audit/foundation-src.md",
+  "app-src": "docs/build/reports/reviews/CODEORG01-slice-audit/app-src.md",
+  "foundation-tests": "docs/build/reports/reviews/CODEORG01-slice-audit/foundation-tests.md",
+  "app-tests": "docs/build/reports/reviews/CODEORG01-slice-audit/app-tests.md",
+  "integration": "CODEORG01 integration worker (this review)"
+ },
+ "classes": {
+  "production": "handwritten production code, templates and styles",
+  "test": "handwritten test module",
+  "test-support": "conftest, fakes, servers and helpers used by tests",
+  "tool": "developer or harness tool",
+  "config": "build, lint, test or CI configuration",
+  "guide": "live developer guide",
+  "live-tool": "executable outside the primary roots that code or the review depends on",
+  "pinned-resource": "byte-pinned business content; loader, pin and packaging checked, body not restyled",
+  "generated": "generated file; generator or lock tool checked, body not restyled",
+  "design-contract": "accepted design contract or packet bytes outside the roots, read or hashed by code",
+  "planning-record": "planning/packet record outside the roots, read by tests as an oracle or named as provenance",
+  "historical-helper": "frozen planning/review helper script, hash-pinned in its record",
+  "specification": "canonical/historical specification text",
+  "historical": "historical research, design, planning or review material",
+  "build-memory": "append-only build memory: ledger, runs, PR bodies, reports, tickets, ADRs"
+ },
+ "read_classes": [
+  "production",
+  "test",
+  "test-support",
+  "tool",
+  "config",
+  "guide",
+  "live-tool"
+ ],
+ "entries": [
+  {
+   "path": ".github/workflows/ci.yml",
+   "class": "config",
+   "reader": "app-src"
+  },
+  {
+   "path": ".gitignore",
+   "class": "config",
+   "reader": "app-src"
+  },
+  {
+   "path": ".node-version",
+   "class": "config",
+   "reader": "app-src"
+  },
+  {
+   "path": ".python-version",
+   "class": "config",
+   "reader": "app-src"
+  },
+  {
+   "path": "AGENTS.md",
+   "class": "guide",
+   "reader": "app-src"
+  },
+  {
+   "path": "Makefile",
+   "class": "config",
+   "reader": "app-src"
+  },
+  {
+   "path": "README.md",
+   "class": "guide",
+   "reader": "app-src"
+  },
+  {
+   "path": "docs/README.md",
+   "class": "guide",
+   "reader": "app-src",
+   "referenced_by": [
+    "docs/build/planning/v09/code-organization/measure.py"
+   ],
+   "referenced_from": [
+    "tool"
+   ],
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/adr",
+   "class": "build-memory",
+   "referenced_by": [
+    "docs/build/planning/v09/code-organization/measure.py"
+   ],
+   "referenced_from": [
+    "tool"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/build/README.md",
+   "class": "guide",
+   "reader": "app-src",
+   "referenced_by": [
+    "docs/build/planning/v09/code-organization/measure.py"
+   ],
+   "referenced_from": [
+    "tool"
+   ],
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/build/planning/v09/SETUP.md",
+   "class": "planning-record",
+   "referenced_by": [
+    "docs/build/planning/v09/code-organization/measure.py"
+   ],
+   "referenced_from": [
+    "tool"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/build/planning/v09/admin01a-split/registry_inputs.py",
+   "class": "live-tool",
+   "reader": "integration (function list and imports read; executable oracle imported by tests/engine/admin/admin01a1/test_catalog.py via sys.path)",
+   "note": "Independent documentary oracle for the E201 catalog test; reads docs/ relative to the cwd.",
+   "referenced_by": [
+    "tests/engine/admin/admin01a1/test_catalog.py"
+   ]
+  },
+  {
+   "path": "docs/build/planning/v09/admin01a1-repair-plan/check_plan.py",
+   "class": "historical-helper",
+   "reason": "D-CODEORG01-1: frozen REPAIR01D planning helper pinned in docs/build/planning/v09/admin01a1-repair-plan/SHA256SUMS; the 24 Ruff findings are classified as a deliberate exception (editing would break the recorded hashes); see docs/engineering/code-organization-review.md"
+  },
+  {
+   "path": "docs/build/planning/v09/admin01a1-repair-plan/materials.py",
+   "class": "historical-helper",
+   "reason": "D-CODEORG01-1: frozen REPAIR01D planning helper pinned in docs/build/planning/v09/admin01a1-repair-plan/SHA256SUMS; the 24 Ruff findings are classified as a deliberate exception (editing would break the recorded hashes); see docs/engineering/code-organization-review.md"
+  },
+  {
+   "path": "docs/build/planning/v09/admin01a1-repair-plan/measure.py",
+   "class": "historical-helper",
+   "reason": "D-CODEORG01-1: frozen REPAIR01D planning helper pinned in docs/build/planning/v09/admin01a1-repair-plan/SHA256SUMS; the 24 Ruff findings are classified as a deliberate exception (editing would break the recorded hashes); see docs/engineering/code-organization-review.md"
+  },
+  {
+   "path": "docs/build/planning/v09/admin01a1-repair-plan/residual_checks.py",
+   "class": "historical-helper",
+   "reason": "D-CODEORG01-1: frozen REPAIR01D planning helper pinned in docs/build/planning/v09/admin01a1-repair-plan/SHA256SUMS; the 24 Ruff findings are classified as a deliberate exception (editing would break the recorded hashes); see docs/engineering/code-organization-review.md"
+  },
+  {
+   "path": "docs/build/planning/v09/amendments/AM-2026-11-17-operator-rulings.md",
+   "class": "planning-record",
+   "referenced_by": [
+    "engine/foundation/fund02_1/artifacts.py"
+   ],
+   "referenced_from": [
+    "production"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/build/planning/v09/build-authorization-2026-11-16.md",
+   "class": "planning-record",
+   "referenced_by": [
+    "docs/build/planning/v09/code-organization/measure.py"
+   ],
+   "referenced_from": [
+    "tool"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/build/planning/v09/code-organization/contract-candidate.md",
+   "class": "planning-record",
+   "referenced_by": [
+    "docs/build/planning/v09/code-organization/measure.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/build/planning/v09/code-organization/directive.md",
+   "class": "planning-record",
+   "referenced_by": [
+    "docs/build/planning/v09/code-organization/measure.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/build/planning/v09/code-organization/fit.json",
+   "class": "planning-record",
+   "referenced_by": [
+    "docs/build/planning/v09/code-organization/measure.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/build/planning/v09/code-organization/measure.py",
+   "class": "live-tool",
+   "reader": "integration (read in full)",
+   "note": "CODEORG01 sizing tool; its tokenizer manifest is superseded by the 2026-11-26 dispatch note."
+  },
+  {
+   "path": "docs/build/planning/v09/code-organization/plan.md",
+   "class": "planning-record",
+   "referenced_by": [
+    "docs/build/planning/v09/code-organization/measure.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/build/planning/v09/effective-index.json",
+   "class": "planning-record",
+   "referenced_by": [
+    "docs/build/planning/v09/admin01a-split/registry_inputs.py",
+    "engine/admin/admin01a1/catalog.py",
+    "engine/data/data00f1/sources.py",
+    "tests/engine/data/data00f0/test_companion.py",
+    "tests/engine/data/data00f1/test_a3.py"
+   ],
+   "referenced_from": [
+    "production",
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/build/planning/v09/operation-owners.json",
+   "class": "planning-record",
+   "referenced_by": [
+    "docs/build/planning/v09/admin01a-split/registry_inputs.py",
+    "engine/admin/admin01a1/catalog.py",
+    "tests/engine/admin/admin01a1/test_catalog.py"
+   ],
+   "referenced_from": [
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/build/planning/v09/packets/DATA00F0/closure.json",
+   "class": "planning-record",
+   "referenced_by": [
+    "tests/engine/data/data00f0/test_companion.py"
+   ],
+   "referenced_from": [
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/build/planning/v09/packets/DATA00F0/companion.json",
+   "class": "planning-record",
+   "referenced_by": [
+    "engine/data/data00f0/assignments.py",
+    "engine/data/data00f0/selections.py",
+    "tests/engine/data/data00f0/conftest.py",
+    "tests/engine/data/data00j0/conftest.py"
+   ],
+   "referenced_from": [
+    "production",
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/build/planning/v09/packets/DATA00F1/companion.json",
+   "class": "planning-record",
+   "referenced_by": [
+    "engine/data/data00f1/corpus.py",
+    "tests/engine/data/data00f1/conftest.py",
+    "tests/engine/data/data00f1/test_corpus.py"
+   ],
+   "referenced_from": [
+    "production",
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/build/planning/v09/packets/DATA00J0/closure.json",
+   "class": "planning-record",
+   "referenced_by": [
+    "tests/engine/data/data00j0/test_companion.py"
+   ],
+   "referenced_from": [
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/build/planning/v09/packets/DATA00J0/companion.json",
+   "class": "planning-record",
+   "referenced_by": [
+    "engine/data/data00j0/selections.py",
+    "tests/engine/data/data00j0/conftest.py"
+   ],
+   "referenced_from": [
+    "production",
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/build/planning/v09/packets/FUND01.1/P01_schema-1-1213.sql",
+   "class": "planning-record",
+   "referenced_by": [
+    "tests/engine/foundation/fund01_1/test_artifact.py"
+   ],
+   "referenced_from": [
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/build/planning/v09/packets/FUND01.2/P01_schema-1214-1853.sql",
+   "class": "planning-record",
+   "referenced_by": [
+    "tests/engine/foundation/fund01_2/test_manifest.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/build/planning/v09/packets/FUND01.2/contracts.json",
+   "class": "planning-record",
+   "referenced_by": [
+    "tests/engine/foundation/fund01_2/test_manifest.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/build/planning/v09/packets/FUND01.2/recipe.json",
+   "class": "planning-record",
+   "referenced_by": [
+    "tests/engine/foundation/fund01_2/test_manifest.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/build/planning/v09/packets/FUND02.1/D201-schema-1-924.sql",
+   "class": "planning-record",
+   "referenced_by": [
+    "tests/engine/foundation/fund02_1/test_artifacts.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/build/planning/v09/packets/FUND02.1/platform_overlay-1-1123.sql",
+   "class": "planning-record",
+   "referenced_by": [
+    "tests/engine/foundation/fund02_1/test_artifacts.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/build/planning/v09/packets/FUND02.1/recipe.json",
+   "class": "planning-record",
+   "referenced_by": [
+    "tests/engine/foundation/fund02_1/test_artifacts.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/build/planning/v09/packets/FUND02/contracts.json",
+   "class": "planning-record",
+   "referenced_by": [
+    "tests/engine/foundation/fund02/test_ownership.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/build/planning/v09/packets/FUND03/contracts.json",
+   "class": "planning-record",
+   "referenced_by": [
+    "tests/engine/foundation/fund03/conftest.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/build/planning/v09/packets/SEM00F/contract.factored.json",
+   "class": "planning-record",
+   "referenced_by": [
+    "tests/engine/semantics/sem00f/conftest.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/build/planning/v09/packets/SEM00F/interface-contracts.json",
+   "class": "planning-record",
+   "referenced_by": [
+    "tests/engine/semantics/sem00f/conftest.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/build/planning/v09/worker-context.md",
+   "class": "planning-record",
+   "referenced_by": [
+    "docs/build/planning/v09/code-organization/measure.py"
+   ],
+   "referenced_from": [
+    "tool"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/design/F1_artifacts/P01_contract.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/foundation/fund04/schemas.json",
+    "tests/engine/foundation/fund04/test_schemas.py"
+   ],
+   "referenced_from": [
+    "production",
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/design/F2_artifacts/P01_contract.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/data/data00j0/sources.py",
+    "engine/foundation/fund04/schemas.json"
+   ],
+   "referenced_from": [
+    "production"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/design/F3_artifacts/P01_contract.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/foundation/fund04/schemas.json"
+   ],
+   "referenced_from": [
+    "production"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/design/F6_artifacts/P01_contract.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/foundation/fund04/schemas.json",
+    "tests/engine/data/data00j0/test_e1_repairs.py"
+   ],
+   "referenced_from": [
+    "production",
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/design/engine-phase2/08_data_platform.md",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/foundation/fund02/producers.py"
+   ],
+   "referenced_from": [
+    "production"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/design/engine-phase2/A3-fixture-consumption-binding.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/data/data00f1/a3.py",
+    "tests/engine/data/data00f1/test_a3.py",
+    "tests/engine/data/data00f1/test_second_audit.py"
+   ],
+   "referenced_from": [
+    "production",
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/design/engine-phase2/C201-contracts.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/data/data00j0/sources.py",
+    "engine/semantics/sem00f/registry.py",
+    "tests/engine/foundation/fund02/conftest.py",
+    "tests/engine/semantics/sem00f/test_registry.py"
+   ],
+   "referenced_from": [
+    "production",
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/design/engine-phase2/C202-contracts.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/data/data00j0/sources.py",
+    "engine/foundation/fund02/producers.py",
+    "engine/semantics/sem00f/source.py",
+    "tests/engine/data/data00f0/test_registry.py",
+    "tests/engine/data/data00f1/test_review.py",
+    "tests/engine/foundation/fund02/conftest.py"
+   ],
+   "referenced_from": [
+    "production",
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/design/engine-phase2/D201-contracts.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/data/data00j0/sources.py",
+    "engine/foundation/fund02/conformance.py",
+    "engine/foundation/fund02_1/artifacts.py",
+    "tests/engine/data/data00f1/test_corpus.py"
+   ],
+   "referenced_from": [
+    "production",
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/design/engine-phase2/D201-fixtures.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/data/data00f1/factory.py",
+    "engine/data/data00f1/sources.py",
+    "engine/foundation/fund02/conformance.py",
+    "tests/engine/data/data00f1/test_a3.py",
+    "tests/engine/data/data00f1/test_corpus.py"
+   ],
+   "referenced_from": [
+    "production",
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/design/engine-phase2/D201-inputs.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "tests/engine/foundation/fund02_1/test_artifacts.py"
+   ],
+   "referenced_from": [
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/design/engine-phase2/D201-schema.sql",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/foundation/fund02_1/artifacts.py"
+   ],
+   "referenced_from": [
+    "production"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/design/engine-phase2/D202-contracts.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/data/data00f0/sources.py",
+    "tests/engine/data/data00f1/test_corpus.py",
+    "tests/engine/data/data00j0/test_registry.py",
+    "tests/engine/data/data00j0/test_strictness.py"
+   ],
+   "referenced_from": [
+    "production",
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/design/engine-phase2/D202-fixtures.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/data/data00f1/factory.py",
+    "engine/data/data00f1/sources.py",
+    "tests/engine/data/data00f1/test_corpus.py"
+   ],
+   "referenced_from": [
+    "production",
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/design/engine-phase2/D203-execution-journey.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "tests/engine/data/data00f1/test_corpus.py"
+   ],
+   "referenced_from": [
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/design/engine-phase2/E201-backend-fixture-state.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/data/data00f1/factory.py",
+    "engine/data/data00f1/sources.py",
+    "tests/engine/data/data00f1/test_adverse.py",
+    "tests/engine/data/data00f1/test_corpus.py"
+   ],
+   "referenced_from": [
+    "production",
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/design/engine-phase2/E201-capabilities.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "docs/build/planning/v09/admin01a-split/registry_inputs.py",
+    "engine/admin/admin01a1/catalog.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/design/engine-phase2/E201-contracts.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "docs/build/planning/v09/admin01a-split/registry_inputs.py",
+    "engine/admin/admin01a1/catalog.py",
+    "tests/engine/admin/admin01a1/test_catalog.py",
+    "tests/engine/semantics/sem00f/test_source.py"
+   ],
+   "referenced_from": [
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/design/engine-phase2/E201-journeys.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/data/data00f1/sources.py",
+    "frontend/tests/client.test.ts",
+    "tests/engine/data/data00f1/test_corpus.py"
+   ],
+   "referenced_from": [
+    "production",
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/design/engine-phase2/E201-openapi.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "docs/build/planning/v09/admin01a-split/registry_inputs.py",
+    "engine/admin/admin01a1/catalog.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/design/engine-phase2/O207-owner-overlay.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "docs/build/planning/v09/admin01a-split/registry_inputs.py",
+    "engine/admin/admin01a1/catalog.py",
+    "tests/engine/admin/admin01a1/test_catalog.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/design/engine-phase2/O208-owner-overlay.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "docs/build/planning/v09/admin01a-split/registry_inputs.py",
+    "engine/admin/admin01a1/catalog.py",
+    "tests/engine/admin/admin01a1/test_catalog.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/design/platform_v0_4/storage/platform_overlay.sql",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/foundation/fund02_1/artifacts.py",
+    "tests/engine/foundation/fund02_1/test_install_pg.py"
+   ],
+   "referenced_from": [
+    "production",
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/design/platform_v0_5/account-operations.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/admin/admin01a1/account_contract.py",
+    "tests/engine/admin/admin01a1/test_mount.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/design/platform_v0_5/account.openapi.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/admin/admin01a1/account_contract.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/design/platform_v0_5/activation.schema.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/admin/admin01a1/account_contract.py",
+    "tests/engine/admin/admin01a1/test_mount.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/design/platform_v0_5/browser-permission-bindings.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/admin/admin01a1/account_contract.py",
+    "tests/engine/admin/admin01a1/test_mount.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/research/J1_artifacts/P01_contract.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/foundation/fund01_2/definition.py"
+   ],
+   "referenced_from": [
+    "production"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/research/J1_artifacts/P01_schema.sql",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/foundation/fund01_1/artifact.py",
+    "engine/foundation/fund01_2/manifest.py",
+    "tests/engine/foundation/fund01_2/test_manifest.py"
+   ],
+   "referenced_from": [
+    "production",
+    "test"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "docs/tickets/DEFERRALS.md",
+   "class": "build-memory",
+   "referenced_by": [
+    "docs/build/planning/v09/code-organization/measure.py"
+   ],
+   "referenced_from": [
+    "tool"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
+   "support": "checkout-only (repository-relative path)"
+  },
+  {
+   "path": "engine/__init__.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/admin/__init__.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/admin/admin01a1/__init__.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/admin/admin01a1/__main__.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/admin/admin01a1/account_contract.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/admin/admin01a1/accounts.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/admin/admin01a1/catalog.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/admin/admin01a1/reader.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/admin/admin01a1/routes.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/admin/admin01a1/runtime.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/admin/admin01a1/settings.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/admin/admin01a1/templates/account.html",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/admin/admin01a1/templates/password_entry_help.html",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/admin/admin01a1/templates/password_input.html",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/admin/admin01a1/templates/workbench.html",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/admin/admin01a1/terms.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/admin/admin01a1/urls.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/data/__init__.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/data/data00f0/__init__.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/data/data00f0/adapter.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/data/data00f0/assignments.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/data/data00f0/member_order.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/data/data00f0/registry.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/data/data00f0/selections.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/data/data00f0/sources.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/data/data00f0/validator.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/data/data00f1/__init__.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/data/data00f1/a3.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/data/data00f1/corpus.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/data/data00f1/factory.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/data/data00f1/resolution.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/data/data00f1/sources.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/data/data00j0/__init__.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/data/data00j0/pointer.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/data/data00j0/registry.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/data/data00j0/selections.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/data/data00j0/shape.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/data/data00j0/sources.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/foundation/__init__.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/amend01/__init__.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/amend01/installer.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/amend01/policies.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund01_1/__init__.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund01_1/apply.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund01_1/artifact.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund01_1/inventory.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund01_1/sql/j1_base_lines_0001_1213.sql",
+   "class": "pinned-resource",
+   "reason": "J1 lines 1-1213; sha256 pinned in fund01_1/artifact.py BASE, read via importlib.resources",
+   "checked_by": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund01_1/sqlsplit.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund01_2/__init__.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund01_2/definition.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund01_2/installer.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund01_2/manifest.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund01_2/sql/j1_tail_lines_1214_1853.sql",
+   "class": "pinned-resource",
+   "reason": "J1 lines 1214-1853; sha256 pinned in fund01_2/manifest.py TAIL, read via importlib.resources",
+   "checked_by": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund02/__init__.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund02/cjson.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund02/conformance.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund02/producers.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund02/profiles.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund02/refs.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund02/values.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund02_1/__init__.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund02_1/artifacts.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund02_1/definition.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund02_1/installer.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund02_1/sql/d201_schema.sql",
+   "class": "pinned-resource",
+   "reason": "D201 engine schema; sha256 pinned in fund02_1/artifacts.py D201_SCHEMA, read via importlib.resources",
+   "checked_by": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund02_1/sql/platform_overlay.sql",
+   "class": "pinned-resource",
+   "reason": "AM-01-amended platform overlay; sha256 pinned in fund02_1/artifacts.py PLATFORM_OVERLAY, read via importlib.resources",
+   "checked_by": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund03/__init__.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund03/authorization.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund03/browser.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund03/catalog.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund03/context.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund03/identity.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund03/isolation.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund03/opaque.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund03/passwords.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund03/services.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund04/__init__.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund04/catalog.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund04/entitlement.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund04/evaluate.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund04/records.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund04/registry.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund04/rules.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund04/schemas.json",
+   "class": "pinned-resource",
+   "reason": "F1/F2/F3/F6 selector extraction loaded at import by fund04/schemas.py; no code pin (FOUNDATION-SRC-19); sources pinned by SOURCE_SHA256",
+   "checked_by": "foundation-src"
+  },
+  {
+   "path": "engine/foundation/fund04/schemas.py",
+   "class": "production",
+   "reader": "foundation-src"
+  },
+  {
+   "path": "engine/semantics/__init__.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/semantics/sem00f/__init__.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/semantics/sem00f/journey.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/semantics/sem00f/registry.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "engine/semantics/sem00f/source.py",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "frontend/.prettierignore",
+   "class": "config",
+   "reader": "app-src"
+  },
+  {
+   "path": "frontend/eslint.config.js",
+   "class": "config",
+   "reader": "app-src"
+  },
+  {
+   "path": "frontend/package-lock.json",
+   "class": "generated",
+   "reason": "npm lock; make setup runs npm ci",
+   "checked_by": "app-src"
+  },
+  {
+   "path": "frontend/package.json",
+   "class": "config",
+   "reader": "app-src"
+  },
+  {
+   "path": "frontend/playwright.config.ts",
+   "class": "config",
+   "reader": "app-src; app-tests"
+  },
+  {
+   "path": "frontend/src/account.ts",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "frontend/src/client.ts",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "frontend/src/index.tsx",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "frontend/src/wire.generated.ts",
+   "class": "generated",
+   "reason": "generated by tools/generate_workbench_wire.py; make lint runs it with --check",
+   "checked_by": "app-src"
+  },
+  {
+   "path": "frontend/src/workbench.css",
+   "class": "production",
+   "reader": "app-src"
+  },
+  {
+   "path": "frontend/tests/client.test.ts",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "frontend/tests/registration-presentation.ts",
+   "class": "test-support",
+   "reader": "app-tests"
+  },
+  {
+   "path": "frontend/tests/registration-quiescence.ts",
+   "class": "test-support",
+   "reader": "app-tests"
+  },
+  {
+   "path": "frontend/tests/registration-reload-race.ts",
+   "class": "test-support",
+   "reader": "app-tests"
+  },
+  {
+   "path": "frontend/tests/reload-registration.ts",
+   "class": "test-support",
+   "reader": "app-tests"
+  },
+  {
+   "path": "frontend/tests/response-body.spec.ts",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "frontend/tests/response-body.ts",
+   "class": "test-support",
+   "reader": "app-tests"
+  },
+  {
+   "path": "frontend/tests/response-lifetime.test.ts",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "frontend/tests/shell.spec.ts",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "frontend/tests/signin-reflow.ts",
+   "class": "test-support",
+   "reader": "app-tests"
+  },
+  {
+   "path": "frontend/tests/transport-refusal.test.ts",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "frontend/tsconfig.json",
+   "class": "config",
+   "reader": "app-src"
+  },
+  {
+   "path": "pyproject.toml",
+   "class": "config",
+   "reader": "app-src"
+  },
+  {
+   "path": "tests/conftest.py",
+   "class": "test-support",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/admin/admin01a1/browser_fixture.py",
+   "class": "test-support",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/admin/admin01a1/conftest.py",
+   "class": "test-support",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/admin/admin01a1/test_account_disclosure.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/admin/admin01a1/test_acknowledgement_representation.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/admin/admin01a1/test_catalog.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/admin/admin01a1/test_error_precedence.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/admin/admin01a1/test_escaped_password.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/admin/admin01a1/test_mount.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/admin/admin01a1/test_owner_eligibility.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/admin/admin01a1/test_password_entry.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/admin/admin01a1/test_reader.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/admin/admin01a1/test_signin_return.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00f0/child_output.py",
+   "class": "test-support",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00f0/conftest.py",
+   "class": "test-support",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00f0/test_adapter.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00f0/test_companion.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00f0/test_consumers.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00f0/test_e1_repairs.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00f0/test_registry.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00f0/test_repair01c_final_recheck.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00f0/test_repair01c_recheck.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00f0/test_repair01c_second_audit.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00f0/test_validator.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00f1/conftest.py",
+   "class": "test-support",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00f1/test_a3.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00f1/test_adverse.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00f1/test_corpus.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00f1/test_ownership.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00f1/test_recheck.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00f1/test_review.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00f1/test_second_audit.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00j0/conftest.py",
+   "class": "test-support",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00j0/test_adverse.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00j0/test_catalog_pg.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00j0/test_companion.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00j0/test_consumers.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00j0/test_e1_repairs.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00j0/test_registry.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00j0/test_second_audit.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00j0/test_shape.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00j0/test_sources.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/data/data00j0/test_strictness.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/foundation/amend01/conftest.py",
+   "class": "test-support",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/amend01/test_apply_pg.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/amend01/test_policies.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/amend01/test_rls_pg.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund01_1/conftest.py",
+   "class": "test-support",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund01_1/test_apply_guards.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund01_1/test_artifact.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund01_1/test_base_behavior_pg.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund01_1/test_base_pg.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund01_1/test_sqlsplit.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund01_2/conftest.py",
+   "class": "test-support",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund01_2/test_detection_pg.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund01_2/test_install_offline.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund01_2/test_install_pg.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund01_2/test_integrated_guards_pg.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund01_2/test_manifest.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund02/conftest.py",
+   "class": "test-support",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund02/test_cjson.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund02/test_e1_repairs.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund02/test_ownership.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund02/test_producers.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund02/test_profiles.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund02/test_recheck.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund02/test_refs.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund02/test_review_corrections.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund02/test_second_audit.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund02/test_storage_seam_pg.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund02/test_values.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund02/test_vectors.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund02_1/conftest.py",
+   "class": "test-support",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund02_1/test_artifacts.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund02_1/test_install_pg.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund02_1/test_preflight_offline.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund02_1/test_schema_pg.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund03/conftest.py",
+   "class": "test-support",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund03/test_account_effects.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund03/test_action_inputs.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund03/test_authorization.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund03/test_browser.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund03/test_catalog.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund03/test_challenge_transitions.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund03/test_generation_transitions.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund03/test_identity.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund03/test_isolation_pg.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund03/test_mailbox_evidence.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund03/test_repair01d_decisions.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund03/test_services.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund03/test_threat_coverage.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund04/conftest.py",
+   "class": "test-support",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund04/test_codec_bounds.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund04/test_evaluate.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund04/test_gate.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund04/test_registry.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund04/test_schemas.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/foundation/fund04/test_storage_seam_pg.py",
+   "class": "test",
+   "reader": "foundation-tests"
+  },
+  {
+   "path": "tests/engine/semantics/sem00f/conftest.py",
+   "class": "test-support",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/semantics/sem00f/test_closure.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/semantics/sem00f/test_journey.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/semantics/sem00f/test_registry.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/engine/semantics/sem00f/test_source.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/harness/anonymous_volume.py",
+   "class": "tool",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/test_harness_config.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tests/test_pg_teardown.py",
+   "class": "test",
+   "reader": "app-tests"
+  },
+  {
+   "path": "tools/generate_workbench_wire.py",
+   "class": "tool",
+   "reader": "app-src"
+  },
+  {
+   "path": "uv.lock",
+   "class": "generated",
+   "reason": "uv lock; make setup runs uv sync --locked and Makefile exports UV_LOCKED=1",
+   "checked_by": "app-src"
+  }
+ ],
+ "groups": [
+  {
+   "prefix": "docs/research/",
+   "class": "historical",
+   "reason": "Completed research program (DONE at a0256760); not engineering code. Held C11/D2-P31 private files are gitignored and never read."
+  },
+  {
+   "prefix": "docs/design/",
+   "class": "historical",
+   "reason": "Accepted design packets and contracts; normative content is not restyled. Files code reads have explicit entries."
+  },
+  {
+   "prefix": "docs/planning/",
+   "class": "historical",
+   "reason": "Historical planning program records."
+  },
+  {
+   "prefix": "docs/build/",
+   "class": "build-memory",
+   "reason": "Append-only build memory (ledger, runs, PR bodies, reports, planning packets, review diagnostics). Executable review/planning scripts here are frozen evidence; files code depends on have explicit entries."
+  },
+  {
+   "prefix": "docs/tickets/",
+   "class": "build-memory",
+   "reason": "Ticket contracts and DEFERRALS."
+  },
+  {
+   "prefix": "docs/adr/",
+   "class": "build-memory",
+   "reason": "Immutable decision records; README is generated by build-memory adr-index."
+  },
+  {
+   "prefix": "docs/0_commercial_event_factory_strategy.md",
+   "class": "specification",
+   "reason": "Specification, meta-plan, research ledger or decomposition prompt text."
+  },
+  {
+   "prefix": "docs/1_meta_plan.md",
+   "class": "specification",
+   "reason": "Specification, meta-plan, research ledger or decomposition prompt text."
+  },
+  {
+   "prefix": "docs/2_canonical_design_spec.md",
+   "class": "specification",
+   "reason": "Specification, meta-plan, research ledger or decomposition prompt text."
+  },
+  {
+   "prefix": "docs/2_canonical_design_spec_v0.4_draft.md",
+   "class": "specification",
+   "reason": "Specification, meta-plan, research ledger or decomposition prompt text."
+  },
+  {
+   "prefix": "docs/2_canonical_design_spec_v0.5_draft.md",
+   "class": "specification",
+   "reason": "Specification, meta-plan, research ledger or decomposition prompt text."
+  },
+  {
+   "prefix": "docs/2_canonical_design_spec_v0.6_draft.md",
+   "class": "specification",
+   "reason": "Specification, meta-plan, research ledger or decomposition prompt text."
+  },
+  {
+   "prefix": "docs/2_canonical_design_spec_v0.7_draft.md",
+   "class": "specification",
+   "reason": "Specification, meta-plan, research ledger or decomposition prompt text."
+  },
+  {
+   "prefix": "docs/2_canonical_design_spec_v0.8_draft.md",
+   "class": "specification",
+   "reason": "Specification, meta-plan, research ledger or decomposition prompt text."
+  },
+  {
+   "prefix": "docs/2_canonical_design_spec_v0.9.1.md",
+   "class": "specification",
+   "reason": "Specification, meta-plan, research ledger or decomposition prompt text."
+  },
+  {
+   "prefix": "docs/2_canonical_design_spec_v0.9.md",
+   "class": "specification",
+   "reason": "Specification, meta-plan, research ledger or decomposition prompt text."
+  },
+  {
+   "prefix": "docs/2_canonical_design_spec_v0.9_draft.md",
+   "class": "specification",
+   "reason": "Specification, meta-plan, research ledger or decomposition prompt text."
+  },
+  {
+   "prefix": "docs/decomposition-prompt.md",
+   "class": "specification",
+   "reason": "Specification, meta-plan, research ledger or decomposition prompt text."
+  },
+  {
+   "prefix": "docs/research-ledger.md",
+   "class": "specification",
+   "reason": "Specification, meta-plan, research ledger or decomposition prompt text."
+  }
+ ],
+ "computed_references": [
+  {
+   "source": "docs/build/planning/v09/admin01a-split/registry_inputs.py",
+   "base": "docs/design/engine-phase2",
+   "files": [
+    "docs/design/engine-phase2/E201-capabilities.json",
+    "docs/design/engine-phase2/E201-openapi.json",
+    "docs/design/engine-phase2/E201-contracts.json",
+    "docs/design/engine-phase2/O207-owner-overlay.json",
+    "docs/design/engine-phase2/O208-owner-overlay.json"
+   ],
+   "how": "indexed(name) reads DESIGN / (name + '.json') (line 31); the names are the five in header() (lines 162-168): E201-capabilities, E201-openapi, E201-contracts and the O207/O208 owner overlays"
+  },
+  {
+   "source": "engine/admin/admin01a1/catalog.py",
+   "base": "docs/design/engine-phase2",
+   "files": [
+    "docs/design/engine-phase2/E201-capabilities.json",
+    "docs/design/engine-phase2/E201-openapi.json",
+    "docs/design/engine-phase2/E201-contracts.json",
+    "docs/design/engine-phase2/O207-owner-overlay.json",
+    "docs/design/engine-phase2/O208-owner-overlay.json"
+   ],
+   "how": "_source(name) reads DESIGN / (name + '.json') (line 53) for the five _NAMES (lines 23-29)"
+  },
+  {
+   "source": "tests/engine/admin/admin01a1/test_catalog.py",
+   "base": "docs/design/engine-phase2",
+   "files": [
+    "docs/design/engine-phase2/O207-owner-overlay.json",
+    "docs/design/engine-phase2/O208-owner-overlay.json"
+   ],
+   "how": "design / f'{name}-owner-overlay.json' (line 211) for name in ('O207', 'O208')"
+  },
+  {
+   "source": "engine/admin/admin01a1/account_contract.py",
+   "base": "docs/design/platform_v0_5",
+   "files": [
+    "docs/design/platform_v0_5/account-operations.json",
+    "docs/design/platform_v0_5/account.openapi.json",
+    "docs/design/platform_v0_5/activation.schema.json",
+    "docs/design/platform_v0_5/browser-permission-bindings.json"
+   ],
+   "how": "_source(name) reads BASE / name (line 49) for the four PINS keys (lines 17-24)"
+  },
+  {
+   "source": "docs/build/planning/v09/code-organization/measure.py",
+   "base": "docs/build/planning/v09/code-organization",
+   "files": [
+    "docs/build/planning/v09/code-organization/directive.md",
+    "docs/build/planning/v09/code-organization/contract-candidate.md",
+    "docs/build/planning/v09/code-organization/plan.md"
+   ],
+   "how": "PLANNING / name (lines 67-69) for directive.md, contract-candidate.md, plan.md and measure.py itself (a self-read, not listed); fit.json is written (line 137) and resolved exactly"
+  },
+  {
+   "source": "docs/build/planning/v09/code-organization/measure.py",
+   "base": "docs/adr",
+   "whole_directory": "git ls-files over PRIMARY_PATHS (lines 20-28, 66) lists and measures every tracked ADR",
+   "how": "a directory listing, not a computed name: the dependency is every file under docs/adr"
+  },
+  {
+   "source": "engine/semantics/sem00f/source.py",
+   "base": "docs/build/planning/v09/packets/SEM00F",
+   "mention_only": "provenance comment (line 49); the module reads only docs/design/engine-phase2/C202-contracts.json",
+   "how": "comment text, no file is read"
+  }
+ ]
+}

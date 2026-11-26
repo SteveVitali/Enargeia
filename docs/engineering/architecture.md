@@ -1,0 +1,216 @@
+# Enargeia engine architecture and code map
+
+This guide says where code lives, what each package owns and which way dependencies point. It is
+maintained: every corrective ticket that moves code updates the **Current layout** section in the
+same change. Decisions: [ADR-069](../adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md).
+Conventions: [conventions.md](conventions.md). Exact old-to-new map:
+[review/module-map.json](review/module-map.json). Review evidence:
+[code-organization-review.md](code-organization-review.md).
+
+> **Status (2026-11-26, CODEORG01, repaired after independent review; ADR-070, ADR-071):** the layout below under *Target* is **proposed**. Nothing has
+> moved yet. The *Current layout* section describes the tree at commit `df428f29`. Nineteen
+> corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
+> 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
+> *planned*, the named ticket adds the test; until then only `review/check_review.py map` checks the plan.
+
+## What the engine is
+
+The engine is the reusable knowledge engine of the canonical spec
+(`docs/2_canonical_design_spec_v0.9.1.md`): pinned design contracts, a PostgreSQL storage schema,
+security and use-policy authorities, a canonical JSON codec, a schema registry and validator, and the
+first web application, an engineering workbench (Django back end, React front end in `frontend/`).
+
+Design-contract IDs appear in code because they name external contracts. They are not package
+names:
+
+| ID | Contract (canonical spec §0 "Normative companions") |
+|---|---|
+| C201 | native observation and discovery schemas |
+| C202 | semantic program and assertion-proposal schemas; also holds the populated review-journey fixture |
+| D201 | engine storage DDL, transactions, query and results (database schema `engine_p2`) |
+| D202 | operators, resolution and repair contracts |
+| D203 | selected-workload and places contracts and fixtures |
+| E201 | HTTP/OpenAPI, authoring, capability, routes and interaction contracts |
+| F1–F6 | predecessor use-authority (F1 UseEvaluation), policy binding (F2), gate failure (F3) and retention/lineage (F6) contracts |
+| J1, G2, G3 | predecessor core contract schema (`g2_contract`, `j1_contract`), its base and its security model |
+| A3, O207, O208 | approved fixture-consumption amendment; owner overlay stages |
+
+## Target layout (proposed)
+
+```
+engine/
+  __init__.py          package overview
+  checkout.py          locate checkout-only repository files (docs/, frontend/dist) without parents[N]
+  control.py           current-control witness interface: CurrentControl, CONTROL_UNAVAILABLE
+  codec/               canonical JSON (engine-cjson/1), digest profiles, typed refs, decimal literals,
+                       producer codecs, RFC 6901 JSON pointer, pinned-document loading, D201 vectors
+  database/            PostgreSQL schema installation and runtime isolation, in setup order:
+    core_contract/       1. J1 core contract objects (base + tail SQL, manifest, installer)
+                         -- administrator prerequisite: CREATE EXTENSION postgis SCHEMA public
+    storage/             2. platform overlay + D201 engine storage objects
+    isolation.py         3. runtime roles, PUBLIC revocations, isolation verifier, tenant_transaction
+    row_security/        4. tenant row-level-security and the writer-only tenantless path (AM-02)
+    migration.py         shared: lock key, report, runner, errors
+    definition.py        shared: definition snapshot and digest machinery
+    sql_script.py        shared: SQL statement splitter
+    catalog_inventory.py shared: declared vs installed catalog objects, completeness guards
+    hygiene.py           shared: foreign-object and undeclared-property checks
+  security/            accounts and access: permissions, limits, SecurityContext, ReleaseCheck,
+                       identity/ (signup, mailbox, sessions, API keys, account actions, recovery,
+                       email change; authority.py = the IdentityAuthority facade; store.py = the
+                       Django-free store interface; lazy package root), tokens, passwords, service credentials,
+                       browser transport policy; middleware.py = Django settings and middleware
+  use_policy/          source-use authority: evaluation, gate and seal, registry, vocabulary,
+                       records, scope rules, entitlement, record_schemas (+ packaged JSON)
+  schemas/             pinned schema documents, one registry (schema_registry), shape checks,
+                       one JSON Schema validator (schema_validator), plain-JSON instance rules
+  synthetic/           synthetic-fixture realm (never imported by production packages):
+    review_journey/      the populated C202 review journey: loader, records, integrity
+    contract_cases/      C202 example cases checked against their schemas
+    corpus/              shared fixture corpus, reference resolution, generation inputs (A3)
+  workbench/           Django engineering workbench: __main__, settings, urls (table only),
+                       views/, routes, account_forms, account_operations, capability_catalog,
+                       registration, runtime, terms, templates/
+frontend/
+  src/ index.tsx, account.ts, shell/ (components), api/ (json, registration, client, errors),
+       polling/ (schedule, visibility, pool, poll), wire.generated.ts, workbench.css
+  tests/unit/ (node:test, mirrors src/), tests/browser/ (Playwright specs), tests/browser/support/
+tests/
+  conftest.py          fixtures only (pg_cluster, core_contract_db, storage_db, row_security_db, ...)
+  support/             importable test support: postgres harness types, contract rows, paths,
+                       Django test configuration, workbench_server.py, fakes per area
+  architecture/        dependency rules, codec sole-owner guard, library-only entry points
+  harness/             PostgreSQL harness script and its tests
+  engine/<package>/    mirrors engine/ (tests/engine/codec/, tests/engine/database/core_contract/, ...)
+tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchanged)
+```
+
+### Package responsibilities and public entry points
+
+| Package | Owns | Public entry points (target) | Support mode (measured baseline) |
+|---|---|---|---|
+| `engine.codec` | the sole engine-cjson/1 codec, digest profiles, typed refs, literals, producer-codec identities, JSON pointer and typed comparison, pinned-document loader, D201 vectors | `parse`, `encode`, `digest`, `owner_digest`, refs, `load_pinned_json`, `json_pointer.resolve` | wheel-owned |
+| `engine.control` | the current-control witness Protocol and the deny-all witness (OPS01 will own the implementation) | `CurrentControl`, `CONTROL_UNAVAILABLE` | wheel-owned |
+| `engine.database` | ordered schema installation and runtime isolation | `core_contract.install/verify_installation/require_complete_installation`, `storage.*`, `isolation.apply_isolation/require_isolated_installation/tenant_transaction`, `row_security.apply_row_security/require_row_security` | wheel-owned (SQL via `importlib.resources`) |
+| `engine.security` | permissions, security context, release checks, identity authority, browser transport policy | `IdentityAuthority`, `SecurityContext`, `evaluate`, `RouteTable`; Django: `engine.security.middleware.BrowserSecurityMiddleware`, `DJANGO_SECURITY_SETTINGS` | wheel-owned |
+| `engine.use_policy` | F1/F2/F3 use evaluation, gate, registry | `evaluate_use`, `gate`, `PolicyRegistry` | wheel-owned (JSON via `importlib.resources`) |
+| `engine.schemas` | pinned schema documents, the registry, the validator | `schema_registry()`, `schema_validator()`, `json_instance` | checkout-only (reads `docs/design`) |
+| `engine.synthetic` | synthetic-fixture realm loaders and conformance | `review_journey.load_journey`, `contract_cases.check_contract_cases`, `corpus.build_corpus`, `corpus.prepare_generation_inputs` | checkout-only |
+| `engine.workbench` | the workbench Django app | `python -m engine.workbench`, `engine.workbench.settings`, `engine.workbench.urls` | checkout-only (`docs/` contracts, `frontend/dist`) |
+
+The support modes were measured, not assumed: the wheel was built at `df428f29`, installed outside the
+checkout and each entry point probed ([review/baseline-support.json](review/baseline-support.json)).
+Corrective tickets keep each mode; none adds standalone-wheel support for a checkout-only capability.
+
+### Dependency rules
+
+```
+codec      control     checkout          (depend on no engine package)
+   ^  ^       ^  ^         ^
+   |  +-- security --------|---------+
+   |        ^              |         |
+   +---- database          |         |
+   |  use_policy -> control, codec   |
+   +-- schemas -> codec, checkout    |
+        ^                            |
+   synthetic -> schemas, codec, checkout
+   workbench -> security, schemas, control, codec, checkout
+```
+
+- Allowed: `security → control, codec`; `database → security, control, codec`;
+  `use_policy → control, codec`; `schemas → codec, checkout`;
+  `synthetic → schemas, codec, checkout`; `workbench → security, schemas, control, codec, checkout`.
+- Forbidden examples: `security → database` (today `fund03.isolation` imports the installers),
+  `use_policy → security` (today the evaluator imports `fund03.authorization`), any production
+  package `→ synthetic`, any `engine` module `→ tests`.
+- One owner each: one codec, one schema registry, one schema validator, one identity authority, one
+  use-policy evaluator and gate, one migration lock. `engine.use_policy.record_schemas` is the
+  deliberate, documented second validator for policy records only (ADR-009, ADR-026–028; REPAIR01A
+  F-030 owns any consolidation).
+- **One named exception** (ADR-070 §1, names amended by ADR-071 §1): exactly one production module,
+  the fixed A3 fixture adapter DATA03B creates, may import `prepare_generation_inputs`,
+  `GenerationInputs`, `GenerationInputsError`, `resolve_historical_scope_vector` and
+  `HistoricalScopeUnavailable` from `engine.synthetic.corpus`, and nothing else from
+  `engine.synthetic`. It receives the sealed corpus from its caller. The exception
+  is a row of `review/module-map.json` (`import_exceptions`) and of the dependency-rules test's
+  exception table; any other production import of `engine.synthetic` fails.
+- **Tests** (`tests/`, including the importable `tests/support/` layer) may import every engine
+  package: database, security, control, codec, checkout, use_policy, schemas, synthetic and
+  workbench (ADR-069 §2). `tests/support/workbench_server.py` runs the workbench, so it imports
+  `engine.workbench`. No `engine` module imports `tests`.
+- **No Django below the workbench** (ADR-070 §3). `database → security` exists only for
+  `tenant_transaction`'s sealed `Decision`. `engine/security/__init__.py` imports only Django-free
+  modules and resolves the identity names lazily (PEP 562 `__getattr__`), so importing an installer
+  never imports `engine.security.passwords` or `engine.security.middleware`, and never loads Django.
+  `engine/security/identity/__init__.py` is lazy the same way, and `identity/store.py` imports no
+  flow module and no Django (ADR-071 §4). CODEORG06 proves it in a child process; CODEORG07 adds
+  `engine.security.identity.store` to that test.
+- **Durable identity** (ADR-070 §4, ADR-071 §4, for ADMIN02): `engine.security.identity.store` owns
+  the Django-free store interface; the PostgreSQL store will live in `engine/database/` (it implements a security
+  interface, `database → security`); wiring it into the workbench needs a `workbench → database`
+  edge, which ADMIN02 adds by its own ADR (cycle-free).
+- **Names.** In package and module names "schema" means JSON Schema only (`engine.schemas`,
+  `engine.use_policy.record_schemas`); SQL installers are named after what they install
+  (`core_contract`, `storage`). PostgreSQL namespaces are "database schemas" in prose (ADR-070 §2).
+- **Checked today:** the planned layout and these rules are checked by
+  `review/check_review.py map` against the reviewed tree (projected onto the target), and each
+  ticket's landing by `check_review.py landed`. **Planned:** `tests/architecture/test_dependency_rules.py`
+  (added by CODEORG02) enforces the rules on the live tree from then on.
+
+### Resources and identities that moves must preserve
+
+- Packaged SQL and JSON move with their loading module and keep their bytes and SHA-256 pins
+  (`core_base.sql` 88bc676d…, `core_tail.sql` 6d8c5bc5…, `platform_overlay.sql` cdffa6b4…,
+  `engine_storage.sql` ea84e76e…, `record_schemas.json` cccb4fbb…). `artifact_path` is re-pinned to
+  the new location; the lock-key preimage is unchanged (ADR-069 §5–6).
+- Database identities never change: schema names (`g2_contract`, `j1_contract`, `platform_contract`,
+  `engine_p2`), roles, policies, functions, `app.tenant_id`, and the definition digests.
+- Wire, digest and HMAC identities never change: codec IDs, profile IDs, schema URIs, problem URNs,
+  operation IDs, route paths, cookie and session-key names, HMAC purpose labels and salts.
+- Single objects: seals, sentinels, singletons and identity-compared classes (ADR-069 §8).
+- Strings that look like modules but are wire permission names (`engine.meaning`, `engine.catalog`,
+  `engine.evaluation`, `engine.operations`) are not rewritten by a textual `engine.` rename.
+- `tools/generate_workbench_wire.py` keeps its path: its emitted header names it, so moving it would
+  change `wire.generated.ts`.
+
+## Current layout (`df428f29`)
+
+| Current path | Responsibility | Target |
+|---|---|---|
+| `engine/foundation/fund02/` | codec | `engine/codec/` (CODEORG03A; tests regrouped CODEORG03B) |
+| `engine/foundation/fund01_1/` | J1 base SQL, SQL splitter, catalog inventory, test-only applier | `engine/database/core_contract/`, `engine/database/{sql_script,catalog_inventory}.py`, `tests/support/database/base_fragment.py` (CODEORG04) |
+| `engine/foundation/fund01_2/` | J1 integrated installer | `engine/database/core_contract/` (CODEORG04; shared modules CODEORG05A) |
+| `engine/foundation/fund02_1/` | platform overlay + engine storage installer | `engine/database/storage/` (CODEORG04) |
+| `engine/foundation/fund03/isolation.py` | runtime roles, isolation, tenant transaction | `engine/database/isolation.py` (CODEORG04) |
+| `engine/foundation/amend01/` | tenant RLS policies | `engine/database/row_security/` (CODEORG04) |
+| `engine/foundation/fund03/` (rest) | security | `engine/security/` (CODEORG06; identity split CODEORG07) |
+| `engine/foundation/fund04/` | source-use policy | `engine/use_policy/` (CODEORG08) |
+| `engine/data/data00j0/` + `data00f0/` validator part | schema registry and validator | `engine/schemas/` (CODEORG09) |
+| `engine/data/data00f0/` case harness, `data00f1/`, `engine/semantics/sem00f/` | synthetic fixtures | `engine/synthetic/` (CODEORG10A: review journey, contract cases; CODEORG10B: corpus; tests regrouped CODEORG11A/11B) |
+| `engine/admin/admin01a1/` | workbench | `engine/workbench/` (CODEORG12A; tests regrouped CODEORG12B) |
+| `frontend/src/client.ts`, `index.tsx` | workbench client and shell | `frontend/src/{api,polling,shell}/` (CODEORG13A; unit tests split CODEORG13B) |
+| `tests/engine/<area>/<ticket>/` | tests | `tests/engine/<package>/` with the package |
+
+## Navigation and change exercises
+
+Each exercise was traced in the source at `df428f29`; the target column is what a reader will find
+after the corrective tickets, without knowing any ticket ID.
+
+| Question | Today (what you must already know) | Target | Dependency implication |
+|---|---|---|---|
+| Where is session revocation? | `engine/foundation/fund03/identity.py:699` logout, `_revoke` :1311, generation advance :1350-1396 — "FUND03 = security", then a 1654-line file | `engine/security/identity/sessions.py` (logout, revoke) and `identity/generations.py`; façade `engine.security.IdentityAuthority` | Workbench imports only `engine.security`; no database import |
+| Matching test? | `tests/engine/foundation/fund03/test_identity.py` + `test_authorization.py` + `test_generation_transitions.py`, and admin tests that drive the authority only | `tests/engine/security/identity/test_sessions.py` (+ generations) | — |
+| Where is the codec/digest profile for `release-manifest/2`? | `engine/foundation/fund02/profiles.py:110` `PROFILES`, subject :369 | `engine/codec/digests.py` | codec depends on nothing |
+| Where is JSON Schema validation? | `engine/data/data00f0/validator.py` (`f0_validator`), registry split over `data00j0/registry.py` and `data00f0/registry.py` | `engine/schemas/validator.py` `schema_validator()`; `engine/schemas/registry.py` `schema_registry()` | schemas → codec, checkout |
+| Where is the fixture factory? | `engine/data/data00f1/factory.py` `build_corpus`, fed by `engine.semantics.sem00f.load_fixture(realm=...)` | `engine/synthetic/corpus/factory.py`, fed by `engine.synthetic.review_journey.load_journey` | production may not import `engine.synthetic` |
+| Where is source-use policy evaluation? | `engine/foundation/fund04/evaluate.py:258` `evaluate_use`, gate :590 | `engine/use_policy/evaluation.py`, `engine/use_policy/gate.py` | use_policy → control, codec (no security, no Django) |
+| Where is the workbench transport? | route table `admin01a1/routes.py`, views inside `admin01a1/urls.py`, middleware `foundation/fund03/browser.py:334`, settings `admin01a1/settings.py` | `engine/workbench/{routes.py,urls.py,views/}`, `engine/security/middleware.py` | workbench → security; middleware named by one dotted string |
+| Where is the database set up, in order? | `fund01_2/installer.py:127` → `fund02_1/installer.py:162` → `fund03/isolation.py` → `amend01/installer.py:101` (order known from AGENTS prose or the fixture chain) | `engine/database/` docstring and subpackages `core_contract → storage → isolation → row_security` | database → security only for `tenant_transaction`'s sealed decision |
+| Where is the Playwright server? | `frontend/tests/shell.spec.ts:50` → `tests/engine/admin/admin01a1/browser_fixture.py` | `tests/support/workbench_server.py`, named by one constant | — |
+| Where is polling / Retry-After? | `frontend/src/client.ts:1152` `poll`, `:66` `RetrySchedule`; tests `client.test.ts:2574,2958-3588` | `frontend/src/polling/{poll,schedule}.ts`; `frontend/tests/unit/polling/` | api ← polling (polling uses the client's read API) |
+
+A change exercise: *add a digest profile*. Today: edit `engine/foundation/fund02/profiles.py`, then
+find its tests among four review-round files in `tests/engine/foundation/fund02/`, and update the
+codec sole-owner allowlist hidden in `test_ownership.py`. Target: edit `engine/codec/digests.py`, add
+a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
+`tests/architecture/test_codec_sole_owner.py` needs no edit unless a new hashing site appears.

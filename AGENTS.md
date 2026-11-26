@@ -289,3 +289,13 @@ commands, receipts, status and recovery. FUND05 owns the operational capability 
 B22 keeps durable identity at ADMIN02 and grants with each actual first writer. The B35 teardown
 belongs to A1. H101/H105, composed control/storage/job/receipt and later domain proof retain their
 original gates.
+
+## 2026-11-26T03:59:02Z — engineering layout and conventions (B45, CODEORG01)
+
+The code map is docs/engineering/architecture.md and the rules are docs/engineering/conventions.md
+(ADR-069, ADR-070, ADR-071). Production paths and symbols are named by responsibility, never by
+ticket; new code follows the target layout there. Until each corrective ticket (115f–115r,
+CODEORG02 … CODEORG14, before ADMIN01A2) lands, the "Engineering commands" section above still
+describes the live paths; each CODEORG ticket appends a dated note listing what it moved (old →
+new, from docs/engineering/review/module-map.json). Do not add new code under `engine/foundation`,
+`engine/data`, `engine/semantics` or `engine/admin`.

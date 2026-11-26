@@ -1,0 +1,1 @@
+The reviewed corrective contracts were installed in `docs/tickets/` on 2026-11-26T03:59:02Z (CODEORG01 installation, ADR-071); their review history is in Git, and `proposed-integration.md` here records the installation plan.

@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG01          # 115c; then its reviewed corrective tickets before ADMIN01A2
-lastCompleted:   REPAIR01D
+nextTicket:      CODEORG02          # 115f; first of the 19 admitted CODEORG corrective tickets before ADMIN01A2
+lastCompleted:   CODEORG01
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-repair01d   # draft→ready PR37 → main; literal main ancestry false only for operator merge nodes
+chainTip:        stevenvitali/enargeia-v09-codeorg01   # draft PR38 → base stevenvitali/enargeia-v09-repair01d (PR37 ready, unmerged)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-26T00:03:31Z
+updatedAt:       2026-11-26T06:42:18Z
 ```
 
 ## OPEN FINDINGS
@@ -651,3 +651,20 @@ updatedAt:       2026-11-26T00:03:31Z
 
 
 - 2026-11-26T00:12:40Z — repair — close CI: run 45726067371 on ffbaf5a6 failed only the build-memory history check: R2 read the D-REPAIR01D-1 flip's retained history date (OPEN 2026-11-19) as an act more than 48 h old. The status cell now carries `as-of #37`. Tests are unaffected (the code head passed at dc3fa14). The macOS validator did not flag it (F-040: hosted Linux is authoritative). · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T00:20:23Z — repair — REPAIR01D external-state: ci: pass #37@dfd98dd (check 45727100701) on the pushed head. PR #37 body synced to docs/build/pr/REPAIR01D.md and marked ready for operator review (not merged; mergePolicy OPERATOR). origin/main f12d6708 unchanged; no new operator merges. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T00:20:23Z — CODEORG01 dispatch — branch stevenvitali/enargeia-v09-codeorg01 from repair01d@dfd98dd5 (PR guard: new-ticket). Four read-only slice audits at ffbaf5a6 are complete (37 major / 68 minor findings, all handwritten files read): reports/reviews/CODEORG01-slice-audit. The dated contract note records the role partition. Next: one integration worker (implement-spec), then the grouped independent review. · harness: claude-code/claude-opus-5-5/coordinator
+
+
+- 2026-11-26T01:41:12Z — repair — review: CODEORG01 at 5c9df418 (ci: pass #38@5c9df41, check 45736032870). The fresh deliverable review returned CHANGES REQUIRED: (1) the `landed` gate cannot verify 9/13 corrective tickets; (2) the ADR-069 synthetic rule conflicts with DATA03B; (3) outside-root inventory targets are directory-level; plus minors including a false mypy record and [checked] labels on checks not yet written. AC2 and AC5 accepted with qualification; the layout is coherent; ADR-069 §5–7 are safe. The fresh Phase-4 review of 13 corrective contracts: PR-Identity is missing from all 13, the `landed` check fails for 5 contracts, sizing is optimistic (05/11/12 about 330k), and minors. Conservation and ordering are sound. One fresh repair worker takes all findings (ADR-070 for ADR-069 amendments); a fresh recheck follows. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T03:19:53Z — repair — review: CODEORG01 recheck at ab1f8844 (ci: pass #38@ab1f884, check 45746278007). No major issues. AC1–AC5 met with two minor caveats; the 18 corrective contracts are admitted with listed minor fixes. The rechecker left out every change row one at a time across 14 tickets (144/144 detected) and ran its own outside-root omission probes. Minors: CODEORG03B landed passes vacuously; thin gates on 05B/11A/11B/12B; prefix-matched retained_references; simulation-limit overstatement; DATA03B exception name vs function; CODEORG10 about 265k (split before dispatch); eager identity __init__ would pull Django into the ADMIN02 store path. One fresh worker applies these and, on coordinator authorization, mechanically installs the reviewed chain per proposed-integration.md; the coordinator verifies before push. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T04:12:14Z — repair — CODEORG01 final fixes and chain installation merged at 96bd26b6 (fixes 4856b6b0, install 2040dbc4; coordinator-authorized). All 19 corrective rows sit as a contiguous block between 115c and 115b, and landed fails for every ticket on today's tree. The new contracts CODEORG10A/10B and the checker changes go to a focused fresh review before admission. Coordinator sizing decision: estimates of 198k–252k are accepted without further splits; workers in this harness have run cleanly at 300–500k, and each contract must still stop and hand back before overflow. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T05:06:03Z — repair — review: CODEORG01 focused recheck of ab1f8844..96bd26b6 (ci: pass #38@96bd26b, check 45753651653). No major issues. CODEORG10A/10B admitted with fixes (10A must own and retarget its consumer guards; a missing resolve_historical_scope_vector symbol row; APP-23/APP-11 misplaced). Checker changes accepted with fixes (three new checks lack controls; the all-rows claim is broader than the control). Installation correct: manifest order 115a→115d→115c→115f…115r→115b→116, no removed lines in protected records. A final small fix round follows, verified by the coordinator (tests plus targeted mutation) rather than another full review; then admission notes and the author close. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T06:27:26Z — inserted — CODEORG01 corrective chain admitted: 19 tickets, 115f CODEORG02 → 115r CODEORG14 (with A/B splits of 03, 05, 10, 11, 12, 13), between 115c and 115b. Every contract carries a dated admission note; CODEORG09 owns the data00f1 ownership-guard reconciliation. Last fixes b9e3a6df were verified by the coordinator (author receipts: controls fail when their checks are removed; 347 self-tests; landed fails for all 19 tickets on today's tree). Next: the CODEORG01 author resumes for its own close. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26 — CODEORG01 done — stevenvitali/enargeia-v09-codeorg01 · PR #38 · base stevenvitali/enargeia-v09-repair01d (PR #37 ready, unmerged) · strict code-organization review: commit-bound inventory of all tracked paths, 107 adjudicated findings (37 major: 29 accept, 8 adapt), one domain-named target layout with exact map, dependency rules, conventions, migration plan, measured wheel/checkout support modes; 19 corrective tickets 115f–115r admitted before ADMIN01A2; no runtime package change. **Verify:** ci: pass #38@4967c31 (check 45768440614); local 2556 pytest incl. PG18, 108 node, 31 Chromium, teardown, lint on unchanged product code; check_review inventory/map PASS and self-test at the close head; grouped independent review → repair → recheck → fixes → focused recheck → coordinator-verified fixes, no major open. **Deferrals:** opened D-CODEORG01-2 (regex dialect), D-CODEORG01-3 (identity store growth → ADMIN02); closed D-CODEORG01-1; D-REPAIR01D-2 routed to CODEORG14. **Deviations:** ADR-069–ADR-072 (layout and compatibility; DATA03B synthetic import exception; JSON-Schema-only "schema"; landing checks). · chainTip → stevenvitali/enargeia-v09-codeorg01 · next CODEORG02 · ci: pass #38@4967c31 (check 45768440614) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
