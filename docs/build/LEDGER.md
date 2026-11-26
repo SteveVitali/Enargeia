@@ -726,3 +726,5 @@ updatedAt:       2026-11-26T18:30:03Z
 
 - 2026-11-26T18:45:37Z — repair — CODEORG05B CI read: run 45876671755 on 1325b165 FAILED only at Build-memory validator (tree), the BM-LEDGER-06 vacuity rule (F-043). Python, PostgreSQL, Node and Chromium were not reached by that failure. The coordinator pinned CI's AGENT_SKILLS_SHA to a135161 (ADR-082) on this PR and re-pushes; the independent review continues in parallel. · harness: claude-code/claude-opus-5-5/coordinator
 
+
+- 2026-11-26T18:58:20Z — repair — CI run 45878484570 with the a135161 pin: the ticket-id vacuity rule now passes. The one remaining tree violation was ADR-082 missing a "## Revisit trigger" section, now appended. CODEORG05B review fixes f844a782 merged: the storage_db guard reports only the committing test (control plus removal receipts); the == 18 oracle uses DECLARED_RLS_ALTER_COUNT; ADR-083 corrects ADR-081's cost and cascade claims and lists the omitted effect_key change; role names are unique. Author receipts: 3103 Python with PostgreSQL 18.6 (0 skipped), test-pg-teardown, lint, landed/live PASS. · harness: claude-code/claude-opus-5-5/coordinator

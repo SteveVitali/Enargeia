@@ -35,3 +35,7 @@ pipes in DEFERRALS parsing. No skill file is edited. The installed copy under
   relaxing a check.
 - Revisit when agent-skills merges this fix to its main line (pin the merged commit) or changes the
   grammar again.
+
+## Revisit trigger
+
+Move the pin when agent-skills merges this build-memory fix to its main line (pin the merged commit) or changes the ticket-id grammar again. Also move it if a later lettered id fails to parse, or if a135161's other parser changes surface a violation that turns out to be a validator defect rather than a record defect.
