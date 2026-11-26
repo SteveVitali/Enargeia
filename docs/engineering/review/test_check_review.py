@@ -8,6 +8,7 @@ exercise the committed module by accident.
 
 from __future__ import annotations
 
+import importlib.machinery
 import importlib.util
 import json
 import shutil
@@ -37,15 +38,22 @@ DATA = ("inventory.json", "module-map.json")
 def copy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[tuple[ModuleType, Path]]:
     for name in ("check_review.py", *DATA):
         shutil.copyfile(HERE / name, tmp_path / name)
-    spec = importlib.util.spec_from_file_location("check_review_copy", tmp_path / "check_review.py")
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
+    spec, module = load_copy("check_review_copy", tmp_path / "check_review.py")
     monkeypatch.setitem(sys.modules, spec.name, module)  # dataclasses resolve their module here
+    assert spec.loader is not None
     spec.loader.exec_module(module)
+    assert module.__file__ is not None
     assert Path(module.__file__).resolve().parent == tmp_path.resolve()
     assert tmp_path.resolve() == module.HERE
     monkeypatch.chdir(REPO)
     yield module, tmp_path
+
+
+def load_copy(name: str, path: Path) -> tuple[importlib.machinery.ModuleSpec, ModuleType]:
+    """A module object for the private copy at ``path`` (executed by the caller)."""
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec is not None and spec.loader is not None
+    return spec, importlib.util.module_from_spec(spec)
 
 
 def edit(data: Path, name: str, change: Callable[[Any], None]) -> None:
@@ -93,8 +101,15 @@ def test_the_intact_copy_passes(copy: tuple[ModuleType, Path]) -> None:
         ),
         pytest.param(
             "docs/build/planning/v09/admin01a-split/registry_inputs.py",
-            "referenced_by differs for docs/build/planning/v09:",
-            id="outside-root-live-tool",
+            "outside-root dependency has no explicit entry: "
+            "docs/build/planning/v09/admin01a-split/registry_inputs.py",
+            id="outside-root-live-tool-imported-after-sys-path-insert",
+        ),
+        pytest.param(
+            "docs/build/planning/v09/effective-index.json",
+            "outside-root dependency has no explicit entry: "
+            "docs/build/planning/v09/effective-index.json",
+            id="outside-root-file-under-a-folded-constant",
         ),
         pytest.param(
             "docs/build/README.md",
@@ -142,7 +157,7 @@ def test_an_unmapped_module_and_its_consumers_are_named(copy: tuple[ModuleType, 
     module, data = copy
     old = "engine.foundation.fund02.cjson"
     edit(data, "module-map.json", lambda d: d["rows"].remove(row(d, "module", old)))
-    problems = module.check_map(data)
+    problems = module.check_map(data, simulate=False)
     assert f"current module has no map row: {old}" in problems
     assert any(
         p.startswith("orphan consumer: ") and p.endswith(f"-> {old}.parse") for p in problems
@@ -159,7 +174,7 @@ def test_two_sources_for_one_target_need_a_merge_note(copy: tuple[ModuleType, Pa
     edit(data, "module-map.json", collide)
     assert (
         "target engine.codec.refs has several sources without one shared merge note"
-        in module.check_map(data)
+        in module.check_map(data, simulate=False)
     )
 
 
@@ -167,14 +182,15 @@ def test_a_forbidden_dependency_is_named(copy: tuple[ModuleType, Path]) -> None:
     module, data = copy
     edit(data, "module-map.json", lambda d: d["allowed"]["database"].remove("security"))
     assert any(
-        p.startswith("forbidden dependency database -> security") for p in module.check_map(data)
+        p.startswith("forbidden dependency database -> security")
+        for p in module.check_map(data, simulate=False)
     )
 
 
 def test_an_unremoved_edge_to_test_support_is_named(copy: tuple[ModuleType, Path]) -> None:
     module, data = copy
     edit(data, "module-map.json", lambda d: d["removed_edges"].pop(0))
-    problems = module.check_map(data)
+    problems = module.check_map(data, simulate=False)
     assert any(p.startswith("forbidden dependency database -> test_support") for p in problems)
     assert "layer cycle: database -> test_support -> database" in problems
 
@@ -182,12 +198,183 @@ def test_an_unremoved_edge_to_test_support_is_named(copy: tuple[ModuleType, Path
 def test_rules_that_allow_a_cycle_are_named(copy: tuple[ModuleType, Path]) -> None:
     module, data = copy
     edit(data, "module-map.json", lambda d: d["allowed"]["codec"].append("schemas"))
-    assert "rules allow a two-way dependency: codec <-> schemas" in module.check_map(data)
+    assert "rules allow a two-way dependency: codec <-> schemas" in module.check_map(
+        data, simulate=False
+    )
 
 
 def test_landed_refuses_the_reviewed_tree(copy: tuple[ModuleType, Path]) -> None:
     module, data = copy
     rev = json.loads((data / "inventory.json").read_text(encoding="utf-8"))["reviewed_commit"]
-    problems = module.check_landed(data, "CODEORG03", rev)
+    problems = module.check_landed(data, "CODEORG03A", rev)
     assert "old module still present: engine/foundation/fund02/cjson.py" in problems
     assert "target module missing: engine/codec/canonical_json.py" in problems
+
+
+def test_a_folded_consumer_is_required(copy: tuple[ModuleType, Path]) -> None:
+    """catalog.py reads PLAN / "effective-index.json": dropping it from referenced_by is named."""
+    module, data = copy
+    target = "docs/build/planning/v09/effective-index.json"
+    edit(
+        data,
+        "inventory.json",
+        lambda d: entry(d, target)["referenced_by"].remove("engine/admin/admin01a1/catalog.py"),
+    )
+    assert any(
+        p.startswith(f"referenced_by differs for {target}: missing ['engine/admin/admin01a1/")
+        for p in module.check_inventory(data)
+    )
+
+
+def test_a_computed_reference_needs_its_exact_files(copy: tuple[ModuleType, Path]) -> None:
+    """DESIGN / (name + ".json") in catalog.py resolves only through the explicit table."""
+    module, data = copy
+
+    def drop(document: Any) -> None:
+        document["computed_references"] = [
+            r
+            for r in document["computed_references"]
+            if r["source"] != "engine/admin/admin01a1/catalog.py"
+        ]
+
+    edit(data, "inventory.json", drop)
+    problems = module.check_inventory(data)
+    assert (
+        "computed reference has no exact files: engine/admin/admin01a1/catalog.py builds names "
+        "under docs/design/engine-phase2; add a computed_references row"
+    ) in problems
+
+
+def test_a_directory_entry_is_not_an_exact_dependency(copy: tuple[ModuleType, Path]) -> None:
+    module, data = copy
+
+    def widen(document: Any) -> None:
+        document["computed_references"].append(
+            {
+                "source": "engine/admin/admin01a1/account_contract.py",
+                "base": "docs/design/platform_v0_5",
+                "whole_directory": "seeded",
+                "how": "seeded violation",
+            }
+        )
+        document["entries"].append(
+            {
+                "path": "docs/design/platform_v0_5",
+                "class": "design-contract",
+                "reason": "seeded",
+                "referenced_by": [
+                    "engine/admin/admin01a1/account_contract.py",
+                    "tests/engine/admin/admin01a1/test_mount.py",
+                ],
+            }
+        )
+
+    edit(data, "inventory.json", widen)
+    problems = module.check_inventory(data)
+    assert "outside-root entry is a directory, not an exact file: docs/design/platform_v0_5" in (
+        problems
+    )
+
+
+def test_a_ticket_without_change_rows_is_vacuous(copy: tuple[ModuleType, Path]) -> None:
+    module, data = copy
+    plan = json.loads((data / "module-map.json").read_text(encoding="utf-8"))
+    plan["rows"] = [r for r in plan["rows"] if r["ticket"] != "CODEORG14"]
+    assert module.landed_problems(plan, "CODEORG14", module.memory_tree({})) == [
+        "CODEORG14 has no change row: the check would pass vacuously"
+    ]
+
+
+def test_a_row_already_true_before_its_ticket_is_named(copy: tuple[ModuleType, Path]) -> None:
+    """The simulation refuses a change row that the unchanged tree already satisfies."""
+    module, data = copy
+    plan = json.loads((data / "module-map.json").read_text(encoding="utf-8"))
+    plan["tickets"] = {"CODEORG02": plan["tickets"]["CODEORG02"]}
+    plan["rows"] = [r for r in plan["rows"] if r["ticket"] == "CODEORG02"]
+    plan["rows"].append(
+        {
+            "kind": "file",
+            "old": "",
+            "new": "engine/__init__.py",
+            "ticket": "CODEORG02",
+            "action": "create",
+        }
+    )
+    rev = json.loads((data / "inventory.json").read_text(encoding="utf-8"))["reviewed_commit"]
+    problems = module.simulate_plan(plan, rev)
+    assert (
+        "plan: CODEORG02 row is satisfied before the ticket lands (vacuous): file "
+        "engine/__init__.py"
+    ) in problems
+
+
+def test_an_import_exception_needs_exact_names(copy: tuple[ModuleType, Path]) -> None:
+    module, data = copy
+    edit(data, "module-map.json", lambda d: d["import_exceptions"][0].update(names=[]))
+    assert any(
+        p.startswith("import exception needs importer, exact names and an ADR")
+        for p in module.check_map(data, simulate=False)
+    )
+
+
+# --- Positive and negative landing controls ---------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def landings(
+    tmp_path_factory: pytest.TempPathFactory,
+) -> Iterator[tuple[ModuleType, Any, dict[str, Any]]]:
+    """An isolated checker copy, the map, and the simulated tree before each ticket lands."""
+    directory = tmp_path_factory.mktemp("landing")
+    for name in ("check_review.py", *DATA):
+        shutil.copyfile(HERE / name, directory / name)
+    spec, module = load_copy("check_review_landing", directory / "check_review.py")
+    assert spec.loader is not None
+    sys.modules[spec.name] = module
+    try:
+        spec.loader.exec_module(module)
+        assert directory.resolve() == module.HERE
+        plan = json.loads((directory / "module-map.json").read_text(encoding="utf-8"))
+        rev = json.loads((directory / "inventory.json").read_text(encoding="utf-8"))
+        files = module.base_files(module.git_tree(rev["reviewed_commit"]))
+        before: dict[str, Any] = {}
+        for ticket in plan["tickets"]:
+            before[ticket] = files
+            files, problems = module.apply_ticket(plan, ticket, files)
+            assert problems == []
+        yield module, plan, before
+    finally:
+        del sys.modules[spec.name]
+
+
+TICKETS = list(json.loads((HERE / "module-map.json").read_text(encoding="utf-8"))["tickets"])
+
+
+@pytest.mark.parametrize("ticket", TICKETS)
+def test_an_ideal_landing_passes(
+    landings: tuple[ModuleType, Any, dict[str, Any]], ticket: str
+) -> None:
+    """Moving exactly this ticket's rows (and renaming their consumers) satisfies `landed`."""
+    module, plan, before = landings
+    after, problems = module.apply_ticket(plan, ticket, before[ticket])
+    assert problems == []
+    assert module.landed_problems(plan, ticket, module.memory_tree(after)) == []
+    assert module.landed_problems(plan, ticket, module.memory_tree(before[ticket])) != []
+
+
+@pytest.mark.parametrize("position", [0, -1], ids=["first-change-row", "last-change-row"])
+@pytest.mark.parametrize("ticket", TICKETS)
+def test_one_unlanded_row_fails(
+    landings: tuple[ModuleType, Any, dict[str, Any]], ticket: str, position: int
+) -> None:
+    """Leaving one change row unlanded makes `landed` (or, for a merge row, `map`) name its path."""
+    module, plan, before = landings
+    rows = [r for r in plan["rows"] if r["ticket"] == ticket and module.is_change(r)]
+    skipped = rows[position]
+    after, applied = module.apply_ticket(plan, ticket, before[ticket], skip=skipped)
+    # a merge declaration left out shows as the collision it declared (reported by `map`)
+    problems = applied + module.landed_problems(plan, ticket, module.memory_tree(after))
+    named = {skipped.get("old_path"), skipped.get("new_path"), skipped["old"], skipped["new"]}
+    named = {n for n in named if n} | {n.rstrip("/") for n in named if n}
+    assert problems, skipped
+    assert any(any(n in p for n in named) for p in problems), (skipped, problems)

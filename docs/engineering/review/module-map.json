@@ -1,25 +1,31 @@
 {
- "about": "Exact current-to-target map for CODEORG01 (reviewed commit df428f29). Proposed, not implemented: each row lands with its ticket. See docs/engineering/architecture.md.",
+ "about": "Exact current-to-target map for CODEORG01 (reviewed commit df428f29), repaired 2026-11-26 (ADR-070). Proposed, not implemented: each row lands with its ticket; `check_review.py map` simulates every ticket's ideal landing in chain order. See docs/engineering/architecture.md.",
  "reviewed_commit": "df428f29583c075f5b3bff5eb41922e0d49becb0",
  "kinds": [
   "module",
   "resource",
   "test-dir",
-  "symbol"
+  "symbol",
+  "file"
  ],
  "tickets": {
   "CODEORG02": "Test support, guardrails and tooling foundation",
-  "CODEORG03": "engine.codec",
+  "CODEORG03A": "engine.codec package with the single JSON pointer and pinned loader",
+  "CODEORG03B": "Codec tests by behaviour",
   "CODEORG04": "engine.database (moves, names, public seams)",
-  "CODEORG05": "engine.database internals and PostgreSQL test support",
+  "CODEORG05A": "engine.database shared migration modules",
+  "CODEORG05B": "PostgreSQL test support",
   "CODEORG06": "engine.security and engine.control",
   "CODEORG07": "engine.security.identity by flow",
   "CODEORG08": "engine.use_policy",
   "CODEORG09": "engine.schemas",
   "CODEORG10": "engine.synthetic",
-  "CODEORG11": "Schema and synthetic test readability",
-  "CODEORG12": "engine.workbench",
-  "CODEORG13": "Frontend client modules and unit tests",
+  "CODEORG11A": "Schema test readability",
+  "CODEORG11B": "Synthetic test readability",
+  "CODEORG12A": "engine.workbench package, views and templates",
+  "CODEORG12B": "Workbench tests by behaviour",
+  "CODEORG13A": "Frontend client modules and test layout",
+  "CODEORG13B": "Frontend client unit tests by behaviour",
   "CODEORG14": "Browser test architecture"
  },
  "layers": {
@@ -73,7 +79,12 @@
    "database",
    "security",
    "control",
-   "codec"
+   "codec",
+   "checkout",
+   "use_policy",
+   "schemas",
+   "synthetic",
+   "workbench"
   ]
  },
  "removed_edges": [
@@ -81,24 +92,24 @@
    "source": "engine/foundation/fund01_1/__init__.py",
    "target": "engine.foundation.fund01_1.apply",
    "ticket": "CODEORG04",
-   "reason": "the test-only base applier moves to tests/support; core_schema does not re-export it"
+   "reason": "the test-only base applier moves to tests/support; core_contract does not re-export it"
   },
   {
    "source": "engine/data/data00f0/__init__.py",
    "target": "engine.data.data00f0.adapter",
-   "ticket": "CODEORG09",
+   "ticket": "CODEORG10",
    "reason": "engine.schemas does not re-export the synthetic case harness"
   },
   {
    "source": "engine/data/data00f0/__init__.py",
    "target": "engine.data.data00f0.assignments",
-   "ticket": "CODEORG09",
+   "ticket": "CODEORG10",
    "reason": "engine.schemas does not re-export the synthetic case harness"
   },
   {
    "source": "engine/data/data00f0/__init__.py",
    "target": "engine.data.data00f0.member_order",
-   "ticket": "CODEORG09",
+   "ticket": "CODEORG10",
    "reason": "engine.schemas does not re-export the synthetic case harness"
   }
  ],
@@ -114,21 +125,21 @@
    "use": "python -m engine.admin.admin01a1 (make workbench)",
    "new": "python -m engine.workbench",
    "support": "checkout-only: serves frontend/dist and reads docs/ contracts",
-   "ticket": "CODEORG12"
+   "ticket": "CODEORG12A"
   },
   {
    "old": "engine.admin.admin01a1.settings",
    "use": "DJANGO_SETTINGS_MODULE (__main__, test conftest, browser server)",
    "new": "engine.workbench.settings",
    "support": "checkout-only",
-   "ticket": "CODEORG12"
+   "ticket": "CODEORG12A"
   },
   {
    "old": "engine.admin.admin01a1.urls",
    "use": "ROOT_URLCONF",
    "new": "engine.workbench.urls",
    "support": "checkout-only",
-   "ticket": "CODEORG12"
+   "ticket": "CODEORG12A"
   },
   {
    "old": "engine.foundation.fund03.browser",
@@ -142,19 +153,19 @@
    "use": "tools/generate_workbench_wire.py import; generated header names the tool path",
    "new": "engine.workbench.capability_catalog (tool path unchanged so wire.generated.ts stays byte-equal)",
    "support": "checkout-only",
-   "ticket": "CODEORG12"
+   "ticket": "CODEORG12A"
   },
   {
    "old": "engine.foundation.fund01_2.installer",
    "use": "install/dry_run/verify/require_complete_installation (migration and test entry points)",
-   "new": "engine.database.core_schema",
+   "new": "engine.database.core_contract",
    "support": "wheel-owned: SQL read through importlib.resources",
    "ticket": "CODEORG04"
   },
   {
    "old": "engine.foundation.fund02_1.installer",
    "use": "storage install/verify",
-   "new": "engine.database.storage_schema",
+   "new": "engine.database.storage",
    "support": "wheel-owned: SQL read through importlib.resources",
    "ticket": "CODEORG04"
   },
@@ -177,7 +188,7 @@
    "use": "D201 codec/digest vector oracle (tests, second-runtime conformance D-FUND02-2)",
    "new": "engine.codec.conformance",
    "support": "checkout-only: vectors read from docs/design by the caller",
-   "ticket": "CODEORG03"
+   "ticket": "CODEORG03A"
   },
   {
    "old": "engine.foundation.fund04.schemas",
@@ -225,9 +236,9 @@
    "new": "",
    "old_path": "engine/foundation/__init__.py",
    "new_path": "",
-   "ticket": "CODEORG06",
+   "ticket": "CODEORG08",
    "action": "delete",
-   "note": "layer label without a responsibility; removed when its last subpackage moves"
+   "note": "layer label without a responsibility; removed with its last subpackage (fund04, CODEORG08)"
   },
   {
    "kind": "module",
@@ -235,7 +246,7 @@
    "new": "engine.codec",
    "old_path": "engine/foundation/fund02/__init__.py",
    "new_path": "engine/codec/__init__.py",
-   "ticket": "CODEORG03",
+   "ticket": "CODEORG03A",
    "action": "move"
   },
   {
@@ -244,7 +255,7 @@
    "new": "engine.codec.canonical_json",
    "old_path": "engine/foundation/fund02/cjson.py",
    "new_path": "engine/codec/canonical_json.py",
-   "ticket": "CODEORG03",
+   "ticket": "CODEORG03A",
    "action": "move",
    "note": "engine-cjson/1 codec; CODEC_ID value unchanged"
   },
@@ -254,7 +265,7 @@
    "new": "engine.codec.digests",
    "old_path": "engine/foundation/fund02/profiles.py",
    "new_path": "engine/codec/digests.py",
-   "ticket": "CODEORG03",
+   "ticket": "CODEORG03A",
    "action": "move",
    "note": "digest profiles and owner subjects"
   },
@@ -264,7 +275,7 @@
    "new": "engine.codec.refs",
    "old_path": "engine/foundation/fund02/refs.py",
    "new_path": "engine/codec/refs.py",
-   "ticket": "CODEORG03",
+   "ticket": "CODEORG03A",
    "action": "move"
   },
   {
@@ -273,7 +284,7 @@
    "new": "engine.codec.literals",
    "old_path": "engine/foundation/fund02/values.py",
    "new_path": "engine/codec/literals.py",
-   "ticket": "CODEORG03",
+   "ticket": "CODEORG03A",
    "action": "move",
    "note": "matches LiteralError"
   },
@@ -283,7 +294,7 @@
    "new": "engine.codec.producer_codecs",
    "old_path": "engine/foundation/fund02/producers.py",
    "new_path": "engine/codec/producer_codecs.py",
-   "ticket": "CODEORG03",
+   "ticket": "CODEORG03A",
    "action": "move"
   },
   {
@@ -292,7 +303,7 @@
    "new": "engine.codec.conformance",
    "old_path": "engine/foundation/fund02/conformance.py",
    "new_path": "engine/codec/conformance.py",
-   "ticket": "CODEORG03",
+   "ticket": "CODEORG03A",
    "action": "split",
    "note": "load_source moves to engine/codec/pinned.py (load_pinned_json, typed PinnedSourceError)"
   },
@@ -302,36 +313,36 @@
    "new": "engine.codec.json_pointer",
    "old_path": "engine/data/data00j0/pointer.py",
    "new_path": "engine/codec/json_pointer.py",
-   "ticket": "CODEORG03",
+   "ticket": "CODEORG03A",
    "action": "merge",
    "merge": "one RFC 6901 pointer and typed comparison; replaces the copies in data00f1/sources.py and sem00f/source.py"
   },
   {
    "kind": "module",
    "old": "engine.foundation.fund01_1",
-   "new": "engine.database.core_schema",
+   "new": "engine.database.core_contract",
    "old_path": "engine/foundation/fund01_1/__init__.py",
-   "new_path": "engine/database/core_schema/__init__.py",
+   "new_path": "engine/database/core_contract/__init__.py",
    "ticket": "CODEORG04",
    "action": "merge",
-   "merge": "core_schema package = base fragment + integrated installer"
+   "merge": "core_contract package = base fragment + integrated installer"
   },
   {
    "kind": "module",
    "old": "engine.foundation.fund01_2",
-   "new": "engine.database.core_schema",
+   "new": "engine.database.core_contract",
    "old_path": "engine/foundation/fund01_2/__init__.py",
-   "new_path": "engine/database/core_schema/__init__.py",
+   "new_path": "engine/database/core_contract/__init__.py",
    "ticket": "CODEORG04",
    "action": "merge",
-   "merge": "core_schema package = base fragment + integrated installer"
+   "merge": "core_contract package = base fragment + integrated installer"
   },
   {
    "kind": "module",
    "old": "engine.foundation.fund01_1.artifact",
-   "new": "engine.database.core_schema.base",
+   "new": "engine.database.core_contract.base",
    "old_path": "engine/foundation/fund01_1/artifact.py",
-   "new_path": "engine/database/core_schema/base.py",
+   "new_path": "engine/database/core_contract/base.py",
    "ticket": "CODEORG04",
    "action": "move",
    "note": "artifact_path re-pinned per ADR-069"
@@ -369,19 +380,19 @@
   {
    "kind": "module",
    "old": "engine.foundation.fund01_2.definition",
-   "new": "engine.database.core_schema.definition",
+   "new": "engine.database.core_contract.definition",
    "old_path": "engine/foundation/fund01_2/definition.py",
-   "new_path": "engine/database/core_schema/definition.py",
+   "new_path": "engine/database/core_contract/definition.py",
    "ticket": "CODEORG04",
    "action": "move",
-   "note": "generic snapshot part moves to engine/database/definition.py in CODEORG05"
+   "note": "generic snapshot part moves to engine/database/definition.py in CODEORG05A"
   },
   {
    "kind": "module",
    "old": "engine.foundation.fund01_2.installer",
-   "new": "engine.database.core_schema.installer",
+   "new": "engine.database.core_contract.installer",
    "old_path": "engine/foundation/fund01_2/installer.py",
-   "new_path": "engine/database/core_schema/installer.py",
+   "new_path": "engine/database/core_contract/installer.py",
    "ticket": "CODEORG04",
    "action": "move",
    "note": "MIGRATION_LOCK_KEY moves to engine/database/migration.py; preimage bytes unchanged"
@@ -389,45 +400,45 @@
   {
    "kind": "module",
    "old": "engine.foundation.fund01_2.manifest",
-   "new": "engine.database.core_schema.manifest",
+   "new": "engine.database.core_contract.manifest",
    "old_path": "engine/foundation/fund01_2/manifest.py",
-   "new_path": "engine/database/core_schema/manifest.py",
+   "new_path": "engine/database/core_contract/manifest.py",
    "ticket": "CODEORG04",
    "action": "move"
   },
   {
    "kind": "module",
    "old": "engine.foundation.fund02_1",
-   "new": "engine.database.storage_schema",
+   "new": "engine.database.storage",
    "old_path": "engine/foundation/fund02_1/__init__.py",
-   "new_path": "engine/database/storage_schema/__init__.py",
+   "new_path": "engine/database/storage/__init__.py",
    "ticket": "CODEORG04",
    "action": "move"
   },
   {
    "kind": "module",
    "old": "engine.foundation.fund02_1.artifacts",
-   "new": "engine.database.storage_schema.artifacts",
+   "new": "engine.database.storage.artifacts",
    "old_path": "engine/foundation/fund02_1/artifacts.py",
-   "new_path": "engine/database/storage_schema/artifacts.py",
+   "new_path": "engine/database/storage/artifacts.py",
    "ticket": "CODEORG04",
    "action": "move"
   },
   {
    "kind": "module",
    "old": "engine.foundation.fund02_1.definition",
-   "new": "engine.database.storage_schema.definition",
+   "new": "engine.database.storage.definition",
    "old_path": "engine/foundation/fund02_1/definition.py",
-   "new_path": "engine/database/storage_schema/definition.py",
+   "new_path": "engine/database/storage/definition.py",
    "ticket": "CODEORG04",
    "action": "move"
   },
   {
    "kind": "module",
    "old": "engine.foundation.fund02_1.installer",
-   "new": "engine.database.storage_schema.installer",
+   "new": "engine.database.storage.installer",
    "old_path": "engine/foundation/fund02_1/installer.py",
-   "new_path": "engine/database/storage_schema/installer.py",
+   "new_path": "engine/database/storage/installer.py",
    "ticket": "CODEORG04",
    "action": "move"
   },
@@ -523,10 +534,10 @@
    "old": "engine.foundation.fund03.identity",
    "new": "engine.security.identity",
    "old_path": "engine/foundation/fund03/identity.py",
-   "new_path": "engine/security/identity/__init__.py",
+   "new_path": "engine/security/identity.py",
    "ticket": "CODEORG06",
-   "action": "split",
-   "note": "moved by CODEORG06 as engine/security/identity.py, split by flow into this package by CODEORG07"
+   "action": "move",
+   "note": "moved whole by CODEORG06; CODEORG07 replaces it with the identity/ package (file rows)"
   },
   {
    "kind": "module",
@@ -656,9 +667,10 @@
    "new": "engine.schemas",
    "old_path": "engine/data/data00f0/__init__.py",
    "new_path": "engine/schemas/__init__.py",
-   "ticket": "CODEORG09",
+   "ticket": "CODEORG10",
    "action": "merge",
-   "merge": "one schemas package"
+   "merge": "one schemas package",
+   "note": "CODEORG09 removes its validator re-exports (consumers import engine.schemas); the package keeps only the case harness until CODEORG10 deletes it"
   },
   {
    "kind": "module",
@@ -874,7 +886,7 @@
    "new": "",
    "old_path": "engine/admin/__init__.py",
    "new_path": "",
-   "ticket": "CODEORG12",
+   "ticket": "CODEORG12A",
    "action": "delete",
    "note": "'admin' collides with Django admin"
   },
@@ -884,7 +896,7 @@
    "new": "engine.workbench",
    "old_path": "engine/admin/admin01a1/__init__.py",
    "new_path": "engine/workbench/__init__.py",
-   "ticket": "CODEORG12",
+   "ticket": "CODEORG12A",
    "action": "move"
   },
   {
@@ -893,7 +905,7 @@
    "new": "engine.workbench.__main__",
    "old_path": "engine/admin/admin01a1/__main__.py",
    "new_path": "engine/workbench/__main__.py",
-   "ticket": "CODEORG12",
+   "ticket": "CODEORG12A",
    "action": "move"
   },
   {
@@ -902,7 +914,7 @@
    "new": "engine.workbench.account_operations",
    "old_path": "engine/admin/admin01a1/account_contract.py",
    "new_path": "engine/workbench/account_operations.py",
-   "ticket": "CODEORG12",
+   "ticket": "CODEORG12A",
    "action": "move"
   },
   {
@@ -911,7 +923,7 @@
    "new": "engine.workbench.account_forms",
    "old_path": "engine/admin/admin01a1/accounts.py",
    "new_path": "engine/workbench/account_forms.py",
-   "ticket": "CODEORG12",
+   "ticket": "CODEORG12A",
    "action": "move"
   },
   {
@@ -920,7 +932,7 @@
    "new": "engine.workbench.capability_catalog",
    "old_path": "engine/admin/admin01a1/catalog.py",
    "new_path": "engine/workbench/capability_catalog.py",
-   "ticket": "CODEORG12",
+   "ticket": "CODEORG12A",
    "action": "move"
   },
   {
@@ -929,7 +941,7 @@
    "new": "engine.workbench.registration",
    "old_path": "engine/admin/admin01a1/reader.py",
    "new_path": "engine/workbench/registration.py",
-   "ticket": "CODEORG12",
+   "ticket": "CODEORG12A",
    "action": "move"
   },
   {
@@ -938,7 +950,7 @@
    "new": "engine.workbench.routes",
    "old_path": "engine/admin/admin01a1/routes.py",
    "new_path": "engine/workbench/routes.py",
-   "ticket": "CODEORG12",
+   "ticket": "CODEORG12A",
    "action": "move"
   },
   {
@@ -947,7 +959,7 @@
    "new": "engine.workbench.runtime",
    "old_path": "engine/admin/admin01a1/runtime.py",
    "new_path": "engine/workbench/runtime.py",
-   "ticket": "CODEORG12",
+   "ticket": "CODEORG12A",
    "action": "move"
   },
   {
@@ -956,7 +968,7 @@
    "new": "engine.workbench.settings",
    "old_path": "engine/admin/admin01a1/settings.py",
    "new_path": "engine/workbench/settings.py",
-   "ticket": "CODEORG12",
+   "ticket": "CODEORG12A",
    "action": "move"
   },
   {
@@ -965,7 +977,7 @@
    "new": "engine.workbench.terms",
    "old_path": "engine/admin/admin01a1/terms.py",
    "new_path": "engine/workbench/terms.py",
-   "ticket": "CODEORG12",
+   "ticket": "CODEORG12A",
    "action": "move"
   },
   {
@@ -974,35 +986,35 @@
    "new": "engine.workbench.urls",
    "old_path": "engine/admin/admin01a1/urls.py",
    "new_path": "engine/workbench/urls.py",
-   "ticket": "CODEORG12",
+   "ticket": "CODEORG12A",
    "action": "split",
    "note": "views move to engine/workbench/views/ (accounts, shell, assets); copy to engine/workbench/messages.py"
   },
   {
    "kind": "resource",
    "old": "engine/foundation/fund01_1/sql/j1_base_lines_0001_1213.sql",
-   "new": "engine/database/core_schema/sql/core_base.sql",
+   "new": "engine/database/core_contract/sql/core_base.sql",
    "ticket": "CODEORG04",
    "note": "bytes and sha256 88bc676d... unchanged; artifact_path re-pinned (ADR-069)"
   },
   {
    "kind": "resource",
    "old": "engine/foundation/fund01_2/sql/j1_tail_lines_1214_1853.sql",
-   "new": "engine/database/core_schema/sql/core_tail.sql",
+   "new": "engine/database/core_contract/sql/core_tail.sql",
    "ticket": "CODEORG04",
    "note": "bytes and sha256 6d8c5bc5... unchanged; artifact_path re-pinned (ADR-069)"
   },
   {
    "kind": "resource",
    "old": "engine/foundation/fund02_1/sql/platform_overlay.sql",
-   "new": "engine/database/storage_schema/sql/platform_overlay.sql",
+   "new": "engine/database/storage/sql/platform_overlay.sql",
    "ticket": "CODEORG04",
    "note": "bytes and sha256 cdffa6b4... unchanged; artifact_path re-pinned (ADR-069)"
   },
   {
    "kind": "resource",
    "old": "engine/foundation/fund02_1/sql/d201_schema.sql",
-   "new": "engine/database/storage_schema/sql/engine_storage.sql",
+   "new": "engine/database/storage/sql/engine_storage.sql",
    "ticket": "CODEORG04",
    "note": "bytes and sha256 ea84e76e... unchanged; artifact_path re-pinned (ADR-069)"
   },
@@ -1017,55 +1029,55 @@
    "kind": "resource",
    "old": "engine/admin/admin01a1/templates/account.html",
    "new": "engine/workbench/templates/account.html",
-   "ticket": "CODEORG12",
+   "ticket": "CODEORG12A",
    "note": "split into one template per page sharing partials; rendered HTML unchanged"
   },
   {
    "kind": "resource",
    "old": "engine/admin/admin01a1/templates/password_entry_help.html",
    "new": "engine/workbench/templates/password_entry_help.html",
-   "ticket": "CODEORG12",
+   "ticket": "CODEORG12A",
    "note": "moved with the package"
   },
   {
    "kind": "resource",
    "old": "engine/admin/admin01a1/templates/password_input.html",
    "new": "engine/workbench/templates/password_input.html",
-   "ticket": "CODEORG12",
+   "ticket": "CODEORG12A",
    "note": "moved with the package"
   },
   {
    "kind": "resource",
    "old": "engine/admin/admin01a1/templates/workbench.html",
    "new": "engine/workbench/templates/workbench.html",
-   "ticket": "CODEORG12",
+   "ticket": "CODEORG12A",
    "note": "moved with the package"
   },
   {
    "kind": "test-dir",
    "old": "tests/engine/foundation/fund02/",
    "new": "tests/engine/codec/",
-   "ticket": "CODEORG03",
-   "note": "round-named files regrouped by behaviour; the sole-owner lint moves to tests/architecture/ in CODEORG02"
+   "ticket": "CODEORG03A",
+   "note": "moved in CODEORG03A; CODEORG03B regroups the round-named files by behaviour (delete rows)"
   },
   {
    "kind": "test-dir",
    "old": "tests/engine/foundation/fund01_1/",
-   "new": "tests/engine/database/core_schema/",
+   "new": "tests/engine/database/core_contract/",
    "ticket": "CODEORG04",
-   "note": "merged with fund01_2 tests; sqlsplit/inventory tests to tests/engine/database/"
+   "note": "merged with fund01_2 tests (conftest merge row); test_sqlsplit.py to tests/engine/database/test_sql_script.py"
   },
   {
    "kind": "test-dir",
    "old": "tests/engine/foundation/fund01_2/",
-   "new": "tests/engine/database/core_schema/",
+   "new": "tests/engine/database/core_contract/",
    "ticket": "CODEORG04",
    "note": "merged with fund01_1 tests"
   },
   {
    "kind": "test-dir",
    "old": "tests/engine/foundation/fund02_1/",
-   "new": "tests/engine/database/storage_schema/",
+   "new": "tests/engine/database/storage/",
    "ticket": "CODEORG04",
    "note": ""
   },
@@ -1081,7 +1093,7 @@
    "old": "tests/engine/foundation/fund03/",
    "new": "tests/engine/security/",
    "ticket": "CODEORG06",
-   "note": "test_isolation_pg.py moves to tests/engine/database/ in CODEORG04; identity tests regrouped in CODEORG07"
+   "note": "test_isolation_pg.py leaves in CODEORG04 (file row); identity tests regrouped in CODEORG07 (file rows)"
   },
   {
    "kind": "test-dir",
@@ -1100,9 +1112,9 @@
   {
    "kind": "test-dir",
    "old": "tests/engine/data/data00f0/",
-   "new": "tests/engine/schemas/",
+   "new": "tests/engine/synthetic/contract_cases/",
    "ticket": "CODEORG10",
-   "note": "validator tests move in CODEORG09; adapter tests to tests/engine/synthetic/contract_cases/ in CODEORG10"
+   "note": "validator/registry/companion tests leave in CODEORG09 (file rows); the rest is the case harness's and moves here; CODEORG11A/B regroup the round-named files"
   },
   {
    "kind": "test-dir",
@@ -1122,8 +1134,8 @@
    "kind": "test-dir",
    "old": "tests/engine/admin/admin01a1/",
    "new": "tests/engine/workbench/",
-   "ticket": "CODEORG12",
-   "note": "identity-only tests to tests/engine/security/ (CODEORG06); browser_fixture.py to tests/support/workbench_server.py"
+   "ticket": "CODEORG12A",
+   "note": "browser_fixture.py to tests/support/workbench_server.py (file row); identity-only tests leave in CODEORG06; CODEORG12B regroups the rest by behaviour"
   },
   {
    "kind": "symbol",
@@ -1143,7 +1155,7 @@
    "kind": "symbol",
    "old": "engine.foundation.fund02.conformance.load_source",
    "new": "engine.codec.pinned.load_pinned_json",
-   "ticket": "CODEORG03",
+   "ticket": "CODEORG03A",
    "note": "typed PinnedSourceError instead of bare ValueError"
   },
   {
@@ -1164,7 +1176,7 @@
    "kind": "symbol",
    "old": "engine.foundation.fund01_2.definition.safe_search_path",
    "new": "engine.database.definition.safe_search_path",
-   "ticket": "CODEORG05",
+   "ticket": "CODEORG05A",
    "note": "generic snapshot helpers"
   },
   {
@@ -1184,49 +1196,49 @@
   {
    "kind": "symbol",
    "old": "engine.foundation.fund02_1.definition.J1_DELTA",
-   "new": "engine.database.storage_schema.CORE_SCHEMA_CHANGES",
+   "new": "engine.database.storage.CORE_CONTRACT_CHANGES",
    "ticket": "CODEORG04",
    "note": ""
   },
   {
    "kind": "symbol",
    "old": "engine.foundation.fund02_1.definition.j1_delta_problems",
-   "new": "engine.database.storage_schema.core_schema_change_problems",
+   "new": "engine.database.storage.core_contract_change_problems",
    "ticket": "CODEORG04",
    "note": ""
   },
   {
    "kind": "symbol",
    "old": "engine.foundation.fund02_1.artifacts.D201_SCHEMA",
-   "new": "engine.database.storage_schema.ENGINE_STORAGE",
+   "new": "engine.database.storage.ENGINE_STORAGE",
    "ticket": "CODEORG04",
    "note": "SqlArtifactIdentity.name value stays d201_schema"
   },
   {
    "kind": "symbol",
    "old": "engine.foundation.fund02_1.artifacts.SUCCESSORS",
-   "new": "engine.database.storage_schema.STORAGE_ARTIFACTS",
+   "new": "engine.database.storage.STORAGE_ARTIFACTS",
    "ticket": "CODEORG04",
    "note": ""
   },
   {
    "kind": "symbol",
    "old": "engine.foundation.fund02_1.artifacts.load_successor",
-   "new": "engine.database.storage_schema.load_storage_artifacts",
+   "new": "engine.database.storage.load_storage_artifacts",
    "ticket": "CODEORG04",
    "note": ""
   },
   {
    "kind": "symbol",
    "old": "engine.foundation.fund02_1.artifacts.SuccessorArtifact",
-   "new": "engine.database.storage_schema.StorageArtifact",
+   "new": "engine.database.storage.StorageArtifact",
    "ticket": "CODEORG04",
    "note": ""
   },
   {
    "kind": "symbol",
    "old": "engine.foundation.fund02_1.artifacts.SuccessorIntegrityError",
-   "new": "engine.database.storage_schema.StorageArtifactIntegrityError",
+   "new": "engine.database.storage.StorageArtifactIntegrityError",
    "ticket": "CODEORG04",
    "note": ""
   },
@@ -1409,8 +1421,912 @@
    "kind": "symbol",
    "old": "engine.admin.admin01a1.reader.read_registration",
    "new": "engine.workbench.registration.read_registration",
-   "ticket": "CODEORG12",
+   "ticket": "CODEORG12A",
    "note": ""
+  },
+  {
+   "kind": "file",
+   "old": "tests/test_harness_config.py",
+   "new": "tests/harness/test_harness_config.py",
+   "ticket": "CODEORG02",
+   "action": "move"
+  },
+  {
+   "kind": "file",
+   "old": "tests/test_pg_teardown.py",
+   "new": "tests/harness/test_pg_teardown.py",
+   "ticket": "CODEORG02",
+   "action": "move"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/foundation/fund01_2/test_install_offline.py",
+   "new": "tests/engine/foundation/fund01_2/test_install.py",
+   "ticket": "CODEORG02",
+   "action": "move",
+   "note": "the _offline suffix is dropped; the pg-marker hook replaces it"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/foundation/fund02_1/test_preflight_offline.py",
+   "new": "tests/engine/foundation/fund02_1/test_preflight.py",
+   "ticket": "CODEORG02",
+   "action": "move",
+   "note": "the _offline suffix is dropped"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/support/__init__.py",
+   "ticket": "CODEORG02",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/support/paths.py",
+   "ticket": "CODEORG02",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/support/postgres.py",
+   "ticket": "CODEORG02",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/support/django.py",
+   "ticket": "CODEORG02",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/support/codec_guard.py",
+   "ticket": "CODEORG02",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/architecture/test_dependency_rules.py",
+   "ticket": "CODEORG02",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/architecture/test_codec_sole_owner.py",
+   "ticket": "CODEORG02",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/architecture/test_library_entry_points.py",
+   "ticket": "CODEORG02",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/codec/pinned.py",
+   "ticket": "CODEORG03A",
+   "action": "create",
+   "note": "load_pinned_json and PinnedSourceError"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/engine/codec/test_json_pointer.py",
+   "ticket": "CODEORG03A",
+   "action": "create",
+   "note": "one suite covering every behaviour of the former copies"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/codec/test_e1_repairs.py",
+   "new": "",
+   "ticket": "CODEORG03B",
+   "action": "delete",
+   "note": "round-named file dissolved into behaviour-named tests"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/codec/test_recheck.py",
+   "new": "",
+   "ticket": "CODEORG03B",
+   "action": "delete",
+   "note": "round-named file dissolved into behaviour-named tests"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/codec/test_review_corrections.py",
+   "new": "",
+   "ticket": "CODEORG03B",
+   "action": "delete",
+   "note": "round-named file dissolved into behaviour-named tests"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/codec/test_second_audit.py",
+   "new": "",
+   "ticket": "CODEORG03B",
+   "action": "delete",
+   "note": "round-named file dissolved into behaviour-named tests"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/database/__init__.py",
+   "ticket": "CODEORG04",
+   "action": "create",
+   "note": "package docstring states the setup order"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/database/migration.py",
+   "ticket": "CODEORG04",
+   "action": "create",
+   "note": "MIGRATION_LOCK_KEY (literal preimage) and InstallationReport"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/foundation/fund03/test_isolation_pg.py",
+   "new": "tests/engine/database/test_isolation_pg.py",
+   "ticket": "CODEORG04",
+   "action": "move"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/foundation/fund01_1/test_sqlsplit.py",
+   "new": "tests/engine/database/test_sql_script.py",
+   "ticket": "CODEORG04",
+   "action": "move"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/foundation/fund01_2/conftest.py",
+   "new": "tests/engine/database/core_contract/conftest.py",
+   "ticket": "CODEORG04",
+   "action": "merge",
+   "merge": "one conftest for the merged core-contract tests"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/database/definition.py",
+   "ticket": "CODEORG05A",
+   "action": "create",
+   "note": "generic snapshot and digest helpers"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/database/hygiene.py",
+   "ticket": "CODEORG05A",
+   "action": "create",
+   "note": "foreign-object and undeclared-property checks"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/support/database/contract_rows.py",
+   "ticket": "CODEORG05B",
+   "action": "create",
+   "note": "one core-contract row builder (base and integrated variants)"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/control.py",
+   "ticket": "CODEORG06",
+   "action": "create",
+   "note": "CurrentControl and CONTROL_UNAVAILABLE (same objects)"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/security/middleware.py",
+   "ticket": "CODEORG06",
+   "action": "create",
+   "note": "Django settings and BrowserSecurityMiddleware"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/security/limits.py",
+   "ticket": "CODEORG06",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/admin/admin01a1/test_acknowledgement_representation.py",
+   "new": "tests/engine/security/test_acknowledgement_representation.py",
+   "ticket": "CODEORG06",
+   "action": "move",
+   "note": "identity-only test moves to its owner"
+  },
+  {
+   "kind": "file",
+   "old": "engine/security/identity.py",
+   "new": "",
+   "ticket": "CODEORG07",
+   "action": "delete",
+   "note": "replaced by the identity/ package below (same public API)"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/security/identity/__init__.py",
+   "ticket": "CODEORG07",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/security/identity/store.py",
+   "ticket": "CODEORG07",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/security/identity/signup.py",
+   "ticket": "CODEORG07",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/security/identity/sessions.py",
+   "ticket": "CODEORG07",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/security/identity/api_keys.py",
+   "ticket": "CODEORG07",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/security/identity/account_actions.py",
+   "ticket": "CODEORG07",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/security/identity/recovery.py",
+   "ticket": "CODEORG07",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/security/identity/email_change.py",
+   "ticket": "CODEORG07",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/security/identity/generations.py",
+   "ticket": "CODEORG07",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/security/identity/challenges.py",
+   "ticket": "CODEORG07",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/security/test_identity.py",
+   "new": "",
+   "ticket": "CODEORG07",
+   "action": "delete",
+   "note": "regrouped by flow under tests/engine/security/identity/"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/security/test_repair01d_decisions.py",
+   "new": "",
+   "ticket": "CODEORG07",
+   "action": "delete",
+   "note": "dissolved into the flows it tests"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/engine/security/identity/support.py",
+   "ticket": "CODEORG07",
+   "action": "create",
+   "note": "MAILBOX/PASSWORD helpers"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/engine/security/identity/test_sessions.py",
+   "ticket": "CODEORG07",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/use_policy/gate.py",
+   "ticket": "CODEORG08",
+   "action": "create",
+   "note": "gate and the _SEALED seal (one object)"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/use_policy/registry_records.py",
+   "ticket": "CODEORG08",
+   "action": "create",
+   "note": "registry value types; breaks the entitlement cycle"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/support/use_policy.py",
+   "ticket": "CODEORG08",
+   "action": "create",
+   "note": "World builder and Available control fake"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/checkout.py",
+   "ticket": "CODEORG09",
+   "action": "create",
+   "note": "repository_root() by marker"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/data/data00f0/test_validator.py",
+   "new": "tests/engine/schemas/test_validator.py",
+   "ticket": "CODEORG09",
+   "action": "move"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/data/data00f0/test_registry.py",
+   "new": "tests/engine/schemas/test_registry.py",
+   "ticket": "CODEORG09",
+   "action": "merge",
+   "merge": "one registry suite (the J0 and F0 slices of one table)"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/data/data00f0/test_companion.py",
+   "new": "tests/engine/schemas/test_companion.py",
+   "ticket": "CODEORG09",
+   "action": "merge",
+   "merge": "one companion suite asserting both provenance slices against their pinned packets"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/schemas/test_e1_repairs.py",
+   "new": "",
+   "ticket": "CODEORG11A",
+   "action": "delete",
+   "note": "round-named file regrouped by invariant"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/schemas/test_second_audit.py",
+   "new": "",
+   "ticket": "CODEORG11A",
+   "action": "delete",
+   "note": "round-named file regrouped by invariant"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/schemas/test_adverse.py",
+   "new": "",
+   "ticket": "CODEORG11A",
+   "action": "delete",
+   "note": "round-named file regrouped by invariant"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/engine/schemas/support.py",
+   "ticket": "CODEORG11A",
+   "action": "create",
+   "note": "shared fakes and registries; no test-to-test imports"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py",
+   "new": "",
+   "ticket": "CODEORG11B",
+   "action": "delete",
+   "note": "round-named file regrouped by invariant (its validator parts left in CODEORG11A)"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_final_recheck.py",
+   "new": "",
+   "ticket": "CODEORG11B",
+   "action": "delete",
+   "note": "round-named file regrouped by invariant (its validator parts left in CODEORG11A)"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py",
+   "new": "",
+   "ticket": "CODEORG11B",
+   "action": "delete",
+   "note": "round-named file regrouped by invariant (its validator parts left in CODEORG11A)"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py",
+   "new": "",
+   "ticket": "CODEORG11B",
+   "action": "delete",
+   "note": "round-named file regrouped by invariant (its validator parts left in CODEORG11A)"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/synthetic/corpus/test_review.py",
+   "new": "",
+   "ticket": "CODEORG11B",
+   "action": "delete",
+   "note": "round-named file regrouped by invariant"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/synthetic/corpus/test_recheck.py",
+   "new": "",
+   "ticket": "CODEORG11B",
+   "action": "delete",
+   "note": "round-named file regrouped by invariant"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py",
+   "new": "",
+   "ticket": "CODEORG11B",
+   "action": "delete",
+   "note": "round-named file regrouped by invariant"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/synthetic/corpus/test_adverse.py",
+   "new": "",
+   "ticket": "CODEORG11B",
+   "action": "delete",
+   "note": "round-named file regrouped by invariant"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/engine/synthetic/support.py",
+   "ticket": "CODEORG11B",
+   "action": "create",
+   "note": "shared fakes, forged bodies and mutants"
+  },
+  {
+   "kind": "file",
+   "old": "tests/engine/admin/admin01a1/browser_fixture.py",
+   "new": "tests/support/workbench_server.py",
+   "ticket": "CODEORG12A",
+   "action": "move",
+   "note": "one path constant used by the browser specs and the pytest importer"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/workbench/views/accounts.py",
+   "ticket": "CODEORG12A",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/workbench/views/shell.py",
+   "ticket": "CODEORG12A",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/workbench/views/assets.py",
+   "ticket": "CODEORG12A",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/workbench/views/__init__.py",
+   "ticket": "CODEORG12A",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "engine/workbench/messages.py",
+   "ticket": "CODEORG12A",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/engine/workbench/support.py",
+   "ticket": "CODEORG12B",
+   "action": "create",
+   "note": "tests regrouped by behaviour (helpers in support.py)"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/engine/workbench/test_account_forms.py",
+   "ticket": "CODEORG12B",
+   "action": "create",
+   "note": "tests regrouped by behaviour (helpers in support.py)"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/engine/workbench/test_session_lifecycle.py",
+   "ticket": "CODEORG12B",
+   "action": "create",
+   "note": "tests regrouped by behaviour (helpers in support.py)"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "tests/engine/workbench/test_registration_read_refusals.py",
+   "ticket": "CODEORG12B",
+   "action": "create",
+   "note": "tests regrouped by behaviour (helpers in support.py)"
+  },
+  {
+   "kind": "file",
+   "old": "frontend/src/client.ts",
+   "new": "frontend/src/api/client.ts",
+   "ticket": "CODEORG13A",
+   "action": "move",
+   "note": "WorkbenchClient; the rest splits into the modules below"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/src/api/json.ts",
+   "ticket": "CODEORG13A",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/src/api/registration.ts",
+   "ticket": "CODEORG13A",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/src/api/errors.ts",
+   "ticket": "CODEORG13A",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/src/polling/schedule.ts",
+   "ticket": "CODEORG13A",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/src/polling/visibility.ts",
+   "ticket": "CODEORG13A",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/src/polling/pool.ts",
+   "ticket": "CODEORG13A",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/src/polling/poll.ts",
+   "ticket": "CODEORG13A",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/src/shell/",
+   "ticket": "CODEORG13A",
+   "action": "create",
+   "note": "React components from index.tsx (names chosen by the ticket)"
+  },
+  {
+   "kind": "file",
+   "old": "frontend/tests/client.test.ts",
+   "new": "frontend/tests/unit/client.test.ts",
+   "ticket": "CODEORG13A",
+   "action": "move",
+   "note": "moved whole; CODEORG13B splits it"
+  },
+  {
+   "kind": "file",
+   "old": "frontend/tests/response-lifetime.test.ts",
+   "new": "frontend/tests/unit/api/response-lifetime.test.ts",
+   "ticket": "CODEORG13A",
+   "action": "move"
+  },
+  {
+   "kind": "file",
+   "old": "frontend/tests/transport-refusal.test.ts",
+   "new": "frontend/tests/unit/api/transport-refusal.test.ts",
+   "ticket": "CODEORG13A",
+   "action": "move"
+  },
+  {
+   "kind": "file",
+   "old": "frontend/tests/shell.spec.ts",
+   "new": "frontend/tests/browser/shell.spec.ts",
+   "ticket": "CODEORG13A",
+   "action": "move"
+  },
+  {
+   "kind": "file",
+   "old": "frontend/tests/response-body.spec.ts",
+   "new": "frontend/tests/browser/response-body.spec.ts",
+   "ticket": "CODEORG13A",
+   "action": "move"
+  },
+  {
+   "kind": "file",
+   "old": "frontend/tests/registration-presentation.ts",
+   "new": "frontend/tests/browser/support/registration-presentation.ts",
+   "ticket": "CODEORG13A",
+   "action": "move"
+  },
+  {
+   "kind": "file",
+   "old": "frontend/tests/registration-quiescence.ts",
+   "new": "frontend/tests/browser/support/registration-quiescence.ts",
+   "ticket": "CODEORG13A",
+   "action": "move"
+  },
+  {
+   "kind": "file",
+   "old": "frontend/tests/registration-reload-race.ts",
+   "new": "frontend/tests/browser/support/registration-reload-race.ts",
+   "ticket": "CODEORG13A",
+   "action": "move"
+  },
+  {
+   "kind": "file",
+   "old": "frontend/tests/reload-registration.ts",
+   "new": "frontend/tests/browser/support/reload-registration.ts",
+   "ticket": "CODEORG13A",
+   "action": "move"
+  },
+  {
+   "kind": "file",
+   "old": "frontend/tests/response-body.ts",
+   "new": "frontend/tests/browser/support/response-body.ts",
+   "ticket": "CODEORG13A",
+   "action": "move"
+  },
+  {
+   "kind": "file",
+   "old": "frontend/tests/signin-reflow.ts",
+   "new": "frontend/tests/browser/support/signin-reflow.ts",
+   "ticket": "CODEORG13A",
+   "action": "move"
+  },
+  {
+   "kind": "file",
+   "old": "frontend/tests/unit/client.test.ts",
+   "new": "",
+   "ticket": "CODEORG13B",
+   "action": "delete",
+   "note": "split by behaviour into the files below"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/tests/unit/client-fakes.ts",
+   "ticket": "CODEORG13B",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/tests/unit/api/client.test.ts",
+   "ticket": "CODEORG13B",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/tests/unit/api/registration.test.ts",
+   "ticket": "CODEORG13B",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/tests/unit/polling/schedule.test.ts",
+   "ticket": "CODEORG13B",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/tests/unit/polling/poll.test.ts",
+   "ticket": "CODEORG13B",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "frontend/tests/browser/shell.spec.ts",
+   "new": "",
+   "ticket": "CODEORG14",
+   "action": "delete",
+   "note": "split into the feature specs below"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/tests/browser/account-lifecycle.spec.ts",
+   "ticket": "CODEORG14",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/tests/browser/registration-status.spec.ts",
+   "ticket": "CODEORG14",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/tests/browser/poll-refresh-races.spec.ts",
+   "ticket": "CODEORG14",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/tests/browser/session-end.spec.ts",
+   "ticket": "CODEORG14",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/tests/browser/layout-accessibility.spec.ts",
+   "ticket": "CODEORG14",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/tests/browser/no-js-fallback.spec.ts",
+   "ticket": "CODEORG14",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/tests/browser/holder-journeys.spec.ts",
+   "ticket": "CODEORG14",
+   "action": "create"
+  },
+  {
+   "kind": "file",
+   "old": "frontend/tests/browser/support/registration-quiescence.ts",
+   "new": "frontend/tests/browser/support/registration.ts",
+   "ticket": "CODEORG14",
+   "action": "merge",
+   "merge": "one registration observation owner: GET predicate, read tracker, hidden-document state machine, reload selection"
+  },
+  {
+   "kind": "file",
+   "old": "frontend/tests/browser/support/reload-registration.ts",
+   "new": "frontend/tests/browser/support/registration.ts",
+   "ticket": "CODEORG14",
+   "action": "merge",
+   "merge": "one registration observation owner: GET predicate, read tracker, hidden-document state machine, reload selection"
+  },
+  {
+   "kind": "file",
+   "old": "frontend/tests/browser/support/registration-presentation.ts",
+   "new": "",
+   "ticket": "CODEORG14",
+   "action": "delete",
+   "note": "the seven cases move into registration-status.spec.ts"
+  },
+  {
+   "kind": "file",
+   "old": "frontend/tests/browser/support/registration-reload-race.ts",
+   "new": "",
+   "ticket": "CODEORG14",
+   "action": "delete",
+   "note": "the previous-document race moves into poll-refresh-races.spec.ts"
+  },
+  {
+   "kind": "file",
+   "old": "frontend/tests/browser/support/response-body.ts",
+   "new": "",
+   "ticket": "CODEORG14",
+   "action": "delete",
+   "note": "split into support/response-body/ (streamed and paused strategies)"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/tests/browser/support/response-body/",
+   "ticket": "CODEORG14",
+   "action": "create",
+   "note": "streamed and paused strategies, named after their exports"
+  },
+  {
+   "kind": "file",
+   "old": "",
+   "new": "frontend/tests/browser/support/cdp.ts",
+   "ticket": "CODEORG14",
+   "action": "create",
+   "note": "session, frame, drain and loader-ID binding"
+  }
+ ],
+ "import_exceptions": [
+  {
+   "target": "engine.synthetic.corpus",
+   "names": [
+    "prepare_generation_inputs",
+    "GenerationInputs",
+    "GenerationInputsError",
+    "HistoricalScopeUnavailable"
+   ],
+   "importer": "exactly one production module: the fixed A3 fixture adapter DATA03B creates (DATA03B records its dotted path here and in the dependency-rules test's exception table)",
+   "ticket": "DATA03B",
+   "adr": "ADR-070",
+   "reason": "D-DATA00F1-4: DATA03B consumes the prepared generation inputs at its trusted adapter boundary; it receives the sealed corpus from its caller and never builds or loads fixtures itself"
+  }
+ ],
+ "retained_references": [
+  {
+   "ticket": "CODEORG04",
+   "source": "tests/engine/database/",
+   "target": "engine/foundation/fund01_1/sql/",
+   "reason": "ADR-069 \u00a75 test: evidence recorded with the old artifact_path is refused (the literal is the input)"
+  },
+  {
+   "ticket": "CODEORG04",
+   "source": "tests/engine/database/",
+   "target": "engine/foundation/fund01_2/sql/",
+   "reason": "ADR-069 \u00a75 test: evidence recorded with the old artifact_path is refused"
+  },
+  {
+   "ticket": "CODEORG04",
+   "source": "tests/engine/database/",
+   "target": "engine/foundation/fund02_1/sql/",
+   "reason": "historical pre-AM-01 overlay record (PRE_AM01_OVERLAY, test_install_pg.py:122 at df428f29) and the ADR-069 \u00a75 refusal test keep their recorded paths"
   }
  ]
 }

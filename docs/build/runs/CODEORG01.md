@@ -79,3 +79,18 @@ AC1 coverage; AC2 findings; AC3 target; AC4 executable corrections (needs the co
 ## Evidence report
 
 Pending close (after the grouped independent review and coordinator integration).
+
+## Repair round — 2026-11-26T03:00:31Z
+
+Harness: claude-code/claude-opus-5-5/subagent (fresh repair worker; branch codeorg01-repair from 5c9df418).
+Fixed every finding of the two independent reviews (whole deliverable; Phase 4 of the corrective
+contracts) in the CODEORG01 artifacts only: check_review.py (exact outside-root analysis, checkable
+`landed`, landing simulation), test_check_review.py (75 tests), inventory.json, module-map.json
+(file rows, split tickets, renames, import exception, retained references), findings.json (line
+evidence for all 107; landings for the split tickets), ADR-070 (+ index), architecture,
+conventions, migration plan, review document, 18 corrective contracts (five split) and
+proposed-integration.md, and one appended DEFERRALS notes section (no status change). Correction to
+the record above: `mypy --strict docs/engineering/review/` failed at 5c9df418
+(test_check_review.py:45); it passes after this round. Per-finding outcomes and verification:
+docs/build/reports/CODEORG01-handoff.md § Repair round. Status unchanged: NOT CLOSED; the original
+author resumes for close.

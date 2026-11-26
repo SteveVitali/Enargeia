@@ -3,38 +3,48 @@
 The review data lives next to this file:
 
 * ``inventory.json``: every Git-tracked path at the reviewed commit, either as an explicit entry
-  (engineering files and every repository-relative dependency target) or under a prefix group
-  with an exclusion reason;
+  (engineering files and every exact repository-relative file that code depends on) or under a
+  prefix group with an exclusion reason, plus the small explicit table of computed references
+  (``computed_references``) that static analysis cannot resolve;
 * ``module-map.json``: the exact current-to-target map for every Python module, test directory,
-  resource and entry point, the target dependency rules and the corrective-ticket owner of each
-  row.
+  resource, entry point and planned file move, the target dependency rules and the corrective
+  ticket that owns each row.
 
 The oracles are independent of those files: the complete tracked tree comes from Git, and the
-dependency edges are discovered here from the source text (Python ASTs, dotted module strings and
-repository-relative path literals). Nothing in this module imports engine code.
+dependency edges are discovered here from the source text (Python ASTs, dotted module strings,
+repository-relative path literals and Path ``/`` expressions folded from constants). Nothing in
+this module imports engine code.
 
 Commands (run from the repository root)::
 
-    python docs/engineering/review/check_review.py inventory   # coverage and outside-root edges
-    python docs/engineering/review/check_review.py map         # map completeness, consumers, rules
-    python docs/engineering/review/check_review.py landed --ticket CODEORG03 --rev HEAD
-    python docs/engineering/review/check_review.py discover    # print discovered edges (authoring)
+    python docs/engineering/review/check_review.py inventory  # coverage, exact outside-root files
+    python docs/engineering/review/check_review.py map        # map, rules, landing simulation
+    python docs/engineering/review/check_review.py landed --ticket CODEORG03A --rev HEAD
+    python docs/engineering/review/check_review.py discover   # print discovered edges (authoring)
 
 ``--rev`` selects the Git revision to read (default: the reviewed commit in inventory.json for
 ``inventory``/``map``, ``HEAD`` for ``landed``); ``--data`` points at another copy of the review
 data (used by the removal-sensitive self-test).
+
+``map`` also simulates an ideal landing of every corrective ticket, in chain order, on an in-memory
+copy of the reviewed tree. It reports a plan row that cannot be applied (its old path is not there
+when its ticket starts, or it overwrites another file), a change row that is already satisfied
+before its ticket lands (a check that could pass vacuously), and any ``landed`` problem left after
+the ideal landing. So ``landed`` is proven able to pass and able to fail for every ticket before
+any ticket runs it.
 """
 
 from __future__ import annotations
 
 import argparse
 import ast
+import functools
 import json
 import re
 import subprocess
 import sys
 from collections import defaultdict
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -61,13 +71,18 @@ NOT_SCANNED = ("uv.lock", "frontend/package-lock.json", "AGENTS.md", "README.md"
 
 PATH_LITERAL = re.compile(r"(?<![\w./-])(?:\.\./)*((?:docs|engine|tests|tools|frontend)/[\w.@/-]+)")
 DOTTED_ENGINE = re.compile(r"(?<![\w.])((?:engine|tests)(?:\.[A-Za-z_]\w*)+)")
+REPO_PATH = re.compile(r"(?:docs|engine|tests|tools|frontend)(?:/[\w.@-]+)*/?")
+# Names that tests import as the repository root (``from .conftest import ROOT``).
+ROOT_NAMES = frozenset({"ROOT", "REPO_ROOT"})
+PATH_CALLS = frozenset({"Path", "PurePath", "PurePosixPath"})
+PLANNED = "PLANNED"  # file name the simulation uses for a planned directory with unnamed files
 
 
 class ReviewError(Exception):
     """The review data disagrees with the independent oracles."""
 
 
-# --- Git access ------------------------------------------------------------------------------
+# --- Trees: Git revisions and in-memory copies ---------------------------------------------------
 
 
 def git(*args: str) -> str:
@@ -99,6 +114,30 @@ def read_texts(rev: str, paths: list[str]) -> dict[str, str]:
     return texts
 
 
+class Tree:
+    """Tracked paths and a reader for their text: a Git revision or an in-memory copy."""
+
+    def __init__(self, paths: Iterable[str], reader: Callable[[list[str]], dict[str, str]]):
+        self.paths = sorted(paths)
+        self._reader = reader
+
+    def texts(self, paths: Iterable[str]) -> dict[str, str]:
+        return self._reader(list(paths))
+
+
+def git_tree(rev: str) -> Tree:
+    return Tree(tracked(rev), lambda paths: read_texts(rev, paths))
+
+
+def memory_tree(files: dict[str, str]) -> Tree:
+    snapshot = dict(files)
+    return Tree(snapshot, lambda paths: {p: snapshot[p] for p in paths})
+
+
+def as_tree(source: str | Tree) -> Tree:
+    return source if isinstance(source, Tree) else git_tree(source)
+
+
 def load(data: Path, name: str) -> Any:
     return json.loads((data / name).read_text(encoding="utf-8"))
 
@@ -108,11 +147,15 @@ def load(data: Path, name: str) -> Any:
 
 @dataclass(frozen=True, order=True)
 class Edge:
-    """``source`` depends on ``target`` (a tracked path, directory or dotted module)."""
+    """``source`` depends on ``target`` (a tracked path, directory or dotted module).
+
+    ``path-base`` marks a directory whose file name is computed at run time (``BASE / name``):
+    the exact files come from the inventory's ``computed_references`` table.
+    """
 
     source: str
     target: str
-    kind: str  # import | local-import | dotted-string | path
+    kind: str  # import | local-import | dotted-string | path | path-base
 
 
 def is_primary(path: str) -> bool:
@@ -135,9 +178,8 @@ def module_name(path: str) -> str:
     return ".".join(parts)
 
 
-def python_imports(path: str, text: str) -> Iterator[Edge]:
+def python_imports(path: str, tree: ast.Module) -> Iterator[Edge]:
     """Absolute and relative imports, marking those not at module level."""
-    tree = ast.parse(text, filename=path)
     package = module_name(path)
     if not path.endswith("__init__.py"):
         package = package.rpartition(".")[0]
@@ -158,21 +200,145 @@ def python_imports(path: str, text: str) -> Iterator[Edge]:
                 yield Edge(path, f"{stem}.{alias.name}" if alias.name != "*" else stem, kind)
 
 
-def text_edges(path: str, text: str, files: set[str], dirs: set[str]) -> Iterator[Edge]:
-    """Repository-relative path literals and dotted engine/tests module strings."""
-    for match in PATH_LITERAL.finditer(text):
-        candidate = match.group(1).split("#", 1)[0].rstrip("/.,`'\")")
-        while candidate and candidate not in files and candidate not in dirs:
-            if "/" not in candidate:
-                candidate = ""
-                break
-            candidate = candidate.rsplit("/", 1)[0]
-        if candidate and candidate != path and candidate.count("/") >= 1:
-            yield Edge(path, candidate, "path")
+class PathFolder:
+    """Fold ``Path`` expressions built from string constants into repository-relative paths.
+
+    ``ROOT = Path(__file__).resolve().parents[N]`` and imported ``ROOT``/``REPO_ROOT`` stand for
+    the repository root; ``PLAN = ROOT / "docs/x"``, ``V09 = Path("docs/x")`` and
+    ``PLAN / "a.json"`` fold to ``docs/x`` and ``docs/x/a.json``. A ``/`` whose right operand is
+    not a constant (``BASE / name``) is reported as an unresolved base directory.
+    """
+
+    def __init__(self, tree: ast.Module) -> None:
+        self.env: dict[str, set[str]] = defaultdict(set)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom):
+                for alias in node.names:
+                    if (alias.asname or alias.name) in ROOT_NAMES:
+                        self.env[alias.asname or alias.name].add("")
+        for _ in range(3):  # constants defined from other constants, in any order
+            for node in ast.walk(tree):
+                targets: list[ast.expr] = []
+                if isinstance(node, ast.Assign):
+                    targets, value = node.targets, node.value
+                elif isinstance(node, ast.AnnAssign) and node.value is not None:
+                    targets, value = [node.target], node.value
+                else:
+                    continue
+                folded = self.value(value)
+                for target in targets:
+                    if isinstance(target, ast.Name) and folded:
+                        self.env[target.id] |= folded
+
+    def value(self, node: ast.expr) -> set[str] | None:
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            text = node.value.rstrip("/")
+            return {text} if REPO_PATH.fullmatch(node.value) else None
+        if isinstance(node, ast.Name):
+            return set(self.env[node.id]) if node.id in self.env else None
+        if isinstance(node, ast.Call):
+            func = node.func
+            name = func.id if isinstance(func, ast.Name) else getattr(func, "attr", "")
+            if name in PATH_CALLS and len(node.args) == 1:
+                return self.value(node.args[0])
+            if isinstance(func, ast.Attribute) and func.attr in ("resolve", "absolute"):
+                return self.value(func.value)
+            if name == "str" and len(node.args) == 1:
+                return self.value(node.args[0])
+            return None
+        if isinstance(node, ast.Subscript):
+            base = node.value
+            if (
+                isinstance(base, ast.Attribute)
+                and base.attr == "parents"
+                and "__file__" in ast.unparse(base)
+            ):
+                return {""}
+            return None
+        if isinstance(node, ast.Attribute) and node.attr == "rootpath":
+            return {""}
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+            left = self.value(node.left)
+            right = self.value_or_name(node.right)
+            if not left or not right:
+                return None
+            return {join(a, b) for a in left for b in right}
+        return None
+
+    def value_or_name(self, node: ast.expr) -> set[str] | None:
+        """A right-hand ``/`` operand: any string constant (a file name) or a folded constant."""
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            return {node.value.strip("/")}
+        return self.value(node)
+
+    def scan(self, tree: ast.Module) -> tuple[set[str], set[str]]:
+        """(folded paths, unresolved base directories) of every ``/`` expression in ``tree``."""
+        resolved: set[str] = set()
+        bases: set[str] = set()
+        for node in ast.walk(tree):
+            if not (isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div)):
+                continue
+            left = self.value(node.left)
+            if not left:
+                continue
+            right = self.value_or_name(node.right)
+            if right:
+                resolved |= {join(a, b) for a in left for b in right}
+            else:
+                bases |= {a for a in left if a}
+        return {p for p in resolved if p}, bases
+
+
+def join(left: str, right: str) -> str:
+    return right if not left else f"{left}/{right}" if right else left
+
+
+def existing_prefix(candidate: str, files: set[str], dirs: set[str]) -> str:
+    """The longest prefix of ``candidate`` that is a tracked file or directory ("" if none)."""
+    candidate = candidate.split("#", 1)[0].rstrip("/.,`'\")")
+    while candidate and candidate not in files and candidate not in dirs:
+        if "/" not in candidate:
+            return ""
+        candidate = candidate.rsplit("/", 1)[0]
+    return candidate
+
+
+@functools.lru_cache(maxsize=4096)
+def parse(text: str) -> ast.Module:
+    """Parse Python source once per distinct text (the simulation rescans unchanged files)."""
+    return ast.parse(text)
+
+
+@dataclass(frozen=True)
+class FileFacts:
+    """What one file's text says, before any check against the tree it is in."""
+
+    edges: tuple[Edge, ...]  # imports and dotted strings: independent of the tree
+    literals: tuple[str, ...]  # repository-relative path literals
+    folded: tuple[str, ...]  # Path ``/`` expressions folded from constants
+    bases: tuple[str, ...]  # directories under which a file name is computed at run time
+    imported: tuple[str, ...]  # top-level names of ``import x`` statements
+
+
+@functools.lru_cache(maxsize=8192)
+def file_facts(path: str, text: str) -> FileFacts:
+    edges: list[Edge] = []
+    folded: set[str] = set()
+    bases: set[str] = set()
+    imported: list[str] = []
     if path.endswith(".py"):
+        parsed = parse(text)
+        edges.extend(python_imports(path, parsed))
+        folded, bases = PathFolder(parsed).scan(parsed)
+        imported = [
+            alias.name
+            for node in ast.walk(parsed)
+            if isinstance(node, ast.Import)
+            for alias in node.names
+        ]
         strings = [
             node.value
-            for node in ast.walk(ast.parse(text, filename=path))
+            for node in ast.walk(parsed)
             if isinstance(node, ast.Constant) and isinstance(node.value, str)
         ]
     elif path.endswith((".ts", ".tsx", ".js", ".toml", ".yml", ".yaml")) or (
@@ -183,41 +349,128 @@ def text_edges(path: str, text: str, files: set[str], dirs: set[str]) -> Iterato
         strings = []
     for string in strings:
         for match in DOTTED_ENGINE.finditer(string):
-            yield Edge(path, match.group(1), "dotted-string")
+            edges.append(Edge(path, match.group(1), "dotted-string"))
+    literals = tuple(m.group(1) for m in PATH_LITERAL.finditer(text))
+    return FileFacts(
+        tuple(edges), literals, tuple(sorted(folded)), tuple(sorted(bases)), tuple(imported)
+    )
 
 
-def discover(rev: str, extra_scanned: Iterable[str] = ()) -> list[Edge]:
-    paths = tracked(rev)
-    files = set(paths)
-    dirs = {str(p) for f in paths for p in PurePosixPath(f).parents if str(p) != "."}
+def path_edges(path: str, facts: FileFacts, files: set[str], dirs: set[str]) -> Iterator[Edge]:
+    """Literal and folded path references resolved against the tree (longest existing prefix).
+
+    ``sys.path.insert(0, str(ROOT / "dir"))`` then ``import name`` depends on ``dir/name.py``.
+    """
+    found: set[str] = set()
+    for candidate in (*facts.literals, *facts.folded):
+        target = existing_prefix(candidate, files, dirs)
+        if target and target != path and target.count("/") >= 1:
+            yield Edge(path, target, "path")
+            if candidate in facts.folded:
+                found.add(target)
+    for base in facts.bases:
+        target = existing_prefix(base, files, dirs)
+        if target in dirs and target.count("/") >= 1:
+            yield Edge(path, target, "path-base")
+    for name in facts.imported:
+        for directory in found & dirs:
+            module = f"{directory}/{name}.py"
+            if module in files:
+                yield Edge(path, module, "path")
+
+
+def discover(source: str | Tree, extra_scanned: Iterable[str] = ()) -> list[Edge]:
+    tree = as_tree(source)
+    files = set(tree.paths)
+    dirs = directories(tree.paths)
     extra = list(extra_scanned)
     edges: set[Edge] = set()
-    texts = read_texts(rev, [p for p in paths if scanned(p, extra)])
+    texts = tree.texts([p for p in tree.paths if scanned(p, extra)])
     for path, text in texts.items():
-        if path.endswith(".py"):
-            edges.update(python_imports(path, text))
-        edges.update(text_edges(path, text, files, dirs))
+        facts = file_facts(path, text)
+        edges.update(facts.edges)
+        edges.update(path_edges(path, facts, files, dirs))
     return sorted(edges)
 
 
-def outside_root_targets(edges: Iterable[Edge]) -> dict[str, set[str]]:
-    """Tracked path targets outside the primary roots, with the files that reference them."""
+def directories(paths: Iterable[str]) -> set[str]:
+    return {str(p) for f in paths for p in PurePosixPath(f).parents if str(p) != "."}
+
+
+def outside_root_targets(
+    edges: Iterable[Edge], table: list[dict[str, Any]], files: set[str], dirs: set[str]
+) -> tuple[dict[str, set[str]], list[str]]:
+    """Exact outside-root files code depends on, with the files that reference them.
+
+    A literal or folded reference to a directory counts only through the exact files under it:
+    a directory constant (``PLAN``) used to build exact file paths is not itself a dependency.
+    A computed reference (``BASE / name``) and a directory named without any exact file need a
+    ``computed_references`` row naming the exact files, the whole directory (for a tool that lists
+    it) or no file (a mention only); anything else is a problem.
+    """
     found: dict[str, set[str]] = defaultdict(set)
+    named_dirs: dict[str, set[str]] = defaultdict(set)
+    bases: dict[str, set[str]] = defaultdict(set)
     for edge in edges:
-        if edge.kind == "path" and not is_primary(edge.target):
+        if edge.kind not in ("path", "path-base") or is_primary(edge.target):
+            continue
+        if edge.kind == "path-base":
+            bases[edge.source].add(edge.target)
+        elif edge.target in files:
             found[edge.target].add(edge.source)
-    return found
+        else:
+            named_dirs[edge.source].add(edge.target)
+    problems: list[str] = []
+    resolved: set[tuple[str, str]] = set()
+    for row in table:
+        source, base = row["source"], row["base"]
+        if base not in bases[source] | named_dirs[source]:
+            problems.append(f"computed reference is not discovered in its source: {source} {base}")
+        modes = [k for k in ("files", "whole_directory", "mention_only") if k in row]
+        if len(modes) != 1 or not row.get("how"):
+            problems.append(
+                f"computed reference needs one of files/whole_directory/mention_only "
+                f"and how: {source} {base}"
+            )
+        for name in row.get("files", []):
+            if name not in files or not name.startswith(base + "/"):
+                problems.append(f"computed reference names no tracked file under {base}: {name}")
+            else:
+                found[name].add(source)
+        if "whole_directory" in row:
+            found[base].add(source)
+        resolved.add((source, base))
+    for source, names in sorted(bases.items()):
+        for base in sorted(names):
+            if (source, base) not in resolved:
+                problems.append(
+                    f"computed reference has no exact files: {source} builds names under {base}; "
+                    "add a computed_references row"
+                )
+    for source, names in sorted(named_dirs.items()):
+        for directory in sorted(names):
+            exact = any(
+                target.startswith(directory + "/") and source in sources
+                for target, sources in found.items()
+            )
+            if not exact and (source, directory) not in resolved:
+                problems.append(
+                    f"directory-level outside-root reference: {source} names {directory} "
+                    "without an exact file; add a computed_references row"
+                )
+    return found, problems
 
 
 # --- Inventory -------------------------------------------------------------------------------
 
 
-def check_inventory(data: Path, rev: str | None = None) -> list[str]:
+def check_inventory(data: Path, rev: str | Tree | None = None) -> list[str]:
     inventory = load(data, "inventory.json")
-    rev = rev or inventory["reviewed_commit"]
-    paths = tracked(rev)
+    tree = as_tree(rev or inventory["reviewed_commit"])
+    label = rev[:8] if isinstance(rev, str) else inventory["reviewed_commit"][:8]
+    paths = tree.paths
     files = set(paths)
-    dirs = {str(p) for f in paths for p in PurePosixPath(f).parents if str(p) != "."}
+    dirs = directories(paths)
     problems: list[str] = []
 
     entries: dict[str, dict[str, Any]] = {}
@@ -232,7 +485,7 @@ def check_inventory(data: Path, rev: str | None = None) -> list[str]:
         if entry["class"] not in inventory["read_classes"] and not entry.get("reason"):
             problems.append(f"no exclusion reason or integration path: {entry['path']}")
     for path in sorted(set(entries) - files - dirs):
-        problems.append(f"entry is not a tracked path at {rev[:8]}: {path}")
+        problems.append(f"entry is not a tracked path at {label}: {path}")
 
     groups = inventory["groups"]
     for path in paths:
@@ -253,7 +506,10 @@ def check_inventory(data: Path, rev: str | None = None) -> list[str]:
             problems.append(f"group matches no tracked path: {group['prefix']}")
 
     live_tools = [e["path"] for e in inventory["entries"] if e["class"] == "live-tool"]
-    referenced = outside_root_targets(discover(rev, live_tools))
+    referenced, unresolved = outside_root_targets(
+        discover(tree, live_tools), inventory.get("computed_references", []), files, dirs
+    )
+    problems.extend(unresolved)
     for target, sources in sorted(referenced.items()):
         entry = entries.get(target)
         if entry is None:
@@ -271,6 +527,14 @@ def check_inventory(data: Path, rev: str | None = None) -> list[str]:
     for path, entry in sorted(entries.items()):
         if entry.get("referenced_by") and path not in referenced:
             problems.append(f"declared dependency target is not referenced by code: {path}")
+        if entry.get("referenced_by") and path in dirs and path not in files:
+            whole = {
+                r["source"]
+                for r in inventory.get("computed_references", [])
+                if r["base"] == path and "whole_directory" in r
+            }
+            if set(entry["referenced_by"]) - whole:
+                problems.append(f"outside-root entry is a directory, not an exact file: {path}")
     return problems
 
 
@@ -320,25 +584,44 @@ def layer_of(module: str, layers: dict[str, str]) -> str | None:
     return best[1] if best else None
 
 
-def check_map(data: Path, rev: str | None = None) -> list[str]:
+def row_key(row: dict[str, Any]) -> tuple[str, str, str]:
+    return (row["kind"], row["old"], row["new"] if row["kind"] == "file" else "")
+
+
+FILE_ACTIONS = ("move", "merge", "create", "delete")
+
+
+def check_map(data: Path, rev: str | Tree | None = None, *, simulate: bool = True) -> list[str]:
+    """Map completeness, consumers and rules; ``simulate`` adds every ticket's ideal landing."""
     inventory = load(data, "inventory.json")
     plan = load(data, "module-map.json")
-    rev = rev or inventory["reviewed_commit"]
-    paths = tracked(rev)
+    tree = as_tree(rev or inventory["reviewed_commit"])
+    paths = tree.paths
     problems: list[str] = []
     rows: list[dict[str, Any]] = plan["rows"]
-    tickets = set(plan["tickets"])
+    tickets = list(plan["tickets"])
 
-    seen: set[tuple[str, str]] = set()
+    seen: set[tuple[str, str, str]] = set()
     for row in rows:
-        key = (row["kind"], row["old"])
+        key = row_key(row)
         if key in seen:
-            problems.append(f"duplicate map row: {row['kind']} {row['old']}")
+            problems.append(f"duplicate map row: {row['kind']} {row['old'] or row['new']}")
         seen.add(key)
         if row["ticket"] not in tickets:
             problems.append(f"row names an unknown ticket {row['ticket']!r}: {row['old']}")
         if row["kind"] not in plan["kinds"]:
             problems.append(f"unknown row kind {row['kind']!r}: {row['old']}")
+        if row["kind"] == "file":
+            action = row.get("action")
+            if action not in FILE_ACTIONS:
+                problems.append(f"file row has no valid action: {row['old'] or row['new']}")
+            elif bool(row["old"]) == (action == "create") or bool(row["new"]) == (
+                action == "delete"
+            ):
+                problems.append(f"file row paths do not fit its action {action}: {row}")
+    for ticket in tickets:
+        if not any(is_change(r) for r in rows if r["ticket"] == ticket):
+            problems.append(f"{ticket} has no change row: its landed check would be vacuous")
 
     modules = map_index(rows, "module")
     names = {**modules, **map_index(rows, "symbol")}
@@ -369,12 +652,12 @@ def check_map(data: Path, rev: str | None = None) -> list[str]:
         ):
             problems.append(f"test file is under no mapped test directory: {path}")
 
-    edges = discover(rev)
+    edges = discover(tree)
     not_modules = set(plan["not_modules"])
     for edge in edges:
         if edge.target in not_modules or any(edge.target.startswith(n + ".") for n in not_modules):
             continue
-        if edge.target.startswith("engine.") and edge.kind != "path":
+        if edge.target.startswith("engine.") and edge.kind not in ("path", "path-base"):
             module = defining_module(edge.target, current)
             if module in (None, "engine") or (module not in modules and edge.target not in names):
                 problems.append(f"orphan consumer: {edge.source} -> {edge.target}")
@@ -395,6 +678,8 @@ def check_map(data: Path, rev: str | None = None) -> list[str]:
             problems.append(f"entry point has no support mode: {entry['old']}")
 
     problems.extend(check_rules(plan, edges, names))
+    if simulate:
+        problems.extend(simulate_plan(plan, tree))
     return problems
 
 
@@ -408,7 +693,7 @@ def check_rules(
     removed = {(r["source"], r["target"]) for r in plan["removed_edges"]}
     graph: dict[str, set[str]] = defaultdict(set)
     for edge in edges:
-        if edge.kind == "path" or not edge.source.startswith("engine/"):
+        if edge.kind in ("path", "path-base") or not edge.source.startswith("engine/"):
             continue
         source = target_of(module_name(edge.source), modules)
         target = target_of(edge.target, modules) if edge.target.startswith("engine.") else None
@@ -433,6 +718,12 @@ def check_rules(
         for dep in deps:
             if layer in allowed.get(dep, set()):
                 problems.append(f"rules allow a two-way dependency: {layer} <-> {dep}")
+    for exception in plan.get("import_exceptions", []):
+        # A named exception may only open a forbidden layer to exact public names (ADR-070 §1).
+        if layer_of(exception["target"], layers) is None:
+            problems.append(f"import exception names no layer: {exception['target']}")
+        if not exception.get("names") or not exception.get("adr") or not exception.get("importer"):
+            problems.append(f"import exception needs importer, exact names and an ADR: {exception}")
     return problems
 
 
@@ -465,44 +756,383 @@ def find_cycle(graph: dict[str, set[str]]) -> list[str]:
 # --- Landed (after a corrective ticket) ------------------------------------------------------
 
 
-def check_landed(data: Path, ticket: str, rev: str) -> list[str]:
-    """After ``ticket``: its old paths are gone, its targets exist, nothing names the old path."""
-    plan = load(data, "module-map.json")
-    paths = set(tracked(rev))
+def is_change(row: dict[str, Any]) -> bool:
+    """A row whose landing is observable: something moves, appears or disappears."""
+    if row["kind"] == "module":
+        return bool(row["old_path"] != row["new_path"])
+    if row["kind"] == "file":
+        return True
+    return bool(row["old"] != row["new"])
+
+
+def present(path: str, paths: set[str]) -> bool:
+    if path.endswith("/"):
+        return any(p.startswith(path) for p in paths)
+    return path in paths
+
+
+def translate(path: str, rows: list[dict[str, Any]]) -> str:
+    """``path`` after the directory moves among ``rows`` (a file inside a moved test dir)."""
+    for row in rows:
+        if row["kind"] == "test-dir" and path.startswith(row["old"]) and row["old"] != row["new"]:
+            return str(row["new"]) + path[len(row["old"]) :]
+    return path
+
+
+def module_file(dotted: str, paths: set[str]) -> tuple[str, str] | None:
+    """(file, remaining attribute path) of the longest prefix of ``dotted`` that is a module."""
+    parts = dotted.split(".")
+    for end in range(len(parts), 0, -1):
+        stem = "/".join(parts[:end])
+        for candidate in (f"{stem}.py", f"{stem}/__init__.py"):
+            if candidate in paths:
+                return candidate, ".".join(parts[end:])
+    return None
+
+
+def top_level_names(text: str) -> set[str]:
+    names: set[str] = set()
+    for node in parse(text).body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.add(node.name)
+        elif isinstance(node, ast.Assign):
+            names |= {t.id for t in node.targets if isinstance(t, ast.Name)}
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            names.add(node.target.id)
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            names |= {(a.asname or a.name).split(".")[0] for a in node.names}
+    return names
+
+
+def bound(dotted: str, tree: Tree, paths: set[str]) -> bool:
+    """Whether ``dotted`` is a module, or a name bound at the top level of its module."""
+    found = module_file(dotted, paths)
+    if found is None:
+        return False
+    path, rest = found
+    if not rest:
+        return True
+    return rest.split(".")[0] in top_level_names(tree.texts([path])[path])
+
+
+ENTRY_DOTTED = re.compile(r"\bengine(?:\.\w+)+")
+
+
+def entry_target(entry: dict[str, Any]) -> str | None:
+    match = ENTRY_DOTTED.search(entry["new"])
+    return match.group(0) if match else None
+
+
+def row_problems(
+    row: dict[str, Any], rows: list[dict[str, Any]], paths: set[str], tree: Tree
+) -> list[str]:
+    """What is not yet true of ``row`` in ``paths`` (empty when the row has landed)."""
     problems: list[str] = []
+    kind = row["kind"]
+    if kind == "module":
+        old, new = row["old_path"], row["new_path"]
+        if new and not present(new, paths):
+            problems.append(f"target module missing: {new}")
+        if old != new and present(old, paths):
+            problems.append(f"old module still present: {old}")
+    elif kind in ("resource", "test-dir"):
+        if row["old"] != row["new"] and present(row["old"], paths):
+            problems.append(f"old {kind} still present: {row['old']}")
+        if not present(row["new"], paths):
+            problems.append(f"target {kind} missing: {row['new']}")
+    elif kind == "symbol":
+        if not bound(row["new"], tree, paths):
+            problems.append(f"target symbol not defined: {row['new']}")
+    elif kind == "file":
+        action, old, new = row["action"], row["old"], row["new"]
+        for stale in {old, translate(old, rows)} - {"", new}:
+            if present(stale, paths):
+                problems.append(f"old file still present ({action}): {stale}")
+        if new and not present(new, paths):
+            problems.append(f"target file missing ({action}): {new}")
+    return problems
+
+
+def landed_problems(plan: dict[str, Any], ticket: str, tree: Tree) -> list[str]:
+    """Every row of ``ticket`` has landed in ``tree`` and nothing names an old module or path."""
+    if ticket not in plan["tickets"]:
+        return [f"unknown ticket {ticket}"]
     rows = [r for r in plan["rows"] if r["ticket"] == ticket]
-    if not rows:
-        return [f"no map rows for {ticket}"]
+    if not any(is_change(r) for r in rows):
+        return [f"{ticket} has no change row: the check would pass vacuously"]
+    paths = set(tree.paths)
+    problems: list[str] = []
+    for row in rows:
+        problems.extend(row_problems(row, rows, paths, tree))
+    for entry in plan["entry_points"]:
+        target = entry_target(entry)
+        if entry["ticket"] == ticket and target and not bound(target, tree, paths):
+            problems.append(f"entry point target missing: {target}")
+
     old_names: set[str] = set()
     old_paths: set[str] = set()
+    # a module replaced by a package of the same name (identity.py -> identity/) keeps its name
+    kept_names = {
+        module_name(r["new"]) for r in rows if r["kind"] == "file" and r["new"].endswith(".py")
+    }
     for row in rows:
-        if row["kind"] == "module":
-            old_file = row["old_path"]
-            new_file = row["new_path"]
-            if old_file in paths and old_file != new_file:
-                problems.append(f"old module still present: {old_file}")
-            if new_file not in paths:
-                problems.append(f"target module missing: {new_file}")
+        if row["kind"] == "module" and row["old_path"] != row["new_path"]:
+            old_paths.add(row["old_path"])
             if row["old"] != row["new"]:
                 old_names.add(row["old"])
-                old_paths.add(old_file)
-        elif row["kind"] in ("resource", "test-dir"):
-            if row["old"] != row["new"]:
-                old_paths.add(row["old"].rstrip("/"))
-            if row["old"] != row["new"] and any(p.startswith(row["old"]) for p in paths):
-                problems.append(f"old {row['kind']} still present: {row['old']}")
-            if not any(p.startswith(row["new"]) for p in paths):
-                problems.append(f"target {row['kind']} missing: {row['new']}")
-    for edge in discover(rev):
-        if edge.kind == "path" and any(
-            edge.target == old or edge.target.startswith(old + "/") for old in old_paths
-        ):
-            problems.append(f"still names a moved path: {edge.source} -> {edge.target}")
-        if edge.kind != "path" and any(
-            edge.target == old or edge.target.startswith(old + ".") for old in old_names
-        ):
-            problems.append(f"still names a moved module: {edge.source} -> {edge.target}")
+        elif row["kind"] == "symbol" and row["old"] != row["new"]:
+            old_names.add(row["old"])
+        elif row["kind"] in ("resource", "test-dir") and row["old"] != row["new"]:
+            old_paths.add(row["old"].rstrip("/"))
+            if row["kind"] == "test-dir":
+                old_names.add(module_name(row["old"].rstrip("/") + "/__init__.py"))
+        elif row["kind"] == "file" and row["old"]:
+            old_paths.add(row["old"].rstrip("/"))
+            if row["old"].endswith(".py") and module_name(row["old"]) not in kept_names:
+                old_names.add(module_name(row["old"]))
+    retained = [(r["source"], r["target"]) for r in plan.get("retained_references", [])]
+
+    def kept(source: str, target: str) -> bool:
+        return any(source.startswith(s) and target.startswith(t) for s, t in retained)
+
+    named: set[str] = set()
+    for edge in discover(tree):
+        if edge.kind in ("path", "path-base"):
+            if any(edge.target == o or edge.target.startswith(o + "/") for o in old_paths):
+                named.add(f"still names a moved path: {edge.source} -> {edge.target}")
+        elif any(edge.target == o or edge.target.startswith(o + ".") for o in old_names):
+            named.add(f"still names a moved module: {edge.source} -> {edge.target}")
+    # A literal naming a path that no longer exists is not an edge, so scan the text itself.
+    texts = tree.texts([p for p in tree.paths if scanned(p)])
+    for source, text in texts.items():
+        for raw in file_facts(source, text).literals:
+            literal = raw.split("#", 1)[0].rstrip("/.,`'\")")
+            stale = any(literal == o or literal.startswith(o + "/") for o in old_paths)
+            if stale and not kept(source, literal):
+                named.add(f"still names a moved path: {source} -> {literal}")
+    for problem in sorted(named):
+        source, _, target = problem.partition(": ")[2].partition(" -> ")
+        if not kept(source, target):
+            problems.append(problem)
     return problems
+
+
+def check_landed(data: Path, ticket: str, rev: str | Tree) -> list[str]:
+    """After ``ticket``: its rows have landed and nothing names an old module or path."""
+    return landed_problems(load(data, "module-map.json"), ticket, as_tree(rev))
+
+
+# --- Landing simulation ------------------------------------------------------------------------
+
+
+RELATIVE_IMPORT = re.compile(r"^([ \t]*from )(\.+)([\w.]*)( import )", re.MULTILINE)
+REMOVED = "engine.REMOVED"  # stands in for a consumer the ideal landing rewrites or drops
+
+
+def absolute_imports(path: str, text: str) -> str:
+    """``text`` with its relative imports spelled absolutely, so a move can rename them."""
+    package = module_name(path)
+    if not path.endswith("__init__.py"):
+        package = package.rpartition(".")[0]
+
+    def absolute(match: re.Match[str]) -> str:
+        head, dots, rest, tail = match.groups()
+        base = package.split(".")
+        base = base[: len(base) - (len(dots) - 1)] if len(dots) > 1 else base
+        return f"{head}{'.'.join([*base, rest] if rest else base)}{tail}"
+
+    return RELATIVE_IMPORT.sub(absolute, text)
+
+
+def base_files(tree: Tree) -> dict[str, str]:
+    """Every tracked path with its text where discovery reads it (other contents are empty).
+
+    Relative ``from .x import`` lines are made absolute, so the simulation renames them like
+    any other consumer.
+    """
+    texts = tree.texts([p for p in tree.paths if scanned(p)])
+    return {
+        p: absolute_imports(p, texts[p]) if p.endswith(".py") and p in texts else texts.get(p, "")
+        for p in tree.paths
+    }
+
+
+def _sub_path(old: str, new: str) -> tuple[re.Pattern[str], str]:
+    if old.endswith("/"):
+        return re.compile(r"(?<![\w./-])" + re.escape(old.rstrip("/")) + r"(?=/|\b)"), new.rstrip(
+            "/"
+        )
+    return re.compile(r"(?<![\w./-])" + re.escape(old) + r"(?![\w.-])"), new
+
+
+def _sub_name(old: str, new: str) -> tuple[re.Pattern[str], str]:
+    return re.compile(r"(?<![\w.])" + re.escape(old) + r"(?!\w)"), new
+
+
+FROM_IMPORT = re.compile(r"^([ \t]*)from ([\w.]+) import (?:\(([^)]*)\)|([\w ,]+)$)", re.MULTILINE)
+
+
+def _split_from_import(match: re.Match[str], renamed: dict[str, str]) -> str:
+    """``from a import b`` where ``a.b`` is a renamed module becomes ``from x import y as b``."""
+    indent, package, grouped, plain = match.groups()
+    names = (grouped if grouped is not None else plain).replace("\n", " ")
+    kept: list[str] = []
+    lines: list[str] = []
+    for item in (n.strip() for n in names.split(",")):
+        if not item or item.startswith("#"):
+            continue
+        name, _, alias = item.partition(" as ")
+        new = renamed.get(f"{package}.{name.strip()}")
+        if new and "." in new:
+            parent, _, leaf = new.rpartition(".")
+            lines.append(f"{indent}from {parent} import {leaf} as {(alias or name).strip()}")
+        else:
+            kept.append(item)
+    if not lines:
+        return match.group(0)
+    if kept:
+        lines.insert(0, f"{indent}from {package} import {', '.join(kept)}")
+    return "\n".join(lines)
+
+
+def apply_ticket(
+    plan: dict[str, Any], ticket: str, files: dict[str, str], skip: dict[str, Any] | None = None
+) -> tuple[dict[str, str], list[str]]:
+    """The tree after an ideal landing of ``ticket`` (without ``skip``), and any plan problems."""
+    state = dict(files)
+    problems: list[str] = []
+    rows = [r for r in plan["rows"] if r["ticket"] == ticket and r is not skip]
+    merges = {
+        r["new_path"] if r["kind"] == "module" else r["new"]
+        for r in rows
+        if r.get("merge") or r.get("action") == "merge"
+    }
+    path_moves: list[tuple[str, str]] = []
+    name_moves: list[tuple[str, str]] = []
+
+    def put(path: str, text: str, what: str) -> None:
+        if path in state and path not in merges:
+            problems.append(f"plan: {ticket} {what} overwrites {path}")
+        state[path] = (state[path] + "\n" + text) if path in state else text
+
+    def take(path: str, what: str) -> str | None:
+        if path not in state:
+            problems.append(f"plan: {ticket} {what} names a path absent when it starts: {path}")
+            return None
+        return state.pop(path)
+
+    for row in rows:  # single files first: they may leave a directory this ticket then moves
+        if row["kind"] != "file":
+            continue
+        action, old, new = row["action"], row["old"], row["new"]
+        if action == "create":
+            if new.endswith("/"):
+                put(new + PLANNED, "", "create")
+            else:
+                put(new, "", "create")
+        elif action == "delete" and old.endswith("/"):
+            doomed = [p for p in state if p.startswith(old)]
+            if not doomed:
+                problems.append(f"plan: {ticket} delete names a path absent when it starts: {old}")
+            for path in doomed:
+                del state[path]
+        else:
+            text = take(old, action)
+            if text is not None and action != "delete":
+                put(new, text, action)
+                path_moves.append((old, new))
+    for row in rows:
+        if row["kind"] == "module" and row["old_path"] != row["new_path"]:
+            text = take(row["old_path"], "module")
+            if text is not None and row["new_path"]:
+                put(row["new_path"], text, "module")
+                path_moves.append((row["old_path"], row["new_path"]))
+        elif row["kind"] == "resource" and row["old"] != row["new"]:
+            text = take(row["old"], "resource")
+            if text is not None:
+                put(row["new"], text, "resource")
+                path_moves.append((row["old"], row["new"]))
+    for row in rows:
+        if row["kind"] == "test-dir" and row["old"] != row["new"]:
+            inside = sorted(p for p in state if p.startswith(row["old"]))
+            if not inside:
+                problems.append(f"plan: {ticket} test-dir is empty when it starts: {row['old']}")
+            for path in inside:
+                target = row["new"] + path[len(row["old"]) :]
+                text = state.pop(path)
+                if target in state and target not in merges:
+                    problems.append(f"plan: {ticket} test-dir {row['old']} overwrites {target}")
+                state[target] = (state[target] + "\n" + text) if target in state else text
+            path_moves.append((row["old"], row["new"]))
+    for old, new in path_moves:
+        if old.endswith(".py") and new.endswith(".py"):
+            name_moves.append((module_name(old), module_name(new)))
+        elif old.endswith("/") and new.endswith("/"):
+            name_moves.append((module_name(old + "__init__.py"), module_name(new + "__init__.py")))
+    for row in rows:
+        if row["kind"] in ("module", "symbol") and row["old"] != row["new"]:
+            name_moves.append((row["old"], row["new"] or REMOVED))
+    bindings = [r["new"] for r in rows if r["kind"] == "symbol"]
+    bindings += [
+        t for e in plan["entry_points"] if e["ticket"] == ticket and (t := entry_target(e))
+    ]
+    if skip is not None and skip["kind"] == "symbol":  # an unlanded symbol is defined nowhere
+        bindings = [b for b in bindings if b != skip["new"]]
+    for dotted in bindings:
+        found = module_file(dotted, set(state))
+        if found is None:
+            problems.append(f"plan: {ticket} target {dotted} has no module created by a row")
+            continue
+        path, rest = found
+        if rest and rest.split(".")[0] not in top_level_names(state[path]):
+            state[path] += f"\n{rest.split('.')[0]} = None\n"
+    renamed = {o: n for o, n in name_moves}
+    substitutions = [
+        (o.rstrip("/"), *_sub_path(o, n)) for o, n in sorted(path_moves, key=lambda m: -len(m[0]))
+    ] + [(o, *_sub_name(o, n)) for o, n in sorted(set(name_moves), key=lambda m: -len(m[0]))]
+    for path, text in state.items():
+        if not text:
+            continue
+        if path.endswith(".py"):
+            text = FROM_IMPORT.sub(lambda m: _split_from_import(m, renamed), text)
+        for literal, pattern, replacement in substitutions:
+            if literal in text:  # cheap filter: most files name none of the moved paths
+                text = pattern.sub(replacement, text)
+        state[path] = text
+    return state, problems
+
+
+def simulate_plan(plan: dict[str, Any], source: str | Tree) -> list[str]:
+    """Land every ticket ideally, in chain order: each change row fails before and passes after."""
+    files = base_files(as_tree(source))
+    problems: list[str] = []
+    for ticket in plan["tickets"]:
+        before = memory_tree(files)
+        paths = set(before.paths)
+        rows = [r for r in plan["rows"] if r["ticket"] == ticket]
+        for row in rows:
+            if is_change(row) and not row_problems(row, rows, paths, before):
+                problems.append(
+                    f"plan: {ticket} row is satisfied before the ticket lands (vacuous): "
+                    f"{row['kind']} {row['old'] or row['new']}"
+                )
+        files, applied = apply_ticket(plan, ticket, files)
+        problems.extend(applied)
+        problems.extend(
+            f"plan: ideal landing of {ticket} fails: {p}"
+            for p in landed_problems(plan, ticket, memory_tree(files))
+        )
+    return problems
+
+
+def landing_state(plan: dict[str, Any], source: str | Tree, upto: str) -> dict[str, str]:
+    """The simulated tree just before ``upto`` lands (every earlier ticket landed ideally)."""
+    files = base_files(as_tree(source))
+    for ticket in plan["tickets"]:
+        if ticket == upto:
+            return files
+        files, _ = apply_ticket(plan, ticket, files)
+    raise ReviewError(f"unknown ticket {upto}")
 
 
 # --- Command line ----------------------------------------------------------------------------
@@ -516,7 +1146,7 @@ def report(problems: list[str], what: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n", 1)[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n", 1)[0])
     parser.add_argument("command", choices=("inventory", "map", "landed", "discover"))
     parser.add_argument("--rev")
     parser.add_argument("--ticket")
