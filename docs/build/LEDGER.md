@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG07          # 115k; eighth of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG06
+nextTicket:      CODEORG08          # 115l; ninth of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG07
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg06    # PR #45 → main (operator merged #44)
+chainTip:        stevenvitali/enargeia-v09-codeorg07    # PR #46 → main (operator merged #45)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-26T19:35:22Z
+updatedAt:       2026-11-26T22:29:42Z
 ```
 
 ## OPEN FINDINGS
@@ -736,3 +736,10 @@ updatedAt:       2026-11-26T19:35:22Z
 - 2026-11-26 — CODEORG06 done — stevenvitali/enargeia-v09-codeorg06 · PR #45 · base main (operator merged #44, b07e24e4) · engine/foundation/fund03 → engine.security (permissions, limits, context, authorization, identity.py whole, tokens, passwords, service_credentials, browser, middleware = Django adapter with the ADR-008 pin note); light package root (identity names lazy; never imports passwords/middleware); engine/control.py CurrentControl + CONTROL_UNAVAILABLE (was UNAVAILABLE_UNTIL_OPS01, same object); fund04 imports engine.control (use_policy→security edge gone); context_problem exported; middleware dotted string updated; tests to tests/engine/security, identity-only workbench tests moved, threat marker, packet fixtures; child-process no-Django test, single-object test, three-list test. **Verify:** lint 0; 3122 pytest incl. PG18 (0 skipped), 356 self-test, 108 node, 31 Chromium; test-pg-teardown pass; landed PASS (FAIL 253 at base); 0 tests lost (3103 → 3122, test-id-map.json); 13/13 scratch-copy mutations fail, intact passes; base fail-before (isolation and fund04 loaded Django); wheel probe equals baseline. **Deferrals:** none opened or closed; locator notes (D-FUND03-1/-2/-3, D-CODEORG01-3, D-FUND04-1/-4, D-REPAIR01A-1, D-CODEORG02-1). **Deviations:** ADR-084 (identity.py not identity/; middleware imports Django at module level; two known internal imports kept with the moved target under CODEORG12A; moved tests use local fixtures and copied constants). · chainTip → stevenvitali/enargeia-v09-codeorg06 · next → CODEORG07 · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-11-26T19:36:55Z — repair — external-state: SteveVitali merged PR #44 (CODEORG05B) at 2026-11-26T19:10:28Z (merge b07e24e4). CODEORG06's PR targets main (#45 filled before push). The coordinator accepts the author's three ADR-084 decisions: identity at engine/security/identity.py, matching the contract, ADR-070 and the module map (the coordinator brief was wrong); two known-departure entries retargeted under ADR-073's rename rule and still owned by CODEORG12A; middleware importing Django at module load, a timing change only. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T20:11:31Z — repair — review: CODEORG06 at c2de0ef5 (CI run 45884971970 success, headSha matches). A fresh independent review found no major issue, AC1–AC4 PASS: all 379 moved test bodies were compared (352 identical, 27 import or fixture changes only), four seeded Django-on-import violations were each caught, and the threat-marker test is stricter. A second whole-diff security audit, resumed once after a transient API network error, found no major or minor issue: about 220–227k differential trace entries per run on 3 seeds matched base exactly (133,056 release checks, 78,120 middleware requests, 300 mounted requests, the identity fuzzer and owner flows, final store state); seal and forgery probes match base; there are no new mint paths; Django-free imports were verified. The review minors are routed by dated notes: the seal-scan load-order dependence → CODEORG07; the two retargeted entries and the passwords import path → CODEORG12A. PR #45 body synced and marked ready for operator review. Next: CODEORG07 on stevenvitali/enargeia-v09-codeorg07 from c2de0ef5. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26 — CODEORG07 done — stevenvitali/enargeia-v09-codeorg07 · PR #46 · base main (operator merged #45, ed088274) · engine/security/identity.py → identity/ package by flow (store.py Django-free rows/lock/rate windows/readers + snapshot seam + threat model; challenges, generations, sessions, signup incl. public-wire adapters, recovery, api_keys, account_actions, email_change as mixins; authority.py façade; lazy root); one `sessions._hash` seam; tests by flow in tests/engine/security/identity/ with support modules, conftest fixtures only, interval tested once; seal scan imports every engine module; Django-free test covers identity + store; INTERNAL_SUBPACKAGES keeps identity internal to engine.security. **Verify:** lint 0; dc1ea410 make test 3129/356/108/31 green; head b086c483 3130 + 2 load-timing tests (unchanged files, base flakes too, pass standalone), 356, 108, Chromium 30/31 twice under load ≈ 30 (5 s navigation wait, different variant each run, passes standalone); PG18 tmpfs, 0 skipped; test-pg-teardown pass; landed PASS (FAIL 21 at base); 0 tests lost (3122 → 3132); assertion inventory 708/0 missing; differential corpus 5 seeds identical; controls 11/11; patch targets intercept; concurrency ×20 green; wheel probe equals CODEORG06's; independent review: 1 major fixed, minors fixed. **Deferrals:** none opened or closed; locator note (D-FUND03-1/-2/-3, D-CODEORG01-3); D-CODEORG02-1 security part done (row stays OPEN). **Deviations:** ADR-085 (layered mixins; refusal/time vocabulary in store; snapshot a module function incl. signups; two whole-module test moves; stricter merged interval test; three dependency-rule controls retargeted + INTERNAL_SUBPACKAGES). chainTip → stevenvitali/enargeia-v09-codeorg07 · next → CODEORG08 · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-11-26T22:43:55Z — repair — external-state: SteveVitali merged PR #45 (CODEORG06) at 2026-11-26T20:12:57Z (merge ed088274). CODEORG07's PR targets main (#46 filled before push). The coordinator accepts ADR-085's decisions: dependency-rule seeded controls repointed to modules that stay internal; two workbench-default test modules kept whole because their fixture constants collide; the wider store snapshot (stricter); and the ADMIN02 durable-store import, routed by a dated note on ADMIN02. Local caveat: the final full run at the close head had two unchanged-file timing tests and one Chromium shell.spec.ts:134 variant fail under load average about 25–30, with a different variant on each run. All pass on standalone reruns, and the full run at dc1ea410 was green. Hosted CI is authoritative. · harness: claude-code/claude-opus-5-5/coordinator
+

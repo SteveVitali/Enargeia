@@ -79,3 +79,7 @@ REQ-P2-ADMIN-0019
 > - This ticket now owns the durable identity-store leg of D-FUND03-2: principals, memberships, credentials, challenges and mailbox evidence in J1 tables, behind the same FUND03 `IdentityAuthority` API, with no second identity authority. It also owns the minimum grants on the principal tables it writes, which is its leg of D-AMEND01-2.
 > - Added dependencies: OPS03 (typed policy and retention records for `j1_contract.document`) and FUND04.
 
+## 2026-11-26T22:43:55Z — coordinator routing note (CODEORG07, ADR-085)
+
+The durable identity store this ticket places in engine/database (D-FUND03-2; ADR-070 §4, ADR-071 §4) implements engine.security.identity.store. After CODEORG07, engine.security.identity is an internal subpackage (the INTERNAL_SUBPACKAGES table in tests/architecture/test_dependency_rules.py), so importing its store from engine/database is reported as an internal import. Decide it in this ticket's ADR: export the store interface through a public seam, or record a narrow, seeded exception. Keep store.py Django-free (the child-process test). Harness: claude-code/claude-opus-5-5/coordinator.
+

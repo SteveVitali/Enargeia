@@ -9,7 +9,10 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from engine.security import DigestKey, IdentityAuthority, context_problem, identity
+from engine.security import DigestKey, IdentityAuthority, SafeFailure, context_problem
+from engine.security.identity import sessions, store
+from engine.security.identity.store import snapshot
+from engine.security.limits import LIMITS
 
 # Deliberate copies of the workbench fixture values these tests used before the move
 # (tests/engine/admin/admin01a1/conftest.py and test_mount.py): the local origin, a fresh
@@ -42,15 +45,15 @@ def forbid(*_args, **_kwargs):
 
 def guard_credential_use(monkeypatch):
     # Both the idle-clock write and context construction must follow eligibility.
-    setter = identity._Credential.__setattr__
+    setter = store._Credential.__setattr__
 
     def before_write(obj, field, value):
         if field == "last_seen_at":
             forbid()
         setter(obj, field, value)
 
-    monkeypatch.setattr(identity._Credential, "__setattr__", before_write)
-    monkeypatch.setattr(identity, "_mint", forbid)
+    monkeypatch.setattr(store._Credential, "__setattr__", before_write)
+    monkeypatch.setattr(sessions, "_mint", forbid)
 
 
 def test_replay_needs_the_matching_consumed_challenge(workbench_authority, owner_rows, monkeypatch):
@@ -78,7 +81,7 @@ def test_replay_needs_the_matching_consumed_challenge(workbench_authority, owner
     monkeypatch.setitem(
         a._effects, a._effect_key(reset.code, "reset_password", key), ("reset_password", Receipt())
     )
-    with pytest.raises(identity.SafeFailure):
+    with pytest.raises(SafeFailure):
         a.complete_password_reset(reset.code, NEW, key, T0)
 
 
@@ -102,7 +105,7 @@ def test_generation_preparation_resolves_all_dependencies_without_effects(
         cred.principal_id = "missing"
     tenant = a._tenants[membership.tenant_id]
     before = principal.security_generation, tenant.auth_generation, cred.state
-    with a._lock, pytest.raises(identity.SafeFailure) as exc:
+    with a._lock, pytest.raises(SafeFailure) as exc:
         a._prepare_advance(principal, None)
     assert (exc.value.code, exc.value.status) == ("proof_required", 403)
     assert (principal.security_generation, tenant.auth_generation, cred.state) == before
@@ -151,7 +154,7 @@ def test_exact_proof_row_is_independent_of_redemption(workbench_authority, field
         assert row is not None
         setattr(row, field, wrong)
         assert a._proof_row(delivery.code, "verify_email") is None
-        assert row.state == "pending" and not a._effects
+        assert row.state == "pending" and not snapshot(a)["effects"]
 
 
 @pytest.mark.parametrize("public", [False, True])
@@ -203,7 +206,7 @@ def test_fresh_and_historical_entrypoints_use_the_exact_proof_lookup(
     resolver = Mock(return_value=None)
     monkeypatch.setattr(a, "_proof_row", resolver)
     monkeypatch.setattr(a, "_consume", forbid)
-    with pytest.raises(identity.SafeFailure):
+    with pytest.raises(SafeFailure):
         redeem(clock)
     resolver.assert_called_once_with(code, purpose)
     assert before == [(v.state, v.consumed_at) for v in a._challenges.values()]
@@ -218,7 +221,7 @@ def test_authenticator_and_current_context_share_inclusive_idle_deadline(
     a = workbench_authority
     grant = a.login(MAILBOX, PASSWORD, T0, "fixture")
     ctx = a.authenticate_session(grant.secret, T0)
-    now = T0 + timedelta(seconds=identity.LIMITS.session_idle_seconds + offset)
+    now = T0 + timedelta(seconds=LIMITS.session_idle_seconds + offset)
     assert (context_problem(ctx, a.current_authority(ctx), now) is None) == (offset < 0)
     cred = a._credentials[ctx.credential_id]
     if offset < 0:
@@ -226,7 +229,7 @@ def test_authenticator_and_current_context_share_inclusive_idle_deadline(
         assert cred.last_seen_at == now
     else:
         guard_credential_use(monkeypatch)
-        with pytest.raises(identity.SafeFailure):
+        with pytest.raises(SafeFailure):
             a.authenticate_session(grant.secret, now)
         assert cred.last_seen_at == T0
 
@@ -251,14 +254,14 @@ def test_generation_preparation_requires_bound_integer_generations(
             # Preserve the lookup key and pass the original owner as the advance target.
             a._principals[principal.principal_id] = replace(principal, principal_id="different")
             # A second principal's credential in an affected tenant resolves by ID alone.
-            with a._lock, pytest.raises(identity.SafeFailure):
+            with a._lock, pytest.raises(SafeFailure):
                 a._generation_principal(principal.principal_id)
         else:
             setattr(target, id_field, "different")
     else:
         setattr(target, counter, -1 if fault == "negative" else True)
     before = principal.security_generation, tenant.auth_generation
-    with a._lock, pytest.raises(identity.SafeFailure):
+    with a._lock, pytest.raises(SafeFailure):
         a._prepare_advance(principal, None)
     assert (principal.security_generation, tenant.auth_generation) == before
 
@@ -270,15 +273,13 @@ def test_generation_preparation_rejects_a_replaced_principal_object(
 
     a = workbench_authority
     principal, _ = owner_rows
-    with a._lock, pytest.raises(identity.SafeFailure):
+    with a._lock, pytest.raises(SafeFailure):
         a._prepare_advance(replace(principal), None)
 
 
 def test_restricted_and_public_reset_share_a_single_effect(workbench_authority):
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier
-
-    from engine.security import SafeFailure
 
     authority = workbench_authority
     signup = authority.begin_signup(MAILBOX, T0, "fixture")
@@ -295,8 +296,8 @@ def test_restricted_and_public_reset_share_a_single_effect(workbench_authority):
         restricted = pool.submit(redeem, authority.complete_password_reset)
         assert public.result()["generation"] == 2
         assert restricted.result()["outcome"] == "password_reset"
-    assert len(authority._effects) == 2  # this signup plus one reset
-    assert not authority._credentials
+    assert len(snapshot(authority)["effects"]) == 2  # this signup plus one reset
+    assert not snapshot(authority)["credentials"]
     with pytest.raises(SafeFailure):
         authority.reset_password_token(reset.code, NEW, "different-effect", T0)
     assert authority.login(MAILBOX, NEW, T0, "fixture").secret

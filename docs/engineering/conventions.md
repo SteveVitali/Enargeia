@@ -68,7 +68,7 @@ collection). Passing them is necessary, not sufficient.
     resolve identity names lazily and `engine.security.identity.store` imports no Django, so
     `engine.database` (including a store implementing that interface), `engine.control`,
     `engine.codec` and `engine.use_policy` never load it (ADR-070, ADR-071). **[checked: `tests/architecture/test_django_free_imports.py`, in a child
-    process; CODEORG07 adds the identity store]**
+    process, including `engine.security.identity` and its store]**
 12. **Framework entry points named by dotted strings** (Django settings, URLconf, middleware,
     `python -m` modules) are public. List them in architecture.md; rename them only together with
     every string that names them.

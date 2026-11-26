@@ -90,3 +90,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-082](ADR-082-build-memory-validator-pin-a135161.md) | Build-memory validator pin moves to a135161 (ticket-id grammar) | CODEORG05B (115i) — coordinator tooling change carried on this ticket's PR | Accepted |
 | [ADR-083](ADR-083-storage-db-guard-reports-only-the-committing-test.md) | The `storage_db` commit guard reports only the test that committed; ADR-081 corrections | CODEORG05B (115i), B45 — repair round after the independent review of PR #44 | Accepted |
 | [ADR-084](ADR-084-engine-security-and-control-packages.md) | `engine.security` and `engine.control`: light package root, one witness, Django adapter isolated | CODEORG06 (115j), B45 | Proposed |
+| [ADR-085](ADR-085-identity-package-by-flow-store-seam-and-patch-targets.md) | `engine.security.identity` by flow: one store, one lock, lazy root, named seams | CODEORG07 (115k), B45 | Proposed |

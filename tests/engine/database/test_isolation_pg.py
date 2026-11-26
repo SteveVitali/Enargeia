@@ -37,7 +37,8 @@ from engine.security import DigestKey, IdentityAuthority, ReleaseRequest
 
 # Security-test helpers stay in the security tests' conftest until they move to a support module
 # (D-CODEORG02-1).
-from tests.engine.security.conftest import ORIGIN, T0, AlwaysAvailable, later, make_owner
+from tests.engine.security.identity.support import make_owner
+from tests.engine.security.support import ORIGIN, T0, AlwaysAvailable, later
 from tests.support.postgres import create_runtime_roles, runtime_binding
 
 pytestmark = pytest.mark.pg
