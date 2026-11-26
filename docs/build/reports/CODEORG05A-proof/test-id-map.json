@@ -1,0 +1,219 @@
+{
+ "base": "421b54dd",
+ "before": 2853,
+ "after": 2908,
+ "lost": 0,
+ "removed_ids": 22,
+ "added_ids": 77,
+ "map": {
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/database/core_contract/definition.py]": {
+   "new": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/database/definition.py]"
+   ],
+   "why": "the definition digest site moved with installed_definition/definition_digest to the shared snapshot module (same reviewed sites)"
+  },
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/database/core_contract/manifest.py]": {
+   "new": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/database/pinned_sql.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_former_sequence_digest_module_needs_no_entry_until_it_dumps_json[engine/database/core_contract/manifest.py]"
+   ],
+   "why": "the module's statement-sequence digest (hash + JSON) moved into the one pinned-SQL verifier; the same case now runs on that module, and the former module (still hashing, no JSON) is shown to need no entry until a JSON dump is added beside its hash"
+  },
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/database/storage/artifacts.py]": {
+   "new": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/database/pinned_sql.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_former_sequence_digest_module_needs_no_entry_until_it_dumps_json[engine/database/storage/artifacts.py]"
+   ],
+   "why": "the module's statement-sequence digest (hash + JSON) moved into the one pinned-SQL verifier; the same case now runs on that module, and the former module (still hashing, no JSON) is shown to need no entry until a JSON dump is added beside its hash"
+  },
+  "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/database/core_contract/definition.py]": {
+   "new": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/database/definition.py]"
+   ],
+   "why": "the definition digest site moved with installed_definition/definition_digest to the shared snapshot module (same reviewed sites)"
+  },
+  "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/database/core_contract/manifest.py]": {
+   "new": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/database/pinned_sql.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_former_sequence_digest_module_needs_no_entry_until_it_dumps_json[engine/database/core_contract/manifest.py]"
+   ],
+   "why": "the module's statement-sequence digest (hash + JSON) moved into the one pinned-SQL verifier; the same case now runs on that module, and the former module (still hashing, no JSON) is shown to need no entry until a JSON dump is added beside its hash"
+  },
+  "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/database/storage/artifacts.py]": {
+   "new": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/database/pinned_sql.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_former_sequence_digest_module_needs_no_entry_until_it_dumps_json[engine/database/storage/artifacts.py]"
+   ],
+   "why": "the module's statement-sequence digest (hash + JSON) moved into the one pinned-SQL verifier; the same case now runs on that module, and the former module (still hashing, no JSON) is shown to need no entry until a JSON dump is added beside its hash"
+  },
+  "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/database/core_contract/definition.py]": {
+   "new": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/database/definition.py]"
+   ],
+   "why": "the definition digest site moved with installed_definition/definition_digest to the shared snapshot module (same reviewed sites)"
+  },
+  "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/database/core_contract/manifest.py]": {
+   "new": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/database/pinned_sql.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_former_sequence_digest_module_needs_no_entry_until_it_dumps_json[engine/database/core_contract/manifest.py]"
+   ],
+   "why": "the module's statement-sequence digest (hash + JSON) moved into the one pinned-SQL verifier; the same case now runs on that module, and the former module (still hashing, no JSON) is shown to need no entry until a JSON dump is added beside its hash"
+  },
+  "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/database/storage/artifacts.py]": {
+   "new": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/database/pinned_sql.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_former_sequence_digest_module_needs_no_entry_until_it_dumps_json[engine/database/storage/artifacts.py]"
+   ],
+   "why": "the module's statement-sequence digest (hash + JSON) moved into the one pinned-SQL verifier; the same case now runs on that module, and the former module (still hashing, no JSON) is shown to need no entry until a JSON dump is added beside its hash"
+  },
+  "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/database/core_contract/definition.py]": {
+   "new": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/database/definition.py]"
+   ],
+   "why": "the definition digest site moved with installed_definition/definition_digest to the shared snapshot module (same reviewed sites)"
+  },
+  "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/database/core_contract/manifest.py]": {
+   "new": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/database/pinned_sql.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_former_sequence_digest_module_needs_no_entry_until_it_dumps_json[engine/database/core_contract/manifest.py]"
+   ],
+   "why": "the module's statement-sequence digest (hash + JSON) moved into the one pinned-SQL verifier; the same case now runs on that module, and the former module (still hashing, no JSON) is shown to need no entry until a JSON dump is added beside its hash"
+  },
+  "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/database/storage/artifacts.py]": {
+   "new": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/database/pinned_sql.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_former_sequence_digest_module_needs_no_entry_until_it_dumps_json[engine/database/storage/artifacts.py]"
+   ],
+   "why": "the module's statement-sequence digest (hash + JSON) moved into the one pinned-SQL verifier; the same case now runs on that module, and the former module (still hashing, no JSON) is shown to need no entry until a JSON dump is added beside its hash"
+  },
+  "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/database/core_contract/definition.py]": {
+   "new": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/database/definition.py]"
+   ],
+   "why": "the definition digest site moved with installed_definition/definition_digest to the shared snapshot module (same reviewed sites)"
+  },
+  "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/database/core_contract/manifest.py]": {
+   "new": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/database/pinned_sql.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_former_sequence_digest_module_needs_no_entry_until_it_dumps_json[engine/database/core_contract/manifest.py]"
+   ],
+   "why": "the module's statement-sequence digest (hash + JSON) moved into the one pinned-SQL verifier; the same case now runs on that module, and the former module (still hashing, no JSON) is shown to need no entry until a JSON dump is added beside its hash"
+  },
+  "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/database/storage/artifacts.py]": {
+   "new": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/database/pinned_sql.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_former_sequence_digest_module_needs_no_entry_until_it_dumps_json[engine/database/storage/artifacts.py]"
+   ],
+   "why": "the module's statement-sequence digest (hash + JSON) moved into the one pinned-SQL verifier; the same case now runs on that module, and the former module (still hashing, no JSON) is shown to need no entry until a JSON dump is added beside its hash"
+  },
+  "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/database/core_contract/definition.py]": {
+   "new": [
+    "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/database/definition.py]"
+   ],
+   "why": "the definition digest site moved with installed_definition/definition_digest to the shared snapshot module (same reviewed sites)"
+  },
+  "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/database/core_contract/manifest.py]": {
+   "new": [
+    "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/database/pinned_sql.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_former_sequence_digest_module_needs_no_entry_until_it_dumps_json[engine/database/core_contract/manifest.py]"
+   ],
+   "why": "the module's statement-sequence digest (hash + JSON) moved into the one pinned-SQL verifier; the same case now runs on that module, and the former module (still hashing, no JSON) is shown to need no entry until a JSON dump is added beside its hash"
+  },
+  "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/database/storage/artifacts.py]": {
+   "new": [
+    "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/database/pinned_sql.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_former_sequence_digest_module_needs_no_entry_until_it_dumps_json[engine/database/storage/artifacts.py]"
+   ],
+   "why": "the module's statement-sequence digest (hash + JSON) moved into the one pinned-SQL verifier; the same case now runs on that module, and the former module (still hashing, no JSON) is shown to need no entry until a JSON dump is added beside its hash"
+  },
+  "tests/engine/codec/test_digest_allowlist.py::test_each_entry_pins_exactly_its_current_sites[engine/database/core_contract/definition.py]": {
+   "new": [
+    "tests/engine/codec/test_digest_allowlist.py::test_each_entry_pins_exactly_its_current_sites[engine/database/definition.py]"
+   ],
+   "why": "the definition digest site moved with installed_definition/definition_digest to the shared snapshot module (same reviewed sites)"
+  },
+  "tests/engine/codec/test_digest_allowlist.py::test_each_entry_pins_exactly_its_current_sites[engine/database/core_contract/manifest.py]": {
+   "new": [
+    "tests/engine/codec/test_digest_allowlist.py::test_each_entry_pins_exactly_its_current_sites[engine/database/pinned_sql.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_former_sequence_digest_module_needs_no_entry_until_it_dumps_json[engine/database/core_contract/manifest.py]"
+   ],
+   "why": "the module's statement-sequence digest (hash + JSON) moved into the one pinned-SQL verifier; the same case now runs on that module, and the former module (still hashing, no JSON) is shown to need no entry until a JSON dump is added beside its hash"
+  },
+  "tests/engine/codec/test_digest_allowlist.py::test_each_entry_pins_exactly_its_current_sites[engine/database/storage/artifacts.py]": {
+   "new": [
+    "tests/engine/codec/test_digest_allowlist.py::test_each_entry_pins_exactly_its_current_sites[engine/database/pinned_sql.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_former_sequence_digest_module_needs_no_entry_until_it_dumps_json[engine/database/storage/artifacts.py]"
+   ],
+   "why": "the module's statement-sequence digest (hash + JSON) moved into the one pinned-SQL verifier; the same case now runs on that module, and the former module (still hashing, no JSON) is shown to need no entry until a JSON dump is added beside its hash"
+  },
+  "tests/engine/database/test_migration.py::test_every_installer_takes_the_one_lock_key": {
+   "new": [
+    "tests/engine/database/row_security/test_apply_pg.py::test_apply_waits_for_the_migration_lock",
+    "tests/engine/database/test_isolation_pg.py::test_apply_waits_for_the_migration_lock",
+    "tests/engine/database/test_migration.py::test_every_step_runs_through_the_one_runner_and_only_it_takes_the_lock",
+    "tests/engine/database/test_migration.py::test_the_runner_check_reports_a_seeded_second_lock[own-isolation-level]",
+    "tests/engine/database/test_migration.py::test_the_runner_check_reports_a_seeded_second_lock[own-isolation-setting]",
+    "tests/engine/database/test_migration.py::test_the_runner_check_reports_a_seeded_second_lock[own-key]",
+    "tests/engine/database/test_migration.py::test_the_runner_check_reports_a_seeded_second_lock[own-lock]",
+    "tests/engine/database/test_migration.py::test_the_runner_check_reports_a_seeded_second_lock[own-try-lock]",
+    "tests/engine/database/test_migration.py::test_the_runner_check_reports_a_step_that_bypasses_the_runner"
+   ],
+   "why": "installers no longer import the key to take the lock: the one runner takes it. The intent (every step takes the one shared key, no copy) is now a static check that only migration.py takes the advisory lock, sets the isolation level or defines the key, and that every step calls run_migration (with seeded controls), plus behavioural lock-wait tests for the isolation and row-security steps (core and storage already had them)"
+  }
+ },
+ "new_tests_not_in_map": [
+  "tests/architecture/test_library_entry_points.py::test_the_api_check_reports_an_unpinned_and_a_missing_name",
+  "tests/architecture/test_library_entry_points.py::test_the_main_check_reports_each_seeded_entry_point",
+  "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[catalog-inventory]",
+  "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[definition]",
+  "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[hygiene]",
+  "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[isolation]",
+  "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[migration]",
+  "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[pinned-sql]",
+  "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[sql-script]",
+  "tests/architecture/test_library_entry_points.py::test_the_package_publishes_exactly_its_library_api[catalog-inventory]",
+  "tests/architecture/test_library_entry_points.py::test_the_package_publishes_exactly_its_library_api[definition]",
+  "tests/architecture/test_library_entry_points.py::test_the_package_publishes_exactly_its_library_api[hygiene]",
+  "tests/architecture/test_library_entry_points.py::test_the_package_publishes_exactly_its_library_api[isolation]",
+  "tests/architecture/test_library_entry_points.py::test_the_package_publishes_exactly_its_library_api[migration]",
+  "tests/architecture/test_library_entry_points.py::test_the_package_publishes_exactly_its_library_api[pinned-sql]",
+  "tests/architecture/test_library_entry_points.py::test_the_package_publishes_exactly_its_library_api[sql-script]",
+  "tests/engine/database/row_security/test_apply_pg.py::test_every_declared_statement_runs_through_the_executor_seam",
+  "tests/engine/database/test_catalog_inventory.py::test_objects_within_keeps_only_the_named_schemas",
+  "tests/engine/database/test_catalog_inventory.py::test_the_difference_names_each_kind_with_missing_and_extra_objects",
+  "tests/engine/database/test_migration.py::test_a_rehearsal_rolls_back_and_a_step_may_keep_the_connection_isolation_level",
+  "tests/engine/database/test_migration.py::test_a_step_may_give_one_message_for_both_unusable_connections[False-2]",
+  "tests/engine/database/test_migration.py::test_a_step_may_give_one_message_for_both_unusable_connections[True-0]",
+  "tests/engine/database/test_migration.py::test_an_unusable_connection_is_refused_before_anything_runs[False-2-must be idle so the installation is its own]",
+  "tests/engine/database/test_migration.py::test_an_unusable_connection_is_refused_before_anything_runs[False-3-(status INERROR)]",
+  "tests/engine/database/test_migration.py::test_an_unusable_connection_is_refused_before_anything_runs[True-0-refusing autocommit: the installation is one transaction]",
+  "tests/engine/database/test_migration.py::test_any_exception_in_the_step_rolls_back_and_propagates",
+  "tests/engine/database/test_migration.py::test_every_database_error_derives_from_the_one_base_and_keeps_its_builtin_base",
+  "tests/engine/database/test_migration.py::test_no_runtime_check_in_the_database_package_is_an_assert",
+  "tests/engine/database/test_migration.py::test_numbered_steps_label_each_statement_by_ordinal_and_line",
+  "tests/engine/database/test_migration.py::test_one_row_refuses_an_empty_result",
+  "tests/engine/database/test_migration.py::test_the_database_package_raises_only_its_own_errors",
+  "tests/engine/database/test_migration.py::test_the_error_base_check_reports_a_seeded_error",
+  "tests/engine/database/test_migration.py::test_the_executor_runs_steps_in_order_and_names_the_failing_label",
+  "tests/engine/database/test_migration.py::test_the_runner_prepares_then_runs_one_locked_read_committed_transaction",
+  "tests/engine/database/test_pinned_sql.py::test_a_pinned_sequence_is_checked_with_the_count",
+  "tests/engine/database/test_pinned_sql.py::test_each_difference_raises_the_callers_error_naming_its_label[bytes]",
+  "tests/engine/database/test_pinned_sql.py::test_each_difference_raises_the_callers_error_naming_its_label[count]",
+  "tests/engine/database/test_pinned_sql.py::test_each_difference_raises_the_callers_error_naming_its_label[lines]",
+  "tests/engine/database/test_pinned_sql.py::test_each_difference_raises_the_callers_error_naming_its_label[sequence]",
+  "tests/engine/database/test_pinned_sql.py::test_each_difference_raises_the_callers_error_naming_its_label[split]",
+  "tests/engine/database/test_pinned_sql.py::test_exact_bytes_give_their_statements_numbered_from_the_first_line",
+  "tests/engine/database/test_pinned_sql.py::test_the_list_sequence_digest_reproduces_each_storage_pin[d201_schema]",
+  "tests/engine/database/test_pinned_sql.py::test_the_list_sequence_digest_reproduces_each_storage_pin[platform_overlay]",
+  "tests/engine/database/test_pinned_sql.py::test_the_record_sequence_digest_reproduces_the_manifest_pin",
+  "tests/engine/database/test_pinned_sql.py::test_the_two_sequence_algorithms_are_different_digests",
+  "tests/engine/database/test_sql_script.py::test_leading_comments_are_skipped_with_nesting[block]",
+  "tests/engine/database/test_sql_script.py::test_leading_comments_are_skipped_with_nesting[comment-only]",
+  "tests/engine/database/test_sql_script.py::test_leading_comments_are_skipped_with_nesting[line]",
+  "tests/engine/database/test_sql_script.py::test_leading_comments_are_skipped_with_nesting[mixed-keeps-rest]",
+  "tests/engine/database/test_sql_script.py::test_leading_comments_are_skipped_with_nesting[nested]",
+  "tests/engine/database/test_sql_script.py::test_leading_comments_are_skipped_with_nesting[unterminated]",
+  "tests/engine/database/test_sql_script.py::test_leading_comments_are_skipped_with_nesting[whitespace]"
+ ],
+ "note": "fp-base2/fp-base1 digests differ only by frozenset repr order in two refusal messages; compare.py normalizes set reprs (0 differences between the two base runs)."
+}
