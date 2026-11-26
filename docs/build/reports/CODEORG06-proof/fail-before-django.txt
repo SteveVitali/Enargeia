@@ -1,0 +1,2 @@
+{"engine": "/Users/stevenvitali/Enargeia-wt/codeorg06-scratch/base/engine/__init__.py", "django_after_three_installers": false, "django_after_isolation": true}
+/Users/stevenvitali/Enargeia-wt/codeorg06-scratch/base/engine/__init__.py fund04 loads django: True
