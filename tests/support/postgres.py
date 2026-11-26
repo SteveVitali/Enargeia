@@ -14,11 +14,12 @@ Tests never share state through committed data: ``PgCluster.database()`` and
 ``PgCluster.role()`` create uniquely named throwaway objects that are dropped at session
 end, and per-test connections roll back. Role connections are checked to be non-superuser.
 
-The layered databases, in setup order: ``J1Db`` holds the complete integrated J1 installation
-(FUND01.2 ``install``); ``StorageDb`` additionally holds PostGIS (created by the superuser, a
-prerequisite) and the FUND02.1 platform + engine storage schema (``build_storage_database``);
-``AmendedDb`` adds the FUND03 runtime roles, ``apply_isolation`` and the AMEND01 AM-02 policies
-(``build_amended_database``; ``amend=False`` stops at the isolated pre-amendment state).
+The layered databases follow the setup order of ``engine.database``: ``CoreContractDb`` holds the
+complete integrated J1 installation (``core_contract.install``); ``StorageDb`` additionally holds
+PostGIS (created by the superuser, the administrator prerequisite) and the platform + engine
+storage objects (``build_storage_database``); ``RowSecurityDb`` adds the runtime roles,
+``isolation.apply_isolation`` and the AM-02 row-security policies (``build_row_security_database``;
+``with_policies=False`` stops at the isolated state before row security).
 
 ``_docker`` and ``_wait_ready`` are the harness's declared fault-injection seams: the harness
 tests in ``tests/harness/`` replace them on this module to observe the teardown decision.
@@ -45,9 +46,9 @@ from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
 if TYPE_CHECKING:
-    from engine.foundation.fund01_2 import InstallationEvidence
-    from engine.foundation.fund02_1 import StorageEvidence
-    from engine.foundation.fund03.isolation import RoleBinding
+    from engine.database.core_contract import InstallationEvidence
+    from engine.database.isolation import RoleBinding
+    from engine.database.storage import StorageEvidence
 
 # Keep in sync with .github/workflows/ci.yml (tests/harness/test_harness_config.py enforces it).
 # Index digest of postgis/postgis:18-3.6 (PostgreSQL 18.6); the image is linux/amd64 only.
@@ -233,12 +234,12 @@ def open_cluster(dsn: str) -> Iterator[PgCluster]:
 
 
 @dataclass(frozen=True)
-class J1Db:
-    """A committed complete integrated J1 installation in a throwaway database.
+class CoreContractDb:
+    """A committed complete integrated J1 core-contract installation in a throwaway database.
 
     ``migrator`` owns every installed object (NOSUPERUSER NOBYPASSRLS, so FORCE RLS binds it);
     ``probe`` is an unrelated role with no privileges. Connect with
-    ``pg_cluster.connect(j1_db.name, role=j1_db.migrator)`` and roll back.
+    ``pg_cluster.connect(core_contract_db.name, role=core_contract_db.migrator)`` and roll back.
     """
 
     name: str
@@ -247,25 +248,26 @@ class J1Db:
     evidence: InstallationEvidence
 
 
-def build_j1_database(cluster: PgCluster) -> J1Db:
-    """A fresh database holding the complete integrated J1 installation."""
-    from engine.foundation.fund01_2 import install
+def build_core_contract_database(cluster: PgCluster) -> CoreContractDb:
+    """A fresh database holding the complete integrated J1 core-contract installation."""
+    from engine.database.core_contract import install
 
     migrator = cluster.role("j1_migrator")
     probe = cluster.role("j1_probe")
     name = cluster.database("j1_integrated", owner=migrator)
     with cluster.connect(name, role=migrator) as conn:
         evidence = install(conn)
-    return J1Db(name=name, migrator=migrator, probe=probe, evidence=evidence)
+    return CoreContractDb(name=name, migrator=migrator, probe=probe, evidence=evidence)
 
 
 @dataclass(frozen=True)
 class StorageDb:
-    """A committed J1 + PostGIS + FUND02.1 storage-schema installation in a throwaway database.
+    """A committed J1 + PostGIS + platform/engine storage installation in a throwaway database.
 
-    Same roles as ``J1Db``: ``migrator`` owns every installed object (NOSUPERUSER NOBYPASSRLS),
-    ``probe`` has no privileges. PostGIS is created by the superuser (it is not a trusted
-    extension), after J1 and before FUND02.1, as the deployment prerequisite (ADR-005).
+    Same roles as ``CoreContractDb``: ``migrator`` owns every installed object (NOSUPERUSER
+    NOBYPASSRLS), ``probe`` has no privileges. PostGIS is created by the superuser (it is not a
+    trusted extension), after the core contract and before storage, as the deployment
+    prerequisite (ADR-005).
     ``evidence`` is ``None`` only when the storage schema was not installed.
     """
 
@@ -285,10 +287,10 @@ def create_postgis(cluster: PgCluster, dbname: str) -> None:
 def build_storage_database(
     cluster: PgCluster, prefix: str = "storage", *, storage: bool = True
 ) -> StorageDb:
-    """J1 installed and PostGIS created; the FUND02.1 storage schema too unless ``storage``
-    is false (then ``evidence`` is ``None`` and the database is ready for an installer test)."""
-    from engine.foundation.fund01_2 import install as install_j1
-    from engine.foundation.fund02_1 import install as install_storage
+    """J1 installed and PostGIS created; the storage objects too unless ``storage`` is false
+    (then ``evidence`` is ``None`` and the database is ready for an installer test)."""
+    from engine.database.core_contract import install as install_j1
+    from engine.database.storage import install as install_storage
 
     migrator = cluster.role(f"{prefix}_migrator")
     probe = cluster.role(f"{prefix}_probe")
@@ -312,11 +314,12 @@ class StorageFactory(Protocol):
 
 
 @dataclass(frozen=True)
-class AmendedDb:
-    """``StorageDb`` + the FUND03 runtime roles (``binding``) + ``apply_isolation`` +
-    AMEND01 ``apply_amendment`` (AM-02 policies), all committed; no runtime role holds any grant.
+class RowSecurityDb:
+    """``StorageDb`` + the runtime roles (``binding``) + ``isolation.apply_isolation`` +
+    ``row_security.apply_row_security`` (AM-02 policies), all committed; no runtime role holds
+    any grant.
 
-    Consumers verify it with ``engine.foundation.amend01.require_amended_installation``.
+    Consumers verify it with ``engine.database.row_security.require_row_security``.
     """
 
     name: str
@@ -327,7 +330,7 @@ class AmendedDb:
 
 def create_runtime_roles(cluster: PgCluster, dbname: str, prefix: str) -> RoleBinding:
     """The administrator step (``administrator_statements``) for a fresh, unique binding."""
-    from engine.foundation.fund03.isolation import (
+    from engine.database.isolation import (
         RUNTIME_FUNCTIONS,
         RoleBinding,
         administrator_statements,
@@ -342,23 +345,24 @@ def create_runtime_roles(cluster: PgCluster, dbname: str, prefix: str) -> RoleBi
     return binding
 
 
-def build_amended_database(
-    cluster: PgCluster, prefix: str = "amended", *, amend: bool = True
-) -> AmendedDb:
-    """Storage + roles + ``apply_isolation`` (+ ``apply_amendment`` unless ``amend`` is false)."""
-    from engine.foundation.amend01 import apply_amendment
-    from engine.foundation.fund03.isolation import apply_isolation
+def build_row_security_database(
+    cluster: PgCluster, prefix: str = "row_security", *, with_policies: bool = True
+) -> RowSecurityDb:
+    """Storage + roles + ``apply_isolation`` (+ ``apply_row_security`` unless ``with_policies``
+    is false)."""
+    from engine.database.isolation import apply_isolation
+    from engine.database.row_security import apply_row_security
 
     db = build_storage_database(cluster, prefix)
     binding = create_runtime_roles(cluster, db.name, prefix)
     with cluster.connect(db.name, role=db.migrator) as conn:
         apply_isolation(conn, binding)
-        if amend:
-            apply_amendment(conn, binding)
-    return AmendedDb(name=db.name, migrator=db.migrator, probe=db.probe, binding=binding)
+        if with_policies:
+            apply_row_security(conn, binding)
+    return RowSecurityDb(name=db.name, migrator=db.migrator, probe=db.probe, binding=binding)
 
 
-class AmendedFactory(Protocol):
-    """``factory(prefix, amend=True) -> AmendedDb``: a fresh database of its own."""
+class RowSecurityFactory(Protocol):
+    """``factory(prefix, with_policies=True) -> RowSecurityDb``: a fresh database of its own."""
 
-    def __call__(self, prefix: str = ..., *, amend: bool = ...) -> AmendedDb: ...
+    def __call__(self, prefix: str = ..., *, with_policies: bool = ...) -> RowSecurityDb: ...

@@ -369,3 +369,26 @@ they pin (`test_canonical_json_bounds.py`, `test_adversarial_inputs.py`,
 row of `EVADING_SHAPES` in `test_codec_guard_shapes.py`. `tests.support.codec_guard` now folds
 constant expressions and resolves run-time parser references (ADR-077 §7). Each new fold or resolution
 needs a seeded control in `tests/architecture/test_codec_sole_owner.py`.
+
+## 2026-11-26T15:46:05Z — CODEORG04 engine.database (ADR-079)
+
+Moved (docs/engineering/review/module-map.json): `engine/foundation/{fund01_1,fund01_2}` →
+`engine.database.core_contract` (`artifact.py` → `base.py`; SQL `sql/core_base.sql`,
+`sql/core_tail.sql`), `fund01_1.sqlsplit` → `engine.database.sql_script`, `fund01_1.inventory` →
+`engine.database.catalog_inventory` (`LATER_GUARDS` → `COMPLETENESS_GUARDS`, `missing_later_guards` →
+`missing_completeness_guards`), `fund01_1.apply` → `tests/support/database/base_fragment.py` (test-only),
+`fund02_1` → `engine.database.storage` (SQL `sql/engine_storage.sql`; `D201_SCHEMA` → `ENGINE_STORAGE`,
+`SUCCESSORS` → `STORAGE_ARTIFACTS`, `load_successor` → `load_storage_artifacts`, `J1_DELTA` →
+`CORE_CONTRACT_CHANGES`), `fund03/isolation.py` → `engine.database.isolation`, `amend01` →
+`engine.database.row_security` (`apply_amendment` → `apply_row_security`,
+`require_amended_installation` → `require_row_security`, `AM02_POLICY_DIGEST` →
+`ROW_SECURITY_POLICY_DIGEST`). `MIGRATION_LOCK_KEY` and `InstallationReport` are in
+`engine.database.migration` (preimage unchanged). Read the "J1 base SQL", "complete J1 schema",
+"storage schema", "Security" isolation and "Amendments" bullets of "Engineering commands" with these
+names (kept as written); the `engine/database/` docstring states the setup order. Fixtures:
+`j1_db` → `core_contract_db`, `amended_db` / `amended_factory(amend=)` → `row_security_db` /
+`row_security_factory(with_policies=)`; `storage_db` / `storage_factory` unchanged. Tests are in
+`tests/engine/database/` (`core_contract/`, `storage/`, `row_security/`, `test_isolation_pg.py`,
+`test_sql_script.py`, `test_installation_evidence.py`, `test_migration.py`). `artifact_path` names the
+new paths; evidence with an old path is refused (ADR-069 §5). SQL bytes, digests and the lock key are
+unchanged. Production code imports from the packages, never their internal modules.

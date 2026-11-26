@@ -19,7 +19,13 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `test_digests.py`, `test_literals.py`, `test_producer_codecs.py`, …) and by behaviour
 > (`test_canonical_json_bounds.py`, `test_adversarial_inputs.py`, `test_fixture_identity_subject.py`,
 > `test_fixture_codec_bounds.py`, `test_codec_guard_shapes.py`, `test_digest_allowlist.py`,
-> `test_digests_at_storage_boundary_pg.py`); no review-round file is left. Nineteen
+> `test_digests_at_storage_boundary_pg.py`); no review-round file is left.
+> **Update (CODEORG04, ADR-079):** `engine/database/` is in place: `core_contract/`, `storage/`,
+> `isolation.py`, `row_security/` and the shared `sql_script.py`, `catalog_inventory.py`,
+> `migration.py`; its docstring states the setup order. Tests are in `tests/engine/database/`; the
+> fixtures are `core_contract_db`, `storage_db`/`storage_factory` and
+> `row_security_db`/`row_security_factory`; the test-only base applier is
+> `tests/support/database/base_fragment.py`. Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
 > *planned*, the named ticket adds the test; until then only `review/check_review.py map` checks the plan.
@@ -131,7 +137,7 @@ codec      control     checkout          (depend on no engine package)
 - Allowed: `security → control, codec`; `database → security, control, codec`;
   `use_policy → control, codec`; `schemas → codec, checkout`;
   `synthetic → schemas, codec, checkout`; `workbench → security, schemas, control, codec, checkout`.
-- Forbidden examples: `security → database` (today `fund03.isolation` imports the installers),
+- Forbidden examples: `security → database` (until CODEORG04 `fund03.isolation` imported the installers),
   `use_policy → security` (today the evaluator imports `fund03.authorization`), any production
   package `→ synthetic`, any `engine` module `→ tests`.
 - One owner each: one codec, one schema registry, one schema validator, one identity authority, one
@@ -197,11 +203,7 @@ codec      control     checkout          (depend on no engine package)
 | Current path | Responsibility | Target |
 |---|---|---|
 | `engine/codec/` (CODEORG03A) | codec: `canonical_json`, `digests`, `refs`, `literals`, `producer_codecs`, `json_pointer`, `pinned`, `conformance`; tests `tests/engine/codec/`, named by behaviour (CODEORG03B) | unchanged |
-| `engine/foundation/fund01_1/` | J1 base SQL, SQL splitter, catalog inventory, test-only applier | `engine/database/core_contract/`, `engine/database/{sql_script,catalog_inventory}.py`, `tests/support/database/base_fragment.py` (CODEORG04) |
-| `engine/foundation/fund01_2/` | J1 integrated installer | `engine/database/core_contract/` (CODEORG04; shared modules CODEORG05A) |
-| `engine/foundation/fund02_1/` | platform overlay + engine storage installer | `engine/database/storage/` (CODEORG04) |
-| `engine/foundation/fund03/isolation.py` | runtime roles, isolation, tenant transaction | `engine/database/isolation.py` (CODEORG04) |
-| `engine/foundation/amend01/` | tenant RLS policies | `engine/database/row_security/` (CODEORG04) |
+| `engine/database/` (CODEORG04) | setup steps in order: `core_contract/` (J1 base + tail SQL, manifest, installer), `storage/` (overlay + D201), `isolation.py` (runtime roles, isolation, tenant transaction), `row_security/` (AM-02 policies); shared `sql_script.py`, `catalog_inventory.py`, `migration.py`; tests `tests/engine/database/` | unchanged; shared runner, definition and hygiene modules CODEORG05A |
 | `engine/foundation/fund03/` (rest) | security | `engine/security/` (CODEORG06; identity split CODEORG07) |
 | `engine/foundation/fund04/` | source-use policy | `engine/use_policy/` (CODEORG08) |
 | `engine/data/data00j0/` (its `pointer.py` merged into `engine/codec/json_pointer.py`) + `data00f0/` validator part | schema registry and validator | `engine/schemas/` (CODEORG09) |
@@ -209,7 +211,7 @@ codec      control     checkout          (depend on no engine package)
 | `engine/admin/admin01a1/` | workbench | `engine/workbench/` (CODEORG12A; tests regrouped CODEORG12B) |
 | `frontend/src/client.ts`, `index.tsx` | workbench client and shell | `frontend/src/{api,polling,shell}/` (CODEORG13A; unit tests split CODEORG13B) |
 | `tests/engine/<area>/<ticket>/` | tests | `tests/engine/<package>/` with the package |
-| `tests/support/` (CODEORG02) | importable test support: `paths` (`REPO_ROOT`, packet and design locations), `postgres` (harness types, server, builders), `django` (the one test configuration), `codec_guard` | unchanged; later tickets add `database/`, contract rows, `workbench_server.py` |
+| `tests/support/` (CODEORG02) | importable test support: `paths` (`REPO_ROOT`, packet and design locations), `postgres` (harness types, server, builders), `database/base_fragment.py` (the test-only base applier, CODEORG04), `django` (the one test configuration), `codec_guard` | unchanged; later tickets add contract rows, `workbench_server.py` |
 | `tests/architecture/` (CODEORG02) | dependency rules, codec sole-owner guard, library-only entry points | unchanged; each move ticket updates their tables |
 | `tests/harness/` (CODEORG02) | PostgreSQL harness script and its tests (`test_harness_config.py`, `test_pg_teardown.py`) | unchanged |
 
@@ -227,7 +229,7 @@ after the corrective tickets, without knowing any ticket ID.
 | Where is the fixture factory? | `engine/data/data00f1/factory.py` `build_corpus`, fed by `engine.semantics.sem00f.load_fixture(realm=...)` | `engine/synthetic/corpus/factory.py`, fed by `engine.synthetic.review_journey.load_journey` | production may not import `engine.synthetic` |
 | Where is source-use policy evaluation? | `engine/foundation/fund04/evaluate.py:258` `evaluate_use`, gate :590 | `engine/use_policy/evaluation.py`, `engine/use_policy/gate.py` | use_policy → control, codec (no security, no Django) |
 | Where is the workbench transport? | route table `admin01a1/routes.py`, views inside `admin01a1/urls.py`, middleware `foundation/fund03/browser.py:334`, settings `admin01a1/settings.py` | `engine/workbench/{routes.py,urls.py,views/}`, `engine/security/middleware.py` | workbench → security; middleware named by one dotted string |
-| Where is the database set up, in order? | `fund01_2/installer.py:127` → `fund02_1/installer.py:162` → `fund03/isolation.py` → `amend01/installer.py:101` (order known from AGENTS prose or the fixture chain) | `engine/database/` docstring and subpackages `core_contract → storage → isolation → row_security` | database → security only for `tenant_transaction`'s sealed decision |
+| Where is the database set up, in order? | landed (CODEORG04): the `engine/database/` docstring; at `df428f29` it was `fund01_2/installer.py:127` → `fund02_1/installer.py:162` → `fund03/isolation.py` → `amend01/installer.py:101` (order known from AGENTS prose or the fixture chain) | `engine/database/` docstring and subpackages `core_contract → storage → isolation → row_security` | database → security only for `tenant_transaction`'s sealed decision |
 | Where is the Playwright server? | `frontend/tests/shell.spec.ts:50` → `tests/engine/admin/admin01a1/browser_fixture.py` | `tests/support/workbench_server.py`, named by one constant | — |
 | Where is polling / Retry-After? | `frontend/src/client.ts:1152` `poll`, `:66` `RetrySchedule`; tests `client.test.ts:2574,2958-3588` | `frontend/src/polling/{poll,schedule}.ts`; `frontend/tests/unit/polling/` | api ← polling (polling uses the client's read API) |
 

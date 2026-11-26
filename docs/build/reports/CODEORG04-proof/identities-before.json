@@ -1,0 +1,1250 @@
+{
+ "BASE": {
+  "artifact_path": "engine/foundation/fund01_1/sql/j1_base_lines_0001_1213.sql",
+  "byte_length": 87374,
+  "completion_owner": "FUND01.2",
+  "install_complete": false,
+  "line_count": 1213,
+  "postgres_major": 18,
+  "runtime_grants": [],
+  "sha256": "88bc676df6ea0d7500c289fb4c42d667b752464bba459f42e9a32a6af2af1edf",
+  "source_first_line": 1,
+  "source_last_line": 1213,
+  "source_line_count": 1853,
+  "source_path": "docs/research/J1_artifacts/P01_schema.sql",
+  "source_sha256": "45f3d52fb513fc7bd0f1f3c7d5fe11a70f6b77d49db6f2d6a77a78445158793f",
+  "statement_count": 251
+ },
+ "COMPLETENESS_GUARDS": [
+  {
+   "kind": "tables",
+   "name": "j1_contract.schema_catalog"
+  },
+  {
+   "kind": "policies",
+   "name": "j1_contract.document.document_tenant_isolation"
+  },
+  {
+   "kind": "functions",
+   "name": "j1_contract.check_document_authority_refs"
+  },
+  {
+   "kind": "triggers",
+   "name": "j1_contract.document.document_authority_refs"
+  },
+  {
+   "kind": "functions",
+   "name": "j1_contract.check_publication_member"
+  },
+  {
+   "kind": "functions",
+   "name": "j1_contract.check_principal_evidence"
+  },
+  {
+   "kind": "functions",
+   "name": "j1_contract.typed_document_reference"
+  },
+  {
+   "kind": "tables",
+   "name": "j1_contract.reconciliation_unit"
+  },
+  {
+   "kind": "tables",
+   "name": "j1_contract.reconciliation_attempt"
+  },
+  {
+   "kind": "functions",
+   "name": "j1_contract.current_refund_invoice"
+  },
+  {
+   "kind": "views",
+   "name": "j1_contract.paid_subscription_evidence"
+  },
+  {
+   "kind": "functions",
+   "name": "j1_contract.invalidate_current_invoice_balance"
+  },
+  {
+   "kind": "functions",
+   "name": "j1_contract.assert_refund_dispatch"
+  }
+ ],
+ "CORE_CONTRACT_CHANGES": {
+  "catalog_row:g2_contract:D201.SourceRecordHandleV2": [
+   null,
+   "{\"schema_uri\": \"urn:enargeia:phase2:D201:contracts:1#/$defs/SourceRecordHandleV2\", \"record_type\": \"D201.SourceRecordHandleV2\", \"identity_shape\": \"id\", \"semantic_owner\": \"D201\", \"tenant_private\": false, \"artifact_sha256\": \"716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13\"}"
+  ],
+  "constraint:g2_contract.native_occurrence.native_occurrence_source_record_id_storage_id_key": [
+   null,
+   "UNIQUE (source_record_id, storage_id)"
+  ],
+  "constraint:g2_contract.schema_catalog.schema_catalog_semantic_owner_check": [
+   "CHECK ((semantic_owner = ANY (ARRAY['F1'::text, 'F2'::text, 'F3'::text, 'F4'::text, 'F5'::text, 'F6'::text])))",
+   "CHECK ((semantic_owner = ANY (ARRAY['F1'::text, 'F2'::text, 'F3'::text, 'F4'::text, 'F5'::text, 'F6'::text, 'D201'::text])))"
+  ],
+  "constraint:g2_contract.validated_record.validated_record_check5": [
+   null,
+   "CHECK ((((record_type)::text <> 'D201.SourceRecordHandleV2'::text) OR ((version_key = ''::text) AND ((body ->> 'kind'::text) = 'SourceRecordHandleV2'::text) AND ((body ->> 'id'::text) = (object_id)::text) AND ((body #>> '{created_commit,scope_id}'::text[]) = (scope_id)::text) AND (((body #>> '{created_commit,sequence}'::text[]))::bigint = knowledge_sequence))))"
+  ],
+  "index:g2_contract.native_occurrence.native_occurrence_source_record_id_storage_id_key": [
+   null,
+   "CREATE UNIQUE INDEX native_occurrence_source_record_id_storage_id_key ON g2_contract.native_occurrence USING btree (source_record_id, storage_id)"
+  ]
+ },
+ "D201_HANDLE_REGISTRATION": {
+  "artifact_sha256": "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+  "identity_shape": "id",
+  "record_type": "D201.SourceRecordHandleV2",
+  "schema_uri": "urn:enargeia:phase2:D201:contracts:1#/$defs/SourceRecordHandleV2",
+  "semantic_owner": "D201",
+  "tenant_private": false
+ },
+ "DEFERRED_BODY_CHECKS": [],
+ "ENGINE_STORAGE": {
+  "artifact_path": "engine/foundation/fund02_1/sql/d201_schema.sql",
+  "byte_length": 64866,
+  "line_count": 924,
+  "name": "d201_schema",
+  "schema": "engine_p2",
+  "sequence_sha256": "45c48816f7d06ccf440dc6931288b95f41f9f7be18ca1df001520ed62452ead1",
+  "sha256": "ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480",
+  "source_path": "docs/design/engine-phase2/D201-schema.sql",
+  "source_sha256": "ea84e76ea175ddc53e25d174cc268f421e5ae125ed898844ab86360a019bc480",
+  "statement_count": 109
+ },
+ "INTEGRATED": {
+  "byte_length": 174118,
+  "line_count": 1853,
+  "postgres_major": 18,
+  "sequence_sha256": "e7a101a999926c3d1ae2aac4fe13a6b98cc2d299574a7ae23985b1f592b393a8",
+  "sha256": "45f3d52fb513fc7bd0f1f3c7d5fe11a70f6b77d49db6f2d6a77a78445158793f",
+  "source_path": "docs/research/J1_artifacts/P01_schema.sql",
+  "statement_count": 645
+ },
+ "INTEGRATED_DEFINITION_SHA256": "392325cde62388d47ed41f9e542b37a07929def432f7821f069b013cdc256b3f",
+ "MIGRATION_LOCK_KEY": -3357862077551910764,
+ "PLATFORM_OVERLAY": {
+  "artifact_path": "engine/foundation/fund02_1/sql/platform_overlay.sql",
+  "byte_length": 84757,
+  "line_count": 1123,
+  "name": "platform_overlay",
+  "schema": "platform_contract",
+  "sequence_sha256": "53833553325027cbae43444bb4b9c9b60c986d7d1afbe292d019bd879a90571a",
+  "sha256": "cdffa6b49eba5449556cfcf79296c62f49f297f656a781de68a2fa12ff1fad19",
+  "source_path": "docs/design/platform_v0_4/storage/platform_overlay.sql",
+  "source_sha256": "6ab3d5b1f9d50ac84e9a14a6e9e1703a77883c66b894fa0d1d90371e0297c4f1",
+  "statement_count": 313
+ },
+ "ROW_SECURITY_POLICY_DIGEST": "5c9b693195a567f334b9a8ab4056182ee8c1d11a08fafdc7c97e90f1d58fa9aa",
+ "RUNTIME_FUNCTIONS": [
+  "serving_gateway",
+  "collector",
+  "parser",
+  "validated_writer",
+  "policy_controller",
+  "billing_notice_worker",
+  "support_operator",
+  "agent_sandbox",
+  "audit_reader"
+ ],
+ "SOURCE_AMENDMENTS": [
+  {
+   "artifact": "platform_overlay",
+   "id": "AM-01",
+   "line": 537,
+   "new": "<> (CASE WHEN NEW.input_token_digest=NEW.output_token_digest THEN 1 ELSE 2 END)",
+   "new_statement_sha256": "d3bdeba14fbc5d73f6528f819399ffc664b8f1e7a632754b33476a8f76d702fe",
+   "old": "<> CASE WHEN NEW.input_token_digest=NEW.output_token_digest THEN 1 ELSE 2 END",
+   "old_statement_sha256": "8d14ea9536778ec1071b39b5093971f09204ae6e0e39fcb0b46382eeb9b90229",
+   "ordinal": 59,
+   "record": "docs/build/planning/v09/amendments/AM-2026-11-17-operator-rulings.md",
+   "source_sha256": "6ab3d5b1f9d50ac84e9a14a6e9e1703a77883c66b894fa0d1d90371e0297c4f1"
+  }
+ ],
+ "STORAGE_DEFINITION_SHA256": "929cfb4a33b5394116d852ec84da30caf2de1ea20efd9e5acf1ca45fbde2fec5",
+ "TAIL": {
+  "artifact_path": "engine/foundation/fund01_2/sql/j1_tail_lines_1214_1853.sql",
+  "byte_length": 86744,
+  "line_count": 640,
+  "sha256": "6d8c5bc508a34e9d41a89c924d38472528b62ce7c4ab6a5fc127c2438f9970fd",
+  "source_first_line": 1214,
+  "source_last_line": 1853,
+  "statement_count": 394
+ },
+ "manifest_sequence": "e7a101a999926c3d1ae2aac4fe13a6b98cc2d299574a7ae23985b1f592b393a8",
+ "manifest_statements": 645,
+ "policies": [
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "g2_contract.evidence_projection",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "g2_contract.evidence_projection",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "g2_contract.evidence_projection",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update_scope",
+   "permissive": false,
+   "table": "g2_contract.evidence_projection",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "g2_contract.serving_projection",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "g2_contract.serving_projection",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "g2_contract.serving_projection",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update_scope",
+   "permissive": false,
+   "table": "g2_contract.serving_projection",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "g2_contract.validated_record",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "g2_contract.validated_record",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "g2_contract.validated_record",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update_scope",
+   "permissive": false,
+   "table": "g2_contract.validated_record",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "j1_contract.analytics_event",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "j1_contract.analytics_event",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "j1_contract.analytics_event",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update_scope",
+   "permissive": false,
+   "table": "j1_contract.analytics_event",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "j1_contract.document",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "j1_contract.document",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "j1_contract.document",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update_scope",
+   "permissive": false,
+   "table": "j1_contract.document",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.binding_head",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.binding_head",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.binding_head",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.binding_successor",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.binding_successor",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.binding_successor",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.binding_version",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.binding_version",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.binding_version",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.case_version",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.case_version",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.case_version",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.event_occurrence",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.event_occurrence",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.event_occurrence",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.event_version",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.event_version",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.event_version",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.mapping_predicate",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.mapping_predicate",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.mapping_predicate",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.policy_vector",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.policy_vector",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.policy_vector",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.policy_vector_member",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.policy_vector_member",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.policy_vector_member",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.profile_registration",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.profile_registration",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.profile_registration",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.profile_rule_registration",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.profile_rule_registration",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.profile_rule_registration",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.profile_scope",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.profile_scope",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.profile_scope",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.profile_semantic_binding",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.profile_semantic_binding",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.profile_semantic_binding",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.public_identity",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.public_identity",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.public_identity",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.public_projection",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.public_projection",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.public_projection",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.publication",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.publication",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.publication",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.publication_coverage",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.publication_coverage",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.publication_coverage",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.publication_event_member",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.publication_event_member",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.publication_event_member",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.publication_evidence",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.publication_evidence",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.publication_evidence",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.publication_member",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.publication_member",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.publication_member",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.record_dependency",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.record_dependency",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.record_dependency",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.record_edge",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.record_edge",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.record_edge",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.record_version",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.record_version",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.record_version",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.schema_revision",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.schema_revision",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.schema_revision",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.scope_head",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.scope_head",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.scope_head",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.scope_revision",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.scope_revision",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.scope_revision",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.semantic_definition",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.semantic_definition",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.semantic_definition",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.semantic_head",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.semantic_head",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.semantic_head",
+   "writer_only": true
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "platform_contract.semantic_version",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "platform_contract.semantic_version",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "platform_contract.semantic_version",
+   "writer_only": true
+  },
+  {
+   "command": "ALL",
+   "name": "tenant_isolation",
+   "permissive": true,
+   "table": "engine_p2.engine_delivery",
+   "writer_only": false
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "engine_p2.engine_delivery",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "engine_p2.engine_delivery",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "engine_p2.engine_delivery",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update_scope",
+   "permissive": false,
+   "table": "engine_p2.engine_delivery",
+   "writer_only": true
+  },
+  {
+   "command": "ALL",
+   "name": "tenant_isolation",
+   "permissive": true,
+   "table": "engine_p2.query_session",
+   "writer_only": false
+  },
+  {
+   "command": "SELECT",
+   "name": "shared_writer_select",
+   "permissive": true,
+   "table": "engine_p2.query_session",
+   "writer_only": true
+  },
+  {
+   "command": "INSERT",
+   "name": "shared_writer_insert",
+   "permissive": true,
+   "table": "engine_p2.query_session",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update",
+   "permissive": true,
+   "table": "engine_p2.query_session",
+   "writer_only": true
+  },
+  {
+   "command": "UPDATE",
+   "name": "shared_writer_update_scope",
+   "permissive": false,
+   "table": "engine_p2.query_session",
+   "writer_only": true
+  },
+  {
+   "command": "ALL",
+   "name": "parent_tenant_isolation",
+   "permissive": true,
+   "table": "engine_p2.engine_delivery_part",
+   "writer_only": false
+  },
+  {
+   "command": "DELETE",
+   "name": "shared_writer_delete_scope",
+   "permissive": false,
+   "table": "engine_p2.engine_delivery_part",
+   "writer_only": true
+  },
+  {
+   "command": "ALL",
+   "name": "parent_tenant_isolation",
+   "permissive": true,
+   "table": "engine_p2.engine_delivery_receipt",
+   "writer_only": false
+  },
+  {
+   "command": "DELETE",
+   "name": "shared_writer_delete_scope",
+   "permissive": false,
+   "table": "engine_p2.engine_delivery_receipt",
+   "writer_only": true
+  },
+  {
+   "command": "ALL",
+   "name": "parent_tenant_isolation",
+   "permissive": true,
+   "table": "engine_p2.engine_result",
+   "writer_only": false
+  },
+  {
+   "command": "DELETE",
+   "name": "shared_writer_delete_scope",
+   "permissive": false,
+   "table": "engine_p2.engine_result",
+   "writer_only": true
+  },
+  {
+   "command": "ALL",
+   "name": "parent_tenant_isolation",
+   "permissive": true,
+   "table": "engine_p2.engine_result_part",
+   "writer_only": false
+  },
+  {
+   "command": "DELETE",
+   "name": "shared_writer_delete_scope",
+   "permissive": false,
+   "table": "engine_p2.engine_result_part",
+   "writer_only": true
+  },
+  {
+   "command": "ALL",
+   "name": "parent_tenant_isolation",
+   "permissive": true,
+   "table": "engine_p2.query_page",
+   "writer_only": false
+  },
+  {
+   "command": "DELETE",
+   "name": "shared_writer_delete_scope",
+   "permissive": false,
+   "table": "engine_p2.query_page",
+   "writer_only": true
+  },
+  {
+   "command": "ALL",
+   "name": "parent_tenant_isolation",
+   "permissive": true,
+   "table": "engine_p2.query_result",
+   "writer_only": false
+  },
+  {
+   "command": "DELETE",
+   "name": "shared_writer_delete_scope",
+   "permissive": false,
+   "table": "engine_p2.query_result",
+   "writer_only": true
+  },
+  {
+   "command": "ALL",
+   "name": "parent_tenant_isolation",
+   "permissive": true,
+   "table": "engine_p2.query_scope",
+   "writer_only": false
+  },
+  {
+   "command": "DELETE",
+   "name": "shared_writer_delete_scope",
+   "permissive": false,
+   "table": "engine_p2.query_scope",
+   "writer_only": true
+  }
+ ],
+ "policy_statements": [
+  "CREATE POLICY shared_writer_select ON g2_contract.evidence_projection AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (tenant_id IS NULL);",
+  "CREATE POLICY shared_writer_insert ON g2_contract.evidence_projection AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (tenant_id IS NULL);",
+  "CREATE POLICY shared_writer_update ON g2_contract.evidence_projection AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (tenant_id IS NULL) WITH CHECK (tenant_id IS NULL);",
+  "CREATE POLICY shared_writer_update_scope ON g2_contract.evidence_projection AS RESTRICTIVE FOR UPDATE TO \"r_validated_writer\" USING (tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),'')) WITH CHECK (tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),''));",
+  "CREATE POLICY shared_writer_select ON g2_contract.serving_projection AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (tenant_id IS NULL);",
+  "CREATE POLICY shared_writer_insert ON g2_contract.serving_projection AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (tenant_id IS NULL);",
+  "CREATE POLICY shared_writer_update ON g2_contract.serving_projection AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (tenant_id IS NULL) WITH CHECK (tenant_id IS NULL);",
+  "CREATE POLICY shared_writer_update_scope ON g2_contract.serving_projection AS RESTRICTIVE FOR UPDATE TO \"r_validated_writer\" USING (tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),'')) WITH CHECK (tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),''));",
+  "CREATE POLICY shared_writer_select ON g2_contract.validated_record AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (tenant_id IS NULL);",
+  "CREATE POLICY shared_writer_insert ON g2_contract.validated_record AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (tenant_id IS NULL);",
+  "CREATE POLICY shared_writer_update ON g2_contract.validated_record AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (tenant_id IS NULL) WITH CHECK (tenant_id IS NULL);",
+  "CREATE POLICY shared_writer_update_scope ON g2_contract.validated_record AS RESTRICTIVE FOR UPDATE TO \"r_validated_writer\" USING (tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),'')) WITH CHECK (tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),''));",
+  "CREATE POLICY shared_writer_select ON j1_contract.analytics_event AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (tenant_id IS NULL);",
+  "CREATE POLICY shared_writer_insert ON j1_contract.analytics_event AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (tenant_id IS NULL);",
+  "CREATE POLICY shared_writer_update ON j1_contract.analytics_event AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (tenant_id IS NULL) WITH CHECK (tenant_id IS NULL);",
+  "CREATE POLICY shared_writer_update_scope ON j1_contract.analytics_event AS RESTRICTIVE FOR UPDATE TO \"r_validated_writer\" USING (tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),'')) WITH CHECK (tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),''));",
+  "CREATE POLICY shared_writer_select ON j1_contract.document AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (tenant_id IS NULL);",
+  "CREATE POLICY shared_writer_insert ON j1_contract.document AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (tenant_id IS NULL);",
+  "CREATE POLICY shared_writer_update ON j1_contract.document AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (tenant_id IS NULL) WITH CHECK (tenant_id IS NULL);",
+  "CREATE POLICY shared_writer_update_scope ON j1_contract.document AS RESTRICTIVE FOR UPDATE TO \"r_validated_writer\" USING (tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),'')) WITH CHECK (tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),''));",
+  "CREATE POLICY shared_writer_select ON platform_contract.binding_head AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.binding_head AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.binding_head AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.binding_successor AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.binding_successor AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.binding_successor AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.binding_version AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.binding_version AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.binding_version AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.case_version AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.case_version AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.case_version AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.event_occurrence AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.event_occurrence AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.event_occurrence AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.event_version AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.event_version AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.event_version AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.mapping_predicate AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.mapping_predicate AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.mapping_predicate AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.policy_vector AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.policy_vector AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.policy_vector AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.policy_vector_member AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.policy_vector_member AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.policy_vector_member AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.profile_registration AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.profile_registration AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.profile_registration AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.profile_rule_registration AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.profile_rule_registration AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.profile_rule_registration AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.profile_scope AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.profile_scope AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.profile_scope AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.profile_semantic_binding AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.profile_semantic_binding AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.profile_semantic_binding AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.public_identity AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.public_identity AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.public_identity AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.public_projection AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.public_projection AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.public_projection AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.publication AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.publication AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.publication AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.publication_coverage AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.publication_coverage AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.publication_coverage AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.publication_event_member AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.publication_event_member AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.publication_event_member AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.publication_evidence AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.publication_evidence AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.publication_evidence AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.publication_member AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.publication_member AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.publication_member AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.record_dependency AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.record_dependency AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.record_dependency AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.record_edge AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.record_edge AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.record_edge AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.record_version AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.record_version AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.record_version AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.schema_revision AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.schema_revision AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.schema_revision AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.scope_head AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.scope_head AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.scope_head AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.scope_revision AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.scope_revision AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.scope_revision AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.semantic_definition AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.semantic_definition AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.semantic_definition AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.semantic_head AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.semantic_head AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.semantic_head AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "CREATE POLICY shared_writer_select ON platform_contract.semantic_version AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (true);",
+  "CREATE POLICY shared_writer_insert ON platform_contract.semantic_version AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (true);",
+  "CREATE POLICY shared_writer_update ON platform_contract.semantic_version AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (true) WITH CHECK (true);",
+  "ALTER TABLE engine_p2.engine_delivery ENABLE ROW LEVEL SECURITY;",
+  "ALTER TABLE engine_p2.engine_delivery FORCE ROW LEVEL SECURITY;",
+  "CREATE POLICY tenant_isolation ON engine_p2.engine_delivery USING (tenant_id = nullif(current_setting('app.tenant_id', true),'')) WITH CHECK (tenant_id = nullif(current_setting('app.tenant_id', true),''));",
+  "CREATE POLICY shared_writer_select ON engine_p2.engine_delivery AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (tenant_id IS NULL);",
+  "CREATE POLICY shared_writer_insert ON engine_p2.engine_delivery AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (tenant_id IS NULL);",
+  "CREATE POLICY shared_writer_update ON engine_p2.engine_delivery AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (tenant_id IS NULL) WITH CHECK (tenant_id IS NULL);",
+  "CREATE POLICY shared_writer_update_scope ON engine_p2.engine_delivery AS RESTRICTIVE FOR UPDATE TO \"r_validated_writer\" USING (tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),'')) WITH CHECK (tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),''));",
+  "ALTER TABLE engine_p2.query_session ENABLE ROW LEVEL SECURITY;",
+  "ALTER TABLE engine_p2.query_session FORCE ROW LEVEL SECURITY;",
+  "CREATE POLICY tenant_isolation ON engine_p2.query_session USING (tenant_id = nullif(current_setting('app.tenant_id', true),'')) WITH CHECK (tenant_id = nullif(current_setting('app.tenant_id', true),''));",
+  "CREATE POLICY shared_writer_select ON engine_p2.query_session AS PERMISSIVE FOR SELECT TO \"r_validated_writer\" USING (tenant_id IS NULL);",
+  "CREATE POLICY shared_writer_insert ON engine_p2.query_session AS PERMISSIVE FOR INSERT TO \"r_validated_writer\" WITH CHECK (tenant_id IS NULL);",
+  "CREATE POLICY shared_writer_update ON engine_p2.query_session AS PERMISSIVE FOR UPDATE TO \"r_validated_writer\" USING (tenant_id IS NULL) WITH CHECK (tenant_id IS NULL);",
+  "CREATE POLICY shared_writer_update_scope ON engine_p2.query_session AS RESTRICTIVE FOR UPDATE TO \"r_validated_writer\" USING (tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),'')) WITH CHECK (tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),''));",
+  "ALTER TABLE engine_p2.engine_delivery_part ENABLE ROW LEVEL SECURITY;",
+  "ALTER TABLE engine_p2.engine_delivery_part FORCE ROW LEVEL SECURITY;",
+  "CREATE POLICY parent_tenant_isolation ON engine_p2.engine_delivery_part USING (EXISTS (SELECT 1 FROM engine_p2.engine_delivery p WHERE p.delivery_id = engine_delivery_part.delivery_id AND p.tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),''))) WITH CHECK (EXISTS (SELECT 1 FROM engine_p2.engine_delivery p WHERE p.delivery_id = engine_delivery_part.delivery_id AND p.tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),'')));",
+  "CREATE POLICY shared_writer_delete_scope ON engine_p2.engine_delivery_part AS RESTRICTIVE FOR DELETE TO \"r_validated_writer\" USING (nullif(current_setting('app.tenant_id', true),'') IS NOT NULL);",
+  "ALTER TABLE engine_p2.engine_delivery_receipt ENABLE ROW LEVEL SECURITY;",
+  "ALTER TABLE engine_p2.engine_delivery_receipt FORCE ROW LEVEL SECURITY;",
+  "CREATE POLICY parent_tenant_isolation ON engine_p2.engine_delivery_receipt USING (EXISTS (SELECT 1 FROM engine_p2.engine_delivery p WHERE p.delivery_id = engine_delivery_receipt.delivery_id AND p.tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),''))) WITH CHECK (EXISTS (SELECT 1 FROM engine_p2.engine_delivery p WHERE p.delivery_id = engine_delivery_receipt.delivery_id AND p.tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),'')));",
+  "CREATE POLICY shared_writer_delete_scope ON engine_p2.engine_delivery_receipt AS RESTRICTIVE FOR DELETE TO \"r_validated_writer\" USING (nullif(current_setting('app.tenant_id', true),'') IS NOT NULL);",
+  "ALTER TABLE engine_p2.engine_result ENABLE ROW LEVEL SECURITY;",
+  "ALTER TABLE engine_p2.engine_result FORCE ROW LEVEL SECURITY;",
+  "CREATE POLICY parent_tenant_isolation ON engine_p2.engine_result USING (EXISTS (SELECT 1 FROM engine_p2.query_session p WHERE p.query_id = engine_result.query_id AND p.tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),''))) WITH CHECK (EXISTS (SELECT 1 FROM engine_p2.query_session p WHERE p.query_id = engine_result.query_id AND p.tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),'')));",
+  "CREATE POLICY shared_writer_delete_scope ON engine_p2.engine_result AS RESTRICTIVE FOR DELETE TO \"r_validated_writer\" USING (nullif(current_setting('app.tenant_id', true),'') IS NOT NULL);",
+  "ALTER TABLE engine_p2.engine_result_part ENABLE ROW LEVEL SECURITY;",
+  "ALTER TABLE engine_p2.engine_result_part FORCE ROW LEVEL SECURITY;",
+  "CREATE POLICY parent_tenant_isolation ON engine_p2.engine_result_part USING (EXISTS (SELECT 1 FROM engine_p2.engine_result p WHERE p.result_id = engine_result_part.result_id)) WITH CHECK (EXISTS (SELECT 1 FROM engine_p2.engine_result p WHERE p.result_id = engine_result_part.result_id));",
+  "CREATE POLICY shared_writer_delete_scope ON engine_p2.engine_result_part AS RESTRICTIVE FOR DELETE TO \"r_validated_writer\" USING (nullif(current_setting('app.tenant_id', true),'') IS NOT NULL);",
+  "ALTER TABLE engine_p2.query_page ENABLE ROW LEVEL SECURITY;",
+  "ALTER TABLE engine_p2.query_page FORCE ROW LEVEL SECURITY;",
+  "CREATE POLICY parent_tenant_isolation ON engine_p2.query_page USING (EXISTS (SELECT 1 FROM engine_p2.query_session p WHERE p.query_id = query_page.query_id AND p.tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),''))) WITH CHECK (EXISTS (SELECT 1 FROM engine_p2.query_session p WHERE p.query_id = query_page.query_id AND p.tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),'')));",
+  "CREATE POLICY shared_writer_delete_scope ON engine_p2.query_page AS RESTRICTIVE FOR DELETE TO \"r_validated_writer\" USING (nullif(current_setting('app.tenant_id', true),'') IS NOT NULL);",
+  "ALTER TABLE engine_p2.query_result ENABLE ROW LEVEL SECURITY;",
+  "ALTER TABLE engine_p2.query_result FORCE ROW LEVEL SECURITY;",
+  "CREATE POLICY parent_tenant_isolation ON engine_p2.query_result USING (EXISTS (SELECT 1 FROM engine_p2.query_session p WHERE p.query_id = query_result.query_id AND p.tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),''))) WITH CHECK (EXISTS (SELECT 1 FROM engine_p2.query_session p WHERE p.query_id = query_result.query_id AND p.tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),'')));",
+  "CREATE POLICY shared_writer_delete_scope ON engine_p2.query_result AS RESTRICTIVE FOR DELETE TO \"r_validated_writer\" USING (nullif(current_setting('app.tenant_id', true),'') IS NOT NULL);",
+  "ALTER TABLE engine_p2.query_scope ENABLE ROW LEVEL SECURITY;",
+  "ALTER TABLE engine_p2.query_scope FORCE ROW LEVEL SECURITY;",
+  "CREATE POLICY parent_tenant_isolation ON engine_p2.query_scope USING (EXISTS (SELECT 1 FROM engine_p2.query_session p WHERE p.query_id = query_scope.query_id AND p.tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),''))) WITH CHECK (EXISTS (SELECT 1 FROM engine_p2.query_session p WHERE p.query_id = query_scope.query_id AND p.tenant_id IS NOT DISTINCT FROM nullif(current_setting('app.tenant_id', true),'')));",
+  "CREATE POLICY shared_writer_delete_scope ON engine_p2.query_scope AS RESTRICTIVE FOR DELETE TO \"r_validated_writer\" USING (nullif(current_setting('app.tenant_id', true),'') IS NOT NULL);"
+ ],
+ "storage_loaded": [
+  "53833553325027cbae43444bb4b9c9b60c986d7d1afbe292d019bd879a90571a",
+  "45c48816f7d06ccf440dc6931288b95f41f9f7be18ca1df001520ed62452ead1"
+ ]
+}

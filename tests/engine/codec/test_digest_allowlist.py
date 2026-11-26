@@ -28,14 +28,14 @@ def _source(relative: str) -> str:
 
 def test_the_dumps_allowlist_is_exact() -> None:
     """The allowlist holds exactly the six reviewed modules (ADR-024 adds four to the two of
-    ADR-022)."""
+    ADR-022; CODEORG04 moved them into engine/database, ADR-079)."""
     assert sorted(DUMPS_DIGEST_ALLOWLIST) == [
-        "engine/foundation/amend01/installer.py",
-        "engine/foundation/fund01_2/definition.py",
-        "engine/foundation/fund01_2/installer.py",
-        "engine/foundation/fund01_2/manifest.py",
-        "engine/foundation/fund02_1/artifacts.py",
-        "engine/foundation/fund02_1/installer.py",
+        "engine/database/core_contract/definition.py",
+        "engine/database/core_contract/installer.py",
+        "engine/database/core_contract/manifest.py",
+        "engine/database/row_security/installer.py",
+        "engine/database/storage/artifacts.py",
+        "engine/database/storage/installer.py",
     ]
 
 
@@ -153,7 +153,7 @@ def test_a_new_site_in_an_allowlisted_module_fails_the_guard(relative: str, adde
 def test_a_second_site_inside_a_reviewed_function_fails_the_guard() -> None:
     """One more ``hashlib`` use inside the reviewed ``policy_digest`` changes its pinned site
     count and is reported (the function is found in the AST, not by its source text)."""
-    relative = "engine/foundation/amend01/installer.py"
+    relative = "engine/database/row_security/installer.py"
     tree = ast.parse(_source(relative))
     functions = [
         node
@@ -167,13 +167,32 @@ def test_a_second_site_inside_a_reviewed_function_fails_the_guard() -> None:
     assert codec_violations(ast.unparse(tree), relative)
 
 
-def test_a_new_sorted_dumps_site_in_the_non_hashing_entry_fails_the_guard() -> None:
-    """The non-hashing entry pins its sorted dumps: one more is reported, and so is any
+_NON_HASHING_ENTRIES = sorted(set(DUMPS_DIGEST_ALLOWLIST) - set(_HASHING_ENTRIES))
+
+
+@pytest.mark.parametrize("relative", _NON_HASHING_ENTRIES)
+def test_a_new_sorted_dumps_site_in_a_non_hashing_entry_fails_the_guard(relative: str) -> None:
+    """A non-hashing entry pins its sorted dumps: one more is reported, and so is any
     hashing, which then pins every site."""
-    relative = "engine/foundation/fund02_1/installer.py"
     text = _source(relative)
     added = "\n\ndef added(value: object) -> str:\n    return json.dumps(value, sort_keys=True)\n"
     assert codec_violations(text, relative) == []
     assert codec_violations(text + added, relative)
     hashing = "\n\nimport hashlib\n\nX = hashlib.sha256(json.dumps([]).encode())\n"
     assert codec_violations(text + hashing, relative)  # hashing now pins every site
+
+
+def test_the_lock_key_module_needs_no_entry_until_it_dumps_json() -> None:
+    """The migration lock key is a hash with no JSON, so its module needs no reviewed entry and
+    passes; a JSON dump added beside that hash makes it a digest site, which is reported, so
+    the lock key's move out of the core-contract installer (ADR-069 §6) cannot hide a second
+    digest (ADR-079)."""
+    relative = "engine/database/migration.py"
+    text = _source(relative)
+    assert relative not in DUMPS_DIGEST_ALLOWLIST
+    assert DigestScan(ast.parse(text)).hashlib_imported
+    assert not needs_digest_review(ast.parse(text))
+    assert codec_violations(text, relative) == []
+    added = "\n\nimport json\n\nEXTRA = hashlib.sha256(json.dumps([1]).encode()).hexdigest()\n"
+    assert needs_digest_review(ast.parse(text + added))
+    assert codec_violations(text + added, relative)

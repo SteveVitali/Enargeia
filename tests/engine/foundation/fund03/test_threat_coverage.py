@@ -9,9 +9,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from tests.support.paths import REPO_ROOT
+
 from .conftest import packet_contracts
 
 HERE = Path(__file__).parent
+# The database isolation tests (G3-SEC-08/13/15/16) live with the isolation step they exercise.
+ISOLATION_TESTS = REPO_ROOT / "tests/engine/database/test_isolation_pg.py"
 
 # case -> (FUND03 test functions exercising its boundary, owner of the remaining evidence)
 COVERAGE: dict[str, tuple[tuple[str, ...], str]] = {
@@ -71,7 +75,7 @@ COVERAGE: dict[str, tuple[tuple[str, ...], str]] = {
 
 def _test_names() -> set[str]:
     names: set[str] = set()
-    for path in HERE.glob("test_*.py"):
+    for path in (*HERE.glob("test_*.py"), ISOLATION_TESTS):
         source = path.read_text()
         names |= {line.split("(")[0][4:] for line in source.splitlines()
                   if line.startswith("def test_")}  # fmt: skip

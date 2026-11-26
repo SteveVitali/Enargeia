@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 
 from engine.codec.canonical_json import JsonNumber
+from engine.database.core_contract import assemble
 from engine.foundation.fund04 import catalog
 from engine.foundation.fund04.schemas import (
     F1_URI,
@@ -50,13 +51,7 @@ def test_every_vendored_selector_equals_its_pinned_source() -> None:
 
 
 def test_pins_equal_the_j1_schema_catalogs() -> None:
-    sql = "".join(
-        (REPO_ROOT / p).read_text()
-        for p in (
-            "engine/foundation/fund01_1/sql/j1_base_lines_0001_1213.sql",
-            "engine/foundation/fund01_2/sql/j1_tail_lines_1214_1853.sql",
-        )
-    )
+    sql = assemble().sql.decode("utf-8")  # the J1 base + tail, read by the core-contract installer
     for uri, digest in SOURCE_SHA256.items():
         rows = re.findall(rf"'{re.escape(uri)}#/\$defs/\w+', '?([a-f0-9]{{64}})'", sql)
         rows += re.findall(rf"'{re.escape(uri)}#/\$defs/\w+','([a-f0-9]{{64}})'", sql)
