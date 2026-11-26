@@ -1,0 +1,239 @@
+{
+ "seed-pointer-copy-in-data00f1": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/seed-pointer-copy-in-data00f1/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/seed-pointer-copy-in-data00f1/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_resolves_pointers_or_loads_pinned_documents"
+  ],
+  "tail": [
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_resolves_pointers_or_loads_pinned_documents",
+   "1 failed in 1.55s"
+  ]
+ },
+ "seed-loader-copy-in-data00j0": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/seed-loader-copy-in-data00j0/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/seed-loader-copy-in-data00j0/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_resolves_pointers_or_loads_pinned_documents"
+  ],
+  "tail": [
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_resolves_pointers_or_loads_pinned_documents",
+   "1 failed in 2.45s"
+  ]
+ },
+ "seed-codec-marker-in-sem00f": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/seed-codec-marker-in-sem00f/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/seed-codec-marker-in-sem00f/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_implements_the_codec_or_a_digest_domain"
+  ],
+  "tail": [
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_implements_the_codec_or_a_digest_domain",
+   "1 failed in 6.40s"
+  ]
+ },
+ "seed-internal-codec-import": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/seed-internal-codec-import/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/seed-internal-codec-import/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/architecture/test_dependency_rules.py::test_no_production_module_imports_another_packages_internal_module"
+  ],
+  "tail": [
+   "FAILED tests/architecture/test_dependency_rules.py::test_no_production_module_imports_another_packages_internal_module",
+   "1 failed, 56 passed in 38.09s"
+  ]
+ },
+ "seed-stale-known-entry": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/seed-stale-known-entry/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/seed-stale-known-entry/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/architecture/test_dependency_rules.py::test_no_production_module_imports_another_packages_internal_module"
+  ],
+  "tail": [
+   "FAILED tests/architecture/test_dependency_rules.py::test_no_production_module_imports_another_packages_internal_module",
+   "1 failed, 56 passed in 19.21s"
+  ]
+ },
+ "remove-pointer-check": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/remove-pointer-check/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/remove-pointer-check/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through a name]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pointer token grammar]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails[engine/data/data00f1/sources.py]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails[engine/semantics/sem00f/source.py]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails[engine/data/data00j0/sources.py]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails[engine/admin/admin01a1/catalog.py]"
+  ],
+  "tail": [
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails[engine/admin/admin01a1/catalog.py]",
+   "6 failed, 4 passed in 0.60s"
+  ]
+ },
+ "remove-loader-check": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/remove-loader-check/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/remove-loader-check/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[aliased stdlib parser]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on the codec parse]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader through the codec package]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails[engine/data/data00f1/sources.py]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails[engine/semantics/sem00f/source.py]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails[engine/data/data00j0/sources.py]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails[engine/admin/admin01a1/catalog.py]"
+  ],
+  "tail": [
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails[engine/admin/admin01a1/catalog.py]",
+   "8 failed, 2 passed in 0.94s"
+  ]
+ },
+ "mutate-leading-zero-rule": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/mutate-leading-zero-rule/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/mutate-leading-zero-rule/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/engine/codec/test_json_pointer.py::test_each_consumer_resolves_every_pointer_as_its_former_copy[data00j0]",
+   "FAILED tests/engine/codec/test_json_pointer.py::test_each_consumer_resolves_every_pointer_as_its_former_copy[data00f1]",
+   "FAILED tests/engine/codec/test_json_pointer.py::test_each_consumer_resolves_every_pointer_as_its_former_copy[sem00f]",
+   "FAILED tests/engine/codec/test_json_pointer.py::test_an_array_index_has_no_sign_dot_or_leading_zero[01]",
+   "FAILED tests/engine/codec/test_json_pointer.py::test_an_array_index_has_no_sign_dot_or_leading_zero[00]"
+  ],
+  "tail": [
+   "FAILED tests/engine/codec/test_json_pointer.py::test_an_array_index_has_no_sign_dot_or_leading_zero[00]",
+   "5 failed, 21 passed in 1.75s"
+  ]
+ },
+ "mutate-sem00f-order": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/mutate-sem00f-order/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/mutate-sem00f-order/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/engine/codec/test_json_pointer.py::test_sem00f_quotes_its_first_problems_in_walk_order"
+  ],
+  "tail": [
+   "FAILED tests/engine/codec/test_json_pointer.py::test_sem00f_quotes_its_first_problems_in_walk_order",
+   "1 failed in 1.10s"
+  ]
+ },
+ "mutate-data00f1-error-class": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/mutate-data00f1-error-class/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/mutate-data00f1-error-class/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/engine/codec/test_json_pointer.py::test_each_consumer_resolves_every_pointer_as_its_former_copy[data00f1]",
+   "FAILED tests/engine/codec/test_json_pointer.py::test_each_consumer_keeps_its_pointer_error_class[data00f1]"
+  ],
+  "tail": [
+   "FAILED tests/engine/codec/test_json_pointer.py::test_each_consumer_keeps_its_pointer_error_class[data00f1]",
+   "2 failed, 24 passed in 3.16s"
+  ]
+ },
+ "mutate-typed-float-refusal": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/mutate-typed-float-refusal/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/mutate-typed-float-refusal/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/engine/codec/test_json_pointer.py::test_data00f1_typed_comparison_equals_its_former_copy",
+   "FAILED tests/engine/codec/test_json_pointer.py::test_typed_problems_refuses_floats_and_relaxes_only_unordered_pointers"
+  ],
+  "tail": [
+   "FAILED tests/engine/codec/test_json_pointer.py::test_typed_problems_refuses_floats_and_relaxes_only_unordered_pointers",
+   "2 failed, 24 passed in 1.73s"
+  ]
+ },
+ "bypass-pin-seam": {
+  "expected": "fail",
+  "outcome": "fail",
+  "ok": true,
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/bypass-pin-seam/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/bypass-pin-seam/tests/support/codec_guard.py"
+  ],
+  "failed": [
+   "FAILED tests/engine/data/data00j0/test_adverse.py::test_each_check_is_decisive[digest]"
+  ],
+  "tail": [
+   "FAILED tests/engine/data/data00j0/test_adverse.py::test_each_check_is_decisive[digest]",
+   "1 failed, 4 passed in 3.20s"
+  ]
+ },
+ "intact": {
+  "expected": "pass",
+  "outcome": "pass",
+  "ok": true,
+  "exit": 0,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/intact/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg03a-scratch/controls/intact/tests/support/codec_guard.py"
+  ],
+  "failed": [],
+  "tail": [
+   ".....................................                                    [100%]",
+   "109 passed in 66.61s (0:01:06)"
+  ]
+ }
+}

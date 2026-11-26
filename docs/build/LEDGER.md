@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG03A         # 115g; second of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG02
+nextTicket:      CODEORG03B         # 115g; third of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG03A
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg02   # PR #39 (draft; base stevenvitali/enargeia-v09-codeorg01, PR #38 merged)
+chainTip:        stevenvitali/enargeia-v09-codeorg03a   # PR #40 (to be created by the coordinator; PR #39 merged)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-26T07:53:29Z
+updatedAt:       2026-11-26T11:17:26Z
 ```
 
 ## OPEN FINDINGS
@@ -680,3 +680,5 @@ updatedAt:       2026-11-26T07:53:29Z
 - 2026-11-26T08:44:49Z — repair — CODEORG02 review fixes d03f98a8 merged. A live-tree map check runs in make lint; departures are pinned by name; the 12 C202 re-export names count as synthetic; the stale-entry and pg-hook controls are added; the overclaim is corrected with D-CODEORG02-1. The coordinator verified by mutation on an isolated copy (realpath confirmed): a synthetic run_c202_adapter import through engine.data.data00f0 and a new IdentityAuthority name behind a known pair each fail test_dependency_rules with the intended message. Accepted: the teardown probe is now marked pg (its assertions are unchanged; ADR-074). Author receipts: 2650 pytest incl. PG, 356 self-test, 108 node, 31 Chromium, teardown pass. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-26T08:58:26Z — repair — CODEORG02 external-state: ci: pass #39@81cd61b (check 45785783985) on the pushed head (provider run headSha matches). PR #39 body synced and marked ready for operator review. origin/main 490c0aa6 unchanged. Next: CODEORG03A on stevenvitali/enargeia-v09-codeorg03a from 81cd61b1; PR base stevenvitali/enargeia-v09-codeorg02 while #39 is open. Sole-owner move (codec), so a second independent audit follows the first review. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26 — CODEORG03A done — stevenvitali/enargeia-v09-codeorg03a · PR #40 · base stevenvitali/enargeia-v09-codeorg02 (PR #39 merged) · engine/foundation/fund02 → engine/codec (canonical_json, digests, refs, literals, producer_codecs, conformance; git mv, symbols-only __all__); new engine.codec.pinned (load_pinned_json/views, PinnedSourceError) and json_pointer (one RFC 6901 resolver and typed comparisons, data00j0/data00f1/SEM00F copies merged; differences as error=/key_order=/sort=/unordered=); every consumer on engine.codec; codec tests → tests/engine/codec; frozen-oracle differentials; sole-owner guard also refuses a second pointer or pinned loader; 30 known internal imports and the fund02 ticket name removed. **Verify:** lint 0; 2695 pytest incl. PG18, 356 self-test, 108 node, 31 Chromium; teardown; landed PASS (FAIL at base); 0 tests lost (323 renamed, 45 new); 12 seeds/removals/mutations fail in scratch copies, intact passes; wheel probe equal to baseline; fresh review no major. **Deferrals:** none opened or closed (locator note on D-FUND02-1/-2, D-REPAIR01B-3). **Deviations:** ADR-075 (two comparison contracts, consumer PointerError subclasses, one non-ASCII-index message change, decisive digest seam moved to the codec). · chainTip → stevenvitali/enargeia-v09-codeorg03a · next → CODEORG03B · ci: pending (coordinator records at push) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
