@@ -19,9 +19,9 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      REPAIR01D          # grouped current-ticket repair; parent quality held
-lastCompleted:   ADMIN01A1
-blockedOn:       CI fail on #37 (check): fail (run 45702461522) — same browser account lifecycle, checkRegistrationPresentation first capture: reloaded document's own bootstrap read aborted after 200 headers (F-041); CI-faithful diagnosis in progress
+nextTicket:      CODEORG01          # 115c; then its reviewed corrective tickets before ADMIN01A2
+lastCompleted:   REPAIR01D
+blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-repair01d   # draft PR37 → main; literal main ancestry false only for operator merge nodes
+chainTip:        stevenvitali/enargeia-v09-repair01d   # draft→ready PR37 → main; literal main ancestry false only for operator merge nodes
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-25T21:23:48Z
+updatedAt:       2026-11-26T00:03:31Z
 ```
 
 ## OPEN FINDINGS
@@ -143,6 +143,10 @@ updatedAt:       2026-11-25T21:23:48Z
 - 2026-11-25T20:32:16Z · F-040 · validator host dependence · The pinned (e981ec57) and installed (a135161a) build-memory validators in tree mode report varying "ticket file … has no row in the manifest chain table" violations for historical v0.3 ticket files (T11/T14/T15, then T21/T22/REC.3). This happens even in a clean detached macOS worktree of 5f680797, while hosted Linux CI passes the same tracked tree with 0 violations. History mode passes locally. Treat the hosted tree check as authoritative; do not edit the installed skills. · OPEN (tooling observation) · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-25T21:23:48Z · F-041 · hosted-only bootstrap read abort · CI runs 45696250309 (f2b9379a) and 45702461522 (d90e0882, after the ADR-067 sweep) both fail at the first capture of checkRegistrationPresentation (shell.spec.ts ~801/806). The selected request belongs to the RELOADED document (trace: `document 1; request 1 document 1`), receives 200 headers, then its transfer is aborted. The sweep author's outgoing-document hypothesis does not explain this trace. The failure reproduces on hosted Linux but almost never on this loaded Mac. Owner: a fresh worker reproduces in a CI-like linux/amd64 environment, then classifies it (test interaction vs a client retiring its own bootstrap read, deliverable 6) and fixes it. No relaxed oracle. · OPEN · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T00:03:31Z · F-041 · resolution · Cause established in the CI-like 4-CPU Linux container: Chromium cancels some fully read fetches after the page's stream ends (also with capture disabled). Not a product defect. Test-helper repair ADR-068; independent review found no major issue; latent hardening → D-REPAIR01D-2. ci: pass #37@dc3fa14 (check 45723553325). · RESOLVED · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T00:03:31Z · F-038 · hosted confirmation · ci: pass #37@dc3fa14 (check 45723553325); the caller sweep (ADR-067) and F-041 repair close the family on hosted CI. · RESOLVED · harness: claude-code/claude-opus-5-5/coordinator
 
 ## GATE DECISIONS
 
@@ -640,4 +644,8 @@ updatedAt:       2026-11-25T21:23:48Z
 - 2026-11-25T20:42:20Z — repair — CI read on combined head f2b9379a: run 45696250309 FAIL. Python 2,556 passed (PostgreSQL ran) and Node passed; Chromium 26/27. The failure is `same browser account lifecycle` at registration-presentation.ts:21, called from shell.spec.ts:801 (`hide_capabilities` step): the selected 200 was aborted. This is the same cadence-read selection race as F-038, at a caller the first author had judged unexposed. Rather than patching one caller per CI run, a fresh worker classifies every response/request-selecting caller in frontend/tests, reproduces each exposed site with the forced trigger, and fixes them in one commit (ADR-067). No readiness, close or stacking. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-25T21:23:48Z — repair — CI read on d90e0882 (merged F-038 caller sweep, ADR-067): run 45702461522 FAIL at the same step. Python 2,556 passed (PostgreSQL ran) and Node passed; Chromium 26/27. New finding F-041: the trace shows the reloaded document's own bootstrap read aborted. Routed to a CI-faithful diagnosis worker. An independent recheck of the sweep continues in parallel. No readiness, close or stacking. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T00:03:31Z — repair — review: F-041 capture rule. A fresh independent review of d90e0882..dc3fa149 found no major issue. The acceptance rule is sound for current callers, and 10 helper mutations were classified. Minors → D-REPAIR01D-2 (CODEORG01 test-support corrective ticket, else the ADMIN01A2 preflight). A Docker Desktop restart by the diagnosis worker (after it filled the VM disk) removed only its own containers and images; the `demiurge` volume is present. The `sig-web-nm` volume recorded on 2026-11-18 is absent, and when it disappeared is unknown (the worker ran no prune or volume command). · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26 — REPAIR01D done — stevenvitali/enargeia-v09-repair01d · PR #37 · base main (operator merge f12d6708; branch descends from PR36 head e4f5f001) · atomic FUND03 account transitions, purpose-bound proof time, prepared restricted replacement, exact proof lookup, registration release matrix and recheck, client response lifetime; F-039 client closes on a superseded authority-loss 401. **Verify:** ci: pass #37@dc3fa14 (check 45723553325): Python 2,556 with PG18, Node, Chromium 31; validators 0 violations; AC1–5 pre-fix/single-removal/intact receipts (reports/REPAIR01D-ac1-5-proof) accepted with qualifications by two independent reviews; frontend reviews/rechecks with no major issue; F-041 reproduced and repaired in a 4-CPU Linux container. **Deferrals:** D-REPAIR01D-1 DONE; opened D-REPAIR01D-F039 (ADMIN01B) and D-REPAIR01D-2 (CODEORG01 test support / ADMIN01A2). **Deviations:** ADR-068 test-oracle acceptance of Chromium-cancelled complete JSON fetches (independently reviewed). Parent ADMIN01A1 quality hold released. · chainTip → stevenvitali/enargeia-v09-repair01d · next CODEORG01 · ci: pass #37@dc3fa14 (check 45723553325) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/coordinator
 

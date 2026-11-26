@@ -1110,3 +1110,13 @@ Coordinator claude-code/claude-opus-5-5/coordinator (B54 resume, B55 objective, 
 
 ci: pending (recorded at the done entry).
 
+## 2026-11-26T00:03:31Z — F-038 caller sweep, F-041 capture repair and close
+
+Hosted CI failed twice at the registration-presentation capture: runs 45696250309 (f2b9379a) and 45702461522 (d90e0882). The caller sweep (cadd74e6, ADR-067) quiesced every exposed outgoing document; its independent recheck found no major issue. Neither change explained the hosted trace. F-041 was reproduced only in the pinned Playwright Linux image limited to 4 CPUs like the hosted runner (7/30 journeys failed). There, Chromium reports a fully read fetch (the page's stream ended `done=true`) as `loadingFailed net::ERR_ABORTED canceled=true`. This happened even with the capture disabled (3/30). The client never cancels these bodies; it is not a product defect. Repair (94b0f20c, e1b0adfd, ADR-068): fetch captures stream instead of pausing the response. A Chromium-cancelled selected fetch is accepted only with complete uncompressed JSON, a matching declared length if present, and cancellation after streaming started. `withReloadedRegistration` binds by loaderId, and the read tracker clears on navigation. New loopback controls: a complete body passes; a prefix, an over-long declared length and a reset each fail. In the container: 40/40 journeys and the full suite 31/31. Locally: full suite 31/31, lint, unit 108/108.
+
+An independent review of ADR-068 found no major issue. The rule is sound for current single-object JSON callers, and no registration chunk-boundary prefix parses. Its minors (broader-than-needed acceptance, pre-existing close-delimited framing, four conditions without controls, positional loaderId pairing, no streamed byte count) are deferred as D-REPAIR01D-2.
+
+ci: pass #37@dc3fa14 (check 45723553325): Python 2,556 passed (PostgreSQL 18 service), Node 0 skipped, Chromium 31 passed; build-memory tree and history validators 0 violations.
+
+Close: AC1–AC7 and the universal phase-gate AC are met at the fixture layer, with the qualifications recorded in the PR body and D-REPAIR01D-1. The parent ADMIN01A1 quality hold is released. Next: CODEORG01 (115c).
+

@@ -1,6 +1,6 @@
 ## Verification status · 2026-11-25T20:32:16Z
 
-**Draft until exact-head CI passes; then ready for the operator.** Claude Code took over as coordinator on 2026-11-25 (B54–B56). The original AC1–5 pre-fix and single-guard-removal comparisons now exist: [REPAIR01D-ac1-5-proof](../reports/REPAIR01D-ac1-5-proof/README.md) (receipts.json, harness.py, specs.py; ADR-066). Two fresh independent reviews accepted AC1–AC5 with the qualifications below and reproduced every receipt they sampled.
+**Ready for operator review (2026-11-26).** Exact-head CI passed on the code head: ci: pass #37@dc3fa14 (check 45723553325). The final records commit carries its own CI run. Claude Code took over as coordinator on 2026-11-25 (B54–B56). The original AC1–5 pre-fix and single-guard-removal comparisons now exist: [REPAIR01D-ac1-5-proof](../reports/REPAIR01D-ac1-5-proof/README.md) (receipts.json, harness.py, specs.py; ADR-066). Two fresh independent reviews accepted AC1–AC5 with the qualifications below and reproduced every receipt they sampled.
 
 Qualifications, retained rather than relabeled as passes:
 - AC1: the principal-ID checks in `_pending_owner` and `_redeemable` each cover the other, so neither can be caught by removing it alone. Removing both fails, and the public `_wire_challenge` layer has its own single-removal proof.
@@ -9,6 +9,8 @@ Qualifications, retained rather than relabeled as passes:
 - Several new checks already refused on the predecessor (typed policy nodes, `scope != prepared`, control witness). For these only the single-removal and intact halves apply.
 
 Hosted CI on the pause head 5f5ab3b5 failed one Chromium case (F-038). Cause: the selection raced a 2 s cadence read that a visibility refresh cancelled. It is repaired in tests (ADR-065). The adjacent password-reset race (F-039) exposed a client gap. A superseded read's authority-loss 401 was discarded, so after the server rotated CSRF the replacement got 403 `csrf_rejected` and showed "Reload this page…". `WorkbenchClient` now closes the session on that 401 (client.ts, 6 lines; mutations prove the branch, session guard and status guard). A narrower pre-header abort window is deferred to ADMIN01B as D-REPAIR01D-F039. Independent review and recheck of all frontend changes: no major findings.
+
+Hosted-only browser failures (F-041) were reproduced in a 4-CPU Linux container: Chromium reports some fully read fetches as cancelled. The capture helper now accepts that case only for complete JSON (ADR-068). Its latent hardening is deferred as D-REPAIR01D-2. A caller sweep (ADR-067) removes outgoing-document cadence reads from observed reloads.
 
 ## Account transitions and registration reads
 
