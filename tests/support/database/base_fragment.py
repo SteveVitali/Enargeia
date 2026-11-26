@@ -9,12 +9,23 @@ integrated installation, its rollback and its evidence belong to
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
 import psycopg
 from psycopg.pq import TransactionStatus
 
 from engine.database.core_contract import BASE, load_base
+
+
+@dataclass(frozen=True)
+class BaseDb:
+    """A committed database holding only the base fragment; ``migrator`` owns it, ``probe`` is an
+    unrelated role with no privileges."""
+
+    name: str
+    migrator: str
+    probe: str
 
 
 class BaseApplicationError(RuntimeError):
@@ -53,4 +64,4 @@ def apply_base_fragment(conn: psycopg.Connection[Any]) -> None:
                 ) from exc
 
 
-__all__ = ["BaseApplicationError", "IncompatibleServerError", "apply_base_fragment"]
+__all__ = ["BaseApplicationError", "BaseDb", "IncompatibleServerError", "apply_base_fragment"]

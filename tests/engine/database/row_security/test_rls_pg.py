@@ -16,17 +16,23 @@ Disposable-container fixture evidence only (D-AMEND01-1, HUMAN-H101).
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
-import psycopg
 import pytest
 from psycopg import errors
 
-from .conftest import D64, engine_delivery, query_session, receipt, validated_record
+from tests.engine.database.row_security.support import (
+    D64,
+    engine_delivery,
+    query_session,
+    receipt,
+    validated_record,
+)
+from tests.support.postgres import Connection as Conn
 
 pytestmark = pytest.mark.pg
 
-Conn = psycopg.Connection[Any]
 RLS = errors.InsufficientPrivilege  # 42501: new row violates row-level security policy
 NON_WRITERS = (
     "owner", "serving_gateway", "collector", "parser", "policy_controller",
@@ -142,38 +148,70 @@ def test_the_writer_inserts_tenantless_rows_without_context(connect: Any) -> Non
         assert keys(conn, "engine_p2.query_scope", "scope_id") == ["s1", "s2"]
 
 
-def test_the_writer_without_context_cannot_insert_tenant_rows(connect: Any) -> None:
+@pytest.mark.parametrize(
+    "insert",
+    [
+        pytest.param(
+            lambda c: validated_record(c, "vr-x", "F1.UseEvaluation", "t1"), id="validated_record"
+        ),
+        pytest.param(lambda c: document(c, "doc-x", "t1", refs=0), id="document"),
+        pytest.param(lambda c: query_session(c, "qx", "t1"), id="query_session"),
+        pytest.param(lambda c: engine_delivery(c, "dx", "r1", "q1", "t1"), id="engine_delivery"),
+        pytest.param(
+            lambda c: c.execute("INSERT INTO engine_p2.query_scope VALUES ('q1', 's2', 0, 0)"),
+            id="query_scope",
+        ),
+        pytest.param(lambda c: receipt(c, "rcx", "d1"), id="engine_delivery_receipt"),
+    ],
+)
+def test_the_writer_without_context_cannot_insert_tenant_rows(
+    connect: Any, insert: Callable[[Conn], object]
+) -> None:
     conn = connect("validated_writer")
-    for insert in (
-        lambda: validated_record(conn, "vr-x", "F1.UseEvaluation", "t1"),
-        lambda: document(conn, "doc-x", "t1", refs=0),
-        lambda: query_session(conn, "qx", "t1"),
-        lambda: engine_delivery(conn, "dx", "r1", "q1", "t1"),
-        lambda: conn.execute("INSERT INTO engine_p2.query_scope VALUES ('q1', 's2', 0, 0)"),
-        lambda: receipt(conn, "rcx", "d1"),
-    ):
-        with pytest.raises(RLS), conn.transaction():
-            insert()
+    with pytest.raises(RLS), conn.transaction():
+        insert(conn)
 
 
-def test_the_writer_with_a_tenant_context_rejects_another_tenants_rows(connect: Any) -> None:
+@pytest.mark.parametrize(
+    "insert",
+    [
+        pytest.param(
+            lambda c: validated_record(c, "vr-x", "F1.UseEvaluation", "t2"), id="validated_record"
+        ),
+        pytest.param(lambda c: document(c, "doc-x", "t2", refs=0), id="document"),
+        pytest.param(lambda c: query_session(c, "qx", "t2"), id="query_session"),
+        pytest.param(lambda c: engine_delivery(c, "dx", "r2", "q2", "t2"), id="engine_delivery"),
+        pytest.param(
+            lambda c: c.execute("INSERT INTO engine_p2.query_scope VALUES ('q2', 's2', 0, 0)"),
+            id="query_scope-of-t2",
+        ),
+        pytest.param(
+            lambda c: c.execute("INSERT INTO engine_p2.query_scope VALUES ('q0', 's2', 0, 0)"),
+            id="query_scope-of-a-tenantless-parent",
+        ),
+        pytest.param(lambda c: receipt(c, "rcx", "d2"), id="engine_delivery_receipt"),
+        pytest.param(
+            lambda c: c.execute(
+                "INSERT INTO engine_p2.engine_result_part VALUES ('r2', 1, 'obj', %s, 0, 0, 'm')",
+                (D64,),
+            ),
+            id="engine_result_part",
+        ),
+    ],
+)
+def test_the_writer_with_a_tenant_context_rejects_another_tenants_rows(
+    connect: Any, insert: Callable[[Conn], object]
+) -> None:
     """D-FUND03-4 oracle: private wrong-tenant inserts are rejected under the writer role."""
     conn = connect("validated_writer", "t1")
-    for insert in (
-        lambda: validated_record(conn, "vr-x", "F1.UseEvaluation", "t2"),
-        lambda: document(conn, "doc-x", "t2", refs=0),
-        lambda: query_session(conn, "qx", "t2"),
-        lambda: engine_delivery(conn, "dx", "r2", "q2", "t2"),
-        lambda: conn.execute("INSERT INTO engine_p2.query_scope VALUES ('q2', 's2', 0, 0)"),
-        lambda: conn.execute("INSERT INTO engine_p2.query_scope VALUES ('q0', 's2', 0, 0)"),
-        lambda: receipt(conn, "rcx", "d2"),
-        lambda: conn.execute(
-            "INSERT INTO engine_p2.engine_result_part VALUES ('r2', 1, 'obj', %s, 0, 0, 'm')",
-            (D64,),
-        ),
-    ):
-        with pytest.raises(RLS), conn.transaction():
-            insert()
+    with pytest.raises(RLS), conn.transaction():
+        insert(conn)
+
+
+def test_the_writer_with_a_tenant_context_inserts_its_own_and_tenantless_parent_rows(
+    connect: Any,
+) -> None:
+    conn = connect("validated_writer", "t1")
     with conn.transaction(force_rollback=True):  # own tenant and tenantless parents are allowed
         validated_record(conn, "vr-x", "F1.UseEvaluation", "t1")
         validated_record(conn, "vr-y", "F1.UseEvaluation", None)
@@ -182,25 +220,45 @@ def test_the_writer_with_a_tenant_context_rejects_another_tenants_rows(connect: 
         receipt(conn, "rcx", "d1")
 
 
-@pytest.mark.parametrize("who", NON_WRITERS)
-def test_the_owner_and_other_roles_cannot_insert_tenantless_rows(connect: Any, who: str) -> None:
-    for tenant in (None, "t1"):
-        conn = connect(who, tenant)
-        for insert in (
-            lambda c: validated_record(c, "vr-x", "F1.UseEvaluation", None),
+@pytest.mark.parametrize(
+    "insert",
+    [
+        pytest.param(
+            lambda c: validated_record(c, "vr-x", "F1.UseEvaluation", None), id="validated_record"
+        ),
+        pytest.param(
             lambda c: c.execute(
                 "INSERT INTO platform_contract.scope_revision VALUES ('s2','v1',0)"
             ),
-            lambda c: query_session(c, "qx", None),
-            lambda c: engine_delivery(c, "dx", "r0", "q0", None),
+            id="scope_revision",
+        ),
+        pytest.param(lambda c: query_session(c, "qx", None), id="query_session"),
+        pytest.param(lambda c: engine_delivery(c, "dx", "r0", "q0", None), id="engine_delivery"),
+        pytest.param(
             lambda c: c.execute("INSERT INTO engine_p2.query_scope VALUES ('q0', 's2', 0, 0)"),
-            lambda c: receipt(c, "rcx", "d0"),
-        ):
-            with pytest.raises(RLS), conn.transaction():
-                insert(conn)
-        if tenant:  # the document guard can read t1's records here, so RLS is what refuses
-            with pytest.raises(RLS), conn.transaction():
-                document(conn, "doc-x", None, refs=1)
+            id="query_scope",
+        ),
+        pytest.param(lambda c: receipt(c, "rcx", "d0"), id="engine_delivery_receipt"),
+    ],
+)
+@pytest.mark.parametrize("tenant", [None, "t1"], ids=["no context", "t1"])
+@pytest.mark.parametrize("who", NON_WRITERS)
+def test_the_owner_and_other_roles_cannot_insert_tenantless_rows(
+    connect: Any, who: str, tenant: str | None, insert: Callable[[Conn], object]
+) -> None:
+    conn = connect(who, tenant)
+    with pytest.raises(RLS), conn.transaction():
+        insert(conn)
+
+
+@pytest.mark.parametrize("who", NON_WRITERS)
+def test_the_owner_and_other_roles_cannot_insert_a_tenantless_document(
+    connect: Any, who: str
+) -> None:
+    """With t1's context the document guard can read t1's records, so RLS is what refuses."""
+    conn = connect(who, "t1")
+    with pytest.raises(RLS), conn.transaction():
+        document(conn, "doc-x", None, refs=1)
 
 
 # --- updates ----------------------------------------------------------------------------
@@ -259,21 +317,47 @@ def test_the_owner_and_other_roles_update_no_tenantless_row(connect: Any, who: s
     for table, key, assignment in MUTABLE:
         first = "vr-0" if "validated" in table else f"{key[0]}0"
         assert changed(conn, f"UPDATE {table} SET {assignment} WHERE {key} = %s", first) == 0
-    for table, where, reachable in (
-        ("platform_contract.scope_head", "true", 0),
-        ("platform_contract.scope_revision", "true", 0),
-        ("platform_contract.record_version", "true", 0),  # 0 rows, so immutability never fires
-        ("j1_contract.document", "tenant_id IS NULL", 0),
-        ("engine_p2.query_scope", "true", 1),  # only t1's child row (q1) is reachable
+    for statement, reachable in (
+        ("UPDATE platform_contract.scope_head SET scope_id = scope_id WHERE true", 0),
+        ("UPDATE platform_contract.scope_revision SET scope_id = scope_id WHERE true", 0),
+        # 0 rows, so immutability never fires
+        ("UPDATE platform_contract.record_version SET body = body WHERE true", 0),
+        ("UPDATE j1_contract.document SET body = body WHERE tenant_id IS NULL", 0),
+        # only t1's child row (q1) is reachable
+        ("UPDATE engine_p2.query_scope SET scope_id = scope_id WHERE true", 1),
     ):
-        column = "scope_id" if "scope" in table else "tableoid"
-        statement = f"UPDATE {table} SET {column} = {column} WHERE {where}"
-        if column == "tableoid":
-            statement = f"UPDATE {table} SET body = body WHERE {where}"
-        assert changed(conn, statement) == reachable, table
+        assert changed(conn, statement) == reachable, statement
     move = "UPDATE engine_p2.query_session SET tenant_id = 't2' WHERE query_id = 'q1'"
     refused(conn, move)
     refused(conn, "UPDATE engine_p2.query_scope SET query_id = 'q2' WHERE query_id = 'q1'")
+
+
+@pytest.mark.parametrize(
+    "insert",
+    [
+        pytest.param(lambda c: query_session(c, "qx", "t2"), id="query_session"),
+        pytest.param(lambda c: engine_delivery(c, "dx", "r2", "q2", "t2"), id="engine_delivery"),
+        pytest.param(
+            lambda c: c.execute("INSERT INTO engine_p2.query_scope VALUES ('q2', 's2', 0, 0)"),
+            id="query_scope",
+        ),
+        pytest.param(lambda c: receipt(c, "rcx", "d2"), id="engine_delivery_receipt"),
+        pytest.param(
+            lambda c: c.execute(
+                "INSERT INTO engine_p2.engine_result_part VALUES ('r2', 1, 'obj', %s, 0, 0, 'm')",
+                (D64,),
+            ),
+            id="engine_result_part",
+        ),
+    ],
+)
+@pytest.mark.parametrize("who", NON_WRITERS)
+def test_the_owner_and_other_roles_cannot_insert_another_tenants_engine_rows(
+    connect: Any, who: str, insert: Callable[[Conn], object]
+) -> None:
+    conn = connect(who, "t1")
+    with pytest.raises(RLS), conn.transaction():
+        insert(conn)
 
 
 @pytest.mark.parametrize("who", NON_WRITERS)
@@ -281,18 +365,6 @@ def test_the_owner_and_other_roles_cannot_write_another_tenants_engine_rows(
     connect: Any, who: str
 ) -> None:
     conn = connect(who, "t1")
-    for insert in (
-        lambda c: query_session(c, "qx", "t2"),
-        lambda c: engine_delivery(c, "dx", "r2", "q2", "t2"),
-        lambda c: c.execute("INSERT INTO engine_p2.query_scope VALUES ('q2', 's2', 0, 0)"),
-        lambda c: receipt(c, "rcx", "d2"),
-        lambda c: c.execute(
-            "INSERT INTO engine_p2.engine_result_part VALUES ('r2', 1, 'obj', %s, 0, 0, 'm')",
-            (D64,),
-        ),
-    ):
-        with pytest.raises(RLS), conn.transaction():
-            insert(conn)
     for statement in (  # another tenant's engine rows are filtered, never touched
         "UPDATE engine_p2.query_scope SET policy_epoch_at_creation = 1 WHERE query_id = 'q2'",
         "UPDATE engine_p2.engine_delivery_receipt SET bytes_observed = 1 WHERE delivery_id = 'd2'",

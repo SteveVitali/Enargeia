@@ -1,5 +1,6 @@
 """Root fixtures and hooks: the isolated PostgreSQL 18 test server, its layered databases, the one
-test Django configuration and the ``pg`` marker rule.
+test Django configuration, the ``pg`` marker rule and the guard that no test commits to the shared
+``storage_db``.
 
 The harness itself (server start and cleanup, ``PgCluster``, the database builders and handle
 types) lives in ``tests.support.postgres``; the Django settings in ``tests.support.django``. This
@@ -16,6 +17,7 @@ import pytest
 from tests.support import django as test_django
 from tests.support import postgres
 from tests.support.postgres import (
+    CommittedStateGuard,
     CoreContractDb,
     PgCluster,
     RowSecurityDb,
@@ -74,6 +76,29 @@ def core_contract_db(pg_cluster: PgCluster) -> CoreContractDb:
 @pytest.fixture(scope="session")
 def storage_db(pg_cluster: PgCluster) -> StorageDb:
     return build_storage_database(pg_cluster, "storage_installed")
+
+
+@pytest.fixture(scope="session")
+def storage_db_guard(pg_cluster: PgCluster, storage_db: StorageDb) -> CommittedStateGuard:
+    """The committed state of the shared ``storage_db`` as built, before any test used it."""
+    return CommittedStateGuard.capture(pg_cluster, storage_db.name)
+
+
+@pytest.fixture(autouse=True)
+def _storage_db_never_committed(request: pytest.FixtureRequest) -> Iterator[None]:
+    """Fail a test that uses the shared ``storage_db`` and leaves a commit in it: tests that need
+    committed state use a fresh database (``storage_factory``) or roll back (``role_conn``)."""
+    if "storage_db" not in request.fixturenames:
+        yield
+        return
+    guard: CommittedStateGuard = request.getfixturevalue("storage_db_guard")
+    yield
+    if guard.changed():
+        pytest.fail(
+            f"{request.node.nodeid} committed to the shared storage_db; use storage_factory for "
+            "committed state, or roll back",
+            pytrace=False,
+        )
 
 
 @pytest.fixture(scope="session")

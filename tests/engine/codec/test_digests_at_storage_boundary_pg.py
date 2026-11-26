@@ -20,13 +20,9 @@ pytestmark = pytest.mark.pg
 
 @pytest.fixture
 def conn(pg_cluster: Any, storage_db: Any) -> Iterator[psycopg.Connection[Any]]:
-    connection = pg_cluster.connect(storage_db.name, role=storage_db.migrator)
-    try:
+    with pg_cluster.role_conn(storage_db.name, storage_db.migrator) as connection:
         storage.require_complete_installation(connection)
         yield connection
-    finally:
-        connection.rollback()
-        connection.close()
 
 
 def test_registered_digests_fit_the_storage_digest_domain(
