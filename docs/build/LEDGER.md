@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG03B         # 115g; third of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG03A
+nextTicket:      CODEORG04          # 115h; fourth of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG03B
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg03a   # PR #40 (to be created by the coordinator; PR #39 merged)
+chainTip:        stevenvitali/enargeia-v09-codeorg03b   # PR pending (to be created by the coordinator; PR #40 open)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-26T11:17:26Z
+updatedAt:       2026-11-26T14:00:02Z
 ```
 
 ## OPEN FINDINGS
@@ -693,3 +693,5 @@ updatedAt:       2026-11-26T11:17:26Z
 - 2026-11-26T12:40:31Z — repair — CODEORG03A fixes merged (bf8fda82..babd0cfa): a decisive parse-order spy control; the pinned loader takes exact bytes or bytearray (snapshotted), refusing subclasses and memoryview; the sole-owner guard catches chr()-built escapes, dotted-path parse and json.JSONDecoder; D-CODEORG03A-1/-2/-3 recorded; test names and docs corrected. Controls 12/12 against 5ffdc0c9 with realpath recorded. The full make test (2706 incl. PG) last passed before the bytearray adjustment; that adjustment reran its targeted suites (921) and lint. Hosted CI at the merged head is the full verification. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-26T12:53:13Z — repair — CODEORG03A external-state: CI success on pushed head f49bdf1b (provider run headSha matches). PR #40 body synced and marked ready for operator review. origin/main 13591b60 unchanged. Next: CODEORG03B on stevenvitali/enargeia-v09-codeorg03b from f49bdf1b; PR base stevenvitali/enargeia-v09-codeorg03a while #40 is open. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26 — CODEORG03B done — stevenvitali/enargeia-v09-codeorg03b · PR #pending · base stevenvitali/enargeia-v09-codeorg03a (PR #40 open) · the four review-round codec test files dissolved into behaviour-named files (fixture-identity subject, canonical-json bounds, adversarial inputs, fixture-codec bounds, guard shapes, digest allowlist); one parametrized evading-shape table; tautology replaced by a comparison with the reviewed table; greps → AST checks; SEM00F and document-depth checks moved to their areas; storage seam and module-named files renamed; codec_guard folds constant expressions and resolves run-time parser references, bounded and cached (D-CODEORG03A-3); no production change. **Verify:** lint 0; 2829 pytest incl. PG18, 356 self-test, 108 node, 31 Chromium; landed PASS (FAIL at base); 0 tests lost (2707 → 2829, 279 mapped, 33 new); assertion inventory 426/426 mapped, executed counts not below old minus 12 identical repeats; 31 scratch-copy controls as expected; fresh review no major, minors fixed. **Deferrals:** none opened; D-CODEORG03A-3 verified, flip to DONE owed at the next boundary (same-day flip refused, F-005); locator notes. **Deviations:** ADR-077 (module-named test renames, one fail-before scaffolding assert not carried, AST checks narrower on comments). · chainTip → stevenvitali/enargeia-v09-codeorg03b · next → CODEORG04 · ci: pending (coordinator records at push) · layer: engineered · harness: claude-code/claude-opus-5-5/subagent
