@@ -1,0 +1,70 @@
+# CODEORG08 — engine.use_policy
+
+- **Sequence:** 115l · **Phase:** engineering-quality · **Kind:** ticket
+- **base_branch:** stevenvitali/enargeia-v09-codeorg07
+- **Branch:** stevenvitali/enargeia-v09-codeorg08
+- **PR base:** stevenvitali/enargeia-v09-codeorg07 while its PR is open; main only after its operator merge is reconciled
+- **Depends on:** CODEORG07
+- **Run:** `implement-spec spec=docs/tickets/115l_CODEORG08__engine-use-policy-package.md`
+- **Gate status:** B45 authorizes the corrective refactors; draft pending fresh Phase-4 review and coordinator admission. No human approval required.
+- **Live stage:** offline-only
+- **Production mutations:** none
+- **Size budget:** B43 ceiling 700,000 complete-run tokens; actual verified window binds; coordinator preflight measures exact inputs before dispatch. inputs ≈ 100 KB source + 86 KB tests ≈ 50k tokens; edits ≈ 1,200 lines. Estimated complete run ≈ 150k tokens.
+
+## Goal
+
+Move the source-use policy authority from `engine/foundation/fund04` to `engine/use_policy` with cohesive modules, a cycle-free registry, frozen tables, a pinned lazily loaded record-schema resource and a clearly named policy-record validator boundary.
+
+## Load (read these — do not re-read others)
+
+- Current recovery order (AGENTS → SETUP → worker-context → full `docs/tickets/DEFERRALS.md` → ledger head), the manifest's global rules and this ticket's chain row. Read this contract again at gap analysis.
+- `docs/engineering/architecture.md`, `docs/engineering/conventions.md`, `docs/engineering/migration-plan.md`, `docs/adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md`, and the rows of `docs/engineering/review/module-map.json` and `findings.json` whose `ticket`/`landing` names this ticket.
+- All of `engine/foundation/fund04/*.py` (not the body of `schemas.json`); all of `tests/engine/foundation/fund04/`; `tests/engine/data/data00f0/test_repair01c_second_audit.py:589-603` and `test_e1_repairs.py:575` (fund04 imports).
+- Slice reports: foundation-src FOUNDATION-SRC-01/-08/-12/-13/-16/-18/-19/-20 and §6; foundation-tests FOUNDATION-TESTS-10/-13/-16; app-tests APP-TESTS-03. ADR-009–012, ADR-026–028; REPAIR01A contract F-030 amendment.
+
+## In scope — deliverables
+
+1. `engine/use_policy/` per module-map.json: `evaluation.py`, `gate.py` (gate and `_SEALED` seal, one object), `registry.py` + `registry_records.py` (value types; the `registry`↔`entitlement` runtime cycle removed), `vocabulary.py`, `records.py` (`VersionRef` → `RecordVersion`), `scope_rules.py`, `entitlement.py`, `record_schemas.py` + `record_schemas.json`.
+2. Module-level tables frozen (`MappingProxyType`); `record_schemas.json` loaded lazily once and verified against a new SHA-256 code pin (cccb4fbb…) before parsing; `HISTORICAL_TORONTO_USE_DECISIONS` moves to the tests.
+3. `record_schemas.py` docstring states the boundary: the closed policy-record validator, distinct from `engine.schemas` (lone-surrogate divergence; REPAIR01A F-030 owns consolidation).
+4. Tests → `tests/engine/use_policy/`; the `World` builder and `Available` control fake move to `tests/support/use_policy.py` (the data00f0 test imports it from there); tautological/no-op assertions fixed; storage-seam test renamed by behaviour; `world` fixture renamed `policy_world`.
+
+## Out of scope
+
+- Changing any policy reading, reason code or gate semantics (D-FUND04-6, D-REPAIR01A-1/-2 stay with their owners).
+- Validator consolidation (REPAIR01A).
+- Everything another CODEORG ticket owns (see `docs/engineering/migration-plan.md`); functional redesign; new codec/registry/validator/evaluator/fixture owners; dependency upgrades.
+
+## Tests to write and run
+
+- Before changing anything, record in the run ledger: `make lint`; `make test` (PostgreSQL via Docker, never skipped); the collected test inventory (`uv run pytest --collect-only -q | sort`, frontend runner counts); SHA-256 of every resource this ticket moves; `python docs/engineering/review/check_review.py map` (PASS). After: the same suites green; `python docs/engineering/review/check_review.py landed --ticket CODEORG08 --rev HEAD` PASS; collected tests equal the before list except the renames in a committed old→new test-id map with no test lost; moved resources byte-identical; every guard this ticket touches shown to fail on a seeded violation in a scratch copy (removal-sensitive) and then pass; every listed patch target shown to still intercept; from the original checkout with `UV_PROJECT_ENVIRONMENT` unset, `uv run --frozen python -c "import engine; print(engine.__file__)"` prints the original checkout's `engine/__init__.py`; CI read on the actual pushed SHA with `ci-boundary.sh --pr <n> --stack`, compared with the provider head and the run's `headSha`.
+- The allow/deny matrix, gate, registry and record-schema tests pass unchanged in intent; a seeded byte change in `record_schemas.json` is refused by the new pin; no import cycle (dependency test).
+- Wheel-owned check: `uv build --wheel`, install with `--no-deps` into a fresh venv outside the checkout, expose the locked dependencies (as `docs/engineering/review/baseline-support.json` records), and run the renamed equivalent of `docs/engineering/review/probe_support.py` with `python -I` from outside the checkout; the moved packages give the same results as the baseline.
+
+## Acceptance criteria
+
+- [ ] **AC1** — `engine/foundation/fund04/` is gone and `check_review.py landed --ticket CODEORG08` passes; `engine/foundation/` no longer exists. *(deterministic · layer: engineered)*
+- [ ] **AC2** — No runtime import cycle; tables are immutable; the packaged JSON is pinned and lazily loaded. *(deterministic · layer: engineered)*
+- [ ] **AC3** — Full suites pass with no lost test. *(deterministic · layer: fixture-verified)*
+- [ ] **AC4** — verification green; every new automated check has a removal-sensitive control; B45 and this ticket's ACs stamped in the PR; anything not automatically verifiable is a `DEFERRALS.md` row with its compensating control; ADRs written for every deviation and owned decision; architecture.md current-layout section and AGENTS.md dated note updated for what moved; run ledger, PR body, `BUILD_INDEX.md` row and `LEDGER.md` advanced; dates from the clock, PR checks read at the pushed head, no living-record pins, protected records only appended, harness in the run-ledger header. *(agentic — the universal phase-gate AC; layer: engineered)*
+
+## Requirement IDs to satisfy and stamp in the PR
+
+B45 and this ticket's local ACs. No canonical REQ id changes owner; functional owners keep their verification.
+
+## Cross-cutting invariants
+
+- Manifest `## Cross-cutting invariants` 1–9 apply unchanged; this ticket changes no behaviour, wire/database identity, authorization, grant, codec, registry, validator, evaluator or loader ownership.
+- Directive §7 (`docs/build/planning/v09/code-organization/directive.md`): exact wire/database identities, canonical/fixture bytes and digests, security/refusal semantics and every original test's intent are preserved; seals, sentinels, singletons and identity-compared classes exist exactly once (ADR-069 §8).
+- No compatibility alias or second import path is left behind (ADR-069 §7). Historical records under `docs/build/**`, executed contracts and ADRs are not rewritten; amend by dated notes only.
+- Held C11/D2-P31 contents, source acquisition, paid services, deployment, publication, messages beyond the PR workflow and merging stay out of scope.
+
+## Operating clauses
+
+- Every rule in `docs/tickets/00_MANIFEST.md § Operating rules` applies and gets a gap-table row (clock, CI at pushed head, status layers, history, deferrals, reporting, context/extension). B47/B48: one draft PR per ticket through the guarded `ticket-pr.py` path. Worker never edits GATE DECISIONS, OPEN FINDINGS, RETURN PASS or the harness line.
+
+## Notes
+
+- Owned decisions come from CODEORG01 (ADR-069, conventions.md); a deviation needs a new ADR. Re-confirm every path:line anchor at build time (anchors are at `df428f29`).
+- Findings landed here (all or part, per each finding's `decision` in `docs/engineering/review/findings.json`): FOUNDATION-SRC-01 (major, accept), FOUNDATION-SRC-08 (major, adapt), FOUNDATION-SRC-11 (minor, accept), FOUNDATION-SRC-12 (minor, accept), FOUNDATION-SRC-13 (minor, accept), FOUNDATION-SRC-16 (minor, accept), FOUNDATION-SRC-18 (minor, accept), FOUNDATION-SRC-19 (minor, accept), FOUNDATION-SRC-20 (minor, accept), FOUNDATION-SRC-22 (minor, accept), FOUNDATION-TESTS-01 (major, accept), FOUNDATION-TESTS-10 (minor, accept), FOUNDATION-TESTS-13 (minor, accept), FOUNDATION-TESTS-16 (minor, accept), APP-TESTS-03 (major, accept).
+- Forks from the previous corrective ticket's branch; the chain is CODEORG01 → CODEORG02 … CODEORG14 → ADMIN01A2.
