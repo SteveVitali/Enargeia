@@ -48,6 +48,9 @@ AC1 coverage; AC2 findings; AC3 target; AC4 executable corrections (needs the co
 - Review checks: inventory PASS, map PASS, 14/14 controls (2026-11-26T00:52:59Z–00:57:29Z). An earlier control run exposed two wrong expectations in the controls themselves (the live-tool omission reports the directory target; `defining_module` was needed so an orphan is not hidden by the parent package row); both fixed and re-run.
 - Wheel probe outside the checkout (2026-11-26T00:54:28Z; committed probe re-run 00:55:04Z identical).
 
+- Deliverables committed 38bf3820 on codeorg01-work. Final verification on it: inventory/map PASS and 14/14 controls (01:12:38Z–01:13:04Z); `make test` 2556 pytest incl. PostgreSQL, 108/108 node unit, 31 Playwright (01:13:04Z–01:27:18Z); `make test-pg-teardown` pass (01:27:26Z); `make lint` exit 0 (01:11:23Z); validator tree 0 violations (18 host warnings, F-040), history 0 violations; original-checkout editable import → /Users/stevenvitali/Enargeia/engine/__init__.py.
+- 2026-11-26T01:27:46Z frozen NOT CLOSED; handoff docs/build/reports/CODEORG01-handoff.md.
+
 ## Gap table
 
 | item | required | achieved | status | evidence | note |
@@ -63,7 +66,7 @@ AC1 coverage; AC2 findings; AC3 target; AC4 executable corrections (needs the co
 | AC3 | engineered | engineered | met (pending review) | map PASS; 7 map/landed controls | |
 | AC4 | engineered | engineered | partial | 0 accepted findings without a contract landing | needs Phase-4 review, admission, chain integration |
 | AC5 | engineered | engineered | partial | guides, ADR, notes drafted | needs independent review and adoption |
-| AC6 | agentic | — | open | baseline green; final verification in handoff | close after review |
+| AC6 | agentic | engineered (local) | partial | baseline and final local suites green (above); CI on pushed head not yet read | independent review, CI and close outstanding |
 | Out of scope: no runtime package change | — | — | met | `git diff df428f29 -- engine frontend tools tests` empty | |
 | Invariants: held data, untracked files, explicit staging | — | — | met | no reads under private paths; explicit `git add` | |
 
