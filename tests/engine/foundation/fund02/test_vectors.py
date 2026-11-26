@@ -16,8 +16,7 @@ import pytest
 
 from engine.foundation.fund02 import cjson, conformance
 from engine.foundation.fund02.profiles import PROFILES, digest, preimage
-
-from .conftest import ROOT
+from tests.support.paths import REPO_ROOT
 
 POSITIVE_IDS = [
     "nested-key-array-order",
@@ -57,7 +56,7 @@ def test_the_sources_are_the_pinned_accepted_bytes() -> None:
         (conformance.D201_CONTRACTS_PATH, conformance.D201_CONTRACTS_SHA256),
         (conformance.D201_FIXTURES_PATH, conformance.D201_FIXTURES_SHA256),
     ):
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == sha
+        assert hashlib.sha256((REPO_ROOT / path).read_bytes()).hexdigest() == sha
     with pytest.raises(ValueError, match="pinned"):
         conformance.load_source(b"{}", conformance.D201_CONTRACTS_SHA256, "altered")
 

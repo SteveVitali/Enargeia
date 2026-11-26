@@ -39,9 +39,8 @@ from engine.foundation.fund02.refs import (
     VersionRef,
 )
 from engine.semantics import sem00f
-
-from .conftest import ROOT
-from .test_ownership import DUMPS_DIGEST_ALLOWLIST, _needs_digest_review, codec_violations
+from tests.support.codec_guard import DUMPS_DIGEST_ALLOWLIST, codec_violations, needs_digest_review
+from tests.support.paths import REPO_ROOT
 
 _HEX64 = re.compile(r"[0-9a-f]{64}")
 _ENVELOPE = ("id", "version", "kind", "schema_version", "digest")
@@ -345,7 +344,7 @@ def test_the_bound_covers_every_committed_document_a_landed_consumer_parses() ->
         *(document.path for document in J0_DOCUMENTS),
     }
     for path in sorted(paths):
-        data = (ROOT / path).read_bytes()
+        data = (REPO_ROOT / path).read_bytes()
         assert _depth(cjson.parse(data)) <= MAX_NESTING_DEPTH // 4, path  # wide headroom
 
 
@@ -419,8 +418,8 @@ def test_the_dumps_allowlist_is_exact_and_not_stale() -> None:
     import ast
 
     for relative in DUMPS_DIGEST_ALLOWLIST:
-        text = (ROOT / relative).read_text(encoding="utf-8")
-        assert _needs_digest_review(ast.parse(text)), relative  # still needs its entry
+        text = (REPO_ROOT / relative).read_text(encoding="utf-8")
+        assert needs_digest_review(ast.parse(text)), relative  # still needs its entry
         assert codec_violations(text, relative) == []
         assert codec_violations(text, "engine/x/copy.py"), relative  # only by its entry
 

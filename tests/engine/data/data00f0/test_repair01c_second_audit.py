@@ -39,9 +39,9 @@ from engine.data.data00j0.pointer import resolve_pointer
 from engine.foundation.fund02 import cjson
 from engine.foundation.fund02.cjson import JsonNumber
 from engine.semantics import sem00f
+from tests.support.paths import REPO_ROOT
 
 from .child_output import output_after_ready
-from .conftest import ROOT
 from .test_adapter import EXACT_PROBLEM, FakeFixture
 from .test_e1_repairs import _fund04_corpus, _mutants, _with_records, time_limit
 
@@ -282,7 +282,7 @@ def test_a_shared_container_row_is_refused_quickly_through_the_adapter() -> None
     """Finding 3. On ce8082ba the row was hashed (``_check_fixture_view``, ``json.dumps``) before
     the body was refused: 24 levels took 9.9 s and 40 never finished."""
     with subprocess.Popen(
-        [sys.executable, "-c", SHARED_ROW], stdout=subprocess.PIPE, text=True, cwd=ROOT
+        [sys.executable, "-c", SHARED_ROW], stdout=subprocess.PIPE, text=True, cwd=REPO_ROOT
     ) as process:
         output = output_after_ready(process, "a 40-level shared row through the adapter")
     passed, body, _seconds = json.loads(output)

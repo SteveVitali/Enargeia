@@ -23,8 +23,7 @@ from engine.data.data00j0 import (
 from engine.foundation.fund02.refs import C201_SCHEMA_ID, C202_SCHEMA_ID, D201_SCHEMA_ID
 from engine.foundation.fund02_1 import artifacts as fund02_1
 from engine.foundation.fund04 import schemas as fund04
-
-from .conftest import ROOT
+from tests.support.paths import REPO_ROOT
 
 
 @pytest.mark.parametrize("document", J0_DOCUMENTS, ids=lambda d: d.path.rsplit("/", 1)[1])
@@ -38,11 +37,11 @@ def test_pins_are_the_committed_bytes_and_identity(document: SchemaDocument) -> 
 def test_uris_are_the_original_ids_and_the_imported_f2_binding() -> None:
     assert (C201.uri, C202.uri, D201.uri) == (C201_SCHEMA_ID, C202_SCHEMA_ID, D201_SCHEMA_ID)
     for document in (C201, C202, D201):
-        assert json.loads((ROOT / document.path).read_bytes())["$id"] == document.uri
-    d201 = json.loads((ROOT / D201.path).read_bytes())
+        assert json.loads((REPO_ROOT / document.path).read_bytes())["$id"] == document.uri
+    d201 = json.loads((REPO_ROOT / D201.path).read_bytes())
     f2_import = next(i for i in d201["x-imports"] if i["uri"] == F2.uri)
     assert (f2_import["path"], f2_import["selector"]) == (F2.path, F2.root)
-    assert json.loads((ROOT / F2.path).read_bytes())["contract_version"] == "F2/1.0.0"
+    assert json.loads((REPO_ROOT / F2.path).read_bytes())["contract_version"] == "F2/1.0.0"
     assert fund04.SOURCE_SHA256[fund04.F2_URI] == F2.sha256 and F2.uri == fund04.F2_URI
     assert D201.sha256 == fund02_1.D201_CONTRACTS_SHA256
     assert D201.uri == fund02_1.D201_CONTRACTS_SCHEMA_ID
@@ -50,7 +49,7 @@ def test_uris_are_the_original_ids_and_the_imported_f2_binding() -> None:
 
 def test_digests_agree_with_every_j1_catalog_row_of_the_same_document() -> None:
     sql = "".join(
-        (ROOT / p).read_text()
+        (REPO_ROOT / p).read_text()
         for p in (
             "engine/foundation/fund01_1/sql/j1_base_lines_0001_1213.sql",
             "engine/foundation/fund01_2/sql/j1_tail_lines_1214_1853.sql",
@@ -117,5 +116,5 @@ def test_malformed_document_identities_are_refused(kwargs: dict[str, str]) -> No
 
 def test_a_missing_file_is_refused(tmp_path: object) -> None:
     with pytest.raises(SchemaSourceError) as caught:
-        read_document(C201, root=ROOT / "no-such-directory")
+        read_document(C201, root=REPO_ROOT / "no-such-directory")
     assert caught.value.code == "source-path"

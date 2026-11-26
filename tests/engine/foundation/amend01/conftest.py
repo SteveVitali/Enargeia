@@ -35,7 +35,7 @@ TENANTS: dict[int, str | None] = {0: None, 1: "t1", 2: "t2"}
 
 @dataclass(frozen=True)
 class World:
-    db: Any  # tests/conftest.py AmendedDb
+    db: Any  # tests.support.postgres.AmendedDb
     cluster: Any
 
     def connect(self, who: str) -> Conn:

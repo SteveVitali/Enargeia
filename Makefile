@@ -9,12 +9,20 @@ setup:  ## install the locked toolchain into .venv
 	cd frontend && npm ci --ignore-scripts --no-audit --no-fund
 	cd frontend && npx --no-install playwright install --only-shell $(BROWSER_SYSTEM_DEPS) chromium
 
-lint:  ## ruff lint + format check + mypy (strict, engine/)
+REVIEW := docs/engineering/review
+
+lint:  ## ruff + format check + mypy (strict: engine/, tools/, tests/support/), Prettier, review checker
 	uv run ruff check .
 	uv run ruff format --check .
 	uv run mypy
 	uv run python tools/generate_workbench_wire.py --check
 	npm --prefix frontend run lint
+	cd frontend && npx --no-install prettier --check src tests playwright.config.ts eslint.config.js
+	uv run ruff check $(REVIEW)
+	uv run ruff format --check $(REVIEW)
+	uv run mypy --strict $(REVIEW)
+	uv run python $(REVIEW)/check_review.py inventory
+	uv run python $(REVIEW)/check_review.py map
 
 format:  ## apply ruff fixes and formatting
 	uv run ruff check --fix .
@@ -23,6 +31,7 @@ format:  ## apply ruff fixes and formatting
 
 test:  ## all tests; PostgreSQL tests need Docker or ENARGEIA_TEST_PG_DSN (never skipped)
 	uv run pytest
+	uv run pytest $(REVIEW)/test_check_review.py
 	npm --prefix frontend run test:unit
 	$(MAKE) test-browser
 

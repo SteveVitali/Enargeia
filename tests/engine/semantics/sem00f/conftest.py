@@ -11,16 +11,15 @@ from __future__ import annotations
 import copy
 import json
 from collections.abc import Callable
-from pathlib import Path
 from typing import Any
 
 import pytest
 
 from engine.semantics import sem00f
 from engine.semantics.sem00f import source
+from tests.support.paths import packet
 
-ROOT = Path(__file__).resolve().parents[4]
-PACKET = ROOT / "docs/build/planning/v09/packets/SEM00F"
+PACKET = packet("SEM00F")
 
 
 @pytest.fixture(scope="session")

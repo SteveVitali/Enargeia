@@ -1,5 +1,5 @@
 # Lint, type-check and test against an isolated PostgreSQL 18 service, then validate build memory.
-# Action versions are pinned by commit SHA; the PG image by digest (same as tests/conftest.py).
+# Action versions are pinned by commit SHA; the PG image by digest (same as tests/support/postgres.py).
 name: ci
 
 # pull_request checks every PR head once; push runs only for main (ADR-004, finding F-002).
@@ -38,7 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # history mode needs the PR range
+          fetch-depth: 0 # history mode needs the PR range; the review checker reads df428f29
       # uv 0.12.6 has no managed download for the spec's exact Python 3.13.18; use the
       # python.org build from setup-python, which uv then finds on PATH.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0

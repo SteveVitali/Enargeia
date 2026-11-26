@@ -8,7 +8,7 @@ packages, and an engineering workbench (Django back end, React front end in `fro
 
 ```sh
 make setup        # locked Python (uv) and npm environments, headless Chromium (Node from .node-version)
-make lint         # ruff, ruff format, mypy strict, generated wire check, tsc + eslint
+make lint         # ruff, ruff format, mypy strict, wire check, tsc + eslint, prettier, review checker
 make test         # pytest incl. PostgreSQL (Docker; never skipped), frontend unit and browser suites
 make workbench    # the workbench at http://localhost:8000 (ENARGEIA_WORKBENCH_PORT to change)
 ```

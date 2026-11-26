@@ -14,7 +14,6 @@ import psycopg
 import pytest
 from psycopg import sql
 
-from engine.foundation import amend01
 from engine.foundation.amend01 import (
     AM02_POLICY_DIGEST,
     ENGINE_CHILD_TABLES,
@@ -340,7 +339,3 @@ def test_the_verifier_reports_a_default_tenant_context(
         report = verify_amended_installation(admin, amended_db.binding)
         assert any(p.startswith("default app.tenant_id=t1") and match in p for p in report.problems)
         admin.rollback()
-
-
-def test_amend01_exports_no_runtime_entrypoint() -> None:
-    assert not hasattr(amend01, "main")

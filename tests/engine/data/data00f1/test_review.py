@@ -29,8 +29,7 @@ from engine.data.data00f1.sources import (
 )
 from engine.foundation.fund02 import cjson
 from engine.foundation.fund02.refs import C202ArtifactRef
-
-from .conftest import ROOT
+from tests.support.paths import REPO_ROOT
 
 E201 = E201_STATE.path
 C202 = "docs/design/engine-phase2/C202-contracts.json"
@@ -202,7 +201,7 @@ def test_a_registry_identity_of_another_type_is_refused(c202_fixture: Any) -> No
 
 
 def test_genuine_sem00f_records_are_the_committed_bytes(c202_fixture: Any) -> None:
-    document = cjson.parse((ROOT / C202).read_bytes())
+    document = cjson.parse((REPO_ROOT / C202).read_bytes())
     for record in c202_fixture.registry:
         assert typed_problems(resolve_pointer(document, record.pointer), record.body()) == []
 
@@ -239,7 +238,7 @@ def test_e201_fixture_state_refs_resolve_only_against_whole_body_hashes(
         assert "whole_body" in EXPECTED_UNRESOLVED[at][1]
     assert len(EXPECTED_UNRESOLVED) == 28
     assert Counter(s for s, _ in EXPECTED_UNRESOLVED.values()) == {ResolutionStatus.UNRESOLVED: 28}
-    state = json.loads((ROOT / E201).read_bytes())
+    state = json.loads((REPO_ROOT / E201).read_bytes())
     for index in (174, 177, 214):  # their inner artifacts name no declared registry
         inner = state["records"][index]["body"]["artifact"]
         resolution, body = corpus.resolver.resolve(inner, "test")
@@ -261,7 +260,7 @@ def test_every_reported_location_dereferences_in_the_committed_bytes(
     corpus: FixtureCorpus,
 ) -> None:
     documents = {
-        path: json.loads((ROOT / path).read_bytes())
+        path: json.loads((REPO_ROOT / path).read_bytes())
         for path in [d.path for d in SOURCE_DOCUMENTS] + [C202]
     }
     resolutions = [r for rec in corpus.records for r in rec.references]
@@ -314,7 +313,7 @@ def test_receipt_locations_are_a_set_in_the_binding(corpus: FixtureCorpus) -> No
     selectors as 13, 14, 15, 16, so an in-order comparison would refuse the genuine binding. The
     order is checked by the candidate equality instead; the location check stays exact as a
     multiset (same members, same count)."""
-    binding = json.loads((ROOT / a3.A3_BINDING.path).read_bytes())["current_resolution"]
+    binding = json.loads((REPO_ROOT / a3.A3_BINDING.path).read_bytes())["current_resolution"]
     receipts_at = f"{WRAPPER}/body/component_receipts/"
     closure = prepare_a3_inputs(corpus).closure
     resolved = [

@@ -15,10 +15,10 @@ import pytest
 
 from engine.foundation.fund02 import cjson
 from engine.foundation.fund02.cjson import MAX_NUMERIC_TOKEN, CodecError, JsonNumber
+from tests.support.codec_guard import DUMPS_DIGEST_ALLOWLIST
+from tests.support.paths import REPO_ROOT
 
 from . import test_review_corrections as review
-from .conftest import ROOT
-from .test_ownership import DUMPS_DIGEST_ALLOWLIST
 
 # --- N-1: an exponent too large for any token is refused at construction ---------------------
 
@@ -137,6 +137,6 @@ def test_hashing_entries_are_selected_by_the_guards_ast_reading() -> None:
     expected = sorted(
         relative
         for relative in DUMPS_DIGEST_ALLOWLIST
-        if select((ROOT / relative).read_text(encoding="utf-8"))
+        if select((REPO_ROOT / relative).read_text(encoding="utf-8"))
     )
     assert expected == review._HASHING_ENTRIES

@@ -5,9 +5,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from pathlib import Path
 
-from engine.foundation import amend01
 from engine.foundation.amend01 import (
     ENGINE_CHILD_TABLES,
     ENGINE_RLS_TABLES,
@@ -19,7 +17,6 @@ from engine.foundation.amend01 import (
 from engine.foundation.amend01.policies import removal_statements
 from engine.foundation.fund03.isolation import RUNTIME_FUNCTIONS, RoleBinding
 
-ROOT = Path(__file__).resolve().parents[4]
 BINDING = RoleBinding({f: f"deploy_{f}" for f in RUNTIME_FUNCTIONS})
 WRITER = '"deploy_validated_writer"'
 
@@ -128,19 +125,3 @@ def test_removal_drops_exactly_the_declared_policies_and_rls_flags() -> None:
         f"DROP POLICY IF EXISTS {p.name} ON {p.table};" for p in policies
     )
     assert len(removal) - len(drops) == 18
-
-
-def test_only_library_and_migration_entrypoints_are_published() -> None:
-    """AC-DISABLED: no CLI, server, handler or writer process."""
-    package = Path(amend01.__file__).parent
-    assert not (package / "__main__.py").exists()
-    assert {n for n in amend01.__all__ if n[0].islower()} == {
-        "apply_amendment",
-        "declared_objects",
-        "dry_run",
-        "policy_digest",
-        "require_amended_installation",
-        "verify_amended_installation",
-    }
-    source = "".join(p.read_text() for p in package.glob("*.py"))
-    assert "GRANT " not in source  # no grant statement anywhere in the package

@@ -1,267 +1,63 @@
-"""Shared isolated PostgreSQL 18 test harness for every ticket.
+"""Root fixtures and hooks: the isolated PostgreSQL 18 test server, its layered databases, the one
+test Django configuration and the ``pg`` marker rule.
 
-One server per pytest session:
-
-* ``ENARGEIA_TEST_PG_DSN`` set (CI service container): use that superuser DSN as is.
-* otherwise: start a throwaway ``PG_IMAGE`` container on a random loopback port and
-  remove it at session end (``docker rm --force --volumes``; the container also runs with ``--rm``).
-
-Without Docker or a DSN every ``pg`` test fails loudly; it never skips. To run only the
-offline tests, deselect explicitly: ``uv run pytest -m "not pg"``.
-
-Tests never share state through committed data: ``pg_cluster.database()`` and
-``pg_cluster.role()`` create uniquely named throwaway objects that are dropped at session
-end, and per-test connections roll back. Role connections are checked to be non-superuser.
-
-``j1_db`` is a session database holding the complete integrated J1 installation (FUND01.2
-``install``), for any later ticket that builds on the J1 schema. ``storage_db`` additionally holds
-PostGIS (created by the superuser, a prerequisite) and the FUND02.1 platform + engine storage
-schema; ``build_storage_database`` builds a fresh one for tests that need their own.
-``amended_db`` adds the FUND03 runtime roles, ``apply_isolation`` and the AMEND01 AM-02 policies
-(``build_amended_database``; ``amend=False`` stops at the isolated pre-amendment state).
-
-A killed run can leave a container behind; remove it with
-``docker rm -f $(docker ps -q --filter label=enargeia-test=1)``.
+The harness itself (server start and cleanup, ``PgCluster``, the database builders and handle
+types) lives in ``tests.support.postgres``; the Django settings in ``tests.support.django``. This
+file only declares fixtures and hooks. Without Docker or ``ENARGEIA_TEST_PG_DSN`` every ``pg``
+test fails loudly; it never skips. Run the offline subset with ``uv run pytest -m "not pg"``.
 """
 
 from __future__ import annotations
 
-import os
-import secrets
-import shutil
-import subprocess
-import time
-import warnings
 from collections.abc import Iterator
-from dataclasses import dataclass, field
-from typing import Any
 
-import psycopg
 import pytest
-from psycopg import sql
-from psycopg.conninfo import make_conninfo
 
-# Keep in sync with .github/workflows/ci.yml (tests/test_harness_config.py enforces it).
-# Index digest of postgis/postgis:18-3.6 (PostgreSQL 18.6); the image is linux/amd64 only.
-PG_IMAGE = (
-    "postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4"
+from tests.support import django as test_django
+from tests.support import postgres
+from tests.support.postgres import (
+    AmendedDb,
+    AmendedFactory,
+    J1Db,
+    PgCluster,
+    StorageDb,
+    StorageFactory,
+    build_amended_database,
+    build_j1_database,
+    build_storage_database,
 )
-DSN_ENV = "ENARGEIA_TEST_PG_DSN"
-_READY_TIMEOUT_S = 120
 
 
-@dataclass
-class PgCluster:
-    """A superuser handle on the test server that creates and later drops throwaway objects."""
-
-    admin_dsn: str
-    _admin: psycopg.Connection[Any]
-    _databases: list[str] = field(default_factory=list)
-    _roles: list[str] = field(default_factory=list)
-
-    def dsn(self, dbname: str) -> str:
-        return make_conninfo(self.admin_dsn, dbname=dbname)
-
-    def role(self, prefix: str, *, attributes: str = "NOLOGIN NOSUPERUSER NOBYPASSRLS") -> str:
-        name = f"{prefix}_{secrets.token_hex(4)}"
-        self._admin.execute(sql.SQL("CREATE ROLE {} " + attributes).format(sql.Identifier(name)))
-        self._roles.append(name)
-        return name
-
-    def database(
-        self, prefix: str, *, owner: str | None = None, encoding: str | None = None
-    ) -> str:
-        """A throwaway database; ``encoding`` other than the default uses ``template0``/C."""
-        name = f"{prefix}_{secrets.token_hex(4)}"
-        stmt = sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name))
-        if owner is not None:
-            stmt = sql.SQL("{} OWNER {}").format(stmt, sql.Identifier(owner))
-        if encoding is not None:
-            stmt = sql.SQL("{} ENCODING {} TEMPLATE template0 LOCALE 'C'").format(
-                stmt, sql.Literal(encoding)
-            )
-        self._admin.execute(stmt)
-        self._databases.append(name)
-        return name
-
-    def connect(self, dbname: str, *, role: str | None = None) -> psycopg.Connection[Any]:
-        """A non-autocommit connection acting as ``role`` for its whole session.
-
-        The role is set at connection start (``-c role=...``), so ``rollback()`` cannot drop
-        the connection back to the superuser login (a ``SET ROLE`` inside the transaction
-        would be rolled back too, silently bypassing RLS and privileges). The superuser
-        check runs on every role connection; tests may re-check with ``assert_not_superuser``.
-        """
-        options = {} if role is None else {"options": f"-c role={role}"}
-        conn = psycopg.connect(make_conninfo(self.dsn(dbname), **options), autocommit=False)
-        if role is not None:
-            assert_not_superuser(conn)
-            conn.rollback()
-        return conn
-
-    def drop_all(self) -> None:
-        """Drop every throwaway database, then every role; one failure does not stop the rest."""
-        drops = [sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(n))
-                 for n in reversed(self._databases)]  # fmt: skip
-        drops += [sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(n))
-                  for n in reversed(self._roles)]  # fmt: skip
-        for drop in drops:
-            try:
-                self._admin.execute(drop)
-            except psycopg.Error as exc:
-                warnings.warn(f"test cleanup failed: {exc}", stacklevel=1)
+def pytest_configure(config: pytest.Config) -> None:
+    """Configure Django once for the whole process, before any test module is collected."""
+    test_django.configure()
 
 
-def assert_not_superuser(conn: psycopg.Connection[Any]) -> None:
-    """Fail if ``conn`` acts with superuser rights (which bypass RLS and every privilege)."""
-    row = conn.execute("SELECT current_user, current_setting('is_superuser')").fetchone()
-    assert row is not None and row[1] == "off", f"connection acts as superuser {row}"
-
-
-def _docker(*args: str) -> str:
-    result = subprocess.run(["docker", *args], capture_output=True, text=True, check=False)
-    if result.returncode != 0:
-        raise RuntimeError(f"docker {' '.join(args)} failed: {result.stderr.strip()}")
-    return result.stdout.strip()
-
-
-def _wait_ready(dsn: str) -> None:
-    deadline = time.monotonic() + _READY_TIMEOUT_S
-    while True:
-        try:
-            with psycopg.connect(dsn, connect_timeout=3) as conn:
-                conn.execute("SELECT 1")
-                return
-        except psycopg.OperationalError:
-            if time.monotonic() > deadline:
-                raise
-            time.sleep(0.5)
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """Fail collection when a test reaches the PostgreSQL server without the ``pg`` marker, so
+    ``-m "not pg"`` (``make test-offline``) never silently runs a database test."""
+    unmarked = postgres.unmarked_server_tests(items)
+    if unmarked:
+        raise pytest.UsageError(
+            "tests use the PostgreSQL server without the pg marker "
+            "(add `pytestmark = pytest.mark.pg`):\n  " + "\n  ".join(unmarked)
+        )
 
 
 @pytest.fixture(scope="session")
 def pg_dsn() -> Iterator[str]:
     """Superuser DSN of the session's isolated PostgreSQL 18 server."""
-    external = os.environ.get(DSN_ENV)
-    if external:
-        _wait_ready(external)
-        yield external
-        return
-    if shutil.which("docker") is None:
-        pytest.fail(
-            f"PostgreSQL tests need Docker (or {DSN_ENV}). "
-            'Install/start Docker, or run the offline subset: uv run pytest -m "not pg"',
-            pytrace=False,
-        )
-    password = secrets.token_hex(16)
-    try:
-        container = _docker(
-            "run", "--detach", "--rm", "--platform", "linux/amd64",
-            "--label", "enargeia-test=1",
-            "--env", f"POSTGRES_PASSWORD={password}",
-            "--publish", "127.0.0.1::5432",
-            PG_IMAGE,
-        )  # fmt: skip
-    except RuntimeError as exc:
-        pytest.fail(f"cannot start {PG_IMAGE}: {exc}", pytrace=False)
-    try:
-        host, port = _docker("port", container, "5432/tcp").splitlines()[0].rsplit(":", 1)
-        dsn = make_conninfo(
-            host=host, port=port, user="postgres", password=password, dbname="postgres"
-        )
-        try:
-            _wait_ready(dsn)
-        except psycopg.OperationalError as exc:
-            logs = subprocess.run(["docker", "logs", "--tail", "30", container],
-                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                                  check=False)  # fmt: skip
-            pytest.fail(f"{PG_IMAGE} never accepted connections: {exc}\n{logs.stdout}", False)
-        yield dsn
-    finally:
-        subprocess.run(
-            ["docker", "rm", "--force", "--volumes", container], capture_output=True, check=False
-        )
+    yield from postgres.session_server()
 
 
 @pytest.fixture(scope="session")
 def pg_cluster(pg_dsn: str) -> Iterator[PgCluster]:
-    with psycopg.connect(pg_dsn, autocommit=True) as admin:
-        cluster = PgCluster(admin_dsn=pg_dsn, _admin=admin)
-        try:
-            yield cluster
-        finally:
-            cluster.drop_all()
-
-
-@dataclass(frozen=True)
-class J1Db:
-    """A committed complete integrated J1 installation in a throwaway database.
-
-    ``migrator`` owns every installed object (NOSUPERUSER NOBYPASSRLS, so FORCE RLS binds it);
-    ``probe`` is an unrelated role with no privileges. Connect with
-    ``pg_cluster.connect(j1_db.name, role=j1_db.migrator)`` and roll back.
-    """
-
-    name: str
-    migrator: str
-    probe: str
-    evidence: Any  # engine.foundation.fund01_2.InstallationEvidence
+    yield from postgres.open_cluster(pg_dsn)
 
 
 @pytest.fixture(scope="session")
 def j1_db(pg_cluster: PgCluster) -> J1Db:
-    from engine.foundation.fund01_2 import install
-
-    migrator = pg_cluster.role("j1_migrator")
-    probe = pg_cluster.role("j1_probe")
-    name = pg_cluster.database("j1_integrated", owner=migrator)
-    with pg_cluster.connect(name, role=migrator) as conn:
-        evidence = install(conn)
-    return J1Db(name=name, migrator=migrator, probe=probe, evidence=evidence)
-
-
-@dataclass(frozen=True)
-class StorageDb:
-    """A committed J1 + PostGIS + FUND02.1 storage-schema installation in a throwaway database.
-
-    Same roles as ``J1Db``: ``migrator`` owns every installed object (NOSUPERUSER NOBYPASSRLS),
-    ``probe`` has no privileges. PostGIS is created by the superuser (it is not a trusted
-    extension), after J1 and before FUND02.1, as the deployment prerequisite (ADR-005).
-    """
-
-    name: str
-    migrator: str
-    probe: str
-    j1_evidence: Any  # engine.foundation.fund01_2.InstallationEvidence
-    evidence: Any  # engine.foundation.fund02_1.StorageEvidence
-
-
-def create_postgis(cluster: PgCluster, dbname: str) -> None:
-    """The administrator prerequisite: ``CREATE EXTENSION postgis`` (schema ``public``)."""
-    with psycopg.connect(cluster.dsn(dbname), autocommit=True) as admin:
-        admin.execute("CREATE EXTENSION postgis SCHEMA public")
-
-
-def build_storage_database(
-    cluster: PgCluster, prefix: str = "storage", *, storage: bool = True
-) -> StorageDb:
-    """J1 installed and PostGIS created; the FUND02.1 storage schema too unless ``storage``
-    is false (then ``evidence`` is ``None`` and the database is ready for an installer test)."""
-    from engine.foundation.fund01_2 import install as install_j1
-    from engine.foundation.fund02_1 import install as install_storage
-
-    migrator = cluster.role(f"{prefix}_migrator")
-    probe = cluster.role(f"{prefix}_probe")
-    name = cluster.database(prefix, owner=migrator)
-    with cluster.connect(name, role=migrator) as conn:
-        j1_evidence = install_j1(conn)
-    create_postgis(cluster, name)
-    evidence = None
-    if storage:
-        with cluster.connect(name, role=migrator) as conn:
-            evidence = install_storage(conn)
-    return StorageDb(
-        name=name, migrator=migrator, probe=probe, j1_evidence=j1_evidence, evidence=evidence
-    )
+    return build_j1_database(pg_cluster)
 
 
 @pytest.fixture(scope="session")
@@ -270,7 +66,7 @@ def storage_db(pg_cluster: PgCluster) -> StorageDb:
 
 
 @pytest.fixture(scope="session")
-def storage_factory(pg_cluster: PgCluster) -> Any:
+def storage_factory(pg_cluster: PgCluster) -> StorageFactory:
     """``factory(prefix, storage=True) -> StorageDb``: a fresh database of its own."""
 
     def factory(prefix: str = "storage", *, storage: bool = True) -> StorageDb:
@@ -279,60 +75,13 @@ def storage_factory(pg_cluster: PgCluster) -> Any:
     return factory
 
 
-@dataclass(frozen=True)
-class AmendedDb:
-    """``StorageDb`` + the FUND03 runtime roles (``binding``) + ``apply_isolation`` +
-    AMEND01 ``apply_amendment`` (AM-02 policies), all committed; no runtime role holds any grant.
-
-    Consumers verify it with ``engine.foundation.amend01.require_amended_installation``.
-    """
-
-    name: str
-    migrator: str
-    probe: str
-    binding: Any  # engine.foundation.fund03.isolation.RoleBinding
-
-
-def create_runtime_roles(cluster: PgCluster, dbname: str, prefix: str) -> Any:
-    """The administrator step (``administrator_statements``) for a fresh, unique binding."""
-    from engine.foundation.fund03.isolation import (
-        RUNTIME_FUNCTIONS,
-        RoleBinding,
-        administrator_statements,
-    )
-
-    tag = secrets.token_hex(3)
-    binding = RoleBinding({f: f"{prefix}{tag}_{f}" for f in RUNTIME_FUNCTIONS})
-    with psycopg.connect(cluster.dsn(dbname), autocommit=True) as admin:
-        for stmt in administrator_statements(binding, dbname):
-            admin.execute(stmt)
-    cluster._roles.extend(binding.names.values())  # dropped at session end
-    return binding
-
-
-def build_amended_database(
-    cluster: PgCluster, prefix: str = "amended", *, amend: bool = True
-) -> AmendedDb:
-    """Storage + roles + ``apply_isolation`` (+ ``apply_amendment`` unless ``amend`` is false)."""
-    from engine.foundation.amend01 import apply_amendment
-    from engine.foundation.fund03.isolation import apply_isolation
-
-    db = build_storage_database(cluster, prefix)
-    binding = create_runtime_roles(cluster, db.name, prefix)
-    with cluster.connect(db.name, role=db.migrator) as conn:
-        apply_isolation(conn, binding)
-        if amend:
-            apply_amendment(conn, binding)
-    return AmendedDb(name=db.name, migrator=db.migrator, probe=db.probe, binding=binding)
-
-
 @pytest.fixture(scope="session")
 def amended_db(pg_cluster: PgCluster) -> AmendedDb:
     return build_amended_database(pg_cluster, "amended")
 
 
 @pytest.fixture(scope="session")
-def amended_factory(pg_cluster: PgCluster) -> Any:
+def amended_factory(pg_cluster: PgCluster) -> AmendedFactory:
     """``factory(prefix, amend=True) -> AmendedDb``: a fresh database of its own."""
 
     def factory(prefix: str = "amended", *, amend: bool = True) -> AmendedDb:

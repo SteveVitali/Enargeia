@@ -51,9 +51,10 @@ from engine.data.data00j0.pointer import resolve_pointer
 from engine.foundation.fund02 import cjson
 from engine.foundation.fund02.cjson import MAX_NESTING_DEPTH
 from engine.semantics import sem00f
+from tests.support.paths import REPO_ROOT
 
 from .child_output import output_after_ready
-from .conftest import ROOT, file_bytes
+from .conftest import file_bytes
 from .test_adapter import ARTIFACTS, EXACT_PROBLEM, FakeFixture, FakeRegistry
 
 DIGEST = f"{C201.uri}#/$defs/Digest"
@@ -301,7 +302,7 @@ def test_f0_registry_and_validator_are_built_once_on_concurrent_first_access(
         text=True,
         timeout=180,
         check=True,
-        cwd=ROOT,
+        cwd=REPO_ROOT,
     )
     outcome = json.loads(completed.stdout.strip().splitlines()[-1])
     assert outcome == {
@@ -810,7 +811,7 @@ def test_a_shared_container_value_is_refused_quickly() -> None:
     2**40-leaf expansion, built in C where no signal handler runs) and ``json_instance`` (the
     conversion) never finished; a fresh interpreter is killed after the time budget instead."""
     with subprocess.Popen(
-        [sys.executable, "-c", SHARED_VALUE], stdout=subprocess.PIPE, text=True, cwd=ROOT
+        [sys.executable, "-c", SHARED_VALUE], stdout=subprocess.PIPE, text=True, cwd=REPO_ROOT
     ) as process:
         output = output_after_ready(process, "a 40-level shared value")
     first = f"{'/0' * 39}/1: {SHARED}"  # the deepest shared level is met first

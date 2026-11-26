@@ -31,8 +31,7 @@ from engine.data.data00j0 import (
     register,
 )
 from engine.data.data00j0.selections import J0_SELECTIONS
-
-from .conftest import ROOT
+from tests.support.paths import REPO_ROOT
 
 _ANCHOR = '    "Digest": {\n'
 
@@ -113,7 +112,7 @@ def test_a_short_huge_count_is_refused_promptly_not_built_as_an_int() -> None:
             text=True,
             timeout=60,
             check=True,
-            cwd=ROOT,
+            cwd=REPO_ROOT,
             env=os.environ.copy(),
         )
     except subprocess.TimeoutExpired:

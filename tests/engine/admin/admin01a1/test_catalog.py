@@ -2,22 +2,21 @@
 
 import json
 import sys
-from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[4]
+from tests.support.paths import REPO_ROOT
 
 
 @pytest.fixture(scope="module")
 def original():
-    sys.path.insert(0, str(ROOT / "docs/build/planning/v09/admin01a-split"))
+    sys.path.insert(0, str(REPO_ROOT / "docs/build/planning/v09/admin01a-split"))
     try:
         import registry_inputs
 
         yield registry_inputs
     finally:
-        sys.path.remove(str(ROOT / "docs/build/planning/v09/admin01a-split"))
+        sys.path.remove(str(REPO_ROOT / "docs/build/planning/v09/admin01a-split"))
 
 
 @pytest.mark.parametrize("index,stage", list(enumerate(("original", "O207", "O208"))))
@@ -26,7 +25,7 @@ def test_all_associations_and_versions(original, index, stage):
 
     actual = catalog(stage)
     expected = original.stages("E201-capabilities")[index]
-    owners = json.loads((ROOT / "docs/build/planning/v09/operation-owners.json").read_bytes())
+    owners = json.loads((REPO_ROOT / "docs/build/planning/v09/operation-owners.json").read_bytes())
     http = original.original_http_oracle()[index]
     assert original.raw(actual.manifest()) == original.raw(expected)
     assert original.raw(actual.http_metadata()) == http[0]
@@ -204,7 +203,7 @@ def test_account_registry_refuses_same_id_substituted_scheme(monkeypatch):
 def test_study_enforcement_matches_the_exact_selected_contract(stage):
     from engine.admin.admin01a1.catalog import catalog
 
-    design = ROOT / "docs/design/engine-phase2"
+    design = REPO_ROOT / "docs/design/engine-phase2"
     raw = json.loads((design / "E201-contracts.json").read_bytes())
     expected = raw["x-study-enforcement"]
     for name in ("O207", "O208")[: ("original", "O207", "O208").index(stage)]:

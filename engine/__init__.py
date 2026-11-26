@@ -1,1 +1,28 @@
-"""Enargeia knowledge engine."""
+"""Enargeia knowledge engine.
+
+The engine is the reusable knowledge engine of the canonical spec: pinned design contracts, a
+PostgreSQL storage schema, security and use-policy authorities, a canonical JSON codec, a schema
+registry and validator, and an engineering workbench. The map, the dependency rules and the
+conventions are in ``docs/engineering/architecture.md`` and ``docs/engineering/conventions.md``.
+
+The packages are moving from ticket-named paths to domain names (ADR-069). Today's paths, each
+with the package it is moving to:
+
+* ``engine/foundation/fund02`` -> ``engine.codec``: the canonical JSON codec, digest
+  profiles, typed refs, decimal literals, producer codecs.
+* ``engine/foundation/{fund01_1,fund01_2,fund02_1,amend01}`` and ``fund03/isolation.py`` ->
+  ``engine.database``: PostgreSQL schema installation and runtime isolation, in setup order
+  (core contract, storage, isolation, row security).
+* ``engine/foundation/fund03`` -> ``engine.security``: permissions, security context, release
+  checks, identity, tokens, passwords, service credentials, browser transport policy.
+* ``engine/foundation/fund04`` -> ``engine.use_policy``: source-use evaluation, gate, registry.
+* ``engine/data/data00j0`` and the ``data00f0`` registry/validator -> ``engine.schemas``: pinned
+  schema documents, one registry, one JSON Schema validator.
+* ``engine/semantics/sem00f``, ``engine/data/data00f1`` and the ``data00f0`` case harness ->
+  ``engine.synthetic``: the synthetic-fixture realm, which production code never imports.
+* ``engine/admin/admin01a1`` -> ``engine.workbench``: the Django engineering workbench.
+
+Dependencies point from the workbench down to security, schemas and the codec; the database
+layer may use security; nothing in ``engine`` imports ``tests``. The rules are enforced by
+``tests/architecture/test_dependency_rules.py``.
+"""

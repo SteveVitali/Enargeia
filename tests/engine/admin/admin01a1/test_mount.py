@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from html.parser import HTMLParser
-from pathlib import Path
 from urllib.parse import urlencode
 
 import pytest
@@ -14,13 +13,13 @@ from django.test import Client, override_settings
 from engine.admin.admin01a1 import accounts, routes
 from engine.admin.admin01a1.account_contract import account_operations
 from engine.foundation.fund03 import browser
+from tests.support.paths import REPO_ROOT
 
 from .conftest import ORIGIN, T0
 
 MAILBOX = "owner@example.invalid"
 PASSWORD = "fixture-only owner password"
 NEW = "fixture-only holder password"
-ROOT = Path(__file__).resolve().parents[4]
 
 
 class Fields(HTMLParser):
@@ -70,7 +69,7 @@ def test_bindings_match_original_forms_and_wire(mount, client):
 
     from engine.admin.admin01a1 import urls
 
-    source = ROOT / "docs/design/platform_v0_5"
+    source = REPO_ROOT / "docs/design/platform_v0_5"
     original = json.loads((source / "account-operations.json").read_bytes())["operations"][:7]
     policies = json.loads((source / "browser-permission-bindings.json").read_bytes())["operations"][
         18:25
