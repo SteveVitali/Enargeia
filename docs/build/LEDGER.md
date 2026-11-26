@@ -651,3 +651,8 @@ updatedAt:       2026-11-26T00:03:31Z
 
 
 - 2026-11-26T00:12:40Z — repair — close CI: run 45726067371 on ffbaf5a6 failed only the build-memory history check: R2 read the D-REPAIR01D-1 flip's retained history date (OPEN 2026-11-19) as an act more than 48 h old. The status cell now carries `as-of #37`. Tests are unaffected (the code head passed at dc3fa14). The macOS validator did not flag it (F-040: hosted Linux is authoritative). · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T00:20:23Z — repair — REPAIR01D external-state: ci: pass #37@dfd98dd (check 45727100701) on the pushed head. PR #37 body synced to docs/build/pr/REPAIR01D.md and marked ready for operator review (not merged; mergePolicy OPERATOR). origin/main f12d6708 unchanged; no new operator merges. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T00:20:23Z — CODEORG01 dispatch — branch stevenvitali/enargeia-v09-codeorg01 from repair01d@dfd98dd5 (PR guard: new-ticket). Four read-only slice audits at ffbaf5a6 are complete (37 major / 68 minor findings, all handwritten files read): reports/reviews/CODEORG01-slice-audit. The dated contract note records the role partition. Next: one integration worker (implement-spec), then the grouped independent review. · harness: claude-code/claude-opus-5-5/coordinator
+
