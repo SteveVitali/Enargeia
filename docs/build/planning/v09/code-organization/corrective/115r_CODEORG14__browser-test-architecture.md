@@ -1,15 +1,17 @@
-# CODEORG14 — Browser test architecture and capture-helper hardening
+# CODEORG14 — Browser test architecture
 
 - **Sequence:** 115r · **Phase:** engineering-quality · **Kind:** ticket
-- **base_branch:** stevenvitali/enargeia-v09-codeorg13
+- **base_branch:** stevenvitali/enargeia-v09-codeorg13b
 - **Branch:** stevenvitali/enargeia-v09-codeorg14
-- **PR base:** stevenvitali/enargeia-v09-codeorg13 while its PR is open; main only after its operator merge is reconciled
-- **Depends on:** CODEORG13
+- **PR base:** stevenvitali/enargeia-v09-codeorg13b while its PR is open; main only after its operator merge is reconciled
+- **Depends on:** CODEORG13B
 - **Run:** `implement-spec spec=docs/tickets/115r_CODEORG14__browser-test-architecture.md`
 - **Gate status:** B45 authorizes the corrective refactors; draft pending fresh Phase-4 review and coordinator admission. No human approval required.
 - **Live stage:** offline-only
 - **Production mutations:** none
-- **Size budget:** B43 ceiling 700,000 complete-run tokens; actual verified window binds; coordinator preflight measures exact inputs before dispatch. inputs ≈ 125 KB browser tests and helpers ≈ 35k tokens; edits ≈ 3,000 lines; repeated browser runs dominate wall time, not tokens. Estimated complete run ≈ 180k tokens.
+- **Size budget:** B43 ceiling 700,000 complete-run tokens; actual verified window binds; coordinator preflight measures exact inputs before dispatch. Re-estimated 2026-11-26 (ADR-070 §7): reads ≈ 418 KB = fixed reading 250 KB (AGENTS, full DEFERRALS, SETUP, worker-context, manifest rules, ledger head, the engineering guides, ADR-069/070, this contract, the implement-spec skill) + ticket inputs 168 KB (browser specs and helpers 105 KB, test server 8 KB, ADR-063–068 40 KB, slices 15 KB) ≈ 119k tokens at 3.5 bytes/token; edits ≈ 1,800 rewritten lines ≈ 22k; verification output ≈ 30k; closeout ≈ 15k; review/repair margin 15%. Estimated complete run ≈ 214k tokens.
+
+PR-Identity: CODEORG14
 
 ## Goal
 
@@ -18,16 +20,16 @@ Turn the one 905-line Playwright journey into focused feature specs over a signe
 ## Load (read these — do not re-read others)
 
 - Current recovery order (AGENTS → SETUP → worker-context → full `docs/tickets/DEFERRALS.md` → ledger head), the manifest's global rules and this ticket's chain row. Read this contract again at gap analysis.
-- `docs/engineering/architecture.md`, `docs/engineering/conventions.md`, `docs/engineering/migration-plan.md`, `docs/adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md`, and the rows of `docs/engineering/review/module-map.json` and `findings.json` whose `ticket`/`landing` names this ticket.
-- All of `frontend/tests/browser/` (after CODEORG13: `shell.spec.ts`, `response-body.spec.ts`, the six support helpers) and `tests/support/workbench_server.py`.
-- Slice report app-tests APP-TESTS-08/-09/-10/-13/-18/-21 and §6; ADR-061–068; `docs/tickets/DEFERRALS.md` D-REPAIR01D-2 (items 1–5).
+- `docs/engineering/architecture.md`, `docs/engineering/conventions.md`, `docs/engineering/migration-plan.md`, `docs/adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md`, `docs/adr/ADR-070-layout-repairs-synthetic-exception-names-and-landing-checks.md`, and the rows of `docs/engineering/review/module-map.json` and `findings.json` whose `ticket`/`landing` names this ticket.
+- All of `frontend/tests/browser/` (after CODEORG13A: `shell.spec.ts`, `response-body.spec.ts`, the six support helpers) and `tests/support/workbench_server.py`.
+- Slice report app-tests APP-TESTS-08/-09/-10/-13/-18/-21 and §6; ADR-063–068 (cited by these specs); `docs/tickets/DEFERRALS.md` D-REPAIR01D-2 (items 1–5).
 
 ## In scope — deliverables
 
-1. Specs by feature: account lifecycle; registration status presentation (the seven cases moved from the helper into the spec); poll and refresh races (incl. the previous-document race); session end and step-up; layout, accessibility and bundle budget; no-JS fallback — each starting from a `test.extend` signed-in-owner fixture; the cross-browser holder journeys kept as small end-to-end tests. Every assertion and its ordering preconditions (ADR-065/067 quiescence) preserved.
-2. `support/registration.ts` (the registration-GET predicate, read tracker, hidden-document control as an explicit state machine, reload selection), `support/cdp.ts` (session/frame/drain/loader-ID binding), `support/response-body/` split into streamed and paused strategies; helper files named after their exports; `accountFlows` and route constants.
+1. Specs by feature, each starting from a `test.extend` signed-in-owner fixture: `account-lifecycle.spec.ts`; `registration-status.spec.ts` (the seven presentation cases moved from the helper into the spec); `poll-refresh-races.spec.ts` (incl. the previous-document race); `session-end.spec.ts` (session end and step-up); `layout-accessibility.spec.ts` (layout, accessibility and bundle budget); `no-js-fallback.spec.ts`; the cross-browser holder journeys kept as small end-to-end tests in `holder-journeys.spec.ts`. `shell.spec.ts` is gone. Every assertion and its ordering preconditions (ADR-065/067 quiescence) preserved.
+2. `support/registration.ts` (the registration-GET predicate, read tracker, hidden-document control as an explicit state machine, reload selection; it absorbs `registration-quiescence.ts` and `reload-registration.ts`), `support/cdp.ts` (session/frame/drain/loader-ID binding), `support/response-body/` split into streamed and paused strategies (replacing `response-body.ts`); helper files named after their exports; `accountFlows` and route constants.
 3. A typed TS union for the server protocol mirrored by a Python enum in `tests/support/workbench_server.py`.
-4. D-REPAIR01D-2: acceptance restricted to an observed page-side EOF or an explicit single-value-JSON caller contract; loaderIds paired by request id; framing limit recorded or Content-Length added in the test server; removal-sensitive controls for `canceled`, `cancelled.has`, object/array restriction, encoding check, loaderId binding and tracker clearing; a new ADR amends ADR-068's overstated sentence.
+4. D-REPAIR01D-2, all five gaps: (1) acceptance restricted to an observed page-side EOF or an explicit single-value-JSON caller contract; (2) the test server sends `Content-Length` (or the framing limit is recorded with its reason); (3) removal-sensitive controls for `canceled`, `cancelled.has`, the object/array restriction, the encoding check, the loaderId binding and tracker clearing; (4) loaderIds paired by request id, not list position; (5) **done, not declined**: the streamed strategy cross-checks the captured byte count against the response's `Content-Length` and fails on a mismatch, with its own seeded-truncation control. A new ADR amends ADR-068's overstated sentence.
 
 ## Out of scope
 
@@ -40,13 +42,13 @@ Turn the one 905-line Playwright journey into focused feature specs over a signe
 - Before changing anything, record in the run ledger: `make lint`; `make test` (PostgreSQL via Docker, never skipped); the collected test inventory (`uv run pytest --collect-only -q | sort`, frontend runner counts); SHA-256 of every resource this ticket moves; `python docs/engineering/review/check_review.py map` (PASS). After: the same suites green; `python docs/engineering/review/check_review.py landed --ticket CODEORG14 --rev HEAD` PASS; collected tests equal the before list except the renames in a committed old→new test-id map with no test lost; moved resources byte-identical; every guard this ticket touches shown to fail on a seeded violation in a scratch copy (removal-sensitive) and then pass; every listed patch target shown to still intercept; from the original checkout with `UV_PROJECT_ENVIRONMENT` unset, `uv run --frozen python -c "import engine; print(engine.__file__)"` prints the original checkout's `engine/__init__.py`; CI read on the actual pushed SHA with `ci-boundary.sh --pr <n> --stack`, compared with the provider head and the run's `headSha`.
 - Assertion inventory: every `expect` of the old journey mapped to a new test (run ledger).
 - Browser suite passes locally and in hosted CI; repeat the registration/race specs ≥ 20 times under a 4-CPU limit like ADR-068's reproduction.
-- Each D-REPAIR01D-2 seeded defect fails its control.
+- Each D-REPAIR01D-2 seeded defect (including a truncated streamed body under a correct `Content-Length`) fails its control.
 
 ## Acceptance criteria
 
-- [ ] **AC1** — No Playwright test body exceeds one feature; scenario modules live in specs; one owner each for registration observation and CDP binding. *(deterministic · layer: engineered)*
-- [ ] **AC2** — Every original browser assertion is present; repeated runs pass. *(deterministic · layer: fixture-verified)*
-- [ ] **AC3** — D-REPAIR01D-2 closed with removal-sensitive controls and a new ADR. *(deterministic · layer: engineered)*
+- [ ] **AC1** — The journey is split into the feature specs above over one signed-in-owner fixture; registration, CDP and response-body helpers each have one owner; `check_review.py landed --ticket CODEORG14` passes. *(deterministic · layer: engineered)*
+- [ ] **AC2** — Every journey assertion survives (inventory map); the browser suite passes locally, in hosted CI and in ≥ 20 constrained repeats. *(deterministic · layer: fixture-verified)*
+- [ ] **AC3** — D-REPAIR01D-2's five gaps are closed with removal-sensitive controls and the ADR-068 amendment; the row is flipped to DONE. *(deterministic · layer: engineered)*
 - [ ] **AC4** — verification green; every new automated check has a removal-sensitive control; B45 and this ticket's ACs stamped in the PR; anything not automatically verifiable is a `DEFERRALS.md` row with its compensating control; ADRs written for every deviation and owned decision; architecture.md current-layout section and AGENTS.md dated note updated for what moved; run ledger, PR body, `BUILD_INDEX.md` row and `LEDGER.md` advanced; dates from the clock, PR checks read at the pushed head, no living-record pins, protected records only appended, harness in the run-ledger header. *(agentic — the universal phase-gate AC; layer: engineered)*
 
 ## Requirement IDs to satisfy and stamp in the PR
@@ -66,6 +68,6 @@ B45 and this ticket's local ACs. No canonical REQ id changes owner; functional o
 
 ## Notes
 
-- Owned decisions come from CODEORG01 (ADR-069, conventions.md); a deviation needs a new ADR. Re-confirm every path:line anchor at build time (anchors are at `df428f29`).
+- Owned decisions come from CODEORG01 (ADR-069, ADR-070, conventions.md); a deviation needs a new ADR. Re-confirm every path:line anchor at build time (anchors are at `df428f29`).
 - Findings landed here (all or part, per each finding's `decision` in `docs/engineering/review/findings.json`): APP-TESTS-08 (major, accept), APP-TESTS-09 (major, accept), APP-TESTS-10 (major, accept), APP-TESTS-13 (minor, accept), APP-TESTS-18 (minor, accept), APP-TESTS-21 (minor, accept), INT-02 (minor, accept).
-- Forks from the previous corrective ticket's branch; the chain is CODEORG01 → CODEORG02 … CODEORG14 → ADMIN01A2.
+- Forks from the previous corrective ticket's branch; the chain is CODEORG01 → CODEORG02 → CODEORG03A → CODEORG03B → CODEORG04 → CODEORG05A → CODEORG05B → CODEORG06 → CODEORG07 → CODEORG08 → CODEORG09 → CODEORG10 → CODEORG11A → CODEORG11B → CODEORG12A → CODEORG12B → CODEORG13A → CODEORG13B → CODEORG14 → ADMIN01A2.

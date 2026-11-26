@@ -91,3 +91,50 @@ Self-estimated (the harness does not expose an exact counter): about 470k tokens
 consumed by this worker so far, including the four slice reports (~60k), DEFERRALS, skill text,
 targeted source reads, and the authored artifacts. Resuming for close needs the review handbacks,
 re-verification and closeout; the coordinator should re-admit the remaining leg against this figure.
+
+## Repair round — 2026-11-26T03:00:31Z (fresh repair worker, claude-code/claude-opus-5-5/subagent)
+
+Two fresh independent reviews (whole deliverable; decompose-spec Phase 4 of the corrective contracts)
+returned CHANGES REQUIRED. The layout was judged coherent and was not redesigned. Every finding was
+fixed in the CODEORG01 artifacts on branch `codeorg01-repair` (worktree
+`/Users/stevenvitali/Enargeia-wt/codeorg01-repair`, forked from
+`origin/stevenvitali/enargeia-v09-codeorg01` at 5c9df418). No runtime package, test or frontend file
+changed. ADR-069 is unchanged; ADR-070 amends it. The ADR index was regenerated.
+
+| Finding | Outcome |
+|---|---|
+| M1 `landed` could not verify 9/13 tickets | Fixed. Delete rows check that the old path is gone. New `file` rows (move/merge/create/delete): 116 rows for the identity flow modules, test moves, frontend src/test moves and test regrouping. Map rows now agree with the contracts: identity moves whole in CODEORG06, `engine/foundation` deletion goes to CODEORG08, data00f0 `__init__`/re-export edges and `engine/data` go to CODEORG10, and the data00f0 tests go to `synthetic/contract_cases` with the validator tests moved by file rows in CODEORG09. That last change also fixed five test-file collisions the simulation found. `map` now simulates an ideal landing of every ticket in chain order. It refuses (a) a change row already true before its ticket (no vacuous pass), (b) a row that cannot be applied, and (c) any `landed` problem left after the ideal landing. Positive and negative controls run per ticket in `test_check_review.py`: 18 pass after an ideal landing, and 36 fail with their first or last change row left unlanded. Stale path literals are scanned in the text itself. `retained_references` names the two historical literals that CODEORG04 keeps. |
+| M2 ADR-069 §2 vs DATA03B | Decided in ADR-070 §1. There is one named exception: DATA03B's fixed A3 adapter may import exactly `prepare_generation_inputs`, `GenerationInputs`, `GenerationInputsError` and `HistoricalScopeUnavailable` from `engine.synthetic.corpus`, and receives the sealed corpus from its caller. The exception lives in module-map `import_exceptions` and in the dependency-rules test's fail-closed exception table (CODEORG02 builds it empty; DATA03B adds the row). The CODEORG02/10 contracts and architecture.md were updated, and a DEFERRALS note on D-DATA00F1-4 was appended. |
+| M3 AC1 outside-root targets not exact | Fixed. The checker now folds `Path` `/` expressions from constants (`PLAN / "effective-index.json"`, `ROOT / PLANNING / "fit.json"`, `V09 / …`) and resolves `import x` after a `sys.path` insert to `dir/x.py`. It refuses directory-level and computed references that have no row in the new 7-row `computed_references` table (exact files read from the code). Directory entries are refused except `docs/adr`, which `measure.py` lists whole. The inventory has 57 exact outside-root entries, with `catalog.py` and `registry_inputs.py` added as consumers. The review document's claim was corrected (dated note in its Coverage section). New controls: a folded-only file, a folded consumer, a computed-reference row, a directory entry, and the live tool imported via `sys.path`. |
+| M4 PR-Identity | Each of the 18 contracts has exactly one own-line `PR-Identity: <ID>`. |
+| mypy on test_check_review.py | Fixed. `mypy --strict docs/engineering/review/` was not a pass at 5c9df418 (test_check_review.py:45, `str | None` → `Path`). The earlier handoff and review rows recorded a pass; that record was wrong. It passes now. |
+| [checked] labels | conventions.md marks rules **[checked]** (today, with the command) or **[planned check: <test>]**, readable without ticket knowledge. architecture.md separates "checked today" (`check_review.py map`/`landed`) from "planned" (`tests/architecture/`). |
+| Django via database → security | ADR-070 §3 makes the security package root light (identity names through PEP 562 `__getattr__`; it never imports `passwords` or `middleware`). CODEORG06 proves this with a child-process test with a seeded control. The durable identity store is placed in `engine/database` and implements the identity store interface; ADMIN02 adds the `workbench → database` edge by ADR (ADR-070 §4; DEFERRALS note on D-CODEORG01-3). |
+| FOUNDATION-SRC-33 / APP-25 | Recorded that `data00f1/sources.py:207-224` is a deliberate exact-type freeze/thaw variant. APP-25's docstring action now lands in CODEORG10 (docstring only). |
+| APP-08 (major) | Landed in CODEORG02: a `docs/README.md` "Start here" section; the research index is kept as history. |
+| "schema" ×3 | SQL packages are renamed `engine.database.core_contract` and `engine.database.storage` (fixtures `core_contract_db`; `CORE_CONTRACT_CHANGES`), applied across the map, guides, contracts and findings (ADR-070 §2). |
+| check_review.py not in CI | CODEORG02 deliverable 9: `inventory`, `map`, ruff/format/mypy on the review scripts in `make lint`; the self-test in `make test`; CI `fetch-depth: 0`. |
+| test_install_pg.py:122 literal | CODEORG04 keeps the literal and adds a same-path variant; both are `retained_references`. |
+| findings line evidence | All 107 findings now have `path:line` evidence (53 added from the slice reports and checked against the source; a few report anchors corrected). |
+| Phase-4 minors | CODEORG03A: results and exception types preserved, with the `key_order=`/`unordered=` and per-copy `PointerError` differences kept as parameters/subclasses and differentially tested. CODEORG04: permanent lock-key value test; `completion_owner` test migration (test_artifact.py:108). D201 digest: one owner `engine.codec.conformance`, one ticket CODEORG09. CODEORG09/10 data00f0 `__init__` and APP-27 aligned. APP-19 exact replacement strings are listed in CODEORG12A and 13A. CODEORG12A loads `tests/support/django.py`; CODEORG13A loads the browser specs/helpers it moves. proposed-integration §4 cites the real frontend file rows. CODEORG06 Django check runs in a subprocess. "Named in the tests below" is replaced by named tests in 09 and 10. D-REPAIR01D-2 gap (5) is done (not declined) in CODEORG14. FOUNDATION-SRC-21 is cited by id in each move ticket. The test-support layer may import every engine package. |
+| Sizing | Re-estimated with fixed reading (250 KB) and trimmed ADR loads (only ADRs the moved code cites; the workbench and client code cite none). Five contracts exceeded ~250k (03 ≈ 254k, 05 ≈ 307k, 11 ≈ 358k, 12 ≈ 250k, 13 ≈ 259k) and were split: 03A/03B, 05A/05B, 11A/11B, 12A/12B, 13A/13B (18 contracts, 187k–246k; table in proposed-integration.md §7). |
+
+Verification (dates from `date -u`; host load average ≈ 40, so wall times are long):
+
+| Check | When (UTC) | Result |
+|---|---|---|
+| `check_review.py inventory` | 02:32:25Z and 02:57:40Z–03:00:09Z | PASS (0 problems) |
+| `check_review.py map` (incl. the 18-ticket landing simulation) | 02:57:40Z–03:00:09Z | PASS (0 problems) |
+| `check_review.py landed --ticket {CODEORG02, CODEORG03A, CODEORG14} --rev HEAD` on the unchanged tree | same | FAIL as required (17 / 343 / 11 problems) |
+| `test_check_review.py` (75 tests: 21 controls + 18 ideal-landing passes + 36 one-row-unlanded failures, isolated copies with asserted module identity) | 02:47:15Z–02:57:40Z | 75 passed. An earlier run (02:32–02:46Z) had 2 failures: the negative control for a symbol row also defined by an entry point, and a merge-declaration row. Both were control-semantics bugs, fixed before this run. |
+| `ruff check`, `ruff format --check`, `mypy --strict` on `docs/engineering/review/` | 02:47Z | pass / pass / pass (mypy was failing at 5c9df418, see above) |
+| build-memory history validator over `origin/stevenvitali/enargeia-v09-codeorg01..HEAD` | see run ledger | see run ledger |
+| Full PG/browser suites | — | not rerun: no product, test-suite or frontend file changed (review/plan artifacts only) |
+
+
+Unresolved / for the coordinator: the corrective contracts and proposed-integration.md are still
+drafts. The manifest rows, AGENTS/worker-context notes and DEFERRALS row flips stay
+coordinator-owned. CODEORG10 (≈ 246k) and CODEORG07 (≈ 236k) are near the window and name their
+split seam. The `landed` simulation is a model of an ideal landing (it rewrites consumers
+textually), not a proof that a real landing is complete: each ticket still runs its suites and
+`landed` on its real head.

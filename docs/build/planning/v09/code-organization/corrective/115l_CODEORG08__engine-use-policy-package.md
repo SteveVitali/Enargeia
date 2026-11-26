@@ -1,4 +1,4 @@
-# CODEORG08 — engine.use_policy
+# CODEORG08 — engine.use_policy: source-use policy authority
 
 - **Sequence:** 115l · **Phase:** engineering-quality · **Kind:** ticket
 - **base_branch:** stevenvitali/enargeia-v09-codeorg07
@@ -9,25 +9,28 @@
 - **Gate status:** B45 authorizes the corrective refactors; draft pending fresh Phase-4 review and coordinator admission. No human approval required.
 - **Live stage:** offline-only
 - **Production mutations:** none
-- **Size budget:** B43 ceiling 700,000 complete-run tokens; actual verified window binds; coordinator preflight measures exact inputs before dispatch. inputs ≈ 100 KB source + 86 KB tests ≈ 50k tokens; edits ≈ 1,200 lines. Estimated complete run ≈ 150k tokens.
+- **Size budget:** B43 ceiling 700,000 complete-run tokens; actual verified window binds; coordinator preflight measures exact inputs before dispatch. Re-estimated 2026-11-26 (ADR-070 §7): reads ≈ 473 KB = fixed reading 250 KB (AGENTS, full DEFERRALS, SETUP, worker-context, manifest rules, ledger head, the engineering guides, ADR-069/070, this contract, the implement-spec skill) + ticket inputs 223 KB (policy source 98 KB, policy tests 86 KB, other importers 5 KB, ADR-009/010/026 22 KB, slices 12 KB) ≈ 135k tokens at 3.5 bytes/token; edits ≈ 800 rewritten lines ≈ 10k; verification output ≈ 25k; closeout ≈ 15k; review/repair margin 15%. Estimated complete run ≈ 213k tokens.
+
+PR-Identity: CODEORG08
 
 ## Goal
 
-Move the source-use policy authority from `engine/foundation/fund04` to `engine/use_policy` with cohesive modules, a cycle-free registry, frozen tables, a pinned lazily loaded record-schema resource and a clearly named policy-record validator boundary.
+Move the source-use policy authority from `engine/foundation/fund04` to `engine/use_policy` with cohesive modules, a cycle-free registry, frozen tables, a pinned lazily loaded record-schema resource and a clearly named policy-record validator boundary; remove the empty `engine/foundation` package.
 
 ## Load (read these — do not re-read others)
 
 - Current recovery order (AGENTS → SETUP → worker-context → full `docs/tickets/DEFERRALS.md` → ledger head), the manifest's global rules and this ticket's chain row. Read this contract again at gap analysis.
-- `docs/engineering/architecture.md`, `docs/engineering/conventions.md`, `docs/engineering/migration-plan.md`, `docs/adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md`, and the rows of `docs/engineering/review/module-map.json` and `findings.json` whose `ticket`/`landing` names this ticket.
-- All of `engine/foundation/fund04/*.py` (not the body of `schemas.json`); all of `tests/engine/foundation/fund04/`; `tests/engine/data/data00f0/test_repair01c_second_audit.py:589-603` and `test_e1_repairs.py:575` (fund04 imports).
-- Slice reports: foundation-src FOUNDATION-SRC-01/-08/-12/-13/-16/-18/-19/-20 and §6; foundation-tests FOUNDATION-TESTS-10/-13/-16; app-tests APP-TESTS-03. ADR-009–012, ADR-026–028; REPAIR01A contract F-030 amendment.
+- `docs/engineering/architecture.md`, `docs/engineering/conventions.md`, `docs/engineering/migration-plan.md`, `docs/adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md`, `docs/adr/ADR-070-layout-repairs-synthetic-exception-names-and-landing-checks.md`, and the rows of `docs/engineering/review/module-map.json` and `findings.json` whose `ticket`/`landing` names this ticket.
+- All of `engine/foundation/fund04/*.py` (not the body of `schemas.json`); `engine/foundation/__init__.py`; all of `tests/engine/foundation/fund04/`; `tests/engine/data/data00f0/test_repair01c_second_audit.py:589-603` and `test_e1_repairs.py:575` (fund04 imports).
+- Slice reports: foundation-src FOUNDATION-SRC-01/-08/-11/-12/-13/-16/-18/-19/-20/-21/-22 and §6; foundation-tests FOUNDATION-TESTS-10/-13/-16; app-tests APP-TESTS-03. ADR-009, ADR-010 (cited by this code) and ADR-026 (the lone-surrogate boundary the docstring states); REPAIR01A contract F-030 amendment.
 
 ## In scope — deliverables
 
-1. `engine/use_policy/` per module-map.json: `evaluation.py`, `gate.py` (gate and `_SEALED` seal, one object), `registry.py` + `registry_records.py` (value types; the `registry`↔`entitlement` runtime cycle removed), `vocabulary.py`, `records.py` (`VersionRef` → `RecordVersion`), `scope_rules.py`, `entitlement.py`, `record_schemas.py` + `record_schemas.json`.
+1. `engine/use_policy/` per module-map.json: `evaluation.py`, `gate.py` (gate and `_SEALED` seal, one object), `registry.py` + `registry_records.py` (value types; the `registry`↔`entitlement` runtime cycle removed), `vocabulary.py`, `records.py` (`VersionRef` → `RecordVersion`), `scope_rules.py`, `entitlement.py`, `record_schemas.py` + `record_schemas.json`. `__all__` in the package root, one import path per symbol (FOUNDATION-SRC-21).
 2. Module-level tables frozen (`MappingProxyType`); `record_schemas.json` loaded lazily once and verified against a new SHA-256 code pin (cccb4fbb…) before parsing; `HISTORICAL_TORONTO_USE_DECISIONS` moves to the tests.
-3. `record_schemas.py` docstring states the boundary: the closed policy-record validator, distinct from `engine.schemas` (lone-surrogate divergence; REPAIR01A F-030 owns consolidation).
-4. Tests → `tests/engine/use_policy/`; the `World` builder and `Available` control fake move to `tests/support/use_policy.py` (the data00f0 test imports it from there); tautological/no-op assertions fixed; storage-seam test renamed by behaviour; `world` fixture renamed `policy_world`.
+3. `record_schemas.py` docstring states the boundary: the closed policy-record validator (JSON Schema, the same meaning of "schema" as `engine.schemas`), distinct from `engine.schemas` (lone-surrogate divergence; REPAIR01A F-030 owns consolidation).
+4. `engine/foundation/__init__.py` is deleted (its last subpackage leaves); no consumer names `engine.foundation` afterwards.
+5. Tests → `tests/engine/use_policy/`; the `World` builder and `Available` control fake move to `tests/support/use_policy.py` (the data00f0 test imports it from there); tautological/no-op assertions fixed; storage-seam test renamed by behaviour; `world` fixture renamed `policy_world`.
 
 ## Out of scope
 
@@ -43,9 +46,9 @@ Move the source-use policy authority from `engine/foundation/fund04` to `engine/
 
 ## Acceptance criteria
 
-- [ ] **AC1** — `engine/foundation/fund04/` is gone and `check_review.py landed --ticket CODEORG08` passes; `engine/foundation/` no longer exists. *(deterministic · layer: engineered)*
-- [ ] **AC2** — No runtime import cycle; tables are immutable; the packaged JSON is pinned and lazily loaded. *(deterministic · layer: engineered)*
-- [ ] **AC3** — Full suites pass with no lost test. *(deterministic · layer: fixture-verified)*
+- [ ] **AC1** — `engine/foundation/` is gone; `engine/use_policy/` exists; `check_review.py landed --ticket CODEORG08` passes; the registry/entitlement cycle is gone. *(deterministic · layer: engineered)*
+- [ ] **AC2** — The record-schema resource is pinned and lazily loaded; tables are frozen; seals single objects. *(deterministic · layer: engineered)*
+- [ ] **AC3** — Full suites and the wheel probe pass with no lost test. *(deterministic · layer: fixture-verified)*
 - [ ] **AC4** — verification green; every new automated check has a removal-sensitive control; B45 and this ticket's ACs stamped in the PR; anything not automatically verifiable is a `DEFERRALS.md` row with its compensating control; ADRs written for every deviation and owned decision; architecture.md current-layout section and AGENTS.md dated note updated for what moved; run ledger, PR body, `BUILD_INDEX.md` row and `LEDGER.md` advanced; dates from the clock, PR checks read at the pushed head, no living-record pins, protected records only appended, harness in the run-ledger header. *(agentic — the universal phase-gate AC; layer: engineered)*
 
 ## Requirement IDs to satisfy and stamp in the PR
@@ -65,6 +68,6 @@ B45 and this ticket's local ACs. No canonical REQ id changes owner; functional o
 
 ## Notes
 
-- Owned decisions come from CODEORG01 (ADR-069, conventions.md); a deviation needs a new ADR. Re-confirm every path:line anchor at build time (anchors are at `df428f29`).
-- Findings landed here (all or part, per each finding's `decision` in `docs/engineering/review/findings.json`): FOUNDATION-SRC-01 (major, accept), FOUNDATION-SRC-08 (major, adapt), FOUNDATION-SRC-11 (minor, accept), FOUNDATION-SRC-12 (minor, accept), FOUNDATION-SRC-13 (minor, accept), FOUNDATION-SRC-16 (minor, accept), FOUNDATION-SRC-18 (minor, accept), FOUNDATION-SRC-19 (minor, accept), FOUNDATION-SRC-20 (minor, accept), FOUNDATION-SRC-22 (minor, accept), FOUNDATION-TESTS-01 (major, accept), FOUNDATION-TESTS-10 (minor, accept), FOUNDATION-TESTS-13 (minor, accept), FOUNDATION-TESTS-16 (minor, accept), APP-TESTS-03 (major, accept).
-- Forks from the previous corrective ticket's branch; the chain is CODEORG01 → CODEORG02 … CODEORG14 → ADMIN01A2.
+- Owned decisions come from CODEORG01 (ADR-069, ADR-070, conventions.md); a deviation needs a new ADR. Re-confirm every path:line anchor at build time (anchors are at `df428f29`).
+- Findings landed here (all or part, per each finding's `decision` in `docs/engineering/review/findings.json`): FOUNDATION-SRC-01 (major, accept), FOUNDATION-SRC-08 (major, adapt), FOUNDATION-SRC-11 (minor, accept), FOUNDATION-SRC-12 (minor, accept), FOUNDATION-SRC-13 (minor, accept), FOUNDATION-SRC-16 (minor, accept), FOUNDATION-SRC-18 (minor, accept), FOUNDATION-SRC-19 (minor, accept), FOUNDATION-SRC-20 (minor, accept), FOUNDATION-SRC-21 (minor, accept), FOUNDATION-SRC-22 (minor, accept), FOUNDATION-TESTS-01 (major, accept), FOUNDATION-TESTS-10 (minor, accept), FOUNDATION-TESTS-13 (minor, accept), FOUNDATION-TESTS-16 (minor, accept), APP-TESTS-03 (major, accept).
+- Forks from the previous corrective ticket's branch; the chain is CODEORG01 → CODEORG02 → CODEORG03A → CODEORG03B → CODEORG04 → CODEORG05A → CODEORG05B → CODEORG06 → CODEORG07 → CODEORG08 → CODEORG09 → CODEORG10 → CODEORG11A → CODEORG11B → CODEORG12A → CODEORG12B → CODEORG13A → CODEORG13B → CODEORG14 → ADMIN01A2.

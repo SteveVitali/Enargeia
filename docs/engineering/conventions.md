@@ -1,7 +1,9 @@
 # Engineering conventions
 
 These rules apply to every change in `engine/`, `frontend/`, `tests/` and `tools/`. Rules marked
-**[checked]** are enforced by a command; the rest need reviewer judgment, and the reason is given.
+**[checked]** are enforced today by the command named. Rules marked **[planned check: …]** name the
+automated check that will enforce them; until that check exists in the tree, the reviewer checks
+the rule by hand. The remaining rules need reviewer judgment, and the reason is given.
 Where the layout itself is concerned, see [architecture.md](architecture.md); decisions are in
 [ADR-069](../adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md).
 
@@ -14,7 +16,8 @@ mypy strict on `engine/`, TypeScript `tsc --noEmit`, ESLint and Prettier, `make 
 1. **Name by responsibility.** Packages, modules and public symbols say what they own
    (`engine/security/identity`, `schema_validator`, `apply_row_security`). Ticket IDs (`FUND03`,
    `DATA00F0`, `OPS01`, review rounds) never appear in paths, module names, public symbols, test file
-   names or user-visible copy. **[checked]** by the dependency-rules test's name scan (CODEORG02).
+   names or user-visible copy. **[planned check: the name scan in
+   `tests/architecture/test_dependency_rules.py`]**
 2. **Design-contract IDs are allowed where they name the external contract**: in constants, data,
    docstrings and type names whose wire identity is that contract (`C202ArtifactRef`,
    `D201_CONTRACTS_SCHEMA_ID`). Never as a package name. Gloss the ID in words the first time a
@@ -23,8 +26,10 @@ mypy strict on `engine/`, TypeScript `tsc --noEmit`, ESLint and Prettier, `make 
    references in docstrings or comments (`See ADR-028.`). As data, only in a field that says it is
    provenance.
 4. **One meaning per name.** Do not reuse a module or class name for a different concept in another
-   package (`catalog.py` ×3 and `VersionRef` ×2 were the counter-examples). Judgment: the reviewer
-   checks new names against `rg`.
+   package (`catalog.py` ×3 and `VersionRef` ×2 were the counter-examples). In package and module
+   names, "schema" means JSON Schema only; SQL installers are named after what they install
+   (`engine.database.core_contract`, `engine.database.storage`), and PostgreSQL namespaces are
+   "database schemas" in prose (ADR-070). Judgment: the reviewer checks new names against `rg`.
 5. Python: `snake_case` modules and functions, `PascalCase` classes, `UPPER_CASE` constants; a verb
    for functions (`load_journey`), a noun for modules (`evaluation.py`, not `evaluate.py`). Do not
    shadow the standard library (`tokens.py`, not `secrets.py`). TypeScript: `camelCase` functions,
@@ -44,16 +49,21 @@ mypy strict on `engine/`, TypeScript `tsc --noEmit`, ESLint and Prettier, `make 
 
 ## Dependencies and public APIs
 
-9. **Follow the dependency rules** in architecture.md. **[checked]** by
-   `tests/architecture/test_dependency_rules.py`. A new edge between packages is an ADR-level
-   decision; update the layer table and the guide in the same change.
+9. **Follow the dependency rules** in architecture.md. **[checked]** for the planned layout by
+   `python docs/engineering/review/check_review.py map`; **[planned check:
+   `tests/architecture/test_dependency_rules.py`]** on the live tree. A new edge between packages,
+   or a new row in the named import-exception table, is an ADR-level decision; update the layer
+   table and the guide in the same change.
 10. **One public import path per symbol.** A package's `__init__.py` declares its public API in
     `__all__`; code outside the package imports from the package, never from its internal modules.
-    Inside a package, import siblings directly. **[checked]** (CODEORG02's dependency test treats an
+    Inside a package, import siblings directly. **[planned check:
+    `tests/architecture/test_dependency_rules.py`]** (it treats an
     import of another package's internal module as a violation).
 11. **Package imports must be cheap.** An `__init__.py` must not pull in a framework a consumer may
-    not need (Django is loaded only through `engine.security`'s identity/password modules and
-    `engine.workbench`, never by `engine.control`, `engine.codec` or `engine.use_policy`).
+    not need. Django is loaded only by `engine.security.passwords`, `engine.security.middleware`
+    and `engine.workbench`; `engine/security/__init__.py` resolves identity names lazily, so
+    `engine.database`, `engine.control`, `engine.codec` and `engine.use_policy` never load it
+    (ADR-070). **[planned check: a child-process import test in `tests/architecture/`]**
 12. **Framework entry points named by dotted strings** (Django settings, URLconf, middleware,
     `python -m` modules) are public. List them in architecture.md; rename them only together with
     every string that names them.
@@ -94,7 +104,8 @@ mypy strict on `engine/`, TypeScript `tsc --noEmit`, ESLint and Prettier, `make 
     cases, not loops or if/elif ladders.
 23. **Support code is not collected.** Shared fakes, builders and helpers live in `tests/support/`
     (cross-area) or a `support.py` module next to the tests. **No test module imports another test
-    module or a conftest**; conftest files declare fixtures only. **[checked]** (CODEORG02).
+    module or a conftest**; conftest files declare fixtures only. **[planned check: an import scan in
+    `tests/architecture/`]**
 24. **No process-global surprises.** Django test settings are configured once (`tests/support`);
     per-test changes use `override_settings`/`monkeypatch`. Database tests connect as a NOSUPERUSER
     role, roll back, and never rely on another test's committed state.
@@ -109,7 +120,8 @@ mypy strict on `engine/`, TypeScript `tsc --noEmit`, ESLint and Prettier, `make 
     pass; never pin a living record (BM-TEST-01).
 28. Frontend: unit tests in `frontend/tests/unit/` mirror `src/`; Playwright specs in
     `frontend/tests/browser/`; helpers in `frontend/tests/browser/support/`, named after their export.
-    Discovery globs are recursive and each runner asserts it found tests. **[checked]** (CODEORG13).
+    Discovery globs are recursive and each runner asserts it found tests. **[planned check: the
+    non-zero discovery guard of each frontend runner]**
 
 ## Frontend
 

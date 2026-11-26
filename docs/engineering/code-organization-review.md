@@ -5,8 +5,10 @@
   pyproject.toml .github` is empty).
 - **Scope:** operator directive B45 (`docs/build/planning/v09/code-organization/directive.md`); ticket
   `docs/tickets/115c_CODEORG01__code-organization-readability-and-engineering-quality-review.md`.
-- **Status:** findings, target and plan are **proposed**. No product code has changed. Corrective
-  tickets CODEORG02–CODEORG14 implement them before ADMIN01A2, after independent review.
+- **Status:** findings, target and plan are **proposed**. No product code has changed. Eighteen
+  corrective tickets (CODEORG02, 03A, 03B, 04, 05A, 05B, 06, 07, 08, 09, 10, 11A, 11B, 12A, 12B, 13A,
+  13B, 14) implement them before ADMIN01A2. A repair round after the grouped independent review
+  (2026-11-26) changed the plan as recorded in ADR-070 and the dated section at the end.
 - **Machine-readable data:** [review/inventory.json](review/inventory.json) (every tracked path),
   [review/findings.json](review/findings.json) (every finding, disposition and landing),
   [review/module-map.json](review/module-map.json) (exact current-to-target map),
@@ -42,7 +44,7 @@ Every one of the 4,421 tracked paths at the reviewed commit is accounted for in
 | live-tool outside the roots | 2 | integration worker: `docs/build/planning/v09/code-organization/measure.py` (full), `docs/build/planning/v09/admin01a-split/registry_inputs.py` (imports, I/O and function list) |
 | pinned-resource (SQL, JSON) | 5 | content excluded; SHA-256 pins, loaders and wheel packaging checked |
 | generated (wire binding, two locks) | 3 | generator `--check` and lock tooling checked |
-| design-contract / planning-record targets outside the roots | 45 | content excluded; every reference from code is listed with its consumers |
+| design-contract / planning-record / build-memory targets outside the roots | 57 | content excluded; each is an exact file (one deliberate directory: `docs/adr`, listed whole by `measure.py`) with exactly the files that reference it |
 | historical-helper | 4 | the D-CODEORG01-1 scripts (see below) |
 | groups (`docs/research/`, `docs/design/`, `docs/planning/`, `docs/build/`, `docs/tickets/`, `docs/adr/`, spec files) | 4,137 paths | excluded: historical/specification/build-memory material, with reasons |
 
@@ -53,11 +55,26 @@ outside-root tools. The union is the coverage; the independent reviewer checks i
 
 Two independent oracles back the inventory: `git ls-tree` at the reviewed commit (every path must be
 covered exactly once) and dependency edges discovered from source text (Python imports, dotted
-module strings, repository-relative path literals in engine, tests, tools, frontend, CI, Makefile
-and the two live tools). Every outside-root file that code depends on must have its own entry
-naming exactly the files that reference it. The controls remove a real engineering tool, a real
-runtime resource (`docs/design/engine-phase2/C202-contracts.json`), a real live tool and a real guide,
-and each is reported (see Verification).
+module strings, repository-relative path literals, and `Path` `/` expressions folded from string
+constants such as `PLAN / "effective-index.json"` or `ROOT / PLANNING / "fit.json"`, in engine,
+tests, tools, frontend, CI, Makefile and the two live tools; a module imported after
+`sys.path.insert(dir)` counts as `dir/<module>.py`). Every outside-root file that code depends on
+must have its own entry naming exactly the files that reference it; a directory entry is refused.
+Where a file name is computed at run time (`BASE / name`, `DESIGN / (name + ".json")`,
+`f"{name}-owner-overlay.json"`), static analysis stops at the directory, and a small explicit table
+(`computed_references` in inventory.json, 7 rows) names the exact files, read from the code (for
+example the five `_NAMES` of the capability catalog). The checker refuses a computed or
+directory-level reference with no table row, and a table row its source no longer has. The controls
+remove a real engineering tool, a real runtime resource (`docs/design/engine-phase2/C202-contracts.json`),
+a real live tool (imported after a `sys.path` insert), a real guide, a file reached only through a
+folded constant (`docs/build/planning/v09/effective-index.json`), a consumer reached through a folded
+constant, and a computed-reference row, and each is reported (see Verification).
+
+*Correction (repair round, 2026-11-26).* The first version of this section claimed exact outside-root
+coverage, but the checker matched only literal paths: it missed the folded and computed names above,
+kept twelve whole directories as entries (`docs/build/planning/v09`, `docs/design/engine-phase2`,
+`docs/design/platform_v0_5`, packet directories, …) and left `catalog.py` out of the consumers of
+`effective-index.json` and `operation-owners.json`. The repaired checker and inventory fix this.
 
 ### Directive dimensions
 
@@ -114,8 +131,8 @@ correctness defect → D-CODEORG01-3) and APP-13 (regex dialect at registration 
 ### Cryptic names and their justification
 
 Every ticket-coded runtime package has a semantic target (module-map.json): `fund02` → `codec`,
-`fund01_1`/`fund01_2` → `database.core_schema` (+ shared `sql_script`, `catalog_inventory`),
-`fund02_1` → `database.storage_schema`, `fund03/isolation` → `database.isolation`, `amend01` →
+`fund01_1`/`fund01_2` → `database.core_contract` (+ shared `sql_script`, `catalog_inventory`),
+`fund02_1` → `database.storage`, `fund03/isolation` → `database.isolation`, `amend01` →
 `database.row_security`, `fund03` → `security`, `fund04` → `use_policy`, `data00j0`+`data00f0` →
 `schemas` (+ `synthetic.contract_cases`), `data00f1` → `synthetic.corpus`, `sem00f` →
 `synthetic.review_journey`, `admin01a1` → `workbench`. Ticket-coded symbols are renamed
@@ -180,8 +197,9 @@ change (dates from `date -u`):
 ## Not verified here
 
 - Subjective naming quality is not machine-checked; the independent reviewer judges it.
-- The `landed` mode of `check_review.py` is exercised here only on the reviewed tree (it correctly
-  refuses it); its positive case is first exercised by CODEORG03.
+- The `landed` mode of `check_review.py` was, in the first version, exercised only on the reviewed
+  tree. Since the repair round it is also exercised on a simulated ideal landing of every ticket
+  (pass) and with one change row left unlanded (fail); a real landing is first checked by CODEORG02.
 - The three PostgreSQL deparse digests were re-verified only through the inherited test suite.
 - `registry_inputs.py` was read at the interface level (imports, file reads, function list), not
   line by line; it is a documentary oracle whose content no corrective ticket edits.

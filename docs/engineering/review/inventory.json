@@ -108,20 +108,6 @@
    "support": "checkout-only (repository-relative path)"
   },
   {
-   "path": "docs/build/planning/v09",
-   "class": "planning-record",
-   "referenced_by": [
-    "docs/build/planning/v09/admin01a-split/registry_inputs.py",
-    "engine/admin/admin01a1/catalog.py"
-   ],
-   "referenced_from": [
-    "production",
-    "tool"
-   ],
-   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
-   "support": "checkout-only (repository-relative path)"
-  },
-  {
    "path": "docs/build/planning/v09/SETUP.md",
    "class": "planning-record",
    "referenced_by": [
@@ -134,22 +120,13 @@
    "support": "checkout-only (repository-relative path)"
   },
   {
-   "path": "docs/build/planning/v09/admin01a-split",
-   "class": "planning-record",
-   "referenced_by": [
-    "tests/engine/admin/admin01a1/test_catalog.py"
-   ],
-   "referenced_from": [
-    "test"
-   ],
-   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
-   "support": "checkout-only (repository-relative path)"
-  },
-  {
    "path": "docs/build/planning/v09/admin01a-split/registry_inputs.py",
    "class": "live-tool",
    "reader": "integration (function list and imports read; executable oracle imported by tests/engine/admin/admin01a1/test_catalog.py via sys.path)",
-   "note": "Independent documentary oracle for the E201 catalog test; reads docs/ relative to the cwd."
+   "note": "Independent documentary oracle for the E201 catalog test; reads docs/ relative to the cwd.",
+   "referenced_by": [
+    "tests/engine/admin/admin01a1/test_catalog.py"
+   ]
   },
   {
    "path": "docs/build/planning/v09/admin01a1-repair-plan/check_plan.py",
@@ -196,16 +173,28 @@
    "support": "checkout-only (repository-relative path)"
   },
   {
-   "path": "docs/build/planning/v09/code-organization",
+   "path": "docs/build/planning/v09/code-organization/contract-candidate.md",
    "class": "planning-record",
    "referenced_by": [
     "docs/build/planning/v09/code-organization/measure.py"
    ],
-   "referenced_from": [
-    "tool"
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/build/planning/v09/code-organization/directive.md",
+   "class": "planning-record",
+   "referenced_by": [
+    "docs/build/planning/v09/code-organization/measure.py"
    ],
-   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
-   "support": "checkout-only (repository-relative path)"
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/build/planning/v09/code-organization/fit.json",
+   "class": "planning-record",
+   "referenced_by": [
+    "docs/build/planning/v09/code-organization/measure.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
   },
   {
    "path": "docs/build/planning/v09/code-organization/measure.py",
@@ -214,9 +203,19 @@
    "note": "CODEORG01 sizing tool; its tokenizer manifest is superseded by the 2026-11-26 dispatch note."
   },
   {
+   "path": "docs/build/planning/v09/code-organization/plan.md",
+   "class": "planning-record",
+   "referenced_by": [
+    "docs/build/planning/v09/code-organization/measure.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
    "path": "docs/build/planning/v09/effective-index.json",
    "class": "planning-record",
    "referenced_by": [
+    "docs/build/planning/v09/admin01a-split/registry_inputs.py",
+    "engine/admin/admin01a1/catalog.py",
     "engine/data/data00f1/sources.py",
     "tests/engine/data/data00f0/test_companion.py",
     "tests/engine/data/data00f1/test_a3.py"
@@ -232,19 +231,9 @@
    "path": "docs/build/planning/v09/operation-owners.json",
    "class": "planning-record",
    "referenced_by": [
+    "docs/build/planning/v09/admin01a-split/registry_inputs.py",
+    "engine/admin/admin01a1/catalog.py",
     "tests/engine/admin/admin01a1/test_catalog.py"
-   ],
-   "referenced_from": [
-    "test"
-   ],
-   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
-   "support": "checkout-only (repository-relative path)"
-  },
-  {
-   "path": "docs/build/planning/v09/packets",
-   "class": "planning-record",
-   "referenced_by": [
-    "tests/engine/data/data00j0/conftest.py"
    ],
    "referenced_from": [
     "test"
@@ -270,22 +259,11 @@
    "referenced_by": [
     "engine/data/data00f0/assignments.py",
     "engine/data/data00f0/selections.py",
-    "tests/engine/data/data00f0/conftest.py"
+    "tests/engine/data/data00f0/conftest.py",
+    "tests/engine/data/data00j0/conftest.py"
    ],
    "referenced_from": [
     "production",
-    "test"
-   ],
-   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
-   "support": "checkout-only (repository-relative path)"
-  },
-  {
-   "path": "docs/build/planning/v09/packets/DATA00F1",
-   "class": "planning-record",
-   "referenced_by": [
-    "tests/engine/data/data00f1/conftest.py"
-   ],
-   "referenced_from": [
     "test"
    ],
    "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
@@ -345,66 +323,84 @@
    "support": "checkout-only (repository-relative path)"
   },
   {
-   "path": "docs/build/planning/v09/packets/FUND01.2",
+   "path": "docs/build/planning/v09/packets/FUND01.2/P01_schema-1214-1853.sql",
    "class": "planning-record",
    "referenced_by": [
     "tests/engine/foundation/fund01_2/test_manifest.py"
    ],
-   "referenced_from": [
-    "test"
-   ],
-   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
-   "support": "checkout-only (repository-relative path)"
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
   },
   {
-   "path": "docs/build/planning/v09/packets/FUND02",
+   "path": "docs/build/planning/v09/packets/FUND01.2/contracts.json",
    "class": "planning-record",
    "referenced_by": [
-    "tests/engine/foundation/fund02/test_ownership.py"
+    "tests/engine/foundation/fund01_2/test_manifest.py"
    ],
-   "referenced_from": [
-    "test"
-   ],
-   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
-   "support": "checkout-only (repository-relative path)"
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
   },
   {
-   "path": "docs/build/planning/v09/packets/FUND02.1",
+   "path": "docs/build/planning/v09/packets/FUND01.2/recipe.json",
+   "class": "planning-record",
+   "referenced_by": [
+    "tests/engine/foundation/fund01_2/test_manifest.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/build/planning/v09/packets/FUND02.1/D201-schema-1-924.sql",
    "class": "planning-record",
    "referenced_by": [
     "tests/engine/foundation/fund02_1/test_artifacts.py"
    ],
-   "referenced_from": [
-    "test"
-   ],
-   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
-   "support": "checkout-only (repository-relative path)"
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
   },
   {
-   "path": "docs/build/planning/v09/packets/FUND03",
+   "path": "docs/build/planning/v09/packets/FUND02.1/platform_overlay-1-1123.sql",
+   "class": "planning-record",
+   "referenced_by": [
+    "tests/engine/foundation/fund02_1/test_artifacts.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/build/planning/v09/packets/FUND02.1/recipe.json",
+   "class": "planning-record",
+   "referenced_by": [
+    "tests/engine/foundation/fund02_1/test_artifacts.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/build/planning/v09/packets/FUND02/contracts.json",
+   "class": "planning-record",
+   "referenced_by": [
+    "tests/engine/foundation/fund02/test_ownership.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/build/planning/v09/packets/FUND03/contracts.json",
    "class": "planning-record",
    "referenced_by": [
     "tests/engine/foundation/fund03/conftest.py"
    ],
-   "referenced_from": [
-    "test"
-   ],
-   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
-   "support": "checkout-only (repository-relative path)"
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
   },
   {
-   "path": "docs/build/planning/v09/packets/SEM00F",
+   "path": "docs/build/planning/v09/packets/SEM00F/contract.factored.json",
    "class": "planning-record",
    "referenced_by": [
-    "engine/semantics/sem00f/source.py",
     "tests/engine/semantics/sem00f/conftest.py"
    ],
-   "referenced_from": [
-    "production",
-    "test"
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/build/planning/v09/packets/SEM00F/interface-contracts.json",
+   "class": "planning-record",
+   "referenced_by": [
+    "tests/engine/semantics/sem00f/conftest.py"
    ],
-   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
-   "support": "checkout-only (repository-relative path)"
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
   },
   {
    "path": "docs/build/planning/v09/worker-context.md",
@@ -472,23 +468,6 @@
    "support": "checkout-only (repository-relative path)"
   },
   {
-   "path": "docs/design/engine-phase2",
-   "class": "design-contract",
-   "referenced_by": [
-    "docs/build/planning/v09/admin01a-split/registry_inputs.py",
-    "engine/admin/admin01a1/catalog.py",
-    "tests/engine/admin/admin01a1/test_catalog.py",
-    "tests/engine/foundation/fund02/conftest.py"
-   ],
-   "referenced_from": [
-    "production",
-    "test",
-    "tool"
-   ],
-   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
-   "support": "checkout-only (repository-relative path)"
-  },
-  {
    "path": "docs/design/engine-phase2/08_data_platform.md",
    "class": "design-contract",
    "referenced_by": [
@@ -521,6 +500,7 @@
    "referenced_by": [
     "engine/data/data00j0/sources.py",
     "engine/semantics/sem00f/registry.py",
+    "tests/engine/foundation/fund02/conftest.py",
     "tests/engine/semantics/sem00f/test_registry.py"
    ],
    "referenced_from": [
@@ -538,7 +518,8 @@
     "engine/foundation/fund02/producers.py",
     "engine/semantics/sem00f/source.py",
     "tests/engine/data/data00f0/test_registry.py",
-    "tests/engine/data/data00f1/test_review.py"
+    "tests/engine/data/data00f1/test_review.py",
+    "tests/engine/foundation/fund02/conftest.py"
    ],
    "referenced_from": [
     "production",
@@ -664,9 +645,21 @@
    "support": "checkout-only (repository-relative path)"
   },
   {
+   "path": "docs/design/engine-phase2/E201-capabilities.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "docs/build/planning/v09/admin01a-split/registry_inputs.py",
+    "engine/admin/admin01a1/catalog.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
    "path": "docs/design/engine-phase2/E201-contracts.json",
    "class": "design-contract",
    "referenced_by": [
+    "docs/build/planning/v09/admin01a-split/registry_inputs.py",
+    "engine/admin/admin01a1/catalog.py",
+    "tests/engine/admin/admin01a1/test_catalog.py",
     "tests/engine/semantics/sem00f/test_source.py"
    ],
    "referenced_from": [
@@ -691,6 +684,35 @@
    "support": "checkout-only (repository-relative path)"
   },
   {
+   "path": "docs/design/engine-phase2/E201-openapi.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "docs/build/planning/v09/admin01a-split/registry_inputs.py",
+    "engine/admin/admin01a1/catalog.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/design/engine-phase2/O207-owner-overlay.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "docs/build/planning/v09/admin01a-split/registry_inputs.py",
+    "engine/admin/admin01a1/catalog.py",
+    "tests/engine/admin/admin01a1/test_catalog.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/design/engine-phase2/O208-owner-overlay.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "docs/build/planning/v09/admin01a-split/registry_inputs.py",
+    "engine/admin/admin01a1/catalog.py",
+    "tests/engine/admin/admin01a1/test_catalog.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
    "path": "docs/design/platform_v0_4/storage/platform_overlay.sql",
    "class": "design-contract",
    "referenced_by": [
@@ -705,18 +727,39 @@
    "support": "checkout-only (repository-relative path)"
   },
   {
-   "path": "docs/design/platform_v0_5",
+   "path": "docs/design/platform_v0_5/account-operations.json",
    "class": "design-contract",
    "referenced_by": [
     "engine/admin/admin01a1/account_contract.py",
     "tests/engine/admin/admin01a1/test_mount.py"
    ],
-   "referenced_from": [
-    "production",
-    "test"
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/design/platform_v0_5/account.openapi.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/admin/admin01a1/account_contract.py"
    ],
-   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)",
-   "support": "checkout-only (repository-relative path)"
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/design/platform_v0_5/activation.schema.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/admin/admin01a1/account_contract.py",
+    "tests/engine/admin/admin01a1/test_mount.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
+  },
+  {
+   "path": "docs/design/platform_v0_5/browser-permission-bindings.json",
+   "class": "design-contract",
+   "referenced_by": [
+    "engine/admin/admin01a1/account_contract.py",
+    "tests/engine/admin/admin01a1/test_mount.py"
+   ],
+   "reason": "content not restyled; the referencing code's loader/hash check was audited (see the slice reports' invariant sections)"
   },
   {
    "path": "docs/research/J1_artifacts/P01_contract.json",
@@ -1971,6 +2014,74 @@
    "prefix": "docs/research-ledger.md",
    "class": "specification",
    "reason": "Specification, meta-plan, research ledger or decomposition prompt text."
+  }
+ ],
+ "computed_references": [
+  {
+   "source": "docs/build/planning/v09/admin01a-split/registry_inputs.py",
+   "base": "docs/design/engine-phase2",
+   "files": [
+    "docs/design/engine-phase2/E201-capabilities.json",
+    "docs/design/engine-phase2/E201-openapi.json",
+    "docs/design/engine-phase2/E201-contracts.json",
+    "docs/design/engine-phase2/O207-owner-overlay.json",
+    "docs/design/engine-phase2/O208-owner-overlay.json"
+   ],
+   "how": "indexed(name) reads DESIGN / (name + '.json') (line 31); the names are the five in header() (lines 162-168): E201-capabilities, E201-openapi, E201-contracts and the O207/O208 owner overlays"
+  },
+  {
+   "source": "engine/admin/admin01a1/catalog.py",
+   "base": "docs/design/engine-phase2",
+   "files": [
+    "docs/design/engine-phase2/E201-capabilities.json",
+    "docs/design/engine-phase2/E201-openapi.json",
+    "docs/design/engine-phase2/E201-contracts.json",
+    "docs/design/engine-phase2/O207-owner-overlay.json",
+    "docs/design/engine-phase2/O208-owner-overlay.json"
+   ],
+   "how": "_source(name) reads DESIGN / (name + '.json') (line 53) for the five _NAMES (lines 23-29)"
+  },
+  {
+   "source": "tests/engine/admin/admin01a1/test_catalog.py",
+   "base": "docs/design/engine-phase2",
+   "files": [
+    "docs/design/engine-phase2/O207-owner-overlay.json",
+    "docs/design/engine-phase2/O208-owner-overlay.json"
+   ],
+   "how": "design / f'{name}-owner-overlay.json' (line 211) for name in ('O207', 'O208')"
+  },
+  {
+   "source": "engine/admin/admin01a1/account_contract.py",
+   "base": "docs/design/platform_v0_5",
+   "files": [
+    "docs/design/platform_v0_5/account-operations.json",
+    "docs/design/platform_v0_5/account.openapi.json",
+    "docs/design/platform_v0_5/activation.schema.json",
+    "docs/design/platform_v0_5/browser-permission-bindings.json"
+   ],
+   "how": "_source(name) reads BASE / name (line 49) for the four PINS keys (lines 17-24)"
+  },
+  {
+   "source": "docs/build/planning/v09/code-organization/measure.py",
+   "base": "docs/build/planning/v09/code-organization",
+   "files": [
+    "docs/build/planning/v09/code-organization/directive.md",
+    "docs/build/planning/v09/code-organization/contract-candidate.md",
+    "docs/build/planning/v09/code-organization/plan.md"
+   ],
+   "how": "PLANNING / name (lines 67-69) for directive.md, contract-candidate.md, plan.md and measure.py itself (a self-read, not listed); fit.json is written (line 137) and resolved exactly"
+  },
+  {
+   "source": "docs/build/planning/v09/code-organization/measure.py",
+   "base": "docs/adr",
+   "whole_directory": "git ls-files over PRIMARY_PATHS (lines 20-28, 66) lists and measures every tracked ADR",
+   "how": "a directory listing, not a computed name: the dependency is every file under docs/adr"
+  },
+  {
+   "source": "engine/semantics/sem00f/source.py",
+   "base": "docs/build/planning/v09/packets/SEM00F",
+   "mention_only": "provenance comment (line 49); the module reads only docs/design/engine-phase2/C202-contracts.json",
+   "how": "comment text, no file is read"
   }
  ]
 }

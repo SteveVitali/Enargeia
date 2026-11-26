@@ -1,4 +1,4 @@
-# CODEORG07 — engine.security.identity split by flow
+# CODEORG07 — engine.security.identity by flow
 
 - **Sequence:** 115k · **Phase:** engineering-quality · **Kind:** ticket
 - **base_branch:** stevenvitali/enargeia-v09-codeorg06
@@ -9,24 +9,26 @@
 - **Gate status:** B45 authorizes the corrective refactors; draft pending fresh Phase-4 review and coordinator admission. No human approval required.
 - **Live stage:** offline-only
 - **Production mutations:** none
-- **Size budget:** B43 ceiling 700,000 complete-run tokens; actual verified window binds; coordinator preflight measures exact inputs before dispatch. inputs ≈ 74 KB identity + ≈ 140 KB identity/workbench tests ≈ 60k tokens; edits ≈ 2,500 lines (moved). Estimated complete run ≈ 200k tokens.
+- **Size budget:** B43 ceiling 700,000 complete-run tokens; actual verified window binds; coordinator preflight measures exact inputs before dispatch. Re-estimated 2026-11-26 (ADR-070 §7): reads ≈ 473 KB = fixed reading 250 KB (AGENTS, full DEFERRALS, SETUP, worker-context, manifest rules, ledger head, the engineering guides, ADR-069/070, this contract, the implement-spec skill) + ticket inputs 223 KB (identity 74 KB, context/tokens/passwords 25 KB, identity tests 83 KB, workbench patch sites 10 KB, ADR-008 (identity sections)/066 21 KB, slices 10 KB) ≈ 135k tokens at 3.5 bytes/token; edits ≈ 2,500 rewritten lines ≈ 30k; verification output ≈ 25k; closeout ≈ 15k; review/repair margin 15%. Estimated complete run ≈ 236k tokens. Estimate near the limit: if the preflight measures more, split at the seam production split | identity test regrouping.
+
+PR-Identity: CODEORG07
 
 ## Goal
 
-Replace the 1,654-line `identity.py` with an `engine/security/identity/` package whose modules follow the account flows, behind the same `IdentityAuthority` façade, one store and one lock, and regroup the identity tests by flow.
+Replace the 1,653-line `engine/security/identity.py` with an `engine/security/identity/` package whose modules follow the account flows, behind the same `IdentityAuthority` façade, one store interface and one lock, and regroup the identity tests by flow.
 
 ## Load (read these — do not re-read others)
 
 - Current recovery order (AGENTS → SETUP → worker-context → full `docs/tickets/DEFERRALS.md` → ledger head), the manifest's global rules and this ticket's chain row. Read this contract again at gap analysis.
-- `docs/engineering/architecture.md`, `docs/engineering/conventions.md`, `docs/engineering/migration-plan.md`, `docs/adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md`, and the rows of `docs/engineering/review/module-map.json` and `findings.json` whose `ticket`/`landing` names this ticket.
+- `docs/engineering/architecture.md`, `docs/engineering/conventions.md`, `docs/engineering/migration-plan.md`, `docs/adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md`, `docs/adr/ADR-070-layout-repairs-synthetic-exception-names-and-landing-checks.md`, and the rows of `docs/engineering/review/module-map.json` and `findings.json` whose `ticket`/`landing` names this ticket.
 - All of `engine/security/identity.py`, `context.py`, `tokens.py`, `passwords.py`; all identity tests under `tests/engine/security/` and the workbench tests that patch identity internals (`test_owner_eligibility.py:42,78`, `browser_fixture.py:18`).
-- Slice report foundation-src FOUNDATION-SRC-06/-30 and §6; foundation-tests FOUNDATION-TESTS-02 (repair01d)/-07/-17. ADR-008, ADR-035–040, ADR-066. D-FUND03-2 (durable store later; do not pre-empt it).
+- Slice report foundation-src FOUNDATION-SRC-06/-30 and §6; foundation-tests FOUNDATION-TESTS-02 (repair01d)/-07/-17. ADR-008 (identity sections), ADR-066. D-FUND03-2 (durable store later; do not pre-empt it).
 
 ## In scope — deliverables
 
-1. `engine/security/identity/`: `__init__.py` (re-exports `IdentityAuthority`, `Delivery`, `Grant`, `SafeFailure`, … — the public API is unchanged), `store.py` (private rows, the lock, rate windows, record readers, the threat model of the `vars()`/`type() is` re-validation stated once), and one module per flow: `signup.py` (signup and mailbox verification incl. public-wire adapters), `sessions.py` (login, authenticate, logout, revoke), `api_keys.py`, `account_actions.py` (incl. suspend), `recovery.py` (reset and compromise recovery), `email_change.py`, `generations.py` (generation advance), `challenges.py`. Implementation by mixins or flow functions over the shared store; method names, private attribute names and lock semantics unchanged.
+1. `engine/security/identity/`: `__init__.py` (re-exports `IdentityAuthority`, `Delivery`, `Grant`, `SafeFailure`, … — the public API and its import path are unchanged), `store.py` (the store interface and the in-process store: private rows, the lock, rate windows, record readers; the threat model of the `vars()`/`type() is` re-validation stated once), and one module per flow: `signup.py` (signup and mailbox verification incl. public-wire adapters), `sessions.py` (login, authenticate, logout, revoke), `api_keys.py`, `account_actions.py` (incl. suspend), `recovery.py` (reset and compromise recovery), `email_change.py`, `generations.py` (generation advance), `challenges.py`. Implementation by mixins or flow functions over the shared store; method names, private attribute names and lock semantics unchanged. The store interface is what ADMIN02 implements in `engine/database/` (ADR-070 §4); this ticket adds no durable store.
 2. A documented read-only inspection seam for tests (store snapshot) replacing string-named private-store reads where practical; remaining fault-injection patches name their new targets and are shown to intercept.
-3. Identity tests regrouped by flow under `tests/engine/security/identity/`; `test_repair01d_decisions.py` dissolved into the flows it tests (redemption interval tested once); fault ladders parametrized with ids; `MAILBOX`/`PASSWORD` helpers in a support module.
+3. Identity tests regrouped by flow under `tests/engine/security/identity/` (at least `test_sessions.py`; the others named by flow); `test_identity.py` and `test_repair01d_decisions.py` dissolved into the flows they test (redemption interval tested once); fault ladders parametrized with ids; `MAILBOX`/`PASSWORD` helpers in `tests/engine/security/identity/support.py`.
 
 ## Out of scope
 
@@ -40,11 +42,10 @@ Replace the 1,654-line `identity.py` with an `engine/security/identity/` package
 - Before changing anything, record in the run ledger: `make lint`; `make test` (PostgreSQL via Docker, never skipped); the collected test inventory (`uv run pytest --collect-only -q | sort`, frontend runner counts); SHA-256 of every resource this ticket moves; `python docs/engineering/review/check_review.py map` (PASS). After: the same suites green; `python docs/engineering/review/check_review.py landed --ticket CODEORG07 --rev HEAD` PASS; collected tests equal the before list except the renames in a committed old→new test-id map with no test lost; moved resources byte-identical; every guard this ticket touches shown to fail on a seeded violation in a scratch copy (removal-sensitive) and then pass; every listed patch target shown to still intercept; from the original checkout with `UV_PROJECT_ENVIRONMENT` unset, `uv run --frozen python -c "import engine; print(engine.__file__)"` prints the original checkout's `engine/__init__.py`; CI read on the actual pushed SHA with `ci-boundary.sh --pr <n> --stack`, compared with the provider head and the run's `headSha`.
 - The whole identity, authorization and workbench account suites pass unchanged in intent; a collected-assertion inventory maps every pre-split identity assertion to its new test.
 - Concurrency tests (single-use under concurrent sessions, generation advance) pass repeatedly (≥ 20 runs of the concurrency subset).
-- Wheel-owned check: `uv build --wheel`, install with `--no-deps` into a fresh venv outside the checkout, expose the locked dependencies (as `docs/engineering/review/baseline-support.json` records), and run the renamed equivalent of `docs/engineering/review/probe_support.py` with `python -I` from outside the checkout; the moved packages give the same results as the baseline.
 
 ## Acceptance criteria
 
-- [ ] **AC1** — `engine/security/identity/` exists with the flow modules; no module mixes storage rows with wire shaping; `IdentityAuthority`'s public API and import path are unchanged. *(deterministic · layer: engineered)*
+- [ ] **AC1** — `engine/security/identity/` exists with the flow modules and `engine/security/identity.py` is gone; no module mixes storage rows with wire shaping; `IdentityAuthority`'s public API and import path are unchanged; `check_review.py landed --ticket CODEORG07` passes. *(deterministic · layer: engineered)*
 - [ ] **AC2** — Every identity assertion survives (inventory map); patch targets still intercept. *(deterministic · layer: fixture-verified)*
 - [ ] **AC3** — Full suites pass. *(deterministic · layer: fixture-verified)*
 - [ ] **AC4** — verification green; every new automated check has a removal-sensitive control; B45 and this ticket's ACs stamped in the PR; anything not automatically verifiable is a `DEFERRALS.md` row with its compensating control; ADRs written for every deviation and owned decision; architecture.md current-layout section and AGENTS.md dated note updated for what moved; run ledger, PR body, `BUILD_INDEX.md` row and `LEDGER.md` advanced; dates from the clock, PR checks read at the pushed head, no living-record pins, protected records only appended, harness in the run-ledger header. *(agentic — the universal phase-gate AC; layer: engineered)*
@@ -66,6 +67,6 @@ B45 and this ticket's local ACs. No canonical REQ id changes owner; functional o
 
 ## Notes
 
-- Owned decisions come from CODEORG01 (ADR-069, conventions.md); a deviation needs a new ADR. Re-confirm every path:line anchor at build time (anchors are at `df428f29`).
-- Findings landed here (all or part, per each finding's `decision` in `docs/engineering/review/findings.json`): FOUNDATION-SRC-06 (major, accept), FOUNDATION-SRC-30 (minor, adapt), FOUNDATION-SRC-34 (minor, accept), FOUNDATION-TESTS-01 (major, accept), FOUNDATION-TESTS-02 (major, accept), FOUNDATION-TESTS-07 (major, adapt), FOUNDATION-TESTS-17 (minor, accept).
-- Forks from the previous corrective ticket's branch; the chain is CODEORG01 → CODEORG02 … CODEORG14 → ADMIN01A2.
+- Owned decisions come from CODEORG01 (ADR-069, ADR-070, conventions.md); a deviation needs a new ADR. Re-confirm every path:line anchor at build time (anchors are at `df428f29`).
+- Findings landed here (all or part, per each finding's `decision` in `docs/engineering/review/findings.json`): FOUNDATION-SRC-06 (major, accept), FOUNDATION-SRC-30 (minor, adapt), FOUNDATION-SRC-34 (minor, accept), FOUNDATION-TESTS-02 (major, accept), FOUNDATION-TESTS-07 (major, adapt), FOUNDATION-TESTS-17 (minor, accept).
+- Forks from the previous corrective ticket's branch; the chain is CODEORG01 → CODEORG02 → CODEORG03A → CODEORG03B → CODEORG04 → CODEORG05A → CODEORG05B → CODEORG06 → CODEORG07 → CODEORG08 → CODEORG09 → CODEORG10 → CODEORG11A → CODEORG11B → CODEORG12A → CODEORG12B → CODEORG13A → CODEORG13B → CODEORG14 → ADMIN01A2.
