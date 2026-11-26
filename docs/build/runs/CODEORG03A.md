@@ -102,3 +102,8 @@ Evidence:
   - Chromium: 31 passed.
 - `check_review.py landed --ticket CODEORG03A --rev HEAD`, `live`, build-memory history mode and editable import identity: see the next entry.
 - ci: pending (coordinator records at push).
+- Post-commit at bf8fda82 (2026-11-26T12:34:25Z):
+  - `check_review.py landed --ticket CODEORG03A --rev HEAD` → PASS (0 problems); `live` → PASS.
+  - build-memory history mode `--range origin/stevenvitali/enargeia-v09-codeorg03a..HEAD` → no violations (0 warnings, 644 protected lines judged).
+  - Tree mode → no violations (18 pre-existing warnings, F-040).
+  - From the original checkout, with `UV_PROJECT_ENVIRONMENT` unset, `import engine` → `/Users/stevenvitali/Enargeia/engine/__init__.py`.
