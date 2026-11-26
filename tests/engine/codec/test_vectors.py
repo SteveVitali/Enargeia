@@ -1,5 +1,6 @@
-"""AC1/AC3: every declared D201 codec case and digest conformance vector, read from the exact
-pinned accepted sources and never adjusted, plus checks that the oracle itself is not vacuous.
+"""Every declared D201 codec case and digest conformance vector, read from the exact pinned
+accepted sources and never adjusted, plus checks that the oracle itself is not vacuous (FUND02
+AC1, AC3).
 
 The source files are frozen accepted design artifacts pinned by SHA-256, so asserting their case
 counts and ids is an assertion over a frozen artifact, not over a living record.

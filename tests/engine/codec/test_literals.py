@@ -1,4 +1,5 @@
-"""AC1: exact decimal/currency literals (invalid decimal values reject; no float involved)."""
+"""Exact decimal/currency literals: invalid decimal values are refused and no float is involved
+(FUND02 AC1)."""
 
 from __future__ import annotations
 

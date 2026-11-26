@@ -123,6 +123,75 @@ SEEDED_COPIES = {
         "import hashlib\nfrom json import JSONDecoder as Decoder\ndef load(data):\n"
         "    hashlib.sha256(data)\n    return Decoder().raw_decode(data.decode())"
     ),
+    # ADR-077 (D-CODEORG03A-3): escapes spelled from constants, one shape per fold; in each the
+    # escape is only the value of the outermost expression.
+    "escape spelled with chr arithmetic": (
+        'def u(t):\n    return t.replace(chr(0x7D + 1) + "1", "/")'
+    ),
+    "escape spelled with chr subtraction": 'E = chr(0x7F - 1) + "1"',
+    "escape spelled with chr multiplication": 'E = chr(63 * 2) + "0"',
+    "escape spelled with chr floor division": 'E = chr(252 // 2) + "1"',
+    "escape spelled with chr modulo": 'E = chr(382 % 256) + "1"',
+    "escape spelled with ord": 'E = chr(ord("}") + 1) + "1"',
+    "escape spelled with int of text": 'E = chr(int("126")) + "1"',
+    "escape through a negative index": 'E = "x~"[-1] + "1"',
+    "escape reversed by a slice": 'E = "1~"[::-1]',
+    "escape repeated": 'E = "~" * 1 + "1"',
+    "escape through a str method": 'E = " ~1 ".strip()',
+    "escape through replace": 'E = "~2".replace("2", "1")',
+    "escape through getattr of a method": 'E = getattr("~", "__add__")("1")',
+    "escape through str of text": 'E = str("1~")[::-1]',
+    "escape decoded from a byte list": "E = bytes([49, 126]).decode()[::-1]",
+    "escape joined from mapped code points": 'E = "".join(map(chr, [126, 49]))',
+    # ADR-077 (D-CODEORG03A-3): a parse reached at run time, through a name or a reference.
+    "pinned loader through import_module": (
+        "import hashlib, importlib\ndef load(d):\n    hashlib.sha256(d)\n"
+        '    return importlib.import_module("json").loads(d)'
+    ),
+    "pinned loader through sys.modules": (
+        "import hashlib, sys\ndef load(d):\n    hashlib.sha256(d)\n"
+        '    return sys.modules["json"].loads(d)'
+    ),
+    "pinned loader through getattr": (
+        "import hashlib, json\ndef load(d):\n    hashlib.sha256(d)\n"
+        '    return getattr(json, "loads")(d)'
+    ),
+    "pinned loader through a name bound to the parser": (
+        "import hashlib, json\nread = json.loads\ndef load(d):\n    hashlib.sha256(d)\n"
+        "    return read(d)"
+    ),
+    "pinned loader through a name bound to the decoder module": (
+        "import hashlib, json\ndec = json.decoder\ndef load(d):\n    hashlib.sha256(d)\n"
+        "    return dec.JSONDecoder().decode(d)"
+    ),
+    "pinned loader on a json.decoder import": (
+        "import hashlib\nfrom json.decoder import JSONDecoder\ndef load(d):\n"
+        "    hashlib.sha256(d)\n    return JSONDecoder().decode(d)"
+    ),
+    "pinned loader on json.decoder by attribute": (
+        "import hashlib, json\ndef load(d):\n    hashlib.sha256(d)\n"
+        "    return json.decoder.JSONDecoder().decode(d)"
+    ),
+    "pinned loader on the decoder module from json": (
+        "import hashlib\nfrom json import decoder\ndef load(d):\n    hashlib.sha256(d)\n"
+        "    return decoder.JSONDecoder().decode(d)"
+    ),
+    "pinned loader on a star import": (
+        "import hashlib\nfrom json import *\ndef load(d):\n    hashlib.sha256(d)\n"
+        "    return loads(d)"
+    ),
+    "pinned loader on the codec through import_module": (
+        "import hashlib, importlib\ndef load(d):\n    hashlib.sha256(d)\n"
+        '    return importlib.import_module("engine.codec").parse(d)'
+    ),
+    "pinned loader on the codec through getattr": (
+        "import hashlib\nfrom engine import codec\ndef load(d):\n    hashlib.sha256(d)\n"
+        '    return getattr(codec, "parse")(d)'
+    ),
+    "pinned loader passing the parser along": (
+        "import hashlib, json\ndef load(ds):\n    [hashlib.sha256(d) for d in ds]\n"
+        "    return list(map(json.loads, ds))"
+    ),
 }
 
 
@@ -142,6 +211,11 @@ def test_codec_consumers_and_unrelated_hashing_are_allowed() -> None:
         '"""Pointers unescape ``~1`` then ``~0`` (docs only)."""',
         'SEPARATOR = chr(47)\nLABEL = "item-" + str(1)',  # folded, but no escape
         "import hashlib\nimport engine.codec\nengine.codec.encode(x)",  # no parse
+        # ADR-077: constant folds and run-time module access without an escape or a hash
+        'LABEL = "~" * 3 + "/".join(map(str, [1, 2])) + "1~0"[1:2]',
+        'E = chr(0x7D) + chr(int("49")) + " ~ 1 ".strip()',
+        'import importlib\nimportlib.import_module("json").loads(text)',  # a parse, no hash
+        "import hashlib, json\nread = json.dumps\nread(x)\nhashlib.sha256(b'')",  # no parse
     ]
     for source in consumers:
         assert sole_owner_violations(source) == [], source

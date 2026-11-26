@@ -173,6 +173,30 @@ def test_the_row_security_package_issues_no_grant() -> None:
 
 
 IO_MODULES = {"psycopg", "socket", "http", "urllib", "subprocess", "asyncio", "os", "sys"}
+# Names that open or read a file: the builtin and ``Path``/``io`` methods (an AST check, so a
+# docstring that says "opens" does not count).
+FILE_ACCESS = {"open", "read_bytes", "read_text", "write_bytes", "write_text"}
+
+
+def _file_access(tree: ast.Module) -> list[int]:
+    return [
+        node.lineno
+        for node in ast.walk(tree)
+        if (isinstance(node, ast.Name) and node.id in FILE_ACCESS)
+        or (isinstance(node, ast.Attribute) and node.attr in FILE_ACCESS)
+    ]
+
+
+def test_the_file_access_check_sees_calls_and_references() -> None:
+    """Removal-sensitive control: a call or a reference to a file-opening name is reported; a
+    word in a docstring or string is not."""
+    assert _file_access(ast.parse("open('x')"))
+    assert _file_access(ast.parse("read = open"))
+    assert _file_access(ast.parse("from pathlib import Path\nPath('x').read_bytes()"))
+    assert _file_access(ast.parse("import io\nio.open('x')"))
+    assert (
+        _file_access(ast.parse('"""This module opens no file: open(x)."""\nTEXT = "open("')) == []
+    )
 
 
 def test_the_codec_package_is_library_only() -> None:
@@ -190,4 +214,4 @@ def test_the_codec_package_is_library_only() -> None:
             else:
                 continue
             assert not set(names) & IO_MODULES, f"{path.name} imports {names}"
-        assert "open(" not in path.read_text(encoding="utf-8"), f"{path.name} opens files"
+        assert _file_access(tree) == [], f"{path.name} opens files"

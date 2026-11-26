@@ -1,4 +1,5 @@
-"""AC1: exact typed references (native/logical/producer) against their source definitions."""
+"""Exact typed references (native/logical/producer) against their source definitions (FUND02
+AC1)."""
 
 from __future__ import annotations
 
@@ -182,3 +183,21 @@ def test_the_port_union_reports_its_own_schema_uris() -> None:
     d201 = parse_logical_ref(plan)
     assert type(d201) is VersionRef and d201.SCHEMA_URI.startswith(refs.D201_SCHEMA_ID)
     assert port != d201 and port.to_json() == d201.to_json() == plan
+
+
+def test_c201_ref_id_length_bound_is_exact() -> None:
+    """A C201 ref id of exactly ``ID_MAX_LENGTH`` (512) characters is accepted and one more is
+    refused (a decisive guard: removing the length check fails this test; ADR-022)."""
+
+    def ref(identifier: str) -> dict[str, Any]:
+        return {
+            "kind": "Contract",
+            "id": identifier,
+            "version": "1",
+            "digest": {"algorithm": "sha256", "hex": "a" * 64, "subject": "contract"},
+        }
+
+    assert refs.ID_MAX_LENGTH == 512
+    assert C201Ref.from_json(ref("x" * refs.ID_MAX_LENGTH)).id == "x" * refs.ID_MAX_LENGTH
+    with pytest.raises(RefError, match=r"id must have 1\.\.512 characters"):
+        C201Ref.from_json(ref("x" * (refs.ID_MAX_LENGTH + 1)))

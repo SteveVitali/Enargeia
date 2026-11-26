@@ -1,0 +1,7159 @@
+{
+ "groups": 414,
+ "executed": {
+  "assert": {
+   "old": 1712,
+   "new": 1710
+  },
+  "raises": {
+   "old": 1629,
+   "new": 1629
+  }
+ },
+ "identical_repeats": {
+  "tests/engine/codec/test_e1_repairs.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[0]": "the two bracket asserts at the end of the old test do not use `frames`; they ran once per frames case (3x) and now run once in test_brackets_at_the_bound_or_inside_strings_parse",
+  "tests/engine/codec/test_e1_repairs.py::test_the_dumps_allowlist_is_exact_and_not_stale": "test_second_audit's two asserts per NEW_ENTRIES path (`codec_violations(text, relative) == []`, `codec_violations(text, 'engine/x/copy.py')`) repeat the e1 loop's asserts on the same four paths; both now run once per entry"
+ },
+ "problems": [],
+ "rows": [
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails[engine/admin/admin01a1/catalog.py]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails[engine/admin/admin01a1/catalog.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails[engine/data/data00f1/sources.py]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails[engine/data/data00f1/sources.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails[engine/data/data00j0/sources.py]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails[engine/data/data00j0/sources.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails[engine/semantics/sem00f/source.py]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails[engine/semantics/sem00f/source.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/amend01/installer.py]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/amend01/installer.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/fund01_2/definition.py]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/fund01_2/definition.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/fund01_2/installer.py]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/fund01_2/installer.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/fund01_2/manifest.py]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/fund01_2/manifest.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/fund02_1/artifacts.py]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/fund02_1/artifacts.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/fund02_1/installer.py]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/fund02_1/installer.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[aliased stdlib parser]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[aliased stdlib parser]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through a bound code point]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through a bound code point]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through a name]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through a name]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on a stdlib decoder]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on a stdlib decoder]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on an imported decoder]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on an imported decoder]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on the codec parse]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on the codec parse]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader through the codec package]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader through the codec package]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader through the codec's dotted path]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader through the codec's dotted path]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pointer token grammar]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pointer token grammar]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_codec_consumers_and_unrelated_hashing_are_allowed"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_codec_consumers_and_unrelated_hashing_are_allowed"
+   ],
+   "old": {
+    "assert": 7,
+    "raises": 0
+   },
+   "new": {
+    "assert": 11,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_every_allowlist_entry_names_an_engine_module_outside_the_codec"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_every_allowlist_entry_names_an_engine_module_outside_the_codec"
+   ],
+   "old": {
+    "assert": 13,
+    "raises": 0
+   },
+   "new": {
+    "assert": 13,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_implements_the_codec_or_a_digest_domain"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_implements_the_codec_or_a_digest_domain"
+   ],
+   "old": {
+    "assert": 74,
+    "raises": 0
+   },
+   "new": {
+    "assert": 74,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_resolves_pointers_or_loads_pinned_documents"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_resolves_pointers_or_loads_pinned_documents"
+   ],
+   "old": {
+    "assert": 74,
+    "raises": 0
+   },
+   "new": {
+    "assert": 74,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_the_ownership_check_flags_second_codecs_and_allows_consumers"
+   ],
+   "new_tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_the_ownership_check_flags_second_codecs_and_allows_consumers"
+   ],
+   "old": {
+    "assert": 5,
+    "raises": 0
+   },
+   "new": {
+    "assert": 5,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_codec_package_is_library_only"
+   ],
+   "new_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_codec_package_is_library_only"
+   ],
+   "old": {
+    "assert": 53,
+    "raises": 0
+   },
+   "new": {
+    "assert": 53,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[codec]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[codec]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[core-contract-base]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[core-contract-base]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[core-contract]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[core-contract]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[row-security]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[row-security]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[storage]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[storage]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_package_publishes_exactly_its_library_api[core-contract-base]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_package_publishes_exactly_its_library_api[core-contract-base]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_package_publishes_exactly_its_library_api[core-contract]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_package_publishes_exactly_its_library_api[core-contract]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_package_publishes_exactly_its_library_api[row-security]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_package_publishes_exactly_its_library_api[row-security]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_package_publishes_exactly_its_library_api[storage]"
+   ],
+   "new_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_package_publishes_exactly_its_library_api[storage]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_project_publishes_no_entry_point"
+   ],
+   "new_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_project_publishes_no_entry_point"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_row_security_package_issues_no_grant"
+   ],
+   "new_tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_row_security_package_issues_no_grant"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_a_valid_escaped_surrogate_pair_is_one_scalar"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_a_valid_escaped_surrogate_pair_is_one_scalar"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_bom_rejects_only_as_a_leading_byte_order_mark"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_bom_rejects_only_as_a_leading_byte_order_mark"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 2
+   },
+   "new": {
+    "assert": 3,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_canonical_bytes_differ_from_the_stdlib_rendering"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_canonical_bytes_differ_from_the_stdlib_rendering"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_canonicalize_is_idempotent"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_canonicalize_is_idempotent"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_decimal_strings_are_retained_exactly"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_decimal_strings_are_retained_exactly"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_duplicate_decoded_keys_reject[[{\"k\":0},{\"k\":0,\"k\":0}]]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_duplicate_decoded_keys_reject[[{\"k\":0},{\"k\":0,\"k\":0}]]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_duplicate_decoded_keys_reject[{\"a\":1,\"\\\\u0061\":2}]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_duplicate_decoded_keys_reject[{\"a\":1,\"\\\\u0061\":2}]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_duplicate_decoded_keys_reject[{\"a\":1,\"a\":2}]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_duplicate_decoded_keys_reject[{\"a\":1,\"a\":2}]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_duplicate_decoded_keys_reject[{\"x\":{\"b\":1,\"b\":1}}]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_duplicate_decoded_keys_reject[{\"x\":{\"b\":1,\"b\":1}}]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_encode_exact_python_numbers_and_booleans"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 1
+   },
+   "new": {
+    "assert": 3,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_encode_refuses_binary_float_and_nonfinite_decimal"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float[float-in-array]",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float[float-in-object]",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float[float]",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal[-Infinity]",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal[Infinity]",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal[NaN]",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal[sNaN]"
+   ],
+   "old": {
+    "assert": 7,
+    "raises": 7
+   },
+   "new": {
+    "assert": 7,
+    "raises": 7
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types[bytes-key]",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types[bytes]",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types[int-key]",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types[lone-surrogate-key]",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types[lone-surrogate]",
+    "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types[set]"
+   ],
+   "old": {
+    "assert": 6,
+    "raises": 6
+   },
+   "new": {
+    "assert": 6,
+    "raises": 6
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_equal_values_are_one_number_and_no_float_is_involved"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_equal_values_are_one_number_and_no_float_is_involved"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_excessive_nesting_rejects_cleanly"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[+1]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[+1]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[-]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[-]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[.5]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[.5]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[01]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[01]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[0x10]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[0x10]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[1.]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[1.]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[1_000]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[1_000]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[1e]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[1e]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[Infinity1]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[Infinity1]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[\\u0661]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[\\u0661]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[\\uff11]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[\\uff11]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_invalid_utf8_rejects[\"\\xc0\\xaf\"]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_invalid_utf8_rejects[\"\\xc0\\xaf\"]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_invalid_utf8_rejects[\"\\xe2\\x82\"]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_invalid_utf8_rejects[\"\\xe2\\x82\"]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_invalid_utf8_rejects[\"\\xed\\xa0\\x80\"]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_invalid_utf8_rejects[\"\\xed\\xa0\\x80\"]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_invalid_utf8_rejects[\"\\xff\"]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_invalid_utf8_rejects[\"\\xff\"]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_invalid_utf8_rejects[{\"a\":\"\\xf8\\x88\\x80\\x80\\x80\"}]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_invalid_utf8_rejects[{\"a\":\"\\xf8\\x88\\x80\\x80\\x80\"}]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_jsonnumber_rejects_non_canonical_construction"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction[leading-zero-digits]",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction[negative-zero]",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction[non-digit]",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction[trailing-zero-digits]",
+    "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction[zero-with-exponent]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 5
+   },
+   "new": {
+    "assert": 0,
+    "raises": 5
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_lone_surrogates_reject_in_values_and_keys[\"\\\\ud800\"]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_lone_surrogates_reject_in_values_and_keys[\"\\\\ud800\"]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_lone_surrogates_reject_in_values_and_keys[\"\\\\udc00\\\\ud800\"]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_lone_surrogates_reject_in_values_and_keys[\"\\\\udc00\\\\ud800\"]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_lone_surrogates_reject_in_values_and_keys[\"\\\\udfff\"]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_lone_surrogates_reject_in_values_and_keys[\"\\\\udfff\"]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_lone_surrogates_reject_in_values_and_keys[[\"ok\",\"a\\\\ud83dz\"]]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_lone_surrogates_reject_in_values_and_keys[[\"ok\",\"a\\\\ud83dz\"]]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_lone_surrogates_reject_in_values_and_keys[{\"\\\\ud83d\":1}]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_lone_surrogates_reject_in_values_and_keys[{\"\\\\ud83d\":1}]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_non_json_numbers_reject[-Infinity]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_non_json_numbers_reject[-Infinity]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_non_json_numbers_reject[Infinity]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_non_json_numbers_reject[Infinity]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_non_json_numbers_reject[NaN]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_non_json_numbers_reject[NaN]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_non_json_numbers_reject[[1,NaN]]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_non_json_numbers_reject[[1,NaN]]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_non_json_text_rejects[\"tab\\there\"]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_non_json_text_rejects[\"tab\\there\"]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_non_json_text_rejects[1 2]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_non_json_text_rejects[1 2]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_non_json_text_rejects[[1 2]]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_non_json_text_rejects[[1 2]]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_non_json_text_rejects[]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_non_json_text_rejects[]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_non_json_text_rejects[{\"a\":1,}]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_non_json_text_rejects[{\"a\":1,}]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_non_json_text_rejects[{'a':1}]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_non_json_text_rejects[{'a':1}]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[-0-0]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[-0-0]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[-0.0e7-0]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[-0.0e7-0]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[-1--1e0]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[-1--1e0]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[-98765432109876543210.5--9.87654321098765432105e19]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[-98765432109876543210.5--9.87654321098765432105e19]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[0-0]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[0-0]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[0.000-0]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[0.000-0]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[0.00120-1.2e-3]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[0.00120-1.2e-3]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[1-1e0]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[1-1e0]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[1.20e3-1.2e3]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[1.20e3-1.2e3]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[10-1e1]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[10-1e1]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[1200-1.2e3]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[1200-1.2e3]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[1200.0-1.2e3]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[1200.0-1.2e3]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[123.456e-7-1.23456e-5]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[123.456e-7-1.23456e-5]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[12e-99999999999999999999-1.2e-99999999999999999998]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[12e-99999999999999999999-1.2e-99999999999999999998]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[1E+3-1e3]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[1E+3-1e3]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[1e-0-1e0]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[1e-0-1e0]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[1e99999999999999999999-1e99999999999999999999]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[1e99999999999999999999-1e99999999999999999999]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_numeric_token_bound_counts_the_whole_token"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_numeric_token_bound_counts_the_whole_token"
+   ],
+   "old": {
+    "assert": 4,
+    "raises": 4
+   },
+   "new": {
+    "assert": 4,
+    "raises": 4
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_parse_takes_original_bytes_not_decoded_text"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_strings_escape_only_quote_backslash_and_c0_controls"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_strings_escape_only_quote_backslash_and_c0_controls"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_unicode_is_never_normalized_and_keys_sort_by_scalar_value"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_unicode_is_never_normalized_and_keys_sort_by_scalar_value"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_cjson.py::test_whitespace_and_key_order_are_insignificant_array_order_is_kept"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json.py::test_whitespace_and_key_order_are_insignificant_array_order_is_kept"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_a_d201_version_ref_keeps_the_whole_body_subject"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_identity_subject.py::test_a_d201_version_ref_keeps_the_whole_body_subject"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_a_value_at_the_bound_parses_encodes_and_digests_from_deep_callers[0]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_a_value_at_the_bound_parses_encodes_and_digests_from_deep_callers[0]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_a_value_at_the_bound_parses_encodes_and_digests_from_deep_callers[450]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_a_value_at_the_bound_parses_encodes_and_digests_from_deep_callers[450]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_a_value_at_the_bound_parses_encodes_and_digests_from_deep_callers[600]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_a_value_at_the_bound_parses_encodes_and_digests_from_deep_callers[600]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_any_altered_field_envelope_member_or_own_digest_is_refused"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_identity_subject.py::test_any_altered_field_envelope_member_or_own_digest_is_refused[body-envelope-member]",
+    "tests/engine/codec/test_fixture_identity_subject.py::test_any_altered_field_envelope_member_or_own_digest_is_refused[body-member]",
+    "tests/engine/codec/test_fixture_identity_subject.py::test_any_altered_field_envelope_member_or_own_digest_is_refused[body-own-digest]",
+    "tests/engine/codec/test_fixture_identity_subject.py::test_any_altered_field_envelope_member_or_own_digest_is_refused[ref-digest]",
+    "tests/engine/codec/test_fixture_identity_subject.py::test_any_altered_field_envelope_member_or_own_digest_is_refused[ref-envelope-member]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 1142
+   },
+   "new": {
+    "assert": 0,
+    "raises": 1142
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_c201_ref_id_length_bound_is_exact"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_refs.py::test_c201_ref_id_length_bound_is_exact"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_c202_artifact_identity_is_decisive"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_identity_subject.py::test_c202_artifact_identity_is_decisive"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 2
+   },
+   "new": {
+    "assert": 3,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_canonicalize_is_idempotent_wherever_it_succeeds_at_the_token_bound"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_canonicalize_is_idempotent_wherever_it_succeeds_at_the_token_bound"
+   ],
+   "old": {
+    "assert": 159,
+    "raises": 0
+   },
+   "new": {
+    "assert": 159,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_codec_vectors_still_pass"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_the_bounds_keep_every_codec_vector_passing"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_encode_refuses_exactly_the_canonical_tokens_longer_than_the_bound[4096]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_a_canonical_token_at_the_bound_round_trips"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_encode_refuses_exactly_the_canonical_tokens_longer_than_the_bound[4097]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_encode_refuses_a_canonical_token_one_over_the_bound[decimal]",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_encode_refuses_a_canonical_token_one_over_the_bound[int]",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_encode_refuses_a_canonical_token_one_over_the_bound[json-number]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 3
+   },
+   "new": {
+    "assert": 3,
+    "raises": 3
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_every_journey_artifact_verifies_as_a_full_record_under_its_own_envelope"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_identity_subject.py::test_every_journey_artifact_verifies_as_a_full_record_under_its_own_envelope"
+   ],
+   "old": {
+    "assert": 134,
+    "raises": 0
+   },
+   "new": {
+    "assert": 134,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_native_handle_type_guard_is_decisive"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_producer_codecs.py::test_native_handle_type_guard_is_decisive"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 3
+   },
+   "new": {
+    "assert": 1,
+    "raises": 3
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_no_recursion_error_escapes_and_none_is_mapped"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_no_recursion_error_escapes_parse_or_encode",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_the_codec_maps_no_recursion_error"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[0]",
+    "tests/engine/codec/test_e1_repairs.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[450]",
+    "tests/engine/codec/test_e1_repairs.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[600]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_brackets_at_the_bound_or_inside_strings_parse",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[empty-array-leaf-0]",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[empty-array-leaf-450]",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[empty-array-leaf-600]",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[empty-object-leaf-0]",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[empty-object-leaf-450]",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[empty-object-leaf-600]",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[one-container-more-0]",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[one-container-more-450]",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[one-container-more-600]"
+   ],
+   "old": {
+    "assert": 24,
+    "raises": 18
+   },
+   "new": {
+    "assert": 20,
+    "raises": 18
+   },
+   "identical_repeats": 4
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_registry_envelopes_d201_identities_and_the_sem00f_journey_still_verify"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_identity_subject.py::test_registry_envelopes_and_d201_identities_keep_the_whole_body_subject",
+    "tests/engine/semantics/sem00f/test_journey.py::test_the_adopted_journey_has_no_integrity_problems_under_the_c202_logical_subject"
+   ],
+   "old": {
+    "assert": 150,
+    "raises": 0
+   },
+   "new": {
+    "assert": 150,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_flags_shapes_that_evade_a_substring_check[aliased imports]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[aliased imports]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_flags_shapes_that_evade_a_substring_check[codec name split]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[codec name split]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_flags_shapes_that_evade_a_substring_check[computed prefix]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[computed prefix]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_flags_shapes_that_evade_a_substring_check[from-imported aliases]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[from-imported aliases]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_flags_shapes_that_evade_a_substring_check[profile id through a join]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[profile id through a join]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_flags_shapes_that_evade_a_substring_check[profile id through a variable]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[profile id through a variable]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_flags_shapes_that_evade_a_substring_check[profile registry key formatted]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[profile registry key formatted]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_flags_shapes_that_evade_a_substring_check[split prefix through a name]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[split prefix through a name]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_flags_shapes_that_evade_a_substring_check[split prefix]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[split prefix]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_flags_shapes_that_evade_a_substring_check[wrapped dumps]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[wrapped dumps]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_still_allows_real_consumers"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_sorted_dumps_or_a_hash_module_with_dumps_needs_a_reviewed_entry[hash module with unsorted dumps]",
+    "tests/engine/codec/test_codec_guard_shapes.py::test_sorted_dumps_or_a_hash_module_with_dumps_needs_a_reviewed_entry[sorted dumps]",
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[hash of original bytes]",
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[owner_digest consumer]",
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[profile id with the codec imported]",
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[schema urn]",
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[unsorted dumps without hashing]"
+   ],
+   "old": {
+    "assert": 7,
+    "raises": 0
+   },
+   "new": {
+    "assert": 7,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_the_audit_token_is_refused_on_encode_not_emitted_unparseable"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_the_audit_token_is_refused_on_encode_not_emitted_unparseable"
+   ],
+   "old": {
+    "assert": 4,
+    "raises": 2
+   },
+   "new": {
+    "assert": 4,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_the_bound_covers_every_committed_document_a_landed_consumer_parses"
+   ],
+   "new_tests": [
+    "tests/engine/data/data00j0/test_document_nesting.py::test_the_bound_covers_every_committed_document_a_landed_consumer_parses"
+   ],
+   "old": {
+    "assert": 6,
+    "raises": 0
+   },
+   "new": {
+    "assert": 6,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_the_digest_carrying_records_split_into_identities_and_the_five_named"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_identity_subject.py::test_the_digest_carrying_records_split_into_identities_and_the_five_named"
+   ],
+   "old": {
+    "assert": 5,
+    "raises": 5
+   },
+   "new": {
+    "assert": 5,
+    "raises": 5
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_e1_repairs.py::test_the_dumps_allowlist_is_exact_and_not_stale",
+    "tests/engine/codec/test_second_audit.py::test_the_newly_caught_installer_sites_need_their_reviewed_entry[engine/foundation/fund01_2/definition.py]",
+    "tests/engine/codec/test_second_audit.py::test_the_newly_caught_installer_sites_need_their_reviewed_entry[engine/foundation/fund01_2/manifest.py]",
+    "tests/engine/codec/test_second_audit.py::test_the_newly_caught_installer_sites_need_their_reviewed_entry[engine/foundation/fund02_1/artifacts.py]",
+    "tests/engine/codec/test_second_audit.py::test_the_newly_caught_installer_sites_need_their_reviewed_entry[engine/foundation/fund02_1/installer.py]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/foundation/amend01/installer.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/foundation/fund01_2/definition.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/foundation/fund01_2/installer.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/foundation/fund01_2/manifest.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/foundation/fund02_1/artifacts.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/foundation/fund02_1/installer.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_the_dumps_allowlist_is_exact"
+   ],
+   "old": {
+    "assert": 27,
+    "raises": 0
+   },
+   "new": {
+    "assert": 19,
+    "raises": 0
+   },
+   "identical_repeats": 8
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_producers.py::test_every_fixture_registry_identity_verifies_under_its_declared_codec"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_producer_codecs.py::test_every_fixture_registry_identity_verifies_under_its_declared_codec"
+   ],
+   "old": {
+    "assert": 42,
+    "raises": 21
+   },
+   "new": {
+    "assert": 42,
+    "raises": 21
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_producers.py::test_logical_artifact_binding_and_its_negatives"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_producer_codecs.py::test_logical_artifact_binding_and_its_negatives"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 6
+   },
+   "new": {
+    "assert": 2,
+    "raises": 6
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_producers.py::test_native_handle_binding_and_its_negatives"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_producer_codecs.py::test_native_handle_binding_and_its_negatives"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 5
+   },
+   "new": {
+    "assert": 1,
+    "raises": 5
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_producers.py::test_producer_codecs_are_registered_exactly"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_producer_codecs.py::test_producer_codecs_are_registered_exactly"
+   ],
+   "old": {
+    "assert": 5,
+    "raises": 1
+   },
+   "new": {
+    "assert": 5,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_accepted_envelope_matches_the_vectors"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_accepted_envelope_matches_the_vectors"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_accepted_envelope_negatives"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_accepted_envelope_negatives"
+   ],
+   "old": {
+    "assert": 6,
+    "raises": 3
+   },
+   "new": {
+    "assert": 6,
+    "raises": 3
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_accepted_envelope_semantic_then_record[accepted-envelope-0]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_accepted_envelope_semantic_then_record[accepted-envelope-0]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_accepted_envelope_semantic_then_record[accepted-envelope-1]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_accepted_envelope_semantic_then_record[accepted-envelope-1]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_canonical_change_hashes_exactly_the_effect[missing-B-participant]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_canonical_change_hashes_exactly_the_effect[missing-B-participant]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_canonical_change_hashes_exactly_the_effect[native-registration-command]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_canonical_change_hashes_exactly_the_effect[native-registration-command]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_canonical_change_hashes_exactly_the_effect[refenced-same-effect]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_canonical_change_hashes_exactly_the_effect[refenced-same-effect]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_canonical_change_hashes_exactly_the_effect[two-scope-proposal]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_canonical_change_hashes_exactly_the_effect[two-scope-proposal]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_canonical_change_matches_the_vector_and_group_receipt"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_canonical_change_matches_the_vector_and_group_receipt"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_canonical_change_rejects_wrong_owner_type_or_version"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_canonical_change_rejects_wrong_owner_type_or_version"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 3
+   },
+   "new": {
+    "assert": 3,
+    "raises": 3
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_effect_requires_every_canonical_change_effect_field"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_effect_requires_every_canonical_change_effect_field"
+   ],
+   "old": {
+    "assert": 18,
+    "raises": 16
+   },
+   "new": {
+    "assert": 18,
+    "raises": 16
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_effect_scope_sets_and_vector_are_verified_never_repaired[input_vector-reversed-unsorted_vector]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_effect_scope_sets_and_vector_are_verified_never_repaired[input_vector-reversed-unsorted_vector]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_effect_scope_sets_and_vector_are_verified_never_repaired[input_vector-value4-invalid_vector_length]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_effect_scope_sets_and_vector_are_verified_never_repaired[input_vector-value4-invalid_vector_length]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_effect_scope_sets_and_vector_are_verified_never_repaired[owning_scope_ids-value0-unsorted_vector]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_effect_scope_sets_and_vector_are_verified_never_repaired[owning_scope_ids-value0-unsorted_vector]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_effect_scope_sets_and_vector_are_verified_never_repaired[owning_scope_ids-value1-duplicate_scope]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_effect_scope_sets_and_vector_are_verified_never_repaired[owning_scope_ids-value1-duplicate_scope]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_effect_scope_sets_and_vector_are_verified_never_repaired[read_scope_ids-value2-unsorted_vector]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_effect_scope_sets_and_vector_are_verified_never_repaired[read_scope_ids-value2-unsorted_vector]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_every_logical_artifact_in_the_corpus_verifies"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_every_logical_artifact_in_the_corpus_verifies"
+   ],
+   "old": {
+    "assert": 44,
+    "raises": 0
+   },
+   "new": {
+    "assert": 44,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_every_vector_preimage_starts_with_an_actual_lf_prefix"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_every_vector_preimage_starts_with_an_actual_lf_prefix"
+   ],
+   "old": {
+    "assert": 28,
+    "raises": 0
+   },
+   "new": {
+    "assert": 28,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_huge_sequence_tokens_reject_without_building_the_integer"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_huge_sequence_tokens_reject_without_building_the_integer"
+   ],
+   "old": {
+    "assert": 5,
+    "raises": 2
+   },
+   "new": {
+    "assert": 5,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_knowledge_vector_is_verified_never_repaired"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[bool]",
+    "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[duplicate-scope]",
+    "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[empty-scope]",
+    "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[exact-negative]",
+    "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[extra-member]",
+    "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[fraction]",
+    "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[long-scope]",
+    "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[negative]",
+    "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[not-an-array]",
+    "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[string]",
+    "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[unsorted]",
+    "tests/engine/codec/test_digests.py::test_knowledge_vector_is_verified_never_repaired"
+   ],
+   "old": {
+    "assert": 16,
+    "raises": 12
+   },
+   "new": {
+    "assert": 16,
+    "raises": 12
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_knowledge_vector_length_bounds"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_knowledge_vector_length_bounds"
+   ],
+   "old": {
+    "assert": 4,
+    "raises": 2
+   },
+   "new": {
+    "assert": 4,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_logical_artifact_removes_only_its_own_digest"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_logical_artifact_removes_only_its_own_digest"
+   ],
+   "old": {
+    "assert": 7,
+    "raises": 3
+   },
+   "new": {
+    "assert": 7,
+    "raises": 3
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_native_handle_hashes_the_entire_body"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_native_handle_hashes_the_entire_body"
+   ],
+   "old": {
+    "assert": 22,
+    "raises": 1
+   },
+   "new": {
+    "assert": 22,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_normalize_base_snapshot_is_a_canonical_vector"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_normalize_base_snapshot_is_a_canonical_vector"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_normalize_effect_projection"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_normalize_effect_projection"
+   ],
+   "old": {
+    "assert": 24,
+    "raises": 5
+   },
+   "new": {
+    "assert": 24,
+    "raises": 5
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_query_ast_hashes_the_normalized_ast_as_given"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_query_ast_hashes_the_normalized_ast_as_given"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_query_effect_binds_trusted_principal_and_excludes_only_idempotency_key"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_query_effect_binds_trusted_principal_and_excludes_only_idempotency_key"
+   ],
+   "old": {
+    "assert": 9,
+    "raises": 3
+   },
+   "new": {
+    "assert": 9,
+    "raises": 3
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_registry_equals_x_digest_profiles"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_registry_equals_x_digest_profiles"
+   ],
+   "old": {
+    "assert": 56,
+    "raises": 0
+   },
+   "new": {
+    "assert": 56,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_registry_is_closed_and_immutable"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_registry_is_closed_and_immutable"
+   ],
+   "old": {
+    "assert": 4,
+    "raises": 6
+   },
+   "new": {
+    "assert": 4,
+    "raises": 6
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_release_lists_keep_their_canonical_order[components-codes1]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_release_lists_keep_their_canonical_order[components-codes1]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 2
+   },
+   "new": {
+    "assert": 3,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_release_lists_keep_their_canonical_order[scope_vector-codes0]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_release_lists_keep_their_canonical_order[scope_vector-codes0]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 2
+   },
+   "new": {
+    "assert": 3,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_release_manifest_effect_and_record"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_release_manifest_effect_and_record"
+   ],
+   "old": {
+    "assert": 7,
+    "raises": 0
+   },
+   "new": {
+    "assert": 7,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_release_negatives"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_release_negatives"
+   ],
+   "old": {
+    "assert": 6,
+    "raises": 6
+   },
+   "new": {
+    "assert": 6,
+    "raises": 6
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_repair_effect_projection"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_repair_effect_projection"
+   ],
+   "old": {
+    "assert": 4,
+    "raises": 1
+   },
+   "new": {
+    "assert": 4,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_selected_bytes_is_plain_sha256_of_parts_in_listed_order"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_selected_bytes_is_plain_sha256_of_parts_in_listed_order"
+   ],
+   "old": {
+    "assert": 5,
+    "raises": 2
+   },
+   "new": {
+    "assert": 5,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_subject_digest_values_are_validated"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_subject_digest_values_are_validated"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 5
+   },
+   "new": {
+    "assert": 0,
+    "raises": 5
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_profiles.py::test_the_same_payload_under_two_profiles_is_two_different_digests"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digests.py::test_the_same_payload_under_two_profiles_is_two_different_digests"
+   ],
+   "old": {
+    "assert": 5,
+    "raises": 2
+   },
+   "new": {
+    "assert": 5,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_recheck.py::test_a_huge_exponent_is_a_codec_error_through_every_token_path[minus]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_is_a_codec_error_through_every_token_path[as-decimal-minus]",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_is_a_codec_error_through_every_token_path[canonical-minus]",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_is_a_codec_error_through_every_token_path[encode-in-array-minus]",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_is_a_codec_error_through_every_token_path[encode-minus]"
+   ],
+   "old": {
+    "assert": 4,
+    "raises": 4
+   },
+   "new": {
+    "assert": 4,
+    "raises": 4
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_recheck.py::test_a_huge_exponent_is_a_codec_error_through_every_token_path[plus]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_is_a_codec_error_through_every_token_path[as-decimal-plus]",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_is_a_codec_error_through_every_token_path[canonical-plus]",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_is_a_codec_error_through_every_token_path[encode-in-array-plus]",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_is_a_codec_error_through_every_token_path[encode-plus]"
+   ],
+   "old": {
+    "assert": 4,
+    "raises": 4
+   },
+   "new": {
+    "assert": 4,
+    "raises": 4
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_recheck.py::test_a_huge_exponent_set_after_construction_is_a_codec_error[minus]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_set_after_construction_is_a_codec_error[as-decimal-minus]",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_set_after_construction_is_a_codec_error[canonical-minus]",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_set_after_construction_is_a_codec_error[encode-minus]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 3
+   },
+   "new": {
+    "assert": 3,
+    "raises": 3
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_recheck.py::test_a_huge_exponent_set_after_construction_is_a_codec_error[plus]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_set_after_construction_is_a_codec_error[as-decimal-plus]",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_set_after_construction_is_a_codec_error[canonical-plus]",
+    "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_set_after_construction_is_a_codec_error[encode-plus]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 3
+   },
+   "new": {
+    "assert": 3,
+    "raises": 3
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_recheck.py::test_a_mutated_non_canonical_exponent_text_is_refused[+1]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_adversarial_inputs.py::test_a_mutated_non_canonical_exponent_text_is_refused[plus-one]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 1
+   },
+   "new": {
+    "assert": 0,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_recheck.py::test_a_mutated_non_canonical_exponent_text_is_refused[-00]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_adversarial_inputs.py::test_a_mutated_non_canonical_exponent_text_is_refused[minus-double-zero]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 1
+   },
+   "new": {
+    "assert": 0,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_recheck.py::test_a_mutated_non_canonical_exponent_text_is_refused[-0]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_adversarial_inputs.py::test_a_mutated_non_canonical_exponent_text_is_refused[minus-zero]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 1
+   },
+   "new": {
+    "assert": 0,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_recheck.py::test_a_mutated_non_canonical_exponent_text_is_refused[00]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_adversarial_inputs.py::test_a_mutated_non_canonical_exponent_text_is_refused[double-zero]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 1
+   },
+   "new": {
+    "assert": 0,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_recheck.py::test_canonical_exponents_are_still_emitted"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_adversarial_inputs.py::test_canonical_exponents_are_still_emitted"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_recheck.py::test_from_int_and_from_decimal_exponents_are_unaffected"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_from_int_and_from_decimal_exponents_are_unaffected"
+   ],
+   "old": {
+    "assert": 4,
+    "raises": 0
+   },
+   "new": {
+    "assert": 4,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_recheck.py::test_hashing_entries_are_selected_by_the_guards_ast_reading"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_hash_module_import_is_read_from_the_ast_not_the_text[_hashlib]",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_hash_module_import_is_read_from_the_ast_not_the_text[aliased-hashlib]",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_hash_module_import_is_read_from_the_ast_not_the_text[comment]",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_hash_module_import_is_read_from_the_ast_not_the_text[from-hashlib]",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_hash_module_import_is_read_from_the_ast_not_the_text[hmac]",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_hash_module_import_is_read_from_the_ast_not_the_text[json-only]",
+    "tests/engine/codec/test_digest_allowlist.py::test_a_hash_module_import_is_read_from_the_ast_not_the_text[string]",
+    "tests/engine/codec/test_digest_allowlist.py::test_the_hashing_entries_are_the_entries_with_a_reviewed_hash_site"
+   ],
+   "old": {
+    "assert": 9,
+    "raises": 0
+   },
+   "new": {
+    "assert": 9,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_recheck.py::test_parse_still_refuses_only_at_encode_for_a_long_canonical_token"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_parse_still_refuses_only_at_encode_for_a_long_canonical_token"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_recheck.py::test_parsed_extreme_exponents_are_unaffected[fraction-shifted]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_parsed_extreme_exponents_are_unaffected[fraction-shifted]"
+   ],
+   "old": {
+    "assert": 4,
+    "raises": 0
+   },
+   "new": {
+    "assert": 4,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_recheck.py::test_parsed_extreme_exponents_are_unaffected[largest]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_parsed_extreme_exponents_are_unaffected[largest]"
+   ],
+   "old": {
+    "assert": 4,
+    "raises": 0
+   },
+   "new": {
+    "assert": 4,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_recheck.py::test_parsed_extreme_exponents_are_unaffected[most-negative]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_parsed_extreme_exponents_are_unaffected[most-negative]"
+   ],
+   "old": {
+    "assert": 4,
+    "raises": 0
+   },
+   "new": {
+    "assert": 4,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_recheck.py::test_the_exponent_bound_is_where_the_shortest_token_stops_fitting"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_the_exponent_bound_is_where_the_shortest_token_stops_fitting"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 3
+   },
+   "new": {
+    "assert": 2,
+    "raises": 3
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_refs.py::test_c201_digest_keeps_algorithm_hex_and_subject"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_refs.py::test_c201_digest_keeps_algorithm_hex_and_subject"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 5
+   },
+   "new": {
+    "assert": 2,
+    "raises": 5
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_refs.py::test_constants_equal_the_source_definitions"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_refs.py::test_constants_equal_the_source_definitions"
+   ],
+   "old": {
+    "assert": 16,
+    "raises": 0
+   },
+   "new": {
+    "assert": 16,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_refs.py::test_knowledge_cut_sequence_is_an_exact_nonnegative_integer"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_refs.py::test_knowledge_cut_sequence_is_an_exact_nonnegative_integer"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 6
+   },
+   "new": {
+    "assert": 2,
+    "raises": 6
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_refs.py::test_missing_fields_and_non_objects_reject"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_refs.py::test_missing_fields_and_non_objects_reject"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 6
+   },
+   "new": {
+    "assert": 1,
+    "raises": 6
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_refs.py::test_producer_version_ref_discriminates_its_three_variants"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_refs.py::test_producer_version_ref_discriminates_its_three_variants"
+   ],
+   "old": {
+    "assert": 4,
+    "raises": 4
+   },
+   "new": {
+    "assert": 4,
+    "raises": 4
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_refs.py::test_the_d201_and_port_native_unions_stay_distinct"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_refs.py::test_the_d201_and_port_native_unions_stay_distinct"
+   ],
+   "old": {
+    "assert": 6,
+    "raises": 1
+   },
+   "new": {
+    "assert": 6,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_refs.py::test_the_port_union_reports_its_own_schema_uris"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_refs.py::test_the_port_union_reports_its_own_schema_uris"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_refs.py::test_typed_refs_round_trip_from_the_corpus"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_refs.py::test_typed_refs_round_trip_from_the_corpus"
+   ],
+   "old": {
+    "assert": 6,
+    "raises": 0
+   },
+   "new": {
+    "assert": 6,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_refs.py::test_version_ref_negatives[mutation0]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_refs.py::test_version_ref_negatives[mutation0]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_refs.py::test_version_ref_negatives[mutation1]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_refs.py::test_version_ref_negatives[mutation1]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_refs.py::test_version_ref_negatives[mutation2]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_refs.py::test_version_ref_negatives[mutation2]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_refs.py::test_version_ref_negatives[mutation3]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_refs.py::test_version_ref_negatives[mutation3]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_refs.py::test_version_ref_negatives[mutation4]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_refs.py::test_version_ref_negatives[mutation4]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_refs.py::test_version_ref_negatives[mutation5]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_refs.py::test_version_ref_negatives[mutation5]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_refs.py::test_version_ref_negatives[mutation6]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_refs.py::test_version_ref_negatives[mutation6]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_refs.py::test_version_ref_negatives[mutation7]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_refs.py::test_version_ref_negatives[mutation7]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_refs.py::test_version_ref_negatives[mutation8]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_refs.py::test_version_ref_negatives[mutation8]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_refs.py::test_version_ref_negatives[mutation9]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_refs.py::test_version_ref_negatives[mutation9]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_body_without_an_artifact_member_keeps_the_whole_body_subject"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_identity_subject.py::test_a_body_without_an_artifact_member_keeps_the_whole_body_subject"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/foundation/amend01/installer.py]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/foundation/amend01/installer.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/foundation/fund01_2/definition.py]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/foundation/fund01_2/definition.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/foundation/fund01_2/installer.py]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/foundation/fund01_2/installer.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/foundation/fund01_2/manifest.py]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/foundation/fund01_2/manifest.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/foundation/fund02_1/artifacts.py]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/foundation/fund02_1/artifacts.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/foundation/amend01/installer.py]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/foundation/amend01/installer.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/foundation/fund01_2/definition.py]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/foundation/fund01_2/definition.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/foundation/fund01_2/installer.py]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/foundation/fund01_2/installer.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/foundation/fund01_2/manifest.py]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/foundation/fund01_2/manifest.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/foundation/fund02_1/artifacts.py]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/foundation/fund02_1/artifacts.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/foundation/amend01/installer.py]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/foundation/amend01/installer.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/foundation/fund01_2/definition.py]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/foundation/fund01_2/definition.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/foundation/fund01_2/installer.py]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/foundation/fund01_2/installer.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/foundation/fund01_2/manifest.py]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/foundation/fund01_2/manifest.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/foundation/fund02_1/artifacts.py]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/foundation/fund02_1/artifacts.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/foundation/amend01/installer.py]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/foundation/amend01/installer.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/foundation/fund01_2/definition.py]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/foundation/fund01_2/definition.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/foundation/fund01_2/installer.py]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/foundation/fund01_2/installer.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/foundation/fund01_2/manifest.py]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/foundation/fund01_2/manifest.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/foundation/fund02_1/artifacts.py]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/foundation/fund02_1/artifacts.py]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_non_object_artifact_member_is_refused_not_hashed_whole[1]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_identity_subject.py::test_a_non_object_artifact_member_is_refused_not_hashed_whole[number]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 1
+   },
+   "new": {
+    "assert": 0,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_non_object_artifact_member_is_refused_not_hashed_whole[None]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_identity_subject.py::test_a_non_object_artifact_member_is_refused_not_hashed_whole[null]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 1
+   },
+   "new": {
+    "assert": 0,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_non_object_artifact_member_is_refused_not_hashed_whole[artifact1]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_identity_subject.py::test_a_non_object_artifact_member_is_refused_not_hashed_whole[array]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 1
+   },
+   "new": {
+    "assert": 0,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_non_object_artifact_member_is_refused_not_hashed_whole[id]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_identity_subject.py::test_a_non_object_artifact_member_is_refused_not_hashed_whole[string]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 1
+   },
+   "new": {
+    "assert": 0,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_a_second_site_inside_a_reviewed_function_fails_the_guard"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_second_site_inside_a_reviewed_function_fails_the_guard"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_the_folds_do_not_flag_ordinary_consumers"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_sorted_dumps_or_a_hash_module_with_dumps_needs_a_reviewed_entry[hash module with dumps through a ** dict literal]",
+    "tests/engine/codec/test_codec_guard_shapes.py::test_sorted_dumps_or_a_hash_module_with_dumps_needs_a_reviewed_entry[sorted dumps through a name]",
+    "tests/engine/codec/test_codec_guard_shapes.py::test_sorted_dumps_or_a_hash_module_with_dumps_needs_a_reviewed_entry[sorted dumps through import_module]",
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[formatted url]",
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[joined path]",
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[percent message]",
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[unsorted dumps through a name without hashing]",
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[unsorted dumps through import_module]"
+   ],
+   "old": {
+    "assert": 8,
+    "raises": 0
+   },
+   "new": {
+    "assert": 8,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[format keyword fields from a dict literal]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[format keyword fields from a dict literal]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[format keyword fields]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[format keyword fields]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[hashlib through __import__]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[hashlib through __import__]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[hashlib through from-imported import_module]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[hashlib through from-imported import_module]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[hashlib through importlib.import_module]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[hashlib through importlib.import_module]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[join over a name bound to a list]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[join over a name bound to a list]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[join over a name bound to a tuple]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[join over a name bound to a tuple]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[json and hashlib both through import_module]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[json and hashlib both through import_module]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[name bound to a from-imported dumps alias]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[name bound to a from-imported dumps alias]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[name bound to json.dumps]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[name bound to json.dumps]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[percent over a dict literal]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[percent over a dict literal]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[percent over a name bound to a tuple]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[percent over a name bound to a tuple]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[percent over a tuple]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[percent over a tuple]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[sort_keys through a ** dict literal]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[sort_keys through a ** dict literal]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[sort_keys through a name bound to dict(...)]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[sort_keys through a name bound to dict(...)]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_review_corrections.py::test_the_pinned_sites_are_exactly_the_current_ones"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_each_entry_pins_exactly_its_current_sites[engine/foundation/amend01/installer.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_each_entry_pins_exactly_its_current_sites[engine/foundation/fund01_2/definition.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_each_entry_pins_exactly_its_current_sites[engine/foundation/fund01_2/installer.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_each_entry_pins_exactly_its_current_sites[engine/foundation/fund01_2/manifest.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_each_entry_pins_exactly_its_current_sites[engine/foundation/fund02_1/artifacts.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_each_entry_pins_exactly_its_current_sites[engine/foundation/fund02_1/installer.py]",
+    "tests/engine/codec/test_digest_allowlist.py::test_every_entry_pins_its_sites"
+   ],
+   "old": {
+    "assert": 7,
+    "raises": 0
+   },
+   "new": {
+    "assert": 7,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_a_body_missing_an_envelope_member_is_refused[id]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_identity_subject.py::test_a_body_missing_an_envelope_member_is_refused[id]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 1
+   },
+   "new": {
+    "assert": 0,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_a_body_missing_an_envelope_member_is_refused[kind]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_identity_subject.py::test_a_body_missing_an_envelope_member_is_refused[kind]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 1
+   },
+   "new": {
+    "assert": 0,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_a_body_missing_an_envelope_member_is_refused[schema_version]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_identity_subject.py::test_a_body_missing_an_envelope_member_is_refused[schema_version]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 1
+   },
+   "new": {
+    "assert": 0,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_a_body_missing_an_envelope_member_is_refused[version]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_identity_subject.py::test_a_body_missing_an_envelope_member_is_refused[version]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 1
+   },
+   "new": {
+    "assert": 0,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_a_decimal_subclass_cannot_change_the_emitted_number"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_adversarial_inputs.py::test_a_decimal_subclass_cannot_change_the_emitted_number"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_a_failing_member_access_is_a_codec_error[mapping0]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error[failing-lookup]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_a_failing_member_access_is_a_codec_error[mapping1]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error[failing-iteration]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_a_json_number_with_non_canonical_field_types_is_refused[fields0]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_adversarial_inputs.py::test_a_json_number_with_non_canonical_field_types_is_refused[float-exponent]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_a_json_number_with_non_canonical_field_types_is_refused[fields1]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_adversarial_inputs.py::test_a_json_number_with_non_canonical_field_types_is_refused[bool-exponent]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_a_json_number_with_non_canonical_field_types_is_refused[fields2]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_adversarial_inputs.py::test_a_json_number_with_non_canonical_field_types_is_refused[str-exponent]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_a_json_number_with_non_canonical_field_types_is_refused[fields3]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_adversarial_inputs.py::test_a_json_number_with_non_canonical_field_types_is_refused[int-digits]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_a_json_number_with_non_canonical_field_types_is_refused[fields4]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_adversarial_inputs.py::test_a_json_number_with_non_canonical_field_types_is_refused[int-sign]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_a_json_number_with_non_canonical_field_types_is_refused[fields5]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_adversarial_inputs.py::test_a_json_number_with_non_canonical_field_types_is_refused[none-sign]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_a_json_number_with_non_canonical_field_types_is_refused[fields6]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_adversarial_inputs.py::test_a_json_number_with_non_canonical_field_types_is_refused[decimal-exponent]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_a_mapping_that_yields_a_key_twice_is_refused"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_adversarial_inputs.py::test_a_mapping_that_yields_a_key_twice_is_refused"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 2
+   },
+   "new": {
+    "assert": 1,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_a_new_sorted_dumps_site_in_the_non_hashing_entry_fails_the_guard"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_new_sorted_dumps_site_in_the_non_hashing_entry_fails_the_guard"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_a_non_string_key_is_refused_not_coerced[coerced0-text_keyed0]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_codec_bounds.py::test_a_non_string_key_is_refused_not_coerced[int-key]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 3
+   },
+   "new": {
+    "assert": 0,
+    "raises": 3
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_a_non_string_key_is_refused_not_coerced[coerced1-text_keyed1]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_codec_bounds.py::test_a_non_string_key_is_refused_not_coerced[bool-key]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 3
+   },
+   "new": {
+    "assert": 0,
+    "raises": 3
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_a_non_string_key_is_refused_not_coerced[coerced2-text_keyed2]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_codec_bounds.py::test_a_non_string_key_is_refused_not_coerced[null-key]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 3
+   },
+   "new": {
+    "assert": 0,
+    "raises": 3
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_a_str_subclass_cannot_change_the_emitted_string"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_adversarial_inputs.py::test_a_str_subclass_cannot_change_the_emitted_string"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_a_str_subclass_or_int_subclass_field_is_refused"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_adversarial_inputs.py::test_a_json_number_with_non_canonical_field_types_is_refused[int-subclass-exponent]",
+    "tests/engine/codec/test_adversarial_inputs.py::test_a_json_number_with_non_canonical_field_types_is_refused[str-subclass-digits]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_an_over_deep_body_is_a_binding_error_not_recursion_error"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_codec_bounds.py::test_an_over_deep_body_is_a_binding_error_not_recursion_error"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 4
+   },
+   "new": {
+    "assert": 1,
+    "raises": 4
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_as_decimal_at_the_edge_of_the_range_is_exact"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_as_decimal_at_the_edge_of_the_range_is_exact"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_as_decimal_outside_the_decimal_range_is_a_codec_error[12345e999999999999999998]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_as_decimal_outside_the_decimal_range_is_a_codec_error[adjusted-exponent-over-range]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_as_decimal_outside_the_decimal_range_is_a_codec_error[1e1000000000000000000]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_as_decimal_outside_the_decimal_range_is_a_codec_error[exponent-1e18]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_encode_either_refuses_or_emits_bytes_that_parse_back"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_adversarial_inputs.py::test_encode_either_refuses_or_emits_bytes_that_parse_back[failing-iteration]",
+    "tests/engine/codec/test_adversarial_inputs.py::test_encode_either_refuses_or_emits_bytes_that_parse_back[failing-lookup]",
+    "tests/engine/codec/test_adversarial_inputs.py::test_encode_either_refuses_or_emits_bytes_that_parse_back[identity-keys]",
+    "tests/engine/codec/test_adversarial_inputs.py::test_encode_either_refuses_or_emits_bytes_that_parse_back[large-decimal]",
+    "tests/engine/codec/test_adversarial_inputs.py::test_encode_either_refuses_or_emits_bytes_that_parse_back[mutated-digits]",
+    "tests/engine/codec/test_adversarial_inputs.py::test_encode_either_refuses_or_emits_bytes_that_parse_back[ordinary-values]",
+    "tests/engine/codec/test_adversarial_inputs.py::test_encode_either_refuses_or_emits_bytes_that_parse_back[repeating-mapping]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_encode_refuses_a_mutated_number_instead_of_emitting_it"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_adversarial_inputs.py::test_encode_refuses_a_mutated_number_instead_of_emitting_it"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 1
+   },
+   "new": {
+    "assert": 0,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_no_recursion_error_escapes_the_fixture_codec_from_deep_callers[0]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_codec_bounds.py::test_no_recursion_error_escapes_the_fixture_codec_from_deep_callers[0]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_no_recursion_error_escapes_the_fixture_codec_from_deep_callers[450]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_codec_bounds.py::test_no_recursion_error_escapes_the_fixture_codec_from_deep_callers[450]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_no_recursion_error_escapes_the_fixture_codec_from_deep_callers[850]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_codec_bounds.py::test_no_recursion_error_escapes_the_fixture_codec_from_deep_callers[850]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_no_recursion_error_escapes_the_fixture_codec_from_deep_callers[960]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_fixture_codec_bounds.py::test_no_recursion_error_escapes_the_fixture_codec_from_deep_callers[960]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[JSONEncoder from json.encoder]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[JSONEncoder from json.encoder]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[_hashlib with plain dumps]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[_hashlib with plain dumps]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[from hmac import digest]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[from hmac import digest]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[from sys import modules]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[from sys import modules]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[getattr(json, 'dumps') bound to a name]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[getattr(json, 'dumps') bound to a name]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[getattr(json, 'dumps') called directly]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[getattr(json, 'dumps') called directly]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[hand-sorted dumps plus hashlib]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[hand-sorted dumps plus hashlib]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[hand-sorted items plus hashlib, no dumps]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[hand-sorted items plus hashlib, no dumps]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[hmac.digest with plain dumps]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[hmac.digest with plain dumps]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[json through sys.modules]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[json through sys.modules]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[json.encoder.JSONEncoder(sort_keys=True)]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[json.encoder.JSONEncoder(sort_keys=True)]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[sorted dumps hashed in another module]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[sorted dumps hashed in another module]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[sys.modules.get('hashlib') used inline]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[sys.modules.get('hashlib') used inline]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[sys.modules['hashlib'] with plain dumps]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[sys.modules['hashlib'] with plain dumps]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_second_audit.py::test_unsorted_rendering_and_plain_hashing_stay_allowed"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[indented rendering]",
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[plain hashing function]",
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[sorted items as a loop iterator]",
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[sys.modules of another module]"
+   ],
+   "old": {
+    "assert": 4,
+    "raises": 0
+   },
+   "new": {
+    "assert": 4,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[ 1]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[ 1]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[+1]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[+1]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[-]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[-]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[.5]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[.5]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[01]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[01]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[1,000]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[1,000]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[1.2\\n]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[1.2\\n]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[1.2]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[1.2]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[1.]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[1.]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[12]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[12]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[1e3]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[1e3]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[NaN]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[NaN]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[None]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[None]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[\\n1.2]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[\\n1.2]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[\\u0663]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[\\u0663]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[\\uff11]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[\\uff11]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[]"
+   ],
+   "old": {
+    "assert": 0,
+    "raises": 2
+   },
+   "new": {
+    "assert": 0,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_nonnegative_decimal_and_currency"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_nonnegative_decimal_and_currency"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 10
+   },
+   "new": {
+    "assert": 2,
+    "raises": 10
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_patterns_equal_the_source_definitions"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_patterns_equal_the_source_definitions"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_valid_decimal_literals_keep_their_exact_text[-0]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_valid_decimal_literals_keep_their_exact_text[-0]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_valid_decimal_literals_keep_their_exact_text[-12.5]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_valid_decimal_literals_keep_their_exact_text[-12.5]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_valid_decimal_literals_keep_their_exact_text[0.000]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_valid_decimal_literals_keep_their_exact_text[0.000]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_valid_decimal_literals_keep_their_exact_text[0]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_valid_decimal_literals_keep_their_exact_text[0]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_valid_decimal_literals_keep_their_exact_text[1.20]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_valid_decimal_literals_keep_their_exact_text[1.20]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_valid_decimal_literals_keep_their_exact_text[100]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_valid_decimal_literals_keep_their_exact_text[100]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/codec/test_values.py::test_valid_decimal_literals_keep_their_exact_text[123456789.0001]"
+   ],
+   "new_tests": [
+    "tests/engine/codec/test_literals.py::test_valid_decimal_literals_keep_their_exact_text[123456789.0001]"
+   ],
+   "old": {
+    "assert": 3,
+    "raises": 0
+   },
+   "new": {
+    "assert": 3,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_a_non_object_journey_is_a_missing_node"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_a_non_object_journey_is_a_missing_node"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_a_second_digest_for_one_identity_is_ambiguous"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_a_second_digest_for_one_identity_is_ambiguous"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_adopted_journey_passes_and_agrees_with_the_original_recipe"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_adopted_journey_passes_and_agrees_with_the_original_recipe"
+   ],
+   "old": {
+    "assert": 5,
+    "raises": 0
+   },
+   "new": {
+    "assert": 5,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_duplicate_identity_is_invisible_to_the_recipe"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_duplicate_identity_is_invisible_to_the_recipe"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[C201 digest subject outside enum-_bad_c201_subject-typed-ref-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[C201 digest subject outside enum-_bad_c201_subject-typed-ref-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-authority activation epoch changed-_activation_epoch-act-scope-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-authority activation epoch changed-_activation_epoch-act-scope-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-dependency manifest entry changed-_manifest_entry-ref-digest-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-dependency manifest entry changed-_manifest_entry-ref-digest-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-executable emission rule changed-mutate-ref-digest-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-executable emission rule changed-mutate-ref-digest-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-f1act gate act differs from F1 act-_f1_act-act-scope-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-f1act gate act differs from F1 act-_f1_act-act-scope-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-join approved join changed-mutate-ref-digest-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-join approved join changed-mutate-ref-digest-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-model operator registry changed-mutate-ref-digest-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-model operator registry changed-mutate-ref-digest-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-preload preservation profile as program-_preload-program-chain-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-preload preservation profile as program-_preload-program-chain-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-rule rule body changed under activation-_rule_body-ref-digest-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-rule rule body changed under activation-_rule_body-ref-digest-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-time remap rewrites capture time-_remap_capture-remap-binding-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-time remap rewrites capture time-_remap_capture-remap-binding-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-time replay rewrites capture time-_replay_time-clock-order-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-time replay rewrites capture time-_replay_time-clock-order-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-truth activation leaves the synthetic environment-_environment-synthetic-claim-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[R1-truth activation leaves the synthetic environment-_environment-synthetic-claim-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[artifact claims a non-synthetic evidence class-_truth_class-evidence-class-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[artifact claims a non-synthetic evidence class-_truth_class-evidence-class-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[binding epoch differs-_policy_epoch-policy-epoch-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[binding epoch differs-_policy_epoch-policy-epoch-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[claim support outside the admitted view-_outside_view-claim-outside-view-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[claim support outside the admitted view-_outside_view-claim-outside-view-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[corrupted artifact body-_corrupt_artifact-artifact-digest-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[corrupted artifact body-_corrupt_artifact-artifact-digest-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[corrupted registry body-_corrupt_registry-registry-digest-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[corrupted registry body-_corrupt_registry-registry-digest-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[current authority as compiled dependency-_authority_in_manifest-current-authority-in-manifest-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[current authority as compiled dependency-_authority_in_manifest-current-authority-in-manifest-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[descriptor claims runtime authority-_runtime_authority-runtime-authority-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[descriptor claims runtime authority-_runtime_authority-runtime-authority-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[duplicated artifact id (recipe dict collapses it)-_duplicate_artifact-duplicate-identity-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[duplicated artifact id (recipe dict collapses it)-_duplicate_artifact-duplicate-identity-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[emission envelope binding denied-_emission_binding_denied-inline-binding-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[emission envelope binding denied-_emission_binding_denied-inline-binding-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[emission envelope lost its program-_no_emission_program-emission-binding-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[emission envelope lost its program-_no_emission_program-emission-binding-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[emission invents a knowledge commit-_knowledge_commit-emission-binding-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[emission invents a knowledge commit-_knowledge_commit-emission-binding-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[evaluation outside its validity-_validity-validity-window-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[evaluation outside its validity-_validity-validity-window-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[events out of order-_event_order-event-order-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[events out of order-_event_order-event-order-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[evidence locator_id is not a locator-_locator_id-evidence-ref-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[evidence locator_id is not a locator-_locator_id-evidence-ref-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[evidence ref to an unregistered capture-_evidence_ref-evidence-ref-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[evidence ref to an unregistered capture-_evidence_ref-evidence-ref-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[id names an artifact and a registry body-_id_in_both-duplicate-identity-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[id names an artifact and a registry body-_id_in_both-duplicate-identity-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[inference outside the binding validity-_late_inference-validity-window-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[inference outside the binding validity-_late_inference-validity-window-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[journey claims J01 passed-_j01_passed-synthetic-claim-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[journey claims J01 passed-_j01_passed-synthetic-claim-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[journey claims non-synthetic evidence-_journey_class-synthetic-claim-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[journey claims non-synthetic evidence-_journey_class-synthetic-claim-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[journey copy differs from registered body-_registered_copy-registered-copy-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[journey copy differs from registered body-_registered_copy-registered-copy-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[journey receipt differs from registered-_journey_receipt-registered-copy-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[journey receipt differs from registered-_journey_receipt-registered-copy-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[misplaced placeholder-_placeholder-placeholder-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[misplaced placeholder-_placeholder-placeholder-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[missing artifact-_missing_artifact-unresolved-ref-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[missing artifact-_missing_artifact-unresolved-ref-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[missing fixture node-_missing_node-missing-node-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[missing fixture node-_missing_node-missing-node-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[missing nested node-_missing_binding-missing-node-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[missing nested node-_missing_binding-missing-node-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[native batch ref of the wrong owner-_native_owner-native-ref-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[native batch ref of the wrong owner-_native_owner-native-ref-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[native capture bound to a non-extract act-_extract_act-act-scope-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[native capture bound to a non-extract act-_extract_act-act-scope-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[native ref of the wrong kind-_native_kind-native-ref-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[native ref of the wrong kind-_native_kind-native-ref-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[no acceptance sidecars-_no_sidecars-expected-state-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[no acceptance sidecars-_no_sidecars-expected-state-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[no consumer receipts-_no_receipts-expected-state-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[no consumer receipts-_no_receipts-expected-state-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[no proposals-_no_proposals-expected-state-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[no proposals-_no_proposals-expected-state-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[no scenario events-_no_events-expected-state-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[no scenario events-_no_events-expected-state-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[non-RFC3339 instant-_clock_format-clock-format-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[non-RFC3339 instant-_clock_format-clock-format-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[observation not in its batch-_membership-native-membership-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[observation not in its batch-_membership-native-membership-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[one C201 identity with two subjects-_split_c201_subject-c201-subject-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[one C201 identity with two subjects-_split_c201_subject-c201-subject-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[packet changed under its fingerprint-_packet_body-packet-fingerprint-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[packet changed under its fingerprint-_packet_body-packet-fingerprint-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[processed count differs-_processed_count-expected-state-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[processed count differs-_processed_count-expected-state-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[proposal subject not bound-_proposal_subject-expected-state-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[proposal subject not bound-_proposal_subject-expected-state-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[proposal without support-_no_support-expected-state-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[proposal without support-_no_support-expected-state-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[receipt binds another packet-_receipt-receipt-binding-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[receipt binds another packet-_receipt-receipt-binding-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[registered packet differs from journey packet-_registered_packet-registered-copy-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[registered packet differs from journey packet-_registered_packet-registered-copy-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[request manifest differs from activation-_request_manifest-program-chain-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[request manifest differs from activation-_request_manifest-program-chain-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[request observes a foreign observation-_foreign_observation-expected-state-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[request observes a foreign observation-_foreign_observation-expected-state-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[row id differs from artifact id-_row_id-duplicate-identity-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[row id differs from artifact id-_row_id-duplicate-identity-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[sidecar binds another decision-_sidecar-sidecar-binding-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[sidecar binds another decision-_sidecar-sidecar-binding-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[sidecar store act changed-_sidecar_act-sidecar-binding-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[sidecar store act changed-_sidecar_act-sidecar-binding-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[sidecar store binding denied-_sidecar_binding_denied-inline-binding-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[sidecar store binding denied-_sidecar_binding_denied-inline-binding-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[support selector differs from locator-_support_selector-support-locator-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[support selector differs from locator-_support_selector-support-locator-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[unresolved ref-_unresolved-unresolved-ref-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[unresolved ref-_unresolved-unresolved-ref-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[uppercase hex digest-_uppercase_hex-typed-ref-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[uppercase hex digest-_uppercase_hex-typed-ref-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[wrong ref digest-_wrong_digest-ref-digest-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[wrong ref digest-_wrong_digest-ref-digest-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[wrong ref kind-_wrong_kind-ref-type-version-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[wrong ref kind-_wrong_kind-ref-type-version-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[wrong ref schema_version-_wrong_schema_version-ref-schema-version-False]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[wrong ref schema_version-_wrong_schema_version-ref-schema-version-False]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 1
+   },
+   "new": {
+    "assert": 2,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[wrong ref version-_wrong_version-ref-type-version-True]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_each_guard_rejects_its_mutation[wrong ref version-_wrong_version-ref-type-version-True]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_malformed_nodes_are_recorded_problems_not_crashes[_dict_registry_id]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_malformed_nodes_are_recorded_problems_not_crashes[_dict_registry_id]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_malformed_nodes_are_recorded_problems_not_crashes[_instance_list]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_malformed_nodes_are_recorded_problems_not_crashes[_instance_list]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_malformed_nodes_are_recorded_problems_not_crashes[_list_id]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_malformed_nodes_are_recorded_problems_not_crashes[_list_id]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_malformed_nodes_are_recorded_problems_not_crashes[_list_observation]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_malformed_nodes_are_recorded_problems_not_crashes[_list_observation]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_malformed_nodes_are_recorded_problems_not_crashes[_list_ref_id]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_malformed_nodes_are_recorded_problems_not_crashes[_list_ref_id]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_malformed_nodes_are_recorded_problems_not_crashes[_string_envelope]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_malformed_nodes_are_recorded_problems_not_crashes[_string_envelope]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_malformed_nodes_are_recorded_problems_not_crashes[_string_evidence_ref]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_malformed_nodes_are_recorded_problems_not_crashes[_string_evidence_ref]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_malformed_nodes_are_recorded_problems_not_crashes[_string_proposal]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_malformed_nodes_are_recorded_problems_not_crashes[_string_proposal]"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 1
+   },
+   "new": {
+    "assert": 1,
+    "raises": 1
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_one_malformed_row_does_not_hide_later_rows"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_one_malformed_row_does_not_hide_later_rows"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 0
+   },
+   "new": {
+    "assert": 2,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_problems_are_collected_not_first_only"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_problems_are_collected_not_first_only"
+   ],
+   "old": {
+    "assert": 1,
+    "raises": 0
+   },
+   "new": {
+    "assert": 1,
+    "raises": 0
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_source_mutation_readouts_are_rejected[capture_after_acceptance-_capture_after_acceptance-clock-order]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_source_mutation_readouts_are_rejected[capture_after_acceptance-_capture_after_acceptance-clock-order]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_source_mutation_readouts_are_rejected[changed_interpreted_program-_changed_program-ref-digest]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_source_mutation_readouts_are_rejected[changed_interpreted_program-_changed_program-ref-digest]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_source_mutation_readouts_are_rejected[current_derive_denied-_derive_denied-act-scope]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_source_mutation_readouts_are_rejected[current_derive_denied-_derive_denied-act-scope]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_source_mutation_readouts_are_rejected[locator_identity_conflict-_locator_conflict-ref-digest]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_source_mutation_readouts_are_rejected[locator_identity_conflict-_locator_conflict-ref-digest]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_source_mutation_readouts_are_rejected[packet_before_capture-_packet_before_capture-clock-order]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_source_mutation_readouts_are_rejected[packet_before_capture-_packet_before_capture-clock-order]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_source_mutation_readouts_are_rejected[stale_control_generation-_stale_generation-control-generation]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_source_mutation_readouts_are_rejected[stale_control_generation-_stale_generation-control-generation]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  },
+  {
+   "old_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_source_mutation_readouts_are_rejected[unsupported_claim_evidence-_unsupported_claim-empty-source-definition]"
+   ],
+   "new_tests": [
+    "tests/engine/semantics/sem00f/test_journey.py::test_source_mutation_readouts_are_rejected[unsupported_claim_evidence-_unsupported_claim-empty-source-definition]"
+   ],
+   "old": {
+    "assert": 2,
+    "raises": 2
+   },
+   "new": {
+    "assert": 2,
+    "raises": 2
+   },
+   "identical_repeats": 0
+  }
+ ]
+}

@@ -357,3 +357,15 @@ pre-move paths (kept as written): read `engine.foundation.fund02` as `engine.cod
 `engine.codec.conformance`. Import every name from `engine.codec`. The pinned loader takes exactly `bytes` or exactly
 `bytearray` (an exact `bytearray` is copied once before hashing; anything else, subclasses included, is a
 `TypeError` before hashing).
+
+## 2026-11-26T13:34:21Z — CODEORG03B codec tests by behaviour (ADR-077)
+
+The codec's review-round test files are gone. Codec tests in `tests/engine/codec/` are named after
+the module they test (`test_canonical_json.py`, `test_digests.py`, `test_literals.py`,
+`test_producer_codecs.py`, `test_refs.py`, `test_json_pointer.py`, `test_pinned.py`) or the behaviour
+they pin (`test_canonical_json_bounds.py`, `test_adversarial_inputs.py`,
+`test_fixture_identity_subject.py`, `test_fixture_codec_bounds.py`, `test_codec_guard_shapes.py`,
+`test_digest_allowlist.py`, `test_digests_at_storage_boundary_pg.py`). Add a guard-evasion shape as one
+row of `EVADING_SHAPES` in `test_codec_guard_shapes.py`. `tests.support.codec_guard` now folds
+constant expressions and resolves run-time parser references (ADR-077 §7). Each new fold or resolution
+needs a seeded control in `tests/architecture/test_codec_sole_owner.py`.

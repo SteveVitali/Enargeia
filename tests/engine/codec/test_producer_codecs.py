@@ -1,5 +1,5 @@
-"""AC1/AC2: registered producer codecs and exact ref/body binding (altered type, version, body
-or digest rejects; fixture identities keep their declared fixture codec)."""
+"""Registered producer codecs and exact ref/body binding: an altered type, version, body or
+digest is refused, and fixture identities keep their declared fixture codec (FUND02 AC1, AC2)."""
 
 from __future__ import annotations
 
@@ -104,5 +104,19 @@ def test_native_handle_binding_and_its_negatives(d201_fixtures: Any) -> None:
         verify_native_handle(ref, body, "0" * 64)
 
 
-# The former tautological C202 self-hash test is replaced by the decisive journey-record tests in
-# test_e1_repairs.py (REPAIR01B, E1-04-001).
+def test_native_handle_type_guard_is_decisive(d201_fixtures: Any) -> None:
+    """Only an exact ``NativeRef`` of the right kind binds a native handle: a ``PortNativeRef``
+    or ``VersionRef`` with the same kind and id is refused by the ref-type guard alone, and a
+    ``NativeRef`` of another kind by the kind check (ADR-022)."""
+    row = d201_fixtures["native_trace"]["validated_record_rows"][0]
+    body, stored = row["body"], row["body_sha256"]
+    assert verify_native_handle(NativeRef("D201.SourceRecordHandleV2", body["id"]), body, stored)
+    # Right kind and id, wrong ref type: only the ``type(ref) is not NativeRef`` guard refuses it.
+    port = PortNativeRef("D201.SourceRecordHandleV2", body["id"])
+    with pytest.raises(BindingError):
+        verify_native_handle(port, body, stored)
+    other = VersionRef("D201.SourceRecordHandleV2", body["id"], "1", stored)
+    with pytest.raises(BindingError):
+        verify_native_handle(other, body, stored)  # type: ignore[arg-type]
+    with pytest.raises(BindingError):  # the kind check
+        verify_native_handle(NativeRef("F3.SourceRecordHandle", body["id"]), body, stored)

@@ -1,6 +1,6 @@
-"""AC2: the codec's public API is exactly exported, and the ticket packet is the exact source the
-tests read. The codec sole-owner guard and the library-only check live in ``tests/architecture/``
-(``test_codec_sole_owner.py``, ``test_library_entry_points.py``)."""
+"""The codec's public API is exactly exported, and the ticket packet is the exact source the
+tests read (FUND02 AC2). The codec sole-owner guard and the library-only check live in
+``tests/architecture/`` (``test_codec_sole_owner.py``, ``test_library_entry_points.py``)."""
 
 from __future__ import annotations
 
