@@ -1,20 +1,49 @@
-"""Public account result representation, checked without applying any malformed transaction."""
+"""Public account result representation, checked without applying any malformed transaction.
+
+These tests drive the identity authority's private wire classifier directly (no HTTP request);
+the first also renders the workbench's ``account.html`` with the classified generation. Moved
+from the workbench tests (APP-TESTS-03).
+"""
 
 import sys
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from django.template.loader import render_to_string
+from django.test import override_settings
 
-from engine.foundation.fund03.identity import SafeFailure, _public_result_supported
+from engine.security import DigestKey, IdentityAuthority
+from engine.security.identity import SafeFailure, _public_result_supported
 
-from .test_mount import MAILBOX
+# Deliberate copies of the workbench fixture values these tests used before the move
+# (tests/engine/admin/admin01a1/conftest.py and test_mount.py).
+ORIGIN = "http://localhost:8000"
+T0 = datetime.now(UTC) - timedelta(minutes=1)
+MAILBOX = "owner@example.invalid"
+
+
+@pytest.fixture
+def workbench_authority():
+    """A fresh in-process authority configured as the workbench runtime builds it."""
+    return IdentityAuthority(DigestKey.generate(), origin=ORIGIN)
+
+
+@pytest.fixture
+def workbench_templates():
+    """The workbench's template settings, so ``account.html`` renders as the workbench does."""
+    from engine.admin.admin01a1 import settings as workbench
+
+    with override_settings(TEMPLATES=workbench.TEMPLATES):
+        yield
 
 
 @pytest.mark.parametrize("purpose", ["verify_email", "reset_password"])
 @pytest.mark.parametrize("historical", [False, True])
-def test_wire_classifier_checks_the_generation_it_will_acknowledge(mount, purpose, historical):
-    owner = mount.identity
-    now = mount.now()
+def test_wire_classifier_checks_the_generation_it_will_acknowledge(
+    workbench_authority, workbench_templates, purpose, historical
+):
+    owner = workbench_authority
+    now = T0
     message = owner.begin_signup(MAILBOX, now, "fixture")
     if purpose == "reset_password":
         owner.verify_mailbox_token(message.code, "first", now)
@@ -51,9 +80,9 @@ def test_wire_classifier_checks_the_generation_it_will_acknowledge(mount, purpos
 
 
 @pytest.mark.parametrize("request_id", ["req_A\rB", "req_A\0B"])
-def test_browser_unrepresentable_ids_are_refused_on_public_checks(mount, request_id):
-    owner = mount.identity
-    now = mount.now()
+def test_browser_unrepresentable_ids_are_refused_on_public_checks(workbench_authority, request_id):
+    owner = workbench_authority
+    now = T0
     message = owner.begin_signup(MAILBOX, now, "fixture")
     with owner._lock:
         row = owner._proof_row(message.code, "verify_email")

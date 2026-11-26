@@ -1,0 +1,85 @@
+"""The installers, the use-policy evaluator and the light packages import without Django.
+
+Django is loaded only by ``engine.security.passwords``, ``engine.security.middleware`` and the
+workbench (conventions rule 11). The suite configures Django for the whole test process
+(``tests.support.django``), so an in-process check could not fail: each check imports in a fresh
+child interpreter and reports whether ``django`` reached ``sys.modules``. A scratch copy of the
+engine with an eager middleware import in the security package root shows the check can fail.
+See ADR-070 §3.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from tests.support.paths import REPO_ROOT
+
+# The installers and policy paths that must stay Django-free: the database package and its four
+# setup steps (isolation needs the security package's sealed ``Decision``), the use-policy
+# evaluator, the current-control witness, the codec and the security package root itself.
+DJANGO_FREE_MODULES = (
+    "engine.database",
+    "engine.database.core_contract",
+    "engine.database.storage",
+    "engine.database.isolation",
+    "engine.database.row_security",
+    "engine.foundation.fund04",
+    "engine.control",
+    "engine.codec",
+    "engine.security",
+)
+
+_CHILD = """
+import importlib, json, sys
+sys.path.insert(0, sys.argv[1])
+loaded = []
+for name in json.loads(sys.argv[2]):
+    importlib.import_module(name)
+    loaded.append(name)
+import engine
+print(json.dumps({"engine": engine.__file__, "loaded": loaded,
+                  "django": sorted(m for m in sys.modules if m == "django"
+                                   or m.startswith("django."))[:5]}))
+"""
+
+
+def import_in_child(root: Path, modules: tuple[str, ...]) -> dict[str, object]:
+    """Import ``modules`` in a fresh interpreter with ``root`` first on ``sys.path``."""
+    done = subprocess.run(
+        [sys.executable, "-c", _CHILD, str(root), json.dumps(modules)],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+        cwd=root,
+    )
+    assert done.returncode == 0, done.stderr
+    result: dict[str, object] = json.loads(done.stdout)
+    return result
+
+
+def test_installers_and_policy_paths_import_without_django() -> None:
+    """Importing the database installers, the policy evaluator, the control witness, the codec
+    and the security package root leaves ``django`` out of ``sys.modules`` (ADR-070 §3)."""
+    result = import_in_child(REPO_ROOT, DJANGO_FREE_MODULES)
+    assert result["engine"] == str(REPO_ROOT / "engine" / "__init__.py")
+    assert result["loaded"] == list(DJANGO_FREE_MODULES)
+    assert result["django"] == []
+
+
+def test_an_eager_middleware_import_in_the_security_root_is_reported(tmp_path: Path) -> None:
+    """Seeded control: a copy of the engine whose security package root imports the Django
+    middleware eagerly makes the same child-process check see Django."""
+    copy = tmp_path / "engine"
+    shutil.copytree(
+        REPO_ROOT / "engine", copy, ignore=shutil.ignore_patterns("__pycache__", "*.pyc")
+    )
+    root = copy / "security" / "__init__.py"
+    root.write_text(root.read_text("utf-8") + "\nfrom . import middleware  # seeded\n", "utf-8")
+    result = import_in_child(tmp_path, DJANGO_FREE_MODULES)
+    assert result["engine"] == str(copy / "__init__.py")
+    assert result["django"] != []

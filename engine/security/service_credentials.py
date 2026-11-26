@@ -9,6 +9,9 @@ request, document, model or tool output says can widen them.
 ``CAPABILITIES`` is the declared egress/database/secret envelope per function. It is the
 configuration the deployment must realize (OPS04 qualifies it); a boolean here does not prove
 an actual network namespace, OS sandbox or database role (DEFERRALS D-FUND03-1).
+
+Sections: service functions (capability envelopes, ``ServiceRegistry``), support grants and the
+agent sandbox tool boundary; they share the service-function vocabulary.
 """
 
 from __future__ import annotations
@@ -19,8 +22,10 @@ from datetime import datetime
 from types import MappingProxyType
 from typing import Final
 
-from .catalog import ROLE_PERMISSIONS, SERVICE_ROLES
-from .opaque import DigestKey, digests_equal, new_identifier, new_secret, well_formed_secret
+from .permissions import ROLE_PERMISSIONS, SERVICE_ROLES
+from .tokens import DigestKey, digests_equal, new_identifier, new_secret, well_formed_secret
+
+# --- Service functions: capability envelopes and per-function credentials ---
 
 
 @dataclass(frozen=True, slots=True)
@@ -133,6 +138,9 @@ class ServiceRegistry:
             return principal
 
 
+# --- Support grants: time-bounded, exact-field tenant diagnostics ---
+
+
 @dataclass(frozen=True, slots=True)
 class SupportGrant:
     """Time-bounded tenant support grant: exact purpose, tenant, fields and expiry."""
@@ -170,6 +178,9 @@ def support_read_allowed(
 SECRET_FIELDS: Final = frozenset(
     {"password_hash", "verifier", "secret_material", "token_secret", "digest_key", "code"}
 )
+
+
+# --- Agent sandbox: the proposal-only tool boundary ---
 
 
 def agent_tool_allowed(requested_tool: str, task_tools: frozenset[str]) -> bool:

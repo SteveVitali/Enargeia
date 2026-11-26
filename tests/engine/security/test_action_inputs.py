@@ -2,7 +2,7 @@
 
 import pytest
 
-from engine.foundation.fund03.identity import SafeFailure
+from engine.security.identity import SafeFailure
 
 from .conftest import T0
 from .test_challenge_transitions import stores

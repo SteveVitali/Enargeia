@@ -4,16 +4,16 @@ Each test separates one decision that the existing regression tests leave masked
 guard: the restricted ownership precheck before password preparation, the fresh validity interval
 at each entry form, the exact recorded proof behind a historical reset copy, the public principal
 ID binding, change-email index ownership and event clock, the retained-mailbox principal row, UTC
-(not merely aware) owner clocks, the registration reader's callable control witness and a
-restricted replay that needs no public acknowledgement facts.
+(not merely aware) owner clocks and a restricted replay that needs no public acknowledgement
+facts. The registration reader's control-witness check is a workbench test
+(tests/engine/admin/admin01a1/test_reader_control_witness.py).
 """
 
 from datetime import timedelta, timezone
-from types import SimpleNamespace
 
 import pytest
 
-from engine.foundation.fund03 import identity
+from engine.security import identity
 
 from .conftest import T0, make_owner
 from .test_challenge_transitions import MAILBOX, PASSWORD, stores
@@ -224,36 +224,6 @@ def test_fresh_interval_needs_utc_clocks_not_merely_aware_ones(
     assert (refused.value.status, refused.value.code) == expected
     assert stores(a) == before
     assert ch.consumed_at is None
-
-
-@pytest.mark.parametrize("control", ["callable", "absent", "not_callable"])
-def test_registration_reader_needs_a_callable_control_witness(authority, owner, control):
-    from engine.admin.admin01a1 import reader
-
-    a = authority
-    context = a.authenticate_session(owner.session, T0)
-    asked = []
-
-    class Provider:
-        def current(self, *args):
-            asked.append(args)
-
-    if control == "absent":
-        a.control = object()
-    elif control == "not_callable":
-        a.control = SimpleNamespace(available=True)
-    with pytest.raises(reader.ReadFailure) as refused:
-        reader._current(a, context, "fixture-realm", Provider(), T0)
-    if control == "callable":  # valid neighbor: the witness answers and the provider is asked
-        assert asked and refused.value.guard == "scope"
-        return
-    failure = refused.value
-    assert (failure.status, failure.code, failure.guard) == (
-        503,
-        "current_authority_unknown",
-        "control",
-    )
-    assert asked == []
 
 
 @pytest.mark.parametrize("purpose", ["verify_email", "reset_password"])

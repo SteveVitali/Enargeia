@@ -12,8 +12,8 @@ import pytest
 from django.conf import settings
 from django.test import Client
 
-from engine.foundation.fund03 import browser
-from engine.foundation.fund03.browser import (
+from engine.security import browser, middleware
+from engine.security.browser import (
     RequestClass,
     Route,
     RouteTable,
@@ -133,6 +133,7 @@ def test_safe_json_get_needs_token_and_origin_or_referer_plus_fetch_metadata(cli
     assert client.get("/v1/usage", secure=True, HTTP_ACCEPT="text/html").status_code == 403
 
 
+@pytest.mark.threat("G3-SEC-26")
 def test_unsafe_json_and_form_post_need_csrf_and_same_origin(client: Any) -> None:
     token = bootstrap(client)
     body = {"data": '{"native_reference": "x"}', "content_type": "application/json"}
@@ -210,6 +211,7 @@ def test_api_key_alternative_and_mixed_authentication(client: Any) -> None:
     assert fresh.get("/v1/usage", secure=True, **SAME, **bearer).status_code == 401
 
 
+@pytest.mark.threat("G3-SEC-10")
 def test_every_response_has_the_exact_security_headers(client: Any) -> None:
     token = bootstrap(client)
     responses = [
@@ -239,15 +241,16 @@ def test_session_cookie_and_settings_are_exact(client: Any) -> None:
     assert settings.SESSION_COOKIE_NAME == "__Host-enargeia_session"
     assert morsel["secure"] and morsel["httponly"] and morsel["path"] == "/"
     assert morsel["samesite"] == "Lax" and not morsel["domain"]
-    assert browser.settings_problems(settings) == []
+    assert middleware.settings_problems(settings) == []
 
     class Weak:
         SESSION_COOKIE_SECURE = False
 
-    assert "SESSION_COOKIE_SECURE must be True" in browser.settings_problems(Weak())
+    assert "SESSION_COOKIE_SECURE must be True" in middleware.settings_problems(Weak())
     assert "csrftoken" not in client.cookies  # the token lives in the session, not a cookie
 
 
+@pytest.mark.threat("G3-SEC-10")
 def test_csrf_meta_token_is_html_escaped_and_not_in_url(client: Any) -> None:
     page = client.get("/app", secure=True)
     html = page.content.decode()

@@ -4,7 +4,7 @@ from datetime import timedelta
 
 import pytest
 
-from engine.foundation.fund03.identity import SafeFailure
+from engine.security.identity import SafeFailure
 
 from .conftest import T0
 
@@ -145,7 +145,7 @@ def test_reset_rechecks_live_mailbox_after_separate_code_was_issued(authority):
 def test_signup_retry_scope_terms_and_bound(authority):
     from datetime import timedelta
 
-    from engine.foundation.fund03.catalog import LIMITS
+    from engine.security.limits import LIMITS
 
     rid, first = authority.request_signup(MAILBOX, PASSWORD, TERMS, KEY, "one", T0, "client")
     assert not authority._credentials and not authority._memberships and not authority._tenants
@@ -188,7 +188,7 @@ def test_expired_reset_can_be_requested_again_without_new_signup(authority):
 
 
 def test_stale_generation_and_missing_mailbox_evidence_are_distinct_from_expiry(authority):
-    from engine.foundation.fund03.catalog import LIMITS
+    from engine.security.limits import LIMITS
 
     message = authority.begin_signup(MAILBOX, T0, "client")
     principal = authority._principals[authority._by_mailbox[MAILBOX]]
@@ -205,7 +205,7 @@ def test_stale_generation_and_missing_mailbox_evidence_are_distinct_from_expiry(
 
 
 def test_no_public_ack_or_membership_on_a_failed_commit(authority, monkeypatch):
-    from engine.foundation.fund03 import identity
+    from engine.security import identity
 
     m = authority.begin_signup(MAILBOX, T0, "fixture")
     with pytest.raises(SafeFailure):

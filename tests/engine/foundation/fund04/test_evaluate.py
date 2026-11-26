@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from engine.foundation.fund03.authorization import UNAVAILABLE_UNTIL_OPS01
+from engine.control import CONTROL_UNAVAILABLE
 from engine.foundation.fund04 import (
     UNAVAILABLE_POLICY,
     AuthorityError,
@@ -97,7 +97,7 @@ def test_empty_registry_denies(world: World) -> None:
 
 
 def test_shipped_witness_returns_policy_gate_failure(ready: World) -> None:
-    outcome = evaluate_use(ready.request(), ready.registry, UNAVAILABLE_UNTIL_OPS01, T1)
+    outcome = evaluate_use(ready.request(), ready.registry, CONTROL_UNAVAILABLE, T1)
     assert isinstance(outcome, GateFailure)
     record = outcome.to_json()
     assert record["reason_code"] == "current_epoch_unavailable"

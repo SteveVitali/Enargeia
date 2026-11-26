@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from engine.foundation.fund03.browser import RequestClass, Route, RouteTable
+from engine.security import RequestClass, Route, RouteTable
 
 MODULES = {
     "catalog": "Catalog & acquisition",

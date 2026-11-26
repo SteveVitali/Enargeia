@@ -32,7 +32,7 @@ from datetime import datetime
 from typing import Any, Final, Protocol
 
 from engine.codec import NativeRef, encode
-from engine.foundation.fund03.authorization import CurrentControl
+from engine.control import CurrentControl
 
 from .catalog import BLOCKING_STATES as _BLOCKING
 from .catalog import (

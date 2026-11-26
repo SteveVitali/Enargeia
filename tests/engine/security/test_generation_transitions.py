@@ -5,8 +5,8 @@ from datetime import timedelta
 
 import pytest
 
-from engine.foundation.fund03 import identity
-from engine.foundation.fund03.authorization import context_problem
+from engine.security import identity
+from engine.security.authorization import context_problem
 
 from .conftest import T0, make_owner
 

@@ -7,13 +7,14 @@ conventions are in ``docs/engineering/architecture.md`` and ``docs/engineering/c
 
 The packages are moving from ticket-named paths to domain names (ADR-069). Already at their
 domain names: ``engine.codec``, the canonical JSON codec, digest profiles, typed refs, decimal
-literals, producer codecs, the RFC 6901 JSON pointer and pinned-document loading; and
+literals, producer codecs, the RFC 6901 JSON pointer and pinned-document loading;
 ``engine.database``, PostgreSQL schema installation and runtime isolation, in setup order (core
-contract, storage, isolation, row security; the package docstring states the order). Today's
-other paths, each with the package it is moving to:
+contract, storage, isolation, row security; the package docstring states the order);
+``engine.security``, permissions, limits, security context, release checks, identity, tokens,
+passwords, service credentials, browser transport policy and the Django middleware
+(``engine.security.middleware``); and ``engine.control``, the current-control witness interface.
+Today's other paths, each with the package it is moving to:
 
-* ``engine/foundation/fund03`` -> ``engine.security``: permissions, security context, release
-  checks, identity, tokens, passwords, service credentials, browser transport policy.
 * ``engine/foundation/fund04`` -> ``engine.use_policy``: source-use evaluation, gate, registry.
 * ``engine/data/data00j0`` and the ``data00f0`` registry/validator -> ``engine.schemas``: pinned
   schema documents, one registry, one JSON Schema validator.

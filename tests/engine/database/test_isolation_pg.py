@@ -33,12 +33,11 @@ from engine.database.isolation import (
 )
 from engine.database.migration import MIGRATION_LOCK_KEY
 from engine.database.storage import verify_installation as verify_storage
-from engine.foundation.fund03 import IdentityAuthority, ReleaseRequest
-from engine.foundation.fund03.opaque import DigestKey
+from engine.security import DigestKey, IdentityAuthority, ReleaseRequest
 
 # Security-test helpers stay in the security tests' conftest until they move to a support module
 # (D-CODEORG02-1).
-from tests.engine.foundation.fund03.conftest import ORIGIN, T0, AlwaysAvailable, later, make_owner
+from tests.engine.security.conftest import ORIGIN, T0, AlwaysAvailable, later, make_owner
 from tests.support.postgres import create_runtime_roles, runtime_binding
 
 pytestmark = pytest.mark.pg
@@ -124,6 +123,7 @@ def test_role_attributes_memberships_and_connect_boundary(
         assert row[5] == (function in DATABASE_FUNCTIONS) and row[6] is False
 
 
+@pytest.mark.threat("G3-SEC-08")
 @pytest.mark.parametrize("function", ["collector", "parser", "agent_sandbox"])
 def test_no_database_functions_cannot_connect(
     pg_cluster: Any, isolated: Isolated, function: str
@@ -132,6 +132,7 @@ def test_no_database_functions_cannot_connect(
         _login(pg_cluster, isolated, function).close()
 
 
+@pytest.mark.threat("G3-SEC-13", "G3-SEC-16")
 def test_connected_gateway_cannot_escalate_or_touch_storage(
     pg_cluster: Any, isolated: Isolated
 ) -> None:
@@ -184,6 +185,7 @@ def test_apply_waits_for_the_migration_lock(pg_cluster: Any, storage_factory: An
         conn.rollback()
 
 
+@pytest.mark.threat("G3-SEC-13")
 def test_apply_refuses_unsafe_roles_and_non_exact_targets(
     pg_cluster: Any, storage_factory: Any
 ) -> None:
@@ -235,6 +237,7 @@ def test_apply_refuses_unsafe_roles_and_non_exact_targets(
         apply_isolation(conn, other)
 
 
+@pytest.mark.threat("G3-SEC-16")
 def test_isolation_is_not_reapplied_and_drift_is_reported(
     isolated_owner_conn: Any, isolated: Isolated
 ) -> None:
@@ -283,6 +286,7 @@ def _seed(conn: Any, tenants: list[str]) -> None:
     conn.commit()
 
 
+@pytest.mark.threat("G3-SEC-15")
 def test_pooled_connection_context_a_then_b_and_abort_then_anonymous(
     pg_cluster: Any, storage_factory: Any
 ) -> None:

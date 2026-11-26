@@ -16,10 +16,10 @@ The sole F1 UseEvaluation decision/evaluator and F6 all-input policy composition
   ReleaseRequest adapter).
 
 Library and test entrypoints only (AC-DISABLED): no route, writer, job, message or provider is
-mounted, and with the shipped FUND03 witness ``UNAVAILABLE_UNTIL_OPS01`` every evaluation is a
-PolicyGateFailure. Fixture results are not source, runtime, human or commercial evidence
-(DEFERRALS D-FUND04-*). Consumers (DISC01, DISC03, SEM04, RES04, DATA05, OPS01, OPS03,
-ADMIN01) reuse this implementation and never add a second evaluator.
+mounted, and with the shipped current-control witness ``engine.control.CONTROL_UNAVAILABLE``
+every evaluation is a PolicyGateFailure. Fixture results are not source, runtime, human or
+commercial evidence (DEFERRALS D-FUND04-*). Consumers (DISC01, DISC03, SEM04, RES04, DATA05,
+OPS01, OPS03, ADMIN01) reuse this implementation and never add a second evaluator.
 """
 
 from . import catalog, entitlement, evaluate, records, registry, rules, schemas

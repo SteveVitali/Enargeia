@@ -7,10 +7,15 @@ from datetime import datetime
 from functools import partial
 from typing import Any, Protocol
 
-from engine.foundation.fund03.authorization import CurrentAuthority, context_problem
-from engine.foundation.fund03.catalog import LIMITS, OWNING_COMMAND, authoring_permission
-from engine.foundation.fund03.context import SecurityContext
-from engine.foundation.fund03.identity import IdentityAuthority
+from engine.security import (
+    LIMITS,
+    OWNING_COMMAND,
+    CurrentAuthority,
+    IdentityAuthority,
+    SecurityContext,
+    authoring_permission,
+    context_problem,
+)
 
 from .catalog import Operation, catalog
 

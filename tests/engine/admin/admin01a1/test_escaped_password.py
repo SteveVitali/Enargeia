@@ -9,7 +9,7 @@ import pytest
 from django.test import RequestFactory
 
 from engine.admin.admin01a1 import accounts, reader
-from engine.foundation.fund03.identity import SafeFailure
+from engine.security import SafeFailure
 
 from .browser_fixture import Control, Provider
 from .conftest import ORIGIN

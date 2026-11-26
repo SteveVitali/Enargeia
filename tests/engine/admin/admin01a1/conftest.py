@@ -13,8 +13,8 @@ from django.test import Client, override_settings
 
 from engine.admin.admin01a1.runtime import Runtime
 from engine.admin.admin01a1.terms import FIXTURE_TERMS
-from engine.foundation.fund03 import IdentityAuthority, browser
-from engine.foundation.fund03.opaque import DigestKey
+from engine.security import DigestKey, IdentityAuthority
+from engine.security import middleware as security_middleware
 
 ORIGIN = "http://localhost:8000"
 T0 = datetime.now(UTC) - timedelta(minutes=1)  # Fresh synthetic credential clock for Django expiry.
@@ -44,7 +44,7 @@ def mount(monkeypatch):
             "DATA_UPLOAD_MAX_MEMORY_SIZE",
         )
     }
-    with override_settings(**replacement, **browser.DJANGO_SECURITY_SETTINGS):
+    with override_settings(**replacement, **security_middleware.DJANGO_SECURITY_SETTINGS):
         yield rt
 
 

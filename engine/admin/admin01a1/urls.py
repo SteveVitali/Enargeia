@@ -12,8 +12,7 @@ from django.http import FileResponse, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import path, resolve
 
-from engine.foundation.fund03.identity import SafeFailure
-from engine.foundation.fund03.opaque import new_identifier
+from engine.security import SafeFailure, new_identifier
 
 from . import accounts
 from .catalog import catalog
