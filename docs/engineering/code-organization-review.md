@@ -170,7 +170,7 @@ No corrective ticket is owed; the row closes at this ticket's close.
   verification commands, rollback and compatibility decisions.
 - [ADR-069](../adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md): layout,
   dependency rules, `artifact_path` re-pin, lock-key preimage, no aliases.
-- Corrective contract drafts: `docs/build/planning/v09/code-organization/corrective/`.
+- Corrective contracts: installed as `docs/tickets/115f…115r` (drafts' history and the installation plan: `docs/build/planning/v09/code-organization/corrective/`).
 
 `review/check_review.py map` checks the map mechanically against the reviewed tree: every current
 module, resource and test directory has exactly one row; several sources share one target only with

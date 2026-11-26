@@ -27,3 +27,10 @@ The operator paused the build to audit PR30–36 and requires one PR per ticket.
 ## 2026-11-19T06:54:46Z — B48: tested PR guard and resume
 
 The operator resumed the drive after the corrected workflow was made persistent and tested. Every future brief includes the current personal AGENTS rules. Before creating any PR use `python3 /Users/stevenvitali/.codex/scripts/ticket-pr.py check --repo SteveVitali/Enargeia --ticket ID --head BRANCH`; create only through its `create` subcommand with the tracked contract, base, title and body file. Creation is always draft; an existing open PR is reused, merged/closed/duplicate identities refuse.14 isolated checks and the live read-only ADMIN01A1 refusal passed. This command path does not intercept unrelated GitHub tools; using another path to bypass it is prohibited. Existing pause history is preserved; B48 resumes the drive without weakening the quality hold.
+
+## 2026-11-26T03:59:02Z — B45 layout preflight
+
+Every implementation worker reads docs/engineering/architecture.md and docs/engineering/conventions.md
+and records in its gap table that new or moved code follows the dependency rules, naming and test
+conventions (or cites the ADR that deviates). `tests/architecture/` (from CODEORG02) is part of the
+green gate.

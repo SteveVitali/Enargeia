@@ -1,7 +1,8 @@
 # Migration plan: from ticket-named packages to the domain layout
 
 Proposed by CODEORG01 (2026-11-26; repaired the same day after the independent review, ADR-070, and after its recheck, ADR-071); each step is a corrective ticket with its own contract
-(`docs/build/planning/v09/code-organization/corrective/`), fresh implementation and independent
+(installed as `docs/tickets/115f…115r`; installation plan in
+`docs/build/planning/v09/code-organization/corrective/proposed-integration.md`), fresh implementation and independent
 review. Order, consumers and compatibility decisions are fixed here; contracts consume them. The
 exact rows are in [review/module-map.json](review/module-map.json); decisions in
 [ADR-069](../adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md) and
