@@ -9,7 +9,7 @@ Where the layout itself is concerned, see [architecture.md](architecture.md); de
 
 Existing gates stay as they are: Ruff (`E F W I B UP SIM RUF`, line length 100, `ruff format`),
 mypy strict on `engine/`, `tools/` and `tests/support/`, TypeScript `tsc --noEmit`, ESLint and
-`prettier --check`, the review checker (`check_review.py inventory` and `map`, its self-test), the
+`prettier --check`, the review checker (`check_review.py inventory`, `map` and `live`, its self-test), the
 architecture tests in `tests/architecture/`, `make lint`, `make test` (PostgreSQL tests fail rather
 than skip without Docker, and a test reaching the server without the `pg` marker fails
 collection). Passing them is necessary, not sufficient.

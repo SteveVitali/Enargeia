@@ -164,6 +164,58 @@ def test_an_unmapped_module_and_its_consumers_are_named(copy: tuple[ModuleType, 
     )
 
 
+def test_the_working_tree_passes_live(copy: tuple[ModuleType, Path]) -> None:
+    module, data = copy
+    paths = module.live_paths(REPO)
+    assert any(p.startswith("engine/") and p.endswith(".py") for p in paths)
+    assert module.check_live(data, paths) == []
+
+
+@pytest.mark.parametrize(
+    ("added", "named"),
+    [
+        pytest.param("engine/foundation/fund04/unmapped_new.py", True, id="moving-package"),
+        pytest.param("engine/data/data00f0/helpers/__init__.py", True, id="moving-subpackage"),
+        pytest.param("engine/newpackage.py", True, id="new-top-level-module"),
+        pytest.param("engine/codec/new_helper.py", False, id="target-package"),
+        pytest.param("engine/database/migration.py", False, id="planned-file"),
+        pytest.param("engine/foundation/fund04/notes.txt", False, id="not-a-module"),
+    ],
+)
+def test_live_names_a_working_tree_module_the_map_does_not_know(
+    copy: tuple[ModuleType, Path], added: str, named: bool
+) -> None:
+    """``map`` reads the reviewed commit, so only ``live`` sees a module added since (ADR-074)."""
+    module, data = copy
+    problems = module.check_live(data, [*module.live_paths(REPO), added])
+    assert any(added in p for p in problems) == named, problems
+
+
+def test_live_refuses_an_empty_tree(copy: tuple[ModuleType, Path]) -> None:
+    module, data = copy
+    assert module.check_live(data, ["README.md"]) == [
+        "no Python module under engine/ in the working tree: the check would be vacuous"
+    ]
+
+
+def test_the_live_command_reads_the_given_working_tree(
+    copy: tuple[ModuleType, Path], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The command line scans the files on disk under ``--root``, tracked or not."""
+    module, data = copy
+    root = tmp_path / "tree"
+    for relative in ("engine/__init__.py", "engine/foundation/fund04/unmapped_new.py"):
+        (root / relative).parent.mkdir(parents=True, exist_ok=True)
+        (root / relative).write_text("", encoding="utf-8")
+    (root / "engine/__pycache__").mkdir()
+    (root / "engine/__pycache__/stale.py").write_text("", encoding="utf-8")
+    assert module.main(["live", "--data", str(data), "--root", str(root)]) == 1
+    output = capsys.readouterr().out
+    assert "engine.foundation.fund04.unmapped_new" in output and "stale" not in output
+    (root / "engine/foundation/fund04/unmapped_new.py").unlink()
+    assert module.main(["live", "--data", str(data), "--root", str(root)]) == 0
+
+
 def test_two_sources_for_one_target_need_a_merge_note(copy: tuple[ModuleType, Path]) -> None:
     module, data = copy
 

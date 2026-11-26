@@ -28,6 +28,10 @@ import json
 import os
 from pathlib import Path
 
+import pytest
+
+pytestmark = pytest.mark.pg  # the harness fails an unmarked server test (ADR-074 §5)
+
 def test_observe_owned_mount(request, monkeypatch):
     from tests.support import postgres
 
@@ -89,7 +93,18 @@ def main() -> None:
         )
         env.pop("ENARGEIA_TEST_PG_DSN", None)
         subprocess.run(
-            [sys.executable, "-m", "pytest", "-p", "conftest", "-q", str(test)],
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                "-p",
+                "conftest",
+                "-q",
+                "--strict-markers",
+                "-o",
+                "markers=pg: needs the PostgreSQL test server",
+                str(test),
+            ],
             cwd=directory,
             env=env,
             check=True,

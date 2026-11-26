@@ -19,12 +19,19 @@ from tests.support.paths import REPO_ROOT
 
 def _registered_fixtures(request):
     """The root conftest as pytest registered it (the module whose ``pg_dsn`` runs)."""
-    return request.config.pluginmanager.get_plugin(str(REPO_ROOT / "tests/conftest.py"))
+    manager = request.config.pluginmanager
+    # registered under the collected path: the link path under a symlinked checkout
+    for root in (request.config.rootpath, REPO_ROOT):
+        plugin = manager.get_plugin(str(root / "tests/conftest.py"))
+        if plugin is not None:
+            return plugin
+    return None
 
 
 def test_the_repository_root_is_pytests_rootpath(request):
     """One root-finding idiom: ``tests.support.paths.REPO_ROOT`` is pytest's ``rootpath``."""
-    assert request.config.rootpath == REPO_ROOT
+    # compared resolved: under a symlinked checkout rootpath keeps the link, REPO_ROOT does not
+    assert request.config.rootpath.resolve() == REPO_ROOT.resolve()
     assert _registered_fixtures(request) is not None
 
 

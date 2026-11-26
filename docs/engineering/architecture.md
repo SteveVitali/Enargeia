@@ -157,11 +157,14 @@ codec      control     checkout          (depend on no engine package)
   (`core_contract`, `storage`). PostgreSQL namespaces are "database schemas" in prose (ADR-070 §2).
 - **Checked today:** the planned layout and these rules are checked by
   `review/check_review.py map` against the reviewed tree (projected onto the target), and each
-  ticket's landing by `check_review.py landed`; `make lint` runs `inventory` and `map`.
+  ticket's landing by `check_review.py landed`; `make lint` runs `inventory`, `map` and `live`
+  (every module in the working tree is a map row, a planned file or inside a target package).
   `tests/architecture/test_dependency_rules.py` enforces the rules on the live tree: its layer
   table maps today's package paths to these layers, and today's departures are listed with the
-  ticket that removes each (known edges, internal-module imports, ticket-named paths). The
-  synthetic-import exception table is empty and fails closed (ADR-073).
+  ticket that removes each (known edges, internal-module imports, ticket-named paths); each known
+  import pins the exact names it takes, and the schema package's re-exports of the case harness
+  count as synthetic. The synthetic-import exception table is empty and fails closed (ADR-073,
+  ADR-074).
 
 ### Resources and identities that moves must preserve
 
