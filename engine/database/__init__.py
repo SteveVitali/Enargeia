@@ -1,0 +1,27 @@
+"""PostgreSQL schema installation and runtime isolation, in setup order.
+
+A database is set up by these steps, each run once, in this order:
+
+1. ``engine.database.core_contract``: the migration owner installs the J1 core contract objects
+   (database schemas ``g2_contract`` and ``j1_contract``; base SQL + tail SQL, one transaction).
+2. The administrator creates PostGIS: ``CREATE EXTENSION postgis SCHEMA public``. It needs a
+   superuser, so no installer ever runs it; the storage installer only verifies it.
+3. ``engine.database.storage``: the migration owner installs the platform overlay
+   (``platform_contract``) and then the D201 engine storage objects (``engine_p2``), one
+   transaction.
+4. ``engine.database.isolation``: the administrator creates the runtime roles
+   (``administrator_statements``); the migration owner then revokes the PUBLIC defaults and sets
+   the CONNECT boundary (``apply_isolation``). ``tenant_transaction`` is the runtime tenant
+   context every tenant-serving call uses.
+5. ``engine.database.row_security``: the migration owner adds the tenant row-level-security
+   policies and the writer-only tenantless path (``apply_row_security``).
+
+Each step refuses a database that is not exactly the result of the steps before it, and each
+step's verifier composes the previous ones: after step 4 call
+``isolation.require_isolated_installation``, after step 5 ``row_security.require_row_security``.
+Shared pieces: ``migration`` (the one migration lock key and the verification report),
+``sql_script`` (the SQL statement splitter) and ``catalog_inventory`` (declared versus installed
+catalog objects). The package root imports nothing, so importing a step loads only that step.
+"""
+
+__all__: list[str] = []

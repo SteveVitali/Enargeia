@@ -16,14 +16,14 @@ import pytest
 from tests.support import django as test_django
 from tests.support import postgres
 from tests.support.postgres import (
-    AmendedDb,
-    AmendedFactory,
-    J1Db,
+    CoreContractDb,
     PgCluster,
+    RowSecurityDb,
+    RowSecurityFactory,
     StorageDb,
     StorageFactory,
-    build_amended_database,
-    build_j1_database,
+    build_core_contract_database,
+    build_row_security_database,
     build_storage_database,
 )
 
@@ -66,8 +66,9 @@ def pg_cluster(pg_dsn: str) -> Iterator[PgCluster]:
 
 
 @pytest.fixture(scope="session")
-def j1_db(pg_cluster: PgCluster) -> J1Db:
-    return build_j1_database(pg_cluster)
+def core_contract_db(pg_cluster: PgCluster) -> CoreContractDb:
+    """Setup step 1: the committed J1 core-contract installation."""
+    return build_core_contract_database(pg_cluster)
 
 
 @pytest.fixture(scope="session")
@@ -86,15 +87,16 @@ def storage_factory(pg_cluster: PgCluster) -> StorageFactory:
 
 
 @pytest.fixture(scope="session")
-def amended_db(pg_cluster: PgCluster) -> AmendedDb:
-    return build_amended_database(pg_cluster, "amended")
+def row_security_db(pg_cluster: PgCluster) -> RowSecurityDb:
+    """Setup steps 1-5: core contract, PostGIS, storage, isolation and row security."""
+    return build_row_security_database(pg_cluster, "row_security")
 
 
 @pytest.fixture(scope="session")
-def amended_factory(pg_cluster: PgCluster) -> AmendedFactory:
-    """``factory(prefix, amend=True) -> AmendedDb``: a fresh database of its own."""
+def row_security_factory(pg_cluster: PgCluster) -> RowSecurityFactory:
+    """``factory(prefix, with_policies=True) -> RowSecurityDb``: a fresh database of its own."""
 
-    def factory(prefix: str = "amended", *, amend: bool = True) -> AmendedDb:
-        return build_amended_database(pg_cluster, prefix, amend=amend)
+    def factory(prefix: str = "row_security", *, with_policies: bool = True) -> RowSecurityDb:
+        return build_row_security_database(pg_cluster, prefix, with_policies=with_policies)
 
     return factory

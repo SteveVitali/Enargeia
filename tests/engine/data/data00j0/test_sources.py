@@ -21,7 +21,7 @@ from engine.data.data00j0 import (
     load_document,
     read_document,
 )
-from engine.foundation.fund02_1 import artifacts as fund02_1
+from engine.database import core_contract, storage
 from engine.foundation.fund04 import schemas as fund04
 from tests.support.paths import REPO_ROOT
 
@@ -43,18 +43,12 @@ def test_uris_are_the_original_ids_and_the_imported_f2_binding() -> None:
     assert (f2_import["path"], f2_import["selector"]) == (F2.path, F2.root)
     assert json.loads((REPO_ROOT / F2.path).read_bytes())["contract_version"] == "F2/1.0.0"
     assert fund04.SOURCE_SHA256[fund04.F2_URI] == F2.sha256 and F2.uri == fund04.F2_URI
-    assert D201.sha256 == fund02_1.D201_CONTRACTS_SHA256
-    assert D201.uri == fund02_1.D201_CONTRACTS_SCHEMA_ID
+    assert D201.sha256 == storage.D201_CONTRACTS_SHA256
+    assert D201.uri == storage.D201_CONTRACTS_SCHEMA_ID
 
 
 def test_digests_agree_with_every_j1_catalog_row_of_the_same_document() -> None:
-    sql = "".join(
-        (REPO_ROOT / p).read_text()
-        for p in (
-            "engine/foundation/fund01_1/sql/j1_base_lines_0001_1213.sql",
-            "engine/foundation/fund01_2/sql/j1_tail_lines_1214_1853.sql",
-        )
-    )
+    sql = core_contract.assemble().sql.decode("utf-8")  # base + tail, read by the installer
     rows = re.findall(r"'(urn:enargeia:[^'#]+)#[^']*', '?([a-f0-9]{64})'", sql)
     by_uri = {d.uri: d.sha256 for d in J0_DOCUMENTS}
     matched = [(uri, digest) for uri, digest in rows if uri in by_uri]

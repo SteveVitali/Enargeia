@@ -66,13 +66,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.admin": "root",
         # codec
         "engine.codec": "codec",
-        # database (CODEORG04: engine.database)
-        "engine.foundation.fund01_1": "database",
-        "engine.foundation.fund01_2": "database",
-        "engine.foundation.fund02_1": "database",
-        "engine.foundation.amend01": "database",
-        # the test-only base applier moves to tests/support (CODEORG04)
-        "engine.foundation.fund01_1.apply": "test_support",
+        # database (CODEORG04)
+        "engine.database": "database",
         # security (CODEORG06: engine.security)
         "engine.foundation.fund03": "security",
         # use_policy (CODEORG08: engine.use_policy)
@@ -136,32 +131,6 @@ def known(*rows: tuple[str, str, str, tuple[str, ...]]) -> tuple[KnownEdge, ...]
 # Cross-layer edges in today's tree that the target layout removes, each with the ticket that
 # removes it (module-map.json ``removed_edges`` and architecture.md "Forbidden examples").
 KNOWN_EDGES: tuple[KnownEdge, ...] = known(
-    # the test-only base applier is re-exported by the core-contract package
-    (
-        "engine.foundation.fund01_1",
-        "engine.foundation.fund01_1.apply",
-        "CODEORG04",
-        ("BaseApplicationError", "IncompatibleServerError", "apply_base_fragment"),
-    ),
-    # security -> database: the isolation module imports the installers
-    (
-        "engine.foundation.fund03.isolation",
-        "engine.foundation.fund01_2.definition",
-        "CODEORG04",
-        ("safe_search_path",),
-    ),
-    (
-        "engine.foundation.fund03.isolation",
-        "engine.foundation.fund01_2.installer",
-        "CODEORG04",
-        ("InstallationReport", "MIGRATION_LOCK_KEY"),
-    ),
-    (
-        "engine.foundation.fund03.isolation",
-        "engine.foundation.fund02_1",
-        "CODEORG04",
-        ("NEW_SCHEMAS", "require_complete_installation", "verify_installation"),
-    ),
     # use_policy -> security: the evaluator imports the release-check authorization
     (
         "engine.foundation.fund04.evaluate",
@@ -323,54 +292,6 @@ KNOWN_INTERNAL_IMPORTS: tuple[KnownEdge, ...] = known(
         ("new_identifier",),
     ),
     (
-        "engine.foundation.amend01.installer",
-        "engine.foundation.fund01_2.definition",
-        "CODEORG04",
-        ("safe_search_path",),
-    ),
-    (
-        "engine.foundation.amend01.installer",
-        "engine.foundation.fund01_2.installer",
-        "CODEORG04",
-        ("InstallationReport", "MIGRATION_LOCK_KEY"),
-    ),
-    (
-        "engine.foundation.amend01.installer",
-        "engine.foundation.fund03.isolation",
-        "CODEORG04",
-        (
-            "IsolationVerificationError",
-            "RUNTIME_FUNCTIONS",
-            "RoleBinding",
-            "require_isolated_installation",
-            "verify_isolation",
-        ),
-    ),
-    (
-        "engine.foundation.amend01.policies",
-        "engine.foundation.fund03.isolation",
-        "CODEORG04",
-        ("RUNTIME_FUNCTIONS", "RoleBinding"),
-    ),
-    (
-        "engine.foundation.fund02_1.installer",
-        "engine.foundation.fund01_2.definition",
-        "CODEORG04",
-        ("SAFE_SEARCH_PATH", "SCHEMAS", "non_owner_privileges", "safe_search_path"),
-    ),
-    (
-        "engine.foundation.fund03.isolation",
-        "engine.foundation.fund01_2.definition",
-        "CODEORG04",
-        ("safe_search_path",),
-    ),
-    (
-        "engine.foundation.fund03.isolation",
-        "engine.foundation.fund01_2.installer",
-        "CODEORG04",
-        ("InstallationReport", "MIGRATION_LOCK_KEY"),
-    ),
-    (
         "engine.foundation.fund04.evaluate",
         "engine.foundation.fund03.authorization",
         "CODEORG08",
@@ -379,9 +300,7 @@ KNOWN_INTERNAL_IMPORTS: tuple[KnownEdge, ...] = known(
 )
 # Today's module whose target layer differs from its package's, classified by its package
 # until the named ticket moves it (module-map.json gives the target).
-PENDING_LAYER_MOVES: Mapping[str, str] = MappingProxyType(
-    {"engine.foundation.fund03.isolation": "CODEORG04"}
-)
+PENDING_LAYER_MOVES: Mapping[str, str] = MappingProxyType({})
 
 
 @dataclass(frozen=True)
@@ -395,10 +314,6 @@ class TicketName:
 KNOWN_TICKET_NAMES: tuple[TicketName, ...] = tuple(
     TicketName(*row)
     for row in (
-        ("engine/foundation/fund01_1", "CODEORG04"),
-        ("engine/foundation/fund01_2", "CODEORG04"),
-        ("engine/foundation/fund02_1", "CODEORG04"),
-        ("engine/foundation/amend01", "CODEORG04"),
         ("engine/foundation/fund03", "CODEORG06"),
         ("engine/foundation/fund04", "CODEORG08"),
         ("engine/data/data00j0", "CODEORG09"),
@@ -1056,7 +971,10 @@ def seeded(*files: tuple[str, str], **tables: object) -> Tree:
 
 
 ADAPTER = "engine/foundation/fund04/generation_adapter.py"
-APPLY = "engine/foundation/fund01_1/apply.py"  # production code mapped to the test-support layer
+# A hypothetical engine module whose target layer is test support (as the base applier was until
+# CODEORG04 moved it to tests/support): the production rules still apply to it.
+APPLY = "engine/database/fixture_applier.py"
+APPLY_LAYERS: Mapping[str, str] = MappingProxyType({**LAYERS, module_name(APPLY): "test_support"})
 ALLOWED_ROW = SyntheticImportException(
     importer=module_name(ADAPTER),
     module=SYNTHETIC_EXCEPTION_MODULE,
@@ -1064,7 +982,7 @@ ALLOWED_ROW = SyntheticImportException(
     adr="ADR-070, ADR-071",
 )
 ADAPTER_SOURCE = "from engine.synthetic.corpus import GenerationInputs, prepare_generation_inputs\n"
-ISOLATION = "engine/foundation/fund03/isolation.py"
+EVALUATE = "engine/foundation/fund04/evaluate.py"  # importer of a known edge (CODEORG08)
 URLS = "engine/admin/admin01a1/urls.py"
 ACCOUNTS = "engine/admin/admin01a1/accounts.py"
 WORKBENCH_SEED = "engine/admin/admin01a1/seeded.py"
@@ -1088,7 +1006,7 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
     [
         pytest.param(
             layer_violations,
-            lambda: seeded((ADAPTER, "from engine.foundation.fund02_1 import install\n")),
+            lambda: seeded((ADAPTER, "from engine.database.storage import install\n")),
             "not an allowed dependency",
             id="forbidden-import-use-policy-to-database",
         ),
@@ -1120,7 +1038,7 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         ),
         pytest.param(
             layer_violations,
-            lambda: seeded((ADAPTER, 'importlib.import_module("engine.foundation.fund02_1")\n')),
+            lambda: seeded((ADAPTER, 'importlib.import_module("engine.database.storage")\n')),
             "not an allowed dependency",
             id="dynamic-import-is-an-import",
         ),
@@ -1130,7 +1048,7 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
                 (
                     ADAPTER,
                     "from importlib import import_module as load\n"
-                    'load("engine.foundation.fund02_1")\n',
+                    'load("engine.database.storage")\n',
                 )
             ),
             "not an allowed dependency",
@@ -1138,15 +1056,15 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         ),
         pytest.param(
             layer_violations,
-            lambda: seeded(plus(ISOLATION, "from engine.foundation.fund02_1 import install\n")),
-            "takes ['install'] from engine.foundation.fund02_1 beyond the known edge",
+            lambda: seeded(
+                plus(EVALUATE, "from engine.foundation.fund03.authorization import Decision\n")
+            ),
+            "takes ['Decision'] from engine.foundation.fund03.authorization beyond the known edge",
             id="new-name-behind-a-known-edge",
         ),
         pytest.param(
             layer_violations,
-            lambda: seeded(
-                known_edges=with_pinned(KNOWN_EDGES, "engine.foundation.fund03.isolation", "gone")
-            ),
+            lambda: seeded(known_edges=with_pinned(KNOWN_EDGES, module_name(EVALUATE), "gone")),
             "no longer takes ['gone']",
             id="stale-pinned-name-on-a-known-edge",
         ),
@@ -1185,7 +1103,10 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         ),
         pytest.param(
             internal_import_violations,
-            lambda: seeded((APPLY, "from engine.foundation.fund03.identity import Delivery\n")),
+            lambda: seeded(
+                (APPLY, "from engine.foundation.fund03.identity import Delivery\n"),
+                layers=APPLY_LAYERS,
+            ),
             "an internal module of engine.foundation.fund03",
             id="internal-import-from-an-engine-module-mapped-to-test-support",
         ),
@@ -1276,7 +1197,9 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         ),
         pytest.param(
             synthetic_import_violations,
-            lambda: seeded((APPLY, "from engine.semantics.sem00f import load_fixture\n")),
+            lambda: seeded(
+                (APPLY, "from engine.semantics.sem00f import load_fixture\n"), layers=APPLY_LAYERS
+            ),
             "production never imports the synthetic-fixture realm",
             id="synthetic-import-from-an-engine-module-mapped-to-test-support",
         ),
@@ -1480,7 +1403,13 @@ def test_the_allowed_layers_equal_the_reviewed_module_map() -> None:
 
 def test_synthetic_reexport_edges_are_the_reviewed_removed_edges() -> None:
     """The only known edges allowed to reach the synthetic layer are module-map ``removed_edges``,
-    and every removed edge of the plan is a listed known edge."""
+    and every removed edge of the plan whose importer still exists is a listed known edge (the
+    ticket that removes an edge deletes its importer's entry, as CODEORG04 did)."""
     known = {(e.importer, e.target) for e in KNOWN_EDGES}
     assert _removed_edge_pairs() >= SYNTHETIC_REEXPORT_EDGES
-    assert known >= _removed_edge_pairs()
+    sources = live_tree().sources
+    pending = {
+        (importer, target) for importer, target in _removed_edge_pairs() if importer in sources
+    }
+    assert pending, "no removed edge is pending: the comparison would be vacuous"
+    assert known >= pending

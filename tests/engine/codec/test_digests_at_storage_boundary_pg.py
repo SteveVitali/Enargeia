@@ -13,7 +13,7 @@ import pytest
 from engine.codec import canonical_json as cjson
 from engine.codec.canonical_json import CodecError
 from engine.codec.digests import digest
-from engine.foundation import fund02_1
+from engine.database import storage
 
 pytestmark = pytest.mark.pg
 
@@ -22,7 +22,7 @@ pytestmark = pytest.mark.pg
 def conn(pg_cluster: Any, storage_db: Any) -> Iterator[psycopg.Connection[Any]]:
     connection = pg_cluster.connect(storage_db.name, role=storage_db.migrator)
     try:
-        fund02_1.require_complete_installation(connection)
+        storage.require_complete_installation(connection)
         yield connection
     finally:
         connection.rollback()

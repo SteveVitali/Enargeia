@@ -1,7 +1,8 @@
 """Test support is imported from ``tests.support``, never from a conftest or another test module
 (conventions rule 23). This checks the support code moved into ``tests/support`` (the harness,
-the repository root and the codec guard); the remaining ``from .conftest import`` uses of
-area-specific helpers belong to the area tickets (FOUNDATION-TESTS-04)."""
+the repository root, the codec guard and the test-only base applier); the remaining
+``from .conftest import`` uses of area-specific helpers belong to the area tickets
+(FOUNDATION-TESTS-04)."""
 
 from __future__ import annotations
 
@@ -18,14 +19,16 @@ MOVED_NAMES = frozenset(
         "ROOT",
         "REPO_ROOT",
         "PgCluster",
-        "J1Db",
+        "CoreContractDb",
         "StorageDb",
-        "AmendedDb",
+        "RowSecurityDb",
         "assert_not_superuser",
         "create_postgis",
         "create_runtime_roles",
+        "build_core_contract_database",
         "build_storage_database",
-        "build_amended_database",
+        "build_row_security_database",
+        "apply_base_fragment",
         "PG_IMAGE",
         "DSN_ENV",
     }

@@ -8,6 +8,11 @@ reviewed-commit names; corrective tickets probe the renamed entry points the sam
 2026-11-26 (CODEORG03A repair, ADR-076 §5): the codec probe names ``engine.codec``, the codec's
 path since CODEORG03A; its result equals the baseline's ``codec parse``. The other probes keep
 the reviewed-commit names until their own tickets move them.
+
+2026-11-26 (CODEORG04, ADR-079): the core-contract, storage, row-security and isolation probes
+name ``engine.database``; their results equal the baseline's (labels kept). The ``fund01_2`` /
+``fund02_1`` / ``amend01`` / ``fund03.isolation`` names in the labels are the reviewed-commit
+names.
 """
 
 import importlib
@@ -32,15 +37,15 @@ results["engine.__file__"] = module("engine").__file__  # type: ignore[attr-defi
 probe("codec parse", lambda: module("engine.codec").parse(b'{"a":1}'))  # type: ignore[attr-defined]
 probe(
     "core schema base+tail (fund01_2.assemble)",
-    lambda: len(module("engine.foundation.fund01_2").assemble().statements),  # type: ignore[attr-defined]
+    lambda: len(module("engine.database.core_contract").assemble().statements),  # type: ignore[attr-defined]
 )
 probe(
     "storage artifacts (fund02_1.load_successor)",
-    lambda: len(module("engine.foundation.fund02_1").load_successor()),  # type: ignore[attr-defined]
+    lambda: len(module("engine.database.storage").load_storage_artifacts()),  # type: ignore[attr-defined]
 )
 probe(
     "row security import (amend01)",
-    lambda: module("engine.foundation.amend01").AM02_POLICY_DIGEST,  # type: ignore[attr-defined]
+    lambda: module("engine.database.row_security").ROW_SECURITY_POLICY_DIGEST,  # type: ignore[attr-defined]
 )
 probe(
     "security import (fund03)",
@@ -48,7 +53,7 @@ probe(
 )
 probe(
     "isolation import",
-    lambda: module("engine.foundation.fund03.isolation").RUNTIME_FUNCTIONS[:1],  # type: ignore[attr-defined]
+    lambda: module("engine.database.isolation").RUNTIME_FUNCTIONS[:1],  # type: ignore[attr-defined]
 )
 probe(
     "use policy record schemas (fund04.schemas)",

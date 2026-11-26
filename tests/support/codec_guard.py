@@ -52,23 +52,23 @@ class ReviewedModule:
 # other four).
 ALLOWLIST: Mapping[str, ReviewedModule] = MappingProxyType(
     {
-        "engine/foundation/amend01/installer.py": ReviewedModule(
+        "engine/database/row_security/installer.py": ReviewedModule(
             "policy_digest is an installation-evidence digest over the AM-02 policy manifest that "
-            "backs the pinned AM02_POLICY_DIGEST; it is not an engine digest profile",
+            "backs the pinned ROW_SECURITY_POLICY_DIGEST; it is not an engine digest profile",
             {
                 ("hashlib", "policy_digest"): 1,
                 ("sorted-dumps", "policy_digest"): 1,
             },
         ),
-        "engine/foundation/fund01_2/installer.py": ReviewedModule(
-            "MIGRATION_LOCK_KEY (an advisory-lock key hash) and InstallationEvidence.to_json (an "
-            "unhashed rendering) share a module; neither is a JSON digest",
+        "engine/database/core_contract/installer.py": ReviewedModule(
+            "InstallationEvidence.to_json is an unhashed evidence rendering; the module imports no "
+            "hash module (the migration lock key hash lives in engine/database/migration.py, "
+            "which needs no entry: it dumps no JSON)",
             {
-                ("hashlib", "MIGRATION_LOCK_KEY"): 1,
                 ("sorted-dumps", "InstallationEvidence.to_json"): 1,
             },
         ),
-        "engine/foundation/fund01_2/definition.py": ReviewedModule(
+        "engine/database/core_contract/definition.py": ReviewedModule(
             "definition_digest is the installation-evidence digest of the pg_catalog definition "
             "snapshot that backs the pinned INTEGRATED_DEFINITION_SHA256; installed_definition "
             "returns that snapshot key-sorted. Not an engine digest profile",
@@ -79,7 +79,7 @@ ALLOWLIST: Mapping[str, ReviewedModule] = MappingProxyType(
                 ("hashlib", "definition_digest"): 1,
             },
         ),
-        "engine/foundation/fund01_2/manifest.py": ReviewedModule(
+        "engine/database/core_contract/manifest.py": ReviewedModule(
             "sequence_digest pins the J1 SQL statement split (an installation-evidence digest "
             "over the ordered manifest entries); not an engine digest profile",
             {
@@ -89,7 +89,7 @@ ALLOWLIST: Mapping[str, ReviewedModule] = MappingProxyType(
                 ("hashlib", "sequence_digest"): 1,
             },
         ),
-        "engine/foundation/fund02_1/artifacts.py": ReviewedModule(
+        "engine/database/storage/artifacts.py": ReviewedModule(
             "sequence_digest pins the J2 successor SQL statement split (ordinal, lines, statement "
             "SHA-256); an installation-evidence digest, not an engine digest profile",
             {
@@ -100,7 +100,7 @@ ALLOWLIST: Mapping[str, ReviewedModule] = MappingProxyType(
                 ("dumps", "sequence_digest"): 1,
             },
         ),
-        "engine/foundation/fund02_1/installer.py": ReviewedModule(
+        "engine/database/storage/installer.py": ReviewedModule(
             "StorageEvidence.to_json is an unhashed evidence rendering; the module imports no "
             "hash module",
             {

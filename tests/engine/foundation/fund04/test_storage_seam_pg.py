@@ -11,7 +11,7 @@ from typing import Any
 import psycopg
 import pytest
 
-from engine.foundation import fund01_2
+from engine.database import core_contract
 from engine.foundation.fund04 import Evaluation, evaluate_use
 from engine.foundation.fund04.evaluate import storage_identity
 from engine.foundation.fund04.schemas import SOURCE_SHA256
@@ -22,10 +22,10 @@ pytestmark = pytest.mark.pg
 
 
 @pytest.fixture
-def conn(pg_cluster: Any, j1_db: Any) -> Iterator[psycopg.Connection[Any]]:
-    connection = pg_cluster.connect(j1_db.name, role=j1_db.migrator)
+def conn(pg_cluster: Any, core_contract_db: Any) -> Iterator[psycopg.Connection[Any]]:
+    connection = pg_cluster.connect(core_contract_db.name, role=core_contract_db.migrator)
     try:
-        fund01_2.require_complete_installation(connection)
+        core_contract.require_complete_installation(connection)
         yield connection
     finally:
         connection.rollback()

@@ -1,4 +1,4 @@
-"""FUND03 — scoped identity, browser security and privilege isolation (REQ-SEC-0001/0002).
+"""FUND03 — scoped identity and browser security (REQ-SEC-0001/0002).
 
 The sole current implementation of the G3 security primitives, with the J1 effective-security
 and E201 additions:
@@ -14,9 +14,11 @@ and E201 additions:
 * ``browser``: fixed request classes, Origin/Referer/Sec-Fetch-Site/CSRF transport proof,
   mixed-auth rejection, response headers and the Django middleware;
 * ``services``: separate per-function service credentials, capability envelopes, support grants
-  and agent tool boundaries;
-* ``isolation``: database runtime roles, PUBLIC revocations, CONNECT/TEMP boundary, verification
-  and the transaction-local tenant context.
+  and agent tool boundaries.
+
+Database privilege isolation (runtime roles, PUBLIC revocations, CONNECT/TEMP boundary and the
+transaction-local tenant context) is setup step 4 of ``engine.database``; it uses this package's
+sealed ``Decision``, and nothing here imports the database package.
 
 Library, test and migration entrypoints only (AC-DISABLED): nothing here mounts a route, sends a
 message, writes the J1 tables, calls a provider or grants operational capability. Fixture
