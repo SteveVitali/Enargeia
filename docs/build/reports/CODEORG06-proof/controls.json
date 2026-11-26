@@ -1,0 +1,191 @@
+{
+ "rev": "a15bbfb2",
+ "controls": [
+  {
+   "control": "intact",
+   "mutation": null,
+   "tests": [
+    "tests/architecture/test_django_free_imports.py",
+    "tests/engine/security/test_threat_coverage.py",
+    "tests/engine/database/test_runtime_function_lists.py",
+    "tests/engine/security/test_single_objects.py",
+    "tests/architecture/test_dependency_rules.py"
+   ],
+   "exit": 0,
+   "summary": [
+    "77 passed in 3.38s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg06-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "eager-middleware-in-security-root",
+   "mutation": "engine/security/__init__.py",
+   "tests": [
+    "tests/architecture/test_django_free_imports.py::test_installers_and_policy_paths_import_without_django"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.22s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg06-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "fund04-imports-security-again",
+   "mutation": "engine/foundation/fund04/evaluate.py",
+   "tests": [
+    "tests/architecture/test_django_free_imports.py::test_installers_and_policy_paths_import_without_django"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.23s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg06-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "child-django-detection-removed",
+   "mutation": "tests/architecture/test_django_free_imports.py",
+   "tests": [
+    "tests/architecture/test_django_free_imports.py::test_an_eager_middleware_import_in_the_security_root_is_reported"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.26s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg06-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "threat-marker-removed",
+   "mutation": "tests/engine/security/test_services.py",
+   "tests": [
+    "tests/engine/security/test_threat_coverage.py::test_every_threat_case_is_mapped_and_every_mapped_test_is_marked"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.56s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg06-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "threat-comparison-removed",
+   "mutation": "tests/engine/security/test_threat_coverage.py",
+   "tests": [
+    "tests/engine/security/test_threat_coverage.py::test_the_coverage_check_reports_a_seeded_marker_drift"
+   ],
+   "exit": 1,
+   "summary": [
+    "2 failed, 1 passed in 0.59s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg06-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "threat-unmapped-check-removed",
+   "mutation": "tests/engine/security/test_threat_coverage.py",
+   "tests": [
+    "tests/engine/security/test_threat_coverage.py::test_the_coverage_check_reports_a_seeded_marker_drift"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed, 2 passed in 0.59s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg06-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "runtime-role-added",
+   "mutation": "engine/database/isolation.py",
+   "tests": [
+    "tests/engine/database/test_runtime_function_lists.py::test_service_roles_envelopes_and_runtime_roles_agree"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.04s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg06-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "runtime-check-removed",
+   "mutation": "tests/engine/database/test_runtime_function_lists.py",
+   "tests": [
+    "tests/engine/database/test_runtime_function_lists.py::test_a_seeded_drift_between_the_lists_is_reported"
+   ],
+   "exit": 1,
+   "summary": [
+    "2 failed, 4 passed in 0.04s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg06-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "seal-bound-in-root",
+   "mutation": "engine/security/__init__.py",
+   "tests": [
+    "tests/engine/security/test_single_objects.py::test_each_seal_is_bound_only_in_its_owner_module"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed, 2 passed in 0.06s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg06-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "seal-scan-removed",
+   "mutation": "tests/engine/security/test_single_objects.py",
+   "tests": [
+    "tests/engine/security/test_single_objects.py::test_a_seeded_second_binding_of_a_seal_is_reported"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.06s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg06-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "second-witness-copy",
+   "mutation": "engine/security/identity.py",
+   "tests": [
+    "tests/engine/security/test_single_objects.py::test_the_deny_all_witness_and_its_protocol_are_single_objects"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.06s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg06-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "workbench-internal-security-import",
+   "mutation": "engine/admin/admin01a1/urls.py",
+   "tests": [
+    "tests/architecture/test_dependency_rules.py::test_no_production_module_imports_another_packages_internal_module"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.28s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg06-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "use-policy-to-security-edge",
+   "mutation": "engine/foundation/fund04/evaluate.py",
+   "tests": [
+    "tests/architecture/test_dependency_rules.py::test_engine_imports_follow_the_layer_rules"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.26s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg06-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  }
+ ]
+}
