@@ -53,11 +53,14 @@ checker in the gates. `check_review.py map` simulates every ticket's ideal landi
 
 What the simulation proves, and what it does not: it is a textual model of an *ideal* landing (rows
 applied, consumers renamed by text substitution, `absent` patterns overwritten by their `ideal`
-text). It shows that each ticket's `landed` check passes on that model, and that it fails on the
-reviewed tree, before the ticket and with any one change row left unlanded. It does not prove a real
-landing complete: `landed` checks only what the rows name (paths moved, created or deleted,
-symbols bound, patterns absent, no old name or path left). Behaviour, test intent and everything
-else stay with each ticket's acceptance criteria, its suites and its independent review (ADR-071 §2).
+text, `present` guards retargeted to theirs). `map` shows that each ticket's `landed` check passes
+on that model and fails on the reviewed tree and before the ticket; the self-test
+(`test_check_review.py`) leaves every change row of every ticket unlanded in turn and shows that
+`landed` (or `map`, for a merge row) names it. It does not prove a real landing complete: `landed`
+checks only what the rows name (paths moved, created or deleted, symbols bound, patterns absent,
+retargeted guards present, no old name or path left). Behaviour, test intent and everything else
+stay with each ticket's acceptance criteria, its suites and its independent review (ADR-071 §2,
+ADR-072).
 
 | Ticket | Moves / changes | Findings | Consumers that must change in the same ticket |
 |---|---|---|---|
@@ -71,7 +74,7 @@ else stay with each ticket's acceptance criteria, its suites and its independent
 | CODEORG07 | `engine/security/identity.py` → `identity/` package split by flow behind one Django-free store interface (`authority.py` façade, lazy package root, ADR-071 §4); inspection seam for tests; identity tests regrouped, no test-to-test imports under `tests/engine/security/` | FOUNDATION-SRC-06, -30, -34; FOUNDATION-TESTS-02 (repair01d), -07, -17 | identity tests; `_mint`/`_Credential` patch targets in workbench tests |
 | CODEORG08 | fund04 → `engine/use_policy`; `gate.py`, `registry_records.py`, `vocabulary.py`, `RecordVersion`; frozen tables; lazy pinned JSON; `engine/foundation` removed | FOUNDATION-SRC-01 (policy), -08, -11, -12, -13, -16, -18, -19, -20, -21, -22; FOUNDATION-TESTS-01, -10, -13, -16; APP-TESTS-03 (World builder) | data00f0 differential test imports, tests/engine/foundation/fund04 → tests/engine/use_policy |
 | CODEORG09 | data00j0 + data00f0 validator/registry/sources → `engine/schemas`; one registry and selection table; `engine/checkout.py`; one D201 digest constant (owner `engine.codec.conformance`); data00f0 `__init__` stops re-exporting validator symbols | APP-01 (schemas), -02, -03, -04, -05, -09, -11, -12, -20, -24; FOUNDATION-SRC-15 (D201 constant), -21; APP-TESTS-04 | data00f0 case harness and data00f1 imports, admin account forms import, `engine.database.storage` D201 constant, tests of data00j0/data00f0 validator |
-| CODEORG10A | sem00f and the data00f0 case harness → `engine/synthetic/{review_journey,contract_cases}`; `engine/synthetic` package root; `engine/semantics` and `engine/data/data00f0` removed; anti-forgery invariant stated in the `contract_cases/conformance.py` docstring (APP-25) | APP-01 (synthetic), -02, -03, -05, -09, -10, -11, -20, -23, -25; FOUNDATION-SRC-21; APP-TESTS-04 | tests of sem00f and the data00f0 adapter, data00f1's `sem00f`/`data00f0` imports, codec guard, closure guards |
+| CODEORG10A | sem00f and the data00f0 case harness → `engine/synthetic/{review_journey,contract_cases}`; `engine/synthetic` package root; `engine/semantics` and `engine/data/data00f0` removed; anti-forgery invariant stated in the `contract_cases/conformance.py` docstring (APP-25) | APP-01 (synthetic), -02, -03, -05, -09, -10, -20, -25; FOUNDATION-SRC-21; APP-TESTS-04 | tests of sem00f and the data00f0 adapter, data00f1's `sem00f`/`data00f0` imports, codec guard, closure guards; the data00f1 tests `conftest.py`, `test_ownership.py` (guard retargeted, ADR-072 `present` row), `test_review.py` and the schemas tests `test_consumers.py` (guard retargeted), `test_e1_repairs.py` (`sem00f_import_violations` retargeted), `test_companion.py`, `test_validator.py` |
 | CODEORG10B | data00f1 → `engine/synthetic/corpus` (with the generation inputs); `engine/data` removed (APP-27); anti-forgery invariant stated in the `corpus/factory.py` docstring (APP-25) | APP-01 (synthetic), -02, -03, -05, -09, -10, -11, -20, -23, -25, -27; FOUNDATION-SRC-21; APP-TESTS-04 | tests of data00f1, codec guard, ownership guards, `tests/engine/synthetic/test_checkout.py` corpus cases |
 | CODEORG11A | round-named schema tests (and the validator parts of the contract-case round files) regrouped; `tests/engine/schemas/support.py` | APP-TESTS-01, -02, -03, -04, -05, -14, -15, -19, -20 (schemas) | tests only |
 | CODEORG11B | round-named synthetic tests regrouped; `tests/engine/synthetic/support.py` | APP-TESTS-01, -02, -04, -05, -14, -15, -18, -19, -20 (synthetic) | tests only |

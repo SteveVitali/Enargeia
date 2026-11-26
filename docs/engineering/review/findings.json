@@ -595,8 +595,8 @@
    "evidence": "locked singleton + reset copied x3; inventory diff x3; lines: data00j0/registry.py:499-523, data00f0/registry.py:44-68, data00f0/validator.py:835-857; inventory data00j0/registry.py:455-482, data00f0/registry.py:71-118, data00f1/factory.py:535-572",
    "consequence": "boilerplate drift",
    "disposition": "accept",
-   "landing": "CODEORG09,CODEORG10A,CODEORG10B",
-   "decision": "one locked-singleton helper (functools.cache is not single-execution under concurrency, so it is not used)",
+   "landing": "CODEORG09,CODEORG10B",
+   "decision": "one locked-singleton helper (functools.cache is not single-execution under concurrency, so it is not used); CODEORG10B's corpus inventory diff (data00f1/factory.py:535-572) uses the one schemas inventory-diff helper rather than a third copy",
    "validation": "the landing ticket's numbered ACs; for moves also `check_review.py landed --ticket <ticket>`",
    "basis": "evidence and consequence are observations (re-checkable at the cited lines); disposition and correction are judgments",
    "source": "docs/build/reports/reviews/CODEORG01-slice-audit/app-src.md"
@@ -751,8 +751,8 @@
    "evidence": "request: Any in urls/accounts; report: Any in data00f1; lines: admin01a1/urls.py:83,161; admin01a1/accounts.py:41,69,78,93,104,215,296; data00f1/factory.py:456,493,517",
    "consequence": "lost type checking",
    "disposition": "accept",
-   "landing": "CODEORG10A,CODEORG10B,CODEORG12A",
-   "decision": "HttpRequest alias; Callable types",
+   "landing": "CODEORG10B,CODEORG12A",
+   "decision": "HttpRequest alias (CODEORG12A); Callable types for report: Any in data00f1/factory.py (CODEORG10B)",
    "validation": "the landing ticket's numbered ACs; for moves also `check_review.py landed --ticket <ticket>`",
    "basis": "evidence and consequence are observations (re-checkable at the cited lines); disposition and correction are judgments",
    "source": "docs/build/reports/reviews/CODEORG01-slice-audit/app-src.md"

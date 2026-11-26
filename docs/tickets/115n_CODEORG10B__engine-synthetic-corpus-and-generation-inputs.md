@@ -9,7 +9,7 @@
 - **Gate status:** B45 authorizes the corrective refactors; draft pending fresh Phase-4 review and coordinator admission. No human approval required.
 - **Live stage:** offline-only
 - **Production mutations:** none
-- **Size budget:** B43 ceiling 700,000 complete-run tokens; actual verified window binds; coordinator preflight measures exact inputs before dispatch. Re-estimated 2026-11-26 (ADR-071 §3): reads ≈ 443 KB = fixed reading 285 KB (AGENTS, full DEFERRALS, SETUP, worker-context, manifest rules, ledger head, the engineering guides, ADR-069/070/071, this contract, the implement-spec skill) + ticket inputs 158 KB (corpus source 90 KB read in full, tests read selectively ≈ 45 KB, ADR-031–034 Decision sections ≈ 15 KB, slices 8 KB) ≈ 127k tokens at 3.5 bytes/token; edits ≈ 400 rewritten lines ≈ 5k; verification output ≈ 25k; closeout ≈ 15k; review/repair margin 15%. Estimated complete run ≈ 198k tokens.
+- **Size budget:** B43 ceiling 700,000 complete-run tokens; actual verified window binds; coordinator preflight measures exact inputs before dispatch. Re-estimated 2026-11-26 (ADR-071 §3, corrected by ADR-072 §5): reads ≈ 448 KB = fixed reading 285 KB (AGENTS, full DEFERRALS, SETUP, worker-context, manifest rules, ledger head, the engineering guides, ADR-069/070/071, this contract, the implement-spec skill) + ticket inputs 163 KB (corpus source 90 KB read in full, tests read selectively ≈ 45 KB, ADR-031–034 Decision sections ≈ 20 KB, slices 8 KB) ≈ 128k tokens at 3.5 bytes/token; edits ≈ 400 rewritten lines ≈ 5k; verification output ≈ 25k; closeout ≈ 15k; review/repair margin 15%. Estimated complete run ≈ 199k tokens.
 
 PR-Identity: CODEORG10B
 
@@ -27,7 +27,7 @@ Move the shared fixture corpus and its A3 generation inputs into `engine/synthet
 ## In scope — deliverables
 
 1. `engine/synthetic/corpus/` (`build_corpus`, `specs.py`, `factory.py`, `references.py`, `sources.py`, `generation_inputs.py` with `prepare_generation_inputs`, `GenerationInputs`, `GenerationInputsError`, `resolve_historical_scope_vector` and `HistoricalScopeUnavailable`). `__all__` in the package root, one import path per symbol (FOUNDATION-SRC-21). The five generation-input names are the exact set ADR-071 §1 allows the DATA03B adapter to import.
-2. `parents[3]` roots replaced by `engine.checkout`; pin and URI constants owned once; a distinct name for `FixtureSourceError` per concept; `Callable` types instead of `Any`.
+2. `parents[3]` roots replaced by `engine.checkout`; pin and URI constants owned once; a distinct name for `FixtureSourceError` per concept; `Callable` types instead of `report: Any` (`data00f1/factory.py:456,493,517` at `df428f29`, APP-23); the corpus inventory diff (`inventory_problems`, `data00f1/factory.py:535-572`) uses the one inventory-diff helper `engine.schemas` keeps after CODEORG09 instead of a third copy (APP-11; if the two diffs differ in meaning, the run ledger says why and the copy stays).
 3. `engine/data/` (including `engine/data/__init__.py`, APP-27) removed. The dependency-rules test still forbids any production import of `engine.synthetic`; its exception table stays empty. The ownership guards this ticket touches derive names from module objects and walk recursively.
 4. The anti-forgery scaffolding is moved unchanged (APP-25); the module docstring of `corpus/factory.py` states the invariant it implements, with the ADR ids last.
 5. Tests → `tests/engine/synthetic/corpus/`; child-process code built from `module.__name__`; `tests/engine/synthetic/test_checkout.py` gains the `build_corpus` and `prepare_generation_inputs` cases.
@@ -46,6 +46,7 @@ Move the shared fixture corpus and its A3 generation inputs into `engine/synthet
 - Corpus `passed`, the 28 pinned unresolved references, the A3 closure (71: 51/11/9), `resolve_historical_scope_vector` raising `HistoricalScopeUnavailable` and the 83 contract cases all equal before/after.
 - Each ownership guard fails on a seeded production import of `engine.synthetic` and on a seeded copy, then passes.
 - Checkout-only check: `build_corpus` and `prepare_generation_inputs` run from the checkout layout through `engine.checkout` (`tests/engine/synthetic/test_checkout.py`); no standalone-wheel support is added.
+
 ## Acceptance criteria
 
 - [ ] **AC1** — `engine/data/` is gone; `engine/synthetic/corpus` exists; `check_review.py landed --ticket CODEORG10B` passes. *(deterministic · layer: engineered)*

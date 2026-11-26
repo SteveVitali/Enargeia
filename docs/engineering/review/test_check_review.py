@@ -435,15 +435,44 @@ def test_an_ideal_landing_passes(
     assert module.landed_problems(plan, ticket, module.memory_tree(before[ticket])) != []
 
 
-@pytest.mark.parametrize("position", [0, -1], ids=["first-change-row", "last-change-row"])
-@pytest.mark.parametrize("ticket", TICKETS)
+MAP_ROWS = json.loads((HERE / "module-map.json").read_text(encoding="utf-8"))["rows"]
+
+
+def _changes(row: dict[str, Any]) -> bool:
+    """Collection-time mirror of ``is_change`` (checked against it below)."""
+    if row["kind"] == "module":
+        return bool(row["old_path"] != row["new_path"])
+    return bool(row["kind"] == "file" or row["old"] != row["new"])
+
+
+CHANGE_ROWS = [
+    pytest.param(i, id=f"{r['ticket']}-{r['kind']}-{i}")
+    for i, r in enumerate(MAP_ROWS)
+    if _changes(r)
+]
+
+
+def test_every_change_row_is_parametrized(copy: tuple[ModuleType, Path]) -> None:
+    module, data = copy
+    rows = json.loads((data / "module-map.json").read_text(encoding="utf-8"))["rows"]
+    assert [i for i, r in enumerate(rows) if module.is_change(r)] == [
+        p.values[0] for p in CHANGE_ROWS
+    ]
+
+
+@pytest.mark.parametrize("index", CHANGE_ROWS)
 def test_one_unlanded_row_fails(
-    landings: tuple[ModuleType, Any, dict[str, Any]], ticket: str, position: int
+    landings: tuple[ModuleType, Any, dict[str, Any]], index: int
 ) -> None:
-    """Leaving one change row unlanded makes `landed` (or, for a merge row, `map`) name its path."""
+    """Leaving any one change row unlanded makes `landed` (or, for a merge row, `map`) name it.
+
+    Every change row of every ticket is skipped in turn (ADR-072 §2); an unlanded symbol row
+    leaves its target name unbound even where a module move carries the name along.
+    """
     module, plan, before = landings
-    rows = [r for r in plan["rows"] if r["ticket"] == ticket and module.is_change(r)]
-    skipped = rows[position]
+    skipped = plan["rows"][index]
+    ticket = skipped["ticket"]
+    assert module.is_change(skipped)
     after, applied = module.apply_ticket(plan, ticket, before[ticket], skip=skipped)
     # a merge declaration left out shows as the collision it declared (reported by `map`)
     problems = applied + module.landed_problems(plan, ticket, module.memory_tree(after))
@@ -453,7 +482,6 @@ def test_one_unlanded_row_fails(
     assert any(any(n in p for n in named) for p in problems), (skipped, problems)
 
 
-MAP_ROWS = json.loads((HERE / "module-map.json").read_text(encoding="utf-8"))["rows"]
 ABSENT = [
     pytest.param(r, id=f"{r['ticket']}-{i}")
     for i, r in enumerate(MAP_ROWS)
@@ -496,3 +524,105 @@ def test_retained_references_are_exact_and_per_ticket(
     assert f"still names a moved path: {kept_in} -> {literal}" in module.landed_problems(
         moved, "CODEORG04", module.memory_tree(seeded)
     )
+
+
+# --- Controls for the landing-simulation checks (ADR-071 §2, ADR-072) ---------------------------
+
+
+def test_a_retained_reference_to_a_file_the_landing_removes_is_named(
+    copy: tuple[ModuleType, Path],
+) -> None:
+    """simulate_plan: a retained reference must name a file its ticket's ideal landing leaves."""
+    module, data = copy
+    plan = json.loads((data / "module-map.json").read_text(encoding="utf-8"))
+    plan["tickets"] = {"CODEORG02": plan["tickets"]["CODEORG02"]}
+    plan["rows"] = [r for r in plan["rows"] if r["ticket"] == "CODEORG02"]
+    gone = next(
+        r["old"]
+        for r in plan["rows"]
+        if r["kind"] == "file" and r["action"] in ("move", "delete") and r["old"].endswith(".py")
+    )
+    plan["retained_references"] = [
+        {"ticket": "CODEORG02", "source": gone, "target": "engine/x.py", "reason": "seeded"}
+    ]
+    rev = json.loads((data / "inventory.json").read_text(encoding="utf-8"))["reviewed_commit"]
+    assert (
+        f"plan: retained reference names a file CODEORG02 does not leave: {gone}"
+        in module.simulate_plan(plan, rev)
+    )
+
+
+def test_a_symbol_under_only_an_ancestor_package_is_named(
+    landings: tuple[ModuleType, Any, dict[str, Any]],
+) -> None:
+    """apply_ticket: a symbol whose defining module no row creates is a plan problem, even when an
+    ancestor package (engine/synthetic/__init__.py, created by CODEORG10A) exists."""
+    module, plan, before = landings
+    seeded = json.loads(json.dumps(plan))
+    target = "engine.synthetic.unmade.name"
+    seeded["rows"].append(
+        {
+            "kind": "symbol",
+            "old": "engine.semantics.sem00f.REALM",
+            "new": target,
+            "ticket": "CODEORG10A",
+            "note": "seeded",
+        }
+    )
+    _, problems = module.apply_ticket(seeded, "CODEORG10A", before["CODEORG10A"])
+    assert f"plan: CODEORG10A target {target} has no module created by a row" in problems
+
+
+def test_an_absent_pattern_under_the_scope_s_earlier_name_is_named(
+    copy: tuple[ModuleType, Path],
+) -> None:
+    """absent_matches: on the reviewed tree CODEORG07's scope (tests/engine/security/, created by
+    CODEORG06) does not exist yet; the pattern is found under its earlier name."""
+    module, data = copy
+    rev = json.loads((data / "inventory.json").read_text(encoding="utf-8"))["reviewed_commit"]
+    problems = module.check_landed(data, "CODEORG07", rev)
+    assert any(
+        p.startswith("pattern still present (") and ": tests/engine/foundation/fund03/" in p
+        for p in problems
+    ), problems
+
+
+def test_a_vacuously_retargeted_guard_is_named(
+    landings: tuple[ModuleType, Any, dict[str, Any]],
+) -> None:
+    """A `present` row: CODEORG10A's ideal landing passes; the same landing with the corpus
+    ownership guard retargeted to a name that matches nothing fails `landed`."""
+    module, plan, before = landings
+    after, _ = module.apply_ticket(plan, "CODEORG10A", before["CODEORG10A"])
+    guard = "tests/engine/data/data00f1/test_ownership.py"
+    assert "review_journey.__name__" in after[guard]
+    vacuous = dict(after)
+    vacuous[guard] = after[guard].replace("review_journey.__name__", '"engine.REMOVED"')
+    problems = module.landed_problems(plan, "CODEORG10A", module.memory_tree(vacuous))
+    assert any(p.startswith("required pattern missing (") and p.endswith(guard) for p in problems)
+
+
+def test_a_present_row_needs_an_ideal_text_its_old_pattern_does_not_match(
+    copy: tuple[ModuleType, Path],
+) -> None:
+    module, data = copy
+
+    def stale(document: Any) -> None:
+        present = next(r for r in document["rows"] if r["kind"] == "present")
+        present["ideal"] = '"engine.semantics"'
+
+    edit(data, "module-map.json", stale)
+    assert any(
+        p.startswith("present row needs a scope and an ideal text its old pattern does not match")
+        for p in module.check_map(data, simulate=False)
+    )
+
+
+def test_every_exception_name_has_a_symbol_row(copy: tuple[ModuleType, Path]) -> None:
+    """Each name ADR-071 §1 lets DATA03B import is a symbol row of the ticket that creates it."""
+    _, data = copy
+    plan = json.loads((data / "module-map.json").read_text(encoding="utf-8"))
+    (exception,) = plan["import_exceptions"]
+    symbols = {r["new"]: r["ticket"] for r in plan["rows"] if r["kind"] == "symbol"}
+    for name in exception["names"]:
+        assert symbols.get(f"{exception['target']}.{name}") == "CODEORG10B", name
