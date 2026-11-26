@@ -152,6 +152,8 @@ updatedAt:       2026-11-26T18:30:03Z
 
 - 2026-11-26T18:45:37Z · F-043 · validator ticket-id grammar · CI run 45876671755 on PR #44 (1325b165) failed only the build-memory tree check (BM-LEDGER-06 vacuous: 11 of 23 PHASE LOG done entries parse). The pinned e981ec57 grammar rejects uppercase-suffixed ids (SEM00F, REPAIR01D, CODEORG03A/05A/05B…). Fix: pin CI to the operator's a135161 build-memory fix (ADR-082), with no check relaxed and no skill edited. · OPEN until hosted CI passes with the new pin · harness: claude-code/claude-opus-5-5/coordinator
 
+- 2026-11-26T19:08:54Z · F-043 · resolution · With CI pinned to a135161 (ADR-082, revisit trigger appended), run on PR #44 head d19a1efb passed: build-memory tree check 0 violations (18 warnings), history check 0 violations, full suite green. · RESOLVED · harness: claude-code/claude-opus-5-5/coordinator
+
 ## GATE DECISIONS
 
 <!-- Append rows at the END, newest last. date = `date -u +%FT%TZ` at receipt; answer = the operator's
@@ -728,3 +730,6 @@ updatedAt:       2026-11-26T18:30:03Z
 
 
 - 2026-11-26T18:58:20Z — repair — CI run 45878484570 with the a135161 pin: the ticket-id vacuity rule now passes. The one remaining tree violation was ADR-082 missing a "## Revisit trigger" section, now appended. CODEORG05B review fixes f844a782 merged: the storage_db guard reports only the committing test (control plus removal receipts); the == 18 oracle uses DECLARED_RLS_ALTER_COUNT; ADR-083 corrects ADR-081's cost and cascade claims and lists the omitted effect_key change; role names are unique. Author receipts: 3103 Python with PostgreSQL 18.6 (0 skipped), test-pg-teardown, lint, landed/live PASS. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T19:08:54Z — repair — CODEORG05B external-state: CI success on pushed head d19a1efb (provider run headSha matches; both validators pass under the a135161 pin). PR #44 body synced and marked ready for operator review. origin/main 47d34ec5 unchanged. Next: CODEORG06 on stevenvitali/enargeia-v09-codeorg06 from d19a1efb; PR base stevenvitali/enargeia-v09-codeorg05b while #44 is open. It moves engine.security and engine.control (security primitive), so a second audit follows the review. · harness: claude-code/claude-opus-5-5/coordinator
+
