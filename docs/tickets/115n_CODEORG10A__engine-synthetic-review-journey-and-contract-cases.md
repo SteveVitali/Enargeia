@@ -95,3 +95,7 @@ The `engine.schemas` entry in data00f1 `test_ownership` is reconciled by CODEORG
 ## 2026-11-26T12:09:03Z — coordinator routing note (D-CODEORG03A-2)
 
 engine/semantics/sem00f/journey.py:887 parses constant pointer indexes with `isdigit`, a pointer walk outside the codec. When this ticket moves the review journey, use engine.codec.json_pointer, or justify keeping the walk alongside the already-kept `journey._locate` in this ticket's ADR. Harness: claude-code/claude-opus-5-5/coordinator.
+
+## 2026-11-26T16:18:28Z — coordinator routing note (CODEORG04 review)
+
+tests/architecture/test_dependency_rules.py (around lines 1403-1415) asserts that the pending removed-edges set is non-empty. Once this ticket lands the last pending rows, that assertion fails by itself. Replace it here with an assertion that matches the post-landing state, for example that no removed edge recurs, and keep a seeded control. Harness: claude-code/claude-opus-5-5/coordinator.
