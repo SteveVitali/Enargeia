@@ -96,3 +96,31 @@ docs/build/reports/CODEORG01-handoff.md § Repair round. Status unchanged: NOT C
 author resumes for close.
 
 Repair-round history check (2026-11-26T03:01:09Z): `check-build-memory.sh . --range origin/stevenvitali/enargeia-v09-codeorg01..HEAD` over 5c9df418..b43638c7: no violations (0 warnings). Editable-import identity from the original checkout (UV_PROJECT_ENVIRONMENT unset): /Users/stevenvitali/Enargeia/engine/__init__.py. Tree mode not run (unreliable on this macOS host, F-040).
+
+## Close — 2026-11-26T06:43:01Z (same logical run, resumed after the serial checkpoint)
+
+Closed: 2026-11-26T06:43:01Z
+Harness: claude-code/claude-opus-5-5/subagent (same worker; cumulative context carried, no reset or compaction)
+
+Review sequence since the NOT CLOSED freeze at 14b9ac08: grouped independent review at 5c9df418 (deliverable CHANGES REQUIRED: landed gate, DATA03B vs ADR-069 §2, outside-root exactness; Phase 4: PR identity, landed failing, sizing) → fresh repair 66d56a78 (ADR-070; exact outside-root inventory; five contracts split; "schema" = JSON Schema only, `database.core_contract`/`database.storage`) → fresh recheck ab1f8844 ADMIT with minor fixes → fixes 4856b6b0 (ADR-071; CODEORG10 → 10A/10B; lazy identity `__init__`) and coordinator-authorized chain install 2040dbc4 → focused recheck 96bd26b6 ADMIT with fixes → b9e3a6df (ADR-072; `present` rows; all-rows control) verified by the coordinator → admission notes on all 19 contracts 4967c31f. No major finding remains open.
+
+Recheck of my ACs against the accepted integrated content at 4967c31f:
+- Chain order in the manifest: 115a → 115d → 115c → 115f CODEORG02 → 115g 03A/03B → 115h 04 → 115i 05A/05B → 115j 06 → 115k 07 → 115l 08 → 115m 09 → 115n 10A/10B → 115o 11A/11B → 115p 12A/12B → 115q 13A/13B → 115r 14 → 115b → 116 (contiguous; read from docs/tickets/00_MANIFEST.md lines 53–76).
+- No product change: `git diff df428f29 HEAD -- engine tests tools frontend Makefile pyproject.toml .github` is empty, so the full-suite results on 38bf3820 (2556 pytest incl. PostgreSQL, 108 node, 31 Chromium, teardown, lint) still apply.
+- Re-run at the close head (changed checker and data): `check_review.py inventory` PASS, `map` PASS (2026-11-26T06:38:13Z); `pytest docs/engineering/review/` 347 passed (06:38:13Z–06:42:44Z).
+- ci: pass #38@4967c31 (check 45768440614) (coordinator read; PR #38 draft → base stevenvitali/enargeia-v09-repair01d).
+
+| AC | verdict | layer |
+|---|---|---|
+| AC1 complete coverage | met | engineered |
+| AC2 concrete findings | met | engineered |
+| AC3 coherent target | met | engineered |
+| AC4 executable corrections (19 admitted contracts before ADMIN01A2) | met | engineered |
+| AC5 lasting standard (guides, ADR-069–072, dated notes installed) | met | engineered |
+| AC6 universal phase gate | met | engineered |
+
+Deferrals: opened D-CODEORG01-2, D-CODEORG01-3; closed D-CODEORG01-1 (deliberate exception, INT-01; as-of #38); D-REPAIR01D-2 routed to CODEORG14 (row stays OPEN).
+
+## Evidence report (close)
+
+PR body: docs/build/pr/CODEORG01.md. ci: pass #38@4967c31 (check 45768440614). Nothing in the layout has moved yet; the corrective tickets implement it, starting with CODEORG02.
