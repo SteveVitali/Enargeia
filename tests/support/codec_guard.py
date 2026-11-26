@@ -12,6 +12,7 @@ package cannot turn the check into a no-op.
 from __future__ import annotations
 
 import ast
+import itertools
 import re
 from collections import Counter
 from collections.abc import Mapping
@@ -118,10 +119,71 @@ CODEC_MARKERS = ("engine-cjson", "x-digest-profiles")
 DOMAIN = "enargeia/"
 _UNKNOWN = "\x00"  # a part of a string the folder cannot evaluate
 _MAX_CANDIDATES = 64
+_MAX_FOLDED_INT = 2**63  # integer folds stay small: chr/str/index/repeat counts, never big math
+_MAX_FOLDED_TEXT = 4096  # a repeated or method-produced string longer than this is not folded
+_MAX_JOINED_TEXT = 1 << 20  # a concatenation longer than this folds to ``_UNKNOWN`` (memory bound)
+# The work one module's folds may spend: a unit is one candidate combination, 1 KiB of text a
+# method scans or 64 KiB of text a concatenation copies. Beyond it ``FoldBudgetExceeded`` is
+# raised and both scans report the module: a fold that cannot finish fails closed, never
+# silently passes (ADR-078). The engine tree's largest module spends under a tenth of it.
+_FOLD_BUDGET = 200_000
+_PLAIN_CODECS = frozenset({"ascii", "utf-8", "utf8", "latin-1", "latin1"})  # exact on ASCII text
+# Pure ``str`` methods the folder applies to fully folded text (ADR-077). ``encode``/``decode``
+# fold only ASCII text, where the latin-1 reading of bytes values is exact.
+_TEXT_METHODS = frozenset(
+    {
+        "lower",
+        "upper",
+        "casefold",
+        "swapcase",
+        "title",
+        "capitalize",
+        "strip",
+        "lstrip",
+        "rstrip",
+        "replace",
+        "removeprefix",
+        "removesuffix",
+        "encode",
+        "decode",
+    }
+)
+_INT_OPERATORS = (ast.Add, ast.Sub, ast.Mult, ast.FloorDiv, ast.Mod)
+# ADR-078: the bitwise operators, shifts and ``**`` (each with operands that keep it small).
+_BIT_OPERATORS = (ast.BitOr, ast.BitAnd, ast.BitXor, ast.LShift, ast.RShift, ast.Pow)
 # A printf-style field: optional ``(name)``, flags, width, precision, then the conversion.
 _PERCENT_FIELD = re.compile(
     r"%(?:\(([^)]*)\))?[-#0 +]*(?:\*|[0-9]+)?(?:\.(?:\*|[0-9]+))?([a-zA-Z%])"
 )
+
+
+class FoldBudgetExceeded(Exception):
+    """One module's folds spent more than ``_FOLD_BUDGET`` work units (ADR-078). The scan cannot
+    vouch for the module, so ``codec_violations`` and ``sole_owner_violations`` report it."""
+
+
+FOLD_BUDGET_HIT = (
+    "constant folding exceeded its work budget: the module is not scanned (simplify its "
+    "constant expressions, or review it)"
+)
+
+
+def _bit_operation(op: ast.operator, a: int, b: int) -> int | None:
+    """``a <op> b`` for the operators of ``_BIT_OPERATORS``, or None when the result would not
+    stay small (a shift or exponent beyond 64, a negative shift or exponent)."""
+    if isinstance(op, ast.BitOr):
+        return a | b
+    if isinstance(op, ast.BitAnd):
+        return a & b
+    if isinstance(op, ast.BitXor):
+        return a ^ b
+    if b < 0 or (b > 64 and not (isinstance(op, ast.Pow) and abs(a) <= 1)):
+        return None
+    if isinstance(op, ast.LShift):
+        return a << b
+    if isinstance(op, ast.RShift):
+        return a >> b
+    return int(a**b)
 
 
 class StringFolder:
@@ -129,21 +191,50 @@ class StringFolder:
     ``+`` concatenation, f-strings, ``%`` (tuple, dict or single right side, or a name bound to
     one), ``.format`` (positional and keyword fields), ``.join`` (over a list/tuple literal or a
     name bound to one), ``chr``/``str`` of an integer literal (or a name bound to one; ADR-076)
-    and names bound to such values anywhere in the module. A part it cannot
-    evaluate becomes ``_UNKNOWN``. A heuristic: it flags these shapes, not every program."""
+    and names bound to such values anywhere in the module. ADR-077 adds exact folds of constant
+    expressions: integer arithmetic (``+ - * // %``, unary ``-``/``+``), ``ord`` of one character
+    and ``int`` of decimal text inside ``chr``/``str``; ``str * int``; indexing and slicing with
+    constant bounds; the pure ``str`` methods of ``_TEXT_METHODS`` called directly or through
+    ``getattr(text, "<method>")`` (also ``__add__``); ``str`` of text; ``bytes``/``bytearray`` of
+    an integer list; and ``.join`` over ``map(chr|str, <integer list>)``. ADR-078 adds an
+    augmented assignment (``E += "1"``) as a binding of the name to its previous value combined
+    with the new one, the bitwise operators, shifts and ``**`` inside ``chr``/``str``, and an item
+    of a constant tuple, list or dict (``("~", "x")[0]``, ``{"a": "~"}["a"]``). A part it cannot
+    evaluate becomes ``_UNKNOWN``. All the work of one module is charged to ``_FOLD_BUDGET``;
+    beyond it ``FoldBudgetExceeded`` is raised (fail closed). A heuristic bounded to these exact
+    shapes: it flags them, not every program; a value computed from run-time input is never
+    folded, and the shapes ADR-078 lists stay unfolded."""
 
     def __init__(self, tree: ast.Module) -> None:
         self._bindings: dict[str, list[ast.expr]] = {}
+        self._fold_cache: dict[tuple[int, frozenset[str]], list[str] | None] = {}
+        self._integer_cache: dict[tuple[int, frozenset[str]], list[int]] = {}
+        self._tree = tree  # keeps every cached node alive, so ``id`` keys stay unique
+        self._work = 0
+        # The value each name holds at this point of the walk, and the ``BinOp`` nodes an
+        # augmented assignment makes of it (kept alive here, like the tree, for the ``id`` keys).
+        current: dict[str, ast.expr] = {}
+        self._combined: list[ast.expr] = []
         for node in ast.walk(tree):
             if isinstance(node, ast.Assign):
                 for target in node.targets:
                     self._bind(target, node.value)
+                    if isinstance(target, ast.Name):
+                        current[target.id] = node.value
             elif (
                 isinstance(node, ast.AnnAssign | ast.AugAssign | ast.NamedExpr)
                 and isinstance(node.target, ast.Name)
                 and node.value is not None
             ):
-                self._bindings.setdefault(node.target.id, []).append(node.value)
+                name = node.target.id
+                self._bindings.setdefault(name, []).append(node.value)
+                if isinstance(node, ast.AugAssign) and name in current:
+                    combined = ast.BinOp(left=current[name], op=node.op, right=node.value)
+                    self._combined.append(combined)
+                    self._bindings[name].append(combined)
+                    current[name] = combined
+                else:
+                    current[name] = node.value
 
     def _bind(self, target: ast.expr, value: ast.expr) -> None:
         if isinstance(target, ast.Name):
@@ -152,8 +243,24 @@ class StringFolder:
             for name, item in zip(target.elts, value.elts, strict=False):
                 self._bind(name, item)
 
+    def _charge(self, units: int = 1) -> None:
+        """Spend ``units`` of the module's work budget; raise ``FoldBudgetExceeded`` beyond it."""
+        self._work += units
+        if self._work > _FOLD_BUDGET:
+            raise FoldBudgetExceeded(f"{self._work} work units > {_FOLD_BUDGET}")
+
     def fold(self, node: ast.expr, seen: frozenset[str] = frozenset()) -> list[str] | None:
-        """Candidate values of ``node``, or None when it is not a string expression."""
+        """Candidate values of ``node``, or None when it is not a string expression. Results are
+        cached per node and set of names being resolved, so a chain of names bound to each other
+        folds in linear time (ADR-077)."""
+        key = (id(node), seen)
+        if key not in self._fold_cache:
+            self._fold_cache[key] = self._fold(node, seen)
+        cached = self._fold_cache[key]
+        return None if cached is None else list(cached)
+
+    def _fold(self, node: ast.expr, seen: frozenset[str]) -> list[str] | None:
+        self._charge()
         if isinstance(node, ast.Constant):
             if isinstance(node.value, str):
                 return [node.value]
@@ -170,6 +277,10 @@ class StringFolder:
             if left is None:
                 return None
             return self._fold_percent(left, node.right, seen)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mult):
+            return self._fold_repeat(node, seen)
+        if isinstance(node, ast.Subscript):
+            return self._fold_subscript(node, seen)
         if isinstance(node, ast.JoinedStr):
             result = [""]
             for part in node.values:
@@ -184,6 +295,7 @@ class StringFolder:
                 return None
             values: list[str] = []
             for bound in self._bindings[node.id]:
+                self._charge()
                 values += self.fold(bound, seen | {node.id}) or []
             return values[:_MAX_CANDIDATES] or None
         if (
@@ -195,16 +307,47 @@ class StringFolder:
         ):
             numbers = self._integers(node.args[0], seen)
             if not numbers:
+                if node.func.id == "str" and not self._is_bytes(node.args[0], seen):
+                    return self.fold(node.args[0], seen)
                 return None
             if node.func.id == "str":
                 return [str(n) for n in numbers][:_MAX_CANDIDATES]
             return [chr(n) for n in numbers if 0 <= n <= 0x10FFFF][:_MAX_CANDIDATES] or None
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id in {"bytes", "bytearray"}
+            and len(node.args) == 1
+            and not node.keywords
+        ):
+            return self._fold_byte_list(node.args[0], seen)
+        if (  # getattr(text, "method")(...): the method, called through its folded name
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Call)
+            and isinstance(node.func.func, ast.Name)
+            and node.func.func.id == "getattr"
+            and len(node.func.args) == 2
+        ):
+            owner = self.fold(node.func.args[0], seen)
+            names = self.fold(node.func.args[1], seen) or []
+            if owner is None or len(set(names)) != 1:
+                return None
+            return self._fold_method(owner, names[0], node.args, node.keywords, seen)
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
             owner = self.fold(node.func.value, seen)
             if owner is not None and node.func.attr == "format":
                 return self._fold_format(owner, node.args, node.keywords, seen)
+            if owner is not None and node.func.attr in _TEXT_METHODS | {"__add__"}:
+                return self._fold_method(owner, node.func.attr, node.args, node.keywords, seen)
             if owner is not None and node.func.attr == "join" and node.args:
                 sequences = self._sequences(node.args[0], seen)
+                mapped = self._mapped_integers(node.args[0], seen)
+                if mapped is not None:
+                    if not mapped:
+                        return [_UNKNOWN]
+                    return [
+                        text for items in mapped for text in self._fold_join_of_texts(owner, items)
+                    ][:_MAX_CANDIDATES]
                 if not sequences:
                     return [_UNKNOWN]
                 results: list[str] = []
@@ -219,20 +362,276 @@ class StringFolder:
         return None
 
     def _integers(self, node: ast.expr, seen: frozenset[str]) -> list[int]:
-        """The integer values of an integer literal or a name bound to one (else empty)."""
+        """The integer values of an integer constant expression: a literal, a name bound to one,
+        ``+ - * // %`` and unary ``-``/``+`` over them, ``ord`` of a one-character string and
+        ``int`` of decimal text (else empty). Values beyond ``_MAX_FOLDED_INT`` are dropped.
+        Cached like ``fold``."""
+        key = (id(node), seen)
+        if key not in self._integer_cache:
+            self._charge()
+            self._integer_cache[key] = self._integers_uncached(node, seen)
+        return list(self._integer_cache[key])
+
+    def _integers_uncached(self, node: ast.expr, seen: frozenset[str]) -> list[int]:
+        found: list[int] = []
         if isinstance(node, ast.Constant):
             value = node.value
-            return [value] if type(value) is int else []
-        if isinstance(node, ast.Name) and node.id not in seen:
-            found: list[int] = []
+            found = [value] if type(value) is int else []
+        elif isinstance(node, ast.Name) and node.id not in seen:
             for bound in self._bindings.get(node.id, []):
                 found += self._integers(bound, seen | {node.id})
-            return found[:_MAX_CANDIDATES]
+        elif isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub | ast.UAdd):
+            sign = -1 if isinstance(node.op, ast.USub) else 1
+            found = [sign * n for n in self._integers(node.operand, seen)]
+        elif isinstance(node, ast.BinOp) and isinstance(node.op, _INT_OPERATORS):
+            lefts, rights = self._integers(node.left, seen), self._integers(node.right, seen)
+            for a in lefts:
+                for b in rights:
+                    self._charge()
+                    if isinstance(node.op, ast.Add):
+                        found.append(a + b)
+                    elif isinstance(node.op, ast.Sub):
+                        found.append(a - b)
+                    elif isinstance(node.op, ast.Mult):
+                        found.append(a * b)
+                    elif b:  # ``//`` and ``%`` by zero fold to nothing
+                        found.append(a // b if isinstance(node.op, ast.FloorDiv) else a % b)
+        elif isinstance(node, ast.BinOp) and isinstance(node.op, _BIT_OPERATORS):
+            lefts, rights = self._integers(node.left, seen), self._integers(node.right, seen)
+            for a in lefts:
+                for b in rights:
+                    self._charge()
+                    value = _bit_operation(node.op, a, b)
+                    if value is not None:
+                        found.append(value)
+        elif (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id in {"ord", "int"}
+            and len(node.args) == 1
+            and not node.keywords
+        ):
+            texts = self.fold(node.args[0], seen) or []
+            if node.func.id == "ord":
+                found = [ord(text) for text in texts if len(text) == 1 and text != _UNKNOWN]
+            else:
+                found = [
+                    int(text)
+                    for text in texts
+                    if text.isascii() and text.isdigit() and len(text) <= 19
+                ]
+                found += self._integers(node.args[0], seen)
+        return [n for n in found if abs(n) <= _MAX_FOLDED_INT][:_MAX_CANDIDATES]
+
+    def _fold_repeat(self, node: ast.BinOp, seen: frozenset[str]) -> list[str] | None:
+        """``text * n`` or ``n * text`` with a folded count, up to ``_MAX_FOLDED_TEXT``."""
+        for text_side, count_side in ((node.left, node.right), (node.right, node.left)):
+            texts = self.fold(text_side, seen)
+            if texts is None:
+                continue
+            counts = self._integers(count_side, seen)
+            if not counts:
+                return [_UNKNOWN]
+            self._charge(len(texts) * len(counts))
+            return [
+                text * n for text in texts for n in counts if len(text) * n <= _MAX_FOLDED_TEXT
+            ][:_MAX_CANDIDATES] or [_UNKNOWN]
+        return None
+
+    def _bound(self, node: ast.expr | None, seen: frozenset[str]) -> list[int | None] | None:
+        """The candidate values of a constant index or slice bound (None: absent)."""
+        if node is None:
+            return [None]
+        values = self._integers(node, seen)
+        return list(values) or None
+
+    def _fold_subscript(self, node: ast.Subscript, seen: frozenset[str]) -> list[str] | None:
+        """``text[i]`` or ``text[a:b:c]`` with constant bounds, and an item of a constant tuple,
+        list or dict (``_container_items``)."""
+        items = self._container_items(node, seen)
+        texts = self.fold(node.value, seen)
+        if texts is None:
+            return None if items is None else items[:_MAX_CANDIDATES] or [_UNKNOWN]
+        known = [text for text in texts if _UNKNOWN not in text]
+        results: list[str] = []
+        if isinstance(node.slice, ast.Slice):
+            parts = [self._bound(b, seen) for b in (node.slice.lower, node.slice.upper)]
+            steps = self._bound(node.slice.step, seen)
+            if parts[0] is None or parts[1] is None or steps is None or 0 in steps:
+                return [_UNKNOWN]
+            for combination in itertools.product(known, parts[0], parts[1], steps):
+                self._charge()
+                text, lower, upper, step = combination
+                results.append(text[lower:upper:step])
+                if len(results) >= _MAX_CANDIDATES:
+                    break
+        else:
+            indexes = self._integers(node.slice, seen)
+            self._charge(len(known) * len(indexes))
+            results = [text[i] for text in known for i in indexes if -len(text) <= i < len(text)]
+        results += items or []
+        return results[:_MAX_CANDIDATES] or [_UNKNOWN]
+
+    def _container_items(self, node: ast.Subscript, seen: frozenset[str]) -> list[str] | None:
+        """The folded item of ``(a, b)[i]``, ``[a, b][i]`` or ``{"k": v}[key]`` (a constant
+        string or integer key), also on a name bound to such a literal (ADR-078); None when the
+        subscripted value is no such literal."""
+        if isinstance(node.slice, ast.Slice):
+            return None
+        sequences = self._sequences(node.value, seen)
+        mappings = self._dicts(node.value, seen)
+        if not sequences and not mappings:
+            return None
+        indexes = self._integers(node.slice, seen)
+        keys: set[str | int] = {text for text in self.fold(node.slice, seen) or []}
+        keys |= set(indexes)
+        results: list[str] = []
+        for elements in sequences:
+            for i in indexes:
+                self._charge()
+                if -len(elements) <= i < len(elements):
+                    results += self.fold(elements[i], seen) or [_UNKNOWN]
+        for mapping in mappings:
+            for key, value in zip(mapping.keys, mapping.values, strict=True):
+                self._charge()
+                if (
+                    isinstance(key, ast.Constant)
+                    and type(key.value) in {str, int}
+                    and key.value in keys
+                ):
+                    results += self.fold(value, seen) or [_UNKNOWN]
+        return results[:_MAX_CANDIDATES]
+
+    def _dicts(self, node: ast.expr, seen: frozenset[str]) -> list[ast.Dict]:
+        """The dict literals ``node`` can be: one, or a name bound to one."""
+        self._charge()
+        if isinstance(node, ast.Dict):
+            return [node]
+        if isinstance(node, ast.Name) and node.id not in seen:
+            found: list[ast.Dict] = []
+            for bound in self._bindings.get(node.id, []):
+                found += self._dicts(bound, seen | {node.id})
+            return found
         return []
+
+    def _fold_method(
+        self,
+        owners: list[str],
+        method: str,
+        args: list[ast.expr],
+        keywords: list[ast.keyword],
+        seen: frozenset[str],
+    ) -> list[str]:
+        """A pure ``str`` method (or ``__add__``) applied to fully folded text and positional
+        arguments; ``encode``/``decode`` only with no argument or a plain codec (``_PLAIN_CODECS``)
+        on ASCII text. A result longer than ``_MAX_FOLDED_TEXT`` is dropped."""
+        if method not in _TEXT_METHODS | {"__add__"} or keywords:
+            return [_UNKNOWN]
+        folded = [self.fold(arg, seen) for arg in args]
+        if any(values is None for values in folded):
+            return [_UNKNOWN]
+        results: list[str] = []
+        for owner in owners:
+            if _UNKNOWN in owner:
+                continue
+            # Lazy: each combination is charged as it is tried, and the loop stops at the
+            # ``_MAX_CANDIDATES``-th result (the same results as trimming the full product).
+            for combination in itertools.product(*[values or [] for values in folded]):
+                self._charge(1 + (len(owner) >> 10))  # a method scans its text: per KiB
+                if any(_UNKNOWN in value for value in combination):
+                    continue
+                if method in {"encode", "decode"}:
+                    plain = not combination or (
+                        len(combination) == 1 and combination[0].lower() in _PLAIN_CODECS
+                    )
+                    if plain and owner.isascii() and len(owner) <= _MAX_FOLDED_TEXT:
+                        results.append(owner)
+                elif method == "__add__":
+                    results += [
+                        owner + value
+                        for value in combination
+                        if len(owner) + len(value) <= _MAX_FOLDED_TEXT
+                    ]
+                elif method != "replace" or _replaced_length(owner, *combination) <= (
+                    _MAX_FOLDED_TEXT
+                ):
+                    try:
+                        result = getattr(str, method)(owner, *combination)
+                    except (TypeError, ValueError):
+                        continue
+                    if isinstance(result, str) and len(result) <= _MAX_FOLDED_TEXT:
+                        results.append(result)
+                if len(results) >= _MAX_CANDIDATES:
+                    return results[:_MAX_CANDIDATES]
+        return results[:_MAX_CANDIDATES] or [_UNKNOWN]
+
+    def _is_bytes(self, node: ast.expr, seen: frozenset[str]) -> bool:
+        """``node`` may evaluate to bytes: a bytes literal, ``bytes(...)``/``bytearray(...)``, an
+        ``.encode(...)`` call, or a name bound to one (``str`` of bytes is its ``b'...'`` repr)."""
+        self._charge()
+        if isinstance(node, ast.Constant):
+            return isinstance(node.value, bytes)
+        if isinstance(node, ast.Call):
+            func = node.func
+            return (isinstance(func, ast.Name) and func.id in {"bytes", "bytearray"}) or (
+                isinstance(func, ast.Attribute) and func.attr == "encode"
+            )
+        if isinstance(node, ast.Name) and node.id not in seen:
+            return any(self._is_bytes(b, seen | {node.id}) for b in self._bindings.get(node.id, []))
+        return False
+
+    def _fold_byte_list(self, node: ast.expr, seen: frozenset[str]) -> list[str] | None:
+        """``bytes([...])`` of integer constants in 0..255, as the latin-1 text bytes fold to."""
+        sequences = self._sequences(node, seen)
+        results: list[str] = []
+        for elements in sequences:
+            combined = [""]
+            for item in elements:
+                values = [chr(n) for n in self._integers(item, seen) if 0 <= n <= 255]
+                combined = self._product(combined, values or [_UNKNOWN])
+            results += combined
+        return results[:_MAX_CANDIDATES] or None
+
+    def _mapped_integers(
+        self, node: ast.expr, seen: frozenset[str]
+    ) -> list[list[list[str]]] | None:
+        """For ``map(chr, <integer list>)`` or ``map(str, ...)``, the text items of each list the
+        argument can be (one alternative per binding; empty when none is a list literal); None
+        for any other expression."""
+        if not (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "map"
+            and len(node.args) == 2
+            and isinstance(node.args[0], ast.Name)
+            and node.args[0].id in {"chr", "str"}
+        ):
+            return None
+        convert = chr if node.args[0].id == "chr" else str
+        alternatives: list[list[list[str]]] = []
+        for elements in self._sequences(node.args[1], seen):
+            items: list[list[str]] = []
+            for item in elements:
+                numbers = [n for n in self._integers(item, seen) if 0 <= n <= 0x10FFFF]
+                items.append([convert(n) for n in numbers] or [_UNKNOWN])
+            alternatives.append(items)
+        return alternatives
+
+    def _fold_join_of_texts(self, owners: list[str], items: list[list[str]]) -> list[str]:
+        results: list[str] = []
+        for owner in owners:
+            result = [""]
+            for index, values in enumerate(items):
+                if index:
+                    result = self._product(result, [owner])
+                result = self._product(result, values)
+            results += result
+        return results[:_MAX_CANDIDATES]
 
     def _sequences(self, node: ast.expr, seen: frozenset[str]) -> list[list[ast.expr]]:
         """The element lists a ``.join`` argument can be: a list/tuple literal, or a name bound
         to one."""
+        self._charge()
         if isinstance(node, ast.List | ast.Tuple):
             return [list(node.elts)]
         if isinstance(node, ast.Name) and node.id not in seen:
@@ -290,6 +689,7 @@ class StringFolder:
 
     def _fold_formatted(self, node: ast.expr, seen: frozenset[str]) -> list[str]:
         """A value interpolated into a string: a string expression, a number or ``_UNKNOWN``."""
+        self._charge()
         if isinstance(node, ast.Constant) and not isinstance(node.value, str | bytes):
             return [str(node.value)]
         if isinstance(node, ast.Name) and node.id not in seen:
@@ -341,9 +741,28 @@ class StringFolder:
             results += combined
         return results[:_MAX_CANDIDATES]
 
-    @staticmethod
-    def _product(left: list[str], right: list[str]) -> list[str]:
-        return [a + b for a in left for b in right][:_MAX_CANDIDATES]
+    def _product(self, left: list[str], right: list[str]) -> list[str]:
+        """Each ``a + b`` in order, up to ``_MAX_CANDIDATES``; one longer than
+        ``_MAX_JOINED_TEXT`` is ``_UNKNOWN``. Lazy, and charged per pair and per 64 KiB copied
+        (a copy costs about what one combination costs per 64 KiB)."""
+        results: list[str] = []
+        for a in left:
+            for b in right:
+                size = len(a) + len(b)
+                self._charge(1 + (size >> 16))
+                results.append(a + b if size <= _MAX_JOINED_TEXT else _UNKNOWN)
+                if len(results) >= _MAX_CANDIDATES:
+                    return results
+        return results
+
+
+def _replaced_length(text: str, old: str = "", new: str = "", *rest: str) -> int:
+    """The length ``text.replace(old, new)`` would have, without building it (a third argument
+    is never folded: it is an integer, and folded arguments are strings)."""
+    if rest:
+        return 0  # ``str.replace`` refuses a string count; nothing is built
+    occurrences = text.count(old) if old else len(text) + 1
+    return len(text) + occurrences * (len(new) - len(old))
 
 
 def imports_codec(tree: ast.Module) -> bool:
@@ -540,6 +959,7 @@ class DigestScan:
 
     def _mapping_sorts(self, value: ast.expr, seen: frozenset[str] = frozenset()) -> bool:
         """Whether a ``**`` mapping may carry a true ``sort_keys`` (unknown ones may)."""
+        self._folder._charge()
         if isinstance(value, ast.Dict):
             for key, item in zip(value.keys, value.values, strict=True):
                 if key is None:
@@ -664,9 +1084,19 @@ def codec_violations(text: str, path: str | None = None) -> list[str]:
       ``sorted(x.items())``, unless ``path`` is allowlisted and its reviewed sites equal the
       pinned ``DUMPS_DIGEST_SITES`` entry exactly (ADR-024).
 
-    Known heuristic limits (ADR-024): names spelled at run time (``.lower()``, ``[::-1]``,
-    ``bytes([...])``, ``.replace``) and hand-written encoders are not detected.
+    Known heuristic limits (ADR-024, narrowed by ADR-077 and ADR-078): a name built from run-time
+    input and a hand-written encoder are not detected. A name spelled from constants through the
+    folds of ``StringFolder`` (``.lower()``, ``[::-1]``, ``bytes([...])``, ``.replace``, integer
+    arithmetic, …) is. A module whose folds exceed ``_FOLD_BUDGET`` is reported
+    (``FOLD_BUDGET_HIT``), never passed.
     """
+    try:
+        return _codec_violations(text, path)
+    except FoldBudgetExceeded:
+        return [FOLD_BUDGET_HIT]
+
+
+def _codec_violations(text: str, path: str | None) -> list[str]:
     tree = ast.parse(text)
     folder = StringFolder(tree)
     values: set[str] = set()
@@ -704,49 +1134,106 @@ _JSON_PARSERS = frozenset({"loads", "load", "JSONDecoder"})
 _CODEC_PARSERS = frozenset({"parse"})
 
 
-def _parses_json(tree: ast.Module) -> bool:
-    """The module calls a JSON parser: stdlib ``json.loads``/``json.load`` or constructs a
-    ``json.JSONDecoder`` (any import form or alias), or calls the codec's ``parse`` imported by
-    name, read through the codec package or through its dotted path (``import engine.codec``
-    then ``engine.codec.parse``)."""
-    json_modules: set[str] = set()
-    parsers: set[str] = set()
-    codec_modules: set[str] = set()
+_JSON_PARSE_MODULES = frozenset({"json", "json.decoder"})
+
+
+def _parses_json(tree: ast.Module, scan: DigestScan | None = None) -> bool:
+    """The module refers to a JSON parser: stdlib ``json.loads``/``json.load``/
+    ``json.JSONDecoder`` (also from ``json.decoder``) or the codec's ``parse``. A reference is
+    any use, called or not (``read = json.loads``, ``map(json.loads, …)``,
+    ``functools.partial(json.loads)``). The parser is found under every import form and alias,
+    a star import, a name bound to it, ``getattr(module, "<name>")``, and a module reached
+    through ``importlib.import_module``/``__import__``/``sys.modules`` (resolved as
+    ``DigestScan`` resolves the hash and json modules) or through the codec's dotted path
+    (``import engine.codec`` then ``engine.codec.parse``) (ADR-076 §3, ADR-077)."""
+    scan = scan or DigestScan(tree)
     owner = CODEC_OWNER
     parent, _, leaf = owner.rpartition(".")
+
+    def in_codec(module: str | None) -> bool:
+        return module is not None and (module == owner or module.startswith(f"{owner}."))
+
+    json_modules: set[str] = set()
+    codec_modules: set[str] = set()
+    parsers: set[str] = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
-                if alias.name in _JSON_MODULES:
+                if alias.name in _JSON_PARSE_MODULES:
                     json_modules.add(alias.asname or alias.name.split(".")[0])
-                elif alias.name == owner or alias.name.startswith(f"{owner}."):
+                elif in_codec(alias.name):
                     codec_modules.add(alias.asname or alias.name)
         elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-            in_codec = node.module == owner or node.module.startswith(f"{owner}.")
+            module = node.module
             for alias in node.names:
                 bound = alias.asname or alias.name
-                if (node.module in _JSON_MODULES and alias.name in _JSON_PARSERS) or (
-                    in_codec and alias.name in _CODEC_PARSERS
+                if alias.name == "*" and (module in _JSON_PARSE_MODULES or in_codec(module)):
+                    parsers |= _JSON_PARSERS if module in _JSON_PARSE_MODULES else _CODEC_PARSERS
+                elif (module in _JSON_PARSE_MODULES and alias.name in _JSON_PARSERS) or (
+                    in_codec(module) and alias.name in _CODEC_PARSERS
                 ):
                     parsers.add(bound)
-                elif in_codec or (node.module == parent and alias.name == leaf):
+                elif module == "json" and alias.name == "decoder":
+                    json_modules.add(bound)
+                elif in_codec(module) or (module == parent and alias.name == leaf):
                     codec_modules.add(bound)
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Call):
-            continue
-        func = node.func
-        if isinstance(func, ast.Name) and func.id in parsers:
+
+    def is_json_module(expr: ast.expr) -> bool:
+        if isinstance(expr, ast.Name) and expr.id in json_modules:
             return True
-        if isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
-            if func.value.id in json_modules and func.attr in _JSON_PARSERS:
-                return True
-            if func.value.id in codec_modules and func.attr in _CODEC_PARSERS:
-                return True
-        if isinstance(func, ast.Attribute) and func.attr in _CODEC_PARSERS:
-            dotted = _dotted(func.value)
-            if dotted is not None and (dotted == owner or dotted.startswith(f"{owner}.")):
-                return True
-    return False
+        if isinstance(expr, ast.Attribute) and expr.attr == "decoder":
+            return is_json_module(expr.value)
+        return scan._is_json_module(expr) or scan._imported_module(expr) in _JSON_PARSE_MODULES
+
+    def is_codec_module(expr: ast.expr) -> bool:
+        if isinstance(expr, ast.Name) and expr.id in codec_modules:
+            return True
+        return in_codec(_dotted(expr)) or in_codec(scan._imported_module(expr))
+
+    def is_parser(expr: ast.expr) -> bool:
+        if isinstance(expr, ast.Name):
+            return expr.id in parsers
+        if isinstance(expr, ast.Attribute):
+            return (expr.attr in _JSON_PARSERS and is_json_module(expr.value)) or (
+                expr.attr in _CODEC_PARSERS and is_codec_module(expr.value)
+            )
+        if (  # getattr(json, "loads"), getattr(codec, "parse")
+            isinstance(expr, ast.Call)
+            and isinstance(expr.func, ast.Name)
+            and expr.func.id == "getattr"
+            and len(expr.args) >= 2
+        ):
+            names = set(scan._folder.fold(expr.args[1]) or [])
+            return (bool(names & _JSON_PARSERS) and is_json_module(expr.args[0])) or (
+                bool(names & _CODEC_PARSERS) and is_codec_module(expr.args[0])
+            )
+        return False
+
+    bindings: list[tuple[str, ast.expr]] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            bindings += [
+                (target.id, node.value) for target in node.targets if isinstance(target, ast.Name)
+            ]
+        elif (
+            isinstance(node, ast.AnnAssign | ast.NamedExpr)
+            and isinstance(node.target, ast.Name)
+            and node.value is not None
+        ):
+            bindings.append((node.target.id, node.value))
+    changed = True
+    while changed:  # names bound to a json module, a codec module or a parser, to a fixed point
+        changed = False
+        for name, value in bindings:
+            for group, test in (
+                (parsers, is_parser),
+                (json_modules, is_json_module),
+                (codec_modules, is_codec_module),
+            ):
+                if name not in group and test(value):
+                    group.add(name)
+                    changed = True
+    return any(isinstance(node, ast.expr) and is_parser(node) for node in ast.walk(tree))
 
 
 def _dotted(node: ast.expr) -> str | None:
@@ -770,13 +1257,25 @@ def sole_owner_violations(text: str) -> list[str]:
       (``json.loads``/``json.load`` or the codec's ``parse``): a second pinned-document loader
       (``engine.codec.load_pinned_json``/``load_pinned_views`` own it).
 
-    The escapes are found also when spelled through ``chr``/``str`` of an integer literal
-    (``chr(126) + "1"``), and the parse also through the codec's dotted path and a
-    ``json.JSONDecoder`` (ADR-076 §3). Known heuristic limits: a token grammar spelled with values
-    computed at run time (``chr(0x7D + 1)``, ``getattr``, ``importlib``), a hash computed in one
-    module for a parse in another, and the typed comparisons are not detected; they are reviewed
-    and covered by the differential tests (D-CODEORG03A-3).
+    The escapes are found also when spelled from constants through the folds of
+    ``StringFolder`` (``chr(126) + "1"``, ``chr(0x7D + 1)``, ``"1~"[::-1]``, ``bytes([126, 49])``,
+    ``getattr("~", "__add__")("1")``; ADR-076 §3, ADR-077), and the parse as any reference to a
+    parser, under every import form, alias, ``getattr``, ``importlib``/``__import__``/
+    ``sys.modules`` and the codec's dotted path (``_parses_json``). Not detected, by design
+    (D-CODEORG03A-3, ADR-077): a token grammar built from run-time input, a hash computed in one
+    module for a parse in another, and the typed comparisons (no syntactic signature separates a
+    copy from the reviewed comparisons that differ on purpose). Review and the differential tests
+    cover them. ADR-078 lists the further constant shapes left unfolded (the guard is a review aid
+    bounded to exact signatures). A module whose folds exceed ``_FOLD_BUDGET`` is reported
+    (``FOLD_BUDGET_HIT``), never passed.
     """
+    try:
+        return _sole_owner_violations(text)
+    except FoldBudgetExceeded:
+        return [FOLD_BUDGET_HIT]
+
+
+def _sole_owner_violations(text: str) -> list[str]:
     tree = ast.parse(text)
     folder = StringFolder(tree)
     values: set[str] = set()
@@ -786,6 +1285,7 @@ def sole_owner_violations(text: str) -> list[str]:
     hits: list[str] = []
     if values & POINTER_ESCAPES:
         hits.append("RFC 6901 token escapes ~0/~1: a second JSON pointer")
-    if DigestScan(tree).hashlib_imported and _parses_json(tree):
+    scan = DigestScan(tree)
+    if scan.hashlib_imported and _parses_json(tree, scan):
         hits.append("a hash module with a JSON parse: a second pinned-document loader")
     return hits

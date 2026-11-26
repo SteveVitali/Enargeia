@@ -1,0 +1,389 @@
+{
+ "copy": "/private/tmp/codeorg03b/copy",
+ "engine": "/private/tmp/codeorg03b/copy/engine/__init__.py",
+ "codec_guard": "/private/tmp/codeorg03b/copy/tests/support/codec_guard.py",
+ "controls": [
+  {
+   "control": "fold: repeat",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape repeated]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.03s"
+  },
+  {
+   "control": "fold: subscript",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape reversed by a slice]",
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through a negative index]",
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[codec name reversed by a slice]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "3 failed in 0.03s"
+  },
+  {
+   "control": "fold: str of text",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through str of text]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.03s"
+  },
+  {
+   "control": "fold: bytes of an integer list",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape decoded from a byte list]",
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[codec name decoded from a byte list]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "2 failed in 0.03s"
+  },
+  {
+   "control": "fold: getattr of a method",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through getattr of a method]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.03s"
+  },
+  {
+   "control": "fold: str methods",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through a str method]",
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through replace]",
+    "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[domain prefix lowercased]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "3 failed in 0.03s"
+  },
+  {
+   "control": "fold: join over map(chr, ...)",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape joined from mapped code points]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.03s"
+  },
+  {
+   "control": "fold: unary sign",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through a negative index]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.03s"
+  },
+  {
+   "control": "fold: integer +",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr arithmetic]",
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with ord]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "2 failed in 0.03s"
+  },
+  {
+   "control": "fold: integer -",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr subtraction]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.06s"
+  },
+  {
+   "control": "fold: integer *",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr multiplication]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.03s"
+  },
+  {
+   "control": "fold: integer // and %",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr floor division]",
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr modulo]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "2 failed in 0.03s"
+  },
+  {
+   "control": "fold: ord",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with ord]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.03s"
+  },
+  {
+   "control": "fold: int of text",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with int of text]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.03s"
+  },
+  {
+   "control": "parse: json.decoder module",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on a json.decoder import]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.03s"
+  },
+  {
+   "control": "parse: star import",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on a star import]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.03s"
+  },
+  {
+   "control": "parse: from json import decoder",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on the decoder module from json]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.04s"
+  },
+  {
+   "control": "parse: json.decoder attribute",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on json.decoder by attribute]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.03s"
+  },
+  {
+   "control": "parse: json module through import_module or sys.modules",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader through import_module]",
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader through sys.modules]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "2 failed in 0.03s"
+  },
+  {
+   "control": "parse: codec through import_module",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on the codec through import_module]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.03s"
+  },
+  {
+   "control": "parse: getattr",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader through getattr]",
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on the codec through getattr]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "2 failed in 0.03s"
+  },
+  {
+   "control": "parse: names bound to a parser",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader through a name bound to the decoder module]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.04s"
+  },
+  {
+   "control": "parse: a reference, not only a call",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader passing the parser along]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.03s"
+  },
+  {
+   "control": "fold: cache per node (linear time)",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_the_folder_stays_linear_and_bounded"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "timed out after 120 s"
+  },
+  {
+   "control": "fold: a run-time list in map(chr, ...) is unknown",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_codec_consumers_and_unrelated_hashing_are_allowed"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.06s"
+  },
+  {
+   "control": "tautology replaced: a selection that drifts from the reviewed table",
+   "file": "tests/engine/codec/test_digest_allowlist.py",
+   "tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_the_hashing_entries_are_the_entries_with_a_reviewed_hash_site"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.07s"
+  },
+  {
+   "control": "second reviewed site: the insertion is what fails the guard",
+   "file": "tests/engine/codec/test_digest_allowlist.py",
+   "tests": [
+    "tests/engine/codec/test_digest_allowlist.py::test_a_second_site_inside_a_reviewed_function_fails_the_guard"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.09s"
+  },
+  {
+   "control": "RecursionError AST check: a handler in the codec",
+   "file": "engine/codec/canonical_json.py",
+   "tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_the_codec_maps_no_recursion_error"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.03s"
+  },
+  {
+   "control": "RecursionError AST check: a comment is not code",
+   "file": "engine/codec/canonical_json.py",
+   "tests": [
+    "tests/engine/codec/test_canonical_json_bounds.py::test_the_codec_maps_no_recursion_error"
+   ],
+   "intact": "pass",
+   "seeded": "pass",
+   "expected": "pass",
+   "ok": true,
+   "seeded_tail": "1 passed in 0.01s"
+  },
+  {
+   "control": "file-access AST check: open in the codec",
+   "file": "engine/codec/literals.py",
+   "tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_codec_package_is_library_only"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.06s"
+  },
+  {
+   "control": "file-access AST check: a string is not a call",
+   "file": "engine/codec/literals.py",
+   "tests": [
+    "tests/architecture/test_library_entry_points.py::test_the_codec_package_is_library_only"
+   ],
+   "intact": "pass",
+   "seeded": "pass",
+   "expected": "pass",
+   "ok": true,
+   "seeded_tail": "1 passed in 0.04s"
+  }
+ ],
+ "all_ok": true
+}

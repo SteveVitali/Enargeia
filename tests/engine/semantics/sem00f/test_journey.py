@@ -58,6 +58,15 @@ def test_adopted_journey_passes_and_agrees_with_the_original_recipe(
     assert report.native_ref_occurrences and report.evidence_ref_occurrences
 
 
+def test_the_adopted_journey_has_no_integrity_problems_under_the_c202_logical_subject(
+    journey: Any,
+) -> None:
+    """The adopted journey reports no problem with the codec's C202 fixture-identity subject
+    (each artifact verified as its full record under its own envelope; ADR-022, E1-04-001)."""
+    problems, _ = journey_problems(journey)
+    assert problems == []
+
+
 def _locator_conflict(j: Any) -> None:
     j["expected_emission"]["proposals"][1]["support"][0]["locator_ref"]["id"] = (
         "native-v2-1-locator-status"

@@ -1,0 +1,240 @@
+{
+ "copy": "/private/tmp/c3bfix/copy",
+ "engine": "/private/tmp/c3bfix/copy/engine/__init__.py",
+ "codec_guard": "/private/tmp/c3bfix/copy/tests/support/codec_guard.py",
+ "controls": [
+  {
+   "control": "budget: the charge never raises",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_fold_beyond_its_work_budget_fails_closed_and_fast[a method over every combination of its arguments]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 18.88s"
+  },
+  {
+   "control": "fail closed: sole_owner_violations passes a module over budget",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_fold_beyond_its_work_budget_fails_closed_and_fast[a method over every combination of its arguments]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.15s"
+  },
+  {
+   "control": "fail closed: codec_violations passes a module over budget",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_fold_beyond_its_work_budget_fails_closed_and_fast[a method over every combination of its arguments]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.26s"
+  },
+  {
+   "control": "lazy method fold: no stop at the 64th result",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_wide_fold_with_results_stays_fast_and_exact[a chain of replaces with results]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.13s"
+  },
+  {
+   "control": "replace sized before it is built",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_wide_fold_with_results_stays_fast_and_exact[a replace that would grow every binding]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 7.88s"
+  },
+  {
+   "control": "too deep: a RecursionError swallowed as a pass",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_fold_too_deep_to_evaluate_fails_closed"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.09s"
+  },
+  {
+   "control": "fold: augmented assignment",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape built by an augmented assignment]",
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through an augmented code point]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "2 failed in 0.03s"
+  },
+  {
+   "control": "fold: integer |",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr bitwise or]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.03s"
+  },
+  {
+   "control": "fold: integer &",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr bitwise and]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.03s"
+  },
+  {
+   "control": "fold: integer ^",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr bitwise xor]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.03s"
+  },
+  {
+   "control": "fold: integer <<",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr left shift]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.03s"
+  },
+  {
+   "control": "fold: integer >>",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr right shift]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.03s"
+  },
+  {
+   "control": "fold: integer **",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr power]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.03s"
+  },
+  {
+   "control": "fold: the bitwise operators at all",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr bitwise or]",
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr power]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "2 failed in 0.06s"
+  },
+  {
+   "control": "fold: a container item at all",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through a constant tuple item]",
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through a constant dict item]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "2 failed in 0.04s"
+  },
+  {
+   "control": "fold: a tuple or list item",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through a constant tuple item]",
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through an item of a name bound to a list]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "2 failed in 0.04s"
+  },
+  {
+   "control": "fold: a dict item",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through a constant dict item]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.04s"
+  },
+  {
+   "control": "fold: an integer dict key",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through an integer dict key]"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.03s"
+  },
+  {
+   "control": "exact dict keys: a string key never matches an integer index",
+   "file": "tests/support/codec_guard.py",
+   "tests": [
+    "tests/architecture/test_codec_sole_owner.py::test_codec_consumers_and_unrelated_hashing_are_allowed"
+   ],
+   "intact": "pass",
+   "seeded": "fail",
+   "expected": "fail",
+   "ok": true,
+   "seeded_tail": "1 failed in 0.04s"
+  }
+ ],
+ "all_ok": true
+}

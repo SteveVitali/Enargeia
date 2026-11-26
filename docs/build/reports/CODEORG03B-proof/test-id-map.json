@@ -1,0 +1,975 @@
+{
+ "before": 2707,
+ "after": 2829,
+ "lost": [],
+ "unused_rules": [],
+ "renamed": {
+  "tests/engine/codec/test_cjson.py::test_a_valid_escaped_surrogate_pair_is_one_scalar": [
+   "tests/engine/codec/test_canonical_json.py::test_a_valid_escaped_surrogate_pair_is_one_scalar"
+  ],
+  "tests/engine/codec/test_cjson.py::test_bom_rejects_only_as_a_leading_byte_order_mark": [
+   "tests/engine/codec/test_canonical_json.py::test_bom_rejects_only_as_a_leading_byte_order_mark"
+  ],
+  "tests/engine/codec/test_cjson.py::test_canonical_bytes_differ_from_the_stdlib_rendering": [
+   "tests/engine/codec/test_canonical_json.py::test_canonical_bytes_differ_from_the_stdlib_rendering"
+  ],
+  "tests/engine/codec/test_cjson.py::test_canonicalize_is_idempotent": [
+   "tests/engine/codec/test_canonical_json.py::test_canonicalize_is_idempotent"
+  ],
+  "tests/engine/codec/test_cjson.py::test_decimal_strings_are_retained_exactly": [
+   "tests/engine/codec/test_canonical_json.py::test_decimal_strings_are_retained_exactly"
+  ],
+  "tests/engine/codec/test_cjson.py::test_duplicate_decoded_keys_reject[[{\"k\":0},{\"k\":0,\"k\":0}]]": [
+   "tests/engine/codec/test_canonical_json.py::test_duplicate_decoded_keys_reject[[{\"k\":0},{\"k\":0,\"k\":0}]]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_duplicate_decoded_keys_reject[{\"a\":1,\"\\\\u0061\":2}]": [
+   "tests/engine/codec/test_canonical_json.py::test_duplicate_decoded_keys_reject[{\"a\":1,\"\\\\u0061\":2}]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_duplicate_decoded_keys_reject[{\"a\":1,\"a\":2}]": [
+   "tests/engine/codec/test_canonical_json.py::test_duplicate_decoded_keys_reject[{\"a\":1,\"a\":2}]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_duplicate_decoded_keys_reject[{\"x\":{\"b\":1,\"b\":1}}]": [
+   "tests/engine/codec/test_canonical_json.py::test_duplicate_decoded_keys_reject[{\"x\":{\"b\":1,\"b\":1}}]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_encode_exact_python_numbers_and_booleans": [
+   "tests/engine/codec/test_canonical_json.py::test_encode_exact_python_numbers_and_booleans"
+  ],
+  "tests/engine/codec/test_cjson.py::test_encode_refuses_binary_float_and_nonfinite_decimal": [
+   "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float[float]",
+   "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float[float-in-array]",
+   "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_binary_float[float-in-object]",
+   "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal[NaN]",
+   "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal[Infinity]",
+   "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal[-Infinity]",
+   "tests/engine/codec/test_canonical_json.py::test_encode_refuses_a_nonfinite_decimal[sNaN]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types": [
+   "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types[lone-surrogate]",
+   "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types[lone-surrogate-key]",
+   "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types[int-key]",
+   "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types[bytes-key]",
+   "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types[set]",
+   "tests/engine/codec/test_canonical_json.py::test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types[bytes]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_equal_values_are_one_number_and_no_float_is_involved": [
+   "tests/engine/codec/test_canonical_json.py::test_equal_values_are_one_number_and_no_float_is_involved"
+  ],
+  "tests/engine/codec/test_cjson.py::test_excessive_nesting_rejects_cleanly": [
+   "tests/engine/codec/test_canonical_json.py::test_excessive_nesting_rejects_cleanly"
+  ],
+  "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[+1]": [
+   "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[+1]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[-]": [
+   "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[-]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[.5]": [
+   "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[.5]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[01]": [
+   "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[01]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[0x10]": [
+   "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[0x10]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[1.]": [
+   "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[1.]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[1_000]": [
+   "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[1_000]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[1e]": [
+   "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[1e]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[Infinity1]": [
+   "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[Infinity1]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[\\u0661]": [
+   "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[\\u0661]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_invalid_number_tokens_reject[\\uff11]": [
+   "tests/engine/codec/test_canonical_json.py::test_invalid_number_tokens_reject[\\uff11]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_invalid_utf8_rejects[\"\\xc0\\xaf\"]": [
+   "tests/engine/codec/test_canonical_json.py::test_invalid_utf8_rejects[\"\\xc0\\xaf\"]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_invalid_utf8_rejects[\"\\xe2\\x82\"]": [
+   "tests/engine/codec/test_canonical_json.py::test_invalid_utf8_rejects[\"\\xe2\\x82\"]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_invalid_utf8_rejects[\"\\xed\\xa0\\x80\"]": [
+   "tests/engine/codec/test_canonical_json.py::test_invalid_utf8_rejects[\"\\xed\\xa0\\x80\"]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_invalid_utf8_rejects[\"\\xff\"]": [
+   "tests/engine/codec/test_canonical_json.py::test_invalid_utf8_rejects[\"\\xff\"]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_invalid_utf8_rejects[{\"a\":\"\\xf8\\x88\\x80\\x80\\x80\"}]": [
+   "tests/engine/codec/test_canonical_json.py::test_invalid_utf8_rejects[{\"a\":\"\\xf8\\x88\\x80\\x80\\x80\"}]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_jsonnumber_rejects_non_canonical_construction": [
+   "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction[trailing-zero-digits]",
+   "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction[leading-zero-digits]",
+   "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction[negative-zero]",
+   "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction[zero-with-exponent]",
+   "tests/engine/codec/test_canonical_json.py::test_jsonnumber_rejects_non_canonical_construction[non-digit]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_lone_surrogates_reject_in_values_and_keys[\"\\\\ud800\"]": [
+   "tests/engine/codec/test_canonical_json.py::test_lone_surrogates_reject_in_values_and_keys[\"\\\\ud800\"]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_lone_surrogates_reject_in_values_and_keys[\"\\\\udc00\\\\ud800\"]": [
+   "tests/engine/codec/test_canonical_json.py::test_lone_surrogates_reject_in_values_and_keys[\"\\\\udc00\\\\ud800\"]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_lone_surrogates_reject_in_values_and_keys[\"\\\\udfff\"]": [
+   "tests/engine/codec/test_canonical_json.py::test_lone_surrogates_reject_in_values_and_keys[\"\\\\udfff\"]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_lone_surrogates_reject_in_values_and_keys[[\"ok\",\"a\\\\ud83dz\"]]": [
+   "tests/engine/codec/test_canonical_json.py::test_lone_surrogates_reject_in_values_and_keys[[\"ok\",\"a\\\\ud83dz\"]]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_lone_surrogates_reject_in_values_and_keys[{\"\\\\ud83d\":1}]": [
+   "tests/engine/codec/test_canonical_json.py::test_lone_surrogates_reject_in_values_and_keys[{\"\\\\ud83d\":1}]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_non_json_numbers_reject[-Infinity]": [
+   "tests/engine/codec/test_canonical_json.py::test_non_json_numbers_reject[-Infinity]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_non_json_numbers_reject[Infinity]": [
+   "tests/engine/codec/test_canonical_json.py::test_non_json_numbers_reject[Infinity]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_non_json_numbers_reject[NaN]": [
+   "tests/engine/codec/test_canonical_json.py::test_non_json_numbers_reject[NaN]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_non_json_numbers_reject[[1,NaN]]": [
+   "tests/engine/codec/test_canonical_json.py::test_non_json_numbers_reject[[1,NaN]]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_non_json_text_rejects[\"tab\\there\"]": [
+   "tests/engine/codec/test_canonical_json.py::test_non_json_text_rejects[\"tab\\there\"]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_non_json_text_rejects[1 2]": [
+   "tests/engine/codec/test_canonical_json.py::test_non_json_text_rejects[1 2]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_non_json_text_rejects[[1 2]]": [
+   "tests/engine/codec/test_canonical_json.py::test_non_json_text_rejects[[1 2]]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_non_json_text_rejects[]": [
+   "tests/engine/codec/test_canonical_json.py::test_non_json_text_rejects[]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_non_json_text_rejects[{\"a\":1,}]": [
+   "tests/engine/codec/test_canonical_json.py::test_non_json_text_rejects[{\"a\":1,}]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_non_json_text_rejects[{'a':1}]": [
+   "tests/engine/codec/test_canonical_json.py::test_non_json_text_rejects[{'a':1}]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[-0-0]": [
+   "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[-0-0]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[-0.0e7-0]": [
+   "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[-0.0e7-0]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[-1--1e0]": [
+   "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[-1--1e0]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[-98765432109876543210.5--9.87654321098765432105e19]": [
+   "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[-98765432109876543210.5--9.87654321098765432105e19]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[0-0]": [
+   "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[0-0]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[0.000-0]": [
+   "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[0.000-0]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[0.00120-1.2e-3]": [
+   "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[0.00120-1.2e-3]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[1-1e0]": [
+   "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[1-1e0]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[1.20e3-1.2e3]": [
+   "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[1.20e3-1.2e3]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[10-1e1]": [
+   "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[10-1e1]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[1200-1.2e3]": [
+   "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[1200-1.2e3]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[1200.0-1.2e3]": [
+   "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[1200.0-1.2e3]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[123.456e-7-1.23456e-5]": [
+   "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[123.456e-7-1.23456e-5]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[12e-99999999999999999999-1.2e-99999999999999999998]": [
+   "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[12e-99999999999999999999-1.2e-99999999999999999998]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[1E+3-1e3]": [
+   "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[1E+3-1e3]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[1e-0-1e0]": [
+   "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[1e-0-1e0]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_numbers_have_one_exact_canonical_form[1e99999999999999999999-1e99999999999999999999]": [
+   "tests/engine/codec/test_canonical_json.py::test_numbers_have_one_exact_canonical_form[1e99999999999999999999-1e99999999999999999999]"
+  ],
+  "tests/engine/codec/test_cjson.py::test_numeric_token_bound_counts_the_whole_token": [
+   "tests/engine/codec/test_canonical_json.py::test_numeric_token_bound_counts_the_whole_token"
+  ],
+  "tests/engine/codec/test_cjson.py::test_parse_takes_original_bytes_not_decoded_text": [
+   "tests/engine/codec/test_canonical_json.py::test_parse_takes_original_bytes_not_decoded_text"
+  ],
+  "tests/engine/codec/test_cjson.py::test_strings_escape_only_quote_backslash_and_c0_controls": [
+   "tests/engine/codec/test_canonical_json.py::test_strings_escape_only_quote_backslash_and_c0_controls"
+  ],
+  "tests/engine/codec/test_cjson.py::test_unicode_is_never_normalized_and_keys_sort_by_scalar_value": [
+   "tests/engine/codec/test_canonical_json.py::test_unicode_is_never_normalized_and_keys_sort_by_scalar_value"
+  ],
+  "tests/engine/codec/test_cjson.py::test_whitespace_and_key_order_are_insignificant_array_order_is_kept": [
+   "tests/engine/codec/test_canonical_json.py::test_whitespace_and_key_order_are_insignificant_array_order_is_kept"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_a_d201_version_ref_keeps_the_whole_body_subject": [
+   "tests/engine/codec/test_fixture_identity_subject.py::test_a_d201_version_ref_keeps_the_whole_body_subject"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_a_value_at_the_bound_parses_encodes_and_digests_from_deep_callers[0]": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_a_value_at_the_bound_parses_encodes_and_digests_from_deep_callers[0]"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_a_value_at_the_bound_parses_encodes_and_digests_from_deep_callers[450]": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_a_value_at_the_bound_parses_encodes_and_digests_from_deep_callers[450]"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_a_value_at_the_bound_parses_encodes_and_digests_from_deep_callers[600]": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_a_value_at_the_bound_parses_encodes_and_digests_from_deep_callers[600]"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_any_altered_field_envelope_member_or_own_digest_is_refused": [
+   "tests/engine/codec/test_fixture_identity_subject.py::test_any_altered_field_envelope_member_or_own_digest_is_refused[body-member]",
+   "tests/engine/codec/test_fixture_identity_subject.py::test_any_altered_field_envelope_member_or_own_digest_is_refused[body-envelope-member]",
+   "tests/engine/codec/test_fixture_identity_subject.py::test_any_altered_field_envelope_member_or_own_digest_is_refused[ref-envelope-member]",
+   "tests/engine/codec/test_fixture_identity_subject.py::test_any_altered_field_envelope_member_or_own_digest_is_refused[body-own-digest]",
+   "tests/engine/codec/test_fixture_identity_subject.py::test_any_altered_field_envelope_member_or_own_digest_is_refused[ref-digest]"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_c201_ref_id_length_bound_is_exact": [
+   "tests/engine/codec/test_refs.py::test_c201_ref_id_length_bound_is_exact"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_c202_artifact_identity_is_decisive": [
+   "tests/engine/codec/test_fixture_identity_subject.py::test_c202_artifact_identity_is_decisive"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_canonicalize_is_idempotent_wherever_it_succeeds_at_the_token_bound": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_canonicalize_is_idempotent_wherever_it_succeeds_at_the_token_bound"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_codec_vectors_still_pass": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_the_bounds_keep_every_codec_vector_passing"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_encode_refuses_exactly_the_canonical_tokens_longer_than_the_bound[4096]": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_a_canonical_token_at_the_bound_round_trips"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_encode_refuses_exactly_the_canonical_tokens_longer_than_the_bound[4097]": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_encode_refuses_a_canonical_token_one_over_the_bound[json-number]",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_encode_refuses_a_canonical_token_one_over_the_bound[decimal]",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_encode_refuses_a_canonical_token_one_over_the_bound[int]"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_every_journey_artifact_verifies_as_a_full_record_under_its_own_envelope": [
+   "tests/engine/codec/test_fixture_identity_subject.py::test_every_journey_artifact_verifies_as_a_full_record_under_its_own_envelope"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_native_handle_type_guard_is_decisive": [
+   "tests/engine/codec/test_producer_codecs.py::test_native_handle_type_guard_is_decisive"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_no_recursion_error_escapes_and_none_is_mapped": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_no_recursion_error_escapes_parse_or_encode",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_the_codec_maps_no_recursion_error"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[0]": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[one-container-more-0]",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[empty-array-leaf-0]",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[empty-object-leaf-0]",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_brackets_at_the_bound_or_inside_strings_parse"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[450]": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[one-container-more-450]",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[empty-array-leaf-450]",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[empty-object-leaf-450]",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_brackets_at_the_bound_or_inside_strings_parse"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[600]": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[one-container-more-600]",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[empty-array-leaf-600]",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_one_level_more_is_refused_by_both_with_reject_nesting_depth[empty-object-leaf-600]",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_brackets_at_the_bound_or_inside_strings_parse"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_registry_envelopes_d201_identities_and_the_sem00f_journey_still_verify": [
+   "tests/engine/codec/test_fixture_identity_subject.py::test_registry_envelopes_and_d201_identities_keep_the_whole_body_subject",
+   "tests/engine/semantics/sem00f/test_journey.py::test_the_adopted_journey_has_no_integrity_problems_under_the_c202_logical_subject"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_flags_shapes_that_evade_a_substring_check[aliased imports]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[aliased imports]"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_flags_shapes_that_evade_a_substring_check[codec name split]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[codec name split]"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_flags_shapes_that_evade_a_substring_check[computed prefix]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[computed prefix]"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_flags_shapes_that_evade_a_substring_check[from-imported aliases]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[from-imported aliases]"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_flags_shapes_that_evade_a_substring_check[profile id through a join]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[profile id through a join]"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_flags_shapes_that_evade_a_substring_check[profile id through a variable]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[profile id through a variable]"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_flags_shapes_that_evade_a_substring_check[profile registry key formatted]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[profile registry key formatted]"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_flags_shapes_that_evade_a_substring_check[split prefix through a name]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[split prefix through a name]"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_flags_shapes_that_evade_a_substring_check[split prefix]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[split prefix]"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_flags_shapes_that_evade_a_substring_check[wrapped dumps]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[wrapped dumps]"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_the_ast_guard_still_allows_real_consumers": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[owner_digest consumer]",
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[profile id with the codec imported]",
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[hash of original bytes]",
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[unsorted dumps without hashing]",
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[schema urn]",
+   "tests/engine/codec/test_codec_guard_shapes.py::test_sorted_dumps_or_a_hash_module_with_dumps_needs_a_reviewed_entry[sorted dumps]",
+   "tests/engine/codec/test_codec_guard_shapes.py::test_sorted_dumps_or_a_hash_module_with_dumps_needs_a_reviewed_entry[hash module with unsorted dumps]"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_the_audit_token_is_refused_on_encode_not_emitted_unparseable": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_the_audit_token_is_refused_on_encode_not_emitted_unparseable"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_the_bound_covers_every_committed_document_a_landed_consumer_parses": [
+   "tests/engine/data/data00j0/test_document_nesting.py::test_the_bound_covers_every_committed_document_a_landed_consumer_parses"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_the_digest_carrying_records_split_into_identities_and_the_five_named": [
+   "tests/engine/codec/test_fixture_identity_subject.py::test_the_digest_carrying_records_split_into_identities_and_the_five_named"
+  ],
+  "tests/engine/codec/test_e1_repairs.py::test_the_dumps_allowlist_is_exact_and_not_stale": [
+   "tests/engine/codec/test_digest_allowlist.py::test_the_dumps_allowlist_is_exact",
+   "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/foundation/amend01/installer.py]",
+   "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/foundation/fund01_2/definition.py]",
+   "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/foundation/fund01_2/installer.py]",
+   "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/foundation/fund01_2/manifest.py]",
+   "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/foundation/fund02_1/artifacts.py]",
+   "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/foundation/fund02_1/installer.py]"
+  ],
+  "tests/engine/codec/test_producers.py::test_every_fixture_registry_identity_verifies_under_its_declared_codec": [
+   "tests/engine/codec/test_producer_codecs.py::test_every_fixture_registry_identity_verifies_under_its_declared_codec"
+  ],
+  "tests/engine/codec/test_producers.py::test_logical_artifact_binding_and_its_negatives": [
+   "tests/engine/codec/test_producer_codecs.py::test_logical_artifact_binding_and_its_negatives"
+  ],
+  "tests/engine/codec/test_producers.py::test_native_handle_binding_and_its_negatives": [
+   "tests/engine/codec/test_producer_codecs.py::test_native_handle_binding_and_its_negatives"
+  ],
+  "tests/engine/codec/test_producers.py::test_producer_codecs_are_registered_exactly": [
+   "tests/engine/codec/test_producer_codecs.py::test_producer_codecs_are_registered_exactly"
+  ],
+  "tests/engine/codec/test_profiles.py::test_accepted_envelope_matches_the_vectors": [
+   "tests/engine/codec/test_digests.py::test_accepted_envelope_matches_the_vectors"
+  ],
+  "tests/engine/codec/test_profiles.py::test_accepted_envelope_negatives": [
+   "tests/engine/codec/test_digests.py::test_accepted_envelope_negatives"
+  ],
+  "tests/engine/codec/test_profiles.py::test_accepted_envelope_semantic_then_record[accepted-envelope-0]": [
+   "tests/engine/codec/test_digests.py::test_accepted_envelope_semantic_then_record[accepted-envelope-0]"
+  ],
+  "tests/engine/codec/test_profiles.py::test_accepted_envelope_semantic_then_record[accepted-envelope-1]": [
+   "tests/engine/codec/test_digests.py::test_accepted_envelope_semantic_then_record[accepted-envelope-1]"
+  ],
+  "tests/engine/codec/test_profiles.py::test_canonical_change_hashes_exactly_the_effect[missing-B-participant]": [
+   "tests/engine/codec/test_digests.py::test_canonical_change_hashes_exactly_the_effect[missing-B-participant]"
+  ],
+  "tests/engine/codec/test_profiles.py::test_canonical_change_hashes_exactly_the_effect[native-registration-command]": [
+   "tests/engine/codec/test_digests.py::test_canonical_change_hashes_exactly_the_effect[native-registration-command]"
+  ],
+  "tests/engine/codec/test_profiles.py::test_canonical_change_hashes_exactly_the_effect[refenced-same-effect]": [
+   "tests/engine/codec/test_digests.py::test_canonical_change_hashes_exactly_the_effect[refenced-same-effect]"
+  ],
+  "tests/engine/codec/test_profiles.py::test_canonical_change_hashes_exactly_the_effect[two-scope-proposal]": [
+   "tests/engine/codec/test_digests.py::test_canonical_change_hashes_exactly_the_effect[two-scope-proposal]"
+  ],
+  "tests/engine/codec/test_profiles.py::test_canonical_change_matches_the_vector_and_group_receipt": [
+   "tests/engine/codec/test_digests.py::test_canonical_change_matches_the_vector_and_group_receipt"
+  ],
+  "tests/engine/codec/test_profiles.py::test_canonical_change_rejects_wrong_owner_type_or_version": [
+   "tests/engine/codec/test_digests.py::test_canonical_change_rejects_wrong_owner_type_or_version"
+  ],
+  "tests/engine/codec/test_profiles.py::test_effect_requires_every_canonical_change_effect_field": [
+   "tests/engine/codec/test_digests.py::test_effect_requires_every_canonical_change_effect_field"
+  ],
+  "tests/engine/codec/test_profiles.py::test_effect_scope_sets_and_vector_are_verified_never_repaired[input_vector-reversed-unsorted_vector]": [
+   "tests/engine/codec/test_digests.py::test_effect_scope_sets_and_vector_are_verified_never_repaired[input_vector-reversed-unsorted_vector]"
+  ],
+  "tests/engine/codec/test_profiles.py::test_effect_scope_sets_and_vector_are_verified_never_repaired[input_vector-value4-invalid_vector_length]": [
+   "tests/engine/codec/test_digests.py::test_effect_scope_sets_and_vector_are_verified_never_repaired[input_vector-value4-invalid_vector_length]"
+  ],
+  "tests/engine/codec/test_profiles.py::test_effect_scope_sets_and_vector_are_verified_never_repaired[owning_scope_ids-value0-unsorted_vector]": [
+   "tests/engine/codec/test_digests.py::test_effect_scope_sets_and_vector_are_verified_never_repaired[owning_scope_ids-value0-unsorted_vector]"
+  ],
+  "tests/engine/codec/test_profiles.py::test_effect_scope_sets_and_vector_are_verified_never_repaired[owning_scope_ids-value1-duplicate_scope]": [
+   "tests/engine/codec/test_digests.py::test_effect_scope_sets_and_vector_are_verified_never_repaired[owning_scope_ids-value1-duplicate_scope]"
+  ],
+  "tests/engine/codec/test_profiles.py::test_effect_scope_sets_and_vector_are_verified_never_repaired[read_scope_ids-value2-unsorted_vector]": [
+   "tests/engine/codec/test_digests.py::test_effect_scope_sets_and_vector_are_verified_never_repaired[read_scope_ids-value2-unsorted_vector]"
+  ],
+  "tests/engine/codec/test_profiles.py::test_every_logical_artifact_in_the_corpus_verifies": [
+   "tests/engine/codec/test_digests.py::test_every_logical_artifact_in_the_corpus_verifies"
+  ],
+  "tests/engine/codec/test_profiles.py::test_every_vector_preimage_starts_with_an_actual_lf_prefix": [
+   "tests/engine/codec/test_digests.py::test_every_vector_preimage_starts_with_an_actual_lf_prefix"
+  ],
+  "tests/engine/codec/test_profiles.py::test_huge_sequence_tokens_reject_without_building_the_integer": [
+   "tests/engine/codec/test_digests.py::test_huge_sequence_tokens_reject_without_building_the_integer"
+  ],
+  "tests/engine/codec/test_profiles.py::test_knowledge_vector_is_verified_never_repaired": [
+   "tests/engine/codec/test_digests.py::test_knowledge_vector_is_verified_never_repaired",
+   "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[unsorted]",
+   "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[duplicate-scope]",
+   "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[negative]",
+   "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[bool]",
+   "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[string]",
+   "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[fraction]",
+   "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[exact-negative]",
+   "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[empty-scope]",
+   "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[long-scope]",
+   "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[extra-member]",
+   "tests/engine/codec/test_digests.py::test_an_invalid_knowledge_vector_is_refused_not_repaired[not-an-array]"
+  ],
+  "tests/engine/codec/test_profiles.py::test_knowledge_vector_length_bounds": [
+   "tests/engine/codec/test_digests.py::test_knowledge_vector_length_bounds"
+  ],
+  "tests/engine/codec/test_profiles.py::test_logical_artifact_removes_only_its_own_digest": [
+   "tests/engine/codec/test_digests.py::test_logical_artifact_removes_only_its_own_digest"
+  ],
+  "tests/engine/codec/test_profiles.py::test_native_handle_hashes_the_entire_body": [
+   "tests/engine/codec/test_digests.py::test_native_handle_hashes_the_entire_body"
+  ],
+  "tests/engine/codec/test_profiles.py::test_normalize_base_snapshot_is_a_canonical_vector": [
+   "tests/engine/codec/test_digests.py::test_normalize_base_snapshot_is_a_canonical_vector"
+  ],
+  "tests/engine/codec/test_profiles.py::test_normalize_effect_projection": [
+   "tests/engine/codec/test_digests.py::test_normalize_effect_projection"
+  ],
+  "tests/engine/codec/test_profiles.py::test_query_ast_hashes_the_normalized_ast_as_given": [
+   "tests/engine/codec/test_digests.py::test_query_ast_hashes_the_normalized_ast_as_given"
+  ],
+  "tests/engine/codec/test_profiles.py::test_query_effect_binds_trusted_principal_and_excludes_only_idempotency_key": [
+   "tests/engine/codec/test_digests.py::test_query_effect_binds_trusted_principal_and_excludes_only_idempotency_key"
+  ],
+  "tests/engine/codec/test_profiles.py::test_registry_equals_x_digest_profiles": [
+   "tests/engine/codec/test_digests.py::test_registry_equals_x_digest_profiles"
+  ],
+  "tests/engine/codec/test_profiles.py::test_registry_is_closed_and_immutable": [
+   "tests/engine/codec/test_digests.py::test_registry_is_closed_and_immutable"
+  ],
+  "tests/engine/codec/test_profiles.py::test_release_lists_keep_their_canonical_order[components-codes1]": [
+   "tests/engine/codec/test_digests.py::test_release_lists_keep_their_canonical_order[components-codes1]"
+  ],
+  "tests/engine/codec/test_profiles.py::test_release_lists_keep_their_canonical_order[scope_vector-codes0]": [
+   "tests/engine/codec/test_digests.py::test_release_lists_keep_their_canonical_order[scope_vector-codes0]"
+  ],
+  "tests/engine/codec/test_profiles.py::test_release_manifest_effect_and_record": [
+   "tests/engine/codec/test_digests.py::test_release_manifest_effect_and_record"
+  ],
+  "tests/engine/codec/test_profiles.py::test_release_negatives": [
+   "tests/engine/codec/test_digests.py::test_release_negatives"
+  ],
+  "tests/engine/codec/test_profiles.py::test_repair_effect_projection": [
+   "tests/engine/codec/test_digests.py::test_repair_effect_projection"
+  ],
+  "tests/engine/codec/test_profiles.py::test_selected_bytes_is_plain_sha256_of_parts_in_listed_order": [
+   "tests/engine/codec/test_digests.py::test_selected_bytes_is_plain_sha256_of_parts_in_listed_order"
+  ],
+  "tests/engine/codec/test_profiles.py::test_subject_digest_values_are_validated": [
+   "tests/engine/codec/test_digests.py::test_subject_digest_values_are_validated"
+  ],
+  "tests/engine/codec/test_profiles.py::test_the_same_payload_under_two_profiles_is_two_different_digests": [
+   "tests/engine/codec/test_digests.py::test_the_same_payload_under_two_profiles_is_two_different_digests"
+  ],
+  "tests/engine/codec/test_recheck.py::test_a_huge_exponent_is_a_codec_error_through_every_token_path[minus]": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_is_a_codec_error_through_every_token_path[encode-minus]",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_is_a_codec_error_through_every_token_path[encode-in-array-minus]",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_is_a_codec_error_through_every_token_path[canonical-minus]",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_is_a_codec_error_through_every_token_path[as-decimal-minus]"
+  ],
+  "tests/engine/codec/test_recheck.py::test_a_huge_exponent_is_a_codec_error_through_every_token_path[plus]": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_is_a_codec_error_through_every_token_path[encode-plus]",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_is_a_codec_error_through_every_token_path[encode-in-array-plus]",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_is_a_codec_error_through_every_token_path[canonical-plus]",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_is_a_codec_error_through_every_token_path[as-decimal-plus]"
+  ],
+  "tests/engine/codec/test_recheck.py::test_a_huge_exponent_set_after_construction_is_a_codec_error[minus]": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_set_after_construction_is_a_codec_error[encode-minus]",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_set_after_construction_is_a_codec_error[canonical-minus]",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_set_after_construction_is_a_codec_error[as-decimal-minus]"
+  ],
+  "tests/engine/codec/test_recheck.py::test_a_huge_exponent_set_after_construction_is_a_codec_error[plus]": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_set_after_construction_is_a_codec_error[encode-plus]",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_set_after_construction_is_a_codec_error[canonical-plus]",
+   "tests/engine/codec/test_canonical_json_bounds.py::test_a_huge_exponent_set_after_construction_is_a_codec_error[as-decimal-plus]"
+  ],
+  "tests/engine/codec/test_recheck.py::test_a_mutated_non_canonical_exponent_text_is_refused[+1]": [
+   "tests/engine/codec/test_adversarial_inputs.py::test_a_mutated_non_canonical_exponent_text_is_refused[plus-one]"
+  ],
+  "tests/engine/codec/test_recheck.py::test_a_mutated_non_canonical_exponent_text_is_refused[-00]": [
+   "tests/engine/codec/test_adversarial_inputs.py::test_a_mutated_non_canonical_exponent_text_is_refused[minus-double-zero]"
+  ],
+  "tests/engine/codec/test_recheck.py::test_a_mutated_non_canonical_exponent_text_is_refused[-0]": [
+   "tests/engine/codec/test_adversarial_inputs.py::test_a_mutated_non_canonical_exponent_text_is_refused[minus-zero]"
+  ],
+  "tests/engine/codec/test_recheck.py::test_a_mutated_non_canonical_exponent_text_is_refused[00]": [
+   "tests/engine/codec/test_adversarial_inputs.py::test_a_mutated_non_canonical_exponent_text_is_refused[double-zero]"
+  ],
+  "tests/engine/codec/test_recheck.py::test_canonical_exponents_are_still_emitted": [
+   "tests/engine/codec/test_adversarial_inputs.py::test_canonical_exponents_are_still_emitted"
+  ],
+  "tests/engine/codec/test_recheck.py::test_from_int_and_from_decimal_exponents_are_unaffected": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_from_int_and_from_decimal_exponents_are_unaffected"
+  ],
+  "tests/engine/codec/test_recheck.py::test_hashing_entries_are_selected_by_the_guards_ast_reading": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_hash_module_import_is_read_from_the_ast_not_the_text[from-hashlib]",
+   "tests/engine/codec/test_digest_allowlist.py::test_a_hash_module_import_is_read_from_the_ast_not_the_text[aliased-hashlib]",
+   "tests/engine/codec/test_digest_allowlist.py::test_a_hash_module_import_is_read_from_the_ast_not_the_text[hmac]",
+   "tests/engine/codec/test_digest_allowlist.py::test_a_hash_module_import_is_read_from_the_ast_not_the_text[_hashlib]",
+   "tests/engine/codec/test_digest_allowlist.py::test_a_hash_module_import_is_read_from_the_ast_not_the_text[json-only]",
+   "tests/engine/codec/test_digest_allowlist.py::test_a_hash_module_import_is_read_from_the_ast_not_the_text[comment]",
+   "tests/engine/codec/test_digest_allowlist.py::test_a_hash_module_import_is_read_from_the_ast_not_the_text[string]",
+   "tests/engine/codec/test_digest_allowlist.py::test_the_hashing_entries_are_the_entries_with_a_reviewed_hash_site"
+  ],
+  "tests/engine/codec/test_recheck.py::test_parse_still_refuses_only_at_encode_for_a_long_canonical_token": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_parse_still_refuses_only_at_encode_for_a_long_canonical_token"
+  ],
+  "tests/engine/codec/test_recheck.py::test_parsed_extreme_exponents_are_unaffected[fraction-shifted]": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_parsed_extreme_exponents_are_unaffected[fraction-shifted]"
+  ],
+  "tests/engine/codec/test_recheck.py::test_parsed_extreme_exponents_are_unaffected[largest]": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_parsed_extreme_exponents_are_unaffected[largest]"
+  ],
+  "tests/engine/codec/test_recheck.py::test_parsed_extreme_exponents_are_unaffected[most-negative]": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_parsed_extreme_exponents_are_unaffected[most-negative]"
+  ],
+  "tests/engine/codec/test_recheck.py::test_the_exponent_bound_is_where_the_shortest_token_stops_fitting": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_the_exponent_bound_is_where_the_shortest_token_stops_fitting"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_body_without_an_artifact_member_keeps_the_whole_body_subject": [
+   "tests/engine/codec/test_fixture_identity_subject.py::test_a_body_without_an_artifact_member_keeps_the_whole_body_subject"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/foundation/amend01/installer.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/foundation/amend01/installer.py]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/foundation/fund01_2/definition.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/foundation/fund01_2/definition.py]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/foundation/fund01_2/installer.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/foundation/fund01_2/installer.py]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/foundation/fund01_2/manifest.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/foundation/fund01_2/manifest.py]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/foundation/fund02_1/artifacts.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new hashing function-engine/foundation/fund02_1/artifacts.py]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/foundation/amend01/installer.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/foundation/amend01/installer.py]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/foundation/fund01_2/definition.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/foundation/fund01_2/definition.py]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/foundation/fund01_2/installer.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/foundation/fund01_2/installer.py]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/foundation/fund01_2/manifest.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/foundation/fund01_2/manifest.py]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/foundation/fund02_1/artifacts.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new module-level hash-engine/foundation/fund02_1/artifacts.py]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/foundation/amend01/installer.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/foundation/amend01/installer.py]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/foundation/fund01_2/definition.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/foundation/fund01_2/definition.py]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/foundation/fund01_2/installer.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/foundation/fund01_2/installer.py]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/foundation/fund01_2/manifest.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/foundation/fund01_2/manifest.py]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/foundation/fund02_1/artifacts.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a new sorted-dumps function-engine/foundation/fund02_1/artifacts.py]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/foundation/amend01/installer.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/foundation/amend01/installer.py]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/foundation/fund01_2/definition.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/foundation/fund01_2/definition.py]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/foundation/fund01_2/installer.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/foundation/fund01_2/installer.py]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/foundation/fund01_2/manifest.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/foundation/fund01_2/manifest.py]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/foundation/fund02_1/artifacts.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_new_site_in_an_allowlisted_module_fails_the_guard[a sorted-dumps digest in a new method-engine/foundation/fund02_1/artifacts.py]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_non_object_artifact_member_is_refused_not_hashed_whole[1]": [
+   "tests/engine/codec/test_fixture_identity_subject.py::test_a_non_object_artifact_member_is_refused_not_hashed_whole[number]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_non_object_artifact_member_is_refused_not_hashed_whole[None]": [
+   "tests/engine/codec/test_fixture_identity_subject.py::test_a_non_object_artifact_member_is_refused_not_hashed_whole[null]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_non_object_artifact_member_is_refused_not_hashed_whole[artifact1]": [
+   "tests/engine/codec/test_fixture_identity_subject.py::test_a_non_object_artifact_member_is_refused_not_hashed_whole[array]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_non_object_artifact_member_is_refused_not_hashed_whole[id]": [
+   "tests/engine/codec/test_fixture_identity_subject.py::test_a_non_object_artifact_member_is_refused_not_hashed_whole[string]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_a_second_site_inside_a_reviewed_function_fails_the_guard": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_second_site_inside_a_reviewed_function_fails_the_guard"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_the_folds_do_not_flag_ordinary_consumers": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[percent message]",
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[joined path]",
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[formatted url]",
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[unsorted dumps through a name without hashing]",
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[unsorted dumps through import_module]",
+   "tests/engine/codec/test_codec_guard_shapes.py::test_sorted_dumps_or_a_hash_module_with_dumps_needs_a_reviewed_entry[hash module with dumps through a ** dict literal]",
+   "tests/engine/codec/test_codec_guard_shapes.py::test_sorted_dumps_or_a_hash_module_with_dumps_needs_a_reviewed_entry[sorted dumps through a name]",
+   "tests/engine/codec/test_codec_guard_shapes.py::test_sorted_dumps_or_a_hash_module_with_dumps_needs_a_reviewed_entry[sorted dumps through import_module]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[format keyword fields from a dict literal]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[format keyword fields from a dict literal]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[format keyword fields]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[format keyword fields]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[hashlib through __import__]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[hashlib through __import__]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[hashlib through from-imported import_module]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[hashlib through from-imported import_module]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[hashlib through importlib.import_module]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[hashlib through importlib.import_module]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[join over a name bound to a list]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[join over a name bound to a list]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[join over a name bound to a tuple]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[join over a name bound to a tuple]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[json and hashlib both through import_module]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[json and hashlib both through import_module]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[name bound to a from-imported dumps alias]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[name bound to a from-imported dumps alias]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[name bound to json.dumps]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[name bound to json.dumps]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[percent over a dict literal]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[percent over a dict literal]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[percent over a name bound to a tuple]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[percent over a name bound to a tuple]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[percent over a tuple]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[percent over a tuple]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[sort_keys through a ** dict literal]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[sort_keys through a ** dict literal]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_the_guard_flags_the_shapes_the_review_found[sort_keys through a name bound to dict(...)]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[sort_keys through a name bound to dict(...)]"
+  ],
+  "tests/engine/codec/test_review_corrections.py::test_the_pinned_sites_are_exactly_the_current_ones": [
+   "tests/engine/codec/test_digest_allowlist.py::test_every_entry_pins_its_sites",
+   "tests/engine/codec/test_digest_allowlist.py::test_each_entry_pins_exactly_its_current_sites[engine/foundation/amend01/installer.py]",
+   "tests/engine/codec/test_digest_allowlist.py::test_each_entry_pins_exactly_its_current_sites[engine/foundation/fund01_2/definition.py]",
+   "tests/engine/codec/test_digest_allowlist.py::test_each_entry_pins_exactly_its_current_sites[engine/foundation/fund01_2/installer.py]",
+   "tests/engine/codec/test_digest_allowlist.py::test_each_entry_pins_exactly_its_current_sites[engine/foundation/fund01_2/manifest.py]",
+   "tests/engine/codec/test_digest_allowlist.py::test_each_entry_pins_exactly_its_current_sites[engine/foundation/fund02_1/artifacts.py]",
+   "tests/engine/codec/test_digest_allowlist.py::test_each_entry_pins_exactly_its_current_sites[engine/foundation/fund02_1/installer.py]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_a_body_missing_an_envelope_member_is_refused[id]": [
+   "tests/engine/codec/test_fixture_identity_subject.py::test_a_body_missing_an_envelope_member_is_refused[id]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_a_body_missing_an_envelope_member_is_refused[kind]": [
+   "tests/engine/codec/test_fixture_identity_subject.py::test_a_body_missing_an_envelope_member_is_refused[kind]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_a_body_missing_an_envelope_member_is_refused[schema_version]": [
+   "tests/engine/codec/test_fixture_identity_subject.py::test_a_body_missing_an_envelope_member_is_refused[schema_version]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_a_body_missing_an_envelope_member_is_refused[version]": [
+   "tests/engine/codec/test_fixture_identity_subject.py::test_a_body_missing_an_envelope_member_is_refused[version]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_a_decimal_subclass_cannot_change_the_emitted_number": [
+   "tests/engine/codec/test_adversarial_inputs.py::test_a_decimal_subclass_cannot_change_the_emitted_number"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_a_failing_member_access_is_a_codec_error[mapping0]": [
+   "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error[failing-lookup]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_a_failing_member_access_is_a_codec_error[mapping1]": [
+   "tests/engine/codec/test_adversarial_inputs.py::test_a_failing_member_access_is_a_codec_error[failing-iteration]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_a_json_number_with_non_canonical_field_types_is_refused[fields0]": [
+   "tests/engine/codec/test_adversarial_inputs.py::test_a_json_number_with_non_canonical_field_types_is_refused[float-exponent]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_a_json_number_with_non_canonical_field_types_is_refused[fields1]": [
+   "tests/engine/codec/test_adversarial_inputs.py::test_a_json_number_with_non_canonical_field_types_is_refused[bool-exponent]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_a_json_number_with_non_canonical_field_types_is_refused[fields2]": [
+   "tests/engine/codec/test_adversarial_inputs.py::test_a_json_number_with_non_canonical_field_types_is_refused[str-exponent]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_a_json_number_with_non_canonical_field_types_is_refused[fields3]": [
+   "tests/engine/codec/test_adversarial_inputs.py::test_a_json_number_with_non_canonical_field_types_is_refused[int-digits]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_a_json_number_with_non_canonical_field_types_is_refused[fields4]": [
+   "tests/engine/codec/test_adversarial_inputs.py::test_a_json_number_with_non_canonical_field_types_is_refused[int-sign]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_a_json_number_with_non_canonical_field_types_is_refused[fields5]": [
+   "tests/engine/codec/test_adversarial_inputs.py::test_a_json_number_with_non_canonical_field_types_is_refused[none-sign]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_a_json_number_with_non_canonical_field_types_is_refused[fields6]": [
+   "tests/engine/codec/test_adversarial_inputs.py::test_a_json_number_with_non_canonical_field_types_is_refused[decimal-exponent]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_a_mapping_that_yields_a_key_twice_is_refused": [
+   "tests/engine/codec/test_adversarial_inputs.py::test_a_mapping_that_yields_a_key_twice_is_refused"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_a_new_sorted_dumps_site_in_the_non_hashing_entry_fails_the_guard": [
+   "tests/engine/codec/test_digest_allowlist.py::test_a_new_sorted_dumps_site_in_the_non_hashing_entry_fails_the_guard"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_a_non_string_key_is_refused_not_coerced[coerced0-text_keyed0]": [
+   "tests/engine/codec/test_fixture_codec_bounds.py::test_a_non_string_key_is_refused_not_coerced[int-key]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_a_non_string_key_is_refused_not_coerced[coerced1-text_keyed1]": [
+   "tests/engine/codec/test_fixture_codec_bounds.py::test_a_non_string_key_is_refused_not_coerced[bool-key]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_a_non_string_key_is_refused_not_coerced[coerced2-text_keyed2]": [
+   "tests/engine/codec/test_fixture_codec_bounds.py::test_a_non_string_key_is_refused_not_coerced[null-key]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_a_str_subclass_cannot_change_the_emitted_string": [
+   "tests/engine/codec/test_adversarial_inputs.py::test_a_str_subclass_cannot_change_the_emitted_string"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_a_str_subclass_or_int_subclass_field_is_refused": [
+   "tests/engine/codec/test_adversarial_inputs.py::test_a_json_number_with_non_canonical_field_types_is_refused[str-subclass-digits]",
+   "tests/engine/codec/test_adversarial_inputs.py::test_a_json_number_with_non_canonical_field_types_is_refused[int-subclass-exponent]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_an_over_deep_body_is_a_binding_error_not_recursion_error": [
+   "tests/engine/codec/test_fixture_codec_bounds.py::test_an_over_deep_body_is_a_binding_error_not_recursion_error"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_as_decimal_at_the_edge_of_the_range_is_exact": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_as_decimal_at_the_edge_of_the_range_is_exact"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_as_decimal_outside_the_decimal_range_is_a_codec_error[12345e999999999999999998]": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_as_decimal_outside_the_decimal_range_is_a_codec_error[adjusted-exponent-over-range]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_as_decimal_outside_the_decimal_range_is_a_codec_error[1e1000000000000000000]": [
+   "tests/engine/codec/test_canonical_json_bounds.py::test_as_decimal_outside_the_decimal_range_is_a_codec_error[exponent-1e18]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_encode_either_refuses_or_emits_bytes_that_parse_back": [
+   "tests/engine/codec/test_adversarial_inputs.py::test_encode_either_refuses_or_emits_bytes_that_parse_back[repeating-mapping]",
+   "tests/engine/codec/test_adversarial_inputs.py::test_encode_either_refuses_or_emits_bytes_that_parse_back[failing-lookup]",
+   "tests/engine/codec/test_adversarial_inputs.py::test_encode_either_refuses_or_emits_bytes_that_parse_back[failing-iteration]",
+   "tests/engine/codec/test_adversarial_inputs.py::test_encode_either_refuses_or_emits_bytes_that_parse_back[identity-keys]",
+   "tests/engine/codec/test_adversarial_inputs.py::test_encode_either_refuses_or_emits_bytes_that_parse_back[mutated-digits]",
+   "tests/engine/codec/test_adversarial_inputs.py::test_encode_either_refuses_or_emits_bytes_that_parse_back[large-decimal]",
+   "tests/engine/codec/test_adversarial_inputs.py::test_encode_either_refuses_or_emits_bytes_that_parse_back[ordinary-values]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_encode_refuses_a_mutated_number_instead_of_emitting_it": [
+   "tests/engine/codec/test_adversarial_inputs.py::test_encode_refuses_a_mutated_number_instead_of_emitting_it"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_no_recursion_error_escapes_the_fixture_codec_from_deep_callers[0]": [
+   "tests/engine/codec/test_fixture_codec_bounds.py::test_no_recursion_error_escapes_the_fixture_codec_from_deep_callers[0]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_no_recursion_error_escapes_the_fixture_codec_from_deep_callers[450]": [
+   "tests/engine/codec/test_fixture_codec_bounds.py::test_no_recursion_error_escapes_the_fixture_codec_from_deep_callers[450]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_no_recursion_error_escapes_the_fixture_codec_from_deep_callers[850]": [
+   "tests/engine/codec/test_fixture_codec_bounds.py::test_no_recursion_error_escapes_the_fixture_codec_from_deep_callers[850]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_no_recursion_error_escapes_the_fixture_codec_from_deep_callers[960]": [
+   "tests/engine/codec/test_fixture_codec_bounds.py::test_no_recursion_error_escapes_the_fixture_codec_from_deep_callers[960]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[JSONEncoder from json.encoder]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[JSONEncoder from json.encoder]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[_hashlib with plain dumps]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[_hashlib with plain dumps]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[from hmac import digest]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[from hmac import digest]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[from sys import modules]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[from sys import modules]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[getattr(json, 'dumps') bound to a name]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[getattr(json, 'dumps') bound to a name]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[getattr(json, 'dumps') called directly]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[getattr(json, 'dumps') called directly]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[hand-sorted dumps plus hashlib]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[hand-sorted dumps plus hashlib]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[hand-sorted items plus hashlib, no dumps]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[hand-sorted items plus hashlib, no dumps]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[hmac.digest with plain dumps]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[hmac.digest with plain dumps]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[json through sys.modules]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[json through sys.modules]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[json.encoder.JSONEncoder(sort_keys=True)]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[json.encoder.JSONEncoder(sort_keys=True)]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[sorted dumps hashed in another module]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[sorted dumps hashed in another module]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[sys.modules.get('hashlib') used inline]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[sys.modules.get('hashlib') used inline]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_the_guard_flags_the_shapes_the_second_audit_found[sys.modules['hashlib'] with plain dumps]": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[sys.modules['hashlib'] with plain dumps]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_the_newly_caught_installer_sites_need_their_reviewed_entry[engine/foundation/fund01_2/definition.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/foundation/fund01_2/definition.py]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_the_newly_caught_installer_sites_need_their_reviewed_entry[engine/foundation/fund01_2/manifest.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/foundation/fund01_2/manifest.py]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_the_newly_caught_installer_sites_need_their_reviewed_entry[engine/foundation/fund02_1/artifacts.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/foundation/fund02_1/artifacts.py]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_the_newly_caught_installer_sites_need_their_reviewed_entry[engine/foundation/fund02_1/installer.py]": [
+   "tests/engine/codec/test_digest_allowlist.py::test_each_entry_is_still_needed_and_covers_only_its_module[engine/foundation/fund02_1/installer.py]"
+  ],
+  "tests/engine/codec/test_second_audit.py::test_unsorted_rendering_and_plain_hashing_stay_allowed": [
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[indented rendering]",
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[plain hashing function]",
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[sorted items as a loop iterator]",
+   "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_still_allows_real_consumers[sys.modules of another module]"
+  ],
+  "tests/engine/codec/test_storage_seam_pg.py::test_jsonb_is_not_the_preimage": [
+   "tests/engine/codec/test_digests_at_storage_boundary_pg.py::test_jsonb_is_not_the_preimage"
+  ],
+  "tests/engine/codec/test_storage_seam_pg.py::test_registered_digests_fit_the_storage_digest_domain": [
+   "tests/engine/codec/test_digests_at_storage_boundary_pg.py::test_registered_digests_fit_the_storage_digest_domain"
+  ],
+  "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[ 1]": [
+   "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[ 1]"
+  ],
+  "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[+1]": [
+   "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[+1]"
+  ],
+  "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[-]": [
+   "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[-]"
+  ],
+  "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[.5]": [
+   "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[.5]"
+  ],
+  "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[01]": [
+   "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[01]"
+  ],
+  "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[1,000]": [
+   "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[1,000]"
+  ],
+  "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[1.2\\n]": [
+   "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[1.2\\n]"
+  ],
+  "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[1.2]": [
+   "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[1.2]"
+  ],
+  "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[1.]": [
+   "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[1.]"
+  ],
+  "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[12]": [
+   "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[12]"
+  ],
+  "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[1e3]": [
+   "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[1e3]"
+  ],
+  "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[NaN]": [
+   "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[NaN]"
+  ],
+  "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[None]": [
+   "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[None]"
+  ],
+  "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[\\n1.2]": [
+   "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[\\n1.2]"
+  ],
+  "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[\\u0663]": [
+   "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[\\u0663]"
+  ],
+  "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[\\uff11]": [
+   "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[\\uff11]"
+  ],
+  "tests/engine/codec/test_values.py::test_invalid_decimal_literals_reject[]": [
+   "tests/engine/codec/test_literals.py::test_invalid_decimal_literals_reject[]"
+  ],
+  "tests/engine/codec/test_values.py::test_nonnegative_decimal_and_currency": [
+   "tests/engine/codec/test_literals.py::test_nonnegative_decimal_and_currency"
+  ],
+  "tests/engine/codec/test_values.py::test_patterns_equal_the_source_definitions": [
+   "tests/engine/codec/test_literals.py::test_patterns_equal_the_source_definitions"
+  ],
+  "tests/engine/codec/test_values.py::test_valid_decimal_literals_keep_their_exact_text[-0]": [
+   "tests/engine/codec/test_literals.py::test_valid_decimal_literals_keep_their_exact_text[-0]"
+  ],
+  "tests/engine/codec/test_values.py::test_valid_decimal_literals_keep_their_exact_text[-12.5]": [
+   "tests/engine/codec/test_literals.py::test_valid_decimal_literals_keep_their_exact_text[-12.5]"
+  ],
+  "tests/engine/codec/test_values.py::test_valid_decimal_literals_keep_their_exact_text[0.000]": [
+   "tests/engine/codec/test_literals.py::test_valid_decimal_literals_keep_their_exact_text[0.000]"
+  ],
+  "tests/engine/codec/test_values.py::test_valid_decimal_literals_keep_their_exact_text[0]": [
+   "tests/engine/codec/test_literals.py::test_valid_decimal_literals_keep_their_exact_text[0]"
+  ],
+  "tests/engine/codec/test_values.py::test_valid_decimal_literals_keep_their_exact_text[1.20]": [
+   "tests/engine/codec/test_literals.py::test_valid_decimal_literals_keep_their_exact_text[1.20]"
+  ],
+  "tests/engine/codec/test_values.py::test_valid_decimal_literals_keep_their_exact_text[100]": [
+   "tests/engine/codec/test_literals.py::test_valid_decimal_literals_keep_their_exact_text[100]"
+  ],
+  "tests/engine/codec/test_values.py::test_valid_decimal_literals_keep_their_exact_text[123456789.0001]": [
+   "tests/engine/codec/test_literals.py::test_valid_decimal_literals_keep_their_exact_text[123456789.0001]"
+  ]
+ },
+ "new": [
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape decoded from a byte list]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape joined from mapped code points]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape repeated]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape reversed by a slice]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr arithmetic]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr floor division]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr modulo]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr multiplication]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with chr subtraction]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with int of text]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape spelled with ord]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through a negative index]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through a str method]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through getattr of a method]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through replace]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[escape through str of text]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on a json.decoder import]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on a star import]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on json.decoder by attribute]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on the codec through getattr]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on the codec through import_module]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader on the decoder module from json]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader passing the parser along]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader through a name bound to the decoder module]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader through a name bound to the parser]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader through getattr]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader through import_module]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_pointer_or_loader_copy_is_reported[pinned loader through sys.modules]",
+  "tests/architecture/test_codec_sole_owner.py::test_the_folder_stays_linear_and_bounded",
+  "tests/architecture/test_library_entry_points.py::test_the_file_access_check_sees_calls_and_references",
+  "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[codec name decoded from a byte list]",
+  "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[codec name reversed by a slice]",
+  "tests/engine/codec/test_codec_guard_shapes.py::test_the_guard_flags_a_second_codec_or_digest_serializer[domain prefix lowercased]"
+ ]
+}

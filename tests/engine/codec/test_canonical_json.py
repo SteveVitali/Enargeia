@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from decimal import Decimal
+from typing import Any
 
 import pytest
 
@@ -81,15 +82,27 @@ def test_non_json_numbers_reject(text: str) -> None:
     assert rejection(text.encode()) == "reject_non_json_number"
 
 
-def test_encode_refuses_binary_float_and_nonfinite_decimal() -> None:
-    for value in (1.5, [0.0], {"a": 1e300}):
-        with pytest.raises(CodecError) as info:
-            cjson.encode(value)  # type: ignore[arg-type]
-        assert info.value.code == "reject_binary_float"
-    for value in (Decimal("NaN"), Decimal("Infinity"), Decimal("-Infinity"), Decimal("sNaN")):
-        with pytest.raises(CodecError) as info:
-            cjson.encode(value)
-        assert info.value.code == "reject_non_json_number"
+@pytest.mark.parametrize(
+    "value",
+    [
+        pytest.param(1.5, id="float"),
+        pytest.param([0.0], id="float-in-array"),
+        pytest.param({"a": 1e300}, id="float-in-object"),
+    ],
+)
+def test_encode_refuses_a_binary_float(value: object) -> None:
+    """A binary float anywhere in the value is refused, never rendered."""
+    with pytest.raises(CodecError) as info:
+        cjson.encode(value)  # type: ignore[arg-type]
+    assert info.value.code == "reject_binary_float"
+
+
+@pytest.mark.parametrize("text", ["NaN", "Infinity", "-Infinity", "sNaN"])
+def test_encode_refuses_a_nonfinite_decimal(text: str) -> None:
+    """A NaN or infinite ``Decimal`` is not a JSON number."""
+    with pytest.raises(CodecError) as info:
+        cjson.encode(Decimal(text))
+    assert info.value.code == "reject_non_json_number"
 
 
 def test_encode_exact_python_numbers_and_booleans() -> None:
@@ -103,16 +116,20 @@ def test_encode_exact_python_numbers_and_booleans() -> None:
         cjson.encode(-(10**5000) - 7)
 
 
-def test_jsonnumber_rejects_non_canonical_construction() -> None:
-    for args in (
-        (False, "10", 1),
-        (False, "01", 1),
-        (True, "", 0),
-        (False, "", 2),
-        (False, "x", 0),
-    ):
-        with pytest.raises(CodecError):
-            JsonNumber(*args)
+@pytest.mark.parametrize(
+    "args",
+    [
+        pytest.param((False, "10", 1), id="trailing-zero-digits"),
+        pytest.param((False, "01", 1), id="leading-zero-digits"),
+        pytest.param((True, "", 0), id="negative-zero"),
+        pytest.param((False, "", 2), id="zero-with-exponent"),
+        pytest.param((False, "x", 0), id="non-digit"),
+    ],
+)
+def test_jsonnumber_rejects_non_canonical_construction(args: tuple[Any, ...]) -> None:
+    """A ``JsonNumber`` is built only in canonical form."""
+    with pytest.raises(CodecError):
+        JsonNumber(*args)
 
 
 def test_strings_escape_only_quote_backslash_and_c0_controls() -> None:
@@ -168,19 +185,24 @@ def test_a_valid_escaped_surrogate_pair_is_one_scalar() -> None:
     assert cjson.parse(b'"\\ud83d\\ude00"') == "\U0001f600"
 
 
-def test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types() -> None:
-    cases = [
-        ("\ud800", "reject_lone_surrogate"),
-        ({"\udfff": 1}, "reject_lone_surrogate"),
-        ({1: "x"}, "reject_non_string_key"),
-        ({b"k": 1}, "reject_non_string_key"),
-        ({1, 2}, "reject_unsupported_type"),
-        (b"bytes", "reject_unsupported_type"),
-    ]
-    for value, code in cases:
-        with pytest.raises(CodecError) as info:
-            cjson.encode(value)  # type: ignore[arg-type]
-        assert info.value.code == code
+@pytest.mark.parametrize(
+    ("value", "code"),
+    [
+        pytest.param("\ud800", "reject_lone_surrogate", id="lone-surrogate"),
+        pytest.param({"\udfff": 1}, "reject_lone_surrogate", id="lone-surrogate-key"),
+        pytest.param({1: "x"}, "reject_non_string_key", id="int-key"),
+        pytest.param({b"k": 1}, "reject_non_string_key", id="bytes-key"),
+        pytest.param({1, 2}, "reject_unsupported_type", id="set"),
+        pytest.param(b"bytes", "reject_unsupported_type", id="bytes"),
+    ],
+)
+def test_encode_refuses_lone_surrogates_non_string_keys_and_foreign_types(
+    value: object, code: str
+) -> None:
+    """A lone surrogate, a non-string key or a foreign type is refused with its code."""
+    with pytest.raises(CodecError) as info:
+        cjson.encode(value)  # type: ignore[arg-type]
+    assert info.value.code == code
 
 
 @pytest.mark.parametrize(

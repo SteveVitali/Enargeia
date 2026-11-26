@@ -14,7 +14,12 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > has moved yet.
 > **Update (CODEORG03A, ADR-075):** `engine/codec/` is in place (the codec, the one RFC 6901
 > pointer and typed comparison, the one pinned-document loader); its tests are in
-> `tests/engine/codec/`. Nineteen
+> `tests/engine/codec/`.
+> **Update (CODEORG03B, ADR-077):** the codec tests are named by module (`test_canonical_json.py`,
+> `test_digests.py`, `test_literals.py`, `test_producer_codecs.py`, …) and by behaviour
+> (`test_canonical_json_bounds.py`, `test_adversarial_inputs.py`, `test_fixture_identity_subject.py`,
+> `test_fixture_codec_bounds.py`, `test_codec_guard_shapes.py`, `test_digest_allowlist.py`,
+> `test_digests_at_storage_boundary_pg.py`); no review-round file is left. Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
 > *planned*, the named ticket adds the test; until then only `review/check_review.py map` checks the plan.
@@ -191,7 +196,7 @@ codec      control     checkout          (depend on no engine package)
 
 | Current path | Responsibility | Target |
 |---|---|---|
-| `engine/codec/` (CODEORG03A) | codec: `canonical_json`, `digests`, `refs`, `literals`, `producer_codecs`, `json_pointer`, `pinned`, `conformance`; tests `tests/engine/codec/` | unchanged (tests regrouped CODEORG03B) |
+| `engine/codec/` (CODEORG03A) | codec: `canonical_json`, `digests`, `refs`, `literals`, `producer_codecs`, `json_pointer`, `pinned`, `conformance`; tests `tests/engine/codec/`, named by behaviour (CODEORG03B) | unchanged |
 | `engine/foundation/fund01_1/` | J1 base SQL, SQL splitter, catalog inventory, test-only applier | `engine/database/core_contract/`, `engine/database/{sql_script,catalog_inventory}.py`, `tests/support/database/base_fragment.py` (CODEORG04) |
 | `engine/foundation/fund01_2/` | J1 integrated installer | `engine/database/core_contract/` (CODEORG04; shared modules CODEORG05A) |
 | `engine/foundation/fund02_1/` | platform overlay + engine storage installer | `engine/database/storage/` (CODEORG04) |
@@ -226,10 +231,11 @@ after the corrective tickets, without knowing any ticket ID.
 | Where is the Playwright server? | `frontend/tests/shell.spec.ts:50` → `tests/engine/admin/admin01a1/browser_fixture.py` | `tests/support/workbench_server.py`, named by one constant | — |
 | Where is polling / Retry-After? | `frontend/src/client.ts:1152` `poll`, `:66` `RetrySchedule`; tests `client.test.ts:2574,2958-3588` | `frontend/src/polling/{poll,schedule}.ts`; `frontend/tests/unit/polling/` | api ← polling (polling uses the client's read API) |
 
-A change exercise: *add a digest profile*. Today (after CODEORG02 and CODEORG03A): edit
-`engine/codec/digests.py`, then find its tests among four review-round files in
-`tests/engine/codec/` (CODEORG03B regroups them); the codec sole-owner allowlist is the path-keyed
-table in `tests/support/codec_guard.py`. At `df428f29` it was `engine/foundation/fund02/profiles.py`,
+A change exercise: *add a digest profile*. Today (after CODEORG02, CODEORG03A and CODEORG03B):
+edit `engine/codec/digests.py` and add its cases to `tests/engine/codec/test_digests.py`
+(bounds in `test_canonical_json_bounds.py`, hostile inputs in `test_adversarial_inputs.py`); the
+codec sole-owner allowlist is the path-keyed table in `tests/support/codec_guard.py`, tested in
+`tests/engine/codec/test_digest_allowlist.py`. At `df428f29` it was `engine/foundation/fund02/profiles.py`,
 `tests/engine/foundation/fund02/` and an allowlist hidden in `test_ownership.py`. Target: edit `engine/codec/digests.py`, add
 a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 `tests/architecture/test_codec_sole_owner.py` needs no edit unless a new hashing site appears.

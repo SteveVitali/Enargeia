@@ -1,4 +1,4 @@
-"""FUND02 fixtures: the pinned accepted D201/C201/C202 design sources the codec is checked against.
+"""The codec's fixtures: the pinned accepted D201/C201/C202 design sources it is checked against.
 
 Every oracle here is read from the exact accepted source file (SHA-256 pinned), never copied or
 edited in the tests. ``d201_fixtures`` is parsed with engine-cjson/1 itself (exact numbers);

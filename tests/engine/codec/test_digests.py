@@ -1,4 +1,4 @@
-"""AC1: the registered digest subject profiles and their owner-record projections.
+"""The registered digest subject profiles and their owner-record projections (FUND02 AC1).
 
 Owner records come from the same pinned accepted fixture corpus (schema examples, traces and
 registry rows); each projection must reproduce the digest the corpus records for that record.
@@ -346,25 +346,15 @@ def test_logical_artifact_removes_only_its_own_digest(d201_fixtures: Any) -> Non
     assert subject_error(profiles.logical_artifact_subject, ["artifact"]) == "not_an_object"
 
 
+def _good_vector() -> list[dict[str, Any]]:
+    """A fresh valid knowledge vector (no test shares a mutable one)."""
+    return [{"scope_id": "A", "sequence": 2}, {"scope_id": "B", "sequence": 0}]
+
+
 def test_knowledge_vector_is_verified_never_repaired() -> None:
-    good = [{"scope_id": "A", "sequence": 2}, {"scope_id": "B", "sequence": 0}]
+    good = _good_vector()
     assert digest("knowledge-vector/1", profiles.knowledge_vector_subject(good)).hex
     assert owner_digest("knowledge-vector/1", good) == digest("knowledge-vector/1", good)
-    cases = [
-        ([good[1], good[0]], "unsorted_vector"),
-        ([good[0], dict(good[0], sequence=3)], "duplicate_scope"),
-        ([{"scope_id": "A", "sequence": -1}], "invalid_knowledge_cut"),
-        ([{"scope_id": "A", "sequence": True}], "invalid_knowledge_cut"),
-        ([{"scope_id": "A", "sequence": "1"}], "invalid_knowledge_cut"),
-        ([{"scope_id": "A", "sequence": cjson.parse(b"1.5")}], "invalid_knowledge_cut"),
-        ([{"scope_id": "A", "sequence": cjson.parse(b"-1")}], "invalid_knowledge_cut"),
-        ([{"scope_id": "", "sequence": 1}], "invalid_knowledge_cut"),
-        ([{"scope_id": "A" * 513, "sequence": 1}], "invalid_knowledge_cut"),
-        ([{"scope_id": "A", "sequence": 1, "extra": 0}], "invalid_knowledge_cut"),
-        ({"scope_id": "A", "sequence": 1}, "not_an_array"),
-    ]
-    for vector, code in cases:
-        assert subject_error(profiles.knowledge_vector_subject, vector) == code, vector
     assert profiles.knowledge_vector_subject([{"scope_id": "A", "sequence": cjson.parse(b"2.0")}])
     # Lexicographic by Unicode scalar value, not UTF-16 code units.
     fresh = [{"scope_id": "\U0001f600", "sequence": 1}, {"scope_id": "", "sequence": 1}]
@@ -373,6 +363,45 @@ def test_knowledge_vector_is_verified_never_repaired() -> None:
     assert subject_error(profiles.canonical_knowledge_vector, [good[0], good[0]]) == (
         "duplicate_scope"
     )
+
+
+@pytest.mark.parametrize(
+    ("vector", "code"),
+    [
+        pytest.param([_good_vector()[1], _good_vector()[0]], "unsorted_vector", id="unsorted"),
+        pytest.param(
+            [_good_vector()[0], dict(_good_vector()[0], sequence=3)],
+            "duplicate_scope",
+            id="duplicate-scope",
+        ),
+        pytest.param([{"scope_id": "A", "sequence": -1}], "invalid_knowledge_cut", id="negative"),
+        pytest.param([{"scope_id": "A", "sequence": True}], "invalid_knowledge_cut", id="bool"),
+        pytest.param([{"scope_id": "A", "sequence": "1"}], "invalid_knowledge_cut", id="string"),
+        pytest.param(
+            [{"scope_id": "A", "sequence": cjson.parse(b"1.5")}],
+            "invalid_knowledge_cut",
+            id="fraction",
+        ),
+        pytest.param(
+            [{"scope_id": "A", "sequence": cjson.parse(b"-1")}],
+            "invalid_knowledge_cut",
+            id="exact-negative",
+        ),
+        pytest.param([{"scope_id": "", "sequence": 1}], "invalid_knowledge_cut", id="empty-scope"),
+        pytest.param(
+            [{"scope_id": "A" * 513, "sequence": 1}], "invalid_knowledge_cut", id="long-scope"
+        ),
+        pytest.param(
+            [{"scope_id": "A", "sequence": 1, "extra": 0}],
+            "invalid_knowledge_cut",
+            id="extra-member",
+        ),
+        pytest.param({"scope_id": "A", "sequence": 1}, "not_an_array", id="not-an-array"),
+    ],
+)
+def test_an_invalid_knowledge_vector_is_refused_not_repaired(vector: Any, code: str) -> None:
+    """An invalid vector is refused with its code; the subject never repairs it."""
+    assert subject_error(profiles.knowledge_vector_subject, vector) == code, vector
 
 
 def test_query_ast_hashes_the_normalized_ast_as_given(examples: dict[str, Any]) -> None:
