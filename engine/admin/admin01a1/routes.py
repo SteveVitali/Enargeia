@@ -49,6 +49,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
     for path in (
         "/workbench",
         *(f"/workbench/{key}" for key in MODULES),
+        "/workbench/assets/account.js",
         "/workbench/assets/workbench.js",
         "/workbench/assets/workbench.css",
     ):

@@ -1,0 +1,2 @@
+module file:///private/tmp/enargeia-repair01d-ci-recheck-20261119T221643Z/reviewer-worktree/frontend/src/client.ts
+{"mode":"notice","cancelledBodies":1,"old":[401,"Session or realm changed."],"transition":[401,"Session or realm changed."],"replacement":{"stage":"O208","version":"fixture-two","policy_epoch":"second","items":[]},"replacementSignalAborted":false,"observation":200}

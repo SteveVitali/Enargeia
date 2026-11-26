@@ -1,0 +1,32 @@
+v26.13.0
+11.20.0
+
+Running 1 test using 1 worker
+
+(node:14107) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 833 ], [ 285775, 88193 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 f98d3e2022fadda194b9aa102d7d8c01efc9f77bdf5733cc6c57ea99b905ae62
+Held resumed GET: old success banner coexists with old selection
+  ✘  1 ../../../reviewer/mounted/shell.spec.ts:96:3 › same browser account lifecycle (30.6s)
+
+
+  1) ../../../reviewer/mounted/shell.spec.ts:96:3 › same browser account lifecycle ─────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: browserContext.close: Target page, context or browser has been closed
+
+      701 |     } finally {
+      702 |       if (other !== first) await other.close();
+    > 703 |       await first.close();
+          |       ^
+      704 |     }
+      705 |   });
+      706 | }
+        at /private/tmp/enargeia-repair01d-r7-recheck-20261120T040400Z/diagnostics/reviewer/mounted/shell.spec.ts:703:7
+
+    Error Context: ../../../../../../../tmp/enargeia-repair01d-r7-recheck-20261120T040400Z/diagnostics/reviewer/pw-output/shell-same-browser-account-lifecycle/error-context.md
+
+  1 failed
+    ../../../reviewer/mounted/shell.spec.ts:96:3 › same browser account lifecycle ──────────────────

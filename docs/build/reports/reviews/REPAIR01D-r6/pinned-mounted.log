@@ -1,0 +1,12 @@
+
+Running 1 test using 1 worker
+
+(node:51906) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 837 ], [ 285245, 88038 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 829cad8ae738ba4a909e29a82f250b198b6200b74a37172624c8179fecd3251a
+Resumed epoch reached mounted selection invalidation
+Two visible events after settled 503; unchanged terminal DOM and zero registration GETs
+  ✓  1 ../../mounted-check/shell.spec.ts:96:3 › same browser account lifecycle (6.9s)
+
+  1 passed (7.4s)

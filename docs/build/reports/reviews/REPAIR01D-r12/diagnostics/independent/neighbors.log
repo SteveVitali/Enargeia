@@ -1,0 +1,11 @@
+product /private/tmp/enargeia-repair01d-r12-recheck-20261120T081613Z/diagnostics/locked/checkout
+.F.
+=================================== FAILURES ===================================
+E   assert 400 == 503
+     +  where 400 = <HttpResponse status_code=400, "text/html; charset=utf-8">.status_code
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Bad Request: /signup
+/private/tmp/enargeia-repair01d-r12-recheck-20261120T081613Z/diagnostics/independent/test_neighbors.py:27: assert 400 == 503
+=========================== short test summary info ============================
+FAILED test_neighbors.py::test_unedited_signup_form[non-scalar-503] - assert ...
+1 failed, 2 passed in 0.84s

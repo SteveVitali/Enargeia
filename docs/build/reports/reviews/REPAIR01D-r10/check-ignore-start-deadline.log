@@ -1,0 +1,61 @@
+module file:///tmp/enargeia-repair01d-r10-recheck-20261120T055747Z/diagnostics/premature-join/client.ts
+✖ a direct GET that finishes early can renew the wait without delivering its page to a poll: matching (77.240708ms)
+✖ a direct GET that finishes early can renew the wait without delivering its page to a poll: reordered (9.242666ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 234.386125
+
+✖ failing tests:
+
+test at ../../independent.test.mjs:35:64
+✖ a direct GET that finishes early can renew the wait without delivering its page to a poll: matching (77.240708ms)
+  AssertionError [ERR_ASSERTION]: an early direct body crossed the poll's original deadline
+  + actual - expected
+  
+  + [
+  +   [
+  +     '2',
+  +     101000
+  +   ]
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r10-recheck-20261120T055747Z/independent.test.mjs:55:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ [ '2', 101000 ] ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../../independent.test.mjs:35:64
+✖ a direct GET that finishes early can renew the wait without delivering its page to a poll: reordered (9.242666ms)
+  AssertionError [ERR_ASSERTION]: an early direct body crossed the poll's original deadline
+  + actual - expected
+  
+  + [
+  +   [
+  +     '2',
+  +     101000
+  +   ]
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r10-recheck-20261120T055747Z/independent.test.mjs:55:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ [ '2', 101000 ] ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

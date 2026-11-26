@@ -1,0 +1,12 @@
+node v26.13.0 npm 11.20.0 python Python 3.13.18
+/private/tmp/enargeia-repair01d-r16-recheck-20261120T133701Z/diagnostics/affected/wt/engine/__init__.py
+TAB {"insert":{"exact":true,"valid":true,"custom":false},"clipboardExact":true,"paste":{"exact":true,"valid":true,"custom":false},"assignment":{"exact":true,"valid":true,"custom":false}}
+NUL {"insert":{"exact":true,"valid":true,"custom":false},"clipboardExact":true,"paste":{"exact":true,"valid":true,"custom":false},"assignment":{"exact":true,"valid":true,"custom":false}}
+VT {"insert":{"exact":true,"valid":true,"custom":false},"clipboardExact":true,"paste":{"exact":true,"valid":true,"custom":false},"assignment":{"exact":true,"valid":true,"custom":false}}
+NEL {"insert":{"exact":true,"valid":true,"custom":false},"clipboardExact":true,"paste":{"exact":true,"valid":true,"custom":false},"assignment":{"exact":true,"valid":true,"custom":false}}
+LS {"insert":{"exact":true,"valid":true,"custom":false},"clipboardExact":true,"paste":{"exact":true,"valid":true,"custom":false},"assignment":{"exact":true,"valid":true,"custom":false}}
+PS {"insert":{"exact":true,"valid":true,"custom":false},"clipboardExact":true,"paste":{"exact":true,"valid":true,"custom":false},"assignment":{"exact":true,"valid":true,"custom":false}}
+CR {"insert":{"exact":false,"valid":false,"custom":true},"clipboardExact":true,"paste":{"exact":false,"valid":false,"custom":true},"assignment":{"exact":false,"valid":true,"custom":false}}
+LF {"insert":{"exact":false,"valid":false,"custom":true},"clipboardExact":true,"paste":{"exact":false,"valid":false,"custom":true},"assignment":{"exact":false,"valid":true,"custom":false}}
+CRLF {"insert":{"exact":false,"valid":false,"custom":true},"clipboardExact":true,"paste":{"exact":false,"valid":false,"custom":true},"assignment":{"exact":false,"valid":true,"custom":false}}
+astral {"insert":{"exact":true,"valid":true,"custom":false},"clipboardExact":true,"paste":{"exact":true,"valid":true,"custom":false},"assignment":{"exact":true,"valid":true,"custom":false}}

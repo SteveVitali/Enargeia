@@ -1,0 +1,3 @@
+valid synthetic holder: direct reset 200; intended 90 scalar values (170 UTF-16 units); mounted input retained 64; sign-in using that input 401; direct fixed form POST using complete chosen value 200
+after legitimate holder reset in another browser context: /workbench/knowledge banner: Session ended. Sign in again. links to sign-in: 0
+fresh protected navigation 302 /signin?next=/workbench/knowledge

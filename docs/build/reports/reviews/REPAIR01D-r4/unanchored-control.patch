@@ -1,0 +1,23 @@
+--- a/frontend/tests/shell.spec.ts
++++ b/frontend/tests/shell.spec.ts
+@@ -557,6 +557,11 @@
+         };
+         holder.on("request", countRegistration);
+         await search.fill(visible.operation_id);
++        // Count an ordinary completed permitted refresh in the same observation window.
++        const firstOK = holder.waitForResponse(r => r.url() === registrationURL && r.status() === 200);
++        await holder.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
++        await (await firstOK).finished();
++        console.info("Independent control observed an earlier successful registration GET");
+         const refused = holder.waitForResponse(
+           (response) =>
+             response.url() === registrationURL && response.status() === 503,
+@@ -592,7 +597,7 @@
+         );
+         const firstRefusal = registrations.indexOf((await refused).request());
+         expect(firstRefusal).toBeGreaterThanOrEqual(0);
+-        const refusalRequests = registrations.length - firstRefusal;
++        const refusalRequests = registrations.length;
+         expect(refusalRequests).toBe(1);
+         expect(refusalMessage).toBe("Current control unavailable · OPS01");
+         expect((await fixture.command("peer_closed")).closed).toBe(false);

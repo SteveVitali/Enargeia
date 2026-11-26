@@ -1,0 +1,110 @@
+{
+  "utc": "2026-11-20T12:19:05Z",
+  "role": "blind whole ADMIN01A1 auditor",
+  "base": "97cb4401fb99e134b210343126d8c14946e0d92b",
+  "head": "52d1128498cb6748feb27ace747888e1ca0704fd",
+  "tree": "5a0c022bf5677d350c1b86fd17712356cc526a3f",
+  "verdict": "changes required",
+  "independent_findings": [
+    "Major: password fields truncate a valid supplementary-character credential",
+    "Moderate: missing supported-browser instruction on protected fetch refusal",
+    "Moderate: lost session in open workbench has no sign-in action"
+  ],
+  "late_findings": [
+    "Minor: retained large generation cannot be rendered",
+    "Minor: CR/NUL request ID changes in parsed status attribute"
+  ],
+  "observation": "Combined 320 CSS pixels and doubled text overflows; two individually contracted configurations fit.",
+  "findings_sha256": "1e524932fb3e3c06b17311f67f5e00fe7588af4b442a5d2fdd36f3eadb7dca75",
+  "coverage_sha256": "b3c31f8101a8eaacbd0a785217ba6ccf13b447b0927df2a3bdb6bcf68fd13b9f",
+  "freeze_sha256": "add630c045ef9c16eec1e938c5c72e54bab3fdf5020649b7bced083dc72b020a",
+  "reconciliation_sha256": "0d92a9ea91e6635cde9c31d4873a23512e4795114fba22609775854722bb3422",
+  "late_evidence_sha256": {
+    "diagnostics/locked/late-comparisons-identified.log": "0bdd6bd978cc701a329da4ae73378325835ce20fa0cf1f081316a9cd191847f1",
+    "diagnostics/locked/late-comparisons-identified.py": "210d00ac331aa39c6b86561464f035736ae2a30d6031e4029bafec5eaa8068b0",
+    "diagnostics/locked/late-inventory.log": "eb9faf50e0b780d1008f63e93f570c0bfdcecced88b8e73d0f4ee0026b9d30ce",
+    "diagnostics/locked/late-inventory.py": "7b34f192b8ba9f5cf9b08625b7af9752c4c6c6ce7926760dc2f8088841ca0e7f",
+    "diagnostics/locked/late-toolchain.log": "efbdc02a5f83a936d749d3a9c120808e86b5dfb7d26116cdee1375f724484a16",
+    "diagnostics/locked/late-representation.log": "2a17626dbb05df2814764249734946b8e8292065935d33085f5d46256490c3cc",
+    "diagnostics/locked/late-layout.log": "61f4128594db392e98f0aa8a06603d13fa28309c40c5580fccc7aa1ae19a99bb",
+    "diagnostics/locked/late-layout.mjs": "52c502feb1bb3e6a4eacdb97f54fa0c87fc87c814a2ffeee18e9e1ab93c4c3f0",
+    "diagnostics/locked/late-child-witness.log": "cdb76149f653af60e91f8fafdbb8b93148b74099cca26768d988b6c72400c4ec",
+    "diagnostics/locked/replacement-join.log": "85a7532b40196fb821e4b3dfb1231181e8e280a2da477abec65674576186c6c1",
+    "diagnostics/locked/test_replacement_join.py": "e4bfa00eba6fd631fa519eae25ec2e45cbded13151d13d7d0f451941a0052fec",
+    "diagnostics/locked/assertion-continuity.log": "4e68f388fdaabe945dfe0cd6b07a9ef2d60e6e3d9edcf119dc98faf6d308068e",
+    "diagnostics/locked/ci-live.json": "dad71b08bbf5303ac3b133265044c010f70d6c64dd10354ebb9835ccfff78017",
+    "diagnostics/locked/late-custody.json": "669550c5e3278e086f740455e375c49ba9f0480fdce7bf3ef037bc388c2aeec1",
+    "diagnostics/locked/cleanup.json": "830d7dbde7b7c65187c4ad75115187ea554391166c1f901397f9c4bf51e343eb",
+    "diagnostics/locked/historical-intact.log": "ae8006a7882a04bac2d72250e383391cda4fefa362c459d0a98ea0c42e5c90de",
+    "diagnostics/locked/pg-collection.log": "beb968e4fc0414b283ba9b602a68657b74c98cb28adb1fdd4dd349de7f203e40",
+    "diagnostics/locked/pre-close-041.log": "81da9d23ac6e2674104ee8a77e60253b1e3bbb26320fd92cda35964ce456dfb4",
+    "diagnostics/locked/pre-close-057.log": "faaf8f2ab881faa32a8801fe8da0fded9fc09261608c9cc2aa629bb4727e24ca",
+    "diagnostics/locked/copy-close-041.log": "3ff0cb41214c1b9f0e7c45bec4de759027b2402390beafcbab5c76a7e356db82",
+    "diagnostics/locked/copy-close-057.log": "58fb6610ec6d1951aae77b0a462636afa2d830e67f1152bc98dc1cff1b389824",
+    "diagnostics/locked/intact-close-041.log": "bfa62cb88091411b3a7c97b8001cf3254fa4da7c7683f6e8a40df35d8fc2658a",
+    "diagnostics/locked/intact-close-057.log": "00979967df3fc3639d2d2ad96a6f11055faedaf8ec1b6014e1f4d158fcb3c793"
+  },
+  "verification": {
+    "lint": "passed twice",
+    "python": 2412,
+    "pg": 334,
+    "node": 101,
+    "chromium": 4,
+    "skips": 0,
+    "full_runs": 2,
+    "default_teardown": true,
+    "documentary_substitutions": [
+      21,
+      23
+    ],
+    "historical_product_substitutions": 44,
+    "independent_product_substitutions": 25,
+    "source_inventory": 1355,
+    "historical_inventory": 842
+  },
+  "ci": {
+    "utc": "2026-11-20T12:09:07Z",
+    "pr": 37,
+    "draft": true,
+    "head": "52d1128498cb6748feb27ace747888e1ca0704fd",
+    "branch": "stevenvitali/enargeia-v09-repair01d",
+    "base": "main",
+    "run": 44727186824,
+    "event": "pull_request",
+    "job": 136257462978,
+    "url": "https://github.com/SteveVitali/Enargeia/actions/runs/44727186824/job/136257462978",
+    "conclusion": "success"
+  },
+  "cleanup": {
+    "utc": "2026-11-20T12:17:02Z",
+    "removed": "/private/tmp/enargeia-admin01a1-blind-audit-20261120T091208Z/diagnostics/locked/tree",
+    "removed_auditor_copies": [
+      "capture-control",
+      "teardown-control",
+      "catalog-oracle-copy",
+      "historical-intact",
+      "ordinary-close-pre",
+      "ordinary-close-copy",
+      "ordinary-close-intact"
+    ],
+    "source_hashes_verified_before_removal": 53,
+    "original_engine": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "original_uv_project_environment": "unset",
+    "owned_containers_and_volume_absent": true,
+    "resource_guard_final_scratch_bytes": 8082001,
+    "free_bytes": 18673569792
+  },
+  "model": "gpt-6.2-astra",
+  "reasoning_effort": "high",
+  "effective_window": 828400,
+  "observed_peak_at_handback": 576175,
+  "ceiling": 700000,
+  "compaction_observed": false,
+  "server_identity_independently_verified": false,
+  "remaining": [
+    "Five protected AC1\u20135 proof pairs UNVERIFIED under B51/F037",
+    "AC6 individually decisive coverage partial",
+    "F036 and final integration assigned to root",
+    "Durable identity, composed operations, human/source/runtime gates remain"
+  ]
+}

@@ -1,0 +1,18 @@
+F..F.F                                                                   [100%]
+=================================== FAILURES ===================================
+E   AssertionError: returned key outside G3 AccountAction length
+    assert 1 <= 0
+     +  where 0 = len('')
+/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/test_record_domain.py:22: AssertionError: returned key outside G3 AccountAction length
+E   AssertionError: returned key outside G3 AccountAction length
+    assert 257 <= 256
+     +  where 257 = len('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')
+/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/test_record_domain.py:22: AssertionError: returned key outside G3 AccountAction length
+E   AssertionError: returned action outside G3 AccountAction enum
+    assert 'grant_admin' in ['issue_key', 'revoke_key', 'change_password', 'change_email', 'change_mfa', 'change_membership', ...]
+/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/test_record_domain.py:23: AssertionError: returned action outside G3 AccountAction enum
+=========================== short test summary info ============================
+FAILED ::test_stale_no_effect_result_domain[change_password-0] - AssertionErr...
+FAILED ::test_stale_no_effect_result_domain[change_password-257] - AssertionE...
+FAILED ::test_stale_no_effect_result_domain[grant_admin-1] - AssertionError: ...
+3 failed, 3 passed in 0.34s

@@ -1,0 +1,16 @@
+--- a/frontend/tests/shell.spec.ts
++++ b/frontend/tests/shell.spec.ts
+@@ -576,6 +576,13 @@
+         await expect(
+           holder.getByText(visible.operation_id, { exact: false }),
+         ).toHaveCount(0);
++        // Independent synchronization control: exercise the original second refresh only
++        // after normal body settlement and the resulting terminal banner are observable.
++        console.info("Independent control: empty display observed before holding visibility");
++        await expect(holder.getByRole("status")).toHaveText(
++          "Current control unavailable · OPS01", {timeout: 15000}
++        );
++        console.info("Independent control: terminal error delivery preceded second visibility");
+         await refresh();
+         await expect(holder.getByRole("status")).not.toHaveText(
+           "Checking current access…",

@@ -1,0 +1,46 @@
+--- frontend/tests/shell.spec.ts
++++ independent/shell.spec.ts
+@@ -396,6 +396,8 @@
+           }
+         });
+         try {
++          // A cleared search witnesses the resumed epoch actually reaching the mounted client.
++          await search.fill("independent pending selection");
+           await pollNow();
+           await firstStarted;
+           await pollNow();
+@@ -403,6 +405,8 @@
+           await expect(holder.getByRole("status")).toHaveText(
+             "Current registration checked.",
+           );
++          await expect(search).toHaveValue("");
++          console.info("Resumed epoch reached mounted selection invalidation");
+         } finally {
+           release();
+           await holder.unroute(route);
+@@ -617,6 +621,25 @@
+         expect(refusalRequests).toBe(1);
+         expect(refusalMessage).toBe("Current control unavailable · OPS01");
+         expect((await fixture.command("peer_closed")).closed).toBe(false);
++        const settledRequests: Request[] = [];
++        const trackSettled = (req: Request) => {
++          if (req.url() === registrationURL) settledRequests.push(req);
++        };
++        holder.on("request", trackSettled);
++        try {
++          await refresh();
++          await refresh();
++          // Complete a real, unrelated same-origin fetch after the two dispatches.
++          const css = await holder.evaluate(async () =>
++            (await (await fetch("/workbench/assets/workbench.css", {cache:"no-store"})).text()).length
++          );
++          expect(css).toBeGreaterThan(0);
++          await expect(holder.getByRole("status")).toHaveText("Current control unavailable · OPS01");
++          expect(settledRequests).toHaveLength(0);
++          console.info("Two visible events after settled 503; unchanged terminal DOM and zero registration GETs");
++        } finally {
++          holder.off("request", trackSettled);
++        }
+         await fixture.command("enable", { mailbox, password: chosen });
+         await holder.reload();
+         await expect(holder.getByRole("status")).toHaveText(

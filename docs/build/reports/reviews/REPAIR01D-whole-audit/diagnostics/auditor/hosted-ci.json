@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-20T10:47:15Z",
+  "pr": {
+    "baseRefName": "main",
+    "headRefOid": "26bddcbc9f731087457c54de1e1451f6e0a708dc",
+    "isDraft": true,
+    "state": "OPEN",
+    "url": "https://github.com/SteveVitali/Enargeia/pull/37"
+  },
+  "run": {
+    "conclusion": "success",
+    "headSha": "26bddcbc9f731087457c54de1e1451f6e0a708dc",
+    "status": "completed",
+    "url": "https://github.com/SteveVitali/Enargeia/actions/runs/44712775724"
+  }
+}

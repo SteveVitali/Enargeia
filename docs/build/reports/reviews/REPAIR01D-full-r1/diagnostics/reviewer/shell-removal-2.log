@@ -1,0 +1,33 @@
+
+Running 1 test using 1 worker
+
+(node:46816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 831 ], [ 288017, 88924 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 3607aca2325b84edc40dab37163c9878757387f59b37e70bb1e1c5399c2a5a15
+  ✘  1 tests/shell.spec.ts:96:3 › same browser account lifecycle (9.7s)
+
+
+  1) tests/shell.spec.ts:96:3 › same browser account lifecycle ─────────────────────────────────────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      663 |         await expect
+      664 |           .poll(async () => (await fixture.command("peer_closed")).closed)
+    > 665 |           .toBe(true);
+          |            ^
+      666 |         await fixture.command("enable", { mailbox, password: chosen });
+      667 |         await holder.reload();
+      668 |         await expect(holder.getByRole("status")).toHaveText(
+        at /private/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/frontend/tests/shell.spec.ts:665:12
+
+    Error Context: test-results/shell-same-browser-account-lifecycle/error-context.md
+
+  1 failed
+    tests/shell.spec.ts:96:3 › same browser account lifecycle ──────────────────────────────────────

@@ -1,0 +1,13 @@
+{
+  "utc": "2026-11-20T19:56:59Z",
+  "worktree": "/private/tmp/enargeia-admin01a1-final-integration-20261120T112408Z/diagnostics/integration/worktree",
+  "worktree_removed": true,
+  "pre_cleanup_bytes": 371821687,
+  "retained_diagnostic_bytes_at_cleanup": 1812744,
+  "free_bytes": 12339425280,
+  "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+  "original_uv_project_environment": "unset",
+  "this_role_pg_containers": 0,
+  "this_role_volumes": 0,
+  "tracked_clean_at_cleanup": true
+}

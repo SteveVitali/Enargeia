@@ -1,0 +1,43 @@
+{
+  "at": "2026-11-19T07:26:45Z",
+  "harness": "codex-desktop/model-not-exposed/coordinator",
+  "source_control": "/tmp/enargeia-admin01a1-repair-split-phase4-resume-20261119T065601Z",
+  "artifacts": [
+    {
+      "path": "original-findings.md",
+      "bytes": 10294,
+      "sha256": "3773608c40f3c2de0f168698a2650440b6c04ea461152ebca1f511a84410976d"
+    },
+    {
+      "path": "coverage.md",
+      "bytes": 15903,
+      "sha256": "725ede8baae20fdae338d8eed03f307e1da980a53703cfd74032a7545ca5698d"
+    },
+    {
+      "path": "review.md",
+      "bytes": 8602,
+      "sha256": "c263d1d023e503657a62dd92d41e8ed74507484f68538023e9cf58f8a61e0b13"
+    },
+    {
+      "path": "one-ticket-prices.json",
+      "bytes": 617,
+      "sha256": "eee2476b24e78be8ac440f34abc6eeda0e99d0c66de745b69574513068980b3e"
+    },
+    {
+      "path": "closure-check.json",
+      "bytes": 1529,
+      "sha256": "89231201a224cf2548bda8367bc0757f778c1e6bbfc535fb1f125119bff74183"
+    },
+    {
+      "path": "ledger-capture-boundary.json",
+      "bytes": 422,
+      "sha256": "4891ad56dc4ec6dd85b830ca307467733460fc451d677e49a431863550c6ec98"
+    },
+    {
+      "path": "reconciled-receipts.json",
+      "bytes": 764,
+      "sha256": "9d0d9b8a1147bdb23fd688fea02273d75a968d36d10e0a6311d05ff452b985d5"
+    }
+  ],
+  "note": "Compact review custody only. Original detailed static calculations remain in the named control; fresh corrected executable measurements supersede these provisional estimates. No product test performed."
+}

@@ -1,0 +1,3 @@
+check-history: range 97cb4401fb99e134b210343126d8c14946e0d92b..52d1128498cb6748feb27ace747888e1ca0704fd (97cb4401fb99..52d1128498cb) in /private/tmp/enargeia-admin01a1-blind-audit-20261120T091208Z/diagnostics/locked/tree
+  ✓ no violations (0 warning(s); 198 record date(s), 121702 changed protected line(s) judged)
+  JSON: /private/tmp/enargeia-admin01a1-blind-audit-20261120T091208Z/diagnostics/locked/tmp/build-memory-history.DETtmZkY

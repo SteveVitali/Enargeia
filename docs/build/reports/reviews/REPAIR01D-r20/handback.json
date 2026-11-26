@@ -1,0 +1,227 @@
+{
+  "date": "2026-11-20T22:41:51Z",
+  "ticket": "REPAIR01D",
+  "pr": 37,
+  "status": "affected review completed, corrections required",
+  "scope": "independent review of four changed test files, seven mounted observer adaptations and original AC6 decision-level proof. Root owns acceptance.",
+  "head": "7f3251b325b9a0e4fcf21c1914a9bb2bc5a3bb76",
+  "tree": "dd2f8100422412e5e43fd5028d66c5ad8553a4b0",
+  "base": "f18938066e1f8ce4dcc818c28d2f53fc98c07157",
+  "original": "aaeb149160661e0e815d1eaff1ccaa9a53fd5e8e",
+  "major_findings": 1,
+  "findings": [
+    {
+      "severity": "major",
+      "component": "frontend/tests/response-body.ts:88",
+      "result": "A browser-failed transfer can return an apparently complete body. Exact 403 JSON three times and 401 form label demonstrated; independent original Playwright body reader rejected the incomplete GET.",
+      "required": "Observe successful terminal lifecycle of the same matched request; retain failed-response JSON and form controls."
+    }
+  ],
+  "checks": {
+    "clean_make_lint": 0,
+    "node": {
+      "pass_count": 104,
+      "failed": 0,
+      "skipped": 0
+    },
+    "chromium": {
+      "version": "156.0.8078.4",
+      "revision": 1248,
+      "passed": 15,
+      "failed": 0,
+      "repeats_passed": 4
+    },
+    "positive_binary_observer": 5,
+    "peer_pagehide": "stock + same-build intact peer closed; predecessor and single decision copy still pending before cleanup",
+    "peer_unmount": "instrumented actual root unmount closed; before/copy open",
+    "ci": {
+      "conclusion": "success",
+      "headSha": "7f3251b325b9a0e4fcf21c1914a9bb2bc5a3bb76",
+      "status": "completed"
+    },
+    "hosted_run": 44827806574,
+    "mutable_repo_actions": []
+  },
+  "failures": [
+    "Offline npm ci failed ENOTCACHED, first with a fallback Node/npm and again with explicitly pinned 26.13.0/11.20.0. Used only verified private installed copy; no fresh tarball proof.",
+    "Wrong supplemental projector selector ADMIN01A1 caused provenance-v1 assertion; source selector A1 passed in v2.",
+    "The original and copied peer/pagehide and real-unmount negatives failed the physical closure comparison, as intended. Client before/copy failures and passing predecessor neighbors are itemized in the frozen matrix, reentry, visibility and poll receipts.",
+    "truncated-observer failed its required complete-transfer oracle. Three subsequent 403 reproductions and the 401 POST confirmed the false positive. Truncated GET navigation timed out at its action; excluded from affirmative proof.",
+    "Reviewer reconciliation script v1 assumed older handback had receipt_root; corrected against the actual historical format, v2 verified. First row-disposition verification searched for a literal full in the prior holder log; v2 verified its actual text. A preliminary JSON shape inspection also encountered a list rather than an object. A nonessential package-source path lookup and optional release-file checks missed nonexistent paths. None is product evidence.",
+    "Earlier author and historical failures are retained separately, including three timeouts, eleven surviving removals, three invalid setups, initial lint/type errors, offline npm cache miss, guard preflight refusal, earlier hosted failure and cancelled retry."
+  ],
+  "proof_input_equality": {
+    "head": "7f3251b325b9a0e4fcf21c1914a9bb2bc5a3bb76",
+    "late_verified": 418,
+    "author_receipts": 548,
+    "prior_receipts": 331,
+    "selected_original_receipts": 9,
+    "older_proofs": [
+      [
+        "44 catalog substitutions/46 intact",
+        4
+      ],
+      [
+        "F032 and B35 copy controls only",
+        10
+      ]
+    ],
+    "tree_input_equality": [
+      {
+        "refs": [
+          "af78d65f5fa86cc71c6ec0061b776104a539d58f",
+          "f18938066e1f8ce4dcc818c28d2f53fc98c07157",
+          "7f3251b325b9a0e4fcf21c1914a9bb2bc5a3bb76"
+        ],
+        "entries": 1912,
+        "complete_paths": [
+          "engine",
+          "tests",
+          "tools",
+          "uv.lock",
+          "pyproject.toml",
+          ".python-version",
+          ".node-version",
+          "Makefile",
+          ".github/workflows",
+          "AGENTS.md",
+          "frontend/package.json",
+          "frontend/package-lock.json",
+          "frontend/src",
+          "frontend/playwright.config.ts",
+          "frontend/tsconfig.json",
+          "frontend/eslint.config.js",
+          "docs/build/planning/v09",
+          "docs/design",
+          "docs/2_canonical_design_spec_v0.9.1.md",
+          "docs/build/reports/reviews/ADMIN01A1-r6",
+          "docs/build/reports/reviews/ADMIN01A1-blind-audit"
+        ],
+        "identical_mode_path_object": true,
+        "raw_git_sha256": "dc5ec8dd72b9ce7999fe27165e0c1861455277143b128ef2ec5fbd5274751eef"
+      },
+      {
+        "refs": [
+          "118a235a97e4b320cc9c3dcf2da4c480096f82df",
+          "af78d65f5fa86cc71c6ec0061b776104a539d58f",
+          "f18938066e1f8ce4dcc818c28d2f53fc98c07157",
+          "7f3251b325b9a0e4fcf21c1914a9bb2bc5a3bb76"
+        ],
+        "entries": 1753,
+        "complete_paths": [
+          ".python-version",
+          "Makefile",
+          ".github/workflows",
+          "pyproject.toml",
+          "uv.lock",
+          "engine/__init__.py",
+          "engine/admin/__init__.py",
+          "engine/admin/admin01a1/__init__.py",
+          "engine/admin/admin01a1/catalog.py",
+          "engine/foundation",
+          "docs/build/planning/v09",
+          "docs/design",
+          "docs/build/reports/reviews/ADMIN01A1-r6",
+          "docs/build/reports/reviews/ADMIN01A1-blind-audit"
+        ],
+        "identical_mode_path_object": true,
+        "raw_git_sha256": "5a03e2b8ad66bf703fc03ca89e630ff54634d64251668930eb678c84449c2c93"
+      },
+      {
+        "refs": [
+          "dff2834babdbc780af9e569fab266715c6c283f8",
+          "af78d65f5fa86cc71c6ec0061b776104a539d58f",
+          "f18938066e1f8ce4dcc818c28d2f53fc98c07157",
+          "7f3251b325b9a0e4fcf21c1914a9bb2bc5a3bb76"
+        ],
+        "entries": 1462,
+        "complete_paths": [
+          ".python-version",
+          "pyproject.toml",
+          "uv.lock",
+          "Makefile",
+          ".github/workflows",
+          "engine/__init__.py",
+          "engine/data",
+          "engine/foundation",
+          "engine/semantics",
+          "tests/__init__.py",
+          "tests/conftest.py",
+          "tests/engine/__init__.py",
+          "tests/engine/data",
+          "tests/harness",
+          "tests/test_pg_teardown.py",
+          "tests/test_harness_config.py",
+          "docs/design",
+          "docs/research",
+          "docs/build/planning/v09/packets",
+          "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-retained-child-proof.py.txt"
+        ],
+        "identical_mode_path_object": true,
+        "raw_git_sha256": "b04a620a898fd19088a639a3affe0ef86038e3bb6332826e0353fbacb32f7064"
+      }
+    ],
+    "comparison_attempts": 305,
+    "author_dispositions": {
+      "intact pass": 102,
+      "observed assertion failure; only the exact decision/receipt adjudicated in evidence-matrix is credited": 177,
+      "timeout; incomplete, excluded": 3,
+      "survived omission; excludes this attempt as negative proof": 11,
+      "passing predecessor neighbor": 9,
+      "invalid setup/interface or recursive diagnostic; excluded": 3
+    },
+    "individual_rows": 87,
+    "ui_cases": 14
+  },
+  "individual_ac6": "See coverage.md for independent controls, decision-review.md and diagnostics/late-decisions.json for each published before/copy/intact result. 230 distinct source variant identities reproduced; source-comparisons.json covers 18 source snapshots and 14 display substitutions. Two limits below.",
+  "assertion_conservation": "Seven action/actor/status/expected contents and intact semantics retained. Complete-transfer equivalence FAILS: originally the body read can reject even after headers and visible label. Stalled lifecycle and first-mounted direct equality regions unchanged.",
+  "prior_checks": "Attributed only through original receipts and complete relevant equality: Python 2461 including 334 PG, separate default teardown, F032, standalone depth, source comparisons and authorized R19 holder/restricted rotation paths. No new local broad execution.",
+  "cleanup": {
+    "date": "2026-11-20T22:33:23Z",
+    "head": "7f3251b325b9a0e4fcf21c1914a9bb2bc5a3bb76",
+    "clean_tracked_before": true,
+    "all_changed_file_hashes_verified": true,
+    "all_frozen_evidence_hashes_verified": true,
+    "worktree_removed": "/private/tmp/enargeia-repair01d-client-recheck-20261120T213827Z/diagnostics/reviewer-wt",
+    "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "reviewer_process": "all awaited commands or closed child fixtures; owned guard terminated each child group at exit",
+    "diagnostic_bytes_before": 392197272,
+    "diagnostic_bytes_after": 116569,
+    "available_bytes": 7525924864
+  },
+  "runtime": {
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "thread": "01a1fb0a-e53d-7aa0-8170-8ad173a28af3",
+    "harness": "codex-cli/headless",
+    "server_independently_verified": false,
+    "effective_window": 828400,
+    "hard_ceiling": 700000,
+    "peak_last_total_tokens_as_of": 375067,
+    "peak_measured_at": "2026-11-20T22:40:51Z",
+    "compaction_observed": false,
+    "late_reprice": 628395
+  },
+  "remaining": [
+    "Correct the body observer under coordinator control and recheck the failed-transfer controls.",
+    "UI authority row proves literal copy; it does not isolate the current_authority_unknown selector. Closed JSON 403 non-object fallback lacks a named single object-guard removal receipt. No new runtime defect shown by either evidence qualification.",
+    "B51/F037 AC1\u20135 protected demonstrations, universal readiness and D-REPAIR01D-1 remain open. Actual human/runtime/composed/source gates retain their owners."
+  ],
+  "independence": "No late author evidence or earlier findings/probes read before freeze. Governing inputs include historical context; coordinator scripts and path labels were visible. Full evidence-bearing DEFERRALS and named receipts reconciled only after release-late.",
+  "evidence_sha256": {
+    "findings.md": "c256945c036a2ef24e4917a08fd9744ec7e470da1e3c52142385287198a364db",
+    "coverage.md": "295d49932b6a9421d461704387eb35886ee0bc4cfd592804cf712fd6f21dfd93",
+    "freeze.json": "a80547b5fc1cc6ef903daca81d60c85798fa362a398b67dc593da7d0dd30e09a",
+    "decision-review.md": "53af1e58e2db87b360d258a9e83ec5b5b41becf2dabed4304f4ea928ec243911",
+    "reconciliation.md": "3ed98dbc2c44da3eff79cc84ff9583448809571313d5bd5836df6c0ab1634a27",
+    "cleanup.json": "65a03d2f1ccfbc6a2ed6aede9bf648b9694cef43f3eef824193ed2cd5adb0f5c",
+    "late-admission.json": "1c4d311687aab27f210aa0a70df578798ed7901b1794c008522db737ad23bb95",
+    "phase-release.json": "5f3aae0a9f9732769b33f844fe0dfd8c398c5754543ac4ae2591d0be21f49a03",
+    "diagnostics/late-custody.json": "d9ca34497fb50162e8e4f7c72051795bbddf08264fdc4fb8c2990fa4d5831326",
+    "diagnostics/source-comparisons.json": "df62bbca4a68a3b0c2a20c711e2119e44b6657b0a3f259e0098992538e74ad7a",
+    "diagnostics/copy-bindings-v1.log": "4c1efd8d2a6f8048faf2082d58aa43924b4163a083fd05b73d908c7a235d43c2",
+    "diagnostics/late-decisions.json": "d1dd83392d25fcbb0177e9f86e8b2dce6c1858d3c8f4262efa019b4da1c19d9b"
+  },
+  "final_diagnostics_bytes_as_of_handback": 343487,
+  "resource_free_bytes": 8295624704
+}

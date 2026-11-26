@@ -1,0 +1,9 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /private/tmp/enargeia-repair01d-whole-audit-20261120T064347Z/diagnostics/auditor/tree
+configfile: pyproject.toml
+collected 2 items
+
+tests/engine/data/data00f0/test_repair01c_second_audit.py ..             [100%]
+
+============================== 2 passed in 3.29s ===============================

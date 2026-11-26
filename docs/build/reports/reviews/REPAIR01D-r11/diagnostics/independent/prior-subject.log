@@ -1,0 +1,37 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_dependency_failure_uses_the_unavailable_problem[TimeoutError-subject] __
+../../locked/worktree/tests/engine/admin/admin01a1/test_reader.py:956: in test_dependency_failure_uses_the_unavailable_problem
+    assert response.status_code == 503
+E   assert 500 == 503
+E    +  where 500 = <HttpResponseServerError status_code=500, "text/html; charset=utf-8">.status_code
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Service Unavailable: /workbench/registration
+ERROR    django.request:log.py:293 Internal Server Error: /workbench/registration
+Traceback (most recent call last):
+  File "/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/locked/worktree/.venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+  File "/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/locked/worktree/.venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/error-only-base/engine/admin/admin01a1/urls.py", line 175, in bound
+    return read_registration(
+           ~~~~~~~~~~~~~~~~~^
+        rt.identity,
+        ^^^^^^^^^^^^
+    ...<4 lines>...
+        lambda: (rt.identity, rt.realm, rt.provider),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ).response()
+    ^
+  File "/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/error-only-base/engine/admin/admin01a1/reader.py", line 255, in read_registration
+    require_operation(scope, op, partial(provider.subject, scope, key))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/error-only-base/engine/admin/admin01a1/reader.py", line 90, in require_operation
+    subject = stored() if callable(stored) else stored
+              ~~~~~~^^
+  File "/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/locked/worktree/tests/engine/admin/admin01a1/test_reader.py", line 950, in offline
+    raise error("fixture dependency unavailable")
+TimeoutError: fixture dependency unavailable
+=========================== short test summary info ============================
+FAILED ../../locked/worktree/tests/engine/admin/admin01a1/test_reader.py::test_dependency_failure_uses_the_unavailable_problem[TimeoutError-subject]
+1 failed in 2.54s

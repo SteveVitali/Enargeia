@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-20T05:07:46Z",
+  "head": "be1034e3d4b8abfd248e106b39a8ada2aa72c423",
+  "base": "c66b90dec9e6d9f553bc34ca52e178f32c2f0ae8",
+  "status": "INCOMPLETE \u2014 cumulative token limit",
+  "cumulative_total_observed": 783431,
+  "cumulative_cached_input_observed": 722816,
+  "limit": 700000,
+  "explanation": "Local launcher checks peak active context. The separately exposed total_token_usage counts repeated inputs. On observing the cumulative total above the dispatch limit, stopped substantive review.",
+  "local_runtime": {
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "effective_window": 828400,
+    "server_identity_independently_verified": false
+  },
+  "results": {
+    "lint": 0,
+    "node": 0,
+    "chromium": 0
+  },
+  "node_passed": 84,
+  "chromium_passed": 4,
+  "independent_freeze": false,
+  "late_evidence_read": false,
+  "remaining": "Complete ordered early reads, independent technical analysis, interleaving and removal controls, coverage, freeze, reconciliation. B51 refused proofs remain unverified. F037, full review, both audits and integration remain.",
+  "cleanup": {
+    "owned_worktree_removed": true,
+    "worktree_pre_cleanup_bytes": 389544362,
+    "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "disk_available_bytes": 34079432704
+  },
+  "logs": {
+    "setup.log": "04f537ec17b1c616bbcf34342b141b16804c2368c8fe65295d271c223cb27435",
+    "lint.log": "914d8cbefb3867b36b9fa6d41c69332f25b0931d0808ad8f7f4105c28c71506b",
+    "node.log": "804d31b09707ce48a89cad26894b1594a36e2243344de8975342b47ae1c56867",
+    "chromium.log": "3c4045c185bd6d777df60169f4b48d236ccc8f9201efdbfd97e8faa2c43728cb"
+  }
+}

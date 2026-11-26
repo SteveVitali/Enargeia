@@ -1,0 +1,101 @@
+{
+  "utc": "2026-11-20T14:48:50Z",
+  "ticket": "REPAIR01D",
+  "role": "independent affected recheck",
+  "pr": 37,
+  "branch": "stevenvitali/enargeia-v09-repair01d",
+  "head": "e9535cd1e18c1c8bf30048ec291bc3cbb3acc3bd",
+  "base": "071489fbb8002f6e433c18f0195fb787ca8228c0",
+  "tree": "8d660aa269995712bbb3f54504d0a2d5cddca741",
+  "status": "normal affected recheck handback",
+  "verdict": "changes requested",
+  "prior_finding_dispositions": {
+    "1": "corrected for still-valid sibling step-up",
+    "2": "partial; original 12 direct-assignment mismatches stand; four-form observable replacement failure",
+    "3": "corrected for typed absent 404",
+    "4": "corrected for keyboard Show/Hide"
+  },
+  "findings": [
+    "Major: observable password replacement can clear a refusal and leave stripped form data valid on four forms",
+    "Moderate: two pending sign-ins overwrite the first safe module destination",
+    "Moderate: shell mislabels transport, representation and dependency failures",
+    "Moderate in independent freeze: combined 320px/doubled-text overflow; after release confirmed existing qualified stress observation, no extra gate",
+    "Moderate: current authorized empty registration panel reports access required"
+  ],
+  "findings_sha256": "203786dd10a1fe1c0fa58daa7b2f709b507492541bf901e66efcb2f0226d43f0",
+  "coverage_sha256": "579cd8da9558cf2723e0c0e1eb0fc17885d3a60188586d734c3c8656eb99c072",
+  "freeze_sha256": "20c6e56a7c87762e45f47f025906b47fbd739b059bc9713c5309439f3d20a59b",
+  "evidence_files": 54,
+  "changed_product_test_files": 9,
+  "late_inputs": 23,
+  "reconciliation_sha256": "48bb5da2d1f21183b11d5c8068c293827fe4a4eef785a2a6cd9682d24f9a63fe",
+  "checks": {
+    "lint": "pass",
+    "affected_python_pass": 767,
+    "pg_deselected": 10,
+    "node_pass": 102,
+    "chromium_pass": 9,
+    "documentary_specific_substitutions": 21,
+    "typed_projections_verified": 18,
+    "canonical_npm_install": "offline --ignore-scripts",
+    "fixture_scope_only": true
+  },
+  "author_only": {
+    "tested_snapshot": "dff2834babdbc780af9e569fab266715c6c283f8",
+    "verified_difference": "72 documentary paths only",
+    "full_python_pass": 2425,
+    "pg": 334,
+    "default_container_and_anonymous_volume": "author confirmed absent",
+    "larger_source_receipts": "author-attributed"
+  },
+  "ci": {
+    "conclusion": "success",
+    "event": "pull_request",
+    "headSha": "e9535cd1e18c1c8bf30048ec291bc3cbb3acc3bd",
+    "name": "ci",
+    "status": "completed",
+    "url": "https://github.com/SteveVitali/Enargeia/actions/runs/44752892634"
+  },
+  "ci_job": "136345025805",
+  "pr_draft": true,
+  "failures": [
+    "Initial preflight path filter rejected macOS /private/tmp before reading; corrected preflight passed",
+    "Initial npm invocation omitted --ignore-scripts; credited canonical reinstall and rerun",
+    "First presentation-only copy build timed out; separate automatic JSX copy verified exact comparison failures",
+    "Initial and repeated combined-reflow checks failed at 375px; separately contracted configurations passed",
+    "Two legitimate pending sign-in destinations failed the originating-module assertion",
+    "Observable text replacement failed the exact-or-refuse criterion on signup, reset, sign-in and step-up",
+    "Named late handback displayed embedded hash inventory unnecessarily; no external author receipts opened"
+  ],
+  "independence": "Prior ADR title/report filenames exposed by name-only diff. No prior findings/probes/ADR rationale/PR body/commit subjects before freeze. Frozen records unchanged.",
+  "original_sources_tests": "105 inputs rehashed. All nine final path digests match. 103/103 immediate and 81/81 earlier mounted assertions conserved in order. Intentional sibling logout locator adjustment retained.",
+  "cleanup": {
+    "before_bytes": 396509488,
+    "after_bytes": 99024,
+    "free": 18799820800,
+    "removed_detached_worktree": true,
+    "project_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "owned_pg_containers": 0,
+    "owned_pg_volumes": 0,
+    "date": "2026-11-20T14:44:12Z",
+    "final_reviewer_diagnostic_bytes": 386708
+  },
+  "runtime": {
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "effective_window": 828400,
+    "ceiling": 700000,
+    "peak_before_handback": 531403,
+    "compaction_observed": false,
+    "server_identity_independently_verified": false,
+    "thread": "01a1f95c-8f9b-7ef1-a6af-9f6c63a261c3",
+    "elapsed_seconds_since_launch_metadata": 1175,
+    "final_peak_source": "launcher telemetry after normal exit"
+  },
+  "remaining": [
+    "Root disposition of observable and opaque input cases, tab-local continuation, actionable accurate error and empty-state presentation",
+    "Combined layout stress observation already qualified; no additional combined acceptance requirement",
+    "Five original AC1\u20135 protected proof pairs UNVERIFIED. AC6 per-decision partial. F036/F037, D-REPAIR01D-1, final integration and parent quality hold",
+    "Both earlier whole audits performed. No provisional landing, ready, stacking or merge. Actual source/human/staging/operational gates retain ownership."
+  ]
+}

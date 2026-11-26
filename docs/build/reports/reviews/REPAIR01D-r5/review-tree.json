@@ -1,0 +1,19 @@
+{
+  "head": "6f093e68cf23d5aff16fa8e5dc01bf212a4a1c58",
+  "base": "9dd7f7d33e28ebf1006d77b8dbbf93d6c6ca3a0e",
+  "tree": "45c85978020d0b5f72a448f25aa6f53482cfe6e8",
+  "file_sha256": {
+    "frontend/src/client.ts": "db63cd756e4217c5ec008b65b92e2542c1f2929b5c4ed0572e78f4c0896ed553",
+    "frontend/src/index.tsx": "b48faf89fd3b81daac1211bc4b835bc28901a9eb623e6d6e3298933d9b6f9008",
+    "frontend/tests/client.test.ts": "ea37e9c8d8c8f0305d49372309feddc74832348104de1369481db0d401850877",
+    "frontend/tests/shell.spec.ts": "365fbbaa38233bc10ad90cd40cbb799662041e842a0008b5c2fb9fc3ee7dd16d",
+    "tests/engine/admin/admin01a1/browser_fixture.py": "cc0e3c79110e25e467912ae2a0457878fd53653f7ba0b3ce22bfe12772e7bb0e"
+  },
+  "patch_sha256": "96ab34fbc89451b5da37d4e7a170a38bd50f3a9055b883808ccef1163f0f8a7d",
+  "bundle_sha256": "a8a6a13173531024f2a8bfe9401ef858d487f4e2587f7f6b6afd7ca195e73753",
+  "disk_available_bytes": 45529845760,
+  "worktree": "/private/tmp/enargeia-r5-independent-wt-015813Z",
+  "git_clean_before_removal": true,
+  "node": "v26.13.0",
+  "utc": "2026-11-20T03:04:05Z"
+}

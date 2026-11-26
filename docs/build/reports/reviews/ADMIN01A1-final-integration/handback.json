@@ -1,0 +1,250 @@
+{
+  "utc": "2026-11-20T20:01:45Z",
+  "ticket": "REPAIR01D",
+  "parent": "ADMIN01A1",
+  "role": "final integration",
+  "head": "ca356c24888b9083f2207c934fd5178151dcb18b",
+  "tree": "c4234aa38a78912f1208b2e4118873cb2a02f433",
+  "base": "97cb4401fb99e134b210343126d8c14946e0d92b",
+  "repair_fork": "aaeb149160661e0e815d1eaff1ccaa9a53fd5e8e",
+  "branch": "stevenvitali/enargeia-v09-repair01d",
+  "pr": 37,
+  "is_draft": true,
+  "review_complete": true,
+  "product_accepted": false,
+  "verdict": "Assigned isolated integration PASSED. Original acceptance HELD.",
+  "new_product_findings": [],
+  "unresolved_product_finding": "R15 finding 2 / ADR-057\u2013058: opaque CR, LF and CRLF entry across signup, reset, signin and step-up loses holder-selected characters. Independently observed 12/12 equality failures plus four intact supplementary-scalar neighbors. Scope and owner decision remain with A1/root.",
+  "parent_ACs": {
+    "AC1": "PARTIAL engineered: native entry limitation and A2 portion of original 115",
+    "AC2": "PARTIAL fixture: original item-2 proof incomplete",
+    "AC3": "MET-ENGINEERED(D-ADMIN01A1-1), required staged composition open",
+    "AC4": "Engineered evidence routing met, D-ADMIN01A1-2 and H101/H105 actual claims open",
+    "AC5": "HELD, no universal pass, provisional landing or successor admission"
+  },
+  "repair_ACs": {
+    "AC1/R6-01": "Intact pending owner and locked activation fixture behavior verified. Pre-fix and separate removal UNVERIFIED.",
+    "AC2/R6-02": "Intact fresh and retained event/owner time-window behavior verified. Both original proofs UNVERIFIED.",
+    "AC3/R6-05": "Intact constrained replacement and atomic preparation verified. Both original ordering proofs UNVERIFIED.",
+    "AC4/R6-06": "Intact typed proof and eligible retained acknowledgements verified. Both original authentication proofs UNVERIFIED. Separate later inert rendering controls are scoped.",
+    "AC5/R6-03": "Intact disclosure and stream-stop ordering verified. Both original protected authority/release proofs UNVERIFIED.",
+    "AC6/R6-04": "PARTIAL. Scoped ordinary body/peer/disposal and later timing controls, incomplete individual item-2 attribution including the already-passing notification-time replacement neighbor.",
+    "AC7": "Assigned genuine integrated paths passed at fixture layer, injected authorization MET-ENGINEERED.",
+    "universal": "HELD under B51/F037 and D-REPAIR01D-1."
+  },
+  "F036": {
+    "review": "Separate whole-A1 original-first review performed and frozen before late release. Available for root disposition.",
+    "blind_head": "52d1128498cb6748feb27ace747888e1ca0704fd",
+    "frozen": "2026-11-20T12:03:42Z",
+    "late_release": "2026-11-20T12:06:41Z",
+    "original_verdict": "changes required, three findings",
+    "r6": "Original pre-freeze author-exposure qualification retained. Independent affected reviews cover later corrections, including R18 scoped pass at final head."
+  },
+  "F037": "OPEN. Five protected pre-fix and single-decision removal proof pairs UNVERIFIED. B51 continuation did not waive them. No rerun/alternate provider or weakened security guard.",
+  "remaining": [
+    "Root keeps D-REPAIR01D-1 and draft parent hold. Resolve native representation with the A1 owner and operator at the current ticket. Affected recheck on a substantive change, with the twelve frozen comparisons and legitimate holder flows.",
+    "Account for verification item 2 per individual AC1\u20136 decision before actual acceptance under the original contract. The stand-alone F036 review remedy cannot satisfy F037.",
+    "D-FUND03-1 H101/H105, D-FUND03-2 PARTIAL through ADMIN02, D-FUND03-3 privileged/MFA, D-FUND02-1 FUND05/ONT-REG and D-FUND02-2 second digest runtime. B22 first writer, F018 founder and AM-04 first delivery writer.",
+    "D-ADMIN01A1-1 real OPS01/FUND06/OPS02 and A2/B then H101/PROOF04. D-ADMIN01A1-2 actual H105 observer then G103/PROOF04. H101\u2013107, all rights/OBS/RC and CAP/GATE/REC/DOC retained. See coverage.md and full current DEFERRALS for exact duties.",
+    "F034 earlier timeouts unexplained. Historical R10 working ledger digest and the unrecovered historical working-ledger excerpt remain unconfirmed."
+  ],
+  "new_executions": {
+    "browser_result": "diagnostics/integration/holder-v2.log",
+    "registered_case": "tests/shell.spec.ts, same browser account lifecycle, 1 passed, zero retries",
+    "restricted_result": "diagnostics/integration/restricted-rotation.log",
+    "restricted": "Independent execution of the pre-existing intact auditor witness, with a fresh stepped-up holder, one 64-byte chunk, zero following chunks, stale 401, new sign-in 200 and version/items equality.",
+    "focused_intact_tests": 31,
+    "bundle_sha256": {
+      "account.js": "957f59e02195b8ce984a7913f6b54829afef1cc99f44985e2861f5972ba23e9f",
+      "workbench.js": "2e2a5360973e1236efae099be6e6dd78284ffcd3752f412d6ff03c5391f6b868",
+      "workbench.css": "8093776213699a5ae437d7457b039de466f17ff6c3c4bf8f324ef799dcf01979"
+    },
+    "gzip_bytes": {
+      "html": 822,
+      "js": 89506,
+      "css": 1143,
+      "total": 91471,
+      "maximum": 153600
+    },
+    "python_imports": "diagnostics/integration/python-origins.log",
+    "runtime": {
+      "python": "3.13.18",
+      "node": "26.13.0",
+      "npm": "11.20.0",
+      "chromium": "156.0.8078.4",
+      "revision": 1248,
+      "chromium_origin": "/Users/stevenvitali/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+    },
+    "catalog_version": "O208.2053f08d757e47afb2b857797d2c390bf0428167ad6e0aea1ebef5a42f9cc7c5.5925651b77e397a9e10131ebfbff71441d4eddfd995707cc7fe81b3221224472"
+  },
+  "reuse": {
+    "tested_head": "e24193ed323fa86c53e21168d7e2a1327b2f0eb6",
+    "final_head": "ca356c24888b9083f2207c934fd5178151dcb18b",
+    "full_set": "diagnostics/integration/equality.json",
+    "identical_tracked_entries": 4155,
+    "excluded_documentary": 47,
+    "verified_author_receipts": 191,
+    "full_python": 2430,
+    "pg_in_full": 334,
+    "node": 102,
+    "chromium": 9,
+    "skips": 0,
+    "separate_real_default_teardown": "passed on the named author snapshot, exact container and anonymous volume absence recorded",
+    "full_lint": "passed",
+    "F032": "original value/row programs, strict terminal assertions, ready/exit plus timed post-ready kill/reap",
+    "F034": "original depth-128 five-second standalone and full suite",
+    "source_controls": "21 account, 23 envelope, 1434 intact associations across three eras, 25 supplemental product and 33 planning controls",
+    "additional_original_controls": "44 catalog/46 intact and 9 inert acknowledgement cases at 118a235a plus 16 verified receipts. F032/B35 copy controls alone at dff2834b plus 10 verified receipts. Exact SHAs and path sets in equality.json.",
+    "historical_failure_history": "Retained in original author manifest, including the default-floor refusal, two copy-build equality failures, stale first PR-head observation, intended geometry failures and predecessor CI failed attempt 1 / passed attempt 2."
+  },
+  "verification": {
+    "receipt_root": "/private/tmp/enargeia-admin01a1-final-integration-20261120T112408Z/diagnostics/integration",
+    "receipt_sha256": {
+      "holder.cjs": "99ed07444cd76642557870c4ccf38a17a6dd2b42ddd08fe5c3a98a06a94ead55",
+      "holder.log": "43fe2c5c5aed17a0e4eae5d88063340c459b2e1265585ca9df84b6c4bbdb0e2e",
+      "holder-v2.cjs": "94a7397a23a28d8138392ce6e58a8cd1252c9b3ec8522e0181fd32cb908248fa",
+      "holder-v2.log": "201909a722ba5d04a385ed59bc11b1d09c6354b89c832707c61df9a9e630988b",
+      "dependencies.py": "8e77223301220a952dd718f08f7efa7ce195d87d595c70eafc3295b6c95f61b3",
+      "dependencies.log": "12a962a5173cab0345d587737d38233c4cbeeefaca4bceb9c722a3336d1770e8",
+      "npm-ci.log": "8a0ecabf78a783f68a74162260002c48dec0c1dba595501c2cd8a2338fd94be3",
+      "uv-sync.log": "4c03fb43e9c0a9a18a7219302c4181057d158fcfcea53957a27a5cf195c7dc93",
+      "build.log": "584f7276b7969998fc550be1ca04a633ae15ae2f211dfa9bb97ee9c5352f1dfb",
+      "browser-journey.log": "5f4f5d9da009dbd89d4710ac9e1b0ca786cf17cbee2e6a0bd5d26f2b08cac0ee",
+      "intact-neighbors.log": "7c0202714b5f1ebeaa9cca0166aed201d5a27d713ca2fc6c792882d37742fabd",
+      "restricted-rotation.log": "ca891268269eddab4e351f531c3d12848c5c070daa49cbbb10426e8364e84a21",
+      "python-origins.log": "db49e196416e16e7b0043b4f30c7b571c4a979b10c81e7f66c2933c801154577",
+      "chromium-origin.log": "84be101d73f3ee672ff79bf498dde6b5b0e1b7e037c699ee435e860071aa3418",
+      "pages.json": "722662ee14b902a350736cd1293d6f0fb2d7dd14dbd54b13321ead4402502c6e",
+      "patches.json": "b9f6df111c755741dcc9fd730012d2eec141eae6ce1a1211f232cee71bd755f9",
+      "equality.json": "03939043475ac119509d5d106629702c077ebca178c8f12dcdd94b04bbaa2a7a",
+      "readback.json": "42d5dc3d3a78148ced783370367dcbae32cbe25f08479d9b2a031b970be11550",
+      "conserve.log": "b71fd182657b71cb9261bd4a36bc5226187249e36d3472edc1dce7f0c6e1ee2c",
+      "ci-final.json": "2ef5c914c843665c1e5a4dd7b357b2ac15d46e3bd213dcbe9a72eb70ea8c54fb",
+      "pr-final.json": "b63836ab27ab33e9314992997813346f94ff13fd72c5566d200ee074b3a8cec6",
+      "actions-final.json": "8154ad206114fa07cd2732520915e4cc9cf5b9a0a25ad1859e2372b199125592",
+      "pushed-final.txt": "b301f86ee96770fbbfca81e5fd7c716be2f181fdcf79c59210d7d07a3c26a575",
+      "cleanup.json": "ab5f70e2637ee6112a78faa31a561e7869b3772af850ef9282a6e13a1a2fc7d2"
+    },
+    "reports": {
+      "integration.md": "4d0eefc2f8dff5487f6fee5e6c2be733338c8f00c89274b4e7eb2ef1c6f19f14",
+      "coverage.md": "0ca6119934000a417fee1dd08b454d02fedf3f982a416d16430d5c6e7c15d555"
+    },
+    "custody": "All initial bodies, provenance/ranges, 3 integration + 47 seed aliases, 99 covered deferral ranges and 61 original-to-final product/test/config paths checked. Rechecked source and assertion conservation, prior freeze/late evidence and actual hosted stamps. Scope-specific manifests and dated prior failures remain at original locations.",
+    "workflow": "Full self-review skill and general checklist, binary repo-derived checks, current caller/design and test adequacy pass. No nested reviewer and no repair edits."
+  },
+  "attempts": {
+    "startup/delivery/guard": 0,
+    "detached_worktree": 0,
+    "uv_sync_locked_offline": 0,
+    "npm_ci_ignore_scripts_offline": 1,
+    "verified_private_installed_dependency_copy": 0,
+    "bundle_build": 0,
+    "canonical_selected_browser_lifecycle": 0,
+    "restricted_stream_rotation": 0,
+    "prior_suite_scope_receipts_and_exact_path_equality": 0,
+    "complete_patch_reconstruction_and_original_pins": 0,
+    "first_independent_browser_observer": 1,
+    "second_independent_browser_observer": 0,
+    "prior_review_custody_and_hosted_PR_stamps": 0,
+    "fresh_conservation_and_31_intact_tests": 0,
+    "external_source_view_and_original_oracle_equality": 0,
+    "actual_headless_shell_path": 0,
+    "original_import_and_checked_cleanup": 0,
+    "ci_boundary_pr_37_stack_first": 0,
+    "ci_boundary_pr_37_stack_final_and_remote_reads": 0
+  },
+  "failure_dispositions": [
+    "npm ci --ignore-scripts --offline failed ENOTCACHED for yocto-queue. The authorized fallback matched all 113 installed lock entries, 25 inapplicable optional entries, 4262 total file/link/directory paths, byte content, modes and link targets, distinct inodes and no external mutable links. Installed bytes reused, no fresh npm install or tarball-integrity proof.",
+    "First custom observer exited 1 at the renewed response.json call after HTTP 200. The diagnostic deliberately logged only error class and location. This failed attempt provides no equality proof and does not establish a specific eviction cause. The separately preserved second run used an in-document clone of the first actual fetch, verified its network status and compared the full JSON to the distinct direct GET.",
+    "The equality checks returning false for 12 native assignments are product failures against the original round-trip requirement. The observational script reported them faithfully even though the script itself exited 0.",
+    "Optional filesystem inventory/glob searches encountered absent optional paths, including the npm cache/checklist locations. No product pass is based on empty search output. Initial truncated documentary displays were recovered with bounded reading."
+  ],
+  "resources": {
+    "utc": "2026-11-20T19:56:59Z",
+    "worktree": "/private/tmp/enargeia-admin01a1-final-integration-20261120T112408Z/diagnostics/integration/worktree",
+    "worktree_removed": true,
+    "pre_cleanup_bytes": 371821687,
+    "retained_diagnostic_bytes_at_cleanup": 1812744,
+    "free_bytes": 12339425280,
+    "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "original_uv_project_environment": "unset",
+    "this_role_pg_containers": 0,
+    "this_role_volumes": 0,
+    "tracked_clean_at_cleanup": true,
+    "retained_diagnostics_final_bytes": 113004,
+    "final_guard_scope": "dedicated diagnostics/integration after owned worktree and temporary cache removal"
+  },
+  "limits": {
+    "scratch_owned_environment": 2147483648,
+    "output": 16777216,
+    "min_free": 4000000001,
+    "free_at_handback": 11587993600,
+    "docker_startup": "29.1.3"
+  },
+  "runtime": {
+    "harness": "codex-cli/headless",
+    "requested_model": "gpt-6.2-astra",
+    "reported_model": "gpt-6.2-astra",
+    "requested_effort": "high",
+    "reported_effort": "high",
+    "server_identity_and_effort_independently_verified": false,
+    "thread": "01a1fa7a-9c82-7642-9c28-cbea109449b6",
+    "effective_window": 828400,
+    "configured_window": 872000,
+    "hard_ceiling": 700000,
+    "peak_last_total_tokens_at_handback_sample": 676837,
+    "sampled_at": "2026-11-20T20:01:46Z",
+    "compaction_observed": false,
+    "admission": 693519,
+    "policy_sha256": "e8ede96cf112b824a13936e69fb1f6544d5836e65333d0ab9000c6c88dccc88b",
+    "immutable_skills": "e981ec57d487a2c41d416672483b5a4df15b1233"
+  },
+  "ci": {
+    "boundary": {
+      "schema": "ci-boundary/1",
+      "pr": 37,
+      "head_sha": "ca356c24888b9083f2207c934fd5178151dcb18b",
+      "state": "pass",
+      "read_at": "2026-11-20T19:57:27Z",
+      "required": null,
+      "stack": [
+        {
+          "pr": 37,
+          "head_sha": "ca356c24888b9083f2207c934fd5178151dcb18b",
+          "pr_state": "OPEN",
+          "state": "pass"
+        }
+      ],
+      "checks": [
+        {
+          "pr": 37,
+          "name": "check",
+          "bucket": "pass",
+          "run_id": "44801181683",
+          "link": "https://github.com/SteveVitali/Enargeia/actions/runs/44801181683/job/136513431049",
+          "waived": false
+        }
+      ],
+      "line": "ci: pass #37@ca356c2 (check 44801181683)",
+      "exit": 0
+    },
+    "pushed": "ca356c24888b9083f2207c934fd5178151dcb18b",
+    "PR": {
+      "baseRefName": "main",
+      "headRefName": "stevenvitali/enargeia-v09-repair01d",
+      "headRefOid": "ca356c24888b9083f2207c934fd5178151dcb18b",
+      "isDraft": true,
+      "state": "OPEN",
+      "url": "https://github.com/SteveVitali/Enargeia/pull/37"
+    },
+    "actions_head": "ca356c24888b9083f2207c934fd5178151dcb18b",
+    "run": 44801181683,
+    "attempt": 1,
+    "event": "pull_request",
+    "job": 136513431049,
+    "url": "https://github.com/SteveVitali/Enargeia/actions/runs/44801181683/job/136513431049",
+    "conclusion": "success"
+  },
+  "state": "Original 115a index row remains unique. The coordinator owns all durable state. No product/test/ledger/PR edits, push, ready, stack or merge. Only the owned detached worktree was added and removed.",
+  "ordering": "Complete mechanical bounded-page read preceded runtime exercises. The initial maintained journey and independent execution of the restricted auditor test overlapped the staged semantic read. Final authored browser adjudication, all final conclusions and handback followed the full input review. This role received earlier findings by assignment."
+}

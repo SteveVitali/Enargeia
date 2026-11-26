@@ -1,0 +1,11 @@
+--- a/frontend/src/client.ts
++++ b/frontend/src/client.ts
+@@ -15,7 +15,7 @@
+   // Coalesced direct callers share one promise. Its typed arrays belong to
+   // the caller inspecting them, never to another observer of that promise.
+   get problem(): Problem | undefined {
+-    return this.#problem && structuredClone(this.#problem);
++    return this.#problem;
+   }
+   constructor(
+     status: number,

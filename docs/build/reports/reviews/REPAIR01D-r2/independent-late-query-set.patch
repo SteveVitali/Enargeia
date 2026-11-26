@@ -1,0 +1,11 @@
+--- a/frontend/src/client.ts
++++ b/frontend/src/client.ts
+@@ -338,7 +338,7 @@
+     // Aborting a body can synchronously reset the client and start a new query.
+     // Retire only the queries that belonged to us before running any callbacks.
+     this.cancelReads(keep);
+-    for (const query of obsolete) cache.remove(query);
++    for (const query of cache.getAll()) cache.remove(query);
+     return version;
+   }
+   private invalidateRegistration(): void {

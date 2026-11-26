@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-20T05:48:49Z",
+  "head": "0dd9d7b58f67c7d97b6b4c6a4d4dada7428a5d96",
+  "base": "be1034e3d4b8abfd248e106b39a8ada2aa72c423",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "thread_id": "01a1f77f-1082-7210-8ae9-f7790547ae18",
+  "environment_thread_matches": true,
+  "model_context_window": 828400,
+  "effective_ceiling": 700000,
+  "peak_active_tokens": 41014,
+  "capacity_estimate": 374534,
+  "free_bytes": 33783275520,
+  "server_identity_independently_verified": false,
+  "inventory_verified": 57,
+  "admission_sha256": "426468ceb3e215f0bd2edbcb14b4100dc0aeb41023392fae153e7620bc07c6c1",
+  "node": "26.13.0",
+  "npm": "11.20.0",
+  "preflight_note": "Initial range verifier omitted inter-range newline at 017. Verified source pin and documented materializer newline rule, corrected verifier. No guard budget failure.",
+  "status": "awaiting allow-review"
+}

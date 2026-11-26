@@ -1,0 +1,7 @@
+issuer exact match 
+escaped exact match 
+supplementary exact match 
+carriage-return output differs "req_A\nB"
+nul output differs "req_A�B"
+newline exact match 
+browser 156.0.8078.4

@@ -1,0 +1,7 @@
+node v26.13.0 npm 11.20.0 python Python 3.13.18
+/private/tmp/enargeia-repair01d-r16-recheck-20261120T133701Z/diagnostics/affected/wt/engine/__init__.py
+Django bytes to Chromium attributes: 3 positive ID and generation pairs exact
+The expression evaluated to a falsy value:
+
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+

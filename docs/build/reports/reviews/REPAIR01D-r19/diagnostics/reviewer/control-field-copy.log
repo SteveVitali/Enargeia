@@ -1,0 +1,9 @@
+engine.admin.admin01a1.accounts /private/tmp/enargeia-repair01d-r19-recheck-20261120T200908Z/diagnostics/reviewer/worktree/engine/admin/admin01a1/accounts.py 3e6511845a3263576be219d0e27dd42cc27a3025bd22c65f55af31ebb8caea57
+engine.foundation.fund03.passwords /private/tmp/enargeia-repair01d-r19-recheck-20261120T200908Z/diagnostics/reviewer/worktree/engine/foundation/fund03/passwords.py 25eb6fe617214137f58bb0a4036c9f0afa4b0864b1ae8269b41e381e293178ca
+engine.foundation.fund02.cjson /private/tmp/enargeia-repair01d-r19-recheck-20261120T200908Z/diagnostics/reviewer/worktree/engine/foundation/fund02/cjson.py 8688f02e968cf033c03a9fb48d311ddfc3e54f6dbfa963382c454d7598707cba
+ordinary and mask neighbors passed; selected field name password
+Traceback (most recent call last):
+  File "/private/tmp/enargeia-repair01d-r19-recheck-20261120T200908Z/diagnostics/reviewer/render_controls.py", line 38, in <module>
+    assert chosen['name']=='password_json','escaped route must render password_json'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: escaped route must render password_json

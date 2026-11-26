@@ -1,0 +1,41 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /private/tmp/enargeia-repair01d-r15-recheck-20261120T125014Z/diagnostics/reviewer/tree
+configfile: pyproject.toml
+collected 771 items / 10 deselected / 761 selected
+
+tests/engine/admin/admin01a1/test_account_disclosure.py .........        [  1%]
+tests/engine/admin/admin01a1/test_acknowledgement_representation.py .... [  1%]
+...                                                                      [  2%]
+tests/engine/admin/admin01a1/test_catalog.py .................           [  4%]
+tests/engine/admin/admin01a1/test_error_precedence.py .................. [  6%]
+...................................................                      [ 13%]
+tests/engine/admin/admin01a1/test_mount.py ............................. [ 17%]
+....................                                                     [ 19%]
+tests/engine/admin/admin01a1/test_owner_eligibility.py ................. [ 22%]
+.............................................                            [ 27%]
+tests/engine/admin/admin01a1/test_reader.py ............................ [ 31%]
+........................................................................ [ 41%]
+........................................................................ [ 50%]
+..............................................................           [ 58%]
+tests/engine/admin/admin01a1/test_snapshot_and_terms.py ................ [ 60%]
+...................................                                      [ 65%]
+tests/engine/foundation/fund03/test_account_effects.py ............      [ 67%]
+tests/engine/foundation/fund03/test_action_inputs.py ..............      [ 68%]
+tests/engine/foundation/fund03/test_authorization.py ................... [ 71%]
+..                                                                       [ 71%]
+tests/engine/foundation/fund03/test_browser.py .............             [ 73%]
+tests/engine/foundation/fund03/test_catalog.py .............             [ 75%]
+tests/engine/foundation/fund03/test_challenge_transitions.py ........... [ 76%]
+........................................................................ [ 85%]
+......                                                                   [ 86%]
+tests/engine/foundation/fund03/test_generation_transitions.py .......... [ 88%]
+...................................                                      [ 92%]
+tests/engine/foundation/fund03/test_identity.py ........................ [ 95%]
+......                                                                   [ 96%]
+tests/engine/foundation/fund03/test_mailbox_evidence.py ................ [ 98%]
+....                                                                     [ 99%]
+tests/engine/foundation/fund03/test_services.py .....                    [ 99%]
+tests/engine/foundation/fund03/test_threat_coverage.py .                 [100%]
+
+====================== 761 passed, 10 deselected in 8.56s ======================

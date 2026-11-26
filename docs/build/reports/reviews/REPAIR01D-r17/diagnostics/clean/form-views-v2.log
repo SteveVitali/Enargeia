@@ -1,0 +1,6 @@
+origins /private/tmp/enargeia-repair01d-r17-recheck-20261120T180616Z/diagnostics/clean/tree/engine/admin/admin01a1/accounts.py /private/tmp/enargeia-repair01d-r17-recheck-20261120T180616Z/diagnostics/clean/tree/engine/foundation/fund03/identity.py /private/tmp/enargeia-repair01d-r17-recheck-20261120T180616Z/diagnostics/clean/tree/.venv
+head action /signin?next=/workbench/operations
+base action /signin
+fixed-other-module action /signin?next=/workbench/catalog
+original kind, bounded scalar, Django hidden-field comparisons 220
+inert account-result cases prepared 21 plus five typed/decimal/length refusal neighbors

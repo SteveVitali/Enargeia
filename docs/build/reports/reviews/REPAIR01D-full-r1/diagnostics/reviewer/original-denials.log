@@ -1,0 +1,10 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/original-mount/tests/engine/admin/admin01a1
+collected 3 items
+
+../../../../../../tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/original-mount/tests/engine/admin/admin01a1/test_source_negatives_r3.py . [ 33%]
+..                                                                       [100%]
+
+============================== 3 passed in 1.14s ===============================
+intact production module /tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/engine/admin/admin01a1/reader.py original probe /tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/original-mount/tests/engine/admin/admin01a1/test_source_negatives_r3.py

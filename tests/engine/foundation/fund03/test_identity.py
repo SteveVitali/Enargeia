@@ -19,6 +19,7 @@ from engine.foundation.fund03.catalog import API_KEY_SCOPES, LIMITS
 from engine.foundation.fund03.opaque import DigestKey, well_formed_secret
 
 from .conftest import ORIGIN, T0, Owner, later, make_owner
+from .test_challenge_transitions import stores
 
 CREDENTIAL_KEYS = {
     "credential_id", "principal_id", "tenant_id", "kind", "state", "scopes",
@@ -225,10 +226,21 @@ def test_account_actions_commit_once_conflict_on_stale_generation(
     assert again == done
     assert refused(authority.apply_account_action, fresh, "suspend", idempotency_key="c1",
                    now=T0, **args).code == "invalid_request"  # fmt: skip
-    for action in ("change_mfa", "change_membership", "grant_admin"):
+    for action in ("change_mfa", "change_membership"):
         rec, _ = authority.apply_account_action(fresh, action, idempotency_key=f"u-{action}",
                                                 now=T0, **args)  # fmt: skip
         assert rec["state"] == "refused"
+    before = stores(authority)
+    invalid = refused(
+        authority.apply_account_action,
+        fresh,
+        "grant_admin",
+        idempotency_key="u-grant_admin",
+        now=T0,
+        **args,
+    )
+    assert (invalid.status, invalid.code) == (400, "invalid_request")
+    assert stores(authority) == before
 
 
 def test_password_change_revokes_other_sessions_and_rotates_the_actor(

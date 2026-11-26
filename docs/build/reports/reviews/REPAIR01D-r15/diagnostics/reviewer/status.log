@@ -1,0 +1,13 @@
+Chromium 156.0.8078.4 Playwright /private/tmp/enargeia-repair01d-r15-recheck-20261120T125014Z/diagnostics/reviewer/tree/frontend/node_modules/playwright/index.js
+account axe signup []
+signup reveal controls 0
+signup new-password [["ordinary",true,true],["supplementary",true,true],["combining",true,true],["space",true,true],["tab",true,true],["lineSeparator",true,true],["paragraphSeparator",true,true],["cr",false,true],["lf",false,true],["crlf",false,true],["nul",true,true]]
+account axe recover []
+recover new-password [["ordinary",true,true],["supplementary",true,true],["combining",true,true],["space",true,true],["tab",true,true],["lineSeparator",true,true],["paragraphSeparator",true,true],["cr",false,true],["lf",false,true],["crlf",false,true],["nul",true,true]]
+account axe signin []
+signin current-password [["ordinary",true,true],["supplementary",true,true],["combining",true,true],["space",true,true],["tab",true,true],["lineSeparator",true,true],["paragraphSeparator",true,true],["cr",false,true],["lf",false,true],["crlf",false,true],["nul",true,true]]
+account axe reauth []
+reauth current-password [["ordinary",true,true],["supplementary",true,true],["combining",true,true],["space",true,true],["tab",true,true],["lineSeparator",true,true],["paragraphSeparator",true,true],["cr",false,true],["lf",false,true],["crlf",false,true],["nul",true,true]]
+intact expired-scope HTTP 404 absent application/problem+json no-store, private observed Connection lost. Current registration is unknown. times 0
+actual failed fetch Connection lost. Current registration is unknown.
+All four rendered forms, normal holder lifecycle, validated destination and width boundaries checked.

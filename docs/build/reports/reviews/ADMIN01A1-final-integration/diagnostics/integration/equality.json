@@ -1,0 +1,187 @@
+{
+  "head": "ca356c24888b9083f2207c934fd5178151dcb18b",
+  "tree": "c4234aa38a78912f1208b2e4118873cb2a02f433",
+  "tested": "e24193ed323fa86c53e21168d7e2a1327b2f0eb6",
+  "full_path_set_rule": "all entries of git ls-tree -r on either SHA except the exact documentary paths listed here, including modes and object IDs",
+  "excluded_documentary_paths": [
+    "docs/adr/ADR-059-account-error-identifier-reflow.md",
+    "docs/adr/README.md",
+    "docs/build/LEDGER.md",
+    "docs/build/pr/REPAIR01D.md",
+    "docs/build/reports/reviews/REPAIR01D-r17/coverage.md",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/adjacent.log",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/browser.log",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/conserve.log",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/final-conservation.log",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/form-views-v2.log",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/form-views.log",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/lint.log",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/mounted.log",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/node.log",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/original-import.log",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/probes/conserve.py",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/probes/form_views.py",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/probes/form_views_v2.py",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/probes/mounted.cjs",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/probes/read-original-views.py",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/probes/reflow.cjs",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/probes/submitted.py",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/probes/ui.cjs",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/probes/ui_presentation.cjs",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/projector.log",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/python.log",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/reflow.log",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/source-accounts.log",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/source-envelopes.log",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/source-projector-controls.log",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/submitted.log",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/ui-presentation.log",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/clean/ui.log",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/reconciliation/ci-attempt1.json",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/reconciliation/ci.json",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/reconciliation/pr.json",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/reconciliation/verify.log",
+    "docs/build/reports/reviews/REPAIR01D-r17/diagnostics/reconciliation/verify.py",
+    "docs/build/reports/reviews/REPAIR01D-r17/exit.json",
+    "docs/build/reports/reviews/REPAIR01D-r17/findings.md",
+    "docs/build/reports/reviews/REPAIR01D-r17/freeze.json",
+    "docs/build/reports/reviews/REPAIR01D-r17/handback.json",
+    "docs/build/reports/reviews/REPAIR01D-r17/late-admission.json",
+    "docs/build/reports/reviews/REPAIR01D-r17/phase-release.json",
+    "docs/build/reports/reviews/REPAIR01D-r17/reconciliation.md",
+    "docs/build/runs/REPAIR01D.md",
+    "docs/tickets/115d_REPAIR01D__atomic-account-transitions-and-current-registration-reads.md"
+  ],
+  "equal_count": 4155,
+  "receipt_root": "/private/tmp/enargeia-repair01d-r18-20261120T185626Z/diagnostics/author",
+  "receipt_count": 191,
+  "receipt_manifest": "/tmp/enargeia-repair01d-r18-20261120T185626Z/handback.json",
+  "receipt_manifest_sha256": "d4088cb6833617e8918434e0030ded0e87ef3f0480b6e978a364be16127974ad",
+  "older_scopes": [
+    {
+      "tested": "118a235a97e4b320cc9c3dcf2da4c480096f82df",
+      "compared": [
+        "82107e0dcf4aa80e6e19ef0a9df07b98b498f6cc",
+        "ca356c24888b9083f2207c934fd5178151dcb18b",
+        "ca356c24888b9083f2207c934fd5178151dcb18b"
+      ],
+      "paths": [
+        ".python-version",
+        ".node-version",
+        "pyproject.toml",
+        "uv.lock",
+        "Makefile",
+        ".github/workflows",
+        "engine",
+        "tests",
+        "tools",
+        "frontend/package.json",
+        "frontend/package-lock.json",
+        "frontend/tsconfig.json",
+        "frontend/playwright.config.ts",
+        "docs/design",
+        "docs/research",
+        "docs/2_canonical_design_spec_v0.9.1.md",
+        "docs/build/planning/v09",
+        "docs/build/reports/reviews/ADMIN01A1-r6",
+        "docs/build/reports/reviews/ADMIN01A1-blind-audit"
+      ],
+      "exact_path_count": 2117,
+      "path_set_sha256": "1b2eb536e51860afc5fdf6b83e05d4e34355e0dba24eaa6b3d687edd455cb9e9",
+      "receipt_root": "/private/tmp/enargeia-repair01d-r17-20261120T180445Z/diagnostics/author",
+      "receipt_count": 16,
+      "scope": "44 original catalog substitutions and 46 intact, nine inert acknowledgement representations"
+    },
+    {
+      "tested": "dff2834babdbc780af9e569fab266715c6c283f8",
+      "compared": [
+        "e9535cd1e18c1c8bf30048ec291bc3cbb3acc3bd",
+        "118a235a97e4b320cc9c3dcf2da4c480096f82df",
+        "ca356c24888b9083f2207c934fd5178151dcb18b"
+      ],
+      "paths": [
+        ".python-version",
+        "pyproject.toml",
+        "uv.lock",
+        "Makefile",
+        ".github/workflows",
+        "engine/__init__.py",
+        "engine/data",
+        "engine/foundation",
+        "engine/semantics",
+        "tests/__init__.py",
+        "tests/conftest.py",
+        "tests/engine/__init__.py",
+        "tests/engine/data",
+        "tests/harness",
+        "tests/test_pg_teardown.py",
+        "tests/test_harness_config.py",
+        "docs/design",
+        "docs/research",
+        "docs/build/planning/v09/packets",
+        "docs/build/reports/reviews/ADMIN01A1-r6/reviewer-probes/reused-retained-child-proof.py.txt"
+      ],
+      "exact_path_count": 1462,
+      "path_set_sha256": "933c8a52dac40dada8881c6e8aee37c50c1c56cc67ae891a750e2714432720b0",
+      "receipt_root": "/tmp/enargeia-repair01d-r16-20261120T131939Z/diagnostics/locked",
+      "receipt_count": 10,
+      "scope": "only F032 capture-copy and B35 command/external DSN controls"
+    }
+  ],
+  "review_receipts": [
+    {
+      "role": "Completed blind whole-A1 audit",
+      "head": "52d1128498cb6748feb27ace747888e1ca0704fd",
+      "freeze_path": "/Users/stevenvitali/Enargeia/docs/build/reports/reviews/ADMIN01A1-blind-audit/freeze.json",
+      "freeze_sha256": "add630c045ef9c16eec1e938c5c72e54bab3fdf5020649b7bced083dc72b020a",
+      "evidence": 40,
+      "late_evidence": 23
+    },
+    {
+      "role": "Most recent broad account/client affected recheck",
+      "head": "82107e0dcf4aa80e6e19ef0a9df07b98b498f6cc",
+      "freeze_path": "/Users/stevenvitali/Enargeia/docs/build/reports/reviews/REPAIR01D-r17/freeze.json",
+      "freeze_sha256": "41e860219df85e91210280b17a1521f14a96196e28797f2c8a3f1bd3e2d1f9ee",
+      "evidence": 28,
+      "late_evidence": 0
+    },
+    {
+      "role": "Final narrow rendering recheck",
+      "head": "ca356c24888b9083f2207c934fd5178151dcb18b",
+      "freeze_path": "/tmp/enargeia-repair01d-r18-recheck-20261120T185900Z/freeze.json",
+      "freeze_sha256": "3ec71a9c9a96214634c02dd2ca56d396dfe13600558e7be7ff49451ac92fa352",
+      "evidence": 27,
+      "late_evidence": 0
+    }
+  ],
+  "checks": {
+    "schema": "ci-boundary/1",
+    "pr": 37,
+    "head_sha": "ca356c24888b9083f2207c934fd5178151dcb18b",
+    "state": "pass",
+    "read_at": "2026-11-20T19:46:25Z",
+    "required": null,
+    "stack": [
+      {
+        "pr": 37,
+        "head_sha": "ca356c24888b9083f2207c934fd5178151dcb18b",
+        "pr_state": "OPEN",
+        "state": "pass"
+      }
+    ],
+    "checks": [
+      {
+        "pr": 37,
+        "name": "check",
+        "bucket": "pass",
+        "run_id": "44801181683",
+        "link": "https://github.com/SteveVitali/Enargeia/actions/runs/44801181683/job/136513431049",
+        "waived": false
+      }
+    ],
+    "line": "ci: pass #37@ca356c2 (check 44801181683)",
+    "exit": 0
+  },
+  "action_attempt": 1,
+  "job": 136513431049
+}

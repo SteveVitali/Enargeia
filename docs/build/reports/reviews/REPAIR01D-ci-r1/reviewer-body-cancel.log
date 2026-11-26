@@ -1,0 +1,20 @@
+module file:///private/tmp/enargeia-repair01d-ci-recheck-20261119T221643Z/reviewer-worktree/frontend/src/client.ts
+{"mode":"body-cancel","cancelledBodies":1,"old":[401,"Session or realm changed."],"transition":[401,"Session or realm changed."],"replacement":[409,"Read superseded. Refresh current access."],"replacementSignalAborted":true}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: replacement started after reset must retain its transport
+
+true !== false
+
+    at file:///private/tmp/enargeia-repair01d-ci-recheck-20261119T221643Z/reviewer-reentrancy.mjs:55:8 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: true,
+  expected: false,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.13.0

@@ -10,6 +10,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any
 
+from engine.foundation.fund02 import RefError, VersionRef
 from engine.foundation.fund02.conformance import load_source
 
 BASE = Path(__file__).resolve().parents[3] / "docs/design/platform_v0_5"
@@ -49,6 +50,21 @@ def _source(name: str) -> dict[str, Any]:
     load_source(data, PINS[name], name)
     record: dict[str, Any] = json.loads(data)
     return record
+
+
+@cache
+def _artifact_ref_kinds() -> frozenset[str]:
+    schema = _source("activation.schema.json")["$defs"]["ArtifactRef"]
+    return frozenset(schema["properties"]["kind"]["enum"])
+
+
+def valid_signup_reference(value: Any) -> bool:
+    """Activation's ArtifactRef narrows the four-member FUND02 VersionRef."""
+    try:
+        ref = VersionRef.from_json(value)
+    except RefError:
+        return False
+    return ref.kind in _artifact_ref_kinds() and len(ref.id) <= 256 and len(ref.version) <= 256
 
 
 @cache

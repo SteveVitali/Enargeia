@@ -553,3 +553,42 @@ def test_lost_session_error_links_to_the_present_signin_control(mount, client):
     assert b'href="#sign-in-again"' in result.content
     assert b'id="sign-in-again" href="/signin"' in result.content
     assert b"Request ID: req_" in result.content
+
+
+def test_signup_terms_conversion_uses_the_safe_form_error(mount, client):
+    fields = {**form(client, "/signup"), "email": MAILBOX, "password": PASSWORD}
+    ref = json.loads(fields["privacy_terms_ref"])
+    client.raise_request_exception = False
+    malformed = post(
+        client, "/signup", {**fields, "privacy_terms_ref": json.dumps({**ref, "version": 1.1})}
+    )
+    assert malformed.status_code == 400
+    assert (
+        b'data-code="invalid_request"' in malformed.content
+        and b'href="#account-form"' in malformed.content
+    )
+    assert (
+        b"Request ID: req_" in malformed.content
+        and "no-store" in malformed.headers["Cache-Control"]
+    )
+    returned = Fields(malformed.content).forms[0]
+    assert (returned["email"], returned["request_key"], returned["password"]) == (
+        MAILBOX,
+        fields["request_key"],
+        "",
+    )
+    mismatch = post(
+        client, "/signup", {**fields, "privacy_terms_ref": json.dumps({**ref, "version": "other"})}
+    )
+    assert mismatch.status_code == 403 and b'data-code="proof_required"' in mismatch.content
+    assert not mount.deliveries
+    declaration = mount.terms
+    mount.terms = None
+    unavailable = post(client, "/signup", fields)
+    assert (
+        unavailable.status_code == 503
+        and b'data-code="current_authority_unavailable"' in unavailable.content
+    )
+    assert not mount.deliveries
+    mount.terms = declaration
+    assert post(client, "/signup", fields).status_code == 202 and len(mount.deliveries) == 1

@@ -1,0 +1,27 @@
+identical three commits SHARED dd4bab60bfc470f8bd74bfcfe485ac0bc35937ad00b0f251da3e711563215b53
+identical three commits SHARED_VALUE a4f73c77e955c976b342bb56590aed69f842da7e12b6b037ad9ec719c5c4f65a
+identical three commits time_limit bc61725628a62007468f6f7e4803b3c027e0b6d60a751f2b8047f970c018c171
+identical three commits SHARED_ROW 99c0cefd077f49784d6f17d7b5328b46cd3151665581dd4ebabf32e307640aa3
+identical three commits INVALID_LEAF 00530b15d2e43b217d4eb45e5001702c594fb21af6f3f09de9dce0592dd77df1
+identical three commits IR e3210740451ae313b8f2f85299acc1fce5d5df42de00ebcdfff217143dd14ffa
+identical three commits _entry 138acf5a090bd4bbfa1f57fda5eae405061defbaa4a0d4d4a09473680f75bd5b
+identical three commits _chain 4388c9200698b353b4fd55b098602b6631a718031a132e650a6e62c0bb5ce62e
+identical three commits test_a_deep_invalid_ir_chain_completes_quickly 06b77b94fc5bc89225c3ec4dbc6a219002e746ec36b73944a698da391a0d454d
+identical engine/data/data00f0/validator.py
+identical tests/engine/data/data00f0/test_adapter.py
+identical tests/engine/data/data00f0/conftest.py
+identical uv.lock
+entrypoint, original output oracle, wait, reap and exit checks retained test_a_shared_container_value_is_refused_quickly
+entrypoint, original output oracle, wait, reap and exit checks retained test_a_shared_container_row_is_refused_quickly_through_the_adapter
+pre-ticket through final identical docs/research
+pre-ticket through final identical docs/design
+pre-ticket through final identical engine/data
+pre-ticket through final identical engine/foundation/fund02
+pre-ticket through final identical engine/foundation/fund04
+pre-ticket through final identical engine/semantics
+pre-ticket through final identical engine/foundation/fund01_1/sql
+pre-ticket through final identical engine/foundation/fund01_2/sql
+pre-ticket through final identical engine/foundation/fund02_1/sql
+pre-ticket through final identical frontend/package-lock.json
+pre-ticket through final identical uv.lock
+pre-ticket through final identical tools/generate_workbench_wire.py

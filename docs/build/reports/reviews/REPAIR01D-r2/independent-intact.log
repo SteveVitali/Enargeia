@@ -1,0 +1,11 @@
+✔ a new current epoch discards earlier observations and in-flight reads (17.7565ms)
+✔ a registration started by obsolete body cleanup owns its new lifetime (4.638083ms)
+✔ an outgoing transport cannot reclaim the shared promise after a synchronous reset (0.398792ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 127.494917

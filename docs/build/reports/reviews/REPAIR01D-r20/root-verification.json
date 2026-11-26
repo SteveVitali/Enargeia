@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-20T22:42:57Z",
+  "head": "7f3251b325b9a0e4fcf21c1914a9bb2bc5a3bb76",
+  "freeze_sha256": "a80547b5fc1cc6ef903daca81d60c85798fa362a398b67dc593da7d0dd30e09a",
+  "handback_sha256": "a8d10e65868d058bc4e35b1f9d899d408b528c44fefcba2d38b26d07ee85cfc7",
+  "normal_exit": true,
+  "frozen_receipts": 165,
+  "final_receipts": 12,
+  "archived_unique_receipts": 177,
+  "tree_hashes": 70,
+  "archive_sha256": "eaafa7b63334c68e9dd5c0dd6f4922df0374a72db1bf82bd9f6e7cabca84dd5b",
+  "compressed_bytes": 75585,
+  "peak": 378076,
+  "verdict": "one major incomplete-transfer observer defect; two narrow AC6 proof limits; no further runtime defect established"
+}

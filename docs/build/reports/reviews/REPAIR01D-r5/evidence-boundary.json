@@ -1,0 +1,16 @@
+{
+  "utc": "2026-11-20T02:53:36Z",
+  "head": "6f093e68cf23d5aff16fa8e5dc01bf212a4a1c58",
+  "state": "ordered source read paused at early/017.txt",
+  "file_sha256": "e84442961c1676727dbe2e1992f7fde800661c6456623897a82d2bc9b2928ed9",
+  "observed_range": "lines 163\u2013175 contain the verdict, findings and remedies of an independent AMEND01/SEC01 review; seen while paging the supplied static manifest selection. No prior REPAIR01D findings, probes or rationale opened. Prior review artifact path names were visible in git diff --name-only.",
+  "conflict": "Instructions require full ordered early reads and reserve any prior independent review findings for after freeze. A count-only local check flagged six more possible historical review passages after line 175. Their contents were not printed.",
+  "needed": "Root-screened continuation or explicit applicability ruling on historical AMEND01/SEC01 and other unrelated review passages within the selected manifest.",
+  "tests": {
+    "lint": 0,
+    "node": 0,
+    "chromium": 0
+  },
+  "admission_approved": true,
+  "freeze_issued": false
+}

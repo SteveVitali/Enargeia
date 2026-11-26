@@ -1,0 +1,230 @@
+module file:///tmp/enargeia-repair01d-r4-independent-wt-000735Z/frontend/src/client.ts
+exact source { results: [ 409 ], calls: 2 }
+✔ current successful delivery after manual refresh / exact source (196.937583ms)
+function projection { results: [ '1' ], calls: 2 }
+✖ current successful delivery after manual refresh / function projection (14.924291ms)
+wrapped source { results: [ '1' ], calls: 2 }
+✖ current successful delivery after manual refresh / wrapped source (6.35125ms)
+same-session refresh after refusal { events: [ [ 429 ], [ 429 ] ], calls: 2 }
+peer order [ 'a', 'z' ] fetches 1
+✖ nonterminal rejection delivery follows the same manual refresh as a page (22.26075ms)
+✖ one consumer sorting a list leaves peer order intact (6.947084ms)
+✔ consuming a diagnostic field leaves subsequent readers intact (2.36525ms)
+scheduled reads before original deadline 2
+✖ observing a scheduling result cannot change the producer deadline (89.399375ms)
+requests at t=1 before Retry-After 2
+✖ visibility from callback respects just-observed backoff (36.094042ms)
+✔ pending and settled Problem is owned at HTTP 401 (22.389708ms)
+✔ pending and settled Problem is owned at HTTP 403 (17.852208ms)
+✔ pending and settled Problem is owned at HTTP 404 (7.60925ms)
+✔ pending and settled Problem is owned at HTTP 503 (16.565041ms)
+after newer 200, callback received [ [ 429, 67000 ] ]
+✖ a delayed ordinary failure cannot replace a newer completed 200 (5.059625ms)
+✔ ordinary success, with passive observer, waits for the full deadline (22.950417ms)
+after successful replacement [ 'fixture offline' ]
+✖ transport failure from prior request stays retired on replacement (7.82775ms)
+binding supplied in callback { events: [ 503 ], calls: 1 }
+✖ supplying a previously unavailable binding from failure callback keeps polling (16.899208ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 7
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 744.872791
+
+✖ failing tests:
+
+test at observer-probe.mjs:22:3
+✖ current successful delivery after manual refresh / function projection (14.924291ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '1'
+  -   409
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r4-recheck-20261120T000735Z/observer-probe.mjs:40:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '1' ],
+    expected: [ 409 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at observer-probe.mjs:22:3
+✖ current successful delivery after manual refresh / wrapped source (6.35125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '1'
+  -   409
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r4-recheck-20261120T000735Z/observer-probe.mjs:40:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '1' ],
+    expected: [ 409 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at observer-probe.mjs:44:1
+✖ nonterminal rejection delivery follows the same manual refresh as a page (22.26075ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        429,
+  -     'fresh'
+      ],
+      [
+  +     429
+  -     409,
+  -     'fresh'
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r4-recheck-20261120T000735Z/observer-probe.mjs:58:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 429 ], [ 429 ] ],
+    expected: [ [ 429, 'fresh' ], [ 409, 'fresh' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at observer-probe.mjs:61:1
+✖ one consumer sorting a list leaves peer order intact (6.947084ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'a',
+      'z',
+  -   'a'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r4-recheck-20261120T000735Z/observer-probe.mjs:72:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'a', 'z' ],
+    expected: [ 'z', 'a' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at observer-probe.mjs:85:1
+✖ observing a scheduling result cannot change the producer deadline (89.399375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r4-recheck-20261120T000735Z/observer-probe.mjs:93:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at observer-probe.mjs:96:1
+✖ visibility from callback respects just-observed backoff (36.094042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r4-recheck-20261120T000735Z/observer-probe.mjs:103:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at observer-probe.mjs:133:1
+✖ a delayed ordinary failure cannot replace a newer completed 200 (5.059625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+  +     429,
+  +     67000
+  -     409,
+  -     0
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r4-recheck-20261120T000735Z/observer-probe.mjs:145:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 429, 67000 ] ],
+    expected: [ [ 409, 0 ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at observer-probe.mjs:158:1
+✖ transport failure from prior request stays retired on replacement (7.82775ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'fixture offline'
+  -   409
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r4-recheck-20261120T000735Z/observer-probe.mjs:171:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'fixture offline' ],
+    expected: [ 409 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at observer-probe.mjs:174:1
+✖ supplying a previously unavailable binding from failure callback keeps polling (16.899208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      503,
+  -   'bound'
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r4-recheck-20261120T000735Z/observer-probe.mjs:185:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 503 ],
+    expected: [ 503, 'bound' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

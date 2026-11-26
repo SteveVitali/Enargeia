@@ -1,0 +1,11 @@
+imported product from /private/tmp/enargeia-repair01d-r12-recheck-20261120T081613Z/diagnostics/independent/baseline-copy
+F
+=================================== FAILURES ===================================
+E   AssertionError: assert 'refused' == '400'
+      
+      - 400
+      + refused
+/private/tmp/enargeia-repair01d-r12-recheck-20261120T081613Z/diagnostics/independent/test_interfaces.py:142: AssertionError: assert 'refused' == '400'
+=========================== short test summary info ============================
+FAILED test_interfaces.py::test_restricted_surface[unknown-400] - AssertionEr...
+1 failed in 1.52s

@@ -1,0 +1,106 @@
+server owner /private/tmp/enargeia-repair01d-r14-recheck-20261120T110622Z/diagnostics/independent/tree/engine/admin/admin01a1/accounts.py
+layout absent 100% {"width":320,"viewport":320,"size":"16px"}
+layout absent 200% {"width":720,"viewport":720,"size":"32px"}
+layout absent 200% {"width":375,"viewport":320,"size":"32px"}
+axe absent []
+absent {"usable":false,"matchedHiddenReference":true,"axe":[],"statuses":[503,503],"noEffectOnRefusals":true,"retainedMatch":false,"viewport":320,"textSizes":[16,32]}
+layout other 100% {"width":320,"viewport":320,"size":"16px"}
+layout other 200% {"width":720,"viewport":720,"size":"32px"}
+layout other 200% {"width":375,"viewport":320,"size":"32px"}
+axe other []
+other {"usable":false,"matchedHiddenReference":true,"axe":[],"statuses":[400,503],"noEffectOnRefusals":true,"retainedMatch":false,"viewport":320,"textSizes":[16,32]}
+layout alias 100% {"width":320,"viewport":320,"size":"16px"}
+layout alias 200% {"width":720,"viewport":720,"size":"32px"}
+layout alias 200% {"width":375,"viewport":320,"size":"32px"}
+axe alias []
+alias {"usable":true,"matchedHiddenReference":true,"axe":[],"statuses":[400,403],"noEffectOnRefusals":true,"retainedMatch":true,"viewport":320,"textSizes":[16,32]}
+layout original 100% {"width":320,"viewport":320,"size":"16px"}
+layout original 200% {"width":720,"viewport":720,"size":"32px"}
+layout original 200% {"width":375,"viewport":320,"size":"32px"}
+axe original []
+original {"usable":true,"matchedHiddenReference":true,"axe":[],"statuses":[400,403],"noEffectOnRefusals":true,"retainedMatch":true,"viewport":320,"textSizes":[16,32]}
+observations [{"name":"absent","scale":"200%","width":375,"viewport":320,"size":"32px","outside":[["INPUT",342],["INPUT",342]]},{"name":"other","scale":"200%","width":375,"viewport":320,"size":"32px","outside":[["INPUT",342],["INPUT",342]]},{"name":"alias","scale":"200%","width":375,"viewport":320,"size":"32px","outside":[["INPUT",342],["INPUT",342]]},{"name":"original","scale":"200%","width":375,"viewport":320,"size":"32px","outside":[["INPUT",342],["INPUT",342]]}]
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     name: 'absent',
++     outside: [
++       [
++         'INPUT',
++         342
++       ],
++       [
++         'INPUT',
++         342
++       ]
++     ],
++     scale: '200%',
++     size: '32px',
++     viewport: 320,
++     width: 375
++   },
++   {
++     name: 'other',
++     outside: [
++       [
++         'INPUT',
++         342
++       ],
++       [
++         'INPUT',
++         342
++       ]
++     ],
++     scale: '200%',
++     size: '32px',
++     viewport: 320,
++     width: 375
++   },
++   {
++     name: 'alias',
++     outside: [
++       [
++         'INPUT',
++         342
++       ],
++       [
++         'INPUT',
++         342
++       ]
++     ],
++     scale: '200%',
++     size: '32px',
++     viewport: 320,
++     width: 375
++   },
++   {
++     name: 'original',
++     outside: [
++       [
++         'INPUT',
++         342
++       ],
++       [
++         'INPUT',
++         342
++       ]
++     ],
++     scale: '200%',
++     size: '32px',
++     viewport: 320,
++     width: 375
++   }
++ ]
+- []
+
+    at /private/tmp/enargeia-repair01d-r14-recheck-20261120T110622Z/diagnostics/independent/signup-layout.cjs:61:60
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [Array],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}

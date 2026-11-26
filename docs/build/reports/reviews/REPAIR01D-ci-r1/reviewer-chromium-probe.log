@@ -1,0 +1,9 @@
+intact client plus probe bundle SHA256 971bd467874034d6207818a25b0c7cc05a49fdd3cc56f5e9bfae22bc3fc4b4e2
+Chromium 156.0.8078.4
+{"mode":"notice","cancelledBodies":1,"old":[401,"Session or realm changed."],"transition":[401,"Session or realm changed."],"replacement":{"stage":"O208","version":"fixture-two","policy_epoch":"second","items":[]},"replacementSignalAborted":false,"observation":200}
+notice PASS
+{"mode":"body-cancel","cancelledBodies":1,"old":[401,"Session or realm changed."],"transition":[401,"Session or realm changed."],"replacement":[409,"Read superseded. Refresh current access."],"replacementSignalAborted":true}
+body-cancel page.evaluate: Error: replacement started after reset must retain its transport actual=true expected=false
+    at Object.equal (<anonymous>:4231:28)
+    at window.probe (<anonymous>:4296:12)
+    at async <anonymous>:396:30

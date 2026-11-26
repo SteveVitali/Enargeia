@@ -1,0 +1,5 @@
+cdpSession.send: Protocol error (Browser.getBrowserCommandLine): Command line not returned because --enable-automation not set.
+    at /private/tmp/enargeia-repair01d-r19-recheck-20261120T200908Z/diagnostics/reviewer/layout.cjs:86:168 {
+  log: [],
+  name: 'Error'
+}

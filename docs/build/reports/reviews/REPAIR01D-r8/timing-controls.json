@@ -1,0 +1,17 @@
+{
+  "success-removal": {
+    "sha256": "160f691490eb528be4ce62a73409fecb022e3aa0c2cc73a7b1c5b569b497c2fc",
+    "remove": "recordWait(result.info.observedAt, result.info.retryAfter);",
+    "replace": "void result.info.retryAfter;"
+  },
+  "problem-removal": {
+    "sha256": "486850662a86f83fd4ac1a0760fc72074d9bd6db52857958ce46b2bc4448ad32",
+    "remove": "validated?.(at, retryDelay(header, at), after);",
+    "replace": "void validated;"
+  },
+  "prior-client": {
+    "sha256": "6c8a70e0494797265a1f29d3d8bfd3c4bea8292bf2613cffa2810d7328a24eef",
+    "remove": null,
+    "replace": null
+  }
+}

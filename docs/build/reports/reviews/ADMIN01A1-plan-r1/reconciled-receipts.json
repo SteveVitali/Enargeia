@@ -1,0 +1,28 @@
+{
+  "at": "2026-11-19T07:22:25Z",
+  "phases": {
+    "before_freeze": 175,
+    "after_freeze": 13
+  },
+  "total_rows": 188,
+  "candidate_files": 10,
+  "candidate_manifest_payloads": 9,
+  "author_custody": 7,
+  "original_pins": 7,
+  "prior_prefix": {
+    "runs": {
+      "prefix": 101688,
+      "suffix": 18295,
+      "prefix_hash": "bc1348bb045e30191e1f77006721cc51896b271791fecf729393c5d4723da634"
+    },
+    "pr": {
+      "prefix": 32257,
+      "suffix": 10183,
+      "prefix_hash": "60c0795ccf083d91a6961dab6ce2826bb1a8a3fbd7d951df69553f1fe5042caa"
+    }
+  },
+  "freeze": {
+    "original-findings.md": "3773608c40f3c2de0f168698a2650440b6c04ea461152ebca1f511a84410976d",
+    "coverage.md": "725ede8baae20fdae338d8eed03f307e1da980a53703cfd74032a7545ca5698d"
+  }
+}

@@ -1,0 +1,5 @@
+1355 final fixed source/config paths match working files and whole-repair fork; 1354 match original whole-A1 base and npm lock is new
+historical rows 842 equal at historical pair 833 different 9 still equal to current 824
+52d11284 81 assertions in order; 1 enumerated message change among 139
+071489fb 103 assertions in order; 1 enumerated message change among 139
+e9535cd1 128 assertions in order; 1 enumerated message change among 139

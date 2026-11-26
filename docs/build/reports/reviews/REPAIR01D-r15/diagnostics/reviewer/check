@@ -1,0 +1,12 @@
+#!/bin/bash
+set -eu
+d="$(cd "$(dirname "$0")" && pwd -P)"
+cd "$d/tree"
+test "$(node -v)" = v26.13.0 && test "$(npm -v)" = 11.20.0 || exit 1
+case "$1" in
+lint) make lint ;;
+python) uv run --frozen pytest -m 'not pg' tests/engine/admin/admin01a1 tests/engine/foundation/fund03 ;;
+node) npm --prefix frontend run test:unit ;;
+browser) test ! -L frontend/dist && test ! -L frontend/dist/workbench.css && test ! -L frontend/dist/workbench.js
+make test-browser ;;
+esac

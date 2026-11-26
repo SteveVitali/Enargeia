@@ -1,0 +1,66 @@
+Product module file:///private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/diagnostics/env/worktree/frontend/src/client.ts
+delivered [[["1",19000,["ready"]]],[["1",19000,["ready"]]]]
+GET count at 2 seconds 1
+✔ delivery of a fresh projection to two consumers (100.781ms)
+delivered [[["1",19000,["ready"]]],[["1",0,[]]]]
+GET count at 2 seconds 2
+✖ delivery of a memoized projection to two consumers (15.138625ms)
+✔ registration Retry-After with a successful same-epoch peer=false (11.833625ms)
+✖ registration Retry-After with a successful same-epoch peer=true (30.981709ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 405.84475
+
+✖ failing tests:
+
+test at ../../../projection-probe.mjs:15:3
+✖ delivery of a memoized projection to two consumers (15.138625ms)
+  AssertionError [ERR_ASSERTION]: independent observations from the same successful read
+  + actual - expected
+  
+    [
+      '1',
+  +   0,
+  +   []
+  -   19000,
+  -   [
+  -     'ready'
+  -   ]
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/projection-probe.mjs:37:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '1', 0, [] ],
+    expected: [ '1', 19000, [ 'ready' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../projection-probe.mjs:44:3
+✖ registration Retry-After with a successful same-epoch peer=true (30.981709ms)
+  AssertionError [ERR_ASSERTION]: no early repeated physical registration GET
+  + actual - expected
+  
+    [
+      100,
+  +   100
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/projection-probe.mjs:60:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 100, 100 ],
+    expected: [ 100 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

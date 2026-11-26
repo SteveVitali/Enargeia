@@ -1,0 +1,15 @@
+module file:///tmp/enargeia-repair01d-r10-recheck-20261120T055747Z/diagnostics/worktree/frontend/src/client.ts
+✔ query identity preserves exact wire URL, page ownership and distinct read (66.257791ms)
+✔ a direct GET that finishes early can renew the wait without delivering its page to a poll: matching (11.9305ms)
+✔ a direct GET that finishes early can renew the wait without delivering its page to a poll: reordered (3.844ms)
+✔ two deadlines preserve the still-pending direct body for the eligible poll (5.040917ms)
+✔ two polls share pending and settled refusal then accept an ordinary replacement (5.239875ms)
+✔ a staggered visible peer receives the same 429 during its renewed wait (4.352125ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 232.736542

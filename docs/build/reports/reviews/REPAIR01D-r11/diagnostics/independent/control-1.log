@@ -1,0 +1,14 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________________ test_subject_disconnect[response] _______________________
+../test_public_contracts.py:67: in test_subject_disconnect
+    assert problem['code']=='current_authority_unknown' and problem['status']==503
+E   AssertionError: assert ('dependency_unavailable' == 'current_authority_unknown'
+E     
+E     - current_authority_unknown
+E     + dependency_unavailable)
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Service Unavailable: /workbench/registration
+=========================== short test summary info ============================
+FAILED ../../locked/worktree::test_subject_disconnect[response] - AssertionEr...
+1 failed in 1.12s

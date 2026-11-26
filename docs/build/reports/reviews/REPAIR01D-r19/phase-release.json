@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-20T21:27:55Z",
+  "head": "f18938066e1f8ce4dcc818c28d2f53fc98c07157",
+  "freeze_sha256": "8eda5c6168bcd632614fe310f25a29b2181e2173f2b9ac76731ef08bce906430",
+  "evidence_verified": 48,
+  "status": "released actual late evidence after independent freeze; exact-head CI fail; no readiness or stacking",
+  "ci_state": "fail"
+}

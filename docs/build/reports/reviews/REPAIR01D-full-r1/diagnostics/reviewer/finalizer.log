@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/finalizer.py", line 5, in <module>
+    shutil.copy2(tree/name,d/name)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/.local/share/uv/python/cpython-3.13.18-macos-aarch64-none/lib/python3.13/shutil.py", line 468, in copy2
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/stevenvitali/.local/share/uv/python/cpython-3.13.18-macos-aarch64-none/lib/python3.13/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ~~~~^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/tests/__init__.py'

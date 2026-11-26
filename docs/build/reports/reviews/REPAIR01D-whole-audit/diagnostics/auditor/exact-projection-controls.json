@@ -1,0 +1,574 @@
+{
+  "oracle": "late/051.txt",
+  "substitutions": "late/049.txt",
+  "intact": true,
+  "specific_failures": [
+    {
+      "port": "manifest",
+      "label": "resource-to-capability",
+      "actual_difference": [
+        "resource_registry",
+        0,
+        "capability_id"
+      ],
+      "failed_comparison": "same(c.manifest(),book)"
+    },
+    {
+      "port": "manifest",
+      "label": "manual duty title",
+      "actual_difference": [
+        "inherited_manual_duties",
+        0,
+        "title"
+      ],
+      "failed_comparison": "same(c.manifest(),book)"
+    },
+    {
+      "port": "manifest",
+      "label": "alias destination",
+      "actual_difference": [
+        "operation_aliases",
+        "sem_c10_1"
+      ],
+      "failed_comparison": "same(c.manifest(),book)"
+    },
+    {
+      "port": "manifest",
+      "label": "membership ordering",
+      "actual_difference": [
+        "capabilities",
+        0,
+        "operation_ids",
+        0
+      ],
+      "failed_comparison": "same(c.manifest(),book)"
+    },
+    {
+      "port": "study_enforcement",
+      "label": "same SG id; before",
+      "actual_difference": [
+        0,
+        "before"
+      ],
+      "failed_comparison": "same(c.study_enforcement(),contract['x-study-enforcement'])"
+    },
+    {
+      "port": "guard_definitions",
+      "label": "milestone requirement",
+      "actual_difference": [
+        "O207",
+        0,
+        "must"
+      ],
+      "failed_comparison": "same(c.guard_definitions(),guards)"
+    },
+    {
+      "port": "kind_permissions",
+      "label": "kind permission",
+      "actual_difference": [
+        "KnowledgeDefinition",
+        "read"
+      ],
+      "failed_comparison": "same(c.kind_permissions(),contract['x-authoring-kind-permissions'])"
+    },
+    {
+      "port": "bootstrap",
+      "label": "Problem required field",
+      "actual_difference": [
+        "Problem",
+        "required",
+        0
+      ],
+      "failed_comparison": "same(b['definitions'],{k:contract['$defs'][k] for k in ['Wire_arch_c01_4','CapabilityDescriptor','ActionAvailability','Ref','VersionedRef','UnversionedRef','Problem']})"
+    },
+    {
+      "port": [
+        "http",
+        "original",
+        "arch_c01_4"
+      ],
+      "label": "method",
+      "actual_difference": [
+        "method"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "original",
+        "arch_c01_4"
+      ],
+      "label": "path",
+      "actual_difference": [
+        "path"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "original",
+        "arch_c01_4"
+      ],
+      "label": "param",
+      "actual_difference": [
+        "operation",
+        "parameters",
+        0,
+        "schema",
+        "maxLength"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "original",
+        "arch_c01_4"
+      ],
+      "label": "security",
+      "actual_difference": [
+        "operation",
+        "security",
+        0,
+        "csrfHeader"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "original",
+        "arch_c01_4"
+      ],
+      "label": "content",
+      "actual_difference": [
+        "operation",
+        "responses",
+        "200",
+        "content"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "original",
+        "arch_c01_4"
+      ],
+      "label": "current checks",
+      "actual_difference": [
+        "operation",
+        "x-effect-contract",
+        "current_checks"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "original",
+        "sem_c07_4"
+      ],
+      "label": "protocol",
+      "actual_difference": [
+        "operation",
+        "x-study-protocol-binding"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "original",
+        "sem_c07_4"
+      ],
+      "label": "queued schema",
+      "actual_difference": [
+        "operation",
+        "x-result-schema",
+        "$ref"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "original",
+        "sem_c07_4"
+      ],
+      "label": "request",
+      "actual_difference": [
+        "operation",
+        "requestBody",
+        "content",
+        "application/json",
+        "schema",
+        "$ref"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "original",
+        "e201_result_part_bytes"
+      ],
+      "label": "binary",
+      "actual_difference": [
+        "operation",
+        "responses",
+        "200",
+        "content"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "field",
+        "original",
+        "arch_c01_4"
+      ],
+      "label": "handler",
+      "actual_difference": [],
+      "failed_comparison": "same(op.handler,owners[key])"
+    },
+    {
+      "port": [
+        "field",
+        "original",
+        "arch_c01_4"
+      ],
+      "label": "permission",
+      "actual_difference": [],
+      "failed_comparison": "same(op.permission,body['x-current-permission'])"
+    },
+    {
+      "port": [
+        "http",
+        "O207",
+        "arch_c01_4"
+      ],
+      "label": "method",
+      "actual_difference": [
+        "method"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "O207",
+        "arch_c01_4"
+      ],
+      "label": "path",
+      "actual_difference": [
+        "path"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "O207",
+        "arch_c01_4"
+      ],
+      "label": "param",
+      "actual_difference": [
+        "operation",
+        "parameters",
+        0,
+        "schema",
+        "maxLength"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "O207",
+        "arch_c01_4"
+      ],
+      "label": "security",
+      "actual_difference": [
+        "operation",
+        "security",
+        0,
+        "csrfHeader"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "O207",
+        "arch_c01_4"
+      ],
+      "label": "content",
+      "actual_difference": [
+        "operation",
+        "responses",
+        "200",
+        "content"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "O207",
+        "arch_c01_4"
+      ],
+      "label": "current checks",
+      "actual_difference": [
+        "operation",
+        "x-effect-contract",
+        "current_checks"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "O207",
+        "sem_c07_4"
+      ],
+      "label": "protocol",
+      "actual_difference": [
+        "operation",
+        "x-study-protocol-binding"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "O207",
+        "sem_c07_4"
+      ],
+      "label": "queued schema",
+      "actual_difference": [
+        "operation",
+        "x-result-schema",
+        "$ref"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "O207",
+        "sem_c07_4"
+      ],
+      "label": "request",
+      "actual_difference": [
+        "operation",
+        "requestBody",
+        "content",
+        "application/json",
+        "schema",
+        "$ref"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "O207",
+        "e201_result_part_bytes"
+      ],
+      "label": "binary",
+      "actual_difference": [
+        "operation",
+        "responses",
+        "200",
+        "content"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "field",
+        "O207",
+        "arch_c01_4"
+      ],
+      "label": "handler",
+      "actual_difference": [],
+      "failed_comparison": "same(op.handler,owners[key])"
+    },
+    {
+      "port": [
+        "field",
+        "O207",
+        "arch_c01_4"
+      ],
+      "label": "permission",
+      "actual_difference": [],
+      "failed_comparison": "same(op.permission,body['x-current-permission'])"
+    },
+    {
+      "port": [
+        "http",
+        "O208",
+        "arch_c01_4"
+      ],
+      "label": "method",
+      "actual_difference": [
+        "method"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "O208",
+        "arch_c01_4"
+      ],
+      "label": "path",
+      "actual_difference": [
+        "path"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "O208",
+        "arch_c01_4"
+      ],
+      "label": "param",
+      "actual_difference": [
+        "operation",
+        "parameters",
+        0,
+        "schema",
+        "maxLength"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "O208",
+        "arch_c01_4"
+      ],
+      "label": "security",
+      "actual_difference": [
+        "operation",
+        "security",
+        0,
+        "csrfHeader"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "O208",
+        "arch_c01_4"
+      ],
+      "label": "content",
+      "actual_difference": [
+        "operation",
+        "responses",
+        "200",
+        "content"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "O208",
+        "arch_c01_4"
+      ],
+      "label": "current checks",
+      "actual_difference": [
+        "operation",
+        "x-effect-contract",
+        "current_checks"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "O208",
+        "sem_c07_4"
+      ],
+      "label": "protocol",
+      "actual_difference": [
+        "operation",
+        "x-study-protocol-binding"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "O208",
+        "sem_c07_4"
+      ],
+      "label": "queued schema",
+      "actual_difference": [
+        "operation",
+        "x-result-schema",
+        "$ref"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "O208",
+        "sem_c07_4"
+      ],
+      "label": "request",
+      "actual_difference": [
+        "operation",
+        "requestBody",
+        "content",
+        "application/json",
+        "schema",
+        "$ref"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "http",
+        "O208",
+        "e201_result_part_bytes"
+      ],
+      "label": "binary",
+      "actual_difference": [
+        "operation",
+        "responses",
+        "200",
+        "content"
+      ],
+      "failed_comparison": "same(op.http(),{'method':meth,'path':path,'operation':body})"
+    },
+    {
+      "port": [
+        "field",
+        "O208",
+        "arch_c01_4"
+      ],
+      "label": "handler",
+      "actual_difference": [],
+      "failed_comparison": "same(op.handler,owners[key])"
+    },
+    {
+      "port": [
+        "field",
+        "O208",
+        "arch_c01_4"
+      ],
+      "label": "permission",
+      "actual_difference": [],
+      "failed_comparison": "same(op.permission,body['x-current-permission'])"
+    }
+  ]
+}

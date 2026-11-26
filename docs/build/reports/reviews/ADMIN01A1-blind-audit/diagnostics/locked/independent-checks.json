@@ -1,0 +1,25 @@
+{
+  "utc": "2026-11-20T11:58:53Z",
+  "head": "52d1128498cb6748feb27ace747888e1ca0704fd",
+  "changed_product_files_unchanged": 53,
+  "diff_check": 0,
+  "tracked_and_unignored_changes": 0,
+  "conserved_from_base": [
+    "docs/build/planning/v09/operation-owners.json",
+    "docs/build/planning/v09/effective-index.json",
+    "docs/build/planning/v09/packets",
+    "docs/design",
+    "docs/research",
+    "engine/data",
+    "engine/semantics",
+    "engine/foundation/fund04",
+    "engine/foundation/fund02",
+    "uv.lock"
+  ],
+  "plan_introduced_within_range": true,
+  "split_plan_equal_since_pre_product_head": "7a93564340a9e956d27a6a0b019a75c1a7658b9d",
+  "child_programs_byte_identical": true,
+  "free_bytes": 18424864768,
+  "guarded_tree_bytes": 397566319,
+  "peak_retained": 471555
+}

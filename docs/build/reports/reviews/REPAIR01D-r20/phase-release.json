@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-20T22:34:30Z",
+  "head": "7f3251b325b9a0e4fcf21c1914a9bb2bc5a3bb76",
+  "handback_sha256": "abab85f1d05fe1a9d40515a2e54b845516f33b5b571bf0e6a7ba6ee1ec6bf5eb",
+  "receipt_hashes_verified": 548,
+  "author_exit": {
+    "exit_code": 0,
+    "thread_id": "01a1fae1-4a14-7042-902b-e8ad9c07e125",
+    "interrupted": false
+  },
+  "runtime_peak": 489624,
+  "compaction": false,
+  "ci": "pass",
+  "actions": {
+    "conclusion": "success",
+    "headSha": "7f3251b325b9a0e4fcf21c1914a9bb2bc5a3bb76",
+    "status": "completed"
+  },
+  "review_freeze_sha256": "a80547b5fc1cc6ef903daca81d60c85798fa362a398b67dc593da7d0dd30e09a",
+  "review_receipts_verified": 165,
+  "review_tree_hashes_verified": 70,
+  "status": "custody and exact-head checks verified; independent major observer finding remains unresolved"
+}

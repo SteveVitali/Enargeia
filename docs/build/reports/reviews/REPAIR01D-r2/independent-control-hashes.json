@@ -1,0 +1,26 @@
+{
+  "late-query-set": {
+    "changed": "src/client.ts",
+    "original": "a4534e6b24290bb7f4cbf8c41585128286758350b5d4a12eb8c85d0b2e421dfa",
+    "probed": "7cd012c39f7a44952257fe79fab3ad5aa942035005eea3de54363991d821e0c6",
+    "patch": "cc997bba74435fffd1b8600c87b4fb8e3a19d003a10162ea6c578419184f4bd8"
+  },
+  "abort-success": {
+    "changed": "src/client.ts",
+    "original": "a4534e6b24290bb7f4cbf8c41585128286758350b5d4a12eb8c85d0b2e421dfa",
+    "probed": "578b131067126a6de1b39650d2549acc713bee8e7e79d9a21d184448da422bd8",
+    "patch": "adeebedffee1a023949afb0f6da71b23f1cef8cd88ecf4aed2ccafc053b86225"
+  },
+  "visibility": {
+    "changed": "tests/shell.spec.ts",
+    "original": "ce1cbff18c2c39108ac1799c1563f8b276afe826a9efa5a37e9f7023c6a83c2d",
+    "probed": "40a833f73c417793b38009045204e4036e9e5268e2120a61521da0848a4c26c8",
+    "patch": "43357f9a887bb1a81bdf40eacb30d2f85af0abfb385a9e1f1a50c3577182aa94"
+  },
+  "parity": {
+    "changed": "tests/shell.spec.ts",
+    "original": "ce1cbff18c2c39108ac1799c1563f8b276afe826a9efa5a37e9f7023c6a83c2d",
+    "probed": "7243d782183a35435f66a2b4462061ef38775fbc2c7822c251e12b9828b9242a",
+    "patch": "ae4988e74e05e5d6f02bbd9ee9c7e2bfcebc42cdf56332506fac7e6b4b74a50e"
+  }
+}

@@ -1,0 +1,75 @@
+subject file:///tmp/enargeia-repair01d-r3-independent-20261119T232213Z/frontend/src/client.ts
+deliveries [["first",503,"first synthetic request"],["second",503,"first synthetic request"]] replacement status 200
+✖ replacement before another coalesced poll presents its diagnostic (35.032834ms)
+✖ later poll receives the original wire Problem after direct caller consumes its next actions (2.779959ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 207.810125
+
+✖ failing tests:
+
+test at delivery-probe.mjs:13:1
+✖ replacement before another coalesced poll presents its diagnostic (35.032834ms)
+  AssertionError [ERR_ASSERTION]: previous session diagnostic was delivered after replacement
+  + actual - expected
+  
+  + {
+  +   code: 'dependency_unavailable',
+  +   detail: 'Service is unavailable.',
+  +   field_errors: [],
+  +   next_operation_ids: [
+  +     'check_status'
+  +   ],
+  +   operation_id: null,
+  +   request_id: 'first synthetic request',
+  +   retryable: false,
+  +   status: 503,
+  +   type: 'urn:enargeia:engine:error'
+  + }
+  - undefined
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r3-recheck-20261119T232213Z/delivery-probe.mjs:35:11)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { type: 'urn:enargeia:engine:error', status: 503, code: 'dependency_unavailable', detail: 'Service is unavailable.', request_id: 'first synthetic request', operation_id: null, retryable: false, next_operation_ids: [ 'check_status' ], field_errors: [] },
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at delivery-probe.mjs:38:1
+✖ later poll receives the original wire Problem after direct caller consumes its next actions (2.779959ms)
+  AssertionError [ERR_ASSERTION]: a later independent reader should see the original server diagnostic
+  + actual - expected
+  
+    {
+      code: 'dependency_unavailable',
+      detail: 'Service is unavailable.',
+      field_errors: [],
+  +   next_operation_ids: [],
+  -   next_operation_ids: [
+  -     'check_status'
+  -   ],
+      operation_id: null,
+      request_id: 'first synthetic request',
+      retryable: false,
+      status: 503,
+      type: 'urn:enargeia:engine:error'
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r3-recheck-20261119T232213Z/delivery-probe.mjs:50:11)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { type: 'urn:enargeia:engine:error', status: 503, code: 'dependency_unavailable', detail: 'Service is unavailable.', request_id: 'first synthetic request', operation_id: null, retryable: false, next_operation_ids: [], field_errors: [] },
+    expected: { type: 'urn:enargeia:engine:error', status: 503, code: 'dependency_unavailable', detail: 'Service is unavailable.', request_id: 'first synthetic request', operation_id: null, retryable: false, next_operation_ids: [ 'check_status' ], field_errors: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

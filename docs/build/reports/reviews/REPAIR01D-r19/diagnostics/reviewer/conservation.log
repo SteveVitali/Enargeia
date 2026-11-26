@@ -1,0 +1,17 @@
+clean detached final tree; all seven actual code/test files equal admitted bytes after suites and copied controls; generated assets are private. Diff hygiene passed.
+equal engine/foundation 8f7767b78aec79cdf3a88f4b9da769ea32646ea8
+equal engine/data cb5b5dd7856712becdbab3d96a7e229097a660d5
+equal engine/semantics 27975cd7b763328da7275fbd86efed1c97f05b88
+equal frontend/src 1a9d866d6181ee2cd1cd47507fd76f114350fe44
+equal frontend/package.json 882240a611cb8fda2a0038fb3e97653eb7201314
+equal frontend/package-lock.json ba176e532683d25ab6314ab135ac66c67ac5f81f
+equal frontend/playwright.config.ts 22a0e748ca8b06486b43708afe72a095e6b850d3
+equal .github 8c68fcfa3f5d519e85d8d1765dfe9af53d5a8e94
+equal Makefile 5598b5e361977bd3189b0b0d0f6b5117428f9e30
+equal uv.lock 19e9a2e0ae4e3ea78e849b2f66b98862fcdc8466
+equal pyproject.toml 0932c0826a61603c5bc74ff5f0071c0e528cb2f9
+equal docs/design 0d760797c88d9c7588bc0fa0b60ee332fd5fb8d3
+equal docs/2_canonical_design_spec_v0.9.1.md cde4fa5e60cc8ee793c507f69d76bc18d3c242da
+equal tests/conftest.py e5850c0cf53a41534a497876303f6960742d3d2a
+equal tests/harness 3935973dfc2c5753405b4e7cd11873536773decd
+Source identifiers and byte comparisons establish unchanged inputs only. No independent original full-PG or default teardown rerun.

@@ -1,0 +1,6 @@
+{"predicate_line": 498, "valid": [[false, true]], "empty": [true, true], "unencodable": [false, false]}
+Traceback (most recent call last):
+  File "/private/tmp/enargeia-repair01d-whole-audit-20261120T064347Z/diagnostics/auditor/ack_render.py", line 28, in <module>
+    assert invalid[0] or invalid[1], 'public acknowledgement predicate admits an unrenderable request ID'
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: public acknowledgement predicate admits an unrenderable request ID

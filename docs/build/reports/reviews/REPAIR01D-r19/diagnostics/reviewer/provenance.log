@@ -1,0 +1,5 @@
+A1 generated views, G3 and successor byte lines, P01 pointers, DEFERRALS projection, dispatch body and changed-file origins equal. All pre-existing shell.spec.ts bytes are a literal unchanged prefix: 43801 bytes.
+Only repository product/test changes: ['engine/admin/admin01a1/accounts.py', 'engine/admin/admin01a1/templates/account.html', 'engine/admin/admin01a1/templates/password_entry_help.html', 'engine/admin/admin01a1/templates/password_input.html', 'engine/admin/admin01a1/urls.py', 'frontend/tests/shell.spec.ts', 'tests/engine/admin/admin01a1/test_escaped_password.py']
+Canonical/fixture/schema/lockfile differences: []
+Environment /private/tmp/enargeia-repair01d-r19-recheck-20261120T200908Z/diagnostics/reviewer/worktree /private/tmp/enargeia-repair01d-r19-recheck-20261120T200908Z/diagnostics/reviewer/worktree/.venv v26.13.0 11.20.0
+Tree 5d21afc863874d6f074987e82bc1bfa6d3662349

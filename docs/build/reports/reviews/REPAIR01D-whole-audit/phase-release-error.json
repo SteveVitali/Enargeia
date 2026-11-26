@@ -1,0 +1,5 @@
+{
+  "date": "2026-11-20T10:34:43Z",
+  "status": "stopped for coordinator assessment",
+  "error": "Command '['python3', '/Users/stevenvitali/.codex/scripts/resource-guard.py', '--root', '/private/tmp/enargeia-repair01d-whole-audit-20261120T064347Z', '--max-bytes', '2147483648', '--', 'uv', 'run', '--no-project', '--python', '3.13', '--with', 'tiktoken==0.12.0', '--with', 'PyYAML==6.0.3', 'python', '-B', '/private/tmp/enargeia-repair01d-whole-audit-20261120T064347Z/price-late.py']' returned non-zero exit status 1."
+}

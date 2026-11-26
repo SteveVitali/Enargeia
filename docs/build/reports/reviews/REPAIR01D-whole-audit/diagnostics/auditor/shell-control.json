@@ -1,0 +1,18 @@
+{
+  "source": "frontend/src/index.tsx",
+  "change": "pagehide/unmount cleanup invokes close instead of dispose",
+  "served_mutant": "3607aca2325b84edc40dab37163c9878757387f59b37e70bb1e1c5399c2a5a15",
+  "actual_module": "/private/tmp/enargeia-repair01d-whole-audit-20261120T064347Z/diagnostics/auditor/pagehide-control/index.tsx",
+  "intact": "99183ec202e8254a5d796662e37bbbbd38ee8d53d151d918211789333cd80609",
+  "inner_exit": 1,
+  "specific_comparison": [
+    "Running 1 test using 1 worker",
+    "Served JavaScript SHA-256 3607aca2325b84edc40dab37163c9878757387f59b37e70bb1e1c5399c2a5a15",
+    "    Error: expect(received).toBe(expected) // Object.is equality",
+    "    Expected: true",
+    "    Received: false",
+    "    - Timeout 5000ms exceeded while waiting on the predicate",
+    "      664 |           .poll(async () => (await fixture.command(\"peer_closed\")).closed)",
+    "  1 failed"
+  ]
+}

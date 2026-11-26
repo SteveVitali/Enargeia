@@ -1,0 +1,5 @@
+import /private/tmp/enargeia-admin01a1-blind-audit-20261120T091208Z/diagnostics/locked/ordinary-close-intact/frontend/src/client.ts
+close { cancelled: true, settled: true, notices: 1 }
+settled status after cleanup 401
+reset { cancelled: true, settled: true, notices: 2 }
+settled status after cleanup 401

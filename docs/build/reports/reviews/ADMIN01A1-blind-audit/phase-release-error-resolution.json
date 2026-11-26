@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-20T12:09:45Z",
+  "reason": "The inherited affected-review helper allowed only four code directory prefixes. This whole-A1 audit correctly includes all 53 admitted changed code/test/tool/configuration paths, including root configuration and workflow files.",
+  "correction": "Validate each safe repository-relative path against the exact actual admitted changed_code set, rather than the narrow prefix list. Every frozen digest still checked. No frozen record, source, criterion or bound changed.",
+  "paths": 53,
+  "status": "Resolved; normal original-first audit reconciliation continues",
+  "historical_diff_attempts": [
+    "Default abbreviated Git indexes differed from the original full-index AGENTS patch; no pass claimed.",
+    "ADR040 original added-file receipt consists of exact patch header plus full-file reference, not duplicate added lines. A direct full-patch comparison failed as expected for that representation.",
+    "Reconstructed both exact original deliveries from immutable Git blobs and original measure.py format; original digest assertions all pass."
+  ],
+  "resolution": "Complete85-input packet released12:06:41Z after unchanged freeze, all40evidence/53changed-file hashes, exact CI and653575 late admission. All original bodies/criteria/700000 bound preserved."
+}

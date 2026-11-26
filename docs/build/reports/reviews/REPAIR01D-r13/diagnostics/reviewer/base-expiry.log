@@ -1,0 +1,16 @@
+engine.admin.admin01a1.accounts /private/tmp/enargeia-repair01d-r13-recheck-20261120T090557Z/diagnostics/reviewer/wt/engine/admin/admin01a1/accounts.py
+engine.admin.admin01a1.reader /private/tmp/enargeia-repair01d-r13-recheck-20261120T090557Z/diagnostics/reviewer/copy-base-expiry/engine/admin/admin01a1/reader.py
+engine.foundation.fund03.identity /private/tmp/enargeia-repair01d-r13-recheck-20261120T090557Z/diagnostics/reviewer/wt/engine/foundation/fund03/identity.py
+F
+=================================== FAILURES ===================================
+_____________________ test_dependency[True-reset-headers] ______________________
+test_surfaces.py:108: in test_dependency
+    assert r.status_code==status,'known expiry versus unknown snapshot'
+E   AssertionError: known expiry versus unknown snapshot
+E   assert 503 == 401
+E    +  where 503 = <JsonResponse status_code=503, "application/problem+json">.status_code
+------------------------------ Captured log call -------------------------------
+ERROR    django.request:log.py:293 Service Unavailable: /workbench/registration
+=========================== short test summary info ============================
+FAILED test_surfaces.py::test_dependency[True-reset-headers] - AssertionError...
+1 failed in 1.90s

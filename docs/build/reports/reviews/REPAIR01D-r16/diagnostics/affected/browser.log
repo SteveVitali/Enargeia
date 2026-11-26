@@ -1,0 +1,42 @@
+node v26.13.0 npm 11.20.0 python Python 3.13.18
+/private/tmp/enargeia-repair01d-r16-recheck-20261120T133701Z/diagnostics/affected/wt/engine/__init__.py
+npm --prefix frontend run build
+
+> build
+> esbuild workbench=src/index.tsx account=src/account.ts --bundle --minify --format=esm --target=es2022 --outdir=dist
+
+
+  dist/workbench.js   282.4kb
+  dist/workbench.css    2.6kb
+  dist/account.js       881b 
+
+⚡ Done in 35ms
+npm --prefix frontend run test:browser
+
+> test:browser
+> playwright test
+
+
+Running 9 tests using 1 worker
+
+(node:30880) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 833 ], [ 289199, 89372 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 2053881f0fdbf64ebec3cc17334516063ef97e76a830a3d01c9050705fa79f80
+  ✓  1 tests/shell.spec.ts:127:3 › same browser account lifecycle (9.0s)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 835 ], [ 289199, 89372 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 2053881f0fdbf64ebec3cc17334516063ef97e76a830a3d01c9050705fa79f80
+  ✓  2 tests/shell.spec.ts:127:3 › holder changes browser (4.6s)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 832 ], [ 289199, 89372 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 2053881f0fdbf64ebec3cc17334516063ef97e76a830a3d01c9050705fa79f80
+  ✓  3 tests/shell.spec.ts:127:3 › separate initiating person and mailbox holder (4.6s)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 830 ], [ 289199, 89372 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 2053881f0fdbf64ebec3cc17334516063ef97e76a830a3d01c9050705fa79f80
+  ✓  4 tests/shell.spec.ts:127:3 › supplementary-character holder credential (7.6s)
+  ✓  5 tests/shell.spec.ts:893:1 › account target is measured after a delayed linked stylesheet (1.1s)
+  ✓  6 tests/shell.spec.ts:948:1 › password fields count complete characters without truncating input (860ms)
+  ✓  7 tests/shell.spec.ts:973:1 › public acknowledgement IDs survive the browser attribute parser (663ms)
+  ✓  8 tests/shell.spec.ts:1037:1 › single-line forms refuse observable breaks before submission (864ms)
+  ✓  9 tests/shell.spec.ts:1051:1 › a script-free holder can submit an ordinary single-line signup password (837ms)
+
+  9 passed (30.8s)

@@ -1,0 +1,4 @@
+Environment bytes before cleanup 372118589
+Owned worktree and temporary environments removed; fixture process absent; no PG container or volume created.
+Final environment bytes 0
+Available disk bytes 38786322432

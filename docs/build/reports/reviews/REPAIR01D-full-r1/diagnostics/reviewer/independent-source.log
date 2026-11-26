@@ -1,0 +1,87 @@
+seven actual account adapter associations match original routes, proofs, status, request/response, fields, security and current checks
+account same-path form rule browser rows
+account recover action browser rows
+account HTML sign in browser rows
+account GET class browser rows
+account neutral GET browser rows
+account proof browser rows
+account transport browser rows
+account logout method browser rows
+account reauth owner owner rows
+account signup status owner rows
+account verify request VerifyMailboxRequest
+account closed response AccountResult
+account privacy term ArtifactRef
+account purpose RecoveryRequest
+account reset password CompleteRecoveryRequest
+account source proof source digests
+account current declared privacy terms documentary lifecycle
+account another browser documentary lifecycle
+account does not auto-login documentary lifecycle
+account Create your account documentary lifecycle
+account Recovery initiation never changes account privilege documentary lifecycle
+Account source comparison passed for seven-ticket A1/A2 and the two-ticket union. 4 HTML routes, 7 wire/proof/owner rows, 10 schema definitions, complete errors/schemes and lifecycle spans. 21 documentary substitutions rejected.
+envelope /x-kind-permissions/StudyProtocolV1 original full HTTP envelope differs for e201_authoring_create
+envelope /x-kind-permissions/StudyProtocolV1 original full HTTP source identity differs
+original e201_authoring_create /x-kind-permissions/StudyProtocolV1
+envelope /x-kind-permissions/KnowledgeDefinition O208 full HTTP envelope differs for e201_authoring_read
+envelope /x-kind-permissions/KnowledgeDefinition O208 full HTTP source identity differs
+envelope complete registry with substituted source object O208 full HTTP envelope differs for e201_authoring_read
+envelope semantic selection with substituted object O208 full HTTP envelope differs for e201_authoring_read
+O208 e201_authoring_read /x-kind-permissions/KnowledgeDefinition
+envelope /x-effect-contract/current_checks original full HTTP envelope differs for e201_ops_2
+envelope /x-effect-contract/current_checks original full HTTP source identity differs
+original e201_ops_2 /x-effect-contract/current_checks
+envelope /x-effect-contract/current_checks O208 full HTTP envelope differs for e201_precondition_read
+envelope /x-effect-contract/current_checks O208 full HTTP source identity differs
+O208 e201_precondition_read /x-effect-contract/current_checks
+envelope /x-read-only O207 full HTTP envelope differs for e201_precondition_read
+envelope /x-read-only O207 full HTTP source identity differs
+O207 e201_precondition_read /x-read-only
+envelope /x-current-projection O208 full HTTP envelope differs for e201_artifact_content
+envelope /x-current-projection O208 full HTTP source identity differs
+envelope complete registry with substituted source object O208 full HTTP envelope differs for e201_artifact_content
+envelope semantic selection with substituted object O208 full HTTP envelope differs for e201_artifact_content
+O208 e201_artifact_content /x-current-projection
+envelope /x-study-protocol-binding original full HTTP envelope differs for sem_c07_4
+envelope /x-study-protocol-binding original full HTTP source identity differs
+envelope complete registry with substituted source object original full HTTP envelope differs for sem_c07_4
+envelope semantic selection with substituted object original full HTTP envelope differs for sem_c07_4
+original sem_c07_4 /x-study-protocol-binding
+envelope /x-milestone-binding O207 full HTTP envelope differs for sem_c07_4
+envelope /x-milestone-binding O207 full HTTP source identity differs
+envelope complete registry with substituted source object O207 full HTTP envelope differs for sem_c07_4
+envelope semantic selection with substituted object O207 full HTTP envelope differs for sem_c07_4
+O207 sem_c07_4 /x-milestone-binding
+envelope /x-mandatory-handler-guards/0 O208 full HTTP envelope differs for sem_c07_4
+envelope /x-mandatory-handler-guards/0 O208 full HTTP source identity differs
+O208 sem_c07_4 /x-mandatory-handler-guards/0
+envelope /responses/202/content/application~1json/schema/$ref O208 full HTTP envelope differs for sem_c07_4
+envelope /responses/202/content/application~1json/schema/$ref O208 full HTTP source identity differs
+O208 sem_c07_4 /responses/202/content/application~1json/schema/$ref
+envelope /x-result-schema/$ref O208 full HTTP envelope differs for sem_c07_4
+envelope /x-result-schema/$ref O208 full HTTP source identity differs
+O208 sem_c07_4 /x-result-schema/$ref
+envelope /responses/200/content O207 full HTTP envelope differs for e201_result_part_bytes
+envelope /responses/200/content O207 full HTTP source identity differs
+O207 e201_result_part_bytes /responses/200/content
+envelope /security/0 original full HTTP envelope differs for arch_c01_4
+envelope /security/0 original full HTTP source identity differs
+original arch_c01_4 /security/0
+envelope /requestBody/content/application~1json/schema/$ref O208 full HTTP envelope differs for e201_ops_2
+envelope /requestBody/content/application~1json/schema/$ref O208 full HTTP source identity differs
+O208 e201_ops_2 /requestBody/content/application~1json/schema/$ref
+envelope unknown extension omitted O208 full HTTP envelope differs for e201_delivery_content
+envelope O207 wrong milestone stage
+envelope O208 wrong milestone stage
+envelope typed Problem body substitution wrong effective typed definition
+envelope kind-closure wrong semantic permission contract
+envelope typed reader wrong original typed GET or owner
+envelope wire-method join original interpreted envelope differs sem_c07_4
+envelope original protocol join wrong operation-specific stage protocol bindings
+envelope nonempty applied era wrong operation-specific stage protocol bindings
+23 full-envelope, capability-era, typed-schema and decoded consumer substitutions rejected.
+source/product original 478 84 70 772 28 85fba9a0ca17c8f8d19d7e0ce267579326b65d952ce831c735f4ea46b932a83f
+source/product O207 478 84 70 772 28 2d1ac745fe8e0d55e36f2127f4c75e4a3211f6174f8bebb44624a0fca1ea1d46
+source/product O208 478 84 70 772 28 e6b9512a9de6404e33d2b0186cd2ade2d3833719a582d938fb90f1f14f24a9df
+three complete eras, 1434 full HTTP associations, aliases, full semantics and historical pinned versions passed

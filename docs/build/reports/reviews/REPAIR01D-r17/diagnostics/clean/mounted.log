@@ -1,0 +1,14 @@
+served account.js 957f59e02195b8ce984a7913f6b54829afef1cc99f44985e2861f5972ba23e9f
+ordinary mounted account/retry and continuation passed; independent layout/axe observations 16 issues [{"name":"signin-retry","width":360,"size":100,"font":16,"targets":[],"violations":[]}]
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at run (/private/tmp/enargeia-repair01d-r17-recheck-20261120T180616Z/diagnostics/clean/probes/mounted.cjs:56:10) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

@@ -1,0 +1,8 @@
+line-feed exact 200
+line-feed browser-value 401
+carriage-return exact 200
+carriage-return browser-value 401
+pair exact 200
+pair browser-value 401
+single-line exact 200
+single-line browser-value 200

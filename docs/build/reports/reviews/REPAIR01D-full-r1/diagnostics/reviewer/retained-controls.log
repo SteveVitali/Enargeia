@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /private/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/engine/data/data00f0/test_e1_repairs.py::test_ready_child_output_is_preserved_when_the_writer_finishes_first PASSED [ 16%]
+tests/engine/data/data00f0/test_e1_repairs.py::test_a_shared_container_value_is_refused_quickly PASSED [ 33%]
+tests/engine/data/data00f0/test_e1_repairs.py::test_child_timeout_starts_at_readiness_and_reaps_a_stall[True] PASSED [ 50%]
+tests/engine/data/data00f0/test_e1_repairs.py::test_child_timeout_starts_at_readiness_and_reaps_a_stall[False] PASSED [ 66%]
+tests/engine/data/data00f0/test_repair01c_second_audit.py::test_a_shared_container_row_is_refused_quickly_through_the_adapter PASSED [ 83%]
+tests/engine/data/data00f0/test_repair01c_second_audit.py::test_shared_row_writer_can_finish_before_parent_reads PASSED [100%]
+
+============================== 6 passed in 11.97s ==============================

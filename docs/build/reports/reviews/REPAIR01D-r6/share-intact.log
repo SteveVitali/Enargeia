@@ -1,0 +1,10 @@
+Product module file:///private/tmp/enargeia-repair01d-r6-recheck-20261120T031329Z/diagnostics/env/worktree/frontend/src/client.ts
+✔ visible subscribers share the same read with early subscriber terminal=false (37.913208ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 177.352791

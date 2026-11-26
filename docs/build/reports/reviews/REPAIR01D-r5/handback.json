@@ -1,0 +1,99 @@
+{
+  "utc": "2026-11-20T03:08:41Z",
+  "verdict": "RETURN_FOR_SAME_TICKET_REPAIR",
+  "head": "6f093e68cf23d5aff16fa8e5dc01bf212a4a1c58",
+  "base": "9dd7f7d33e28ebf1006d77b8dbbf93d6c6ca3a0e",
+  "tree": "45c85978020d0b5f72a448f25aa6f53482cfe6e8",
+  "pr": 37,
+  "draft": true,
+  "severity_counts": {
+    "major": 2,
+    "moderate": 1
+  },
+  "findings": [
+    "Compound poll loses the live HTTP refusal, typed Problem and Retry-After after a preceding successful contribution.",
+    "Two subscribers cancel one another\u2019s same-document visible refresh on valid responses.",
+    "Coalesced ordinary transport failures expose shared mutable diagnostics."
+  ],
+  "qualification": "lines 163\u2013175 contain the verdict, findings and remedies of an independent AMEND01/SEC01 review; seen while paging the supplied static manifest selection. No prior REPAIR01D findings, probes or rationale opened. Prior review artifact path names were visible in git diff --name-only. Root issued the approved suffix at 02:56:44Z. Same thread, qualified affected recheck only.",
+  "runtime": {
+    "harness": "local Codex CLI",
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "configured_window": 872000,
+    "effective_window": 828400,
+    "peak_at_handback": 277400,
+    "same_thread": "01a1f6db-2a9c-7103-9bc5-d23a366e7a1e",
+    "admission_after_late": 411180,
+    "ceiling": 700000,
+    "compaction_observed": false,
+    "server_model_effort_independently_verified": false
+  },
+  "commands": {
+    "private environment": "UV_PROJECT_ENVIRONMENT=<worktree>/.venv uv sync --locked --offline on both detached runs; pinned Node/Chromium. Original import checked after each removal.",
+    "make lint": "exit 0",
+    "npm --prefix frontend run test:unit": "exit 0, 59 pass / 0 skip",
+    "make test-browser": "exit 0, 4 pass / 0 skip / 0 retries",
+    "git diff --check (affected paths)": "exit 0",
+    "node --test poll-check.mjs": "exit 1, 7 pass / 5 precise assertion failures / 0 skip",
+    "node --test transport-errors.mjs": "exit 1, 1 pass / 1 precise assertion failure / 0 skip",
+    "run-public-controls.py": "intact 0/0; order-only and deadline-only removals both 1; order comparison on prior head 1",
+    "supplemental Playwright same-browser loopback journey": "1 passed, zero retries; pending/settled/explicit disposal and parity with unchanged served bundle"
+  },
+  "cleanup": {
+    "worktree_removed": true,
+    "owned_fixture_processes_remaining": 0,
+    "pg_containers_or_volumes_created": 0,
+    "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "disk_available_bytes": 46437175296
+  },
+  "ci": {
+    "schema": "ci-boundary/1",
+    "pr": 37,
+    "head_sha": "6f093e68cf23d5aff16fa8e5dc01bf212a4a1c58",
+    "state": "pass",
+    "read_at": "2026-11-20T03:06:09Z",
+    "required": null,
+    "stack": [
+      {
+        "pr": 37,
+        "head_sha": "6f093e68cf23d5aff16fa8e5dc01bf212a4a1c58",
+        "pr_state": "OPEN",
+        "state": "pass"
+      }
+    ],
+    "checks": [
+      {
+        "pr": 37,
+        "name": "check",
+        "bucket": "pass",
+        "run_id": "44663479110",
+        "link": "https://github.com/SteveVitali/Enargeia/actions/runs/44663479110/job/136047051908",
+        "waived": false
+      }
+    ],
+    "line": "ci: pass #37@6f093e6 (check 44663479110)",
+    "exit": 0
+  },
+  "file_sha256": {
+    "frontend/src/client.ts": "db63cd756e4217c5ec008b65b92e2542c1f2929b5c4ed0572e78f4c0896ed553",
+    "frontend/src/index.tsx": "b48faf89fd3b81daac1211bc4b835bc28901a9eb623e6d6e3298933d9b6f9008",
+    "frontend/tests/client.test.ts": "ea37e9c8d8c8f0305d49372309feddc74832348104de1369481db0d401850877",
+    "frontend/tests/shell.spec.ts": "365fbbaa38233bc10ad90cd40cbb799662041e842a0008b5c2fb9fc3ee7dd16d",
+    "tests/engine/admin/admin01a1/browser_fixture.py": "cc0e3c79110e25e467912ae2a0457878fd53653f7ba0b3ce22bfe12772e7bb0e"
+  },
+  "served_bundle_sha256": "a8a6a13173531024f2a8bfe9401ef858d487f4e2587f7f6b6afd7ca195e73753",
+  "freeze_sha256": "b8592e82a6a5fc9da0f464e15a5380c5f4c05c185ebfd70725e89c9ba8b0f31c",
+  "findings_sha256": "898c010115a2a13b0bf9c0a6944754514f9e654baedd76c15150c0441d395774",
+  "coverage_sha256": "1ea581b668a088e35d2e8d1a44b3ea5a3551b00756186e914d22d72540b465ec",
+  "reconciliation_sha256": "e645557efd591f8bf3a2dcf12c81737608164db5a8e2aa6b264ac95d1f93b5f1",
+  "complete_range_sha256": "a010b45ccf02774165aae529b039508147d694bb12b3b86a88570318c93c9d8d",
+  "remaining": [
+    "Fresh same-ticket repair and affected recheck",
+    "F037/D-REPAIR01D-1, B51 receipts UNVERIFIED",
+    "Full-ticket independent review, whole-repair primitive and separate blind whole-A1 audits",
+    "F036, full PG/default teardown disposition and final integration",
+    "CODEORG01, readiness and stacking held; operator-only merge"
+  ],
+  "repository_product_edits_commits_pushes_pr_changes": false
+}

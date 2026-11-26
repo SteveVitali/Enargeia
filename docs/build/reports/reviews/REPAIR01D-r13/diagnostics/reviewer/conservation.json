@@ -1,0 +1,36 @@
+{
+  "base": "66e62a1667bef6902201013467338d0d6d81a3f6",
+  "head": "26bddcbc9f731087457c54de1e1451f6e0a708dc",
+  "tree": "936f47a366e5579d75784390d098cc8154e9ca4e",
+  "changed_files": [
+    "engine/admin/admin01a1/accounts.py",
+    "engine/admin/admin01a1/reader.py",
+    "tests/engine/admin/admin01a1/test_error_precedence.py"
+  ],
+  "baseline_test_files_preserved": 100,
+  "same_git_objects": {
+    "frontend": "59ad6d727fbe41227ea99e0c141d0f03bf68003b",
+    "tests/conftest.py": "e5850c0cf53a41534a497876303f6960742d3d2a",
+    "tests/harness": "3935973dfc2c5753405b4e7cd11873536773decd",
+    "tests/test_pg_teardown.py": "cbdc0da32607de5e7fe7f2e4f53bc9ccf26b3cb5",
+    "tests/test_harness_config.py": "235da66fb6c6430165e23671c3e40f3a11e832ed",
+    "engine/data": "cb5b5dd7856712becdbab3d96a7e229097a660d5",
+    "engine/foundation": "d96c70f94a6b8a80aa04655c53a360c922195a38",
+    "engine/semantics": "27975cd7b763328da7275fbd86efed1c97f05b88",
+    "docs/design": "0d760797c88d9c7588bc0fa0b60ee332fd5fb8d3",
+    "docs/research": "5ac507d12b43c8e134d59b38ff4cb73bd769a5dd",
+    "docs/2_canonical_design_spec_v0.9.1.md": "cde4fa5e60cc8ee793c507f69d76bc18d3c242da",
+    "docs/build/planning/v09/packets": "d32e2eefe7b8974bebdf60713ab166d6ed02668f",
+    "docs/build/planning/v09/admin01a-split": "e138c045beff2629cf3dc27aafec9b1909e36548",
+    "tools": "344c3d5daabd5ebf4747064d961d507d2ade9c1d",
+    "Makefile": "5598b5e361977bd3189b0b0d0f6b5117428f9e30",
+    "uv.lock": "19e9a2e0ae4e3ea78e849b2f66b98862fcdc8466",
+    "pyproject.toml": "0932c0826a61603c5bc74ff5f0071c0e528cb2f9",
+    ".github": "8c68fcfa3f5d519e85d8d1765dfe9af53d5a8e94",
+    ".node-version": "1dda03ddb06ad1c7da5b913539290187eb7fc5aa",
+    ".python-version": "844fbc4b0089d1653e91bc7c99f2165598dc4838"
+  },
+  "original_source_views": "all 18 inherited projections matched named sources, generators, or original definitions",
+  "worktree_product_clean": true,
+  "meaning": "byte equality only for untouched inputs; no prior database or browser result inferred"
+}

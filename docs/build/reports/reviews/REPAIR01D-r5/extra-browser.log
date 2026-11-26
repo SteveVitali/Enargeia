@@ -1,0 +1,11 @@
+
+Running 1 test using 1 worker
+
+(node:9595) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 832 ], [ 282977, 87283 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 a8a6a13173531024f2a8bfe9401ef858d487f4e2587f7f6b6afd7ca195e73753
+Independent settled refresh {"outcome":{"before":"Current control unavailable · OPS01","immediate":"Current control unavailable · OPS01","after":"Current control unavailable · OPS01","times":0},"lateGets":0}
+  ✓  1 tests/r5-independent.spec.ts:96:3 › same browser account lifecycle (18.3s)
+
+  1 passed (22.5s)

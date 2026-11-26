@@ -1,0 +1,10 @@
+module file:///tmp/enargeia-repair01d-r4-independent-wt-000735Z/frontend/src/client.ts
+✔ consuming a diagnostic field leaves subsequent readers intact (40.191ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 195.744125

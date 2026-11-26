@@ -1,0 +1,3 @@
+Freeze, 28 independent evidence, 9 head files and 23 late inputs verified. R16 reports match R16 handback hashes.
+Product snapshot 118a235a97e4b320cc9c3dcf2da4c480096f82df to pushed 82107e0dcf4aa80e6e19ef0a9df07b98b498f6cc 73 documentary differences only. Earlier named F032/F034/teardown reuse pathset equal from dff2834babdbc780af9e569fab266715c6c283f8
+Only deleted baseline line in all frontend and Python tests: original stalled-refusal wording. 46 original deferral rows projected in order: 46

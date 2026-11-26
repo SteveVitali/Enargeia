@@ -1,0 +1,6 @@
+{
+  "when": "2026-11-19T07:24:00Z",
+  "sha256": "f982995902e5b97df446050b86cfb103824a9e20e257f079c3606cd083190977",
+  "bytes": 43307,
+  "explanation": "The material was captured at 06:17:26Z. The committed 91df2161 snapshot subsequently appended the 06:17:50Z phase4-preparation entry. At the exact pre-append boundary the identical last-three selector and all other bytes reconstruct the entire delivered ledger view."
+}

@@ -1,0 +1,285 @@
+uv run pytest
+============================= test session starts ==============================
+platform darwin -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /private/tmp/enargeia-repair01d-whole-audit-20261120T064347Z/diagnostics/auditor/tree
+configfile: pyproject.toml
+testpaths: tests
+collected 2403 items
+
+tests/engine/admin/admin01a1/test_catalog.py .................           [  0%]
+tests/engine/admin/admin01a1/test_error_precedence.py .................. [  1%]
+...................................................                      [  3%]
+tests/engine/admin/admin01a1/test_mount.py ............................. [  4%]
+....................                                                     [  5%]
+tests/engine/admin/admin01a1/test_owner_eligibility.py ................. [  6%]
+.............................................                            [  8%]
+tests/engine/admin/admin01a1/test_reader.py ............................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 15%]
+..............................................................           [ 17%]
+tests/engine/admin/admin01a1/test_snapshot_and_terms.py ................ [ 18%]
+...................................                                      [ 20%]
+tests/engine/data/data00f0/test_adapter.py ............................. [ 21%]
+..                                                                       [ 21%]
+tests/engine/data/data00f0/test_companion.py .............               [ 21%]
+tests/engine/data/data00f0/test_consumers.py ........................... [ 23%]
+.............                                                            [ 23%]
+tests/engine/data/data00f0/test_e1_repairs.py .......................... [ 24%]
+............                                                             [ 25%]
+tests/engine/data/data00f0/test_registry.py ...............              [ 25%]
+tests/engine/data/data00f0/test_repair01c_final_recheck.py ............. [ 26%]
+....                                                                     [ 26%]
+tests/engine/data/data00f0/test_repair01c_recheck.py ................... [ 27%]
+.......                                                                  [ 27%]
+tests/engine/data/data00f0/test_repair01c_second_audit.py .............. [ 28%]
+................                                                         [ 28%]
+tests/engine/data/data00f0/test_validator.py ........................... [ 29%]
+........                                                                 [ 30%]
+tests/engine/data/data00f1/test_a3.py .............................      [ 31%]
+tests/engine/data/data00f1/test_adverse.py ............................  [ 32%]
+tests/engine/data/data00f1/test_corpus.py ..............                 [ 33%]
+tests/engine/data/data00f1/test_ownership.py ..                          [ 33%]
+tests/engine/data/data00f1/test_recheck.py ......                        [ 33%]
+tests/engine/data/data00f1/test_review.py ..................             [ 34%]
+tests/engine/data/data00f1/test_second_audit.py ........................ [ 35%]
+........                                                                 [ 35%]
+tests/engine/data/data00j0/test_adverse.py ..........................    [ 36%]
+tests/engine/data/data00j0/test_catalog_pg.py .                          [ 36%]
+tests/engine/data/data00j0/test_companion.py ......                      [ 36%]
+tests/engine/data/data00j0/test_consumers.py ........................... [ 38%]
+.....                                                                    [ 38%]
+tests/engine/data/data00j0/test_e1_repairs.py .......................... [ 39%]
+...                                                                      [ 39%]
+tests/engine/data/data00j0/test_registry.py ....................         [ 40%]
+tests/engine/data/data00j0/test_second_audit.py ...............          [ 40%]
+tests/engine/data/data00j0/test_shape.py ..............................  [ 42%]
+tests/engine/data/data00j0/test_sources.py ...................           [ 43%]
+tests/engine/data/data00j0/test_strictness.py ................           [ 43%]
+tests/engine/foundation/amend01/test_apply_pg.py ....................... [ 44%]
+..........                                                               [ 45%]
+tests/engine/foundation/amend01/test_policies.py .......                 [ 45%]
+tests/engine/foundation/amend01/test_rls_pg.py ......................... [ 46%]
+............................                                             [ 47%]
+tests/engine/foundation/fund01_1/test_apply_guards.py ......             [ 47%]
+tests/engine/foundation/fund01_1/test_artifact.py ................       [ 48%]
+tests/engine/foundation/fund01_1/test_base_behavior_pg.py .............. [ 49%]
+......................                                                   [ 49%]
+tests/engine/foundation/fund01_1/test_base_pg.py .................       [ 50%]
+tests/engine/foundation/fund01_1/test_sqlsplit.py ..................     [ 51%]
+tests/engine/foundation/fund01_2/test_detection_pg.py .................. [ 52%]
+..........                                                               [ 52%]
+tests/engine/foundation/fund01_2/test_install_offline.py ............... [ 53%]
+..                                                                       [ 53%]
+tests/engine/foundation/fund01_2/test_install_pg.py .................... [ 54%]
+........                                                                 [ 54%]
+tests/engine/foundation/fund01_2/test_integrated_guards_pg.py .......... [ 54%]
+.................                                                        [ 55%]
+tests/engine/foundation/fund01_2/test_manifest.py ..................     [ 56%]
+tests/engine/foundation/fund02/test_cjson.py ........................... [ 57%]
+.........................................                                [ 59%]
+tests/engine/foundation/fund02/test_e1_repairs.py ...................... [ 60%]
+...........                                                              [ 60%]
+tests/engine/foundation/fund02/test_ownership.py .....                   [ 60%]
+tests/engine/foundation/fund02/test_producers.py ....                    [ 60%]
+tests/engine/foundation/fund02/test_profiles.py ........................ [ 61%]
+.............                                                            [ 62%]
+tests/engine/foundation/fund02/test_recheck.py ................          [ 63%]
+tests/engine/foundation/fund02/test_refs.py ..................           [ 63%]
+tests/engine/foundation/fund02/test_review_corrections.py .............. [ 64%]
+.............................                                            [ 65%]
+tests/engine/foundation/fund02/test_second_audit.py .................... [ 66%]
+..............................                                           [ 67%]
+tests/engine/foundation/fund02/test_storage_seam_pg.py ..                [ 67%]
+tests/engine/foundation/fund02/test_values.py .......................... [ 68%]
+                                                                         [ 68%]
+tests/engine/foundation/fund02/test_vectors.py ........................  [ 69%]
+tests/engine/foundation/fund02_1/test_artifacts.py ..................... [ 70%]
+...                                                                      [ 70%]
+tests/engine/foundation/fund02_1/test_install_pg.py .................... [ 71%]
+...................................................                      [ 73%]
+tests/engine/foundation/fund02_1/test_preflight_offline.py ............. [ 74%]
+......                                                                   [ 74%]
+tests/engine/foundation/fund02_1/test_schema_pg.py ..................... [ 75%]
+.....                                                                    [ 75%]
+tests/engine/foundation/fund03/test_account_effects.py ............      [ 76%]
+tests/engine/foundation/fund03/test_action_inputs.py ..............      [ 76%]
+tests/engine/foundation/fund03/test_authorization.py ................... [ 77%]
+..                                                                       [ 77%]
+tests/engine/foundation/fund03/test_browser.py .............             [ 78%]
+tests/engine/foundation/fund03/test_catalog.py .............             [ 78%]
+tests/engine/foundation/fund03/test_challenge_transitions.py ........... [ 79%]
+........................................................................ [ 82%]
+......                                                                   [ 82%]
+tests/engine/foundation/fund03/test_generation_transitions.py .......... [ 82%]
+...................................                                      [ 84%]
+tests/engine/foundation/fund03/test_identity.py ........................ [ 85%]
+......                                                                   [ 85%]
+tests/engine/foundation/fund03/test_isolation_pg.py ..........           [ 86%]
+tests/engine/foundation/fund03/test_mailbox_evidence.py ................ [ 86%]
+....                                                                     [ 86%]
+tests/engine/foundation/fund03/test_services.py .....                    [ 87%]
+tests/engine/foundation/fund03/test_threat_coverage.py .                 [ 87%]
+tests/engine/foundation/fund04/test_codec_bounds.py .....                [ 87%]
+tests/engine/foundation/fund04/test_evaluate.py ........................ [ 88%]
+................................................                         [ 90%]
+tests/engine/foundation/fund04/test_gate.py ................             [ 90%]
+tests/engine/foundation/fund04/test_registry.py ........................ [ 91%]
+...................................                                      [ 93%]
+tests/engine/foundation/fund04/test_schemas.py ...........               [ 93%]
+tests/engine/foundation/fund04/test_storage_seam_pg.py ..                [ 93%]
+tests/engine/semantics/sem00f/test_closure.py .......                    [ 94%]
+tests/engine/semantics/sem00f/test_journey.py .......................... [ 95%]
+.............................................................            [ 97%]
+tests/engine/semantics/sem00f/test_registry.py ..............            [ 98%]
+tests/engine/semantics/sem00f/test_source.py .......................     [ 99%]
+tests/test_harness_config.py ....                                        [ 99%]
+tests/test_pg_teardown.py ..........                                     [100%]
+
+======================= 2403 passed in 990.53s (0:16:30) =======================
+npm --prefix frontend run test:unit
+
+> test:unit
+> node --test tests/*.test.ts
+
+✔ registered GET supplies only same-origin credentials and browser-controlled proof (190.062208ms)
+✔ closed typed response and strict JSON reject a different or ambiguous representation (3.787291ms)
+✔ old response cannot survive realm change, and loss stops further fetches (98.87675ms)
+✔ poll intervals respect elapsed state, hidden tabs and longer server delay (0.61675ms)
+✔ poll schedules actual reads, respects Retry-After across visibility, stops on terminal (1.83625ms)
+✔ typed refusal stops polling and preserves the safe Problem (4.405625ms)
+✔ read rejects invalid UTF-8, oversize payloads and wrong successful status (1.589416ms)
+✔ registration requires the exact associated maturity fields and records actual wait (1.762458ms)
+✔ a real state transition resets the one-minute backoff (0.244041ms)
+✔ registration rejects historical stages and nonstring versions even on empty pages (0.374125ms)
+✔ HTTP status must agree before a Problem is exposed (0.238375ms)
+✔ both original E201 descriptor examples and their nested negatives use the typed GET (11.891583ms)
+✔ wire decoding preserves the integer constraint before JavaScript rounding (0.421041ms)
+✔ registration binds empty and populated pages to the server declaration and epoch (1.602584ms)
+✔ changing only the registration version drops a late page (0.2885ms)
+✔ a missing server declaration never starts a registration read (0.152042ms)
+✔ a new current epoch discards earlier observations and in-flight reads (0.507ms)
+✔ overlapping registration polls share the outcome across epoch changes and invalid pages (0.377542ms)
+✔ a registration started by obsolete body cleanup owns its new lifetime (1.724333ms)
+✔ a retired read cannot detach a new pending registration or change its failure (0.29525ms)
+✔ an outgoing transport cannot reclaim the shared promise after a synchronous reset (0.266916ms)
+✔ registration keeps its declared binding until explicit reset (0.223917ms)
+✔ capability and registration reads share one current opaque epoch (4.976583ms)
+✔ visible generation makes a second physical registration read (7.76975ms)
+✔ only declared Problem media exposes an error body, preserving refusal status (3.279875ms)
+✔ a capability epoch transition invalidates dependent views and allows the next registration (1.105542ms)
+✔ an authority subscriber can close the session before a replacement page is published (0.291ms)
+✔ registration 404 retires the shared scope and stops the actual poll (16.340584ms)
+✔ an absent individual page preserves registration authority (2.141ms)
+✔ registration and capability pages agree on the Unicode scalar epoch limit (0.835208ms)
+✔ list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies (1656.21725ms)
+✔ registration retires subscribed display before reading a stalled refusal (4.58325ms)
+✔ invalid registration clears subscribed state and admits a subsequent valid read (2.165334ms)
+✔ reset during a refusal cancels the old diagnostic and preserves the new session (0.418542ms)
+✔ missing bootstrap binding retires prior observations once and permits a new capability read (3.316041ms)
+✔ a subscriber reset supersedes even a typed diagnostic from invalid registration (7.465417ms)
+✔ diagnostic disposal owns unattached, attached and unused bodies (27.507125ms)
+✔ refresh and later polls report the terminal response that retired the client (14.1615ms)
+✔ closing during obsolete body retirement preserves the winning refusal (0.55275ms)
+✔ a capability poll learns why its sibling retired the shared read scope (3.280292ms)
+✔ a poll callback for HTTP 200 can refresh a replacement session (6.841375ms)
+✔ a poll callback for HTTP 503 can refresh a replacement session (5.627167ms)
+✔ coalesced HTTP 200 polls keep the replacement after callback delivery (4.097583ms)
+✔ coalesced HTTP 503 polls keep the replacement after callback delivery (5.544083ms)
+✔ coalesced callers and later polls own independent nested Problem data (1.766334ms)
+✔ a delayed source cannot hand a retired success to the projection (4.766625ms)
+✔ function and wrapped projections retain the request through every await (6.075833ms)
+✔ unbound projections cannot publish a client observation (2.679292ms)
+✔ coalesced successes keep nested registration and capability data intact (3.945792ms)
+✔ an ordinary failure that resumes after a successful read has no stale detail or backoff (5.073ms)
+✔ supplying the missing binding from the 503 callback keeps the replacement poll (3.438083ms)
+✔ observer mutation and reentrant visibility preserve the producer retry deadline (0.874458ms)
+✔ refresh inside the first 429 callback supersedes both observers' old backoff (2.790792ms)
+✔ same-epoch capability projection belongs to its request and query (3.323917ms)
+✔ an observation accessor cannot deliver data after replacing its request (1.19675ms)
+✔ a retired poll waiting to start cannot invalidate the next visible GET (180.991042ms)
+✔ a projected observation retains the current request's terminal Problem (4.228208ms)
+✔ visible capability polling replaces a pending GET through the same read owner (1.872334ms)
+✔ two resources in a visible projection share its fresh client generation (2.422667ms)
+✔ a compound poll reports the failure that retired its completed reads (193.398875ms)
+✔ one visible transition shares each current resource across asynchronous subscribers (3.183459ms)
+✔ direct and polling subscribers receive stable transport errors from one failed GET (1.255792ms)
+✔ a shared visible refresh respects a peer's later deadline (6.32925ms)
+✔ a concurrent manual read supersedes an earlier visible result before projection (1.982167ms)
+✔ a settled source awaiting projection observes its sibling's current refusal (3.196333ms)
+✔ visibility keeps the Retry-After owned by a compound registration failure (4.22175ms)
+✔ registration Retry-After across a capability read: same epoch (11.343875ms)
+✔ registration Retry-After across a capability read: new epoch (3.088708ms)
+✔ registration Retry-After across a capability read: new session (5.692334ms)
+✔ registration Retry-After across a capability read: first epoch (7.622583ms)
+✔ capability HTTP 200 retains its wait across registration failure and refresh (4.781667ms)
+✔ capability HTTP 429 retains its wait across registration failure and refresh (7.469667ms)
+✔ subscribers can consume fresh class projections of one shared page (5.266042ms)
+✔ compound poll honors the successful registration wait while reporting a shorter 429 (9.91075ms)
+✔ compound poll honors the successful capability wait while reporting a shorter 429 (4.951584ms)
+✔ visibility while a successful projection awaits stays fresh at the response deadline (2.428375ms)
+✔ a sibling response completed after Promise.all rejects extends the pending fresh read (3.802958ms)
+✔ a later poll checks its exact query, while ordinary direct GETs remain available (1.964417ms)
+✔ a stalled successful body may be superseded before its Retry-After is validated (2.25225ms)
+✔ a delayed 429 retains its own seconds across body and callback waits (4.099958ms)
+✔ a delayed 429 retains its own HTTP date across body and callback waits (3.064166ms)
+✔ a queued fresh registration resumes when its genuine epoch is replaced (3.683125ms)
+✔ hiding a later subscriber preserves the fresh GET it is already waiting to send (2.246625ms)
+✔ a peer waking just after the shared fresh GET validates can join that delivery (4.253084ms)
+✔ staggered visible resources keep their own GETs (later event: false) (248.306542ms)
+✔ staggered visible resources keep their own GETs (later event: true) (66.82475ms)
+✔ first-bind waiters can join a visible result through renewed delay (epoch changes: false) (20.760875ms)
+✔ first-bind waiters can join a visible result through renewed delay (epoch changes: true) (3.659834ms)
+✔ a delayed visible source meets a newer event with its peer pending (6.62225ms)
+✔ a delayed visible source meets a newer event with its peer projecting (1.928583ms)
+✔ a delayed visible source meets a newer event with its peer released (3.014416ms)
+✔ transport reentry keeps the newest visible GET and direct promise for the resource (4.80925ms)
+✔ only observers in the refused read generation inherit the terminal Problem (4.684209ms)
+✔ pending capability reads share exactly the same named parameters and values (2.132083ms)
+✔ visible capability read with reordered parameters: pending peer, cursor record (6.584292ms)
+✔ visible capability read with reordered parameters: pending peer, cursor other (2.812708ms)
+✔ visible capability read with reordered parameters: projecting peer, cursor record (5.128042ms)
+✔ visible capability read with reordered parameters: projecting peer, cursor other (3.191292ms)
+✔ reordered first-bind peer joins through renewed delay (early direct pending: false) (127.415792ms)
+✔ reordered first-bind peer joins through renewed delay (early direct pending: true) (2.709584ms)
+✔ a visible poll keeps its deadline when a reordered direct GET is sent early (4.29ms)
+ℹ tests 101
+ℹ suites 0
+ℹ pass 101
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3626.945333
+/Library/Developer/CommandLineTools/usr/bin/make test-browser
+npm --prefix frontend run build
+
+> build
+> esbuild src/index.tsx --bundle --minify --format=esm --target=es2022 --outfile=dist/workbench.js
+
+
+  dist/workbench.js   281.3kb
+  dist/workbench.css    2.6kb
+
+⚡ Done in 48ms
+npm --prefix frontend run test:browser
+
+> test:browser
+> playwright test
+
+
+Running 4 tests using 1 worker
+
+(node:41960) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 834 ], [ 288025, 88929 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 99183ec202e8254a5d796662e37bbbbd38ee8d53d151d918211789333cd80609
+  ✓  1 tests/shell.spec.ts:96:3 › same browser account lifecycle (17.6s)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 832 ], [ 288025, 88929 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 99183ec202e8254a5d796662e37bbbbd38ee8d53d151d918211789333cd80609
+  ✓  2 tests/shell.spec.ts:96:3 › holder changes browser (10.6s)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 830 ], [ 288025, 88929 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 99183ec202e8254a5d796662e37bbbbd38ee8d53d151d918211789333cd80609
+  ✓  3 tests/shell.spec.ts:96:3 › separate initiating person and mailbox holder (10.2s)
+  ✓  4 tests/shell.spec.ts:698:1 › account target is measured after a delayed linked stylesheet (3.3s)
+
+  4 passed (44.1s)

@@ -1,0 +1,3 @@
+head /private/tmp/enargeia-repair01d-r15-recheck-20261120T125014Z/diagnostics/reviewer/transport-control-v2/head/client.ts 06846e678813a19a6c1db56e62435579c4cfb19f72c7c920f4f2a8556e27c114 exit 0 9 status/media/body boundaries with exact code, retirement, retry and closed message passed
+before /private/tmp/enargeia-repair01d-r15-recheck-20261120T125014Z/diagnostics/reviewer/transport-control-v2/before/client.ts 7780e548e4644138ab9f1d093c918df5d8b7ca7ef1bd3a2990c74d63d96e5296 exit 1 true
+presentation-only /private/tmp/enargeia-repair01d-r15-recheck-20261120T125014Z/diagnostics/reviewer/transport-control-v2/presentation-only/client.ts 7538e401ec100f5bd92cc0c6c206bcf288cd1db0faf7eb08566b8346ee87ee8b exit 1 true

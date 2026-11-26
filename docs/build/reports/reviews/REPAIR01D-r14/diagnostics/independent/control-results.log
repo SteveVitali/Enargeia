@@ -1,0 +1,7 @@
+intact exit 0 specific failed comparisons [] intact neighboring checks passed module /private/tmp/enargeia-repair01d-r14-recheck-20261120T110622Z/diagnostics/independent/text-comparisons/intact/review_values.py
+predecessor exit 1 specific failed comparisons ['text', 'content', 'alias', 'fallback', 'button'] intact neighboring checks passed module /private/tmp/enargeia-repair01d-r14-recheck-20261120T110622Z/diagnostics/independent/text-comparisons/predecessor/review_values.py
+text exit 1 specific failed comparisons ['text'] intact neighboring checks passed module /private/tmp/enargeia-repair01d-r14-recheck-20261120T110622Z/diagnostics/independent/text-comparisons/text/review_values.py
+content exit 1 specific failed comparisons ['content'] intact neighboring checks passed module /private/tmp/enargeia-repair01d-r14-recheck-20261120T110622Z/diagnostics/independent/text-comparisons/content/review_values.py
+alias exit 1 specific failed comparisons ['alias'] intact neighboring checks passed module /private/tmp/enargeia-repair01d-r14-recheck-20261120T110622Z/diagnostics/independent/text-comparisons/alias/review_values.py
+fallback exit 1 specific failed comparisons ['fallback'] intact neighboring checks passed module /private/tmp/enargeia-repair01d-r14-recheck-20261120T110622Z/diagnostics/independent/text-comparisons/fallback/review_values.py
+button exit 1 specific failed comparisons ['button'] intact neighboring checks passed module /private/tmp/enargeia-repair01d-r14-recheck-20261120T110622Z/diagnostics/independent/text-comparisons/button/review_values.py

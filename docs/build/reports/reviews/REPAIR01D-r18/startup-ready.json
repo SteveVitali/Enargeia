@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-20T19:22:19Z",
+  "head": "ca356c24888b9083f2207c934fd5178151dcb18b",
+  "branch": "stevenvitali/enargeia-v09-repair01d",
+  "admission_sha256": "31d8c918d80cc8a876d782e35412a584b08aab191b320b3aefa08c4e9fbe9ca8",
+  "inputs_verified": 50,
+  "admission_total": 237962,
+  "policy_sha256": "e8ede96cf112b824a13936e69fb1f6544d5836e65333d0ab9000c6c88dccc88b",
+  "skill_revision": "e981ec5",
+  "runtime": {
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "thread_id": "01a1fa67-c5b6-71f3-bdc2-1a293acf5392",
+    "session_path": "/Users/stevenvitali/.codex/sessions/2026/11/20/rollout-2026-11-20T14-21-07-01a1fa67-c5b6-71f3-bdc2-1a293acf5392.jsonl",
+    "observed_at": "2026-11-20T19:21:51Z",
+    "model_context_window": 828400,
+    "last_token_usage": {
+      "input_tokens": 46347,
+      "cached_input_tokens": 45056,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 90,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 46437
+    },
+    "peak_last_total_tokens": 46437
+  },
+  "server_model_effort_independently_verified": false,
+  "free_bytes": 11805913088,
+  "tracked_clean": true,
+  "alias_check": "physical regular early files, path/range/git/explicit selector bindings checked; 028 is supplied operator qualification",
+  "independence": "dispatch metadata included coordinator-stated head, run-state and seven-range claim; no prior findings, rationale, probes or run ledger read"
+}

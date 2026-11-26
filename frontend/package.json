@@ -7,7 +7,7 @@
     "npm": "11.20.0"
   },
   "scripts": {
-    "build": "esbuild src/index.tsx --bundle --minify --format=esm --target=es2022 --outfile=dist/workbench.js",
+    "build": "esbuild workbench=src/index.tsx account=src/account.ts --bundle --minify --format=esm --target=es2022 --outdir=dist",
     "lint": "tsc --noEmit && eslint src tests",
     "test:unit": "node --test tests/*.test.ts",
     "test:browser": "playwright test"

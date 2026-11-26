@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-20T21:29:14Z",
+  "head": "f18938066e1f8ce4dcc818c28d2f53fc98c07157",
+  "handback_sha256": "3e8d1e0be1cf02ef3ab209bd01fff3ba8ab5a425adc4b535f10387fff501ed7e",
+  "normal_author_exit": true,
+  "tested_product_snapshot": "af78d65f5fa86cc71c6ec0061b776104a539d58f",
+  "documentary_only_differences": 92,
+  "receipt_hashes_verified": 331,
+  "recorded_attempt_exits_verified": 73,
+  "specific_control_maps_verified": 8,
+  "qualified_failed_attempts_preserved": true,
+  "ci": "RED; no readiness or stacking",
+  "ci_attempts": [
+    {
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "head": "f18938066e1f8ce4dcc818c28d2f53fc98c07157"
+    },
+    {
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "cancelled",
+      "head": "f18938066e1f8ce4dcc818c28d2f53fc98c07157"
+    }
+  ],
+  "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+  "peak": 563949,
+  "remaining": "Focused review reconciliation; browser observer correction; individual AC6 evidence; original B51/F037 proofs held"
+}

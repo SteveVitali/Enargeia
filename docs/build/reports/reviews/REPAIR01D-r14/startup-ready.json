@@ -1,0 +1,31 @@
+{
+  "date": "2026-11-20T11:23:40Z",
+  "head": "52d1128498cb6748feb27ace747888e1ca0704fd",
+  "branch": "stevenvitali/enargeia-v09-repair01d",
+  "runtime": {
+    "thread_id": "01a1f8b1-bce1-7550-b293-89f18584c86c",
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "model_context_window": 828400,
+    "peak_last_total_tokens": 43427
+  },
+  "server_identity_independently_verified": false,
+  "policy_sha256": "e8ede96cf112b824a13936e69fb1f6544d5836e65333d0ab9000c6c88dccc88b",
+  "skills_revision": "e981ec57d487a2c41d416672483b5a4df15b1233",
+  "input_validation": {
+    "count": 100,
+    "aliases_verified": 71,
+    "inventoried_bytes_and_supplied_provenance_verified": true,
+    "patch_verified": true,
+    "admission_sha256": "e563d5a0faa57035408142562676902034303e061eaae6e5b10b19a519624fdb",
+    "admission_total": 442140
+  },
+  "resources": {
+    "free_bytes": 19077357568,
+    "scratch_limit": 268435456,
+    "worktree_limit": 2147483648,
+    "free_floor": 10737418240
+  },
+  "independence": "Diff --name-only incidentally displayed prior evidence filenames; no report, probe body, log, rationale or claim read. No author controls or prior findings opened.",
+  "status": "awaiting allow-review"
+}

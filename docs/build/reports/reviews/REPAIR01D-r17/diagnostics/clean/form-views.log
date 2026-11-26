@@ -1,0 +1,9 @@
+origins /private/tmp/enargeia-repair01d-r17-recheck-20261120T180616Z/diagnostics/clean/tree/engine/admin/admin01a1/accounts.py /private/tmp/enargeia-repair01d-r17-recheck-20261120T180616Z/diagnostics/clean/tree/engine/foundation/fund03/identity.py /private/tmp/enargeia-repair01d-r17-recheck-20261120T180616Z/diagnostics/clean/tree/.venv
+head action /signin?next=/workbench/operations
+base action /signin
+fixed-other-module action /signin?next=/workbench/catalog
+Traceback (most recent call last):
+  File "/private/tmp/enargeia-repair01d-r17-recheck-20261120T180616Z/diagnostics/clean/probes/form_views.py", line 51, in <module>
+    assert page.status_code==200
+           ^^^^^^^^^^^^^^^^^^^^^
+AssertionError

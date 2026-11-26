@@ -1,0 +1,10 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert 'raised dependency exception' is None
+/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/test_owner_signal_stream.py:20: AssertionError: assert 'raised dependency exception' is None
+E   AssertionError: assert 'raised dependency exception' is None
+/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/test_owner_signal_stream.py:20: AssertionError: assert 'raised dependency exception' is None
+=========================== short test summary info ============================
+FAILED ::test_lost_read_after_headers[0] - AssertionError: assert 'raised dep...
+FAILED ::test_lost_read_after_headers[1] - AssertionError: assert 'raised dep...
+2 failed in 4.65s

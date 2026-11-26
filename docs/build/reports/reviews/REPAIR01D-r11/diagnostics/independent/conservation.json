@@ -1,0 +1,44 @@
+{
+  "base": "405cfd63f584b6ff3e2205afa651eecdf77d898d",
+  "head": "4514775beb1dfe29df7263a91812ab7c9a666fd5",
+  "tree": "4c541fd2eaa38981c48a6350fbb69f02318dc8d7",
+  "identical_object_by_repository_path": {
+    "docs/design": "0d760797c88d9c7588bc0fa0b60ee332fd5fb8d3",
+    "docs/research": "5ac507d12b43c8e134d59b38ff4cb73bd769a5dd",
+    "docs/2_canonical_design_spec_v0.9.1.md": "cde4fa5e60cc8ee793c507f69d76bc18d3c242da",
+    "docs/build/planning/v09": "8c13b551eea9f33483ce06f42dec5089275b1624",
+    "frontend": "59ad6d727fbe41227ea99e0c141d0f03bf68003b",
+    "tests/conftest.py": "e5850c0cf53a41534a497876303f6960742d3d2a",
+    "tests/test_harness_config.py": "235da66fb6c6430165e23671c3e40f3a11e832ed",
+    "tests/test_pg_teardown.py": "cbdc0da32607de5e7fe7f2e4f53bc9ccf26b3cb5",
+    "tests/harness": "3935973dfc2c5753405b4e7cd11873536773decd",
+    "tools": "344c3d5daabd5ebf4747064d961d507d2ade9c1d",
+    ".github": "8c68fcfa3f5d519e85d8d1765dfe9af53d5a8e94",
+    "Makefile": "5598b5e361977bd3189b0b0d0f6b5117428f9e30",
+    "pyproject.toml": "0932c0826a61603c5bc74ff5f0071c0e528cb2f9",
+    "uv.lock": "19e9a2e0ae4e3ea78e849b2f66b98862fcdc8466",
+    ".python-version": "844fbc4b0089d1653e91bc7c99f2165598dc4838",
+    ".node-version": "1dda03ddb06ad1c7da5b913539290187eb7fc5aa",
+    "engine/data": "cb5b5dd7856712becdbab3d96a7e229097a660d5",
+    "engine/semantics": "27975cd7b763328da7275fbd86efed1c97f05b88",
+    "engine/foundation/fund02": "737f37e755e77262c56c2ffbe02c52e22f66190e",
+    "engine/foundation/fund04": "cb85e4ad9f650eb2081da9c18bc017b7baf479bf",
+    "engine/foundation/fund01_1": "7a85088443eebe4484f584382d0e68ceb6354e4d",
+    "engine/foundation/fund01_2": "de820b666cb61abdfe43a41eddf3e972dd546059",
+    "engine/foundation/fund02_1": "bc7c22447fea54f7c38b32bb2a221475fe5fb0e8",
+    "engine/foundation/amend01": "2d5b45720454fe7481eb4dc04cb8baeb3ce07dbc"
+  },
+  "original_test_prefix_bytes": {
+    "tests/engine/admin/admin01a1/test_mount.py": 22484,
+    "tests/engine/admin/admin01a1/test_reader.py": 33352,
+    "tests/engine/foundation/fund03/test_generation_transitions.py": 10636
+  },
+  "clean_detached": true,
+  "canonical_and_packet_pins": true,
+  "additional_source_bytes": {
+    "engine/foundation/fund02/cjson.py": 17369,
+    "engine/foundation/fund02/__init__.py": 3391,
+    "tests/engine/admin/admin01a1/test_catalog.py": 8817
+  },
+  "source_scope": "No PG, frontend browser or default-harness run inferred from identical inputs."
+}

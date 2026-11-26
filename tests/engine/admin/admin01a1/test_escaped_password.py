@@ -1,0 +1,226 @@
+"""The HTML adapter decodes only the explicitly selected password representation."""
+
+import json
+from dataclasses import replace
+from secrets import token_hex
+from urllib.parse import urlencode
+
+import pytest
+from django.test import RequestFactory
+
+from engine.admin.admin01a1 import accounts, reader
+from engine.foundation.fund03.identity import SafeFailure
+
+from .browser_fixture import Control, Provider
+from .conftest import ORIGIN
+from .test_mount import MAILBOX, Fields, form, post
+
+
+def signin_input(mount, mode, fields):
+    """Stop at the real form adapter. No identity operation is dispatched."""
+    request = RequestFactory().post(
+        "/signin" + mode,
+        urlencode(
+            {"csrfmiddlewaretoken": "fixture", "email": MAILBOX, "otp": "", **fields}, doseq=True
+        ),
+        content_type="application/x-www-form-urlencoded",
+    )
+    request.session = {}
+    operation, data = accounts._operation(request, mount)
+    assert operation == "createSession"
+    return data["password"]
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        *("discarded fixture" + sep + "sample" for sep in ("\r", "\n", "\r\n")),
+        'literal \\n slash \\ and "quotes"',
+        '"a quoted password"',
+        "holder\x00\t🌷e\u0301 é " + "x" * 15,
+        "🌷" * 15,
+        "🌷" * 128,
+    ],
+    ids=["cr", "lf", "crlf", "backslash", "quotes", "scalars", "minimum", "maximum"],
+)
+def test_escaped_and_ordinary_entry_have_distinct_exact_values(mount, value):
+    encoded = json.dumps(value, ensure_ascii=True)
+    escaped = signin_input(mount, "?entry=escaped", {"password_json": encoded})
+    exact = escaped == value
+    assert exact
+    literal = '"literal \\n password"'
+    ordinary_exact = signin_input(mount, "", {"password": literal}) == literal
+    assert ordinary_exact
+
+
+@pytest.mark.parametrize(
+    "encoded",
+    [
+        "null",
+        "42",
+        "[]",
+        "{}",
+        '"bad\\q"',
+        '"bad\\ud800"',
+        '"unterminated',
+        '"a" "b"',
+        ' "outside whitespace"',
+        '"raw\nline break"',
+        '"unescaped 🌷 scalar"',
+        json.dumps("x" * 14),
+        json.dumps("x" * 129),
+        json.dumps("🌷" * 129),
+    ],
+    ids=[
+        "null",
+        "number",
+        "array",
+        "object",
+        "escape",
+        "surrogate",
+        "incomplete",
+        "two-values",
+        "padding",
+        "control",
+        "non-ascii",
+        "short",
+        "long",
+        "oversized",
+    ],
+)
+def test_bad_representation_is_a_safe_actionable_retry(mount, client, encoded):
+    path = "/signup?entry=escaped"
+    fields = {**form(client, path), "email": MAILBOX, "password_json": encoded}
+    response = post(client, path, fields)
+    assert response.status_code == 400
+    identifies_field = (
+        b'href="#account-password"' in response.content
+        and b'aria-invalid="true"' in response.content
+    )
+    assert identifies_field
+    returned = Fields(response.content).forms[0]
+    cleared = returned["password_json"] == ""
+    retry = returned["request_key"] == fields["request_key"]
+    assert cleared and retry
+    assert not mount.identity._signups and not mount.deliveries
+    assert "no-store" in response.headers["Cache-Control"]
+
+
+@pytest.mark.parametrize(
+    ("mode", "fields"),
+    [
+        ("", {"password_json": '"a valid fixture value"'}),
+        ("?entry=escaped", {"password": "a valid ordinary value"}),
+        (
+            "?entry=escaped",
+            {"password": "a valid ordinary value", "password_json": '"a valid fixture value"'},
+        ),
+        ("?entry=escaped", {"password_json": ['"first fixture value"', '"second fixture value"']}),
+        ("?entry=escaped&entry=escaped", {"password": "a valid ordinary value"}),
+        ("?entry=unknown", {"password": "a valid ordinary value"}),
+    ],
+    ids=["unselected", "wrong-field", "both", "duplicate-field", "duplicate-mode", "unknown-mode"],
+)
+def test_ambiguous_form_never_reaches_dispatch(mount, mode, fields):
+    with pytest.raises(SafeFailure) as failure:
+        signin_input(mount, mode, fields)
+    assert (failure.value.code, failure.value.status) == ("invalid_request", 400)
+
+
+@pytest.mark.parametrize("separator", ["\r", "\n", "\r\n"], ids=["cr", "lf", "crlf"])
+def test_escaped_holder_and_restricted_replacement(mount, client, monkeypatch, separator):
+    chosen = "discarded fixture" + separator + "sample"
+    password = json.dumps(chosen)
+    # Compare at the actual adapter-to-owner seam. Keep only booleans in the observation.
+    observed = {}
+    operation = accounts._operation
+
+    def observe(request, runtime):
+        name, data = operation(request, runtime)
+        for key in ("password", "new_password"):
+            if key in data:
+                observed[name] = data[key] == chosen
+        return name, data
+
+    monkeypatch.setattr(accounts, "_operation", observe)
+
+    def submit(path, data, status):
+        response = post(client, path, data)
+        assert response.status_code == status
+        return response
+
+    signup = "/signup?entry=escaped"
+    submit(signup, {**form(client, signup), "email": MAILBOX, "password_json": password}, 202)
+    code = mount.deliveries[-1].code
+    submit("/verify", {**form(client, "/verify"), "token": code}, 200)
+    submit("/recover", {**form(client, "/recover"), "email": MAILBOX}, 202)
+    reset = "/recover?entry=escaped"
+    fields = {
+        **form(client, reset, 1),
+        "password_json": password,
+        "token": mount.deliveries[-1].code,
+    }
+    submit(reset, fields, 200)
+    # Verify against the original, independently held value. A symmetric form bug cannot pass.
+    grant = mount.identity.login(MAILBOX, chosen, mount.now(), "fixture")
+    mount.identity.logout(grant.secret, mount.now())
+    signin = "/signin?entry=escaped&next=/workbench/knowledge"
+
+    def sign_in(value):
+        fields = {**form(client, signin), "email": MAILBOX, "password_json": json.dumps(value)}
+        response = submit(signin, fields, 200)
+        returns_to_module = b'href="/workbench/knowledge"' in response.content
+        assert returns_to_module
+
+    def registration():
+        csrf = Fields(client.get("/workbench").content).csrf
+        return client.get("/workbench/registration", HTTP_ORIGIN=ORIGIN, HTTP_X_CSRF_TOKEN=csrf)
+
+    sign_in(chosen)
+    step = "/workbench/reauth?entry=escaped"
+    submit(step, {**form(client, step), "password_json": password}, 200)
+    assert observed == dict.fromkeys(
+        ("requestSignup", "completeRecovery", "createSession", "reauthenticate"), True
+    )
+    denied = registration()
+    assert denied.status_code == 503
+    mount.identity.control = Control()
+    mount.provider = Provider(grant.metadata)
+    permitted = registration().json()
+    assert permitted["items"]
+    monkeypatch.setattr(reader, "LIMITS", replace(reader.LIMITS, release_chunk_bytes=64))
+    actor = mount.identity.authenticate_session(client.session[accounts.SESSION], mount.now())
+    csrf = Fields(client.get("/workbench").content).csrf
+    pending = registration()
+    stream = iter(pending.streaming_content)
+    replacement = token_hex(12) + '\r"\\n🌷'
+    try:
+        assert len(next(stream)) == 64
+        record, rotated = mount.identity.apply_account_action(
+            actor,
+            "change_password",
+            expected_auth_generation=actor.auth_generation,
+            expected_principal_generation=actor.principal_generation,
+            idempotency_key=token_hex(12),
+            now=mount.now(),
+            new_password=replacement,
+        )
+        assert record["state"] == "committed" and rotated is not None
+        assert list(stream) == []
+    finally:
+        pending.close()
+    assert (
+        client.get(
+            "/workbench/registration", HTTP_ORIGIN=ORIGIN, HTTP_X_CSRF_TOKEN=csrf
+        ).status_code
+        == 401
+    )
+    sign_in(replacement)
+    restored = registration()
+    try:
+        assert (
+            restored.status_code == 200
+            and json.loads(b"".join(restored.streaming_content)) == permitted
+        )
+    finally:
+        restored.close()

@@ -6,6 +6,7 @@ from collections.abc import Callable
 from contextlib import suppress
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlencode
 
 from django.http import FileResponse, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
@@ -83,6 +84,12 @@ def _account(request: Any) -> Any:
     rt = runtime()
     path_info = request.path_info
     values: dict[str, Any] = {"title": TITLES[path_info], "path": path_info}
+    if path_info == "/signin":
+        destinations = request.GET.getlist("next")
+        if destinations:
+            values["return_to"] = accounts.safe_return(
+                destinations[0] if len(destinations) == 1 else None
+            )
     status = 200
     try:
         if (
@@ -95,13 +102,12 @@ def _account(request: Any) -> Any:
                 accounts.owner(request, rt)
         if path_info.startswith("/workbench/"):
             accounts.owner(request, rt)
+        values["escaped_entry"] = accounts.escaped_entry(request)
         if request.method == "POST":
             op, result, status = accounts.act(request, rt)
             values.update(result, message=MESSAGES[op], done=True)
             if op == "createSession":
-                values["destination"] = accounts.safe_return(request.session.pop("return_to", None))
-        elif path_info == "/signin" and "next" in request.GET:
-            request.session["return_to"] = accounts.safe_return(request.GET["next"])
+                values["destination"] = values.get("return_to", "/workbench")
     except SafeFailure as error:
         status = error.status
         if (
@@ -116,11 +122,26 @@ def _account(request: Any) -> Any:
             target = "sign-in-again"
         elif getattr(request, "workbench_account_operation", None) == "completeRecovery":
             target = "password-form"
+        if isinstance(error, accounts.PasswordEntryError):
+            target = "account-password"
+            values["password_entry_error"] = True
         values.update(
-            error=ERRORS[code], code=code, request_id=new_identifier("req"), error_target=target
+            error=(
+                "Check the quoted password and its escapes, then enter it again."
+                if values.get("password_entry_error")
+                else ERRORS[code]
+            ),
+            code=code,
+            request_id=new_identifier("req"),
+            error_target=target,
         )
     if not values.get("done"):
         values.update(accounts.form_data(request, rt))
+        navigation = {"next": values["return_to"]} if "return_to" in values else {}
+        ordinary = path_info + ("?" + urlencode(navigation) if navigation else "")
+        escaped = path_info + "?" + urlencode({**navigation, "entry": "escaped"})
+        values["password_action"] = escaped if values.get("escaped_entry") else ordinary
+        values["entry_switch"] = ordinary if values.get("escaped_entry") else escaped
     if (
         request.method == "POST"
         and values.get("error")

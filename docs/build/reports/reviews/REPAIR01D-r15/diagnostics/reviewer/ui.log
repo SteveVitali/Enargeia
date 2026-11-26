@@ -1,0 +1,6 @@
+Chromium 156.0.8078.4 Playwright /private/tmp/enargeia-repair01d-r15-recheck-20261120T125014Z/diagnostics/reviewer/tree/frontend/node_modules/playwright/index.js
+signup new-password [["ordinary",true,true],["supplementary",true,true],["combining",true,true],["space",true,true],["tab",true,true],["lineSeparator",true,true],["paragraphSeparator",true,true],["cr",false,true],["lf",false,true],["crlf",false,true],["nul",true,true]]
+recover new-password [["ordinary",true,true],["supplementary",true,true],["combining",true,true],["space",true,true],["tab",true,true],["lineSeparator",true,true],["paragraphSeparator",true,true],["cr",false,true],["lf",false,true],["crlf",false,true],["nul",true,true]]
+signin current-password [["ordinary",true,true],["supplementary",true,true],["combining",true,true],["space",true,true],["tab",true,true],["lineSeparator",true,true],["paragraphSeparator",true,true],["cr",false,true],["lf",false,true],["crlf",false,true],["nul",true,true]]
+reauth current-password [["ordinary",true,true],["supplementary",true,true],["combining",true,true],["space",true,true],["tab",true,true],["lineSeparator",true,true],["paragraphSeparator",true,true],["cr",false,true],["lf",false,true],["crlf",false,true],["nul",true,true]]
+All four rendered forms, normal holder lifecycle, validated destination and width boundaries checked.

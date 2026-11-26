@@ -1,0 +1,544 @@
+{
+  "at": "2026-11-19T09:18:38Z",
+  "exit_code": 1,
+  "configured_lint_excludes": "docs",
+  "issues": [
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 225,
+        "row": 401
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/check_plan.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 401
+      },
+      "message": "Line too long (224 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 401,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "F401",
+      "end_location": {
+        "column": 12,
+        "row": 5
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/materials.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 6
+            },
+            "location": {
+              "column": 1,
+              "row": 5
+            }
+          }
+        ],
+        "message": "Remove unused import: `json`"
+      },
+      "location": {
+        "column": 8,
+        "row": 5
+      },
+      "message": "`json` imported but unused",
+      "name": "unused-import",
+      "noqa_row": 5,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unused-import"
+    },
+    {
+      "cell": null,
+      "code": "F401",
+      "end_location": {
+        "column": 11,
+        "row": 8
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/materials.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "",
+            "end_location": {
+              "column": 1,
+              "row": 9
+            },
+            "location": {
+              "column": 1,
+              "row": 8
+            }
+          }
+        ],
+        "message": "Remove unused import: `sys`"
+      },
+      "location": {
+        "column": 8,
+        "row": 8
+      },
+      "message": "`sys` imported but unused",
+      "name": "unused-import",
+      "noqa_row": 8,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unused-import"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 212,
+        "row": 165
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/materials.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 165
+      },
+      "message": "Line too long (211 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 165,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 216,
+        "row": 170
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/materials.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 170
+      },
+      "message": "Line too long (215 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 170,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E741",
+      "end_location": {
+        "column": 17,
+        "row": 225
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/materials.py",
+      "fix": null,
+      "location": {
+        "column": 16,
+        "row": 225
+      },
+      "message": "Ambiguous variable name: `l`",
+      "name": "ambiguous-variable-name",
+      "noqa_row": 225,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/ambiguous-variable-name"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 204,
+        "row": 258
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/materials.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 258
+      },
+      "message": "Line too long (203 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 258,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 105,
+        "row": 262
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/materials.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 262
+      },
+      "message": "Line too long (104 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 262,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "I001",
+      "end_location": {
+        "column": 22,
+        "row": 12
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/measure.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "import argparse\nimport difflib\nimport json\nimport re\nimport sys\nfrom functools import lru_cache\nfrom pathlib import Path\n\nimport materials as m\nimport tiktoken\n\n",
+            "end_location": {
+              "column": 1,
+              "row": 14
+            },
+            "location": {
+              "column": 1,
+              "row": 3
+            }
+          }
+        ],
+        "message": "Organize imports"
+      },
+      "location": {
+        "column": 1,
+        "row": 3
+      },
+      "message": "Import block is un-sorted or un-formatted",
+      "name": "unsorted-imports",
+      "noqa_row": 3,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 424,
+        "row": 180
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/measure.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 180
+      },
+      "message": "Line too long (423 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 180,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 490,
+        "row": 187
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/measure.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 187
+      },
+      "message": "Line too long (489 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 187,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 102,
+        "row": 237
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/measure.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 237
+      },
+      "message": "Line too long (101 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 237,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 103,
+        "row": 341
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/measure.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 341
+      },
+      "message": "Line too long (102 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 341,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 110,
+        "row": 452
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/measure.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 452
+      },
+      "message": "Line too long (109 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 452,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 108,
+        "row": 495
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/measure.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 495
+      },
+      "message": "Line too long (107 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 495,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 123,
+        "row": 566
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/measure.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 566
+      },
+      "message": "Line too long (122 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 566,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "SIM102",
+      "end_location": {
+        "column": 63,
+        "row": 742
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/measure.py",
+      "fix": null,
+      "location": {
+        "column": 13,
+        "row": 741
+      },
+      "message": "Use a single `if` statement instead of nested `if` statements",
+      "name": "collapsible-if",
+      "noqa_row": 741,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/collapsible-if"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 114,
+        "row": 818
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/measure.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 818
+      },
+      "message": "Line too long (113 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 818,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "RUF021",
+      "end_location": {
+        "column": 26,
+        "row": 954
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/measure.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "(args.release\n        and not args.role)",
+            "end_location": {
+              "column": 26,
+              "row": 954
+            },
+            "location": {
+              "column": 9,
+              "row": 953
+            }
+          }
+        ],
+        "message": "Parenthesize the `and` subexpression"
+      },
+      "location": {
+        "column": 9,
+        "row": 953
+      },
+      "message": "Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear",
+      "name": "parenthesize-chained-operators",
+      "noqa_row": 953,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/parenthesize-chained-operators"
+    },
+    {
+      "cell": null,
+      "code": "RUF021",
+      "end_location": {
+        "column": 43,
+        "row": 956
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/measure.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "((args.emit or args.phase)\n        and not (args.phase and args.role))",
+            "end_location": {
+              "column": 43,
+              "row": 956
+            },
+            "location": {
+              "column": 12,
+              "row": 955
+            }
+          }
+        ],
+        "message": "Parenthesize the `and` subexpression"
+      },
+      "location": {
+        "column": 12,
+        "row": 955
+      },
+      "message": "Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear",
+      "name": "parenthesize-chained-operators",
+      "noqa_row": 955,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/parenthesize-chained-operators"
+    },
+    {
+      "cell": null,
+      "code": "RUF001",
+      "end_location": {
+        "column": 53,
+        "row": 144
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/residual_checks.py",
+      "fix": null,
+      "location": {
+        "column": 52,
+        "row": 144
+      },
+      "message": "String contains ambiguous `\u2013` (EN DASH). Did you mean `-` (HYPHEN-MINUS)?",
+      "name": "ambiguous-unicode-character-string",
+      "noqa_row": 144,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/ambiguous-unicode-character-string"
+    },
+    {
+      "cell": null,
+      "code": "RUF001",
+      "end_location": {
+        "column": 89,
+        "row": 144
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/residual_checks.py",
+      "fix": null,
+      "location": {
+        "column": 88,
+        "row": 144
+      },
+      "message": "String contains ambiguous `\u2013` (EN DASH). Did you mean `-` (HYPHEN-MINUS)?",
+      "name": "ambiguous-unicode-character-string",
+      "noqa_row": 144,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/ambiguous-unicode-character-string"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 131,
+        "row": 144
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/residual_checks.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 144
+      },
+      "message": "Line too long (130 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 144,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 131,
+        "row": 259
+      },
+      "filename": "/Users/stevenvitali/Enargeia/docs/build/planning/v09/admin01a1-repair-plan/residual_checks.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 259
+      },
+      "message": "Line too long (130 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 259,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    }
+  ],
+  "harness": "codex-desktop/model-not-exposed/coordinator"
+}

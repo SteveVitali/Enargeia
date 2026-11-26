@@ -1,0 +1,47 @@
+{
+  "activation_generation": 1,
+  "first_reset_generation": 2,
+  "replacement_generation": 3,
+  "default_status": 503,
+  "default_code": "current_authority_unknown",
+  "permitted_status": 200,
+  "stale_status": 401,
+  "cleared_time_and_rows": true,
+  "renewed_mounted": 200,
+  "renewed_direct": 200,
+  "complete_body_equal": true,
+  "version": "O208.2053f08d757e47afb2b857797d2c390bf0428167ad6e0aea1ebef5a42f9cc7c5.5925651b77e397a9e10131ebfbff71441d4eddfd995707cc7fe81b3221224472",
+  "permitted_rows": 2,
+  "assets": {
+    "account.js": "957f59e02195b8ce984a7913f6b54829afef1cc99f44985e2861f5972ba23e9f",
+    "workbench.js": "2e2a5360973e1236efae099be6e6dd78284ffcd3752f412d6ff03c5391f6b868",
+    "workbench.css": "8093776213699a5ae437d7457b039de466f17ff6c3c4bf8f324ef799dcf01979"
+  },
+  "native_exact": {
+    "signup": {
+      "CR": false,
+      "LF": false,
+      "CRLF": false,
+      "scalar": true
+    },
+    "signin": {
+      "CR": false,
+      "LF": false,
+      "CRLF": false,
+      "scalar": true
+    },
+    "reset": {
+      "CR": false,
+      "LF": false,
+      "CRLF": false,
+      "scalar": true
+    },
+    "step_up": {
+      "CR": false,
+      "LF": false,
+      "CRLF": false,
+      "scalar": true
+    }
+  },
+  "layer": "synthetic; enabled registration uses fixture grant and witness"
+}

@@ -1,0 +1,45 @@
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {createInterface} from 'node:readline';
+import {randomUUID} from 'node:crypto';
+import assert from 'node:assert/strict';
+const {chromium}=createRequire(resolve('package.json'))('playwright');
+const project=resolve('..');
+const proc=spawn(project+'/.venv/bin/python',['-u',project+'/tests/engine/admin/admin01a1/browser_fixture.py'],{cwd:project,stdio:['pipe','pipe','inherit']});
+const done=once(proc,'close'),lines=createInterface({input:proc.stdout})[Symbol.asyncIterator]();
+let browser;
+try {
+ const {origin}=JSON.parse((await lines.next()).value);
+ const mailbox=randomUUID()+'@example.invalid', initial=randomUUID(), chosen='🌷'.repeat(80)+randomUUID().slice(0,10);
+ const command=async(op,values)=>{proc.stdin.write(JSON.stringify({op,...values})+'\n');return JSON.parse((await lines.next()).value)};
+ browser=await chromium.launch();const page=await browser.newPage();
+ const at=path=>page.goto(origin+path);
+ const submit=async(path,index,changes)=>{
+  await at(path);
+  const fields=await page.locator('form').nth(index).evaluate(form=>Object.fromEntries(new FormData(form)));
+  return page.request.post(origin+path,{headers:{Origin:origin},form:{...fields,...changes}});
+ };
+ assert.equal((await submit('/signup',0,{email:mailbox,password:initial})).status(),202);
+ const verify=await command('delivery',{mailbox,path:'/verify'});
+ assert.equal((await submit('/verify',0,{token:verify.code})).status(),200);
+ assert.equal((await submit('/recover',0,{email:mailbox})).status(),202);
+ const reset=await command('delivery',{mailbox,path:'/recover'});
+ assert.equal((await submit('/recover',1,{token:reset.code,new_password:chosen})).status(),200);
+ await at('/signin');await page.getByLabel('Email').fill(mailbox);
+ const box=page.getByLabel('Password',{exact:true});await box.focus();await page.keyboard.insertText(chosen);
+ const stored=await box.inputValue();assert.equal([...stored].length,64);
+ const response=page.waitForResponse(r=>r.url()===origin+'/signin'&&r.request().method()==='POST');
+ await page.getByRole('button',{name:'Sign in'}).click();assert.equal((await response).status(),401);
+ assert.equal((await submit('/signin',0,{email:mailbox,password:chosen})).status(),200);
+ console.log('valid synthetic holder: direct reset 200; intended 90 scalar values (170 UTF-16 units); mounted input retained 64; sign-in using that input 401; direct fixed form POST using complete chosen value 200');
+ await command('enable',{mailbox,password:chosen});
+ const reg=origin+'/workbench/registration';const good=page.waitForResponse(r=>r.url()===reg);await at('/workbench');assert.equal((await good).status(),200);
+ await page.getByText('Current registration checked.',{exact:true}).waitFor();
+ await page.addInitScript(()=>{const original=window.fetch;window.fetch=function(url,init){const r=original.call(this,url,{...init,referrerPolicy:'no-referrer'});if(url==='/workbench/registration')window.refusalCode=r.then(x=>x.clone().json()).then(x=>x.code);return r}});
+ const denied=page.waitForResponse(r=>r.url()===reg);await page.reload();const res=await denied;
+ assert.equal(res.status(),403);const code=await page.evaluate(()=>window.refusalCode);assert.equal(code,'fetch_metadata_required');
+ const banner=page.getByRole('status');await page.getByText('Current access is restricted.',{exact:true}).waitFor();
+ console.log('same valid holder and provider: normal Chromium registration 200; no-referrer registration',res.status(),code,'shell text',await banner.innerText(),'visible compatibility instruction',await page.getByText(/browser (support|setting)|referrer|fetch metadata/i).count());
+}finally{await browser?.close();proc.stdin.end();const [status,signal]=await done;assert.equal(status,0);assert.equal(signal,null)}

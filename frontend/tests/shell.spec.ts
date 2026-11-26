@@ -1,24 +1,44 @@
-import { test as base, expect, type Page } from "@playwright/test";
+import {
+  test as base,
+  expect,
+  type Page,
+  type Request,
+} from "@playwright/test";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { gzipSync } from "node:zlib";
 import { resolve } from "node:path";
 import axe from "axe-core";
+import { checkRegistrationPresentation } from "./registration-presentation.ts";
+import { checkPreviousDocumentRefusal } from "./registration-reload-race.ts";
+import { trackRegistrationReads } from "./registration-quiescence.ts";
+import { withReloadedRegistration } from "./reload-registration.ts";
+import { withResponseBody } from "./response-body.ts";
+import { checkSignInLayout } from "./signin-reflow.ts";
 
 declare global {
   interface Window {
     axe: typeof axe;
+    firstRegistrationBody?: Promise<unknown>;
+    resetRace?: "armed" | "fired";
   }
 }
 
+type FixtureReply = {
+  origin?: string;
+  code?: string | null;
+  html?: string;
+  supported?: boolean;
+  pending?: boolean;
+  closed?: boolean;
+  ok?: boolean;
+};
+
 type Fixture = {
   origin: string;
-  command: (
-    op: string,
-    data?: Record<string, string>,
-  ) => Promise<Record<string, string>>;
+  command: (op: string, data?: Record<string, string>) => Promise<FixtureReply>;
 };
 const test = base.extend<{ fixture: Fixture }>({
   fixture: async ({}, use) => {
@@ -34,7 +54,7 @@ const test = base.extend<{ fixture: Fixture }>({
     const lines = createInterface({ input: proc.stdout })[
       Symbol.asyncIterator
     ]();
-    const read = async (): Promise<Record<string, string>> => {
+    const read = async (): Promise<FixtureReply> => {
       const next = await lines.next();
       if (next.done) throw Error("Fixture closed");
       return JSON.parse(next.value);
@@ -81,20 +101,50 @@ async function checkAccountTarget(page: Page, name: string) {
   return link;
 }
 
+async function enterPassword(page: Page, label: string, value: string) {
+  const field = page.getByLabel(label, { exact: true });
+  await field.fill("");
+  await field.focus();
+  await page.keyboard.insertText(value);
+  // Keep secret-bearing values out of assertion diagnostics.
+  expect(
+    (await field.inputValue()) === value,
+    "complete password retained",
+  ).toBe(true);
+}
+
+async function followSignIn(page: Page, actionName = "Sign in again") {
+  const destination = new URL(page.url()).pathname;
+  const action = page.getByRole("link", { name: actionName, exact: true });
+  await expect(action).toBeVisible();
+  await action.click();
+  expect(new URL(page.url()).pathname).toBe("/signin");
+  expect(new URL(page.url()).searchParams.get("next")).toBe(destination);
+  return destination;
+}
+
 for (const journey of [
   "same browser account lifecycle",
   "holder changes browser",
   "separate initiating person and mailbox holder",
+  "supplementary-character holder credential",
 ]) {
-  const same = journey === "same browser account lifecycle";
+  const unicode = journey === "supplementary-character holder credential";
+  const same = journey === "same browser account lifecycle" || unicode;
   test(journey, async ({ browser, fixture }) => {
+    // The same-browser journeys run 26-39 s on a loaded host.
+    if (same) test.setTimeout(120000);
     const first = await browser.newContext();
     const other = same ? first : await browser.newContext();
     const start = await first.newPage(),
       holder = same ? start : await other.newPage();
     const mailbox = randomUUID() + "@example.invalid",
-      initial = randomUUID(),
-      chosen = randomUUID();
+      initial = unicode
+        ? "🌍".repeat(80) + randomUUID().slice(0, 10)
+        : randomUUID();
+    const holderPassword = () =>
+      unicode ? "🌷".repeat(80) + randomUUID().slice(0, 10) : randomUUID();
+    let chosen = holderPassword();
     let outside = 0;
     for (const context of new Set([first, other])) {
       await context.route("**/*", (route) =>
@@ -103,10 +153,34 @@ for (const journey of [
           : (++outside, route.abort()),
       );
     }
+    const holderReads = same
+      ? trackRegistrationReads(
+          holder,
+          fixture.origin + "/workbench/registration",
+        )
+      : undefined;
     try {
       await start.goto(fixture.origin + "/signup");
       await start.getByLabel("Email").fill(mailbox);
-      await start.getByLabel("Password", { exact: true }).fill(initial);
+      if (same) {
+        const password = start.getByLabel("Password", { exact: true });
+        await expect(password).toHaveAttribute("type", "password");
+        await enterPassword(start, "Password", initial);
+        await password.focus();
+        await start.keyboard.press("Tab");
+        const show = start.getByRole("button", { name: "Show password" });
+        await expect(show).toBeFocused();
+        await start.keyboard.press("Space");
+        await expect(password).toHaveAttribute("type", "text");
+        expect((await password.inputValue()) === initial).toBe(true);
+        await expect(
+          start.getByRole("button", { name: "Hide password" }),
+        ).toBeFocused();
+        await start.keyboard.press("Enter");
+        await expect(password).toHaveAttribute("type", "password");
+        await expect(show).toBeFocused();
+      }
+      await enterPassword(start, "Password", initial);
       await start.getByRole("button", { name: "Create your account" }).click();
       await expect(start.getByRole("status")).toHaveAttribute(
         "data-state",
@@ -129,7 +203,7 @@ for (const journey of [
       await expect(holder).toHaveURL(/\/signin\?next=/);
       await start.goto(fixture.origin + "/signin");
       await start.getByLabel("Email").fill(mailbox);
-      await start.getByLabel("Password", { exact: true }).fill(initial);
+      await enterPassword(start, "Password", initial);
       await start.getByRole("button", { name: "Sign in" }).click();
       await expect(start.getByRole("alert")).toContainText(
         "could not sign you in",
@@ -150,7 +224,7 @@ for (const journey of [
       await holder
         .getByLabel("Password-setting code", { exact: true })
         .fill(reset.code!);
-      await holder.getByLabel("New password").fill(chosen);
+      await enterPassword(holder, "New password", chosen);
       await holder
         .getByRole("button", { name: "Set password", exact: true })
         .click();
@@ -161,7 +235,7 @@ for (const journey of [
       await checkAccountTarget(holder, "Continue");
       await holder.goto(fixture.origin + "/signin");
       await holder.getByLabel("Email").fill(mailbox);
-      await holder.getByLabel("Password", { exact: true }).fill(chosen);
+      await enterPassword(holder, "Password", chosen);
       await holder
         .getByRole("button", { name: "Sign in", exact: true })
         .click();
@@ -203,12 +277,15 @@ for (const journey of [
         .find(
           (op: { operation_id: string }) => op.operation_id === "arch_c01_4",
         );
-      const [shell, registration] = await Promise.all([
-        holder.reload(),
-        holder.waitForResponse(
-          (r) => r.url() === fixture.origin + "/workbench/registration",
-        ),
-      ]);
+      const { navigation: shell, registration } =
+        await withReloadedRegistration(
+          holder,
+          fixture.origin + "/workbench/registration",
+          () =>
+            withResponseBody(holder, holder.url(), "navigation", () =>
+              holder.reload(),
+            ),
+        );
       expect(registration.status()).toBe(200);
       await expect(holder.getByRole("status")).toHaveText(
         "Current registration checked.",
@@ -219,8 +296,8 @@ for (const journey of [
             visible.operation_id + " · Unavailable · " + visible.handler_owner,
         }),
       ).toBeVisible();
-      expect(shell?.headers()["cache-control"]).toContain("no-store");
-      expect(shell?.headers()["content-security-policy"]).not.toMatch(
+      expect(shell.response.headers()["cache-control"]).toContain("no-store");
+      expect(shell.response.headers()["content-security-policy"]).not.toMatch(
         /unsafe-inline|unsafe-eval/,
       );
       await holder.keyboard.press("Control+k");
@@ -263,7 +340,7 @@ for (const journey of [
       );
       expect(violations).toEqual([]);
       const bytes = await Promise.all([
-        shell!.body(),
+        shell.bytes,
         ...(await Promise.all(
           ["js", "css"].map(async (ext) =>
             (
@@ -276,6 +353,10 @@ for (const journey of [
       ]);
       const sizes = bytes.map((b) => [b.length, gzipSync(b).length]);
       console.info("Mounted HTML/JS/CSS [raw,gzip]", sizes);
+      console.info(
+        "Served JavaScript SHA-256",
+        createHash("sha256").update(bytes[1]!).digest("hex"),
+      );
       expect(sizes.reduce((n, b) => n + b[1]!, 0)).toBeLessThanOrEqual(153600);
       await holder.setViewportSize({ width: 720, height: 900 });
       const palette = holder.getByRole("button", {
@@ -373,6 +454,9 @@ for (const journey of [
           release = ok;
         });
         let requests = 0;
+        // A cadence read must not take the held or resumed reply (ADR-065).
+        // The held read stops the cadence until the second refresh replaces it.
+        await holderReads!.quiesce();
         await holder.route(route, async (request) => {
           requests++;
           if (requests === 1) {
@@ -386,13 +470,15 @@ for (const journey of [
           }
         });
         try {
-          await pollNow();
+          await holderReads!.reveal();
           await firstStarted;
+          await search.fill("selection before visibility refresh");
           await pollNow();
           await expect.poll(() => requests).toBeGreaterThanOrEqual(2);
           await expect(holder.getByRole("status")).toHaveText(
             "Current registration checked.",
           );
+          await expect(search).toHaveValue("");
         } finally {
           release();
           await holder.unroute(route);
@@ -438,13 +524,371 @@ for (const journey of [
         ).toBeVisible();
         await holder.unroute(route);
       }
+      if (same) {
+        // Reset from a separate preauthentication session while this permitted view is open.
+        // No cadence read may race the refresh below (ADR-065; the forced race has its own test).
+        await holderReads!.quiesce();
+        const beforeReset = holderReads!.started;
+        const recovery = await browser.newContext();
+        try {
+          const form = await recovery.newPage();
+          await form.goto(fixture.origin + "/recover");
+          await form.getByLabel("Email").fill(mailbox);
+          await form
+            .getByRole("button", { name: "Request password-setting code" })
+            .click();
+          const reset = await fixture.command("delivery", {
+            mailbox,
+            path: "/recover",
+          });
+          await form
+            .getByRole("link", { name: "Enter password-setting code" })
+            .click();
+          chosen = holderPassword();
+          await form
+            .getByLabel("Password-setting code", { exact: true })
+            .fill(reset.code!);
+          await enterPassword(form, "New password", chosen);
+          await form
+            .getByRole("button", { name: "Set password", exact: true })
+            .click();
+          await expect(form.getByRole("status")).toHaveAttribute(
+            "data-generation",
+            "3",
+          );
+        } finally {
+          await recovery.close();
+        }
+        const ended = holderReads!.nextRequest(
+          "No registration GET followed the reset refresh.",
+        );
+        await holderReads!.reveal();
+        expect((await (await ended).response())?.status()).toBe(401);
+        await expect(holder.getByRole("status")).toHaveText(
+          "Session ended. Sign in again.",
+        );
+        await expect(holder.locator("time")).toHaveCount(0);
+        await expect(
+          holder.getByText(visible.operation_id, { exact: false }),
+        ).toHaveCount(0);
+        expect(holderReads!.started - beforeReset).toBe(1);
+        const returnTo = await followSignIn(holder);
+        await holder.getByLabel("Email").fill(mailbox);
+        await enterPassword(holder, "Password", chosen);
+        await holder
+          .getByRole("button", { name: "Sign in", exact: true })
+          .click();
+        // Keep the first mounted GET's complete body in this document while
+        // Chromium still owns it. DevTools can discard its network buffer.
+        const registrationURL = fixture.origin + "/workbench/registration";
+        const observer = await holder.addInitScript((url) => {
+          const nativeFetch = window.fetch;
+          window.fetch = function observe(...args) {
+            const result = nativeFetch.apply(this, args);
+            const [path, init] = args;
+            if (
+              window.fetch === observe &&
+              init?.method === "GET" &&
+              typeof path === "string" &&
+              new URL(path, location.href).href === url
+            ) {
+              window.fetch = nativeFetch;
+              window.firstRegistrationBody = result.then((r) =>
+                r.clone().json(),
+              );
+            }
+            return result;
+          };
+        }, registrationURL);
+        const checked = holder.waitForResponse(
+          (r) =>
+            r.url() === registrationURL &&
+            r.request().method() === "GET" &&
+            r.request().resourceType() === "fetch" &&
+            r.frame() === holder.mainFrame(),
+        );
+        await holder
+          .getByRole("link", { name: "Continue to workbench" })
+          .click();
+        expect(new URL(holder.url()).pathname).toBe(returnTo);
+        const renewed = await checked;
+        await observer.dispose();
+        const csrf = await holder
+          .locator('meta[name="csrf-token"]')
+          .getAttribute("content");
+        const direct = await other.request.get(
+          fixture.origin + "/workbench/registration",
+          {
+            headers: { Origin: fixture.origin, "X-CSRF-Token": csrf! },
+          },
+        );
+        expect(renewed.status()).toBe(200);
+        expect(direct.status()).toBe(200);
+        const mountedBody = await holder.evaluate(() => {
+          const body = window.firstRegistrationBody;
+          if (!body) throw Error("Missing mounted registration response.");
+          delete window.firstRegistrationBody;
+          return body;
+        });
+        expect(mountedBody).toEqual(await direct.json());
+        await expect(holder.getByRole("status")).toHaveText(
+          "Current registration checked.",
+        );
+
+        // A visible refresh can occur after refusal headers, before the body settles.
+        const registrations: Request[] = [];
+        const countRegistration = (request: Request) => {
+          if (request.url() === registrationURL) registrations.push(request);
+        };
+        // A cadence read must not take the stalled refusal before the refresh
+        // below retires it (ADR-067). The first refresh is the reveal.
+        await holderReads!.quiesce();
+        holder.on("request", countRegistration);
+        await search.fill(visible.operation_id);
+        const refused = holder.waitForResponse(
+          (response) =>
+            response.url() === registrationURL && response.status() === 503,
+        );
+        await fixture.command("stall_refusal");
+        const refresh = () =>
+          holder.evaluate(() => {
+            if (document.hidden) throw Error("Expected visible document.");
+            document.dispatchEvent(new Event("visibilitychange"));
+          });
+        await holderReads!.reveal();
+        await expect(holder.getByRole("status")).toHaveText(
+          "Checking current access…",
+        );
+        await expect(holder.locator("time")).toHaveCount(0);
+        await expect(search).toHaveValue("");
+        await expect(
+          holder.getByText(visible.operation_id, { exact: false }),
+        ).toHaveCount(0);
+        const witnessed = await holder.evaluateHandle(() => {
+          const event = { visible: false, status: "" };
+          document.addEventListener(
+            "visibilitychange",
+            () => {
+              event.visible = !document.hidden;
+              event.status =
+                document.querySelector('[role="status"]')?.textContent ?? "";
+            },
+            { once: true },
+          );
+          return event;
+        });
+        await refresh();
+        expect(await witnessed.jsonValue()).toEqual({
+          visible: true,
+          status: "Checking current access…",
+        });
+        await witnessed.dispose();
+        // The server has sent the genuine headers and can finish its body only
+        // after this pipe command. A released or disconnected peer fails here.
+        expect((await fixture.command("release_refusal")).pending).toBe(true);
+        await expect(holder.getByRole("status")).not.toHaveText(
+          "Checking current access…",
+          { timeout: 12000 },
+        );
+        const refusalMessage = await holder.getByRole("status").innerText();
+        holder.off("request", countRegistration);
+        const unavailable = await other.request.get(registrationURL, {
+          headers: { Origin: fixture.origin, "X-CSRF-Token": csrf! },
+        });
+        expect(unavailable.status()).toBe(503);
+        expect((await unavailable.json()).code).toBe(
+          "current_authority_unknown",
+        );
+        const firstRefusal = registrations.indexOf((await refused).request());
+        expect(firstRefusal).toBeGreaterThanOrEqual(0);
+        const refusalRequests = registrations.length - firstRefusal;
+        expect(refusalRequests).toBe(1);
+        expect(refusalMessage).toBe(
+          "Current authority could not be verified. OPS01 owns the current-control witness.",
+        );
+        expect((await fixture.command("peer_closed")).closed).toBe(false);
+        registrations.length = 0;
+        holder.on("request", countRegistration);
+        try {
+          await refresh();
+          await refresh();
+          // Let the browser complete a real subsequent request before counting.
+          expect(
+            await holder.evaluate(async () => {
+              const response = await fetch("/workbench/assets/workbench.css", {
+                cache: "no-store",
+              });
+              return response.ok && (await response.text()).length > 0;
+            }),
+          ).toBe(true);
+          await expect(holder.getByRole("status")).toHaveText(refusalMessage);
+          expect(registrations).toHaveLength(0);
+        } finally {
+          holder.off("request", countRegistration);
+        }
+        await fixture.command("enable", { mailbox, password: chosen });
+        await holder.reload();
+        await expect(holder.getByRole("status")).toHaveText(
+          "Current registration checked.",
+        );
+
+        // Run the real Shell pagehide cleanup within the refusal notification.
+        await holder.evaluate(() => {
+          const original = EventTarget.prototype.dispatchEvent;
+          EventTarget.prototype.dispatchEvent = function (event) {
+            if (this.constructor === EventTarget && event.type === "change") {
+              EventTarget.prototype.dispatchEvent = original;
+              window.dispatchEvent(new PageTransitionEvent("pagehide"));
+            }
+            return original.call(this, event);
+          };
+        });
+        await fixture.command("stall_refusal");
+        await holder.evaluate(() =>
+          document.dispatchEvent(new Event("visibilitychange")),
+        );
+        await expect(holder.getByRole("status")).toContainText("Sign in again");
+        await expect
+          .poll(async () => (await fixture.command("peer_closed")).closed)
+          .toBe(true);
+        await fixture.command("enable", { mailbox, password: chosen });
+        await holder.reload();
+        await expect(holder.getByRole("status")).toHaveText(
+          "Current registration checked.",
+        );
+      }
+      if (same) {
+        const registrationURL = fixture.origin + "/workbench/registration";
+        // The reload must select the new document's GET (ADR-067).
+        await holderReads!.quiesce();
+        const fallback = await holder.addInitScript(() => {
+          const send = window.fetch.bind(window);
+          window.fetch = (input, init) =>
+            send(input, { ...init, referrerPolicy: "no-referrer" });
+        });
+        const { registration: denied } = await withReloadedRegistration(
+          holder,
+          registrationURL,
+          () => holder.reload(),
+        );
+        expect(denied.status()).toBe(403);
+        await expect(holder.getByRole("status")).toContainText(
+          "same-origin referrer",
+        );
+        await expect(holder.locator("time")).toHaveCount(0);
+        await expect(
+          holder.getByText(visible.operation_id, { exact: false }),
+        ).toHaveCount(0);
+        await fallback.dispose();
+        await fixture.command("deny_registration");
+        const { registration: restricted } = await withReloadedRegistration(
+          holder,
+          registrationURL,
+          () => holder.reload(),
+        );
+        expect(restricted.status()).toBe(403);
+        await expect(holder.getByRole("status")).toHaveText(
+          "Current access is restricted.",
+        );
+        await expect(
+          holder.getByRole("link", { name: "Sign in again" }),
+        ).toHaveCount(0);
+        await fixture.command("enable", { mailbox, password: chosen });
+        await holder.reload();
+        await expect(holder.getByRole("status")).toHaveText(
+          "Current registration checked.",
+        );
+      }
+      if (same) {
+        const endpoint = fixture.origin + "/workbench/registration";
+        if (!unicode) {
+          await fixture.command("hide_capabilities");
+          await checkRegistrationPresentation(holder, endpoint, holderReads!);
+          await checkPreviousDocumentRefusal(holder, endpoint, holderReads!);
+          await fixture.command("enable", { mailbox, password: chosen });
+          await holder.reload();
+          await expect(holder.getByRole("status")).toHaveText(
+            "Current registration checked.",
+          );
+        }
+        await holderReads!.quiesce();
+        await fixture.command("expire_registration");
+        const before = holderReads!.started;
+        const result = await withResponseBody(
+          holder,
+          endpoint,
+          "fetch",
+          async () => {
+            const absent = holder
+              .waitForResponse(
+                (r) => r.url() === endpoint && r.status() === 404,
+                { timeout: 15000 },
+              )
+              .catch((cause: unknown) => {
+                throw Error(
+                  "No registration 404 followed the expiry refresh.",
+                  {
+                    cause,
+                  },
+                );
+              });
+            await holderReads!.reveal();
+            return absent;
+          },
+        );
+        expect(holderReads!.started - before).toBe(1);
+        expect(result.response.headers()["content-type"]).toBe(
+          "application/problem+json",
+        );
+        expect(JSON.parse(result.bytes.toString("utf8")).code).toBe("absent");
+        await expect(holder.getByRole("status")).toHaveText(
+          "Registration is inaccessible or absent.",
+        );
+        await expect(holder.locator("time")).toHaveCount(0);
+        await fixture.command("enable", { mailbox, password: chosen });
+        await holder.reload();
+        await expect(holder.getByRole("status")).toHaveText(
+          "Current registration checked.",
+        );
+        await holder.route(endpoint, (route) =>
+          route.abort("connectionfailed"),
+        );
+        await holder.evaluate(() =>
+          document.dispatchEvent(new Event("visibilitychange")),
+        );
+        await expect(holder.getByRole("status")).toHaveText(
+          "Connection lost. Current registration is unknown.",
+        );
+        await holder.unroute(endpoint);
+        await holder.reload();
+        await expect(holder.getByRole("status")).toHaveText(
+          "Current registration checked.",
+        );
+      }
       await fixture.command("disable");
       await expect(holder.getByRole("status")).toContainText("OPS01");
       await expect(
         holder.getByText(visible.operation_id, { exact: false }),
       ).toHaveCount(0);
+      const openBeforeStepUp = same ? await other.newPage() : undefined;
+      const stepUpReads =
+        openBeforeStepUp &&
+        trackRegistrationReads(
+          openBeforeStepUp,
+          fixture.origin + "/workbench/registration",
+        );
+      if (openBeforeStepUp) {
+        await fixture.command("enable", { mailbox, password: chosen });
+        await openBeforeStepUp.goto(fixture.origin + "/workbench/evaluation");
+        await expect(openBeforeStepUp.getByRole("status")).toHaveText(
+          "Current registration checked.",
+        );
+        // No cadence read may consume or race the stale-token refusal below.
+        await stepUpReads!.quiesce();
+      }
       await holder.goto(fixture.origin + "/workbench/reauth");
-      await holder.getByLabel("Password", { exact: true }).fill(chosen);
+      if (same) await checkLineBreakRefusal(holder, "Password");
+      await enterPassword(holder, "Password", chosen);
       await holder
         .getByRole("button", { name: "Confirm your password" })
         .click();
@@ -452,14 +896,315 @@ for (const journey of [
         "data-state",
         "reauthenticated",
       );
+      if (openBeforeStepUp) {
+        await openBeforeStepUp.bringToFront();
+        const endpoint = fixture.origin + "/workbench/registration";
+        const before = stepUpReads!.started;
+        const staleToken = await withResponseBody(
+          openBeforeStepUp,
+          endpoint,
+          "fetch",
+          async () => {
+            const denied = stepUpReads!.nextRequest(
+              "No registration GET followed the stale-token refresh.",
+            );
+            await stepUpReads!.reveal();
+            const response = await (await denied).response();
+            if (!response)
+              throw Error("The stale-token registration GET had no response.");
+            return response;
+          },
+        );
+        expect(stepUpReads!.started - before).toBe(1);
+        expect(staleToken.response.status()).toBe(403);
+        expect(JSON.parse(staleToken.bytes.toString("utf8")).code).toBe(
+          "csrf_rejected",
+        );
+        await openBeforeStepUp
+          .getByRole("link", { name: "Reload this page" })
+          .click();
+        await expect(openBeforeStepUp).toHaveURL(
+          fixture.origin + "/workbench/evaluation",
+        );
+        await expect(openBeforeStepUp.getByRole("status")).toHaveText(
+          "Current registration checked.",
+        );
+        await openBeforeStepUp.close();
+      }
+      const sibling = same ? await other.newPage() : undefined;
+      if (sibling) {
+        await fixture.command("enable", { mailbox, password: chosen });
+        await sibling.goto(fixture.origin + "/workbench/meaning");
+        await expect(sibling.getByRole("status")).toHaveText(
+          "Current registration checked.",
+        );
+      }
       await holder.goto(fixture.origin + "/workbench/logout");
       await holder.getByRole("button", { name: "Sign out" }).click();
       await holder.goto(fixture.origin + "/workbench");
       await expect(holder).toHaveURL(/\/signin\?next=/);
+      if (sibling) {
+        await sibling.bringToFront();
+        await sibling.evaluate(() =>
+          document.dispatchEvent(new Event("visibilitychange")),
+        );
+        await expect(sibling.getByRole("status")).toHaveText(
+          "Reload this page to check your session. Sign in again if prompted.",
+        );
+        await expect(sibling.locator("time")).toHaveCount(0);
+        await expect(
+          sibling.getByText(visible.operation_id, { exact: false }),
+        ).toHaveCount(0);
+        const destination = await followSignIn(sibling, "Reload this page");
+        // Both forms share a preauthentication session, but each has its own return.
+        await holder.goto(fixture.origin + "/workbench/evaluation");
+        expect(new URL(holder.url()).searchParams.get("next")).toBe(
+          "/workbench/evaluation",
+        );
+        await checkSignInLayout(sibling, "form");
+        await sibling.getByLabel("Email").fill(mailbox);
+        await enterPassword(sibling, "Password", randomUUID());
+        const failure = await withResponseBody(
+          sibling,
+          fixture.origin + "/signin",
+          "submission",
+          async () => {
+            const [response] = await Promise.all([
+              sibling.waitForResponse(
+                (response) =>
+                  response.request().isNavigationRequest() &&
+                  response.request().method() === "POST" &&
+                  new URL(response.url()).pathname === "/signin",
+              ),
+              sibling
+                .getByRole("button", { name: "Sign in", exact: true })
+                .click(),
+            ]);
+            return response;
+          },
+        );
+        expect(failure.response.status()).toBe(401);
+        const label = failure.bytes
+          .toString("utf8")
+          .match(/Request ID: req_[0-9a-f]{32}(?=<)/)?.[0];
+        expect(
+          label,
+          "full generated request ID in the sign-in response",
+        ).toBeDefined();
+        const alert = sibling.getByRole("alert");
+        await expect(alert).toBeFocused();
+        await expect(alert).toHaveAttribute(
+          "data-code",
+          "authentication_failed",
+        );
+        const help = alert.getByRole("link", {
+          name: "We could not sign you in. Check your details or use account recovery.",
+        });
+        await expect(help).toHaveAttribute("href", "#account-form");
+        await checkSignInLayout(sibling, "retry", label);
+        await help.focus();
+        await sibling.keyboard.press("Enter");
+        await expect(sibling.locator("#account-form")).toBeFocused();
+        await expect(
+          sibling.getByLabel("Password", { exact: true }),
+        ).toHaveAccessibleDescription(/single-line entry/);
+        await enterPassword(sibling, "Password", chosen);
+        await sibling
+          .getByRole("button", { name: "Sign in", exact: true })
+          .click();
+        await expect(sibling.getByRole("status")).toHaveText("Signed in.");
+        await checkSignInLayout(sibling, "success");
+        await sibling
+          .getByRole("link", { name: "Continue to workbench" })
+          .click();
+        expect(new URL(sibling.url()).pathname).toBe(destination);
+        await expect(sibling.getByRole("status")).toHaveText(
+          "Current registration checked.",
+        );
+      }
       expect(outside).toBe(0);
     } finally {
       if (other !== first) await other.close();
       await first.close();
+    }
+  });
+}
+
+// F-039: a visible cadence read reaches the server after a cross-context reset
+// and gets 401, and the server ends that session and rotates its CSRF token.
+// Forced: the trigger below makes a fresh visibility refresh retire that read
+// before the client handles it, and the replacement GET meets the rotated token.
+// Unforced: the cadence 401 is handled directly. Both must end the session.
+for (const forced of [true, false]) {
+  test(`a cadence read meeting a cross-context reset ends the session (${forced ? "forced race" : "unforced"})`, async ({
+    browser,
+    fixture,
+  }) => {
+    test.setTimeout(90000);
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    const endpoint = fixture.origin + "/workbench/registration";
+    const reads = trackRegistrationReads(page, endpoint);
+    const requests: Request[] = [];
+    page.on("request", (r) => {
+      if (
+        r.url() === endpoint &&
+        r.method() === "GET" &&
+        r.frame() === page.mainFrame()
+      )
+        requests.push(r);
+    });
+    await page.addInitScript(() => {
+      const send = window.fetch;
+      window.fetch = function (...args) {
+        return send.apply(this, args).then((response) => {
+          if (
+            window.resetRace === "armed" &&
+            response.status === 401 &&
+            new URL(response.url).pathname === "/workbench/registration"
+          ) {
+            window.resetRace = "fired";
+            document.dispatchEvent(new Event("visibilitychange"));
+          }
+          return response;
+        });
+      };
+    });
+    try {
+      const mailbox = randomUUID() + "@example.invalid";
+      const password = randomUUID();
+      await page.goto(fixture.origin + "/signup");
+      await page.getByLabel("Email").fill(mailbox);
+      await enterPassword(page, "Password", password);
+      await page.getByRole("button", { name: "Create your account" }).click();
+      await expect(page.getByRole("status")).toHaveAttribute(
+        "data-state",
+        "accepted",
+      );
+      const proof = await fixture.command("delivery", {
+        mailbox,
+        path: "/verify",
+      });
+      await page.goto(fixture.origin + "/verify");
+      await page.getByLabel("Verification code").fill(proof.code!);
+      await page.getByRole("button", { name: "Verify your mailbox" }).click();
+      await expect(page.getByRole("status")).toHaveAttribute(
+        "data-generation",
+        "1",
+      );
+      const setPassword = async (form: Page, generation: string) => {
+        await form.goto(fixture.origin + "/recover");
+        await form.getByLabel("Email").fill(mailbox);
+        await form
+          .getByRole("button", { name: "Request password-setting code" })
+          .click();
+        const reset = await fixture.command("delivery", {
+          mailbox,
+          path: "/recover",
+        });
+        await form
+          .getByRole("link", { name: "Enter password-setting code" })
+          .click();
+        await form
+          .getByLabel("Password-setting code", { exact: true })
+          .fill(reset.code!);
+        await enterPassword(form, "New password", password);
+        await form
+          .getByRole("button", { name: "Set password", exact: true })
+          .click();
+        await expect(form.getByRole("status")).toHaveAttribute(
+          "data-generation",
+          generation,
+        );
+      };
+      await setPassword(page, "2");
+      await page.goto(fixture.origin + "/signin");
+      await page.getByLabel("Email").fill(mailbox);
+      await enterPassword(page, "Password", password);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page
+        .getByRole("link", { name: "Continue to workbench", exact: true })
+        .click();
+      await expect(page.getByRole("status")).toContainText("OPS01");
+      await fixture.command("enable", { mailbox, password });
+      await page.reload();
+      await expect(page.getByRole("status")).toHaveText(
+        "Current registration checked.",
+      );
+      const operation = page.getByText("arch_c01_4", { exact: false });
+      await expect(operation.first()).toBeVisible();
+
+      if (forced)
+        await page.evaluate(() => {
+          window.resetRace = "armed";
+        });
+      const from = requests.length;
+      const recovery = await browser.newContext();
+      try {
+        await setPassword(await recovery.newPage(), "3");
+      } finally {
+        await recovery.close();
+      }
+      // The visible cadence (2 s) supplies the read that meets the reset.
+      const status = async (request: Request) =>
+        (await request.response())?.status();
+      await expect
+        .poll(
+          async () => {
+            for (const r of requests.slice(from))
+              if ((await status(r)) === 401) return true;
+            return false;
+          },
+          { timeout: 15000, message: "a registration GET met the reset" },
+        )
+        .toBe(true);
+      await expect(page.getByRole("status")).toHaveText(
+        "Session ended. Sign in again.",
+      );
+      // response() settles with null for a GET that failed before headers.
+      const after = await Promise.all(requests.slice(from).map(status));
+      const ended = after.indexOf(401);
+      expect(after.slice(0, ended).every((s) => s === 200)).toBe(true);
+      expect(after.indexOf(401, ended + 1)).toBe(-1);
+      if (forced) {
+        expect(await page.evaluate(() => window.resetRace)).toBe("fired");
+        // The race happened: the refresh had already sent a replacement GET.
+        // The client may cancel it before or after its stale-token 403.
+        expect(after.length - ended).toBe(2);
+        expect([undefined, 403]).toContain(after[ended + 1]);
+      } else expect(after.length - ended).toBe(1);
+      await expect(
+        page.getByRole("link", { name: "Sign in again", exact: true }),
+      ).toBeVisible();
+      await expect(page.locator("time")).toHaveCount(0);
+      await expect(operation).toHaveCount(0);
+
+      // Reads stop: neither a refresh nor a completed later request adds a GET.
+      const stopped = reads.started;
+      await page.evaluate(() =>
+        document.dispatchEvent(new Event("visibilitychange")),
+      );
+      expect(
+        await page.evaluate(async () => {
+          const response = await fetch("/workbench/assets/workbench.css", {
+            cache: "no-store",
+          });
+          return response.ok && (await response.text()).length > 0;
+        }),
+      ).toBe(true);
+      expect(reads.started).toBe(stopped);
+      await expect(page.getByRole("status")).toHaveText(
+        "Session ended. Sign in again.",
+      );
+      await page
+        .getByRole("link", { name: "Sign in again", exact: true })
+        .click();
+      await expect(page).toHaveURL(/\/signin\?next=/);
+      await expect(
+        page.getByRole("button", { name: "Sign in", exact: true }),
+      ).toBeVisible();
+    } finally {
+      await context.close();
     }
   });
 }
@@ -518,3 +1263,342 @@ test("account target is measured after a delayed linked stylesheet", async ({
     release();
   }
 });
+
+test("password fields count complete characters without truncating input", async ({
+  page,
+  fixture,
+}) => {
+  for (const [path, label] of [
+    ["/signup", "Password"],
+    ["/recover", "New password"],
+    ["/signin", "Password"],
+  ] as const) {
+    await page.goto(fixture.origin + path);
+    const field = page.getByLabel(label, { exact: true });
+    for (const char of ["x", "🌷"]) {
+      for (const length of [14, 15, 128, 129]) {
+        await enterPassword(page, label, char.repeat(length));
+        const valid = await field.evaluate((input: HTMLInputElement) =>
+          input.checkValidity(),
+        );
+        expect(valid, path + " " + length + " characters").toBe(
+          length >= 15 && length <= 128,
+        );
+      }
+    }
+  }
+});
+
+test("public acknowledgement IDs survive the browser attribute parser", async ({
+  page,
+  fixture,
+}) => {
+  for (const [id, supported] of [
+    ["req_issuer", true],
+    ["req_&<\"'>", true],
+    ["req_A\nB", true],
+    ["req_" + "🌍".repeat(252), true],
+    ["req_A\rB", false],
+    ["req_A\0B", false],
+  ] as const) {
+    const rendered = await fixture.command("render_ack", { request_id: id });
+    await page.setContent(rendered.html!);
+    const actual = await page.getByRole("status").getAttribute("data-request");
+    expect(actual === id).toBe(supported);
+    expect(rendered.supported).toBe(supported);
+  }
+});
+
+async function checkLineBreakRefusal(page: Page, label: string) {
+  const field = page.getByLabel(label, { exact: true });
+  for (const separator of ["\r", "\n", "\r\n"]) {
+    const sample = "test entry" + separator + "with a break";
+    for (const carrier of ["data", "dataTransfer"] as const) {
+      const replaced = await field.evaluate(
+        (element, { original, carrier }) => {
+          const input = element as HTMLInputElement;
+          input.value = original;
+          const transfer = new DataTransfer();
+          transfer.setData("text/plain", original);
+          input.dispatchEvent(
+            new InputEvent("input", {
+              bubbles: true,
+              inputType: "insertReplacementText",
+              ...(carrier === "data"
+                ? { data: original }
+                : { dataTransfer: transfer }),
+            }),
+          );
+          return [
+            input.value === "",
+            input.validity.customError,
+            input.checkValidity(),
+          ];
+        },
+        { original: sample, carrier },
+      );
+      expect(
+        replaced,
+        "observable replacement must refuse the transformed value",
+      ).toEqual([true, true, false]);
+    }
+    await field.focus();
+    // Chromium may replace breaks with spaces during insertion. Check before that happens.
+    await page.keyboard.insertText(sample);
+    expect((await field.inputValue()) === "").toBe(true);
+    await expect(page.locator("#password-entry-status")).toHaveText(
+      /entry was refused/,
+    );
+    // A rejected paste leaves the previous edit intact but cannot submit it as the new one.
+    await enterPassword(page, label, "ordinary old value");
+    const attempt = await field.evaluate((element, value) => {
+      const input = element as HTMLInputElement;
+      function paste(text: string) {
+        const data = new DataTransfer();
+        data.setData("text/plain", text);
+        return input.dispatchEvent(
+          new ClipboardEvent("paste", {
+            clipboardData: data,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      }
+      return [
+        paste("ordinary scalar 🔑"),
+        paste(value),
+        input.value === "ordinary old value",
+        input.checkValidity(),
+      ];
+    }, sample);
+    expect(attempt).toEqual([true, false, true, false]);
+    await enterPassword(page, label, "single-line🔑 value");
+    expect(
+      await field.evaluate((element) =>
+        (element as HTMLInputElement).checkValidity(),
+      ),
+    ).toBe(true);
+    await field.fill("");
+  }
+}
+
+test("single-line forms refuse observable breaks before submission", async ({
+  page,
+  fixture,
+}) => {
+  for (const [path, label] of [
+    ["/signup", "Password"],
+    ["/recover", "New password"],
+    ["/signin", "Password"],
+  ] as const) {
+    await page.goto(fixture.origin + path);
+    await checkLineBreakRefusal(page, label);
+  }
+});
+
+test("a script-free holder can submit an ordinary single-line signup password", async ({
+  browser,
+  fixture,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto(fixture.origin + "/signup");
+    await page.getByLabel("Email").fill(randomUUID() + "@example.invalid");
+    await enterPassword(page, "Password", randomUUID());
+    await expect(page.locator("#password-help")).toContainText(
+      "single-line entry",
+    );
+    await page.getByRole("button", { name: "Create your account" }).click();
+    await expect(page.getByRole("status")).toHaveAttribute(
+      "data-state",
+      "accepted",
+    );
+  } finally {
+    await context.close();
+  }
+});
+
+for (const javaScriptEnabled of [true, false]) {
+  for (const [breakName, separator] of [
+    ["CR", "\r"],
+    ["LF", "\n"],
+    ["CRLF", "\r\n"],
+  ] as const) {
+    test(`escaped ${breakName} holder entry with scripts ${javaScriptEnabled ? "on" : "off"}`, async ({
+      browser,
+      fixture,
+    }) => {
+      const context = await browser.newContext({ javaScriptEnabled });
+      try {
+        const page = await context.newPage();
+        const mailbox = randomUUID() + "@example.invalid";
+        // Same original value as the frozen native-assignment comparison on each form.
+        const original = "discarded fixture" + separator + "sample";
+        const encoded = JSON.stringify(original);
+        const visit = (path: string) => page.goto(fixture.origin + path);
+        async function choose(label: string) {
+          const native = page.getByLabel(label, { exact: true });
+          await expect(native).toHaveAttribute("type", "password");
+          const select = page.getByRole("link", {
+            name: "Use escaped password entry",
+          });
+          await select.focus();
+          await page.keyboard.press("Enter");
+          const field = page.getByLabel(label + " (escaped JSON string)", {
+            exact: true,
+          });
+          await expect(field).toHaveAttribute("type", "password");
+          await expect(field).toHaveAttribute("autocomplete", "off");
+          await expect(field).toHaveAccessibleDescription(
+            /double-quoted JSON string/,
+          );
+          await field.fill(encoded);
+          expect(
+            (await field.inputValue()) === encoded,
+            "complete escaped text",
+          ).toBe(true);
+          return field;
+        }
+        async function submit(label: string, expected: number) {
+          const response = page.waitForResponse(
+            (r) =>
+              r.request().isNavigationRequest() &&
+              r.request().method() === "POST",
+          );
+          await page.getByRole("button", { name: label, exact: true }).click();
+          const result = await response;
+          expect(result.status()).toBe(expected);
+          expect(result.headers()["cache-control"]).toContain("no-store");
+          const url = new URL(result.url());
+          const safeTarget =
+            url.origin === fixture.origin &&
+            [
+              "/signup",
+              "/verify",
+              "/recover",
+              "/signin",
+              "/workbench/reauth",
+            ].includes(url.pathname) &&
+            !url.hash &&
+            [...url.searchParams].every(
+              ([key, value]) =>
+                (key === "entry" && value === "escaped") ||
+                (key === "next" && value === "/workbench/knowledge"),
+            );
+          expect(
+            safeTarget,
+            "only the fixed form route and navigation parameters",
+          ).toBe(true);
+          return result;
+        }
+
+        await visit("/signup");
+        const signup = await choose("Password");
+        const show = page.getByRole("button", { name: "Show password" });
+        if (javaScriptEnabled) {
+          await signup.focus();
+          await page.keyboard.press("Tab");
+          await expect(show).toBeFocused();
+          await page.keyboard.press("Space");
+          await expect(signup).toHaveAttribute("type", "text");
+          expect((await signup.inputValue()) === encoded).toBe(true);
+          await page.keyboard.press("Enter");
+          await expect(signup).toHaveAttribute("type", "password");
+        } else {
+          await expect(show).toBeHidden();
+        }
+        await page.getByLabel("Email").fill(mailbox);
+        await submit("Create your account", 202);
+        const verification = await fixture.command("delivery", {
+          mailbox,
+          path: "/verify",
+        });
+        await page
+          .getByRole("link", { name: "Enter verification code" })
+          .click();
+        await page.getByLabel("Verification code").fill(verification.code!);
+        await submit("Verify your mailbox", 200);
+        await page
+          .getByRole("link", { name: "Request password-setting code" })
+          .click();
+        await page.getByLabel("Email").fill(mailbox);
+        await submit("Request password-setting code", 202);
+        const reset = await fixture.command("delivery", {
+          mailbox,
+          path: "/recover",
+        });
+        await page
+          .getByRole("link", { name: "Enter password-setting code" })
+          .click();
+        await choose("New password");
+        await page
+          .getByLabel("Password-setting code", { exact: true })
+          .fill(reset.code!);
+        await submit("Set password", 200);
+
+        await visit("/workbench/knowledge");
+        const signin = await choose("Password");
+        await page.getByLabel("Email").fill(mailbox);
+        await signin.fill('"invalid JSON escape \\q"');
+        const retry = await withResponseBody(
+          page,
+          fixture.origin + "/signin",
+          "submission",
+          () => submit("Sign in", 400),
+        );
+        const requestLabel = retry.bytes
+          .toString("utf8")
+          .match(/Request ID: req_[0-9a-f]{32}(?=<)/)?.[0];
+        expect(requestLabel, "complete request identifier").toBeDefined();
+        const alert = page.getByRole("alert");
+        await expect(alert).toBeFocused();
+        await alert.getByRole("link").click();
+        await expect(signin).toBeFocused();
+        expect((await signin.inputValue()) === "").toBe(true);
+        await expect(signin).toHaveAttribute("aria-invalid", "true");
+        await checkSignInLayout(page, "retry", requestLabel);
+        if (javaScriptEnabled) {
+          await page.evaluate(axe.source);
+          const violations = await page.evaluate(async () =>
+            (await window.axe.run()).violations.map((v) => v.id),
+          );
+          expect(violations).toEqual([]);
+        }
+        await signin.fill(encoded);
+        await submit("Sign in", 200);
+        // Real FUND03 login in the fixture independently checks the unescaped original.
+        expect(
+          (await fixture.command("enable", { mailbox, password: original })).ok,
+        ).toBe(true);
+        await page.getByRole("link", { name: "Continue to workbench" }).click();
+        expect(new URL(page.url()).pathname).toBe("/workbench/knowledge");
+        if (javaScriptEnabled) {
+          await expect(page.getByRole("status")).toHaveText(
+            "Current registration checked.",
+          );
+        }
+        const token = await page
+          .locator('meta[name="csrf-token"]')
+          .getAttribute("content");
+        const reply = await context.request.get(
+          fixture.origin + "/workbench/registration",
+          {
+            headers: { Origin: fixture.origin, "X-CSRF-Token": token! },
+          },
+        );
+        expect(reply.status()).toBe(200);
+        expect((await reply.json()).items.length).toBeGreaterThan(0);
+        await visit("/workbench/reauth");
+        await choose("Password");
+        await submit("Confirm your password", 200);
+        await expect(page.getByRole("status")).toHaveAttribute(
+          "data-state",
+          "reauthenticated",
+        );
+      } finally {
+        await context.close();
+      }
+    });
+  }
+}

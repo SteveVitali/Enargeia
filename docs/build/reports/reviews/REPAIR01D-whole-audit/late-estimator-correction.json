@@ -1,0 +1,7 @@
+{
+  "date": "2026-11-20T10:42:55Z",
+  "reason": "Completed retained prefix is now measured; the prior estimator reapplied forecast uncertainty to that known consumed prefix. Keep complete original late evidence, all30000 remaining-work tokens, 8pct margin on remaining inputs/work, and unchanged700000 hard retained-context stop. No compaction or omitted obligation.",
+  "unused_packing": "Exact-reference/compact-JSON/alias experiments retained locally but are not delivered or credited. Original full late inputs restored.",
+  "first_rejected": "late-admission-rejected-current.json",
+  "original_phase_error": "phase-release-error.json"
+}

@@ -1,0 +1,2 @@
+valid synthetic holder: direct reset 200; intended 90 scalar values (170 UTF-16 units); mounted input retained 64; sign-in using that input 401; direct fixed form POST using complete chosen value 200
+same valid holder and provider: normal Chromium registration 200; no-referrer registration 403 fetch_metadata_required shell text Current access is restricted. visible compatibility instruction 0

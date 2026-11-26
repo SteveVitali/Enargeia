@@ -1,0 +1,21 @@
+--- intact/tests/shell.spec.ts
++++ independent/shell-schedule.spec.ts
+@@ -556,6 +556,10 @@
+           if (request.url() === registrationURL) refusalRequests++;
+         };
+         holder.on("request", countRegistration);
++        // Passive checkpoint: let an already scheduled ordinary registration GET finish.
++        // No synthetic visibility event, response changes, or extra request from this observer.
++        const normal = await holder.waitForResponse(r => r.url() === registrationURL && r.status() === 200);
++        await normal.finished();
+         await search.fill(visible.operation_id);
+         await fixture.command("stall_refusal");
+         const refresh = () =>
+@@ -586,6 +590,7 @@
+         expect((await unavailable.json()).code).toBe(
+           "current_authority_unknown",
+         );
++        console.info("scheduling probe", {refusalRequests, refusalMessage, directStatus: unavailable.status(), peerClosed: (await fixture.command("peer_closed")).closed});
+         expect(refusalRequests).toBe(1);
+         expect(refusalMessage).toBe("Current control unavailable · OPS01");
+         expect((await fixture.command("peer_closed")).closed).toBe(false);

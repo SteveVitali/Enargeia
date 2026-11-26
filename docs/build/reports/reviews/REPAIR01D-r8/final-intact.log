@@ -1,0 +1,59 @@
+client file:///private/tmp/enargeia-repair01d-r8-recheck-20261120T043614Z/diagnostics/detached/worktree/frontend/src/client.ts
+✔ late subscribers honor wire time even when the projection supplies zero (8.327416ms)
+staggered visibility {"aborted":true,"calls":[["A",1,1000],["B",1,1000],["A",2,1000],["B",2,8000]],"states":[["same",409],["same","same"]]}
+✖ one visibility transition preserves an in-flight fresh read of another resource (4.109458ms)
+first-bind peers {"calls":[1000,8000],"events":[[["project",8000]],[]]}
+first-bind second deadline {"calls":[1000,8000],"events":[[["project",8000]],[["project",15000],["seen",15000]]]}
+✖ later visible subscribers waiting at first bind both receive the active shared refresh (2.270208ms)
+loopback complete {"peerCompleted":true,"direct":503,"peers":[503,503],"requests":1}
+✔ loopback refused body, shared observers and complete (15.221208ms)
+loopback dispose {"peerCompleted":false,"direct":401,"peers":[401,401],"requests":1}
+✔ loopback refused body, shared observers and dispose (6.147ms)
+loopback replace {"peerCompleted":false,"direct":401,"peers":[401,401],"requests":2}
+✔ loopback refused body, shared observers and replace (6.142917ms)
+✔ typed 429 keeps its capability wait through explicit registration refresh (2.780167ms)
+✔ same transition with both peer GETs pending coalesces at their shared deadline (1.268417ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 6
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 166.426875
+
+✖ failing tests:
+
+test at independent.test.mjs:45:1
+✖ one visibility transition preserves an in-flight fresh read of another resource (4.109458ms)
+  AssertionError [ERR_ASSERTION]: B becoming due must preserve the current visible A GET
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r8-recheck-20261120T043614Z/independent.test.mjs:74:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at independent.test.mjs:79:1
+✖ later visible subscribers waiting at first bind both receive the active shared refresh (2.270208ms)
+  AssertionError [ERR_ASSERTION]: second visible observer can join while first projection is active
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r8-recheck-20261120T043614Z/independent.test.mjs:103:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

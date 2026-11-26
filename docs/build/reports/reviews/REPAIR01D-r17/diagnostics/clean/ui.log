@@ -1,0 +1,18 @@
+chromium 156.0.8078.4 /private/tmp/enargeia-repair01d-r17-recheck-20261120T180616Z/diagnostics/clean/tree/frontend/node_modules/playwright/index.js v26.13.0
+Chromium attribute preservation 21
+asset head account.ts 957f59e02195b8ce984a7913f6b54829afef1cc99f44985e2861f5972ba23e9f
+head four forms, unchanged single-line positive; replacement: cleared and invalid
+asset prior account.ts 70981f7289db775711c0b1276b55e9acc9f75dcd231f3ebfa91b11b670928ad0
+prior four forms, unchanged single-line positive; replacement: expected comparison failed
+asset inputEventOnly account.ts f722bf9c8343c6d33dd7c3bcc429eb95c6238464754f65fed8c4b804454089c3
+inputEventOnly four forms, unchanged single-line positive; replacement: expected comparison failed
+asset head index.tsx 5920919b4cc7198dcb1426b500ce79bf6debe7dc6301bac0c8437781f77d6384
+head 11 response comparisons including untouched neighbors; expected mismatches: none
+asset old-shell index.tsx 1cba7b379001e42cb72e4071de017f097023e3fbce04d7e2b30847826d23db61
+old-shell 11 response comparisons including untouched neighbors; expected mismatches: empty,transport,dependency,authority,short-utf8,wrong-media
+asset old-client index.tsx db83495348b34a037a6d100f7b1b427045b1d361fd59dd5898c56ca32260dde1
+old-client 11 response comparisons including untouched neighbors; expected mismatches: short-utf8
+asset display-control index.tsx 2db91157ad1361873be6abaf837daf41a4e8b5188c075974f4f76c4423805c4b
+display-control 11 response comparisons including untouched neighbors; expected mismatches: dependency
+asset decode-control index.tsx d1ff06d4a8a9913b59d27a4cc29618da5019e0678e4aea4f12f8a099e3217304
+decode-control 11 response comparisons including untouched neighbors; expected mismatches: short-utf8

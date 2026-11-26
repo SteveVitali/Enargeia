@@ -1,0 +1,37 @@
+{
+  "base": "4514775beb1dfe29df7263a91812ab7c9a666fd5",
+  "head": "66e62a1667bef6902201013467338d0d6d81a3f6",
+  "equal_tree_or_blob_id_for": [
+    "frontend",
+    ".github",
+    "Makefile",
+    "tools",
+    "pyproject.toml",
+    "uv.lock",
+    ".node-version",
+    ".python-version",
+    "tests/harness",
+    "tests/test_pg_teardown.py",
+    "tests/conftest.py",
+    "tests/test_harness_config.py",
+    "docs/design",
+    "docs/research",
+    "docs/build/planning",
+    "engine/data",
+    "engine/semantics",
+    "engine/foundation/fund02",
+    "engine/foundation/fund04",
+    "engine/foundation/fund02_1",
+    "engine/foundation/fund01_2",
+    "engine/foundation/fund01_1",
+    "engine/foundation/amend01"
+  ],
+  "tests": [
+    "A\ttests/engine/admin/admin01a1/test_snapshot_and_terms.py",
+    "A\ttests/engine/foundation/fund03/test_action_inputs.py",
+    "M\ttests/engine/foundation/fund03/test_identity.py"
+  ],
+  "original_views": "G3, J1, E201, seven account projections, governance and linked source views checked",
+  "contract_prefix_equal": true,
+  "clean": true
+}

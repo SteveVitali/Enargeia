@@ -1,0 +1,37 @@
+module file:///tmp/enargeia-repair01d-r10-recheck-20261120T055747Z/diagnostics/no-pending-join/client.ts
+✖ a staggered visible peer receives the same 429 during its renewed wait (60.195792ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 214.914875
+
+✖ failing tests:
+
+test at ../../independent.test.mjs:111:1
+✖ a staggered visible peer receives the same 429 during its renewed wait (60.195792ms)
+  AssertionError [ERR_ASSERTION]: staggered peer missed the held 429 from its shared visibility event
+  + actual - expected
+  
+  + []
+  - [
+  -   [
+  -     429,
+  -     13000,
+  -     'capacity'
+  -   ]
+  - ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r10-recheck-20261120T055747Z/independent.test.mjs:130:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ [ 429, 13000, 'capacity' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

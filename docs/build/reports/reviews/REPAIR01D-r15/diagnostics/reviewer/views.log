@@ -1,0 +1,28 @@
+18 inherited source views independently reproduced from current original selectors, values and source text.
+Traceback (most recent call last):
+  File "/private/tmp/enargeia-repair01d-r15-recheck-20261120T125014Z/diagnostics/reviewer/tree/../views.py", line 46, in observe
+    try:call()
+        ~~~~^^
+  File "/private/tmp/enargeia-repair01d-r15-recheck-20261120T125014Z/diagnostics/reviewer/tree/docs/build/planning/v09/admin01a-split/check_accounts.py", line 174, in <lambda>
+    reject(label, lambda sample=sample: verify(sample, clauses))
+                                        ~~~~~~^^^^^^^^^^^^^^^^^
+  File "/private/tmp/enargeia-repair01d-r15-recheck-20261120T125014Z/diagnostics/reviewer/tree/docs/build/planning/v09/admin01a-split/check_accounts.py", line 71, in verify
+    same(shapes["browser_permission_bindings"], expected_browser, "browser rows")
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/enargeia-repair01d-r15-recheck-20261120T125014Z/diagnostics/reviewer/tree/docs/build/planning/v09/admin01a-split/check_accounts.py", line 47, in same
+    raise ValueError(name)
+ValueError: browser rows
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/private/tmp/enargeia-repair01d-r15-recheck-20261120T125014Z/diagnostics/reviewer/tree/../views.py", line 52, in <module>
+    ca.main();assert len(set(seen))==21
+    ~~~~~~~^^
+  File "/private/tmp/enargeia-repair01d-r15-recheck-20261120T125014Z/diagnostics/reviewer/tree/docs/build/planning/v09/admin01a-split/check_accounts.py", line 174, in main
+    reject(label, lambda sample=sample: verify(sample, clauses))
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/enargeia-repair01d-r15-recheck-20261120T125014Z/diagnostics/reviewer/tree/../views.py", line 48, in observe
+    assert str(e)==expected_by_label.get(label,'documentary lifecycle'),(label,str(e))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('logout method', 'browser rows')

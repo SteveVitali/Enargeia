@@ -1,0 +1,42 @@
+
+Running 1 test using 1 worker
+
+(node:45643) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Actual served JS SHA256 3cbeaa09c5041fc2730139a286d6176f5adca67a542505b21cf8d56c3d28da11
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 833 ], [ 279632, 86139 ], [ 2690, 1142 ] ]
+  ✘  1 ../../enargeia-repair01d-r2-recheck-20261119T225042Z/independent-controls/parity/tests/shell.spec.ts:91:3 › same browser account lifecycle (3.4s)
+
+
+  1) ../../enargeia-repair01d-r2-recheck-20261119T225042Z/independent-controls/parity/tests/shell.spec.ts:91:3 › same browser account lifecycle 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -45,9 +45,9 @@
+              },
+            ],
+            "ui_route": "/workbench/operations",
+          },
+        ],
+    -   "policy_epoch": "fixture-epoch",
+    +   "policy_epoch": "independent-parity-control",
+        "stage": "O208",
+        "version": "O208.2053f08d757e47afb2b857797d2c390bf0428167ad6e0aea1ebef5a42f9cc7c5.5925651b77e397a9e10131ebfbff71441d4eddfd995707cc7fe81b3221224472",
+      }
+
+      540 |           return body;
+      541 |         });
+    > 542 |         expect(mountedBody).toEqual(await direct.json());
+          |                             ^
+      543 |         await expect(holder.getByRole("status")).toHaveText(
+      544 |           "Current registration checked.",
+      545 |         );
+        at /private/tmp/enargeia-repair01d-r2-recheck-20261119T225042Z/independent-controls/parity/tests/shell.spec.ts:542:29
+
+    Error Context: ../../../../tmp/enargeia-repair01d-r2-recheck-20261119T225042Z/independent-controls/parity/test-results/shell-same-browser-account-lifecycle/error-context.md
+
+  1 failed
+    ../../enargeia-repair01d-r2-recheck-20261119T225042Z/independent-controls/parity/tests/shell.spec.ts:91:3 › same browser account lifecycle 

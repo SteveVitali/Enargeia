@@ -1,0 +1,130 @@
+{
+  "utc": "2026-11-20T19:39:26Z",
+  "ticket": "REPAIR01D",
+  "role": "R18 independent affected account rendering recheck",
+  "status": "normal handback; affected rendering recheck passed",
+  "verdict": "PASS scoped rendering and ordinary retry",
+  "major": 0,
+  "medium": 0,
+  "minor": 0,
+  "remaining_product_findings_in_scope": [],
+  "base": "82107e0dcf4aa80e6e19ef0a9df07b98b498f6cc",
+  "head": "ca356c24888b9083f2207c934fd5178151dcb18b",
+  "tree": "c4234aa38a78912f1208b2e4118873cb2a02f433",
+  "branch": "stevenvitali/enargeia-v09-repair01d",
+  "pr": 37,
+  "pr_draft": true,
+  "freeze_sha256": "3ec71a9c9a96214634c02dd2ca56d396dfe13600558e7be7ff49451ac92fa352",
+  "findings_sha256": "cb0934ba467461031ef30735eb3cab5bad505e99773a51d0c5092f14e9fcd0fc",
+  "coverage_sha256": "36d9a218ab7ba82d0908aa84a363af12796136e1b13efcc63eb5a27521120d83",
+  "file_sha256": {
+    "frontend/src/workbench.css": "fb02c78392256a1cf430bf836fbfbb82251f57fe58e878462aa145bf25f6c05b",
+    "frontend/tests/shell.spec.ts": "4a6427fa0d963a59d63637e0d429354e5a0bc4d862648bb8947f15bbeb6711e6",
+    "frontend/tests/signin-reflow.ts": "0788e75e8e74786abd49963400e544306f18fdca74519aa8364e9a37035fc68a"
+  },
+  "reconciliation_sha256": "fcc10ca03adabdb4fc5fa11f71e13fd99dadb8c25edb79e5e394c8e4cc9497d9",
+  "evidence_files": 27,
+  "late_inputs": 16,
+  "prior_finding": "R17 medium ordinary sign-in retry identifier overflow corrected; full text, focus and per-form allowlisted continuation verified at final head",
+  "checks": {
+    "uv_sync_locked_offline": 0,
+    "npm_ci_locked_offline": 1,
+    "make_lint": 0,
+    "node_passed": 102,
+    "mounted_chromium_passed": 9,
+    "form_mount_python_passed": 54,
+    "reference_and_stream_python_passed": 120,
+    "independent_axe_state_settings": 6,
+    "three_states": [
+      "form",
+      "ordinary 401/retry",
+      "success"
+    ],
+    "width_body_font": [
+      [
+        320,
+        16
+      ],
+      [
+        800,
+        32
+      ]
+    ],
+    "css_only_control_exits": {
+      "predecessor": 1,
+      "neutralized": 1,
+      "intact": 0
+    },
+    "canonical_neutralized_journey_exit": 1,
+    "auth_or_commit_guard_changes": 0,
+    "payload_max_gzip": 91476
+  },
+  "failures": [
+    "Canonical npm ci --ignore-scripts --offline returned ENOTCACHED. Private copy of 113 installed locked dependencies verified across 3858 entries and isolated from the original tree. Fresh tarball integrity unverified.",
+    "Two independent CSS-only copies intentionally failed the specific narrow retry measurement, each width 355. Original maintained test on the neutralized sheet exited 1 at the two expected 320px assertions, measured 357. All intact neighbors passed.",
+    "Exploratory directory/glob and optional path reads encountered missing cache/checklist or pre-build paths, including misplaced ls option. Truncated bounded displays were followed by focused reads. No product outcome depends on those attempts."
+  ],
+  "author_evidence": {
+    "snapshot": "e24193ed323fa86c53e21168d7e2a1327b2f0eb6",
+    "final": "ca356c24888b9083f2207c934fd5178151dcb18b",
+    "documentary_only_differences": 47,
+    "original_receipts_checked": 191,
+    "attempts": 43,
+    "python": 2430,
+    "pg": 334,
+    "node": 102,
+    "chromium": 9,
+    "skips": 0,
+    "default_teardown": "author observed and verified exact container and anonymous volume absent",
+    "independently_reran_pg_or_teardown": false,
+    "fresh_versus_reused": "see reconciliation.md and late/007.txt; 16 historical catalog/ack and 10 F032/B35 receipts independently hash-checked with the exact named path sets"
+  },
+  "original_source_conservation": "Only 1 CSS and 39+61 test lines added. No predecessor assertion, normative source, fixture, schema, digest, lockfile or authorization code altered in the affected range.",
+  "independence": "Administrative author seven-range statement, coordinator validator status and prior evidence filenames visible before freeze. No earlier substantive finding, ADR rationale, author control/probe body or commit subject was read before freeze.",
+  "ci": {
+    "run_id": 44801181683,
+    "read_at": "2026-11-20T19:39:26Z",
+    "attempt": 1,
+    "conclusion": "success",
+    "event": "pull_request",
+    "headSha": "ca356c24888b9083f2207c934fd5178151dcb18b",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "databaseId": 136513431049,
+        "name": "check",
+        "status": "completed",
+        "url": "https://github.com/SteveVitali/Enargeia/actions/runs/44801181683/job/136513431049"
+      }
+    ],
+    "status": "completed",
+    "workflowName": "ci"
+  },
+  "cleanup": {
+    "owned_worktree_removed": true,
+    "temporary_processes": "review fixture and browser exited",
+    "reviewer_pg_container_or_volume_created": false,
+    "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "original_UV_PROJECT_ENVIRONMENT": "unset",
+    "pre_cleanup_measured_bytes": 385058351,
+    "retained_diagnostic_bytes": 76373,
+    "free_bytes": 12836413440
+  },
+  "runtime": {
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "effective_window": 828400,
+    "ceiling": 700000,
+    "peak_last_total_tokens_at_handback_sample": 243173,
+    "sampled_at": "2026-11-20T19:38:32Z",
+    "thread": "01a1fa67-c5b6-71f3-bdc2-1a293acf5392",
+    "server_identity_independently_verified": false,
+    "compaction_observed": false,
+    "elapsed_seconds": 1105.0
+  },
+  "remaining": [
+    "Root final integration and F036/F037 disposition. Both distinct whole audits performed.",
+    "Five original AC1\u20135 protected proof pairs UNVERIFIED under B51/F037. AC6 individual evidence PARTIAL. Twelve opaque native password-entry mismatches unresolved. D-REPAIR01D-1 and the parent hold remain.",
+    "Durable identity ADMIN02, H101/H105, composed-runtime, source/human/public/commercial and tail evidence at existing gates."
+  ]
+}

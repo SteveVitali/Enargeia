@@ -1,0 +1,19 @@
+# REPAIR01D independent affected recheck
+
+**Changes required on draft PR 37.** Two classification errors remain on head `66e62a1667bef6902201013467338d0d6d81a3f6`, relative to `4514775beb1dfe29df7263a91812ab7c9a666fd5`. Both operations refused safely. The observed impact was the wrong recovery instruction.
+
+## 1. Major — a snapshot exception masks an already expired identity
+
+At `engine/admin/admin01a1/reader.py:157`, the dependency wrapper raises 503 before FUND03's `context_problem` runs. The same port can report unavailability by returning `CurrentAuthority(readable=False)`. That path reaches `engine/foundation/fund03/authorization.py:185`, where expiry wins without reading any snapshot field.
+
+REPAIR01D criterion 5 requires a prepared read on the same installation to re-enter row 1 and report 401 for invalid identity. Canonical §16.4 and E201 §3 distinguish invalid identity from unknown authority. The shell consumes the status at `frontend/src/index.tsx:64` to choose between signing in and reporting unavailable control.
+
+**Reproduction.** `diagnostics/independent/test_interfaces.py::test_snapshot_response` signs in through the mounted fixture, prepares a permitted registration read, keeps the installation intact, and advances the clock before response construction. With expired context plus a returned unreadable snapshot the mounted GET gave 401. With identical expiry plus TimeoutError or ConnectionResetError, it gave 503/current_authority_unknown. Both errors matched the closed private/no-store Problem shape and contained no registration items. With a live context all three unavailability signals correctly gave 503. A LookupError remained diagnostic and first/later iterator loss stopped normally. Preserve installation-continuity precedence and use the same FUND03 identity classification for both representations of unavailability.
+
+## 2. Minor — an unusable configured terms reference is reported as a client problem
+
+At `engine/admin/admin01a1/accounts.py:152`, the current declaration's ID and version checks admit a Python string containing a lone surrogate. The submitted reference must pass FUND02's scalar-string rule. No valid submitted reference can match that declaration. On a well-formed submitted reference the adapter reaches line 162 and reports 403/proof_required. At line 252 it can also emit the unusable declaration as the GET form's hidden value.
+
+The inherited 115a account-flow contract, “Ordinary signup through first sign-in” §1 and “Failures, retries and confidential state,” requires a valid current declaration and distinguishes missing proof from unavailable server authority. The original activation schema selects ArtifactRef for SignupRequest. FUND02 refs._string and the mounted FUND02/DATA00F0 input path require scalar text. The original test_even_matching_invalid_server_declaration_cannot_issue expects 503 for invalid server declarations.
+
+**Reproduction.** In `test_interfaces.py::test_form_boundary`, start with the real form's valid hidden reference and change only the runtime declaration's ID or version to a one-character lone surrogate. Both mounted submissions returned 403 in place of 503. In `test_neighbors.py::test_unedited_signup_form`, posting the server's own rendered non-scalar ID gave 400/invalid_request. That illustrates what the user sees when the server itself supplies the bad field. The decisive server-classification case uses a valid submitted reference. No signup record or delivery changed. Missing configuration returned 503, valid different references returned 403, malformed submitted references with good configuration returned 400, and a genuine 256-code-point astral ID round-tripped at 202. Keep the existing parse/configuration precedence and validate the server declaration against the same reference domain.

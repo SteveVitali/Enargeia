@@ -1,0 +1,19 @@
+405cfd63f584b6ff3e2205afa651eecdf77d898d
+cbfd6d100808a8d4efde6227af3488100e37cfd5
+/private/tmp/enargeia-repair01d-r10-recheck-20261120T055747Z/diagnostics/worktree/engine/__init__.py
+e981ec57d487a2c41d416672483b5a4df15b1233
+perl: warning: Setting locale failed.
+perl: warning: Please check that your locale settings:
+	LC_ALL = "C.UTF-8",
+	LC_CTYPE = "C.UTF-8",
+	LC_TERMINAL = "iTerm2",
+	LANG = "C.UTF-8"
+    are supported and installed on your system.
+perl: warning: Falling back to the standard locale ("C").
+7780e548e4644138ab9f1d093c918df5d8b7ca7ef1bd3a2990c74d63d96e5296  frontend/src/client.ts
+5962b34c87fd34ca78434b93467795405a89ae01bcfc1ab852dd4b70d327c5d3  frontend/tests/client.test.ts
+99183ec202e8254a5d796662e37bbbbd38ee8d53d151d918211789333cd80609  frontend/dist/workbench.js
+Filesystem   1024-blocks      Used Available Capacity iused     ifree %iused  Mounted on
+/dev/disk3s5   482797652 414045052  35842516    93% 9245549 358425160    3%   /System/Volumes/Data
+388M	/tmp/enargeia-repair01d-r10-recheck-20261120T055747Z/diagnostics
+Not yet dispatched. Await measured actual committed code. Early inputs preserve original contract, sources and changed code; all prior findings/author rationale stay late.700k is active context occupancy, not repeated cached totals.

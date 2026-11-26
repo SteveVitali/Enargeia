@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________________ test_pure_stale_record[0] ___________________________
+../test_public_contracts.py:102: in test_pure_stale_record
+    assert result==( ('conflict','int',value) if type(value) is int and value>=0 else (400,'invalid_request') )
+E   AssertionError: assert ('conflict', 'str', '0') == ('conflict', 'int', 0)
+E     
+E     At index 1 diff: 'str' != 'int'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED ../../locked/worktree::test_pure_stale_record[0] - AssertionError: ass...
+1 failed in 0.99s

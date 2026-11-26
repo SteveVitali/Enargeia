@@ -1,0 +1,13 @@
+engine.admin.admin01a1.accounts /private/tmp/enargeia-repair01d-r13-recheck-20261120T090557Z/diagnostics/reviewer/wt/engine/admin/admin01a1/accounts.py
+engine.foundation.fund03.identity /private/tmp/enargeia-repair01d-r13-recheck-20261120T090557Z/diagnostics/reviewer/copy-conflict-output/engine/foundation/fund03/identity.py
+F
+=================================== FAILURES ===================================
+___________________________ test_integer_record_edge ___________________________
+test_final_neighbors.py:33: in test_integer_record_edge
+    assert type(record['expected_principal_generation']) is int,'integer domain at returned record'
+E   AssertionError: integer domain at returned record
+E   assert <class 'NoneType'> is int
+E    +  where <class 'NoneType'> = type(None)
+=========================== short test summary info ============================
+FAILED test_final_neighbors.py::test_integer_record_edge - AssertionError: in...
+1 failed in 1.11s

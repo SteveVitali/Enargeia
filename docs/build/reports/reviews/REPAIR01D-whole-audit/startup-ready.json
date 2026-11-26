@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-20T10:05:11Z",
+  "head": "26bddcbc9f731087457c54de1e1451f6e0a708dc",
+  "thread": "01a1f869-a67d-7c01-b76a-3699e8be40fe",
+  "requested_model": "gpt-6.2-astra",
+  "requested_effort": "high",
+  "reported_model": "gpt-6.2-astra",
+  "reported_effort": "high",
+  "effective_window": 828400,
+  "server_identity_independently_verified": false,
+  "peak": 44435,
+  "admission": 693187,
+  "node": "v26.13.0",
+  "npm": "11.20.0",
+  "chromium": "Google Chrome for Testing 156.0.8078.4",
+  "docker": "29.1.3",
+  "free_bytes": 24202354688,
+  "inputs": 167,
+  "aliases": 27,
+  "changed": 17,
+  "prior_attempt": "initial path filter incorrectly matched macOS /private/tmp, exited 1; corrected to held prefixes, inventory verified",
+  "diagnostic_bytes": 269152
+}

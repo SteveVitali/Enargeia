@@ -1,0 +1,2 @@
+All 100 inventories rehashed. Derived views 009,011,072–087 and 091 compared to originals. Original tests unchanged; one addition. Canonical design, evidence sources, DB, CI, harness, dependencies and frontend input trees pass correction-range equality. Detached checkout clean after build, real local output directory.
+bundle SHA256 99183ec202e8254a5d796662e37bbbbd38ee8d53d151d918211789333cd80609 CSS e8203ac5b7058be89e1ee7be1a5370884a3f004063c727cf2835f6df09511457

@@ -1,0 +1,15 @@
+engine.admin.admin01a1.accounts /private/tmp/enargeia-repair01d-r13-recheck-20261120T090557Z/diagnostics/reviewer/copy-render/engine/admin/admin01a1/accounts.py
+engine.foundation.fund03.identity /private/tmp/enargeia-repair01d-r13-recheck-20261120T090557Z/diagnostics/reviewer/wt/engine/foundation/fund03/identity.py
+F
+=================================== FAILURES ===================================
+_______________________ test_rendering_failure_category ________________________
+test_final_neighbors.py:49: in test_rendering_failure_category
+    assert reply.status_code==503,'rendered unavailable diagnostic'
+E   AssertionError: rendered unavailable diagnostic
+E   assert 400 == 503
+E    +  where 400 = <HttpResponse status_code=400, "text/html; charset=utf-8">.status_code
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Bad Request: /signup
+=========================== short test summary info ============================
+FAILED test_final_neighbors.py::test_rendering_failure_category - AssertionEr...
+1 failed in 1.60s

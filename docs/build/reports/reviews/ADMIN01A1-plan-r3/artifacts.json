@@ -1,0 +1,77 @@
+[
+  {
+    "path": "original-findings.md",
+    "bytes": 3398,
+    "sha256": "191668a675a80b905765e91956f686498711e9288487fe329199ebb40f52fee4"
+  },
+  {
+    "path": "coverage.md",
+    "bytes": 6422,
+    "sha256": "3bee70705385a8046641fddd5f69b336bf34ee7e63ec315e52d35bdfd93950f7"
+  },
+  {
+    "path": "review.md",
+    "bytes": 7075,
+    "sha256": "2bfc6dc95fc6586b9899aea8de4dd414225010b759fc3db5ff940448db7027a6"
+  },
+  {
+    "path": "freeze.json",
+    "bytes": 214,
+    "sha256": "478608d73b395c260d92f3d6958a2bd7625107fc6497a03dc0887bb5c16a12cc"
+  },
+  {
+    "path": "independent.py",
+    "bytes": 6973,
+    "sha256": "2a3d4dcc94644b0e6c8183d25721c84aca4f90092d51e973282887211314d364"
+  },
+  {
+    "path": "independent.log",
+    "bytes": 611,
+    "sha256": "8b71d6157dc3e1afdf0257b49993fc0a3d888c3539eeeb109acdc9caa21d06a4"
+  },
+  {
+    "path": "packet-inspection.py",
+    "bytes": 1106,
+    "sha256": "4af04b1fcc9e46aec7827ef7a54065511acd12e2ab0a05b3e2c4dec5ef31c303"
+  },
+  {
+    "path": "packet-inspection.log",
+    "bytes": 625,
+    "sha256": "d1c9c4891ade704f86b3a98b4053eb5349d852e9d6135fa938bab149b286395e"
+  },
+  {
+    "path": "conservation-check.py",
+    "bytes": 1536,
+    "sha256": "e79ad5cd870edb6a1fda562de027e2f8b000211e9f96146518ffa948488c384f"
+  },
+  {
+    "path": "conservation-check.log",
+    "bytes": 1211,
+    "sha256": "dc07765f68531c6b5b6facaef9e0fd7ee3d59b6cdbfeaf82a76d6165aa9f5594"
+  },
+  {
+    "path": "edge-refusals.py",
+    "bytes": 715,
+    "sha256": "856284274e3a299a223af3def9a3e0310b911a12ec9276863373282409913b03"
+  },
+  {
+    "path": "edge-refusals.log",
+    "bytes": 194,
+    "sha256": "2208cdd7e205a2c9935730e0ed759ce916038fd5137bdbe950c41e73109db46f"
+  },
+  {
+    "path": "checker.log",
+    "bytes": 215,
+    "sha256": "b31f3c546ea967c4fead7dfb096683d8a69896b5836f73580317e522f7666113"
+  },
+  {
+    "path": "replayed-controls.log",
+    "bytes": 794,
+    "sha256": "d12f070cf086cb5341d6b25b81363cce974653808cd83d36e4ce222e3f7d888e"
+  },
+  {
+    "path": "optional-docs-style.json",
+    "bytes": 15162,
+    "sha256": "9f163754791ba28ba74cd1485aba9bdeb403cbbc39f1fc8c05b3b4e40b50d30f"
+  }
+]

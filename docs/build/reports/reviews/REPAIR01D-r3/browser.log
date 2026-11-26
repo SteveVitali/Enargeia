@@ -1,0 +1,32 @@
+npm --prefix frontend run build
+
+> build
+> esbuild src/index.tsx --bundle --minify --format=esm --target=es2022 --outfile=dist/workbench.js
+
+
+  dist/workbench.js   273.5kb
+  dist/workbench.css    2.6kb
+
+⚡ Done in 30ms
+npm --prefix frontend run test:browser
+
+> test:browser
+> playwright test
+
+
+Running 4 tests using 1 worker
+
+(node:32412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 829 ], [ 280103, 86194 ], [ 2690, 1136 ] ]
+Served JavaScript SHA-256 b6f0eabd9baa5c57d90640cce21e41247c6d7c3adc4d8ac141e8936de3784f86
+  ✓  1 tests/shell.spec.ts:96:3 › same browser account lifecycle (24.4s)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 829 ], [ 280103, 86194 ], [ 2690, 1136 ] ]
+Served JavaScript SHA-256 b6f0eabd9baa5c57d90640cce21e41247c6d7c3adc4d8ac141e8936de3784f86
+  ✓  2 tests/shell.spec.ts:96:3 › holder changes browser (8.6s)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 824 ], [ 280103, 86194 ], [ 2690, 1136 ] ]
+Served JavaScript SHA-256 b6f0eabd9baa5c57d90640cce21e41247c6d7c3adc4d8ac141e8936de3784f86
+  ✓  3 tests/shell.spec.ts:96:3 › separate initiating person and mailbox holder (8.9s)
+  ✓  4 tests/shell.spec.ts:649:1 › account target is measured after a delayed linked stylesheet (2.4s)
+
+  4 passed (47.9s)

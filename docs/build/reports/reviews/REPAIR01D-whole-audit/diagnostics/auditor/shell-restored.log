@@ -1,0 +1,10 @@
+
+Running 1 test using 1 worker
+
+(node:1691) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mounted HTML/JS/CSS [raw,gzip] [ [ 1565, 834 ], [ 288025, 88929 ], [ 2690, 1142 ] ]
+Served JavaScript SHA-256 99183ec202e8254a5d796662e37bbbbd38ee8d53d151d918211789333cd80609
+  ✓  1 tests/shell.spec.ts:96:3 › same browser account lifecycle (7.2s)
+
+  1 passed (7.6s)

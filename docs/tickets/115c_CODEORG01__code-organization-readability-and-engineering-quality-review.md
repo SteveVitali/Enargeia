@@ -71,3 +71,7 @@ Apply every current manifest Operating rule with a gap-table row, including B43'
 ## Notes
 
 Sequence115c is the next free suffix; table order places it after115a and before115b. Historical115a/115b filenames are preserved; lexical order is not execution order for this reviewed insert. The manifest table and dated ADMIN01A2 amendment are authoritative. The plan remains revisable under scoped fresh review and B43; no open-ended recursive audit is intended.
+
+## 2026-11-19T09:15:26Z — effective predecessor after current A1 quality repair
+
+REPAIR01D (115d) is the reviewed substantive repair of the six remaining current A1 defects. It now precedes this ticket:115a →115d →115c. Effective dependency/forks-from is the verified REPAIR01D chainTip, including the original A1 quality close; the PR targets that predecessor while open, or main only after its operator merge is reconciled. B45 scope and the accepted CODEORG plan remain unchanged. Do not dispatch this ticket until REPAIR01D, the independent whole-repair audit, separate blind97cb4401..final A1 audit, final integration, F036 disposition and exact-head CI close the parent hold. No original115a landing is repeated. Harness: codex-desktop/model-not-exposed/coordinator.

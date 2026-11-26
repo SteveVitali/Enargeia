@@ -1,0 +1,101 @@
+{
+  "date": "2026-11-20T08:09:49Z",
+  "ticket": "REPAIR01D",
+  "pr": 37,
+  "branch": "stevenvitali/enargeia-v09-repair01d",
+  "head": "4514775beb1dfe29df7263a91812ab7c9a666fd5",
+  "base": "405cfd63f584b6ff3e2205afa651eecdf77d898d",
+  "tree": "4c541fd2eaa38981c48a6350fbb69f02318dc8d7",
+  "verdict": "CHANGES REQUESTED",
+  "scope": "Independent affected backend recheck of six changed product/test files; fixture and engineered evidence only.",
+  "findings": [
+    {
+      "severity": "major",
+      "path": "engine/admin/admin01a1/reader.py:157",
+      "result": "Unreadable owner snapshot gives 401. Injected timeout/connection failure gives 500 before headers and a connection failure escapes the first/later chunk."
+    },
+    {
+      "severity": "major",
+      "path": "engine/admin/admin01a1/accounts.py:159",
+      "result": "Malformed convertible terms return 403 proof_required instead of 400 invalid_request in eight actual form comparisons. No delivery."
+    },
+    {
+      "severity": "moderate",
+      "path": "engine/foundation/fund03/identity.py:838",
+      "result": "Lengths 0 and 257 escape in restricted conflict records. Existing unknown-action refusal also returns a value outside the source enum. No account effect; original caller preserved."
+    }
+  ],
+  "predecessor_examples": "All three specifically demonstrated 405cfd63 cases corrected. Remaining distinctions shown in reconciliation.md.",
+  "verification": {
+    "make_lint": 0,
+    "affected_repository_tests": 575,
+    "additional_catalog_tests": 17,
+    "independent_cases": 49,
+    "independent_passed": 32,
+    "independent_failed": 17,
+    "expected_predecessor_failures": 2,
+    "expected_copied_output_failures": 3,
+    "documentary_checks": "inputs.py check; check_accounts.py 21; check_envelopes.py 23; wire --check via lint",
+    "scope_limited": "No independent full make test, PG, default teardown, Node unit or Chromium run.",
+    "source_conservation": "Three exact old test prefixes. 24 unchanged source/configuration/tree identities. Six pinned file hashes. See diagnostics/independent/conservation.json and freeze.json."
+  },
+  "failures": {
+    "independent": "8 malformed refs, 2 unreadable-value 401s, 2 owner transport 500s, 2 owner stream exceptions, 2 idempotency bounds, 1 unknown action enum mismatch.",
+    "control_runs": "2 predecessor and 3 changed comparison controls intentionally exited 1 at the required comparison; no guard bypass.",
+    "incidental": "Optional node-location wildcard absent, exit 1. An early gate-marker existence check returned 1 while pending. Both are distinguished from product tests.",
+    "reported_author": "Initial full make test path alias caused one failure before Node/browser. Final physical-path run passed. Earlier stale CI receipt was discarded. Full details including initial image/tokenizer setup and cleanup attempts in late/012.txt."
+  },
+  "ci": {
+    "conclusion": "success",
+    "databaseId": 44697997961,
+    "headSha": "4514775beb1dfe29df7263a91812ab7c9a666fd5",
+    "status": "completed",
+    "url": "https://github.com/SteveVitali/Enargeia/actions/runs/44697997961"
+  },
+  "ci_job": 136159276260,
+  "external_ci_read_utc": "2026-11-20T08:07:46Z",
+  "open_draft": true,
+  "source_specific_reuse": {
+    "author_snapshot": "a21294a80f929f3613f996dcc881d7d8bb5485e4",
+    "final": "4514775beb1dfe29df7263a91812ab7c9a666fd5",
+    "unchanged_except_documentary_paths": 131,
+    "author_only": "2269 Python/334 PG, 101 Node, 4 Chromium and real default teardown. Relevant product/test/config inputs match final. Covered by author, not independently re-executed here.",
+    "prior": "405cfd63 full review is predecessor-only; no unchecked transfer to changed backend."
+  },
+  "independence": "Historical evidence filenames, checkout short commit title and limited early source reads during admission/waiting disclosed in coverage.md. No author/reviewer rationale, body, findings or probes before freeze.",
+  "cleanup": {
+    "date": "2026-11-20T08:07:39Z",
+    "worktree_removed": true,
+    "control_copies_removed": true,
+    "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "free_bytes": 29731233792,
+    "independent_bytes": 37166,
+    "locked_bytes": 17992,
+    "containers_created": 0,
+    "volumes_created": 0
+  },
+  "runtime": {
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "model_context_window": 828400,
+    "thread_id": "01a1f7ef-f4a0-7243-b5a3-b308e9f9d07a",
+    "peak_last_total_tokens": 398328,
+    "observed_at": "2026-11-20T08:09:23Z",
+    "configured": 872000,
+    "ceiling": 700000,
+    "compaction_observed": false,
+    "server_identity_and_effort_independently_verified": false,
+    "peak_qualification": "Measured through the named observation; launcher retains final sample."
+  },
+  "remaining": [
+    "Correction and fresh affected check on the same draft PR",
+    "F036/F037 and B51 restricted pre-fix/guard-removal receipts UNVERIFIED",
+    "Whole-repair primitive audit",
+    "Separate blind whole-A1 audit",
+    "Final integration and exact-head readiness checks",
+    "CODEORG01 and stacking held; operator alone may merge"
+  ],
+  "freeze_sha256": "db22ef92763117121212cd92052c51433cd1dec213bd043905c3268534d554de",
+  "reconciliation_sha256": "aa4d3aa56690ddd8e0f54f7b1a821ca1f7da27cd0df382415c04056d74dc00cd",
+  "late_inventory_files": 13
+}

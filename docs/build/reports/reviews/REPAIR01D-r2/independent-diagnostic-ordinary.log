@@ -1,0 +1,10 @@
+file:///private/tmp/enargeia-r2-independent-01a1f610/frontend/src/client.ts
+{
+  variant: 'ordinary',
+  calls: 2,
+  changes: 1,
+  cancels: 0,
+  status: 503,
+  code: 'current_authority_unknown',
+  delay: 19000
+}

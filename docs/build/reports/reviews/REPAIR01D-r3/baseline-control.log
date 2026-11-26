@@ -1,0 +1,34 @@
+subject file:///private/tmp/enargeia-repair01d-r3-recheck-20261119T232213Z/variant/baseline/client.ts
+✖ same terminal diagnostic at notification, visible refresh and later poll 503 (65.326458ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 359.886708
+
+✖ failing tests:
+
+test at lifecycle-probe.mjs:40:2
+✖ same terminal diagnostic at notification, visible refresh and later poll 503 (65.326458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      1,
+  +   1
+  -   0
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/enargeia-repair01d-r3-recheck-20261119T232213Z/lifecycle-probe.mjs:51:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 1, 1 ],
+    expected: [ 1, 0 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

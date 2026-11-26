@@ -1,0 +1,9 @@
+conflict with unchanged owner and empty action store; emitted generation field type bool
+F
+=================================== FAILURES ===================================
+E   AssertionError: assert <class 'bool'> is int
+     +  where <class 'bool'> = type(True)
+/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/test_record_shape.py:19: AssertionError: assert <class 'bool'> is int
+=========================== short test summary info ============================
+FAILED ../../../../../../tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/test_record_shape.py::test_conflict_fields_keep_account_action_schema
+1 failed in 1.00s

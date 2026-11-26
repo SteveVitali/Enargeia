@@ -1,0 +1,76 @@
+.FFFFFFF.F...............                                                [100%]
+=================================== FAILURES ===================================
+E   AssertionError: scalar: (403, 'proof_required') vs (400, 'invalid_request')
+    assert (403, 'proof_required') == (400, 'invalid_request')
+      
+      At index 0 diff: 403 != 400
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Forbidden: /signup
+/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/test_public_contracts.py:42: AssertionError: scalar: (403, 'proof_required') vs (400, 'invalid_request')
+E   AssertionError: array: (403, 'proof_required') vs (400, 'invalid_request')
+    assert (403, 'proof_required') == (400, 'invalid_request')
+      
+      At index 0 diff: 403 != 400
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Forbidden: /signup
+/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/test_public_contracts.py:42: AssertionError: array: (403, 'proof_required') vs (400, 'invalid_request')
+E   AssertionError: missing: (403, 'proof_required') vs (400, 'invalid_request')
+    assert (403, 'proof_required') == (400, 'invalid_request')
+      
+      At index 0 diff: 403 != 400
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Forbidden: /signup
+/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/test_public_contracts.py:42: AssertionError: missing: (403, 'proof_required') vs (400, 'invalid_request')
+E   AssertionError: integer: (403, 'proof_required') vs (400, 'invalid_request')
+    assert (403, 'proof_required') == (400, 'invalid_request')
+      
+      At index 0 diff: 403 != 400
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Forbidden: /signup
+/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/test_public_contracts.py:42: AssertionError: integer: (403, 'proof_required') vs (400, 'invalid_request')
+E   AssertionError: extra: (403, 'proof_required') vs (400, 'invalid_request')
+    assert (403, 'proof_required') == (400, 'invalid_request')
+      
+      At index 0 diff: 403 != 400
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Forbidden: /signup
+/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/test_public_contracts.py:42: AssertionError: extra: (403, 'proof_required') vs (400, 'invalid_request')
+E   AssertionError: bad-digest: (403, 'proof_required') vs (400, 'invalid_request')
+    assert (403, 'proof_required') == (400, 'invalid_request')
+      
+      At index 0 diff: 403 != 400
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Forbidden: /signup
+/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/test_public_contracts.py:42: AssertionError: bad-digest: (403, 'proof_required') vs (400, 'invalid_request')
+E   AssertionError: empty-id: (403, 'proof_required') vs (400, 'invalid_request')
+    assert (403, 'proof_required') == (400, 'invalid_request')
+      
+      At index 0 diff: 403 != 400
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Forbidden: /signup
+/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/test_public_contracts.py:42: AssertionError: empty-id: (403, 'proof_required') vs (400, 'invalid_request')
+E   AssertionError: fraction: (403, 'proof_required') vs (400, 'invalid_request')
+    assert (403, 'proof_required') == (400, 'invalid_request')
+      
+      At index 0 diff: 403 != 400
+      Use -v to get more diff
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Forbidden: /signup
+/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent/test_public_contracts.py:42: AssertionError: fraction: (403, 'proof_required') vs (400, 'invalid_request')
+=========================== short test summary info ============================
+FAILED ::test_signup_shape[scalar] - AssertionError: scalar: (403, 'proof_req...
+FAILED ::test_signup_shape[array] - AssertionError: array: (403, 'proof_requi...
+FAILED ::test_signup_shape[missing] - AssertionError: missing: (403, 'proof_r...
+FAILED ::test_signup_shape[integer] - AssertionError: integer: (403, 'proof_r...
+FAILED ::test_signup_shape[extra] - AssertionError: extra: (403, 'proof_requi...
+FAILED ::test_signup_shape[bad-digest] - AssertionError: bad-digest: (403, 'p...
+FAILED ::test_signup_shape[empty-id] - AssertionError: empty-id: (403, 'proof...
+FAILED ::test_signup_shape[fraction] - AssertionError: fraction: (403, 'proof...
+8 failed, 17 passed in 3.20s

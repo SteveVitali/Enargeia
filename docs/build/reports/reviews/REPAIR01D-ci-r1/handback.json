@@ -1,0 +1,33 @@
+{
+  "utc": "2026-11-19T22:48:13Z",
+  "head": "76b7423ddf13a0faf2bce3322889965a4e1541e4",
+  "verdict": "RETURN_FOR_SAME_TICKET_REPAIR",
+  "frozen_major_count": 1,
+  "exact_head_actions": {
+    "run": 44630154263,
+    "outcome": "failure",
+    "python_passed": 2245,
+    "node_passed": 35,
+    "chromium_passed": 3,
+    "chromium_failed": 1,
+    "failure": "shell.spec.ts:505:30 renewed.json() CDP response body unavailable after both status assertions passed"
+  },
+  "independent_local": {
+    "lint": 0,
+    "node": "35/35",
+    "chromium": "4/4, retries 0, skipped 0",
+    "positive_test_exit": 0,
+    "removed_keep_test_exit": 1,
+    "reset_on_notification": "passes in Node and Chromium",
+    "reset_in_body_cancel": "replacement signal aborted and request rejected with 409 in Node and Chromium"
+  },
+  "worktree_removed": true,
+  "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+  "reported_peak_context_at_last_sample": 238938,
+  "effective_window": 828400,
+  "hard_limit": 700000,
+  "free_bytes": 15475068928,
+  "freeze_sha256": "ab2bd0e8670a45dd9c621fea0f46da4ea97f4e130bf23fac1489b15a880ec11d",
+  "reconciliation_sha256": "6c4005ba3050cac723d04d112e0229530bfcbb1e38055b889dadd271961c2149",
+  "full_patch_sha256": "a15b218cd4dffba0cdcfd0d3713d4dfb7a3ab01108d90ecdf5955a5a01f6b491"
+}

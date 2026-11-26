@@ -1,0 +1,9 @@
+2026-11-20T08:05:49Z
+420820	/private/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/locked
+720	/tmp/enargeia-repair01d-r11-recheck-20261120T072901Z/diagnostics/independent
+Filesystem   1024-blocks      Used Available Capacity  iused     ifree %iused  Mounted on
+/dev/disk3s5   482797652 422160436  28775728    94% 10146349 287757280    3%   /System/Volumes/Data
+v26.13.0
+11.20.0
+uv 0.12.6 (7938ca5d5 2026-08-25 aarch64-apple-darwin)
+Python 3.13.18

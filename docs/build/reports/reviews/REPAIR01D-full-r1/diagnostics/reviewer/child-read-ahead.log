@@ -1,0 +1,4 @@
+SHARED_VALUE original-capture exit 0 result bytes 0 matches original output checks False
+SHARED_VALUE corrected exit 0 result bytes 307 matches original output checks True
+SHARED_ROW original-capture exit 0 result bytes 0 matches original output checks False
+SHARED_ROW corrected exit 0 result bytes 1192 matches original output checks True

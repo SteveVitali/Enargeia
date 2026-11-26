@@ -1,0 +1,117 @@
+{
+  "date": "2026-11-20T10:02:09Z",
+  "ticket": "REPAIR01D",
+  "pr": 37,
+  "status": "complete affected recheck",
+  "verdict": "PASS",
+  "scope": "Fresh independent affected backend recheck only",
+  "head": "26bddcbc9f731087457c54de1e1451f6e0a708dc",
+  "base": "66e62a1667bef6902201013467338d0d6d81a3f6",
+  "tree": "936f47a366e5579d75784390d098cc8154e9ca4e",
+  "branch": "stevenvitali/enargeia-v09-repair01d",
+  "severity_counts": {
+    "critical": 0,
+    "major": 0,
+    "minor": 0
+  },
+  "previous_findings": {
+    "R12 major registration expiry": "resolved",
+    "R12 minor configured signup terms": "resolved",
+    "R11 restricted record shape": "confirmed retained"
+  },
+  "checks": {
+    "clean_make_lint": 0,
+    "repository_tests_passed": 745,
+    "pg_deselected": 10,
+    "skips": 0,
+    "independent_probes_passed": 63,
+    "intended_predecessor_failures": 2,
+    "intended_copy_failures": 5,
+    "account_source_substitutions": 21,
+    "source_views_reconstructed": 18,
+    "existing_test_files_conserved": 100,
+    "named_unchanged_input_roots": 20,
+    "full_suite_pg_browser_teardown_rerun_by_reviewer": false
+  },
+  "failures": [
+    "Seven deliberate comparison failures detailed in coverage.md.",
+    "Initial conservation diagnostic failed on Python tuple versus JSON array representation. Source-specific corrected comparison passed.",
+    "Initial late receipt check rejected approved symlink targets. Corrected name/target verification passed.",
+    "Author records 40/41 historical frozen probes passing. One pre-POST setup assumes a malformed ID is echoed. Its status remains failed. Current real form tests establish the required 503 and no effect."
+  ],
+  "author_proof_reuse": {
+    "tested_snapshot": "5805a4907ee609f6a24bf8b1588b412e40bc90dc",
+    "final_head": "26bddcbc9f731087457c54de1e1451f6e0a708dc",
+    "documentary_differences": 49,
+    "other_tracked_inputs_equal": true,
+    "attributed_results": {
+      "python": 2403,
+      "pg_subset": 334,
+      "node": 101,
+      "chromium": 4,
+      "default_teardown": "author pass"
+    }
+  },
+  "ci": {
+    "date": "2026-11-20T10:01:11Z",
+    "head": "26bddcbc9f731087457c54de1e1451f6e0a708dc",
+    "tested_snapshot": "5805a4907ee609f6a24bf8b1588b412e40bc90dc",
+    "documentary_differences": 49,
+    "product_test_config_fixture_source_differences": 0,
+    "verified_frozen_evidence_files": 31,
+    "verified_product_hashes": 3,
+    "released_inputs": 13,
+    "released_bytes": 150020,
+    "ci_run": "44712775724",
+    "ci_job": 136208399697,
+    "ci_link": "https://github.com/SteveVitali/Enargeia/actions/runs/44712775724/job/136208399697",
+    "conclusion": "success",
+    "pr": {
+      "baseRefName": "main",
+      "headRefOid": "26bddcbc9f731087457c54de1e1451f6e0a708dc",
+      "isDraft": true,
+      "state": "OPEN",
+      "url": "https://github.com/SteveVitali/Enargeia/pull/37"
+    }
+  },
+  "freeze_sha256": "829d07a6f66a9f58dfa73cd0b2cc1c12f12a788a8bc4afaf68cb06ab404dcfb9",
+  "reconciliation_sha256": "2c57949f83ec670c9c3b3b36d55cb4086f340999765607c68a3b541845eaa9cb",
+  "resources": {
+    "owned_worktree": "/private/tmp/enargeia-repair01d-r13-recheck-20261120T090557Z/diagnostics/reviewer/wt",
+    "head": "26bddcbc9f731087457c54de1e1451f6e0a708dc",
+    "removed": true,
+    "disposable_module_copies_removed": 7,
+    "container_created": false,
+    "volume_created": false,
+    "worktree_import_at_setup": "/private/tmp/enargeia-repair01d-r13-recheck-20261120T090557Z/diagnostics/reviewer/wt/engine/__init__.py",
+    "original_uv_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "original_isolated_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "bytes_before_cleanup": 393782338,
+    "scratch_bytes_after": 49985,
+    "filesystem_free_bytes": 24668672000,
+    "final_diagnostic_bytes": 57208,
+    "free_bytes_at_handback": 24165556224
+  },
+  "runtime": {
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "effective_window": 828400,
+    "peak_last_total_tokens": 397508,
+    "observed_at": "2026-11-20T10:01:27Z",
+    "metric": "latest launcher-observed retained peak before handback; launcher owns post-exit maximum",
+    "ceiling": 700000,
+    "server_identity_independently_verified": false,
+    "compaction_observed": false,
+    "thread": "01a1f855-79a2-7420-97f8-dbf97ea9ae72"
+  },
+  "independence": "Only preparation, provenance, paths and checklists inspected. Diff name inspection exposed historical evidence filenames and ADR-054 title, not contents. No prior findings, author controls, rationale, commit subjects or reports read.",
+  "remaining": [
+    "B51/F037 authentication demonstrations UNVERIFIED; D-REPAIR01D-1",
+    "F036/F037 root disposition",
+    "Whole-repair audit",
+    "Separate blind whole-A1 audit",
+    "Final integration, full quality disposition and operator readiness",
+    "H101/H105, durable identity and composed authority, source/human/runtime gates"
+  ],
+  "repository_mutations": "none; draft retained"
+}

@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/enargeia-repair01d-r13-recheck-20261120T090557Z/diagnostics/reviewer/reconcile_verify.py", line 15, in <module>
+    assert all(Path(p).resolve().is_relative_to(c/'late') for p in rows)
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

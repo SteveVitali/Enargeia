@@ -1,0 +1,15 @@
+original e201_authoring_create /x-kind-permissions/StudyProtocolV1
+O208 e201_authoring_read /x-kind-permissions/KnowledgeDefinition
+original e201_ops_2 /x-effect-contract/current_checks
+O208 e201_precondition_read /x-effect-contract/current_checks
+O207 e201_precondition_read /x-read-only
+O208 e201_artifact_content /x-current-projection
+original sem_c07_4 /x-study-protocol-binding
+O207 sem_c07_4 /x-milestone-binding
+O208 sem_c07_4 /x-mandatory-handler-guards/0
+O208 sem_c07_4 /responses/202/content/application~1json/schema/$ref
+O208 sem_c07_4 /x-result-schema/$ref
+O207 e201_result_part_bytes /responses/200/content
+original arch_c01_4 /security/0
+O208 e201_ops_2 /requestBody/content/application~1json/schema/$ref
+23 full-envelope, capability-era, typed-schema and decoded consumer substitutions rejected.

@@ -1,0 +1,4 @@
+engine/admin/admin01a1/reader.py test_snapshot_initial[result] 1 401 != 503
+engine/admin/admin01a1/accounts.py test_form_boundary[string-400] 1 403 == 400
+engine/foundation/fund03/identity.py test_restricted_surface[empty-key-400] 1 'conflict' == '400'
+engine/foundation/fund03/identity.py test_restricted_surface[unknown-400] 1 'refused' == '400'

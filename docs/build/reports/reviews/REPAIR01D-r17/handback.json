@@ -1,0 +1,128 @@
+{
+  "utc": "2026-11-20T18:54:34Z",
+  "ticket": "REPAIR01D",
+  "role": "independent affected recheck, R17",
+  "pr": 37,
+  "branch": "stevenvitali/enargeia-v09-repair01d",
+  "base": "e9535cd1e18c1c8bf30048ec291bc3cbb3acc3bd",
+  "head": "82107e0dcf4aa80e6e19ef0a9df07b98b498f6cc",
+  "tree": "c9c351b901fc70d8cfda16091af5a67424e43491",
+  "status": "normal handback; changes requested",
+  "verdict": "CHANGES REQUESTED",
+  "major": 0,
+  "medium": 1,
+  "findings": [
+    "Ordinary sign-in retry error request ID creates page-wide horizontal overflow at 320 CSS pixels and 100% text. Three focused measured widths 356, 352, 353; all 320 after a browser-only wrapping comparison."
+  ],
+  "findings_sha256": "bf5092f9b9d17a5fc333ad76533a724d7e5271988ddb97fcc31756c4c419a431",
+  "coverage_sha256": "742ed87fddae4f371f4d7ca13d1b5813c21864257c8dc18611dd0848380086b5",
+  "freeze_sha256": "41e860219df85e91210280b17a1521f14a96196e28797f2c8a3f1bd3e2d1f9ee",
+  "reconciliation_sha256": "778be237aa9049372abedcadc4107aa91fc77172d731d108b88b011a855975d3",
+  "late_inputs": 23,
+  "evidence_files": 28,
+  "file_sha256": {
+    "engine/admin/admin01a1/templates/account.html": "7a6f5ffb10c2a2e9ded392c00c7aaea5b95c3494dc7be99c6f7b301936ea447c",
+    "engine/admin/admin01a1/urls.py": "111d23218f6500ab565057a6418e62c725edd154db8cb9dce49f8d733c8fd96d",
+    "frontend/src/account.ts": "af917f2b620cbba42ee25f73f7b0ccab9c75ea50396773b9df0ed76155d15076",
+    "frontend/src/client.ts": "d19850312c6bffb8eb5775e8ecd0df6409bb0fc6ec34593bc74203aa730275cf",
+    "frontend/src/index.tsx": "5f1d275429b132b48ba13c78217f1f4ca73013e8487de1b81772d8939da1a3c2",
+    "frontend/tests/registration-presentation.ts": "6c2a9b25d808918fbb1161b287479c0d6805e43ce0a5d32ea2f719f43f3f9f62",
+    "frontend/tests/shell.spec.ts": "582ed6e3ffddfa2da88661d775293cae51fbdc98be5059f71951cb59c9b225f5",
+    "tests/engine/admin/admin01a1/browser_fixture.py": "2652b5c9b9ea603c4e00b42c6b7adc7a71cbafa63087bf23387002da62dc265b",
+    "tests/engine/admin/admin01a1/test_signin_return.py": "fa6c0766e9cf8f45affb1fc4e8f0056f7eefae223e7b13821747b8e7ec64362a"
+  },
+  "prior_findings": {
+    "R16-1": "observable replacements fixed; opaque 12 still open",
+    "R16-2": "fixed",
+    "R16-3": "fixed",
+    "R16-4": "previously qualified combined stress",
+    "R16-5": "fixed"
+  },
+  "checks": {
+    "lint": "passed",
+    "affected_python_passed": 772,
+    "pg_deselected": 10,
+    "node_passed": 102,
+    "mounted_chromium_passed": 9,
+    "independent_account_axe_layout_cases": 16,
+    "source_controls": [
+      21,
+      23,
+      33
+    ],
+    "configured_ref_cases": 220,
+    "submitted_ref_cases": 61,
+    "ack_browser_cases": 21,
+    "separate_reflow_confirmation_cases": 3
+  },
+  "author_evidence": {
+    "source": "late/007.txt",
+    "tested": "118a235a97e4b320cc9c3dcf2da4c480096f82df",
+    "documentary_only_differences_verified": 73,
+    "full_python": 2430,
+    "pg": 334,
+    "separate_default_teardown": "passed, author execution",
+    "F032_F034_and_larger_controls": "author attributed, equality scope in reconciliation"
+  },
+  "ci": {
+    "attempt": 2,
+    "conclusion": "success",
+    "event": "pull_request",
+    "headSha": "82107e0dcf4aa80e6e19ef0a9df07b98b498f6cc",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "databaseId": 136493771448,
+        "name": "check",
+        "status": "completed",
+        "url": "https://github.com/SteveVitali/Enargeia/actions/runs/44794442806/job/136493771448"
+      }
+    ],
+    "status": "completed",
+    "workflowName": "ci"
+  },
+  "ci_first_attempt": [
+    {
+      "conclusion": "failure",
+      "head_sha": "82107e0dcf4aa80e6e19ef0a9df07b98b498f6cc",
+      "id": 136490187027,
+      "name": "check"
+    }
+  ],
+  "pr_draft": true,
+  "failures": [
+    "Mounted account reflow assertion exit 1, reproduced on independent fresh requests.",
+    "First inert form driver exit 1 used Django multiprocess test-client default. Corrected single-process fixture succeeded.",
+    "CI attempt 1 failed; exact same-head attempt 2 succeeded.",
+    "Expected comparison mismatches and retained prior failures enumerated separately in the frozen coverage and late author projection."
+  ],
+  "independence": "Prior evidence filenames and the current ADR filename appeared in a changed-path listing. No earlier findings or probe contents, author claims, ADR rationale, commit subjects or PR body were read before freeze.",
+  "source_conservation": "106 early inputs rehashed, API/fixture/DB/lock identities checked, all 9 head file hashes matched. Only old banner literal removed from existing test code.",
+  "cleanup": {
+    "owned_worktree_removed": true,
+    "temporary_processes": "exited",
+    "pg_container_or_volume_created": false,
+    "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+    "uv_project_environment_unset_on_original": true,
+    "free_bytes": 14317547520,
+    "retained_diagnostics_logical_bytes": 68707,
+    "diagnostic_budgets": "clean environment 2 GiB; other guards 256 MiB, 16 MiB output, 10 GiB free minimum"
+  },
+  "runtime": {
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "effective_window": 828400,
+    "ceiling": 700000,
+    "peak_last_total_tokens_at_handback_sample": 445243,
+    "sampled_at": "2026-11-20T18:53:43Z",
+    "thread": "01a1fa40-e6bb-7483-ad94-5359a99f9dde",
+    "server_identity_independently_verified": false,
+    "compaction_observed": false
+  },
+  "remaining": [
+    "Fix and recheck ordinary 320px error reflow on this PR.",
+    "Five original AC1\u20135 B51/F037 proof pairs UNVERIFIED; AC6 per-decision PARTIAL.",
+    "Twelve opaque native password-entry mismatches remain open.",
+    "Both whole audits performed. F036/F037 disposition, D-REPAIR01D-1 and final integration held by root."
+  ]
+}

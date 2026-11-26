@@ -46,3 +46,31 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-038](ADR-038-admin01a1-current-owner-and-read-lifetime.md) | Current owner eligibility and workbench read lifetime | ADMIN01A1 | Accepted |
 | [ADR-039](ADR-039-admin01a1-reset-atomicity-and-registration-refusal.md) | Atomic ordinary reset and registration scope loss | ADMIN01A1 | Accepted |
 | [ADR-040](ADR-040-admin01a1-generation-preflight-and-registration-invalidation.md) | Account generation changes and registration invalidation | ADMIN01A1 | Accepted |
+| [ADR-041](ADR-041-account-proof-and-registration-read-lifetime.md) | Account proof, replacement sessions and registration read lifetime | REPAIR01D | Proposed, B51 author work pending full verification and independent review |
+| [ADR-042](ADR-042-preserve-the-successful-epoch-read.md) | Preserve the successful fetch when establishing a policy epoch | REPAIR01D | Proposed, pending independent review |
+| [ADR-043](ADR-043-reentrant-read-retirement-and-mounted-response-observation.md) | Retire obsolete reads and observe the first mounted registration response | REPAIR01D | Proposed, pending independent review |
+| [ADR-044](ADR-044-registration-refusal-during-poll-refresh.md) | Preserve the registration refusal across poll refresh | REPAIR01D | Proposed, pending independent review |
+| [ADR-045](ADR-045-registration-delivery-to-multiple-observers.md) | Deliver registration results to each current observer | REPAIR01D | Proposed, pending independent review |
+| [ADR-046](ADR-046-poll-request-ownership-and-refusal-body-synchronization.md) | Bind workbench polling to the originating reads | REPAIR01D | Proposed, pending independent review |
+| [ADR-047](ADR-047-shared-visibility-refresh-and-compound-read-failures.md) | Share visible refreshes and preserve the originating read failure | REPAIR01D | Proposed, pending independent review |
+| [ADR-048](ADR-048-retry-deadlines-and-poll-value-ownership.md) | Preserve HTTP retry deadlines through same-epoch reads | REPAIR01D | Proposed, pending independent review |
+| [ADR-049](ADR-049-resource-retry-deadlines.md) | Apply HTTP retry deadlines before a poll repeats a resource | REPAIR01D | Proposed, pending independent review |
+| [ADR-050](ADR-050-resource-freshness-across-visibility-events.md) | Scope visibility refresh to the physical read | REPAIR01D | Proposed, pending independent review |
+| [ADR-051](ADR-051-capability-query-identity.md) | One resource identity for equivalent capability queries | REPAIR01D | Proposed, pending independent review |
+| [ADR-052](ADR-052-account-and-registration-error-contracts.md) | Registration dependency failures and malformed account inputs | REPAIR01D | Proposed, pending independent recheck |
+| [ADR-053](ADR-053-account-input-and-snapshot-domains.md) | Identity snapshot failures and account input domains | REPAIR01D | Proposed, pending independent recheck |
+| [ADR-054](ADR-054-registration-expiry-and-declared-signup-terms.md) | Registration expiry and declared signup terms | REPAIR01D | Proposed, pending independent recheck |
+| [ADR-055](ADR-055-account-acknowledgement-and-signup-disclosure.md) | Renderable account acknowledgements and versioned signup disclosure | REPAIR01D | Proposed, pending independent affected recheck |
+| [ADR-056](ADR-056-browser-password-entry-session-recovery-and-account-results.md) | Browser password entry, session recovery and account result representation | REPAIR01D | Proposed, pending independent affected recheck |
+| [ADR-057](ADR-057-module-recovery-and-native-password-entry.md) | Workbench session recovery, registration errors and native password entry | REPAIR01D | Proposed, pending affected recheck and a disposition for exact multiline entry |
+| [ADR-058](ADR-058-signin-return-and-registration-presentation.md) | Sign-in return, observable password replacements and registration presentation | REPAIR01D | Proposed, pending independent affected recheck |
+| [ADR-059](ADR-059-account-error-identifier-reflow.md) | Wrap the full request identifier in account error summaries | REPAIR01D | Proposed, pending independent affected recheck |
+| [ADR-060](ADR-060-lossless-html-password-entry.md) | Lossless password entry in the fixed account forms | REPAIR01D | Proposed for independent affected recheck |
+| [ADR-061](ADR-061-capture-finite-browser-response-bodies.md) | Capture finite browser response bodies before Chromium releases them | REPAIR01D | Proposed for affected recheck |
+| [ADR-062](ADR-062-confirm-finite-response-transfer.md) | Confirm completion of the observed browser transfer | REPAIR01D | Proposed for affected recheck |
+| [ADR-063](ADR-063-correlate-finite-response-evidence.md) | Correlate finite response evidence with the selected browser request | REPAIR01D, AC6–7, parent 115/115a, ADR-061 and ADR-062 | Proposed for affected recheck |
+| [ADR-064](ADR-064-bind-registration-checks-to-the-reloaded-document.md) | Bind registration checks to the reloaded document | REPAIR01D, AC7 and parent 115/115a | Proposed for affected recheck |
+| [ADR-065](ADR-065-quiesce-cadence-reads-before-visibility-refusal-capture.md) | Quiesce cadence reads before visibility refreshes and end the session on a retired 401 | REPAIR01D, AC6–7, findings F-038 and F-039 (and the search-clearing step routed in the same family); parent 115/115a, ADR-063 and ADR-064 | Proposed for affected recheck |
+| [ADR-066](ADR-066-focused-repair01d-decision-tests.md) | Focused REPAIR01D decision tests for the AC1–5 comparisons | REPAIR01D, AC1, AC2, AC4 and AC5 (verification.md item 2) | Proposed |
+| [ADR-067](ADR-067-quiesce-outgoing-documents-across-registration-reloads.md) | Quiesce outgoing documents across registration reloads | REPAIR01D, AC6–7, finding F-038 (remaining callers); amends ADR-065, which is pushed and stays unchanged; parent 115/115a, ADR-063 and ADR-064 | Proposed for affected recheck |
+| [ADR-068](ADR-068-stream-finite-fetch-bodies-instead-of-pausing-them.md) | Stream finite fetch bodies from the renderer instead of pausing them | REPAIR01D, AC6–7; amends ADR-061 for fetch captures only; narrows ADR-062 for one locally cancelled fetch case; ADR-063 unchanged; corrects the cause recorded in ADR-067; hardens the ADR-064 and ADR-067 helpers | Proposed |

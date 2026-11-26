@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-20T11:35:36Z",
+  "head": "52d1128498cb6748feb27ace747888e1ca0704fd",
+  "findings_sha256": "0290f55d276272894814d11c89a9dc0fc5e49968d238c8b71187b18881390982",
+  "coverage_sha256": "3ea3c49fc3fa4a73ebaef7132ec513200464667d071dcd1a7b7dc8b187785c0b",
+  "evidence_sha256": {
+    "diagnostics/independent/affected.log": "6b9a1da26570d54165bf6b46f88d10853535eca5ee38a28a012e06197471457f",
+    "diagnostics/independent/boundaries.log": "e6d43e16428edb99dcdec1a3a1ca24ca38b53d70c83aabd7a19137f195b44a34",
+    "diagnostics/independent/boundaries.py": "98a0e7c9af52069749efdae71c502fb22fa1682030889500ab25742040b72e2a",
+    "diagnostics/independent/browser.log": "e2f602b60cec76e4414cd677c7d8ec712067ec156666c009036222dc3beeafb6",
+    "diagnostics/independent/checkout.log": "9a0b4049b3087c9282b2bd88bd7e5708fb141813f3e3c303fcccebe36acd568f",
+    "diagnostics/independent/ci.json": "00395419c56827faac4c1f29970ba5d731aecc85a10666614f3a381627d63e56",
+    "diagnostics/independent/cleanup.log": "806f2544d15aaa64b9bbadf797689b1871d6d36b4f1a7e011cb4c264c7c5313e",
+    "diagnostics/independent/compare-values.py": "1d3b71d215cf9b84439847a261655e6d7a3ab33a6d45a3efe7fccab0793b96ab",
+    "diagnostics/independent/control-results.log": "9c04df903266ce43b9d46e43fedc7ec4704f0daf1c3cc0806dbfcecd82b282cc",
+    "diagnostics/independent/control-run.py": "d4b06de6d3659ea47c3902199ffe435a076b53beb394a4bb00babff549258f97",
+    "diagnostics/independent/dom.log": "51342c0645eea54082bc8d9b02845ed070ad3ed96bcc9acbb8808fce661b31f8",
+    "diagnostics/independent/frontend-unit.log": "51d2ec79f885867893401d7ea579c74d9567019e21848816dc16c59c71e3d4d8",
+    "diagnostics/independent/inspect-dom.cjs": "73db4b8a0f673b0079fb28cb30bc2de511df06cbc458e30b629f262631ae013c",
+    "diagnostics/independent/layout-pair.cjs": "146b319f40c72cedaf518d05d3f27e5c9002980a297f9963b089d845209e731c",
+    "diagnostics/independent/layout-pair.log": "4c97c33914474b8f8453073d1daa75f980470edbee11933e8c3b4fbeb35fa5d6",
+    "diagnostics/independent/lint.log": "0ebe6813ff111bf58538b293cbfdeca142899b9742ac3247d3405d1b9b90e32d",
+    "diagnostics/independent/representation.log": "20ac116af84cb7e94c1492aa5e497300394758c27b9d500f2e097866b5a2764e",
+    "diagnostics/independent/representation.py": "0484fbf0d7295ee671d0fbe179899fd79087670e62c495fda3f58bbfdaf28ab5",
+    "diagnostics/independent/run.json": "1a7185d6fff702a90e73b5f86236d43a54a47029f9b4e90a499ba4b8349849bc",
+    "diagnostics/independent/setup.log": "74a54fd14b0863bae58039e5a8d509c67db90074663b83bcd44509cab00b01fb",
+    "diagnostics/independent/signup-browser.cjs": "98f7ed04628f5f5a72777d15cd7b8c0c7212bcccea43cbf4f59a6642f1f987ff",
+    "diagnostics/independent/signup-browser.log": "1779c5e087265896bb860437dad92ecfbb97da99c242ec46574adceefe75b05c",
+    "diagnostics/independent/signup-layout.cjs": "5be6abc00392ecc32658b6484a1b8fa96ea0b0e56ff54672680694f8941b7e78",
+    "diagnostics/independent/signup-layout.log": "b4e8192a00c6152f0aae56a9a2c2c34b462069dd22328ea859262e72d0ed3d4e",
+    "diagnostics/independent/signup_server.py": "b87642dd7f42d64fbf4f091114661f2e66dd15a8a39f31d19c986e704681a491",
+    "diagnostics/independent/source-check.log": "0d46c50bc5db285030732f0150ddc1bbfd5024c8cbf855c6555b0dba2387a0d8",
+    "diagnostics/independent/source-check.py": "545fe29f10f67ecb9243d5d8cf541f149c317396c21fc4a7f271a82f00ffe114"
+  },
+  "file_sha256": {
+    "engine/admin/admin01a1/accounts.py": "f22d767f8a02f352886e91274373fcb7d158356d10e9b8d8f89ff1dbc3ced7c0",
+    "engine/admin/admin01a1/templates/account.html": "d670690713d4e26ea26caa81356cb3d6e0eb14fef1e4ee3463469688f30e3c9a",
+    "engine/foundation/fund03/identity.py": "7560cf1201591ac2762221c1e66d77dadcceb32f3e27056de6e7610b19a782c4",
+    "tests/engine/admin/admin01a1/test_account_disclosure.py": "94bc1abbc2baa03a71c3cffc54a1080006a515eeef82809968ff0b8b4b3defe8"
+  }
+}

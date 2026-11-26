@@ -1,0 +1,30 @@
+chromium 156.0.8078.4 module sha256 d7e7d5364ce92309bc4454cee10c0230dc79747771a47a0f414e2297b8ef272c source /private/tmp/enargeia-repair01d-r8-recheck-20261120T043614Z/diagnostics/detached/worktree/frontend/src/client.ts
+{"calls":{"A":2,"B":2},"beforeRelease":[["same",409],["same","same"]],"serverSawPeerCloseBeforeEnd":true,"outcomes":[["same",409],["same","same"]]}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: both same-epoch resources should complete the one visible transition
++ actual - expected
+
+  [
+    [
+      'same',
++     409
+-     'same'
+    ],
+    [
+      'same',
+      'same'
+    ]
+
+    at file:///private/tmp/enargeia-repair01d-r8-recheck-20261120T043614Z/browser-peer.mjs:61:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [ [ 'same', 409 ], [ 'same', 'same' ] ],
+  expected: [ [ 'same', 'same' ], [ 'same', 'same' ] ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.13.0

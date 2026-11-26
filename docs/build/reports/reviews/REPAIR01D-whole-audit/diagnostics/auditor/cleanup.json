@@ -1,0 +1,11 @@
+{
+  "utc": "2026-11-20T10:58:13Z",
+  "worktree": "/private/tmp/enargeia-repair01d-whole-audit-20261120T064347Z/diagnostics/auditor/tree",
+  "removed": true,
+  "original_import": "/Users/stevenvitali/Enargeia/engine/__init__.py",
+  "owned_main_container_absent": true,
+  "default_container_volume_absence": "teardown.log",
+  "dedicated_bytes_before_cleanup": 383814866,
+  "dedicated_bytes_after_cleanup": 142727,
+  "available_bytes": 26960125952
+}

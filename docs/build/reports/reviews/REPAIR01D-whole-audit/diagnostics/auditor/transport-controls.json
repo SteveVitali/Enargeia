@@ -1,0 +1,53 @@
+[
+  {
+    "intact": {
+      "testName": "unused",
+      "module": "file:///private/tmp/enargeia-repair01d-whole-audit-20261120T064347Z/diagnostics/auditor/tree/frontend/src/client.ts",
+      "cancels": 1,
+      "pulls": 0,
+      "gets": 2,
+      "status": 503,
+      "retry": 13000
+    }
+  },
+  {
+    "control": "unused",
+    "path": "/private/tmp/enargeia-repair01d-whole-audit-20261120T064347Z/diagnostics/auditor/frontend-control-unused/client.ts",
+    "hash": "508573298c36ac69aaa73be6838bbc60f05ff8e89c2099565f060502048e3485",
+    "removed": "if (mediaType(response) !== capabilityRead.problem)\n    void response.body?.cancel().catch(() => undefined);",
+    "substituted": "if (mediaType(response) !== capabilityRead.problem)\n    void response.body;",
+    "exit": 1,
+    "decisive": "physical body cancelled exactly once, 0 != 1"
+  },
+  {
+    "intact": {
+      "testName": "late",
+      "module": "file:///private/tmp/enargeia-repair01d-whole-audit-20261120T064347Z/diagnostics/auditor/tree/frontend/src/client.ts",
+      "cancels": 1,
+      "pulls": 0,
+      "gets": 2,
+      "status": 401,
+      "retry": 0
+    }
+  },
+  {
+    "control": "late",
+    "path": "/private/tmp/enargeia-repair01d-whole-audit-20261120T064347Z/diagnostics/auditor/frontend-control-late/client.ts",
+    "hash": "32e5f6f8d0052137e94c9afebe66ea1deeb66f6a5025c9e1f927820d516172a8",
+    "removed": "if (lifetime.signal.aborted) {\n            void response.body?.cancel().catch(() => undefined);",
+    "substituted": "if (lifetime.signal.aborted) {\n            void response.body;",
+    "exit": 1,
+    "decisive": "physical body cancelled exactly once, 0 != 1"
+  },
+  {
+    "intact": {
+      "testName": "later",
+      "module": "file:///private/tmp/enargeia-repair01d-whole-audit-20261120T064347Z/diagnostics/auditor/tree/frontend/src/client.ts",
+      "cancels": 1,
+      "pulls": 1,
+      "gets": 2,
+      "status": 401,
+      "retry": 0
+    }
+  }
+]

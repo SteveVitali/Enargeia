@@ -1,0 +1,32 @@
+[
+  {
+    "case": "order",
+    "tree": "intact",
+    "exit": 0,
+    "module": "/private/tmp/enargeia-r5-independent-wt-015813Z/frontend/src/client.ts"
+  },
+  {
+    "case": "order",
+    "tree": "removal",
+    "exit": 1,
+    "module": "/private/tmp/enargeia-r5-independent-wt-015813Z/frontend/.independent-fz1s3stl/client.ts"
+  },
+  {
+    "case": "order",
+    "tree": "base",
+    "exit": 1,
+    "module": "/private/tmp/enargeia-r5-independent-wt-015813Z/frontend/.independent-fz1s3stl/client.ts"
+  },
+  {
+    "case": "deadline",
+    "tree": "intact",
+    "exit": 0,
+    "module": "/private/tmp/enargeia-r5-independent-wt-015813Z/frontend/src/client.ts"
+  },
+  {
+    "case": "deadline",
+    "tree": "removal",
+    "exit": 1,
+    "module": "/private/tmp/enargeia-r5-independent-wt-015813Z/frontend/.independent-pnrid86i/client.ts"
+  }
+]

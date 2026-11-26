@@ -1,0 +1,33 @@
+handoff base 0 {"module":"file:///tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/pre/client.ts","mode":"replace","cancels":1,"notices":1,"sends":3,"locked":false}
+handoff removed 1 {"module":"file:///tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/removal/handoff.ts","mode":"replace","cancels":0,"notices":1,"sends":3,"locked":false}
+handoff intact 0 {"module":"file:///tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/frontend/src/client.ts","mode":"replace","cancels":1,"notices":1,"sends":3,"locked":false}
+stream base 0 import /private/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/pre/client.ts
+close { cancelled: false, settled: false, notices: 1 }
+settled status after cleanup 503
+reset { cancelled: true, settled: true, notices: 2 }
+settled status after cleanup 401
+peer base 0 import /private/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/pre/client.ts
+close socket closed false promise settled false
+status after fixture cleanup 503
+reset socket closed true promise settled true
+status after fixture cleanup 401
+stream removed 0 import /private/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/removal/later-close.ts
+close { cancelled: false, settled: false, notices: 1 }
+settled status after cleanup 503
+reset { cancelled: true, settled: true, notices: 2 }
+settled status after cleanup 401
+peer removed 0 import /private/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/removal/later-close.ts
+close socket closed false promise settled false
+status after fixture cleanup 503
+reset socket closed true promise settled true
+status after fixture cleanup 401
+stream intact 0 import /private/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/frontend/src/client.ts
+close { cancelled: true, settled: true, notices: 1 }
+settled status after cleanup 401
+reset { cancelled: true, settled: true, notices: 2 }
+settled status after cleanup 401
+peer intact 0 import /private/tmp/enargeia-repair01d-full-independent-20261120T060906Z/diagnostics/reviewer/tree/frontend/src/client.ts
+close socket closed true promise settled true
+status after fixture cleanup 401
+reset socket closed true promise settled true
+status after fixture cleanup 401

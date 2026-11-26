@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-20T03:48:44Z",
+  "head": "7f826f47ce23c4b9a084702bfe2928aadf963846",
+  "model": "gpt-6.2-astra",
+  "effort": "high",
+  "model_context_window": 828400,
+  "context_window": 872000,
+  "effective_window": 828400,
+  "hard_limit": 700000,
+  "admission_total": 356865,
+  "admission_inventory_verified": 57,
+  "disk_free_bytes": 39798153216,
+  "server_model_effort_independently_verified": false,
+  "local_observation": "process.json launch flags and telemetry.json turn identity and effective window",
+  "status": "awaiting allow-review"
+}
