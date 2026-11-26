@@ -1,5 +1,5 @@
 {
- "about": "Exact current-to-target map for CODEORG01 (reviewed commit df428f29), repaired 2026-11-26 (ADR-070, ADR-071). Proposed, not implemented: each row lands with its ticket; `check_review.py map` simulates every ticket's ideal landing in chain order. See docs/engineering/architecture.md. An `absent` row (ADR-071) names a pattern that no scanned file under `scope` may still contain after its ticket; its `ideal` text is what the simulation writes over each match (a model, not the required code).",
+ "about": "Exact current-to-target map for CODEORG01 (reviewed commit df428f29), repaired 2026-11-26 (ADR-070, ADR-071). Proposed, not implemented: each row lands with its ticket; `check_review.py map` simulates every ticket's ideal landing in chain order. See docs/engineering/architecture.md. An `absent` row (ADR-071) names a pattern that no scanned file under `scope` may still contain after its ticket; its `ideal` text is what the simulation writes over each match (a model, not the required code). A `present` row (ADR-072) names a guard its ticket must retarget, not drop: its `new` pattern must match under `scope` after the ticket and not before; the simulation writes `ideal` over each match of `old` where the guard stands when the ticket starts.",
  "reviewed_commit": "df428f29583c075f5b3bff5eb41922e0d49becb0",
  "kinds": [
   "module",
@@ -7,7 +7,8 @@
   "test-dir",
   "symbol",
   "file",
-  "absent"
+  "absent",
+  "present"
  ],
  "tickets": {
   "CODEORG02": "Test support, guardrails and tooling foundation",
@@ -672,7 +673,7 @@
    "ticket": "CODEORG10A",
    "action": "merge",
    "merge": "one schemas package",
-   "note": "CODEORG09 removes its validator re-exports (consumers import engine.schemas); the package keeps only the case harness until CODEORG10 deletes it"
+   "note": "CODEORG09 removes its validator re-exports (consumers import engine.schemas); the package keeps only the case harness until CODEORG10A deletes it"
   },
   {
    "kind": "module",
@@ -1414,6 +1415,13 @@
   },
   {
    "kind": "symbol",
+   "old": "engine.data.data00f1.a3.resolve_historical_scope_vector",
+   "new": "engine.synthetic.corpus.resolve_historical_scope_vector",
+   "ticket": "CODEORG10B",
+   "note": "one of the five ADR-071 \u00a71 exception names"
+  },
+  {
+   "kind": "symbol",
    "old": "engine.semantics.sem00f.load_fixture",
    "new": "engine.synthetic.review_journey.load_journey",
    "ticket": "CODEORG10A",
@@ -1449,6 +1457,33 @@
    "new": "engine.workbench.registration.read_registration",
    "ticket": "CODEORG12A",
    "note": ""
+  },
+  {
+   "kind": "present",
+   "old": "[\"']engine\\.semantics[\"']",
+   "new": "FORBIDDEN_IMPORTS\\s*=\\s*\\([^)]*(?:[\"']engine\\.synthetic\\.review_journey[\"']|review_journey\\.__name__)",
+   "scope": "tests/engine/data/data00f1/test_ownership.py",
+   "ticket": "CODEORG10A",
+   "note": "the corpus ownership guard forbids the review journey by its new name (moves with the corpus in CODEORG10B); not a vacuous retarget",
+   "ideal": "review_journey.__name__"
+  },
+  {
+   "kind": "present",
+   "old": "[\"']sem00f [\"']",
+   "new": "review_journey\\.__name__|[\"']engine\\.synthetic(?:\\.review_journey)?[\"']",
+   "scope": "tests/engine/schemas/test_consumers.py",
+   "ticket": "CODEORG10A",
+   "note": "the schemas package's no-fixture guard names the review journey by its new name (an import check, not the 'sem00f ' substring)",
+   "ideal": "review_journey.__name__"
+  },
+  {
+   "kind": "absent",
+   "old": "[\"'](?:semantics\\.sem00f|import sem00f|sem00f|engine\\.semantics)[\"']",
+   "new": "",
+   "scope": "tests/engine/schemas/test_e1_repairs.py",
+   "ticket": "CODEORG10A",
+   "note": "sem00f_import_violations keeps no stale marker or package target: it is retargeted at engine.synthetic.review_journey (module, package and relative forms)",
+   "ideal": "review_journey.__name__"
   },
   {
    "kind": "file",

@@ -9,7 +9,7 @@
   corrective tickets (CODEORG02, 03A, 03B, 04, 05A, 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B,
   13A, 13B, 14) implement them before ADMIN01A2. A repair round after the grouped independent review
   (2026-11-26) changed the plan as recorded in ADR-070 and the dated section at the end; the fixes
-  after the independent recheck are recorded in ADR-071.
+  after the independent recheck are recorded in ADR-071, and the final fixes in ADR-072.
 - **Machine-readable data:** [review/inventory.json](review/inventory.json) (every tracked path),
   [review/findings.json](review/findings.json) (every finding, disposition and landing),
   [review/module-map.json](review/module-map.json) (exact current-to-target map),
@@ -200,8 +200,11 @@ change (dates from `date -u`):
 - Subjective naming quality is not machine-checked; the independent reviewer judges it.
 - The `landed` mode of `check_review.py` was, in the first version, exercised only on the reviewed
   tree. Since the repair round it is also exercised on a simulated ideal landing of every ticket
-  (pass) and with one change row left unlanded (fail); since the recheck fixes (ADR-071 §2) the
-  map check also requires it to fail on the reviewed tree for every ticket. The simulation is a
+  (pass) and with one change row left unlanded (fail). Until the final fixes that meant only the
+  first and last change row of each ticket, and one symbol row was not independently observable;
+  since ADR-072 the self-test leaves every change row of every ticket unlanded in turn. Since the
+  recheck fixes (ADR-071 §2) the map check also requires it to fail on the reviewed tree for every
+  ticket. The simulation is a
   textual model of an ideal landing; it does not prove a real landing complete, and a real landing
   is first checked by CODEORG02.
 - The three PostgreSQL deparse digests were re-verified only through the inherited test suite.

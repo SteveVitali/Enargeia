@@ -7,8 +7,9 @@ The review data lives next to this file:
   prefix group with an exclusion reason, plus the small explicit table of computed references
   (``computed_references``) that static analysis cannot resolve;
 * ``module-map.json``: the exact current-to-target map for every Python module, test directory,
-  resource, entry point and planned file move, the patterns a ticket must leave absent, the target
-  dependency rules and the corrective ticket that owns each row.
+  resource, entry point and planned file move, the patterns a ticket must leave absent, the guards
+  it must retarget rather than drop (``present``), the target dependency rules and the corrective
+  ticket that owns each row.
 
 The oracles are independent of those files: the complete tracked tree comes from Git, and the
 dependency edges are discovered here from the source text (Python ASTs, dotted module strings,
@@ -35,11 +36,15 @@ and any ``landed`` problem left after the ideal landing.
 
 The limit of that evidence: the simulation is textual. It models an *ideal* landing (files moved,
 created or deleted as the rows say, consumers renamed by text substitution, each match of an
-``absent`` pattern replaced by the row's ``ideal`` text). It shows that each ticket's ``landed``
-check can pass on such a landing and fails on the reviewed tree, before the ticket, and with any
-one change row left unlanded. It does not prove that a real landing is complete or correct: a
-created file is checked only for existence, and behaviour, test intent and code that the rows do
-not name are verified by the ticket's own acceptance criteria, its test suites and its review.
+``absent`` pattern replaced by the row's ``ideal`` text, each match of a ``present`` row's ``old``
+pattern replaced by its ``ideal`` text where the guard stands when the ticket starts). ``map``
+shows that each ticket's ``landed`` check can pass on such a landing and fails on the reviewed
+tree and before the ticket. The self-test (``test_check_review.py``) also leaves every change row
+of every ticket unlanded in turn (an unlanded symbol row leaves its target name unbound) and shows
+that ``landed``, or ``map`` for a merge row, names it. It does not prove that a real landing is
+complete or correct: a created file is checked only for existence, and behaviour, test intent and
+code that the rows do not name are verified by the ticket's own acceptance criteria, its test
+suites and its review.
 """
 
 from __future__ import annotations
@@ -593,7 +598,7 @@ def layer_of(module: str, layers: dict[str, str]) -> str | None:
 
 
 def row_key(row: dict[str, Any]) -> tuple[str, str, str]:
-    second = {"file": row["new"], "absent": row.get("scope", "")}
+    second = {"file": row["new"], "absent": row.get("scope", ""), "present": row.get("scope", "")}
     return (row["kind"], row["old"], second.get(row["kind"], ""))
 
 
@@ -637,6 +642,18 @@ def check_map(data: Path, rev: str | Tree | None = None, *, simulate: bool = Tru
             if not row.get("scope") or "ideal" not in row or pattern.search(str(row["ideal"])):
                 problems.append(
                     f"absent row needs a scope and an ideal text it does not match: {row}"
+                )
+        if row["kind"] == "present":
+            try:
+                stale, _ = (re.compile(row[k], re.MULTILINE) for k in ("old", "new"))
+            except re.error as exc:
+                problems.append(f"present row pattern does not compile: {row['new']} ({exc})")
+                continue
+            # the simulation shows that ``new`` matches after the ideal landing and not before
+            if not row.get("scope") or "ideal" not in row or stale.search(str(row["ideal"])):
+                problems.append(
+                    "present row needs a scope and an ideal text its old pattern does not "
+                    f"match: {row}"
                 )
     for ticket in tickets:
         if not any(is_change(r) for r in rows if r["ticket"] == ticket):
@@ -887,6 +904,22 @@ def absent_matches(row: dict[str, Any], tree: Tree, scopes: Iterable[str] = ()) 
     return found
 
 
+def present_matches(row: dict[str, Any], tree: Tree) -> list[str]:
+    """``path:line`` of every match of a ``present`` row's ``new`` pattern inside its scope.
+
+    A ``present`` row (ADR-072) names a guard that a ticket must retarget, not drop: its ``new``
+    pattern must match in ``scope`` after the ticket, so a guard renamed to a vacuous target (the
+    simulation's ``engine.REMOVED``, or the entry deleted) is named.
+    """
+    pattern = re.compile(row["new"], re.MULTILINE)
+    inside = [p for p in tree.paths if p.startswith(row["scope"]) and scanned(p)]
+    return [
+        f"{path}:{text.count(chr(10), 0, match.start()) + 1}"
+        for path, text in tree.texts(inside).items()
+        for match in pattern.finditer(text)
+    ]
+
+
 def row_problems(
     row: dict[str, Any],
     rows: list[dict[str, Any]],
@@ -918,6 +951,9 @@ def row_problems(
     elif kind == "absent":
         for where in absent_matches(row, tree, earlier(row["scope"])):
             problems.append(f"pattern still present ({row['old']}): {where}")
+    elif kind == "present":
+        if not present_matches(row, tree):
+            problems.append(f"required pattern missing ({row['new']}): {row['scope']}")
     elif kind == "file":
         action, old, new = row["action"], row["old"], row["new"]
         stale_names = {old, translate(old, rows), *(earlier(old) if old else set())}
@@ -1106,6 +1142,18 @@ def apply_ticket(
             return None
         return state.pop(path)
 
+    for row in rows:  # a guard is retargeted where it stands when the ticket starts
+        if row["kind"] == "present":
+            stale = re.compile(row["old"], re.MULTILINE)
+            ideal = str(row["ideal"]).replace("\\", "\\\\")  # literal text, not a template
+            inside = [p for p in state if p.startswith(row["scope"]) and scanned(p)]
+            if not any(stale.search(state[p]) for p in inside):
+                problems.append(
+                    f"plan: {ticket} present row's old pattern is not in {row['scope']} "
+                    f"when it starts: {row['old']}"
+                )
+            for path in inside:
+                state[path] = stale.sub(ideal, state[path])
     for row in rows:  # single files first: they may leave a directory this ticket then moves
         if row["kind"] != "file":
             continue
@@ -1193,11 +1241,21 @@ def apply_ticket(
             ideal = str(row["ideal"]).replace("\\", "\\\\")  # literal text, not a template
             for path in [p for p in state if p.startswith(row["scope"]) and scanned(p)]:
                 state[path] = pattern.sub(ideal, state[path])
+    if skip is not None and skip["kind"] == "symbol" and skip["new"]:
+        # An unlanded symbol row leaves its target name unbound, even where a module move would
+        # carry an unchanged name along (``reader.read_registration`` -> ``registration``).
+        found = module_file(skip["new"], set(state))
+        if found is not None and found[1] and "." not in found[1]:
+            leaf = re.compile(r"(?<![\w.])" + re.escape(found[1]) + r"(?!\w)")
+            state[found[0]] = leaf.sub(found[1] + "_unlanded", state[found[0]])
     return state, problems
 
 
 def simulate_plan(plan: dict[str, Any], source: str | Tree) -> list[str]:
     """Land every ticket ideally, in chain order: each change row fails before and passes after.
+
+    Leaving one change row unlanded is exercised by the self-test, not here (see the module
+    docstring).
 
     Also: every ticket's ``landed`` check fails on the reviewed tree itself, and every retained
     reference names a file its ticket's ideal landing leaves in place.
