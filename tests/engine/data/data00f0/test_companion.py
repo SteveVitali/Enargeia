@@ -24,8 +24,9 @@ from engine.data.data00f0 import (
 from engine.data.data00j0 import C201, C202, SchemaRegistry, j0_registry
 from engine.data.data00j0.pointer import resolve_pointer, value_problems
 from engine.foundation.fund02 import cjson
+from tests.support.paths import REPO_ROOT, packet
 
-from .conftest import COMPANION, ROOT, decode, file_bytes
+from .conftest import COMPANION, decode, file_bytes
 
 
 def test_every_dictionary_entry_is_read_by_the_decode() -> None:
@@ -95,12 +96,12 @@ def test_d202_identity_is_its_own_id_and_committed_bytes() -> None:
     data = file_bytes(D202.path)
     assert hashlib.sha256(data).hexdigest() == D202.sha256
     assert json.loads(data)["$id"] == D202.uri
-    effective = json.loads((ROOT / "docs/build/planning/v09/effective-index.json").read_bytes())
+    effective = json.loads(
+        (REPO_ROOT / "docs/build/planning/v09/effective-index.json").read_bytes()
+    )
     row = next(f for f in effective["files"] if f["path"] == D202.path)
     assert row["original_sha256"] == row["effective_file_sha256"] == D202.sha256
-    closure = json.loads(
-        (ROOT / "docs/build/planning/v09/packets/DATA00F0/closure.json").read_bytes()
-    )
+    closure = json.loads((packet("DATA00F0") / "closure.json").read_bytes())
     assert {s["sha256"] for s in closure["selections"] if s["path"] == D202.path} == {D202.sha256}
 
 

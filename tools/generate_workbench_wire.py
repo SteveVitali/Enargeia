@@ -5,13 +5,14 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+from typing import Any
 
 from engine.admin.admin01a1.catalog import catalog
 
 TARGET = Path(__file__).resolve().parents[1] / "frontend/src/wire.generated.ts"
 
 
-def emit(schema, value):
+def emit(schema: dict[str, Any], value: str) -> tuple[str, str]:
     """Return a TS type and its wire predicate for this finite bootstrap vocabulary."""
     if "$ref" in schema:
         name = schema["$ref"].split("#/$defs/")[1]
@@ -69,7 +70,7 @@ def emit(schema, value):
     raise ValueError(schema)
 
 
-def generated():
+def generated() -> str:
     bootstrap = catalog().bootstrap()
     api = bootstrap["operation"]
     doc = [

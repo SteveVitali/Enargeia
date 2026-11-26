@@ -29,11 +29,12 @@ from engine.data.data00f1.resolution import (
     reference_occurrences,
 )
 from engine.data.data00f1.sources import E201_STATE, FixtureDocument, typed_problems
+from tests.support.paths import REPO_ROOT
 
-from .conftest import PACKET, ROOT, Rebuild
+from .conftest import PACKET, Rebuild
 
 WRAPPER = f"{E201_STATE.path}#/records/150"
-BINDING = ROOT / "docs/design/engine-phase2/A3-fixture-consumption-binding.json"
+BINDING = REPO_ROOT / "docs/design/engine-phase2/A3-fixture-consumption-binding.json"
 
 
 def _binding() -> Any:
@@ -61,7 +62,7 @@ def test_the_design_binding_is_the_packet_binding_and_names_the_committed_bytes(
     assert typed_problems(packet, _binding()) == []
     # The binding names E201 by its O203 effective hash: the committed bytes with only the seven
     # documentary import paths made repository-relative (effective-index.json), re-serialized.
-    index = json.loads((ROOT / "docs/build/planning/v09/effective-index.json").read_bytes())
+    index = json.loads((REPO_ROOT / "docs/build/planning/v09/effective-index.json").read_bytes())
     files = (
         index["files"]
         if isinstance(index, dict) and "files" in index
@@ -69,7 +70,7 @@ def test_the_design_binding_is_the_packet_binding_and_names_the_committed_bytes(
     )
     entry = next(e for e in files if e["path"] == E201_STATE.path)
     assert entry["original_sha256"] == E201_STATE.sha256
-    document = json.loads((ROOT / E201_STATE.path).read_bytes())
+    document = json.loads((REPO_ROOT / E201_STATE.path).read_bytes())
     for applied in entry["applied_selectors"]:
         assert not applied["selector"].startswith("/records")
         tokens = applied["selector"].split("/")[1:]
@@ -122,7 +123,7 @@ def test_the_current_closure_resolves_completely_and_transitively(corpus: Fixtur
     assert {r.location for r in receipts} == {
         f"{s['path']}#{s['selector']}" for s in binding["receipt_body_selectors"]
     }
-    d201 = json.loads((ROOT / "docs/design/engine-phase2/D201-fixtures.json").read_bytes())
+    d201 = json.loads((REPO_ROOT / "docs/design/engine-phase2/D201-fixtures.json").read_bytes())
     for r in receipts:  # each receipt resolves to the body carrying exactly its identity
         row = d201["correction_registry"][int(r.location.rsplit("/", 1)[1])]
         assert tuple(row["artifact"].values()) == r.ref

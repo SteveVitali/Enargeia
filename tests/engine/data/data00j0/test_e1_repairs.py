@@ -37,8 +37,7 @@ from engine.data.data00j0.selections import J0_SELECTIONS
 from engine.data.data00j0.sources import NESTED_ROOT_URIS
 from engine.foundation.fund02 import cjson
 from engine.semantics.sem00f import source as sem00f_source
-
-from .conftest import ROOT
+from tests.support.paths import REPO_ROOT
 
 PACKAGE = Path(data00j0.__file__).parent
 F2_FILE_REF = "../F2_artifacts/P01_contract.json"
@@ -151,7 +150,7 @@ def test_no_registered_body_uses_a_file_ref_into_a_nested_root_document() -> Non
             file_part = ref.partition("#")[0]
             if file_part and ":" not in file_part.split("/", 1)[0]:
                 joined = Path(entry.path).parent.joinpath(file_part).resolve()
-                target = joined.relative_to(ROOT.resolve()).as_posix()
+                target = joined.relative_to(REPO_ROOT.resolve()).as_posix()
                 assert target not in nested_paths, (entry.uri, at, ref)
     assert union.closure_problems() == []
 
@@ -343,7 +342,7 @@ def test_j0_registry_is_built_once_on_concurrent_first_access() -> None:
         text=True,
         timeout=120,
         check=True,
-        cwd=ROOT,
+        cwd=REPO_ROOT,
     )
     outcome = json.loads(completed.stdout.strip().splitlines()[-1])
     assert outcome == {"builds": 1, "objects": 1, "results": 8, "entries": 114}

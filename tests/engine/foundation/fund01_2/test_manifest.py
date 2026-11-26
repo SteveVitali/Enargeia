@@ -9,14 +9,11 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-import tomllib
-from pathlib import Path
 from typing import Any
 
 import pytest
 
 import engine.foundation.fund01_1.artifact as base_artifact
-import engine.foundation.fund01_2 as fund01_2
 from engine.foundation.fund01_1 import (
     BASE,
     LATER_GUARDS,
@@ -38,10 +35,10 @@ from engine.foundation.fund01_2 import (
     declared_function_bodies,
 )
 from engine.foundation.fund01_2 import manifest as manifest_module
+from tests.support.paths import REPO_ROOT, packet
 
-ROOT = Path(__file__).resolve().parents[4]
-ORIGINAL = ROOT / "docs/research/J1_artifacts/P01_schema.sql"
-PACKET = ROOT / "docs/build/planning/v09/packets/FUND01.2"
+ORIGINAL = REPO_ROOT / "docs/research/J1_artifacts/P01_schema.sql"
+PACKET = packet("FUND01.2")
 
 
 def original_bytes() -> bytes:
@@ -216,29 +213,3 @@ def test_every_typed_projection_has_one_tail_trigger_and_a_catalog_row() -> None
         if (m := re.match(r"INSERT INTO j1_contract\.schema_catalog VALUES \('([^']+)'", s.text))
     }
     assert {record_type for _, _, record_type in expected} <= catalogued
-
-
-# --- AC-DISABLED: only library/migration/test entrypoints --------------------------------
-
-
-def test_only_library_and_migration_entrypoints_are_published() -> None:
-    package = Path(fund01_2.__file__).parent
-    assert not (package / "__main__.py").exists()
-    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text())
-    assert "scripts" not in pyproject["project"] and "entry-points" not in pyproject["project"]
-    callables = {name for name in fund01_2.__all__ if name[0].islower()}
-    assert callables == {
-        "assemble",
-        "assemble_from",
-        "declared_function_bodies",
-        "definition_digest",
-        "dry_run",
-        "install",
-        "installed_definition",
-        "installed_function_bodies",
-        "installed_typed_projections",
-        "preflight_problems",
-        "require_complete_installation",
-        "verify_installation",
-        "verify_installation_evidence",
-    }

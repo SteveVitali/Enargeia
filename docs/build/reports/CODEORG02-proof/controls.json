@@ -1,0 +1,447 @@
+{
+ "intact": {
+  "exit": 0,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/intact/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/intact",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/intact/tests/support/postgres.py"
+  ],
+  "tail": [
+   "........................................................................ [ 87%]",
+   "..........                                                               [100%]",
+   "82 passed in 15.50s"
+  ]
+ },
+ "seed-forbidden-import-fund04-to-fund02_1": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-forbidden-import-fund04-to-fund02_1/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-forbidden-import-fund04-to-fund02_1",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-forbidden-import-fund04-to-fund02_1/tests/support/postgres.py"
+  ],
+  "tail": [
+   "",
+   "tests/architecture/test_dependency_rules.py:1089: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_engine_imports_follow_the_layer_rules",
+   "FAILED tests/architecture/test_dependency_rules.py::test_an_exact_exception_row_admits_exactly_its_importer_and_names",
+   "2 failed, 41 passed in 8.81s"
+  ]
+ },
+ "seed-internal-module-import": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-internal-module-import/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-internal-module-import",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-internal-module-import/tests/support/postgres.py"
+  ],
+  "tail": [
+   "tests/architecture/test_dependency_rules.py:1089: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_engine_imports_follow_the_layer_rules",
+   "FAILED tests/architecture/test_dependency_rules.py::test_no_production_module_imports_another_packages_internal_module",
+   "FAILED tests/architecture/test_dependency_rules.py::test_an_exact_exception_row_admits_exactly_its_importer_and_names",
+   "3 failed, 40 passed in 5.94s"
+  ]
+ },
+ "seed-ticket-id-module-name": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-ticket-id-module-name/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-ticket-id-module-name",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-ticket-id-module-name/tests/support/postgres.py"
+  ],
+  "tail": [
+   "E         Use -v to get more diff",
+   "",
+   "tests/architecture/test_dependency_rules.py:712: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_no_production_path_or_module_name_carries_a_ticket_id",
+   "1 failed, 42 passed in 4.21s"
+  ]
+ },
+ "seed-production-import-of-engine-synthetic": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-production-import-of-engine-synthetic/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-production-import-of-engine-synthetic",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-production-import-of-engine-synthetic/tests/support/postgres.py"
+  ],
+  "tail": [
+   "",
+   "tests/architecture/test_dependency_rules.py:1088: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_production_never_imports_the_synthetic_fixture_realm",
+   "FAILED tests/architecture/test_dependency_rules.py::test_an_exact_exception_row_admits_exactly_its_importer_and_names",
+   "2 failed, 41 passed in 4.07s"
+  ]
+ },
+ "seed-second-unlisted-importer-in-exception-table": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-second-unlisted-importer-in-exception-table/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-second-unlisted-importer-in-exception-table",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-second-unlisted-importer-in-exception-table/tests/support/postgres.py"
+  ],
+  "tail": [
+   "tests/architecture/test_dependency_rules.py:1097: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_production_never_imports_the_synthetic_fixture_realm",
+   "FAILED tests/architecture/test_dependency_rules.py::test_the_exception_table_equals_the_module_map_rows_that_record_an_importer",
+   "FAILED tests/architecture/test_dependency_rules.py::test_an_exact_exception_row_admits_exactly_its_importer_and_names",
+   "3 failed, 40 passed in 4.23s"
+  ]
+ },
+ "seed-exception-row-naming-a-sixth-name": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-exception-row-naming-a-sixth-name/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-exception-row-naming-a-sixth-name",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-exception-row-naming-a-sixth-name/tests/support/postgres.py"
+  ],
+  "tail": [
+   "tests/architecture/test_dependency_rules.py:1093: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_production_never_imports_the_synthetic_fixture_realm",
+   "FAILED tests/architecture/test_dependency_rules.py::test_the_exception_table_equals_the_module_map_rows_that_record_an_importer",
+   "FAILED tests/architecture/test_dependency_rules.py::test_an_exact_exception_row_admits_exactly_its_importer_and_names",
+   "3 failed, 40 passed in 5.75s"
+  ]
+ },
+ "seed-moved-directory-with-zero-files": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-moved-directory-with-zero-files/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-moved-directory-with-zero-files",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-moved-directory-with-zero-files/tests/support/postgres.py"
+  ],
+  "tail": [
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[unused-exception-row]",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[exception-row-for-an-importer-inside-engine-synthetic]",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[exception-row-for-a-missing-importer]",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[exception-row-for-a-synthetic-importer]",
+   "FAILED tests/architecture/test_dependency_rules.py::test_an_exact_exception_row_admits_exactly_its_importer_and_names",
+   "38 failed, 5 passed in 0.43s"
+  ]
+ },
+ "seed-hashlib-digest-site": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-hashlib-digest-site/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-hashlib-digest-site",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-hashlib-digest-site/tests/support/postgres.py"
+  ],
+  "tail": [
+   "E           assert not ['sorted json.dumps, or a hash module with json.dumps or sorted items: a second JSON digest serializer']",
+   "",
+   "tests/architecture/test_codec_sole_owner.py:45: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_implements_the_codec_or_a_digest_domain",
+   "1 failed, 8 passed in 0.61s"
+  ]
+ },
+ "seed-unmarked-pg-test-fails-collection": {
+  "exit": 4,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-unmarked-pg-test-fails-collection/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-unmarked-pg-test-fails-collection",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-unmarked-pg-test-fails-collection/tests/support/postgres.py"
+  ],
+  "tail": [
+   "tests/engine/foundation/fund04/test_storage_seam_pg.py::test_catalogs_pin_the_vendored_sources",
+   "tests/engine/foundation/fund04/test_storage_seam_pg.py::test_use_evaluation_row_is_unversioned",
+   "",
+   "166 tests collected in 0.11s",
+   "ERROR: tests use the PostgreSQL server without the pg marker (add `pytestmark = pytest.mark.pg`):",
+   "  tests/engine/foundation/fund04/test_seeded_unmarked.py::test_reaches_the_server"
+  ]
+ },
+ "remove-layer-rule": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-layer-rule/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-layer-rule",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-layer-rule/tests/support/postgres.py"
+  ],
+  "tail": [
+   "",
+   "tests/architecture/test_dependency_rules.py:1082: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[forbidden-import-use-policy-to-database]",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[dynamic-import-is-an-import]",
+   "2 failed, 30 passed in 3.74s"
+  ]
+ },
+ "remove-engine-imports-tests-rule": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-engine-imports-tests-rule/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-engine-imports-tests-rule",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-engine-imports-tests-rule/tests/support/postgres.py"
+  ],
+  "tail": [
+   "E        +  where False = any(<generator object test_each_rule_reports_its_seeded_violation.<locals>.<genexpr> at 0x106b9fed0>)",
+   "",
+   "tests/architecture/test_dependency_rules.py:1082: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[engine-imports-tests]",
+   "1 failed, 31 passed in 5.03s"
+  ]
+ },
+ "remove-internal-module-rule": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-internal-module-rule/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-internal-module-rule",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-internal-module-rule/tests/support/postgres.py"
+  ],
+  "tail": [
+   "tests/architecture/test_dependency_rules.py:1082: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[internal-import-from-an-engine-module-mapped-to-test-support]",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[internal-module-import]",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[internal-module-import-from-package]",
+   "3 failed, 29 passed in 3.57s"
+  ]
+ },
+ "remove-ticket-name-rule": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-ticket-name-rule/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-ticket-name-rule",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-ticket-name-rule/tests/support/postgres.py"
+  ],
+  "tail": [
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[ticket-id-module-name]",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[ticket-id-package-name]",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[ticket-id-resource-name]",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[ticket-id-directory-without-python]",
+   "4 failed, 28 passed in 3.56s"
+  ]
+ },
+ "remove-synthetic-import-rule": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-synthetic-import-rule/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-synthetic-import-rule",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-synthetic-import-rule/tests/support/postgres.py"
+  ],
+  "tail": [
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[synthetic-import-from-an-engine-module-mapped-to-test-support]",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[production-imports-todays-synthetic-module]",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[exception-row-does-not-cover-a-module-import]",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[exception-row-does-not-cover-an-unlisted-name]",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[second-unlisted-importer]",
+   "7 failed, 25 passed in 3.51s"
+  ]
+ },
+ "remove-one-importer-limit": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-one-importer-limit/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-one-importer-limit",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-one-importer-limit/tests/support/postgres.py"
+  ],
+  "tail": [
+   "E        +  where False = any(<generator object test_each_rule_reports_its_seeded_violation.<locals>.<genexpr> at 0x108c01f20>)",
+   "",
+   "tests/architecture/test_dependency_rules.py:1082: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[second-importer-in-the-exception-table]",
+   "1 failed, 31 passed in 8.69s"
+  ]
+ },
+ "remove-pinned-names-check": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-pinned-names-check/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-pinned-names-check",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-pinned-names-check/tests/support/postgres.py"
+  ],
+  "tail": [
+   "E        +  where False = any(<generator object test_each_rule_reports_its_seeded_violation.<locals>.<genexpr> at 0x1104f2f60>)",
+   "",
+   "tests/architecture/test_dependency_rules.py:1082: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[exception-row-naming-a-sixth-name]",
+   "1 failed, 31 passed in 9.07s"
+  ]
+ },
+ "remove-empty-tree-assertion": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-empty-tree-assertion/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-empty-tree-assertion",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-empty-tree-assertion/tests/support/postgres.py"
+  ],
+  "tail": [
+   "E       Failed: DID NOT RAISE AssertionError",
+   "",
+   "tests/architecture/test_dependency_rules.py:1096: Failed",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_the_scan_refuses_an_empty_tree",
+   "1 failed, 31 passed in 7.07s"
+  ]
+ },
+ "remove-stale-known-edge-check": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-stale-known-edge-check/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-stale-known-edge-check",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-stale-known-edge-check/tests/support/postgres.py"
+  ],
+  "tail": [
+   "E        +  where False = any(<generator object test_each_rule_reports_its_seeded_violation.<locals>.<genexpr> at 0x1082ed560>)",
+   "",
+   "tests/architecture/test_dependency_rules.py:1082: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[stale-known-edge]",
+   "1 failed, 31 passed in 3.56s"
+  ]
+ },
+ "remove-codec-digest-check": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-codec-digest-check/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-codec-digest-check",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-codec-digest-check/tests/support/postgres.py"
+  ],
+  "tail": [
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/fund01_2/definition.py]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/fund01_2/installer.py]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/fund01_2/manifest.py]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/fund02_1/artifacts.py]",
+   "FAILED tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/fund02_1/installer.py]",
+   "6 failed, 3 passed in 0.55s"
+  ]
+ },
+ "seed-root-imported-from-a-conftest": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-root-imported-from-a-conftest/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-root-imported-from-a-conftest",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/seed-root-imported-from-a-conftest/tests/support/postgres.py"
+  ],
+  "tail": [
+   "E         Use -v to get more diff",
+   "",
+   "tests/architecture/test_support_imports.py:68: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_support_imports.py::test_no_test_imports_moved_support_from_a_conftest_or_a_test_module",
+   "1 failed, 8 passed in 0.23s"
+  ]
+ },
+ "remove-support-import-rule": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-support-import-rule/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-support-import-rule",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-support-import-rule/tests/support/postgres.py"
+  ],
+  "tail": [
+   "tests/architecture/test_support_imports.py:85: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_support_imports.py::test_each_seeded_support_import_is_reported[root-from-a-conftest]",
+   "FAILED tests/architecture/test_support_imports.py::test_each_seeded_support_import_is_reported[root-among-other-names]",
+   "FAILED tests/architecture/test_support_imports.py::test_each_seeded_support_import_is_reported[harness-from-the-root-conftest]",
+   "3 failed, 6 passed in 0.26s"
+  ]
+ },
+ "remove-known-edge-synthetic-bar": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-known-edge-synthetic-bar/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-known-edge-synthetic-bar",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-known-edge-synthetic-bar/tests/support/postgres.py"
+  ],
+  "tail": [
+   "E        +  where False = any(<generator object test_each_rule_reports_its_seeded_violation.<locals>.<genexpr> at 0x1053b7c60>)",
+   "",
+   "tests/architecture/test_dependency_rules.py:1082: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[known-edge-cannot-cover-a-synthetic-import]",
+   "1 failed, 31 passed in 3.53s"
+  ]
+ },
+ "remove-exact-names-check": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-exact-names-check/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-exact-names-check",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-exact-names-check/tests/support/postgres.py"
+  ],
+  "tail": [
+   "E        +  where False = any(<generator object test_each_rule_reports_its_seeded_violation.<locals>.<genexpr> at 0x1062f1e50>)",
+   "",
+   "tests/architecture/test_dependency_rules.py:1082: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[unused-exception-row]",
+   "1 failed, 31 passed in 3.49s"
+  ]
+ },
+ "remove-dynamic-import-detection": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-dynamic-import-detection/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-dynamic-import-detection",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-dynamic-import-detection/tests/support/postgres.py"
+  ],
+  "tail": [
+   "",
+   "tests/architecture/test_dependency_rules.py:1082: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[dynamic-import-is-an-import]",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[dynamic-import-of-engine-synthetic]",
+   "2 failed, 30 passed in 3.35s"
+  ]
+ },
+ "remove-root-container-exact-match": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-root-container-exact-match/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-root-container-exact-match",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-root-container-exact-match/tests/support/postgres.py"
+  ],
+  "tail": [
+   "E        +  where False = any(<generator object test_each_rule_reports_its_seeded_violation.<locals>.<genexpr> at 0x11289fed0>)",
+   "",
+   "tests/architecture/test_dependency_rules.py:1080: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[unmapped-package-is-reported]",
+   "1 failed, 31 passed in 3.50s"
+  ]
+ },
+ "remove-pg-marker-rule": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-pg-marker-rule/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-pg-marker-rule",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-pg-marker-rule/tests/support/postgres.py"
+  ],
+  "tail": [
+   "tests/harness/test_pg_marker.py:39: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/harness/test_pg_marker.py::test_the_rule_rejects_exactly_unmarked_server_tests[direct-pg-cluster]",
+   "FAILED tests/harness/test_pg_marker.py::test_the_rule_rejects_exactly_unmarked_server_tests[direct-pg-dsn]",
+   "FAILED tests/harness/test_pg_marker.py::test_the_rule_rejects_exactly_unmarked_server_tests[through-a-fixture]",
+   "3 failed, 4 passed in 0.06s"
+  ]
+ },
+ "remove-single-django-configuration-guard": {
+  "exit": 1,
+  "identity": [
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-single-django-configuration-guard/engine/__init__.py",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-single-django-configuration-guard",
+   "/Users/stevenvitali/Enargeia-wt/codeorg02-scratch/controls/remove-single-django-configuration-guard/tests/support/postgres.py"
+  ],
+  "tail": [
+   "E         Actual message: 'Settings already configured.'",
+   "",
+   "tests/harness/test_django_config.py:21: AssertionError",
+   "=========================== short test summary info ============================",
+   "FAILED tests/harness/test_django_config.py::test_a_second_configuration_is_refused",
+   "1 failed, 1 passed in 0.04s"
+  ]
+ }
+}

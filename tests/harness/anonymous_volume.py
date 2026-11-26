@@ -15,17 +15,32 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+from tests.support import paths
+from tests.support.paths import REPO_ROOT
+
+# The support package must be this checkout's: the probe tests the harness next to this script.
+if Path(paths.__file__).resolve() != Path(__file__).resolve().parent.parent / "support/paths.py":
+    raise RuntimeError(f"tests.support resolves outside this checkout: {paths.__file__}")
+
 # Observe the container ID returned by the real run in the fixture, before its teardown.
 PROBE = """
 import json
 import os
 from pathlib import Path
 
+import pytest
+
+pytestmark = pytest.mark.pg  # the harness fails an unmarked server test (ADR-074 §5)
+
 def test_observe_owned_mount(request, monkeypatch):
+    from tests.support import postgres
+
     plugin = request.config.pluginmanager.get_plugin("conftest")
-    assert Path(plugin.__file__).resolve() == Path(os.environ["PROBE_HARNESS"])
-    original = plugin._docker
+    harness = Path(os.environ["PROBE_HARNESS"]).resolve()
+    assert Path(plugin.__file__).resolve() == harness
+    # The fixture's body and seams live in this checkout's support module.
+    assert Path(postgres.__file__).resolve() == harness.parent / "support" / "postgres.py"
+    original = postgres._docker
     created = []
     def observed(*args):
         if args[0] == "run":
@@ -33,7 +48,7 @@ def test_observe_owned_mount(request, monkeypatch):
         elif args[0] == "port":
             created.append(args[1])  # The fixture has entered its owning finally block.
         return original(*args)
-    monkeypatch.setattr(plugin, "_docker", observed)
+    monkeypatch.setattr(postgres, "_docker", observed)
     assert request.getfixturevalue("pg_dsn")
     # The fixture now owns cleanup even if mount inspection or the evidence write fails.
     container, = created
@@ -64,19 +79,32 @@ def absent(kind: str, identity: str) -> None:
 def main() -> None:
     with tempfile.TemporaryDirectory(prefix="enargeia-pg-session-") as tmp:
         directory = Path(tmp)
-        test = directory / "test_mount.py"
+        # Not test_mount.py: that name belongs to a workbench test module.
+        test = directory / "test_pg_session_probe.py"
         test.write_text(PROBE)
         record = directory / "observed.json"
         env = dict(
             os.environ,
-            PYTHONPATH=str(ROOT / "tests"),
+            # tests/ provides the plugin "conftest", the root the tests.support package.
+            PYTHONPATH=os.pathsep.join([str(REPO_ROOT / "tests"), str(REPO_ROOT)]),
             PROBE_RECORD=str(record),
-            PROBE_HARNESS=str(ROOT / "tests/conftest.py"),
+            PROBE_HARNESS=str(REPO_ROOT / "tests/conftest.py"),
             PYTEST_DISABLE_PLUGIN_AUTOLOAD="1",
         )
         env.pop("ENARGEIA_TEST_PG_DSN", None)
         subprocess.run(
-            [sys.executable, "-m", "pytest", "-p", "conftest", "-q", str(test)],
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                "-p",
+                "conftest",
+                "-q",
+                "--strict-markers",
+                "-o",
+                "markers=pg: needs the PostgreSQL test server",
+                str(test),
+            ],
             cwd=directory,
             env=env,
             check=True,

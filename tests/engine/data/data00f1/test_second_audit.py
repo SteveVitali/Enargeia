@@ -51,13 +51,14 @@ from engine.data.data00f1.sources import (
     freeze,
     resolve_pointer,
 )
+from tests.support.paths import REPO_ROOT
 
-from .conftest import ROOT, Rebuild
+from .conftest import Rebuild
 
 E201 = E201_STATE.path
 D201 = D201_FIXTURES.path
 WRAPPER = f"{E201}#/records/150"
-BINDING = ROOT / "docs/design/engine-phase2/A3-fixture-consumption-binding.json"
+BINDING = REPO_ROOT / "docs/design/engine-phase2/A3-fixture-consumption-binding.json"
 _INDEX = next(i for i, s in enumerate(CORPUS) if s.selector == "/records/150")
 
 
@@ -144,7 +145,9 @@ def test_each_derived_condition_is_decisive_on_a_resealed_corpus(c202_fixture: A
         return fresh
 
     first = CORPUS[0]
-    body = resolve_pointer(json.loads((ROOT / first.document.path).read_bytes()), first.selector)
+    body = resolve_pointer(
+        json.loads((REPO_ROOT / first.document.path).read_bytes()), first.selector
+    )
     body["body_sha256"] = "6" * 64
     cases: dict[str, Callable[[FixtureCorpus], None]] = {
         "body": lambda c: object.__setattr__(c.records[0], "_plain", freeze(body)),
@@ -199,7 +202,7 @@ def test_a3_rereads_the_committed_wrapper(
     with pytest.raises(A3PreparationError, match="not the pinned CORPUS records/150 spec"):
         prepare_a3_inputs(_with_record(corpus, _INDEX, other_spec))
     inputs = prepare_a3_inputs(corpus)
-    committed = json.loads((ROOT / E201).read_bytes())["records"][150]
+    committed = json.loads((REPO_ROOT / E201).read_bytes())["records"][150]
     assert inputs.wrapper() == committed and list(inputs.wrapper()) == list(committed)
 
 

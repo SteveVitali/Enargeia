@@ -8,12 +8,9 @@ from __future__ import annotations
 
 import dataclasses
 import hashlib
-import tomllib
-from pathlib import Path
 
 import pytest
 
-import engine.foundation.fund01_1 as fund01_1
 import engine.foundation.fund01_1.artifact as artifact_module
 from engine.foundation.fund01_1 import (
     BASE,
@@ -26,13 +23,13 @@ from engine.foundation.fund01_1 import (
     verify_assembly_binding,
     verify_base_bytes,
 )
+from tests.support.paths import REPO_ROOT, packet
 
-ROOT = Path(__file__).resolve().parents[4]
-PACKET_COPY = ROOT / "docs/build/planning/v09/packets/FUND01.1/P01_schema-1-1213.sql"
+PACKET_COPY = packet("FUND01.1") / "P01_schema-1-1213.sql"
 
 
 def original_lines() -> list[bytes]:
-    data = (ROOT / BASE.source_path).read_bytes()
+    data = (REPO_ROOT / BASE.source_path).read_bytes()
     assert hashlib.sha256(data).hexdigest() == BASE.source_sha256, "original J1 SQL changed"
     lines = data.splitlines(keepends=True)
     assert len(lines) == BASE.source_line_count
@@ -43,7 +40,7 @@ def test_packaged_bytes_match_pinned_identity() -> None:
     artifact = load_base()
     assert hashlib.sha256(artifact.sql).hexdigest() == BASE.sha256
     assert len(artifact.sql) == BASE.byte_length
-    assert (ROOT / BASE.artifact_path).read_bytes() == artifact.sql
+    assert (REPO_ROOT / BASE.artifact_path).read_bytes() == artifact.sql
 
 
 def test_base_is_exactly_the_original_line_range() -> None:
@@ -163,36 +160,3 @@ def test_declared_inventory_reads_every_create_head() -> None:
     assert named == len(creates)
     assert objects.rls_forced == objects.rls_enabled
     assert {p.rsplit(".", 1)[0] for p in objects.policies} == objects.rls_enabled
-
-
-def test_only_library_entrypoints_are_published() -> None:
-    """AC-DISABLED: no CLI, script, HTTP or plugin entrypoint; only the library surface."""
-    project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
-    assert not {"scripts", "gui-scripts", "entry-points"} & set(project)
-    assert set(fund01_1.__all__) == {
-        "BASE",
-        "LATER_GUARDS",
-        "BaseApplicationError",
-        "BaseArtifact",
-        "BaseIdentity",
-        "BaseIntegrityError",
-        "IncompatibleServerError",
-        "IncompleteInstallationError",
-        "LaterGuard",
-        "SchemaObjects",
-        "SqlSplitError",
-        "Statement",
-        "apply_base_fragment",
-        "assembly_binding",
-        "catalog_interface",
-        "catalog_objects",
-        "declared_objects",
-        "load_base",
-        "missing_later_guards",
-        "refuse_incomplete_installation",
-        "split_statements",
-        "verify_assembly_binding",
-        "verify_base_bytes",
-    }
-    package_dir = ROOT / "engine/foundation/fund01_1"
-    assert not (package_dir / "__main__.py").exists()

@@ -23,8 +23,9 @@ from engine.foundation.fund04.schemas import (
     sources,
     validate,
 )
+from tests.support.paths import REPO_ROOT
 
-from .conftest import ROOT, T1, World
+from .conftest import T1, World
 
 
 def _pointer(document: Any, selector: str) -> Any:
@@ -35,7 +36,7 @@ def _pointer(document: Any, selector: str) -> Any:
 
 def test_every_vendored_selector_equals_its_pinned_source() -> None:
     for source in sources():
-        data = (ROOT / source["path"]).read_bytes()
+        data = (REPO_ROOT / source["path"]).read_bytes()
         assert hashlib.sha256(data).hexdigest() == source["sha256"] == SOURCE_SHA256[source["uri"]]
         document = json.loads(data)
         vendored = SCHEMAS[source["uri"]]
@@ -50,7 +51,7 @@ def test_every_vendored_selector_equals_its_pinned_source() -> None:
 
 def test_pins_equal_the_j1_schema_catalogs() -> None:
     sql = "".join(
-        (ROOT / p).read_text()
+        (REPO_ROOT / p).read_text()
         for p in (
             "engine/foundation/fund01_1/sql/j1_base_lines_0001_1213.sql",
             "engine/foundation/fund01_2/sql/j1_tail_lines_1214_1853.sql",
@@ -63,7 +64,7 @@ def test_pins_equal_the_j1_schema_catalogs() -> None:
 
 
 def test_f1_packet_vocabularies_are_exact() -> None:
-    packet = json.loads((ROOT / "docs/design/F1_artifacts/P01_contract.json").read_text())
+    packet = json.loads((REPO_ROOT / "docs/design/F1_artifacts/P01_contract.json").read_text())
     assert [u["id"] for u in packet["unresolved_uses"]] == list(catalog.UNRESOLVED_USES)
     for u in packet["unresolved_uses"]:
         mine = catalog.UNRESOLVED_USES[u["id"]]

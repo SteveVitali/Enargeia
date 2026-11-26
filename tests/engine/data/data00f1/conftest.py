@@ -21,9 +21,9 @@ from engine.data.data00f1 import factory, sources
 from engine.data.data00f1.factory import FixtureCorpus, build_corpus
 from engine.data.data00f1.sources import FixtureDocument
 from engine.semantics import sem00f
+from tests.support.paths import REPO_ROOT, packet
 
-ROOT = Path(__file__).resolve().parents[4]
-PACKET = ROOT / "docs/build/planning/v09/packets/DATA00F1"
+PACKET = packet("DATA00F1")
 
 
 def decode(path: Path = PACKET / "companion.json") -> tuple[dict[str, Any], set[str]]:
@@ -71,11 +71,11 @@ def corpus(c202_fixture: sem00f.PopulatedFixture) -> FixtureCorpus:
 
 @pytest.fixture(scope="session")
 def source_bytes() -> dict[str, bytes]:
-    return {d.path: (ROOT / d.path).read_bytes() for d in sources.SOURCE_DOCUMENTS}
+    return {d.path: (REPO_ROOT / d.path).read_bytes() for d in sources.SOURCE_DOCUMENTS}
 
 
 def plain(path: str) -> Any:
-    return json.loads((ROOT / path).read_bytes())
+    return json.loads((REPO_ROOT / path).read_bytes())
 
 
 Rebuild = Callable[..., FixtureCorpus]

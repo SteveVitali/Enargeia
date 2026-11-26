@@ -14,8 +14,7 @@ from typing import Any
 from engine.data.data00j0 import J0_SELECTIONS, REGISTRAR, SchemaRegistry
 from engine.data.data00j0.registry import selection_problems
 from engine.semantics.sem00f.source import resolve_pointer
-
-from .conftest import ROOT
+from tests.support.paths import REPO_ROOT, packet
 
 
 def test_the_companion_names_data00j0_as_sole_schema_owner(companion: dict[str, Any]) -> None:
@@ -40,7 +39,7 @@ def test_every_registered_body_equals_the_companion_and_the_original_file(
     documents: dict[str, Any] = {}
     for selection, entry in zip(companion["selections"], registry, strict=True):
         if entry.path not in documents:
-            documents[entry.path] = json.loads((ROOT / entry.path).read_bytes())
+            documents[entry.path] = json.loads((REPO_ROOT / entry.path).read_bytes())
         original = resolve_pointer(documents[entry.path], entry.selector)
         assert entry.problems_against(original) == []
         assert entry.problems_against(selection["body"]) == []
@@ -87,9 +86,7 @@ def test_the_110_shared_selections_are_deep_equal_in_the_data00f0_companion(
 def test_closure_record_agrees_except_the_recorded_c202_effective_hash(
     registry: SchemaRegistry,
 ) -> None:
-    closure = json.loads(
-        (ROOT / "docs/build/planning/v09/packets/DATA00J0/closure.json").read_bytes()
-    )
+    closure = json.loads((packet("DATA00J0") / "closure.json").read_bytes())
     assert closure["schema_closure_unresolved"] == []
     assert closure["schema_owner"] == REGISTRAR
     assert [(s["path"], s["selector"]) for s in closure["selections"]] == list(registry.inventory())

@@ -17,9 +17,7 @@ import pytest
 
 from engine.data import data00j0
 from engine.data.data00j0 import J0_DOCUMENTS, SchemaRegistry
-
-ROOT = Path(__file__).resolve().parents[4]
-PACKETS = ROOT / "docs/build/planning/v09/packets"
+from tests.support.paths import PACKETS, REPO_ROOT
 
 
 class DecodeError(ValueError):
@@ -77,4 +75,4 @@ def registry() -> SchemaRegistry:
 @pytest.fixture(scope="session")
 def originals() -> dict[str, bytes]:
     """The committed bytes of the four J0 documents, by repository path."""
-    return {d.path: (ROOT / d.path).read_bytes() for d in J0_DOCUMENTS}
+    return {d.path: (REPO_ROOT / d.path).read_bytes() for d in J0_DOCUMENTS}

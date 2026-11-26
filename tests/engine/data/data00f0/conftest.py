@@ -20,9 +20,9 @@ from engine.data import data00f0
 from engine.data.data00f0 import SchemaValidator
 from engine.data.data00j0 import SchemaRegistry
 from engine.semantics import sem00f
+from tests.support.paths import REPO_ROOT, packet
 
-ROOT = Path(__file__).resolve().parents[4]
-COMPANION = ROOT / "docs/build/planning/v09/packets/DATA00F0/companion.json"
+COMPANION = packet("DATA00F0") / "companion.json"
 
 
 class DecodeError(ValueError):
@@ -85,4 +85,4 @@ def report(fixture: sem00f.PopulatedFixture) -> data00f0.AdapterReport:
 
 
 def file_bytes(path: str) -> bytes:
-    return (ROOT / path).read_bytes()
+    return (REPO_ROOT / path).read_bytes()

@@ -20,8 +20,7 @@ from engine.semantics.sem00f.source import (
     PointerError,
     resolve_pointer,
 )
-
-ROOT = Path(__file__).resolve().parents[4]
+from tests.support.paths import REPO_ROOT
 
 
 def _code(exc: pytest.ExceptionInfo[FixtureSourceError]) -> str:
@@ -64,7 +63,7 @@ def test_wrong_path_is_refused(tmp_path: Path) -> None:
 
 
 def test_wrong_source_is_refused() -> None:
-    other = (ROOT / "docs/design/engine-phase2/E201-contracts.json").read_bytes()
+    other = (REPO_ROOT / "docs/design/engine-phase2/E201-contracts.json").read_bytes()
     with pytest.raises(FixtureSourceError) as exc:
         sem00f.load_fixture_bytes(other, realm=sem00f.REALM)
     assert _code(exc) == "source-hash"

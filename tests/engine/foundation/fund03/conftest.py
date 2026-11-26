@@ -1,10 +1,10 @@
-"""FUND03 fixtures: the pinned packet, an isolated Django configuration and identity helpers.
+"""FUND03 fixtures: the pinned packet, the security tests' Django layer and identity helpers.
 
-Django is configured once for this test process with the package's exact security settings
-(``browser.DJANGO_SECURITY_SETTINGS``), an in-memory session cache and a test-only route table
-and URLconf. The only test deviation is a fast MD5 hasher for the bulk identity tests (one test
-exercises the production PBKDF2 path); it is fixture speed, not a production setting.
-Every credential, code and key is generated at test time; nothing here is a real secret.
+Django is configured once for the whole test process by ``tests.support.django`` (the package's
+exact security settings, an in-memory session cache, a fast MD5 hasher). Every test here runs
+inside one ``override_settings`` layer that adds a test-only route table, its URLconf module
+``fund03_test_urls`` and the test origin and host. Every credential, code and key is generated
+at test time; nothing here is a real secret.
 """
 
 from __future__ import annotations
@@ -14,20 +14,19 @@ import json
 import secrets
 import sys
 import types
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 from typing import Any
 
-import django
 import pytest
-from django.conf import settings
+from django.test import override_settings
 
 from engine.foundation.fund03 import IdentityAuthority, browser
 from engine.foundation.fund03.opaque import DigestKey
+from tests.support.paths import packet
 
-ROOT = Path(__file__).resolve().parents[4]
-PACKET = ROOT / "docs/build/planning/v09/packets/FUND03"
+PACKET = packet("FUND03")
 CONTRACTS_SHA256 = "3dbb08bc40ca844d050b217c32405e54cd91aff4aab27772296cf804edefb67a"
 ORIGIN = "https://app.example.test"
 T0 = datetime(2026, 1, 5, 12, 0, tzinfo=UTC)
@@ -94,33 +93,28 @@ ROUTES = browser.RouteTable(
     ]
 )  # fmt: skip
 
-if not settings.configured:
-    settings.configure(
-        DEBUG=False,
-        SECRET_KEY=secrets.token_urlsafe(50),
+URLCONF = "fund03_test_urls"
+
+
+@pytest.fixture(scope="session")
+def security_test_urls() -> types.ModuleType:
+    """The test URLconf module, built once (its views record into ``EFFECTS``)."""
+    return _views()
+
+
+@pytest.fixture(autouse=True)
+def security_test_settings(
+    monkeypatch: pytest.MonkeyPatch, security_test_urls: types.ModuleType
+) -> Iterator[None]:
+    """The security tests' layer over the one test configuration: route table, URLconf, origin."""
+    monkeypatch.setitem(sys.modules, URLCONF, security_test_urls)
+    with override_settings(
         ALLOWED_HOSTS=["app.example.test"],
-        ROOT_URLCONF="fund03_test_urls",
-        INSTALLED_APPS=[
-            "django.contrib.contenttypes",
-            "django.contrib.auth",
-            "django.contrib.sessions",
-        ],
-        MIDDLEWARE=[
-            "django.contrib.sessions.middleware.SessionMiddleware",
-            "django.middleware.csrf.CsrfViewMiddleware",
-            "engine.foundation.fund03.browser.BrowserSecurityMiddleware",
-        ],
-        SESSION_ENGINE="django.contrib.sessions.backends.cache",
-        CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}},
-        DATABASES={},
-        PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"],
-        USE_TZ=True,
+        ROOT_URLCONF=URLCONF,
         ENARGEIA_ROUTE_TABLE=ROUTES,
         ENARGEIA_TRUSTED_ORIGIN=ORIGIN,
-        **browser.DJANGO_SECURITY_SETTINGS,
-    )
-    django.setup()
-    sys.modules["fund03_test_urls"] = _views()
+    ):
+        yield
 
 
 def packet_contracts() -> list[Any]:

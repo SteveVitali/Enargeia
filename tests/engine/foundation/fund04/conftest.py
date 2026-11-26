@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -23,7 +22,6 @@ from engine.foundation.fund04 import (
 from engine.foundation.fund04.catalog import DIMENSIONS
 from engine.foundation.fund04.records import UseScope, VersionRef, format_time
 
-ROOT = Path(__file__).resolve().parents[4]
 # Synthetic, illustrative fixture clock (not an observation date).
 T0 = datetime(2030, 1, 1, tzinfo=UTC)
 T1 = T0 + timedelta(hours=1)

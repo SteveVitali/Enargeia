@@ -1,0 +1,262 @@
+{
+ "before": 2556,
+ "after": 2631,
+ "lost": [],
+ "renamed_or_moved": {
+  "tests/engine/foundation/amend01/test_apply_pg.py::test_amend01_exports_no_runtime_entrypoint": [
+   "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[row-security]"
+  ],
+  "tests/engine/foundation/amend01/test_policies.py::test_only_library_and_migration_entrypoints_are_published": [
+   "tests/architecture/test_library_entry_points.py::test_the_package_publishes_exactly_its_library_api[row-security]",
+   "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[row-security]",
+   "tests/architecture/test_library_entry_points.py::test_the_row_security_package_issues_no_grant"
+  ],
+  "tests/engine/foundation/fund01_1/test_artifact.py::test_only_library_entrypoints_are_published": [
+   "tests/architecture/test_library_entry_points.py::test_the_project_publishes_no_entry_point",
+   "tests/architecture/test_library_entry_points.py::test_the_package_publishes_exactly_its_library_api[core-contract-base]",
+   "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[core-contract-base]"
+  ],
+  "tests/engine/foundation/fund01_2/test_install_offline.py::test_a_compatible_empty_target_has_no_problems": [
+   "tests/engine/foundation/fund01_2/test_install.py::test_a_compatible_empty_target_has_no_problems"
+  ],
+  "tests/engine/foundation/fund01_2/test_install_offline.py::test_a_connection_already_in_a_transaction_is_refused[2]": [
+   "tests/engine/foundation/fund01_2/test_install.py::test_a_connection_already_in_a_transaction_is_refused[2]"
+  ],
+  "tests/engine/foundation/fund01_2/test_install_offline.py::test_a_connection_already_in_a_transaction_is_refused[3]": [
+   "tests/engine/foundation/fund01_2/test_install.py::test_a_connection_already_in_a_transaction_is_refused[3]"
+  ],
+  "tests/engine/foundation/fund01_2/test_install_offline.py::test_a_connection_already_in_a_transaction_is_refused[4]": [
+   "tests/engine/foundation/fund01_2/test_install.py::test_a_connection_already_in_a_transaction_is_refused[4]"
+  ],
+  "tests/engine/foundation/fund01_2/test_install_offline.py::test_autocommit_is_refused[dry_run]": [
+   "tests/engine/foundation/fund01_2/test_install.py::test_autocommit_is_refused[dry_run]"
+  ],
+  "tests/engine/foundation/fund01_2/test_install_offline.py::test_autocommit_is_refused[install]": [
+   "tests/engine/foundation/fund01_2/test_install.py::test_autocommit_is_refused[install]"
+  ],
+  "tests/engine/foundation/fund01_2/test_install_offline.py::test_each_incompatibility_is_reported[change0-not major 18]": [
+   "tests/engine/foundation/fund01_2/test_install.py::test_each_incompatibility_is_reported[change0-not major 18]"
+  ],
+  "tests/engine/foundation/fund01_2/test_install_offline.py::test_each_incompatibility_is_reported[change1-not major 18]": [
+   "tests/engine/foundation/fund01_2/test_install.py::test_each_incompatibility_is_reported[change1-not major 18]"
+  ],
+  "tests/engine/foundation/fund01_2/test_install_offline.py::test_each_incompatibility_is_reported[change10-not empty]": [
+   "tests/engine/foundation/fund01_2/test_install.py::test_each_incompatibility_is_reported[change10-not empty]"
+  ],
+  "tests/engine/foundation/fund01_2/test_install_offline.py::test_each_incompatibility_is_reported[change2-encoding LATIN1 is not UTF8]": [
+   "tests/engine/foundation/fund01_2/test_install.py::test_each_incompatibility_is_reported[change2-encoding LATIN1 is not UTF8]"
+  ],
+  "tests/engine/foundation/fund01_2/test_install_offline.py::test_each_incompatibility_is_reported[change3-NOSUPERUSER NOBYPASSRLS]": [
+   "tests/engine/foundation/fund01_2/test_install.py::test_each_incompatibility_is_reported[change3-NOSUPERUSER NOBYPASSRLS]"
+  ],
+  "tests/engine/foundation/fund01_2/test_install_offline.py::test_each_incompatibility_is_reported[change4-NOSUPERUSER NOBYPASSRLS]": [
+   "tests/engine/foundation/fund01_2/test_install.py::test_each_incompatibility_is_reported[change4-NOSUPERUSER NOBYPASSRLS]"
+  ],
+  "tests/engine/foundation/fund01_2/test_install_offline.py::test_each_incompatibility_is_reported[change5-lacks CREATE]": [
+   "tests/engine/foundation/fund01_2/test_install.py::test_each_incompatibility_is_reported[change5-lacks CREATE]"
+  ],
+  "tests/engine/foundation/fund01_2/test_install_offline.py::test_each_incompatibility_is_reported[change6-default privilege entries]": [
+   "tests/engine/foundation/fund01_2/test_install.py::test_each_incompatibility_is_reported[change6-default privilege entries]"
+  ],
+  "tests/engine/foundation/fund01_2/test_install_offline.py::test_each_incompatibility_is_reported[change7-not empty]": [
+   "tests/engine/foundation/fund01_2/test_install.py::test_each_incompatibility_is_reported[change7-not empty]"
+  ],
+  "tests/engine/foundation/fund01_2/test_install_offline.py::test_each_incompatibility_is_reported[change8-not empty]": [
+   "tests/engine/foundation/fund01_2/test_install.py::test_each_incompatibility_is_reported[change8-not empty]"
+  ],
+  "tests/engine/foundation/fund01_2/test_install_offline.py::test_each_incompatibility_is_reported[change9-not empty]": [
+   "tests/engine/foundation/fund01_2/test_install.py::test_each_incompatibility_is_reported[change9-not empty]"
+  ],
+  "tests/engine/foundation/fund01_2/test_manifest.py::test_only_library_and_migration_entrypoints_are_published": [
+   "tests/architecture/test_library_entry_points.py::test_the_project_publishes_no_entry_point",
+   "tests/architecture/test_library_entry_points.py::test_the_package_publishes_exactly_its_library_api[core-contract]",
+   "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[core-contract]"
+  ],
+  "tests/engine/foundation/fund02/test_ownership.py::test_no_other_engine_module_implements_the_codec_or_a_digest_domain": [
+   "tests/architecture/test_codec_sole_owner.py::test_no_other_engine_module_implements_the_codec_or_a_digest_domain"
+  ],
+  "tests/engine/foundation/fund02/test_ownership.py::test_the_ownership_check_flags_second_codecs_and_allows_consumers": [
+   "tests/architecture/test_codec_sole_owner.py::test_the_ownership_check_flags_second_codecs_and_allows_consumers"
+  ],
+  "tests/engine/foundation/fund02/test_ownership.py::test_the_package_is_library_only": [
+   "tests/architecture/test_library_entry_points.py::test_the_codec_package_is_library_only",
+   "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[codec]",
+   "tests/architecture/test_library_entry_points.py::test_the_project_publishes_no_entry_point"
+  ],
+  "tests/engine/foundation/fund02_1/test_artifacts.py::test_only_library_and_migration_entrypoints_are_published": [
+   "tests/architecture/test_library_entry_points.py::test_the_project_publishes_no_entry_point",
+   "tests/architecture/test_library_entry_points.py::test_the_package_publishes_exactly_its_library_api[storage]",
+   "tests/architecture/test_library_entry_points.py::test_the_package_has_no_main_module[storage]"
+  ],
+  "tests/engine/foundation/fund02_1/test_preflight_offline.py::test_a_compatible_target_has_no_problems": [
+   "tests/engine/foundation/fund02_1/test_preflight.py::test_a_compatible_target_has_no_problems"
+  ],
+  "tests/engine/foundation/fund02_1/test_preflight_offline.py::test_a_connection_already_in_a_transaction_is_refused[2]": [
+   "tests/engine/foundation/fund02_1/test_preflight.py::test_a_connection_already_in_a_transaction_is_refused[2]"
+  ],
+  "tests/engine/foundation/fund02_1/test_preflight_offline.py::test_a_connection_already_in_a_transaction_is_refused[3]": [
+   "tests/engine/foundation/fund02_1/test_preflight.py::test_a_connection_already_in_a_transaction_is_refused[3]"
+  ],
+  "tests/engine/foundation/fund02_1/test_preflight_offline.py::test_autocommit_is_refused[dry_run]": [
+   "tests/engine/foundation/fund02_1/test_preflight.py::test_autocommit_is_refused[dry_run]"
+  ],
+  "tests/engine/foundation/fund02_1/test_preflight_offline.py::test_autocommit_is_refused[install]": [
+   "tests/engine/foundation/fund02_1/test_preflight.py::test_autocommit_is_refused[install]"
+  ],
+  "tests/engine/foundation/fund02_1/test_preflight_offline.py::test_each_incompatibility_is_reported[change0-is not major 18]": [
+   "tests/engine/foundation/fund02_1/test_preflight.py::test_each_incompatibility_is_reported[change0-is not major 18]"
+  ],
+  "tests/engine/foundation/fund02_1/test_preflight_offline.py::test_each_incompatibility_is_reported[change1-must be NOSUPERUSER NOBYPASSRLS]": [
+   "tests/engine/foundation/fund02_1/test_preflight.py::test_each_incompatibility_is_reported[change1-must be NOSUPERUSER NOBYPASSRLS]"
+  ],
+  "tests/engine/foundation/fund02_1/test_preflight_offline.py::test_each_incompatibility_is_reported[change10-is not the supported 3.6]": [
+   "tests/engine/foundation/fund02_1/test_preflight.py::test_each_incompatibility_is_reported[change10-is not the supported 3.6]"
+  ],
+  "tests/engine/foundation/fund02_1/test_preflight_offline.py::test_each_incompatibility_is_reported[change11-cannot use the PostGIS geometry type]": [
+   "tests/engine/foundation/fund02_1/test_preflight.py::test_each_incompatibility_is_reported[change11-cannot use the PostGIS geometry type]"
+  ],
+  "tests/engine/foundation/fund02_1/test_preflight_offline.py::test_each_incompatibility_is_reported[change12-unsupported extensions present]": [
+   "tests/engine/foundation/fund02_1/test_preflight.py::test_each_incompatibility_is_reported[change12-unsupported extensions present]"
+  ],
+  "tests/engine/foundation/fund02_1/test_preflight_offline.py::test_each_incompatibility_is_reported[change13-outside J1 that no extension]": [
+   "tests/engine/foundation/fund02_1/test_preflight.py::test_each_incompatibility_is_reported[change13-outside J1 that no extension]"
+  ],
+  "tests/engine/foundation/fund02_1/test_preflight_offline.py::test_each_incompatibility_is_reported[change2-must be NOSUPERUSER NOBYPASSRLS]": [
+   "tests/engine/foundation/fund02_1/test_preflight.py::test_each_incompatibility_is_reported[change2-must be NOSUPERUSER NOBYPASSRLS]"
+  ],
+  "tests/engine/foundation/fund02_1/test_preflight_offline.py::test_each_incompatibility_is_reported[change3-does not own the J1 installation]": [
+   "tests/engine/foundation/fund02_1/test_preflight.py::test_each_incompatibility_is_reported[change3-does not own the J1 installation]"
+  ],
+  "tests/engine/foundation/fund02_1/test_preflight_offline.py::test_each_incompatibility_is_reported[change4-members of the owner role]": [
+   "tests/engine/foundation/fund02_1/test_preflight.py::test_each_incompatibility_is_reported[change4-members of the owner role]"
+  ],
+  "tests/engine/foundation/fund02_1/test_preflight_offline.py::test_each_incompatibility_is_reported[change5-J1 installation (FUND01.2)]": [
+   "tests/engine/foundation/fund02_1/test_preflight.py::test_each_incompatibility_is_reported[change5-J1 installation (FUND01.2)]"
+  ],
+  "tests/engine/foundation/fund02_1/test_preflight_offline.py::test_each_incompatibility_is_reported[change6-default privilege entries]": [
+   "tests/engine/foundation/fund02_1/test_preflight.py::test_each_incompatibility_is_reported[change6-default privilege entries]"
+  ],
+  "tests/engine/foundation/fund02_1/test_preflight_offline.py::test_each_incompatibility_is_reported[change7-PostGIS is a prerequisite]": [
+   "tests/engine/foundation/fund02_1/test_preflight.py::test_each_incompatibility_is_reported[change7-PostGIS is a prerequisite]"
+  ],
+  "tests/engine/foundation/fund02_1/test_preflight_offline.py::test_each_incompatibility_is_reported[change8-PostGIS is in schema gis]": [
+   "tests/engine/foundation/fund02_1/test_preflight.py::test_each_incompatibility_is_reported[change8-PostGIS is in schema gis]"
+  ],
+  "tests/engine/foundation/fund02_1/test_preflight_offline.py::test_each_incompatibility_is_reported[change9-is not the supported 3.6]": [
+   "tests/engine/foundation/fund02_1/test_preflight.py::test_each_incompatibility_is_reported[change9-is not the supported 3.6]"
+  ],
+  "tests/test_harness_config.py::test_ci_runs_the_makefile_targets": [
+   "tests/harness/test_harness_config.py::test_ci_runs_the_makefile_targets"
+  ],
+  "tests/test_harness_config.py::test_ci_service_uses_the_harness_image": [
+   "tests/harness/test_harness_config.py::test_ci_service_uses_the_harness_image"
+  ],
+  "tests/test_harness_config.py::test_each_pr_head_is_checked_once": [
+   "tests/harness/test_harness_config.py::test_each_pr_head_is_checked_once"
+  ],
+  "tests/test_harness_config.py::test_every_action_is_pinned_by_commit": [
+   "tests/harness/test_harness_config.py::test_every_action_is_pinned_by_commit"
+  ],
+  "tests/test_pg_teardown.py::test_external_server_never_touches_docker": [
+   "tests/harness/test_pg_teardown.py::test_external_server_never_touches_docker"
+  ],
+  "tests/test_pg_teardown.py::test_failed_mount_observation_cleans_up_the_created_container[inspect]": [
+   "tests/harness/test_pg_teardown.py::test_failed_mount_observation_cleans_up_the_created_container[inspect]"
+  ],
+  "tests/test_pg_teardown.py::test_failed_mount_observation_cleans_up_the_created_container[write]": [
+   "tests/harness/test_pg_teardown.py::test_failed_mount_observation_cleans_up_the_created_container[write]"
+  ],
+  "tests/test_pg_teardown.py::test_missing_owned_resource_requires_exact_docker_diagnostic[container-0--False]": [
+   "tests/harness/test_pg_teardown.py::test_missing_owned_resource_requires_exact_docker_diagnostic[container-0--False]"
+  ],
+  "tests/test_pg_teardown.py::test_missing_owned_resource_requires_exact_docker_diagnostic[container-1-Error: No such object: ID-True]": [
+   "tests/harness/test_pg_teardown.py::test_missing_owned_resource_requires_exact_docker_diagnostic[container-1-Error: No such object: ID-True]"
+  ],
+  "tests/test_pg_teardown.py::test_missing_owned_resource_requires_exact_docker_diagnostic[volume-1-Cannot connect to the Docker daemon-False]": [
+   "tests/harness/test_pg_teardown.py::test_missing_owned_resource_requires_exact_docker_diagnostic[volume-1-Cannot connect to the Docker daemon-False]"
+  ],
+  "tests/test_pg_teardown.py::test_missing_owned_resource_requires_exact_docker_diagnostic[volume-1-Error response from daemon: get ID: no such volume-True]": [
+   "tests/harness/test_pg_teardown.py::test_missing_owned_resource_requires_exact_docker_diagnostic[volume-1-Error response from daemon: get ID: no such volume-True]"
+  ],
+  "tests/test_pg_teardown.py::test_missing_owned_resource_requires_exact_docker_diagnostic[volume-1-Error: No such volume: ID-True]": [
+   "tests/harness/test_pg_teardown.py::test_missing_owned_resource_requires_exact_docker_diagnostic[volume-1-Error: No such volume: ID-True]"
+  ],
+  "tests/test_pg_teardown.py::test_missing_owned_resource_requires_exact_docker_diagnostic[volume-1-Error: No such volume: another-False]": [
+   "tests/harness/test_pg_teardown.py::test_missing_owned_resource_requires_exact_docker_diagnostic[volume-1-Error: No such volume: another-False]"
+  ],
+  "tests/test_pg_teardown.py::test_session_removes_its_container_and_anonymous_volumes": [
+   "tests/harness/test_pg_teardown.py::test_session_removes_its_container_and_anonymous_volumes"
+  ]
+ },
+ "added": [
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/amend01/installer.py]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/fund01_2/definition.py]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/fund01_2/installer.py]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/fund01_2/manifest.py]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/fund02_1/artifacts.py]",
+  "tests/architecture/test_codec_sole_owner.py::test_a_seeded_digest_site_fails_even_in_an_allowlisted_module[engine/foundation/fund02_1/installer.py]",
+  "tests/architecture/test_codec_sole_owner.py::test_every_allowlist_entry_names_an_engine_module_outside_the_codec",
+  "tests/architecture/test_dependency_rules.py::test_an_exact_exception_row_admits_exactly_its_importer_and_names",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[dynamic-import-is-an-import]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[dynamic-import-of-engine-synthetic]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[engine-imports-tests]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[exception-row-citing-another-adr]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[exception-row-does-not-cover-a-module-import]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[exception-row-does-not-cover-an-unlisted-name]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[exception-row-for-a-missing-importer]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[exception-row-for-a-synthetic-importer]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[exception-row-for-an-importer-inside-engine-synthetic]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[exception-row-naming-a-sixth-name]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[exception-row-naming-another-module]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[exception-row-without-an-adr]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[forbidden-import-use-policy-to-database]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[internal-import-from-an-engine-module-mapped-to-test-support]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[internal-module-import-from-package]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[internal-module-import]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[known-edge-cannot-cover-a-synthetic-import]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[production-imports-engine-synthetic]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[production-imports-todays-synthetic-module]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[second-importer-in-the-exception-table]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[second-unlisted-importer]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[stale-known-edge]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[stale-known-ticket-name]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[synthetic-import-from-an-engine-module-mapped-to-test-support]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[ticket-id-directory-without-python]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[ticket-id-module-name]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[ticket-id-package-name]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[ticket-id-resource-name]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[unmapped-package-is-reported]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[unused-exception-row]",
+  "tests/architecture/test_dependency_rules.py::test_engine_imports_follow_the_layer_rules",
+  "tests/architecture/test_dependency_rules.py::test_every_known_entry_names_a_corrective_ticket",
+  "tests/architecture/test_dependency_rules.py::test_no_production_module_imports_another_packages_internal_module",
+  "tests/architecture/test_dependency_rules.py::test_no_production_path_or_module_name_carries_a_ticket_id",
+  "tests/architecture/test_dependency_rules.py::test_production_never_imports_the_synthetic_fixture_realm",
+  "tests/architecture/test_dependency_rules.py::test_synthetic_reexport_edges_are_the_reviewed_removed_edges",
+  "tests/architecture/test_dependency_rules.py::test_the_exception_names_are_the_reviewed_five_from_the_corpus",
+  "tests/architecture/test_dependency_rules.py::test_the_exception_table_equals_the_module_map_rows_that_record_an_importer",
+  "tests/architecture/test_dependency_rules.py::test_the_layer_table_agrees_with_the_reviewed_module_map",
+  "tests/architecture/test_dependency_rules.py::test_the_scan_reads_every_engine_module_and_every_table_entry_matches_one",
+  "tests/architecture/test_dependency_rules.py::test_the_scan_refuses_an_empty_tree",
+  "tests/architecture/test_dependency_rules.py::test_the_ticket_token_matches_every_manifest_ticket_and_no_design_contract_id",
+  "tests/architecture/test_support_imports.py::test_area_helpers_from_a_local_conftest_are_not_this_rule",
+  "tests/architecture/test_support_imports.py::test_each_seeded_support_import_is_reported[guard-from-a-test]",
+  "tests/architecture/test_support_imports.py::test_each_seeded_support_import_is_reported[guard-test-module]",
+  "tests/architecture/test_support_imports.py::test_each_seeded_support_import_is_reported[harness-from-the-root-conftest]",
+  "tests/architecture/test_support_imports.py::test_each_seeded_support_import_is_reported[root-among-other-names]",
+  "tests/architecture/test_support_imports.py::test_each_seeded_support_import_is_reported[root-from-a-conftest]",
+  "tests/architecture/test_support_imports.py::test_each_seeded_support_import_is_reported[the-conftest-plugin-module]",
+  "tests/architecture/test_support_imports.py::test_each_seeded_support_import_is_reported[the-root-conftest-module]",
+  "tests/architecture/test_support_imports.py::test_no_test_imports_moved_support_from_a_conftest_or_a_test_module",
+  "tests/harness/test_django_config.py::test_a_second_configuration_is_refused",
+  "tests/harness/test_django_config.py::test_the_process_runs_the_support_configuration",
+  "tests/harness/test_pg_marker.py::test_every_collected_server_test_is_marked",
+  "tests/harness/test_pg_marker.py::test_the_rule_rejects_exactly_unmarked_server_tests[direct-pg-cluster]",
+  "tests/harness/test_pg_marker.py::test_the_rule_rejects_exactly_unmarked_server_tests[direct-pg-dsn]",
+  "tests/harness/test_pg_marker.py::test_the_rule_rejects_exactly_unmarked_server_tests[marked]",
+  "tests/harness/test_pg_marker.py::test_the_rule_rejects_exactly_unmarked_server_tests[offline]",
+  "tests/harness/test_pg_marker.py::test_the_rule_rejects_exactly_unmarked_server_tests[through-a-fixture]",
+  "tests/harness/test_pg_marker.py::test_the_server_fixtures_are_the_harness_roots",
+  "tests/harness/test_pg_teardown.py::test_the_repository_root_is_pytests_rootpath"
+ ]
+}

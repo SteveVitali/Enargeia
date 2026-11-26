@@ -19,14 +19,13 @@ from engine.foundation.fund02.producers import (
     verify_fixture_identity,
 )
 from engine.foundation.fund02.refs import C202ArtifactRef
-
-from .conftest import ROOT
-from .test_ownership import (
+from tests.support.codec_guard import (
     DUMPS_DIGEST_ALLOWLIST,
     DUMPS_DIGEST_SITES,
-    _DigestScan,
+    DigestScan,
     codec_violations,
 )
+from tests.support.paths import REPO_ROOT
 
 _FUND02 = "from engine.foundation.fund02 import cjson\n"
 
@@ -121,7 +120,7 @@ def test_the_folds_do_not_flag_ordinary_consumers() -> None:
 def test_the_pinned_sites_are_exactly_the_current_ones() -> None:
     assert sorted(DUMPS_DIGEST_SITES) == sorted(DUMPS_DIGEST_ALLOWLIST)
     for relative, pinned in DUMPS_DIGEST_SITES.items():
-        scan = _DigestScan(ast.parse((ROOT / relative).read_text(encoding="utf-8")))
+        scan = DigestScan(ast.parse((REPO_ROOT / relative).read_text(encoding="utf-8")))
         assert scan.reviewed_sites() == pinned, relative  # ADR-024: the pinned subset
 
 
@@ -142,9 +141,9 @@ _ADDED_SITES = {
 
 
 def _imports_a_hash_module(text: str) -> bool:
-    """The guard's own reading (``_DigestScan.hashlib_imported``), so ``from hashlib import …``,
+    """The guard's own reading (``DigestScan.hashlib_imported``), so ``from hashlib import …``,
     ``hmac`` and ``_hashlib`` count as well as ``import hashlib`` (ADR-025)."""
-    return _DigestScan(ast.parse(text)).hashlib_imported
+    return DigestScan(ast.parse(text)).hashlib_imported
 
 
 # The allowlisted modules that import a hash module (ADR-024 adds a non-hashing entry, whose
@@ -154,14 +153,14 @@ def _imports_a_hash_module(text: str) -> bool:
 _HASHING_ENTRIES = sorted(
     relative
     for relative in DUMPS_DIGEST_ALLOWLIST
-    if _imports_a_hash_module((ROOT / relative).read_text(encoding="utf-8"))
+    if _imports_a_hash_module((REPO_ROOT / relative).read_text(encoding="utf-8"))
 )
 
 
 @pytest.mark.parametrize("relative", _HASHING_ENTRIES)
 @pytest.mark.parametrize("added", sorted(_ADDED_SITES))
 def test_a_new_site_in_an_allowlisted_module_fails_the_guard(relative: str, added: str) -> None:
-    text = (ROOT / relative).read_text(encoding="utf-8")
+    text = (REPO_ROOT / relative).read_text(encoding="utf-8")
     assert "import json" in text and "import hashlib" in text, relative
     assert codec_violations(text, relative) == []
     assert codec_violations(text + _ADDED_SITES[added], relative), (relative, added)
@@ -169,7 +168,7 @@ def test_a_new_site_in_an_allowlisted_module_fails_the_guard(relative: str, adde
 
 def test_a_second_site_inside_a_reviewed_function_fails_the_guard() -> None:
     relative = "engine/foundation/amend01/installer.py"
-    text = (ROOT / relative).read_text(encoding="utf-8")
+    text = (REPO_ROOT / relative).read_text(encoding="utf-8")
     original = '    return hashlib.sha256(text.encode("utf-8")).hexdigest()\n'
     assert text.count(original) == 1
     doubled = text.replace(original, "    hashlib.sha256(b'')\n" + original)

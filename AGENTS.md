@@ -299,3 +299,35 @@ CODEORG02 … CODEORG14, before ADMIN01A2) lands, the "Engineering commands" sec
 describes the live paths; each CODEORG ticket appends a dated note listing what it moved (old →
 new, from docs/engineering/review/module-map.json). Do not add new code under `engine/foundation`,
 `engine/data`, `engine/semantics` or `engine/admin`.
+
+## 2026-11-26T07:24:13Z — CODEORG02 test support and live organization guards
+
+Test support is the importable package `tests/support/`: `paths` (`REPO_ROOT`, found like pytest's
+rootpath, and `packet(name)` for pinned planning packets; never `Path(__file__).parents[N]`),
+`postgres` (the harness: `PgCluster`, `J1Db`/`StorageDb`/`AmendedDb`, the builders, the server body
+`session_server` and its seams `_docker`/`_wait_ready`; the PG image digest is pinned here now, not in
+`tests/conftest.py`), `django` (the one test Django configuration, applied in the root
+`pytest_configure`; packages layer `override_settings` only) and `codec_guard` (the codec sole-owner
+scan and its one path-keyed `ALLOWLIST`). Conftest files declare fixtures and hooks only; a test that
+reaches the server (`pg_dsn`/`pg_cluster`, directly or through a fixture) without `pg` fails
+collection. Harness tests live in `tests/harness/`. `tests/architecture/` holds the dependency-rules
+test (layer table, owned known departures, empty fail-closed synthetic-import exception table), the
+codec sole-owner guard and the library-entry-point test; every move ticket updates their tables in
+the same change (ADR-073). `make lint` adds Prettier `--check`, mypy on `tools/` and `tests/support/`,
+and the review checker (`inventory`, `map`, Ruff and strict mypy on `docs/engineering/review/`);
+`make test` adds `pytest docs/engineering/review/test_check_review.py`.
+
+## 2026-11-26T08:31:29Z — CODEORG02 repair round: correction and added guards (ADR-074)
+
+Correction to the note above: "Conftest files declare fixtures and hooks only" holds for the support
+CODEORG02 moved (the harness, the repository root, the codec guard, the Django settings), not yet
+for area helpers. Area conftests still export helpers that tests import, and some test modules
+import others (`test_mount`, `test_challenge_transitions`, the data00f0 `test_adapter` chain);
+the area tickets remove them (DEFERRALS D-CODEORG02-1). The PG image digest named in "Engineering
+commands" ("pinned digest in `tests/conftest.py`") is now pinned in `tests/support/postgres.py`
+(`PG_IMAGE`). Added: `make lint` runs `check_review.py live` (every Python module under `engine/`
+in the working tree is a map row, a planned file or inside a target package; `map` reads only the
+reviewed commit). Known departures in the dependency-rules test pin the exact names they take, so
+a new name behind a listed pair fails. The schema package's re-exports of the C202 case harness
+are synthetic imports outside it. A test that reaches the server through
+`request.getfixturevalue` without `pg` fails when it finishes.

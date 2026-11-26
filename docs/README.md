@@ -1,4 +1,22 @@
-# Enargeia strategy and specification program
+# Enargeia documentation
+
+## Start here
+
+The v0.9.1 build is in progress. For the code and how to work on it, read:
+
+- [README](../README.md): what the engine is, setup and the `make` commands.
+- [Architecture](engineering/architecture.md): where code lives, what each package owns and which
+  way dependencies point (kept current by every change that moves code).
+- [Conventions](engineering/conventions.md): naming, module, dependency, test and documentation
+  rules, and which of them the gates check.
+
+Build state is in [build/LEDGER.md](build/LEDGER.md) and the ticket chain in
+[tickets/00_MANIFEST.md](tickets/00_MANIFEST.md); decisions are in [adr/](adr/README.md).
+
+## Research and specification program (history)
+
+The index below is the record of the completed research and specification program. It is kept as
+history and is not a current entry point.
 
 Start with [the meta-plan](1_meta_plan.md), then [the research ledger](research-ledger.md). The first specification scope will be selected after deep source and alternative-market research. Florida and Chicago remain provisional candidates.
 

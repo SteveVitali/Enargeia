@@ -7,7 +7,6 @@ from __future__ import annotations
 import dataclasses
 import hashlib
 import json
-from pathlib import Path
 
 import pytest
 
@@ -34,9 +33,9 @@ from engine.foundation.fund02_1.artifacts import (
     sequence_digest,
     statement_sha256,
 )
+from tests.support.paths import REPO_ROOT, packet
 
-ROOT = Path(__file__).resolve().parents[4]
-PACKET = ROOT / "docs/build/planning/v09/packets/FUND02.1"
+PACKET = packet("FUND02.1")
 PACKET_COPIES = {
     "platform_overlay": PACKET / "platform_overlay-1-1123.sql",
     "d201_schema": PACKET / "D201-schema-1-924.sql",
@@ -53,8 +52,8 @@ def test_packaged_bytes_are_the_unchanged_source_plus_exactly_the_declared_amend
     identity: object,
 ) -> None:
     assert isinstance(identity, artifacts_module.SqlArtifactIdentity)
-    packaged = (ROOT / identity.artifact_path).read_bytes()
-    source = (ROOT / identity.source_path).read_bytes()
+    packaged = (REPO_ROOT / identity.artifact_path).read_bytes()
+    source = (REPO_ROOT / identity.source_path).read_bytes()
     assert source == PACKET_COPIES[identity.name].read_bytes()  # sources stay byte-identical
     assert hashlib.sha256(source).hexdigest() == identity.source_sha256
     assert packaged == apply_source_amendments(source, identity.name)
@@ -67,8 +66,8 @@ def test_am01_is_exactly_one_substitution_in_overlay_statement_59() -> None:
     """The ADR-014 delta table: one occurrence, one line, old/new statement digests."""
     (amendment,) = SOURCE_AMENDMENTS
     assert amendment == AM_01 and amendment.artifact == "platform_overlay"
-    source = (ROOT / PLATFORM_OVERLAY.source_path).read_bytes()
-    packaged = (ROOT / PLATFORM_OVERLAY.artifact_path).read_bytes()
+    source = (REPO_ROOT / PLATFORM_OVERLAY.source_path).read_bytes()
+    packaged = (REPO_ROOT / PLATFORM_OVERLAY.artifact_path).read_bytes()
     assert source.count(amendment.old) == 1 and packaged.count(amendment.old) == 0
     assert packaged.count(amendment.new) == 1
     assert amendment.new == amendment.old.replace(b"<> CASE", b"<> (CASE") + b")"
@@ -111,7 +110,7 @@ def test_am01_is_exactly_one_substitution_in_overlay_statement_59() -> None:
 )
 def test_an_amendment_against_other_source_bytes_is_refused(mutate: object) -> None:
     assert callable(mutate)
-    source = (ROOT / PLATFORM_OVERLAY.source_path).read_bytes()
+    source = (REPO_ROOT / PLATFORM_OVERLAY.source_path).read_bytes()
     with pytest.raises(SuccessorIntegrityError, match="source is not the pinned one"):
         apply_source_amendments(mutate(source), "platform_overlay")
 
@@ -119,7 +118,7 @@ def test_an_amendment_against_other_source_bytes_is_refused(mutate: object) -> N
 def test_an_amendment_whose_old_bytes_do_not_occur_exactly_once_is_refused(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    source = (ROOT / PLATFORM_OVERLAY.source_path).read_bytes()
+    source = (REPO_ROOT / PLATFORM_OVERLAY.source_path).read_bytes()
     twice = dataclasses.replace(AM_01, old=b"platform_contract")
     monkeypatch.setattr(artifacts_module, "SOURCE_AMENDMENTS", (twice,))
     with pytest.raises(SuccessorIntegrityError, match="exactly once"):
@@ -162,14 +161,14 @@ def test_changed_or_missing_bytes_are_refused(
     identity: object, label: str, mutate: object, match: str
 ) -> None:
     assert isinstance(identity, artifacts_module.SqlArtifactIdentity) and callable(mutate)
-    data = (ROOT / identity.artifact_path).read_bytes()
+    data = (REPO_ROOT / identity.artifact_path).read_bytes()
     with pytest.raises(SuccessorIntegrityError, match=match):
         verify_artifact_bytes(mutate(data), identity)
 
 
 def test_reordered_statements_are_refused_even_with_a_matching_file_digest() -> None:
     """The sequence digest pins order independently of the whole-file SHA."""
-    data = (ROOT / PLATFORM_OVERLAY.artifact_path).read_bytes()
+    data = (REPO_ROOT / PLATFORM_OVERLAY.artifact_path).read_bytes()
     forged = dataclasses.replace(PLATFORM_OVERLAY, sequence_sha256="0" * 64)
     with pytest.raises(SuccessorIntegrityError, match="statement sequence"):
         verify_artifact_bytes(data, forged)
@@ -213,7 +212,7 @@ def test_a_declared_deferral_that_no_longer_matches_its_statement_is_refused(
 
 
 def test_d201_handle_registration_is_derived_from_the_accepted_d201_contract() -> None:
-    contract_bytes = (ROOT / D201_CONTRACTS_PATH).read_bytes()
+    contract_bytes = (REPO_ROOT / D201_CONTRACTS_PATH).read_bytes()
     assert hashlib.sha256(contract_bytes).hexdigest() == D201_CONTRACTS_SHA256
     contract = json.loads(contract_bytes)
     assert contract["$id"] == D201_CONTRACTS_SCHEMA_ID
@@ -236,7 +235,7 @@ def test_d201_handle_registration_is_derived_from_the_accepted_d201_contract() -
 
 
 def test_the_accepted_d201_contract_digest_is_the_one_the_reviewed_packet_cites() -> None:
-    cited = (ROOT / "docs/design/engine-phase2/D201-inputs.json").read_text()
+    cited = (REPO_ROOT / "docs/design/engine-phase2/D201-inputs.json").read_text()
     assert D201_CONTRACTS_SHA256 in cited
 
 
@@ -249,28 +248,3 @@ def test_registration_statement_quotes_every_value() -> None:
     )
     hostile = dataclasses.replace(D201_HANDLE_REGISTRATION, record_type="x'); DROP --")
     assert "'x''); DROP --'" in hostile.insert_statement()
-
-
-def test_only_library_and_migration_entrypoints_are_published() -> None:
-    """AC-DISABLED: no CLI, server, handler or registry entrypoint; library/migration only."""
-    import tomllib
-
-    import engine.foundation.fund02_1 as fund02_1
-
-    package = Path(fund02_1.__file__).parent
-    assert not (package / "__main__.py").exists()
-    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text())
-    assert "scripts" not in pyproject["project"] and "entry-points" not in pyproject["project"]
-    callables = {name for name in fund02_1.__all__ if name[0].islower()}
-    assert callables == {
-        "apply_source_amendments",
-        "dry_run",
-        "install",
-        "j1_delta_problems",
-        "load_successor",
-        "preflight_problems",
-        "require_complete_installation",
-        "verify_artifact_bytes",
-        "verify_installation",
-        "verify_installation_evidence",
-    }

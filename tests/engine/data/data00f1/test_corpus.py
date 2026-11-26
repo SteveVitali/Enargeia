@@ -27,15 +27,17 @@ from engine.foundation.fund02.producers import (
     verify_logical_artifact,
 )
 from engine.foundation.fund02.refs import VersionRef
+from tests.support.paths import REPO_ROOT
+from tests.support.paths import packet as packet_directory
 
-from .conftest import ROOT, decode, plain
+from .conftest import decode, plain
 
 E201 = "docs/design/engine-phase2/E201-backend-fixture-state.json"
 
 
 def test_the_pinned_sources_are_the_committed_bytes() -> None:
     for document in SOURCE_DOCUMENTS:
-        data = (ROOT / document.path).read_bytes()
+        data = (REPO_ROOT / document.path).read_bytes()
         assert hashlib.sha256(data).hexdigest() == document.sha256
 
 
@@ -71,9 +73,7 @@ def test_the_corpus_is_exactly_the_decoded_companion(
 
 def test_every_dictionary_entry_is_read() -> None:
     roots, used = decode()
-    packet = json.loads(
-        (ROOT / "docs/build/planning/v09/packets/DATA00F1/companion.json").read_bytes()
-    )
+    packet = json.loads((packet_directory("DATA00F1") / "companion.json").read_bytes())
     assert used == set(packet["dictionary"])
     assert roots["old_generation_scope_boundary"].startswith("Approved A3 binding is mandatory")
 
@@ -293,7 +293,7 @@ def test_c202_records_of_the_seam_files_verify_under_the_logical_subject_not_the
 
     counts: dict[str, int] = {}
     for path, sha in _SEAM_FILES.items():
-        data = (ROOT / path).read_bytes()
+        data = (REPO_ROOT / path).read_bytes()
         assert hashlib.sha256(data).hexdigest() == sha
         for at, record in _c202_records(json.loads(data)):
             artifact = record["artifact"]

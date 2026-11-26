@@ -8,16 +8,19 @@ Where the layout itself is concerned, see [architecture.md](architecture.md); de
 [ADR-069](../adr/ADR-069-domain-named-engine-layout-and-move-compatibility.md).
 
 Existing gates stay as they are: Ruff (`E F W I B UP SIM RUF`, line length 100, `ruff format`),
-mypy strict on `engine/`, TypeScript `tsc --noEmit`, ESLint and Prettier, `make lint`, `make test`
-(PostgreSQL tests fail rather than skip without Docker). Passing them is necessary, not sufficient.
+mypy strict on `engine/`, `tools/` and `tests/support/`, TypeScript `tsc --noEmit`, ESLint and
+`prettier --check`, the review checker (`check_review.py inventory`, `map` and `live`, its self-test), the
+architecture tests in `tests/architecture/`, `make lint`, `make test` (PostgreSQL tests fail rather
+than skip without Docker, and a test reaching the server without the `pg` marker fails
+collection). Passing them is necessary, not sufficient.
 
 ## Naming
 
 1. **Name by responsibility.** Packages, modules and public symbols say what they own
    (`engine/security/identity`, `schema_validator`, `apply_row_security`). Ticket IDs (`FUND03`,
    `DATA00F0`, `OPS01`, review rounds) never appear in paths, module names, public symbols, test file
-   names or user-visible copy. **[planned check: the name scan in
-   `tests/architecture/test_dependency_rules.py`]**
+   names or user-visible copy. **[checked: the name scan in
+   `tests/architecture/test_dependency_rules.py`, for production paths and module names]**
 2. **Design-contract IDs are allowed where they name the external contract**: in constants, data,
    docstrings and type names whose wire identity is that contract (`C202ArtifactRef`,
    `D201_CONTRACTS_SCHEMA_ID`). Never as a package name. Gloss the ID in words the first time a
@@ -50,13 +53,13 @@ mypy strict on `engine/`, TypeScript `tsc --noEmit`, ESLint and Prettier, `make 
 ## Dependencies and public APIs
 
 9. **Follow the dependency rules** in architecture.md. **[checked]** for the planned layout by
-   `python docs/engineering/review/check_review.py map`; **[planned check:
+   `python docs/engineering/review/check_review.py map`; **[checked:
    `tests/architecture/test_dependency_rules.py`]** on the live tree. A new edge between packages,
    or a new row in the named import-exception table, is an ADR-level decision; update the layer
    table and the guide in the same change.
 10. **One public import path per symbol.** A package's `__init__.py` declares its public API in
     `__all__`; code outside the package imports from the package, never from its internal modules.
-    Inside a package, import siblings directly. **[planned check:
+    Inside a package, import siblings directly. **[checked:
     `tests/architecture/test_dependency_rules.py`]** (it treats an
     import of another package's internal module as a violation).
 11. **Package imports must be cheap.** An `__init__.py` must not pull in a framework a consumer may

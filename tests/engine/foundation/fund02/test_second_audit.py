@@ -26,9 +26,8 @@ from engine.foundation.fund02.producers import (
     verify_fixture_identity,
 )
 from engine.foundation.fund02.refs import C202ArtifactRef
-
-from .conftest import ROOT
-from .test_ownership import codec_violations
+from tests.support.codec_guard import codec_violations
+from tests.support.paths import REPO_ROOT
 
 # --- finding 1: every encode output parses again --------------------------------------------
 
@@ -292,14 +291,14 @@ NEW_ENTRIES = (
 
 @pytest.mark.parametrize("relative", NEW_ENTRIES)
 def test_the_newly_caught_installer_sites_need_their_reviewed_entry(relative: str) -> None:
-    text = (ROOT / relative).read_text(encoding="utf-8")
+    text = (REPO_ROOT / relative).read_text(encoding="utf-8")
     assert codec_violations(text, relative) == []  # the current tree passes
     assert codec_violations(text, "engine/x/copy.py"), relative  # only by its entry
 
 
 def test_a_new_sorted_dumps_site_in_the_non_hashing_entry_fails_the_guard() -> None:
     relative = "engine/foundation/fund02_1/installer.py"
-    text = (ROOT / relative).read_text(encoding="utf-8")
+    text = (REPO_ROOT / relative).read_text(encoding="utf-8")
     added = "\n\ndef added(value: object) -> str:\n    return json.dumps(value, sort_keys=True)\n"
     assert codec_violations(text, relative) == []
     assert codec_violations(text + added, relative)

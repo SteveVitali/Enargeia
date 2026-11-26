@@ -8,7 +8,10 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 [code-organization-review.md](code-organization-review.md).
 
 > **Status (2026-11-26, CODEORG01, repaired after independent review; ADR-070, ADR-071):** the layout below under *Target* is **proposed**. Nothing has
-> moved yet. The *Current layout* section describes the tree at commit `df428f29`. Nineteen
+> moved yet. The *Current layout* section describes the tree at commit `df428f29`.
+> **Update (CODEORG02, ADR-073):** the test layout's `tests/support/`, `tests/architecture/` and
+> `tests/harness/` exist and the dependency rules are enforced on the live tree; no engine package
+> has moved yet. Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
 > *planned*, the named ticket adds the test; until then only `review/check_review.py map` checks the plan.
@@ -154,8 +157,14 @@ codec      control     checkout          (depend on no engine package)
   (`core_contract`, `storage`). PostgreSQL namespaces are "database schemas" in prose (ADR-070 §2).
 - **Checked today:** the planned layout and these rules are checked by
   `review/check_review.py map` against the reviewed tree (projected onto the target), and each
-  ticket's landing by `check_review.py landed`. **Planned:** `tests/architecture/test_dependency_rules.py`
-  (added by CODEORG02) enforces the rules on the live tree from then on.
+  ticket's landing by `check_review.py landed`; `make lint` runs `inventory`, `map` and `live`
+  (every module in the working tree is a map row, a planned file or inside a target package).
+  `tests/architecture/test_dependency_rules.py` enforces the rules on the live tree: its layer
+  table maps today's package paths to these layers, and today's departures are listed with the
+  ticket that removes each (known edges, internal-module imports, ticket-named paths); each known
+  import pins the exact names it takes, and the schema package's re-exports of the case harness
+  count as synthetic. The synthetic-import exception table is empty and fails closed (ADR-073,
+  ADR-074).
 
 ### Resources and identities that moves must preserve
 
@@ -190,6 +199,9 @@ codec      control     checkout          (depend on no engine package)
 | `engine/admin/admin01a1/` | workbench | `engine/workbench/` (CODEORG12A; tests regrouped CODEORG12B) |
 | `frontend/src/client.ts`, `index.tsx` | workbench client and shell | `frontend/src/{api,polling,shell}/` (CODEORG13A; unit tests split CODEORG13B) |
 | `tests/engine/<area>/<ticket>/` | tests | `tests/engine/<package>/` with the package |
+| `tests/support/` (CODEORG02) | importable test support: `paths` (`REPO_ROOT`, packet and design locations), `postgres` (harness types, server, builders), `django` (the one test configuration), `codec_guard` | unchanged; later tickets add `database/`, contract rows, `workbench_server.py` |
+| `tests/architecture/` (CODEORG02) | dependency rules, codec sole-owner guard, library-only entry points | unchanged; each move ticket updates their tables |
+| `tests/harness/` (CODEORG02) | PostgreSQL harness script and its tests (`test_harness_config.py`, `test_pg_teardown.py`) | unchanged |
 
 ## Navigation and change exercises
 

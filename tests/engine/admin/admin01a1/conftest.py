@@ -1,13 +1,14 @@
-"""Per-test local workbench settings, session client, clock and restricted authority."""
+"""Per-test local workbench settings, session client, clock and restricted authority.
+
+Django is configured once for the test process by ``tests.support.django``; ``mount`` layers the
+workbench's own settings over it with ``override_settings`` for each test.
+"""
 
 from __future__ import annotations
 
-import os
 from datetime import UTC, datetime, timedelta
 
-import django
 import pytest
-from django.conf import settings
 from django.test import Client, override_settings
 
 from engine.admin.admin01a1.runtime import Runtime
@@ -21,9 +22,6 @@ T0 = datetime.now(UTC) - timedelta(minutes=1)  # Fresh synthetic credential cloc
 
 @pytest.fixture
 def mount(monkeypatch):
-    if not settings.configured:
-        os.environ.setdefault("DJANGO_SETTINGS_MODULE", "engine.admin.admin01a1.settings")
-        django.setup()
     from engine.admin.admin01a1 import settings as project
     from engine.admin.admin01a1 import urls
 

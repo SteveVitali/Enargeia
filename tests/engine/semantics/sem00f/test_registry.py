@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import dataclasses
 import json
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -18,8 +17,7 @@ from engine.foundation.fund02.refs import (
 )
 from engine.semantics import sem00f
 from engine.semantics.sem00f import FixtureResolutionError
-
-ROOT = Path(__file__).resolve().parents[4]
+from tests.support.paths import REPO_ROOT
 
 
 def test_every_body_resolves_by_its_own_complete_identity(
@@ -148,7 +146,7 @@ def test_schema_source_assignments_are_complete_and_owned(
 def test_c201_native_preservation_profile_is_reconstructed_exactly(
     loaded: sem00f.PopulatedFixture,
 ) -> None:
-    c201 = json.loads((ROOT / "docs/design/engine-phase2/C201-contracts.json").read_bytes())
+    c201 = json.loads((REPO_ROOT / "docs/design/engine-phase2/C201-contracts.json").read_bytes())
     properties = list(c201["$defs"]["NativePreservationProfile"]["properties"])
     for pointer in (
         "/primary_native_observation/native_preservation_profile_ref",

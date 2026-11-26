@@ -30,7 +30,7 @@ packages = ["engine"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["--import-mode=importlib", "--strict-markers", "-ra"]
-markers = ["pg: needs the isolated PostgreSQL 18 test server (see tests/conftest.py)"]
+markers = ["pg: needs the isolated PostgreSQL 18 test server (see tests/support/postgres.py)"]
 xfail_strict = true
 
 [tool.ruff]
@@ -44,7 +44,7 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 [tool.mypy]
 python_version = "3.13"
 strict = true
-files = ["engine"]
+files = ["engine", "tools", "tests/support"]
 
 # Django 5.2 ships no type hints; it is used only behind typed wrappers (ADR-008).
 [[tool.mypy.overrides]]
