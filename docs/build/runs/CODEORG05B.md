@@ -96,3 +96,36 @@ inventory; ADR-081; docs and records.
 ## Evidence report
 
 See docs/build/pr/CODEORG05B.md (the PR body) and the gap table above.
+
+## Repair round — 2026-11-26T18:56:50Z
+
+Bounded repair after the independent review of PR #44, which found no major code issue. Worktree
+/Users/stevenvitali/Enargeia-wt/codeorg05b-fix, branch `codeorg05b-fix`, base
+origin/stevenvitali/enargeia-v09-codeorg05b at f0b3ef77 (it includes the coordinator's validator
+pin bump, ADR-082, untouched). No `engine/` change. Decisions: ADR-083. ADR-081 is pushed and is
+not edited.
+Harness: claude-code/claude-opus-5-5/subagent
+
+| # | finding | repair | evidence |
+|---|---|---|---|
+| 1 | The `storage_db` guard cascaded: after one test committed, every later `storage_db` test also failed (the baseline was never re-taken). | `CommittedStateGuard.changed_since_last_check()` re-baselines after each check, and the root autouse fixture calls it. Only the committing test fails. `changed()` stays pure. | New control `test_storage_db_guard_wiring.py::test_only_the_test_that_committed_fails` (one seeded committing test, then two innocent tests: `3 passed, 1 error`, only `test_guilty` reported). New `test_storage_db_guard_pg.py::test_a_reported_commit_is_not_reported_again` (real guard: reported once, a later commit still reported). Removal receipts on an import-verified copy (`run_repair_controls.py`, `repair-controls.json`): R00 intact 10/10 pass; R01 (wiring compares with the build-time baseline, i.e. the fix undone) fails, with all three tests reported (`3 passed, 3 errors`); R02 (no re-baseline) fails both controls. |
+| 2 | `row_security/test_policies.py:132` used a bare `== 18`. | `== DECLARED_RLS_ALTER_COUNT` | Value and intent unchanged; file passes. |
+| 3 | ADR-081 §5's cost ("a few hundredths of a second") was wrong. Its "fails at its own teardown, not later from a distance" was only half true. Its list of seeded values left out `e-1` → `effect-1`. | Recorded in ADR-083 §3–§5; index regenerated. | This run's `--durations=0`: 77 teardowns ≥ 0.1 s sum to 14.06 s (about 0.18 s each). That matches the review's about 0.19 s per guarded test, about 14 s or 7% over 76 `storage_db` tests. The old `e-1` was in the row-security conftest and the storage `test_schema_pg.py` seed at e20b5b14. |
+| nit | `test_admin_execute…` and `test_adopted_roles…` used fixed role names. | Each name now has a `secrets.token_hex(4)` suffix. | Tests pass. |
+
+Verification (working tree = this commit's content):
+- `make lint` 0: ruff, format, mypy strict, wire check, ESLint and Prettier (through a read-only
+  symlink to the original checkout's `frontend/node_modules`, same lock, removed afterwards; Node
+  26.13.0), checker inventory/map/live PASS.
+- `uv run pytest` 3103 passed, 0 skipped, against PostgreSQL 18.6 in an owned tmpfs container
+  through `ENARGEIA_TEST_PG_DSN` (274 s). That is 3101 plus the two new controls. The checker
+  self-test passed 356.
+- `make test-pg-teardown` passed with the default harness (container and anonymous volume
+  confirmed absent).
+- Node and Chromium were not rerun because nothing in the frontend changed.
+- `check_review.py landed --ticket CODEORG05B --rev HEAD` and `live`, and build-memory history mode
+  over origin/stevenvitali/enargeia-v09-codeorg05b..HEAD: results in the repair hand-back.
+
+Disk: free space was 5.06 GB at start (the pinned image had to be pulled) and stayed at or above
+4.88 GB throughout. No PHASE LOG entry and no CURRENT STATE change: this is a repair on the open
+PR.

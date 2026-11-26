@@ -129,4 +129,4 @@ def test_removal_drops_exactly_the_declared_policies_and_rls_flags() -> None:
     assert sorted(drops) == sorted(
         f"DROP POLICY IF EXISTS {p.name} ON {p.table};" for p in policies
     )
-    assert len(removal) - len(drops) == 18
+    assert len(removal) - len(drops) == DECLARED_RLS_ALTER_COUNT

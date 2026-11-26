@@ -88,3 +88,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-080](ADR-080-engine-database-shared-migration-modules.md) | engine.database shared migration modules: one runner, one pinned-SQL verifier, one error base | CODEORG05A (115i), B45 | Accepted |
 | [ADR-081](ADR-081-postgresql-test-support-contract-rows-and-role-connections.md) | PostgreSQL test support: one core-contract row builder, role connections and a shared-database commit guard | CODEORG05B (115i), B45 | Accepted |
 | [ADR-082](ADR-082-build-memory-validator-pin-a135161.md) | Build-memory validator pin moves to a135161 (ticket-id grammar) | CODEORG05B (115i) — coordinator tooling change carried on this ticket's PR | Accepted |
+| [ADR-083](ADR-083-storage-db-guard-reports-only-the-committing-test.md) | The `storage_db` commit guard reports only the test that committed; ADR-081 corrections | CODEORG05B (115i), B45 — repair round after the independent review of PR #44 | Accepted |

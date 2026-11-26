@@ -46,6 +46,21 @@ kept (0 lost). Decisions: ADR-081.
 - `engine/` unchanged; editable import from the original checkout prints its own `engine/__init__.py`.
 - PostgreSQL ran against an owned tmpfs container through `ENARGEIA_TEST_PG_DSN` to stay above the disk floor (the baseline's default-harness run dipped to about 3.8 GB free); the default harness ran in `make test-pg-teardown`.
 
+## Repair round (independent review of #44; ADR-083)
+
+- **The `storage_db` guard no longer cascades.** It re-baselines after each check
+  (`CommittedStateGuard.changed_since_last_check`), so only the test that committed fails. Two
+  controls show this. In the separate-session wiring control, a committing test followed by two
+  innocent tests gives `3 passed, 1 error`. The real-guard PG control reports a commit once.
+  Removal receipts: with the fix undone, all three tests are reported (`repair-controls.json`).
+- `test_policies.py` compares with `DECLARED_RLS_ALTER_COUNT`, not a bare `18`.
+- ADR-083 corrects ADR-081. The guard costs about 0.19 s per guarded test (about 14 s, or 7% of the
+  PG run), not "a few hundredths of a second". "Fails at its own teardown" was only half true
+  before the fix. The seeded `effect_key` changed `e-1` → `effect-1`.
+- Harness role-name tests use unique role names.
+- After the repair: `make lint` 0. 3103 pytest incl. PG18 (0 skipped), 356 self-test,
+  `make test-pg-teardown` pass. No frontend change, so node and Chromium were not rerun.
+
 ## Acceptance criteria → evidence
 
 | AC | layer | status | evidence |

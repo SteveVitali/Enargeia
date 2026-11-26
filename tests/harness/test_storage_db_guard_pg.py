@@ -1,6 +1,7 @@
 """The guard that no test commits to the shared ``storage_db``: ``CommittedStateGuard`` sees a
 committed row, table or catalog-row change (seeded on a fresh storage database built like
-``storage_db``) and ignores a write that was rolled back."""
+``storage_db``) and ignores a write that was rolled back; after a check reports a commit, the
+next check is judged against the state that commit left (ADR-083)."""
 
 from __future__ import annotations
 
@@ -75,3 +76,22 @@ def test_a_seeded_commit_fails_the_guard(
             conn.execute(statement.encode())
         conn.commit()
     assert guard.changed()
+
+
+def test_a_reported_commit_is_not_reported_again(
+    pg_cluster: PgCluster, guarded: tuple[CommittedStateGuard, StorageDb]
+) -> None:
+    """``changed_since_last_check`` (the root conftest's per-test check) reports a commit once,
+    then judges the next check against the state that commit left."""
+    guard, db = guarded
+    assert not guard.changed_since_last_check()
+    with pg_cluster.role_conn(db.name, db.migrator) as conn:
+        conn.execute("CREATE TABLE engine_p2.scratch (id int)")
+        conn.commit()
+    assert guard.changed_since_last_check()
+    assert not guard.changed_since_last_check()
+    assert not guard.changed()
+    with pg_cluster.role_conn(db.name, db.migrator) as conn:
+        conn.execute("DROP TABLE engine_p2.scratch")
+        conn.commit()
+    assert guard.changed_since_last_check()  # a later commit is still reported
