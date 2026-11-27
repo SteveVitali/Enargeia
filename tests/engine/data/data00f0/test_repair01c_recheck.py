@@ -39,11 +39,12 @@ from engine.schemas import (
     SchemaValidatorError,
     Selection,
     ValidationIssue,
+    instance_problems,
     json_instance,
     register,
 )
 from engine.schemas import validator as schema_validator_module
-from engine.schemas.validator import _objects, instance_problems, plain
+from engine.schemas.validator import _objects, plain
 from engine.semantics import sem00f
 
 from .test_adapter import ARTIFACTS, FakeFixture, FakeRegistry

@@ -14,7 +14,7 @@ from typing import Any
 from engine.codec import canonical_json as cjson
 from engine.codec import conformance
 from engine.codec.canonical_json import MAX_NESTING_DEPTH
-from engine.schemas.documents import D202
+from engine.schemas import D202
 from engine.semantics import sem00f
 from tests.support.paths import REPO_ROOT
 from tests.support.schemas import CLOSURE_DOCUMENTS

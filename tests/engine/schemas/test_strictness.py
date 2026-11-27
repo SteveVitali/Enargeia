@@ -18,6 +18,7 @@ from engine.schemas import (
     C202,
     F2,
     SchemaDocument,
+    SchemaEntry,
     SchemaRegistrationError,
     SchemaRegistry,
     SchemaSourceError,
@@ -26,7 +27,6 @@ from engine.schemas import (
     register,
     selection_problems,
 )
-from engine.schemas.registry import SchemaEntry
 from tests.support.schemas import CLOSURE, closure_registry
 
 from .conftest import PACKETS, decode_companion

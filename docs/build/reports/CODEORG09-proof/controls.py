@@ -120,6 +120,35 @@ CONTROLS = [
 ]
 
 
+REPAIR_CONTROLS = [
+    (
+        "pinned-inventory-repeat-unreported",
+        "engine/schemas/registry.py",
+        '        problems.append("pinned inventory repeats a selection")\n',
+        "        pass\n",
+        ["tests/engine/schemas/test_registry.py::test_a_repeated_pinned_inventory_row_is_reported"],
+    ),
+    (
+        "inventory-diff-ignores-repeats",
+        "engine/schemas/registry.py",
+        "    if not missing and not unexpected and unique:",
+        "    if not missing and not unexpected:",
+        [
+            "tests/engine/schemas/test_registry.py::test_inventory_diff_reports_membership_and_the_first_order_difference"
+        ],
+    ),
+    (
+        "schemas-module-walks-parent-parent",
+        "engine/schemas/documents.py",
+        "(repository_root() if root is None else root)",
+        "(Path(__file__).resolve().parent.parent.parent if root is None else root)",
+        ["tests/engine/schemas/test_checkout.py::test_no_schemas_module_counts_parent_directories"],
+    ),
+]
+if len(sys.argv) > 2 and sys.argv[2] == "repair":
+    CONTROLS = REPAIR_CONTROLS
+
+
 def run(tests):
     r = subprocess.run(
         [PY, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", *tests],

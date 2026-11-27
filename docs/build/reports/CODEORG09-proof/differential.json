@@ -90,5 +90,6 @@
    "registry": true,
    "validator": true
   }
- }
+ },
+ "repair_rerun": "after the review fixes the head differential was re-run: all 9 sections equal to base"
 }

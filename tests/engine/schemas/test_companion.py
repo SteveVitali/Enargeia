@@ -26,6 +26,7 @@ from engine.schemas import (
     SELECTION_INVENTORY,
     SELECTIONS,
     SchemaRegistry,
+    schema_registry,
     selection_inventory_problems,
     selection_problems,
 )
@@ -64,6 +65,9 @@ def test_every_registered_body_equals_the_companion_and_the_original_file(
     assert (
         selection_problems(closure_only_registry, companion["selections"], provenance=CLOSURE) == []
     )
+    # The one registry's DATA00J0 entries pass the same complete oracle.
+    one = schema_registry()
+    assert selection_problems(one, companion["selections"], provenance=CLOSURE) == []
     documents: dict[str, Any] = {}
     for selection, entry in zip(companion["selections"], closure_only_registry, strict=True):
         if entry.path not in documents:

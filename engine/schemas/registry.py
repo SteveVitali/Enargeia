@@ -59,6 +59,7 @@ from .documents import (
     read_document,
 )
 from .selections import (
+    _SHARED_FIXTURES,
     KEY_ORDER_RELAXED,
     SELECTION_INVENTORY,
     SELECTIONS,
@@ -481,8 +482,8 @@ class InventoryDiff[K: Hashable]:
 
     ``missing``: reference keys absent from the candidate, in reference order. ``unexpected``:
     candidate keys absent from the reference, in candidate order. ``first_difference``: when both
-    hold exactly the same keys, equally many, the first index at which their orders differ
-    (``None`` when they are equal or when keys are missing, unexpected or repeated)."""
+    hold exactly the same keys, each once, the first index at which their orders differ (``None``
+    when they are equal, or when a key is missing, unexpected or repeated on either side)."""
 
     missing: tuple[K, ...]
     unexpected: tuple[K, ...]
@@ -496,7 +497,8 @@ def inventory_diff[K: Hashable](reference: Sequence[K], candidate: Sequence[K]) 
     missing = tuple(key for key in reference if key not in candidate_set)
     unexpected = tuple(key for key in candidate if key not in reference_set)
     first: int | None = None
-    if not missing and not unexpected and len(reference) == len(candidate):
+    unique = len(reference_set) == len(reference) and len(candidate_set) == len(candidate)
+    if not missing and not unexpected and unique:
         first = next(
             (i for i, (a, b) in enumerate(zip(reference, candidate, strict=True)) if a != b), None
         )
@@ -572,9 +574,6 @@ def schema_registry() -> SchemaRegistry:
     return _REGISTRY.get()
 
 
-_SHARED_FIXTURES: Final[SelectionProvenance] = "DATA00F0"
-
-
 def selection_inventory_problems(
     registry: SchemaRegistry,
     expected: Sequence[Mapping[str, object]],
@@ -596,6 +595,8 @@ def selection_inventory_problems(
     pinned = [(d.path, s) for d, s, _ in inventory]
     if len(set(want)) != len(want):
         problems.append("expected inventory repeats a selection")
+    if len(set(pinned)) != len(pinned):
+        problems.append("pinned inventory repeats a selection")
     diff = inventory_diff(pinned, want)
     problems += [f"missing {p}{s}" for p, s in diff.missing]
     problems += [f"unexpected {p}{s}" for p, s in diff.unexpected]
@@ -636,7 +637,9 @@ def composition_problems(registry: SchemaRegistry) -> list[str]:
     registered at all: ``extend`` refuses the schema root.)"""
     problems: list[str] = []
     one = schema_registry()
-    order = tuple(dict.fromkeys(row.provenance for row in SELECTIONS))
+    order: tuple[SelectionProvenance, ...] = tuple(
+        dict.fromkeys(row.provenance for row in SELECTIONS)
+    )
     first = order[0]
     entries = registry.entries()
     if registry.provenances != order:

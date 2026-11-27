@@ -39,13 +39,17 @@
   "tests/engine/schemas/test_consumers.py::test_public_names_exist[schema_registry]",
   "tests/engine/schemas/test_consumers.py::test_public_names_exist[schema_validator]",
   "tests/engine/schemas/test_consumers.py::test_public_names_exist[selection_inventory_problems]",
+  "tests/engine/schemas/test_registry.py::test_a_repeated_pinned_inventory_row_is_reported",
+  "tests/engine/schemas/test_registry.py::test_inventory_diff_reports_membership_and_the_first_order_difference[equal-length-repeats-have-no-order-index]",
   "tests/engine/schemas/test_registry.py::test_inventory_diff_reports_membership_and_the_first_order_difference[equal]",
   "tests/engine/schemas/test_registry.py::test_inventory_diff_reports_membership_and_the_first_order_difference[missing-and-unexpected]",
   "tests/engine/schemas/test_registry.py::test_inventory_diff_reports_membership_and_the_first_order_difference[missing]",
   "tests/engine/schemas/test_registry.py::test_inventory_diff_reports_membership_and_the_first_order_difference[reordered]",
   "tests/engine/schemas/test_registry.py::test_inventory_diff_reports_membership_and_the_first_order_difference[repeated-candidate-has-no-order-index]",
   "tests/engine/schemas/test_registry.py::test_inventory_diff_reports_membership_and_the_first_order_difference[unexpected]",
-  "tests/engine/schemas/test_sources.py::test_the_d201_contracts_digest_is_written_once_in_engine"
+  "tests/engine/schemas/test_registry.py::test_the_one_registry_keeps_every_lookup_and_resolution_property",
+  "tests/engine/schemas/test_sources.py::test_the_d201_contracts_digest_is_written_once_in_engine",
+  "tests/engine/schemas/test_validator.py::test_the_validator_walks_exactly_the_shape_vocabulary"
  ],
  "base": "f98fcaa8",
  "lost": [
@@ -82,6 +86,7 @@
   "tests/engine/data/data00j0/test_consumers.py::test_public_names_exist[shape]",
   "tests/engine/data/data00j0/test_consumers.py::test_public_names_exist[sources]"
  ],
+ "lost_reason": "not lost: parametrizations whose ids follow data the move renames \u2014 test_public_names_exist over each package's __all__ (the data00f0 root now exports only the case harness; the data00j0 names are engine.schemas names) and the codec guard's former-owner path engine/data/data00j0/sources.py -> engine/schemas/documents.py; the same tests run with the new ids (see added)",
  "renamed": {
   "tests/engine/data/data00f0/test_companion.py::test_assignment_order_is_group_then_index": "tests/engine/schemas/test_companion.py::test_assignment_order_is_group_then_index",
   "tests/engine/data/data00f0/test_companion.py::test_c202_source_identities_use_the_original_bytes": "tests/engine/schemas/test_companion.py::test_c202_source_identities_use_the_original_bytes",
@@ -336,5 +341,15 @@
   "tests/engine/data/data00j0/test_strictness.py::test_pointer_escapes_and_array_indices_are_exact": "tests/engine/schemas/test_strictness.py::test_pointer_escapes_and_array_indices_are_exact",
   "tests/engine/data/data00j0/test_strictness.py::test_schema_is_refused_inside_a_selected_body": "tests/engine/schemas/test_strictness.py::test_schema_is_refused_inside_a_selected_body",
   "tests/engine/data/data00j0/test_strictness.py::test_the_registry_cannot_be_built_or_changed_outside_register_and_extend": "tests/engine/schemas/test_strictness.py::test_the_registry_cannot_be_built_or_changed_outside_register_and_extend"
+ },
+ "renamed_functions": {
+  "tests/engine/data/data00f0/test_e1_repairs.py": {
+   "test_f0_registry_and_validator_are_built_once_on_concurrent_first_access": "test_the_registry_and_validator_are_built_once_on_concurrent_first_access",
+   "test_reset_for_tests_forgets_only_the_cached_objects": "test_the_reset_seams_forget_only_the_cached_objects"
+  },
+  "tests/engine/schemas/test_e1_repairs.py": {
+   "test_j0_registry_is_built_once_on_concurrent_first_access": "test_the_registry_is_built_once_on_concurrent_first_access",
+   "test_reset_for_tests_forgets_only_the_cached_registry": "test_the_reset_seam_forgets_only_the_cached_registry"
+  }
  }
 }

@@ -34,10 +34,10 @@ from engine.schemas import (
     SchemaEntry,
     SchemaValidator,
     ValidationIssue,
+    instance_problems,
     json_instance,
 )
 from engine.schemas import validator as schema_validator_module
-from engine.schemas.validator import instance_problems
 from engine.semantics import sem00f
 from tests.support.paths import REPO_ROOT
 

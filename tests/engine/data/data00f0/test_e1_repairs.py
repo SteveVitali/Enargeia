@@ -43,10 +43,10 @@ from engine.schemas import (
     SchemaValidator,
     SchemaValidatorError,
     Selection,
+    instance_problems,
     json_instance,
     register,
 )
-from engine.schemas.validator import instance_problems
 from engine.semantics import sem00f
 from tests.support.paths import REPO_ROOT
 

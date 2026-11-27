@@ -102,9 +102,11 @@ def test_the_registry_and_validator_load_their_documents_through_the_locator(
 
 
 def test_no_schemas_module_counts_parent_directories() -> None:
-    """The documents are located through ``engine.checkout`` only (conventions rule 19)."""
+    """The documents are located through ``engine.checkout`` only (conventions rule 19): no
+    module walks up a fixed number of parent directories (``.parents[N]``, ``.parent.parent``)."""
     package = Path(documents_module.__file__).parent
     modules = sorted(package.glob("*.py"))
     assert modules
     for path in modules:
-        assert ".parents[" not in path.read_text(encoding="utf-8"), path.name
+        text = path.read_text(encoding="utf-8")
+        assert ".parents[" not in text and ".parent.parent" not in text, path.name

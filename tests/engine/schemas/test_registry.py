@@ -527,6 +527,7 @@ def test_composition_problems_detect_an_open_closure(registry: SchemaRegistry) -
         pytest.param("ab", "abx", ((), ("x",), None), id="unexpected"),
         pytest.param("abc", "acb", ((), (), 1), id="reordered"),
         pytest.param("ab", "aab", ((), (), None), id="repeated-candidate-has-no-order-index"),
+        pytest.param("aab", "aba", ((), (), None), id="equal-length-repeats-have-no-order-index"),
         pytest.param("abc", "xcb", (("a",), ("x",), None), id="missing-and-unexpected"),
     ],
 )
@@ -537,3 +538,48 @@ def test_inventory_diff_reports_membership_and_the_first_order_difference(
     where two equal key sets of equal length are ordered differently."""
     diff = inventory_diff(list(reference), list(candidate))
     assert (diff.missing, diff.unexpected, diff.first_difference) == expected
+
+
+def test_a_repeated_pinned_inventory_row_is_reported(
+    shared_fixtures_companion: dict[str, Any], registry: SchemaRegistry
+) -> None:
+    """A caller-supplied ``inventory`` that repeats a row is a reported problem (the expected
+    list then has no counterpart for the repeat), never a silent pass."""
+    repeated = [*SELECTION_INVENTORY, SELECTION_INVENTORY[0]]
+    problems = selection_inventory_problems(
+        registry, shared_fixtures_companion["selections"], inventory=repeated
+    )
+    assert "pinned inventory repeats a selection" in problems
+
+
+def test_the_one_registry_keeps_every_lookup_and_resolution_property(
+    registry: SchemaRegistry,
+) -> None:
+    """The lookup, pinning and resolution properties the DATA00J0 tests prove on the slice
+    registry hold for every entry of the one registry too: exact-entry lookups by file, by URI
+    and by document URI plus fragment, ``require`` at its own pin, every ``$ref`` resolving to a
+    schema position, fresh body copies and exact codec numbers."""
+    assert len(registry) == 180 and registry.closure_problems() == []
+    numbers: list[object] = []
+
+    def walk(node: object) -> None:
+        if isinstance(node, dict):
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+        elif not isinstance(node, bool | str | None):
+            numbers.append(node)
+
+    for entry in registry:
+        assert registry.lookup_file(entry.path, entry.selector) is entry
+        assert registry.lookup_uri(entry.uri) is entry
+        assert registry.lookup_uri(entry.document.uri, entry.fragment) is entry
+        assert registry.require(entry.uri, version=entry.version, digest=entry.digest) is entry
+        for _, ref in entry.refs():
+            assert isinstance(registry.resolve_ref(entry, ref).target(), dict | bool)
+        body = entry.body()
+        assert body == entry.body() and body is not entry.body()
+        walk(body)
+    assert numbers and all(isinstance(n, JsonNumber) for n in numbers)
