@@ -1,6 +1,6 @@
 # CODEORG11B — Synthetic test readability
 
-PR-Identity: CODEORG11B · PR #pending → stevenvitali/enargeia-v09-codeorg11a (#51, ready, unmerged) or main if merged first
+PR-Identity: CODEORG11B · PR #52 → main (operator merged #51)
 
 ## Summary
 
