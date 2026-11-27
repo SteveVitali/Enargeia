@@ -125,3 +125,59 @@ No fresh in-ticket reviewer was spawned (usage limits; the coordinator's indepen
 follows). Self-review: every moved body was copied from the base by AST node (no hand retyping),
 renames are AST-scoped (Name/arg nodes of test functions), ruff/mypy strict clean, and the
 inventory/id map are generated from the base commit and the tree.
+
+## Repair round — 2026-11-27T06:22:13Z
+
+Harness: claude-code/claude-opus-5-5/subagent. Base a6de50d2 (pushed head of PR #51); work
+branch codeorg11a-fix in /Users/stevenvitali/Enargeia-wt/codeorg11a-fix. Test-only: no engine/
+change. Docker hung (F-045): offline suite only; PostgreSQL legs from hosted CI.
+
+Independent review findings and outcomes:
+
+- MAJOR (time_limit fired in a C call that ends the body; the interrupt escaped `__exit__` as
+  `KeyboardInterrupt` and aborted the session): fixed. While armed, `time_limit` installs one
+  `SIGINT` handler; the watchdog sends `SIGINT` with `signal.pthread_kill`; a signal arriving
+  while the handler sees `__enter__`/`__exit__` in the frame chain is recorded and raised only
+  after the bookkeeping (stop, wait for its own sent signal, release, restore the previous
+  handler). Fail-before on a6de50d2's deadlines.py: both C-call controls (`sum(range(10**8))`,
+  backtracking regex) fail; after: pass (ADR-092 §1–§3).
+- MINOR (a) (`interrupt_main` does not wake a blocking sleep): fixed by `pthread_kill`; the
+  5 s sleep under a 0.2 s limit control fails on a6de50d2 and on the `interrupt-main-delivery`
+  mutant, passes after. ADR-091's "interrupted as SIGALRM was" is corrected in ADR-092.
+- MINOR (b) (exit swallowed a real Ctrl-C or an outer limit's interrupt): fixed; a real
+  `SIGINT` during the exit propagates as `KeyboardInterrupt` (fails on a6de50d2: swallowed), an
+  outer limit firing during an inner exit surfaces as the outer `TimeoutError`.
+- NIT (the `__name__` seed is also caught by the guard's text and string-constant checks): a
+  comment at the seed says so and names the direct scan control as the decisive one.
+
+New controls (tests/harness/test_deadlines.py, 9 test ids, each its own child pytest session, so
+an escaping `KeyboardInterrupt` aborts the child and fails the control): C call ending the body
+×2; blocking sleep woken; real `SIGINT` in the body; real `SIGINT` during the exit; nested
+limits (0.05 s then 0.4 s); outer limit firing during an inner exit; 300 boundary bodies ×2
+(sleep, C call), each finished or its own `TimeoutError`, nothing armed, no later interrupt.
+Collection 3283 → 3292 (9 new, none renamed or lost; collect-after.txt and test-id-map.json are
+the b069fa6b records and are left as they are).
+
+Removal receipts (docs/build/reports/CODEORG11A-proof/time_limit_controls.py →
+time-limit-controls.json; each mutant an isolated copy under
+/Users/stevenvitali/Enargeia-wt/scratch-11a-fix/<mutant>/, import identity recorded as
+<copy>/tests/support/deadlines.py, the whole test_deadlines.py run from inside the copy):
+
+| mutant | result | failing controls |
+|---|---|---|
+| identity (this head) | 17 passed | — |
+| interrupt-main-version (a6de50d2) | 6 failed | C call ×2, sleep woken, real SIGINT in exit, boundary C call, nested (its `assert not disarmed()` inside the outer body: the old version installs no handler) |
+| no-enter-exit-deferral | 5 failed | C call ×2, real SIGINT in exit, outer during inner exit, boundary C call |
+| interrupt-main-delivery | 1 failed | sleep woken |
+| real-sigint-as-timeout | 1 failed | real SIGINT in body |
+| exit-drops-real-sigint | 1 failed | real SIGINT in exit |
+| no-wait-for-own-signal | 17 passed (survivor) | — |
+
+The survivor is the defensive wait for an already-sent signal: under the GIL the watchdog's
+`pthread_kill` reaches the main thread before the main thread runs again, so the signal is
+always already recorded when the exit drains; no deterministic control exists (ADR-092 §3).
+
+Verification at the repair head: `make lint` 0 (ruff, format, mypy strict incl. tests/support,
+wire check, ESLint/Prettier, review checker; `inventory`/`map`/`live` PASS); offline
+`pytest -m "not pg"` 2759 passed / 533 deselected; tests/harness/test_deadlines.py 17 passed on
+five consecutive runs of the boundary sessions. ADR-092 written; ADR index regenerated.

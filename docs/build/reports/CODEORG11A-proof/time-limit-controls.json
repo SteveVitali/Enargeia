@@ -1,0 +1,56 @@
+{
+ "identity": {
+  "import": "/Users/stevenvitali/Enargeia-wt/scratch-11a-fix/identity/tests/support/deadlines.py /Users/stevenvitali/Enargeia-wt/scratch-11a-fix/identity",
+  "summary": "17 passed in 26.55s",
+  "failed": []
+ },
+ "interrupt-main-version": {
+  "import": "/Users/stevenvitali/Enargeia-wt/scratch-11a-fix/interrupt-main-version/tests/support/deadlines.py /Users/stevenvitali/Enargeia-wt/scratch-11a-fix/interrupt-main-version",
+  "summary": "6 failed, 11 passed in 149.23s (0:02:29)",
+  "failed": [
+   "test_a_blocking_sleep_is_woken_by_the_limit",
+   "test_a_limit_firing_inside_a_c_call_that_ends_the_body_raises_timeout_error[backtracking-regex]",
+   "test_a_limit_firing_inside_a_c_call_that_ends_the_body_raises_timeout_error[sum-of-a-range]",
+   "test_a_real_sigint_during_the_exit_propagates",
+   "test_limits_reached_as_the_body_ends_never_leak_an_interrupt[c-call]",
+   "test_nested_limits_each_report_their_own_timeout"
+  ]
+ },
+ "no-enter-exit-deferral": {
+  "import": "/Users/stevenvitali/Enargeia-wt/scratch-11a-fix/no-enter-exit-deferral/tests/support/deadlines.py /Users/stevenvitali/Enargeia-wt/scratch-11a-fix/no-enter-exit-deferral",
+  "summary": "5 failed, 12 passed in 20.15s",
+  "failed": [
+   "test_a_limit_firing_inside_a_c_call_that_ends_the_body_raises_timeout_error[backtracking-regex]",
+   "test_a_limit_firing_inside_a_c_call_that_ends_the_body_raises_timeout_error[sum-of-a-range]",
+   "test_a_real_sigint_during_the_exit_propagates",
+   "test_an_outer_limit_firing_during_an_inner_exit_surfaces_as_the_outer_timeout",
+   "test_limits_reached_as_the_body_ends_never_leak_an_interrupt[c-call]"
+  ]
+ },
+ "interrupt-main-delivery": {
+  "import": "/Users/stevenvitali/Enargeia-wt/scratch-11a-fix/interrupt-main-delivery/tests/support/deadlines.py /Users/stevenvitali/Enargeia-wt/scratch-11a-fix/interrupt-main-delivery",
+  "summary": "1 failed, 16 passed in 33.53s",
+  "failed": [
+   "test_a_blocking_sleep_is_woken_by_the_limit"
+  ]
+ },
+ "real-sigint-as-timeout": {
+  "import": "/Users/stevenvitali/Enargeia-wt/scratch-11a-fix/real-sigint-as-timeout/tests/support/deadlines.py /Users/stevenvitali/Enargeia-wt/scratch-11a-fix/real-sigint-as-timeout",
+  "summary": "1 failed, 16 passed in 26.65s",
+  "failed": [
+   "test_a_real_sigint_during_an_armed_body_propagates"
+  ]
+ },
+ "exit-drops-real-sigint": {
+  "import": "/Users/stevenvitali/Enargeia-wt/scratch-11a-fix/exit-drops-real-sigint/tests/support/deadlines.py /Users/stevenvitali/Enargeia-wt/scratch-11a-fix/exit-drops-real-sigint",
+  "summary": "1 failed, 16 passed in 26.96s",
+  "failed": [
+   "test_a_real_sigint_during_the_exit_propagates"
+  ]
+ },
+ "no-wait-for-own-signal": {
+  "import": "/Users/stevenvitali/Enargeia-wt/scratch-11a-fix/no-wait-for-own-signal/tests/support/deadlines.py /Users/stevenvitali/Enargeia-wt/scratch-11a-fix/no-wait-for-own-signal",
+  "summary": "17 passed in 26.60s",
+  "failed": []
+ }
+}
