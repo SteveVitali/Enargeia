@@ -11,20 +11,24 @@ while a limit is armed turns that signal into the limit's ``TimeoutError``.
 - The exit path cannot leak or lose an interrupt. A signal that arrives while the context manager
   is entering or leaving (the handler sees ``__enter__``/``__exit__`` in the interrupted frame
   chain) is only recorded; the context manager finishes its bookkeeping (stops the watchdog,
-  waits for a signal its watchdog already sent, restores the previous handler when the last limit
-  ends) and then raises what the recorded signals mean. So a limit that fires as its body ends
+  waits for a signal its watchdog already sent, restores the previous disposition when the last
+  limit ends) and then raises what the recorded signals mean. So a limit that fires as its body ends
   raises its ``TimeoutError``, never a ``KeyboardInterrupt``, and no signal reaches later code.
 - A real interrupt propagates. A ``SIGINT`` the watchdogs did not send is passed to the handler
   that was installed before the first limit (normally ``KeyboardInterrupt``), also when it arrives
-  during the exit path. At most one watchdog signal is in flight at a time; a real ``SIGINT``
-  that arrives while it is in flight can be counted as it (the operating system may merge the
-  two), and the watchdog's then as the real one, so the real interrupt still propagates.
+  during the exit path. When ``SIGINT`` was ignored before the first limit (``SIG_IGN``, as for a
+  job a non-interactive shell starts with ``&``), a real one is dropped, as it would have been.
+  At most one watchdog signal is in flight at a time; a real ``SIGINT`` that arrives while it is
+  in flight can be counted as it (the operating system may merge the two), and the watchdog's
+  then as the real one, so the real interrupt still propagates (or is dropped when ignored).
 - Nested limits. Each limit reports its own ``TimeoutError``. A signal is attributed to the
   outermost limit that has fired, so an outer limit firing in an inner body or during an inner
   limit's exit surfaces as the outer ``TimeoutError``.
 
-It is used on the main thread only (refused elsewhere) and needs a Python ``SIGINT`` handler
-before the first limit; it restores that handler when the last limit ends. The frame-chain test
+It is used on the main thread only (refused elsewhere). Before the first limit ``SIGINT`` must
+have a Python handler or be ignored (``SIG_IGN``); ``SIG_DFL`` or a handler not installed from
+Python is refused. The previous disposition (handler or ``SIG_IGN``) is restored when the last
+limit ends. The frame-chain test
 relies on CPython running signal handlers between bytecodes with the interrupted frame.
 
 ``output_after_ready(process, subject)`` reads a child's ``ready`` line, then gives the child 5 s
@@ -48,6 +52,8 @@ import pytest
 _ABSORB_SECONDS = 5.0
 
 _Handler = Callable[[int, FrameType | None], object]
+# What SIGINT did before the first limit: a Python handler, or ignored (``SIG_IGN``).
+_Previous = _Handler | Literal[signal.Handlers.SIG_IGN]
 
 
 class _Armed:
@@ -55,7 +61,7 @@ class _Armed:
 
     lock = threading.Lock()  # orders the watchdogs against ``TimeLimit._stop`` and attribution
     active: ClassVar[list[TimeLimit]] = []  # outermost first
-    previous: _Handler | None = None  # the SIGINT handler before the first limit
+    previous: _Previous | None = None  # the SIGINT disposition before the first limit
     signal_sent = False  # a watchdog's SIGINT is in flight (not yet attributed)
     recorded: ClassVar[list[FrameType | None]] = []  # signals that arrived during enter/exit
 
@@ -93,8 +99,9 @@ def _on_sigint(signum: int, frame: FrameType | None) -> None:
     if error is not None:
         raise error
     previous = _Armed.previous
-    if previous is not None:
+    if callable(previous):
         previous(signum, frame)
+    # SIG_IGN before the first limit: a real interrupt is dropped, as it would have been.
 
 
 class TimeLimit:
@@ -147,8 +154,10 @@ class TimeLimit:
             raise RuntimeError("time_limit interrupts the main thread; use it there")
         if not _Armed.active:
             previous = signal.getsignal(signal.SIGINT)
-            if not callable(previous):
-                raise RuntimeError("time_limit needs a Python SIGINT handler to interrupt the body")
+            if not callable(previous) and previous is not signal.SIG_IGN:
+                raise RuntimeError(
+                    "time_limit needs a Python SIGINT handler or SIG_IGN to interrupt the body"
+                )
             _Armed.previous = previous
             signal.signal(signal.SIGINT, _on_sigint)
         _Armed.active.append(self)
@@ -182,10 +191,11 @@ def _drain() -> list[TimeoutError | FrameType | None]:
     return outcomes
 
 
-def _deliver(outcomes: list[TimeoutError | FrameType | None], previous: _Handler) -> None:
-    """Raise what the recorded signals meant: a real interrupt first, then a limit's timeout."""
+def _deliver(outcomes: list[TimeoutError | FrameType | None], previous: _Previous) -> None:
+    """Raise what the recorded signals meant: a real interrupt first (dropped when ``SIGINT``
+    was ignored before the first limit), then a limit's timeout."""
     for outcome in outcomes:
-        if not isinstance(outcome, TimeoutError):
+        if not isinstance(outcome, TimeoutError) and callable(previous):
             previous(signal.SIGINT, outcome)
     for outcome in outcomes:
         if isinstance(outcome, TimeoutError):

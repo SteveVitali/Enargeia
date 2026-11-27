@@ -67,4 +67,21 @@ conftest or a test module, in any import form (conventions rule 23, now checked)
 
 - D-CODEORG02-1 → DONE 2026-11-27 (general scan + workbench part). None opened.
 
+## Repair round (independent review, ADR-097)
+
+- The general import scan also resolves `import_module(name=…)` (and `package=`/`fromlist=`/
+  `level=` keywords), a relative `__import__(…, level)` and augmented or appended
+  `pytest_plugins`; loading by file path and computed names are stated as not checked (rule 23
+  now lists exactly what is checked).
+- Conftests declare fixtures and hooks only, now checked for every conftest: the codec pins and
+  pinned read moved to `tests/engine/codec/support.py`, the savepoint check to
+  `tests/engine/database/core_contract/support.py` (values unchanged).
+- `time_limit` works when `SIGINT` is ignored (a shell `&` job): the watchdog still raises
+  `TimeoutError`, a real `SIGINT` stays ignored, `SIG_IGN` is restored; child sessions start with
+  an explicit disposition.
+- Evidence: lint 0; offline 2936 passed / 533 deselected; deadline + timing files under `& wait`
+  22 failed → 67 passed; repair controls 6/6 fail before, 14/14 decisive
+  (`docs/build/reports/CODEORG12B-proof/repair-controls.json`); `landed` PASS. DEFERRALS: dated
+  correction note on D-CODEORG02-1 (stays DONE).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

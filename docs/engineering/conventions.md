@@ -115,7 +115,12 @@ collection). Passing them is necessary, not sufficient.
 23. **Support code is not collected.** Shared fakes, builders and helpers live in `tests/support/`
     (cross-area) or a `support.py` module next to the tests. **No test module imports another test
     module or a conftest**; conftest files declare fixtures only. **[checked]** for every module
-    under `tests/` by `tests/architecture/test_support_imports.py` (any import form).
+    under `tests/` by `tests/architecture/test_support_imports.py`: every import statement, every
+    `import_module`/`__import__` of a constant name (any alias, `name=`, relative with a package or
+    a `level`, `fromlist`), every `pytest_plugins` entry (assigned, augmented or appended), and
+    every conftest defining only fixtures and `pytest_*` hooks. Not checked: loading a file by
+    path (`spec_from_file_location`, `runpy.run_path`) and module names computed at run time
+    (ADR-097).
 24. **No process-global surprises.** Django test settings are configured once (`tests/support`);
     per-test changes use `override_settings`/`monkeypatch`. Database tests connect as a NOSUPERUSER
     role, roll back, and never rely on another test's committed state.

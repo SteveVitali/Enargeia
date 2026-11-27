@@ -4,10 +4,13 @@ conftest or another test module (conventions rule 23).
 The general scan: no module under ``tests/`` (test module, conftest or support module) imports a
 conftest or a test module, in any form (relative or absolute ``import``/``from``, ``from . import
 test_x``, ``importlib.import_module``/``__import__`` under any alias, relative with a package
-argument, a ``fromlist`` entry, or a ``pytest_plugins`` entry). The narrower rules below it name
-the support code moved into ``tests/support`` (the harness, the repository root, the codec guard,
-the test-only base applier and the use-policy world) and the fixtures-only areas, and keep their
-own controls (FOUNDATION-TESTS-04, D-CODEORG02-1)."""
+argument, a ``name=`` keyword, a relative ``__import__`` with a ``level``, a ``fromlist`` entry, or
+a ``pytest_plugins`` entry, also augmented or appended; ADR-097 names the forms left out: loading
+by file path and computed names). The narrower rules below it name the support code moved into
+``tests/support`` (the harness, the repository root, the codec guard, the test-only base applier
+and the use-policy world) and the fixtures-only areas, and keep their own controls
+(FOUNDATION-TESTS-04, D-CODEORG02-1). A last check holds every conftest to fixtures and hooks only
+(ADR-097)."""
 
 from __future__ import annotations
 
@@ -217,16 +220,28 @@ def _names_a_test_module(name: str) -> bool:
     return any(part == "conftest" or part.startswith("test_") for part in parts)
 
 
+def _is_plugins(node: ast.expr) -> bool:
+    return isinstance(node, ast.Name) and node.id == "pytest_plugins"
+
+
 def _plugin_entries(tree: ast.Module) -> list[tuple[int, str]]:
-    """The string entries of a module-level ``pytest_plugins`` assignment (plugin imports)."""
+    """The string entries of a module-level ``pytest_plugins`` assignment, annotated or
+    augmented assignment, or ``append``/``extend``/``insert`` call (plugin imports)."""
     found: list[tuple[int, str]] = []
     for node in tree.body:
-        if isinstance(node, ast.Assign | ast.AnnAssign):
-            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-            if any(isinstance(t, ast.Name) and t.id == "pytest_plugins" for t in targets):
-                for value in ast.walk(node.value) if node.value else ():
-                    if isinstance(value, ast.Constant) and isinstance(value.value, str):
-                        found.append((node.lineno, value.value))
+        assigned = isinstance(node, ast.Assign) and any(map(_is_plugins, node.targets))
+        assigned |= isinstance(node, ast.AnnAssign | ast.AugAssign) and _is_plugins(node.target)
+        assigned |= (
+            isinstance(node, ast.Expr)
+            and isinstance(node.value, ast.Call)
+            and isinstance(node.value.func, ast.Attribute)
+            and node.value.func.attr in ("append", "extend", "insert")
+            and _is_plugins(node.value.func.value)
+        )
+        value = getattr(node, "value", None) if assigned else None
+        for entry in ast.walk(value) if value else ():
+            if isinstance(entry, ast.Constant) and isinstance(entry.value, str):
+                found.append((node.lineno, entry.value))
     return found
 
 
@@ -302,6 +317,40 @@ def test_no_module_under_tests_imports_a_test_module_or_a_conftest() -> None:
         pytest.param(
             'pytest_plugins = ["tests.engine.workbench.conftest"]\n', id="a-pytest-plugin-entry"
         ),
+        pytest.param(
+            "import importlib\n"
+            'importlib.import_module(name="tests.engine.workbench.test_catalog")\n',
+            id="dynamic-name-keyword",
+        ),
+        pytest.param(
+            "from importlib import import_module as load\n"
+            'load(name=".conftest", package=__package__)\n',
+            id="dynamic-aliased-relative-name-and-package-keywords",
+        ),
+        pytest.param(
+            '__import__(".", globals(), None, ["test_catalog"], 1)\n',
+            id="dynamic-relative-dunder-import-level",
+        ),
+        pytest.param(
+            '__import__("", globals(), None, ["conftest"], level=1)\n',
+            id="dynamic-relative-dunder-import-level-keyword",
+        ),
+        pytest.param(
+            '__import__("test_catalog", globals(), None, [], 1)\n',
+            id="dynamic-relative-dunder-import-named",
+        ),
+        pytest.param(
+            '__import__("workbench", globals(), None, ["test_catalog"], 2)\n',
+            id="dynamic-parent-relative-dunder-import",
+        ),
+        pytest.param(
+            'pytest_plugins = []\npytest_plugins += ["tests.engine.workbench.conftest"]\n',
+            id="an-augmented-pytest-plugin-entry",
+        ),
+        pytest.param(
+            'pytest_plugins = []\npytest_plugins.append("tests.engine.workbench.conftest")\n',
+            id="an-appended-pytest-plugin-entry",
+        ),
     ],
 )
 @pytest.mark.parametrize(
@@ -332,8 +381,104 @@ def test_each_seeded_test_module_or_conftest_import_is_reported(path: str, sourc
         ),
         pytest.param('pytest_plugins = ["tests.support.django"]\n', id="a-support-plugin"),
         pytest.param("from tests.engine import contest, testing\n", id="lookalike-names"),
+        pytest.param(
+            '__import__("", globals(), None, ["support"], 1)\n', id="relative-dunder-support"
+        ),
+        pytest.param(
+            'import importlib\nimportlib.import_module(name="tests.support.paths")\n',
+            id="name-keyword-support",
+        ),
+        pytest.param(
+            'pytest_plugins = []\npytest_plugins += ["tests.support.django"]\n',
+            id="an-augmented-support-plugin",
+        ),
     ],
 )
 def test_support_and_third_party_imports_are_not_reported(source: str) -> None:
     """Negative control: imports of support modules and of other distributions pass."""
     assert imports_of_test_modules("tests/engine/workbench/test_seeded.py", source) == []
+
+
+def _is_fixture(decorator: ast.expr) -> bool:
+    """``@pytest.fixture``, ``@pytest.fixture(...)`` or ``@fixture`` / ``@fixture(...)``."""
+    target = decorator.func if isinstance(decorator, ast.Call) else decorator
+    if isinstance(target, ast.Attribute):
+        return target.attr == "fixture" and isinstance(target.value, ast.Name)
+    return isinstance(target, ast.Name) and target.id == "fixture"
+
+
+def conftest_definition_violations(path: str, text: str) -> list[str]:
+    """What a conftest defines besides fixtures and hooks (conventions rule 23). Allowed at
+    module level: the docstring, imports, a ``pytest_plugins`` assignment, functions decorated
+    as fixtures and ``pytest_*`` hook functions. Everything else (a constant, a type alias, a
+    class, an undecorated helper, a conditional block) belongs in a support module."""
+    problems: list[str] = []
+    for index, node in enumerate(ast.parse(text).body):
+        if isinstance(node, ast.Import | ast.ImportFrom):
+            continue
+        if index == 0 and isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
+            continue
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and (
+            node.name.startswith("pytest_") or any(map(_is_fixture, node.decorator_list))
+        ):
+            continue
+        if isinstance(node, ast.Assign | ast.AnnAssign | ast.AugAssign) and all(
+            map(_is_plugins, node.targets if isinstance(node, ast.Assign) else [node.target])
+        ):
+            continue
+        name = getattr(node, "name", None)
+        name = name if isinstance(name, str) else type(node).__name__
+        problems.append(f"{path}:{node.lineno} defines {name} (not a fixture or a hook)")
+    return problems
+
+
+def test_conftests_declare_fixtures_and_hooks_only() -> None:
+    """Every conftest under ``tests/`` defines only fixtures and hooks (conventions rule 23);
+    the codec pins and the savepoint check are in their areas' ``support.py``."""
+    conftests = sorted(p for p in TESTS.rglob("conftest.py") if "__pycache__" not in p.parts)
+    relative = [p.relative_to(REPO_ROOT).as_posix() for p in conftests]
+    assert "tests/conftest.py" in relative and "tests/engine/codec/conftest.py" in relative
+    problems: list[str] = []
+    for path, name in zip(conftests, relative, strict=True):
+        problems += conftest_definition_violations(name, path.read_text(encoding="utf-8"))
+    assert problems == []
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        pytest.param('PIN = "c5579c0f"\n', id="a-constant"),
+        pytest.param("Check = Callable[..., None]\n", id="a-type-alias-assignment"),
+        pytest.param("type Check = Callable[..., None]\n", id="a-type-statement"),
+        pytest.param("DESIGN: Path = ROOT\n", id="an-annotated-constant"),
+        pytest.param("def _pinned(path):\n    return path.read_bytes()\n", id="a-private-helper"),
+        pytest.param("def helper():\n    pass\n", id="a-public-helper"),
+        pytest.param("async def helper():\n    pass\n", id="an-async-helper"),
+        pytest.param("class Fake:\n    pass\n", id="a-class"),
+        pytest.param(
+            "@functools.cache\ndef cached():\n    return 1\n", id="a-non-fixture-decorator"
+        ),
+        pytest.param("if True:\n    X = 1\n", id="a-conditional-block"),
+        pytest.param('import pytest\n"""late text"""\n', id="a-string-after-the-docstring"),
+    ],
+)
+def test_each_seeded_conftest_definition_is_reported(source: str) -> None:
+    """Removal-sensitive control: each non-fixture definition in a conftest is reported."""
+    assert conftest_definition_violations("tests/x/conftest.py", source)
+
+
+def test_fixtures_hooks_imports_and_plugins_are_allowed_in_a_conftest() -> None:
+    """Negative control: what a conftest may hold is not reported."""
+    source = (
+        '"""Fixtures."""\n'
+        "from __future__ import annotations\n"
+        "import pytest\n"
+        "from pytest import fixture\n"
+        'pytest_plugins = ["tests.support.django"]\n'
+        "@pytest.fixture\ndef a():\n    return 1\n"
+        '@pytest.fixture(scope="session")\ndef b():\n    return 2\n'
+        "@fixture\ndef c():\n    return 3\n"
+        "@fixture(autouse=True)\nasync def d():\n    return 4\n"
+        "def pytest_collection_modifyitems(items):\n    pass\n"
+    )
+    assert conftest_definition_violations("tests/x/conftest.py", source) == []
