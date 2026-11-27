@@ -854,3 +854,5 @@ updatedAt:       2026-11-27T17:57:38Z
 
 - 2026-11-27T17:59:18Z — repair — external-state: SteveVitali merged PR #57 (CODEORG14) at 2026-11-27T17:14:57Z (merge 94ceda57); the CODEORG corrective chain is fully merged. ADMIN01A2's PR targets main (#58 filled before push). Under F-045 the pg legs rely on hosted CI. · harness: claude-code/claude-opus-5-5/coordinator
 
+
+- 2026-11-27T18:00:04Z — repair — ADMIN01A2 review plan: draft PR #58 at 29946dbf. Feature ticket on the workbench primitive, so two fresh independent passes run in parallel: a contract and design reviewer (per-AC evidence layers, out-of-scope discipline, accessibility, the ADR-102 component APIs, APP-18) and an adversarial auditor (authority and state leakage across retirement and F-039 races, disclosure and injection, bounds, strict parsing, server-side mutation blocking, seeded mutants). Hosted CI is polled for the pushed head. · harness: claude-code/claude-opus-5-5/coordinator
