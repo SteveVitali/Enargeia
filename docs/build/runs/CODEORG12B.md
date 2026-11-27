@@ -96,3 +96,32 @@ isolated-copy controls → docs → closeout.
 ## Evidence report
 
 See docs/build/pr/CODEORG12B.md (the PR body): AC table, verification, deviations (ADR-096).
+
+## Repair round — 2026-11-27T09:25:39Z
+
+Independent review of draft PR #54 (head 13727a7e): no major issue; three fixes and three nits.
+Work branch `codeorg12b-fix` from `origin/stevenvitali/enargeia-v09-codeorg12b`. Test-only:
+`git diff 13727a7e -- engine` is empty. ADR-097 records the changes (ADR-096 and ADR-092 are
+pushed and unchanged). No new PHASE LOG entry; CURRENT STATE untouched.
+
+| finding | fix | evidence |
+|---|---|---|
+| Scan missed `import_module(name=…)`, relative `__import__(…, level)`, `pytest_plugins += […]` | `imported_modules` reads `name=`/`package=`/`fromlist=`/`level=`, maps aliases to their importer, resolves a relative `__import__` against the module's own package; `_plugin_entries` reads augmented assignment and `append`/`extend`/`insert`; out-of-scope limits (path loading, computed names) stated in ADR-097 §2, the module docstrings and rule 23 | 8 forms × 3 importer kinds reported, 3 negatives pass; fail-before 2/2 (name keyword, relative level); removal 3/3 and real-file seeds 3/3 decisive |
+| Rule 23 fixtures-only half unchecked (codec and core-contract conftests held helpers) | moved to `tests/engine/codec/support.py` and `tests/engine/database/core_contract/support.py` (values unchanged; `savepoint_refusal` named so it does not shadow the fixture); `test_conftests_declare_fixtures_and_hooks_only` (docstring, imports, `pytest_plugins`, fixtures, `pytest_*` hooks; no helper exception) | 0 violations; 11 seeded definitions reported, 1 negative; fail-before 1/1 on the pushed tree; removal 1/1 and real-file seeds 2/2 decisive; DEFERRALS dated correction note (D-CODEORG02-1 stays DONE) |
+| `time_limit` refused under an inherited `SIG_IGN` (shell `&` job) | accepts `SIG_IGN` (`SIG_DFL` still refused); handler installed while armed; watchdog signal → `TimeoutError`; a real `SIGINT` dropped in body and exit; `SIG_IGN` restored; child sessions launched with an explicit disposition | 4 new tests; fail-before 3/3 (RuntimeError on the old code); removal 5/5 decisive (refused again, not restored, raised in body, raised at exit, child disposition unset) |
+| Nits: stale `test_mount.py` comments | `tests/harness/anonymous_volume.py`, `test_owner_eligibility.py`, `test_public_results.py` | text only |
+
+Evidence:
+
+- `make lint`: exit 0 (`inventory`, `map`, `live` PASS).
+- Offline suite `uv run pytest -m "not pg"` (run as a background job): 2936 passed, 533
+  deselected (2892 + 44 new).
+- With `SIGINT` ignored (`bash -c '… & wait'`, child `getsignal` = `SIG_IGN`), `test_deadlines.py`
+  and the four timing files (`test_plain_json_instances`, `test_ref_memo_equivalence`,
+  `test_member_order`, `test_non_json_rows`): pushed code (with the new test file) 22 failed / 45
+  passed (`needs a Python SIGINT handler`); repaired 67 passed.
+- `docs/build/reports/CODEORG12B-proof/repair_controls.py` → `repair-controls.json`/`.log`, on
+  isolated copies (`engine.__file__` inside each): 6/6 fail before, 14/14 decisive.
+- `check_review.py landed --ticket CODEORG12B --rev HEAD`: PASS (0); review self-test 356 passed.
+- Not run: PostgreSQL tests (Docker hung, F-045; the core-contract conftest change is
+  collection-checked, 191 collected; hosted CI runs the pg tests).

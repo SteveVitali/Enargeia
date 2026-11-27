@@ -1,0 +1,21 @@
+OK  before-name-keyword | 1 failed in 0.03s
+OK  before-relative-dunder-level | 1 failed in 0.02s
+OK  before-conftest-helpers-in-tree | 1 failed in 0.03s
+OK  before-test_an_ignored_sigint_still_lets_the_limit_fire_and_stays_ignored_after | 1 failed in 0.23s
+OK  before-test_an_ignored_sigint_drops_a_real_sigint_in_the_body | 1 failed in 0.13s
+OK  before-test_an_ignored_sigint_drops_a_real_sigint_during_the_exit | 1 failed in 0.13s
+OK  name-keyword-not-read | 1 passed in 0.01s | 1 failed in 0.03s
+OK  dunder-import-level-not-read | 1 passed in 0.01s | 1 failed in 0.03s
+OK  augmented-plugins-not-read | 1 passed in 0.01s | 1 failed in 0.03s
+OK  conftest-check-reports-nothing | 1 passed in 0.01s | 1 failed in 0.03s
+OK  seeded-name-keyword-import | 1 passed in 0.45s | 1 failed in 0.46s
+OK  seeded-relative-dunder-import | 1 passed in 0.45s | 1 failed in 0.46s
+OK  seeded-augmented-plugin-entry | 1 passed in 0.44s | 1 failed in 0.46s
+OK  seeded-conftest-helper | 1 passed in 0.01s | 1 failed in 0.02s
+OK  seeded-conftest-type-alias | 1 passed in 0.01s | 1 failed in 0.02s
+OK  sig-ign-refused-again | 3 passed in 1.06s | 3 failed in 0.36s
+OK  sig-ign-not-restored | 1 passed in 0.61s | 1 failed in 0.35s
+OK  real-sigint-in-body-raised-when-ignored | 1 passed in 0.32s | 1 failed in 0.24s
+OK  real-sigint-at-exit-raised-when-ignored | 1 passed in 0.17s | 1 failed in 0.25s
+OK  child-disposition-not-set | 3 passed in 1.07s | 3 failed in 0.36s
+6 / 6 fail before; 14 / 14 decisive
