@@ -10,12 +10,15 @@ recorded in the ledger *before* the owner runs; the owner's result becomes the d
 (202 ``Operation``); an owner's typed refusal is made before any effect and releases the
 reservation; any other owner failure or an invalid owner result leaves the outcome unknown
 (503 ``outcome_unknown``): only an outcome lookup can resolve it, never a fresh key. An
-admission admits one key; a replay still needs its concrete ``If-Match``.
+admission admits one key; a replay still needs its concrete ``If-Match``. Whether the key is
+known and its creation are decided by the ledger (``reserve(create=False)``, then
+``reserve(create=True)`` only after the new-key checks), so no key is ever created unchecked.
 """
 
 from __future__ import annotations
 
 from datetime import datetime
+from functools import partial
 from typing import Any
 
 from engine.security import SecurityContext, new_identifier
@@ -171,15 +174,8 @@ def submit(
         input_body=body.exact,
     )
     ledger = service.state.ledger
-    # A known key skips admission: the ledger answers it (the original, or 409 for another
-    # fingerprint, or 410 after retention) before any precondition is consulted.
-    existing = ledger.outcome(namespace, now)
-    if existing is None:
-        binding = service.binding(context, target, scope, now)
-        service.state.admissions.verify(precondition, binding, now, key)
-        _check_guard(service, context, command, scope.policy_epoch, now)
-        _require_budget_root(service, scope, command.guard.budget_root_id)
-    reservation = ledger.reserve(
+    reserve = partial(
+        ledger.reserve,
         namespace,
         fingerprint,
         target.purpose,
@@ -187,6 +183,18 @@ def submit(
         now,
         kind if operation_id == AUTHORING_CREATE else None,
     )
+    # A known key skips admission: the ledger answers it (the original, or 409 for another
+    # fingerprint, or 410 after retention) before any precondition is consulted. Known and
+    # created are decided by the ledger's one critical section: an unknown key is created only
+    # by the second ``reserve``, after every new-key check, so a key whose original was released
+    # between the two (its owner refused) is checked like any new key (ADR-105 §1).
+    reservation = reserve(create=False)
+    if reservation is None:
+        binding = service.binding(context, target, scope, now)
+        service.state.admissions.verify(precondition, binding, now, key)
+        _check_guard(service, context, command, scope.policy_epoch, now)
+        _require_budget_root(service, scope, command.guard.budget_root_id)
+        reservation = reserve(create=True)
     entry = reservation.entry
     if not reservation.created:
         if entry.state == "settled" and entry.operation is not None:

@@ -12,7 +12,13 @@ Settled entries are kept at least ``retention``; after that only a tombstone of 
 remains, so a later lookup reports ``expired``, never an absence; tombstones are kept
 ``TOMBSTONE_RETENTION`` and dropping one moves
 ``retained_since`` forward. Unsettled entries never age out, and a full ledger (entries and
-tombstones) refuses new commands (429) instead of dropping one.
+tombstones) refuses new commands (429) instead of dropping one. One principal holds at most
+``LEDGER_PER_PRINCIPAL`` entries and tombstones, so it cannot fill the ledger for every other
+principal (429 ``ledger_quota``).
+
+``reserve(..., create=False)`` answers whether the key is known in the same critical section that
+would create it: the submission asks it first and creates (``create=True``) only after every
+new-key check has run, so a key released by its owner in between is never created unchecked.
 
 ``outcome`` is the read-only lookup: it changes nothing (no entry, revision, admission, budget or
 effect). It is process-local and linearizable (one lock); the owner of the effects must still
@@ -24,13 +30,14 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from threading import Lock
-from typing import Final, Literal
+from typing import Final, Literal, overload
 
 from .status import Operation
 from .wire import CommandRefusal, PathParameter
 
 LEDGER_RETENTION: Final = timedelta(hours=24)
 LEDGER_CAPACITY: Final = 10_000
+LEDGER_PER_PRINCIPAL: Final = 1_000
 TOMBSTONE_RETENTION: Final = timedelta(days=7)
 
 EntryState = Literal["reserved", "settled", "unknown"]
@@ -80,10 +87,14 @@ class CommandLedger:
         started_at: datetime,
         retention: timedelta = LEDGER_RETENTION,
         capacity: int = LEDGER_CAPACITY,
+        per_principal: int = LEDGER_PER_PRINCIPAL,
     ) -> None:
         self.retained_since = started_at
         self.retention = retention
         self._capacity = capacity
+        self._per_principal = per_principal
+        # Entries plus tombstones held per principal (the quota's count).
+        self._held: dict[str, int] = {}
         self._entries: dict[Namespace, Entry] = {}
         self._operations: dict[str, Namespace] = {}
         self._tombstones: dict[Namespace, Tombstone] = {}
@@ -109,8 +120,42 @@ class CommandLedger:
         for namespace, stone in list(self._tombstones.items()):
             if now - stone.since >= TOMBSTONE_RETENTION:
                 del self._tombstones[namespace]
+                self._drop_held(namespace.principal_id)
                 self.retained_since = max(self.retained_since, now)
                 self._revision += 1
+
+    def _drop_held(self, principal_id: str) -> None:
+        held = self._held[principal_id] - 1
+        if held:
+            self._held[principal_id] = held
+        else:
+            del self._held[principal_id]
+
+    @overload
+    def reserve(
+        self,
+        namespace: Namespace,
+        fingerprint: str,
+        purpose: str,
+        command_id: str,
+        now: datetime,
+        kind: str | None = ...,
+        *,
+        create: Literal[True] = ...,
+    ) -> Reservation: ...
+
+    @overload
+    def reserve(
+        self,
+        namespace: Namespace,
+        fingerprint: str,
+        purpose: str,
+        command_id: str,
+        now: datetime,
+        kind: str | None = ...,
+        *,
+        create: Literal[False],
+    ) -> Reservation | None: ...
 
     def reserve(
         self,
@@ -120,8 +165,13 @@ class CommandLedger:
         command_id: str,
         now: datetime,
         kind: str | None = None,
-    ) -> Reservation:
-        """Record the original identity before any effect; replay or refuse a reused key."""
+        *,
+        create: bool = True,
+    ) -> Reservation | None:
+        """Record the original identity before any effect; replay or refuse a reused key.
+
+        With ``create=False`` an unknown key returns ``None`` and records nothing: the caller
+        runs its new-key checks and asks again with ``create=True``."""
         with self._lock:
             self._age(now)
             entry = self._entries.get(namespace)
@@ -132,10 +182,16 @@ class CommandLedger:
                 return Reservation(entry, created=False)
             if stone is not None:
                 raise CommandRefusal("expired", 410, "key_retention_expired")
+            if not create:
+                return None
             if len(self._entries) + len(self._tombstones) >= self._capacity:
                 raise CommandRefusal("capacity", 429, "ledger_capacity", retryable=True)
+            principal = namespace.principal_id
+            if self._held.get(principal, 0) >= self._per_principal:
+                raise CommandRefusal("capacity", 429, "ledger_quota", retryable=True)
             entry = Entry(namespace, fingerprint, purpose, command_id, now, "reserved", kind=kind)
             self._entries[namespace] = entry
+            self._held[principal] = self._held.get(principal, 0) + 1
             self._revision += 1
             return Reservation(entry, created=True)
 
@@ -158,6 +214,7 @@ class CommandLedger:
             entry = self._entries.get(namespace)
             if entry is not None and entry.state == "reserved":
                 del self._entries[namespace]
+                self._drop_held(namespace.principal_id)
                 self._revision += 1
 
     def mark_unknown(self, namespace: Namespace) -> None:

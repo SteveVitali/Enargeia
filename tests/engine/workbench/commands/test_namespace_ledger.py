@@ -69,3 +69,31 @@ def test_tombstones_are_bounded_and_dropping_one_is_a_retention_gap():
     ledger.reserve(Namespace("p", "t", "synthetic", "op", (), "key-3"), "a" * 64, "p", "c", later)
     assert ledger.outcome(KEY, later) is None
     assert ledger.retained_since == later
+
+
+def test_one_principal_cannot_fill_the_ledger_for_another():
+    """A principal at its quota (entries and tombstones it holds) is refused 429 while another
+    principal is still admitted; a released reservation returns its share."""
+    ledger = CommandLedger(NOW, capacity=10, per_principal=2)
+    keys = [Namespace("p", "t", "synthetic", "op", (), f"key-{n}") for n in range(3)]
+    ledger.reserve(keys[0], "a" * 64, "purpose", "cmd_0", NOW)
+    ledger.reserve(keys[1], "a" * 64, "purpose", "cmd_1", NOW)
+    ledger.mark_unknown(keys[1])  # an unknown outcome never ages: it keeps its share
+    with pytest.raises(CommandRefusal) as quota:
+        ledger.reserve(keys[2], "a" * 64, "purpose", "cmd_2", NOW + timedelta(days=30))
+    assert (quota.value.status, quota.value.guard) == (429, "ledger_quota")
+    other = Namespace("q", "t", "synthetic", "op", (), "key-0")
+    assert ledger.reserve(other, "a" * 64, "purpose", "cmd_q", NOW).created
+    ledger.release(keys[0])
+    assert ledger.reserve(keys[2], "a" * 64, "purpose", "cmd_2", NOW).created
+
+
+def test_a_known_key_question_records_nothing():
+    """``reserve(create=False)`` answers a known key and returns ``None`` for an unknown one,
+    without recording it or advancing the revision."""
+    ledger = CommandLedger(NOW)
+    assert ledger.reserve(KEY, "a" * 64, "purpose", "cmd_1", NOW, create=False) is None
+    assert ledger.revision == 0 and ledger.outcome(KEY, NOW) is None
+    ledger.reserve(KEY, "a" * 64, "purpose", "cmd_1", NOW)
+    known = ledger.reserve(KEY, "a" * 64, "purpose", "cmd_2", NOW, create=False)
+    assert known is not None and not known.created and known.entry.command_id == "cmd_1"

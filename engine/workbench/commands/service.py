@@ -303,8 +303,14 @@ class CommandService:
 
     def operation(self, context: SecurityContext, operation_id: str) -> dict[str, Any]:
         """``GET /v1/engine/operations/{id}``: the caller's own receipt under current authority;
-        another principal's or tenant's receipt is the same 404 as an absent one."""
+        another principal's or tenant's receipt is the same 404 as an absent one.
+
+        Current authority (identity, control witness, provider) is checked before the ledger is
+        read, so absent and present receipts answer alike while it is not current; the receipt
+        then needs the status permission for its purpose and, for an authoring command, its
+        kind's current author permission, exactly as the outcome lookup does (ADR-105 §3)."""
         now = self.clock()
+        self.require_control(context, now)
         entry = self.state.ledger.by_operation(operation_id, now)
         if (
             entry is None
@@ -312,9 +318,17 @@ class CommandService:
             or entry.namespace.principal_id != context.principal_id
             or entry.namespace.tenant_id != context.tenant_id
         ):
-            self.require_provider()
             raise CommandRefusal("absent", 404, "operation_absent")
-        self.scope_for(context, entry.purpose, "e201_ops_1", now)
+        scope = self.scope_for(context, entry.purpose, "e201_ops_1", now)
+        if entry.kind is not None:
+            try:
+                require_operation(
+                    scope,
+                    self.registry.catalog.operation(AUTHORING_CREATE),
+                    Subject(kind=entry.kind),
+                )
+            except ReadFailure as failure:
+                raise CommandRefusal(failure.code, failure.status, failure.guard) from None
         return entry.operation.wire()
 
     def authored(
