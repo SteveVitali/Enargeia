@@ -57,6 +57,21 @@ with seeded controls. Requirement ids: B45; CODEORG12A AC1–AC4 (no canonical R
 - `documents.pinned_document` = `json_instance(load_pinned_json(...))`; equal to the old stdlib view
   for these documents (no non-integral numbers).
 
+## Repair round (review of #53)
+
+- The public-framework-module exemption is narrowed (ADR-095): only the listed workbench
+  importers (`settings` → `middleware`, `account_forms` → `passwords`) and only names of the
+  module's own literal `__all__` (by name or as attributes of a simply bound module used for
+  nothing else). The table check also requires a literal `__all__` and workbench-layer
+  importers that import their entry. 11 seeded unexcused imports (the five review probes among
+  them), 2 importer-list controls, a computed-`__all__` control and a positive control; each
+  fails with the narrowing reverted on an isolated copy (`repair-controls.json`: 12 mutants, all
+  decisive).
+- One ticket-ID token: `tests/support/ticket_ids.py`, shared by the dependency rules and the
+  copy check, which now covers the copy tables, the real module labels, every shell module page,
+  reauth/logout and the after-POST, failed and lost-session states.
+- Tests and docs only; runtime byte-identical. Offline 2823 passed (+18); `make lint` 0.
+
 ## Verification
 
 - `make lint` 0 (`inventory`, `map`, `live` PASS; wire `--check`; Prettier).
@@ -83,7 +98,7 @@ with seeded controls. Requirement ids: B45; CODEORG12A AC1–AC4 (no canonical R
 | AC1 `engine/admin/` gone; modules, views, templates; `landed` PASS | engineered | met | `landed` PASS; dependency-rule tables empty |
 | AC2 HTML byte-equal except the copy; wire byte-equal; `make workbench`, `make test-browser` | fixture-verified | met | differential; wire `--check` and SHA; curl; Chromium 31 |
 | AC3 full suites and `make test-pg-teardown`, no lost test | fixture-verified | met locally except PG (F-045) | offline, review, unit, Chromium; id map 0 lost; PG and teardown on hosted CI |
-| AC4 verification, controls, stamps, deferrals, ADRs, docs, closeout | engineered | met locally; CI pending | lint, suites, 12/12 controls, ADR-094, notes; CI at the pushed head with the coordinator |
+| AC4 verification, controls, stamps, deferrals, ADRs, docs, closeout | engineered | met locally; CI pending | lint, suites, 12/12 controls (+12 repair mutants), ADR-094, ADR-095, notes; CI at the pushed head with the coordinator |
 
 Spec: docs/tickets/115p_CODEORG12A__engine-workbench-package.md. Run ledger:
 docs/build/runs/CODEORG12A.md.

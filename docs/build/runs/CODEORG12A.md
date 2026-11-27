@@ -117,3 +117,69 @@ consumers (Makefile, tool, spec, probe, docs) → differential, controls, wheel 
 ## Evidence report
 
 See docs/build/pr/CODEORG12A.md (the PR body): AC table, verification, deviations (ADR-094).
+
+## Repair round — 2026-11-27T08:21:41Z
+
+Harness: claude-code/claude-opus-5-5/subagent. Base 527e18f1 (pushed head of PR #53, CI green);
+work branch codeorg12a-fix in /Users/stevenvitali/Enargeia-wt/codeorg12a-fix. Tests and docs
+only: no engine/ change (runtime byte-identical). Docker hung (F-045): offline suite only;
+PostgreSQL legs from hosted CI.
+
+Independent review and second security audit findings (both no major) and outcomes:
+
+- MINOR (the public-framework-module exemption checked neither the imported names nor the
+  importer): fixed (ADR-095, narrowing ADR-094 §12). Each `PUBLIC_FRAMEWORK_MODULES` entry is a
+  `FrameworkModule(reason, importers)`: only `engine.workbench.settings` may import
+  `engine.security.middleware` and only `engine.workbench.account_forms` may import
+  `engine.security.passwords` from outside the package, and only names of the module's own
+  literal `__all__` (by name, or as attributes of a module bound to a simple name that is used
+  for nothing else; dotted, dynamic and star imports are not excused).
+  `public_framework_module_problems` also checks a literal `__all__` and that each listed
+  importer is a workbench-layer module that imports its entry. The five review probes pass at
+  527e18f1 and are reported now; the six ADR-094 controls are kept.
+- NIT (test_page_copy.py hard-coded 11 ticket prefixes): `TICKET_PREFIXES`/`TICKET_TOKEN` moved
+  to `tests/support/ticket_ids.py` (rule 23), imported by the dependency-rules test (which keeps
+  the manifest/design-contract proof) and by the copy test. The copy test scans the copy tables
+  and real `routes.MODULES` labels, every served shell module page, the reauth and logout forms,
+  the pages after each POST (signup 202, signin, reauth, logout), the failed signin and reauth
+  and the lost-session 401.
+
+New controls: `test_an_unexcused_public_framework_module_import_is_reported` (11 seeds: the five
+probes — `hash_password, check`; `_django_csrf_ok, _headers, django_settings`;
+`middleware._django_csrf_ok`; `import browser`; an `engine.database` importer — plus aliased
+module, star, module object handed to `getattr`, dotted import, dynamic import, unlisted
+workbench module), `test_the_framework_importer_lists_are_checked` (importer below the
+workbench; stale importer), `test_a_computed_all_excuses_nothing`, positive control
+`test_a_listed_importer_may_read_exported_names_through_the_module`; copy:
+`test_no_copy_table_or_module_label_carries_a_ticket_identifier`,
+`test_no_signed_in_page_or_state_carries_a_ticket_identifier`,
+`test_no_public_page_after_a_post_carries_a_ticket_identifier`, and a `RUNTIME02` case (a
+prefix the old pattern missed) in the existing pattern control. Collection +18 (0 renamed, 0
+lost).
+
+Removal receipts (docs/build/reports/CODEORG12A-proof/repair-controls.py →
+repair-controls.json; isolated copy /Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy,
+engine.__file__ = <copy>/engine/__init__.py, tests.support.ticket_ids from the copy; both test
+modules run from inside the copy, 101 tests):
+
+| mutant | result | failing controls |
+|---|---|---|
+| clean (this head) | 101 passed | — |
+| exemption-unnarrowed (527e18f1's `continue`) | 12 failed | all 11 seeds, computed `__all__` |
+| names-unchecked | 7 failed | the six name/attribute/star/re-export seeds, computed `__all__` |
+| importer-unchecked | 2 failed | database importer, unlisted workbench module |
+| bare-use-unchecked | 1 failed | module object handed on |
+| bound-unchecked | 2 failed | dotted, dynamic |
+| importer-layer-unchecked | 1 failed | importer below the workbench |
+| stale-importer-unchecked | 1 failed | stale importer |
+| literal-all-unchecked | 1 failed | computed `__all__` |
+| copy-token-disabled | 1 failed | pattern control |
+| copy-old-eleven-prefixes | 1 failed | pattern control (`RUNTIME02`) |
+| copy-label-seeded (`DISC01` in a module label) | 3 failed | copy tables, signed-in states, shell |
+
+Verification at the repair head: `make lint` 0 (`inventory`/`map`/`live` PASS); offline
+`pytest -m "not pg"` 2823 passed / 533 deselected (was 2805); `check_review.py landed --ticket
+CODEORG12A --rev HEAD` and build-memory history mode over
+origin/stevenvitali/enargeia-v09-codeorg12a..HEAD: see the hand-back. ADR-095 written; ADR
+index regenerated; architecture.md (public framework modules, `tests/support/ticket_ids.py`)
+and conventions.md rule 10 updated.

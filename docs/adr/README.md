@@ -100,3 +100,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-092](ADR-092-time-limit-sigint-handler-and-exit-path.md) | The time limit delivers SIGINT to its own handler and owns its exit path | CODEORG11A (115o) repair round, B45 | Proposed |
 | [ADR-093](ADR-093-synthetic-tests-by-behaviour-and-a-fixtures-only-synthetic-area.md) | Synthetic tests by behaviour, a fixtures-only synthetic area and two recorded renames | CODEORG11B (115o), B45 | Proposed |
 | [ADR-094](ADR-094-engine-workbench-views-release-seam-and-public-framework-modules.md) | engine.workbench: a URL table, views by area, one template per page, a release seam and public framework modules | CODEORG12A (115p), B45 | Proposed |
+| [ADR-095](ADR-095-public-framework-modules-exact-importers-and-all-names.md) | Public framework modules: exact workbench importers and `__all__` names only | CODEORG12A (115p), B45 (repair round of PR #53) | Proposed |
