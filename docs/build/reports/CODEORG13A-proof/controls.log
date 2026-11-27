@@ -1,0 +1,228 @@
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13a-scratch/controls/unit-empty/frontend && node tests/run-unit-tests.ts tests/nothing/**/*.test.ts)
+exit 1
+ℹ tests 0
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4.805167
+No unit tests found under tests/nothing/**/*.test.ts.
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13a-scratch/controls/unit-empty/frontend && node tests/run-unit-tests.ts tests/nothing/**/*.test.ts)
+exit 0
+ℹ tests 0
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3.78975
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13a-scratch/controls/unit-nested/frontend && node tests/run-unit-tests.ts)
+exit 0
+bind waiters can join a visible result through renewed delay (epoch changes: false) (1.115417ms)
+✔ first-bind waiters can join a visible result through renewed delay (epoch changes: true) (0.725625ms)
+✔ a delayed visible source meets a newer event with its peer pending (0.865667ms)
+✔ a delayed visible source meets a newer event with its peer projecting (1.070542ms)
+✔ a delayed visible source meets a newer event with its peer released (0.882541ms)
+✔ transport reentry keeps the newest visible GET and direct promise for the resource (0.756166ms)
+✔ only observers in the refused read generation inherit the terminal Problem (2.459584ms)
+✔ pending capability reads share exactly the same named parameters and values (0.757959ms)
+✔ visible capability read with reordered parameters: pending peer, cursor record (1.314709ms)
+✔ visible capability read with reordered parameters: pending peer, cursor other (0.59125ms)
+✔ visible capability read with reordered parameters: projecting peer, cursor record (0.535584ms)
+✔ visible capability read with reordered parameters: projecting peer, cursor other (0.724083ms)
+✔ reordered first-bind peer joins through renewed delay (early direct pending: false) (1.055625ms)
+✔ reordered first-bind peer joins through renewed delay (early direct pending: true) (1.353458ms)
+✔ a visible poll keeps its deadline when a reordered direct GET is sent early (0.846125ms)
+ℹ tests 108
+ℹ suites 0
+ℹ pass 108
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 589.074083
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13a-scratch/controls/unit-nested/frontend && node tests/run-unit-tests.ts)
+exit 0
+sible result through renewed delay (epoch changes: false) (0.652083ms)
+✔ first-bind waiters can join a visible result through renewed delay (epoch changes: true) (0.476125ms)
+✔ a delayed visible source meets a newer event with its peer pending (1.019583ms)
+✔ a delayed visible source meets a newer event with its peer projecting (0.664042ms)
+✔ a delayed visible source meets a newer event with its peer released (0.761667ms)
+✔ transport reentry keeps the newest visible GET and direct promise for the resource (0.5765ms)
+✔ only observers in the refused read generation inherit the terminal Problem (1.175917ms)
+✔ pending capability reads share exactly the same named parameters and values (1.559833ms)
+✔ visible capability read with reordered parameters: pending peer, cursor record (1.136167ms)
+✔ visible capability read with reordered parameters: pending peer, cursor other (0.548292ms)
+✔ visible capability read with reordered parameters: projecting peer, cursor record (0.74575ms)
+✔ visible capability read with reordered parameters: projecting peer, cursor other (0.621708ms)
+✔ reordered first-bind peer joins through renewed delay (early direct pending: false) (2.371917ms)
+✔ reordered first-bind peer joins through renewed delay (early direct pending: true) (1.312458ms)
+✔ a visible poll keeps its deadline when a reordered direct GET is sent early (0.907542ms)
+✔ seeded nested (0.936209ms)
+ℹ tests 109
+ℹ suites 0
+ℹ pass 109
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 609.02975
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13a-scratch/controls/unit-misplaced/frontend && node tests/run-unit-tests.ts)
+exit 1
+ℹ tests 0
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3.678375
+No unit tests found under tests/unit/**/*.test.ts.
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13a-scratch/controls/unit-failure/frontend && node tests/run-unit-tests.ts)
+exit 1
+0.661542ms)
+✔ only observers in the refused read generation inherit the terminal Problem (1.168125ms)
+✔ pending capability reads share exactly the same named parameters and values (0.593625ms)
+✔ visible capability read with reordered parameters: pending peer, cursor record (0.95675ms)
+✔ visible capability read with reordered parameters: pending peer, cursor other (0.705541ms)
+✔ visible capability read with reordered parameters: projecting peer, cursor record (0.681709ms)
+✔ visible capability read with reordered parameters: projecting peer, cursor other (0.643958ms)
+✔ reordered first-bind peer joins through renewed delay (early direct pending: false) (1.19175ms)
+✔ reordered first-bind peer joins through renewed delay (early direct pending: true) (1.373792ms)
+✔ a visible poll keeps its deadline when a reordered direct GET is sent early (1.214917ms)
+✖ seeded failure (0.333166ms)
+ℹ tests 109
+ℹ suites 0
+ℹ pass 108
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 625.567041
+
+✖ failing tests:
+
+test at tests/unit/seeded.test.ts:2:1
+✖ seeded failure (0.333166ms)
+  Error: x
+      at TestContext.<anonymous> (file:///Users/stevenvitali/Enargeia-wt/codeorg13a-scratch/controls/unit-failure/frontend/tests/unit/seeded.test.ts:2:38)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13a-scratch/controls/browser-empty/frontend && npx --no-install playwright test --list)
+exit 1
+Listing tests:
+Total: 0 tests in 0 files
+
+Error: No tests found
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13a-scratch/controls/browser-empty/frontend && npx --no-install playwright test --list --pass-with-no-tests)
+exit 0
+Listing tests:
+Total: 0 tests in 0 files
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13a-scratch/controls/browser-nested/frontend && npx --no-install playwright test --list)
+exit 0
+ec.ts:273:3 › a fetch cancelled after prefix bytes
+  response-body.spec.ts:273:3 › a fetch cancelled after declared bytes
+  response-body.spec.ts:273:3 › a fetch reset after complete bytes
+  shell.spec.ts:135:3 › same browser account lifecycle
+  shell.spec.ts:135:3 › holder changes browser
+  shell.spec.ts:135:3 › separate initiating person and mailbox holder
+  shell.spec.ts:135:3 › supplementary-character holder credential
+  shell.spec.ts:1044:3 › a cadence read meeting a cross-context reset ends the session (forced race)
+  shell.spec.ts:1044:3 › a cadence read meeting a cross-context reset ends the session (unforced)
+  shell.spec.ts:1219:1 › account target is measured after a delayed linked stylesheet
+  shell.spec.ts:1274:1 › password fields count complete characters without truncating input
+  shell.spec.ts:1299:1 › public acknowledgement IDs survive the browser attribute parser
+  shell.spec.ts:1392:1 › single-line forms refuse observable breaks before submission
+  shell.spec.ts:1406:1 › a script-free holder can submit an ordinary single-line signup password
+  shell.spec.ts:1435:5 › escaped CR holder entry with scripts on
+  shell.spec.ts:1435:5 › escaped LF holder entry with scripts on
+  shell.spec.ts:1435:5 › escaped CRLF holder entry with scripts on
+  shell.spec.ts:1435:5 › escaped CR holder entry with scripts off
+  shell.spec.ts:1435:5 › escaped LF holder entry with scripts off
+  shell.spec.ts:1435:5 › escaped CRLF holder entry with scripts off
+Total: 31 tests in 2 files
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13a-scratch/controls/browser-nested/frontend && npx --no-install playwright test --list)
+exit 0
+ponse-body.spec.ts:273:3 › a fetch cancelled after declared bytes
+  response-body.spec.ts:273:3 › a fetch reset after complete bytes
+  seeded/deeper/nested.spec.ts:2:1 › seeded nested spec
+  shell.spec.ts:135:3 › same browser account lifecycle
+  shell.spec.ts:135:3 › holder changes browser
+  shell.spec.ts:135:3 › separate initiating person and mailbox holder
+  shell.spec.ts:135:3 › supplementary-character holder credential
+  shell.spec.ts:1044:3 › a cadence read meeting a cross-context reset ends the session (forced race)
+  shell.spec.ts:1044:3 › a cadence read meeting a cross-context reset ends the session (unforced)
+  shell.spec.ts:1219:1 › account target is measured after a delayed linked stylesheet
+  shell.spec.ts:1274:1 › password fields count complete characters without truncating input
+  shell.spec.ts:1299:1 › public acknowledgement IDs survive the browser attribute parser
+  shell.spec.ts:1392:1 › single-line forms refuse observable breaks before submission
+  shell.spec.ts:1406:1 › a script-free holder can submit an ordinary single-line signup password
+  shell.spec.ts:1435:5 › escaped CR holder entry with scripts on
+  shell.spec.ts:1435:5 › escaped LF holder entry with scripts on
+  shell.spec.ts:1435:5 › escaped CRLF holder entry with scripts on
+  shell.spec.ts:1435:5 › escaped CR holder entry with scripts off
+  shell.spec.ts:1435:5 › escaped LF holder entry with scripts off
+  shell.spec.ts:1435:5 › escaped CRLF holder entry with scripts off
+Total: 32 tests in 3 files
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13a-scratch/controls/lint-floating/frontend && npx --no-install eslint tests)
+exit 1
+
+/Users/stevenvitali/Enargeia-wt/codeorg13a-scratch/controls/lint-floating/frontend/tests/browser/support/signin-reflow.ts
+  64:3  error  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator  @typescript-eslint/no-floating-promises
+
+/Users/stevenvitali/Enargeia-wt/codeorg13a-scratch/controls/lint-floating/frontend/tests/unit/api/transport-refusal.test.ts
+  56:3  error  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator  @typescript-eslint/no-floating-promises
+
+✖ 2 problems (2 errors, 0 warnings)
+
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13a-scratch/controls/lint-floating/frontend && npx --no-install eslint tests)
+exit 0
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13a-scratch/controls/lint-known-safe/frontend && npx --no-install eslint tests/unit/seeded.test.ts)
+exit 1
+
+/Users/stevenvitali/Enargeia-wt/codeorg13a-scratch/controls/lint-known-safe/frontend/tests/unit/seeded.test.ts
+  4:1  error  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator  @typescript-eslint/no-floating-promises
+
+✖ 1 problem (1 error, 0 warnings)
+
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13a-scratch/controls/lint-known-safe/frontend && npx --no-install eslint tests/unit/seeded.test.ts)
+exit 1
+
+/Users/stevenvitali/Enargeia-wt/codeorg13a-scratch/controls/lint-known-safe/frontend/tests/unit/seeded.test.ts
+  3:1  error  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator  @typescript-eslint/no-floating-promises
+  4:1  error  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator  @typescript-eslint/no-floating-promises
+
+✖ 2 problems (2 errors, 0 warnings)
+
+

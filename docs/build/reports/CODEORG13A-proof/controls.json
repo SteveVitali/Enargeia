@@ -1,0 +1,50 @@
+[
+  {
+    "control": "unit-runner-refuses-empty-discovery",
+    "intact": true,
+    "seeded": false,
+    "decisive": true
+  },
+  {
+    "control": "unit-glob-finds-a-nested-test",
+    "intact": true,
+    "seeded": true,
+    "decisive": true
+  },
+  {
+    "control": "unit-tests-outside-unit-dir-fail-the-guard",
+    "intact": true,
+    "seeded": true,
+    "decisive": true
+  },
+  {
+    "control": "unit-runner-propagates-a-failure",
+    "intact": true,
+    "seeded": true,
+    "decisive": true
+  },
+  {
+    "control": "playwright-refuses-empty-discovery",
+    "intact": true,
+    "seeded": false,
+    "decisive": true
+  },
+  {
+    "control": "playwright-finds-nested-specs-only-under-browser",
+    "intact": true,
+    "seeded": true,
+    "decisive": true
+  },
+  {
+    "control": "eslint-reports-floating-promises-in-tests",
+    "intact": true,
+    "seeded": false,
+    "decisive": true
+  },
+  {
+    "control": "eslint-allows-only-node-test-registrations",
+    "intact": true,
+    "seeded": true,
+    "decisive": true
+  }
+]

@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG13A         # 115q; seventeenth of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG12B
+nextTicket:      CODEORG13B         # 115q.B; eighteenth of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG13A
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg12b    # PR #54 → main (operator merged #53)
+chainTip:        stevenvitali/enargeia-v09-codeorg13a    # PR #pending → stevenvitali/enargeia-v09-codeorg12b (#54 open)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-27T08:56:57Z
+updatedAt:       2026-11-27T10:05:04Z
 ```
 
 ## OPEN FINDINGS
@@ -825,3 +825,4 @@ updatedAt:       2026-11-27T08:56:57Z
 - 2026-11-27T09:27:38Z — repair — CODEORG12B fixes 96f1e8eb merged (ADR-097): the scan covers keyword import_module, relative __import__ with level, and pytest_plugins extensions; conftest helpers moved to support modules, with a tree-wide fixtures-and-hooks-only check; time_limit works under an inherited SIG_IGN (its own limit raises TimeoutError, a real SIGINT is dropped, SIG_IGN restored); stale comments fixed. The coordinator verified: with SIGINT inherited as SIG_IGN, tests/harness/test_deadlines.py passes 21/21. Author receipts: 6/6 new controls fail on the pushed head; 14/14 removal and seed mutations; offline 2936 passed. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-27T09:42:18Z — repair — CODEORG12B external-state: CI success on pushed head c84b4777 (run 45973905917, including pg on the hosted service, the first real run of the moved core-contract savepoint helper). PR #54 body synced and marked ready for operator review. origin/main 6569e002 unchanged. Next: CODEORG13A on stevenvitali/enargeia-v09-codeorg13a from c84b4777. · harness: claude-code/claude-opus-5-5/coordinator
+- 2026-11-27 — CODEORG13A done — stevenvitali/enargeia-v09-codeorg13a · PR #pending · base stevenvitali/enargeia-v09-codeorg12b (#54 open) · frontend client by responsibility: src/client.ts gone; api/{errors,json,registration (Evidence),client}, polling/{schedule,visibility,pool,poll}, one public module src/workbench-client.ts; Shell to src/shell/ components; four shell strings without ticket ids (exact contract words; five browser assertions changed with them); tests/unit (node:test, recursive, empty discovery fails via tests/run-unit-tests.ts), tests/browser (Playwright testDir tests/browser, recursive), tests/browser/support; type-aware no-floating-promises for tests. **Verify:** lint 0; landed PASS at fcd6fc97 (FAIL 34 at base); map PASS; frontend unit 108 = 108 names; Chromium 31 = 31 names; offline 2936 passed / 533 deselected; collection 3469 identical; review self-test 356; bundled client differential identical but the latestRefresh accessor and one doc comment; copy scan 4 → 0; controls 8/8 decisive; fail-before of the changed copy assertion; no fresh in-ticket reviewer (usage limits); PostgreSQL legs and test-pg-teardown NOT run locally (F-045), hosted CI decides. **Deferrals:** none opened or closed; locator notes D-REPAIR01D-F039, D-REPAIR01D-2, D-FUND03-1. **Deviations:** ADR-098 (one public module; dependency direction refined; changed copy assertions, intent kept). · chainTip → stevenvitali/enargeia-v09-codeorg13a · next → CODEORG13B · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent

@@ -103,3 +103,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-095](ADR-095-public-framework-modules-exact-importers-and-all-names.md) | Public framework modules: exact workbench importers and `__all__` names only | CODEORG12A (115p), B45 (repair round of PR #53) | Proposed |
 | [ADR-096](ADR-096-workbench-tests-by-behaviour-and-the-general-test-module-import-scan.md) | Workbench tests by behaviour and the general test-module import scan | CODEORG12B (115p.B), B45 | Proposed |
 | [ADR-097](ADR-097-import-scan-limits-fixtures-only-conftests-and-time-limit-under-ignored-sigint.md) | Import-scan limits, fixtures-only conftests, and the time limit under an ignored SIGINT | CODEORG12B (115p.B) repair round, B45 | Proposed |
+| [ADR-098](ADR-098-frontend-client-modules-one-public-module-and-guarded-test-discovery.md) | Frontend client modules, one public module and guarded test discovery | CODEORG13A (115q), B45 | Proposed |
