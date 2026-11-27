@@ -34,6 +34,7 @@ from engine.schemas import (
     register,
     selection_inventory_problems,
 )
+from tests.engine.schemas.support import file_bytes
 from tests.support.schemas import (
     CLOSURE,
     CLOSURE_SELECTIONS,
@@ -42,8 +43,6 @@ from tests.support.schemas import (
     SHARED_FIXTURES,
     closure_registry,
 )
-
-from .conftest import file_bytes
 
 
 def test_lookup_by_uri_and_by_file_return_the_same_exact_entry(
@@ -268,25 +267,25 @@ def _own() -> list[Selection]:
 
 
 def test_the_composed_registry_has_180_entries_and_a_closed_union(
-    registry: SchemaRegistry,
+    composed_registry: SchemaRegistry,
 ) -> None:
     j0 = closure_registry()
-    assert len(registry) == 180 == len(j0) + len(SHARED_FIXTURE_SELECTIONS)
-    assert registry.provenances == ("DATA00J0", SHARED_FIXTURES)
+    assert len(composed_registry) == 180 == len(j0) + len(SHARED_FIXTURE_SELECTIONS)
+    assert composed_registry.provenances == ("DATA00J0", SHARED_FIXTURES)
     # The DATA00J0 slice of the one registry equals a registry of that slice alone, entry by
     # entry (document, selector, provenance and exact body).
-    assert registry.entries()[: len(j0)] == j0.entries()
+    assert composed_registry.entries()[: len(j0)] == j0.entries()
     assert all(
         a.document is b.document and a.body() == b.body()
-        for a, b in zip(registry.entries()[: len(j0)], j0.entries(), strict=True)
+        for a, b in zip(composed_registry.entries()[: len(j0)], j0.entries(), strict=True)
     )
-    assert registry.closure_problems() == []
-    assert composition_problems(registry) == []
+    assert composed_registry.closure_problems() == []
+    assert composition_problems(composed_registry) == []
     # Own bodies reference J0-registered entries: the closure is over the union, not per registrar
     # (the planning note's "68" has no stated counting rule and is not pinned; ADR-019).
     into_j0 = {
-        registry.resolve_ref(entry, ref).entry.provenance
-        for entry in registry.entries(SHARED_FIXTURES)
+        composed_registry.resolve_ref(entry, ref).entry.provenance
+        for entry in composed_registry.entries(SHARED_FIXTURES)
         for _, ref in entry.refs()
     }
     assert into_j0 == {"DATA00J0", SHARED_FIXTURES}
@@ -296,27 +295,30 @@ def test_the_composed_registry_has_180_entries_and_a_closed_union(
 
 
 def test_every_own_entry_keeps_its_original_uri_version_and_digest(
-    registry: SchemaRegistry,
+    composed_registry: SchemaRegistry,
 ) -> None:
-    for entry in registry.entries(SHARED_FIXTURES):
+    for entry in composed_registry.entries(SHARED_FIXTURES):
         data = file_bytes(entry.path)
         assert entry.digest == hashlib.sha256(data).hexdigest()
         document_id = json.loads(data)["$id"]  # the four phase-2 files carry their own $id
         assert entry.uri == f"{document_id}#{entry.selector}"
         assert entry.version == document_id.rsplit(":", 1)[1]
-        assert registry.require(entry.uri, version=entry.version, digest=entry.digest) is entry
+        assert (
+            composed_registry.require(entry.uri, version=entry.version, digest=entry.digest)
+            is entry
+        )
         with pytest.raises(SchemaLookupError):
-            registry.require(entry.uri, version="2", digest=entry.digest)
+            composed_registry.require(entry.uri, version="2", digest=entry.digest)
         with pytest.raises(SchemaLookupError):
-            registry.require(entry.uri, version=entry.version, digest="0" * 64)
+            composed_registry.require(entry.uri, version=entry.version, digest="0" * 64)
 
 
-def test_no_whole_document_schema_is_registered(registry: SchemaRegistry) -> None:
-    for document in registry.documents:
+def test_no_whole_document_schema_is_registered(composed_registry: SchemaRegistry) -> None:
+    for document in composed_registry.documents:
         with pytest.raises(SchemaLookupError):
-            registry.lookup_uri(document.uri)
+            composed_registry.lookup_uri(document.uri)
         with pytest.raises(SchemaLookupError):
-            registry.lookup_uri(document.uri, "")
+            composed_registry.lookup_uri(document.uri, "")
 
 
 def test_shared_selections_are_consumed_never_registered_again() -> None:
@@ -327,9 +329,11 @@ def test_shared_selections_are_consumed_never_registered_again() -> None:
     assert "already registered" in str(caught.value)
 
 
-def test_a_second_extension_by_the_same_registrar_is_refused(registry: SchemaRegistry) -> None:
+def test_a_second_extension_by_the_same_registrar_is_refused(
+    composed_registry: SchemaRegistry,
+) -> None:
     with pytest.raises(SchemaRegistrationError) as caught:
-        registry.extend(SHARED_FIXTURES, [Selection(D202, "/$defs/Digest")])
+        composed_registry.extend(SHARED_FIXTURES, [Selection(D202, "/$defs/Digest")])
     assert caught.value.code == "registrar"
 
 
@@ -385,31 +389,36 @@ def _changed(selections: list[dict[str, Any]], index: int, key: str, value: Any)
 
 
 def test_the_inventory_oracle_rejects_missing_extra_reordered_and_changed(
-    shared_fixtures_companion: dict[str, Any], registry: SchemaRegistry
+    shared_fixtures_companion: dict[str, Any], composed_registry: SchemaRegistry
 ) -> None:
     selections = shared_fixtures_companion["selections"]
-    assert selection_inventory_problems(registry, selections) == []
-    assert any("missing" in p for p in selection_inventory_problems(registry, selections[:-1]))
-    extra = [*selections, {**selections[0], "selector": "/$defs/Unlisted"}]
-    assert any("unexpected" in p for p in selection_inventory_problems(registry, extra))
-    swapped = [selections[1], selections[0], *selections[2:]]
-    assert any("order differs" in p for p in selection_inventory_problems(registry, swapped))
+    assert selection_inventory_problems(composed_registry, selections) == []
     assert any(
-        "repeats" in p for p in selection_inventory_problems(registry, [*selections, selections[0]])
+        "missing" in p for p in selection_inventory_problems(composed_registry, selections[:-1])
+    )
+    extra = [*selections, {**selections[0], "selector": "/$defs/Unlisted"}]
+    assert any("unexpected" in p for p in selection_inventory_problems(composed_registry, extra))
+    swapped = [selections[1], selections[0], *selections[2:]]
+    assert any(
+        "order differs" in p for p in selection_inventory_problems(composed_registry, swapped)
+    )
+    assert any(
+        "repeats" in p
+        for p in selection_inventory_problems(composed_registry, [*selections, selections[0]])
     )
     body = copy.deepcopy(selections[0]["body"])
     body["type"] = "array"
-    assert selection_inventory_problems(registry, _changed(selections, 0, "body", body))
+    assert selection_inventory_problems(composed_registry, _changed(selections, 0, "body", body))
     # The pinned inventory itself: a mislabelled registrar is caught.
     relabelled = [(d, s, "DATA00J0") for d, s, _ in SELECTION_INVENTORY]
     assert any(
         "registered by DATA00F0" in p
-        for p in selection_inventory_problems(registry, selections, inventory=relabelled)
+        for p in selection_inventory_problems(composed_registry, selections, inventory=relabelled)
     )
 
 
 def test_strict_key_order_holds_outside_the_relaxed_four(
-    shared_fixtures_companion: dict[str, Any], registry: SchemaRegistry
+    shared_fixtures_companion: dict[str, Any], composed_registry: SchemaRegistry
 ) -> None:
     selections = shared_fixtures_companion["selections"]
     index, item = next(
@@ -423,7 +432,7 @@ def test_strict_key_order_holds_outside_the_relaxed_four(
     assert any(
         "key order" in p
         for p in selection_inventory_problems(
-            registry, _changed(selections, index, "body", reordered)
+            composed_registry, _changed(selections, index, "body", reordered)
         )
     )
     # A relaxed body still catches a changed value.
@@ -432,7 +441,9 @@ def test_strict_key_order_holds_outside_the_relaxed_four(
     )
     body = copy.deepcopy(item["body"])
     body["additionalProperties"] = not body.get("additionalProperties", False)
-    assert selection_inventory_problems(registry, _changed(selections, index, "body", body))
+    assert selection_inventory_problems(
+        composed_registry, _changed(selections, index, "body", body)
+    )
 
 
 def test_composition_problems_detect_a_foreign_or_incomplete_registry() -> None:
@@ -490,28 +501,33 @@ def _direct(documents: tuple[Any, ...], entries: tuple[Any, ...]) -> SchemaRegis
 
 
 def test_composition_problems_detect_documents_other_than_the_five(
-    registry: SchemaRegistry,
+    composed_registry: SchemaRegistry,
 ) -> None:
-    assert composition_problems(_direct(registry.documents, registry.entries())) == []
+    assert (
+        composition_problems(_direct(composed_registry.documents, composed_registry.entries()))
+        == []
+    )
     extra = replace(D202, path="tests/synthetic/extra.json", uri="urn:test:extra:1", version="1")
-    widened = _direct((*registry.documents, extra), registry.entries())
+    widened = _direct((*composed_registry.documents, extra), composed_registry.entries())
     assert composition_problems(widened) == [
         "registered documents are not exactly the five pinned documents"
     ]
-    narrowed = _direct(tuple(d for d in registry.documents if d != D202), registry.entries())
+    narrowed = _direct(
+        tuple(d for d in composed_registry.documents if d != D202), composed_registry.entries()
+    )
     assert "registered documents are not exactly the five pinned documents" in (
         composition_problems(narrowed)
     )
 
 
-def test_composition_problems_detect_an_open_closure(registry: SchemaRegistry) -> None:
-    entries = list(registry.entries())
+def test_composition_problems_detect_an_open_closure(composed_registry: SchemaRegistry) -> None:
+    entries = list(composed_registry.entries())
     index = next(i for i, e in enumerate(entries) if e.provenance == SHARED_FIXTURES)
     body = entries[index].body()
     assert isinstance(body, dict)
     dangling = replace(entries[index], _body={**body, "$ref": "#/$defs/NoSuchDefinition"})
     entries[index] = dangling
-    problems = composition_problems(_direct(registry.documents, tuple(entries)))
+    problems = composition_problems(_direct(composed_registry.documents, tuple(entries)))
     assert len(problems) == 1 and problems[0].startswith(f"{dangling.uri} ")
     assert "NoSuchDefinition" in problems[0]
 
@@ -541,25 +557,25 @@ def test_inventory_diff_reports_membership_and_the_first_order_difference(
 
 
 def test_a_repeated_pinned_inventory_row_is_reported(
-    shared_fixtures_companion: dict[str, Any], registry: SchemaRegistry
+    shared_fixtures_companion: dict[str, Any], composed_registry: SchemaRegistry
 ) -> None:
     """A caller-supplied ``inventory`` that repeats a row is a reported problem (the expected
     list then has no counterpart for the repeat), never a silent pass."""
     repeated = [*SELECTION_INVENTORY, SELECTION_INVENTORY[0]]
     problems = selection_inventory_problems(
-        registry, shared_fixtures_companion["selections"], inventory=repeated
+        composed_registry, shared_fixtures_companion["selections"], inventory=repeated
     )
     assert "pinned inventory repeats a selection" in problems
 
 
 def test_the_one_registry_keeps_every_lookup_and_resolution_property(
-    registry: SchemaRegistry,
+    composed_registry: SchemaRegistry,
 ) -> None:
     """The lookup, pinning and resolution properties the DATA00J0 tests prove on the slice
     registry hold for every entry of the one registry too: exact-entry lookups by file, by URI
     and by document URI plus fragment, ``require`` at its own pin, every ``$ref`` resolving to a
     schema position, fresh body copies and exact codec numbers."""
-    assert len(registry) == 180 and registry.closure_problems() == []
+    assert len(composed_registry) == 180 and composed_registry.closure_problems() == []
     numbers: list[object] = []
 
     def walk(node: object) -> None:
@@ -572,13 +588,16 @@ def test_the_one_registry_keeps_every_lookup_and_resolution_property(
         elif not isinstance(node, bool | str | None):
             numbers.append(node)
 
-    for entry in registry:
-        assert registry.lookup_file(entry.path, entry.selector) is entry
-        assert registry.lookup_uri(entry.uri) is entry
-        assert registry.lookup_uri(entry.document.uri, entry.fragment) is entry
-        assert registry.require(entry.uri, version=entry.version, digest=entry.digest) is entry
+    for entry in composed_registry:
+        assert composed_registry.lookup_file(entry.path, entry.selector) is entry
+        assert composed_registry.lookup_uri(entry.uri) is entry
+        assert composed_registry.lookup_uri(entry.document.uri, entry.fragment) is entry
+        assert (
+            composed_registry.require(entry.uri, version=entry.version, digest=entry.digest)
+            is entry
+        )
         for _, ref in entry.refs():
-            assert isinstance(registry.resolve_ref(entry, ref).target(), dict | bool)
+            assert isinstance(composed_registry.resolve_ref(entry, ref).target(), dict | bool)
         body = entry.body()
         assert body == entry.body() and body is not entry.body()
         walk(body)

@@ -108,6 +108,18 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `HistoricalScopeUnavailable`). Tests are in `tests/engine/synthetic/corpus/`; its ownership guard
 > uses the shared import scan over the package walked recursively. The synthetic-import exception
 > table stays empty.
+> **Update (CODEORG11A, ADR-091):** the schema tests are grouped by invariant. The round-named files
+> are gone: `tests/engine/schemas/` holds `test_plain_json_instances`, `test_ref_memo_equivalence`,
+> `test_numeric_limits`, `test_decisive_checks`, `test_nested_roots`, `test_ref_targets`,
+> `test_review_journey_import_guard` (on the shared import scan), `test_pointer_parity`,
+> `test_singleton_construction`, `test_public_immutability`, `test_validation_issue`,
+> `test_construction_refusals` and `test_policy_validator_differential`, including the validator
+> tests of the contract-case round files. Its conftest declares fixtures only (qualified names:
+> `closure_companion`, `composed_registry`, `composed_validator`, `journey_fixture`, …); the
+> decoders and builders are `tests/engine/schemas/support.py`, and the area is fixtures-only in
+> `tests/architecture/test_support_imports.py`. `tests/support/deadlines.py` holds the portable
+> `time_limit` (no `signal.SIGALRM`) and `output_after_ready` (formerly
+> `tests/engine/synthetic/contract_cases/child_output.py`), tested in `tests/harness/test_deadlines.py`.
 > Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
@@ -294,15 +306,15 @@ codec      control     checkout          (depend on no engine package)
 | `engine/security/` (CODEORG06, CODEORG07) | security: `permissions`, `limits`, `context` (mint seal), `authorization` (ReleaseCheck/NoticeReleaseCheck, `context_problem`), `identity/` (by flow: `signup`, `sessions`, `api_keys`, `account_actions`, `recovery`, `email_change`, `challenges`, `generations`; `store.py` the Django-free store and `snapshot` seam; `authority.py` the `IdentityAuthority` façade; lazy root), `tokens`, `passwords`, `service_credentials`, `browser` (transport policy), `middleware` (Django adapter, the one user of Django's private CSRF API); tests `tests/engine/security/`, identity tests by flow in `tests/engine/security/identity/` | unchanged |
 | `engine/control.py` (CODEORG06) | current-control witness: `CurrentControl`, `CONTROL_UNAVAILABLE` | unchanged |
 | `engine/use_policy/` (CODEORG08) | source-use authority: `evaluation`, `gate` (sealed outcomes, the one seal, the gate), `registry`, `registry_records`, `records`, `vocabulary`, `scope_rules`, `entitlement`, `record_schemas` (closed policy-record validator; packaged `record_schemas.json`, pinned, lazy); tests `tests/engine/use_policy/`, builders `tests/support/use_policy.py` | unchanged |
-| `engine/schemas/` (CODEORG09) | JSON Schema: `documents`, `selections` (`SELECTIONS`, `SELECTION_INVENTORY`), `registry` (`schema_registry()`, `register`, `inventory_diff`, the oracles), `shape`, `validator` (`schema_validator()`), `singleton` (`BuiltOnce`); checkout-only; tests `tests/engine/schemas/`, provenance slices `tests/support/schemas.py` | unchanged |
+| `engine/schemas/` (CODEORG09) | JSON Schema: `documents`, `selections` (`SELECTIONS`, `SELECTION_INVENTORY`), `registry` (`schema_registry()`, `register`, `inventory_diff`, the oracles), `shape`, `validator` (`schema_validator()`), `singleton` (`BuiltOnce`); checkout-only; tests `tests/engine/schemas/`, provenance slices `tests/support/schemas.py`, grouped by invariant with `support.py` (CODEORG11A) | unchanged |
 | `engine/checkout.py` (CODEORG09) | `repository_root()`: the directory holding `engine/` whose `pyproject.toml` declares `enargeia-engine`; adopted by `engine.schemas` and `engine.synthetic` (CODEORG10A, CODEORG10B) | unchanged; CODEORG12A adopts it |
 | `engine/synthetic/` (CODEORG10A, CODEORG10B) | synthetic-fixture realm: `REALM`; `review_journey/` (`source`, `records`, `integrity`; `load_journey`), `contract_cases/` (`conformance`, `assignments`, `member_order`; `check_contract_cases`), `corpus/` (`specs`, `factory`, `references`, `sources`, `generation_inputs`; `build_corpus`, `prepare_generation_inputs`); checkout-only; tests `tests/engine/synthetic/` | unchanged; tests regrouped CODEORG11B |
 | `engine/admin/admin01a1/` | workbench | `engine/workbench/` (CODEORG12A; tests regrouped CODEORG12B) |
 | `frontend/src/client.ts`, `index.tsx` | workbench client and shell | `frontend/src/{api,polling,shell}/` (CODEORG13A; unit tests split CODEORG13B) |
 | `tests/engine/<area>/<ticket>/` | tests | `tests/engine/<package>/` with the package |
-| `tests/support/` (CODEORG02) | importable test support: `use_policy` (the policy `World` builder and `Available` control fake, CODEORG08), `single_objects` (the engine-module seal scan, CODEORG08), `paths` (`REPO_ROOT`, packet and design locations), `postgres` (harness types, server, builders; `PgCluster.role_conn`/`admin_execute`/`adopt_roles`, `CommittedStateGuard`, CODEORG05B), `database/base_fragment.py` (the test-only base applier, CODEORG04), `database/contract_rows.py` (the one core-contract row builder, CODEORG05B), `database/seams.py`, `pytest_session.py` (separate sessions for wiring tests), `django` (the one test configuration), `codec_guard`, `imports` (the AST import scan the module-name guards share, CODEORG10A) | unchanged; later tickets add `workbench_server.py` |
+| `tests/support/` (CODEORG02) | importable test support: `use_policy` (the policy `World` builder and `Available` control fake, CODEORG08), `single_objects` (the engine-module seal scan, CODEORG08), `paths` (`REPO_ROOT`, packet and design locations), `postgres` (harness types, server, builders; `PgCluster.role_conn`/`admin_execute`/`adopt_roles`, `CommittedStateGuard`, CODEORG05B), `database/base_fragment.py` (the test-only base applier, CODEORG04), `database/contract_rows.py` (the one core-contract row builder, CODEORG05B), `database/seams.py`, `pytest_session.py` (separate sessions for wiring tests), `django` (the one test configuration), `codec_guard`, `imports` (the AST import scan the module-name guards share, CODEORG10A), `deadlines` (the portable `time_limit` and `output_after_ready`, CODEORG11A) | unchanged; later tickets add `workbench_server.py` |
 | `tests/architecture/` (CODEORG02) | dependency rules, codec sole-owner guard, library-only entry points | unchanged; each move ticket updates their tables |
-| `tests/harness/` (CODEORG02) | PostgreSQL harness script and its tests (`test_harness_config.py`, `test_pg_teardown.py`) | unchanged |
+| `tests/harness/` (CODEORG02) | PostgreSQL harness script and its tests (`test_harness_config.py`, `test_pg_teardown.py`); `test_deadlines.py` (CODEORG11A) | unchanged |
 
 ## Navigation and change exercises
 

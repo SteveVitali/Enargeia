@@ -31,6 +31,11 @@ from engine.schemas import (
 from engine.synthetic import contract_cases
 from engine.synthetic.contract_cases import CASE_ASSIGNMENTS
 from engine.synthetic.review_journey.source import resolve_pointer as journey_resolve_pointer
+from tests.engine.schemas.support import (
+    SHARED_FIXTURES_COMPANION,
+    decode_shared_fixtures_companion,
+    file_bytes,
+)
 from tests.support.paths import REPO_ROOT, packet
 from tests.support.schemas import (
     CLOSURE,
@@ -41,18 +46,18 @@ from tests.support.schemas import (
     closure_registry,
 )
 
-from .conftest import COMPANION, decode, file_bytes
 
-
-def test_the_companion_names_data00j0_as_sole_schema_owner(companion: dict[str, Any]) -> None:
-    assert companion["ticket"] == "DATA00J0"
-    assert companion["producer_interface"]["schema_owner"] == CLOSURE
+def test_the_companion_names_data00j0_as_sole_schema_owner(
+    closure_companion: dict[str, Any],
+) -> None:
+    assert closure_companion["ticket"] == "DATA00J0"
+    assert closure_companion["producer_interface"]["schema_owner"] == CLOSURE
 
 
 def test_inventory_equals_the_companion_in_order(
-    companion: dict[str, Any], closure_only_registry: SchemaRegistry
+    closure_companion: dict[str, Any], closure_only_registry: SchemaRegistry
 ) -> None:
-    expected = [(s["path"], s["selector"]) for s in companion["selections"]]
+    expected = [(s["path"], s["selector"]) for s in closure_companion["selections"]]
     assert [(d.path, s) for d, s in CLOSURE_SELECTIONS] == expected
     assert list(closure_only_registry.inventory()) == expected
     assert len(set(expected)) == len(expected) == 114
@@ -60,16 +65,21 @@ def test_inventory_equals_the_companion_in_order(
 
 
 def test_every_registered_body_equals_the_companion_and_the_original_file(
-    companion: dict[str, Any], closure_only_registry: SchemaRegistry
+    closure_companion: dict[str, Any], closure_only_registry: SchemaRegistry
 ) -> None:
     assert (
-        selection_problems(closure_only_registry, companion["selections"], provenance=CLOSURE) == []
+        selection_problems(
+            closure_only_registry, closure_companion["selections"], provenance=CLOSURE
+        )
+        == []
     )
     # The one registry's DATA00J0 entries pass the same complete oracle.
     one = schema_registry()
-    assert selection_problems(one, companion["selections"], provenance=CLOSURE) == []
+    assert selection_problems(one, closure_companion["selections"], provenance=CLOSURE) == []
     documents: dict[str, Any] = {}
-    for selection, entry in zip(companion["selections"], closure_only_registry, strict=True):
+    for selection, entry in zip(
+        closure_companion["selections"], closure_only_registry, strict=True
+    ):
         if entry.path not in documents:
             documents[entry.path] = json.loads((REPO_ROOT / entry.path).read_bytes())
         original = journey_resolve_pointer(documents[entry.path], entry.selector)
@@ -77,8 +87,8 @@ def test_every_registered_body_equals_the_companion_and_the_original_file(
         assert entry.problems_against(selection["body"]) == []
 
 
-def test_per_file_split_matches_the_root_clarification(companion: dict[str, Any]) -> None:
-    files = Counter(s["path"].rsplit("/", 1)[1] for s in companion["selections"])
+def test_per_file_split_matches_the_root_clarification(closure_companion: dict[str, Any]) -> None:
+    files = Counter(s["path"].rsplit("/", 1)[1] for s in closure_companion["selections"])
     # 110 shared with DATA00F0 (C202 68, C201 24, D201 12, F2 6) + 4 J0-only (C201 3, D201 1).
     assert files == {
         "C202-contracts.json": 68,
@@ -89,10 +99,15 @@ def test_per_file_split_matches_the_root_clarification(companion: dict[str, Any]
 
 
 def test_the_110_shared_selections_are_deep_equal_in_the_data00f0_companion(
-    companion: dict[str, Any], f0_companion: dict[str, Any], closure_only_registry: SchemaRegistry
+    closure_companion: dict[str, Any],
+    shared_fixtures_companion_by_closure_decoder: dict[str, Any],
+    closure_only_registry: SchemaRegistry,
 ) -> None:
-    mine = {(s["path"], s["selector"]): s["body"] for s in companion["selections"]}
-    theirs = {(s["path"], s["selector"]): s["body"] for s in f0_companion["selections"]}
+    mine = {(s["path"], s["selector"]): s["body"] for s in closure_companion["selections"]}
+    theirs = {
+        (s["path"], s["selector"]): s["body"]
+        for s in shared_fixtures_companion_by_closure_decoder["selections"]
+    }
     shared = set(mine) & set(theirs)
     assert len(shared) == 110
     order_only = set()
@@ -138,8 +153,8 @@ def test_closure_record_agrees_except_the_recorded_c202_effective_hash(
 
 def test_every_dictionary_entry_is_read_by_the_decode() -> None:
     """Every dictionary value is a mandatory normative read: none is left unexpanded."""
-    packet = json.loads(COMPANION.read_bytes())
-    _, used = decode()
+    packet = json.loads(SHARED_FIXTURES_COMPANION.read_bytes())
+    _, used = decode_shared_fixtures_companion()
     assert used == set(packet["dictionary"])
     assert packet["proof"]["typed_value_equal"] is True
 
@@ -191,10 +206,13 @@ def test_the_split_is_110_shared_and_66_own() -> None:
 
 
 def test_every_companion_body_equals_the_registered_original(
-    shared_fixtures_companion: dict[str, Any], registry: SchemaRegistry
+    shared_fixtures_companion: dict[str, Any], composed_registry: SchemaRegistry
 ) -> None:
     """The complete cross-registrar oracle: order, registrar and typed body equality."""
-    assert selection_inventory_problems(registry, shared_fixtures_companion["selections"]) == []
+    assert (
+        selection_inventory_problems(composed_registry, shared_fixtures_companion["selections"])
+        == []
+    )
 
 
 def test_key_order_is_relaxed_for_exactly_the_four_reordered_bodies(
@@ -228,7 +246,7 @@ def test_d202_identity_is_its_own_id_and_committed_bytes() -> None:
 
 
 def test_c202_source_identities_use_the_original_bytes(
-    shared_fixtures_companion: dict[str, Any], registry: SchemaRegistry
+    shared_fixtures_companion: dict[str, Any], composed_registry: SchemaRegistry
 ) -> None:
     """The registry digest is the committed-bytes SHA-256, never the planning re-serialization
     (``effective_file_sha256`` of C202, F-021)."""
@@ -237,21 +255,21 @@ def test_c202_source_identities_use_the_original_bytes(
     }
     for document in (C201, C202):
         assert identities[document.path]["original_sha256"] == document.sha256
-        assert registry.document(path=document.path).sha256 == document.sha256
+        assert composed_registry.document(path=document.path).sha256 == document.sha256
     assert identities[C202.path]["effective_file_sha256"] != C202.sha256
     assert shared_fixtures_companion["c202_fixture_schema_adapter"]["source_sha256"] == C202.sha256
 
 
 def test_uri_bindings_and_local_bases_reach_only_registered_documents(
-    shared_fixtures_companion: dict[str, Any], registry: SchemaRegistry
+    shared_fixtures_companion: dict[str, Any], composed_registry: SchemaRegistry
 ) -> None:
     """The C202 binding is the registered document; the adapter targets' transitive closure
     stays inside registered C202/C201 bodies, so the E201 binding and the F1/E201 local bases
     are never reached and nothing from those files is (partially) registered."""
     bindings = {b["uri"]: b for b in shared_fixtures_companion["c202_schema_uri_bindings"]}
-    assert registry.document(uri=C202.uri).path == bindings[C202.uri]["source_path"]
+    assert composed_registry.document(uri=C202.uri).path == bindings[C202.uri]["source_path"]
     assert bindings[C202.uri]["base_selector"] == C202.root == ""
-    registered_paths = {d.path for d in registry.documents}
+    registered_paths = {d.path for d in composed_registry.documents}
     for binding in bindings.values():
         if binding["uri"] != C202.uri:
             assert binding["source_path"] not in registered_paths
@@ -260,7 +278,7 @@ def test_uri_bindings_and_local_bases_reach_only_registered_documents(
             assert path not in registered_paths
 
     reached: set[str] = set()
-    todo = [registry.lookup_file(C202.path, a.schema_selector) for a in CASE_ASSIGNMENTS]
+    todo = [composed_registry.lookup_file(C202.path, a.schema_selector) for a in CASE_ASSIGNMENTS]
     seen: set[str] = set()
     while todo:
         entry = todo.pop()
@@ -268,7 +286,7 @@ def test_uri_bindings_and_local_bases_reach_only_registered_documents(
             continue
         seen.add(entry.uri)
         reached.add(entry.path)
-        todo.extend(registry.resolve_ref(entry, ref).entry for _, ref in entry.refs())
+        todo.extend(composed_registry.resolve_ref(entry, ref).entry for _, ref in entry.refs())
     assert reached == {C202.path, C201.path}
 
 
@@ -311,21 +329,25 @@ def test_assignment_order_is_group_then_index() -> None:
 
 
 def test_the_adapter_has_25_schema_targets_20_of_them_from_data00j0(
-    registry: SchemaRegistry,
+    composed_registry: SchemaRegistry,
 ) -> None:
     targets = {a.schema_selector for a in CASE_ASSIGNMENTS}
-    registrars = collections.Counter(registry.lookup_file(C202.path, t).provenance for t in targets)
+    registrars = collections.Counter(
+        composed_registry.lookup_file(C202.path, t).provenance for t in targets
+    )
     assert len(targets) == 25 and registrars == {"DATA00J0": 20, "DATA00F0": 5}
 
 
-def test_record150_and_old_fixture_content_are_not_registered(registry: SchemaRegistry) -> None:
+def test_record150_and_old_fixture_content_are_not_registered(
+    composed_registry: SchemaRegistry,
+) -> None:
     """Root note 1 (A3 boundary): DATA00F0 registers no schema for E201 record150, validates
     neither its scope_vector nor release_candidate, and claims nothing about the D201-fixtures
     canonical_manifest references."""
-    paths = {d.path for d in registry.documents}
+    paths = {d.path for d in composed_registry.documents}
     assert not any("fixture" in p.lower() for p in paths)
     assert not any("E201" in p for p in paths)
-    for entry in registry:
+    for entry in composed_registry:
         assert "fixture-content" not in json.dumps(entry.body(), default=str)
 
 

@@ -40,7 +40,7 @@ MOVED_NAMES = frozenset(
 )
 # Areas whose conftest files declare fixtures only: no module under them imports a conftest or
 # a test module (conventions rule 23; D-CODEORG02-1, the area part of each move ticket).
-FIXTURES_ONLY_AREAS = ("tests/engine/use_policy/",)
+FIXTURES_ONLY_AREAS = ("tests/engine/use_policy/", "tests/engine/schemas/")
 # Test modules that used to hold support code; nothing may import them.
 FORMER_SUPPORT_MODULES = frozenset({"test_ownership", "test_pg_teardown", "test_harness_config"})
 
@@ -136,6 +136,27 @@ def test_a_fixtures_only_area_reports_every_conftest_or_test_module_import(sourc
     assert support_import_violations("tests/engine/use_policy/test_seeded.py", source)
     if "T0" in source:
         assert support_import_violations("tests/x/test_seeded.py", source) == []
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        pytest.param("from .conftest import file_bytes\n", id="a-decoder-helper-from-the-conftest"),
+        pytest.param(
+            "from .test_e1_repairs import review_journey_import_violations\n",
+            id="a-guard-from-a-test-module",
+        ),
+        pytest.param(
+            "from tests.engine.synthetic.contract_cases.test_e1_repairs import _mutants\n",
+            id="a-helper-from-another-area-test-module",
+        ),
+    ],
+)
+def test_the_schema_tests_are_a_fixtures_only_area(source: str) -> None:
+    """Removal-sensitive control: under the schema tests importing anything from a conftest or a
+    test module is reported (their helpers are in ``tests/engine/schemas/support.py``)."""
+    assert support_import_violations("tests/engine/schemas/test_seeded.py", source)
+    assert support_import_violations("tests/engine/schemas/support.py", source)
 
 
 def test_a_fixtures_only_area_may_import_its_support_module() -> None:

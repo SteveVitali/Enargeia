@@ -27,9 +27,9 @@ from engine.schemas import (
     register,
     selection_problems,
 )
+from tests.engine.schemas.support import decode_closure_companion
+from tests.support.paths import PACKETS
 from tests.support.schemas import CLOSURE, closure_registry
-
-from .conftest import PACKETS, decode_companion
 
 
 def _rehashed(document: SchemaDocument, data: bytes) -> SchemaDocument:
@@ -43,10 +43,10 @@ def _changed(companion: dict[str, Any], selector: str, change: Any) -> list[dict
 
 
 def test_a_changed_number_in_an_expected_body_fails_the_oracle(
-    companion: dict[str, Any], closure_only_registry: SchemaRegistry
+    closure_companion: dict[str, Any], closure_only_registry: SchemaRegistry
 ) -> None:
     expected = _changed(
-        companion,
+        closure_companion,
         "/$defs/ArtifactRef",
         lambda b: b["properties"]["id"].update(minLength=b["properties"]["id"]["minLength"] + 1),
     )
@@ -57,10 +57,10 @@ def test_a_changed_number_in_an_expected_body_fails_the_oracle(
 
 
 def test_a_boolean_never_equals_a_number(
-    companion: dict[str, Any], closure_only_registry: SchemaRegistry
+    closure_companion: dict[str, Any], closure_only_registry: SchemaRegistry
 ) -> None:
     expected = _changed(
-        companion,
+        closure_companion,
         "/$defs/ArtifactDescriptor",
         lambda b: b["properties"]["runtime_authority"].update(const=0),
     )
@@ -70,8 +70,10 @@ def test_a_boolean_never_equals_a_number(
     assert value_problems(cjson.parse(b"null"), False) and value_problems(cjson.parse(b'"1"'), 1)
 
 
-def test_a_selected_body_with_a_fractional_number_is_refused(originals: dict[str, bytes]) -> None:
-    data = originals[C201.path].replace(b'"Digest": {', b'"Digest": {"default": 1.5, ', 1)
+def test_a_selected_body_with_a_fractional_number_is_refused(
+    closure_originals: dict[str, bytes],
+) -> None:
+    data = closure_originals[C201.path].replace(b'"Digest": {', b'"Digest": {"default": 1.5, ', 1)
     with pytest.raises(SchemaRegistrationError) as caught:
         register(
             "X", [Selection(_rehashed(C201, data), "/$defs/Digest")], sources={C201.path: data}
@@ -86,8 +88,8 @@ def test_a_selector_outside_the_schema_root_is_refused(selector: str) -> None:
     assert caught.value.code == "selection" and "outside schema root" in caught.value.problems[0]
 
 
-def test_a_nested_id_in_the_f2_schema_root_is_refused(originals: dict[str, bytes]) -> None:
-    data = originals[F2.path].replace(
+def test_a_nested_id_in_the_f2_schema_root_is_refused(closure_originals: dict[str, bytes]) -> None:
+    data = closure_originals[F2.path].replace(
         b'"design_schema": {', b'"design_schema": {"$id": "urn:x", ', 1
     )
     with pytest.raises(SchemaSourceError) as caught:
@@ -95,9 +97,9 @@ def test_a_nested_id_in_the_f2_schema_root_is_refused(originals: dict[str, bytes
     assert caught.value.code == "source-identity" and "nested $id" in caught.value.detail
 
 
-def test_a_schema_root_without_defs_is_refused(originals: dict[str, bytes]) -> None:
+def test_a_schema_root_without_defs_is_refused(closure_originals: dict[str, bytes]) -> None:
     with pytest.raises(SchemaSourceError) as caught:
-        load_document(replace(F2, root="/f1_bridge"), originals[F2.path])
+        load_document(replace(F2, root="/f1_bridge"), closure_originals[F2.path])
     assert "not a schema document with $defs" in caught.value.detail
 
 
@@ -117,8 +119,8 @@ def test_pointer_escapes_and_array_indices_are_exact() -> None:
             resolve_pointer(document, bad)
 
 
-def test_schema_is_refused_inside_a_selected_body(originals: dict[str, bytes]) -> None:
-    data = originals[C201.path].replace(
+def test_schema_is_refused_inside_a_selected_body(closure_originals: dict[str, bytes]) -> None:
+    data = closure_originals[C201.path].replace(
         b'"Digest": {', b'"Digest": {"$schema": "https://json-schema.org/draft/2020-12/schema", ', 1
     )
     with pytest.raises(SchemaRegistrationError) as caught:
@@ -132,7 +134,7 @@ def test_data00f0_can_extend_with_its_66_expecting_its_own_companion_bodies() ->
     """The F0 companion's delete/set factoring reorders members of some bodies; F0 compares by
     JSON object equality (``key_order=False``) and every value, type and array order stays exact."""
     j0 = closure_registry()
-    f0 = decode_companion(PACKETS / "DATA00F0/companion.json")["selections"]
+    f0 = decode_closure_companion(PACKETS / "DATA00F0/companion.json")["selections"]
     own = [s for s in f0 if (s["path"], s["selector"]) not in set(j0.inventory())]
     documents = {d.path: d for d in j0.documents}
     documents["docs/design/engine-phase2/D202-contracts.json"] = SchemaDocument(
