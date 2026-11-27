@@ -1,7 +1,10 @@
 """Closed use-policy vocabularies: the exact F1/F6 enums plus the declared policy readings.
 
 Every enum here is read from the exact packaged record schemas, never retyped. The enums are
-resolved on first access (PEP 562 ``__getattr__``), so importing this module reads no resource.
+resolved on first access (PEP 562 ``__getattr__``), so importing this module reads no resource;
+each is resolved once (under a lock, also when threads race) and then bound in this module, so
+every later read is that same tuple (``ACTS is ACTS``) and no later change can reach it. The
+schema view it is read from is deep-frozen (``record_schemas``, ADR-087).
 The declared readings are the only places policy meaning is added (provisional, ADR-009..012):
 
 * ``ACT_DIMENSIONS``: which of the 13 F1 permission dimensions are mandatory for each act. Only
@@ -17,6 +20,7 @@ Every module-level table is immutable (frozensets, tuples, ``MappingProxyType``)
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
@@ -28,7 +32,7 @@ USE_SCOPE: Final = definition_uri(F1_URI, "UseScope")
 DIMENSION_DECISION: Final = definition_uri(F1_URI, "DimensionDecision")
 
 # The schema-derived enums: (definition, pointer to the enum's property). Declared here for the
-# type checker, never bound: the first access of each goes through ``__getattr__`` below.
+# type checker and bound by ``__getattr__`` below on the first access of each.
 _SCHEMA_ENUMS: Final[Mapping[str, tuple[str, tuple[str, ...]]]] = MappingProxyType(
     {
         "ACTS": (USE_SCOPE, ("properties", "act")),
@@ -59,13 +63,23 @@ EXCEPTION_STATES: tuple[str, ...]
 DEPENDENCY_ROLES: tuple[str, ...]
 
 
+_RESOLVING: Final = threading.Lock()
+
+
 def __getattr__(name: str) -> tuple[str, ...]:
-    """A schema-derived enum, read from the packaged record schemas on first use."""
+    """A schema-derived enum, read from the packaged record schemas on its first use and bound
+    here, so it is resolved once and every later read is the same object."""
     spec = _SCHEMA_ENUMS.get(name)
     if spec is None:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    definition, pointer = spec
-    return enum_values(definition, *pointer)
+    namespace = globals()
+    with _RESOLVING:
+        value: tuple[str, ...] | None = namespace.get(name)
+        if value is None:
+            definition, pointer = spec
+            value = enum_values(definition, *pointer)
+            namespace[name] = value
+    return value
 
 
 INTERNAL_CHANNELS: Final = frozenset({"internal_design", "internal_research"})

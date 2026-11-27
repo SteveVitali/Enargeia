@@ -20,8 +20,11 @@ The sole F1 UseEvaluation evaluator and F6 all-input policy composition (REQ-POL
 The public API is the public names of these modules, imported here. The names derived from the
 packaged record schemas (the enums and ``SCHEMAS``) resolve on first use (PEP 562
 ``__getattr__``), so importing this package reads no resource and loads no Django. The package
-root binds the function ``gate``; import the module as ``engine.use_policy.gate`` through
-``from engine.use_policy.gate import ...``.
+root binds the function ``gate``, which shadows the submodule attribute of the same name (ADR-087
+§5): reach the module through ``from engine.use_policy.gate import ...``,
+``importlib.import_module("engine.use_policy.gate")`` or ``unittest.mock.patch``; a plain
+``import engine.use_policy.gate [as g]`` and pytest's dotted ``monkeypatch.setattr`` target reach
+the function instead.
 
 Library and test entry points only: no route, writer, job, message or provider is mounted, and
 with the shipped current-control witness ``engine.control.CONTROL_UNAVAILABLE`` every evaluation
@@ -33,6 +36,7 @@ ADR-069.
 from __future__ import annotations
 
 from importlib import import_module
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Final
 
 from .entitlement import (
@@ -160,18 +164,20 @@ if TYPE_CHECKING:  # the type checker sees the lazy names; at run time they reso
     )
 
 # Each lazily resolved public name -> the module that owns it.
-_LAZY: Final = {
-    "ACTS": "vocabulary",
-    "CHANNELS": "vocabulary",
-    "DIMENSIONS": "vocabulary",
-    "DIMENSION_STATUSES": "vocabulary",
-    "LIFECYCLE_STATES": "vocabulary",
-    "DECISION_RECORD_STATES": "vocabulary",
-    "DATA_CLASSES": "vocabulary",
-    "EXCEPTION_STATES": "vocabulary",
-    "DEPENDENCY_ROLES": "vocabulary",
-    "SCHEMAS": "record_schemas",
-}
+_LAZY: Final = MappingProxyType(
+    {
+        "ACTS": "vocabulary",
+        "CHANNELS": "vocabulary",
+        "DIMENSIONS": "vocabulary",
+        "DIMENSION_STATUSES": "vocabulary",
+        "LIFECYCLE_STATES": "vocabulary",
+        "DECISION_RECORD_STATES": "vocabulary",
+        "DATA_CLASSES": "vocabulary",
+        "EXCEPTION_STATES": "vocabulary",
+        "DEPENDENCY_ROLES": "vocabulary",
+        "SCHEMAS": "record_schemas",
+    }
+)
 
 
 def __getattr__(name: str) -> Any:

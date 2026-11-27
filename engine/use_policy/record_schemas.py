@@ -16,14 +16,27 @@ contracts (F1 ``/type_system/schema``; F2 ``PolicyBinding`` and its transitive `
 selector from those files. Nothing is narrowed: a definition missing from the extraction is an
 error, never a reduced union published under the full URI.
 
-The resource is read on first use, never at import: its bytes are checked against
-``RECORD_SCHEMAS_SHA256`` before anything parses them (``engine.codec.load_pinned_views``), and
-they are parsed once. ``SCHEMAS`` is resolved lazily on first access (PEP 562).
+The resource is read on first use, never at import, and at most once per process (one load under
+a lock): its bytes are checked against ``RECORD_SCHEMAS_SHA256`` before anything parses them, then
+``engine.codec.load_pinned_views`` parses them with the codec's strict parser and, only after that
+accepts them, with stdlib ``json``; the validator reads the stdlib view. ``SCHEMAS`` is resolved
+lazily on first access (PEP 562).
+
+The loaded documents are deep-frozen (ADR-087): every object is a ``MappingProxyType`` and every
+array a ``tuple``, in ``SCHEMAS`` and ``sources()`` alike, so no caller can change the shared
+schema state (and so the enums ``vocabulary`` derives from it). This is the package's
+``records.freeze`` representation; a caller that needs plain JSON (``dict``/``list``, for
+``json.dumps``, ``copy.deepcopy``, ``pickle`` or an exact ``dict`` comparison) takes
+``records.thaw(...)``, a private copy.
 
 The validator implements exactly the keywords those schemas use and refuses a schema that
 uses any other keyword, so no constraint is ever silently ignored. Numbers are exact
 (``int`` or the codec's ``JsonNumber``); ``bool`` is never an integer. ``$ref`` fragments are
-resolved by the codec's RFC 6901 pointer (``engine.codec.resolve_pointer``).
+resolved by the codec's RFC 6901 pointer (``engine.codec.resolve_pointer``), and a reference (or
+the definition ``validate``/``enum_values`` take) must name a schema position: the document
+itself, a member of ``$defs`` or ``properties``, an item of ``anyOf``/``oneOf`` or ``items``.
+Anything else (``#/$defs``, ``.../type``, ``.../properties``, ``.../required/0``) is refused, never
+validated as an empty schema (ADR-087).
 """
 
 from __future__ import annotations
@@ -38,7 +51,7 @@ from importlib import resources
 from types import MappingProxyType
 from typing import Any, Final, NoReturn
 
-from engine.codec import JsonNumber, PointerError, load_pinned_views, resolve_pointer
+from engine.codec import JsonNumber, PointerError, load_pinned_views, resolve_pointer, unescape
 
 F1_URI: Final = "urn:enargeia:schema:F1:1.0.0"
 F2_URI: Final = "urn:enargeia:schema:F2:1.0.0"
@@ -87,13 +100,24 @@ class _Documents:
     sources: tuple[Mapping[str, Any], ...]
 
 
+def _frozen(value: Any) -> Any:
+    """A deep, read-only copy: objects become mappingproxies, arrays tuples (the representation
+    of ``records.freeze``, which this module cannot import: ``records`` depends on it)."""
+    if isinstance(value, dict):
+        return MappingProxyType({k: _frozen(v) for k, v in value.items()})
+    if isinstance(value, list):
+        return tuple(_frozen(v) for v in value)
+    return value
+
+
 def _parse_documents(raw: bytes) -> _Documents:
-    """The pinned extraction: the pin check, one parse, then every schema's keyword check."""
+    """The pinned extraction: the pin check, the codec's two parses, every schema's keyword
+    check, then the deep freeze."""
     document = load_pinned_views(raw, RECORD_SCHEMAS_SHA256, RECORD_SCHEMAS_RESOURCE).plain
     schemas = document["schemas"]
     for schema in schemas.values():
         _check_keywords(schema, "")
-    return _Documents(MappingProxyType(schemas), tuple(document["sources"]))
+    return _Documents(_frozen(schemas), _frozen(document["sources"]))
 
 
 def _resource_bytes() -> bytes:
@@ -153,8 +177,30 @@ def __getattr__(name: str) -> Mapping[str, Any]:
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
+# Keywords whose value maps names to schemas, holds a list of schemas, or is one schema.
+_SCHEMA_MAPS: Final = frozenset({"$defs", "properties"})
+_SCHEMA_LISTS: Final = frozenset({"anyOf", "oneOf"})
+_SCHEMA_VALUES: Final = frozenset({"items"})
+
+
+def _schema_position(fragment: str) -> bool:
+    """Whether the (resolvable) RFC 6901 ``fragment`` names a schema, not a keyword value."""
+    expect = "schema"
+    for raw in fragment.split("/")[1:]:
+        token = unescape(raw)
+        if expect == "schema":
+            if token in _SCHEMA_MAPS or token in _SCHEMA_LISTS:
+                expect = "member"
+            elif token not in _SCHEMA_VALUES:
+                return False
+        else:
+            expect = "schema"
+    return expect == "schema"
+
+
 def _resolve_in(schemas: Mapping[str, Any], ref: str, base: str) -> tuple[str, Mapping[str, Any]]:
-    """The schema ``ref`` names (``<uri>#<RFC 6901 fragment>``; no uri means ``base``)."""
+    """The schema ``ref`` names (``<uri>#<RFC 6901 fragment>``; no uri means ``base``). A
+    fragment that names no node, or a node that is not a schema, is refused."""
     uri, _, fragment = ref.partition("#")
     uri = uri or base
     document = schemas.get(uri)
@@ -164,6 +210,8 @@ def _resolve_in(schemas: Mapping[str, Any], ref: str, base: str) -> tuple[str, M
         node = resolve_pointer(document, fragment)
     except PointerError:
         raise ValueError(f"unresolvable reference {ref} (not extracted)") from None
+    if not _schema_position(fragment) or not isinstance(node, Mapping):
+        raise ValueError(f"reference {ref} does not name a schema")
     return uri, node
 
 

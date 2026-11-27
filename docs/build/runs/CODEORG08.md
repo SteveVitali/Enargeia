@@ -114,3 +114,25 @@ the coordinator's boundary decides).
 ## Evidence report
 
 See docs/build/pr/CODEORG08.md (the PR body).
+
+## Repair round — 2026-11-27T01:17:06Z
+
+Harness: claude-code/claude-opus-5-5/subagent (bounded repair worker). Base: origin/stevenvitali/enargeia-v09-codeorg08 at 5352f58e (draft PR #47); work branch `codeorg08-fix` in /Users/stevenvitali/Enargeia-wt/codeorg08-fix. Inputs: the independent review and the second audit (no major findings; their differentials 0 diffs). Decisions: ADR-087 (ADR-086 is pushed and unchanged). No PHASE LOG entry and no CURRENT STATE change; the coordinator records the round.
+
+| # | Finding (source) | Outcome | Evidence |
+|---|---|---|---|
+| 1 | Enums re-resolved on every access; `SCHEMAS` only top-level read-only, so a nested write widened `vocabulary.ACTS` (review + audit) | fixed | `record_schemas._frozen`: `SCHEMAS`/`sources()` deep-frozen (mappingproxies/tuples, the `records.freeze` representation; ADR-087 §1 records the choice and its cost: no `isinstance(dict)`/`json.dumps`/`deepcopy`/`pickle`, use `thaw`); `vocabulary.__getattr__` resolves under a lock and binds each name once (§2). Tests: frozen-all-the-way-down, write-refused-and-ACTS-unchanged, 8-thread first use = 1 parse + 1 resolution, `ACTS is ACTS is policy.ACTS`. Import reads no file (child-process test unchanged). In-repo consumers checked: none uses `json.dumps`/`deepcopy`/`pickle`/`isinstance(dict)` on the view; three equality tests now compare `thaw(...)` (listed in ADR-087 §1, one is data00j0's, flagged) |
+| 2 | `validate`/`enum_values` accept non-schema fragments (`.../required/0`, `#/$defs`, `.../type`, `.../properties`) (audit) | fixed | `_resolve_in` requires a schema position (document, `$defs`/`properties` member, `anyOf`/`oneOf` item, `items`) and a mapping, else `ValueError("… does not name a schema")`; 9 refused fragments, 5 positive positions, a `$ref` case. Fail-before on 5352f58e: all four named fragments accepted (`repair-fail-before.txt`) |
+| 3 | `import_graph` misses absolute/indirect forms (review) | fixed | every import made absolute (any level), root re-exports resolved to home modules from the root's own imports, `import_module("<literal>"[, __package__])` read; seven seeded forms + `test_root_re_exports_resolve_to_their_home_modules`; the real graph still has no cycle |
+| 4 | Root function `gate` shadows the `gate` module (review) | kept, documented, guarded | ADR-087 §5: module path fixed by the module map, function name by architecture.md and the DEFERRALS locator note, a second name would be two import paths. Pinned behaviour test; scan of engine/tests/tools/review refuses `import engine.use_policy.gate` and dotted string targets under it (0 in repo); seeded controls. Root docstring and architecture.md state the rules |
+| nit | "parsed once" wording | fixed | docstring: read at most once per process; pin, strict parse, then stdlib `json` |
+| nit | root `_LAZY` mutable | fixed | `MappingProxyType`; the frozen-table test now scans the root and private names (dunders aside) and asserts `_LAZY`/`_SCHEMA_ENUMS` refuse writes; seeded public/private/root controls |
+
+- Differential pushed 5352f58e vs repair tree (`repair-differential.json`, driver `differential.py` in head mode for both, 8 seeds as before): 53,024 outcomes, 0 differences; the repair tree copy was verified identical to the worktree's `engine/`.
+- Removal controls (`repair-controls.json`, driver `repair-controls.py`): 14/14 as expected (intact 250 passed; 13 mutations each fail their tests), each copy's `engine.__file__` realpath inside the copy.
+- `make lint` exit 0 (ruff, format, mypy strict, wire check, ESLint, Prettier, review ruff/mypy, `inventory`/`map`/`live` PASS).
+- Offline pytest (`-m "not pg"`): 2663 passed, 533 deselected. Frontend unit 108/108. `make test-browser` Chromium 31/31. Collected 3196 (was 3161): 36 added, and `test_a_seeded_mutable_table_is_reported` is now parametrized (`[public]`, `[private]`, `[package-root]`), so none is lost.
+- PostgreSQL legs: NOT run locally (Docker Desktop hung, F-045; not called); hosted CI runs them at the pushed head (coordinator records the run id).
+- `check_review.py landed --ticket CODEORG08 --rev HEAD` PASS (0 problems) and `live` PASS at the repair commit (before this ledger line was added); build-memory history mode over origin/stevenvitali/enargeia-v09-codeorg08..HEAD: no violations (0 warnings; 657 protected lines judged).
+- Original checkout (UV_PROJECT_ENVIRONMENT unset): `engine.__file__` = /Users/stevenvitali/Enargeia/engine/__init__.py.
+- ci: pending (coordinator records at push)

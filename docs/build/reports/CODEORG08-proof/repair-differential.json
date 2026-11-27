@@ -1,0 +1,47 @@
+{
+ "about": "CODEORG08 repair round: pushed head 5352f58e vs the repair tree, both through differential.py (this directory) in head mode, same seeds and scenario counts as differential.json; each tree a scratch copy first on sys.path (engine realpaths <scratch>/pushed/engine/__init__.py and <scratch>/repair/engine/__init__.py). Entries compared in order, exact JSON equality.",
+ "seeds": {
+  "1": {
+   "scenarios": 400,
+   "entries": 5565,
+   "differences": 0
+  },
+  "2": {
+   "scenarios": 400,
+   "entries": 5617,
+   "differences": 0
+  },
+  "3": {
+   "scenarios": 400,
+   "entries": 5562,
+   "differences": 0
+  },
+  "11": {
+   "scenarios": 600,
+   "entries": 7300,
+   "differences": 0
+  },
+  "12": {
+   "scenarios": 600,
+   "entries": 7248,
+   "differences": 0
+  },
+  "13": {
+   "scenarios": 600,
+   "entries": 7306,
+   "differences": 0
+  },
+  "14": {
+   "scenarios": 600,
+   "entries": 7246,
+   "differences": 0
+  },
+  "15": {
+   "scenarios": 600,
+   "entries": 7180,
+   "differences": 0
+  }
+ },
+ "total_entries": 53024,
+ "total_differences": 0
+}

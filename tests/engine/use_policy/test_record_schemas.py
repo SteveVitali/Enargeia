@@ -12,7 +12,7 @@ import pytest
 
 from engine.codec.canonical_json import JsonNumber
 from engine.database.core_contract import assemble
-from engine.use_policy import vocabulary
+from engine.use_policy import thaw, vocabulary
 from engine.use_policy.record_schemas import (
     F1_URI,
     F3_URI,
@@ -39,7 +39,7 @@ def test_every_vendored_selector_equals_its_pinned_source() -> None:
         data = (REPO_ROOT / source["path"]).read_bytes()
         assert hashlib.sha256(data).hexdigest() == source["sha256"] == SOURCE_SHA256[source["uri"]]
         document = json.loads(data)
-        vendored = SCHEMAS[source["uri"]]
+        vendored = thaw(SCHEMAS[source["uri"]])  # the frozen view as plain JSON (ADR-087)
         selectors = source["selectors"]
         if len(selectors) == 1 and selectors[0].split("/")[-2] != "$defs":
             assert vendored == _pointer(document, selectors[0])
