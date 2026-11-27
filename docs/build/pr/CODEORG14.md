@@ -46,8 +46,10 @@ CODEORG14 AC1–AC4 (no canonical REQ id changes owner). Findings: APP-TESTS-08 
 
 ## Design decisions
 
-- The four journey names stay as tests with their account sequence. The same-browser-only middle
-  runs once in the feature specs. The supplementary credential's later entries run in
+- The four journey names stay as tests with their account sequence. The shell checks the old
+  journey ran in all four journeys (shell capture and headers, palette/320 px/axe, budget, 200 %
+  reflow, script-free navigation) run once per journey owner (`JOURNEY_OWNERS`, ADR-101 §3); the
+  other same-browser-only middle runs once in the feature specs. The supplementary credential's later entries run in
   `session-end` under both credentials (ADR-100 §1).
 - Cancellation acceptance needs the caller's explicit single-value JSON contract. Page EOF is not
   observed (ADR-100 §4.1).
@@ -55,8 +57,28 @@ CODEORG14 AC1–AC4 (no canonical REQ id changes owner). Findings: APP-TESTS-08 
   and the Playwright request by ADR-063 uniqueness. An ambiguous window fails and never falls back
   to position. So the shell capture reload now quiesces first, the ADR-067 precondition
   (ADR-100 §1, §4.4).
-- Decisions are pure functions so each condition has a removal-sensitive control. Their wiring is
-  one call each (ADR-100, Consequences).
+- Decisions are pure functions so each condition has a removal-sensitive control. The three
+  call sites that wire them (the streamed strategy's settle, the tracker's commit, the reload
+  binding) have controls too (ADR-101 §1).
+
+## Repair round (2026-11-27, ADR-101)
+
+An independent review of 7df787ca found the oracles sound and three gaps; all fixed:
+
+1. Wiring controls. `streamedStrategy(contract)` is exported and its `settle` is tested with fake
+   captures. `registration.spec.ts` adds a held read of a replaced document, which only the
+   tracker's commit releases, and a superseded reload navigation, which only `bindReloadedRead`
+   refuses. Seeded removals S1 (skip `finishedStreamBody`), S5 (no `bindReloadedRead` call) and
+   S6 (no `reads.commit()`) each fail their new control on an isolated copy
+   (`CODEORG14-proof/controls-repair.log`).
+2. DEFERRALS D-REPAIR01D-2 has seven cells again. Its status cell leads with DONE (`as-of #57`)
+   and keeps `OPEN 2026-11-26` as history. A dated correction note was appended.
+3. The shell checks of `shell.spec.ts:283-443` at 2eb54a40 run again for all four journey owners
+   (new fixture option `startBrowser`). The five first-round titles gain the journey prefix, and
+   15 variants were added. `test-id-map.json` carries a dated correction.
+
+Nits: the test server and `ServerCommand` agree on each command's request fields, and the server
+refuses other fields. `DeclaredLength` sets no length on 1xx/204/304. Both have seeded controls.
 
 ## Acceptance criteria → evidence
 
@@ -82,6 +104,10 @@ CODEORG14 AC1–AC4 (no canonical REQ id changes owner). Findings: APP-TESTS-08 
 - Import identity from /Users/stevenvitali/Enargeia with UV_PROJECT_ENVIRONMENT unset: `/Users/stevenvitali/Enargeia/engine/__init__.py`.
 - build-memory validator (tree): no violations (18 warnings); history mode on the staged closeout below.
 - Not run locally: PostgreSQL tests and `make test-pg-teardown` (F-045). There was no fresh in-ticket reviewer (usage limits).
+- Repair round (ADR-101): lint 0; `landed` PASS; unit 138/138; browser 77/77 ×3; touched specs
+  ×5 249/250 (one `server` fixture start timeout under load, rerun 45/45); Python offline subset
+  947 passed; seeded S1/S5/S6/p1/p2 each fail their control (`controls-repair.log`); validator
+  tree clean, hosted-range history clean (run ledger, repair round).
 - CI: pending (the coordinator reads it at the pushed head).
 
 ## Not run / deviations

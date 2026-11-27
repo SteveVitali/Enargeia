@@ -94,7 +94,7 @@ them without notice.
 ## Consequences
 
 The browser suite grows from 59 to 77 tests (3 controls, 15 journey variants), adding about
-35 s per run on this host. Python gains 4 server tests. Each of the three call sites now has
+30–45 s per run on this host (2.0–2.5 min, from 1.5–1.8). Python gains 4 server tests. Each of the three call sites now has
 a control that fails when the call is removed. The shell checks again cover the
 other-browser holder and the supplementary credential. The first-round titles of five tests
 change, and the test-id map records the renames in a dated correction.
