@@ -119,3 +119,21 @@ def test_presentation_state(producer, shown):
     """G4 suspended/reconciliation_hold/blocked_dependency map to paused/outcome_unknown/
     blocked; any other unknown producer state has no presentation."""
     assert presentation_state(producer) == shown
+
+
+def test_every_mutation_names_its_own_canonical_route_and_the_one_bootstrap():
+    """Route successors (REQ-P2-ADMIN-0005): each dispatchable mutation has exactly one
+    method+route, names itself as the precondition target and the one bootstrap read, and no
+    two operations share a route."""
+    seen = {}
+    for op in sorted(REGISTRY.mutations):
+        http = catalog().operation(op).http()
+        rule = http["operation"]["x-precondition"]
+        assert rule["target_operation_id"] == op
+        assert rule["bootstrap_operation_id"] == "e201_precondition_read"
+        assert rule["http_header"] == "If-Match"
+        assert rule["rule"] in ("collection_admission", "resource_and_admission")
+        route = (http["method"], http["path"])
+        assert route not in seen, (op, seen.get(route))
+        seen[route] = op
+    assert len(seen) == len(REGISTRY.mutations)

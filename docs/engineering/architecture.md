@@ -191,6 +191,16 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > list has one owner, `engine.workbench.routes.MODULES`, served in each shell page as the JSON
 > element `#workbench-modules`; `shell/modules.ts` only parses it. Unit tests
 > `frontend/tests/unit/{inspection,shell}/`; browser spec `common-inspection.spec.ts`.
+> **Update (ADMIN01B, ADR-104):** the shared HTTP command protocol is `engine/workbench/commands/`
+> (Django-free: `wire`, `fingerprint`, `admission`, `ledger`, `status`, `dispatcher`, `provider`,
+> `service`, `submission`); its Django adapter is `engine/workbench/views/commands.py` and its five
+> routes are `routes.COMMAND_ROUTES`. `registration.current_scope` is the one current-check path
+> for reads and commands. Frontend: `src/api/commands.ts` (the command adapter of the one client,
+> `WorkbenchClient.commands()`), `src/api/fingerprint.ts` (browser `http-command/1`),
+> `src/commands/` (receipt, lookup and authoring/recovery panels, public through
+> `src/workbench-commands.ts`). Tests `tests/engine/workbench/commands/`,
+> `frontend/tests/unit/{api,commands}/`, browser spec `command-recovery.spec.ts`. No new package
+> edge; no database writer.
 > Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
@@ -259,7 +269,8 @@ engine/
 frontend/
   src/ index.tsx, account.ts, shell/ (components), api/ (json, registration, client, errors),
        polling/ (schedule, visibility, pool, poll), inspection/ (common inspection library),
-       workbench-client.ts, workbench-inspection.ts, wire.generated.ts, workbench.css
+       commands/ (command panels), workbench-client.ts, workbench-inspection.ts,
+       workbench-commands.ts, wire.generated.ts, workbench.css
   tests/unit/ (node:test, mirrors src/), tests/browser/ (Playwright specs), tests/browser/support/
 tests/
   conftest.py          fixtures only (pg_cluster, core_contract_db, storage_db, row_security_db, ...)
@@ -390,7 +401,7 @@ codec      control     checkout          (depend on no engine package)
 | `engine/schemas/` (CODEORG09) | JSON Schema: `documents`, `selections` (`SELECTIONS`, `SELECTION_INVENTORY`), `registry` (`schema_registry()`, `register`, `inventory_diff`, the oracles), `shape`, `validator` (`schema_validator()`), `singleton` (`BuiltOnce`); checkout-only; tests `tests/engine/schemas/`, provenance slices `tests/support/schemas.py`, grouped by invariant with `support.py` (CODEORG11A) | unchanged |
 | `engine/checkout.py` (CODEORG09) | `repository_root()`: the directory holding `engine/` whose `pyproject.toml` declares `enargeia-engine`; the only checkout locator, used by `engine.schemas`, `engine.synthetic` (CODEORG10A, CODEORG10B) and `engine.workbench` (CODEORG12A) | unchanged |
 | `engine/synthetic/` (CODEORG10A, CODEORG10B) | synthetic-fixture realm: `REALM`; `review_journey/` (`source`, `records`, `integrity`; `load_journey`), `contract_cases/` (`conformance`, `assignments`, `member_order`; `check_contract_cases`), `corpus/` (`specs`, `factory`, `references`, `sources`, `generation_inputs`; `build_corpus`, `prepare_generation_inputs`); checkout-only; tests `tests/engine/synthetic/` | unchanged; tests regrouped CODEORG11B |
-| `engine/workbench/` (CODEORG12A) | workbench: `urls` (table only), `views/` (`dispatch`, `accounts`, `shell`, `assets`, `problems`), `messages`, `account_forms`, `account_operations`, `capability_catalog`, `registration`, `documents`, `routes`, `runtime`, `terms`, `settings`, `__main__`; `templates/` (`account.html` layout, `account/` pages, password partials, `workbench.html`); checkout-only; tests `tests/engine/workbench/` | unchanged; tests regrouped CODEORG12B |
+| `engine/workbench/` (CODEORG12A, ADMIN01B) | workbench: `urls` (table only), `views/` (`dispatch`, `accounts`, `shell`, `assets`, `problems`, `commands`), `commands/` (the shared HTTP command protocol, ADR-104), `messages`, `account_forms`, `account_operations`, `capability_catalog`, `registration`, `documents`, `routes`, `runtime`, `terms`, `settings`, `__main__`; `templates/` (`account.html` layout, `account/` pages, password partials, `workbench.html`); checkout-only; tests `tests/engine/workbench/` | unchanged; tests regrouped CODEORG12B |
 | `frontend/src/` (CODEORG13A) | workbench client and shell: `api/` (`errors`, `json`, `registration`, `client`), `polling/` (`schedule`, `visibility`, `pool`, `poll`), `shell/` (components, status copy), `workbench-client.ts` (the one public module), entry points `index.tsx`, `account.ts`; tests `frontend/tests/{unit,browser,browser/support}/`, unit tests by behaviour in `tests/unit/{api,polling}/` with `tests/unit/client-fakes.ts` (CODEORG13B), browser specs by feature over `browser/support/fixtures.ts` (CODEORG14) | unchanged |
 | `tests/engine/<area>/<ticket>/` | tests | `tests/engine/<package>/` with the package |
 | `tests/support/` (CODEORG02) | importable test support: `use_policy` (the policy `World` builder and `Available` control fake, CODEORG08), `single_objects` (the engine-module seal scan, CODEORG08), `paths` (`REPO_ROOT`, packet and design locations), `postgres` (harness types, server, builders; `PgCluster.role_conn`/`admin_execute`/`adopt_roles`, `CommittedStateGuard`, CODEORG05B), `database/base_fragment.py` (the test-only base applier, CODEORG04), `database/contract_rows.py` (the one core-contract row builder, CODEORG05B), `database/seams.py`, `contract_cases.py` (`case_row`, `case_assignment`, CODEORG11B), `schemas.py` (the provenance slices and `c202_entry`, CODEORG11A, CODEORG11B), `workbench_server.py` (the browser suite's workbench server, run as a module, CODEORG12A), `pytest_session.py` (separate sessions for wiring tests), `django` (the one test configuration), `codec_guard`, `imports` (the AST import scan the module-name guards share, CODEORG10A), `ticket_ids` (the one ticket-ID token the module-name rule and the copy check share, CODEORG12A), `deadlines` (the portable `time_limit` and `output_after_ready`, CODEORG11A) | unchanged |
