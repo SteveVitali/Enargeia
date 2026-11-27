@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG12B         # 115p.B; sixteenth of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG12A
+nextTicket:      CODEORG13A         # 115q; seventeenth of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG12B
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg12a    # PR #53 → main (operator merged #52)
+chainTip:        stevenvitali/enargeia-v09-codeorg12b    # PR #54 → main (operator merged #53)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-27T07:52:46Z
+updatedAt:       2026-11-27T08:56:57Z
 ```
 
 ## OPEN FINDINGS
@@ -813,3 +813,13 @@ updatedAt:       2026-11-27T07:52:46Z
 - 2026-11-27T08:11:52Z — repair — review: CODEORG12A at 527e18f1 (CI run 45962063765 success, including pg on the hosted service). A fresh independent review found no major issue, all ACs PASS: templates byte-equal over 1,536 context combinations; the release seam unchanged; conservation exact (3314→3338). A second whole-diff security audit found no runtime regression: a 30,911-record differential × 3 seeds was raw-identical except the accepted copy change (2 per seed); release ordering is identical; no new path to protected bytes; the synthetic table is empty. Both independently found the same minor: the public-framework-module exemption checks neither imported names nor importer, so private helpers in middleware/passwords pass from any layer. Routed to a bounded repair (limit to __all__ and to the needed importers, seeded controls, ADR-095), plus the page-copy prefix nit. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-27T08:23:52Z — repair — CODEORG12A rule fix 23cbd615 merged (ADR-095): middleware may be imported only from engine.workbench.settings and passwords only from engine.workbench.account_forms; only __all__ names are excused; dotted, dynamic, star and handed-on module forms are refused. The coordinator verified by seeding into the live tree: a private middleware helper imported from engine/database fails, and passwords imported from an unlisted workbench module fails (2 failed each); the clean tree passes 92/92. Author receipts: 11 seeds plus importer-list controls; with the narrowing reverted all 11 seeds pass; offline 2823 passed. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-27T08:36:27Z — repair — CODEORG12A external-state: CI success on pushed head 8769cb83 (run 45965356904, including pg on the hosted service). PR #53 body synced and marked ready for operator review. origin/main 5a304fad unchanged. Next: CODEORG12B on stevenvitali/enargeia-v09-codeorg12b from 8769cb83. · harness: claude-code/claude-opus-5-5/coordinator
+- 2026-11-27 — CODEORG12B done — stevenvitali/enargeia-v09-codeorg12b · PR #54 · base main (operator merged #53, 6569e002) · workbench tests by behaviour: test_mount, test_reader, test_snapshot_and_terms and test_error_precedence dissolved into test_account_forms, test_session_lifecycle, test_signup_terms_reference and test_registration_{snapshot_loss,read_disclosure,read_refusals,operation_guards,release_boundaries}; helpers in tests/engine/workbench/support.py; conftest fixtures only (workbench_mount, workbench_client, registration_reader); keyword GrantScope/Evidence; class-wide patches scoped; general scan: no module under tests/ imports a conftest or a test module in any form (rule 23 checked). **Verify:** lint 0; landed PASS at a784783a (FAIL 58 at base); map PASS; offline 2823 → 2892 passed / 533 deselected; review self-test 356; frontend unit 108; Chromium 31; 3356 → 3425, 417 renamed, 69 new, 0 lost; assertions 460/460 verbatim, distinct 383 → 387; controls 36/44 decisive (11/11 scan; 8 reach-guard patches explained); each workbench file alone passes; no fresh in-ticket reviewer (usage limits); PostgreSQL legs and test-pg-teardown NOT run locally (F-045), hosted CI decides. **Deferrals:** D-CODEORG02-1 → DONE; locator note D-ADMIN01A1-1/-2. **Deviations:** ADR-096 (T0 kept process-wide by decision; narrower support rules kept). · chainTip → stevenvitali/enargeia-v09-codeorg12b · next → CODEORG13A · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-11-27T08:59:20Z — repair — external-state: SteveVitali merged PR #53 (CODEORG12A) at 2026-11-27T08:37:28Z (merge 6569e002). CODEORG12B's PR targets main (#54 filled before push). Under F-045 the pg legs rely on hosted CI. Observation for review: one author full-suite run inside a shell `&` job (SIGINT inherited as ignored) failed 27 timing/cycle tests that depend on the ADR-092 SIGINT-based time_limit; they passed in the foreground and in a plain background rerun, and hosted CI has been green. The review checks time_limit's behaviour when SIGINT is ignored. · harness: claude-code/claude-opus-5-5/coordinator
+
+
+- 2026-11-27T09:11:38Z — repair — review: CODEORG12B at 13727a7e. A fresh independent review found no major issue; AC1–AC3 met. Conservation was independently re-derived: 3356→3425, 0 lost; 460/460 assertions as an exact multiset; 417 moved bodies AST-equal apart from 3 local-import moves. Minors: the general scan misses three in-scope forms (keyword import_module name=, a relative __import__ with level, pytest_plugins +=); rule 23 [checked] overstates (two conftests still hold helpers); 8 reach-guards are unproven, as at base. The SIGINT observation is reproduced: under an inherited SIG_IGN, deadlines.time_limit refuses with RuntimeError (no false pass; CI unaffected because steps run in the foreground). One bounded repair takes the scan forms, the conftest helpers, SIG_IGN support in time_limit (ADR-097) and the stale comments. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-27T09:27:38Z — repair — CODEORG12B fixes 96f1e8eb merged (ADR-097): the scan covers keyword import_module, relative __import__ with level, and pytest_plugins extensions; conftest helpers moved to support modules, with a tree-wide fixtures-and-hooks-only check; time_limit works under an inherited SIG_IGN (its own limit raises TimeoutError, a real SIGINT is dropped, SIG_IGN restored); stale comments fixed. The coordinator verified: with SIGINT inherited as SIG_IGN, tests/harness/test_deadlines.py passes 21/21. Author receipts: 6/6 new controls fail on the pushed head; 14/14 removal and seed mutations; offline 2936 passed. · harness: claude-code/claude-opus-5-5/coordinator

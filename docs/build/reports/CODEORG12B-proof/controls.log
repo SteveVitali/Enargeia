@@ -1,0 +1,45 @@
+OK  general-scan-reports-nothing | 1 passed in 0.01s | 1 failed in 0.03s
+OK  test-module-predicate-removed | 1 passed in 0.01s | 1 failed in 0.03s
+OK  dynamic-imports-not-resolved | 1 passed in 0.01s | 1 failed in 0.02s
+OK  plugin-entries-not-read | 1 passed in 0.01s | 1 failed in 0.03s
+OK  seeded-relative-test-module-import | 1 passed in 0.47s | 1 failed in 0.46s
+OK  seeded-absolute-test-module-import | 1 passed in 0.44s | 1 failed in 0.45s
+OK  seeded-conftest-import | 1 passed in 0.45s | 1 failed in 0.45s
+OK  seeded-dynamic-import | 1 passed in 0.44s | 1 failed in 0.46s
+OK  seeded-fromlist-import | 1 passed in 0.44s | 1 failed in 0.45s
+OK  seeded-plugin-entry | 1 passed in 0.44s | 1 failed in 0.46s
+OK  seeded-import-outside-the-workbench | 1 passed in 0.44s | 1 failed in 0.46s
+OK  patch-mount-clock-and-dispatch | 2 passed in 0.34s | 1 failed, 1 passed in 0.06s
+OK  patch-test_signup_refuses_before_delivery | 13 passed in 0.07s | 1 failed, 12 passed in 0.10s
+BAD patch-test_closed_form_bounds_precede_identity_calls | 7 passed in 0.07s | 7 passed in 0.07s
+OK  patch-test_reset_checks_live_membership_before_commit_and_again_at_replay | 1 passed in 0.05s | 1 failed in 0.08s
+BAD patch-guard_credential_use | 7 passed in 0.09s | 7 passed in 0.09s
+OK  patch-test_signin_requires_current_eligible_owner_at_password_check_and_commit | 4 passed in 0.07s | 4 failed in 0.10s
+OK  patch-test_reset_requires_eligible_owner_before_hash_and_at_commit | 4 passed in 0.07s | 2 failed, 2 passed in 0.09s
+BAD patch-test_signin_mailbox_must_match_the_owner_evidence | 1 passed in 0.05s | 1 passed in 0.05s
+OK  patch-test_replacing_owner_during_password_check_retires_old_verifier | 1 passed in 0.05s | 1 failed in 0.07s
+OK  patch-test_step_up_cannot_rotate_with_a_replaced_verifier | 1 passed in 0.06s | 1 failed in 0.07s
+OK  patch-test_reset_prepares_before_first_effect | 1 passed in 0.04s | 1 failed in 0.06s
+OK  patch-test_registration_uses_the_security_kind_authority_and_opaque_owning_command_grants_nothing | 1 passed in 0.30s | 1 failed in 0.32s
+OK  patch-test_original_cases_traverse_the_mounted_filter | 3 passed in 0.31s | 3 failed in 0.34s
+BAD patch-test_unknown_epoch_cannot_disclose_an_inaccessible_subject | 1 passed in 0.32s | 1 passed in 0.31s
+BAD patch-test_malformed_epoch_refuses_before_metadata_lookup | 6 passed in 0.35s | 6 passed in 0.36s
+BAD patch-test_missing_policy_epoch_is_unavailable_after_exact_binding | 1 passed in 0.31s | 1 passed in 0.31s
+BAD patch-test_grant_fact_types_are_checked_before_metadata_lookup | 7 passed in 0.36s | 7 passed in 0.35s
+OK  patch-test_missing_policy_fact_refuses_before_lookup_or_release | 15 passed in 0.43s | 9 failed, 6 passed in 0.46s
+BAD patch-test_malformed_current_proof_is_unavailable_before_protected_serialization | 8 passed in 0.37s | 8 passed in 0.36s
+OK  patch-test_dependency_failure_uses_the_unavailable_problem | 10 passed in 0.40s | 10 failed in 0.45s
+OK  patch-test_provider_programming_error_remains_diagnostic | 1 passed in 0.31s | 1 failed in 0.34s
+OK  patch-test_subject_eligibility_at_each_release | 21 passed in 0.78s | 21 failed in 0.68s
+OK  patch-test_malformed_actor_at_each_metadata_boundary | 20 passed in 0.51s | 15 failed, 5 passed in 0.59s
+OK  patch-test_epoch_rechecked_before_releasing_prepared_bytes | 3 passed in 0.34s | 3 failed in 0.37s
+OK  patch-test_incomplete_grant_stops_prepared_read_at_its_release_boundary | 72 passed in 0.89s | 72 failed in 1.17s
+OK  patch-test_release_needs_the_prepared_grant_unchanged_even_when_still_valid | 15 passed in 0.48s | 15 failed in 0.54s
+OK  patch-test_installation_continuity_precedes_expired_identity | 2 passed in 0.34s | 2 failed in 0.37s
+OK  patch-test_current_dependency_loss_ends_the_mounted_stream | 4 passed in 0.36s | 4 failed in 0.38s
+OK  patch-test_snapshot_loss | 16 passed in 0.45s | 16 failed in 0.48s
+OK  patch-test_snapshot_owner_order_and_programming_error | 1 passed in 0.30s | 1 failed in 0.32s
+OK  patch-test_direct_snapshot_loss | 3 passed in 0.32s | 3 failed in 0.35s
+OK  patch-test_snapshot_error_precedence | 30 passed in 0.58s | 30 failed in 0.66s
+OK  patch-test_direct_prepared_read_at_expiry | 3 passed in 0.32s | 3 failed in 0.35s
+/Users/stevenvitali/Enargeia-wt/codeorg12b-scratch/tree/engine/__init__.py 36 / 44

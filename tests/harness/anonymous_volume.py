@@ -79,7 +79,8 @@ def absent(kind: str, identity: str) -> None:
 def main() -> None:
     with tempfile.TemporaryDirectory(prefix="enargeia-pg-session-") as tmp:
         directory = Path(tmp)
-        # Not test_mount.py: that name belongs to a workbench test module.
+        # A probe name no test module of this repository uses (the workbench once had a
+        # test_mount.py).
         test = directory / "test_pg_session_probe.py"
         test.write_text(PROBE)
         record = directory / "observed.json"

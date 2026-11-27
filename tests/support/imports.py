@@ -4,9 +4,18 @@
 in ``text`` can load: ``import a.b`` (``a.b``); ``from p import n`` (``p`` and ``p.n``, since
 ``n`` may be a submodule); a relative form resolved against the importing module's dotted name;
 a string constant passed to ``import_module``/``__import__`` (also under an alias, also as
-``importlib.import_module``), a relative name resolved against its constant package argument,
-with each constant ``fromlist`` entry of ``__import__`` as a submodule; and any string constant
-that is itself a dotted ``engine`` module name (a name a dynamic import may be handed later).
+``importlib.import_module``; positionally or as ``name=``), a relative ``import_module`` name
+resolved against its constant package argument (``package=`` too, or ``__package__`` /
+``__name__``), a relative ``__import__`` (a ``level`` above 0, positional or keyword) resolved
+against the importing module's own package (its ``globals`` argument is taken to be the module's
+own, the form ``from . import`` compiles to), with each constant ``fromlist`` entry of
+``__import__`` as a submodule; and any string constant that is itself a dotted ``engine`` module
+name (a name a dynamic import may be handed later).
+
+Not covered (by design, ADR-097): loading a file by path
+(``importlib.util.spec_from_file_location``, ``runpy.run_path``, ``exec`` of read source) and a
+module name computed at run time (an f-string, a concatenation, a variable not bound to a
+constant).
 ``reaching(text, target)`` keeps the names that are ``target`` or inside it. Guards derive the
 target from a module object (``review_journey.__name__``), so a rename cannot leave a guard that
 matches nothing (conventions rule 25).
@@ -30,12 +39,22 @@ def _relative(module: str, is_package: bool, level: int, name: str | None) -> st
     return ".".join([*parts, name] if name else parts)
 
 
-def _dynamic_names(tree: ast.Module) -> frozenset[str]:
-    names = set(DYNAMIC_IMPORTERS)
+def _dynamic_names(tree: ast.Module) -> dict[str, str]:
+    """Each name a dynamic importer is called by, mapped to the importer it is."""
+    names = {name: name for name in DYNAMIC_IMPORTERS}
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom) and node.module in ("importlib", "builtins"):
-            names.update(a.asname for a in node.names if a.name in DYNAMIC_IMPORTERS and a.asname)
-    return frozenset(names)
+            names.update(
+                (a.asname, a.name) for a in node.names if a.name in DYNAMIC_IMPORTERS and a.asname
+            )
+    return names
+
+
+def _argument(node: ast.Call, position: int, keyword: str) -> ast.expr | None:
+    """The call's argument at ``position``, or passed as ``keyword``."""
+    if len(node.args) > position:
+        return node.args[position]
+    return next((k.value for k in node.keywords if k.arg == keyword), None)
 
 
 def _constant(node: ast.expr | None) -> str | None:
@@ -77,29 +96,31 @@ def imported_modules(text: str, *, module: str = "", is_package: bool = False) -
             and _DOTTED.fullmatch(node.value)
         ):
             found.add(node.value)
-        elif isinstance(node, ast.Call) and node.args:
+        elif isinstance(node, ast.Call):
             func = node.func
-            if not (
-                (isinstance(func, ast.Name) and func.id in dynamic)
-                or (isinstance(func, ast.Attribute) and func.attr in DYNAMIC_IMPORTERS)
-            ):
+            if isinstance(func, ast.Name) and func.id in dynamic:
+                importer = dynamic[func.id]
+            elif isinstance(func, ast.Attribute) and func.attr in DYNAMIC_IMPORTERS:
+                importer = func.attr
+            else:
                 continue
-            name = _constant(node.args[0])
+            name = _constant(_argument(node, 0, "name"))
             if name is None:
                 continue
-            if name.startswith("."):
-                argument = node.args[1] if len(node.args) > 1 else None
-                argument = argument or next(
-                    (k.value for k in node.keywords if k.arg == "package"), None
-                )
+            level = _argument(node, 4, "level") if importer == "__import__" else None
+            if isinstance(level, ast.Constant) and isinstance(level.value, int) and level.value > 0:
+                # Relative __import__: against the importing module's package (its globals).
+                if not module:
+                    continue
+                name = _relative(module, is_package, level.value, name.strip(".") or None)
+            elif name.startswith("."):
+                argument = _argument(node, 1, "package")
                 package = _package_argument(argument, module, is_package)
                 if not package:
                     continue
                 name = importlib.util.resolve_name(name, package)
             found.add(name)
-            fromlist = next((k.value for k in node.keywords if k.arg == "fromlist"), None)
-            if fromlist is None and len(node.args) > 3:
-                fromlist = node.args[3]
+            fromlist = _argument(node, 3, "fromlist") if importer == "__import__" else None
             if isinstance(fromlist, ast.List | ast.Tuple):
                 found.update(f"{name}.{entry}" for entry in map(_constant, fromlist.elts) if entry)
     return frozenset(found)

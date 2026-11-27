@@ -11,13 +11,11 @@ from django.test import RequestFactory
 from engine.security import SafeFailure
 from engine.workbench import account_forms
 from engine.workbench import registration as production
+from tests.engine.workbench.support import MAILBOX, ORIGIN, Fields, form, post
 from tests.support.workbench_server import Control, Provider
 
-from .conftest import ORIGIN
-from .test_mount import MAILBOX, Fields, form, post
 
-
-def signin_input(mount, mode, fields):
+def signin_input(workbench_mount, mode, fields):
     """Stop at the real form adapter. No identity operation is dispatched."""
     request = RequestFactory().post(
         "/signin" + mode,
@@ -27,7 +25,7 @@ def signin_input(mount, mode, fields):
         content_type="application/x-www-form-urlencoded",
     )
     request.session = {}
-    operation, data = account_forms._operation(request, mount)
+    operation, data = account_forms._operation(request, workbench_mount)
     assert operation == "createSession"
     return data["password"]
 
@@ -44,13 +42,13 @@ def signin_input(mount, mode, fields):
     ],
     ids=["cr", "lf", "crlf", "backslash", "quotes", "scalars", "minimum", "maximum"],
 )
-def test_escaped_and_ordinary_entry_have_distinct_exact_values(mount, value):
+def test_escaped_and_ordinary_entry_have_distinct_exact_values(workbench_mount, value):
     encoded = json.dumps(value, ensure_ascii=True)
-    escaped = signin_input(mount, "?entry=escaped", {"password_json": encoded})
+    escaped = signin_input(workbench_mount, "?entry=escaped", {"password_json": encoded})
     exact = escaped == value
     assert exact
     literal = '"literal \\n password"'
-    ordinary_exact = signin_input(mount, "", {"password": literal}) == literal
+    ordinary_exact = signin_input(workbench_mount, "", {"password": literal}) == literal
     assert ordinary_exact
 
 
@@ -89,10 +87,10 @@ def test_escaped_and_ordinary_entry_have_distinct_exact_values(mount, value):
         "oversized",
     ],
 )
-def test_bad_representation_is_a_safe_actionable_retry(mount, client, encoded):
+def test_bad_representation_is_a_safe_actionable_retry(workbench_mount, workbench_client, encoded):
     path = "/signup?entry=escaped"
-    fields = {**form(client, path), "email": MAILBOX, "password_json": encoded}
-    response = post(client, path, fields)
+    fields = {**form(workbench_client, path), "email": MAILBOX, "password_json": encoded}
+    response = post(workbench_client, path, fields)
     assert response.status_code == 400
     identifies_field = (
         b'href="#account-password"' in response.content
@@ -103,7 +101,7 @@ def test_bad_representation_is_a_safe_actionable_retry(mount, client, encoded):
     cleared = returned["password_json"] == ""
     retry = returned["request_key"] == fields["request_key"]
     assert cleared and retry
-    assert not mount.identity._signups and not mount.deliveries
+    assert not workbench_mount.identity._signups and not workbench_mount.deliveries
     assert "no-store" in response.headers["Cache-Control"]
 
 
@@ -122,14 +120,16 @@ def test_bad_representation_is_a_safe_actionable_retry(mount, client, encoded):
     ],
     ids=["unselected", "wrong-field", "both", "duplicate-field", "duplicate-mode", "unknown-mode"],
 )
-def test_ambiguous_form_never_reaches_dispatch(mount, mode, fields):
+def test_ambiguous_form_never_reaches_dispatch(workbench_mount, mode, fields):
     with pytest.raises(SafeFailure) as failure:
-        signin_input(mount, mode, fields)
+        signin_input(workbench_mount, mode, fields)
     assert (failure.value.code, failure.value.status) == ("invalid_request", 400)
 
 
 @pytest.mark.parametrize("separator", ["\r", "\n", "\r\n"], ids=["cr", "lf", "crlf"])
-def test_escaped_holder_and_restricted_replacement(mount, client, monkeypatch, separator):
+def test_escaped_holder_and_restricted_replacement(
+    workbench_mount, workbench_client, monkeypatch, separator
+):
     chosen = "discarded fixture" + separator + "sample"
     password = json.dumps(chosen)
     # Compare at the actual adapter-to-owner seam. Keep only booleans in the observation.
@@ -146,64 +146,74 @@ def test_escaped_holder_and_restricted_replacement(mount, client, monkeypatch, s
     monkeypatch.setattr(account_forms, "_operation", observe)
 
     def submit(path, data, status):
-        response = post(client, path, data)
+        response = post(workbench_client, path, data)
         assert response.status_code == status
         return response
 
     signup = "/signup?entry=escaped"
-    submit(signup, {**form(client, signup), "email": MAILBOX, "password_json": password}, 202)
-    code = mount.deliveries[-1].code
-    submit("/verify", {**form(client, "/verify"), "token": code}, 200)
-    submit("/recover", {**form(client, "/recover"), "email": MAILBOX}, 202)
+    submit(
+        signup, {**form(workbench_client, signup), "email": MAILBOX, "password_json": password}, 202
+    )
+    code = workbench_mount.deliveries[-1].code
+    submit("/verify", {**form(workbench_client, "/verify"), "token": code}, 200)
+    submit("/recover", {**form(workbench_client, "/recover"), "email": MAILBOX}, 202)
     reset = "/recover?entry=escaped"
     fields = {
-        **form(client, reset, 1),
+        **form(workbench_client, reset, 1),
         "password_json": password,
-        "token": mount.deliveries[-1].code,
+        "token": workbench_mount.deliveries[-1].code,
     }
     submit(reset, fields, 200)
     # Verify against the original, independently held value. A symmetric form bug cannot pass.
-    grant = mount.identity.login(MAILBOX, chosen, mount.now(), "fixture")
-    mount.identity.logout(grant.secret, mount.now())
+    grant = workbench_mount.identity.login(MAILBOX, chosen, workbench_mount.now(), "fixture")
+    workbench_mount.identity.logout(grant.secret, workbench_mount.now())
     signin = "/signin?entry=escaped&next=/workbench/knowledge"
 
     def sign_in(value):
-        fields = {**form(client, signin), "email": MAILBOX, "password_json": json.dumps(value)}
+        fields = {
+            **form(workbench_client, signin),
+            "email": MAILBOX,
+            "password_json": json.dumps(value),
+        }
         response = submit(signin, fields, 200)
         returns_to_module = b'href="/workbench/knowledge"' in response.content
         assert returns_to_module
 
     def registration():
-        csrf = Fields(client.get("/workbench").content).csrf
-        return client.get("/workbench/registration", HTTP_ORIGIN=ORIGIN, HTTP_X_CSRF_TOKEN=csrf)
+        csrf = Fields(workbench_client.get("/workbench").content).csrf
+        return workbench_client.get(
+            "/workbench/registration", HTTP_ORIGIN=ORIGIN, HTTP_X_CSRF_TOKEN=csrf
+        )
 
     sign_in(chosen)
     step = "/workbench/reauth?entry=escaped"
-    submit(step, {**form(client, step), "password_json": password}, 200)
+    submit(step, {**form(workbench_client, step), "password_json": password}, 200)
     assert observed == dict.fromkeys(
         ("requestSignup", "completeRecovery", "createSession", "reauthenticate"), True
     )
     denied = registration()
     assert denied.status_code == 503
-    mount.identity.control = Control()
-    mount.provider = Provider(grant.metadata)
+    workbench_mount.identity.control = Control()
+    workbench_mount.provider = Provider(grant.metadata)
     permitted = registration().json()
     assert permitted["items"]
     monkeypatch.setattr(production, "LIMITS", replace(production.LIMITS, release_chunk_bytes=64))
-    actor = mount.identity.authenticate_session(client.session[account_forms.SESSION], mount.now())
-    csrf = Fields(client.get("/workbench").content).csrf
+    actor = workbench_mount.identity.authenticate_session(
+        workbench_client.session[account_forms.SESSION], workbench_mount.now()
+    )
+    csrf = Fields(workbench_client.get("/workbench").content).csrf
     pending = registration()
     stream = iter(pending.streaming_content)
     replacement = token_hex(12) + '\r"\\n🌷'
     try:
         assert len(next(stream)) == 64
-        record, rotated = mount.identity.apply_account_action(
+        record, rotated = workbench_mount.identity.apply_account_action(
             actor,
             "change_password",
             expected_auth_generation=actor.auth_generation,
             expected_principal_generation=actor.principal_generation,
             idempotency_key=token_hex(12),
-            now=mount.now(),
+            now=workbench_mount.now(),
             new_password=replacement,
         )
         assert record["state"] == "committed" and rotated is not None
@@ -211,7 +221,7 @@ def test_escaped_holder_and_restricted_replacement(mount, client, monkeypatch, s
     finally:
         pending.close()
     assert (
-        client.get(
+        workbench_client.get(
             "/workbench/registration", HTTP_ORIGIN=ORIGIN, HTTP_X_CSRF_TOKEN=csrf
         ).status_code
         == 401

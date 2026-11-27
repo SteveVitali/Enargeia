@@ -9,8 +9,7 @@ import pytest
 from engine.security import SafeFailure
 from engine.workbench import account_forms
 from engine.workbench.terms import FIXTURE_TERMS, TERMS_TEXT
-
-from .test_mount import MAILBOX, NEW, PASSWORD, Fields, form, post
+from tests.engine.workbench.support import MAILBOX, NEW, PASSWORD, Fields, form, post
 
 
 class AccountPage(HTMLParser):
@@ -35,11 +34,13 @@ class AccountPage(HTMLParser):
 
 
 @pytest.mark.parametrize("version", [FIXTURE_TERMS[2], "revised"])
-def test_signup_discloses_exact_fixture_before_acceptance(mount, client, version):
+def test_signup_discloses_exact_fixture_before_acceptance(
+    workbench_mount, workbench_client, version
+):
     kind, identifier, _, digest = FIXTURE_TERMS
-    mount.terms = kind, identifier, version, digest
+    workbench_mount.terms = kind, identifier, version, digest
     assert hashlib.sha256(TERMS_TEXT.encode()).hexdigest() == digest
-    response = client.get("/signup")
+    response = workbench_client.get("/signup")
     page = AccountPage(response.content)
     assert response.status_code == 200 and page.submit_enabled
     assert TERMS_TEXT in page.before_submit
@@ -50,20 +51,24 @@ def test_signup_discloses_exact_fixture_before_acceptance(mount, client, version
         "version": version,
         "digest": digest,
     }
-    assert not mount.deliveries
+    assert not workbench_mount.deliveries
     assert (
-        post(client, "/signup", {**fields, "email": MAILBOX, "password": PASSWORD}).status_code
+        post(
+            workbench_client, "/signup", {**fields, "email": MAILBOX, "password": PASSWORD}
+        ).status_code
         == 202
     )
-    assert len(mount.deliveries) == 1
-    challenge = next(iter(mount.identity._challenges.values()))
-    assert challenge.accepted_terms == mount.terms
+    assert len(workbench_mount.deliveries) == 1
+    challenge = next(iter(workbench_mount.identity._challenges.values()))
+    assert challenge.accepted_terms == workbench_mount.terms
 
 
 @pytest.mark.parametrize("declaration", [None, (*FIXTURE_TERMS[:3], "0" * 64)])
-def test_unavailable_disclosure_cannot_authorize_signup(mount, client, declaration):
-    mount.terms = declaration
-    response = client.get("/signup")
+def test_unavailable_disclosure_cannot_authorize_signup(
+    workbench_mount, workbench_client, declaration
+):
+    workbench_mount.terms = declaration
+    response = workbench_client.get("/signup")
     page = AccountPage(response.content)
     assert response.status_code == 200 and page.submit_enabled is False
     assert TERMS_TEXT not in page.before_submit
@@ -77,10 +82,10 @@ def test_unavailable_disclosure_cannot_authorize_signup(mount, client, declarati
         )
     for value in submissions:
         with pytest.raises(SafeFailure) as refused:
-            account_forms._terms(value, mount)
+            account_forms._terms(value, workbench_mount)
         assert (refused.value.status, refused.value.code) == (503, "current_authority_unavailable")
         result = post(
-            client,
+            workbench_client,
             "/signup",
             {**fields, "privacy_terms_ref": value, "email": MAILBOX, "password": PASSWORD},
         )
@@ -90,31 +95,35 @@ def test_unavailable_disclosure_cannot_authorize_signup(mount, client, declarati
         )
         assert "no-store" in result.headers["Cache-Control"]
         assert (
-            not mount.deliveries and not mount.identity._signups and not mount.identity._principals
+            not workbench_mount.deliveries
+            and not workbench_mount.identity._signups
+            and not workbench_mount.identity._principals
         )
 
 
-def test_changed_declaration_requires_its_own_form_reference(mount, client):
-    fields = form(client, "/signup")
-    mount.terms = (*FIXTURE_TERMS[:2], "next", FIXTURE_TERMS[3])
-    result = post(client, "/signup", {**fields, "email": MAILBOX, "password": PASSWORD})
+def test_changed_declaration_requires_its_own_form_reference(workbench_mount, workbench_client):
+    fields = form(workbench_client, "/signup")
+    workbench_mount.terms = (*FIXTURE_TERMS[:2], "next", FIXTURE_TERMS[3])
+    result = post(workbench_client, "/signup", {**fields, "email": MAILBOX, "password": PASSWORD})
     assert result.status_code == 403 and b'data-code="proof_required"' in result.content
-    assert not mount.deliveries and not mount.identity._signups
+    assert not workbench_mount.deliveries and not workbench_mount.identity._signups
     assert TERMS_TEXT in AccountPage(result.content).before_submit
     assert json.loads(Fields(result.content).forms[0]["privacy_terms_ref"])["version"] == "next"
 
 
 @pytest.mark.parametrize("path", ["/verify", "/recover"])
 @pytest.mark.parametrize("historical", [False, True])
-def test_public_acknowledgement_requires_renderable_retained_id(mount, client, path, historical):
-    authority = mount.identity
-    now = mount.now()
+def test_public_acknowledgement_requires_renderable_retained_id(
+    workbench_mount, workbench_client, path, historical
+):
+    authority = workbench_mount.identity
+    now = workbench_mount.now()
     message = authority.begin_signup(MAILBOX, now, "fixture")
     if path == "/recover":
         authority.verify_mailbox_token(message.code, "initial", now)
         message = authority.request_password_reset(MAILBOX, now, "fixture")
     purpose = "reset_password" if path == "/recover" else "verify_email"
-    fields = form(client, path, int(path == "/recover"))
+    fields = form(workbench_client, path, int(path == "/recover"))
     fields["token"] = message.code
     if path == "/recover":
         fields["new_password"] = NEW
@@ -124,17 +133,17 @@ def test_public_acknowledgement_requires_renderable_retained_id(mount, client, p
     valid = "req_" + "\ud7ff\ue000&" + "🌍" * 249
     challenge.public_request_id = valid
     if historical:
-        assert AccountPage(post(client, path, fields).content).request_id == valid
+        assert AccountPage(post(workbench_client, path, fields).content).request_id == valid
     state = challenge.state, challenge.consumed_at, len(authority._effects)
     for invalid in ("req_\ud800", "req_\udfff"):
         challenge.public_request_id = invalid
         with authority._lock, pytest.raises(SafeFailure) as refused:
             authority._wire_challenge(message.code, purpose, fields["request_key"], now)
         assert (refused.value.status, refused.value.code) == (403, "proof_required")
-        reply = post(client, path, fields)
+        reply = post(workbench_client, path, fields)
         assert reply.status_code == 403 and b'data-code="proof_required"' in reply.content
         assert "no-store" in reply.headers["Cache-Control"]
         assert (challenge.state, challenge.consumed_at, len(authority._effects)) == state
     challenge.public_request_id = valid
-    success = post(client, path, fields)
+    success = post(workbench_client, path, fields)
     assert success.status_code == 200 and AccountPage(success.content).request_id == valid

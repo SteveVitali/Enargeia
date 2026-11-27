@@ -54,13 +54,13 @@ class Provider:
         ):
             return None
         return GrantScope(
-            context.principal_id,
-            context.tenant_id,
-            context.principal_scope_ref,
-            realm,
-            "workbench_registration",
-            frozenset({"arch_c01_4", "e201_semantic_operator_registries_post"}),
-            frozenset(
+            principal_id=context.principal_id,
+            tenant_id=context.tenant_id,
+            principal_scope_ref=context.principal_scope_ref,
+            realm=realm,
+            purpose="workbench_registration",
+            operations=frozenset({"arch_c01_4", "e201_semantic_operator_registries_post"}),
+            permissions=frozenset(
                 {
                     "engine.operations.read",
                     catalog().operation("e201_semantic_operator_registries_post").permission,
@@ -68,11 +68,11 @@ class Provider:
                 if self.allow_registration
                 else set()
             ),
-            "fixture-epoch",
-            now if self.expired else context.expires_at,
-            True,
-            True,
-            True,
+            policy_epoch="fixture-epoch",
+            expires_at=now if self.expired else context.expires_at,
+            policy_permits=True,
+            lineage_complete=True,
+            retention_permits=True,
         )
 
     def visible_capabilities(self, scope: GrantScope) -> frozenset[str]:
@@ -89,7 +89,17 @@ class Provider:
         return Subject()
 
     def evidence(self, scope: GrantScope, cap: str) -> Evidence:
-        return Evidence(cap, "O208", catalog().version, True, False, False, True, None, None)
+        return Evidence(
+            capability_id=cap,
+            stage="O208",
+            version=catalog().version,
+            designed=True,
+            implemented=False,
+            bound=False,
+            fixture_tested=True,
+            runtime_verified=None,
+            quality_demonstrated=None,
+        )
 
 
 class PeerHandler(PrivateRequestHandler):

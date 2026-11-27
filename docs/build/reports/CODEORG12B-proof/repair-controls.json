@@ -1,0 +1,228 @@
+{
+ "base_engine_file": "/Users/stevenvitali/Enargeia-wt/codeorg12b-fix-scratch/base/engine/__init__.py",
+ "engine_file": "/Users/stevenvitali/Enargeia-wt/codeorg12b-fix-scratch/tree2/engine/__init__.py",
+ "fail_before": [
+  {
+   "id": "before-name-keyword",
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_each_seeded_test_module_or_conftest_import_is_reported[a-test-module-dynamic-name-keyword]"
+   ],
+   "base": "1 failed in 0.03s",
+   "fails_before": true
+  },
+  {
+   "id": "before-relative-dunder-level",
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_each_seeded_test_module_or_conftest_import_is_reported[a-conftest-dynamic-relative-dunder-import-level]"
+   ],
+   "base": "1 failed in 0.02s",
+   "fails_before": true
+  },
+  {
+   "id": "before-conftest-helpers-in-tree",
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_conftests_declare_fixtures_and_hooks_only"
+   ],
+   "base": "1 failed in 0.03s",
+   "fails_before": true
+  },
+  {
+   "id": "before-test_an_ignored_sigint_still_lets_the_limit_fire_and_stays_ignored_after",
+   "tests": [
+    "tests/harness/test_deadlines.py::test_an_ignored_sigint_still_lets_the_limit_fire_and_stays_ignored_after"
+   ],
+   "base": "1 failed in 0.23s",
+   "fails_before": true
+  },
+  {
+   "id": "before-test_an_ignored_sigint_drops_a_real_sigint_in_the_body",
+   "tests": [
+    "tests/harness/test_deadlines.py::test_an_ignored_sigint_drops_a_real_sigint_in_the_body"
+   ],
+   "base": "1 failed in 0.13s",
+   "fails_before": true
+  },
+  {
+   "id": "before-test_an_ignored_sigint_drops_a_real_sigint_during_the_exit",
+   "tests": [
+    "tests/harness/test_deadlines.py::test_an_ignored_sigint_drops_a_real_sigint_during_the_exit"
+   ],
+   "base": "1 failed in 0.13s",
+   "fails_before": true
+  }
+ ],
+ "controls": [
+  {
+   "id": "name-keyword-not-read",
+   "files": [
+    "tests/support/imports.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_each_seeded_test_module_or_conftest_import_is_reported[a-test-module-dynamic-name-keyword]"
+   ],
+   "intact": "1 passed in 0.01s",
+   "mutated": "1 failed in 0.03s",
+   "decisive": true
+  },
+  {
+   "id": "dunder-import-level-not-read",
+   "files": [
+    "tests/support/imports.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_each_seeded_test_module_or_conftest_import_is_reported[a-support-module-dynamic-relative-dunder-import-level]"
+   ],
+   "intact": "1 passed in 0.01s",
+   "mutated": "1 failed in 0.03s",
+   "decisive": true
+  },
+  {
+   "id": "augmented-plugins-not-read",
+   "files": [
+    "tests/architecture/test_support_imports.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_each_seeded_test_module_or_conftest_import_is_reported[a-conftest-an-augmented-pytest-plugin-entry]"
+   ],
+   "intact": "1 passed in 0.01s",
+   "mutated": "1 failed in 0.03s",
+   "decisive": true
+  },
+  {
+   "id": "conftest-check-reports-nothing",
+   "files": [
+    "tests/architecture/test_support_imports.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_each_seeded_conftest_definition_is_reported[a-private-helper]"
+   ],
+   "intact": "1 passed in 0.01s",
+   "mutated": "1 failed in 0.03s",
+   "decisive": true
+  },
+  {
+   "id": "seeded-name-keyword-import",
+   "files": [
+    "tests/engine/workbench/test_catalog.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_no_module_under_tests_imports_a_test_module_or_a_conftest"
+   ],
+   "intact": "1 passed in 0.45s",
+   "mutated": "1 failed in 0.46s",
+   "decisive": true
+  },
+  {
+   "id": "seeded-relative-dunder-import",
+   "files": [
+    "tests/engine/workbench/support.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_no_module_under_tests_imports_a_test_module_or_a_conftest"
+   ],
+   "intact": "1 passed in 0.45s",
+   "mutated": "1 failed in 0.46s",
+   "decisive": true
+  },
+  {
+   "id": "seeded-augmented-plugin-entry",
+   "files": [
+    "tests/engine/security/conftest.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_no_module_under_tests_imports_a_test_module_or_a_conftest"
+   ],
+   "intact": "1 passed in 0.44s",
+   "mutated": "1 failed in 0.46s",
+   "decisive": true
+  },
+  {
+   "id": "seeded-conftest-helper",
+   "files": [
+    "tests/engine/codec/conftest.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_conftests_declare_fixtures_and_hooks_only"
+   ],
+   "intact": "1 passed in 0.01s",
+   "mutated": "1 failed in 0.02s",
+   "decisive": true
+  },
+  {
+   "id": "seeded-conftest-type-alias",
+   "files": [
+    "tests/engine/database/core_contract/conftest.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_conftests_declare_fixtures_and_hooks_only"
+   ],
+   "intact": "1 passed in 0.01s",
+   "mutated": "1 failed in 0.02s",
+   "decisive": true
+  },
+  {
+   "id": "sig-ign-refused-again",
+   "files": [
+    "tests/support/deadlines.py"
+   ],
+   "tests": [
+    "tests/harness/test_deadlines.py::test_an_ignored_sigint_still_lets_the_limit_fire_and_stays_ignored_after",
+    "tests/harness/test_deadlines.py::test_an_ignored_sigint_drops_a_real_sigint_in_the_body",
+    "tests/harness/test_deadlines.py::test_an_ignored_sigint_drops_a_real_sigint_during_the_exit"
+   ],
+   "intact": "3 passed in 1.06s",
+   "mutated": "3 failed in 0.36s",
+   "decisive": true
+  },
+  {
+   "id": "sig-ign-not-restored",
+   "files": [
+    "tests/support/deadlines.py"
+   ],
+   "tests": [
+    "tests/harness/test_deadlines.py::test_an_ignored_sigint_still_lets_the_limit_fire_and_stays_ignored_after"
+   ],
+   "intact": "1 passed in 0.61s",
+   "mutated": "1 failed in 0.35s",
+   "decisive": true
+  },
+  {
+   "id": "real-sigint-in-body-raised-when-ignored",
+   "files": [
+    "tests/support/deadlines.py"
+   ],
+   "tests": [
+    "tests/harness/test_deadlines.py::test_an_ignored_sigint_drops_a_real_sigint_in_the_body"
+   ],
+   "intact": "1 passed in 0.32s",
+   "mutated": "1 failed in 0.24s",
+   "decisive": true
+  },
+  {
+   "id": "real-sigint-at-exit-raised-when-ignored",
+   "files": [
+    "tests/support/deadlines.py"
+   ],
+   "tests": [
+    "tests/harness/test_deadlines.py::test_an_ignored_sigint_drops_a_real_sigint_during_the_exit"
+   ],
+   "intact": "1 passed in 0.17s",
+   "mutated": "1 failed in 0.25s",
+   "decisive": true
+  },
+  {
+   "id": "child-disposition-not-set",
+   "files": [
+    "tests/harness/test_deadlines.py"
+   ],
+   "tests": [
+    "tests/harness/test_deadlines.py::test_an_ignored_sigint_still_lets_the_limit_fire_and_stays_ignored_after",
+    "tests/harness/test_deadlines.py::test_an_ignored_sigint_drops_a_real_sigint_in_the_body",
+    "tests/harness/test_deadlines.py::test_an_ignored_sigint_drops_a_real_sigint_during_the_exit"
+   ],
+   "intact": "3 passed in 1.07s",
+   "mutated": "3 failed in 0.36s",
+   "decisive": true
+  }
+ ]
+}

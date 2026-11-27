@@ -5,7 +5,7 @@ from urllib.parse import urlencode
 
 import pytest
 
-from .test_mount import MAILBOX, PASSWORD, Fields, post
+from tests.engine.workbench.support import MAILBOX, PASSWORD, Fields, post
 
 
 class SignInPage(HTMLParser):
@@ -34,17 +34,23 @@ class SignInPage(HTMLParser):
         (["/workbench/access", "/workbench/meaning"], "/workbench"),
     ],
 )
-def test_originating_form_keeps_safe_destination_across_retry(mount, client, requested, expected):
-    now = mount.now()
-    proof = mount.identity.begin_signup(MAILBOX, now, "fixture")
-    mount.identity.verify_mailbox(proof.code, PASSWORD, "signup", now)
-    page = SignInPage(client.get("/signin?" + urlencode({"next": requested}, doseq=True)))
-    assert client.get("/signin?next=/workbench/operations").status_code == 200
+def test_originating_form_keeps_safe_destination_across_retry(
+    workbench_mount, workbench_client, requested, expected
+):
+    now = workbench_mount.now()
+    proof = workbench_mount.identity.begin_signup(MAILBOX, now, "fixture")
+    workbench_mount.identity.verify_mailbox(proof.code, PASSWORD, "signup", now)
+    page = SignInPage(workbench_client.get("/signin?" + urlencode({"next": requested}, doseq=True)))
+    assert workbench_client.get("/signin?next=/workbench/operations").status_code == 200
     assert page.action is not None
-    retry = post(client, page.action, {**page.fields[0], "email": MAILBOX, "password": "incorrect"})
+    retry = post(
+        workbench_client, page.action, {**page.fields[0], "email": MAILBOX, "password": "incorrect"}
+    )
     assert retry.status_code == 401
     form = SignInPage(retry)
     assert form.action is not None
-    result = post(client, form.action, {**form.fields[0], "email": MAILBOX, "password": PASSWORD})
+    result = post(
+        workbench_client, form.action, {**form.fields[0], "email": MAILBOX, "password": PASSWORD}
+    )
     assert result.status_code == 200
     assert SignInPage(result).continuation == expected

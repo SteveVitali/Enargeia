@@ -14,25 +14,14 @@ from ``PgCluster.role_conn``: they act as their role from connection start and a
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator
-from contextlib import AbstractContextManager, contextmanager
+from collections.abc import Iterator
 
 import pytest
 
+from tests.engine.database.core_contract.support import RefusedInSavepoint, savepoint_refusal
 from tests.support.database.base_fragment import BaseDb, apply_base_fragment
 from tests.support.database.contract_rows import CoreContractRows
 from tests.support.postgres import Connection, CoreContractDb, EmptyDb, PgCluster
-
-RefusedInSavepoint = Callable[..., AbstractContextManager[None]]
-
-
-def _refused_in_savepoint(conn: Connection) -> RefusedInSavepoint:
-    @contextmanager
-    def check(error: type[Exception], match: str | None = None) -> Iterator[None]:
-        with pytest.raises(error, match=match), conn.transaction():
-            yield
-
-    return check
 
 
 @pytest.fixture
@@ -68,7 +57,7 @@ def core_rows(core_contract_conn: Connection) -> CoreContractRows:
 def refused_in_savepoint(core_contract_conn: Connection) -> RefusedInSavepoint:
     """``with refused_in_savepoint(ErrorType, "message"):`` runs the block in a savepoint of
     ``core_contract_conn`` that must fail with that error."""
-    return _refused_in_savepoint(core_contract_conn)
+    return savepoint_refusal(core_contract_conn)
 
 
 # --- the base fragment alone ---------------------------------------------------------------
@@ -102,4 +91,4 @@ def base_rows(base_conn: Connection) -> CoreContractRows:
 def base_refused_in_savepoint(base_conn: Connection) -> RefusedInSavepoint:
     """``with base_refused_in_savepoint(ErrorType, "message"):`` runs the block in a savepoint of
     ``base_conn`` that must fail with that error."""
-    return _refused_in_savepoint(base_conn)
+    return savepoint_refusal(base_conn)

@@ -52,9 +52,19 @@ def test_a_missing_provider_is_refused_by_an_explicit_check(monkeypatch):
     """Even when the current-scope check is bypassed, a missing provider is a 503 refusal, not an
     ``AttributeError`` or ``AssertionError``."""
     scope = registration.GrantScope(
-        "p", "t", "s", "r", "workbench_registration", frozenset(), frozenset(), "e",
-        T0 + timedelta(minutes=1), True, True, True,
-    )  # fmt: skip
+        principal_id="p",
+        tenant_id="t",
+        principal_scope_ref="s",
+        realm="r",
+        purpose="workbench_registration",
+        operations=frozenset(),
+        permissions=frozenset(),
+        policy_epoch="e",
+        expires_at=T0 + timedelta(minutes=1),
+        policy_permits=True,
+        lineage_complete=True,
+        retention_permits=True,
+    )
     monkeypatch.setattr(registration, "_current", lambda *args: scope)
     with pytest.raises(registration.ReadFailure) as refused:
         registration.read_registration(None, None, "r", None, lambda: T0, lambda: (None, "r", None))

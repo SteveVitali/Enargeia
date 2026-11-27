@@ -147,6 +147,16 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > security package's public framework modules: Django-loading modules its root never imports,
 > imported by their own path (the dependency-rules test's `PUBLIC_FRAMEWORK_MODULES`, seeded
 > controls). No known departure is left in that test.
+> **Update (CODEORG12B, ADR-096):** the workbench tests are grouped by behaviour. `test_mount`,
+> `test_reader`, `test_snapshot_and_terms` and `test_error_precedence` are gone:
+> `tests/engine/workbench/` holds `test_account_forms`, `test_session_lifecycle`,
+> `test_signup_terms_reference`, `test_registration_snapshot_loss`, `test_registration_read_disclosure`,
+> `test_registration_read_refusals`, `test_registration_operation_guards`,
+> `test_registration_release_boundaries` and the files already named by behaviour. Shared values,
+> form helpers and the fixture witness/provider are `tests/engine/workbench/support.py`; the conftest
+> declares fixtures only (`workbench_mount`, `workbench_client`, `registration_reader`).
+> `tests/architecture/test_support_imports.py` now scans every module under `tests/`: none imports a
+> conftest or a test module, in any import form (conventions rule 23, checked).
 > Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is

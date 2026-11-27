@@ -6,7 +6,10 @@ propagates, and ``output_after_ready`` reads a child's output after its ``ready`
 The ``time_limit`` controls run in a fresh interpreter, so a broken watchdog fails the test by the
 child's own timeout instead of hanging the session or interrupting it. The exit-path controls each
 run in their own child pytest session, where an escaping ``KeyboardInterrupt`` aborts the session
-("no tests ran", exit 2) and so fails the control (ADR-092).
+("no tests ran", exit 2) and so fails the control (ADR-092). Each child session starts with an
+explicit ``SIGINT`` disposition (the default handler, or ignored as for a job a non-interactive
+shell starts with ``&``), so a control does not depend on how the outer session was started
+(ADR-097).
 """
 
 from __future__ import annotations
@@ -15,6 +18,7 @@ import json
 import subprocess
 import sys
 import textwrap
+from typing import Literal
 
 import pytest
 
@@ -147,14 +151,28 @@ def disarmed():
 """
 
 
-def _session(tmp_path, body: str) -> None:
-    """Run ``body`` (one test, the preamble above it) in a child pytest session and require that
-    session to pass: a ``KeyboardInterrupt`` escaping the limit aborts it, failing the control."""
+# Sets the child's SIGINT disposition (SIG_DFL, so the interpreter installs its default
+# handler, or SIG_IGN, which an exec keeps ignored as a shell's ``&`` job inherits it), then execs.
+_LAUNCH = (
+    "import os, signal, sys; signal.signal(signal.SIGINT, getattr(signal, sys.argv[1])); "
+    "os.execv(sys.argv[2], sys.argv[2:])"
+)
+
+
+def _session(tmp_path, body: str, sigint: Literal["default", "ignored"] = "default") -> None:
+    """Run ``body`` (one test, the preamble above it) in a child pytest session, started with
+    ``SIGINT`` at its default handler or ignored, and require that session to pass: a
+    ``KeyboardInterrupt`` escaping the limit aborts it, failing the control."""
     (tmp_path / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
     test_file = tmp_path / "test_child_limit.py"
     test_file.write_text(_SESSION_PREAMBLE + textwrap.dedent(body), encoding="utf-8")
+    disposition = {"default": "SIG_DFL", "ignored": "SIG_IGN"}[sigint]
     completed = subprocess.run(
         [
+            sys.executable,
+            "-c",
+            _LAUNCH,
+            disposition,
             sys.executable,
             "-m",
             "pytest",
@@ -350,6 +368,101 @@ def test_limits_reached_as_the_body_ends_never_leak_an_interrupt(tmp_path, kind:
             assert sum(outcomes.values()) == 300 and outcomes["timeout"] > 0, outcomes
         """,
     )
+
+
+def test_an_ignored_sigint_still_lets_the_limit_fire_and_stays_ignored_after(tmp_path) -> None:
+    """Removal-sensitive control (ADR-097): with ``SIGINT`` ignored before the first limit (a
+    shell's ``&`` job), the limit installs its handler while armed, so a blocking sleep and an
+    endless loop each end in their ``TimeoutError``; afterwards ``SIGINT`` is ignored again (a
+    ``SIGINT`` sent then is dropped by the operating system, not raised)."""
+    _session(
+        tmp_path,
+        """
+        def test_ignored_sigint():
+            assert PREVIOUS is signal.SIG_IGN
+            start = time.monotonic()
+            with pytest.raises(TimeoutError, match="within 0.2 s"):
+                with time_limit(0.2):
+                    time.sleep(5)
+            assert time.monotonic() - start < 2
+            assert disarmed()
+            with pytest.raises(TimeoutError, match="within 0.05 s"):
+                with time_limit(0.05):
+                    while True:
+                        pass
+            assert disarmed()
+            os.kill(os.getpid(), signal.SIGINT)
+            time.sleep(0.2)
+            assert disarmed()
+        """,
+        sigint="ignored",
+    )
+
+
+def test_an_ignored_sigint_drops_a_real_sigint_in_the_body(tmp_path) -> None:
+    """Removal-sensitive control (ADR-097): with ``SIGINT`` ignored before the limit, a real
+    ``SIGINT`` during the armed body is dropped (as it would have been), not raised; the body
+    runs to its end and ``SIG_IGN`` is back."""
+    _session(
+        tmp_path,
+        """
+        def test_real_sigint_ignored():
+            assert PREVIOUS is signal.SIG_IGN
+            reached = []
+            with time_limit(5):
+                os.kill(os.getpid(), signal.SIGINT)
+                time.sleep(0.2)
+                reached.append(True)
+            assert reached == [True]
+            assert disarmed()
+        """,
+        sigint="ignored",
+    )
+
+
+def test_an_ignored_sigint_drops_a_real_sigint_during_the_exit(tmp_path) -> None:
+    """Removal-sensitive control (ADR-097): a real ``SIGINT`` recorded during the exit path is
+    dropped when ``SIGINT`` was ignored before the limit; the exit finishes its bookkeeping and
+    restores ``SIG_IGN``."""
+    _session(
+        tmp_path,
+        """
+        def test_real_sigint_in_exit_ignored(monkeypatch):
+            stop = deadlines.TimeLimit._stop
+
+            def stop_with_a_real_interrupt(self):
+                os.kill(os.getpid(), signal.SIGINT)
+                time.sleep(0.05)
+                return stop(self)
+
+            monkeypatch.setattr(deadlines.TimeLimit, "_stop", stop_with_a_real_interrupt)
+            assert PREVIOUS is signal.SIG_IGN
+            with time_limit(5):
+                pass
+            assert disarmed()
+        """,
+        sigint="ignored",
+    )
+
+
+def test_time_limit_still_refuses_a_default_sigint_disposition() -> None:
+    """``SIG_DFL`` (no Python handler, not ignored) is refused before anything is armed."""
+    lines = _run(
+        """
+        import json
+        import signal
+        signal.signal(signal.SIGINT, signal.SIG_DFL)
+        try:
+            with time_limit(1):
+                pass
+        except RuntimeError as exc:
+            print(json.dumps([str(exc), signal.getsignal(signal.SIGINT) is signal.SIG_DFL]))
+        """
+    )
+    assert json.loads(lines[0]) == [
+        "time_limit needs a Python SIGINT handler or SIG_IGN to interrupt the body",
+        True,
+    ]
 
 
 def test_ready_child_output_is_preserved_when_the_writer_finishes_first() -> None:

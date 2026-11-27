@@ -16,7 +16,7 @@ from engine.security import DigestKey, IdentityAuthority, SafeFailure
 from engine.security.identity.signup import _public_result_supported
 
 # Deliberate copies of the workbench fixture values these tests used before the move
-# (tests/engine/workbench/conftest.py and test_mount.py).
+# (now in tests/engine/workbench/support.py).
 ORIGIN = "http://localhost:8000"
 T0 = datetime.now(UTC) - timedelta(minutes=1)
 MAILBOX = "owner@example.invalid"
