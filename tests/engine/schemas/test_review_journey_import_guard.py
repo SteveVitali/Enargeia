@@ -74,6 +74,9 @@ JOURNEY_IMPORT_FORMS = [
         f'import importlib\nimportlib.import_module(".{JOURNEY_LEAF}", "{JOURNEY_PACKAGE}")',
         id="import-module-relative",
     ),
+    # The guard's text and string-constant checks also catch this form (its literal holds the
+    # journey's dotted tail), so this seed alone does not decide the scan's ``__name__`` branch;
+    # the direct scan control below does (ADR-092).
     pytest.param(
         f'import importlib\nimportlib.import_module("{_UP}{_RELATIVE}", __name__)',
         id="import-module-relative-to-dunder-name",

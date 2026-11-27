@@ -35,6 +35,11 @@ changed. Requirement ids: B45; CODEORG11A AC1–AC3 (no canonical REQ id changes
   `tests/harness/test_deadlines.py`; `tests/architecture/test_support_imports.py` adds the schemas
   area and its seeded controls.
 - Docs: ADR-091, architecture.md update and current-layout rows, AGENTS.md dated note.
+- Repair round (independent review): `time_limit` now sends `SIGINT` to the main thread with
+  `signal.pthread_kill` and handles it in its own handler while armed; a signal arriving while
+  the limit enters or exits is recorded and raised after the bookkeeping, so a limit firing as
+  the body ends (inside a C call) raises `TimeoutError` instead of aborting the session, a
+  blocking sleep is woken, and a real Ctrl-C propagates, also during the exit (ADR-092).
 
 ## Acceptance criteria
 
@@ -57,7 +62,7 @@ test-id-map.json, assertion_inventory.py → assertion-inventory.json, controls.
 
 ## Deviations and routing
 
-ADR-091. Routed to CODEORG11B: the contract-case conftest's now-unused `companion`/`registry`
+ADR-091; ADR-092 (repair round: the time limit's delivery and exit path, correcting ADR-091 §5). Routed to CODEORG11B: the contract-case conftest's now-unused `companion`/`registry`
 fixtures and decoder copy, and the adapter-side `_entry`/`_row`/`_assignment` helpers.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
