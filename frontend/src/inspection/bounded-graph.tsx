@@ -2,7 +2,7 @@
 // nodes by depth (no canvas, no drag, no animated layout); every node and
 // relation is also a paged table row, and both select through the same
 // handler, so keyboard table actions perform every graph action.
-import type { Neighbourhood } from "./bounds.ts";
+import type { GraphEdge, Neighbourhood } from "./bounds.ts";
 import { PagedTable } from "./paged-table.tsx";
 
 export function BoundedGraph({
@@ -25,6 +25,8 @@ export function BoundedGraph({
 }) {
   const nodes = new Map(hood.nodes.map((n) => [n.id, n]));
   const name = (id: string) => nodes.get(id)?.label ?? id;
+  const edgeKey = (e: GraphEdge) => JSON.stringify([e.from, e.to, e.label]);
+  const byKey = new Map(hood.edges.map((e) => [edgeKey(e), e]));
   const select = (id: string) => (
     <button aria-pressed={selected === id} onClick={() => onSelect(id)}>
       Select {name(id)}
@@ -74,17 +76,33 @@ export function BoundedGraph({
           ))}
       </ul>
       <PagedTable
+        caption={label + " nodes"}
+        rows={hood.nodes}
+        rowKey={(n) => n.id}
+        rowLabel={(n) => n.label}
+        actionText="Select"
+        selected={selected}
+        onSelect={onSelect}
+        columns={[
+          {
+            key: "node",
+            header: "Node",
+            cell: (n) => <code>{n.label}</code>,
+            sortText: (n) => n.label,
+          },
+          { key: "depth", header: "Depth", cell: (n) => String(n.depth) },
+        ]}
+      />
+      <PagedTable
         caption={label + " relations"}
         rows={hood.edges}
-        rowKey={(e) => e.from + "→" + e.to}
+        rowKey={edgeKey}
         rowLabel={(e) => name(e.to)}
         actionText="Select"
-        selected={
-          hood.edges.find((e) => e.to === selected)
-            ? hood.edges.find((e) => e.to === selected)!.from + "→" + selected
-            : undefined
-        }
-        onSelect={(key) => onSelect(key.slice(key.indexOf("→") + 1))}
+        onSelect={(key) => {
+          const edge = byKey.get(key);
+          if (edge) onSelect(edge.to);
+        }}
         columns={[
           {
             key: "from",

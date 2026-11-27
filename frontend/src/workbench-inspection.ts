@@ -8,6 +8,7 @@ export {
   observationState,
   readDisplay,
   stateLabels,
+  stateText,
   type DisplayKind,
   type DisplayState,
   type Prerequisite,

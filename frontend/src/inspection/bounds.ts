@@ -102,12 +102,14 @@ export function neighbourhood(
   const nodes = new Map<string, GraphNode>();
   const edges: GraphEdge[] = [];
   let frontier: GraphNode[] = [];
-  let cutNodes = 0;
+  // Distinct omitted nodes; a relation is cut once however often reached.
+  const cutNodes = new Set<string>();
+  const seen = new Set<string>();
   let cutEdges = 0;
   for (const root of roots.slice(0, limits.roots)) {
     if (nodes.has(root.id)) continue;
     if (nodes.size >= limits.nodes) {
-      cutNodes++;
+      cutNodes.add(root.id);
       continue;
     }
     const node = { id: root.id, label: root.label, depth: 0 };
@@ -120,13 +122,17 @@ export function neighbourhood(
       for (const near of adjacent(node.id)) {
         if (!nodes.has(near.id)) {
           if (nodes.size >= limits.nodes) {
-            cutNodes++;
+            cutNodes.add(near.id);
             continue;
           }
           const added = { id: near.id, label: near.label, depth };
           nodes.set(near.id, added);
           next.push(added);
         }
+        // The same relation reached from its other end is not a new edge.
+        const pair = [node.id, near.id].sort().join("\u0000") + near.edge;
+        if (seen.has(pair)) continue;
+        seen.add(pair);
         if (edges.length >= limits.edges) {
           cutEdges++;
           continue;
@@ -135,15 +141,18 @@ export function neighbourhood(
       }
     frontier = next;
   }
-  if (cutNodes)
+  if (cutNodes.size)
     omissions.push(
-      `${cutNodes} neighbours not shown: at most ${limits.nodes} nodes per request.`,
+      `${cutNodes.size} neighbours not shown: at most ${limits.nodes} nodes per request.`,
     );
   if (cutEdges)
     omissions.push(
       `${cutEdges} relations not shown: at most ${limits.edges} edges per request.`,
     );
-  const unexpanded = frontier.filter((n) => adjacent(n.id).length).length;
+  // Only nodes with a neighbour not already shown were left unexpanded.
+  const unexpanded = frontier.filter((n) =>
+    adjacent(n.id).some((near) => !nodes.has(near.id)),
+  ).length;
   if (unexpanded && limits.depth < GRAPH_LIMITS.depth)
     omissions.push(
       `${unexpanded} nodes at depth ${limits.depth} are not expanded; expand one more level to request them.`,

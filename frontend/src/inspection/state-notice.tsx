@@ -1,7 +1,7 @@
 // Text presentations of display states, progress and remaining duties. None
 // of them is a live region: the shell's status line announces read
 // transitions once, so a re-render here never repeats an announcement.
-import { stateLabels, type DisplayState } from "./display-state.ts";
+import { stateLabels, stateText, type DisplayState } from "./display-state.ts";
 
 function Clock({ at }: { at: number }) {
   return (
@@ -11,18 +11,10 @@ function Clock({ at }: { at: number }) {
   );
 }
 
+// Stale and conflict carry a time or version element; every other state is
+// the plain sentence `stateText` returns.
 function detail(state: DisplayState) {
   switch (state.kind) {
-    case "loading":
-      return "Reading the current registration…";
-    case "current":
-      return "Shown from the current observation.";
-    case "empty":
-      return `No records in ${state.frame}.`;
-    case "no_safe_answer":
-      return `${state.reason} Nothing can be shown safely.`;
-    case "unknown":
-      return `Missing evidence: ${state.missing} Nothing is shown in its place.`;
     case "stale":
       return (
         <>
@@ -31,10 +23,6 @@ function detail(state: DisplayState) {
           disabled until the next current read.
         </>
       );
-    case "partial":
-      return `Showing ${state.shown} of ${
-        state.denominator ?? "an undisclosed total"
-      }. Omitted: ${state.omission} Next: ${state.next}`;
     case "conflict":
       return (
         <>
@@ -43,14 +31,8 @@ function detail(state: DisplayState) {
           kept; review it against the current version before applying.
         </>
       );
-    case "blocked":
-      return `${state.reason} Safe prerequisite owner: ${state.owner}.`;
-    case "outcome_unknown":
-      return `Effect: ${state.effect}. Its outcome is unknown; it is not reported as failed and is not retried. Reconcile: ${state.reconcile}`;
-    case "completed":
-      return `Effect: ${state.effect}. Remaining duties: ${
-        state.remaining.length ? state.remaining.join("; ") : "none recorded"
-      }.`;
+    default:
+      return stateText(state);
   }
 }
 

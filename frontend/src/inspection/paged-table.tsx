@@ -90,7 +90,7 @@ export function PagedTable<T>({
       {records ? (
         <section aria-labelledby={id}>
           <h4 id={id} tabIndex={-1} ref={captionRef}>
-            {caption} · <span aria-live="polite">{range}</span>
+            {caption} · {range}
           </h4>
           {page.rows.map((row) => (
             <dl key={rowKey(row)} className="record">
@@ -108,7 +108,7 @@ export function PagedTable<T>({
         <div className="scroll" role="region" aria-labelledby={id} tabIndex={0}>
           <table>
             <caption id={id} tabIndex={-1} ref={captionRef}>
-              {caption} · <span aria-live="polite">{range}</span>
+              {caption} · {range}
             </caption>
             <thead>
               <tr>

@@ -130,3 +130,33 @@ test("field changes list added, removed and changed fields only", () => {
     { field: "constructor", change: "added", after: "x" },
   ]);
 });
+
+test("a node reached many times past the bound is one omission; a relation seen from both ends is one edge", () => {
+  // Every root links to the same 300 shared neighbours.
+  const shared = Array.from({ length: 300 }, (_, i) => ({
+    id: `s${i}`,
+    label: "s",
+    edge: "e",
+  }));
+  const hood = neighbourhood(
+    roots(5),
+    (id) => (id.startsWith("r") ? shared : []),
+    { depth: 1 },
+  );
+  assert.equal(hood.nodes.length, 200);
+  assert.ok(
+    hood.omissions.includes(
+      "105 neighbours not shown: at most 200 nodes per request.",
+    ),
+  );
+  // Symmetric adjacency: a—b—c as a path; leaves are not reported as unexpanded.
+  const path: Record<string, string[]> = { a: ["b"], b: ["a", "c"], c: ["b"] };
+  const line = neighbourhood([{ id: "a", label: "a" }], (id) =>
+    (path[id] ?? []).map((n) => ({ id: n, label: n, edge: "next" })),
+  );
+  assert.deepEqual(
+    line.edges.map((e) => `${e.from}-${e.to}`),
+    ["a-b", "b-c"],
+  );
+  assert.deepEqual(line.omissions, []);
+});

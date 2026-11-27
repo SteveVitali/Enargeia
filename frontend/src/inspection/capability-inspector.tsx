@@ -69,11 +69,14 @@ export function CapabilityInspector({
   previous,
   status,
   module,
+  focusHeading = false,
 }: {
   current?: Observed;
   previous?: Observed;
   status: Status;
   module?: { key: string; label: string };
+  /** Focus the panel heading on mount (focus was inside a discarded panel). */
+  focusHeading?: boolean;
 }) {
   const [now, setNow] = useState(() => Date.now());
   const [selected, setSelected] = useState<string>();
@@ -83,6 +86,10 @@ export function CapabilityInspector({
   const [showGraph, setShowGraph] = useState(false);
   const [showChanges, setShowChanges] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (focusHeading) title.current?.focus();
+  }, [focusHeading]);
   useEffect(() => {
     const tick = setInterval(() => setNow(Date.now()), 5000);
     return () => clearInterval(tick);
@@ -93,8 +100,14 @@ export function CapabilityInspector({
     : "the current registration";
   if (read.kind !== "current" || !current)
     return (
-      <section className="panel" aria-labelledby="inspection-title">
-        <h2 id="inspection-title">Capability inspection</h2>
+      <section
+        id="inspection"
+        className="panel"
+        aria-labelledby="inspection-title"
+      >
+        <h2 id="inspection-title" tabIndex={-1} ref={title}>
+          Capability inspection
+        </h2>
         <StateNotice state={read} />
       </section>
     );
@@ -103,6 +116,7 @@ export function CapabilityInspector({
     `${current.epoch}, observation ${current.revision}`,
     now,
   );
+  const stale = state.kind === "stale";
   const inModule = current.items.filter(
     (item) => !module || item.ui_route === "/workbench/" + module.key,
   );
@@ -150,8 +164,19 @@ export function CapabilityInspector({
       )
     : undefined;
   return (
-    <section className="panel" aria-labelledby="inspection-title">
-      <h2 id="inspection-title">Capability inspection</h2>
+    <section
+      id="inspection"
+      className="panel"
+      aria-labelledby="inspection-title"
+    >
+      <h2 id="inspection-title" tabIndex={-1} ref={title}>
+        Capability inspection
+      </h2>
+      {/* Announced once, when the held observation becomes stale. The shell's
+          status line stays the page's one status role. */}
+      <p aria-live="polite" className="transition">
+        {stale ? "The registration observation is stale." : ""}
+      </p>
       <StateNotice state={state} />
       <ProgressLedger
         label="Capabilities in this view"
@@ -160,6 +185,23 @@ export function CapabilityInspector({
           total: null,
           unit: "capabilities with permitted operations are disclosed",
         }}
+      />
+      <DraftForm
+        legend="Filter capabilities"
+        base={"observation " + current.revision}
+        applyText="Apply filter"
+        disabledReason={
+          stale ? "Wait for a current read before applying." : undefined
+        }
+        fields={[
+          {
+            name: "capability",
+            label: "Capability ID contains",
+            hint: "Letters, digits and hyphens; leave empty for all.",
+            validate: validCapabilityQuery,
+          },
+        ]}
+        onApply={(values) => setQuery(values.capability ?? "")}
       />
       {inModule.length === 0 ? (
         <>
@@ -171,20 +213,6 @@ export function CapabilityInspector({
         </>
       ) : (
         <>
-          <DraftForm
-            legend="Filter capabilities"
-            base={"observation " + current.revision}
-            applyText="Apply filter"
-            fields={[
-              {
-                name: "capability",
-                label: "Capability ID contains",
-                hint: "Letters, digits and hyphens; leave empty for all.",
-                validate: validCapabilityQuery,
-              },
-            ]}
-            onApply={(values) => setQuery(values.capability ?? "")}
-          />
           {rows.length === 0 ? (
             <StateNotice
               state={{ kind: "empty", frame: `${frame} matching “${query}”` }}
@@ -244,6 +272,8 @@ export function CapabilityInspector({
                 observedAt={current.at}
                 now={now}
                 headingRef={heading}
+                authority={`current grant, policy epoch ${current.epoch}`}
+                omissions="Contrary evidence, stored history, receipts and effects are not part of the registration."
               />
               <EvidenceSummary
                 caption={"Evidence recorded for " + item.capability_id}
@@ -261,13 +291,14 @@ export function CapabilityInspector({
                       evidenceWords(item.evidence[key]) === "No"
                         ? "recorded as not done"
                         : "not recorded",
-                    owner: owners(item),
+                    owner: `not recorded; the registration lists the handler owners ${owners(item)}`,
                   }),
                 )}
               />
               <h4>Operations</h4>
               <ActionMenu
                 label={"Operations of " + item.capability_id}
+                disabledReason={stale ? "Wait for a current read." : undefined}
                 actions={item.operations.map((op) => ({
                   operation_id: op.operation_id,
                   state: op.state,

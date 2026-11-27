@@ -14,6 +14,10 @@ export type ResourceHeaderProps = {
   status: string;
   /** Epoch milliseconds of the observation shown, if any. */
   observedAt?: number;
+  /** The authority the observation was read under (e.g. its policy epoch). */
+  authority?: string;
+  /** What the observation does not carry, stated rather than implied. */
+  omissions?: string;
   now: number;
   headingRef?: ReactRef<HTMLHeadingElement>;
 };
@@ -21,6 +25,7 @@ export type ResourceHeaderProps = {
 /** The resource header; its heading takes focus when a resource is opened. */
 export function ResourceHeader(props: ResourceHeaderProps) {
   const { kind, id, version, status, observedAt, now, headingRef } = props;
+  const { authority, omissions } = props;
   return (
     <header className="resource-header">
       <h3 tabIndex={-1} ref={headingRef}>
@@ -46,6 +51,18 @@ export function ResourceHeader(props: ResourceHeaderProps) {
             </>
           )}
         </dd>
+        {authority && (
+          <>
+            <dt>Authority</dt>
+            <dd>{authority}</dd>
+          </>
+        )}
+        {omissions && (
+          <>
+            <dt>Not in this observation</dt>
+            <dd>{omissions}</dd>
+          </>
+        )}
       </dl>
     </header>
   );
@@ -125,10 +142,13 @@ export function ActionMenu({
   label,
   actions,
   onInvoke,
+  disabledReason,
 }: {
   label: string;
   actions: readonly InspectableAction[];
   onInvoke?: (operationId: string) => void;
+  /** Set while the observation is not current (e.g. stale): no action runs. */
+  disabledReason?: string;
 }) {
   if (!actions.length)
     return <p>No operation is permitted for this resource.</p>;
@@ -137,9 +157,15 @@ export function ActionMenu({
       {actions.map((a) => (
         <li key={a.operation_id}>
           {a.state === "available" && onInvoke ? (
-            <button onClick={() => onInvoke(a.operation_id)}>
-              Run <code>{a.operation_id}</code>
-            </button>
+            <>
+              <button
+                disabled={disabledReason !== undefined}
+                onClick={() => onInvoke(a.operation_id)}
+              >
+                Run <code>{a.operation_id}</code>
+              </button>
+              {disabledReason}
+            </>
           ) : (
             <>
               <code>{a.operation_id}</code> · Unavailable ({a.state}):{" "}

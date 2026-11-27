@@ -2,18 +2,33 @@
 // receipt and status operations the current registration lists, each as
 // blocked with its owner, and otherwise says that none is available. It
 // invents no receipt, job, budget root or completion.
+import type { Status } from "../shell/status.ts";
 import type { Item } from "./capability-inspector.tsx";
+import { readDisplay } from "./display-state.ts";
 import { ActionMenu } from "./resource.tsx";
 import { StateNotice } from "./state-notice.tsx";
 
 /** The design capability that owns durable command status and reconciliation. */
 export const COMMAND_STATUS_CAPABILITY = "E201-OPS";
 
-export function ActivityDrawer({ items }: { items: readonly Item[] }) {
-  const status = items.filter(
-    (item) => item.capability_id === COMMAND_STATUS_CAPABILITY,
-  );
-  const operations = status.flatMap((item) => item.operations);
+export function ActivityDrawer({
+  items,
+  status,
+}: {
+  items: readonly Item[];
+  status: Status;
+}) {
+  const read = readDisplay(status);
+  if (read.kind !== "current")
+    return (
+      <details className="panel" id="activity">
+        <summary>Activity</summary>
+        <StateNotice state={read} />
+      </details>
+    );
+  const operations = items
+    .filter((item) => item.capability_id === COMMAND_STATUS_CAPABILITY)
+    .flatMap((item) => item.operations);
   return (
     <details className="panel" id="activity">
       <summary>Activity</summary>

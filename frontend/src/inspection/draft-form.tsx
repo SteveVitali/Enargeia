@@ -20,6 +20,7 @@ export function DraftForm({
   base,
   applyText,
   onApply,
+  disabledReason,
 }: {
   legend: string;
   fields: readonly DraftField[];
@@ -27,6 +28,8 @@ export function DraftForm({
   base: string;
   applyText: string;
   onApply: (values: Readonly<Record<string, string>>) => void;
+  /** Set while the base is not current (e.g. stale): applying waits. */
+  disabledReason?: string;
 }) {
   const id = useId();
   const [values, setValues] = useState<Record<string, string>>({});
@@ -115,9 +118,10 @@ export function DraftForm({
             )}
           </label>
         ))}
-        <button type="submit">
+        <button type="submit" disabled={disabledReason !== undefined}>
           {conflict ? `${applyText} to the current version` : applyText}
         </button>
+        {disabledReason && <p className="hint">{disabledReason}</p>}
       </fieldset>
     </form>
   );

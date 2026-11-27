@@ -69,6 +69,7 @@ test("the overview inspects each permitted capability by keyboard, equal to the 
   await overview(page, server.origin);
   const body = (await (await owner.direct()).json()) as {
     version: string;
+    policy_epoch: string;
     items: { capability_id: string }[];
   };
   const panel = inspection(page);
@@ -93,6 +94,9 @@ test("the overview inspects each permitted capability by keyboard, equal to the 
   const detail = panel.getByRole("article", { name: "Capability ARCH-C01" });
   await expect(detail.locator("dd code")).toHaveText(body.version);
   await expect(detail.locator("dd time")).toHaveAttribute("datetime", /Z$/);
+  await expect(detail.locator("dd").nth(3)).toHaveText(
+    `current grant, policy epoch ${body.policy_epoch}`,
+  );
   const evidence = detail.getByRole("table", {
     name: "Evidence recorded for ARCH-C01",
   });
@@ -140,6 +144,11 @@ test("refusals replace inspected records with typed blocked, empty and restored 
   await expect(panel).not.toContainText("ARCH-C01");
   await expect(panel.locator("table, article, caption")).toHaveCount(0);
   await expect(panel).not.toContainText("disclosed");
+  // The activity drawer reports the same refusal, not an empty registration.
+  await page.locator("#activity summary").click();
+  await expect(page.locator("#activity [data-state]")).toHaveText(
+    "Blocked: Your current grant does not permit this read. Safe prerequisite owner: your access administrator.",
+  );
   expect((await owner.direct()).status()).toBe(403);
 
   // A refused read stops polling (A1); the next state is read on reload.
@@ -152,6 +161,14 @@ test("refusals replace inspected records with typed blocked, empty and restored 
   expect((await owner.direct()).status()).toBe(503);
 
   await owner.enable();
+  // A lost connection is unknown, never empty; reloading retries the read.
+  await page.route(owner.endpoint, (route) => route.abort());
+  await page.reload();
+  await expect(notice).toHaveText(
+    "Unknown: Missing evidence: A response from the workbench (connection lost). Nothing is shown in its place.",
+    poll,
+  );
+  await page.unroute(owner.endpoint);
   await page.reload();
   await expect(notice).toHaveText(/^Current:/, poll);
   await server.command({ op: "hide_capabilities" });
@@ -159,7 +176,7 @@ test("refusals replace inspected records with typed blocked, empty and restored 
     "No records: No records in the current registration.",
     poll,
   );
-  // The earlier selection did not survive the refusals.
+  // After the refusals and reloads no selection is shown.
   await expect(panel.getByRole("article")).toHaveCount(0);
 });
 
@@ -309,6 +326,13 @@ test("a draft survives a version conflict, errors link to their field and sessio
   await server.command({ op: "advance_epoch" });
   await expect(field).toHaveValue("", poll);
   await expect(panel.getByRole("article")).toHaveCount(0);
+  // No observation of the earlier authority is kept to compare against.
+  await panel.getByRole("button", { name: "Inspect ARCH-C01" }).click();
+  await panel.getByRole("button", { name: "Observed changes" }).click();
+  await expect(panel.locator("article [data-state]")).toHaveText(
+    /^Unknown: Missing evidence: An earlier observation of this capability in this session/,
+  );
+  await expect(panel.locator("article")).not.toContainText("fixture-epoch,");
 
   // Ending the session elsewhere removes the detail and the draft.
   const other = await context.newPage();
@@ -336,6 +360,13 @@ test("a held observation turns stale with its observation time and base", async 
   const stale = panel.locator('[data-state="stale"]');
   await expect(stale).toContainText("on base fixture-epoch, observation 1");
   await expect(stale.locator("time")).toHaveAttribute("datetime", /Z$/);
+  // Stale disables submission until revalidation and is announced once.
+  await expect(
+    panel.getByRole("button", { name: "Apply filter" }),
+  ).toBeDisabled();
+  await expect(panel.locator("[aria-live]")).toHaveText(
+    "The registration observation is stale.",
+  );
   await expect(page.getByRole("status")).toHaveText(
     "Current registration checked.",
   );
@@ -399,6 +430,7 @@ test("the inspection reflows at 320 px and 200% text with 44 px targets, visible
       panel.getByRole("region", { name: /Operations & recovery capabilities/ }),
     ).toBeVisible();
     expect(await smallTargets(panel)).toEqual([]);
+    expect(await smallTargets(page.locator("#activity"))).toEqual([]);
   }
   expect(await axeViolations(page)).toEqual([]);
 });

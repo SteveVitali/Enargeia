@@ -33,6 +33,7 @@ export function Shell({
     {},
   );
   const [generation, setGeneration] = useState(0);
+  const refocus = useRef(false);
   const [status, setStatus] = useState<Status>("checking");
   const [search, setSearch] = useState("");
   const [observed, setObserved] = useState<number>();
@@ -41,6 +42,8 @@ export function Shell({
   useEffect(() => {
     let live = true;
     const forget = () => {
+      // Focus inside the discarded panel moves to its replacement's heading.
+      refocus.current = !!document.activeElement?.closest("#inspection");
       setSeen({});
       setGeneration((g) => g + 1);
     };
@@ -209,8 +212,9 @@ export function Shell({
             previous={seen.previous}
             status={status}
             module={module && { key: module[0], label: module[1] }}
+            focusHeading={refocus.current}
           />
-          <ActivityDrawer items={items} />
+          <ActivityDrawer items={items} status={status} />
         </section>
       </div>
       <CommandPalette

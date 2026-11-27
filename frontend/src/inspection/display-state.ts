@@ -125,6 +125,40 @@ export function readDisplay(status: Status): DisplayState {
   }
 }
 
+/**
+ * The sentence of a state, for every state but `stale` and `conflict`, whose
+ * notices carry a time or version element. An unknown outcome is never
+ * reported as a failure or retried; a completion lists its remaining duties.
+ */
+export function stateText(
+  state: Exclude<DisplayState, { kind: "stale" | "conflict" }>,
+): string {
+  switch (state.kind) {
+    case "loading":
+      return "Reading the current registration…";
+    case "current":
+      return "Shown from the current observation.";
+    case "empty":
+      return `No records in ${state.frame}.`;
+    case "no_safe_answer":
+      return `${state.reason} Nothing can be shown safely.`;
+    case "unknown":
+      return `Missing evidence: ${state.missing} Nothing is shown in its place.`;
+    case "partial":
+      return `Showing ${state.shown} of ${
+        state.denominator ?? "an undisclosed total"
+      }. Omitted: ${state.omission} Next: ${state.next}`;
+    case "blocked":
+      return `${state.reason} Safe prerequisite owner: ${state.owner}.`;
+    case "outcome_unknown":
+      return `Effect: ${state.effect}. Its outcome is unknown; it is not reported as failed and is not retried. Reconcile: ${state.reconcile}`;
+    case "completed":
+      return `Effect: ${state.effect}. Remaining duties: ${
+        state.remaining.length ? state.remaining.join("; ") : "none recorded"
+      }.`;
+  }
+}
+
 /** Observations older than this, with no fresher read, are shown as stale. */
 export const STALE_AFTER_MS = 90_000;
 

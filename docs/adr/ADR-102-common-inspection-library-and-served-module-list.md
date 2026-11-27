@@ -37,14 +37,16 @@ history read is connected, and every listed operation is `unsupported` /
 2. **Component APIs for ADMIN01B.** `StateNotice({state})` renders any `DisplayState` as text
    with its label (never colour alone, never a live region). `ResourceHeader({kind, id,
    version, status, observedAt, now, headingRef})`. `EvidenceSummary({caption, axes})` with
-   `Yes / No / Not recorded`. `ActionMenu({label, actions, onInvoke?})`: an action becomes a
+   `Yes / No / Not recorded`. `ActionMenu({label, actions, onInvoke?, disabledReason?})`: an action becomes a
    control only when its state is `available` **and** the caller supplies `onInvoke`; every
-   other action states its reason and owner. `VersionDiff({before, after})` over flat observed
+   other action states its reason and owner; `disabledReason` (set while the observation is
+   stale) disables every control and says why. `VersionDiff({before, after})` over flat observed
    records. `PagedTable({caption, rows, columns, rowKey, rowLabel, selected?, onSelect?,
    actionText?})`. `BoundedGraph({label, hood, depth, maxDepth, selected, onSelect,
    onExpand})` takes a `Neighbourhood` from `neighbourhood(...)`. `DraftForm({legend, fields,
-   base, applyText, onApply})` keeps its draft in memory, marks a conflict when `base` changes
-   after the first edit, and validates on submit into a focused error summary with links.
+   base, applyText, onApply, disabledReason?})` keeps its draft in memory, marks a conflict
+   when `base` changes after the first edit, validates on submit into a focused error summary
+   with links, and does not submit while `disabledReason` is set (stale).
    `ProgressLedger({label, progress: {completed, total|null, unit}})` never guesses a total.
    ADMIN01B passes its own `base` (expected version) and `onInvoke` (its typed command
    transport); the library holds no transport, no cache and no authority.
@@ -66,8 +68,14 @@ history read is connected, and every listed operation is `unsupported` /
    none it shows an `unknown` state naming the missing history handler. It is never presented
    as stored history.
 6. **Remaining duties are derived only from recorded evidence.** The obligation panel lists
-   each evidence axis not recorded as true (`recorded as not done` / `not recorded`) with the
-   capability's listed handler owners. It invents no other duty.
+   each evidence axis not recorded as true (`recorded as not done` / `not recorded`). Its owner
+   reads "not recorded; the registration lists the handler owners …": the registration names
+   no owner for a maturity duty, so none is inferred. It invents no other duty.
+6a. **Announcements.** The shell's status line stays the page's one `role=status`. The
+   inspection adds one polite live region that speaks only when the held observation becomes
+   stale; paging moves focus to the caption (which carries the row range) instead of a live
+   region, so the range is read once. The activity drawer shows the read's own display state
+   whenever the registration is not current, never an empty registration.
 7. **Heavy views are deferred, not code-split.** The relations graph and the observed changes
    are computed and mounted only when their disclosure is opened; tables render at most one
    page. The bundle stays one `workbench.js`: code splitting would need hashed chunk files
@@ -76,8 +84,9 @@ history read is connected, and every listed operation is `unsupported` /
    transfers 98.6 kB compressed (target 153,600 B). A heavy editor that pushes the shell past
    its budget must bring code splitting with its own asset routes.
 8. **Graph presentation.** The graph is a keyboard outline of nodes by depth (no canvas, no
-   drag, no animated layout) plus the same relations as a paged native table; both select
-   through one handler, and selecting a capability node opens the same detail the table's
+   drag, no animated layout) plus every node and every relation as paged native tables; all
+   three select through one handler (relations by their edge object, never by re-parsing a
+   key), and a relation reached from both ends counts once against the edge bound, and selecting a capability node opens the same detail the table's
    Inspect action opens. Expansion is an explicit new bounded request (one level at a time).
 9. **The module list has one owner (APP-18).** `engine.workbench.routes.MODULES` is served in
    every shell page as `<script id="workbench-modules" type="application/json">`

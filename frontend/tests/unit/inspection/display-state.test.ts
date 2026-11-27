@@ -8,6 +8,7 @@ import {
   observationState,
   readDisplay,
   stateLabels,
+  stateText,
 } from "../../../src/inspection/display-state.ts";
 import { statusMessages, type Status } from "../../../src/shell/status.ts";
 
@@ -67,4 +68,56 @@ test("ages are stated in words and never rounded down to now after a second", ()
 
 test("every state has a text label", () => {
   for (const label of Object.values(stateLabels)) assert.ok(label.length > 0);
+});
+
+test("an unknown outcome is neither a failure nor retried; a completion lists its remaining duties", () => {
+  const unknown = stateText({
+    kind: "outcome_unknown",
+    effect: "publish v2",
+    reconcile: "read the command status.",
+  });
+  assert.match(
+    unknown,
+    /outcome is unknown; it is not reported as failed and is not retried/,
+  );
+  assert.doesNotMatch(unknown, /\b(failed|succeeded)\.$/);
+  assert.equal(
+    stateText({
+      kind: "completed",
+      effect: "e",
+      remaining: ["notify", "review"],
+    }),
+    "Effect: e. Remaining duties: notify; review.",
+  );
+  assert.equal(
+    stateText({ kind: "completed", effect: "e", remaining: [] }),
+    "Effect: e. Remaining duties: none recorded.",
+  );
+});
+
+test("a partial state keeps an undisclosed denominator undisclosed; empty and no-safe-answer differ", () => {
+  assert.equal(
+    stateText({
+      kind: "partial",
+      shown: 3,
+      denominator: null,
+      omission: "o.",
+      next: "n.",
+    }),
+    "Showing 3 of an undisclosed total. Omitted: o. Next: n.",
+  );
+  assert.equal(
+    stateText({
+      kind: "partial",
+      shown: 3,
+      denominator: 9,
+      omission: "o.",
+      next: "n.",
+    }),
+    "Showing 3 of 9. Omitted: o. Next: n.",
+  );
+  assert.notEqual(
+    stateText({ kind: "empty", frame: "the frame" }),
+    stateText({ kind: "no_safe_answer", reason: "the frame" }),
+  );
 });
