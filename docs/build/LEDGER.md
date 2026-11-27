@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      ADMIN01B           # 116
-lastCompleted:   ADMIN01A2
+nextTicket:      FUND06             # 117
+lastCompleted:   ADMIN01B
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-admin01a2    # PR #58 → main (operator merged #57)
+chainTip:        stevenvitali/enargeia-v09-admin01b    # PR #pending → stevenvitali/enargeia-v09-admin01a2 (#58) or main
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-27T17:57:38Z
+updatedAt:       2026-11-27T21:19:50Z
 ```
 
 ## OPEN FINDINGS
@@ -865,3 +865,5 @@ updatedAt:       2026-11-27T17:57:38Z
 
 - 2026-11-27T19:05:24Z — repair — external-state: ADMIN01A2 repair head e0826ce2 CI success (run 46052303835, including pg on the hosted service and hosted Linux Chromium; the reflow fix confirmed on Linux). PR #58 body synced and marked ready for operator review. Next: ADMIN01B (116) on stevenvitali/enargeia-v09-admin01b from e0826ce2, with a dated dispatch note (PR-Identity, path and ADR-102/103 API translation, F039 routing, B43 preflight: about 45k tokens of mandatory inputs, admitted with the stop-before-full rule). · harness: claude-code/claude-opus-5-5/coordinator
 
+
+- 2026-11-27 — ADMIN01B done — stevenvitali/enargeia-v09-admin01b · PR #pending · base stevenvitali/enargeia-v09-admin01a2 (b6e6f326) · shared HTTP command protocol engine/workbench/commands (Django-free): closed request decoders over the sole codec, http-command/1 (E201 vector, Python and browser), admission ETag book (≤300 s, bound, one key per admission, never *), namespace ledger (identity before effect, replay after current checks, 409/410, unknown on owner failure, read-only six-state lookup), closed operation/kind dispatcher with BR-PROOF phase and no completed shortcut past an uninstalled owner, G4 receipt presentation; five routes mounted, every one a typed 503 in the shipped runtime; one current-check path (registration.current_scope); client command adapter, receipt/lookup/authoring/recovery panels with binding diff. **Verify:** lint 0; offline 3077 passed / 533 deselected; unit 162 → 179; Playwright 90/90, new spec 12/12 (×3); review-checker 356; removal controls 20/20 Python + 3/3 TS; fail-before 2 (wide-font reflow, duplicate key); fresh review 3 major/8 minor repaired; PostgreSQL not run locally (F-045), none changed. **Deferrals:** opened D-ADMIN01B-1…5; closed D-REPAIR01D-F039; notes D-ADMIN01A1-1/-2, D-FUND02-2, D-AMEND01-2. **Deviations:** ADR-104 (in-process ledger, no writer grant; F039 reload outcome kept; restricted browser fingerprint; receipt ETag in body). · chainTip → stevenvitali/enargeia-v09-admin01b · next → FUND06 · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent

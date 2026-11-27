@@ -9,7 +9,8 @@ returns the existing entry, a different fingerprint is a 409 conflict. An entry 
 until its owner settles it; an owner failure leaves it unknown (until the effect owner's durable
 ledger reconciles it, D-ADMIN01B-2), while an owner's typed pre-effect refusal releases it.
 Settled entries are kept at least ``retention``; after that only a tombstone of the identity
-remains, so a later lookup reports ``expired``, never an absence; tombstones are kept ``TOMBSTONE_RETENTION`` and dropping one moves
+remains, so a later lookup reports ``expired``, never an absence; tombstones are kept
+``TOMBSTONE_RETENTION`` and dropping one moves
 ``retained_since`` forward. Unsettled entries never age out, and a full ledger (entries and
 tombstones) refuses new commands (429) instead of dropping one.
 

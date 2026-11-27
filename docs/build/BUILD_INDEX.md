@@ -55,3 +55,4 @@
 | 115q.B | CODEORG13B | ticket | stevenvitali/enargeia-v09-codeorg13b | #56 | main | 2026-11-27 | ADR-099 | — → — | fixture-only | runs/CODEORG13B.md | claude-code/claude-opus-5-5 |
 | 115r | CODEORG14 | ticket | stevenvitali/enargeia-v09-codeorg14 | #57 | main | 2026-11-27 | ADR-100 | — → D-REPAIR01D-2 | fixture-only | runs/CODEORG14.md | claude-code/claude-opus-5-5 |
 | 115b | ADMIN01A2 | ticket | stevenvitali/enargeia-v09-admin01a2 | #58 | main | 2026-11-27 | ADR-102 | D-ADMIN01A2-1, D-ADMIN01A2-2 → — | fixture-only | runs/ADMIN01A2.md#evidence-log | claude-code/claude-opus-5-5 |
+| 116 | ADMIN01B | ticket | stevenvitali/enargeia-v09-admin01b | #pending | stevenvitali/enargeia-v09-admin01a2 | 2026-11-27 | ADR-104 | D-ADMIN01B-1, D-ADMIN01B-2, D-ADMIN01B-3, D-ADMIN01B-4, D-ADMIN01B-5 → D-REPAIR01D-F039 | fixture-only | runs/ADMIN01B.md#evidence-log | claude-code/claude-opus-5-5 |
