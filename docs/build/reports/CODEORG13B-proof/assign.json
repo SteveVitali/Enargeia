@@ -1,0 +1,13 @@
+{
+ "api/json.test.ts": {"doc": "Strict, bounded decoding of read responses: duplicate members, lone surrogates, numbers, UTF-8 and the streamed byte bounds.", "lines": [57, 228, 428, 1232]},
+ "api/registration.test.ts": {"doc": "The registration read: exact evidence fields, the server-declared binding (stage and version) and the epoch limit.", "lines": [246, 336, 442, 497, 523, 739, 1207, 1374]},
+ "api/client.test.ts": {"doc": "WorkbenchClient requests, capability-page decoding and refusal mapping: what a GET sends, which bodies become a typed Problem and which refusals end the read scope.", "lines": [27, 85, 175, 351, 378, 1007, 1104, 1185]},
+ "api/client-authority.test.ts": {"doc": "The read scope's authority: one current policy epoch, reset and session loss, and reads retired by a reset or a visibility refresh.", "lines": [546, 684, 708, 757, 906, 936, 961, 983, 1048, 1086, 1456, 1470]},
+ "api/body-disposal.test.ts": {"doc": "Response bodies the client no longer needs are cancelled exactly once, and their retirement cannot replace the winning outcome.", "lines": [615, 1295, 1409, 1514, 1725, 3456]},
+ "polling/schedule.test.ts": {"doc": "Poll timing: the cadence by visibility and elapsed state, Retry-After parsing, the one-minute backoff and the producer's retry deadline.", "lines": [109, 119, 303, 2265]},
+ "polling/poll.test.ts": {"doc": "The poll loop's delivery: terminal refusals, failure reasons, callbacks that reset or refresh the session, and projections of retired reads.", "lines": [1609, 1769, 1812, 1888, 2015]},
+ "polling/poll-requests.test.ts": {"doc": "Each poll request owns its read: projections keep the request through every await, and a replaced request can publish nothing.", "lines": [2073, 2119, 2174, 2236, 2297, 2359, 2391, 2425, 2468, 2500]},
+ "polling/retry-after.test.ts": {"doc": "Retry-After ownership across compound polls: a wait belongs to the response that carried it, through visibility, sibling failures and replacements.", "lines": [2574, 2958, 3017, 3085, 3220, 3281, 3342, 3405, 3506]},
+ "polling/pool.test.ts": {"doc": "Shared reads: coalesced callers get one GET and independent, intact copies of its outcome.", "lines": [589, 1975, 2142, 2770, 3161, 4058]},
+ "polling/visible-refresh.test.ts": {"doc": "Visible refresh: a visibility transition starts one fresh read per resource that current subscribers share, and later events or peers cannot steal it.", "lines": [828, 2535, 2692, 2826, 2875, 2919, 3590, 3644, 3681, 3734, 3821, 3889, 3957, 4006, 4098, 4164, 4247]}
+}

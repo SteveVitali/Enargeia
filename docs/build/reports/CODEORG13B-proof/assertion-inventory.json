@@ -1,0 +1,996 @@
+{
+ "sites": 92,
+ "assertions_before": 410,
+ "assertions_after": 410,
+ "all_equal_after_renames": true,
+ "assertion_texts_rewritten_by_renames": 15,
+ "helper_assertions_moved_to_client_fakes": {
+  "failureDetails": "assert.ok(error instanceof ReadError)",
+  "unexpected": "assert.fail(String(value))"
+ },
+ "renames": {
+  "identifiers_by_symbol": {
+   "wire": "emptyCapabilityPage",
+   "json": "jsonResponse",
+   "settle": "flushMacrotasks",
+   "racing": "racingRegistrationPoll",
+   "staleToken": "staleTokenRefusal",
+   "barrier": "deferred",
+   "turn": "nextMacrotask",
+   "pollDocument": "visibleDocument",
+   "pollPage": "registrationResponse",
+   "summary": "terminalObservation",
+   "visibleAgain": "dispatchVisibilityChange",
+   "delayedResponse": "responseWithRetryAfter"
+  },
+  "kept": [
+   "observeFailure",
+   "failureDetails",
+   "dependencyProblem",
+   "dependencyRefusal",
+   "pollBinding",
+   "capacityProblem",
+   "requestLimited",
+   "unexpected"
+  ],
+  "literals": {
+   "\"arch_c01_4\"": "capabilityRead.operation (wire.generated.ts)",
+   "\"/workbench/registration\"": "REGISTRATION_PATH (client-fakes.ts)",
+   "\"/v1/engine/capabilities?limit=200&cursor=c&filter_ref=ref\"": "`${capabilityRead.path}?limit=200&cursor=c&filter_ref=ref`"
+  },
+  "inline": {
+   "await new Promise((resolve) => setImmediate(resolve));": "await nextMacrotask();",
+   "Object.assign(new EventTarget(), { hidden: false })": "visibleDocument()",
+   "local settle (two microtasks) in 'poll schedules actual reads...'": "flushMicrotasks"
+  }
+ },
+ "merged_or_parametrized": "none merged; four case loops became named subtests (30 cases), every assertion inside them unchanged",
+ "method": "inventory.mjs collects every assert.* call per test registration (whitespace-normalized); old texts are compared after split.mjs's symbol-scoped renames and literal replacements",
+ "tests": [
+  {
+   "title": "reset releases a refused body between fetch completion and reader attachment",
+   "new_title": "reset releases a refused body between fetch completion and reader attachment",
+   "old_file": "frontend/tests/unit/api/response-lifetime.test.ts",
+   "new_file": "frontend/tests/unit/api/response-lifetime.test.ts",
+   "old_asserts": 6,
+   "new_asserts": 6,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "an unexpected successful response releases its unread body",
+   "new_title": "an unexpected successful response releases its unread body",
+   "old_file": "frontend/tests/unit/api/response-lifetime.test.ts",
+   "new_file": "frontend/tests/unit/api/response-lifetime.test.ts",
+   "old_asserts": 4,
+   "new_asserts": 4,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "only the closed FUND03 JSON 403 supplies browser or session guidance",
+   "new_title": "only the closed security JSON 403 codes supply browser or session guidance",
+   "old_file": "frontend/tests/unit/api/transport-refusal.test.ts",
+   "new_file": "frontend/tests/unit/api/transport-refusal.test.ts",
+   "old_asserts": 7,
+   "new_asserts": 7,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "registered GET supplies only same-origin credentials and browser-controlled proof",
+   "new_title": "registered GET supplies only same-origin credentials and browser-controlled proof",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/client.test.ts",
+   "old_asserts": 11,
+   "new_asserts": 11,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": [
+    "assert.deepEqual(await c.capabilities({ limit: 200, cursor: \"c\", filter_ref: \"ref\" }), wire)",
+    "assert.equal(path, \"/v1/engine/capabilities?limit=200&cursor=c&filter_ref=ref\")"
+   ]
+  },
+  {
+   "title": "closed typed response and strict JSON reject a different or ambiguous representation",
+   "new_title": "closed typed response and strict JSON reject a different or ambiguous representation",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/json.test.ts",
+   "old_asserts": 3,
+   "new_asserts": 3,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "old response cannot survive realm change, and loss stops further fetches",
+   "new_title": "old response cannot survive realm change, and loss stops further fetches",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/client.test.ts",
+   "old_asserts": 4,
+   "new_asserts": 4,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "poll intervals respect elapsed state, hidden tabs and longer server delay",
+   "new_title": "poll intervals respect elapsed state, hidden tabs and longer server delay",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/schedule.test.ts",
+   "old_asserts": 7,
+   "new_asserts": 7,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "poll schedules actual reads, respects Retry-After across visibility, stops on terminal",
+   "new_title": "poll schedules actual reads, respects Retry-After across visibility, stops on terminal",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/schedule.test.ts",
+   "old_asserts": 8,
+   "new_asserts": 8,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "typed refusal stops polling and preserves the safe Problem",
+   "new_title": "typed refusal stops polling and preserves the safe Problem",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/client.test.ts",
+   "old_asserts": 3,
+   "new_asserts": 3,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "read rejects invalid UTF-8, oversize payloads and wrong successful status",
+   "new_title": "read rejects invalid UTF-8, oversize payloads and wrong successful status",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/json.test.ts",
+   "old_asserts": 1,
+   "new_asserts": 1,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "registration requires the exact associated maturity fields and records actual wait",
+   "new_title": "registration requires the exact associated maturity fields and records actual wait",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/registration.test.ts",
+   "old_asserts": 4,
+   "new_asserts": 4,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a real state transition resets the one-minute backoff",
+   "new_title": "a real state transition resets the one-minute backoff",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/schedule.test.ts",
+   "old_asserts": 4,
+   "new_asserts": 4,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "registration rejects historical stages and nonstring versions even on empty pages",
+   "new_title": "registration rejects historical stages and nonstring versions even on empty pages",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/registration.test.ts",
+   "old_asserts": 1,
+   "new_asserts": 1,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "HTTP status must agree before a Problem is exposed",
+   "new_title": "HTTP status must agree before a Problem is exposed",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/client.test.ts",
+   "old_asserts": 1,
+   "new_asserts": 1,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "both original E201 descriptor examples and their nested negatives use the typed GET",
+   "new_title": "the design's capability-discovery examples and their nested negatives use the typed GET",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/client.test.ts",
+   "old_asserts": 3,
+   "new_asserts": 3,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "wire decoding preserves the integer constraint before JavaScript rounding",
+   "new_title": "wire decoding preserves the integer constraint before JavaScript rounding",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/json.test.ts",
+   "old_asserts": 4,
+   "new_asserts": 4,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "registration binds empty and populated pages to the server declaration and epoch",
+   "new_title": "registration binds empty and populated pages to the server declaration and epoch",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/registration.test.ts",
+   "old_asserts": 3,
+   "new_asserts": 3,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "changing only the registration version drops a late page",
+   "new_title": "changing only the registration version drops a late page",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/registration.test.ts",
+   "old_asserts": 3,
+   "new_asserts": 3,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a missing server declaration never starts a registration read",
+   "new_title": "a missing server declaration never starts a registration read",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/registration.test.ts",
+   "old_asserts": 2,
+   "new_asserts": 2,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a new current epoch discards earlier observations and in-flight reads",
+   "new_title": "a new current epoch discards earlier observations and in-flight reads",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "old_asserts": 9,
+   "new_asserts": 9,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": [
+    "assert.equal(client.observation(\"arch_c01_4\"), undefined)",
+    "assert.equal(client.observation(\"arch_c01_4\")?.status, 200)"
+   ]
+  },
+  {
+   "title": "overlapping registration polls share the outcome across epoch changes and invalid pages",
+   "new_title": "overlapping registration polls share the outcome across epoch changes and invalid pages",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/pool.test.ts",
+   "old_asserts": 3,
+   "new_asserts": 3,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a registration started by obsolete body cleanup owns its new lifetime",
+   "new_title": "a registration started by obsolete body cleanup owns its new lifetime",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/body-disposal.test.ts",
+   "old_asserts": 11,
+   "new_asserts": 11,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": [
+    "assert.equal(client.observation(\"arch_c01_4\"), undefined)"
+   ]
+  },
+  {
+   "title": "a retired read cannot detach a new pending registration or change its failure",
+   "new_title": "a retired read cannot detach a new pending registration or change its failure",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "old_asserts": 3,
+   "new_asserts": 3,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "an outgoing transport cannot reclaim the shared promise after a synchronous reset",
+   "new_title": "an outgoing transport cannot reclaim the shared promise after a synchronous reset",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "old_asserts": 5,
+   "new_asserts": 5,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "registration keeps its declared binding until explicit reset",
+   "new_title": "registration keeps its declared binding until explicit reset",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/registration.test.ts",
+   "old_asserts": 2,
+   "new_asserts": 2,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "capability and registration reads share one current opaque epoch",
+   "new_title": "capability and registration reads share one current opaque epoch",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "old_asserts": 6,
+   "new_asserts": 6,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": [
+    "assert.equal(c.observation(registrationWon ? \"arch_c01_4\" : \"registration\"), undefined)",
+    "assert.equal(c.observation(registrationWon ? \"registration\" : \"arch_c01_4\")?.status, 200)"
+   ]
+  },
+  {
+   "title": "visible generation makes a second physical registration read",
+   "new_title": "visible generation makes a second physical registration read",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "old_asserts": 3,
+   "new_asserts": 3,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a retired read's 401 ends the session once before its replacement refusal",
+   "new_title": "a retired read's 401 ends the session once before its replacement refusal",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "old_asserts": 8,
+   "new_asserts": 8,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a retired read's 403 or 200 is still discarded for its replacement",
+   "new_title": "a retired read's 403 or 200 is still discarded for its replacement",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "old_asserts": 3,
+   "new_asserts": 3,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a visibility-retired 401 handled after a reset cannot close the new session",
+   "new_title": "a visibility-retired 401 handled after a reset cannot close the new session",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "old_asserts": 5,
+   "new_asserts": 5,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a read retired by a reset cannot end the new session with its 401",
+   "new_title": "a read retired by a reset cannot end the new session with its 401",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "old_asserts": 5,
+   "new_asserts": 5,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "only declared Problem media exposes an error body, preserving refusal status",
+   "new_title": "only declared Problem media exposes an error body, preserving refusal status",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/client.test.ts",
+   "old_asserts": 3,
+   "new_asserts": 3,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a capability epoch transition invalidates dependent views and allows the next registration",
+   "new_title": "a capability epoch transition invalidates dependent views and allows the next registration",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "old_asserts": 4,
+   "new_asserts": 4,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "an authority subscriber can close the session before a replacement page is published",
+   "new_title": "an authority subscriber can close the session before a replacement page is published",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "old_asserts": 2,
+   "new_asserts": 2,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": [
+    "assert.equal(client.observation(\"arch_c01_4\"), undefined)"
+   ]
+  },
+  {
+   "title": "registration 404 retires the shared scope and stops the actual poll",
+   "new_title": "registration 404 retires the shared scope and stops the actual poll",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/client.test.ts",
+   "old_asserts": 10,
+   "new_asserts": 10,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": [
+    "assert.equal(client.observation(\"arch_c01_4\"), undefined)"
+   ]
+  },
+  {
+   "title": "an absent individual page preserves registration authority",
+   "new_title": "an absent individual page preserves registration authority",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/client.test.ts",
+   "old_asserts": 5,
+   "new_asserts": 5,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "registration and capability pages agree on the Unicode scalar epoch limit",
+   "new_title": "registration and capability pages agree on the Unicode scalar epoch limit",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/registration.test.ts",
+   "old_asserts": 2,
+   "new_asserts": 2,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies",
+   "new_title": "list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/json.test.ts",
+   "old_asserts": 4,
+   "new_asserts": 4,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "registration retires subscribed display before reading a stalled refusal",
+   "new_title": "registration retires subscribed display before reading a stalled refusal",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/body-disposal.test.ts",
+   "old_asserts": 6,
+   "new_asserts": 6,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "invalid registration clears subscribed state and admits a subsequent valid read",
+   "new_title": "invalid registration clears subscribed state and admits a subsequent valid read",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/registration.test.ts",
+   "old_asserts": 4,
+   "new_asserts": 4,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "reset during a refusal cancels the old diagnostic and preserves the new session",
+   "new_title": "reset during a refusal cancels the old diagnostic and preserves the new session",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/body-disposal.test.ts",
+   "old_asserts": 4,
+   "new_asserts": 4,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "missing bootstrap binding retires prior observations once and permits a new capability read",
+   "new_title": "missing bootstrap binding retires prior observations once and permits a new capability read",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "old_asserts": 5,
+   "new_asserts": 5,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": [
+    "assert.deepEqual(await client.capabilities(), wire)",
+    "assert.equal(client.observation(\"arch_c01_4\"), undefined)"
+   ]
+  },
+  {
+   "title": "a subscriber reset supersedes even a typed diagnostic from invalid registration",
+   "new_title": "a subscriber reset supersedes even a typed diagnostic from invalid registration",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "old_asserts": 2,
+   "new_asserts": 2,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "diagnostic disposal owns unattached, attached and unused bodies",
+   "new_title": "diagnostic disposal owns unattached, attached and unused bodies",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/body-disposal.test.ts",
+   "old_asserts": 5,
+   "new_asserts": 5,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "refresh and later polls report the terminal response that retired the client",
+   "new_title": "refresh and later polls report the terminal response that retired the client",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/poll.test.ts",
+   "old_asserts": 15,
+   "new_asserts": 15,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "closing during obsolete body retirement preserves the winning refusal",
+   "new_title": "closing during obsolete body retirement preserves the winning refusal",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/body-disposal.test.ts",
+   "old_asserts": 3,
+   "new_asserts": 3,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a capability poll learns why its sibling retired the shared read scope",
+   "new_title": "a capability poll learns why its sibling retired the shared read scope",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/poll.test.ts",
+   "old_asserts": 4,
+   "new_asserts": 4,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "`a poll callback for HTTP ${firstStatus} can refresh a replacement session`",
+   "new_title": "`a poll callback for HTTP ${firstStatus} can refresh a replacement session`",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/poll.test.ts",
+   "old_asserts": 4,
+   "new_asserts": 4,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "`coalesced HTTP ${initialStatus} polls keep the replacement after callback delivery`",
+   "new_title": "`coalesced HTTP ${initialStatus} polls keep the replacement after callback delivery`",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/poll.test.ts",
+   "old_asserts": 7,
+   "new_asserts": 7,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "coalesced callers and later polls own independent nested Problem data",
+   "new_title": "coalesced callers and later polls own independent nested Problem data",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/pool.test.ts",
+   "old_asserts": 6,
+   "new_asserts": 6,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a delayed source cannot hand a retired success to the projection",
+   "new_title": "a delayed source cannot hand a retired success to the projection",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/poll.test.ts",
+   "old_asserts": 3,
+   "new_asserts": 3,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "function and wrapped projections retain the request through every await",
+   "new_title": "function and wrapped projections retain the request through every await",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/poll-requests.test.ts",
+   "old_asserts": 2,
+   "new_asserts": 2,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "unbound projections cannot publish a client observation",
+   "new_title": "unbound projections cannot publish a client observation",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/poll-requests.test.ts",
+   "old_asserts": 1,
+   "new_asserts": 1,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "coalesced successes keep nested registration and capability data intact",
+   "new_title": "coalesced successes keep nested registration and capability data intact",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/pool.test.ts",
+   "old_asserts": 8,
+   "new_asserts": 8,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "an ordinary failure that resumes after a successful read has no stale detail or backoff",
+   "new_title": "an ordinary failure that resumes after a successful read has no stale detail or backoff",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/poll-requests.test.ts",
+   "old_asserts": 2,
+   "new_asserts": 2,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "supplying the missing binding from the 503 callback keeps the replacement poll",
+   "new_title": "supplying the missing binding from the 503 callback keeps the replacement poll",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/poll-requests.test.ts",
+   "old_asserts": 2,
+   "new_asserts": 2,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "observer mutation and reentrant visibility preserve the producer retry deadline",
+   "new_title": "observer mutation and reentrant visibility preserve the producer retry deadline",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/schedule.test.ts",
+   "old_asserts": 3,
+   "new_asserts": 3,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "refresh inside the first 429 callback supersedes both observers' old backoff",
+   "new_title": "refresh inside the first 429 callback supersedes both observers' old backoff",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/poll-requests.test.ts",
+   "old_asserts": 7,
+   "new_asserts": 7,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "same-epoch capability projection belongs to its request and query",
+   "new_title": "same-epoch capability projection belongs to its request and query",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/poll-requests.test.ts",
+   "old_asserts": 2,
+   "new_asserts": 2,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": [
+    "assert.deepEqual(await client.capabilities({ cursor }), wire)",
+    "assert.deepEqual(events, [cursor === \"same\" ? 409 : wire.policy_epoch])"
+   ]
+  },
+  {
+   "title": "an observation accessor cannot deliver data after replacing its request",
+   "new_title": "an observation accessor cannot deliver data after replacing its request",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/poll-requests.test.ts",
+   "old_asserts": 2,
+   "new_asserts": 2,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a retired poll waiting to start cannot invalidate the next visible GET",
+   "new_title": "a retired poll waiting to start cannot invalidate the next visible GET",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/poll-requests.test.ts",
+   "old_asserts": 2,
+   "new_asserts": 2,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a projected observation retains the current request's terminal Problem",
+   "new_title": "a projected observation retains the current request's terminal Problem",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/poll-requests.test.ts",
+   "old_asserts": 1,
+   "new_asserts": 1,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "visible capability polling replaces a pending GET through the same read owner",
+   "new_title": "visible capability polling replaces a pending GET through the same read owner",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/poll-requests.test.ts",
+   "old_asserts": 6,
+   "new_asserts": 6,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": [
+    "assert.equal(client.observation(\"arch_c01_4\")?.status, 200)"
+   ]
+  },
+  {
+   "title": "two resources in a visible projection share its fresh client generation",
+   "new_title": "two resources in a visible projection share its fresh client generation",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "old_asserts": 2,
+   "new_asserts": 2,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a compound poll reports the failure that retired its completed reads",
+   "new_title": "a compound poll reports the failure that retired its completed reads",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "old_asserts": 4,
+   "new_asserts": 4,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "one visible transition shares each current resource across asynchronous subscribers",
+   "new_title": "one visible transition shares each current resource across asynchronous subscribers",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "old_asserts": 6,
+   "new_asserts": 6,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "direct and polling subscribers receive stable transport errors from one failed GET",
+   "new_title": "direct and polling subscribers receive stable transport errors from one failed GET",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/pool.test.ts",
+   "old_asserts": 7,
+   "new_asserts": 7,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a shared visible refresh respects a peer's later deadline",
+   "new_title": "a shared visible refresh respects a peer's later deadline",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "old_asserts": 5,
+   "new_asserts": 5,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a concurrent manual read supersedes an earlier visible result before projection",
+   "new_title": "a concurrent manual read supersedes an earlier visible result before projection",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "old_asserts": 3,
+   "new_asserts": 3,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a settled source awaiting projection observes its sibling's current refusal",
+   "new_title": "a settled source awaiting projection observes its sibling's current refusal",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "old_asserts": 2,
+   "new_asserts": 2,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "visibility keeps the Retry-After owned by a compound registration failure",
+   "new_title": "visibility keeps the Retry-After owned by a compound registration failure",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "old_asserts": 3,
+   "new_asserts": 3,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "`registration Retry-After across a capability read: ${change}`",
+   "new_title": "`registration Retry-After across a capability read: ${change}`",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "old_asserts": 6,
+   "new_asserts": 6,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "`capability HTTP ${status} retains its wait across registration failure and refresh`",
+   "new_title": "`capability HTTP ${status} retains its wait across registration failure and refresh`",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "old_asserts": 8,
+   "new_asserts": 8,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": [
+    "assert.equal((await client.registration(true)).policy_epoch, wire.policy_epoch)"
+   ]
+  },
+  {
+   "title": "subscribers can consume fresh class projections of one shared page",
+   "new_title": "subscribers can consume fresh class projections of one shared page",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/pool.test.ts",
+   "old_asserts": 3,
+   "new_asserts": 3,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "`compound poll honors the successful ${successFirst} wait while reporting a shorter 429`",
+   "new_title": "`compound poll honors the successful ${successFirst} wait while reporting a shorter 429`",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "old_asserts": 5,
+   "new_asserts": 5,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "visibility while a successful projection awaits stays fresh at the response deadline",
+   "new_title": "visibility while a successful projection awaits stays fresh at the response deadline",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "old_asserts": 6,
+   "new_asserts": 6,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a sibling response completed after Promise.all rejects extends the pending fresh read",
+   "new_title": "a sibling response completed after Promise.all rejects extends the pending fresh read",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "old_asserts": 5,
+   "new_asserts": 5,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a later poll checks its exact query, while ordinary direct GETs remain available",
+   "new_title": "a later poll checks its exact query, while ordinary direct GETs remain available",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "old_asserts": 4,
+   "new_asserts": 4,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a stalled successful body may be superseded before its Retry-After is validated",
+   "new_title": "a stalled successful body may be superseded before its Retry-After is validated",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/api/body-disposal.test.ts",
+   "old_asserts": 3,
+   "new_asserts": 3,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "`a delayed 429 retains its own ${absolute ? \"HTTP date\" : \"seconds\"} across body and callback waits`",
+   "new_title": "`a delayed 429 retains its own ${absolute ? \"HTTP date\" : \"seconds\"} across body and callback waits`",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "old_asserts": 5,
+   "new_asserts": 5,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a queued fresh registration resumes when its genuine epoch is replaced",
+   "new_title": "a queued fresh registration resumes when its genuine epoch is replaced",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "old_asserts": 3,
+   "new_asserts": 3,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "hiding a later subscriber preserves the fresh GET it is already waiting to send",
+   "new_title": "hiding a later subscriber preserves the fresh GET it is already waiting to send",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "old_asserts": 3,
+   "new_asserts": 3,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a peer waking just after the shared fresh GET validates can join that delivery",
+   "new_title": "a peer waking just after the shared fresh GET validates can join that delivery",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "old_asserts": 2,
+   "new_asserts": 2,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "`staggered visible resources keep their own GETs (later event: ${laterEvent})`",
+   "new_title": "`staggered visible resources keep their own GETs (later event: ${laterEvent})`",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "old_asserts": 10,
+   "new_asserts": 10,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "`first-bind waiters can join a visible result through renewed delay (epoch changes: ${replaceEpoch})`",
+   "new_title": "`first-bind waiters can join a visible result through renewed delay (epoch changes: ${replaceEpoch})`",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "old_asserts": 5,
+   "new_asserts": 5,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "`a delayed visible source meets a newer event with its peer ${phase}`",
+   "new_title": "`a delayed visible source meets a newer event with its peer ${phase}`",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "old_asserts": 5,
+   "new_asserts": 5,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "transport reentry keeps the newest visible GET and direct promise for the resource",
+   "new_title": "transport reentry keeps the newest visible GET and direct promise for the resource",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "old_asserts": 4,
+   "new_asserts": 4,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "only observers in the refused read generation inherit the terminal Problem",
+   "new_title": "only observers in the refused read generation inherit the terminal Problem",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "old_asserts": 3,
+   "new_asserts": 3,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "pending capability reads share exactly the same named parameters and values",
+   "new_title": "pending capability reads share exactly the same named parameters and values",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/pool.test.ts",
+   "old_asserts": 3,
+   "new_asserts": 3,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "`visible capability read with reordered parameters: ${phase} peer, cursor ${cursor}`",
+   "new_title": "`visible capability read with reordered parameters: ${phase} peer, cursor ${cursor}`",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "old_asserts": 5,
+   "new_asserts": 5,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "`reordered first-bind peer joins through renewed delay (early direct pending: ${earlyDirect})`",
+   "new_title": "`reordered first-bind peer joins through renewed delay (early direct pending: ${earlyDirect})`",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "old_asserts": 7,
+   "new_asserts": 7,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  },
+  {
+   "title": "a visible poll keeps its deadline when a reordered direct GET is sent early",
+   "new_title": "a visible poll keeps its deadline when a reordered direct GET is sent early",
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "old_asserts": 5,
+   "new_asserts": 5,
+   "equal_after_renames": true,
+   "old_texts_rewritten_by_renames": []
+  }
+ ]
+}

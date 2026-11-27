@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG13B         # 115q.B; eighteenth of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG13A
+nextTicket:      CODEORG14          # 115r; nineteenth of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG13B
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg13a    # PR #55 → main (operator merged #54)
+chainTip:        stevenvitali/enargeia-v09-codeorg13b    # PR #56 → main (operator merged #55)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-27T10:05:04Z
+updatedAt:       2026-11-27T10:42:45Z
 ```
 
 ## OPEN FINDINGS
@@ -828,4 +828,13 @@ updatedAt:       2026-11-27T10:05:04Z
 - 2026-11-27 — CODEORG13A done — stevenvitali/enargeia-v09-codeorg13a · PR #55 · base main (operator merged #54, ab2e73da) · frontend client by responsibility: src/client.ts gone; api/{errors,json,registration (Evidence),client}, polling/{schedule,visibility,pool,poll}, one public module src/workbench-client.ts; Shell to src/shell/ components; four shell strings without ticket ids (exact contract words; five browser assertions changed with them); tests/unit (node:test, recursive, empty discovery fails via tests/run-unit-tests.ts), tests/browser (Playwright testDir tests/browser, recursive), tests/browser/support; type-aware no-floating-promises for tests. **Verify:** lint 0; landed PASS at fcd6fc97 (FAIL 34 at base); map PASS; frontend unit 108 = 108 names; Chromium 31 = 31 names; offline 2936 passed / 533 deselected; collection 3469 identical; review self-test 356; bundled client differential identical but the latestRefresh accessor and one doc comment; copy scan 4 → 0; controls 8/8 decisive; fail-before of the changed copy assertion; no fresh in-ticket reviewer (usage limits); PostgreSQL legs and test-pg-teardown NOT run locally (F-045), hosted CI decides. **Deferrals:** none opened or closed; locator notes D-REPAIR01D-F039, D-REPAIR01D-2, D-FUND03-1. **Deviations:** ADR-098 (one public module; dependency direction refined; changed copy assertions, intent kept). · chainTip → stevenvitali/enargeia-v09-codeorg13a · next → CODEORG13B · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-11-27T10:08:36Z — repair — external-state: SteveVitali merged PR #54 (CODEORG12B) at 2026-11-27T09:44:20Z (merge ab2e73da). CODEORG13A's PR targets main (#55 filled before push). Under F-045 the pg legs rely on hosted CI. · harness: claude-code/claude-opus-5-5/coordinator
+
+
+- 2026-11-27T10:09:17Z — repair — CODEORG13A review plan: one fresh independent review that is also a behaviour auditor, since the shared client owns response lifetime and authority-loss handling. The author's esbuild declaration-level comparison already showed only one new accessor and two renames, so a separate second audit would duplicate that comparison under the account usage limits. The reviewer runs its own old-vs-new client comparison. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-27T10:23:42Z — repair — review: CODEORG13A at ad799c97 (CI run 45979604179 success, including pg on the hosted service). A fresh independent review and behaviour audit recommends approval with no major issue and no behaviour change. All 46 old top-level declarations map; poll, retry, pool, visibility, strict decoding (the 1/2 MiB limits) and lifetime are identical; latestRefresh() is equivalent; module-level state is unchanged; the served bundle is byte-equal. Minors routed by a dated note to CODEORG13B: the runner silently skips a single misplaced *.test.ts; two stale architecture.md rows; the slightly broad node:test eslint exemption. PR #55 body synced and marked ready for operator review. Next: CODEORG13B on stevenvitali/enargeia-v09-codeorg13b from a4ba31c8. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-27 — CODEORG13B done — stevenvitali/enargeia-v09-codeorg13b · PR #56 · base main (operator merged #55, 8041bfc7) · client unit tests by behaviour: tests/unit/client.test.ts split into api/{json,registration,client,client-authority,body-disposal} and polling/{schedule,poll,poll-requests,retry-after,pool,visible-refresh} over tests/unit/client-fakes.ts (named fakes and flushes, frozen fixtures, REGISTRATION_PATH); capabilityRead from wire.generated.ts; four case loops as 30 named subtests; stop() in finally; two titles without ticket ids; run-unit-tests.ts refuses a *.test.ts outside tests/unit/; ESLint rejects an un-awaited subtest; architecture.md rows current. **Verify:** lint 0; landed PASS at d47ca8cf (FAIL 6 at base); map PASS; unit 108 → 138 (108 top-level + 30 subtests), 0 lost, 2 renamed; assertions 410/410 equal after renames; each file alone passes; Chromium 31; offline 2936 passed / 533 deselected; controls 7/7 decisive; no fresh in-ticket reviewer (usage limits); PostgreSQL legs and test-pg-teardown NOT run locally (F-045), hosted CI decides. **Deferrals:** none opened or closed; locator note D-REPAIR01D-F039. **Deviations:** ADR-099 (extra behaviour files; cadence literals kept as independent oracle; corrects ADR-098's misplaced-discovery claim). · chainTip → stevenvitali/enargeia-v09-codeorg13b · next → CODEORG14 · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-11-27T10:44:55Z — repair — external-state: SteveVitali merged PR #55 (CODEORG13A) at 2026-11-27T10:25:00Z (merge 8041bfc7). CODEORG13B's PR targets main (#56 filled before push). Under F-045 the pg legs rely on hosted CI. · harness: claude-code/claude-opus-5-5/coordinator
 

@@ -28,6 +28,18 @@ export default tseslint.config(
           ],
         },
       ],
+      // The exemption above matches by name, so it also covers a subtest
+      // (`t.test(...)`, a TestContext method of the same name), which the
+      // runner does not await for its parent. A subtest is awaited or `void`ed.
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "ExpressionStatement > CallExpression[callee.type='MemberExpression'][callee.property.name=/^(test|describe|it|suite)$/]",
+          message:
+            "Await the subtest (or `void` it explicitly): only module-level node:test registrations are known safe.",
+        },
+      ],
     },
   },
 );

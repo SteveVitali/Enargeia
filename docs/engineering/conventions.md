@@ -135,9 +135,11 @@ collection). Passing them is necessary, not sufficient.
     pass; never pin a living record (BM-TEST-01).
 28. Frontend: unit tests in `frontend/tests/unit/` mirror `src/`; Playwright specs in
     `frontend/tests/browser/`; helpers in `frontend/tests/browser/support/`, named after their export.
-    Discovery globs are recursive and each runner asserts it found tests. **[checked:
-    `frontend/tests/run-unit-tests.ts` fails an empty node:test discovery; Playwright fails a run
-    with no test (never `--pass-with-no-tests`)]**
+    Discovery globs are recursive and each runner asserts it found tests. Shared unit fakes are
+    support modules (`frontend/tests/unit/client-fakes.ts`), never `*.test.ts`. **[checked:
+    `frontend/tests/run-unit-tests.ts` fails an empty node:test discovery and any `*.test.ts`
+    under `frontend/tests/` outside `tests/unit/`; Playwright fails a run with no test (never
+    `--pass-with-no-tests`); ESLint rejects an un-awaited subtest (ADR-099)]**
 
 ## Frontend
 
