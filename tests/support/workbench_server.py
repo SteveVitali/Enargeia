@@ -1,8 +1,8 @@
 """The workbench test server for the browser suite: the real workbench on a loopback port.
 
-``frontend/tests/shell.spec.ts`` runs it as ``python -u -m tests.support.workbench_server`` from
-the repository root (its ``WORKBENCH_SERVER_MODULE`` names this module). It prints the origin as
-one JSON line, then answers one JSON command per stdin line over private process pipes: a
+``frontend/tests/browser/shell.spec.ts`` runs it as ``python -u -m tests.support.workbench_server``
+from the repository root (its ``WORKBENCH_SERVER_MODULE`` names this module). It prints the origin
+as one JSON line, then answers one JSON command per stdin line over private process pipes: a
 synthetic delivery code (no mailbox HTTP URL), the inert account acknowledgement, and switches
 for the fixture current-control witness and registration provider. ``Control`` and ``Provider``
 are also the pytest tests' fixture witness and provider.

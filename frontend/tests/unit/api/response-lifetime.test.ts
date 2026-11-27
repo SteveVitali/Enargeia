@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ReadError, WorkbenchClient } from "../src/client.ts";
+import { ReadError, WorkbenchClient } from "../../../src/workbench-client.ts";
 
 const binding = { stage: "O208", version: "fixture" };
 const page = { ...binding, policy_epoch: "current", items: [] };

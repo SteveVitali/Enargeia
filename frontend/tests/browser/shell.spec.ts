@@ -11,12 +11,12 @@ import { once } from "node:events";
 import { gzipSync } from "node:zlib";
 import { resolve } from "node:path";
 import axe from "axe-core";
-import { checkRegistrationPresentation } from "./registration-presentation.ts";
-import { checkPreviousDocumentRefusal } from "./registration-reload-race.ts";
-import { trackRegistrationReads } from "./registration-quiescence.ts";
-import { withReloadedRegistration } from "./reload-registration.ts";
-import { withResponseBody } from "./response-body.ts";
-import { checkSignInLayout } from "./signin-reflow.ts";
+import { checkRegistrationPresentation } from "./support/registration-presentation.ts";
+import { checkPreviousDocumentRefusal } from "./support/registration-reload-race.ts";
+import { trackRegistrationReads } from "./support/registration-quiescence.ts";
+import { withReloadedRegistration } from "./support/reload-registration.ts";
+import { withResponseBody } from "./support/response-body.ts";
+import { checkSignInLayout } from "./support/signin-reflow.ts";
 
 declare global {
   interface Window {
@@ -246,7 +246,9 @@ for (const journey of [
       );
       await continuation.focus();
       await holder.keyboard.press("Enter");
-      await expect(holder.getByRole("status")).toContainText("OPS01");
+      await expect(holder.getByRole("status")).toContainText(
+        "the current-control service is not connected",
+      );
       const session = (await other.cookies()).find(
         (c) => c.name === "__Host-enargeia_session",
       );
@@ -705,7 +707,7 @@ for (const journey of [
         const refusalRequests = registrations.length - firstRefusal;
         expect(refusalRequests).toBe(1);
         expect(refusalMessage).toBe(
-          "Current authority could not be verified. OPS01 owns the current-control witness.",
+          "Current authority could not be verified: the current-control service is not connected.",
         );
         expect((await fixture.command("peer_closed")).closed).toBe(false);
         registrations.length = 0;
@@ -867,7 +869,9 @@ for (const journey of [
         );
       }
       await fixture.command("disable");
-      await expect(holder.getByRole("status")).toContainText("OPS01");
+      await expect(holder.getByRole("status")).toContainText(
+        "the current-control service is not connected",
+      );
       await expect(
         holder.getByText(visible.operation_id, { exact: false }),
       ).toHaveCount(0);
@@ -1126,7 +1130,9 @@ for (const forced of [true, false]) {
       await page
         .getByRole("link", { name: "Continue to workbench", exact: true })
         .click();
-      await expect(page.getByRole("status")).toContainText("OPS01");
+      await expect(page.getByRole("status")).toContainText(
+        "the current-control service is not connected",
+      );
       await fixture.command("enable", { mailbox, password });
       await page.reload();
       await expect(page.getByRole("status")).toHaveText(

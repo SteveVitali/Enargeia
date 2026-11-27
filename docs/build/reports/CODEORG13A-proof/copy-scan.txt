@@ -1,0 +1,6 @@
+/Users/stevenvitali/Enargeia-wt/codeorg13a-scratch/base-tree: 3 sources, 385 strings, 4 with a ticket id
+  src/index.tsx:35: 'Current authority could not be verified. OPS01 owns the current-control witness.'
+  src/index.tsx:235: 'Common inspection panels are unavailable until ADMIN01A2.'
+  src/index.tsx:237: 'Ontology registration requires FUND05. Retention and lineage\n              inspection require OPS03.'
+  src/index.tsx:244: 'Command receipts and status are unavailable until ADMIN01B. Jobs\n              and budgets require FUND06 and OPS02.'
+/Users/stevenvitali/Enargeia-wt/codeorg13a: 17 sources, 428 strings, 0 with a ticket id

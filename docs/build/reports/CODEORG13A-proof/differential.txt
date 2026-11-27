@@ -1,0 +1,10 @@
+old: 32 declarations; new: 33
+only old: []
+only new: ['latestRefresh']
+== WorkbenchClient differs
+--- 
++++ 
+@@ -191,0 +192,3 @@
++  /** Reads one E201 capability page. No server route mounts this path yet;
++   * the operational capability GET is pending FUND05, so only unit tests
++   * exercise it today. */
