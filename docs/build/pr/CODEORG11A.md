@@ -1,6 +1,6 @@
 # CODEORG11A — Schema test readability
 
-PR-Identity: CODEORG11A · PR #pending → stevenvitali/enargeia-v09-codeorg10b (#50 open) or main if #50 is merged first
+PR-Identity: CODEORG11A · PR #51 → main (operator merged #50)
 
 ## Summary
 

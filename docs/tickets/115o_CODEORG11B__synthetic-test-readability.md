@@ -85,3 +85,8 @@ engine.synthetic.contract_cases still names its fields CaseOutcome.f0_validated 
 ## 2026-11-27T05:20:26Z — coordinator routing note (CODEORG10B review)
 
 engine/synthetic/corpus/generation_inputs still emits "not a sealed f0-validated build" (kept byte-equal by ADR-090 §4). When this ticket renames CaseOutcome/CaseReport.f0_validated, also rename this output text to the current validator name as a recorded output change, with pinned expectations updated explicitly. Harness: claude-code/claude-opus-5-5/coordinator.
+
+## 2026-11-27T05:52:44Z — coordinator routing note (CODEORG11A)
+
+After CODEORG11A, the contract-case conftest's `companion` and `registry` fixtures and its companion-decoder copy are unused, and the adapter tests keep small `_entry`, `_row` and `_assignment` helpers that duplicate tests/engine/schemas/support.py. Remove or consolidate them here, keeping test intent. Harness: claude-code/claude-opus-5-5/coordinator.
+
