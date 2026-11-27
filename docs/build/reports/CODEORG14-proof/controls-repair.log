@@ -1,0 +1,62 @@
+== seed s1: cwd /Users/stevenvitali/Enargeia-wt/codeorg14-fix-scratch/s1/frontend; spec tests/browser/support/response-body/response-body.spec.ts
+listed tests: 19
+[1/19] tests/browser/support/response-body/response-body.spec.ts:16:3 › finite fetch bytes require successful transfer of the selected request
+[2/19] tests/browser/support/response-body/response-body.spec.ts:16:3 › finite submission bytes require successful transfer of the selected request
+[3/19] tests/browser/support/response-body/response-body.spec.ts:125:3 › correlates abort then complete, selected request 2
+[4/19] tests/browser/support/response-body/response-body.spec.ts:125:3 › correlates pending then complete, selected request 2
+[5/19] tests/browser/support/response-body/response-body.spec.ts:125:3 › correlates complete then complete, selected request 2
+[6/19] tests/browser/support/response-body/response-body.spec.ts:125:3 › correlates ambiguous then complete, selected request 2
+[7/19] tests/browser/support/response-body/response-body.spec.ts:125:3 › correlates complete then short, selected request 2
+[8/19] tests/browser/support/response-body/response-body.spec.ts:125:3 › correlates short then complete, selected request 1
+[9/19] tests/browser/support/response-body/response-body.spec.ts:125:3 › correlates complete then short, selected request 1
+[10/19] tests/browser/support/response-body/response-body.spec.ts:263:1 › page closure preserves its cause through session detach
+[11/19] tests/browser/support/response-body/response-body.spec.ts:291:3 › a fetch cancelled after complete bytes
+[12/19] tests/browser/support/response-body/response-body.spec.ts:291:3 › a fetch cancelled after prefix bytes
+== seed s5: cwd /Users/stevenvitali/Enargeia-wt/codeorg14-fix-scratch/s5/frontend; spec tests/browser/support/registration.spec.ts
+listed tests: 4
+[1/4] tests/browser/support/registration.spec.ts:19:1 › a main-frame commit clears the pending registration reads
+[2/4] tests/browser/support/registration.spec.ts:31:1 › the hidden-document control reveals only a quiesced document
+[3/4] tests/browser/support/registration.spec.ts:86:1 › a reload releases the replaced document's unreported read
+[4/4] tests/browser/support/registration.spec.ts:121:1 › a reload binds its read to the one reloaded document
+  1) tests/browser/support/registration.spec.ts:121:1 › a reload binds its read to the one reloaded document 
+    Error: expect(received).rejects.toThrow()
+  1 failed
+    tests/browser/support/registration.spec.ts:121:1 › a reload binds its read to the one reloaded document 
+  3 passed (496ms)
+== seed s6: cwd /Users/stevenvitali/Enargeia-wt/codeorg14-fix-scratch/s6/frontend; spec tests/browser/support/registration.spec.ts
+listed tests: 4
+[1/4] tests/browser/support/registration.spec.ts:19:1 › a main-frame commit clears the pending registration reads
+[2/4] tests/browser/support/registration.spec.ts:31:1 › the hidden-document control reveals only a quiesced document
+[3/4] tests/browser/support/registration.spec.ts:86:1 › a reload releases the replaced document's unreported read
+  1) tests/browser/support/registration.spec.ts:86:1 › a reload releases the replaced document's unreported read 
+    Error: registration reads settle while the document is hidden
+[4/4] tests/browser/support/registration.spec.ts:121:1 › a reload binds its read to the one reloaded document
+  1 failed
+    tests/browser/support/registration.spec.ts:86:1 › a reload releases the replaced document's unreported read 
+  3 passed (5.6s)
+== seed s1 result
+  1) tests/browser/support/response-body/response-body.spec.ts:531:1 › the streamed strategy settles a capture through both decisions 
+    Expected: "Error: Captured 17 streamed bytes, but the response declares Content-Length 26."
+    Received: "origin_rejected\"}"
+  1 failed
+  18 passed (1.3s)
+== seed p1: cwd /Users/stevenvitali/Enargeia-wt/codeorg14-fix-scratch/p1/repo
+engine /Users/stevenvitali/Enargeia-wt/codeorg14-fix-scratch/p1/repo/engine/__init__.py
+server /Users/stevenvitali/Enargeia-wt/codeorg14-fix-scratch/p1/repo/tests/support/workbench_server.py
+FAILED tests/engine/workbench/test_workbench_server.py::test_the_server_refuses_a_command_with_other_fields
+1 failed, 8 passed in 31.14s
+== seed p2: cwd /Users/stevenvitali/Enargeia-wt/codeorg14-fix-scratch/p2/repo
+engine /Users/stevenvitali/Enargeia-wt/codeorg14-fix-scratch/p2/repo/engine/__init__.py
+server /Users/stevenvitali/Enargeia-wt/codeorg14-fix-scratch/p2/repo/tests/support/workbench_server.py
+FAILED tests/engine/workbench/test_workbench_server.py::test_a_bodiless_status_declares_no_length
+1 failed, 8 passed in 1.43s
+== seed p1 (after test refactor): cwd /Users/stevenvitali/Enargeia-wt/codeorg14-fix-scratch/p1/repo
+engine /Users/stevenvitali/Enargeia-wt/codeorg14-fix-scratch/p1/repo/engine/__init__.py
+server /Users/stevenvitali/Enargeia-wt/codeorg14-fix-scratch/p1/repo/tests/support/workbench_server.py
+FAILED tests/engine/workbench/test_workbench_server.py::test_the_server_refuses_a_command_with_other_fields
+1 failed, 8 passed in 30.98s
+== seed p2 (after test refactor): cwd /Users/stevenvitali/Enargeia-wt/codeorg14-fix-scratch/p2/repo
+engine /Users/stevenvitali/Enargeia-wt/codeorg14-fix-scratch/p2/repo/engine/__init__.py
+server /Users/stevenvitali/Enargeia-wt/codeorg14-fix-scratch/p2/repo/tests/support/workbench_server.py
+FAILED tests/engine/workbench/test_workbench_server.py::test_a_bodiless_status_declares_no_length
+1 failed, 8 passed in 1.47s

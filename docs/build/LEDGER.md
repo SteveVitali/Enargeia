@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG14          # 115r; nineteenth of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG13B
+nextTicket:      ADMIN01A2          # 115b; the 19 admitted CODEORG corrective tickets are done
+lastCompleted:   CODEORG14
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg13b    # PR #56 → main (operator merged #55)
+chainTip:        stevenvitali/enargeia-v09-codeorg14    # PR #57 → main (operator merged #56)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-27T10:42:45Z
+updatedAt:       2026-11-27T11:49:01Z
 ```
 
 ## OPEN FINDINGS
@@ -838,3 +838,12 @@ updatedAt:       2026-11-27T10:42:45Z
 
 - 2026-11-27T10:44:55Z — repair — external-state: SteveVitali merged PR #55 (CODEORG13A) at 2026-11-27T10:25:00Z (merge 8041bfc7). CODEORG13B's PR targets main (#56 filled before push). Under F-045 the pg legs rely on hosted CI. · harness: claude-code/claude-opus-5-5/coordinator
 
+- 2026-11-27T10:55:45Z — repair — review: CODEORG13B at e95832ea (CI run 45984715469 success, including pg on the hosted service). A fresh independent review found no major issue, AC1–AC3 met: its own AST inventory shows the 393 in-test assertions (plus 4 in helpers) conserved; bodies are identical apart from the recorded renames, the deeper fixture path, 3 try/finally stop() wrappers and 4 case loops turned into named subtests; freezing changes nothing; 108→108 top-level tests; the misplaced-test guard and eslint rule are decisive. Minors routed by a dated note to CODEORG14: the eslint rule would reject Playwright test.describe in browser specs; the rule's rationale wording (Node 26.13 awaits un-awaited subtests); two wire literals. PR #56 body synced and marked ready for operator review. Next: CODEORG14 on stevenvitali/enargeia-v09-codeorg14 from e95832ea. · harness: claude-code/claude-opus-5-5/coordinator
+- 2026-11-27 — CODEORG14 done — stevenvitali/enargeia-v09-codeorg14 · PR #57 · base main (operator merged #56, 2eb54a40) · browser specs by feature: shell.spec.ts gone; account-lifecycle, holder-journeys, registration-status, poll-refresh-races, session-end, layout-accessibility, no-js-fallback over support/fixtures.ts (server, accountFlows, credential, originGuard, owner); support owners registration.ts, cdp.ts, response-body/{observe,streamed,paused}; typed ServerCommand mirrored by Op; launcher via UV_PROJECT_ENVIRONMENT; D-REPAIR01D-2 gaps 1–5 (single-json-value contract, DeclaredLength Content-Length, pure decisions with controls, request-ID records, streamed byte count vs Content-Length); ESLint subtest rule tests/unit only and refusing void. **Verify:** lint 0; landed PASS at b3620d52 (FAIL 19 at base); map PASS; unit 138/138; Chromium 31 → 59 (0 lost; 237/237 old expects located), 3 final runs 59/59; 360/360 in 20 repeats of the registration/race/session specs (macOS host; 4-CPU container needs Docker, F-045); offline 2939 passed / 533 deselected; collection 3469 → 3472; 24 seeded removals decisive; no fresh in-ticket reviewer (usage limits); PostgreSQL legs and test-pg-teardown NOT run locally (F-045), hosted CI decides. **Deferrals:** closed D-REPAIR01D-2; locator note D-FUND03-1. **Deviations:** ADR-100 (amends ADR-068, corrects ADR-099 §8; Playwright side joined by ADR-063 uniqueness, not a request ID; one added quiesce before the shell capture reload). · chainTip → stevenvitali/enargeia-v09-codeorg14 · next → ADMIN01A2 · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-11-27T11:51:12Z — repair — external-state: SteveVitali merged PR #56 (CODEORG13B) at 2026-11-27T10:57:23Z (merge 2eb54a40). CODEORG14's PR targets main (#57 filled before push). Under F-045 the pg legs rely on hosted CI. · harness: claude-code/claude-opus-5-5/coordinator
+
+
+- 2026-11-27T12:05:16Z — repair — review: CODEORG14 at 7df787ca (CI run 45993853023 success, including the hosted Linux Chromium run). A fresh independent review and oracle audit found no false pass: two same-status reads fail as ambiguous; a dropped chunk fails the Content-Length check; removing the contract or DeclaredLength fails. Conservation re-derived from the base files: 244 expects, 234 matched by AST and 10 by hand, none weakened. Three minors before D-REPAIR01D-2 can be considered closed: deleting three new decision call sites (settle/finishedStreamBody, bindReloadedRead, reads.commit) is undetected; the D-REPAIR01D-2 row is malformed (an extra cell, the last cell still OPEN); the shell-capture, layout and accessibility block that base ran in all four journeys now runs once and the record misdescribes it. One bounded repair: controls for the call sites, the row fix, the coverage restored, ADR-101. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-27T17:01:53Z — repair — CODEORG14 repair 3ef92b77 merged (ADR-101): controls for the three call sites (S1 streamedStrategy settle with fake captures; S6 a held registration GET across a reload; S5 a superseded reload navigation), each failing when its call is removed; the D-REPAIR01D-2 row back to 7 cells with DONE first (as-of #57) and a dated correction note; the five shell checks restored for all four journey owners (77 browser tests; test-id-map corrections, 0 lost); the ServerCommand/Op field agreement check; no Content-Length on 1xx/204/304. The coordinator verified: the row parses as 7 cells with DONE last; with reads.commit() removed on an isolated copy, "a reload releases the replaced document's unreported read" fails ("registration reads settle while the document is hidden"), and passes with the call restored. Author: make test-browser 77/77 three times; one setup timeout under host load in a test the round did not change (45/45 on rerun). · harness: claude-code/claude-opus-5-5/coordinator

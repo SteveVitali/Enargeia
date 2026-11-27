@@ -1,0 +1,1811 @@
+{
+ "base": "320bcbba",
+ "statements": 237,
+ "located": 237,
+ "unlocated": [],
+ "rows": [
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:97",
+   "statement": "expect(await fontSize()).toBe(initialFont * (scale === \"100%\" ? 1 : 2));",
+   "new": [
+    "frontend/tests/browser/support/account-flows.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:99",
+   "statement": "expect(bounds!.height).toBeGreaterThanOrEqual(44);",
+   "new": [
+    "frontend/tests/browser/support/account-flows.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:100",
+   "statement": "expect(bounds!.width).toBeGreaterThanOrEqual(44);",
+   "new": [
+    "frontend/tests/browser/support/account-flows.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:111",
+   "statement": "expect( (await field.inputValue()) === value, \"complete password retained\", ).toBe(true);",
+   "new": [
+    "frontend/tests/browser/support/account-flows.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:120",
+   "statement": "await expect(action).toBeVisible();",
+   "new": [
+    "frontend/tests/browser/support/account-flows.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:122",
+   "statement": "expect(new URL(page.url()).pathname).toBe(\"/signin\");",
+   "new": [
+    "frontend/tests/browser/support/account-flows.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:123",
+   "statement": "expect(new URL(page.url()).searchParams.get(\"next\")).toBe(destination);",
+   "new": [
+    "frontend/tests/browser/support/account-flows.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:168",
+   "statement": "await expect(password).toHaveAttribute(\"type\", \"password\");",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:173",
+   "statement": "await expect(show).toBeFocused();",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:175",
+   "statement": "await expect(password).toHaveAttribute(\"type\", \"text\");",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:176",
+   "statement": "expect((await password.inputValue()) === initial).toBe(true);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:177",
+   "statement": "await expect( start.getByRole(\"button\", { name: \"Hide password\" }), ).toBeFocused();",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:181",
+   "statement": "await expect(password).toHaveAttribute(\"type\", \"password\");",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:182",
+   "statement": "await expect(show).toBeFocused();",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:186",
+   "statement": "await expect(start.getByRole(\"status\")).toHaveAttribute( \"data-state\", \"accepted\", );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/no-js-fallback.spec.ts",
+    "frontend/tests/browser/support/account-flows.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:198",
+   "statement": "await expect(holder.getByRole(\"status\")).toHaveAttribute( \"data-generation\", \"1\", );",
+   "new": [
+    "frontend/tests/browser/support/account-flows.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:204",
+   "statement": "await expect(holder).toHaveURL(/\\/signin\\?next=/);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:209",
+   "statement": "await expect(start.getByRole(\"alert\")).toContainText( \"could not sign you in\", );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:232",
+   "statement": "await expect(holder.getByRole(\"status\")).toHaveAttribute( \"data-generation\", \"2\", );",
+   "new": [
+    "frontend/tests/browser/support/account-flows.ts"
+   ],
+   "note": "accountFlows.setPassword(..., generation) asserts data-generation; called with \"2\""
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:249",
+   "statement": "await expect(holder.getByRole(\"status\")).toContainText( \"the current-control service is not connected\", );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/support/fixtures.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:255",
+   "statement": "expect( session?.secure && session.httpOnly && session.sameSite === \"Lax\", ).toBe(true);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:265",
+   "statement": "expect(direct.status()).toBe(503);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:266",
+   "statement": "expect((await direct.json()).code).toBe(\"current_authority_unknown\");",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:272",
+   "statement": "expect(api.status()).toBe(200);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:292",
+   "statement": "expect(registration.status()).toBe(200);",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:293",
+   "statement": "await expect(holder.getByRole(\"status\")).toHaveText( \"Current registration checked.\", );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts",
+    "frontend/tests/browser/support/fixtures.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:296",
+   "statement": "await expect( holder.getByRole(\"listitem\").filter({ hasText: visible.operation_id + \" · Unavailable · \" + visible.handler_owner, }), ).toBeVisible();",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:302",
+   "statement": "expect(shell.response.headers()[\"cache-control\"]).toContain(\"no-store\");",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:303",
+   "statement": "expect(shell.response.headers()[\"content-security-policy\"]).not.toMatch( /unsafe-inline|unsafe-eval/, );",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:307",
+   "statement": "await expect(holder.getByRole(\"dialog\")).toBeVisible();",
+   "new": [
+    "frontend/tests/browser/layout-accessibility.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:309",
+   "statement": "await expect( holder.getByRole(\"button\", { name: \"Open command palette\" }), ).toBeFocused();",
+   "new": [
+    "frontend/tests/browser/layout-accessibility.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:314",
+   "statement": "await expect( holder.getByRole(\"listitem\").filter({ hasText: longID }).first(), ).toBeVisible();",
+   "new": [
+    "frontend/tests/browser/layout-accessibility.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:321",
+   "statement": "await expect( popup.getByRole(\"listitem\").filter({ hasText: longID }), ).toBeVisible();",
+   "new": [
+    "frontend/tests/browser/layout-accessibility.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:324",
+   "statement": "expect .soft(await popup.evaluate((el) => el.scrollWidth <= el.clientWidth)) .toBe(true);",
+   "new": [
+    "frontend/tests/browser/layout-accessibility.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:328",
+   "statement": "expect( await holder.evaluate( () => document.documentElement.scrollWidth <= innerWidth, ), ).toBe(true);",
+   "new": [
+    "frontend/tests/browser/layout-accessibility.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:344",
+   "statement": "expect(violations).toEqual([]);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/layout-accessibility.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:363",
+   "statement": "expect(sizes.reduce((n, b) => n + b[1]!, 0)).toBeLessThanOrEqual(153600);",
+   "new": [
+    "frontend/tests/browser/layout-accessibility.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:375",
+   "statement": "expect(await font()).toBe(originalFont * 2);",
+   "new": [
+    "frontend/tests/browser/layout-accessibility.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:376",
+   "statement": "expect((await palette.boundingBox())!.height).toBeGreaterThan( originalHeight, );",
+   "new": [
+    "frontend/tests/browser/layout-accessibility.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:384",
+   "statement": "await expect(palette).toBeFocused();",
+   "new": [
+    "frontend/tests/browser/layout-accessibility.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:386",
+   "statement": "await expect(control).toBeInViewport({ ratio: 1 });",
+   "new": [
+    "frontend/tests/browser/layout-accessibility.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:387",
+   "statement": "expect( await control.evaluate((el) => { const rect = el.getBoundingClientRect(); return ( el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight && document.elementFromPoint( rect.x + rect.width / 2, rect.y + rect.height / 2, ) === el ); }), ).toBe(true);",
+   "new": [
+    "frontend/tests/browser/layout-accessibility.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:403",
+   "statement": "await expect(holder.getByRole(\"dialog\")).toBeVisible();",
+   "new": [
+    "frontend/tests/browser/layout-accessibility.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:407",
+   "statement": "await expect(dialogSearch).toBeFocused();",
+   "new": [
+    "frontend/tests/browser/layout-accessibility.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:410",
+   "statement": "await expect(palette).toBeFocused();",
+   "new": [
+    "frontend/tests/browser/layout-accessibility.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:411",
+   "statement": "expect( await holder.evaluate( () => document.documentElement.scrollWidth <= innerWidth, ), ).toBe(true);",
+   "new": [
+    "frontend/tests/browser/layout-accessibility.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:435",
+   "statement": "await expect( fallback .getByRole(\"navigation\", { name: \"Workbench modules\" }) .getByRole(\"link\"), ).toHaveCount(6);",
+   "new": [
+    "frontend/tests/browser/no-js-fallback.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:480",
+   "statement": "await expect.poll(() => requests).toBeGreaterThanOrEqual(2);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:481",
+   "statement": "await expect(holder.getByRole(\"status\")).toHaveText( \"Current registration checked.\", );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts",
+    "frontend/tests/browser/support/fixtures.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:484",
+   "statement": "await expect(search).toHaveValue(\"\");",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:503",
+   "statement": "await expect(holder.getByRole(\"status\")).toContainText(\"unknown\");",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:504",
+   "statement": "await expect( holder.getByText(visible.operation_id, { exact: false }), ).toHaveCount(0);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:507",
+   "statement": "await expect(holder.locator(\"time\")).toHaveCount(0);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:508",
+   "statement": "await expect(search).toHaveValue(\"\");",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:511",
+   "statement": "await expect(holder.getByRole(\"status\")).toHaveText( \"Current registration checked.\", );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts",
+    "frontend/tests/browser/support/fixtures.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:522",
+   "statement": "await expect(search).toHaveValue(\"\");",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:523",
+   "statement": "await expect( holder .getByRole(\"listitem\") .filter({ hasText: visible.operation_id }), ).toBeVisible();",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:558",
+   "statement": "await expect(form.getByRole(\"status\")).toHaveAttribute( \"data-generation\", \"3\", );",
+   "new": [
+    "frontend/tests/browser/support/account-flows.ts"
+   ],
+   "note": "accountFlows.setPassword via owner.resetPassword(\"3\") (session-end.spec.ts)"
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:569",
+   "statement": "expect((await (await ended).response())?.status()).toBe(401);",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:570",
+   "statement": "await expect(holder.getByRole(\"status\")).toHaveText( \"Session ended. Sign in again.\", );",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:573",
+   "statement": "await expect(holder.locator(\"time\")).toHaveCount(0);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:574",
+   "statement": "await expect( holder.getByText(visible.operation_id, { exact: false }), ).toHaveCount(0);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:577",
+   "statement": "expect(holderReads!.started - beforeReset).toBe(1);",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:616",
+   "statement": "expect(new URL(holder.url()).pathname).toBe(returnTo);",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:628",
+   "statement": "expect(renewed.status()).toBe(200);",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:629",
+   "statement": "expect(direct.status()).toBe(200);",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:636",
+   "statement": "expect(mountedBody).toEqual(await direct.json());",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:637",
+   "statement": "await expect(holder.getByRole(\"status\")).toHaveText( \"Current registration checked.\", );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts",
+    "frontend/tests/browser/support/fixtures.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:662",
+   "statement": "await expect(holder.getByRole(\"status\")).toHaveText( \"Checking current access…\", );",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:665",
+   "statement": "await expect(holder.locator(\"time\")).toHaveCount(0);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:666",
+   "statement": "await expect(search).toHaveValue(\"\");",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:667",
+   "statement": "await expect( holder.getByText(visible.operation_id, { exact: false }), ).toHaveCount(0);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:684",
+   "statement": "expect(await witnessed.jsonValue()).toEqual({ visible: true, status: \"Checking current access…\", });",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:691",
+   "statement": "expect((await fixture.command(\"release_refusal\")).pending).toBe(true);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:692",
+   "statement": "await expect(holder.getByRole(\"status\")).not.toHaveText( \"Checking current access…\", { timeout: 12000 }, );",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:701",
+   "statement": "expect(unavailable.status()).toBe(503);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:702",
+   "statement": "expect((await unavailable.json()).code).toBe( \"current_authority_unknown\", );",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:706",
+   "statement": "expect(firstRefusal).toBeGreaterThanOrEqual(0);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:708",
+   "statement": "expect(refusalRequests).toBe(1);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:709",
+   "statement": "expect(refusalMessage).toBe( \"Current authority could not be verified: the current-control service is not connected.\", );",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:712",
+   "statement": "expect((await fixture.command(\"peer_closed\")).closed).toBe(false);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:719",
+   "statement": "expect( await holder.evaluate(async () => { const response = await fetch(\"/workbench/assets/workbench.css\", { cache: \"no-store\", }); return response.ok && (await response.text()).length > 0; }), ).toBe(true);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:727",
+   "statement": "await expect(holder.getByRole(\"status\")).toHaveText(refusalMessage);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:728",
+   "statement": "expect(registrations).toHaveLength(0);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:734",
+   "statement": "await expect(holder.getByRole(\"status\")).toHaveText( \"Current registration checked.\", );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts",
+    "frontend/tests/browser/support/fixtures.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:753",
+   "statement": "await expect(holder.getByRole(\"status\")).toContainText(\"Sign in again\");",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:754",
+   "statement": "await expect .poll(async () => (await fixture.command(\"peer_closed\")).closed) .toBe(true);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:759",
+   "statement": "await expect(holder.getByRole(\"status\")).toHaveText( \"Current registration checked.\", );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts",
+    "frontend/tests/browser/support/fixtures.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:777",
+   "statement": "expect(denied.status()).toBe(403);",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:778",
+   "statement": "await expect(holder.getByRole(\"status\")).toContainText( \"same-origin referrer\", );",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:781",
+   "statement": "await expect(holder.locator(\"time\")).toHaveCount(0);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:782",
+   "statement": "await expect( holder.getByText(visible.operation_id, { exact: false }), ).toHaveCount(0);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:792",
+   "statement": "expect(restricted.status()).toBe(403);",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:793",
+   "statement": "await expect(holder.getByRole(\"status\")).toHaveText( \"Current access is restricted.\", );",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:796",
+   "statement": "await expect( holder.getByRole(\"link\", { name: \"Sign in again\" }), ).toHaveCount(0);",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:801",
+   "statement": "await expect(holder.getByRole(\"status\")).toHaveText( \"Current registration checked.\", );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts",
+    "frontend/tests/browser/support/fixtures.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:813",
+   "statement": "await expect(holder.getByRole(\"status\")).toHaveText( \"Current registration checked.\", );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts",
+    "frontend/tests/browser/support/fixtures.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:842",
+   "statement": "expect(holderReads!.started - before).toBe(1);",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:843",
+   "statement": "expect(result.response.headers()[\"content-type\"]).toBe( \"application/problem+json\", );",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:846",
+   "statement": "expect(JSON.parse(result.bytes.toString(\"utf8\")).code).toBe(\"absent\");",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:847",
+   "statement": "await expect(holder.getByRole(\"status\")).toHaveText( \"Registration is inaccessible or absent.\", );",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:850",
+   "statement": "await expect(holder.locator(\"time\")).toHaveCount(0);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:853",
+   "statement": "await expect(holder.getByRole(\"status\")).toHaveText( \"Current registration checked.\", );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts",
+    "frontend/tests/browser/support/fixtures.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:862",
+   "statement": "await expect(holder.getByRole(\"status\")).toHaveText( \"Connection lost. Current registration is unknown.\", );",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:867",
+   "statement": "await expect(holder.getByRole(\"status\")).toHaveText( \"Current registration checked.\", );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts",
+    "frontend/tests/browser/support/fixtures.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:872",
+   "statement": "await expect(holder.getByRole(\"status\")).toContainText( \"the current-control service is not connected\", );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/support/fixtures.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:875",
+   "statement": "await expect( holder.getByText(visible.operation_id, { exact: false }), ).toHaveCount(0);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:888",
+   "statement": "await expect(openBeforeStepUp.getByRole(\"status\")).toHaveText( \"Current registration checked.\", );",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:900",
+   "statement": "await expect(holder.getByRole(\"status\")).toHaveAttribute( \"data-state\", \"reauthenticated\", );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:923",
+   "statement": "expect(stepUpReads!.started - before).toBe(1);",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:924",
+   "statement": "expect(staleToken.response.status()).toBe(403);",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:925",
+   "statement": "expect(JSON.parse(staleToken.bytes.toString(\"utf8\")).code).toBe( \"csrf_rejected\", );",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:931",
+   "statement": "await expect(openBeforeStepUp).toHaveURL( fixture.origin + \"/workbench/evaluation\", );",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:934",
+   "statement": "await expect(openBeforeStepUp.getByRole(\"status\")).toHaveText( \"Current registration checked.\", );",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:943",
+   "statement": "await expect(sibling.getByRole(\"status\")).toHaveText( \"Current registration checked.\", );",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:950",
+   "statement": "await expect(holder).toHaveURL(/\\/signin\\?next=/);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:956",
+   "statement": "await expect(sibling.getByRole(\"status\")).toHaveText( \"Reload this page to check your session. Sign in again if prompted.\", );",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:959",
+   "statement": "await expect(sibling.locator(\"time\")).toHaveCount(0);",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:960",
+   "statement": "await expect( sibling.getByText(visible.operation_id, { exact: false }), ).toHaveCount(0);",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:966",
+   "statement": "expect(new URL(holder.url()).searchParams.get(\"next\")).toBe( \"/workbench/evaluation\", );",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:991",
+   "statement": "expect(failure.response.status()).toBe(401);",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:995",
+   "statement": "expect( label, \"full generated request ID in the sign-in response\", ).toBeDefined();",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1000",
+   "statement": "await expect(alert).toBeFocused();",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1001",
+   "statement": "await expect(alert).toHaveAttribute( \"data-code\", \"authentication_failed\", );",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1008",
+   "statement": "await expect(help).toHaveAttribute(\"href\", \"#account-form\");",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1012",
+   "statement": "await expect(sibling.locator(\"#account-form\")).toBeFocused();",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1013",
+   "statement": "await expect( sibling.getByLabel(\"Password\", { exact: true }), ).toHaveAccessibleDescription(/single-line entry/);",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1020",
+   "statement": "await expect(sibling.getByRole(\"status\")).toHaveText(\"Signed in.\");",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1025",
+   "statement": "expect(new URL(sibling.url()).pathname).toBe(destination);",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1026",
+   "statement": "await expect(sibling.getByRole(\"status\")).toHaveText( \"Current registration checked.\", );",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1030",
+   "statement": "expect(outside).toBe(0);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1085",
+   "statement": "await expect(page.getByRole(\"status\")).toHaveAttribute( \"data-state\", \"accepted\", );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/no-js-fallback.spec.ts",
+    "frontend/tests/browser/support/account-flows.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1096",
+   "statement": "await expect(page.getByRole(\"status\")).toHaveAttribute( \"data-generation\", \"1\", );",
+   "new": [
+    "frontend/tests/browser/support/account-flows.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1120",
+   "statement": "await expect(form.getByRole(\"status\")).toHaveAttribute( \"data-generation\", generation, );",
+   "new": [
+    "frontend/tests/browser/support/account-flows.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1133",
+   "statement": "await expect(page.getByRole(\"status\")).toContainText( \"the current-control service is not connected\", );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/support/fixtures.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1138",
+   "statement": "await expect(page.getByRole(\"status\")).toHaveText( \"Current registration checked.\", );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts",
+    "frontend/tests/browser/support/fixtures.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1142",
+   "statement": "await expect(operation.first()).toBeVisible();",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1158",
+   "statement": "await expect .poll( async () => { for (const r of requests.slice(from)) if ((await status(r)) === 401) return true; return false; }, { timeout: 15000, message: \"a registration GET met the reset\" }, ) .toBe(true);",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1168",
+   "statement": "await expect(page.getByRole(\"status\")).toHaveText( \"Session ended. Sign in again.\", );",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1174",
+   "statement": "expect(after.slice(0, ended).every((s) => s === 200)).toBe(true);",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1175",
+   "statement": "expect(after.indexOf(401, ended + 1)).toBe(-1);",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1177",
+   "statement": "expect(await page.evaluate(() => window.resetRace)).toBe(\"fired\");",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1180",
+   "statement": "expect(after.length - ended).toBe(2);",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1181",
+   "statement": "expect([undefined, 403]).toContain(after[ended + 1]);",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1182",
+   "statement": "expect(after.length - ended).toBe(1);",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1183",
+   "statement": "await expect( page.getByRole(\"link\", { name: \"Sign in again\", exact: true }), ).toBeVisible();",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1186",
+   "statement": "await expect(page.locator(\"time\")).toHaveCount(0);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1187",
+   "statement": "await expect(operation).toHaveCount(0);",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1194",
+   "statement": "expect( await page.evaluate(async () => { const response = await fetch(\"/workbench/assets/workbench.css\", { cache: \"no-store\", }); return response.ok && (await response.text()).length > 0; }), ).toBe(true);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1202",
+   "statement": "expect(reads.started).toBe(stopped);",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1203",
+   "statement": "await expect(page.getByRole(\"status\")).toHaveText( \"Session ended. Sign in again.\", );",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1209",
+   "statement": "await expect(page).toHaveURL(/\\/signin\\?next=/);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1210",
+   "statement": "await expect( page.getByRole(\"button\", { name: \"Sign in\", exact: true }), ).toBeVisible();",
+   "new": [
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1256",
+   "statement": "expect(await link.evaluate((el) => getComputedStyle(el).display)).toBe( \"inline\", );",
+   "new": [
+    "frontend/tests/browser/layout-accessibility.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1266",
+   "statement": "expect(await link.evaluate((el) => getComputedStyle(el).display)).toBe( \"flex\", );",
+   "new": [
+    "frontend/tests/browser/layout-accessibility.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1291",
+   "statement": "expect(valid, path + \" \" + length + \" characters\").toBe( length >= 15 && length <= 128, );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1314",
+   "statement": "expect(actual === id).toBe(supported);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1315",
+   "statement": "expect(rendered.supported).toBe(supported);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1347",
+   "statement": "expect( replaced, \"observable replacement must refuse the transformed value\", ).toEqual([true, true, false]);",
+   "new": [
+    "frontend/tests/browser/support/account-flows.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1355",
+   "statement": "expect((await field.inputValue()) === \"\").toBe(true);",
+   "new": [
+    "frontend/tests/browser/support/account-flows.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1356",
+   "statement": "await expect(page.locator(\"#password-entry-status\")).toHaveText( /entry was refused/, );",
+   "new": [
+    "frontend/tests/browser/support/account-flows.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1381",
+   "statement": "expect(attempt).toEqual([true, false, true, false]);",
+   "new": [
+    "frontend/tests/browser/support/account-flows.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1383",
+   "statement": "expect( await field.evaluate((element) => (element as HTMLInputElement).checkValidity(), ), ).toBe(true);",
+   "new": [
+    "frontend/tests/browser/support/account-flows.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1416",
+   "statement": "await expect(page.locator(\"#password-help\")).toContainText( \"single-line entry\", );",
+   "new": [
+    "frontend/tests/browser/no-js-fallback.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1420",
+   "statement": "await expect(page.getByRole(\"status\")).toHaveAttribute( \"data-state\", \"accepted\", );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/no-js-fallback.spec.ts",
+    "frontend/tests/browser/support/account-flows.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1449",
+   "statement": "await expect(native).toHaveAttribute(\"type\", \"password\");",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1458",
+   "statement": "await expect(field).toHaveAttribute(\"type\", \"password\");",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1459",
+   "statement": "await expect(field).toHaveAttribute(\"autocomplete\", \"off\");",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1460",
+   "statement": "await expect(field).toHaveAccessibleDescription( /double-quoted JSON string/, );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1464",
+   "statement": "expect( (await field.inputValue()) === encoded, \"complete escaped text\", ).toBe(true);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1478",
+   "statement": "expect(result.status()).toBe(expected);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1479",
+   "statement": "expect(result.headers()[\"cache-control\"]).toContain(\"no-store\");",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1496",
+   "statement": "expect( safeTarget, \"only the fixed form route and navigation parameters\", ).toBe(true);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1509",
+   "statement": "await expect(show).toBeFocused();",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1511",
+   "statement": "await expect(signup).toHaveAttribute(\"type\", \"text\");",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1512",
+   "statement": "expect((await signup.inputValue()) === encoded).toBe(true);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1514",
+   "statement": "await expect(signup).toHaveAttribute(\"type\", \"password\");",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1516",
+   "statement": "await expect(show).toBeHidden();",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1560",
+   "statement": "expect(requestLabel, \"complete request identifier\").toBeDefined();",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1562",
+   "statement": "await expect(alert).toBeFocused();",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1564",
+   "statement": "await expect(signin).toBeFocused();",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1565",
+   "statement": "expect((await signin.inputValue()) === \"\").toBe(true);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1566",
+   "statement": "await expect(signin).toHaveAttribute(\"aria-invalid\", \"true\");",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1573",
+   "statement": "expect(violations).toEqual([]);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/layout-accessibility.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1578",
+   "statement": "expect( (await fixture.command(\"enable\", { mailbox, password: original })).ok, ).toBe(true);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ],
+   "note": "same assertion, typed command object reflowed"
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1582",
+   "statement": "expect(new URL(page.url()).pathname).toBe(\"/workbench/knowledge\");",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1584",
+   "statement": "await expect(page.getByRole(\"status\")).toHaveText( \"Current registration checked.\", );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts",
+    "frontend/tests/browser/support/fixtures.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1597",
+   "statement": "expect(reply.status()).toBe(200);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1598",
+   "statement": "expect((await reply.json()).items.length).toBeGreaterThan(0);",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/shell.spec.ts:1602",
+   "statement": "await expect(page.getByRole(\"status\")).toHaveAttribute( \"data-state\", \"reauthenticated\", );",
+   "new": [
+    "frontend/tests/browser/account-lifecycle.spec.ts",
+    "frontend/tests/browser/holder-journeys.spec.ts",
+    "frontend/tests/browser/session-end.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-presentation.ts:40",
+   "statement": "await expect(banner).toBeVisible();",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-presentation.ts:41",
+   "statement": "await expect(banner).not.toHaveText(\"Checking current access…\");",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-presentation.ts:47",
+   "statement": "expect(empty.response.status()).toBe(200);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-presentation.ts:48",
+   "statement": "expect(JSON.parse(empty.bytes.toString(\"utf8\")).items).toEqual([]);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-presentation.ts:49",
+   "statement": "expect(await banner.innerText()).toBe(\"Current registration checked.\");",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-presentation.ts:50",
+   "statement": "await expect(page.locator(\"time\")).toBeVisible();",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-presentation.ts:54",
+   "statement": "expect(await panel.innerText()).toContain( \"No operations are available in this registration.\", );",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-presentation.ts:67",
+   "statement": "expect(denied.response.status()).toBe(403);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts",
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-presentation.ts:68",
+   "statement": "expect(JSON.parse(denied.bytes.toString(\"utf8\"))).toEqual({ code: \"origin_rejected\", });",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-presentation.ts:73",
+   "statement": "expect(await banner.innerText()).toBe(unverified);",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-presentation.ts:74",
+   "statement": "expect(await panel.innerText()).toContain( \"Operation search requires current access.\", );",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-presentation.ts:119",
+   "statement": "expect(response.status()).toBe(status);",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-presentation.ts:120",
+   "statement": "expect( await banner.innerText(), `registration ${status} ${contentType}`, ).toBe(message);",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-presentation.ts:124",
+   "statement": "expect(await page.locator(\"time\").count()).toBe(0);",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-presentation.ts:125",
+   "statement": "await expect(panel.getByRole(\"listitem\")).toHaveCount(0);",
+   "new": [
+    "frontend/tests/browser/registration-status.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-reload-race.ts:84",
+   "statement": "expect(previous).toBeTruthy();",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-reload-race.ts:85",
+   "statement": "expect(current).toBeTruthy();",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-reload-race.ts:86",
+   "statement": "expect(current).not.toBe(previous);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-reload-race.ts:93",
+   "statement": "expect(oldRefusal).toBeDefined();",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-reload-race.ts:94",
+   "statement": "expect(newResponse).toBeDefined();",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-reload-race.ts:95",
+   "statement": "expect(newResponse!.request).not.toBe(oldRefusal!.request);",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ],
+   "note": "records keyed by request ID: expect(newResponse![0]).not.toBe(oldRefusal![0])"
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-reload-race.ts:100",
+   "statement": "expect( outcome, \"the denied comparison must inspect the reloaded document's response\", ).toMatchObject({ matcherResult: { name: \"toBe\", expected: 403, actual: 200 }, });",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-reload-race.ts:106",
+   "statement": "await expect(page.getByRole(\"status\")).toHaveText( \"Current registration is unknown. The response could not be verified.\", );",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/support/registration-reload-race.ts:109",
+   "statement": "await expect( page .getByRole(\"heading\", { name: \"Scoped operations\" }) .locator(\"..\") .getByText(\"Operation search requires current access.\"), ).toBeVisible();",
+   "new": [
+    "frontend/tests/browser/poll-refresh-races.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:73",
+   "statement": "await expect(observation).rejects.toThrow(/transfer did not finish/);",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:76",
+   "statement": "expect(captured.response).toBe(await selected);",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:77",
+   "statement": "expect(captured.bytes.toString(\"utf8\")).toBe(body);",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:80",
+   "statement": "expect(await consumed).toBe(path === \"/partial\" ? null : body);",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:82",
+   "statement": "expect(request).toBe((await selected).request());",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:83",
+   "statement": "expect(request.method()).toBe(json ? \"GET\" : \"POST\");",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:84",
+   "statement": "expect((await selected).status()).toBe(status);",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:86",
+   "statement": "expect(request.failure()?.errorText).toContain( \"ERR_CONTENT_LENGTH_MISMATCH\", );",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:90",
+   "statement": "expect(exchanges).toBe(2);",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:201",
+   "statement": "await expect(page.locator(\"#items\")).toHaveText(\"[]\");",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:224",
+   "statement": "await expect(observation).rejects.toThrow( new RegExp( `transfer did not finish successfully: request ${selectedNumber} failed net::ERR_CONTENT_LENGTH_MISMATCH`, ), );",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:230",
+   "statement": "await expect(observation).rejects.toThrow( /ambiguous body provenance.*request 2 finished.*request 1 finished.*selected 2/, );",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:235",
+   "statement": "expect(captured.response.request()).toBe(chosen);",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:236",
+   "statement": "expect(captured.bytes.toString()).toBe(editions[selectedNumber - 1]);",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:238",
+   "statement": "expect(terminals.get(chosen!)).toBe( selectedShort ? \"net::ERR_CONTENT_LENGTH_MISMATCH\" : \"finished\", );",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:241",
+   "statement": "expect(calls).toBe(2);",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:255",
+   "statement": "await expect( withResponseBody( page, \"http://127.0.0.1/registration\", \"fetch\", async () => { await page.close(); return null; }, ), ).rejects.toThrow(/^page closed \\[fetch ordering:/); });",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ],
+   "note": "same rejection, through withStreamedBody(page, url, action)"
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:337",
+   "statement": "expect(captured.response.status()).toBe(403);",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:338",
+   "statement": "expect(captured.bytes.toString(\"utf8\")).toBe(body);",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:340",
+   "statement": "await expect(observation).rejects.toThrow( mode === \"reset\" ? /transfer did not finish successfully: request 1 failed net::ERR_/ : /transfer did not finish successfully: request 1 failed net::ERR_ABORTED/, );",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:345",
+   "statement": "expect(await read).toBe(sent);",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:347",
+   "statement": "expect(failure).not.toBe(\"net::ERR_ABORTED\");",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  },
+  {
+   "old": "frontend/tests/browser/response-body.spec.ts:348",
+   "statement": "expect(failure).toBe(\"net::ERR_ABORTED\");",
+   "new": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts"
+   ]
+  }
+ ]
+}

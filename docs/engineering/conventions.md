@@ -139,7 +139,8 @@ collection). Passing them is necessary, not sufficient.
     support modules (`frontend/tests/unit/client-fakes.ts`), never `*.test.ts`. **[checked:
     `frontend/tests/run-unit-tests.ts` fails an empty node:test discovery and any `*.test.ts`
     under `frontend/tests/` outside `tests/unit/`; Playwright fails a run with no test (never
-    `--pass-with-no-tests`); ESLint rejects an un-awaited subtest (ADR-099)]**
+    `--pass-with-no-tests`); ESLint rejects an un-awaited or `void`ed node:test subtest in
+    `tests/unit/` (ADR-099, ADR-100)]**
 
 ## Frontend
 

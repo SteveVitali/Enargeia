@@ -627,3 +627,22 @@ The client unit tests are split by behaviour: `frontend/tests/unit/api/` (`json`
 do; module-level fixtures deep-frozen). Wire identities come from `src/wire.generated.ts`
 (`capabilityRead`) or `REGISTRATION_PATH`. `npm run test:unit` refuses any `*.test.ts` under
 `frontend/tests/` outside `tests/unit/`; lint requires each `t.test` subtest to be awaited (ADR-099).
+
+## 2026-11-27T11:29:55Z — CODEORG14 browser specs by feature (ADR-100)
+
+`frontend/tests/browser/shell.spec.ts` is gone. Write a browser test against the signed-in-owner
+fixture: `import { test, expect } from "./support/fixtures.ts"` and take `owner` (signed in,
+current registration permitted, read tracker `owner.reads` installed at page creation), `server`
+(the workbench test server; `server.command({ op: ... })` is typed by `ServerCommand` in
+`support/workbench-server.ts`, mirrored by `Op` in `tests/support/workbench_server.py`; add a
+command to both) and `accountFlows`. Specs: `account-lifecycle`, `holder-journeys`,
+`registration-status`, `poll-refresh-races`, `session-end`, `layout-accessibility`,
+`no-js-fallback`. Registration observation is `support/registration.ts` only (predicate, tracker,
+hidden-document state machine, `withReloadedRegistration`); DevTools plumbing is `support/cdp.ts`;
+body capture is `support/response-body/` — `withStreamedBody` for a fetch (pass the
+`"single-json-value"` contract when the body is one JSON object or array, or a Chromium local
+cancellation fails it) and `withPausedBody` for a navigation or form submission. Quiesce the
+outgoing document before a `withReloadedRegistration` reload. The test server declares
+`Content-Length` on buffered responses. The subtest lint rule covers `tests/unit/**`: a `t.test`
+subtest is awaited (`void` is refused too: the parent's later code would run before it finishes).
+Old → new test map: `docs/build/reports/CODEORG14-proof/test-id-map.json`.

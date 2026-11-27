@@ -128,7 +128,7 @@ test("registration retires subscribed display before reading a stalled refusal",
               {
                 status,
                 headers: {
-                  "Content-Type": "application/problem+json",
+                  "Content-Type": capabilityRead.problem,
                   "Retry-After": "17",
                 },
               },
@@ -203,7 +203,7 @@ test("reset during a refusal cancels the old diagnostic and preserves the new se
             ),
             {
               status: 503,
-              headers: { "Content-Type": "application/problem+json" },
+              headers: { "Content-Type": capabilityRead.problem },
             },
           ),
     binding,
@@ -253,9 +253,7 @@ test("diagnostic disposal owns unattached, attached and unused bodies", async ()
       status: 503,
       headers: {
         "Content-Type":
-          when === "unexpected media"
-            ? "text/plain"
-            : "application/problem+json",
+          when === "unexpected media" ? "text/plain" : capabilityRead.problem,
         "Retry-After": "5",
       },
     });

@@ -111,7 +111,7 @@ test("an ordinary failure that resumes after a successful read has no stale deta
           {
             status: 429,
             headers: {
-              "Content-Type": "application/problem+json",
+              "Content-Type": capabilityRead.problem,
               "Retry-After": "67",
             },
           },
@@ -202,7 +202,7 @@ test("refresh inside the first 429 callback supersedes both observers' old backo
             {
               status: 429,
               headers: {
-                "Content-Type": "application/problem+json",
+                "Content-Type": capabilityRead.problem,
                 "Retry-After": "67",
               },
             },

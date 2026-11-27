@@ -1,0 +1,468 @@
+{
+ "before": 31,
+ "after": 59,
+ "lost": 0,
+ "old_to_new": [
+  {
+   "old_file": "frontend/tests/browser/shell.spec.ts",
+   "old": "same browser account lifecycle",
+   "new_file": "frontend/tests/browser/account-lifecycle.spec.ts",
+   "new": "same browser account lifecycle",
+   "renamed": true,
+   "same_browser_middle_moved_to": {
+    "the reloaded shell (registration bound to its document, shell headers)": [
+     "frontend/tests/browser/registration-status.spec.ts › the reloaded shell lists the operation its own registration read permits"
+    ],
+    "command palette, 320 px, axe": [
+     "frontend/tests/browser/layout-accessibility.spec.ts › the command palette is keyboard-operable and the shell fits 320 px without violations"
+    ],
+    "transfer budget": [
+     "frontend/tests/browser/layout-accessibility.spec.ts › the mounted HTML, JavaScript and CSS stay within the transfer budget"
+    ],
+    "200% reflow at 720 px": [
+     "frontend/tests/browser/layout-accessibility.spec.ts › the shell reflows at 200% text in a 720 px viewport"
+    ],
+    "script-free module navigation": [
+     "frontend/tests/browser/no-js-fallback.spec.ts › script-free navigation consumes the same server-held session"
+    ],
+    "held read across a visibility refresh": [
+     "frontend/tests/browser/poll-refresh-races.spec.ts › a held read does not publish across a visibility refresh"
+    ],
+    "changed version / empty epoch / new epoch": [
+     "frontend/tests/browser/registration-status.spec.ts › a changed registration version or empty epoch is unknown until restored"
+    ],
+    "reset from another context, renewed sign-in, mounted body": [
+     "frontend/tests/browser/session-end.spec.ts › ascii credential › a reset from another context ends the open session until sign-in",
+     "frontend/tests/browser/session-end.spec.ts › supplementary credential › a reset from another context ends the open session until sign-in"
+    ],
+    "stalled refusal after headers": [
+     "frontend/tests/browser/poll-refresh-races.spec.ts › a visible refresh after refusal headers waits for the refusal body"
+    ],
+    "pagehide within the refusal notification": [
+     "frontend/tests/browser/poll-refresh-races.spec.ts › pagehide during a refusal notification closes the stalled read"
+    ],
+    "no-referrer and restricted reads": [
+     "frontend/tests/browser/registration-status.spec.ts › a no-referrer read and restricted registration are refused"
+    ],
+    "registration presentation (checkRegistrationPresentation)": [
+     "frontend/tests/browser/registration-status.spec.ts › registration presentation of empty, refused and malformed reads"
+    ],
+    "previous-document refusal (checkPreviousDocumentRefusal)": [
+     "frontend/tests/browser/poll-refresh-races.spec.ts › a previous document's refusal is not the reloaded document's response"
+    ],
+    "expiry 404": [
+     "frontend/tests/browser/registration-status.spec.ts › an expired registration is absent"
+    ],
+    "connection lost": [
+     "frontend/tests/browser/registration-status.spec.ts › a lost connection leaves the registration unknown"
+    ],
+    "page opened before step-up, stale token": [
+     "frontend/tests/browser/session-end.spec.ts › ascii credential › a page opened before step-up refuses its stale token, then reloads",
+     "frontend/tests/browser/session-end.spec.ts › supplementary credential › a page opened before step-up refuses its stale token, then reloads"
+    ],
+    "sibling page after sign-out, failed and successful sign-in": [
+     "frontend/tests/browser/session-end.spec.ts › ascii credential › after sign-out a sibling page asks to reload and signs in again",
+     "frontend/tests/browser/session-end.spec.ts › supplementary credential › after sign-out a sibling page asks to reload and signs in again"
+    ]
+   }
+  },
+  {
+   "old_file": "frontend/tests/browser/shell.spec.ts",
+   "old": "supplementary-character holder credential",
+   "new_file": "frontend/tests/browser/account-lifecycle.spec.ts",
+   "new": "supplementary-character holder credential",
+   "renamed": true,
+   "same_browser_middle_moved_to": {
+    "the reloaded shell (registration bound to its document, shell headers)": [
+     "frontend/tests/browser/registration-status.spec.ts › the reloaded shell lists the operation its own registration read permits"
+    ],
+    "command palette, 320 px, axe": [
+     "frontend/tests/browser/layout-accessibility.spec.ts › the command palette is keyboard-operable and the shell fits 320 px without violations"
+    ],
+    "transfer budget": [
+     "frontend/tests/browser/layout-accessibility.spec.ts › the mounted HTML, JavaScript and CSS stay within the transfer budget"
+    ],
+    "200% reflow at 720 px": [
+     "frontend/tests/browser/layout-accessibility.spec.ts › the shell reflows at 200% text in a 720 px viewport"
+    ],
+    "script-free module navigation": [
+     "frontend/tests/browser/no-js-fallback.spec.ts › script-free navigation consumes the same server-held session"
+    ],
+    "held read across a visibility refresh": [
+     "frontend/tests/browser/poll-refresh-races.spec.ts › a held read does not publish across a visibility refresh"
+    ],
+    "changed version / empty epoch / new epoch": [
+     "frontend/tests/browser/registration-status.spec.ts › a changed registration version or empty epoch is unknown until restored"
+    ],
+    "reset from another context, renewed sign-in, mounted body": [
+     "frontend/tests/browser/session-end.spec.ts › ascii credential › a reset from another context ends the open session until sign-in",
+     "frontend/tests/browser/session-end.spec.ts › supplementary credential › a reset from another context ends the open session until sign-in"
+    ],
+    "stalled refusal after headers": [
+     "frontend/tests/browser/poll-refresh-races.spec.ts › a visible refresh after refusal headers waits for the refusal body"
+    ],
+    "pagehide within the refusal notification": [
+     "frontend/tests/browser/poll-refresh-races.spec.ts › pagehide during a refusal notification closes the stalled read"
+    ],
+    "no-referrer and restricted reads": [
+     "frontend/tests/browser/registration-status.spec.ts › a no-referrer read and restricted registration are refused"
+    ],
+    "registration presentation (checkRegistrationPresentation)": [
+     "frontend/tests/browser/registration-status.spec.ts › registration presentation of empty, refused and malformed reads"
+    ],
+    "previous-document refusal (checkPreviousDocumentRefusal)": [
+     "frontend/tests/browser/poll-refresh-races.spec.ts › a previous document's refusal is not the reloaded document's response"
+    ],
+    "expiry 404": [
+     "frontend/tests/browser/registration-status.spec.ts › an expired registration is absent"
+    ],
+    "connection lost": [
+     "frontend/tests/browser/registration-status.spec.ts › a lost connection leaves the registration unknown"
+    ],
+    "page opened before step-up, stale token": [
+     "frontend/tests/browser/session-end.spec.ts › ascii credential › a page opened before step-up refuses its stale token, then reloads",
+     "frontend/tests/browser/session-end.spec.ts › supplementary credential › a page opened before step-up refuses its stale token, then reloads"
+    ],
+    "sibling page after sign-out, failed and successful sign-in": [
+     "frontend/tests/browser/session-end.spec.ts › ascii credential › after sign-out a sibling page asks to reload and signs in again",
+     "frontend/tests/browser/session-end.spec.ts › supplementary credential › after sign-out a sibling page asks to reload and signs in again"
+    ]
+   },
+   "note": "its later credential entries run in session-end.spec.ts under the supplementary credential; presentation and previous-document checks never ran in this journey"
+  },
+  {
+   "old_file": "frontend/tests/browser/shell.spec.ts",
+   "old": "holder changes browser",
+   "new_file": "frontend/tests/browser/holder-journeys.spec.ts",
+   "new": "holder changes browser",
+   "renamed": true,
+   "note": "the script-free navigation step runs once in no-js-fallback.spec.ts"
+  },
+  {
+   "old_file": "frontend/tests/browser/shell.spec.ts",
+   "old": "separate initiating person and mailbox holder",
+   "new_file": "frontend/tests/browser/holder-journeys.spec.ts",
+   "new": "separate initiating person and mailbox holder",
+   "renamed": true,
+   "note": "the script-free navigation step runs once in no-js-fallback.spec.ts"
+  },
+  {
+   "old_file": "frontend/tests/browser/shell.spec.ts",
+   "old": "a cadence read meeting a cross-context reset ends the session (forced race)",
+   "new_file": "frontend/tests/browser/session-end.spec.ts",
+   "new": "cadence read meeting a reset › a cadence read meeting a cross-context reset ends the session (forced race)",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/shell.spec.ts",
+   "old": "a cadence read meeting a cross-context reset ends the session (unforced)",
+   "new_file": "frontend/tests/browser/session-end.spec.ts",
+   "new": "cadence read meeting a reset › a cadence read meeting a cross-context reset ends the session (unforced)",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/shell.spec.ts",
+   "old": "account target is measured after a delayed linked stylesheet",
+   "new_file": "frontend/tests/browser/layout-accessibility.spec.ts",
+   "new": "account target is measured after a delayed linked stylesheet",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/shell.spec.ts",
+   "old": "password fields count complete characters without truncating input",
+   "new_file": "frontend/tests/browser/account-lifecycle.spec.ts",
+   "new": "password fields count complete characters without truncating input",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/shell.spec.ts",
+   "old": "public acknowledgement IDs survive the browser attribute parser",
+   "new_file": "frontend/tests/browser/account-lifecycle.spec.ts",
+   "new": "public acknowledgement IDs survive the browser attribute parser",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/shell.spec.ts",
+   "old": "single-line forms refuse observable breaks before submission",
+   "new_file": "frontend/tests/browser/account-lifecycle.spec.ts",
+   "new": "single-line forms refuse observable breaks before submission",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/shell.spec.ts",
+   "old": "a script-free holder can submit an ordinary single-line signup password",
+   "new_file": "frontend/tests/browser/no-js-fallback.spec.ts",
+   "new": "a script-free holder can submit an ordinary single-line signup password",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/shell.spec.ts",
+   "old": "escaped CR holder entry with scripts on",
+   "new_file": "frontend/tests/browser/account-lifecycle.spec.ts",
+   "new": "escaped CR holder entry with scripts on",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/shell.spec.ts",
+   "old": "escaped LF holder entry with scripts on",
+   "new_file": "frontend/tests/browser/account-lifecycle.spec.ts",
+   "new": "escaped LF holder entry with scripts on",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/shell.spec.ts",
+   "old": "escaped CRLF holder entry with scripts on",
+   "new_file": "frontend/tests/browser/account-lifecycle.spec.ts",
+   "new": "escaped CRLF holder entry with scripts on",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/shell.spec.ts",
+   "old": "escaped CR holder entry with scripts off",
+   "new_file": "frontend/tests/browser/account-lifecycle.spec.ts",
+   "new": "escaped CR holder entry with scripts off",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/shell.spec.ts",
+   "old": "escaped LF holder entry with scripts off",
+   "new_file": "frontend/tests/browser/account-lifecycle.spec.ts",
+   "new": "escaped LF holder entry with scripts off",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/shell.spec.ts",
+   "old": "escaped CRLF holder entry with scripts off",
+   "new_file": "frontend/tests/browser/account-lifecycle.spec.ts",
+   "new": "escaped CRLF holder entry with scripts off",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/response-body.spec.ts",
+   "old": "finite fetch bytes require successful transfer of the selected request",
+   "new_file": "frontend/tests/browser/support/response-body/response-body.spec.ts",
+   "new": "finite fetch bytes require successful transfer of the selected request",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/response-body.spec.ts",
+   "old": "finite submission bytes require successful transfer of the selected request",
+   "new_file": "frontend/tests/browser/support/response-body/response-body.spec.ts",
+   "new": "finite submission bytes require successful transfer of the selected request",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/response-body.spec.ts",
+   "old": "correlates abort then complete, selected request 2",
+   "new_file": "frontend/tests/browser/support/response-body/response-body.spec.ts",
+   "new": "correlates abort then complete, selected request 2",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/response-body.spec.ts",
+   "old": "correlates pending then complete, selected request 2",
+   "new_file": "frontend/tests/browser/support/response-body/response-body.spec.ts",
+   "new": "correlates pending then complete, selected request 2",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/response-body.spec.ts",
+   "old": "correlates complete then complete, selected request 2",
+   "new_file": "frontend/tests/browser/support/response-body/response-body.spec.ts",
+   "new": "correlates complete then complete, selected request 2",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/response-body.spec.ts",
+   "old": "correlates ambiguous then complete, selected request 2",
+   "new_file": "frontend/tests/browser/support/response-body/response-body.spec.ts",
+   "new": "correlates ambiguous then complete, selected request 2",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/response-body.spec.ts",
+   "old": "correlates complete then short, selected request 2",
+   "new_file": "frontend/tests/browser/support/response-body/response-body.spec.ts",
+   "new": "correlates complete then short, selected request 2",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/response-body.spec.ts",
+   "old": "correlates short then complete, selected request 1",
+   "new_file": "frontend/tests/browser/support/response-body/response-body.spec.ts",
+   "new": "correlates short then complete, selected request 1",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/response-body.spec.ts",
+   "old": "correlates complete then short, selected request 1",
+   "new_file": "frontend/tests/browser/support/response-body/response-body.spec.ts",
+   "new": "correlates complete then short, selected request 1",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/response-body.spec.ts",
+   "old": "page closure preserves its cause through session detach",
+   "new_file": "frontend/tests/browser/support/response-body/response-body.spec.ts",
+   "new": "page closure preserves its cause through session detach",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/response-body.spec.ts",
+   "old": "a fetch cancelled after complete bytes",
+   "new_file": "frontend/tests/browser/support/response-body/response-body.spec.ts",
+   "new": "a fetch cancelled after complete bytes",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/response-body.spec.ts",
+   "old": "a fetch cancelled after prefix bytes",
+   "new_file": "frontend/tests/browser/support/response-body/response-body.spec.ts",
+   "new": "a fetch cancelled after prefix bytes",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/response-body.spec.ts",
+   "old": "a fetch cancelled after declared bytes",
+   "new_file": "frontend/tests/browser/support/response-body/response-body.spec.ts",
+   "new": "a fetch cancelled after declared bytes",
+   "renamed": true
+  },
+  {
+   "old_file": "frontend/tests/browser/response-body.spec.ts",
+   "old": "a fetch reset after complete bytes",
+   "new_file": "frontend/tests/browser/support/response-body/response-body.spec.ts",
+   "new": "a fetch reset after complete bytes",
+   "renamed": true
+  }
+ ],
+ "split_from_journeys": [
+  "frontend/tests/browser/layout-accessibility.spec.ts › the command palette is keyboard-operable and the shell fits 320 px without violations",
+  "frontend/tests/browser/layout-accessibility.spec.ts › the mounted HTML, JavaScript and CSS stay within the transfer budget",
+  "frontend/tests/browser/layout-accessibility.spec.ts › the shell reflows at 200% text in a 720 px viewport",
+  "frontend/tests/browser/no-js-fallback.spec.ts › script-free navigation consumes the same server-held session",
+  "frontend/tests/browser/poll-refresh-races.spec.ts › a held read does not publish across a visibility refresh",
+  "frontend/tests/browser/poll-refresh-races.spec.ts › a previous document's refusal is not the reloaded document's response",
+  "frontend/tests/browser/poll-refresh-races.spec.ts › a visible refresh after refusal headers waits for the refusal body",
+  "frontend/tests/browser/poll-refresh-races.spec.ts › pagehide during a refusal notification closes the stalled read",
+  "frontend/tests/browser/registration-status.spec.ts › a changed registration version or empty epoch is unknown until restored",
+  "frontend/tests/browser/registration-status.spec.ts › a lost connection leaves the registration unknown",
+  "frontend/tests/browser/registration-status.spec.ts › a no-referrer read and restricted registration are refused",
+  "frontend/tests/browser/registration-status.spec.ts › an expired registration is absent",
+  "frontend/tests/browser/registration-status.spec.ts › registration presentation of empty, refused and malformed reads",
+  "frontend/tests/browser/registration-status.spec.ts › the reloaded shell lists the operation its own registration read permits",
+  "frontend/tests/browser/session-end.spec.ts › ascii credential › a page opened before step-up refuses its stale token, then reloads",
+  "frontend/tests/browser/session-end.spec.ts › ascii credential › a reset from another context ends the open session until sign-in",
+  "frontend/tests/browser/session-end.spec.ts › ascii credential › after sign-out a sibling page asks to reload and signs in again",
+  "frontend/tests/browser/session-end.spec.ts › supplementary credential › a page opened before step-up refuses its stale token, then reloads",
+  "frontend/tests/browser/session-end.spec.ts › supplementary credential › a reset from another context ends the open session until sign-in",
+  "frontend/tests/browser/session-end.spec.ts › supplementary credential › after sign-out a sibling page asks to reload and signs in again"
+ ],
+ "new_controls": [
+  "frontend/tests/browser/support/response-body/response-body.spec.ts › a fetch cancelled after complete bytes without the single-value JSON contract",
+  "frontend/tests/browser/support/response-body/response-body.spec.ts › a streamed body delivered in chunks equals its declared length",
+  "frontend/tests/browser/support/response-body/response-body.spec.ts › a finished stream yields its bytes only at its declared length",
+  "frontend/tests/browser/support/response-body/response-body.spec.ts › a cancelled stream is accepted only under every condition",
+  "frontend/tests/browser/support/cdp.spec.ts › the reloaded document's read binds by its own loader ID",
+  "frontend/tests/browser/support/cdp.spec.ts › a read of another document, or an ambiguous one, does not bind",
+  "frontend/tests/browser/support/registration.spec.ts › a main-frame commit clears the pending registration reads",
+  "frontend/tests/browser/support/registration.spec.ts › the hidden-document control reveals only a quiesced document"
+ ],
+ "python": {
+  "added": [
+   "tests/engine/workbench/test_workbench_server.py::test_the_browser_protocol_union_names_exactly_the_server_commands",
+   "tests/engine/workbench/test_workbench_server.py::test_the_protocol_check_reports_a_missing_or_extra_command",
+   "tests/engine/workbench/test_workbench_server.py::test_the_server_declares_the_length_of_a_buffered_response"
+  ],
+  "lost": []
+ },
+ "corrections": [
+  {
+   "date": "2026-11-27T16:46:38Z",
+   "by": "CODEORG14 repair round (ADR-101)",
+   "correction": "The first-round map called the shell checks of shell.spec.ts:283-443 (at 2eb54a40) 'same_browser_middle'. They ran outside every `if (same)`, for all four journeys. They now run once per journey owner (JOURNEY_OWNERS in support/fixtures.ts). Read 'same_browser_middle_moved_to' for these five checks as moved to the per-journey tests below; the 'after' count is now 77.",
+   "after": 77,
+   "lost": 0,
+   "renamed": [
+    {
+     "first_round": "frontend/tests/browser/registration-status.spec.ts › the reloaded shell lists the operation its own registration read permits",
+     "repair": "frontend/tests/browser/registration-status.spec.ts › same browser account lifecycle › the reloaded shell lists the operation its own registration read permits"
+    },
+    {
+     "first_round": "frontend/tests/browser/layout-accessibility.spec.ts › the command palette is keyboard-operable and the shell fits 320 px without violations",
+     "repair": "frontend/tests/browser/layout-accessibility.spec.ts › same browser account lifecycle › the command palette is keyboard-operable and the shell fits 320 px without violations"
+    },
+    {
+     "first_round": "frontend/tests/browser/layout-accessibility.spec.ts › the mounted HTML, JavaScript and CSS stay within the transfer budget",
+     "repair": "frontend/tests/browser/layout-accessibility.spec.ts › same browser account lifecycle › the mounted HTML, JavaScript and CSS stay within the transfer budget"
+    },
+    {
+     "first_round": "frontend/tests/browser/layout-accessibility.spec.ts › the shell reflows at 200% text in a 720 px viewport",
+     "repair": "frontend/tests/browser/layout-accessibility.spec.ts › same browser account lifecycle › the shell reflows at 200% text in a 720 px viewport"
+    },
+    {
+     "first_round": "frontend/tests/browser/no-js-fallback.spec.ts › script-free navigation consumes the same server-held session",
+     "repair": "frontend/tests/browser/no-js-fallback.spec.ts › same browser account lifecycle › script-free navigation consumes the same server-held session"
+    }
+   ],
+   "per_journey_added": [
+    "frontend/tests/browser/registration-status.spec.ts › holder changes browser › the reloaded shell lists the operation its own registration read permits",
+    "frontend/tests/browser/registration-status.spec.ts › separate initiating person and mailbox holder › the reloaded shell lists the operation its own registration read permits",
+    "frontend/tests/browser/registration-status.spec.ts › supplementary-character holder credential › the reloaded shell lists the operation its own registration read permits",
+    "frontend/tests/browser/layout-accessibility.spec.ts › holder changes browser › the command palette is keyboard-operable and the shell fits 320 px without violations",
+    "frontend/tests/browser/layout-accessibility.spec.ts › separate initiating person and mailbox holder › the command palette is keyboard-operable and the shell fits 320 px without violations",
+    "frontend/tests/browser/layout-accessibility.spec.ts › supplementary-character holder credential › the command palette is keyboard-operable and the shell fits 320 px without violations",
+    "frontend/tests/browser/layout-accessibility.spec.ts › holder changes browser › the mounted HTML, JavaScript and CSS stay within the transfer budget",
+    "frontend/tests/browser/layout-accessibility.spec.ts › separate initiating person and mailbox holder › the mounted HTML, JavaScript and CSS stay within the transfer budget",
+    "frontend/tests/browser/layout-accessibility.spec.ts › supplementary-character holder credential › the mounted HTML, JavaScript and CSS stay within the transfer budget",
+    "frontend/tests/browser/layout-accessibility.spec.ts › holder changes browser › the shell reflows at 200% text in a 720 px viewport",
+    "frontend/tests/browser/layout-accessibility.spec.ts › separate initiating person and mailbox holder › the shell reflows at 200% text in a 720 px viewport",
+    "frontend/tests/browser/layout-accessibility.spec.ts › supplementary-character holder credential › the shell reflows at 200% text in a 720 px viewport",
+    "frontend/tests/browser/no-js-fallback.spec.ts › holder changes browser › script-free navigation consumes the same server-held session",
+    "frontend/tests/browser/no-js-fallback.spec.ts › separate initiating person and mailbox holder › script-free navigation consumes the same server-held session",
+    "frontend/tests/browser/no-js-fallback.spec.ts › supplementary-character holder credential › script-free navigation consumes the same server-held session"
+   ],
+   "wiring_controls_added": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts › the streamed strategy settles a capture through both decisions",
+    "frontend/tests/browser/support/registration.spec.ts › a reload releases the replaced document's unreported read",
+    "frontend/tests/browser/support/registration.spec.ts › a reload binds its read to the one reloaded document"
+   ],
+   "python_added": [
+    "tests/engine/workbench/test_workbench_server.py::test_the_browser_protocol_union_carries_exactly_each_commands_fields",
+    "tests/engine/workbench/test_workbench_server.py::test_the_field_check_reports_a_missing_renamed_or_extra_field",
+    "tests/engine/workbench/test_workbench_server.py::test_a_bodiless_status_declares_no_length",
+    "tests/engine/workbench/test_workbench_server.py::test_the_server_refuses_a_command_with_other_fields"
+   ],
+   "journey_owners": {
+    "same browser account lifecycle": [
+     "frontend/tests/browser/registration-status.spec.ts › same browser account lifecycle › the reloaded shell lists the operation its own registration read permits",
+     "frontend/tests/browser/layout-accessibility.spec.ts › same browser account lifecycle › the command palette is keyboard-operable and the shell fits 320 px without violations",
+     "frontend/tests/browser/layout-accessibility.spec.ts › same browser account lifecycle › the mounted HTML, JavaScript and CSS stay within the transfer budget",
+     "frontend/tests/browser/layout-accessibility.spec.ts › same browser account lifecycle › the shell reflows at 200% text in a 720 px viewport",
+     "frontend/tests/browser/no-js-fallback.spec.ts › same browser account lifecycle › script-free navigation consumes the same server-held session"
+    ],
+    "holder changes browser": [
+     "frontend/tests/browser/registration-status.spec.ts › holder changes browser › the reloaded shell lists the operation its own registration read permits",
+     "frontend/tests/browser/layout-accessibility.spec.ts › holder changes browser › the command palette is keyboard-operable and the shell fits 320 px without violations",
+     "frontend/tests/browser/layout-accessibility.spec.ts › holder changes browser › the mounted HTML, JavaScript and CSS stay within the transfer budget",
+     "frontend/tests/browser/layout-accessibility.spec.ts › holder changes browser › the shell reflows at 200% text in a 720 px viewport",
+     "frontend/tests/browser/no-js-fallback.spec.ts › holder changes browser › script-free navigation consumes the same server-held session"
+    ],
+    "separate initiating person and mailbox holder": [
+     "frontend/tests/browser/registration-status.spec.ts › separate initiating person and mailbox holder › the reloaded shell lists the operation its own registration read permits",
+     "frontend/tests/browser/layout-accessibility.spec.ts › separate initiating person and mailbox holder › the command palette is keyboard-operable and the shell fits 320 px without violations",
+     "frontend/tests/browser/layout-accessibility.spec.ts › separate initiating person and mailbox holder › the mounted HTML, JavaScript and CSS stay within the transfer budget",
+     "frontend/tests/browser/layout-accessibility.spec.ts › separate initiating person and mailbox holder › the shell reflows at 200% text in a 720 px viewport",
+     "frontend/tests/browser/no-js-fallback.spec.ts › separate initiating person and mailbox holder › script-free navigation consumes the same server-held session"
+    ],
+    "supplementary-character holder credential": [
+     "frontend/tests/browser/registration-status.spec.ts › supplementary-character holder credential › the reloaded shell lists the operation its own registration read permits",
+     "frontend/tests/browser/layout-accessibility.spec.ts › supplementary-character holder credential › the command palette is keyboard-operable and the shell fits 320 px without violations",
+     "frontend/tests/browser/layout-accessibility.spec.ts › supplementary-character holder credential › the mounted HTML, JavaScript and CSS stay within the transfer budget",
+     "frontend/tests/browser/layout-accessibility.spec.ts › supplementary-character holder credential › the shell reflows at 200% text in a 720 px viewport",
+     "frontend/tests/browser/no-js-fallback.spec.ts › supplementary-character holder credential › script-free navigation consumes the same server-held session"
+    ]
+   }
+  }
+ ]
+}

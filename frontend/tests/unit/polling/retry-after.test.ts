@@ -74,7 +74,7 @@ test("a compound poll reports the failure that retired its completed reads", asy
             {
               status,
               headers: {
-                "Content-Type": "application/problem+json",
+                "Content-Type": capabilityRead.problem,
                 "Retry-After": "13",
               },
             },
@@ -162,7 +162,7 @@ test("visibility keeps the Retry-After owned by a compound registration failure"
       return new Response(JSON.stringify(body), {
         status: 429,
         headers: {
-          "Content-Type": "application/problem+json",
+          "Content-Type": capabilityRead.problem,
           "Retry-After": "7",
         },
       });
@@ -616,7 +616,7 @@ for (const absolute of [false, true]) {
           {
             status: 429,
             headers: {
-              "Content-Type": "application/problem+json",
+              "Content-Type": capabilityRead.problem,
               "Retry-After": absolute ? new Date(21000).toUTCString() : "20",
             },
           },

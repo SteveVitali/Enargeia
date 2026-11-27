@@ -386,7 +386,7 @@ test("a subscriber reset supersedes even a typed diagnostic from invalid registr
           ? jsonResponse({ ...binding, items: [], policy_epoch: "new" })
           : new Response(JSON.stringify(conflict), {
               status: 409,
-              headers: { "Content-Type": "application/problem+json" },
+              headers: { "Content-Type": capabilityRead.problem },
             }),
     binding,
   );
