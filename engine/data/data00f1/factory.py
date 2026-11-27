@@ -224,7 +224,8 @@ class _Parsed(Protocol):
 
 
 class C202FixtureLike(Protocol):
-    """What the factory reads from ``sem00f.PopulatedFixture`` (passed in; never imported)."""
+    """What the factory reads from ``review_journey.PopulatedFixture`` (passed in; never
+    imported)."""
 
     @property
     def realm(self) -> str: ...

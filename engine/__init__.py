@@ -17,11 +17,11 @@ passwords, service credentials, browser transport policy and the Django middlewa
 registry, the vocabularies and the closed policy-record validator over its packaged schemas);
 ``engine.schemas``, JSON Schema: the pinned schema documents, one registry
 (``schema_registry()``) and one validator (``schema_validator()``); and ``engine.checkout``, the
-one locator of checkout-only repository files. Today's other paths, each with the package it is
-moving to:
+one locator of checkout-only repository files; and ``engine.synthetic``, the synthetic-fixture
+realm, which production code never imports (its ``review_journey`` and ``contract_cases``). Today's
+other paths, each with the package it is moving to:
 
-* ``engine/semantics/sem00f``, ``engine/data/data00f1`` and the ``data00f0`` case harness ->
-  ``engine.synthetic``: the synthetic-fixture realm, which production code never imports.
+* ``engine/data/data00f1`` -> ``engine.synthetic.corpus``: the shared fixture corpus.
 * ``engine/admin/admin01a1`` -> ``engine.workbench``: the Django engineering workbench.
 
 Dependencies point from the workbench down to security, schemas and the codec; the database

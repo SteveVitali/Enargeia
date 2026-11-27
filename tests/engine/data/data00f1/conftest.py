@@ -20,7 +20,7 @@ import pytest
 from engine.data.data00f1 import factory, sources
 from engine.data.data00f1.factory import FixtureCorpus, build_corpus
 from engine.data.data00f1.sources import FixtureDocument
-from engine.semantics import sem00f
+from engine.synthetic import review_journey
 from tests.support.paths import REPO_ROOT, packet
 
 PACKET = packet("DATA00F1")
@@ -60,12 +60,12 @@ def companion() -> dict[str, Any]:
 
 
 @pytest.fixture(scope="session")
-def c202_fixture() -> sem00f.PopulatedFixture:
-    return sem00f.load_fixture(realm="synthetic-fixture")
+def c202_fixture() -> review_journey.PopulatedFixture:
+    return review_journey.load_journey(realm="synthetic-fixture")
 
 
 @pytest.fixture(scope="session")
-def corpus(c202_fixture: sem00f.PopulatedFixture) -> FixtureCorpus:
+def corpus(c202_fixture: review_journey.PopulatedFixture) -> FixtureCorpus:
     return build_corpus(c202_fixture)
 
 
@@ -84,7 +84,7 @@ Rebuild = Callable[..., FixtureCorpus]
 @pytest.fixture
 def rebuild(
     monkeypatch: pytest.MonkeyPatch,
-    c202_fixture: sem00f.PopulatedFixture,
+    c202_fixture: review_journey.PopulatedFixture,
     source_bytes: dict[str, bytes],
 ) -> Rebuild:
     """Build a corpus from one changed source document, its file pin bypassed in this test only

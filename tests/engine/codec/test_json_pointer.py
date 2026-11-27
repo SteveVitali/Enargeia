@@ -34,7 +34,7 @@ from engine.codec import (
     value_problems,
 )
 from engine.data.data00f1 import sources as corpus_sources
-from engine.semantics.sem00f import source as journey_source
+from engine.synthetic.review_journey import source as journey_source
 
 # --- frozen oracle: the former copies, verbatim at de745922 (renamed only) -------------------
 
@@ -394,7 +394,7 @@ RESOLVERS = [
     ),
     pytest.param(
         journey_source.resolve_pointer,
-        journey_source.PointerError,
+        journey_source.JourneyPointerError,
         _sem_resolve_pointer,
         _SemPointerError,
         id="sem00f",
@@ -441,12 +441,12 @@ def test_each_consumer_keeps_its_pointer_error_class(
 
 def test_the_former_data00j0_class_is_the_codec_class() -> None:
     """data00j0's pointer module moved into the codec, so its class is the codec's own (one
-    object), and data00f0's callers catch exactly it."""
-    from engine.data.data00f0 import adapter
+    object), and the contract cases' callers catch exactly it."""
     from engine.schemas import documents as sources
     from engine.schemas import registry
+    from engine.synthetic.contract_cases import conformance
 
-    assert registry.PointerError is sources.PointerError is adapter.PointerError is PointerError
+    assert registry.PointerError is sources.PointerError is conformance.PointerError is PointerError
     assert codec.PointerError is PointerError
 
 
