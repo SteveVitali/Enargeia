@@ -37,6 +37,7 @@ from __future__ import annotations
 import ast
 import dataclasses
 import functools
+import importlib
 import json
 import re
 from collections.abc import Callable, Iterator, Mapping
@@ -61,7 +62,6 @@ ADR_DIRECTORY = REPO_ROOT / "docs/adr"
 LAYERS: Mapping[str, str] = MappingProxyType(
     {
         "engine": "root",
-        "engine.data": "root",
         "engine.admin": "root",
         # codec
         "engine.codec": "codec",
@@ -75,9 +75,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         # checkout locator and schemas (CODEORG09)
         "engine.checkout": "checkout",
         "engine.schemas": "schemas",
-        # synthetic (CODEORG10A: review journey, contract cases; CODEORG10B moves the corpus)
+        # synthetic (CODEORG10A: review journey, contract cases; CODEORG10B: corpus)
         "engine.synthetic": "synthetic",
-        "engine.data.data00f1": "synthetic",
         # workbench (CODEORG12A: engine.workbench)
         "engine.admin.admin01a1": "workbench",
         # importable test support (ADR-069 §2: tests may import every engine package)
@@ -163,11 +162,7 @@ class TicketName:
 
 
 KNOWN_TICKET_NAMES: tuple[TicketName, ...] = tuple(
-    TicketName(*row)
-    for row in (
-        ("engine/data/data00f1", "CODEORG10B"),
-        ("engine/admin/admin01a1", "CODEORG12A"),
-    )
+    TicketName(*row) for row in (("engine/admin/admin01a1", "CODEORG12A"),)
 )
 
 # Ticket-ID tokens (conventions rule 1): a ticket prefix of docs/tickets/00_MANIFEST.md directly
@@ -709,6 +704,14 @@ def test_production_never_imports_the_synthetic_fixture_realm() -> None:
     assert synthetic_import_violations(live_tree()) == []
 
 
+def test_the_exception_names_are_public_names_of_the_corpus() -> None:
+    """Each name a row may allow is a public name of the real corpus package, so renaming one in
+    the corpus cannot leave the exception table naming nothing (ADR-071 §1, ADR-090)."""
+    corpus = importlib.import_module(SYNTHETIC_EXCEPTION_MODULE)
+    assert set(corpus.__all__) >= SYNTHETIC_EXCEPTION_NAMES
+    assert all(hasattr(corpus, name) for name in SYNTHETIC_EXCEPTION_NAMES)
+
+
 def _module_map() -> dict[str, object]:
     data = json.loads(MODULE_MAP.read_text(encoding="utf-8"))
     assert isinstance(data, dict)
@@ -1100,7 +1103,7 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         ),
         pytest.param(
             synthetic_import_violations,
-            lambda: seeded((ADAPTER, "from engine.data.data00f1 import build_corpus\n")),
+            lambda: seeded((ADAPTER, "from engine.synthetic.corpus.factory import build_corpus\n")),
             "production never imports the synthetic-fixture realm",
             id="production-imports-todays-synthetic-module",
         ),
@@ -1211,9 +1214,9 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         pytest.param(
             synthetic_import_violations,
             lambda: seeded(
-                ("engine/data/data00f1/inside.py", ADAPTER_SOURCE),
+                ("engine/synthetic/corpus/inside.py", ADAPTER_SOURCE),
                 exceptions=(
-                    dataclasses.replace(ALLOWED_ROW, importer="engine.data.data00f1.inside"),
+                    dataclasses.replace(ALLOWED_ROW, importer="engine.synthetic.corpus.inside"),
                 ),
             ),
             "not a production module",

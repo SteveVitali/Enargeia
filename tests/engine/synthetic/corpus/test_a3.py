@@ -1,8 +1,8 @@
 """The approved A3 fixed binding (AC4): the exact records/150 wrapper and whole-body digest, the
 four fixed current fields with a completely resolved transitive current closure, the historical
 scope_vector unavailable, and the factory-layer negatives A3-WRAPPER-DIGEST,
-A3-BINDING-ALTERED, A3-CURRENT-CLOSURE and A3-HISTORICAL-UNAVAILABLE. DATA03B owns the
-validator-boundary negatives (D-DATA00F1-4)."""
+A3-BINDING-ALTERED, A3-CURRENT-CLOSURE and A3-HISTORICAL-UNAVAILABLE. The generation adapter owns
+the validator-boundary negatives (D-DATA00F1-4)."""
 
 from __future__ import annotations
 
@@ -15,21 +15,21 @@ from typing import Any
 import pytest
 
 from engine.codec import typed_problems
-from engine.data.data00f1 import a3
-from engine.data.data00f1.a3 import (
-    A3HistoricalUnavailable,
-    A3PreparationError,
-    prepare_a3_inputs,
+from engine.synthetic.corpus import generation_inputs
+from engine.synthetic.corpus.factory import FixtureCorpus
+from engine.synthetic.corpus.generation_inputs import (
+    GenerationInputsError,
+    HistoricalScopeUnavailable,
+    prepare_generation_inputs,
     resolve_historical_scope_vector,
 )
-from engine.data.data00f1.factory import FixtureCorpus
-from engine.data.data00f1.resolution import (
+from engine.synthetic.corpus.references import (
     ReferenceResolver,
     Resolution,
     ResolutionStatus,
     reference_occurrences,
 )
-from engine.data.data00f1.sources import E201_STATE, FixtureDocument
+from engine.synthetic.corpus.sources import E201_STATE, FixtureDocument
 from tests.support.paths import REPO_ROOT
 
 from .conftest import PACKET, Rebuild
@@ -51,7 +51,9 @@ def altered(monkeypatch: pytest.MonkeyPatch) -> Callable[[Callable[[Any], None]]
         change(binding)
         data = json.dumps(binding, indent=2).encode()
         monkeypatch.setattr(
-            a3, "A3_BINDING", FixtureDocument(a3.A3_BINDING.path, hashlib.sha256(data).hexdigest())
+            generation_inputs,
+            "A3_BINDING",
+            FixtureDocument(generation_inputs.A3_BINDING.path, hashlib.sha256(data).hexdigest()),
         )
         return data
 
@@ -87,12 +89,12 @@ def test_the_design_binding_is_the_packet_binding_and_names_the_committed_bytes(
 
 
 def test_prepared_inputs_are_the_exact_wrapper_fields_and_closure(corpus: FixtureCorpus) -> None:
-    inputs = prepare_a3_inputs(corpus)
+    inputs = prepare_generation_inputs(corpus)
     wrapper = corpus.record(WRAPPER).body()
     assert typed_problems(wrapper, inputs.wrapper()) == []  # the entire original wrapper
     assert inputs.wrapper_digest == wrapper["body_sha256"] == _binding()["target"]["body_sha256"]
     body = wrapper["body"]
-    for name, selector in a3.CONSUMED_FIELDS:
+    for name, selector in generation_inputs.CONSUMED_FIELDS:
         assert typed_problems(body[selector.split("/")[-1]], inputs.current(name)) == []
     assert inputs.current("generation_identity") == "fixture-generation-1"
     assert inputs.current("required_accepted_vector") == [
@@ -111,7 +113,7 @@ def test_prepared_inputs_are_the_exact_wrapper_fields_and_closure(corpus: Fixtur
 
 
 def test_the_current_closure_resolves_completely_and_transitively(corpus: FixtureCorpus) -> None:
-    closure = prepare_a3_inputs(corpus).closure
+    closure = prepare_generation_inputs(corpus).closure
     assert closure and all(r.resolved for r in closure)
     direct = [r for r in closure if r.at.startswith(WRAPPER)]
     assert direct and not any(r.at.startswith(f"{WRAPPER}/body/scope_vector") for r in direct)
@@ -133,7 +135,7 @@ def test_the_current_closure_resolves_completely_and_transitively(corpus: Fixtur
 
 
 def test_the_historical_scope_vector_is_unavailable(corpus: FixtureCorpus) -> None:
-    with pytest.raises(A3HistoricalUnavailable) as caught:
+    with pytest.raises(HistoricalScopeUnavailable) as caught:
         resolve_historical_scope_vector(corpus)
     missing = _binding()["historical_field"]["missing_body"]
     assert caught.value.missing == missing
@@ -154,15 +156,15 @@ def test_a_body_under_the_missing_identity_would_be_refused_not_used(
             return Resolution(at, key, "VersionRef", ResolutionStatus.RESOLVED, "X", "x#/y"), {}
 
     # ADR-033: A3 resolves with its own resolver, so the holding one is injected there.
-    monkeypatch.setattr(a3, "_own_resolver", lambda corpus, documents: Holding())
-    with pytest.raises(A3PreparationError, match="historical-substitution"):
+    monkeypatch.setattr(generation_inputs, "_own_resolver", lambda corpus, documents: Holding())
+    with pytest.raises(GenerationInputsError, match="historical-substitution"):
         resolve_historical_scope_vector(corpus)
 
 
 def test_wrapper_digest_is_checked_before_mapping(corpus: FixtureCorpus, altered: Any) -> None:
     data = altered(lambda b: b["target"].__setitem__("body_sha256", "2" * 64))
-    with pytest.raises(A3PreparationError, match="wrapper-digest"):
-        prepare_a3_inputs(corpus, binding_bytes=data)
+    with pytest.raises(GenerationInputsError, match="wrapper-digest"):
+        prepare_generation_inputs(corpus, binding_bytes=data)
 
 
 def test_a_changed_wrapper_never_prepares(rebuild: Rebuild) -> None:
@@ -170,8 +172,8 @@ def test_a_changed_wrapper_never_prepares(rebuild: Rebuild) -> None:
         doc["records"][150]["body"]["knowledge_vector"][1]["sequence"] = 3
 
     corpus = rebuild(E201_STATE.path, change)
-    with pytest.raises(A3PreparationError, match="wrapper"):
-        prepare_a3_inputs(corpus)
+    with pytest.raises(GenerationInputsError, match="wrapper"):
+        prepare_generation_inputs(corpus)
 
 
 def test_a_wrapper_record_passing_corpus_checks_is_still_digest_checked(
@@ -190,12 +192,12 @@ def test_a_wrapper_record_passing_corpus_checks_is_still_digest_checked(
         forged = dataclasses.replace(corpus.records[index], _plain=changed)
         records = (*corpus.records[:index], forged, *corpus.records[index + 1 :])
         replaced = dataclasses.replace(corpus, records=records)
-        with pytest.raises(A3PreparationError, match=r"^corpus"):
-            prepare_a3_inputs(replaced)
+        with pytest.raises(GenerationInputsError, match=r"^corpus"):
+            prepare_generation_inputs(replaced)
         with monkeypatch.context() as patch:
             patch.setattr(FixtureCorpus, "passed", property(lambda self: True))
-            with pytest.raises(A3PreparationError, match=r"^wrapper: .*not the committed node"):
-                prepare_a3_inputs(replaced)
+            with pytest.raises(GenerationInputsError, match=r"^wrapper: .*not the committed node"):
+                prepare_generation_inputs(replaced)
 
 
 @pytest.mark.parametrize(
@@ -220,8 +222,8 @@ def test_a_wrapper_record_passing_corpus_checks_is_still_digest_checked(
     ],
 )
 def test_an_altered_binding_is_refused(corpus: FixtureCorpus, altered: Any, change: Any) -> None:
-    with pytest.raises(A3PreparationError, match="binding-altered"):
-        prepare_a3_inputs(corpus, binding_bytes=altered(change))
+    with pytest.raises(GenerationInputsError, match="binding-altered"):
+        prepare_generation_inputs(corpus, binding_bytes=altered(change))
 
 
 def test_caller_binding_bytes_are_refused_by_the_pin(corpus: FixtureCorpus) -> None:
@@ -229,9 +231,9 @@ def test_caller_binding_bytes_are_refused_by_the_pin(corpus: FixtureCorpus) -> N
         PACKET / "A3-fixture-consumption-binding.json"
     ).read_bytes()  # equal JSON, other bytes
     for data in (packet, BINDING.read_bytes() + b" "):
-        with pytest.raises(A3PreparationError, match="binding-altered"):
-            prepare_a3_inputs(corpus, binding_bytes=data)
-    assert prepare_a3_inputs(corpus, binding_bytes=BINDING.read_bytes()).closure
+        with pytest.raises(GenerationInputsError, match="binding-altered"):
+            prepare_generation_inputs(corpus, binding_bytes=data)
+    assert prepare_generation_inputs(corpus, binding_bytes=BINDING.read_bytes()).closure
 
 
 @pytest.mark.parametrize(
@@ -259,30 +261,30 @@ def test_candidate_identity_mismatch_rejects(
     corpus: FixtureCorpus, altered: Any, change: Any
 ) -> None:
     data = altered(lambda b: change(b["current_resolution"]))
-    with pytest.raises(A3PreparationError, match="candidate"):
-        prepare_a3_inputs(corpus, binding_bytes=data)
+    with pytest.raises(GenerationInputsError, match="candidate"):
+        prepare_generation_inputs(corpus, binding_bytes=data)
 
 
 def test_a_binding_without_its_current_resolution_is_refused(
     corpus: FixtureCorpus, altered: Any
 ) -> None:
     data = altered(lambda b: b["current_resolution"].pop("candidate"))
-    with pytest.raises(A3PreparationError, match="binding-altered"):
-        prepare_a3_inputs(corpus, binding_bytes=data)
+    with pytest.raises(GenerationInputsError, match="binding-altered"):
+        prepare_generation_inputs(corpus, binding_bytes=data)
 
 
 def test_receipt_and_proof_locations_are_checked(corpus: FixtureCorpus, altered: Any) -> None:
     def receipts(b: Any) -> None:
         b["current_resolution"]["receipt_body_selectors"][0]["selector"] = "/correction_registry/12"
 
-    with pytest.raises(A3PreparationError, match="receipts resolve"):
-        prepare_a3_inputs(corpus, binding_bytes=altered(receipts))
+    with pytest.raises(GenerationInputsError, match="receipts resolve"):
+        prepare_generation_inputs(corpus, binding_bytes=altered(receipts))
 
     def proof(b: Any) -> None:
         b["current_resolution"]["causal_proof"]["selector"] = "/correction_registry/9"
 
-    with pytest.raises(A3PreparationError, match="causal vector proof"):
-        prepare_a3_inputs(corpus, binding_bytes=altered(proof))
+    with pytest.raises(GenerationInputsError, match="causal vector proof"):
+        prepare_generation_inputs(corpus, binding_bytes=altered(proof))
 
 
 class _Without:
@@ -300,43 +302,51 @@ class _Without:
 def test_a_missing_current_body_fails_preparation(
     corpus: FixtureCorpus, c202_fixture: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from engine.data.data00f1.factory import load_sources
+    from engine.synthetic.corpus.factory import load_sources
 
-    kinds = {r.ref[0] for r in prepare_a3_inputs(corpus).closure if r.registry == "C202"}
+    kinds = {r.ref[0] for r in prepare_generation_inputs(corpus).closure if r.registry == "C202"}
     assert kinds
     resolver = ReferenceResolver(load_sources(), _Without(c202_fixture.registry, sorted(kinds)[0]))
     # ADR-033: a corpus with a replaced resolver is unsealed; A3's own resolver is replaced here.
-    with pytest.raises(A3PreparationError, match=r"^corpus"):
-        prepare_a3_inputs(dataclasses.replace(corpus, resolver=resolver))
-    monkeypatch.setattr(a3, "_own_resolver", lambda corpus, documents: resolver)
-    with pytest.raises(A3PreparationError, match="current-closure"):
-        prepare_a3_inputs(corpus)
+    with pytest.raises(GenerationInputsError, match=r"^corpus"):
+        prepare_generation_inputs(dataclasses.replace(corpus, resolver=resolver))
+    monkeypatch.setattr(generation_inputs, "_own_resolver", lambda corpus, documents: resolver)
+    with pytest.raises(GenerationInputsError, match="current-closure"):
+        prepare_generation_inputs(corpus)
 
 
 def test_a_missing_current_field_fails_preparation(
     corpus: FixtureCorpus, altered: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    fields = (*a3.CONSUMED_FIELDS[:3], ("complete_required_validation_receipts", "/body/receipts"))
-    monkeypatch.setattr(a3, "CONSUMED_FIELDS", fields)
+    fields = (
+        *generation_inputs.CONSUMED_FIELDS[:3],
+        ("complete_required_validation_receipts", "/body/receipts"),
+    )
+    monkeypatch.setattr(generation_inputs, "CONSUMED_FIELDS", fields)
     data = altered(lambda b: b["consumed_fields"].__setitem__(*fields[3]))
-    with pytest.raises(A3PreparationError, match="missing current field"):
-        prepare_a3_inputs(corpus, binding_bytes=data)
+    with pytest.raises(GenerationInputsError, match="missing current field"):
+        prepare_generation_inputs(corpus, binding_bytes=data)
 
 
 def test_a_record_with_problems_never_prepares(corpus: FixtureCorpus) -> None:
-    from engine.data.data00f1.factory import Problem
+    from engine.synthetic.corpus.factory import CorpusProblem
 
     index = next(i for i, r in enumerate(corpus.records) if r.location == WRAPPER)
-    bad = dataclasses.replace(corpus.records[index], problems=(Problem("body", WRAPPER, "x"),))
+    bad = dataclasses.replace(
+        corpus.records[index], problems=(CorpusProblem("body", WRAPPER, "x"),)
+    )
     records = (*corpus.records[:index], bad, *corpus.records[index + 1 :])
-    with pytest.raises(A3PreparationError, match="wrapper"):
-        prepare_a3_inputs(dataclasses.replace(corpus, records=records))
+    with pytest.raises(GenerationInputsError, match="wrapper"):
+        prepare_generation_inputs(dataclasses.replace(corpus, records=records))
 
 
 def test_no_api_takes_a_selector_or_scope() -> None:
     import inspect
 
-    assert list(inspect.signature(prepare_a3_inputs).parameters) == ["corpus", "binding_bytes"]
+    assert list(inspect.signature(prepare_generation_inputs).parameters) == [
+        "corpus",
+        "binding_bytes",
+    ]
     assert list(inspect.signature(resolve_historical_scope_vector).parameters) == [
         "corpus",
         "binding_bytes",

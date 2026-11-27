@@ -6,18 +6,19 @@ immutable accepted C202 registry, then exact D201 registry_additions(ref/body),
 correction_registry(artifact/body), native validated_record rows, and D202 scenario registry
 additions; E201 fixture-state refs resolve only against records whole_body hashes."
 
-* **C202** — the accepted C202 registry is SEM00F's (``load_fixture``), passed in by the caller
-  (this package never imports SEM00F). A C202 ``ArtifactRef`` (it carries ``schema_version``), a
+* **C202** — the accepted C202 registry is the review journey's (``FixtureRegistry`` of
+  ``engine.synthetic.review_journey.load_journey``), passed in by the caller (this package never
+  imports the review journey). A C202 ``ArtifactRef`` (it carries ``schema_version``), a
   C201 ``Ref`` or a D201-shaped ``VersionRef`` is looked up only through
   ``fixture.registry.resolve`` (complete identity and the reference forms the journey itself uses)
   and nothing the caller's registry returns is trusted (ADR-032): the record's identity must be
   exactly the reference (kind, id, version, digest; ``schema_version`` for an ``ArtifactRef``, the
-  digest hex for a C201 ``Ref``), its body must verify through FUND02's ``verify_fixture_identity``
-  under the C202 logical subject (the full record minus only ``/artifact/digest``, ADR-022), and
-  its pointer must name a registry body of the C202 bytes registered in DATA00F0 (SHA-256-pinned,
-  parsed by FUND02) whose committed identity is that identity and whose node is typed-equal, with
-  member order, to the body. The resolved body is the committed node. Nothing here strips a digest
-  or builds a C202 ref from another form;
+  digest hex for a C201 ``Ref``), its body must verify through the codec's
+  ``verify_fixture_identity`` under the C202 logical subject (the full record minus only
+  ``/artifact/digest``, ADR-022), and its pointer must name a registry body of the C202 bytes
+  registered in the schema registry (SHA-256-pinned, parsed by the codec) whose committed identity
+  is that identity and whose node is typed-equal, with member order, to the body. The resolved
+  body is the committed node. Nothing here strips a digest or builds a C202 ref from another form;
 * **D201.registry_additions** — exact ``ref`` 4-tuple; ``verify_fixture_identity(ref, body)``
   (declared fixture codec over the whole body);
 * **D201.correction_registry** — exact ``/artifact`` 4-tuple; ``verify_logical_artifact``;
@@ -46,7 +47,6 @@ from enum import StrEnum
 from typing import Any, Final, Protocol
 
 from engine.codec import (
-    C202_SCHEMA_ID,
     BindingError,
     C201Ref,
     C202ArtifactRef,
@@ -57,15 +57,15 @@ from engine.codec import (
     verify_fixture_identity,
     verify_logical_artifact,
 )
-from engine.schemas import schema_validator
+from engine.schemas import C202, schema_validator
 
 from .sources import (
     D201_FIXTURES,
     E201_STATE,
+    CorpusPointerError,
+    CorpusSourceError,
     FixtureDocument,
-    FixtureSourceError,
-    LoadedDocument,
-    PointerError,
+    LoadedSource,
     freeze,
     load,
     read_bytes,
@@ -79,8 +79,8 @@ D201_CORRECTIONS: Final = "D201.correction_registry"
 E201_RECORDS: Final = "E201.records"
 REGISTRY_ORDER: Final = (C202_REGISTRY, D201_ADDITIONS, D201_CORRECTIONS, E201_RECORDS)
 PLACEHOLDER_DIGEST: Final = "0" * 64
-# The two C202 registry body locations SEM00F indexes: a journey artifact's instance (its own
-# identity at /artifact) and a scenario-registry row's body (its identity on the row).
+# The two C202 registry body locations the review journey indexes: a journey artifact's instance
+# (its own identity at /artifact) and a scenario-registry row's body (its identity on the row).
 _C202_BODY: Final = re.compile(
     r"/x_review_journey/(?:(?P<artifact>artifacts/(?:0|[1-9][0-9]*)/instance)"
     r"|(?P<row>scenario_registry/(?:0|[1-9][0-9]*))/body)"
@@ -97,7 +97,7 @@ class ResolutionStatus(StrEnum):
 
 
 class C202Record(Protocol):
-    """What the resolver reads from a SEM00F ``FixtureRecord``."""
+    """What the resolver reads from a review journey ``FixtureRecord``."""
 
     @property
     def identity(self) -> C202ArtifactRef: ...
@@ -132,7 +132,7 @@ class _Body:
     registry: str
     location: str
     plain: Any  # the stdlib view (fixture codec subject), frozen (``sources.freeze``)
-    exact: Any  # the FUND02 view (logical-artifact/1 subject)
+    exact: Any  # the exact codec view (logical-artifact/1 subject)
     views: str  # '' when both views are the same JSON value (checked at index time), else why
 
 
@@ -165,10 +165,10 @@ def self_identity_pointers(node: Any) -> frozenset[str]:
     return frozenset(own)
 
 
-def c202_document() -> LoadedDocument:
+def c202_document() -> LoadedSource:
     """The C202 bytes registered in the schema registry (``schema_validator``'s own registry,
-    never a caller's), hashed before parsing and parsed by FUND02 (``sources.load``)."""
-    entry = schema_validator().registry.document(uri=C202_SCHEMA_ID)
+    never a caller's), hashed before parsing and parsed by the codec (``sources.load``)."""
+    entry = schema_validator().registry.document(uri=C202.uri)
     document = FixtureDocument(entry.path, entry.sha256)
     return load(document, read_bytes(document))
 
@@ -176,16 +176,16 @@ def c202_document() -> LoadedDocument:
 class ReferenceResolver:
     """Resolves references over the four declared registries (see the module doc)."""
 
-    def __init__(self, documents: Mapping[str, LoadedDocument], c202: C202Registry) -> None:
+    def __init__(self, documents: Mapping[str, LoadedSource], c202: C202Registry) -> None:
         self._c202 = c202
         self._c202_document = c202_document()
         self._index: dict[tuple[str, str, str, str], list[tuple[str, _Body]]] = {}
         try:
             self._build(documents)
         except (KeyError, TypeError, AttributeError, IndexError) as exc:
-            raise FixtureSourceError("source-shape", f"registry index: {exc!r}") from exc
+            raise CorpusSourceError("source-shape", f"registry index: {exc!r}") from exc
 
-    def _build(self, documents: Mapping[str, LoadedDocument]) -> None:
+    def _build(self, documents: Mapping[str, LoadedSource]) -> None:
         d201 = documents[D201_FIXTURES.path]
         d201_exact: Any = d201.exact
         exact_additions = d201_exact["registry_additions"]
@@ -298,7 +298,7 @@ class ReferenceResolver:
         path = self._c202_document.document.path
         try:
             record = self._c202.resolve(ref)
-        except LookupError as exc:  # SEM00F FixtureResolutionError
+        except LookupError as exc:  # the review journey's FixtureResolutionError
             notes.append(f"C202: {exc}")
             return None, ""
         except Exception as exc:  # a misbehaving caller registry is a conflict, never a crash
@@ -318,10 +318,10 @@ class ReferenceResolver:
         if have != want:
             return None, f"{location}: registry identity {have} is not the reference {want}"
         try:
-            # Exactly FUND02's repaired C202 check: the full record under the C202 logical
+            # Exactly the codec's repaired C202 check: the full record under the C202 logical
             # subject, through the record's own complete identity (never a stripped copy).
             verify_fixture_identity(identity, body)
-        except Exception as exc:  # BindingError, or a caller body FUND02 cannot read
+        except Exception as exc:  # BindingError, or a caller body the codec cannot read
             return None, f"{location} does not verify under the C202 logical subject: {exc}"
         committed, problem = self._committed_c202(pointer, identity)
         if problem:
@@ -336,7 +336,7 @@ class ReferenceResolver:
         return _Body(C202_REGISTRY, location, freeze(plain), committed, ""), ""
 
     def _committed_c202(self, pointer: str, identity: C202ArtifactRef) -> tuple[Any, str]:
-        """The exact FUND02 node at ``pointer`` of the registered C202 bytes, when ``pointer`` is
+        """The exact codec node at ``pointer`` of the registered C202 bytes, when ``pointer`` is
         a registry body location whose committed identity is ``identity`` ('' problem)."""
         match = _C202_BODY.fullmatch(pointer) if type(pointer) is str else None
         if match is None:
@@ -349,7 +349,7 @@ class ReferenceResolver:
             else:
                 owner = resolve_pointer(document, f"/x_review_journey/{match['row']}")
             committed = tuple(resolve_pointer(owner, f"/{k}") for k in _C202_IDENTITY)
-        except PointerError as exc:
+        except CorpusPointerError as exc:
             return None, str(exc)
         expected = (identity.id, identity.version, identity.kind, identity.schema_version)
         if committed != (*expected, identity.digest):

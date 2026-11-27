@@ -2,8 +2,8 @@
 corpus resolver and each record's schema result and references in place, and A3's
 committed-node comparison keeps member order.
 
-Oracles: the committed source bytes and SEM00F's genuine records. No fixture, digest, companion
-or binding is edited.
+Oracles: the committed source bytes and the review journey's genuine records. No fixture,
+digest, companion or binding is edited.
 """
 
 from __future__ import annotations
@@ -15,16 +15,19 @@ from typing import Any
 
 import pytest
 
-from engine.data.data00f1.a3 import A3PreparationError, prepare_a3_inputs
-from engine.data.data00f1.corpus import CORPUS
-from engine.data.data00f1.factory import FixtureCorpus, build_corpus, load_sources
-from engine.data.data00f1.resolution import (
+from engine.synthetic.corpus.factory import FixtureCorpus, build_corpus, load_sources
+from engine.synthetic.corpus.generation_inputs import (
+    GenerationInputsError,
+    prepare_generation_inputs,
+)
+from engine.synthetic.corpus.references import (
     ReferenceResolver,
     Resolution,
     ResolutionStatus,
     reference_occurrences,
 )
-from engine.data.data00f1.sources import E201_STATE, freeze
+from engine.synthetic.corpus.sources import E201_STATE, freeze
+from engine.synthetic.corpus.specs import CORPUS
 
 E201 = E201_STATE.path
 _INDEX = next(i for i, s in enumerate(CORPUS) if s.selector == "/records/150")
@@ -134,8 +137,8 @@ def test_an_in_place_rewrite_of_a_sealed_field_never_passes(c202_fixture: Any, f
     if changed != [0]:
         assert before[changed[0]] == after[changed[0]]  # equal value, another object
     assert fresh.passed is False
-    with pytest.raises(A3PreparationError, match=r"^corpus"):
-        prepare_a3_inputs(fresh)
+    with pytest.raises(GenerationInputsError, match=r"^corpus"):
+        prepare_generation_inputs(fresh)
 
 
 # --- Finding 3: A3's committed-node comparison keeps member order -------------------------------
@@ -164,6 +167,6 @@ def test_a3_refuses_a_member_reordered_wrapper(
     replaced = dataclasses.replace(record, _plain=freeze(reordered))
     records = (*corpus.records[:_INDEX], replaced, *corpus.records[_INDEX + 1 :])
     forged = dataclasses.replace(corpus, records=records)
-    with pytest.raises(A3PreparationError, match=r"^wrapper: .*not the committed node"):
-        prepare_a3_inputs(forged)
-    assert prepare_a3_inputs(corpus).wrapper() == record.body()
+    with pytest.raises(GenerationInputsError, match=r"^wrapper: .*not the committed node"):
+        prepare_generation_inputs(forged)
+    assert prepare_generation_inputs(corpus).wrapper() == record.body()

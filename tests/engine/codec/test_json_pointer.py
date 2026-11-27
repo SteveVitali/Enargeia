@@ -33,7 +33,7 @@ from engine.codec import (
     unescape,
     value_problems,
 )
-from engine.data.data00f1 import sources as corpus_sources
+from engine.synthetic.corpus import sources as corpus_sources
 from engine.synthetic.review_journey import source as journey_source
 
 # --- frozen oracle: the former copies, verbatim at de745922 (renamed only) -------------------
@@ -387,7 +387,7 @@ RESOLVERS = [
     ),
     pytest.param(
         corpus_sources.resolve_pointer,
-        corpus_sources.PointerError,
+        corpus_sources.CorpusPointerError,
         _f1_resolve_pointer,
         _F1PointerError,
         id="data00f1",

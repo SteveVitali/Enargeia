@@ -512,3 +512,25 @@ error is `JourneyPointerError`. Modules: `review_journey.{source,records,integri
 `engine.checkout.repository_root()`; the C202 pin is `engine.schemas.C202`. Production code may
 not import `engine.synthetic` (the exception table stays empty until DATA03B). Tests are in
 `tests/engine/synthetic/`; import-ban guards use `tests/support/imports.reaching`.
+
+## 2026-11-27T04:43:14Z — CODEORG10B engine.synthetic: corpus and generation inputs (ADR-090)
+
+`engine/data/data00f1` is now `engine.synthetic.corpus` and `engine/data` is gone (no alias).
+Read the "data fixture factory" bullet above with these names: `build_corpus`,
+`FixtureCorpus`, `CORPUS`, `EXPECTED_UNRESOLVED` are unchanged (import them from
+`engine.synthetic.corpus`); `a3.prepare_a3_inputs` is `prepare_generation_inputs`,
+`A3GenerationInputs`/`A3PreparationError`/`A3HistoricalUnavailable` are
+`GenerationInputs`/`GenerationInputsError`/`HistoricalScopeUnavailable`
+(`resolve_historical_scope_vector` keeps its name; these five are the only names the planned
+DATA03B adapter may import), `inventory_problems` is `corpus_inventory_problems` (it uses
+`engine.schemas.inventory_diff`), the corpus `Problem` is `CorpusProblem`, its
+`QUALIFICATION` constants are `CORPUS_QUALIFICATION`/`GENERATION_INPUTS_QUALIFICATION`, its
+`FixtureSourceError`/`PointerError`/`LoadedDocument`/`SchemaAssignment` are
+`CorpusSourceError`/`CorpusPointerError`/`LoadedSource`/`CorpusSchemaAssignment`,
+`FixtureCorpus.f0_validated` is `schema_validated` and `CorpusSpec.semantic_owner`/`consumers`
+are `semantic_owner_provenance`/`consumers_provenance`. Modules:
+`corpus.{specs,factory,references,sources,generation_inputs}` (formerly `corpus`, `factory`,
+`resolution`, `sources`, `a3`). The sources are read through `engine.checkout.repository_root()`
+(checkout-only; patch seam `corpus.sources.repository_root`). One output text changed on purpose:
+the reason of the two `EffectAllocationManifest` records names `schema_registry`, not
+`f0_registry`. Tests are in `tests/engine/synthetic/corpus/`.

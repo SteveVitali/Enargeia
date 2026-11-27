@@ -97,6 +97,17 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `tests/engine/synthetic/{review_journey,contract_cases}/` and `tests/engine/synthetic/test_checkout.py`;
 > the import-scan helper the module-name guards share is `tests/support/imports.py`. No known
 > layer departure is left in the dependency-rules test.
+> **Update (CODEORG10B, ADR-090):** `engine/synthetic/corpus/` is in place and `engine/data` is
+> gone. `specs` (formerly `data00f1/corpus`: `CORPUS`, `CorpusSpec` with `*_provenance` owner
+> fields, `CorpusSchemaAssignment`; the D201/D202 URIs come from `engine.schemas`), `factory`
+> (`build_corpus`, `FixtureCorpus`, `EXPECTED_UNRESOLVED`, `CorpusProblem`,
+> `corpus_inventory_problems` over `engine.schemas.inventory_diff`; its docstring states the seal
+> invariant), `references` (formerly `resolution`), `sources` (read through `engine.checkout`) and
+> `generation_inputs` (formerly `a3`: the five exception names `prepare_generation_inputs`,
+> `GenerationInputs`, `GenerationInputsError`, `resolve_historical_scope_vector`,
+> `HistoricalScopeUnavailable`). Tests are in `tests/engine/synthetic/corpus/`; its ownership guard
+> uses the shared import scan over the package walked recursively. The synthetic-import exception
+> table stays empty.
 > Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
@@ -284,9 +295,8 @@ codec      control     checkout          (depend on no engine package)
 | `engine/control.py` (CODEORG06) | current-control witness: `CurrentControl`, `CONTROL_UNAVAILABLE` | unchanged |
 | `engine/use_policy/` (CODEORG08) | source-use authority: `evaluation`, `gate` (sealed outcomes, the one seal, the gate), `registry`, `registry_records`, `records`, `vocabulary`, `scope_rules`, `entitlement`, `record_schemas` (closed policy-record validator; packaged `record_schemas.json`, pinned, lazy); tests `tests/engine/use_policy/`, builders `tests/support/use_policy.py` | unchanged |
 | `engine/schemas/` (CODEORG09) | JSON Schema: `documents`, `selections` (`SELECTIONS`, `SELECTION_INVENTORY`), `registry` (`schema_registry()`, `register`, `inventory_diff`, the oracles), `shape`, `validator` (`schema_validator()`), `singleton` (`BuiltOnce`); checkout-only; tests `tests/engine/schemas/`, provenance slices `tests/support/schemas.py` | unchanged |
-| `engine/checkout.py` (CODEORG09) | `repository_root()`: the directory holding `engine/` whose `pyproject.toml` declares `enargeia-engine`; adopted by `engine.schemas` and `engine.synthetic` (CODEORG10A) | unchanged; CODEORG10B/12A adopt it |
-| `engine/synthetic/` (CODEORG10A) | synthetic-fixture realm: `REALM`; `review_journey/` (`source`, `records`, `integrity`; `load_journey`), `contract_cases/` (`conformance`, `assignments`, `member_order`; `check_contract_cases`); checkout-only; tests `tests/engine/synthetic/` | unchanged; CODEORG10B adds `corpus/`; tests regrouped CODEORG11B |
-| `engine/data/data00f1/` | synthetic fixture corpus | `engine/synthetic/corpus/` (CODEORG10B) |
+| `engine/checkout.py` (CODEORG09) | `repository_root()`: the directory holding `engine/` whose `pyproject.toml` declares `enargeia-engine`; adopted by `engine.schemas` and `engine.synthetic` (CODEORG10A, CODEORG10B) | unchanged; CODEORG12A adopts it |
+| `engine/synthetic/` (CODEORG10A, CODEORG10B) | synthetic-fixture realm: `REALM`; `review_journey/` (`source`, `records`, `integrity`; `load_journey`), `contract_cases/` (`conformance`, `assignments`, `member_order`; `check_contract_cases`), `corpus/` (`specs`, `factory`, `references`, `sources`, `generation_inputs`; `build_corpus`, `prepare_generation_inputs`); checkout-only; tests `tests/engine/synthetic/` | unchanged; tests regrouped CODEORG11B |
 | `engine/admin/admin01a1/` | workbench | `engine/workbench/` (CODEORG12A; tests regrouped CODEORG12B) |
 | `frontend/src/client.ts`, `index.tsx` | workbench client and shell | `frontend/src/{api,polling,shell}/` (CODEORG13A; unit tests split CODEORG13B) |
 | `tests/engine/<area>/<ticket>/` | tests | `tests/engine/<package>/` with the package |
@@ -305,7 +315,7 @@ after the corrective tickets, without knowing any ticket ID.
 | Matching test? | `tests/engine/foundation/fund03/test_identity.py` + `test_authorization.py` + `test_generation_transitions.py`, and admin tests that drive the authority only | `tests/engine/security/identity/test_sessions.py` (+ generations) | — |
 | Where is the codec/digest profile for `release-manifest/2`? | landed (CODEORG03A): `engine/codec/digests.py` `PROFILES`; at `df428f29` it was `engine/foundation/fund02/profiles.py:110`, subject :369 | `engine/codec/digests.py` | codec depends on nothing |
 | Where is JSON Schema validation? | landed (CODEORG09): `engine/schemas/validator.py` `schema_validator()`, `engine/schemas/registry.py` `schema_registry()`; at `df428f29` it was `engine/data/data00f0/validator.py` (`f0_validator`), registry split over `data00j0/registry.py` and `data00f0/registry.py` | `engine/schemas/validator.py` `schema_validator()`; `engine/schemas/registry.py` `schema_registry()` | schemas → codec, checkout |
-| Where is the fixture factory? | `engine/data/data00f1/factory.py` `build_corpus`, fed by `engine.synthetic.review_journey.load_journey(realm=...)` (landed CODEORG10A; at `df428f29` `engine.semantics.sem00f.load_fixture`) | `engine/synthetic/corpus/factory.py`, fed by `engine.synthetic.review_journey.load_journey` | production may not import `engine.synthetic` |
+| Where is the fixture factory? | landed (CODEORG10B): `engine/synthetic/corpus/factory.py` `build_corpus`, fed by `engine.synthetic.review_journey.load_journey(realm=...)`; at `df428f29` it was `engine/data/data00f1/factory.py`, fed by `engine.semantics.sem00f.load_fixture` | `engine/synthetic/corpus/factory.py`, fed by `engine.synthetic.review_journey.load_journey` | production may not import `engine.synthetic` |
 | Where is source-use policy evaluation? | landed (CODEORG08): `engine/use_policy/evaluation.py` `evaluate_use`, `engine/use_policy/gate.py` `gate`; at `df428f29` it was `engine/foundation/fund04/evaluate.py:258` `evaluate_use`, gate :590 | `engine/use_policy/evaluation.py`, `engine/use_policy/gate.py` | use_policy → control, codec (no security, no Django) |
 | Where is the workbench transport? | route table `admin01a1/routes.py`, views inside `admin01a1/urls.py`, middleware `foundation/fund03/browser.py:334`, settings `admin01a1/settings.py` | `engine/workbench/{routes.py,urls.py,views/}`, `engine/security/middleware.py` | workbench → security; middleware named by one dotted string |
 | Where is the database set up, in order? | landed (CODEORG04): the `engine/database/` docstring; at `df428f29` it was `fund01_2/installer.py:127` → `fund02_1/installer.py:162` → `fund03/isolation.py` → `amend01/installer.py:101` (order known from AGENTS prose or the fixture chain) | `engine/database/` docstring and subpackages `core_contract → storage → isolation → row_security` | database → security only for `tenant_transaction`'s sealed decision |

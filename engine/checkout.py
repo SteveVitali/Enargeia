@@ -4,9 +4,9 @@ Some capabilities read files that exist only in the repository checkout, never i
 wheel: the pinned design documents under ``docs/`` and the built workbench assets under
 ``frontend/dist``. ``repository_root()`` locates them without counting parent directories from
 the calling module, so moving a module does not change what it reads. ``engine.schemas`` and
-``engine.synthetic`` read through it; the fixture corpus (``engine/data/data00f1``, CODEORG10B)
-and the workbench (``engine/admin/admin01a1``, CODEORG12A) still count parents until their moves
-adopt it, after which it is the only locator.
+``engine.synthetic`` (the review journey and the fixture corpus) read through it; the workbench
+(``engine/admin/admin01a1``, CODEORG12A) still counts parents until its move adopts it, after which
+it is the only locator.
 
 The checkout root is the directory that holds this ``engine`` package and a ``pyproject.toml``
 whose ``[project]`` table declares ``name = "enargeia-engine"`` (``CHECKOUT_PROJECT``). An

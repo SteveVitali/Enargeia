@@ -44,6 +44,17 @@ def _constant(node: ast.expr | None) -> str | None:
     return None
 
 
+def _package_argument(node: ast.expr | None, module: str, is_package: bool) -> str | None:
+    """The package a relative dynamic import resolves against: a string constant, or the
+    importing module's own ``__package__`` / ``__name__``."""
+    if isinstance(node, ast.Name) and module:
+        if node.id == "__package__":
+            return module if is_package else module.rpartition(".")[0]
+        if node.id == "__name__":
+            return module
+    return _constant(node)
+
+
 def imported_modules(text: str, *, module: str = "", is_package: bool = False) -> frozenset[str]:
     """Every module ``text`` can import (see the module doc). ``module`` is the importing
     module's dotted name (for a package, its own name with ``is_package``)."""
@@ -77,10 +88,11 @@ def imported_modules(text: str, *, module: str = "", is_package: bool = False) -
             if name is None:
                 continue
             if name.startswith("."):
-                package = _constant(node.args[1]) if len(node.args) > 1 else None
-                package = package or next(
-                    (_constant(k.value) for k in node.keywords if k.arg == "package"), None
+                argument = node.args[1] if len(node.args) > 1 else None
+                argument = argument or next(
+                    (k.value for k in node.keywords if k.arg == "package"), None
                 )
+                package = _package_argument(argument, module, is_package)
                 if not package:
                     continue
                 name = importlib.util.resolve_name(name, package)

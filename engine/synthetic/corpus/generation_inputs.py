@@ -1,5 +1,7 @@
-"""The approved A3 fixed fixture-consumption binding: the exact records/150 wrapper, its four
-current fields and their complete current reference closure, prepared statically.
+"""The generation inputs of the approved A3 fixed fixture-consumption binding (A3 is the design
+contract that fixes how the synthetic generation fixture is consumed): the exact records/150
+wrapper, its four current fields and their complete current reference closure, prepared
+statically.
 
 The binding is the operator-approved A3 source amendment
 (``docs/design/engine-phase2/A3-fixture-consumption-binding.json``, SHA-256-pinned bytes; the
@@ -7,7 +9,7 @@ packet copy is the same JSON value). It is fixed by the fixture owner for exactl
 E201 A-stateful operation ``arch_c04_4`` and ``E201-backend-fixture-state.json#/records/150``:
 nothing here takes a selector, phase, scope or binding from a caller.
 
-``prepare_a3_inputs(corpus)``:
+``prepare_generation_inputs(corpus)``:
 
 1. reads the pinned binding and checks it names exactly that record, operation, digest rule,
    four consumed selectors and historical field (an altered binding is refused);
@@ -15,7 +17,7 @@ nothing here takes a selector, phase, scope or binding from a caller.
    records/150 record is the ``CORPUS`` spec, re-hashes to its pinned node SHA-256 and equals,
    with member order, the committed node it re-reads from the pinned bytes; the wrapper used is
    that committed node. It then verifies the entire immutable wrapper body against the binding's
-   whole-body digest through FUND02 *before* mapping any field (A3-WRAPPER-DIGEST);
+   whole-body digest through the codec *before* mapping any field (A3-WRAPPER-DIGEST);
 3. maps exactly the four consumed fields (generation identity, current candidate, required
    accepted vector, complete required validation receipts); a missing field fails preparation;
 4. checks the binding's static candidate identities: generation id, manifest digest, the complete
@@ -33,13 +35,15 @@ nothing here takes a selector, phase, scope or binding from a caller.
 
 The preserved ``/body/scope_vector`` (historical fixture-scope:1 material) is outside this
 closure and never mapped: ``resolve_historical_scope_vector`` always raises
-``A3HistoricalUnavailable`` naming the missing ``ContentManifest fixture-content/1`` body, after
+``HistoricalScopeUnavailable`` naming the missing ``ContentManifest fixture-content/1`` body, after
 confirming no registry holds it (A3-HISTORICAL-UNAVAILABLE); no current AB body substitutes.
 
-A prepared ``A3GenerationInputs`` is static preparation only: it is not a validation, an approval
-token or a handler success. DATA03B's scoped adapter validates the original D201 accepted-vector,
-causal-proof, component, receipt and current-authority invariants; A4 separately executes TX-P
-(D-DATA00F1-4).
+Prepared ``GenerationInputs`` are static preparation only: not a validation, an approval token or
+a handler success. The scoped generation adapter validates the original D201 accepted-vector,
+causal-proof, component, receipt and current-authority invariants; A4 separately executes TX-P.
+These five names are the only ones a production module may import from the synthetic realm (the
+one exception of the dependency rules). See ADR-031, ADR-033, ADR-070 and ADR-071; owed work:
+D-DATA00F1-4.
 """
 
 from __future__ import annotations
@@ -58,17 +62,16 @@ from engine.codec import (
     verify_fixture_identity,
 )
 
-from .corpus import CORPUS
 from .factory import FixtureCorpus
-from .resolution import ReferenceResolver, Resolution, reference_occurrences
+from .references import ReferenceResolver, Resolution, reference_occurrences
 from .sources import (
     D201_FIXTURES,
     E201_JOURNEYS,
     E201_STATE,
+    CorpusPointerError,
+    CorpusSourceError,
     FixtureDocument,
-    FixtureSourceError,
-    LoadedDocument,
-    PointerError,
+    LoadedSource,
     committed_documents,
     freeze,
     load,
@@ -76,6 +79,7 @@ from .sources import (
     resolve_pointer,
     thaw,
 )
+from .specs import CORPUS
 
 A3_BINDING: Final = FixtureDocument(
     "docs/design/engine-phase2/A3-fixture-consumption-binding.json",
@@ -91,15 +95,15 @@ CONSUMED_FIELDS: Final = (
     ("complete_required_validation_receipts", "/body/component_receipts"),
 )
 HISTORICAL_SELECTOR: Final = "/body/scope_vector"
-QUALIFICATION: Final = (
+GENERATION_INPUTS_QUALIFICATION: Final = (
     "static A3 preparation only: exact wrapper, fixed binding and resolved current closure; not "
     "a validation, approval token, current authority or handler success (DATA03B validates; A4 "
     "executes TX-P)"
 )
 
 
-class A3PreparationError(ValueError):
-    """The A3 inputs cannot be prepared exactly (code names the failed obligation)."""
+class GenerationInputsError(ValueError):
+    """The generation inputs cannot be prepared exactly (code names the failed obligation)."""
 
     def __init__(self, code: str, detail: str) -> None:
         super().__init__(f"{code}: {detail}")
@@ -107,7 +111,7 @@ class A3PreparationError(ValueError):
         self.detail = detail
 
 
-class A3HistoricalUnavailable(LookupError):
+class HistoricalScopeUnavailable(LookupError):
     """The historical scope_vector's original body is missing: that operation is unavailable."""
 
     def __init__(self, missing: Mapping[str, str]) -> None:
@@ -119,14 +123,15 @@ class A3HistoricalUnavailable(LookupError):
 
 
 @dataclass(frozen=True, slots=True)
-class A3GenerationInputs:
-    """The prepared A3 inputs (immutable handle: values held frozen, returned as fresh copies)."""
+class GenerationInputs:
+    """The prepared generation inputs (an immutable handle: values held frozen, returned as fresh
+    copies)."""
 
     wrapper_digest: str
     closure: tuple[Resolution, ...]
     _wrapper: Any = field(repr=False)
     _fields: Mapping[str, Any] = field(repr=False)
-    qualification: str = QUALIFICATION
+    qualification: str = GENERATION_INPUTS_QUALIFICATION
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "_wrapper", freeze(self._wrapper))
@@ -143,15 +148,15 @@ class A3GenerationInputs:
 
 def load_binding(data: bytes | None = None) -> Any:
     """The pinned binding (stdlib view) from ``data`` or the committed file; any other bytes are
-    refused with ``A3PreparationError('binding-altered')``."""
+    refused with ``GenerationInputsError('binding-altered')``."""
     raw = read_bytes(A3_BINDING) if data is None else data
     try:
         binding = load(A3_BINDING, raw).plain
-    except FixtureSourceError as exc:
-        raise A3PreparationError("binding-altered", str(exc)) from exc
+    except CorpusSourceError as exc:
+        raise GenerationInputsError("binding-altered", str(exc)) from exc
     problems = _binding_problems(binding)
     if problems:
-        raise A3PreparationError("binding-altered", "; ".join(problems))
+        raise GenerationInputsError("binding-altered", "; ".join(problems))
     return binding
 
 
@@ -184,24 +189,24 @@ def _binding_problems(binding: Any) -> list[str]:
     return problems
 
 
-def prepare_a3_inputs(
+def prepare_generation_inputs(
     corpus: FixtureCorpus, *, binding_bytes: bytes | None = None
-) -> A3GenerationInputs:
+) -> GenerationInputs:
     """Prepare the four current A3 fields from the exact wrapper (see the module doc)."""
     binding = load_binding(binding_bytes)
     target = binding["target"]
     if type(corpus) is not FixtureCorpus:
-        raise A3PreparationError("corpus", f"{type(corpus).__name__} is not a FixtureCorpus")
+        raise GenerationInputsError("corpus", f"{type(corpus).__name__} is not a FixtureCorpus")
     location = f"{E201_STATE.path}#{TARGET_SELECTOR}"
     try:
         record = corpus.record(location)
     except LookupError as exc:
-        raise A3PreparationError("wrapper", str(exc)) from exc
+        raise GenerationInputsError("wrapper", str(exc)) from exc
     if record.problems:
-        raise A3PreparationError("wrapper", "; ".join(p.detail for p in record.problems))
+        raise GenerationInputsError("wrapper", "; ".join(p.detail for p in record.problems))
     if not corpus.passed:  # unsealed, any problem, a caller's validator (ADR-032, ADR-033)
         detail = "; ".join(p.detail for p in corpus.problems) or "not a sealed f0-validated build"
-        raise A3PreparationError("corpus", f"the corpus did not pass: {detail}")
+        raise GenerationInputsError("corpus", f"the corpus did not pass: {detail}")
     documents = _pinned_documents()
     wrapper = _committed_wrapper(record, documents)
     # A3-WRAPPER-DIGEST: the entire wrapper body under the binding's whole-body digest, first.
@@ -211,33 +216,33 @@ def prepare_a3_inputs(
             raise BindingError("wrapper body_sha256 is not the binding's whole-body digest")
         digest = verify_fixture_identity(ref, wrapper["body"])
     except (BindingError, RefError, KeyError, TypeError, AttributeError) as exc:
-        raise A3PreparationError("wrapper-digest", str(exc)) from exc
+        raise GenerationInputsError("wrapper-digest", str(exc)) from exc
 
     fields: dict[str, Any] = {}
     for name, selector in CONSUMED_FIELDS:
         try:
             fields[name] = copy.deepcopy(resolve_pointer(wrapper, selector))
-        except PointerError as exc:
-            raise A3PreparationError("current-closure", f"missing current field: {exc}") from exc
+        except CorpusPointerError as exc:
+            raise GenerationInputsError("current-closure", f"missing current field: {exc}") from exc
 
     try:
         _check_candidate(binding["current_resolution"], fields, documents)
         resolver = _own_resolver(corpus, documents)
         closure = _current_closure(resolver, binding["current_resolution"], fields, documents)
     except (KeyError, TypeError, AttributeError) as exc:  # a binding without its declared shape
-        raise A3PreparationError("binding-altered", f"current_resolution: {exc!r}") from exc
-    return A3GenerationInputs(digest, closure, wrapper, fields)
+        raise GenerationInputsError("binding-altered", f"current_resolution: {exc!r}") from exc
+    return GenerationInputs(digest, closure, wrapper, fields)
 
 
-def _pinned_documents() -> dict[str, LoadedDocument]:
+def _pinned_documents() -> dict[str, LoadedSource]:
     """The pinned source documents, read here from their committed bytes (no caller input)."""
     try:
         return committed_documents()
-    except FixtureSourceError as exc:
-        raise A3PreparationError("wrapper", f"pinned sources: {exc}") from exc
+    except CorpusSourceError as exc:
+        raise GenerationInputsError("wrapper", f"pinned sources: {exc}") from exc
 
 
-def _committed_wrapper(record: Any, documents: Mapping[str, LoadedDocument]) -> Any:
+def _committed_wrapper(record: Any, documents: Mapping[str, LoadedSource]) -> Any:
     """The committed records/150 node, after checking the corpus record is its ``CORPUS`` spec
     and is the committed node (member order included), and that node re-hashes to the pinned
     node SHA-256 (so the record does too: typed-equal values have one fixture-codec hash)."""
@@ -256,12 +261,12 @@ def _committed_wrapper(record: Any, documents: Mapping[str, LoadedDocument]) -> 
     if differ:
         problems.append(f"the record is not the committed node: {differ}")
     if problems:
-        raise A3PreparationError("wrapper", "; ".join(problems))
+        raise GenerationInputsError("wrapper", "; ".join(problems))
     return committed
 
 
 def _own_resolver(
-    corpus: FixtureCorpus, documents: Mapping[str, LoadedDocument]
+    corpus: FixtureCorpus, documents: Mapping[str, LoadedSource]
 ) -> ReferenceResolver:
     """A3's own resolver over the committed pinned bytes. Only the sealed corpus's C202 locator
     is taken, and the resolver verifies every one of its answers (ADR-032)."""
@@ -269,7 +274,7 @@ def _own_resolver(
 
 
 def _check_candidate(
-    resolution: Any, fields: Mapping[str, Any], documents: Mapping[str, LoadedDocument]
+    resolution: Any, fields: Mapping[str, Any], documents: Mapping[str, LoadedSource]
 ) -> None:
     candidate = resolution["candidate"]
     manifest = fields["current_candidate"]
@@ -300,13 +305,13 @@ def _check_candidate(
             continue
         try:
             node = resolve_pointer(documents[path].plain, selector)
-        except PointerError as exc:
+        except CorpusPointerError as exc:
             problems.append(f"{path}#{selector}: {exc}")
             continue
         if typed_problems(node, manifest):
             problems.append(f"candidate != {path}#{selector}")
     if problems:
-        raise A3PreparationError("candidate", "; ".join(problems))
+        raise GenerationInputsError("candidate", "; ".join(problems))
 
 
 def _get(value: Any, name: str) -> Any:
@@ -317,7 +322,7 @@ def _current_closure(
     resolver: ReferenceResolver,
     resolution: Any,
     fields: Mapping[str, Any],
-    documents: Mapping[str, LoadedDocument],
+    documents: Mapping[str, LoadedSource],
 ) -> tuple[Resolution, ...]:
     at = f"{E201_STATE.path}#{TARGET_SELECTOR}"
     start = [
@@ -328,7 +333,7 @@ def _current_closure(
     closure = resolver.closure(start)
     failed = [f"{r.at}: {r.status}: {r.detail}" for r in closure if not r.resolved]
     if failed:
-        raise A3PreparationError("current-closure", "; ".join(failed))
+        raise GenerationInputsError("current-closure", "; ".join(failed))
     receipts_at = f"{at}/body/component_receipts/"
     by_at = {r.at: r for r in reversed(closure)}  # the first resolution of each occurrence
     receipt_locations: list[str] = []
@@ -339,20 +344,20 @@ def _current_closure(
             receipt_locations.append(found.location)
             problem = _own_artifact_problem(found.location, receipt, documents)
         if problem:
-            raise A3PreparationError("current-closure", f"receipt {i}: {problem}")
+            raise GenerationInputsError("current-closure", f"receipt {i}: {problem}")
     expected = [f"{s['path']}#{s['selector']}" for s in resolution["receipt_body_selectors"]]
     if sorted(receipt_locations) != sorted(expected):  # a multiset (ADR-032 §6, ADR-033)
-        raise A3PreparationError(
+        raise GenerationInputsError(
             "current-closure", f"receipts resolve to {receipt_locations}, not {expected}"
         )
     proof = resolution["causal_proof"]
     if not any(r.location == f"{proof['path']}#{proof['selector']}" for r in closure):
-        raise A3PreparationError("current-closure", "the causal vector proof is not in closure")
+        raise GenerationInputsError("current-closure", "the causal vector proof is not in closure")
     return closure
 
 
 def _own_artifact_problem(
-    location: str, receipt: Any, documents: Mapping[str, LoadedDocument]
+    location: str, receipt: Any, documents: Mapping[str, LoadedSource]
 ) -> str:
     """'' when the committed node at ``location`` carries exactly ``receipt`` as its own
     ``/artifact`` (the explicit receipt-i-to-body-i identity, ADR-033)."""
@@ -361,7 +366,7 @@ def _own_artifact_problem(
         return f"{location} is not a pinned source location"
     try:
         artifact = resolve_pointer(documents[path].plain, f"{pointer}/artifact")
-    except PointerError as exc:
+    except CorpusPointerError as exc:
         return f"{location} has no own /artifact: {exc}"
     differ = typed_problems(artifact, receipt)
     return f"{location}/artifact is not the receipt: {differ}" if differ else ""
@@ -372,15 +377,15 @@ def resolve_historical_scope_vector(
 ) -> None:
     """Historical replay or interpretation of ``/body/scope_vector``: always unavailable. The
     absence is confirmed with A3's own resolver, so a corpus that did not pass is refused
-    (``A3PreparationError('corpus')``)."""
+    (``GenerationInputsError('corpus')``)."""
     binding = load_binding(binding_bytes)
     missing = binding["historical_field"]["missing_body"]
     if type(corpus) is not FixtureCorpus or not corpus.passed:
-        raise A3PreparationError("corpus", "the corpus did not pass")
+        raise GenerationInputsError("corpus", "the corpus did not pass")
     resolver = _own_resolver(corpus, _pinned_documents())
     resolution, _ = resolver.resolve(missing, "A3 historical scope_vector")
     if resolution.resolved:  # a body under that identity would be an unpinned substitution
-        raise A3PreparationError(
+        raise GenerationInputsError(
             "historical-substitution", f"{resolution.location} holds the missing body identity"
         )
-    raise A3HistoricalUnavailable(missing)
+    raise HistoricalScopeUnavailable(missing)
