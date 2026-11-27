@@ -45,7 +45,7 @@ workbench-build:
 	npm --prefix frontend run build
 
 workbench: workbench-build
-	uv run python -m engine.admin.admin01a1
+	uv run python -m engine.workbench
 
 test-browser: workbench-build
 	npm --prefix frontend run test:browser

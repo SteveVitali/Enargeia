@@ -59,9 +59,12 @@ collection). Passing them is necessary, not sufficient.
    table and the guide in the same change.
 10. **One public import path per symbol.** A package's `__init__.py` declares its public API in
     `__all__`; code outside the package imports from the package, never from its internal modules.
-    Inside a package, import siblings directly. **[checked:
+    Inside a package, import siblings directly. A package whose root must stay framework-free
+    names its framework-loading modules public by their own path (`engine.security.middleware`,
+    `engine.security.passwords`; ADR-094). **[checked:
     `tests/architecture/test_dependency_rules.py`]** (it treats an
-    import of another package's internal module as a violation).
+    import of another package's internal module as a violation, except a listed public framework
+    module, and checks each listed module loads Django and is never imported by its root).
 11. **Package imports must be cheap.** An `__init__.py` must not pull in a framework a consumer may
     not need. Django is loaded only by `engine.security.passwords`, `engine.security.middleware`
     and `engine.workbench`; `engine/security/__init__.py` and `engine/security/identity/__init__.py`

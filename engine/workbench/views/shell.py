@@ -1,0 +1,73 @@
+"""The signed-in workbench: the module pages of the shell and its registration read."""
+
+from __future__ import annotations
+
+from django.http import HttpRequest, HttpResponse, StreamingHttpResponse
+from django.shortcuts import redirect, render
+
+from engine.security import SafeFailure, SecurityContext
+
+from .. import account_forms
+from ..capability_catalog import catalog
+from ..registration import ReadFailure, read_registration
+from ..routes import MODULES
+from ..runtime import Runtime
+from .problems import problem
+
+REGISTRATION = "/workbench/registration"
+
+
+def page(request: HttpRequest, rt: Runtime, route: str) -> HttpResponse:
+    """The shell page or registration read of ``route`` for the signed-in owner; without a valid
+    owner session the read is a 401 problem and a page redirects to sign-in."""
+    try:
+        context = account_forms.owner(request, rt)
+    except SafeFailure:
+        if route == REGISTRATION:
+            return problem("unauthenticated", 401)
+        response: HttpResponse = redirect("/signin?next=" + route)
+        return response
+    if route == REGISTRATION:
+        return _registration(rt, context)
+    return _module_page(request, rt, context, route)
+
+
+def _registration(rt: Runtime, context: SecurityContext) -> HttpResponse:
+    """The current registration body: buffered when it fits one release chunk, else streamed;
+    each release point rechecks current authority (``RegistrationRead.release``)."""
+    try:
+        released = read_registration(
+            rt.identity,
+            context,
+            rt.realm,
+            rt.provider,
+            rt.now,
+            lambda: (rt.identity, rt.realm, rt.provider),
+        ).release()
+    except ReadFailure as error:
+        return problem(error.code, error.status)
+    if isinstance(released, bytes):
+        return HttpResponse(released, content_type="application/json")
+    return StreamingHttpResponse(released, content_type="application/json")
+
+
+def _module_page(
+    request: HttpRequest, rt: Runtime, context: SecurityContext, route: str
+) -> HttpResponse:
+    registration = catalog()
+    module = route.rsplit("/", 1)[-1]
+    response: HttpResponse = render(
+        request,
+        "workbench.html",
+        {
+            "title": MODULES.get(module, "Engineering workbench"),
+            "modules": MODULES,
+            "module": module,
+            "realm": rt.realm,
+            "scope": context.principal_scope_ref,
+            "catalog_stage": registration.stage,
+            "catalog_version": registration.version,
+            "control_missing": rt.provider is None,
+        },
+    )
+    return response

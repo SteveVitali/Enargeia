@@ -1,0 +1,43 @@
+{
+ "method": "differential.py run once per tree (base: git archive 248e4345 with the base frontend/dist; head: the work tree) with PYTHONHASHSEED=0, the tree first on PYTHONPATH, os.urandom and the random module's system source seeded, time.time, django.utils.timezone.now and the runtime clock fixed; compared exchange by exchange",
+ "engine_file": {
+  "base": "engine/__init__.py",
+  "head": "engine/__init__.py"
+ },
+ "exchanges": {
+  "base": 315,
+  "head": 315
+ },
+ "differing_exchanges": [
+  "owner get /workbench",
+  "owner get /workbench/access",
+  "owner get /workbench/catalog",
+  "owner get /workbench/evaluation",
+  "owner get /workbench/knowledge",
+  "owner get /workbench/meaning",
+  "owner get /workbench/operations"
+ ],
+ "differences_are_exactly_the_listed_copy": true,
+ "base_with_copy_replaced_equals_head": true,
+ "render_ack_equal": true,
+ "catalog_equal": true,
+ "account_operations_equal": true,
+ "sha256": {
+  "base": "209294b049c90d885837f04d2726a16b08338459cea09c8d919f3f970a3e404e",
+  "head": "44734646507cbfb478d97f2d328101c8ab6d6c9eb5e4bcbd7437bd7345c7e8f6",
+  "base_copy_replaced_exchanges": "d5477ae687c5491b1527003039690dc2115996c82cf5f02f25a169fda7dd177f",
+  "head_exchanges": "d5477ae687c5491b1527003039690dc2115996c82cf5f02f25a169fda7dd177f"
+ },
+ "statuses": [
+  200,
+  202,
+  204,
+  302,
+  400,
+  401,
+  403,
+  404,
+  405,
+  503
+ ]
+}

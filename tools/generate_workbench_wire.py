@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from engine.admin.admin01a1.catalog import catalog
+from engine.workbench import catalog
 
 TARGET = Path(__file__).resolve().parents[1] / "frontend/src/wire.generated.ts"
 

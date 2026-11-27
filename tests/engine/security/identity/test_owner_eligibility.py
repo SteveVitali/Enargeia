@@ -15,7 +15,7 @@ from engine.security.identity.store import snapshot
 from engine.security.limits import LIMITS
 
 # Deliberate copies of the workbench fixture values these tests used before the move
-# (tests/engine/admin/admin01a1/conftest.py and test_mount.py): the local origin, a fresh
+# (tests/engine/workbench/conftest.py and test_mount.py): the local origin, a fresh
 # synthetic credential clock and the fixture mailbox and passwords.
 ORIGIN = "http://localhost:8000"
 T0 = datetime.now(UTC) - timedelta(minutes=1)

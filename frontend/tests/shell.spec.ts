@@ -36,6 +36,10 @@ type FixtureReply = {
   ok?: boolean;
 };
 
+// The Python test server, run as a module from the repository root
+// (tests/support/workbench_server.py; tests/engine/workbench/test_workbench_server.py checks it).
+const WORKBENCH_SERVER_MODULE = "tests.support.workbench_server";
+
 type Fixture = {
   origin: string;
   command: (op: string, data?: Record<string, string>) => Promise<FixtureReply>;
@@ -45,10 +49,7 @@ const test = base.extend<{ fixture: Fixture }>({
     const project = resolve("..");
     const proc = spawn(
       resolve(project, ".venv/bin/python"),
-      [
-        "-u",
-        resolve(project, "tests/engine/admin/admin01a1/browser_fixture.py"),
-      ],
+      ["-u", "-m", WORKBENCH_SERVER_MODULE],
       { cwd: project, stdio: ["pipe", "pipe", "inherit"] },
     );
     const lines = createInterface({ input: proc.stdout })[

@@ -566,3 +566,26 @@ module under `tests/engine/synthetic/` imports a conftest or a test module (a fi
 contract-case outcome field is `CaseOutcome.schema_validated` / `CaseReport.schema_validated` (was
 `f0_validated`), and an unsealed corpus without problems is refused with `not a sealed
 schema-validated build`.
+
+## 2026-11-27T07:45:10Z — CODEORG12A engine.workbench (ADR-094)
+
+The workbench moved from `engine/admin/admin01a1` to `engine/workbench`; `engine/admin/` is gone.
+Old → new: `accounts` → `account_forms`, `account_contract` → `account_operations` (rows selected
+by `operation_id`), `catalog` → `capability_catalog`, `reader` → `registration` (it releases
+bytes: `RegistrationRead.release()`; the view builds the HTTP response), `urls` → the URL table
+only plus `views/` (`dispatch`: the per-route callable and transport checks, `accounts`, `shell`,
+`assets`, `problems`) and `messages.py` (the copy); `routes`, `runtime`, `terms`, `settings` and
+`__main__` keep their names; new `documents.py` (pinned documents, parsed once). Dotted names:
+`python -m engine.workbench` (`make workbench`), `DJANGO_SETTINGS_MODULE=engine.workbench.settings`,
+`ROOT_URLCONF=engine.workbench.urls`; the port is parsed once (`settings.ENARGEIA_WORKBENCH_PORT`).
+The package root exports the Django-free catalog and registration names (`catalog`,
+`read_registration`, …). Templates: `account.html` is the shared layout, each account page is
+`templates/account/<page>.html`. Patch targets: the runtime is `engine.workbench.views.dispatch.runtime`,
+the read is `engine.workbench.views.shell.read_registration`, the buffered release point is
+`RegistrationRead.release`. The Playwright server `tests/engine/admin/admin01a1/browser_fixture.py`
+is `tests/support/workbench_server.py`, run as `python -m tests.support.workbench_server` by the
+one constant `WORKBENCH_SERVER_MODULE` in `frontend/tests/shell.spec.ts`. Workbench tests are in
+`tests/engine/workbench/` (regrouped by CODEORG12B). `engine.security.middleware` and
+`engine.security.passwords` are public framework modules (Django-loading; imported by their own
+path; `PUBLIC_FRAMEWORK_MODULES` in the dependency-rules test). The shell copy reads "Current
+control is unavailable: the current-control service is not connected."

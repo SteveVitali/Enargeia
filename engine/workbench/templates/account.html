@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf-token" content="{{ csrf_token }}"><title>{{ title }} · Enargeia</title><link rel="stylesheet" href="/workbench/assets/workbench.css">{% block script %}{% if not done and not access_lost %}<script type="module" src="/workbench/assets/account.js"></script>{% endif %}{% endblock %}</head>
+<body><a class="skip" href="#main">Skip to content</a><header class="brand">Enargeia</header><main id="main" class="account">
+<h1>{{ title }}</h1>
+{% if error %}<div role="alert" tabindex="-1" autofocus class="error" data-code="{{ code }}"><a href="#{{ error_target }}">{{ error }}</a> <span>Request ID: {{ request_id }}</span></div>{% endif %}
+{% if access_lost %}<a id="sign-in-again" href="/signin">Sign in again</a>{% elif done %}<p role="status" data-state="{{ state }}" data-generation="{{ generation }}" data-request="{{ request_id }}">{{ message }}</p>
+{% if destination %}<a href="{{ destination }}">Continue to workbench</a>{% else %}{% block continue %}<a href="/signin">Continue</a>{% endblock %}{% endif %}
+{% else %}
+{% block form %}{% endblock %}{% endif %}</main></body></html>
