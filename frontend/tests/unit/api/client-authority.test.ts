@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { capabilityRead } from "../../../src/wire.generated.ts";
+import { statusMessages } from "../../../src/shell/status.ts";
 import {
   ReadError,
   refusalStatus,
@@ -236,6 +237,10 @@ test("a read aborted before its 401 headers ends in the safe reload outcome", as
     race.replies[1]!(staleTokenRefusal());
     await flushMacrotasks();
     assert.deepEqual(race.seen, [403]);
+    // The 403 the shell receives is the session check: "Reload this page".
+    assert.equal(race.errors.length, 1);
+    assert.equal(refusalStatus(race.errors[0]), "sessionCheck");
+    assert.match(statusMessages.sessionCheck, /^Reload this page/);
     let failure: unknown;
     await race.client.registration().catch((e: unknown) => (failure = e));
     assert.ok(failure instanceof ReadError);

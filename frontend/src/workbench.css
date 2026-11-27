@@ -287,6 +287,11 @@ button[aria-pressed="true"]:not(:focus-visible) {
 .command-panel textarea {
   min-height: 6rem;
 }
+/* The exact body text of a prepared or pending command wraps like any token. */
+.command-identity pre {
+  white-space: pre-wrap;
+  margin: 0;
+}
 @media (max-width: 480px) {
   .resource-header dl {
     grid-template-columns: minmax(0, 1fr);

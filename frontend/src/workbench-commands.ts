@@ -2,6 +2,7 @@
 // commands/ import one another directly.
 export {
   AuthoringPanel,
+  CommandIdentity,
   RecoveryPanel,
   type CommandScope,
 } from "./commands/command-panel.tsx";

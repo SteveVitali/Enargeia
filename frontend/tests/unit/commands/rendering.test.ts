@@ -49,6 +49,8 @@ const unused = new CommandClient({
   token: () => "",
   stopped: () => true,
   signedOut: () => undefined,
+  session: () => 0,
+  onAuthorityChange: () => () => undefined,
 });
 
 test("a requested pause or cancel is shown as a request, beside the producer state", () => {
@@ -147,4 +149,35 @@ test("the authoring panel offers exactly the closed kinds and no submit before a
   assert.match(out, /<option>MilestoneProtocolV1<\/option>/);
   assert.doesNotMatch(out, /Submit this command/);
   assert.match(out, /Read the command precondition/);
+});
+
+test("the lookup identity shows every field a lookup names, as inert text", () => {
+  const command = {
+    operation_id: "e201_authoring_create",
+    path: "/v1/engine/authoring-artifacts",
+    target: {
+      operation_id: "e201_authoring_create",
+      path_parameters: [{ name: "id", value: IMG }],
+      realm: "synthetic" as const,
+      tenant_id: "tenant-1",
+      purpose: "fixture purpose",
+    },
+    principal_id: "principal-1",
+    idempotency_key: "key-1",
+    if_match: '"admit-1"',
+    body_text: '{"context":{},"input":{"body":"' + IMG + '"}}',
+    fingerprint: "f".repeat(64),
+  };
+  const out = html(c.CommandIdentity, { command });
+  for (const text of [
+    "e201_authoring_create",
+    "synthetic / tenant-1",
+    "fixture purpose",
+    "principal-1",
+    "key-1",
+    "f".repeat(64),
+    "&quot;admit-1&quot;",
+  ])
+    assert.ok(out.includes(text), text);
+  assert.ok(!out.includes("<img") && out.includes("&lt;img"));
 });

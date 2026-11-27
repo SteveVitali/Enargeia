@@ -34,7 +34,40 @@ export interface CommandTransport {
   stopped(): boolean;
   /** The server ended the session (401): end it in the client too. */
   signedOut(): void;
+  /** The read client's session generation: it changes on sign-out, session
+   * replacement and every scope loss, never on a transient read failure. */
+  session(): number;
+  /** The read client's authority-change signal (every failed registration
+   * read, a changed policy epoch and every session change). */
+  onAuthorityChange(listener: () => void): () => void;
 }
+
+/**
+ * The page's one command whose outcome is not yet settled, kept by the client
+ * (not by a panel) so a remounted panel shows it again (ADR-105 §2): its
+ * identity (key, If-Match, exact body text, fingerprint, principal, target)
+ * survives transient read failures and policy-epoch changes under the same
+ * session; a lookup answer is shown only under the authority it was read
+ * under; a session change discards it entirely.
+ */
+export type PendingCommand =
+  | {
+      readonly step: "sending";
+      readonly command: PreparedCommand;
+    }
+  | {
+      readonly step: "unknown";
+      readonly command: PreparedCommand;
+      readonly lookup?: LookupResult;
+      /** A refused lookup: the outcome is still unknown. */
+      readonly lookupRefusal?: Refusal;
+    }
+  | { readonly step: "admitted"; readonly operation: Operation }
+  | {
+      readonly step: "refused";
+      readonly refusal: Refusal;
+      readonly command: PreparedCommand;
+    };
 
 export type Refusal =
   | { readonly kind: "refused"; readonly problem: Problem }
@@ -83,8 +116,121 @@ export function retryPermitted(
 
 export class CommandClient {
   readonly #transport: CommandTransport;
+  #pending?: { readonly session: number; readonly state: PendingCommand };
+  #waiting?: AbortController;
+  #authority = 0;
+  readonly #listeners = new Set<() => void>();
   constructor(transport: CommandTransport) {
     this.#transport = transport;
+    transport.onAuthorityChange(() => this.#authorityChanged());
+  }
+
+  /** Counts authority changes; a continuation started under an earlier
+   * count must not act (a prepared draft is discarded, ADR-103 §5). */
+  get authority(): number {
+    return this.#authority;
+  }
+
+  #current(): boolean {
+    return (
+      !!this.#pending &&
+      !this.#transport.stopped() &&
+      this.#pending.session === this.#transport.session()
+    );
+  }
+
+  #set(state: PendingCommand | undefined): void {
+    this.#pending =
+      state && !this.#transport.stopped()
+        ? { session: this.#transport.session(), state }
+        : undefined;
+    for (const listener of [...this.#listeners]) listener();
+  }
+
+  #authorityChanged(): void {
+    this.#authority++;
+    if (!this.#pending) return;
+    if (!this.#current()) {
+      // Another session (sign-out, another principal, a lost scope): nothing
+      // of this command is shown or looked up under it.
+      this.#waiting?.abort();
+      this.#set(undefined);
+      return;
+    }
+    const state = this.#pending.state;
+    // Same session and principal: the identity stays; an answer read under
+    // the earlier authority (a lookup, a receipt, a refusal) is not shown
+    // under the new one, and its resend licence is withdrawn.
+    if (state.step === "unknown")
+      this.#set({ step: "unknown", command: state.command });
+    else if (state.step === "admitted" || state.step === "refused")
+      this.#set(undefined);
+  }
+
+  /** The pending command of this session, if any. */
+  pending(): PendingCommand | undefined {
+    return this.#current() ? this.#pending!.state : undefined;
+  }
+
+  /** Notified whenever `pending()` may have changed. */
+  subscribe(listener: () => void): () => void {
+    this.#listeners.add(listener);
+    return () => this.#listeners.delete(listener);
+  }
+
+  /** Send `command` as this page's pending command and keep its outcome. */
+  async send(command: PreparedCommand): Promise<void> {
+    const pending = this.pending();
+    if (pending?.step === "sending") return; // single flight
+    const abort = new AbortController();
+    this.#waiting = abort;
+    this.#set({ step: "sending", command });
+    const session = this.#transport.session();
+    const outcome = await this.submit(command, abort.signal);
+    if (this.#waiting === abort) this.#waiting = undefined;
+    const now = this.pending();
+    if (
+      session !== this.#transport.session() ||
+      now?.step !== "sending" ||
+      now.command !== command
+    )
+      return;
+    if (outcome.kind === "admitted")
+      this.#set({ step: "admitted", operation: outcome.operation });
+    else if (outcome.kind === "outcome_unknown")
+      this.#set({ step: "unknown", command });
+    else this.#set({ step: "refused", refusal: outcome, command });
+  }
+
+  /** Stop this page waiting for the pending send (never cancels the work). */
+  stopWaiting(): void {
+    this.#waiting?.abort();
+  }
+
+  /** Look up the pending command's outcome; the answer is kept only when
+   * the authority it was read under is still current. */
+  async lookUpPending(): Promise<void> {
+    const pending = this.pending();
+    if (pending?.step !== "unknown") return;
+    const authority = this.#authority;
+    const answer = await this.lookup(pending.command);
+    const now = this.pending();
+    if (
+      authority !== this.#authority ||
+      now?.step !== "unknown" ||
+      now.command !== pending.command
+    )
+      return;
+    this.#set(
+      answer.kind === "result"
+        ? { step: "unknown", command: pending.command, lookup: answer.result }
+        : { step: "unknown", command: pending.command, lookupRefusal: answer },
+    );
+  }
+
+  /** Set the pending command aside by the user's explicit choice. */
+  setAside(): void {
+    if (this.pending()?.step !== "sending") this.#set(undefined);
   }
 
   async #send(
@@ -228,6 +374,8 @@ export class CommandClient {
         return { kind: "outcome_unknown", command };
       return sent;
     }
+    // A 5xx answer is never an admission, whatever its body says.
+    if (sent.status >= 500) return { kind: "outcome_unknown", command };
     if (sent.status !== 202)
       return {
         kind: "transport",

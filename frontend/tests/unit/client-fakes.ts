@@ -103,16 +103,21 @@ export const racingRegistrationPoll = (binding: {
   client.onAuthorityChange(() => notices++);
   const doc = visibleDocument();
   const seen: (string | number)[] = [];
+  /** The failures the poll reported, as delivered (for their status mapping). */
+  const errors: unknown[] = [];
   const stop = poll(
     async (request) => {
       const page = await client.registration(request);
       return { state: page.policy_epoch, terminal: false, retryAfter: 0 };
     },
     (value) => seen.push(value.state),
-    (error) => seen.push(error instanceof ReadError ? error.status : "other"),
+    (error) => {
+      errors.push(error);
+      seen.push(error instanceof ReadError ? error.status : "other");
+    },
     doc,
   );
-  return { client, replies, doc, seen, stop, notices: () => notices };
+  return { client, replies, doc, seen, errors, stop, notices: () => notices };
 };
 
 /** The security middleware's 403 for a CSRF token from an ended session. */

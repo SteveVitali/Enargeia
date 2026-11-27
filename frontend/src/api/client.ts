@@ -223,6 +223,8 @@ export class WorkbenchClient {
       token: () => this.token,
       stopped: () => this.stopped,
       signedOut: () => this.close(),
+      session: () => this.session,
+      onAuthorityChange: (listener) => this.onAuthorityChange(listener),
     });
   }
   close(): void {
