@@ -1,0 +1,42 @@
+# CODEORG14 seeded-defect controls (scratch copies; Playwright from the copy's frontend/, Python from the copy's root)
+# Python copy import identity: engine -> /Users/stevenvitali/Enargeia-wt/codeorg14-scratch/pycopy/engine/__init__.py; tests.support.workbench_server -> /Users/stevenvitali/Enargeia-wt/codeorg14-scratch/pycopy/tests/support/workbench_server.py
+## Browser support decisions (mutate.sh; one removal at a time, restored after each)
+M1-canceled-flag: control FAILS on seeded defect (  1 failed   6 passed (690ms) )
+M2-abort-text: control FAILS on seeded defect (  1 failed   6 passed (748ms) )
+M2b-own-end-is-cancellation: control FAILS on seeded defect (  1 failed   6 passed (717ms) )
+M3-object-array: control FAILS on seeded defect (  1 failed   6 passed (772ms) )
+M4-content-encoding: control FAILS on seeded defect (  1 failed   6 passed (743ms) )
+M4b-strict-utf8: control FAILS on seeded defect (  1 failed   6 passed (720ms) )
+M4c-json-media: control FAILS on seeded defect (  1 failed   6 passed (746ms) )
+M4d-declared-length-on-cancel: control FAILS on seeded defect (  1 failed   6 passed (772ms) )
+M5-loader-binding: control FAILS on seeded defect (  1 failed   6 passed (973ms) )
+M5b-one-document: control FAILS on seeded defect (  1 failed   6 passed (1.1s) )
+M5c-document-is-reloaded: control PASSES (not removal-sensitive!)    7 passed (765ms) 
+M5d-unique-read: control FAILS on seeded defect (  1 failed   6 passed (1.0s) )
+M6-tracker-clearing: control FAILS on seeded defect (  1 failed   6 passed (1.1s) )
+M7-byte-count-crosscheck: control FAILS on seeded defect (  1 failed   6 passed (1.1s) )
+M8-contract: control FAILS on seeded defect (  1 failed   6 passed (866ms) )
+M9-streaming-before-end: control FAILS on seeded defect (  1 failed   6 passed (1.2s) )
+M10-reveal-guard: control FAILS on seeded defect (  1 failed   6 passed (1.1s) )
+M11-positional-pairing: control FAILS on seeded defect (  2 failed   5 passed (1.3s) )
+M5c-document-is-reloaded: control FAILS on seeded defect (  1 failed   1 passed (428ms) )
+M5-loader-binding: control FAILS on seeded defect (  1 failed   1 passed (515ms) )
+## Test server (Python)
+P1 DeclaredLength removed from main: 1 failed, 4 passed in 0.17s
+P2 Op member dropped: 1 failed, 4 passed in 0.78s
+P3 length never declared: 1 failed, 4 passed in 0.21s
+P0 fail-before (base server, new test): 3 failed, 2 passed in 0.18s
+restored: 5 passed in 0.78s
+## ESLint subtest rule (seeded files in the copy)
+new config: browser spec test.describe + test.use pass; unit t.test(...) un-awaited -> error; void t.test(...) -> error; await t.test(...) passes
+base config (320bcbba): browser spec test.describe (2:1) and test.use (3:3) -> error
+## node:test ordering probe (Node 26.13.0)
+un-awaited subtest: parent waits (child passes, parent 52.7 ms) but order = ["parent code after the call","child done"]
+## End-to-end (browser, loopback servers)
+E1-paused-requires-finished: control FAILS on seeded defect (  1 failed )
+E2-contract-wired: control FAILS on seeded defect (1 failed)
+E3-dropped-chunk-under-correct-length: control FAILS on seeded defect (      256 |     failed = true;   1 failed )
+E3 failure message: Error: Captured 9 streamed bytes, but the response declares Content-Length 19.
+intact copy after restore: 3 passed
+## Note
+M5c first passed (its case was also caught by the loader check); cdp.spec.ts gained a case whose document request differs from the frame's document; M5c and M5 then both fail (lines above). Distinct seeded removals: 18 decision + 3 end-to-end + 3 server = 24, each failing its control.

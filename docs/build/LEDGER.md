@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG14          # 115r; nineteenth of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG13B
+nextTicket:      ADMIN01A2          # 115b; the 19 admitted CODEORG corrective tickets are done
+lastCompleted:   CODEORG14
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg13b    # PR #56 → main (operator merged #55)
+chainTip:        stevenvitali/enargeia-v09-codeorg14    # PR #pending → codeorg13b (#56 open)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-27T10:42:45Z
+updatedAt:       2026-11-27T11:49:01Z
 ```
 
 ## OPEN FINDINGS
@@ -839,4 +839,4 @@ updatedAt:       2026-11-27T10:42:45Z
 - 2026-11-27T10:44:55Z — repair — external-state: SteveVitali merged PR #55 (CODEORG13A) at 2026-11-27T10:25:00Z (merge 8041bfc7). CODEORG13B's PR targets main (#56 filled before push). Under F-045 the pg legs rely on hosted CI. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-27T10:55:45Z — repair — review: CODEORG13B at e95832ea (CI run 45984715469 success, including pg on the hosted service). A fresh independent review found no major issue, AC1–AC3 met: its own AST inventory shows the 393 in-test assertions (plus 4 in helpers) conserved; bodies are identical apart from the recorded renames, the deeper fixture path, 3 try/finally stop() wrappers and 4 case loops turned into named subtests; freezing changes nothing; 108→108 top-level tests; the misplaced-test guard and eslint rule are decisive. Minors routed by a dated note to CODEORG14: the eslint rule would reject Playwright test.describe in browser specs; the rule's rationale wording (Node 26.13 awaits un-awaited subtests); two wire literals. PR #56 body synced and marked ready for operator review. Next: CODEORG14 on stevenvitali/enargeia-v09-codeorg14 from e95832ea. · harness: claude-code/claude-opus-5-5/coordinator
-
+- 2026-11-27 — CODEORG14 done — stevenvitali/enargeia-v09-codeorg14 · PR #pending · base stevenvitali/enargeia-v09-codeorg13b (#56 open) · browser specs by feature: shell.spec.ts gone; account-lifecycle, holder-journeys, registration-status, poll-refresh-races, session-end, layout-accessibility, no-js-fallback over support/fixtures.ts (server, accountFlows, credential, originGuard, owner); support owners registration.ts, cdp.ts, response-body/{observe,streamed,paused}; typed ServerCommand mirrored by Op; launcher via UV_PROJECT_ENVIRONMENT; D-REPAIR01D-2 gaps 1–5 (single-json-value contract, DeclaredLength Content-Length, pure decisions with controls, request-ID records, streamed byte count vs Content-Length); ESLint subtest rule tests/unit only and refusing void. **Verify:** lint 0; landed PASS at b3620d52 (FAIL 19 at base); map PASS; unit 138/138; Chromium 31 → 59 (0 lost; 237/237 old expects located), 3 final runs 59/59; 360/360 in 20 repeats of the registration/race/session specs (macOS host; 4-CPU container needs Docker, F-045); offline 2939 passed / 533 deselected; collection 3469 → 3472; 24 seeded removals decisive; no fresh in-ticket reviewer (usage limits); PostgreSQL legs and test-pg-teardown NOT run locally (F-045), hosted CI decides. **Deferrals:** closed D-REPAIR01D-2; locator note D-FUND03-1. **Deviations:** ADR-100 (amends ADR-068, corrects ADR-099 §8; Playwright side joined by ADR-063 uniqueness, not a request ID; one added quiesce before the shell capture reload). · chainTip → stevenvitali/enargeia-v09-codeorg14 · next → ADMIN01A2 · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
