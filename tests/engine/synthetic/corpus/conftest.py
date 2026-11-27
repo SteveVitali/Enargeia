@@ -1,4 +1,4 @@
-"""DATA00F1 fixtures: the decoded planning companion, SEM00F's loaded fixture, the built corpus
+"""Corpus fixtures: the decoded planning companion, the loaded review journey, the built corpus
 and helpers to build a corpus from changed source bytes with a pin bypassed (tests only).
 
 The companion (``docs/build/planning/v09/packets/DATA00F1/companion.json``) is decoded here with
@@ -17,10 +17,10 @@ from typing import Any
 
 import pytest
 
-from engine.data.data00f1 import factory, sources
-from engine.data.data00f1.factory import FixtureCorpus, build_corpus
-from engine.data.data00f1.sources import FixtureDocument
-from engine.synthetic import review_journey
+from engine.synthetic import REALM, review_journey
+from engine.synthetic.corpus import factory, sources
+from engine.synthetic.corpus.factory import FixtureCorpus, build_corpus
+from engine.synthetic.corpus.sources import FixtureDocument
 from tests.support.paths import REPO_ROOT, packet
 
 PACKET = packet("DATA00F1")
@@ -61,7 +61,7 @@ def companion() -> dict[str, Any]:
 
 @pytest.fixture(scope="session")
 def c202_fixture() -> review_journey.PopulatedFixture:
-    return review_journey.load_journey(realm="synthetic-fixture")
+    return review_journey.load_journey(realm=REALM)
 
 
 @pytest.fixture(scope="session")

@@ -18,8 +18,10 @@ Each document is parsed twice from the same bytes by the sole codec's pinned loa
 ``verify_logical_artifact`` hashes) and by stdlib ``json`` (the view the declared fixture codec
 hashes; ``verify_fixture_identity`` takes it). Every *selected* node must be the same JSON value in
 both views (the codec's ``typed_problems``), so no selected body carries a number a plain consumer
-would round. Pointers resolve through the codec's resolver; ``PointerError`` here is the corpus
-subclass of the codec's, the class this package's callers catch.
+would round. Pointers resolve through the codec's resolver; ``CorpusPointerError`` is the corpus
+subclass of the codec's ``PointerError``, the class this package's callers catch. The files are read
+from the repository checkout located by ``engine.checkout.repository_root()`` (a checkout-only
+capability); a missing checkout is a ``source-path`` refusal, as an unreadable file is.
 """
 
 from __future__ import annotations
@@ -30,12 +32,11 @@ from types import MappingProxyType
 from typing import Any, Final
 
 from engine import codec
+from engine.checkout import repository_root
 from engine.codec import CodecError, Json, PinnedSourceError, load_pinned_views
 
-REPO_ROOT: Final = Path(__file__).resolve().parents[3]
 
-
-class FixtureSourceError(ValueError):
+class CorpusSourceError(ValueError):
     """A source file, hash, parse or selected node is not the pinned original."""
 
     def __init__(self, code: str, detail: str) -> None:
@@ -72,7 +73,7 @@ SOURCE_DOCUMENTS: Final = (E201_STATE, D201_FIXTURES, D202_FIXTURES, E201_JOURNE
 
 
 @dataclass(frozen=True, slots=True)
-class LoadedDocument:
+class LoadedSource:
     """Both views of one pinned document (never handed out; handles copy from them)."""
 
     document: FixtureDocument
@@ -80,47 +81,49 @@ class LoadedDocument:
     plain: Any
 
 
-def read_bytes(document: FixtureDocument, root: Path = REPO_ROOT) -> bytes:
+def read_bytes(document: FixtureDocument, root: Path | None = None) -> bytes:
+    """The committed bytes of ``document`` under ``root`` (default: the repository checkout); an
+    unreadable file or a missing checkout is ``CorpusSourceError('source-path')``."""
     try:
-        return (root / document.path).read_bytes()
-    except OSError as exc:
-        raise FixtureSourceError("source-path", f"{document.path}: {exc}") from exc
+        return ((repository_root() if root is None else root) / document.path).read_bytes()
+    except OSError as exc:  # CheckoutNotFoundError is a FileNotFoundError
+        raise CorpusSourceError("source-path", f"{document.path}: {exc}") from exc
 
 
-def load(document: FixtureDocument, data: bytes) -> LoadedDocument:
+def load(document: FixtureDocument, data: bytes) -> LoadedSource:
     """Hash (before any parse), then parse ``data`` strictly and with stdlib ``json`` (the
     codec's pinned loader).
 
-    ``data`` must be exactly ``bytes`` (``FixtureSourceError('source-type')`` otherwise): a
+    ``data`` must be exactly ``bytes`` (``CorpusSourceError('source-type')`` otherwise): a
     ``bytes`` subclass could hash as the pinned bytes and still hand stdlib ``json`` another text
     through its own ``decode``, and copying it with ``bytes(data)`` would call its ``__bytes__``
     (ADR-033)."""
     if type(data) is not bytes:
-        raise FixtureSourceError(
+        raise CorpusSourceError(
             "source-type", f"{document.path}: {type(data).__name__} is not exactly bytes"
         )
     try:
         views = load_pinned_views(data, document.sha256, document.path)
     except PinnedSourceError as exc:
-        raise FixtureSourceError("source-hash", str(exc)) from None
+        raise CorpusSourceError("source-hash", str(exc)) from None
     except (CodecError, ValueError) as exc:
-        raise FixtureSourceError("source-parse", f"{document.path}: {exc}") from exc
-    return LoadedDocument(document, views.exact, views.plain)
+        raise CorpusSourceError("source-parse", f"{document.path}: {exc}") from exc
+    return LoadedSource(document, views.exact, views.plain)
 
 
-def committed_documents(root: Path = REPO_ROOT) -> dict[str, LoadedDocument]:
+def committed_documents(root: Path | None = None) -> dict[str, LoadedSource]:
     """Every pinned ``SOURCE_DOCUMENTS`` entry, loaded from its committed bytes (by path; no
     caller input). The A3 preparation reads its wrapper, candidates and closure from these."""
     return {d.path: load(d, read_bytes(d, root)) for d in SOURCE_DOCUMENTS}
 
 
-class PointerError(codec.PointerError):
+class CorpusPointerError(codec.PointerError):
     """An RFC 6901 pointer names no node in a corpus source document."""
 
 
 def resolve_pointer(document: Any, pointer: str) -> Any:
-    """The codec's exact RFC 6901 resolution, raising this module's ``PointerError``."""
-    return codec.resolve_pointer(document, pointer, error=PointerError)
+    """The codec's exact RFC 6901 resolution, raising ``CorpusPointerError``."""
+    return codec.resolve_pointer(document, pointer, error=CorpusPointerError)
 
 
 def freeze(value: Any) -> Any:

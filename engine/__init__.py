@@ -18,10 +18,10 @@ registry, the vocabularies and the closed policy-record validator over its packa
 ``engine.schemas``, JSON Schema: the pinned schema documents, one registry
 (``schema_registry()``) and one validator (``schema_validator()``); and ``engine.checkout``, the
 one locator of checkout-only repository files; and ``engine.synthetic``, the synthetic-fixture
-realm, which production code never imports (its ``review_journey`` and ``contract_cases``). Today's
-other paths, each with the package it is moving to:
+realm, which production code never imports (its ``review_journey``, ``contract_cases`` and
+``corpus``; one planned adapter may take exactly five generation-input names from the corpus).
+Today's other path, with the package it is moving to:
 
-* ``engine/data/data00f1`` -> ``engine.synthetic.corpus``: the shared fixture corpus.
 * ``engine/admin/admin01a1`` -> ``engine.workbench``: the Django engineering workbench.
 
 Dependencies point from the workbench down to security, schemas and the codec; the database

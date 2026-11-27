@@ -1,9 +1,10 @@
-"""The 30 selected records of the DATA00F1 companion, in companion order, with their exact rules.
+"""The 30 selected corpus records, in the order of their planning companion, with their exact rules.
 
-Source: ``docs/build/planning/v09/packets/DATA00F1/companion.json`` ``roots.selections``
-(decoded losslessly). Only the location (document, selector), the current semantic owner and the
-consumers are taken from it; every body is read from the SHA-256-pinned committed source bytes,
-and a test proves this table, its order and every body equal the decoded companion.
+Source: the corpus planning companion's ``roots.selections`` (decoded losslessly). Only the
+location (document, selector), the current semantic owner and the consumers are taken from it (the
+last two are plan provenance: the owning and consuming plan items, kept as data); every body is
+read from the SHA-256-pinned committed source bytes, and a test proves this table, its order and
+every body equal the decoded companion.
 
 Per record the table also fixes, from the source's own declarations (ADR-031 §3-§4):
 
@@ -19,16 +20,17 @@ Per record the table also fixes, from the source's own declarations (ADR-031 §3
   - ``d201-logical-artifact``: a D201 artifact body (``/correction_registry``, a schema example)
     binds its own ``/artifact`` under the D201 logical-artifact profile.
 
-  Each is verified only through FUND02 (``verify_fixture_identity``, ``verify_logical_artifact``);
+  Each is verified only through the codec (``verify_fixture_identity``,
+  ``verify_logical_artifact``);
 * ``inner_artifact``: an E201 wrapper whose ``/body`` carries its own D201 ``/artifact`` that
   the logical-artifact profile binds (also verified). RepairPlan ``repair-plan-control``
-  (records/174) carries one that no registered FUND02 subject reproduces; it is recorded, not
+  (records/174) carries one that no registered codec digest subject reproduces; it is recorded, not
   verified, and the wrapper's whole-body digest stays its identity (E201 ``reference_resolution``);
 * ``schema``: the registered schema the body is validated against, only where the source
   declares it (an E201 ``schema_ref``; a schema example's ``definition``; the body's own declared
   type naming a ``$defs`` entry of its contract) and only through ``schema_validator``. ``None``
   carries the reason (no declared schema, a historical pre-correction body, a registry Schema row
-  with no declared JSON-Schema, or a declared type whose schema DATA00F0 did not register).
+  with no declared JSON-Schema, or a declared type whose schema is not registered).
 """
 
 from __future__ import annotations
@@ -39,10 +41,9 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import Final
 
-from .sources import D201_FIXTURES, D202_FIXTURES, E201_STATE, FixtureDocument
+from engine.schemas import D201, D202
 
-D201_URI: Final = "urn:enargeia:phase2:D201:contracts:1"
-D202_URI: Final = "urn:enargeia:engine-phase2:D202:contracts:1"
+from .sources import D201_FIXTURES, D202_FIXTURES, E201_STATE, FixtureDocument
 
 
 class IdentityRule(StrEnum):
@@ -52,7 +53,7 @@ class IdentityRule(StrEnum):
 
 
 @dataclass(frozen=True, slots=True)
-class SchemaAssignment:
+class CorpusSchemaAssignment:
     """A registered schema and where in the selected node its instance is."""
 
     uri: str  # original document URI + fragment
@@ -68,9 +69,9 @@ class CorpusSpec:
     selector: str
     node_sha256: str
     identity: IdentityRule
-    semantic_owner: str
-    consumers: tuple[str, ...]
-    schema: SchemaAssignment | None
+    semantic_owner_provenance: str  # the plan item that owns the record's semantics
+    consumers_provenance: tuple[str, ...]  # the plan items that consume it
+    schema: CorpusSchemaAssignment | None
     note: str = ""  # why ``schema`` is None, or the inner-artifact record (records/174)
     inner_artifact: bool = False
 
@@ -94,8 +95,8 @@ _SCHEMA_ROW = (
     "JSON-Schema is declared for it"
 )
 _UNREGISTERED = (
-    "declared type D201 EffectAllocationManifest ({}) is not registered in f0_registry (DATA00F0 "
-    "selected no such schema); not validated, never substituted (D-DATA00F1-2)"
+    "declared type D201 EffectAllocationManifest ({}) is not registered in schema_registry "
+    "(engine.schemas selects no such schema); not validated, never substituted (D-DATA00F1-2)"
 )
 
 
@@ -110,7 +111,7 @@ def _wrapper(
     inner: bool,
     note: str = "",
 ) -> CorpusSpec:
-    uri = _ref(D202_URI if d202 else D201_URI, kind)
+    uri = _ref(D202.uri if d202 else D201.uri, kind)
     return CorpusSpec(
         E201_STATE,
         selector,
@@ -118,7 +119,7 @@ def _wrapper(
         IdentityRule.WRAPPER_WHOLE_BODY,
         owner,
         consumers,
-        SchemaAssignment(uri, "/body", _SCHEMA_REF),
+        CorpusSchemaAssignment(uri, "/body", _SCHEMA_REF),
         note,
         inner,
     )
@@ -130,7 +131,7 @@ def _d201(
     identity: IdentityRule,
     owner: str,
     consumers: tuple[str, ...],
-    schema: SchemaAssignment | None,
+    schema: CorpusSchemaAssignment | None,
     note: str = "",
 ) -> CorpusSpec:
     return CorpusSpec(D201_FIXTURES, selector, node, identity, owner, consumers, schema, note)
@@ -179,8 +180,8 @@ CORPUS: Final[tuple[CorpusSpec, ...]] = (
         _LA,
         "DATA02A",
         ("DATA02D",),
-        SchemaAssignment(
-            _ref(D201_URI, "CommitGroupReceipt"),
+        CorpusSchemaAssignment(
+            _ref(D201.uri, "CommitGroupReceipt"),
             "",
             "own /artifact/kind; D201 schema example 'group-receipt' (definition "
             "CommitGroupReceipt, schema_valid true) is this exact body",
@@ -192,8 +193,8 @@ CORPUS: Final[tuple[CorpusSpec, ...]] = (
         _LA,
         "DATA02A",
         ("DATA02D", "DATA03B", "DATA04B", "DATA04D", "DATA05", "DATA05B", "DATA08"),
-        SchemaAssignment(
-            _ref(D201_URI, "KnowledgeVectorValidation"),
+        CorpusSchemaAssignment(
+            _ref(D201.uri, "KnowledgeVectorValidation"),
             "",
             "own /artifact/kind; D201 schema example 'vector-validation' (definition "
             "KnowledgeVectorValidation, schema_valid true) is this exact body",
@@ -296,8 +297,8 @@ CORPUS: Final[tuple[CorpusSpec, ...]] = (
         _LA,
         "DATA02A",
         ("RES04C",),
-        SchemaAssignment(
-            _ref(D201_URI, "CommitGroupReceipt"),
+        CorpusSchemaAssignment(
+            _ref(D201.uri, "CommitGroupReceipt"),
             "",
             "D202 schema example 'two-scope-accepted-receipt' definition "
             "CommitGroupReceipt (schema_valid true); D202 /$defs/"
@@ -328,8 +329,8 @@ CORPUS: Final[tuple[CorpusSpec, ...]] = (
         _LA,
         "RES04A",
         ("DATA08",),
-        SchemaAssignment(
-            _ref(D202_URI, "DependencyManifest"),
+        CorpusSchemaAssignment(
+            _ref(D202.uri, "DependencyManifest"),
             "",
             "own contract_type DependencyManifest; D201-fixtures /imports names "
             "D202-contracts /$defs/DependencyManifest as the exact closed owner shape",
@@ -440,9 +441,9 @@ CORPUS: Final[tuple[CorpusSpec, ...]] = (
 )
 
 # Companion bodies whose encoding reorders object members relative to the committed source
-# (equal values, like DATA00F0's F-023 four), each with the exact pointers inside the node whose
-# member order alone differs; everything else stays strict (ADR-033). The committed bytes stay
-# authoritative for order.
+# (equal values, like the four of the schema registry's companion, F-023), each with the exact
+# pointers inside the node whose member order alone differs; everything else stays strict. The
+# committed bytes stay authoritative for order (ADR-033).
 KEY_ORDER_RELAXED: Final[Mapping[tuple[str, str], frozenset[str]]] = MappingProxyType(
     {(E201_STATE.path, "/records/153"): frozenset({"/body"})}
 )

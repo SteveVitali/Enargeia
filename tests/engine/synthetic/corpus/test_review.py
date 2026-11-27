@@ -3,8 +3,8 @@ E201 fixture-state references resolve only against whole-body hashes (operator d
 A3 inputs come only from a passed corpus, every reported location dereferences, handles hold no
 mutable state, floats are refused as non-exact numbers and receipt locations compare in order.
 
-Oracles: the committed source bytes (stdlib parse here), SEM00F's genuine records and the pinned
-A3 binding. No fixture, digest or binding is edited.
+Oracles: the committed source bytes (stdlib parse here), the review journey's genuine records and
+the pinned A3 binding. No fixture, digest or binding is edited.
 """
 
 from __future__ import annotations
@@ -19,16 +19,19 @@ import pytest
 from engine.codec import canonical_json as cjson
 from engine.codec import typed_problems
 from engine.codec.refs import C202ArtifactRef
-from engine.data.data00f1 import a3
-from engine.data.data00f1.a3 import A3PreparationError, prepare_a3_inputs
-from engine.data.data00f1.factory import EXPECTED_UNRESOLVED, FixtureCorpus, build_corpus
-from engine.data.data00f1.resolution import REGISTRY_ORDER, ResolutionStatus
-from engine.data.data00f1.sources import (
+from engine.schemas import SchemaValidator, schema_registry
+from engine.synthetic.corpus import generation_inputs
+from engine.synthetic.corpus.factory import EXPECTED_UNRESOLVED, FixtureCorpus, build_corpus
+from engine.synthetic.corpus.generation_inputs import (
+    GenerationInputsError,
+    prepare_generation_inputs,
+)
+from engine.synthetic.corpus.references import REGISTRY_ORDER, ResolutionStatus
+from engine.synthetic.corpus.sources import (
     E201_STATE,
     SOURCE_DOCUMENTS,
     resolve_pointer,
 )
-from engine.schemas import SchemaValidator, schema_registry
 from tests.support.paths import REPO_ROOT
 
 E201 = E201_STATE.path
@@ -93,8 +96,8 @@ def test_a_registry_answering_with_another_record_never_passes(
     assert all(
         "is not the reference" in r.detail for r in conflicts if r.form == "C202.ArtifactRef"
     )
-    with pytest.raises(A3PreparationError, match=r"^(wrapper|corpus): "):
-        prepare_a3_inputs(corpus)
+    with pytest.raises(GenerationInputsError, match=r"^(wrapper|corpus): "):
+        prepare_generation_inputs(corpus)
 
 
 def test_a_genuine_record_at_another_location_is_a_conflict(c202_fixture: Any) -> None:
@@ -107,8 +110,8 @@ def test_a_genuine_record_at_another_location_is_a_conflict(c202_fixture: Any) -
     assert not corpus.passed
     conflicts = _c202_conflicts(corpus)
     assert len(conflicts) >= 24 and all("committed C202" in r.detail for r in conflicts)
-    with pytest.raises(A3PreparationError, match=r"^(wrapper|corpus): "):
-        prepare_a3_inputs(corpus)
+    with pytest.raises(GenerationInputsError, match=r"^(wrapper|corpus): "):
+        prepare_generation_inputs(corpus)
 
 
 def test_a_reordered_record_body_is_a_conflict(c202_fixture: Any) -> None:
@@ -137,8 +140,8 @@ class _Answer:
 
 
 def _resolve_c202(c202_fixture: Any, record: Any, ref: Any) -> Any:
-    from engine.data.data00f1.factory import load_sources
-    from engine.data.data00f1.resolution import ReferenceResolver
+    from engine.synthetic.corpus.factory import load_sources
+    from engine.synthetic.corpus.references import ReferenceResolver
 
     resolver = ReferenceResolver(load_sources(), _Answer(record))
     resolution, body = resolver.resolve(ref, "test")
@@ -209,8 +212,8 @@ def test_genuine_sem00f_records_are_the_committed_bytes(c202_fixture: Any) -> No
 def test_a3_inputs_come_only_from_a_passed_corpus(c202_fixture: Any) -> None:
     corpus = build_corpus(c202_fixture, validator=SchemaValidator(schema_registry()))
     assert corpus.problems == () and not corpus.passed
-    with pytest.raises(A3PreparationError, match="corpus"):
-        prepare_a3_inputs(corpus)
+    with pytest.raises(GenerationInputsError, match="corpus"):
+        prepare_generation_inputs(corpus)
 
 
 _INNER = {
@@ -247,7 +250,7 @@ def test_e201_fixture_state_refs_resolve_only_against_whole_body_hashes(
 
 
 def test_the_a3_closure_uses_no_e201_inner_artifact(corpus: FixtureCorpus) -> None:
-    closure = prepare_a3_inputs(corpus).closure
+    closure = prepare_generation_inputs(corpus).closure
     assert len(closure) == 71 and all(r.resolved for r in closure)
     assert Counter(r.registry for r in closure) == {
         "C202": 51,
@@ -264,7 +267,7 @@ def test_every_reported_location_dereferences_in_the_committed_bytes(
         for path in [d.path for d in SOURCE_DOCUMENTS] + [C202]
     }
     resolutions = [r for rec in corpus.records for r in rec.references]
-    resolutions += prepare_a3_inputs(corpus).closure
+    resolutions += prepare_generation_inputs(corpus).closure
     for resolution in resolutions:
         path, pointer = resolution.at.split("#", 1)
         ref = resolve_pointer(documents[path], pointer)
@@ -288,7 +291,7 @@ def test_no_mutable_state_is_reachable_from_the_handles(corpus: FixtureCorpus) -
         record._plain["body"]["component_receipts"].append({})
     assert typed_problems(before, record.body()) == [] and corpus.passed
     assert type(record.body()) is dict and type(record.body()["body"]["component_receipts"]) is list
-    inputs = prepare_a3_inputs(corpus)
+    inputs = prepare_generation_inputs(corpus)
     for target in (inputs._wrapper, inputs._fields, inputs._fields["current_candidate"]):
         with pytest.raises(TypeError):
             target["forged"] = True
@@ -313,9 +316,11 @@ def test_receipt_locations_are_a_set_in_the_binding(corpus: FixtureCorpus) -> No
     selectors as 13, 14, 15, 16, so an in-order comparison would refuse the genuine binding. The
     order is checked by the candidate equality instead; the location check stays exact as a
     multiset (same members, same count)."""
-    binding = json.loads((REPO_ROOT / a3.A3_BINDING.path).read_bytes())["current_resolution"]
+    binding = json.loads((REPO_ROOT / generation_inputs.A3_BINDING.path).read_bytes())[
+        "current_resolution"
+    ]
     receipts_at = f"{WRAPPER}/body/component_receipts/"
-    closure = prepare_a3_inputs(corpus).closure
+    closure = prepare_generation_inputs(corpus).closure
     resolved = [
         r.location.rsplit("/", 1)[1]
         for r in closure

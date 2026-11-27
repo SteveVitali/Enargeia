@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG10B         # 115n; twelfth of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG10A
+nextTicket:      CODEORG11A         # 115o; thirteenth of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG10B
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg10a    # PR #49 → main (operator merged #48)
+chainTip:        stevenvitali/enargeia-v09-codeorg10b    # PR #50 → main (operator merged #49)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-27T04:06:26Z
+updatedAt:       2026-11-27T05:06:35Z
 ```
 
 ## OPEN FINDINGS
@@ -774,4 +774,13 @@ updatedAt:       2026-11-27T04:06:26Z
 - 2026-11-27T03:38:53Z — repair — usage-limit event: the CODEORG10A worker stopped at the account 5-hour usage limit (HTTP 429, reset 22:10 America/New_York). At 22:38 ET the coordinator resumed the same worker, whose uncommitted worktree progress was intact. No limit was changed and no credits were purchased. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-27T04:08:51Z — repair — external-state: SteveVitali merged PR #48 (CODEORG09) at 2026-11-27T02:39:58Z (merge 1df0fbc8). CODEORG10A's PR targets main (#49 filled before push). Under F-045 the pg legs rely on hosted CI. No harness change, so no teardown run is owed. · harness: claude-code/claude-opus-5-5/coordinator
+
+
+- 2026-11-27T04:09:28Z — repair — CODEORG10A review plan: one combined fresh independent review plus second differential audit, instead of two separate agents. This is a coordinator decision for efficiency under the account usage limits: the ticket moves synthetic fixture code; the author already ran a 15-section base-vs-head differential (8,574 journey mutations, 83 C202 cases, refusals) with 31/31 controls; and an in-run fresh reviewer's major finding was fixed before commit. The combined role runs its own differential and guard seeding. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-27T04:27:18Z — repair — review: CODEORG10A at 0c67379e (CI run 45938229087 success, including pg on the hosted service). The combined fresh independent review and second differential audit found no major issue, AC1–AC4 met: a 38,711-key base-vs-head differential matches after rename normalization; 14 import forms were seeded per guard; 158 renamed test bodies compared; the 3 dropped re-export tests are justified by FOUNDATION-SRC-21. Minors (test strength only) are routed by dated notes: the data00f1 guard's relative/dynamic forms and a stale docstring → CODEORG10B; the §9 guard's parenthesized relative import → CODEORG11A; the REALM tautology → CODEORG11B; the landing check's vacuous-retarget naming is covered by the pytest vacuity tests (recorded). The coordinator removed stale __pycache__-only dirs engine/semantics, engine/data/data00f0 and data00j0 in the original checkout. PR #49 body synced and marked ready for operator review. Next: CODEORG10B on stevenvitali/enargeia-v09-codeorg10b from 54469782. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-27 — CODEORG10B done — stevenvitali/enargeia-v09-codeorg10b · PR #50 · base main (operator merged #49, 61dfdd9a) · engine/data/data00f1 → engine.synthetic.corpus (specs, factory, references, sources, generation_inputs; prepare_generation_inputs and the five exception names at the root); engine/data removed, no alias; sources via engine.checkout; corpus_inventory_problems over engine.schemas.inventory_diff; Report Callable type; *_provenance fields, schema_validated; one recorded output change (the EffectAllocationManifest reason names schema_registry); ownership guard on the shared scan (recursive, module-derived, seeded per form; scan resolves __package__/__name__); checkout cases; exception-names test. **Verify:** lint 0; landed PASS at 94758e00 (FAIL 207 at base); offline 2738 passed / 533 deselected; review self-test 356; frontend unit 108; Chromium 31; 3250 → 3271 collected, 139 renamed, 21 added, 0 lost; differential 18 sections, only the 2 intended notes differ; controls 28/28; wheel probe support modes equal; in-ticket fresh review: no major code issue, minors fixed; PostgreSQL legs NOT run locally (Docker unavailable, F-045), hosted CI decides; test-pg-teardown not required (no PG harness/path change). **Deferrals:** none opened or closed; locator notes D-DATA00F1-1..6. **Deviations:** ADR-090 (problem texts naming plan items kept; require_fixture kept; contract cases' f0_validated and baseline probe labels routed; CorpusSourceError escaping the generation inputs routed to DATA03B). · chainTip → stevenvitali/enargeia-v09-codeorg10b · next → CODEORG11A · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-11-27T05:08:32Z — repair — external-state: SteveVitali merged PR #49 (CODEORG10A) at 2026-11-27T04:28:51Z (merge 61dfdd9a). CODEORG10B's PR targets main (#50 filled before push). Under F-045 the pg legs rely on hosted CI; no harness change. Routed by dated notes: CaseOutcome/CaseReport.f0_validated → CODEORG11B; CorpusSourceError escaping prepare_generation_inputs (not among the five exception names) → DATA03B. · harness: claude-code/claude-opus-5-5/coordinator
 

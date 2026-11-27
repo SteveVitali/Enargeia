@@ -11,20 +11,20 @@ from typing import Any
 
 import pytest
 
-from engine.data.data00f1 import (
+from engine.schemas import SchemaValidator, schema_registry
+from engine.synthetic.corpus import (
     CORPUS,
+    CorpusSourceError,
     FixtureFactoryRefusal,
-    FixtureSourceError,
     ResolutionStatus,
     build_corpus,
+    corpus_inventory_problems,
     factory,
-    inventory_problems,
 )
-from engine.data.data00f1.corpus import SchemaAssignment
-from engine.data.data00f1.factory import FixtureCorpus
-from engine.data.data00f1.resolution import ReferenceResolver
-from engine.data.data00f1.sources import D201_FIXTURES, E201_STATE
-from engine.schemas import SchemaValidator, schema_registry
+from engine.synthetic.corpus.factory import FixtureCorpus
+from engine.synthetic.corpus.references import ReferenceResolver
+from engine.synthetic.corpus.sources import D201_FIXTURES, E201_STATE
+from engine.synthetic.corpus.specs import CorpusSchemaAssignment
 
 from .conftest import Rebuild
 
@@ -43,7 +43,7 @@ def test_a_changed_source_byte_refuses_the_build(
         **source_bytes,
         E201: source_bytes[E201].replace(b'"fixture-generation-1"', b'"fixture-generation-2"', 1),
     }
-    with pytest.raises(FixtureSourceError, match="source-hash"):
+    with pytest.raises(CorpusSourceError, match="source-hash"):
         build_corpus(c202_fixture, sources=changed)
 
 
@@ -51,7 +51,7 @@ def test_a_reserialized_but_equal_source_is_refused(
     c202_fixture: Any, source_bytes: dict[str, bytes]
 ) -> None:
     changed = {**source_bytes, D201: source_bytes[D201] + b"\n"}
-    with pytest.raises(FixtureSourceError, match="source-hash"):
+    with pytest.raises(CorpusSourceError, match="source-hash"):
         build_corpus(c202_fixture, sources=changed)
 
 
@@ -79,7 +79,7 @@ def test_identity_is_checked_even_when_the_node_pin_is_rewritten(
     rebuild: Rebuild, monkeypatch: pytest.MonkeyPatch, source_bytes: dict[str, bytes]
 ) -> None:
     """The identity rule is decisive on its own: with the node pin also re-derived for the
-    changed body, a wrong digest is still refused by FUND02."""
+    changed body, a wrong digest is still refused by the codec."""
     import json
 
     from engine.codec.producer_codecs import fixture_python_json_ascii_sha256
@@ -115,7 +115,7 @@ def test_a_wrong_schema_is_reported(c202_fixture: Any) -> None:
     index = next(i for i, s in enumerate(CORPUS) if s.selector == "/records/149")
     wrong = dataclasses.replace(
         CORPUS[index],
-        schema=SchemaAssignment(
+        schema=CorpusSchemaAssignment(
             "urn:enargeia:phase2:D201:contracts:1#/$defs/EngineResultManifest", "/body", "test"
         ),
     )
@@ -127,12 +127,12 @@ def test_a_wrong_schema_is_reported(c202_fixture: Any) -> None:
 def test_an_unregistered_schema_is_reported_never_substituted(c202_fixture: Any) -> None:
     index = next(i for i, s in enumerate(CORPUS) if s.selector == "/correction_registry/2")
     target = "urn:enargeia:phase2:D201:contracts:1#/$defs/EffectAllocationManifest"
-    wrong = dataclasses.replace(CORPUS[index], schema=SchemaAssignment(target, "", "test"))
+    wrong = dataclasses.replace(CORPUS[index], schema=CorpusSchemaAssignment(target, "", "test"))
     corpus = build_corpus(c202_fixture, corpus=(*CORPUS[:index], wrong, *CORPUS[index + 1 :]))
     details = [p.detail for p in corpus.problems if p.code == "schema"]
     assert details and all(target in d for d in details)
     wrong_doc = dataclasses.replace(
-        CORPUS[index], schema=SchemaAssignment("urn:x:1#/$defs/A", "", "t")
+        CORPUS[index], schema=CorpusSchemaAssignment("urn:x:1#/$defs/A", "", "t")
     )
     corpus = build_corpus(c202_fixture, corpus=(*CORPUS[:index], wrong_doc, *CORPUS[index + 1 :]))
     assert any("no registered document" in p.detail for p in corpus.problems)
@@ -196,29 +196,31 @@ def test_the_pinned_unresolved_set_is_an_exact_oracle(
 
 def test_the_expected_inventory_is_exact(corpus: FixtureCorpus, companion: dict[str, Any]) -> None:
     selections = companion["selections"]
-    assert inventory_problems(selections, corpus) == []
+    assert corpus_inventory_problems(selections, corpus) == []
     reordered = [selections[1], selections[0], *selections[2:]]
-    assert any(p.startswith("order differs at 0") for p in inventory_problems(reordered, corpus))
+    assert any(
+        p.startswith("order differs at 0") for p in corpus_inventory_problems(reordered, corpus)
+    )
     assert "missing docs/design/engine-phase2/E201-backend-fixture-state.json#/records/177" in (
-        inventory_problems(selections[:-1], corpus)
+        corpus_inventory_problems(selections[:-1], corpus)
     )
     extra = [*selections, {**selections[0], "selector": "/records/151"}]
-    assert f"unexpected {E201}#/records/151" in inventory_problems(extra, corpus)
-    assert "expected selections repeat a record" in inventory_problems(
+    assert f"unexpected {E201}#/records/151" in corpus_inventory_problems(extra, corpus)
+    assert "expected selections repeat a record" in corpus_inventory_problems(
         [*selections, selections[0]], corpus
     )
     changed = copy.deepcopy(selections)
     changed[20]["body"]["body"]["required_components_complete"] = False
-    assert any("/records/150" in p for p in inventory_problems(changed, corpus))
+    assert any("/records/150" in p for p in corpus_inventory_problems(changed, corpus))
     typed = copy.deepcopy(selections)
     typed[0]["body"]["body"]["members"][0]["fence"] = True  # bool is not the int 1
-    assert any("/records/207" in p for p in inventory_problems(typed, corpus))
+    assert any("/records/207" in p for p in corpus_inventory_problems(typed, corpus))
     nulls = copy.deepcopy(selections)
     nulls[20]["body"]["schema_ref"] = "none"
-    assert any("/records/150" in p for p in inventory_problems(nulls, corpus))
+    assert any("/records/150" in p for p in corpus_inventory_problems(nulls, corpus))
     order = copy.deepcopy(selections)
     order[0]["body"] = dict(reversed(list(order[0]["body"].items())))
-    assert any("member order" in p for p in inventory_problems(order, corpus))
+    assert any("member order" in p for p in corpus_inventory_problems(order, corpus))
 
 
 def test_a_substituted_location_is_reported(c202_fixture: Any) -> None:
@@ -327,7 +329,7 @@ def test_c202_identities_go_only_through_fund02(
     c202_fixture: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from engine.codec import producer_codecs as producers
-    from engine.data.data00f1 import resolution
+    from engine.synthetic.corpus import references
 
     calls: list[Any] = []
 
@@ -336,7 +338,7 @@ def test_c202_identities_go_only_through_fund02(
         calls.append((ref, None if artifact is None else "digest" in artifact))
         return producers.verify_fixture_identity(ref, body)
 
-    monkeypatch.setattr(resolution, "verify_fixture_identity", spy)
+    monkeypatch.setattr(references, "verify_fixture_identity", spy)
     corpus = build_corpus(c202_fixture)
     assert corpus.passed
     c202_calls = [c for c in calls if type(c[0]).__name__ == "C202ArtifactRef"]
@@ -346,7 +348,7 @@ def test_c202_identities_go_only_through_fund02(
 
 def test_a_caller_validator_never_passes(c202_fixture: Any) -> None:
     corpus = build_corpus(c202_fixture, validator=SchemaValidator(schema_registry()))
-    assert corpus.problems == () and corpus.f0_validated is False and corpus.passed is False
+    assert corpus.problems == () and corpus.schema_validated is False and corpus.passed is False
 
 
 def test_the_resolver_has_no_kind_id_only_lookup(corpus: FixtureCorpus) -> None:

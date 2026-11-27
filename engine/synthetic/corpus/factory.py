@@ -1,46 +1,48 @@
-"""The exact shared immutable data fixture factory: the 30 selected records, materialized and
-checked.
+"""The fixture corpus factory: the 30 selected records, materialized from pinned bytes and checked.
 
-``build_corpus(c202_fixture)`` reads the four pinned source documents (``sources``), selects each
+The invariant: ``FixtureCorpus.passed`` is true only for the very object ``build_corpus`` built
+from the module-pinned source documents with exactly ``schema_validator()``, unchanged since, with
+no problem, whose records are exactly ``CORPUS`` in order, each without a problem and re-hashing to
+its pinned node SHA-256. ``passed`` is derived, never stored: the build seals the object by
+identity together with every field object it holds, so a copy, a constructed or
+``dataclasses.replace``d corpus, a rewritten field or a caller's validator never passes, and no
+caller value vouches for itself.
+
+``build_corpus(journey)`` reads the four pinned source documents (``sources``), selects each
 ``CORPUS`` record at its exact selector and checks, per record:
 
 * ``inventory``: the node exists (a missing fixture record is reported, never fabricated);
 * ``body``: the node is the same JSON value in both parsed views (no rounded number) and its
   fixture-codec SHA-256 equals the pinned ``node_sha256`` (a changed body is named per record);
-* ``identity``: the record's own digest verifies under its owner rule through FUND02 only
-  (``corpus.IdentityRule``), and an E201 wrapper's inner D201 ``/artifact`` where pinned;
+* ``identity``: the record's own digest verifies under its owner rule through the codec only
+  (``specs.IdentityRule``), and an E201 wrapper's inner D201 ``/artifact`` where pinned;
 * ``schema``: the assigned instance validates through exactly ``schema_validator()`` against the
   registered entry at its pinned document version and digest (a missing entry is reported);
 * ``reference``: every reference occurrence resolves over the declared registries
-  (``resolution``); a conflict is a problem, and so is any unresolved reference other than the
+  (``references``); a conflict is a problem, and so is any unresolved reference other than the
   pinned ``EXPECTED_UNRESOLVED`` set (each with its reason), or a pinned one that now resolves.
 
-``FixtureCorpus.passed`` is derived, never stored (ADR-033): true only for the exact object
-``build_corpus`` produced from the pinned sources with exactly ``schema_validator()`` (sealed by
-identity; a copy, a constructed or ``dataclasses.replace``d corpus, or a rewritten field is
-unsealed), with no problem, whose records are exactly ``CORPUS`` in order, each with no problem
-and a body that re-hashes to its pinned node SHA-256. Handles are immutable and return deep
-copies. ``inventory_problems`` checks a caller's expected selection list (for example the decoded
-companion) against the pinned corpus: missing, extra, repeated, reordered or changed bodies, and a
-corpus that lacks a pinned record.
+Handles are immutable and return deep copies. ``corpus_inventory_problems`` checks a caller's
+expected selection list (for example the decoded planning companion) against the pinned corpus:
+missing, extra, repeated, reordered or changed bodies, and a corpus that lacks a pinned record.
 
-Static fixture conformance only (``QUALIFICATION``): no runtime eligibility, current authority,
-source or human truth, or handler success. The current semantic owner of each record stays its
-validator; nothing here is an approval or a cached authorization.
+Static fixture conformance only (``CORPUS_QUALIFICATION``): no runtime eligibility, current
+authority, source or human truth, or handler success. The current semantic owner of each record
+stays its validator; nothing here is an approval or a cached authorization. See ADR-031, ADR-032,
+ADR-033 and ADR-034.
 """
 
 from __future__ import annotations
 
 import copy
 import weakref
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Final, Protocol
 
 from engine.codec import (
-    C202_SCHEMA_ID,
     FIXTURE_PYTHON_JSON_ASCII,
     BindingError,
     RefError,
@@ -51,17 +53,19 @@ from engine.codec import (
     verify_logical_artifact,
 )
 from engine.schemas import (
+    C202,
     SCHEMA_DOCUMENTS,
     InstanceError,
     SchemaValidator,
     ValidationResult,
+    inventory_diff,
     json_instance,
     schema_validator,
 )
+from engine.synthetic import REALM
 
 from . import sources as _sources
-from .corpus import CORPUS, KEY_ORDER_RELAXED, CorpusSpec, IdentityRule
-from .resolution import (
+from .references import (
     C202Registry,
     ReferenceResolver,
     Resolution,
@@ -70,25 +74,27 @@ from .resolution import (
     self_identity_pointers,
 )
 from .sources import (
-    REPO_ROOT,
     SOURCE_DOCUMENTS,
-    FixtureSourceError,
-    LoadedDocument,
-    PointerError,
+    CorpusPointerError,
+    CorpusSourceError,
+    LoadedSource,
     freeze,
     load,
     read_bytes,
     resolve_pointer,
     thaw,
 )
+from .specs import CORPUS, KEY_ORDER_RELAXED, CorpusSpec, IdentityRule
 
-SYNTHETIC_REALM: Final = "synthetic-fixture"
 WRAPPER_REALM: Final = "synthetic_contract_fixture"
-QUALIFICATION: Final = (
+CORPUS_QUALIFICATION: Final = (
     "static fixture conformance only: exact bodies, identities, references and structural schema "
     "validation; no runtime eligibility, current authority, source truth, human truth or handler "
     "success"
 )
+
+# How a per-record check reports one problem: ``report(code, detail)``.
+Report = Callable[[str, str], None]
 
 # The reference occurrences of the committed corpus that do not resolve, each with its status and
 # reason (ADR-031 §5; ADR-032). A frozen oracle over the pinned bytes: any other unresolved or
@@ -207,7 +213,7 @@ EXPECTED_UNRESOLVED: Final[Mapping[str, tuple[ResolutionStatus, str]]] = Mapping
 
 
 class FixtureFactoryRefusal(ValueError):
-    """A build input is refused: the C202 fixture handed in is not the synthetic, authority-free,
+    """A build input is refused: the review journey handed in is not the synthetic, authority-free,
     pinned one, or the corpus specs are not a sequence of ``CorpusSpec`` values."""
 
 
@@ -224,8 +230,8 @@ class _Parsed(Protocol):
 
 
 class C202FixtureLike(Protocol):
-    """What the factory reads from ``review_journey.PopulatedFixture`` (passed in; never
-    imported)."""
+    """What the factory reads from ``engine.synthetic.review_journey.PopulatedFixture`` (passed in;
+    never imported)."""
 
     @property
     def realm(self) -> str: ...
@@ -238,7 +244,7 @@ class C202FixtureLike(Protocol):
 
 
 @dataclass(frozen=True, slots=True)
-class Problem:
+class CorpusProblem:
     code: str  # inventory | body | identity | schema | reference
     record: str  # <file>#<selector> ('' for corpus-wide problems)
     detail: str
@@ -253,7 +259,7 @@ class CorpusRecord:
     identity_digest: str  # the record's own digest, verified ('' when it failed)
     schema_result: ValidationResult | None
     references: tuple[Resolution, ...]
-    problems: tuple[Problem, ...]
+    problems: tuple[CorpusProblem, ...]
     _plain: Any = field(repr=False)
 
     @property
@@ -274,10 +280,10 @@ class FixtureCorpus:
     copying one never yields a passed corpus."""
 
     records: tuple[CorpusRecord, ...]
-    problems: tuple[Problem, ...]
+    problems: tuple[CorpusProblem, ...]
     resolver: ReferenceResolver = field(repr=False)
-    f0_validated: bool = True
-    qualification: str = QUALIFICATION
+    schema_validated: bool = True  # built with exactly ``schema_validator()``
+    qualification: str = CORPUS_QUALIFICATION
 
     @property
     def passed(self) -> bool:
@@ -285,7 +291,7 @@ class FixtureCorpus:
         return (
             sealed is not None
             and _same(sealed, _seal_content(self))
-            and self.f0_validated is True
+            and self.schema_validated is True
             and not self.problems
             and _exact_records(self.records)
         )
@@ -302,7 +308,8 @@ class FixtureCorpus:
 
 
 # Corpora ``build_corpus`` produced from the pinned sources -> every field object they were built
-# with (identity; FUND04 ``evaluate`` pattern, ADR-033). Keyed by object identity (``eq=False``).
+# with (identity; the use-policy gate's sealing pattern, ADR-033). Keyed by object identity
+# (``eq=False``).
 _SEALED: Final[weakref.WeakKeyDictionary[FixtureCorpus, tuple[object, ...]]] = (
     weakref.WeakKeyDictionary()
 )
@@ -313,7 +320,7 @@ def _seal_content(corpus: FixtureCorpus) -> tuple[object, ...]:
         corpus.records,
         corpus.problems,
         corpus.resolver,
-        corpus.f0_validated,
+        corpus.schema_validated,
         corpus.qualification,
     ]
     for record in corpus.records if type(corpus.records) is tuple else ():
@@ -349,13 +356,13 @@ def _exact_records(records: object) -> bool:
 
 
 def require_fixture(fixture: C202FixtureLike, validator: SchemaValidator) -> None:
-    """Refuse anything but the synthetic, authority-free fixture of the pinned C202 bytes."""
-    if fixture.realm != SYNTHETIC_REALM:
-        raise FixtureFactoryRefusal(f"realm {fixture.realm!r} is not {SYNTHETIC_REALM!r}")
+    """Refuse anything but the synthetic, authority-free journey of the pinned C202 bytes."""
+    if fixture.realm != REALM:
+        raise FixtureFactoryRefusal(f"realm {fixture.realm!r} is not {REALM!r}")
     if fixture.runtime_authority is not False:
         raise FixtureFactoryRefusal("a fixture claiming runtime authority is refused")
     source = fixture.parsed.source
-    document = validator.registry.document(uri=C202_SCHEMA_ID)
+    document = validator.registry.document(uri=C202.uri)
     if (source.path, source.sha256) != (document.path, document.sha256):
         raise FixtureFactoryRefusal(
             f"fixture source {source.path}@{source.sha256} is not the registered "
@@ -364,20 +371,21 @@ def require_fixture(fixture: C202FixtureLike, validator: SchemaValidator) -> Non
 
 
 def load_sources(
-    sources: Mapping[str, bytes] | None = None, root: Path = REPO_ROOT
-) -> dict[str, LoadedDocument]:
-    """Every pinned source document, from ``sources`` (by path) or the committed files; a
-    missing or changed document refuses the whole build (``FixtureSourceError``)."""
+    sources: Mapping[str, bytes] | None = None, root: Path | None = None
+) -> dict[str, LoadedSource]:
+    """Every pinned source document, from ``sources`` (by path) or the committed files under
+    ``root`` (default: the repository checkout); a missing or changed document refuses the whole
+    build (``CorpusSourceError``)."""
     if sources is not None and not isinstance(sources, Mapping):
-        raise FixtureSourceError("source-type", f"{type(sources).__name__} is not a mapping")
-    loaded: dict[str, LoadedDocument] = {}
+        raise CorpusSourceError("source-type", f"{type(sources).__name__} is not a mapping")
+    loaded: dict[str, LoadedSource] = {}
     for document in SOURCE_DOCUMENTS:
         if sources is None:
             data = read_bytes(document, root)
         elif document.path in sources:
             data = sources[document.path]
         else:
-            raise FixtureSourceError("source-missing", f"{document.path}: not in sources")
+            raise CorpusSourceError("source-missing", f"{document.path}: not in sources")
         loaded[document.path] = load(document, data)
     return loaded
 
@@ -409,11 +417,13 @@ def build_corpus(
     records = tuple(_materialize(spec, documents, resolver, validator) for spec in specs)
     problems = [p for record in records for p in record.problems]
     if not exact:
-        problems.append(Problem("inventory", "", "corpus specs are not exactly the pinned CORPUS"))
+        problems.append(
+            CorpusProblem("inventory", "", "corpus specs are not exactly the pinned CORPUS")
+        )
     seen: set[str] = set()
     for record in records:
         if record.location in seen:
-            problems.append(Problem("inventory", record.location, "record repeated"))
+            problems.append(CorpusProblem("inventory", record.location, "record repeated"))
         seen.add(record.location)
     built = FixtureCorpus(records, tuple(problems), resolver, validator is schema_validator())
     # Sealed only when every document is the module-pinned one (never a bypassed pin).
@@ -425,20 +435,20 @@ def build_corpus(
 
 def _materialize(
     spec: CorpusSpec,
-    documents: Mapping[str, LoadedDocument],
+    documents: Mapping[str, LoadedSource],
     resolver: ReferenceResolver,
     validator: SchemaValidator,
 ) -> CorpusRecord:
     loaded = documents[spec.document.path]
-    problems: list[Problem] = []
+    problems: list[CorpusProblem] = []
 
     def report(code: str, detail: str) -> None:
-        problems.append(Problem(code, spec.location, detail))
+        problems.append(CorpusProblem(code, spec.location, detail))
 
     try:
         plain = copy.deepcopy(resolve_pointer(loaded.plain, spec.selector))
         exact = copy.deepcopy(resolve_pointer(loaded.exact, spec.selector))
-    except PointerError as exc:
+    except CorpusPointerError as exc:
         report("inventory", f"missing fixture record: {exc}")
         return CorpusRecord(spec, "", None, (), tuple(problems), None)
     for detail in typed_problems(exact, plain):
@@ -456,7 +466,7 @@ def _materialize(
     return CorpusRecord(spec, identity, schema_result, references, tuple(problems), plain)
 
 
-def _verify_identity(spec: CorpusSpec, plain: Any, exact: Any, report: Any) -> str:
+def _verify_identity(spec: CorpusSpec, plain: Any, exact: Any, report: Report) -> str:
     try:
         if spec.identity is IdentityRule.WRAPPER_WHOLE_BODY:
             if plain.get("digest_rule") != "whole_body":
@@ -493,7 +503,7 @@ def _verify_identity(spec: CorpusSpec, plain: Any, exact: Any, report: Any) -> s
 
 
 def _validate_schema(
-    spec: CorpusSpec, exact: Any, validator: SchemaValidator, report: Any
+    spec: CorpusSpec, exact: Any, validator: SchemaValidator, report: Report
 ) -> ValidationResult | None:
     assignment = spec.schema
     if assignment is None:
@@ -517,7 +527,7 @@ def _validate_schema(
 
 
 def _resolve_references(
-    spec: CorpusSpec, plain: Any, resolver: ReferenceResolver, report: Any
+    spec: CorpusSpec, plain: Any, resolver: ReferenceResolver, report: Report
 ) -> tuple[Resolution, ...]:
     out: list[Resolution] = []
     for pointer, ref in reference_occurrences(plain, skip=self_identity_pointers(plain)):
@@ -535,7 +545,9 @@ def _resolve_references(
     return tuple(out)
 
 
-def inventory_problems(expected: Sequence[Mapping[str, Any]], corpus: FixtureCorpus) -> list[str]:
+def corpus_inventory_problems(
+    expected: Sequence[Mapping[str, Any]], corpus: FixtureCorpus
+) -> list[str]:
     """A caller's ``{"path", "selector", "body"}`` list (plain ``json`` values) must be exactly the
     pinned corpus, in order, each body typed-equal to the materialized one (value, type, member
     and array order, null; members as a set only at a ``KEY_ORDER_RELAXED`` pointer). The corpus
@@ -551,12 +563,13 @@ def inventory_problems(expected: Sequence[Mapping[str, Any]], corpus: FixtureCor
     problems: list[str] = []
     want = [(str(x.get("path")), str(x.get("selector"))) for x in expected]
     have = [(s.document.path, s.selector) for s in CORPUS]
+    diff = inventory_diff(have, want)  # the one ordered-inventory comparison (engine.schemas)
     if len(set(want)) != len(want):
         problems.append("expected selections repeat a record")
-    problems += [f"missing {p}#{s}" for p, s in have if (p, s) not in want]
-    problems += [f"unexpected {p}#{s}" for p, s in want if (p, s) not in have]
-    if not problems and want != have:
-        first = next(i for i, (a, b) in enumerate(zip(have, want, strict=True)) if a != b)
+    problems += [f"missing {p}#{s}" for p, s in diff.missing]
+    problems += [f"unexpected {p}#{s}" for p, s in diff.unexpected]
+    if not problems and diff.first_difference is not None:
+        first = diff.first_difference
         problems.append(f"order differs at {first}: pinned {have[first]} expected {want[first]}")
     specs = [r.spec for r in corpus.records]
     if len(specs) != len(CORPUS) or any(a is not b for a, b in zip(specs, CORPUS, strict=False)):

@@ -33,6 +33,13 @@ with the checkout locator's message). A new ``checkout locator`` probe names
 outside the checkout as the baseline did (``FixtureSourceError`` ``source-path``, now with the
 checkout locator's message). A new ``contract cases`` probe imports
 ``engine.synthetic.contract_cases`` (the case run itself needs the loaded journey).
+
+2026-11-27 (CODEORG10B, ADR-090): a new ``fixture corpus sources`` probe reads the corpus's pinned
+source documents through ``engine.synthetic.corpus`` (checkout-only: it fails outside the checkout
+with ``CorpusSourceError`` ``source-path`` and the checkout locator's message; at the base
+``engine/data/data00f1`` failed there the same way), and a new ``generation inputs`` probe imports
+``prepare_generation_inputs``. The other labels are kept: they are the keys of the reviewed
+baseline (``baseline-support.json``), compared label by label.
 """
 
 import importlib
@@ -106,6 +113,14 @@ probe(
 probe(
     "contract cases (engine.synthetic.contract_cases)",
     lambda: module("engine.synthetic.contract_cases").check_contract_cases.__name__,  # type: ignore[attr-defined]
+)
+probe(
+    "fixture corpus sources (engine.synthetic.corpus)",
+    lambda: len(module("engine.synthetic.corpus.sources").committed_documents()),  # type: ignore[attr-defined]
+)
+probe(
+    "generation inputs (engine.synthetic.corpus.prepare_generation_inputs)",
+    lambda: module("engine.synthetic.corpus").prepare_generation_inputs.__name__,  # type: ignore[attr-defined]
 )
 probe(
     "workbench capability catalog",

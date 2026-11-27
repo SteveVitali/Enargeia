@@ -2,7 +2,7 @@
 each record's own identity, its declared schema and its references (AC1-AC3).
 
 Oracles: the committed source bytes (stdlib parse here), the decoded planning companion and the
-FUND02/DATA00F0 owners. No fixture, digest or expected value is edited.
+codec and schema owners. No fixture, digest or expected value is edited.
 """
 
 from __future__ import annotations
@@ -23,11 +23,11 @@ from engine.codec.producer_codecs import (
     verify_logical_artifact,
 )
 from engine.codec.refs import VersionRef
-from engine.data.data00f1 import CORPUS, IdentityRule, inventory_problems
-from engine.data.data00f1.corpus import KEY_ORDER_RELAXED
-from engine.data.data00f1.factory import FixtureCorpus
-from engine.data.data00f1.sources import SOURCE_DOCUMENTS, resolve_pointer
 from engine.schemas import schema_registry, schema_validator
+from engine.synthetic.corpus import CORPUS, IdentityRule, corpus_inventory_problems
+from engine.synthetic.corpus.factory import FixtureCorpus
+from engine.synthetic.corpus.sources import SOURCE_DOCUMENTS, resolve_pointer
+from engine.synthetic.corpus.specs import KEY_ORDER_RELAXED
 from tests.support.paths import REPO_ROOT
 from tests.support.paths import packet as packet_directory
 
@@ -44,7 +44,7 @@ def test_the_pinned_sources_are_the_committed_bytes() -> None:
 
 def test_the_corpus_passes_every_static_check(corpus: FixtureCorpus) -> None:
     assert corpus.problems == ()
-    assert corpus.passed and corpus.f0_validated
+    assert corpus.passed and corpus.schema_validated
     assert [r.spec for r in corpus.records] == list(CORPUS)
     assert len(corpus.records) == 30  # the companion's "The30 full records"
     assert "no runtime eligibility" in corpus.qualification
@@ -55,12 +55,12 @@ def test_the_corpus_is_exactly_the_decoded_companion(
 ) -> None:
     selections = companion["selections"]
     assert companion["ticket"] == "DATA00F1"
-    assert inventory_problems(selections, corpus) == []
+    assert corpus_inventory_problems(selections, corpus) == []
     assert [(s["path"], s["selector"]) for s in selections] == [
         (spec.document.path, spec.selector) for spec in CORPUS
     ]
     assert [(s["current_semantic_owner"], tuple(s["consumers"])) for s in selections] == [
-        (spec.semantic_owner, spec.consumers) for spec in CORPUS
+        (spec.semantic_owner_provenance, spec.consumers_provenance) for spec in CORPUS
     ]
     # Strictly (member order included) every body but the one whose companion encoding reorders
     # members; the committed bytes stay authoritative for order (D-REPAIR01B-2 pattern).
@@ -130,7 +130,7 @@ def test_inner_artifacts_and_the_repair_plan_exception(corpus: FixtureCorpus) ->
     with pytest.raises(BindingError):
         verify_logical_artifact(VersionRef.from_json(exact["artifact"]), exact)
     # The digest is the fixture-codec hash of the body without its artifact member: no
-    # registered FUND02 subject (recorded as D-DATA00F1-3, never verified by a local rule).
+    # registered codec digest subject (recorded as D-DATA00F1-3, never verified by a local rule).
     without = {k: v for k, v in plan.items() if k != "artifact"}
     assert fixture_python_json_ascii_sha256(without) == plan["artifact"]["digest"]
 
@@ -167,7 +167,7 @@ def test_the_schema_bases_are_the_sources_declarations(corpus: FixtureCorpus) ->
         assert examples[name]["instance"] == d201f["correction_registry"][index]
     assert {"Coverage", "ValidationReceipt"}.isdisjoint(set(d201c) | set(d202c))
     assert "EffectAllocationManifest" in d201c
-    with pytest.raises(LookupError):  # declared, but DATA00F0 registered no such schema
+    with pytest.raises(LookupError):  # declared, but the schema registry holds no such schema
         schema_registry().lookup_uri(
             "urn:enargeia:phase2:D201:contracts:1#/$defs/EffectAllocationManifest"
         )
@@ -199,7 +199,7 @@ def test_a_historical_registry_body_is_not_a_current_envelope(corpus: FixtureCor
 
 
 def test_every_reference_is_resolved_or_pinned(corpus: FixtureCorpus) -> None:
-    from engine.data.data00f1.factory import EXPECTED_UNRESOLVED
+    from engine.synthetic.corpus.factory import EXPECTED_UNRESOLVED
 
     references = [r for rec in corpus.records for r in rec.references]
     assert len(references) == 193
@@ -221,7 +221,7 @@ def test_every_reference_is_resolved_or_pinned(corpus: FixtureCorpus) -> None:
 def test_c202_references_verify_under_the_logical_subject_only(
     corpus: FixtureCorpus, c202_fixture: Any
 ) -> None:
-    """B27 seam note: every C202 body DATA00F1 resolves verifies through FUND02's repaired
+    """B27 seam note: every C202 body the corpus resolves verifies through the codec's repaired
     ``verify_fixture_identity`` (full record, ``/artifact/digest`` excluded) and none under the
     whole record."""
     from engine.codec.producer_codecs import verify_fixture_identity
@@ -234,7 +234,7 @@ def test_c202_references_verify_under_the_logical_subject_only(
         record = next(x for x in c202_fixture.registry if x.pointer == pointer)
         body = record.body()
         assert verify_fixture_identity(record.identity, body) == record.identity.digest
-        if record.origin == "scenario_registry":  # FUND02: a registry envelope's whole body
+        if record.origin == "scenario_registry":  # the codec: a registry envelope's whole body
             assert "artifact" not in body
             continue
         artifacts += 1
@@ -309,3 +309,36 @@ def test_c202_records_of_the_seam_files_verify_under_the_logical_subject_not_the
             assert verify_fixture_identity(ref, record) == ref.digest
             counts[path] = counts.get(path, 0) + 1
     assert sorted(counts.values()) == [20, 59, 67]
+
+
+# The reason the two EffectAllocationManifest bodies carry, as the corpus records it. Pinned here
+# because the text names the current schema owner: it said "f0_registry (DATA00F0 selected no
+# such schema)" until the registry moved to ``engine.schemas`` (a recorded output change, ADR-090).
+UNREGISTERED_REASONS = {
+    "/correction_registry/2": (
+        "declared type D201 EffectAllocationManifest (allocation-AB) is not registered in "
+        "schema_registry (engine.schemas selects no such schema); not validated, never substituted "
+        "(D-DATA00F1-2)"
+    ),
+    "/correction_registry/18": (
+        "declared type D201 EffectAllocationManifest (native-allocation-AB) is not registered in "
+        "schema_registry (engine.schemas selects no such schema); not validated, never substituted "
+        "(D-DATA00F1-2)"
+    ),
+}
+
+
+def test_an_unregistered_declared_schema_is_recorded_with_its_current_owner(
+    corpus: FixtureCorpus,
+) -> None:
+    """The two bodies whose declared type has no registered schema are not validated, carry the
+    reason naming ``schema_registry`` (the one registry) and the owed row, and every other
+    unvalidated record gives another reason (D-DATA00F1-2, ADR-090)."""
+    unregistered = {
+        spec.selector: spec.note for spec in CORPUS if "EffectAllocationManifest" in spec.note
+    }
+    assert unregistered == UNREGISTERED_REASONS
+    for selector in unregistered:
+        record = corpus.record(f"docs/design/engine-phase2/D201-fixtures.json#{selector}")
+        assert record.spec.schema is None and record.schema_result is None
+    assert not any("f0_registry" in spec.note or "DATA00F0" in spec.note for spec in CORPUS)

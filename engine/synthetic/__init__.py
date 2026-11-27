@@ -5,7 +5,9 @@ Its subpackages are imported by name, never through this root (which imports non
 * ``review_journey``: the populated C202 review journey (``load_journey``), its exact records by
   complete typed identity and its static integrity checks;
 * ``contract_cases``: the C202 example cases checked against their registered schemas
-  (``check_contract_cases``).
+  (``check_contract_cases``);
+* ``corpus``: the shared fixture corpus (``build_corpus``), its reference resolution and the
+  generation inputs prepared from it (``prepare_generation_inputs``).
 
 Everything here is synthetic test state: it establishes static fixture integrity and structural
 conformance only, never runtime eligibility, source use, human truth or production activation.

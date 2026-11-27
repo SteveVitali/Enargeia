@@ -4,8 +4,8 @@ record the corpus lacks, both parsed views of every indexed body agree and the b
 ``bytes``, caller misbehaviour is a documented error or a reported problem, key order is relaxed
 only at the exact pointer, and the surviving mutants of the first pass are killed.
 
-Oracles: the committed source bytes, the decoded companion, SEM00F's genuine records and the
-pinned A3 binding. No fixture, digest, companion or binding is edited.
+Oracles: the committed source bytes, the decoded companion, the review journey's genuine records
+and the pinned A3 binding. No fixture, digest, companion or binding is edited.
 """
 
 from __future__ import annotations
@@ -19,38 +19,38 @@ from typing import Any
 
 import pytest
 
-from engine.data.data00f1 import a3, factory
-from engine.data.data00f1.a3 import (
-    A3HistoricalUnavailable,
-    A3PreparationError,
-    prepare_a3_inputs,
-    resolve_historical_scope_vector,
-)
-from engine.data.data00f1.corpus import CORPUS, KEY_ORDER_RELAXED, CorpusSpec
-from engine.data.data00f1.factory import (
+from engine.synthetic.corpus import factory, generation_inputs
+from engine.synthetic.corpus.factory import (
+    CorpusProblem,
     FixtureCorpus,
     FixtureFactoryRefusal,
-    Problem,
     build_corpus,
-    inventory_problems,
+    corpus_inventory_problems,
     load_sources,
 )
-from engine.data.data00f1.resolution import (
+from engine.synthetic.corpus.generation_inputs import (
+    GenerationInputsError,
+    HistoricalScopeUnavailable,
+    prepare_generation_inputs,
+    resolve_historical_scope_vector,
+)
+from engine.synthetic.corpus.references import (
     ReferenceResolver,
     ResolutionStatus,
     reference_occurrences,
     self_identity_pointers,
 )
-from engine.data.data00f1.sources import (
+from engine.synthetic.corpus.sources import (
     D201_FIXTURES,
     E201_STATE,
+    CorpusPointerError,
+    CorpusSourceError,
     FixtureDocument,
-    FixtureSourceError,
-    LoadedDocument,
-    PointerError,
+    LoadedSource,
     freeze,
     resolve_pointer,
 )
+from engine.synthetic.corpus.specs import CORPUS, KEY_ORDER_RELAXED, CorpusSpec
 from tests.support.paths import REPO_ROOT
 
 from .conftest import Rebuild
@@ -100,20 +100,20 @@ class _Fixture:
 def test_a_constructed_corpus_never_passes(corpus: FixtureCorpus) -> None:
     empty = FixtureCorpus((), (), None)  # type: ignore[arg-type]
     assert empty.passed is False
-    with pytest.raises(A3PreparationError):
-        prepare_a3_inputs(empty)
+    with pytest.raises(GenerationInputsError):
+        prepare_generation_inputs(empty)
     copied = dataclasses.replace(corpus)  # every field the genuine one's: still not that object
     assert corpus.passed and copied.passed is False
-    with pytest.raises(A3PreparationError, match=r"^corpus"):
-        prepare_a3_inputs(copied)
+    with pytest.raises(GenerationInputsError, match=r"^corpus"):
+        prepare_generation_inputs(copied)
 
 
 def test_a_replaced_record_never_passes(corpus: FixtureCorpus) -> None:
     record = dataclasses.replace(corpus.records[_INDEX], _plain=_forged_wrapper(corpus))
     forged = _with_record(corpus, _INDEX, record)
     assert forged.passed is False
-    with pytest.raises(A3PreparationError, match=r"^corpus"):
-        prepare_a3_inputs(forged)
+    with pytest.raises(GenerationInputsError, match=r"^corpus"):
+        prepare_generation_inputs(forged)
 
 
 def test_replaced_problems_never_pass(c202_fixture: Any) -> None:
@@ -121,16 +121,16 @@ def test_replaced_problems_never_pass(c202_fixture: Any) -> None:
     assert repeated.problems and not repeated.passed
     cleared = dataclasses.replace(repeated, problems=())
     assert cleared.passed is False
-    with pytest.raises(A3PreparationError, match=r"^corpus"):
-        prepare_a3_inputs(cleared)
+    with pytest.raises(GenerationInputsError, match=r"^corpus"):
+        prepare_generation_inputs(cleared)
 
 
 def test_a_foreign_resolver_never_passes(corpus: FixtureCorpus, c202_fixture: Any) -> None:
     foreign = ReferenceResolver(load_sources(), _Without(c202_fixture.registry, "Program"))
     replaced = dataclasses.replace(corpus, resolver=foreign)
     assert replaced.passed is False
-    with pytest.raises(A3PreparationError, match=r"^corpus"):
-        prepare_a3_inputs(replaced)
+    with pytest.raises(GenerationInputsError, match=r"^corpus"):
+        prepare_generation_inputs(replaced)
 
 
 def test_each_derived_condition_is_decisive_on_a_resealed_corpus(c202_fixture: Any) -> None:
@@ -153,10 +153,10 @@ def test_each_derived_condition_is_decisive_on_a_resealed_corpus(c202_fixture: A
         "body": lambda c: object.__setattr__(c.records[0], "_plain", freeze(body)),
         "spec": lambda c: object.__setattr__(c.records[0], "spec", dataclasses.replace(first)),
         "record-problem": lambda c: object.__setattr__(
-            c.records[0], "problems", (Problem("body", first.location, "x"),)
+            c.records[0], "problems", (CorpusProblem("body", first.location, "x"),)
         ),
         "corpus-problem": lambda c: object.__setattr__(
-            c, "problems", (Problem("inventory", "", "x"),)
+            c, "problems", (CorpusProblem("inventory", "", "x"),)
         ),
         "short": lambda c: object.__setattr__(c, "records", c.records[:-1]),
         "list": lambda c: object.__setattr__(c, "records", list(c.records)),
@@ -179,7 +179,7 @@ def test_each_derived_condition_is_decisive_on_a_resealed_corpus(c202_fixture: A
 def test_a_bypassed_source_pin_is_never_sealed(rebuild: Rebuild) -> None:
     """A build whose source pin was bypassed (tests only) can pass every check but never seals."""
     corpus = rebuild(D201, lambda document: None)  # re-serialized, every node unchanged
-    assert corpus.problems == () and corpus.f0_validated
+    assert corpus.problems == () and corpus.schema_validated
     assert corpus.passed is False
 
 
@@ -194,14 +194,14 @@ def test_a3_rereads_the_committed_wrapper(
         _INDEX,
         dataclasses.replace(corpus.records[_INDEX], _plain=_forged_wrapper(corpus)),
     )
-    with pytest.raises(A3PreparationError, match=r"^wrapper: .*not the committed node"):
-        prepare_a3_inputs(forged)
+    with pytest.raises(GenerationInputsError, match=r"^wrapper: .*not the committed node"):
+        prepare_generation_inputs(forged)
     other_spec = dataclasses.replace(
         corpus.records[_INDEX], spec=dataclasses.replace(CORPUS[_INDEX])
     )
-    with pytest.raises(A3PreparationError, match="not the pinned CORPUS records/150 spec"):
-        prepare_a3_inputs(_with_record(corpus, _INDEX, other_spec))
-    inputs = prepare_a3_inputs(corpus)
+    with pytest.raises(GenerationInputsError, match="not the pinned CORPUS records/150 spec"):
+        prepare_generation_inputs(_with_record(corpus, _INDEX, other_spec))
+    inputs = prepare_generation_inputs(corpus)
     committed = json.loads((REPO_ROOT / E201).read_bytes())["records"][150]
     assert inputs.wrapper() == committed and list(inputs.wrapper()) == list(committed)
 
@@ -215,14 +215,14 @@ def test_a3_checks_the_pinned_node_hash(
     forged = _with_record(
         corpus, _INDEX, dataclasses.replace(corpus.records[_INDEX], _plain=wrapper)
     )
-    documents = a3._pinned_documents()
+    documents = generation_inputs._pinned_documents()
     e201 = documents[E201]
     plain = copy.deepcopy(e201.plain)
     plain["records"][150] = wrapper
-    documents[E201] = LoadedDocument(e201.document, e201.exact, plain)
-    monkeypatch.setattr(a3, "_pinned_documents", lambda: documents)
-    with pytest.raises(A3PreparationError, match="does not hash to the pinned node sha256"):
-        prepare_a3_inputs(forged)
+    documents[E201] = LoadedSource(e201.document, e201.exact, plain)
+    monkeypatch.setattr(generation_inputs, "_pinned_documents", lambda: documents)
+    with pytest.raises(GenerationInputsError, match="does not hash to the pinned node sha256"):
+        prepare_generation_inputs(forged)
 
 
 def test_a3_never_uses_the_corpus_resolver(
@@ -234,8 +234,8 @@ def test_a3_never_uses_the_corpus_resolver(
     monkeypatch.setattr(corpus.resolver, "closure", refuse)
     monkeypatch.setattr(corpus.resolver, "resolve", refuse)
     assert corpus.passed
-    assert len(prepare_a3_inputs(corpus).closure) == 71
-    with pytest.raises(A3HistoricalUnavailable):
+    assert len(prepare_generation_inputs(corpus).closure) == 71
+    with pytest.raises(HistoricalScopeUnavailable):
         resolve_historical_scope_vector(corpus)
 
 
@@ -284,11 +284,11 @@ def test_inventory_reports_a_record_the_corpus_lacks(
 ) -> None:
     selections = companion["selections"]
     short = build_corpus(c202_fixture, corpus=CORPUS[:-1])
-    problems = inventory_problems(selections, short)
+    problems = corpus_inventory_problems(selections, short)
     assert f"missing in corpus {E201}#/records/177" in problems
     assert "corpus records are not exactly the pinned CORPUS" in problems
     copied = build_corpus(c202_fixture, corpus=(*CORPUS[:-1], dataclasses.replace(CORPUS[-1])))
-    assert inventory_problems(selections, copied) == [
+    assert corpus_inventory_problems(selections, copied) == [
         "corpus records are not exactly the pinned CORPUS"
     ]
 
@@ -308,7 +308,7 @@ def test_a_bytes_subclass_source_is_refused(
 ) -> None:
     forged = _Decoding(source_bytes[D201])
     assert hashlib.sha256(forged).hexdigest() == D201_FIXTURES.sha256
-    with pytest.raises(FixtureSourceError, match="source-type"):
+    with pytest.raises(CorpusSourceError, match="source-type"):
         build_corpus(c202_fixture, sources={**source_bytes, D201: forged})
 
 
@@ -339,7 +339,7 @@ def test_an_indexed_body_whose_views_differ_is_a_conflict(
     row = resolve_pointer(plain, selector)
     target = row if path == D201 and "correction" in selector else row["body"]
     target["forged"] = "FORGED-ATTEMPT"
-    documents[path] = LoadedDocument(loaded.document, loaded.exact, plain)
+    documents[path] = LoadedSource(loaded.document, loaded.exact, plain)
     resolution, body = ReferenceResolver(documents, c202_fixture.registry).resolve(ref_of(row))
     assert resolution.status is ResolutionStatus.CONFLICT and body is None
     assert "exact and plain views differ" in resolution.detail
@@ -359,7 +359,7 @@ def test_a_c202_body_whose_views_differ_is_a_conflict(
     c202 = resolver._c202_document
     plain = copy.deepcopy(c202.plain)
     resolve_pointer(plain, resolution.location.split("#", 1)[1])["forged"] = True
-    resolver._c202_document = LoadedDocument(c202.document, c202.exact, plain)
+    resolver._c202_document = LoadedSource(c202.document, c202.exact, plain)
     forged, body = resolver.resolve(value)
     assert forged.status is ResolutionStatus.CONFLICT and body is None
     assert "exact and plain views differ" in forged.detail
@@ -371,23 +371,23 @@ def test_a_c202_body_whose_views_differ_is_a_conflict(
 def test_missing_and_mistyped_sources_are_source_errors(
     c202_fixture: Any, source_bytes: dict[str, bytes]
 ) -> None:
-    with pytest.raises(FixtureSourceError, match="source-missing"):
+    with pytest.raises(CorpusSourceError, match="source-missing"):
         build_corpus(c202_fixture, sources={})
-    with pytest.raises(FixtureSourceError, match="source-type"):
+    with pytest.raises(CorpusSourceError, match="source-type"):
         build_corpus(c202_fixture, sources={**source_bytes, D201: source_bytes[D201].decode()})  # type: ignore[dict-item]
-    with pytest.raises(FixtureSourceError, match="source-type"):
+    with pytest.raises(CorpusSourceError, match="source-type"):
         build_corpus(c202_fixture, sources=list(source_bytes.values()))  # type: ignore[arg-type]
 
 
 def test_mistyped_binding_bytes_are_binding_altered(corpus: FixtureCorpus) -> None:
-    with pytest.raises(A3PreparationError, match="binding-altered"):
-        prepare_a3_inputs(corpus, binding_bytes="x")  # type: ignore[arg-type]
+    with pytest.raises(GenerationInputsError, match="binding-altered"):
+        prepare_generation_inputs(corpus, binding_bytes="x")  # type: ignore[arg-type]
 
 
 def test_a3_refuses_what_is_not_a_corpus(corpus: FixtureCorpus) -> None:
-    with pytest.raises(A3PreparationError, match=r"^corpus"):
-        prepare_a3_inputs(None)  # type: ignore[arg-type]
-    with pytest.raises(A3PreparationError, match=r"^corpus"):
+    with pytest.raises(GenerationInputsError, match=r"^corpus"):
+        prepare_generation_inputs(None)  # type: ignore[arg-type]
+    with pytest.raises(GenerationInputsError, match=r"^corpus"):
         resolve_historical_scope_vector(dataclasses.replace(corpus))
 
 
@@ -427,10 +427,10 @@ def test_non_references_and_non_lists_are_reported(
     resolution, body = corpus.resolver.resolve(None)  # type: ignore[arg-type]
     assert resolution.status is ResolutionStatus.UNRESOLVED and body is None
     assert "not a reference object" in resolution.detail
-    assert inventory_problems(None, corpus)  # type: ignore[arg-type]
-    assert inventory_problems("selections", corpus)  # type: ignore[arg-type]
-    assert inventory_problems([None], corpus)  # type: ignore[list-item]
-    assert inventory_problems(companion["selections"], None)  # type: ignore[arg-type]
+    assert corpus_inventory_problems(None, corpus)  # type: ignore[arg-type]
+    assert corpus_inventory_problems("selections", corpus)  # type: ignore[arg-type]
+    assert corpus_inventory_problems([None], corpus)  # type: ignore[list-item]
+    assert corpus_inventory_problems(companion["selections"], None)  # type: ignore[arg-type]
 
 
 # --- Finding 6: key order is relaxed only at the exact pointer ---------------------------------
@@ -441,7 +441,7 @@ def test_key_order_is_relaxed_only_at_records_153_body(
 ) -> None:
     selections = companion["selections"]
     index = next(i for i, s in enumerate(selections) if s["selector"] == "/records/153")
-    assert inventory_problems(selections, corpus) == []
+    assert corpus_inventory_problems(selections, corpus) == []
 
     def reordered(pointer: str) -> list[Any]:
         changed = copy.deepcopy(selections)
@@ -455,9 +455,9 @@ def test_key_order_is_relaxed_only_at_records_153_body(
             changed[index]["body"] = flipped
         return changed
 
-    assert inventory_problems(reordered("/body"), corpus) == []
+    assert corpus_inventory_problems(reordered("/body"), corpus) == []
     for pointer in ("", "/body/proposal", "/body/knowledge_commit"):
-        problems = inventory_problems(reordered(pointer), corpus)
+        problems = corpus_inventory_problems(reordered(pointer), corpus)
         assert any("member order" in p for p in problems), pointer
     assert dict(KEY_ORDER_RELAXED) == {(E201, "/records/153"): frozenset({"/body"})}
 
@@ -504,7 +504,7 @@ def test_body_artifact_is_skipped_only_for_an_e201_wrapper() -> None:
 def test_array_indices_have_no_leading_zero() -> None:
     assert resolve_pointer([1, 2], "/0") == 1 and resolve_pointer([1, 2], "/1") == 2
     for token in ("01", "00", "-1", "+1", "1.0"):
-        with pytest.raises(PointerError):
+        with pytest.raises(CorpusPointerError):
             resolve_pointer([1, 2], f"/{token}")
 
 
@@ -515,7 +515,11 @@ def altered(monkeypatch: pytest.MonkeyPatch) -> Callable[[Callable[[Any], None]]
         change(binding)
         data = json.dumps(binding, indent=2).encode()
         digest = hashlib.sha256(data).hexdigest()
-        monkeypatch.setattr(a3, "A3_BINDING", FixtureDocument(a3.A3_BINDING.path, digest))
+        monkeypatch.setattr(
+            generation_inputs,
+            "A3_BINDING",
+            FixtureDocument(generation_inputs.A3_BINDING.path, digest),
+        )
         return data
 
     return run
@@ -533,8 +537,8 @@ def test_each_candidate_equality_is_decisive(
     def change(binding: Any) -> None:
         binding["current_resolution"]["exact_candidate_equalities"][index]["selector"] = ""
 
-    with pytest.raises(A3PreparationError, match=r"^candidate: candidate != "):
-        prepare_a3_inputs(corpus, binding_bytes=altered(change))
+    with pytest.raises(GenerationInputsError, match=r"^candidate: candidate != "):
+        prepare_generation_inputs(corpus, binding_bytes=altered(change))
 
 
 # --- Finding 10: receipt i resolves to the body whose own /artifact is receipt i ---------------
@@ -545,7 +549,7 @@ def test_each_receipt_resolves_to_its_own_body(
 ) -> None:
     """Swapping the locations of receipts 0 and 1 keeps the multiset, so only the per-receipt
     identity check refuses it."""
-    real = a3._own_resolver
+    real = generation_inputs._own_resolver
 
     class _Swapped:
         def __init__(self, inner: ReferenceResolver) -> None:
@@ -561,6 +565,6 @@ def test_each_receipt_resolves_to_its_own_body(
             )
             return tuple(out)
 
-    monkeypatch.setattr(a3, "_own_resolver", lambda c, d: _Swapped(real(c, d)))
-    with pytest.raises(A3PreparationError, match=r"receipt 0: .*is not the receipt"):
-        prepare_a3_inputs(corpus)
+    monkeypatch.setattr(generation_inputs, "_own_resolver", lambda c, d: _Swapped(real(c, d)))
+    with pytest.raises(GenerationInputsError, match=r"receipt 0: .*is not the receipt"):
+        prepare_generation_inputs(corpus)

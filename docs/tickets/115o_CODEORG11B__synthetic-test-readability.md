@@ -74,3 +74,10 @@ B45 and this ticket's local ACs. No canonical REQ id changes owner; functional o
 
 Admitted to the chain. A grouped independent review at 5c9df418 covered the whole CODEORG01 deliverable and the Phase-4 review of the corrective contracts. After the repair round, a fresh recheck at ab1f8844 admitted the set with minor fixes. CODEORG10A/10B and the checker changes were added after that recheck, so a focused fresh recheck at 96bd26b6 admitted them with minor fixes. The coordinator verified the final minor fixes at b9e3a6df (controls fail when their checks are removed; the all-rows control covers 287 rows). This note supersedes the "draft pending fresh Phase-4 review and coordinator admission" wording in the Gate status line above. Dispatch still requires the predecessor's verified close and exact-head CI. Preflight the size against the actual window; stop and hand back rather than compact. Harness: claude-code/claude-opus-5-5/coordinator.
 
+## 2026-11-27T04:27:18Z — coordinator routing note (CODEORG10A review)
+
+tests/engine/synthetic/contract_cases/test_conformance.py:300 asserts the tautology `REALM == REALM` (it replaced base's two-constant check). When this ticket regroups the synthetic tests, drop it or make it meaningful, for example by pinning REALM's literal value. Harness: claude-code/claude-opus-5-5/coordinator.
+
+## 2026-11-27T05:08:32Z — coordinator routing note (CODEORG10B)
+
+engine.synthetic.contract_cases still names its fields CaseOutcome.f0_validated / CaseReport.f0_validated (the old validator name). When this ticket regroups the synthetic tests, rename them to schema_validated (consistent with FixtureCorpus.schema_validated from CODEORG10B), with every consumer and pinned expectation updated explicitly and recorded. Harness: claude-code/claude-opus-5-5/coordinator.

@@ -1,0 +1,346 @@
+{
+ "engine_file": "/Users/stevenvitali/Enargeia-wt/scratch-10b/controls/tree/engine/__init__.py",
+ "controls": [
+  {
+   "id": "own-seeded-absolute-import",
+   "files": [
+    "engine/synthetic/corpus/factory.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_ownership.py::test_no_second_owner_is_imported"
+   ],
+   "intact": "1 passed in 0.12s",
+   "mutated": "1 failed in 0.14s",
+   "decisive": true
+  },
+  {
+   "id": "own-seeded-relative-import",
+   "files": [
+    "engine/synthetic/corpus/references.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_ownership.py::test_no_second_owner_is_imported"
+   ],
+   "intact": "1 passed in 0.12s",
+   "mutated": "1 failed in 0.13s",
+   "decisive": true
+  },
+  {
+   "id": "own-seeded-import-module",
+   "files": [
+    "engine/synthetic/corpus/specs.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_ownership.py::test_no_second_owner_is_imported"
+   ],
+   "intact": "1 passed in 0.12s",
+   "mutated": "1 failed in 0.13s",
+   "decisive": true
+  },
+  {
+   "id": "own-seeded-fromlist",
+   "files": [
+    "engine/synthetic/corpus/sources.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_ownership.py::test_no_second_owner_is_imported"
+   ],
+   "intact": "1 passed in 0.12s",
+   "mutated": "1 failed in 0.13s",
+   "decisive": true
+  },
+  {
+   "id": "own-seeded-constant-name",
+   "files": [
+    "engine/synthetic/corpus/generation_inputs.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_ownership.py::test_no_second_owner_is_imported"
+   ],
+   "intact": "1 passed in 0.12s",
+   "mutated": "1 failed in 0.13s",
+   "decisive": true
+  },
+  {
+   "id": "own-seeded-nested-subpackage",
+   "files": [
+    "engine/synthetic/corpus/nested/__init__.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_ownership.py::test_no_second_owner_is_imported"
+   ],
+   "intact": "1 passed in 0.12s",
+   "mutated": "1 failed in 0.14s",
+   "decisive": true
+  },
+  {
+   "id": "own-journey-entry-dropped",
+   "files": [
+    "tests/engine/synthetic/corpus/test_ownership.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_ownership.py::test_a_seeded_review_journey_import_is_reported"
+   ],
+   "intact": "10 passed in 0.01s",
+   "mutated": "10 failed in 0.05s",
+   "decisive": true
+  },
+  {
+   "id": "own-vacuous-retarget",
+   "files": [
+    "tests/engine/synthetic/corpus/test_ownership.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_ownership.py::test_every_forbidden_import_names_an_importable_module"
+   ],
+   "intact": "1 passed in 0.01s",
+   "mutated": "1 failed in 0.03s",
+   "decisive": true
+  },
+  {
+   "id": "own-schemas-internals-dropped",
+   "files": [
+    "tests/engine/synthetic/corpus/test_ownership.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_ownership.py::test_a_seeded_second_registry_or_validator_import_is_reported"
+   ],
+   "intact": "12 passed in 0.02s",
+   "mutated": "10 failed, 2 passed in 0.04s",
+   "decisive": true
+  },
+  {
+   "id": "own-walk-not-recursive",
+   "files": [
+    "tests/engine/synthetic/corpus/test_ownership.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_ownership.py::test_a_seeded_import_in_a_nested_subpackage_is_reported"
+   ],
+   "intact": "1 passed in 0.01s",
+   "mutated": "1 failed in 0.03s",
+   "decisive": true
+  },
+  {
+   "id": "own-relative-forms-unresolved",
+   "files": [
+    "tests/engine/synthetic/corpus/test_ownership.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_ownership.py::test_a_seeded_review_journey_import_is_reported"
+   ],
+   "intact": "10 passed in 0.01s",
+   "mutated": "3 failed, 7 passed in 0.03s",
+   "decisive": true
+  },
+  {
+   "id": "imports-dunder-package-unresolved",
+   "files": [
+    "tests/support/imports.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_ownership.py::test_a_seeded_review_journey_import_is_reported[relative-import-module-dunder-package]",
+    "tests/engine/synthetic/corpus/test_ownership.py::test_a_seeded_second_registry_or_validator_import_is_reported[relative-import-module-dunder-package]"
+   ],
+   "intact": "2 passed in 0.01s",
+   "mutated": "2 failed in 0.03s",
+   "decisive": true
+  },
+  {
+   "id": "own-seeded-dunder-package-import",
+   "files": [
+    "engine/synthetic/corpus/factory.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_ownership.py::test_no_second_owner_is_imported"
+   ],
+   "intact": "1 passed in 0.12s",
+   "mutated": "1 failed in 0.14s",
+   "decisive": true
+  },
+  {
+   "id": "dep-exception-name-renamed-in-corpus",
+   "files": [
+    "engine/synthetic/corpus/__init__.py"
+   ],
+   "tests": [
+    "tests/architecture/test_dependency_rules.py::test_the_exception_names_are_public_names_of_the_corpus"
+   ],
+   "intact": "1 passed in 0.06s",
+   "mutated": "1 failed in 0.06s",
+   "decisive": true
+  },
+  {
+   "id": "chk-corpus-counts-parents",
+   "files": [
+    "engine/synthetic/corpus/sources.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/test_checkout.py::test_the_corpus_reads_through_the_checkout_locator",
+    "tests/engine/synthetic/test_checkout.py::test_no_synthetic_module_counts_parent_directories"
+   ],
+   "intact": "2 passed in 0.35s",
+   "mutated": "2 failed in 0.55s",
+   "decisive": true
+  },
+  {
+   "id": "chk-missing-checkout-not-a-source-path-refusal",
+   "files": [
+    "engine/synthetic/corpus/sources.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/test_checkout.py::test_a_missing_checkout_refuses_the_corpus_and_generation_inputs"
+   ],
+   "intact": "1 passed in 0.35s",
+   "mutated": "1 failed in 0.37s",
+   "decisive": true
+  },
+  {
+   "id": "reason-text-reverted",
+   "files": [
+    "engine/synthetic/corpus/specs.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_corpus.py::test_an_unregistered_declared_schema_is_recorded_with_its_current_owner"
+   ],
+   "intact": "1 passed in 0.32s",
+   "mutated": "1 failed in 0.33s",
+   "decisive": true
+  },
+  {
+   "id": "inventory-diff-order-off",
+   "files": [
+    "engine/synthetic/corpus/factory.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_adverse.py",
+    "tests/engine/synthetic/corpus/test_second_audit.py"
+   ],
+   "intact": "60 passed in 9.34s",
+   "mutated": "1 failed, 59 passed in 9.22s",
+   "decisive": true
+  },
+  {
+   "id": "dep-seeded-production-import-of-the-corpus",
+   "files": [
+    "engine/use_policy/vocabulary.py"
+   ],
+   "tests": [
+    "tests/architecture/test_dependency_rules.py::test_production_never_imports_the_synthetic_fixture_realm"
+   ],
+   "intact": "1 passed in 0.24s",
+   "mutated": "1 failed in 0.27s",
+   "decisive": true
+  },
+  {
+   "id": "dep-seeded-production-import-of-an-exception-name",
+   "files": [
+    "engine/use_policy/vocabulary.py"
+   ],
+   "tests": [
+    "tests/architecture/test_dependency_rules.py::test_production_never_imports_the_synthetic_fixture_realm"
+   ],
+   "intact": "1 passed in 0.23s",
+   "mutated": "1 failed in 0.26s",
+   "decisive": true
+  },
+  {
+   "id": "patch-factory-SOURCE_DOCUMENTS",
+   "files": [
+    "engine/synthetic/corpus/factory.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_adverse.py"
+   ],
+   "intact": "28 passed in 4.79s",
+   "mutated": "14 failed, 14 passed in 2.79s",
+   "decisive": true
+  },
+  {
+   "id": "patch-factory-EXPECTED_UNRESOLVED",
+   "files": [
+    "engine/synthetic/corpus/factory.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_adverse.py::test_the_pinned_unresolved_set_is_an_exact_oracle"
+   ],
+   "intact": "1 passed in 0.66s",
+   "mutated": "1 failed in 0.34s",
+   "decisive": true
+  },
+  {
+   "id": "patch-factory-SCHEMA_DOCUMENTS",
+   "files": [
+    "engine/synthetic/corpus/factory.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_adverse.py::test_a_schema_document_at_another_digest_is_refused"
+   ],
+   "intact": "1 passed in 0.31s",
+   "mutated": "1 failed in 0.33s",
+   "decisive": true
+  },
+  {
+   "id": "patch-references-verify_fixture_identity",
+   "files": [
+    "engine/synthetic/corpus/references.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_adverse.py::test_c202_identities_go_only_through_fund02"
+   ],
+   "intact": "1 passed in 0.32s",
+   "mutated": "1 failed in 0.34s",
+   "decisive": true
+  },
+  {
+   "id": "patch-generation-inputs-_own_resolver",
+   "files": [
+    "engine/synthetic/corpus/generation_inputs.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_a3.py::test_a_missing_current_body_fails_preparation",
+    "tests/engine/synthetic/corpus/test_second_audit.py::test_each_receipt_resolves_to_its_own_body"
+   ],
+   "intact": "2 passed in 0.77s",
+   "mutated": "2 failed in 0.82s",
+   "decisive": true
+  },
+  {
+   "id": "patch-generation-inputs-CONSUMED_FIELDS",
+   "files": [
+    "engine/synthetic/corpus/generation_inputs.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_a3.py"
+   ],
+   "intact": "29 passed in 2.72s",
+   "mutated": "1 failed, 28 passed in 2.72s",
+   "decisive": true
+  },
+  {
+   "id": "patch-generation-inputs-A3_BINDING",
+   "files": [
+    "engine/synthetic/corpus/generation_inputs.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_a3.py",
+    "tests/engine/synthetic/corpus/test_second_audit.py"
+   ],
+   "intact": "61 passed in 7.35s",
+   "mutated": "13 failed, 48 passed in 5.97s",
+   "decisive": true
+  },
+  {
+   "id": "patch-generation-inputs-_pinned_documents",
+   "files": [
+    "engine/synthetic/corpus/generation_inputs.py"
+   ],
+   "tests": [
+    "tests/engine/synthetic/corpus/test_second_audit.py"
+   ],
+   "intact": "32 passed in 4.78s",
+   "mutated": "1 failed, 31 passed in 5.00s",
+   "decisive": true
+  }
+ ]
+}
