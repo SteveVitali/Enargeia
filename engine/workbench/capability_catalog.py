@@ -119,6 +119,7 @@ class Catalog:
     _study: bytes = field(repr=False)
     _kinds: bytes = field(repr=False)
     _bootstrap: bytes = field(repr=False)
+    _commands: bytes = field(repr=False)
 
     @property
     def version(self) -> str:
@@ -162,6 +163,11 @@ class Catalog:
 
     def bootstrap(self) -> dict[str, Any]:
         value: dict[str, Any] = json.loads(self._bootstrap)
+        return value
+
+    def command_bootstrap(self) -> dict[str, Any]:
+        """The shared command protocol's closed definitions and its five operation bindings."""
+        value: dict[str, Any] = json.loads(self._commands)
         return value
 
 
@@ -248,6 +254,43 @@ def _bootstrap(api: dict[str, Any], schema: dict[str, Any], op: Operation) -> by
     )
 
 
+# The E201 definitions the shared command protocol reads and returns, in dependency order.
+COMMAND_DEFINITIONS: Final = (
+    "VersionedRef",
+    "UnversionedRef",
+    "Ref",
+    "Scope",
+    "Guard",
+    "CommandContext",
+    "CommandTarget",
+    "CommandPrecondition",
+    "LookupInput",
+    "LookupIdentity",
+    "Progress",
+    "ActionAvailability",
+    "Problem",
+    "Operation",
+    "LookupResult",
+)
+COMMAND_OPERATIONS: Final = (
+    "e201_precondition_read",
+    "e201_ops_2",
+    "e201_ops_1",
+    "e201_authoring_create",
+    "e201_authoring_read",
+)
+
+
+def _commands(schema: dict[str, Any], bindings: Mapping[str, Operation]) -> bytes:
+    return _body(
+        {
+            "wire_schema_uri": schema["$id"],
+            "definitions": {k: schema["$defs"][k] for k in COMMAND_DEFINITIONS},
+            "operations": {key: bindings[key].http() for key in COMMAND_OPERATIONS},
+        }
+    )
+
+
 @cache
 def catalog(stage: str = "O208", *, expected_version: str | None = None) -> Catalog:
     """Return a frozen, stage-specific design record. Old readouts retain their own stage."""
@@ -268,4 +311,5 @@ def catalog(stage: str = "O208", *, expected_version: str | None = None) -> Cata
         _body(schema["x-study-enforcement"]),
         _body(schema["x-authoring-kind-permissions"]),
         _bootstrap(api, schema, bindings["arch_c01_4"]),
+        _commands(schema, bindings),
     )

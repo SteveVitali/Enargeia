@@ -1,0 +1,121 @@
+"""The closed dispatcher: only catalog mutations and closed authoring kinds can be installed,
+every uninstalled owner is typed unavailable, and the milestone phase comes from the operation ID
+and the stored purpose only (E201/O208 BR-PROOF), plus the receipt's presentation state."""
+
+from __future__ import annotations
+
+import pytest
+
+from engine.workbench import catalog
+from engine.workbench.commands import (
+    G4_PRESENTATION,
+    OPERATION_STATES,
+    CommandRefusal,
+    CommandRegistry,
+    KindOwner,
+    presentation_state,
+)
+
+REGISTRY = CommandRegistry(catalog())
+
+
+def _handler(invocation):  # never called: installation only
+    raise AssertionError
+
+
+def test_the_operation_domain_is_exactly_the_admitted_catalog_mutations():
+    """Every operation with an x-precondition bootstrap, and nothing else, is dispatchable."""
+    expected = {
+        op
+        for op in catalog().operation_ids
+        if "x-precondition" in catalog().operation(op).http()["operation"]
+    }
+    assert REGISTRY.mutations == expected and expected
+    assert "e201_ops_2" not in REGISTRY.mutations and "arch_c01_4" not in REGISTRY.mutations
+
+
+@pytest.mark.parametrize(
+    "operation",
+    [
+        pytest.param("e201_ops_2", id="read-only-post"),
+        pytest.param("arch_c01_4", id="read"),
+        pytest.param("not_an_operation", id="unknown"),
+        pytest.param("e201_authoring_create", id="authoring-is-per-kind"),
+    ],
+)
+def test_only_catalog_mutations_can_be_installed(operation):
+    """No arbitrary or read operation can be given a handler."""
+    with pytest.raises(ValueError):
+        REGISTRY.with_handler(operation, _handler)
+
+
+def test_each_mutation_is_typed_unavailable_until_its_owner_installs():
+    """An uninstalled owner refuses with 503 dependency_unavailable; installing one is a new
+    registry and the earlier registry is unchanged."""
+    with pytest.raises(CommandRefusal) as refusal:
+        REGISTRY.handler("e201_filters_create")
+    assert (refusal.value.status, refusal.value.code) == (503, "dependency_unavailable")
+    installed = REGISTRY.with_handler("e201_filters_create", _handler)
+    assert installed.handler("e201_filters_create") is _handler
+    with pytest.raises(CommandRefusal):
+        REGISTRY.handler("e201_filters_create")
+    with pytest.raises(ValueError):
+        installed.with_handler("e201_filters_create", _handler)
+
+
+def test_authoring_kinds_are_the_closed_table():
+    """Only closed authoring kinds install; an arbitrary kind is a 400, an uninstalled one 503."""
+    assert REGISTRY.kinds == tuple(catalog().kind_permissions())
+    with pytest.raises(ValueError):
+        REGISTRY.with_kind("ArbitraryJson", KindOwner(_handler, _handler), lambda *a: None)
+    with pytest.raises(CommandRefusal) as arbitrary:
+        REGISTRY.kind_owner("ArbitraryJson")
+    with pytest.raises(CommandRefusal) as uninstalled:
+        REGISTRY.kind_owner("KnowledgeDefinition")
+    assert (arbitrary.value.status, uninstalled.value.status) == (400, 503)
+    with pytest.raises(CommandRefusal) as store:
+        REGISTRY.stored_kind("t", "synthetic", "a")
+    assert store.value.status == 503
+
+
+@pytest.mark.parametrize(
+    ("operation", "phase"),
+    [
+        pytest.param("e201_authoring_create", "author", id="author"),
+        pytest.param("e201_authoring_read", "read", id="read"),
+        pytest.param("sem_c07_4", "run", id="run"),
+        pytest.param("sem_c07_6", "descriptive_lock", id="lock"),
+        pytest.param("e201_filters_create", None, id="not-milestone-bound"),
+    ],
+)
+def test_phase_comes_from_the_operation_id(operation, phase):
+    """Author, read, run and lock phases are selected by operation ID alone."""
+    assert REGISTRY.phase(operation, lambda: pytest.fail("no stored purpose"), None) == phase
+
+
+def test_claim_phase_comes_from_the_stored_purpose_only():
+    """Promotion selects complete_claim only when the stored purpose relies on complete
+    readiness (refused while no readiness provider exists), else ordinary_constituent; an
+    unknown stored purpose refuses."""
+    assert REGISTRY.phase("sem_c09_5", lambda: False, None) == "ordinary_constituent"
+    with pytest.raises(CommandRefusal) as unavailable:
+        REGISTRY.phase("sem_c09_5", lambda: True, None)
+    assert unavailable.value.guard == "complete_readiness_unavailable"
+    assert REGISTRY.phase("sem_c09_5", lambda: True, object()) == "complete_claim"
+    with pytest.raises(CommandRefusal) as unknown:
+        REGISTRY.phase("sem_c09_5", lambda: None, object())
+    assert unknown.value.status == 503
+
+
+@pytest.mark.parametrize(
+    ("producer", "shown"),
+    [
+        *[pytest.param(s, s, id=s) for s in OPERATION_STATES],
+        *[pytest.param(g, s, id=g) for g, s in G4_PRESENTATION.items()],
+        pytest.param("compacting", None, id="no-presentation"),
+    ],
+)
+def test_presentation_state(producer, shown):
+    """G4 suspended/reconciliation_hold/blocked_dependency map to paused/outcome_unknown/
+    blocked; any other unknown producer state has no presentation."""
+    assert presentation_state(producer) == shown

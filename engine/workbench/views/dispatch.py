@@ -24,7 +24,8 @@ View = Callable[[HttpRequest], HttpResponse]
 def route_view(route: str) -> View:
     """The view mounted at ``route``; it serves that route only."""
 
-    def bound(request: HttpRequest) -> HttpResponse:
+    def bound(request: HttpRequest, **_bound: str) -> HttpResponse:
+        # A parameterised route's binding is read from ``resolve`` by its own view.
         actual = BINDINGS.get((route, request.method))
         if (
             ("{" not in route and request.path_info != route)
