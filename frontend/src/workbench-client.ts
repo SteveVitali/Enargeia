@@ -13,6 +13,7 @@ export {
   CommandClient,
   retryPermitted,
   type LookupOutcome,
+  type PendingCommand,
   type PreparedCommand,
   type Refusal,
   type SubmitOutcome,

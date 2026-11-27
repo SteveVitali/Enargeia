@@ -2,6 +2,7 @@
 // preimage vector, the in-domain pinned D201 codec vectors, and refusal (never
 // a different encoding) for every value outside the workbench's JSON domain.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
@@ -16,11 +17,45 @@ const design = new URL(
   "../../../../docs/design/engine-phase2/",
   import.meta.url,
 );
-const read = (name: string) =>
-  JSON.parse(readFileSync(new URL(name, design), "utf8")) as Record<
-    string,
-    unknown
-  >;
+// The pinned bytes of each design source, as the Python twin pins them
+// (tests/engine/workbench/commands/test_request_shapes.py; engine.codec's
+// D201_CONTRACTS_SHA256): a changed file fails here, never a silent new vector.
+const PINS: Record<string, string> = {
+  "E201-journeys.json":
+    "e17fa9eb33f8879fd72d03058d1444c23f74f98b3de81cbc93d5d5ec00dc9942",
+  "D201-contracts.json":
+    "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+};
+const read = (name: string) => {
+  const bytes = readFileSync(new URL(name, design));
+  assert.equal(
+    createHash("sha256").update(bytes).digest("hex"),
+    PINS[name],
+    name + " differs from its pinned bytes",
+  );
+  return JSON.parse(bytes.toString("utf8")) as Record<string, unknown>;
+};
+
+type CorpusCase = {
+  id: string;
+  subject: Parameters<typeof commandPreimage>[0];
+  preimage_utf8: string;
+  sha256: string;
+};
+
+test("the cross-runtime corpus: the browser encoder equals engine.codec case by case", async () => {
+  // tests/engine/workbench/commands/test_fingerprint_corpus.py recomputes the
+  // same file with the sole codec.
+  const corpus = JSON.parse(
+    readFileSync(new URL("./fingerprint-corpus.json", import.meta.url), "utf8"),
+  ) as { profile: string; cases: CorpusCase[] };
+  assert.equal(corpus.profile, "http-command/1");
+  assert.ok(corpus.cases.length >= 7);
+  for (const c of corpus.cases) {
+    assert.equal(commandPreimage(c.subject), c.preimage_utf8, c.id);
+    assert.equal(await commandFingerprint(c.subject), c.sha256, c.id);
+  }
+});
 
 test("the pinned E201 preimage vector reproduces byte for byte", async () => {
   const vector = read("E201-journeys.json").http_fingerprint_vector as {

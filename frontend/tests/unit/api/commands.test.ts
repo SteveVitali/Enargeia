@@ -89,16 +89,37 @@ function client(answers: (Response | Error)[], signedOut = () => {}) {
     return next;
   }) as typeof fetch;
   let stopped = false;
+  let session = 1;
+  const authority = new EventTarget();
+  const change = () => authority.dispatchEvent(new Event("change"));
   const commands = new CommandClient({
     fetcher,
     token: () => "csrf",
     stopped: () => stopped,
     signedOut: () => {
       stopped = true;
+      session++;
       signedOut();
+      change();
+    },
+    session: () => session,
+    onAuthorityChange: (listener) => {
+      authority.addEventListener("change", listener);
+      return () => authority.removeEventListener("change", listener);
     },
   });
-  return { commands, sent, stop: () => (stopped = true) };
+  return {
+    commands,
+    sent,
+    stop: () => (stopped = true),
+    /** A transient read failure or epoch change: same session. */
+    authorityChanged: change,
+    /** A session change (sign-out, another principal, a lost scope). */
+    sessionChanged: () => {
+      session++;
+      change();
+    },
+  };
 }
 const json = (value: unknown, status = 200, type = "application/json") =>
   new Response(JSON.stringify(value), {
@@ -265,4 +286,76 @@ test("a malformed success body is never accepted as a receipt", async () => {
   const { commands } = client([json({ ...operation, extra: 1 }, 202)]);
   const outcome = await commands.submit(await prepared(commands));
   assert.equal(outcome.kind, "outcome_unknown");
+});
+
+test("a non-Problem 5xx answer after sending is outcome_unknown, whatever its body", async () => {
+  for (const answer of [
+    json({ code: "internal" }, 500),
+    json({}, 504),
+    json(operation, 503),
+  ]) {
+    const { commands } = client([answer]);
+    const outcome = await commands.submit(await prepared(commands));
+    assert.equal(outcome.kind, "outcome_unknown", String(answer.status));
+  }
+});
+
+test("an absence read for another principal never licenses the resend", async () => {
+  const { commands } = client([]);
+  const command = await prepared(commands);
+  const result = absent(command);
+  const other = {
+    ...result,
+    identity: { ...result.identity, principal_id: "another-principal" },
+  } as LookupResult;
+  assert.equal(retryPermitted(command, result), true);
+  assert.equal(retryPermitted(command, other), false);
+});
+
+test("the pending command keeps its identity through a transient authority change and is discarded at a session change", async () => {
+  const answers: (Response | Error)[] = [new TypeError("lost")];
+  const { commands, sent, authorityChanged, sessionChanged } = client(answers);
+  const command = await prepared(commands);
+  answers.push(json(absent(command)));
+  let notified = 0;
+  commands.subscribe(() => notified++);
+  await commands.send(command);
+  assert.deepEqual(commands.pending(), { step: "unknown", command });
+  await commands.lookUpPending();
+  const looked = commands.pending();
+  assert.ok(looked?.step === "unknown" && looked.lookup !== undefined);
+  assert.equal(retryPermitted(command, looked.lookup), true);
+  // A failed registration read (same session): the identity stays, the
+  // answer read under the earlier authority is no longer shown.
+  authorityChanged();
+  assert.deepEqual(commands.pending(), { step: "unknown", command });
+  assert.equal(commands.pending()!.step, "unknown");
+  assert.ok(notified >= 3);
+  // Sign-out or another principal: nothing of it is shown or looked up.
+  sessionChanged();
+  assert.equal(commands.pending(), undefined);
+  await commands.lookUpPending();
+  assert.equal(sent.length, 2, "no lookup after the session changed");
+});
+
+test("a lookup answered after an authority change is not recorded", async () => {
+  const answers: (Response | Error)[] = [new TypeError("lost")];
+  const { commands, authorityChanged } = client(answers);
+  const command = await prepared(commands);
+  await commands.send(command);
+  answers.push(json({ ...absent(command) }));
+  const looking = commands.lookUpPending();
+  authorityChanged();
+  await looking;
+  assert.deepEqual(commands.pending(), { step: "unknown", command });
+});
+
+test("one pending send at a time: a second send while sending sends nothing", async () => {
+  const { commands, sent } = client([json(operation, 202)]);
+  const command = await prepared(commands);
+  const first = commands.send(command);
+  const second = commands.send(command);
+  await Promise.all([first, second]);
+  assert.equal(sent.length, 1);
+  assert.deepEqual(commands.pending(), { step: "admitted", operation });
 });

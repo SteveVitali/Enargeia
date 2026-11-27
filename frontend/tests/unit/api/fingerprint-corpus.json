@@ -1,0 +1,188 @@
+{
+  "profile": "http-command/1",
+  "note": "Generated once from engine.codec (Python); tests/engine/workbench/commands/test_fingerprint_corpus.py recomputes every case with engine.codec and frontend/tests/unit/api/fingerprint.test.ts with the browser encoder.",
+  "cases": [
+    {
+      "id": "empty",
+      "subject": {
+        "principal_id": "principal-0",
+        "tenant_id": null,
+        "realm": "synthetic",
+        "method": "post",
+        "operation_id": "e201_authoring_create",
+        "path_parameters": [],
+        "if_match": "\"admit-00000000\"",
+        "input_body": {}
+      },
+      "preimage_utf8": "enargeia/http-command/1\n{\"if_match\":\"\\\"admit-00000000\\\"\",\"input_body\":{},\"method\":\"POST\",\"operation_id\":\"e201_authoring_create\",\"path_parameters\":[],\"principal_id\":\"principal-0\",\"realm\":\"synthetic\",\"tenant_id\":null}",
+      "sha256": "616412b14f9fafd7086bccab37ea597aeee17dcf55ec3df9c8c7e0c658a44413"
+    },
+    {
+      "id": "scalars",
+      "subject": {
+        "principal_id": "principal-1",
+        "tenant_id": "tenant",
+        "realm": "synthetic",
+        "method": "POST",
+        "operation_id": "e201_authoring_create",
+        "path_parameters": [],
+        "if_match": "\"admit-00000000\"",
+        "input_body": {
+          "t": true,
+          "f": false,
+          "n": null,
+          "s": "text",
+          "z": 0,
+          "neg": -5,
+          "big": 9007199254740991,
+          "nbig": -9007199254740991,
+          "tens": 1200
+        }
+      },
+      "preimage_utf8": "enargeia/http-command/1\n{\"if_match\":\"\\\"admit-00000000\\\"\",\"input_body\":{\"big\":9.007199254740991e15,\"f\":false,\"n\":null,\"nbig\":-9.007199254740991e15,\"neg\":-5e0,\"s\":\"text\",\"t\":true,\"tens\":1.2e3,\"z\":0},\"method\":\"POST\",\"operation_id\":\"e201_authoring_create\",\"path_parameters\":[],\"principal_id\":\"principal-1\",\"realm\":\"synthetic\",\"tenant_id\":\"tenant\"}",
+      "sha256": "a7daee9baaea2fe13eacbc668a143a5f83c0764139de8d256897e7df131a8ca2"
+    },
+    {
+      "id": "nested-arrays",
+      "subject": {
+        "principal_id": "principal-2",
+        "tenant_id": "tenant",
+        "realm": "synthetic",
+        "method": "POST",
+        "operation_id": "e201_authoring_create",
+        "path_parameters": [
+          {
+            "name": "z",
+            "value": "2"
+          },
+          {
+            "name": "a",
+            "value": "1"
+          },
+          {
+            "name": "é",
+            "value": "3"
+          }
+        ],
+        "if_match": "\"admit-00000000\"",
+        "input_body": {
+          "a": [
+            [],
+            [1, [2, [3]]],
+            {
+              "b": []
+            }
+          ],
+          "o": {
+            "z": {},
+            "a": {
+              "m": [null]
+            }
+          }
+        }
+      },
+      "preimage_utf8": "enargeia/http-command/1\n{\"if_match\":\"\\\"admit-00000000\\\"\",\"input_body\":{\"a\":[[],[1e0,[2e0,[3e0]]],{\"b\":[]}],\"o\":{\"a\":{\"m\":[null]},\"z\":{}}},\"method\":\"POST\",\"operation_id\":\"e201_authoring_create\",\"path_parameters\":[{\"name\":\"a\",\"value\":\"1\"},{\"name\":\"z\",\"value\":\"2\"},{\"name\":\"é\",\"value\":\"3\"}],\"principal_id\":\"principal-2\",\"realm\":\"synthetic\",\"tenant_id\":\"tenant\"}",
+      "sha256": "75d0b49d670d1c73bc0ccc1e943ecfa17838068d9dfee4a5738a3c76459e673f"
+    },
+    {
+      "id": "control-escapes",
+      "subject": {
+        "principal_id": "principal-3",
+        "tenant_id": "tenant",
+        "realm": "synthetic",
+        "method": "POST",
+        "operation_id": "e201_authoring_create",
+        "path_parameters": [],
+        "if_match": "\"admit-00000000\"",
+        "input_body": {
+          "c": "\u0000\u0001\u001f\t\n\r\"\\",
+          "del": "",
+          "ls": "  "
+        }
+      },
+      "preimage_utf8": "enargeia/http-command/1\n{\"if_match\":\"\\\"admit-00000000\\\"\",\"input_body\":{\"c\":\"\\u0000\\u0001\\u001f\\u0009\\u000a\\u000d\\\"\\\\\",\"del\":\"\",\"ls\":\"  \"},\"method\":\"POST\",\"operation_id\":\"e201_authoring_create\",\"path_parameters\":[],\"principal_id\":\"principal-3\",\"realm\":\"synthetic\",\"tenant_id\":\"tenant\"}",
+      "sha256": "4b87c28483953d57ee31506a65d2ad202859d9d75182cc54db0c53c34270522f"
+    },
+    {
+      "id": "scalar-key-order",
+      "subject": {
+        "principal_id": "principal-4",
+        "tenant_id": "tenant",
+        "realm": "synthetic",
+        "method": "POST",
+        "operation_id": "e201_authoring_create",
+        "path_parameters": [],
+        "if_match": "\"admit-00000000\"",
+        "input_body": {
+          "￿": 1,
+          "😀": 2,
+          "a": 3,
+          "é": 4,
+          "é": 5,
+          "": 6
+        }
+      },
+      "preimage_utf8": "enargeia/http-command/1\n{\"if_match\":\"\\\"admit-00000000\\\"\",\"input_body\":{\"\":6e0,\"a\":3e0,\"é\":5e0,\"é\":4e0,\"￿\":1e0,\"😀\":2e0},\"method\":\"POST\",\"operation_id\":\"e201_authoring_create\",\"path_parameters\":[],\"principal_id\":\"principal-4\",\"realm\":\"synthetic\",\"tenant_id\":\"tenant\"}",
+      "sha256": "eed2fc56bd2a152ba18c550b22c6bad5efaeebc274f4a640535a73f501c6261f"
+    },
+    {
+      "id": "astral-values",
+      "subject": {
+        "principal_id": "principal-5",
+        "tenant_id": "tenant",
+        "realm": "synthetic",
+        "method": "POST",
+        "operation_id": "e201_authoring_create",
+        "path_parameters": [],
+        "if_match": "\"admit-00000000\"",
+        "input_body": {
+          "emoji": "😀🚀",
+          "cjk": "中文",
+          "mixed": "a𐀀b"
+        }
+      },
+      "preimage_utf8": "enargeia/http-command/1\n{\"if_match\":\"\\\"admit-00000000\\\"\",\"input_body\":{\"cjk\":\"中文\",\"emoji\":\"😀🚀\",\"mixed\":\"a𐀀b\"},\"method\":\"POST\",\"operation_id\":\"e201_authoring_create\",\"path_parameters\":[],\"principal_id\":\"principal-5\",\"realm\":\"synthetic\",\"tenant_id\":\"tenant\"}",
+      "sha256": "9f15e4f7c4297fb9844f47cb52f4f7c399fa410a422413bbec2c06f547b6856c"
+    },
+    {
+      "id": "authoring-shape",
+      "subject": {
+        "principal_id": "principal-6",
+        "tenant_id": "tenant",
+        "realm": "synthetic",
+        "method": "POST",
+        "operation_id": "e201_authoring_create",
+        "path_parameters": [],
+        "if_match": "\"admit-00000000\"",
+        "input_body": {
+          "context": {
+            "reason": "r",
+            "guard": {
+              "expected_policy_epoch": "3",
+              "expected_control_generation": 3,
+              "scope": {
+                "tenant_id": "tenant",
+                "realm": "synthetic",
+                "purpose": "p",
+                "source_refs": [],
+                "module_refs": []
+              },
+              "budget_root_id": "root",
+              "authority_refs": []
+            },
+            "evidence_refs": []
+          },
+          "input": {
+            "kind": "KnowledgeDefinition",
+            "body": {
+              "name": "n",
+              "count": 10
+            }
+          }
+        }
+      },
+      "preimage_utf8": "enargeia/http-command/1\n{\"if_match\":\"\\\"admit-00000000\\\"\",\"input_body\":{\"context\":{\"evidence_refs\":[],\"guard\":{\"authority_refs\":[],\"budget_root_id\":\"root\",\"expected_control_generation\":3e0,\"expected_policy_epoch\":\"3\",\"scope\":{\"module_refs\":[],\"purpose\":\"p\",\"realm\":\"synthetic\",\"source_refs\":[],\"tenant_id\":\"tenant\"}},\"reason\":\"r\"},\"input\":{\"body\":{\"count\":1e1,\"name\":\"n\"},\"kind\":\"KnowledgeDefinition\"}},\"method\":\"POST\",\"operation_id\":\"e201_authoring_create\",\"path_parameters\":[],\"principal_id\":\"principal-6\",\"realm\":\"synthetic\",\"tenant_id\":\"tenant\"}",
+      "sha256": "a216b7539ec4c15b41fdf39cd088f75b942cdfd495c41cabea823c797dc5fc40"
+    }
+  ]
+}

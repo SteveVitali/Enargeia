@@ -147,7 +147,10 @@ export function Shell({
   );
   const module = modules?.find(([key]) => key === root.dataset.module);
   // The command panels share this client's session; an authority change
-  // remounts them (`generation`), discarding any prepared command view.
+  // remounts them (`generation`), discarding the draft and any preview. A
+  // sent command whose outcome is unresolved is the command client's pending
+  // command, not the panel's: the remounted panel shows it again under the
+  // same session, and a session change discards it (ADR-105 §2).
   const commanding =
     root.dataset.module === "meaning" || root.dataset.module === "operations";
   const commands = useMemo(

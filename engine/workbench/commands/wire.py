@@ -338,7 +338,12 @@ def decode_envelope(plain: object, input_names: Sequence[str]) -> tuple[CommandC
 
 
 def header_text(value: str | None) -> str | None:
-    """A single request header value within the E201 header bounds, else ``None``."""
+    """A single request header value within the E201 header bounds, else ``None``.
+
+    A control character (C0 or DEL, HTAB included) is never a valid HTTP field value (RFC 9110
+    §5.5), so a key or ``If-Match`` holding one is refused rather than stored (ADR-105 §9)."""
     if value is None or not 1 <= len(value) <= ID_MAX or "," in value:
+        return None
+    if any(ord(c) < 0x20 or ord(c) == 0x7F for c in value):
         return None
     return value
