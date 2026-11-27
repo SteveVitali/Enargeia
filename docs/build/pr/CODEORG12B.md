@@ -1,6 +1,6 @@
 # CODEORG12B — Workbench tests by behaviour
 
-PR-Identity: CODEORG12B · PR #pending → stevenvitali/enargeia-v09-codeorg12a (PR #53 open; main once it is merged)
+PR-Identity: CODEORG12B · PR #54 → main (operator merged #53)
 
 ## Summary
 
