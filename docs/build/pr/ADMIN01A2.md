@@ -1,6 +1,6 @@
 # ADMIN01A2 — Accessible common inspection and mounted parity
 
-PR-Identity: ADMIN01A2 · PR #pending → stevenvitali/enargeia-v09-codeorg14 (PR #57) or main if merged first
+PR-Identity: ADMIN01A2 · PR #58 → main (operator merged #57)
 
 ## Summary
 
