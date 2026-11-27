@@ -1,0 +1,315 @@
+{
+ "engine_file": "/Users/stevenvitali/Enargeia-wt/codeorg10a-scratch/controls/tree/engine/__init__.py",
+ "controls": [
+  {
+   "id": "dep-seeded-production-import",
+   "file": "engine/use_policy/vocabulary.py",
+   "tests": [
+    "tests/architecture/test_dependency_rules.py::test_production_never_imports_the_synthetic_fixture_realm"
+   ],
+   "intact": "1 passed in 0.31s",
+   "mutated": "1 failed in 0.30s",
+   "decisive": true
+  },
+  {
+   "id": "dep-seeded-exception-row-second-importer",
+   "file": "tests/architecture/test_dependency_rules.py",
+   "tests": [
+    "tests/architecture/test_dependency_rules.py::test_the_exception_table_equals_the_module_map_rows_that_record_an_importer"
+   ],
+   "intact": "1 passed in 0.02s",
+   "mutated": "1 failed in 0.07s",
+   "decisive": true
+  },
+  {
+   "id": "dep-seeded-exception-row-extra-name",
+   "file": "tests/architecture/test_dependency_rules.py",
+   "tests": [
+    "tests/architecture/test_dependency_rules.py::test_the_exception_table_equals_the_module_map_rows_that_record_an_importer"
+   ],
+   "intact": "1 passed in 0.04s",
+   "mutated": "1 failed in 0.05s",
+   "decisive": true
+  },
+  {
+   "id": "dep-synthetic-rule-off",
+   "file": "tests/architecture/test_dependency_rules.py",
+   "tests": [
+    "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation"
+   ],
+   "intact": "44 passed in 3.06s",
+   "mutated": "11 failed, 33 passed in 3.23s",
+   "decisive": true
+  },
+  {
+   "id": "dep-known-edge-may-cover-synthetic",
+   "file": "tests/architecture/test_dependency_rules.py",
+   "tests": [
+    "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[known-edge-cannot-cover-a-synthetic-import]"
+   ],
+   "intact": "1 passed in 0.32s",
+   "mutated": "1 failed in 0.30s",
+   "decisive": true
+  },
+  {
+   "id": "dep-synthetic-layer-unmapped",
+   "file": "tests/architecture/test_dependency_rules.py",
+   "tests": [
+    "tests/architecture/test_dependency_rules.py::test_engine_imports_follow_the_layer_rules"
+   ],
+   "intact": "1 passed in 0.27s",
+   "mutated": "1 failed in 0.34s",
+   "decisive": true
+  },
+  {
+   "id": "dep-removed-edge-recurrence-off",
+   "file": "tests/architecture/test_dependency_rules.py",
+   "tests": [
+    "tests/architecture/test_dependency_rules.py::test_a_seeded_removed_edge_is_reported"
+   ],
+   "intact": "8 passed in 0.67s",
+   "mutated": "8 failed in 0.91s",
+   "decisive": true
+  },
+  {
+   "id": "dep-removed-edge-recurs-live",
+   "file": "engine/data/data00f0/__init__.py",
+   "tests": [
+    "tests/architecture/test_dependency_rules.py::test_no_removed_edge_of_the_plan_recurs"
+   ],
+   "intact": "1 passed in 0.34s",
+   "mutated": "1 failed in 0.34s",
+   "decisive": true
+  },
+  {
+   "id": "own-journey-entry-dropped",
+   "file": "tests/engine/data/data00f1/test_ownership.py",
+   "tests": [
+    "tests/engine/data/data00f1/test_ownership.py::test_a_seeded_review_journey_import_is_a_second_owner"
+   ],
+   "intact": "3 passed in 0.01s",
+   "mutated": "3 failed in 0.03s",
+   "decisive": true
+  },
+  {
+   "id": "own-vacuous-retarget",
+   "file": "tests/engine/data/data00f1/test_ownership.py",
+   "tests": [
+    "tests/engine/data/data00f1/test_ownership.py::test_every_forbidden_import_names_an_importable_module"
+   ],
+   "intact": "1 passed in 0.06s",
+   "mutated": "1 failed in 0.04s",
+   "decisive": true
+  },
+  {
+   "id": "own-package-submodule-branch-schemas-only",
+   "file": "tests/engine/data/data00f1/test_ownership.py",
+   "tests": [
+    "tests/engine/data/data00f1/test_ownership.py::test_a_seeded_review_journey_import_is_a_second_owner[journey-via-package]"
+   ],
+   "intact": "1 passed in 0.01s",
+   "mutated": "1 failed in 0.03s",
+   "decisive": true
+  },
+  {
+   "id": "own-seeded-import-in-corpus",
+   "file": "engine/data/data00f1/corpus.py",
+   "tests": [
+    "tests/engine/data/data00f1/test_ownership.py::test_no_second_owner_is_imported"
+   ],
+   "intact": "1 passed in 0.04s",
+   "mutated": "1 failed in 0.07s",
+   "decisive": true
+  },
+  {
+   "id": "scon-seeded-import-in-schemas",
+   "file": "engine/schemas/shape.py",
+   "tests": [
+    "tests/engine/schemas/test_consumers.py::test_no_schemas_module_imports_the_synthetic_fixture_realm"
+   ],
+   "intact": "1 passed in 0.06s",
+   "mutated": "1 failed in 0.06s",
+   "decisive": true
+  },
+  {
+   "id": "scon-seeded-import-in-a-nested-schemas-module",
+   "file": "engine/schemas/nested/__init__.py",
+   "tests": [
+    "tests/engine/schemas/test_consumers.py::test_no_schemas_module_imports_the_synthetic_fixture_realm"
+   ],
+   "intact": "1 passed in 0.07s",
+   "mutated": "1 failed in 0.11s",
+   "decisive": true
+  },
+  {
+   "id": "scon-vacuous-retarget",
+   "file": "tests/engine/schemas/test_consumers.py",
+   "tests": [
+    "tests/engine/schemas/test_consumers.py::test_the_realm_target_is_a_real_package"
+   ],
+   "intact": "1 passed in 0.04s",
+   "mutated": "1 failed in 0.08s",
+   "decisive": true
+  },
+  {
+   "id": "se1-seeded-import-in-schemas",
+   "file": "engine/schemas/shape.py",
+   "tests": [
+    "tests/engine/schemas/test_e1_repairs.py::test_no_schemas_module_reaches_the_review_journey"
+   ],
+   "intact": "1 passed in 0.10s",
+   "mutated": "1 failed in 0.07s",
+   "decisive": true
+  },
+  {
+   "id": "se1-vacuous-retarget",
+   "file": "tests/engine/schemas/test_e1_repairs.py",
+   "tests": [
+    "tests/engine/schemas/test_e1_repairs.py::test_the_import_guard_targets_the_review_journey_package"
+   ],
+   "intact": "1 passed in 0.03s",
+   "mutated": "1 failed in 0.05s",
+   "decisive": true
+  },
+  {
+   "id": "se1-string-constant-branch-off",
+   "file": "tests/engine/schemas/test_e1_repairs.py",
+   "tests": [
+    "tests/engine/schemas/test_e1_repairs.py::test_the_import_guard_catches_every_form"
+   ],
+   "intact": "10 passed in 0.03s",
+   "mutated": "1 failed, 9 passed in 0.08s",
+   "decisive": true
+  },
+  {
+   "id": "se1-relative-submodule-marker-dropped",
+   "file": "tests/engine/schemas/test_e1_repairs.py",
+   "tests": [
+    "tests/engine/schemas/test_e1_repairs.py::test_the_import_guard_catches_every_form[from relative submodule]"
+   ],
+   "intact": "1 passed in 0.03s",
+   "mutated": "1 failed in 0.05s",
+   "decisive": true
+  },
+  {
+   "id": "imports-fromlist-ignored",
+   "file": "tests/support/imports.py",
+   "tests": [
+    "tests/engine/synthetic/review_journey/test_closure.py::test_a_seeded_production_import_of_the_journey_is_reported[fromlist]"
+   ],
+   "intact": "1 passed in 0.04s",
+   "mutated": "1 failed in 0.07s",
+   "decisive": true
+  },
+  {
+   "id": "imports-constant-name-ignored",
+   "file": "tests/support/imports.py",
+   "tests": [
+    "tests/engine/synthetic/review_journey/test_closure.py::test_a_seeded_production_import_of_the_journey_is_reported[name-held-in-a-constant]"
+   ],
+   "intact": "1 passed in 0.06s",
+   "mutated": "1 failed in 0.12s",
+   "decisive": true
+  },
+  {
+   "id": "clo-seeded-production-import",
+   "file": "engine/use_policy/scope_rules.py",
+   "tests": [
+    "tests/engine/synthetic/review_journey/test_closure.py::test_no_production_engine_module_imports_the_test_only_library"
+   ],
+   "intact": "1 passed in 0.37s",
+   "mutated": "1 failed in 0.66s",
+   "decisive": true
+  },
+  {
+   "id": "clo-vacuous-retarget",
+   "file": "tests/engine/synthetic/review_journey/test_closure.py",
+   "tests": [
+    "tests/engine/synthetic/review_journey/test_closure.py::test_the_guard_target_is_the_review_journey_package"
+   ],
+   "intact": "1 passed in 0.04s",
+   "mutated": "1 failed in 0.14s",
+   "decisive": true
+  },
+  {
+   "id": "clo-walk-not-recursive",
+   "file": "tests/engine/synthetic/review_journey/test_closure.py",
+   "tests": [
+    "tests/engine/synthetic/review_journey/test_closure.py::test_no_production_engine_module_imports_the_test_only_library"
+   ],
+   "intact": "1 passed in 0.56s",
+   "mutated": "1 failed in 0.14s",
+   "decisive": true
+  },
+  {
+   "id": "ccon-seeded-import",
+   "file": "engine/synthetic/contract_cases/conformance.py",
+   "tests": [
+    "tests/engine/synthetic/contract_cases/test_consumers.py::test_the_package_never_imports_the_review_journey"
+   ],
+   "intact": "1 passed in 0.07s",
+   "mutated": "1 failed in 0.11s",
+   "decisive": true
+  },
+  {
+   "id": "imports-relative-unresolved",
+   "file": "tests/support/imports.py",
+   "tests": [
+    "tests/engine/synthetic/review_journey/test_closure.py::test_a_seeded_production_import_of_the_journey_is_reported[relative]"
+   ],
+   "intact": "1 passed in 0.04s",
+   "mutated": "1 failed in 0.07s",
+   "decisive": true
+  },
+  {
+   "id": "imports-dynamic-ignored",
+   "file": "tests/support/imports.py",
+   "tests": [
+    "tests/engine/synthetic/review_journey/test_closure.py::test_a_seeded_production_import_of_the_journey_is_reported[relative-import-module]"
+   ],
+   "intact": "1 passed in 0.07s",
+   "mutated": "1 failed in 0.05s",
+   "decisive": true
+  },
+  {
+   "id": "imports-from-submodule-not-added",
+   "file": "tests/support/imports.py",
+   "tests": [
+    "tests/engine/synthetic/review_journey/test_closure.py::test_a_seeded_production_import_of_the_journey_is_reported[from-package]"
+   ],
+   "intact": "1 passed in 0.05s",
+   "mutated": "1 failed in 0.08s",
+   "decisive": true
+  },
+  {
+   "id": "journey-counts-parents",
+   "file": "engine/synthetic/review_journey/source.py",
+   "tests": [
+    "tests/engine/synthetic/test_checkout.py"
+   ],
+   "intact": "4 passed in 0.24s",
+   "mutated": "3 failed, 1 passed in 0.47s",
+   "decisive": true
+  },
+  {
+   "id": "inline-binding-pointer-unescaped",
+   "file": "engine/synthetic/review_journey/integrity.py",
+   "tests": [
+    "tests/engine/synthetic/review_journey/test_integrity.py::test_inline_binding_pointers_escape_their_tokens"
+   ],
+   "intact": "1 passed in 0.04s",
+   "mutated": "1 failed in 0.06s",
+   "decisive": true
+  },
+  {
+   "id": "patch-target-copy-bound-at-import",
+   "file": "engine/synthetic/contract_cases/conformance.py",
+   "tests": [
+    "tests/engine/synthetic/contract_cases/test_repair01c_final_recheck.py::test_a_row_changed_between_the_check_and_the_copy_is_reported"
+   ],
+   "intact": "1 passed in 0.27s",
+   "mutated": "1 failed in 0.34s",
+   "decisive": true
+  }
+ ]
+}

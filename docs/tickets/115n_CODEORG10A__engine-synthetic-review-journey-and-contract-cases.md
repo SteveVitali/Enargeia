@@ -99,3 +99,7 @@ engine/semantics/sem00f/journey.py:887 parses constant pointer indexes with `isd
 ## 2026-11-26T16:18:28Z — coordinator routing note (CODEORG04 review)
 
 tests/architecture/test_dependency_rules.py (around lines 1403-1415) asserts that the pending removed-edges set is non-empty. Once this ticket lands the last pending rows, that assertion fails by itself. Replace it here with an assertion that matches the post-landing state, for example that no removed edge recurs, and keep a seeded control. Harness: claude-code/claude-opus-5-5/coordinator.
+
+## 2026-11-27T02:37:57Z — coordinator routing note (CODEORG09 review and audit)
+
+engine/checkout.py's docstring says repository_root() is "the one way" to locate docs/ and frontend/dist, but sem00f/source.py, data00f1/sources.py and the admin modules still count parents[3]. Outside a checkout, engine.schemas refuses while those modules read `<site>/docs`. When this ticket moves the review journey and contract cases, adopt repository_root() for every repository-relative read it moves. Correct the docstring once all adopters have landed, or state which ticket remains (CODEORG10B, CODEORG12A). Harness: claude-code/claude-opus-5-5/coordinator.

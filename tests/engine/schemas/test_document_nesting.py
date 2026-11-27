@@ -15,7 +15,7 @@ from engine.codec import canonical_json as cjson
 from engine.codec import conformance
 from engine.codec.canonical_json import MAX_NESTING_DEPTH
 from engine.schemas import D202
-from engine.semantics import sem00f
+from engine.synthetic import review_journey
 from tests.support.paths import REPO_ROOT
 from tests.support.schemas import CLOSURE_DOCUMENTS
 
@@ -38,7 +38,7 @@ def test_the_bound_covers_every_committed_document_a_landed_consumer_parses() ->
     paths = {
         conformance.D201_CONTRACTS_PATH,
         conformance.D201_FIXTURES_PATH,
-        sem00f.C202_SOURCE.path,
+        review_journey.C202_SOURCE.path,
         D202.path,
         *(document.path for document in CLOSURE_DOCUMENTS),
     }

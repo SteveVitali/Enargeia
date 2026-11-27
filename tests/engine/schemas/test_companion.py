@@ -16,8 +16,6 @@ from typing import Any
 
 from engine.codec import canonical_json as cjson
 from engine.codec import resolve_pointer, value_problems
-from engine.data import data00f0
-from engine.data.data00f0 import C202_ASSIGNMENTS
 from engine.schemas import (
     C201,
     C202,
@@ -30,7 +28,9 @@ from engine.schemas import (
     selection_inventory_problems,
     selection_problems,
 )
-from engine.semantics.sem00f.source import resolve_pointer as journey_resolve_pointer
+from engine.synthetic import contract_cases
+from engine.synthetic.contract_cases import CASE_ASSIGNMENTS
+from engine.synthetic.review_journey.source import resolve_pointer as journey_resolve_pointer
 from tests.support.paths import REPO_ROOT, packet
 from tests.support.schemas import (
     CLOSURE,
@@ -260,7 +260,7 @@ def test_uri_bindings_and_local_bases_reach_only_registered_documents(
             assert path not in registered_paths
 
     reached: set[str] = set()
-    todo = [registry.lookup_file(C202.path, a.schema_selector) for a in C202_ASSIGNMENTS]
+    todo = [registry.lookup_file(C202.path, a.schema_selector) for a in CASE_ASSIGNMENTS]
     seen: set[str] = set()
     while todo:
         entry = todo.pop()
@@ -275,10 +275,10 @@ def test_uri_bindings_and_local_bases_reach_only_registered_documents(
 def test_the_83_assignments_equal_the_companion(shared_fixtures_companion: dict[str, Any]) -> None:
     adapter = shared_fixtures_companion["c202_fixture_schema_adapter"]
     expected = adapter["assignments"]
-    assert len(C202_ASSIGNMENTS) == len(expected) == 83
-    for pinned, item in zip(C202_ASSIGNMENTS, expected, strict=True):
+    assert len(CASE_ASSIGNMENTS) == len(expected) == 83
+    for pinned, item in zip(CASE_ASSIGNMENTS, expected, strict=True):
         assert item["source_path"] == C202.path
-        assert item["fixture_body_owner"] == data00f0.assignments.FIXTURE_BODY_OWNER
+        assert item["fixture_body_owner"] == contract_cases.assignments.FIXTURE_BODY_PROVENANCE
         assert (pinned.case_selector, pinned.body_selector, pinned.schema_target) == (
             item["case_selector"],
             item["body_selector"],
@@ -288,7 +288,7 @@ def test_the_83_assignments_equal_the_companion(shared_fixtures_companion: dict[
         assert list(metadata) == list(item["case_metadata"])
         assert all(type(metadata[k]) is type(v) for k, v in item["case_metadata"].items())
         assert metadata == item["case_metadata"]
-    groups = collections.Counter(a.group for a in C202_ASSIGNMENTS)
+    groups = collections.Counter(a.group for a in CASE_ASSIGNMENTS)
     # The assignments list governs over the prose ("6 schema_instance_checks, 7 correction
     # instances and 10 review correction instances"): 66 + 10 + 7, as the source has.
     assert groups == {
@@ -303,17 +303,17 @@ def test_the_83_assignments_equal_the_companion(shared_fixtures_companion: dict[
 
 
 def test_assignment_order_is_group_then_index() -> None:
-    order = [g for g in dict.fromkeys(a.group for a in C202_ASSIGNMENTS)]
-    assert order == [f"{top}{inner}" for top, inner in data00f0.GROUPS]
+    order = [g for g in dict.fromkeys(a.group for a in CASE_ASSIGNMENTS)]
+    assert order == [f"{top}{inner}" for top, inner in contract_cases.GROUPS]
     for group in order:
-        indices = [a.index for a in C202_ASSIGNMENTS if a.group == group]
+        indices = [a.index for a in CASE_ASSIGNMENTS if a.group == group]
         assert indices == list(range(len(indices)))
 
 
 def test_the_adapter_has_25_schema_targets_20_of_them_from_data00j0(
     registry: SchemaRegistry,
 ) -> None:
-    targets = {a.schema_selector for a in C202_ASSIGNMENTS}
+    targets = {a.schema_selector for a in CASE_ASSIGNMENTS}
     registrars = collections.Counter(registry.lookup_file(C202.path, t).provenance for t in targets)
     assert len(targets) == 25 and registrars == {"DATA00J0": 20, "DATA00F0": 5}
 
@@ -332,7 +332,7 @@ def test_record150_and_old_fixture_content_are_not_registered(registry: SchemaRe
 def test_each_pinned_row_digest_is_the_original_case_row() -> None:
     """Recomputed independently (stdlib json, sorted keys, ASCII; the declared fixture codec)."""
     source = json.loads(file_bytes(C202.path))
-    for assignment in C202_ASSIGNMENTS:
+    for assignment in CASE_ASSIGNMENTS:
         row = resolve_pointer(source, assignment.case_selector)
         text = json.dumps(row, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
         assert hashlib.sha256(text.encode("ascii")).hexdigest() == assignment.row_sha256

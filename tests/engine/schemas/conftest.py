@@ -20,7 +20,7 @@ from typing import Any
 import pytest
 
 from engine.schemas import SchemaRegistry, SchemaValidator, schema_registry, schema_validator
-from engine.semantics import sem00f
+from engine.synthetic import REALM, review_journey
 from tests.support.paths import PACKETS, REPO_ROOT, packet
 from tests.support.schemas import CLOSURE_DOCUMENTS, closure_registry
 
@@ -132,8 +132,8 @@ def validator() -> SchemaValidator:
 
 
 @pytest.fixture(scope="session")
-def fixture() -> sem00f.PopulatedFixture:
-    return sem00f.load_fixture(realm=sem00f.REALM)
+def fixture() -> review_journey.PopulatedFixture:
+    return review_journey.load_journey(realm=REALM)
 
 
 @pytest.fixture(scope="session")

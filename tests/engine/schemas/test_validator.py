@@ -224,10 +224,10 @@ def test_an_issue_locates_its_keyword_in_the_registered_entry_across_refs(
 ) -> None:
     """Replacement review finding 2: ``schema_path`` omits ``$ref`` steps, so it cannot locate a
     keyword reached through a reference; ``entry_uri``/``keyword_location`` do."""
-    from engine.data.data00f0 import run_c202_adapter
-    from engine.semantics import sem00f
+    from engine.synthetic import REALM, review_journey
+    from engine.synthetic.contract_cases import check_contract_cases
 
-    report = run_c202_adapter(sem00f.load_fixture(realm=sem00f.REALM))
+    report = check_contract_cases(review_journey.load_journey(realm=REALM))
     batch = report.outcome("SEAM-BATCH-NEG")
     assert batch.result is not None
     (issue,) = [i for i in batch.result.issues if i.instance_path == "/accepted_batch"]
