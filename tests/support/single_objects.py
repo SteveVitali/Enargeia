@@ -1,6 +1,7 @@
 """Find every engine module that binds a given object (seals and sentinels exist once).
 
-``holders(value)`` first imports every module under ``engine`` (``pkgutil.walk_packages``,
+``holders(value, engine)`` first imports every module under the ``engine`` package the caller
+passes (``pkgutil.walk_packages`` over its current ``__path__``,
 entry-point ``__main__`` modules excepted), so its verdict does not depend on which modules
 earlier tests happened to load, then names every loaded engine module with a module attribute
 bound to exactly ``value``. See ADR-069 §8.
@@ -13,10 +14,8 @@ import pkgutil
 import sys
 from types import ModuleType
 
-import engine
 
-
-def import_engine_modules() -> list[str]:
+def import_engine_modules(engine: ModuleType) -> list[str]:
     """Import every module under ``engine`` (``__main__`` entry points excepted); their names."""
     names = []
     for info in pkgutil.walk_packages(engine.__path__, "engine."):
@@ -27,12 +26,12 @@ def import_engine_modules() -> list[str]:
     return names
 
 
-def holders(value: object) -> set[str]:
+def holders(value: object, engine: ModuleType) -> set[str]:
     """Names of engine modules with a module attribute bound to exactly ``value``.
 
     Every engine module is imported first, so a binding in a module no earlier test loaded is
     still seen."""
-    assert import_engine_modules(), "no engine module was found"
+    assert import_engine_modules(engine), "no engine module was found"
     loaded = [
         (name, module)
         for name, module in list(sys.modules.items())

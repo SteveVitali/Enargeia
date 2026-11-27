@@ -141,7 +141,7 @@ def test_a_seeded_cycle_is_reported(seeded: str) -> None:
 def test_the_seal_is_one_object_bound_only_by_the_gate() -> None:
     """``_SEALED`` exists once, in ``engine.use_policy.gate``; no other engine module (the
     package root and the evaluator included) binds it."""
-    assert holders(gate._SEALED) == {"engine.use_policy.gate"}
+    assert holders(gate._SEALED, engine) == {"engine.use_policy.gate"}
     assert not hasattr(evaluation, "_SEALED") and not hasattr(engine.use_policy, "_SEALED")
     assert not {name for name in engine.use_policy.__all__ if name.startswith("_")}
 
@@ -149,7 +149,7 @@ def test_the_seal_is_one_object_bound_only_by_the_gate() -> None:
 def test_a_seeded_second_binding_of_the_seal_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
     """Removal-sensitive control: binding the seal in the package root is reported."""
     monkeypatch.setattr(engine.use_policy, "_LEAKED_SEAL", gate._SEALED, raising=False)
-    assert "engine.use_policy" in holders(gate._SEALED)
+    assert "engine.use_policy" in holders(gate._SEALED, engine)
 
 
 def test_sentinels_and_protocols_are_the_owners_objects() -> None:

@@ -40,13 +40,13 @@ SEALS = {
 def test_each_seal_is_bound_only_in_its_owner_module(seal: str) -> None:
     """No other engine module, including the package root, can reach a seal by import."""
     value, owners = SEALS[seal]
-    assert holders(value) == owners
+    assert holders(value, engine) == owners
 
 
 def test_a_seeded_second_binding_of_a_seal_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
     """Seeded control: binding the mint seal in the package root makes the scan report it."""
     monkeypatch.setattr(engine.security, "_LEAKED_SEAL", context._MINT, raising=False)
-    assert "engine.security" in holders(context._MINT)
+    assert "engine.security" in holders(context._MINT, engine)
 
 
 def test_a_seeded_binding_in_a_module_nobody_imported_is_reported(
@@ -60,7 +60,7 @@ def test_a_seeded_binding_in_a_module_nobody_imported_is_reported(
     monkeypatch.setattr(engine, "__path__", [*engine.__path__, str(tmp_path)])
     assert "engine.seeded_seal_leak" not in sys.modules
     try:
-        assert "engine.seeded_seal_leak" in holders(context._MINT)
+        assert "engine.seeded_seal_leak" in holders(context._MINT, engine)
     finally:
         sys.modules.pop("engine.seeded_seal_leak", None)
         # importing a submodule binds it on its package: unbind it so nothing leaks
