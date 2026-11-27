@@ -26,7 +26,9 @@ export type ServerCommand =
   | { op: "deny_registration" }
   | { op: "stall_refusal" }
   | { op: "release_refusal" }
-  | { op: "peer_closed" };
+  | { op: "peer_closed" }
+  | { op: "widen" }
+  | { op: "advance_epoch" };
 
 /** Each command's reply line. */
 type Replies = {
@@ -40,6 +42,8 @@ type Replies = {
   stall_refusal: { ok: true };
   release_refusal: { pending: boolean };
   peer_closed: { closed: boolean };
+  widen: { ok: true };
+  advance_epoch: { ok: true };
 };
 
 export type ServerReply<C extends ServerCommand> = Replies[C["op"]];

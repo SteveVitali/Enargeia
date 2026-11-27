@@ -4,22 +4,35 @@ import {
   type Registration,
   type WorkbenchClient,
 } from "../workbench-client.ts";
+import {
+  ActivityDrawer,
+  CapabilityInspector,
+  type Observed,
+} from "../workbench-inspection.ts";
 import { CommandPalette } from "./command-palette.tsx";
-import { workbenchModules } from "./modules.ts";
+import type { WorkbenchModule } from "./modules.ts";
 import { OperationResults } from "./operation-results.tsx";
 import { refusalStatus, statusMessages, type Status } from "./status.ts";
-import { UnavailablePanels } from "./unavailable-panels.tsx";
 
 // The workbench shell: polls the registration while mounted, shows the
-// permitted operations and the read status, and closes the client on exit.
+// permitted operations, the read status and the capability inspection, and
+// closes the client on exit. Every authority change or refusal drops the
+// observations and remounts the inspection (`generation`), which discards its
+// selection and draft.
 export function Shell({
   root,
   client,
+  modules,
 }: {
   root: HTMLElement;
   client: WorkbenchClient;
+  modules: readonly WorkbenchModule[];
 }) {
   const [items, setItems] = useState<Registration["items"]>([]);
+  const [seen, setSeen] = useState<{ current?: Observed; previous?: Observed }>(
+    {},
+  );
+  const [generation, setGeneration] = useState(0);
   const [status, setStatus] = useState<Status>("checking");
   const [search, setSearch] = useState("");
   const [observed, setObserved] = useState<number>();
@@ -27,7 +40,12 @@ export function Shell({
   const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     let live = true;
+    const forget = () => {
+      setSeen({});
+      setGeneration((g) => g + 1);
+    };
     const unsubscribe = client.onAuthorityChange(() => {
+      forget();
       setItems([]);
       setSearch("");
       setObserved(undefined);
@@ -48,10 +66,24 @@ export function Shell({
           setItems(page.items);
           setObserved(at);
           setStatus("current");
+          // An observation that changes nothing keeps its revision and the
+          // earlier version; a changed one becomes the next revision.
+          setSeen(({ current, previous }) => {
+            const next = { items: page.items, epoch: page.policy_epoch, at };
+            return current &&
+              current.epoch === next.epoch &&
+              JSON.stringify(current.items) === JSON.stringify(next.items)
+              ? { current: { ...next, revision: current.revision }, previous }
+              : {
+                  current: { ...next, revision: (current?.revision ?? 0) + 1 },
+                  previous: current,
+                };
+          });
         }
       },
       (error) => {
         if (live) {
+          forget();
           setItems([]);
           setSearch("");
           setObserved(undefined);
@@ -65,6 +97,7 @@ export function Shell({
       unsubscribe();
       stop();
       client.dispose();
+      forget();
       setItems([]);
       setObserved(undefined);
       setSearch("");
@@ -100,7 +133,7 @@ export function Shell({
   const found = [...distinct.values()].filter((op) =>
     op.operation_id.toLowerCase().includes(search.toLowerCase()),
   );
-  const module = workbenchModules.find(([key]) => key === root.dataset.module);
+  const module = modules.find(([key]) => key === root.dataset.module);
   const modulePath = module ? "/workbench/" + module[0] : "/workbench";
   const results = (
     <OperationResults found={found} items={items} status={status} />
@@ -128,7 +161,7 @@ export function Shell({
               Sign in again
             </a>
           )}
-          {workbenchModules.map(([key, label]) => (
+          {modules.map(([key, label]) => (
             <a
               key={key}
               href={"/workbench/" + key}
@@ -170,10 +203,18 @@ export function Shell({
               </nav>
             </section>
           )}
-          <UnavailablePanels />
+          <CapabilityInspector
+            key={generation}
+            current={seen.current}
+            previous={seen.previous}
+            status={status}
+            module={module && { key: module[0], label: module[1] }}
+          />
+          <ActivityDrawer items={items} />
         </section>
       </div>
       <CommandPalette
+        modules={modules}
         dialog={dialog}
         onClose={() => trigger.current?.focus()}
         search={search}

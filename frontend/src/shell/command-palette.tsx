@@ -1,15 +1,17 @@
 import type { ReactNode, RefObject } from "react";
-import { workbenchModules } from "./modules.ts";
+import type { WorkbenchModule } from "./modules.ts";
 
 // The modal palette: the modules whose label matches the shared search, then
 // the matching operations it is given.
 export function CommandPalette({
+  modules,
   dialog,
   onClose,
   search,
   onSearch,
   children,
 }: {
+  modules: readonly WorkbenchModule[];
   dialog: RefObject<HTMLDialogElement | null>;
   onClose: () => void;
   search: string;
@@ -28,7 +30,7 @@ export function CommandPalette({
         />
       </label>
       <nav aria-label="Matching modules">
-        {workbenchModules
+        {modules
           .filter(([, label]) =>
             label.toLowerCase().includes(search.toLowerCase()),
           )

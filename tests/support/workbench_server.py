@@ -49,6 +49,9 @@ class Provider:
         self.allow_registration = True
         self.show_capabilities = True
         self.expired = False
+        # ``widen``: every catalog capability and operation is granted (paging and graph bounds).
+        self.wide = False
+        self.epoch = 0
 
     def current(self, context: SecurityContext, realm: str, now: datetime) -> GrantScope | None:
         if (
@@ -62,25 +65,29 @@ class Provider:
             principal_scope_ref=context.principal_scope_ref,
             realm=realm,
             purpose="workbench_registration",
-            operations=frozenset({"arch_c01_4", "e201_semantic_operator_registries_post"}),
+            operations=self._operations(),
             permissions=frozenset(
-                {
-                    "engine.operations.read",
-                    catalog().operation("e201_semantic_operator_registries_post").permission,
-                }
+                {catalog().operation(key).permission for key in self._operations()}
                 if self.allow_registration
                 else set()
             ),
-            policy_epoch="fixture-epoch",
+            policy_epoch="fixture-epoch" + (f"-{self.epoch}" if self.epoch else ""),
             expires_at=now if self.expired else context.expires_at,
             policy_permits=True,
             lineage_complete=True,
             retention_permits=True,
         )
 
+    def _operations(self) -> frozenset[str]:
+        if self.wide:
+            return frozenset(catalog().operation_ids)
+        return frozenset({"arch_c01_4", "e201_semantic_operator_registries_post"})
+
     def visible_capabilities(self, scope: GrantScope) -> frozenset[str]:
         if not self.show_capabilities:
             return frozenset()
+        if self.wide:
+            return frozenset(row["id"] for row in catalog().manifest()["capabilities"])
         return frozenset(
             row["id"]
             for row in catalog().manifest()["capabilities"]
@@ -118,6 +125,8 @@ class Op(StrEnum):
     STALL_REFUSAL = "stall_refusal"
     RELEASE_REFUSAL = "release_refusal"
     PEER_CLOSED = "peer_closed"
+    WIDEN = "widen"
+    ADVANCE_EPOCH = "advance_epoch"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -133,6 +142,8 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.STALL_REFUSAL: frozenset(),
     Op.RELEASE_REFUSAL: frozenset(),
     Op.PEER_CLOSED: frozenset(),
+    Op.WIDEN: frozenset(),
+    Op.ADVANCE_EPOCH: frozenset(),
 }
 
 # Statuses whose response has no body, so it declares no length (RFC 9110 §8.6).
@@ -294,6 +305,14 @@ def main() -> None:
                     reply = {"pending": pending and not stall.closed.is_set()}
                 elif op is Op.PEER_CLOSED:
                     reply = {"closed": stall.closed.is_set()}
+                elif op is Op.WIDEN:
+                    assert isinstance(rt.provider, Provider)
+                    rt.provider.wide = True
+                    reply = {"ok": True}
+                elif op is Op.ADVANCE_EPOCH:
+                    assert isinstance(rt.provider, Provider)
+                    rt.provider.epoch += 1
+                    reply = {"ok": True}
                 elif op is Op.DISABLE:
                     rt.provider = None
                     reply = {"ok": True}

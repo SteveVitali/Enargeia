@@ -184,6 +184,13 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `tests/support/workbench_server.py`). Support self-tests sit beside their helpers
 > (`support/*.spec.ts`, `support/response-body/response-body.spec.ts`). The subtest lint rule
 > applies to `tests/unit/**` only and rejects `void` too.
+> **Update (ADMIN01A2, ADR-102):** the common inspection library is `frontend/src/inspection/`
+> (`display-state`, `bounds`, `state-notice`, `resource`, `paged-table`, `bounded-graph`,
+> `draft-form`, and the two mounts `capability-inspector` and `activity-drawer`); consumers import
+> it from `src/workbench-inspection.ts` only. `shell/unavailable-panels.tsx` is gone. The module
+> list has one owner, `engine.workbench.routes.MODULES`, served in each shell page as the JSON
+> element `#workbench-modules`; `shell/modules.ts` only parses it. Unit tests
+> `frontend/tests/unit/{inspection,shell}/`; browser spec `common-inspection.spec.ts`.
 > Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
@@ -251,7 +258,8 @@ engine/
                        documents, runtime, terms, templates/ (account.html layout, account/ pages)
 frontend/
   src/ index.tsx, account.ts, shell/ (components), api/ (json, registration, client, errors),
-       polling/ (schedule, visibility, pool, poll), wire.generated.ts, workbench.css
+       polling/ (schedule, visibility, pool, poll), inspection/ (common inspection library),
+       workbench-client.ts, workbench-inspection.ts, wire.generated.ts, workbench.css
   tests/unit/ (node:test, mirrors src/), tests/browser/ (Playwright specs), tests/browser/support/
 tests/
   conftest.py          fixtures only (pg_cluster, core_contract_db, storage_db, row_security_db, ...)
