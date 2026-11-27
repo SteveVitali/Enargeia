@@ -50,3 +50,4 @@
 | 115o | CODEORG11A | ticket | stevenvitali/enargeia-v09-codeorg11a | #51 | main | 2026-11-27 | ADR-091 | — → — | fixture-only | runs/CODEORG11A.md | claude-code/claude-opus-5-5 |
 | 115o.B | CODEORG11B | ticket | stevenvitali/enargeia-v09-codeorg11b | #52 | main | 2026-11-27 | ADR-093 | — → — | fixture-only | runs/CODEORG11B.md | claude-code/claude-opus-5-5 |
 | 115p | CODEORG12A | ticket | stevenvitali/enargeia-v09-codeorg12a | #53 | main | 2026-11-27 | ADR-094 | — → — | fixture-only | runs/CODEORG12A.md | claude-code/claude-opus-5-5 |
+| 115p.B | CODEORG12B | ticket | stevenvitali/enargeia-v09-codeorg12b | #pending | stevenvitali/enargeia-v09-codeorg12a | 2026-11-27 | ADR-096 | — → — | fixture-only | runs/CODEORG12B.md | claude-code/claude-opus-5-5 |

@@ -1,0 +1,536 @@
+{
+ "engine_file": "/Users/stevenvitali/Enargeia-wt/codeorg12b-scratch/tree/engine/__init__.py",
+ "controls": [
+  {
+   "id": "general-scan-reports-nothing",
+   "files": [
+    "tests/architecture/test_support_imports.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_each_seeded_test_module_or_conftest_import_is_reported[a-test-module-relative-from-a-test-module]"
+   ],
+   "intact": "1 passed in 0.01s",
+   "mutated": "1 failed in 0.03s",
+   "decisive": true
+  },
+  {
+   "id": "test-module-predicate-removed",
+   "files": [
+    "tests/architecture/test_support_imports.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_each_seeded_test_module_or_conftest_import_is_reported[a-support-module-absolute-test-module]"
+   ],
+   "intact": "1 passed in 0.01s",
+   "mutated": "1 failed in 0.03s",
+   "decisive": true
+  },
+  {
+   "id": "dynamic-imports-not-resolved",
+   "files": [
+    "tests/support/imports.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_each_seeded_test_module_or_conftest_import_is_reported[a-conftest-dynamic-fromlist-keyword]"
+   ],
+   "intact": "1 passed in 0.01s",
+   "mutated": "1 failed in 0.02s",
+   "decisive": true
+  },
+  {
+   "id": "plugin-entries-not-read",
+   "files": [
+    "tests/architecture/test_support_imports.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_each_seeded_test_module_or_conftest_import_is_reported[a-test-module-a-pytest-plugin-entry]"
+   ],
+   "intact": "1 passed in 0.01s",
+   "mutated": "1 failed in 0.03s",
+   "decisive": true
+  },
+  {
+   "id": "seeded-relative-test-module-import",
+   "files": [
+    "tests/engine/workbench/test_catalog.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_no_module_under_tests_imports_a_test_module_or_a_conftest"
+   ],
+   "intact": "1 passed in 0.47s",
+   "mutated": "1 failed in 0.46s",
+   "decisive": true
+  },
+  {
+   "id": "seeded-absolute-test-module-import",
+   "files": [
+    "tests/engine/workbench/support.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_no_module_under_tests_imports_a_test_module_or_a_conftest"
+   ],
+   "intact": "1 passed in 0.44s",
+   "mutated": "1 failed in 0.45s",
+   "decisive": true
+  },
+  {
+   "id": "seeded-conftest-import",
+   "files": [
+    "tests/engine/workbench/test_page_copy.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_no_module_under_tests_imports_a_test_module_or_a_conftest"
+   ],
+   "intact": "1 passed in 0.45s",
+   "mutated": "1 failed in 0.45s",
+   "decisive": true
+  },
+  {
+   "id": "seeded-dynamic-import",
+   "files": [
+    "tests/engine/workbench/test_signin_return.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_no_module_under_tests_imports_a_test_module_or_a_conftest"
+   ],
+   "intact": "1 passed in 0.44s",
+   "mutated": "1 failed in 0.46s",
+   "decisive": true
+  },
+  {
+   "id": "seeded-fromlist-import",
+   "files": [
+    "tests/engine/workbench/conftest.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_no_module_under_tests_imports_a_test_module_or_a_conftest"
+   ],
+   "intact": "1 passed in 0.44s",
+   "mutated": "1 failed in 0.45s",
+   "decisive": true
+  },
+  {
+   "id": "seeded-plugin-entry",
+   "files": [
+    "tests/engine/security/conftest.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_no_module_under_tests_imports_a_test_module_or_a_conftest"
+   ],
+   "intact": "1 passed in 0.44s",
+   "mutated": "1 failed in 0.46s",
+   "decisive": true
+  },
+  {
+   "id": "seeded-import-outside-the-workbench",
+   "files": [
+    "tests/harness/test_pg_marker.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_no_module_under_tests_imports_a_test_module_or_a_conftest"
+   ],
+   "intact": "1 passed in 0.44s",
+   "mutated": "1 failed in 0.46s",
+   "decisive": true
+  },
+  {
+   "id": "patch-mount-clock-and-dispatch",
+   "files": [
+    "tests/engine/workbench/conftest.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_session_lifecycle.py::test_session_rotation_and_revoke_reach_real_guards",
+    "tests/engine/workbench/test_account_forms.py::test_bindings_match_original_forms_and_wire"
+   ],
+   "intact": "2 passed in 0.34s",
+   "mutated": "1 failed, 1 passed in 0.06s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_signup_refuses_before_delivery",
+   "files": [
+    "tests/engine/workbench/test_account_forms.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_account_forms.py::test_signup_refuses_before_delivery"
+   ],
+   "intact": "13 passed in 0.07s",
+   "mutated": "1 failed, 12 passed in 0.10s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_closed_form_bounds_precede_identity_calls",
+   "files": [
+    "tests/engine/workbench/test_account_forms.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_account_forms.py::test_closed_form_bounds_precede_identity_calls"
+   ],
+   "intact": "7 passed in 0.07s",
+   "mutated": "7 passed in 0.07s",
+   "decisive": false
+  },
+  {
+   "id": "patch-test_reset_checks_live_membership_before_commit_and_again_at_replay",
+   "files": [
+    "tests/engine/workbench/test_session_lifecycle.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_session_lifecycle.py::test_reset_checks_live_membership_before_commit_and_again_at_replay"
+   ],
+   "intact": "1 passed in 0.05s",
+   "mutated": "1 failed in 0.08s",
+   "decisive": true
+  },
+  {
+   "id": "patch-guard_credential_use",
+   "files": [
+    "tests/engine/workbench/test_owner_eligibility.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_owner_eligibility.py::test_issued_session_and_minted_context_require_current_eligible_owner",
+    "tests/engine/workbench/test_owner_eligibility.py::test_credential_use_requires_one_current_owner_and_matching_mailbox",
+    "tests/engine/workbench/test_owner_eligibility.py::test_credential_tenant_binding_is_current_for_session_and_release"
+   ],
+   "intact": "7 passed in 0.09s",
+   "mutated": "7 passed in 0.09s",
+   "decisive": false
+  },
+  {
+   "id": "patch-test_signin_requires_current_eligible_owner_at_password_check_and_commit",
+   "files": [
+    "tests/engine/workbench/test_owner_eligibility.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_owner_eligibility.py::test_signin_requires_current_eligible_owner_at_password_check_and_commit"
+   ],
+   "intact": "4 passed in 0.07s",
+   "mutated": "4 failed in 0.10s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_reset_requires_eligible_owner_before_hash_and_at_commit",
+   "files": [
+    "tests/engine/workbench/test_owner_eligibility.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_owner_eligibility.py::test_reset_requires_eligible_owner_before_hash_and_at_commit"
+   ],
+   "intact": "4 passed in 0.07s",
+   "mutated": "2 failed, 2 passed in 0.09s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_signin_mailbox_must_match_the_owner_evidence",
+   "files": [
+    "tests/engine/workbench/test_owner_eligibility.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_owner_eligibility.py::test_signin_mailbox_must_match_the_owner_evidence"
+   ],
+   "intact": "1 passed in 0.05s",
+   "mutated": "1 passed in 0.05s",
+   "decisive": false
+  },
+  {
+   "id": "patch-test_replacing_owner_during_password_check_retires_old_verifier",
+   "files": [
+    "tests/engine/workbench/test_owner_eligibility.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_owner_eligibility.py::test_replacing_owner_during_password_check_retires_old_verifier"
+   ],
+   "intact": "1 passed in 0.05s",
+   "mutated": "1 failed in 0.07s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_step_up_cannot_rotate_with_a_replaced_verifier",
+   "files": [
+    "tests/engine/workbench/test_owner_eligibility.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_owner_eligibility.py::test_step_up_cannot_rotate_with_a_replaced_verifier"
+   ],
+   "intact": "1 passed in 0.06s",
+   "mutated": "1 failed in 0.07s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_reset_prepares_before_first_effect",
+   "files": [
+    "tests/engine/workbench/test_owner_eligibility.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_owner_eligibility.py::test_reset_prepares_before_first_effect"
+   ],
+   "intact": "1 passed in 0.04s",
+   "mutated": "1 failed in 0.06s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_registration_uses_the_security_kind_authority_and_opaque_owning_command_grants_nothing",
+   "files": [
+    "tests/engine/workbench/test_registration_operation_guards.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_operation_guards.py::test_registration_uses_the_security_kind_authority_and_opaque_owning_command_grants_nothing"
+   ],
+   "intact": "1 passed in 0.30s",
+   "mutated": "1 failed in 0.32s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_original_cases_traverse_the_mounted_filter",
+   "files": [
+    "tests/engine/workbench/test_registration_operation_guards.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_operation_guards.py::test_original_cases_traverse_the_mounted_filter"
+   ],
+   "intact": "3 passed in 0.31s",
+   "mutated": "3 failed in 0.34s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_unknown_epoch_cannot_disclose_an_inaccessible_subject",
+   "files": [
+    "tests/engine/workbench/test_registration_read_refusals.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_read_refusals.py::test_unknown_epoch_cannot_disclose_an_inaccessible_subject"
+   ],
+   "intact": "1 passed in 0.32s",
+   "mutated": "1 passed in 0.31s",
+   "decisive": false
+  },
+  {
+   "id": "patch-test_malformed_epoch_refuses_before_metadata_lookup",
+   "files": [
+    "tests/engine/workbench/test_registration_read_refusals.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_read_refusals.py::test_malformed_epoch_refuses_before_metadata_lookup"
+   ],
+   "intact": "6 passed in 0.35s",
+   "mutated": "6 passed in 0.36s",
+   "decisive": false
+  },
+  {
+   "id": "patch-test_missing_policy_epoch_is_unavailable_after_exact_binding",
+   "files": [
+    "tests/engine/workbench/test_registration_read_refusals.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_read_refusals.py::test_missing_policy_epoch_is_unavailable_after_exact_binding"
+   ],
+   "intact": "1 passed in 0.31s",
+   "mutated": "1 passed in 0.31s",
+   "decisive": false
+  },
+  {
+   "id": "patch-test_grant_fact_types_are_checked_before_metadata_lookup",
+   "files": [
+    "tests/engine/workbench/test_registration_read_refusals.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_read_refusals.py::test_grant_fact_types_are_checked_before_metadata_lookup"
+   ],
+   "intact": "7 passed in 0.36s",
+   "mutated": "7 passed in 0.35s",
+   "decisive": false
+  },
+  {
+   "id": "patch-test_missing_policy_fact_refuses_before_lookup_or_release",
+   "files": [
+    "tests/engine/workbench/test_registration_read_refusals.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_read_refusals.py::test_missing_policy_fact_refuses_before_lookup_or_release"
+   ],
+   "intact": "15 passed in 0.43s",
+   "mutated": "9 failed, 6 passed in 0.46s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_malformed_current_proof_is_unavailable_before_protected_serialization",
+   "files": [
+    "tests/engine/workbench/test_registration_read_refusals.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_read_refusals.py::test_malformed_current_proof_is_unavailable_before_protected_serialization"
+   ],
+   "intact": "8 passed in 0.37s",
+   "mutated": "8 passed in 0.36s",
+   "decisive": false
+  },
+  {
+   "id": "patch-test_dependency_failure_uses_the_unavailable_problem",
+   "files": [
+    "tests/engine/workbench/test_registration_read_refusals.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_read_refusals.py::test_dependency_failure_uses_the_unavailable_problem"
+   ],
+   "intact": "10 passed in 0.40s",
+   "mutated": "10 failed in 0.45s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_provider_programming_error_remains_diagnostic",
+   "files": [
+    "tests/engine/workbench/test_registration_read_refusals.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_read_refusals.py::test_provider_programming_error_remains_diagnostic"
+   ],
+   "intact": "1 passed in 0.31s",
+   "mutated": "1 failed in 0.34s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_subject_eligibility_at_each_release",
+   "files": [
+    "tests/engine/workbench/test_registration_release_boundaries.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_release_boundaries.py::test_subject_eligibility_at_each_release"
+   ],
+   "intact": "21 passed in 0.78s",
+   "mutated": "21 failed in 0.68s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_malformed_actor_at_each_metadata_boundary",
+   "files": [
+    "tests/engine/workbench/test_registration_release_boundaries.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_release_boundaries.py::test_malformed_actor_at_each_metadata_boundary"
+   ],
+   "intact": "20 passed in 0.51s",
+   "mutated": "15 failed, 5 passed in 0.59s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_epoch_rechecked_before_releasing_prepared_bytes",
+   "files": [
+    "tests/engine/workbench/test_registration_release_boundaries.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_release_boundaries.py::test_epoch_rechecked_before_releasing_prepared_bytes"
+   ],
+   "intact": "3 passed in 0.34s",
+   "mutated": "3 failed in 0.37s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_incomplete_grant_stops_prepared_read_at_its_release_boundary",
+   "files": [
+    "tests/engine/workbench/test_registration_release_boundaries.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_release_boundaries.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary"
+   ],
+   "intact": "72 passed in 0.89s",
+   "mutated": "72 failed in 1.17s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_release_needs_the_prepared_grant_unchanged_even_when_still_valid",
+   "files": [
+    "tests/engine/workbench/test_registration_release_boundaries.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_release_boundaries.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid"
+   ],
+   "intact": "15 passed in 0.48s",
+   "mutated": "15 failed in 0.54s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_installation_continuity_precedes_expired_identity",
+   "files": [
+    "tests/engine/workbench/test_registration_release_boundaries.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_release_boundaries.py::test_installation_continuity_precedes_expired_identity"
+   ],
+   "intact": "2 passed in 0.34s",
+   "mutated": "2 failed in 0.37s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_current_dependency_loss_ends_the_mounted_stream",
+   "files": [
+    "tests/engine/workbench/test_registration_release_boundaries.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_release_boundaries.py::test_current_dependency_loss_ends_the_mounted_stream"
+   ],
+   "intact": "4 passed in 0.36s",
+   "mutated": "4 failed in 0.38s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_snapshot_loss",
+   "files": [
+    "tests/engine/workbench/test_registration_snapshot_loss.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_snapshot_loss.py::test_snapshot_loss"
+   ],
+   "intact": "16 passed in 0.45s",
+   "mutated": "16 failed in 0.48s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_snapshot_owner_order_and_programming_error",
+   "files": [
+    "tests/engine/workbench/test_registration_snapshot_loss.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_snapshot_loss.py::test_snapshot_owner_order_and_programming_error"
+   ],
+   "intact": "1 passed in 0.30s",
+   "mutated": "1 failed in 0.32s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_direct_snapshot_loss",
+   "files": [
+    "tests/engine/workbench/test_registration_snapshot_loss.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_snapshot_loss.py::test_direct_snapshot_loss"
+   ],
+   "intact": "3 passed in 0.32s",
+   "mutated": "3 failed in 0.35s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_snapshot_error_precedence",
+   "files": [
+    "tests/engine/workbench/test_registration_snapshot_loss.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_snapshot_loss.py::test_snapshot_error_precedence"
+   ],
+   "intact": "30 passed in 0.58s",
+   "mutated": "30 failed in 0.66s",
+   "decisive": true
+  },
+  {
+   "id": "patch-test_direct_prepared_read_at_expiry",
+   "files": [
+    "tests/engine/workbench/test_registration_snapshot_loss.py"
+   ],
+   "tests": [
+    "tests/engine/workbench/test_registration_snapshot_loss.py::test_direct_prepared_read_at_expiry"
+   ],
+   "intact": "3 passed in 0.32s",
+   "mutated": "3 failed in 0.35s",
+   "decisive": true
+  }
+ ]
+}

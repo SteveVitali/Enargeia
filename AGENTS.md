@@ -589,3 +589,18 @@ one constant `WORKBENCH_SERVER_MODULE` in `frontend/tests/shell.spec.ts`. Workbe
 `engine.security.passwords` are public framework modules (Django-loading; imported by their own
 path; `PUBLIC_FRAMEWORK_MODULES` in the dependency-rules test). The shell copy reads "Current
 control is unavailable: the current-control service is not connected."
+
+## 2026-11-27T08:53:47Z — CODEORG12B workbench tests by behaviour (ADR-096)
+
+The workbench tests are grouped by behaviour; `tests/engine/workbench/test_mount.py`, `test_reader.py`,
+`test_snapshot_and_terms.py` and `test_error_precedence.py` are gone. Old → new: account forms →
+`test_account_forms.py`; session and recovery transitions → `test_session_lifecycle.py`; the signup terms
+reference → `test_signup_terms_reference.py`; the registration read → `test_registration_snapshot_loss.py`,
+`test_registration_read_disclosure.py`, `test_registration_read_refusals.py`,
+`test_registration_operation_guards.py`, `test_registration_release_boundaries.py`. Helpers (`ORIGIN`, `T0`,
+`MAILBOX`, `PASSWORD`, `NEW`, `Fields`, `form`, `post`, `active`, `ControlWitness`, `ScopedProvider`,
+`TextSubclass`, `unavailable_snapshot`) are `tests.engine.workbench.support`; fixtures are `workbench_mount`
+(was `mount`), `workbench_client` (was `client`) and `registration_reader` (was `reader`). No module under
+`tests/` may import a conftest or a test module in any form: `tests/architecture/test_support_imports.py`
+checks every file (relative, absolute, dynamic, `fromlist`, `pytest_plugins`). Put shared test code in
+`tests/support/` or the area's `support.py`.

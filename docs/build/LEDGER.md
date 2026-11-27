@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG12B         # 115p.B; sixteenth of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG12A
+nextTicket:      CODEORG13A         # 115q; seventeenth of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG12B
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg12a    # PR #53 → main (operator merged #52)
+chainTip:        stevenvitali/enargeia-v09-codeorg12b    # PR #pending → stevenvitali/enargeia-v09-codeorg12a (#53 open)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-27T07:52:46Z
+updatedAt:       2026-11-27T08:56:57Z
 ```
 
 ## OPEN FINDINGS
@@ -815,3 +815,4 @@ updatedAt:       2026-11-27T07:52:46Z
 - 2026-11-27T08:23:52Z — repair — CODEORG12A rule fix 23cbd615 merged (ADR-095): middleware may be imported only from engine.workbench.settings and passwords only from engine.workbench.account_forms; only __all__ names are excused; dotted, dynamic, star and handed-on module forms are refused. The coordinator verified by seeding into the live tree: a private middleware helper imported from engine/database fails, and passwords imported from an unlisted workbench module fails (2 failed each); the clean tree passes 92/92. Author receipts: 11 seeds plus importer-list controls; with the narrowing reverted all 11 seeds pass; offline 2823 passed. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-27T08:36:27Z — repair — CODEORG12A external-state: CI success on pushed head 8769cb83 (run 45965356904, including pg on the hosted service). PR #53 body synced and marked ready for operator review. origin/main 5a304fad unchanged. Next: CODEORG12B on stevenvitali/enargeia-v09-codeorg12b from 8769cb83. · harness: claude-code/claude-opus-5-5/coordinator
+- 2026-11-27 — CODEORG12B done — stevenvitali/enargeia-v09-codeorg12b · PR #pending · base stevenvitali/enargeia-v09-codeorg12a (#53 open) · workbench tests by behaviour: test_mount, test_reader, test_snapshot_and_terms and test_error_precedence dissolved into test_account_forms, test_session_lifecycle, test_signup_terms_reference and test_registration_{snapshot_loss,read_disclosure,read_refusals,operation_guards,release_boundaries}; helpers in tests/engine/workbench/support.py; conftest fixtures only (workbench_mount, workbench_client, registration_reader); keyword GrantScope/Evidence; class-wide patches scoped; general scan: no module under tests/ imports a conftest or a test module in any form (rule 23 checked). **Verify:** lint 0; landed PASS at a784783a (FAIL 58 at base); map PASS; offline 2823 → 2892 passed / 533 deselected; review self-test 356; frontend unit 108; Chromium 31; 3356 → 3425, 417 renamed, 69 new, 0 lost; assertions 460/460 verbatim, distinct 383 → 387; controls 36/44 decisive (11/11 scan; 8 reach-guard patches explained); each workbench file alone passes; no fresh in-ticket reviewer (usage limits); PostgreSQL legs and test-pg-teardown NOT run locally (F-045), hosted CI decides. **Deferrals:** D-CODEORG02-1 → DONE; locator note D-ADMIN01A1-1/-2. **Deviations:** ADR-096 (T0 kept process-wide by decision; narrower support rules kept). · chainTip → stevenvitali/enargeia-v09-codeorg12b · next → CODEORG13A · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
