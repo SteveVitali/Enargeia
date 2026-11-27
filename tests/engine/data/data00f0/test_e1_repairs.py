@@ -27,27 +27,24 @@ from engine.codec import canonical_json as cjson
 from engine.codec import resolve_pointer
 from engine.codec.canonical_json import MAX_NESTING_DEPTH
 from engine.data import data00f0
-from engine.data.data00f0 import (
-    C202_ASSIGNMENTS,
-    InstanceError,
-    SchemaValidator,
-    SchemaValidatorError,
-    json_instance,
-    run_c202_adapter,
-)
+from engine.data.data00f0 import C202_ASSIGNMENTS, run_c202_adapter
 from engine.data.data00f0.member_order import (
     C202_MEMBER_ORDER,
     member_order_sha256,
     member_pointers,
 )
-from engine.data.data00f0.validator import instance_problems
-from engine.data.data00j0 import (
+from engine.schemas import (
     C201,
     C202,
+    InstanceError,
     SchemaDocument,
     SchemaRegistrationError,
     SchemaRegistry,
+    SchemaValidator,
+    SchemaValidatorError,
     Selection,
+    instance_problems,
+    json_instance,
     register,
 )
 from engine.semantics import sem00f
@@ -237,16 +234,16 @@ def test_the_adapter_reports_a_cyclic_forged_body(fixture: sem00f.PopulatedFixtu
 CONCURRENT_FIRST_ACCESS = textwrap.dedent(
     """
     import json, sys, threading, time
-    from engine.data.data00f0 import registry as registry_module
-    from engine.data.data00f0 import validator as validator_module
+    from engine.schemas import registry as registry_module
+    from engine.schemas import validator as validator_module
 
     registry_builds, validator_builds = [], []
-    original_j0 = registry_module.j0_registry
+    original_register = registry_module.register
 
-    def counting_j0():  # the composed registry's build starts by fetching J0
+    def counting_register(*args, **kwargs):  # the registry's build starts with one register
         registry_builds.append(threading.get_ident())
         time.sleep(0.2)  # widen the window in which other threads arrive
-        return original_j0()
+        return original_register(*args, **kwargs)
 
     class CountingValidator(validator_module.SchemaValidator):
         def __init__(self, registry):
@@ -254,7 +251,7 @@ CONCURRENT_FIRST_ACCESS = textwrap.dedent(
             time.sleep(0.2)
             super().__init__(registry)
 
-    registry_module.j0_registry = counting_j0
+    registry_module.register = counting_register
     validator_module.SchemaValidator = CountingValidator
     threads, registries, validators = 8, [], []
     barrier = threading.Barrier(threads)
@@ -264,12 +261,12 @@ CONCURRENT_FIRST_ACCESS = textwrap.dedent(
     def first_access(index):
         registry_first = scenario == "registry-first" or (scenario == "mixed" and index % 2)
         barrier.wait()
-        if registry_first:  # f0_registry's own lock alone must serialize these builds
-            registries.append(registry_module.f0_registry())
-            validators.append(validator_module.f0_validator())
+        if registry_first:  # schema_registry's own lock alone must serialize these builds
+            registries.append(registry_module.schema_registry())
+            validators.append(validator_module.schema_validator())
         else:
-            validators.append(validator_module.f0_validator())
-            registries.append(registry_module.f0_registry())
+            validators.append(validator_module.schema_validator())
+            registries.append(registry_module.schema_registry())
 
     workers = [threading.Thread(target=first_access, args=(i,)) for i in range(threads)]
     for worker in workers:
@@ -289,13 +286,13 @@ CONCURRENT_FIRST_ACCESS = textwrap.dedent(
 
 
 @pytest.mark.parametrize("scenario", ["validator-first", "registry-first", "mixed"])
-def test_f0_registry_and_validator_are_built_once_on_concurrent_first_access(
+def test_the_registry_and_validator_are_built_once_on_concurrent_first_access(
     scenario: str,
 ) -> None:
     """In a fresh interpreter; pre-repair ``functools.cache`` built one per thread. Only the
-    ``registry-first`` and ``mixed`` scenarios reach ``f0_registry()`` without the validator's
-    lock, so only they decide ``f0_registry``'s own lock and its inner re-check (review
-    finding 1: mutants L1/L2 survived ``validator-first`` alone)."""
+    ``registry-first`` and ``mixed`` scenarios reach ``schema_registry()`` without the validator's
+    lock, so only they decide the registry's own lock and its inner re-check (review finding 1:
+    mutants L1/L2 survived ``validator-first`` alone)."""
     completed = subprocess.run(
         [sys.executable, "-c", CONCURRENT_FIRST_ACCESS, scenario],
         capture_output=True,
@@ -315,28 +312,28 @@ def test_f0_registry_and_validator_are_built_once_on_concurrent_first_access(
     }
 
 
-def test_reset_for_tests_forgets_only_the_cached_objects(
+def test_the_reset_seams_forget_only_the_cached_objects(
     registry: SchemaRegistry, validator: SchemaValidator
 ) -> None:
-    from engine.data.data00f0 import registry as registry_module
-    from engine.data.data00f0 import validator as validator_module
+    """Each singleton's one test seam forgets its object (the next access builds a new one over
+    the rebuilt registry) and puts back the session objects other fixtures hold."""
+    from engine.schemas import registry as registry_module
+    from engine.schemas import validator as validator_module
 
-    assert registry_module.f0_registry() is registry
-    assert validator_module.f0_validator() is validator
+    assert registry_module.schema_registry() is registry
+    assert validator_module.schema_validator() is validator
     try:
-        validator_module._reset_for_tests()
-        registry_module._reset_for_tests()
-        rebuilt = registry_module.f0_registry()
+        validator_module._VALIDATOR.reset_for_tests()
+        registry_module._REGISTRY.reset_for_tests()
+        rebuilt = registry_module.schema_registry()
         assert rebuilt is not registry and rebuilt.inventory() == registry.inventory()
-        assert registry_module.f0_registry() is rebuilt
-        fresh = validator_module.f0_validator()
+        assert registry_module.schema_registry() is rebuilt
+        fresh = validator_module.schema_validator()
         assert fresh is not validator and fresh.registry is rebuilt
-        assert validator_module.f0_validator() is fresh
+        assert validator_module.schema_validator() is fresh
     finally:  # restore the session objects other fixtures hold
-        registry_module._reset_for_tests()
-        validator_module._reset_for_tests()
-        registry_module._f0 = registry
-        validator_module._f0_validator = validator
+        registry_module._REGISTRY.reset_for_tests(registry)
+        validator_module._VALIDATOR.reset_for_tests(validator)
 
 
 # --- 4. duplicate, extra and member-reordered records (E1-02-004, E1-02-r2-001) ------------
@@ -513,7 +510,7 @@ def _synthetic(defs: dict[str, Any]) -> tuple[SchemaDocument, dict[str, bytes]]:
 def test_meta_schema_problems_names_a_meta_invalid_body(monkeypatch: pytest.MonkeyPatch) -> None:
     """5(a). J0's shape check refuses the body first (defence in depth), so it is patched out
     here only; the validator's own meta-schema pass must then name the body."""
-    from engine.data.data00j0 import registry as j0_module
+    from engine.schemas import registry as j0_module
 
     document, sources = _synthetic({"Bad": {"type": "string", "minLength": -1}, "Ok": {}})
     selections = [Selection(document, "/$defs/Bad"), Selection(document, "/$defs/Ok")]
@@ -566,7 +563,7 @@ def test_seam_view_neg_fails_at_its_exact_keyword(report: data00f0.AdapterReport
     assert "'parent_packet_ref' is a required property" in result.issues[0].message
 
 
-# --- 6. FUND04's closed validator versus f0_validator (E1-02-009, E1-02-r2-004) ------------
+# --- 6. FUND04's closed validator versus schema_validator (E1-02-009, E1-02-r2-004) ------------
 
 
 def _fund04_corpus() -> list[tuple[str, object]]:
@@ -631,9 +628,9 @@ def _mutants(instance: object) -> Iterator[object]:
 def test_fund04_is_never_more_permissive_than_f0_validator(
     validator: SchemaValidator, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Every instance FUND04's closed validator accepts, ``f0_validator`` accepts; the instances
+    """Every instance FUND04's closed validator accepts, ``schema_validator`` accepts; the instances
     FUND04 alone rejects are recorded: each is a ``format: date-time`` rejection (asserted only
-    by FUND04; ``f0_validator`` treats ``format`` as an annotation)."""
+    by FUND04; ``schema_validator`` treats ``format`` as an annotation)."""
     from engine.use_policy import record_schemas as fund04_schemas
     from engine.use_policy.record_schemas import F2_URI, SCHEMAS, SchemaError
     from engine.use_policy.record_schemas import validate as fund04_validate
@@ -666,7 +663,7 @@ def test_fund04_is_never_more_permissive_than_f0_validator(
                 only_fund04_rejects[name] += 1
                 rejected_by_fund04_only.append((uri, instance))
     assert checked > 1000
-    # The named example: a bad date-time FUND04 rejects and f0_validator (annotation) accepts.
+    # The named example: a bad date-time FUND04 rejects and schema_validator (annotation) accepts.
     evaluation = next(b for n, b in corpus if n == "F1UseEvaluation")
     assert isinstance(evaluation, dict)
     bad = {**evaluation, "evaluated_at": "2030-01-01 00:00:00"}
@@ -723,12 +720,12 @@ def test_the_inventory_oracle_names_each_unregistered_selection(
     companion: dict[str, Any],
 ) -> None:
     """Survivor R06: over J0's registry alone each of DATA00F0's 66 selections is named."""
-    from engine.data.data00f0 import F0_SELECTIONS, inventory_problems
-    from engine.data.data00j0 import j0_registry
+    from engine.schemas import selection_inventory_problems
+    from tests.support.schemas import SHARED_FIXTURE_SELECTIONS, closure_registry
 
-    problems = inventory_problems(j0_registry(), companion["selections"])
+    problems = selection_inventory_problems(closure_registry(), companion["selections"])
     unregistered = [p for p in problems if p.startswith("not registered ")]
-    assert unregistered == [f"not registered {d.path}{s}" for d, s in F0_SELECTIONS]
+    assert unregistered == [f"not registered {d.path}{s}" for d, s in SHARED_FIXTURE_SELECTIONS]
 
 
 def test_a_container_reached_shallow_and_again_deep_is_refused_as_shared() -> None:
@@ -767,10 +764,10 @@ SHARED = "container already reached by another path (shared)"
 
 SHARED_VALUE = textwrap.dedent(
     """
-    from engine.data.data00f0 import InstanceError, f0_validator, json_instance
-    from engine.data.data00j0 import C201
+    from engine.schemas import InstanceError, schema_validator, json_instance
+    from engine.schemas import C201
 
-    validator = f0_validator()
+    validator = schema_validator()
     value = []
     for _ in range(40):
         value = [value, value]

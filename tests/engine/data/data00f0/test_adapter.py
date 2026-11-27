@@ -23,12 +23,12 @@ from engine.data.data00f0 import (
     AdapterRefusal,
     AdapterReport,
     FixtureSchemaAssignment,
-    SchemaValidator,
     evaluate_case,
     run_c202_adapter,
 )
-from engine.data.data00j0 import C202, j0_registry
+from engine.schemas import C202, SchemaValidator
 from engine.semantics import sem00f
+from tests.support.schemas import closure_registry
 
 ARTIFACTS = "/x_review_journey/artifacts"
 # A forged exact parse (ADR-028): the caller's ``parsed.exact`` row is checked against the pins.
@@ -232,7 +232,7 @@ def test_schema_substitution_is_reported(fixture: sem00f.PopulatedFixture) -> No
 
 def test_a_schema_missing_from_the_registry_is_reported(fixture: sem00f.PopulatedFixture) -> None:
     """Over J0's registry alone the five DATA00F0 C202 targets are absent: never substituted."""
-    report = run_c202_adapter(fixture, SchemaValidator(j0_registry()))
+    report = run_c202_adapter(fixture, SchemaValidator(closure_registry()))
     missing = {p.case for p in report.problems if p.code == "schema"}
     own = {
         "/$defs/BudgetProfile",

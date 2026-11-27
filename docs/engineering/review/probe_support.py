@@ -21,6 +21,12 @@ equals the baseline's); a new ``control witness`` probe names ``engine.control``
 (label kept; it reports the module name, so its value names the new path); a new ``use policy
 record schemas resource`` probe reads the packaged, pinned JSON from the installed package (the
 number of extracted schema documents).
+
+2026-11-27 (CODEORG09, ADR-088): the schema registry and validator probes name
+``engine.schemas.schema_registry`` / ``schema_validator`` (labels kept); both stay checkout-only
+and fail outside the checkout as the baseline did (``SchemaRegistrationError`` ``source``, now
+with the checkout locator's message). A new ``checkout locator`` probe names
+``engine.checkout.repository_root``.
 """
 
 import importlib
@@ -76,12 +82,16 @@ probe(
     lambda: len(module("engine.use_policy").SCHEMAS),  # type: ignore[attr-defined]
 )
 probe(
+    "checkout locator (engine.checkout.repository_root)",
+    lambda: module("engine.checkout").repository_root(),  # type: ignore[attr-defined]
+)
+probe(
     "schema registry (data00j0.j0_registry)",
-    lambda: len(module("engine.data.data00j0").j0_registry().entries),  # type: ignore[attr-defined]
+    lambda: len(module("engine.schemas").schema_registry().entries()),  # type: ignore[attr-defined]
 )
 probe(
     "schema validator (data00f0.f0_validator)",
-    lambda: module("engine.data.data00f0").f0_validator(),  # type: ignore[attr-defined]
+    lambda: module("engine.schemas").schema_validator(),  # type: ignore[attr-defined]
 )
 probe(
     "review journey (sem00f.load_fixture)",

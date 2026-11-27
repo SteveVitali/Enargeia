@@ -26,9 +26,9 @@ Per record the table also fixes, from the source's own declarations (ADR-031 §3
   verified, and the wrapper's whole-body digest stays its identity (E201 ``reference_resolution``);
 * ``schema``: the registered schema the body is validated against, only where the source
   declares it (an E201 ``schema_ref``; a schema example's ``definition``; the body's own declared
-  type naming a ``$defs`` entry of its contract) and only through ``f0_validator``. ``None`` carries
-  the reason (no declared schema, a historical pre-correction body, a registry Schema row with
-  no declared JSON-Schema, or a declared type whose schema DATA00F0 did not register).
+  type naming a ``$defs`` entry of its contract) and only through ``schema_validator``. ``None``
+  carries the reason (no declared schema, a historical pre-correction body, a registry Schema row
+  with no declared JSON-Schema, or a declared type whose schema DATA00F0 did not register).
 """
 
 from __future__ import annotations

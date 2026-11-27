@@ -25,19 +25,19 @@ import pytest
 from engine.codec import canonical_json as cjson
 from engine.codec import resolve_pointer
 from engine.codec.canonical_json import JsonNumber
-from engine.data import data00f0
-from engine.data.data00f0 import (
-    C202_ASSIGNMENTS,
+from engine.data.data00f0 import C202_ASSIGNMENTS, evaluate_case, run_c202_adapter
+from engine.data.data00f0.member_order import member_pointers
+from engine.schemas import (
+    C201,
+    C202,
     InstanceError,
+    SchemaEntry,
     SchemaValidator,
     ValidationIssue,
-    evaluate_case,
+    instance_problems,
     json_instance,
-    run_c202_adapter,
 )
-from engine.data.data00f0.member_order import member_pointers
-from engine.data.data00f0.validator import instance_problems
-from engine.data.data00j0 import C201, C202, SchemaEntry
+from engine.schemas import validator as schema_validator_module
 from engine.semantics import sem00f
 from tests.support.paths import REPO_ROOT
 
@@ -255,11 +255,12 @@ SHARED_ROW = textwrap.dedent(
     """
     import json
     import time
-    from engine.data.data00f0 import f0_validator, run_c202_adapter
+    from engine.schemas import schema_validator
+    from engine.data.data00f0 import run_c202_adapter
     from engine.semantics import sem00f
     from tests.engine.data.data00f0.test_adapter import FakeFixture
 
-    f0_validator()
+    schema_validator()
     fixture = sem00f.load_fixture(realm=sem00f.REALM)
     shared = []
     for _ in range(40):
@@ -472,7 +473,7 @@ def test_the_memo_is_per_call_and_issues_are_immutable_values(validator: SchemaV
     with pytest.raises(AttributeError, match="immutable"):
         del first.issues[0].message
     assert ValidationIssue("", "", "type", "m") != object()
-    assert data00f0.validator._REF_MEMO.get() is None  # no memo outlives its call
+    assert schema_validator_module._REF_MEMO.get() is None  # no memo outlives its call
 
 
 # --- finding 4: undocumented exceptions ------------------------------------------------------
@@ -554,7 +555,7 @@ def test_a_member_name_whose_repr_raises_is_reported() -> None:
 # --- finding 5: FUND04's validator on non-JSON mutants (routed to REPAIR01A) ----------------
 
 # Observed on the named corpus: the only mutants FUND04's closed validator accepts while
-# f0_validator refuses are lone surrogates in a string value (U+D800 alone, or U+DC00 appended).
+# schema_validator refuses are lone surrogates in a string value (U+D800 alone, or U+DC00 appended).
 # FUND04 is unchanged here (routed to REPAIR01A, which updates this record when it repairs it).
 FUND04_ONLY_ACCEPTS: dict[str, int] = {"lone surrogate": 117, "appended lone surrogate": 117}
 

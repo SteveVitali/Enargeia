@@ -39,7 +39,7 @@ case and in total:
 * ``schema``: a schema target missing from the registry or not at the pinned version/digest;
 * ``outcome``: a structural result other than the expected one.
 
-A pass also requires that every case was validated by exactly ``f0_validator()`` (the default;
+A pass also requires that every case was validated by exactly ``schema_validator()`` (the default;
 a caller's own ``SchemaValidator`` is used and reported but never passes, ADR-030). A pass is
 structural only. Every non-schema integrity check stays SEM00F's; runtime enforcement
 of the R1 mutation guards, eligibility and the ordered journey stay SEM04E/SEM05; nothing here
@@ -63,18 +63,19 @@ from engine.codec import (
     resolve_pointer,
     value_problems,
 )
-from engine.data.data00j0 import C202, SchemaLookupError
+from engine.schemas import (
+    C202,
+    InstanceError,
+    SchemaLookupError,
+    SchemaValidator,
+    ValidationResult,
+    instance_problems,
+    json_instance,
+    schema_validator,
+)
 
 from .assignments import C202_ASSIGNMENTS, GROUPS, FixtureSchemaAssignment
 from .member_order import C202_MEMBER_ORDER, member_order_sha256
-from .validator import (
-    InstanceError,
-    SchemaValidator,
-    ValidationResult,
-    f0_validator,
-    instance_problems,
-    json_instance,
-)
 
 SYNTHETIC_REALM: Final = "synthetic-fixture"
 QUALIFICATION: Final = (
@@ -247,7 +248,7 @@ class CaseOutcome:
     assignment: FixtureSchemaAssignment
     result: ValidationResult | None  # None when the body or schema was unavailable
     problems: tuple[Problem, ...]
-    # The validator used was exactly ``f0_validator()`` (ADR-030): a caller's own validator,
+    # The validator used was exactly ``schema_validator()`` (ADR-030): a caller's own validator,
     # even a fresh ``SchemaValidator`` over the same registry, never makes a case pass.
     f0_validated: bool = False
 
@@ -278,7 +279,7 @@ class AdapterReport:
 
     @property
     def f0_validated(self) -> bool:
-        """There are case outcomes, and every one was validated by exactly ``f0_validator()``
+        """There are case outcomes, and every one was validated by exactly ``schema_validator()``
         (ADR-030)."""
         return bool(self.outcomes) and all(
             type(o) is CaseOutcome and o.f0_validated is True for o in self.outcomes
@@ -287,7 +288,7 @@ class AdapterReport:
     @property
     def passed(self) -> bool:
         """No problem, and exactly the pinned ``C202_ASSIGNMENTS`` (every member, digest and
-        metadata equal, in order) were evaluated by ``f0_validator()``, each to its expected
+        metadata equal, in order) were evaluated by ``schema_validator()``, each to its expected
         outcome (``CaseOutcome.passed`` requires the validator, ADR-030)."""
         return (
             not self.problems
@@ -342,7 +343,7 @@ def run_c202_adapter(
 ) -> AdapterReport:
     """Validate every assigned original C202 body from ``fixture`` (see the module doc)."""
     if validator is None:  # never ``or``: a caller's validator is used and recorded (ADR-030)
-        validator = f0_validator()
+        validator = schema_validator()
     require_fixture(fixture, validator)
     exact = fixture.parsed.exact
     fixture_problems: list[Problem] = []
@@ -485,7 +486,7 @@ def _evaluate(
     is reported (ADR-029)."""
     case = "" if assignment is None else assignment.case_selector
     problems: list[Problem] = [Problem("coverage", case, d) for d in resolve_problems]
-    f0_validated = validator is f0_validator()  # identity: never the caller's ``__eq__``
+    f0_validated = validator is schema_validator()  # identity: never the caller's ``__eq__``
 
     def problem(code: str, details: Iterable[str]) -> None:
         problems.extend(Problem(code, case, d) for d in details)

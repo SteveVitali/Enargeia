@@ -33,6 +33,7 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass
 
+from engine.codec import D201_CONTRACTS_SHA256
 from engine.database import pinned_sql
 from engine.database.migration import MigrationError
 from engine.database.pinned_sql import SqlPin, statement_sha256, verify_pinned_sql
@@ -169,9 +170,8 @@ POSTGIS_EXTENSION = "postgis"
 POSTGIS_SCHEMA = "public"
 POSTGIS_SUPPORTED_MINOR = "3.6"  # the pinned harness image postgis/postgis:18-3.6
 
-# The installer-side registration the D201 SQL comment requires (see module docstring).
-D201_CONTRACTS_PATH = "docs/design/engine-phase2/D201-contracts.json"
-D201_CONTRACTS_SHA256 = "716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13"
+# The installer-side registration the D201 SQL comment requires (see module docstring). The
+# D201 contracts digest is the codec's pin (``engine.codec.D201_CONTRACTS_SHA256``).
 D201_CONTRACTS_SCHEMA_ID = "urn:enargeia:phase2:D201:contracts:1"
 
 

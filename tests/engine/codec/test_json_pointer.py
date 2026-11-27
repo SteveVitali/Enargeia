@@ -443,7 +443,8 @@ def test_the_former_data00j0_class_is_the_codec_class() -> None:
     """data00j0's pointer module moved into the codec, so its class is the codec's own (one
     object), and data00f0's callers catch exactly it."""
     from engine.data.data00f0 import adapter
-    from engine.data.data00j0 import registry, sources
+    from engine.schemas import documents as sources
+    from engine.schemas import registry
 
     assert registry.PointerError is sources.PointerError is adapter.PointerError is PointerError
     assert codec.PointerError is PointerError

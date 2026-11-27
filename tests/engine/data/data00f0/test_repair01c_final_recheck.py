@@ -19,13 +19,11 @@ from engine.data.data00f0 import (
     C202_ASSIGNMENTS,
     AdapterReport,
     FixtureSchemaAssignment,
-    SchemaValidator,
     evaluate_case,
-    f0_registry,
-    f0_validator,
     run_c202_adapter,
 )
 from engine.data.data00f0 import adapter as adapter_module
+from engine.schemas import SchemaValidator, schema_registry, schema_validator
 from engine.semantics import sem00f
 
 from .test_adapter import FakeFixture, FakeRegistry
@@ -48,7 +46,7 @@ class _Subclassed(SchemaValidator):
 
 
 class _Falsy(SchemaValidator):
-    """A caller's own engine that is falsy: ``validator or f0_validator()`` replaced it."""
+    """A caller's own engine that is falsy: ``validator or schema_validator()`` replaced it."""
 
     def __bool__(self) -> bool:
         return False
@@ -57,9 +55,9 @@ class _Falsy(SchemaValidator):
 @pytest.mark.parametrize(
     "make",
     [
-        pytest.param(lambda: _Subclassed(f0_registry()), id="subclass"),
-        pytest.param(lambda: SchemaValidator(f0_registry()), id="fresh-non-default"),
-        pytest.param(lambda: _Falsy(f0_registry()), id="falsy-subclass"),
+        pytest.param(lambda: _Subclassed(schema_registry()), id="subclass"),
+        pytest.param(lambda: SchemaValidator(schema_registry()), id="fresh-non-default"),
+        pytest.param(lambda: _Falsy(schema_registry()), id="falsy-subclass"),
     ],
 )
 def test_a_caller_supplied_validator_never_passes(
@@ -67,9 +65,9 @@ def test_a_caller_supplied_validator_never_passes(
 ) -> None:
     """Finding 1. Every case is otherwise clean (no problem, every expected outcome); on
     36356646 ``passed`` was ``True`` for the subclass and the fresh validator (a subclass may
-    substitute every body), and the falsy one was silently replaced by ``f0_validator()``."""
+    substitute every body), and the falsy one was silently replaced by ``schema_validator()``."""
     validator = make()
-    assert validator is not f0_validator()
+    assert validator is not schema_validator()
     report = run_c202_adapter(fixture, validator)
     assert report.problems == ()
     assert all(o.valid is o.expected_valid for o in report.outcomes)
@@ -83,10 +81,10 @@ def test_a_caller_supplied_validator_never_passes(
 def test_the_default_validator_is_recorded(
     fixture: sem00f.PopulatedFixture, report: AdapterReport
 ) -> None:
-    """Finding 1 (the record): the default and an explicit ``f0_validator()`` both pass."""
+    """Finding 1 (the record): the default and an explicit ``schema_validator()`` both pass."""
     assert report.f0_validated and report.passed
     assert all(o.f0_validated is True for o in report.outcomes)
-    explicit = run_c202_adapter(fixture, f0_validator())
+    explicit = run_c202_adapter(fixture, schema_validator())
     assert explicit.f0_validated and explicit.passed
 
 

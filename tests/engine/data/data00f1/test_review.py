@@ -19,7 +19,6 @@ import pytest
 from engine.codec import canonical_json as cjson
 from engine.codec import typed_problems
 from engine.codec.refs import C202ArtifactRef
-from engine.data.data00f0 import SchemaValidator, f0_registry
 from engine.data.data00f1 import a3
 from engine.data.data00f1.a3 import A3PreparationError, prepare_a3_inputs
 from engine.data.data00f1.factory import EXPECTED_UNRESOLVED, FixtureCorpus, build_corpus
@@ -29,6 +28,7 @@ from engine.data.data00f1.sources import (
     SOURCE_DOCUMENTS,
     resolve_pointer,
 )
+from engine.schemas import SchemaValidator, schema_registry
 from tests.support.paths import REPO_ROOT
 
 E201 = E201_STATE.path
@@ -207,7 +207,7 @@ def test_genuine_sem00f_records_are_the_committed_bytes(c202_fixture: Any) -> No
 
 
 def test_a3_inputs_come_only_from_a_passed_corpus(c202_fixture: Any) -> None:
-    corpus = build_corpus(c202_fixture, validator=SchemaValidator(f0_registry()))
+    corpus = build_corpus(c202_fixture, validator=SchemaValidator(schema_registry()))
     assert corpus.problems == () and not corpus.passed
     with pytest.raises(A3PreparationError, match="corpus"):
         prepare_a3_inputs(corpus)

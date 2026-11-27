@@ -1,0 +1,6 @@
+c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57  docs/design/engine-phase2/C201-contracts.json (before: c5579c0f53999666e7b9c273d8069a3a77f95d54ce975646817a22e93c1cca57)
+b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786  docs/design/engine-phase2/C202-contracts.json (before: b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786)
+716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13  docs/design/engine-phase2/D201-contracts.json (before: 716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13)
+03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891  docs/design/F2_artifacts/P01_contract.json (before: 03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891)
+7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae  docs/design/engine-phase2/D202-contracts.json (before: 7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae)
+No packaged resource moves in CODEORG09; the five pinned schema documents stay in docs/design (unmoved, byte-identical).

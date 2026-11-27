@@ -14,11 +14,12 @@ contract, storage, isolation, row security; the package docstring states the ord
 passwords, service credentials, browser transport policy and the Django middleware
 (``engine.security.middleware``); ``engine.control``, the current-control witness interface; and
 ``engine.use_policy``, the source-use authority (evaluation, the gate and its seal, the policy
-registry, the vocabularies and the closed policy-record validator over its packaged schemas).
-Today's other paths, each with the package it is moving to:
+registry, the vocabularies and the closed policy-record validator over its packaged schemas);
+``engine.schemas``, JSON Schema: the pinned schema documents, one registry
+(``schema_registry()``) and one validator (``schema_validator()``); and ``engine.checkout``, the
+one locator of checkout-only repository files. Today's other paths, each with the package it is
+moving to:
 
-* ``engine/data/data00j0`` and the ``data00f0`` registry/validator -> ``engine.schemas``: pinned
-  schema documents, one registry, one JSON Schema validator.
 * ``engine/semantics/sem00f``, ``engine/data/data00f1`` and the ``data00f0`` case harness ->
   ``engine.synthetic``: the synthetic-fixture realm, which production code never imports.
 * ``engine/admin/admin01a1`` -> ``engine.workbench``: the Django engineering workbench.

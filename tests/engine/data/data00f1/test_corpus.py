@@ -23,11 +23,11 @@ from engine.codec.producer_codecs import (
     verify_logical_artifact,
 )
 from engine.codec.refs import VersionRef
-from engine.data.data00f0 import f0_registry, f0_validator
 from engine.data.data00f1 import CORPUS, IdentityRule, inventory_problems
 from engine.data.data00f1.corpus import KEY_ORDER_RELAXED
 from engine.data.data00f1.factory import FixtureCorpus
 from engine.data.data00f1.sources import SOURCE_DOCUMENTS, resolve_pointer
+from engine.schemas import schema_registry, schema_validator
 from tests.support.paths import REPO_ROOT
 from tests.support.paths import packet as packet_directory
 
@@ -168,7 +168,7 @@ def test_the_schema_bases_are_the_sources_declarations(corpus: FixtureCorpus) ->
     assert {"Coverage", "ValidationReceipt"}.isdisjoint(set(d201c) | set(d202c))
     assert "EffectAllocationManifest" in d201c
     with pytest.raises(LookupError):  # declared, but DATA00F0 registered no such schema
-        f0_registry().lookup_uri(
+        schema_registry().lookup_uri(
             "urn:enargeia:phase2:D201:contracts:1#/$defs/EffectAllocationManifest"
         )
     assert {
@@ -184,8 +184,10 @@ def test_a_historical_registry_body_is_not_a_current_envelope(corpus: FixtureCor
     ).body()
     assert body["body"]["contract_type"] == "AcceptedAssertionEnvelope"
     uri = "urn:enargeia:phase2:D201:contracts:1#/$defs/AcceptedAssertionEnvelope"
-    entry = f0_registry().lookup_uri(uri)
-    result = f0_validator().validate(body["body"], uri, version=entry.version, digest=entry.digest)
+    entry = schema_registry().lookup_uri(uri)
+    result = schema_validator().validate(
+        body["body"], uri, version=entry.version, digest=entry.digest
+    )
     assert not result.valid
     missing = {i.message for i in result.issues}
     assert missing == {

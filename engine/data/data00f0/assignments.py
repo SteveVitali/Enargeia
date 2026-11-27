@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any, Final
 
-from engine.data.data00j0 import C202
+from engine.schemas import C202
 
 FIXTURE_BODY_OWNER: Final = "SEM00F"
 # Case groups in assignment order: (C202 selection, list pointer inside it).

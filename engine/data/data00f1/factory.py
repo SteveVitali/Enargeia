@@ -9,14 +9,14 @@ checked.
   fixture-codec SHA-256 equals the pinned ``node_sha256`` (a changed body is named per record);
 * ``identity``: the record's own digest verifies under its owner rule through FUND02 only
   (``corpus.IdentityRule``), and an E201 wrapper's inner D201 ``/artifact`` where pinned;
-* ``schema``: the assigned instance validates through exactly ``f0_validator()`` against the
+* ``schema``: the assigned instance validates through exactly ``schema_validator()`` against the
   registered entry at its pinned document version and digest (a missing entry is reported);
 * ``reference``: every reference occurrence resolves over the declared registries
   (``resolution``); a conflict is a problem, and so is any unresolved reference other than the
   pinned ``EXPECTED_UNRESOLVED`` set (each with its reason), or a pinned one that now resolves.
 
 ``FixtureCorpus.passed`` is derived, never stored (ADR-033): true only for the exact object
-``build_corpus`` produced from the pinned sources with exactly ``f0_validator()`` (sealed by
+``build_corpus`` produced from the pinned sources with exactly ``schema_validator()`` (sealed by
 identity; a copy, a constructed or ``dataclasses.replace``d corpus, or a rewritten field is
 unsealed), with no problem, whose records are exactly ``CORPUS`` in order, each with no problem
 and a body that re-hashes to its pinned node SHA-256. Handles are immutable and return deep
@@ -50,13 +50,13 @@ from engine.codec import (
     verify_fixture_identity,
     verify_logical_artifact,
 )
-from engine.data.data00f0 import (
-    F0_DOCUMENTS,
+from engine.schemas import (
+    SCHEMA_DOCUMENTS,
     InstanceError,
     SchemaValidator,
     ValidationResult,
-    f0_validator,
     json_instance,
+    schema_validator,
 )
 
 from . import sources as _sources
@@ -394,7 +394,7 @@ def build_corpus(
     (``FixtureFactoryRefusal`` otherwise). Anything but the ``CORPUS`` spec objects themselves, in
     order, is still materialized (so its per-record problems are reported) but never passes."""
     if validator is None:  # never ``or``: a caller's validator is used and recorded
-        validator = f0_validator()
+        validator = schema_validator()
     try:
         specs = tuple(corpus)
     except TypeError as exc:
@@ -414,7 +414,7 @@ def build_corpus(
         if record.location in seen:
             problems.append(Problem("inventory", record.location, "record repeated"))
         seen.add(record.location)
-    built = FixtureCorpus(records, tuple(problems), resolver, validator is f0_validator())
+    built = FixtureCorpus(records, tuple(problems), resolver, validator is schema_validator())
     # Sealed only when every document is the module-pinned one (never a bypassed pin).
     pinned = _sources.SOURCE_DOCUMENTS
     if all(d.path in documents and documents[d.path].document is d for d in pinned):
@@ -498,7 +498,7 @@ def _validate_schema(
     if assignment is None:
         return None
     uri = assignment.uri.split("#", 1)[0]
-    document = next((d for d in F0_DOCUMENTS if d.uri == uri), None)
+    document = next((d for d in SCHEMA_DOCUMENTS if d.uri == uri), None)
     if document is None:
         report("schema", f"{assignment.uri}: no registered document")
         return None
