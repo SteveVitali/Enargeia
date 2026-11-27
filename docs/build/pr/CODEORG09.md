@@ -1,6 +1,6 @@
 # CODEORG09 — engine.schemas: one registry, one validator, pinned documents
 
-PR-Identity: CODEORG09 · PR #pending · base stevenvitali/enargeia-v09-codeorg08 (while #47 is open) · draft
+PR-Identity: CODEORG09 · PR #48 · base main (operator merged #47) · draft
 
 ## Summary
 
