@@ -2,8 +2,7 @@
 // to the one registration the shell's client observes. It reads nothing on its
 // own, holds no cache and offers no action the registration does not list.
 import { useEffect, useRef, useState } from "react";
-import type { Registration } from "../workbench-client.ts";
-import type { Status } from "../shell/status.ts";
+import type { ReadStatus, Registration } from "../workbench-client.ts";
 import { neighbourhood } from "./bounds.ts";
 import { BoundedGraph } from "./bounded-graph.tsx";
 import { observationState, readDisplay } from "./display-state.ts";
@@ -73,7 +72,7 @@ export function CapabilityInspector({
 }: {
   current?: Observed;
   previous?: Observed;
-  status: Status;
+  status: ReadStatus;
   module?: { key: string; label: string };
   /** Focus the panel heading on mount (focus was inside a discarded panel). */
   focusHeading?: boolean;
@@ -282,8 +281,11 @@ export function CapabilityInspector({
                   value: item.evidence[key],
                 }))}
               />
+              {/* The registration records evidence, not duties: the panel lists
+                  the evidence not recorded as done and states no duty or owner
+                  the registration does not name. */}
               <ObligationPanel
-                heading="Remaining duties"
+                heading="Evidence not yet recorded as done"
                 duties={AXES.filter(([key]) => item.evidence[key] !== true).map(
                   ([key, label]) => ({
                     duty: label,
@@ -291,7 +293,7 @@ export function CapabilityInspector({
                       evidenceWords(item.evidence[key]) === "No"
                         ? "recorded as not done"
                         : "not recorded",
-                    owner: `not recorded; the registration lists the handler owners ${owners(item)}`,
+                    owner: `not named by the registration (its operations' handler owners: ${owners(item)})`,
                   }),
                 )}
               />

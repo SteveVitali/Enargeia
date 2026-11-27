@@ -1,7 +1,9 @@
 // The common inspection library's public API: display states, bounds and the
 // presentation components the workbench mounts, for the shell and for
 // command panels that compose them. Modules under inspection/ import one
-// another directly.
+// another directly. `ReadStatus` (the input of `readDisplay`) is the client's
+// type, re-exported so a consumer needs one import.
+export type { ReadStatus } from "./workbench-client.ts";
 export {
   STALE_AFTER_MS,
   ageText,

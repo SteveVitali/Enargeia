@@ -10,9 +10,10 @@ import {
   stateLabels,
   stateText,
 } from "../../../src/inspection/display-state.ts";
-import { statusMessages, type Status } from "../../../src/shell/status.ts";
+import { statusMessages } from "../../../src/shell/status.ts";
+import type { ReadStatus } from "../../../src/workbench-client.ts";
 
-const statuses = Object.keys(statusMessages) as Status[];
+const statuses = Object.keys(statusMessages) as ReadStatus[];
 
 test("every read status maps to a typed state; only a current read shows records", () => {
   const kinds = new Map(statuses.map((s) => [s, readDisplay(s).kind]));

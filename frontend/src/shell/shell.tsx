@@ -1,24 +1,31 @@
 import { useEffect, useRef, useState } from "react";
 import {
   poll,
+  refusalStatus,
+  type ReadStatus,
   type Registration,
   type WorkbenchClient,
 } from "../workbench-client.ts";
 import {
   ActivityDrawer,
   CapabilityInspector,
+  StateNotice,
   type Observed,
 } from "../workbench-inspection.ts";
 import { CommandPalette } from "./command-palette.tsx";
 import type { WorkbenchModule } from "./modules.ts";
 import { OperationResults } from "./operation-results.tsx";
-import { refusalStatus, statusMessages, type Status } from "./status.ts";
+import { statusMessages } from "./status.ts";
 
 // The workbench shell: polls the registration while mounted, shows the
 // permitted operations, the read status and the capability inspection, and
-// closes the client on exit. Every authority change or refusal drops the
-// observations and remounts the inspection (`generation`), which discards its
-// selection and draft.
+// closes the client on exit. Every authority change, failed read and page
+// exit drops the observations and remounts the inspection (`generation`),
+// which discards its selection and draft. A failed read is an authority
+// change, not an ordinary conflict: the client drops its policy epoch and
+// signals one on every failed registration read, a lost connection included
+// (ADR-103 §5). Only a changed observation under the same authority is an
+// ordinary conflict, and the draft survives it.
 export function Shell({
   root,
   client,
@@ -26,15 +33,16 @@ export function Shell({
 }: {
   root: HTMLElement;
   client: WorkbenchClient;
-  modules: readonly WorkbenchModule[];
+  /** The served module list; `null` when it was missing or malformed. */
+  modules: readonly WorkbenchModule[] | null;
 }) {
   const [items, setItems] = useState<Registration["items"]>([]);
   const [seen, setSeen] = useState<{ current?: Observed; previous?: Observed }>(
     {},
   );
-  const [generation, setGeneration] = useState(0);
-  const refocus = useRef(false);
-  const [status, setStatus] = useState<Status>("checking");
+  // The inspection's key and whether its replacement takes focus, set together.
+  const [mount, setMount] = useState({ generation: 0, refocus: false });
+  const [status, setStatus] = useState<ReadStatus>("checking");
   const [search, setSearch] = useState("");
   const [observed, setObserved] = useState<number>();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -43,9 +51,9 @@ export function Shell({
     let live = true;
     const forget = () => {
       // Focus inside the discarded panel moves to its replacement's heading.
-      refocus.current = !!document.activeElement?.closest("#inspection");
+      const refocus = !!document.activeElement?.closest("#inspection");
       setSeen({});
-      setGeneration((g) => g + 1);
+      setMount(({ generation }) => ({ generation: generation + 1, refocus }));
     };
     const unsubscribe = client.onAuthorityChange(() => {
       forget();
@@ -136,7 +144,7 @@ export function Shell({
   const found = [...distinct.values()].filter((op) =>
     op.operation_id.toLowerCase().includes(search.toLowerCase()),
   );
-  const module = modules.find(([key]) => key === root.dataset.module);
+  const module = modules?.find(([key]) => key === root.dataset.module);
   const modulePath = module ? "/workbench/" + module[0] : "/workbench";
   const results = (
     <OperationResults found={found} items={items} status={status} />
@@ -164,7 +172,16 @@ export function Shell({
               Sign in again
             </a>
           )}
-          {modules.map(([key, label]) => (
+          {modules === null && (
+            <StateNotice
+              state={{
+                kind: "unknown",
+                missing:
+                  "The workbench module list this page serves could not be read; reload this page.",
+              }}
+            />
+          )}
+          {modules?.map(([key, label]) => (
             <a
               key={key}
               href={"/workbench/" + key}
@@ -207,18 +224,18 @@ export function Shell({
             </section>
           )}
           <CapabilityInspector
-            key={generation}
+            key={mount.generation}
             current={seen.current}
             previous={seen.previous}
             status={status}
             module={module && { key: module[0], label: module[1] }}
-            focusHeading={refocus.current}
+            focusHeading={mount.refocus}
           />
           <ActivityDrawer items={items} status={status} />
         </section>
       </div>
       <CommandPalette
-        modules={modules}
+        modules={modules ?? []}
         dialog={dialog}
         onClose={() => trigger.current?.focus()}
         search={search}

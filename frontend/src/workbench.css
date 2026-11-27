@@ -221,7 +221,13 @@ button.sort {
   font-weight: 700;
   padding-inline: 0;
 }
+/* The pressed cue is an underline, which survives focus and forced colours;
+   the inset outline is dropped while the 3px focus ring is shown. */
 button[aria-pressed="true"] {
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+}
+button[aria-pressed="true"]:not(:focus-visible) {
   outline: 2px solid var(--ink);
   outline-offset: -4px;
 }
@@ -251,6 +257,20 @@ button[aria-pressed="true"] {
 }
 .resource-header dd {
   margin: 0;
+}
+/* Observed values are long tokens (IDs, versions, owners): they wrap at any
+   point rather than widen the page, whatever the platform's font metrics. */
+#inspection,
+#activity {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .resource-header dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .resource-header dt {
+    margin-top: var(--s2);
+  }
 }
 code {
   overflow-wrap: anywhere;

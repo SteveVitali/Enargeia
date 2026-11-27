@@ -3,6 +3,7 @@
 // modules under api/ and polling/ import one another directly.
 export { WorkbenchClient, type ReadObservation } from "./api/client.ts";
 export { ReadError } from "./api/errors.ts";
+export { refusalStatus, type ReadStatus } from "./api/read-status.ts";
 export { strictJSON } from "./api/json.ts";
 export type { Evidence, Registration } from "./api/registration.ts";
 export { poll, pollDelay, type Observation } from "./polling/poll.ts";

@@ -45,6 +45,50 @@ async function smallTargets(scope: Locator) {
   );
 }
 
+/**
+ * The page's horizontal overflow and what causes it: every element and every
+ * run of text (a text node's own boxes, which an element's box can hide)
+ * whose right edge passes the viewport, outside the labelled scroll regions
+ * that hold wide data.
+ */
+async function pageOverflow(page: Page) {
+  return page.evaluate(() => {
+    const offenders: string[] = [];
+    const name = (el: Element) =>
+      `${el.tagName.toLowerCase()}${el.className ? "." + String(el.className).replace(/ /g, ".") : ""}`;
+    for (const el of document.querySelectorAll("body *")) {
+      if (el.closest(".scroll")) continue;
+      const right = el.getBoundingClientRect().right;
+      if (right > innerWidth)
+        offenders.push(
+          `${name(el)} right ${right.toFixed(1)}: ${el.textContent!.trim().slice(0, 40)}`,
+        );
+    }
+    const walker = document.createTreeWalker(
+      document.body,
+      NodeFilter.SHOW_TEXT,
+    );
+    for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+      const parent = text.parentElement!;
+      if (parent.closest(".scroll") || !text.textContent!.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      for (const box of range.getClientRects())
+        if (box.width > 0 && box.right > innerWidth) {
+          offenders.push(
+            `text in ${name(parent)} right ${box.right.toFixed(1)}: ${text.textContent!.trim().slice(0, 40)}`,
+          );
+          break;
+        }
+    }
+    return {
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth,
+      offenders,
+    };
+  });
+}
+
 async function axeViolations(page: Page) {
   await page.evaluate(axe.source);
   return page.evaluate(async () =>
@@ -91,6 +135,24 @@ test("the overview inspects each permitted capability by keyboard, equal to the 
   const heading = panel.getByRole("heading", { name: "Capability ARCH-C01" });
   await expect(heading).toBeFocused();
   await expect(inspect).toHaveAttribute("aria-pressed", "true");
+  // A focused pressed button shows the 3 px focus ring (E201 §7, WCAG 2.4.7)
+  // and keeps a pressed cue that is not its outline.
+  await page.keyboard.press("Shift+Tab");
+  await inspect.focus();
+  expect(
+    await inspect.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return [
+        el.matches(":focus-visible"),
+        style.outlineWidth,
+        style.outlineStyle,
+        style.outlineOffset,
+        style.textDecorationLine,
+      ];
+    }),
+  ).toEqual([true, "3px", "solid", "3px", "underline"]);
+  await page.keyboard.press("Enter");
+  await expect(heading).toBeFocused();
   const detail = panel.getByRole("article", { name: "Capability ARCH-C01" });
   await expect(detail.locator("dd code")).toHaveText(body.version);
   await expect(detail.locator("dd time")).toHaveAttribute("datetime", /Z$/);
@@ -106,9 +168,14 @@ test("the overview inspects each permitted capability by keyboard, equal to the 
   await expect(
     evidence.getByRole("row", { name: "Runtime-verified Not recorded" }),
   ).toHaveCount(1);
-  await expect(
-    detail.getByRole("region", { name: "Remaining duties" }),
-  ).toContainText("Implemented — recorded as not done.");
+  // The registration records evidence, not duties: no duty or owner is inferred.
+  const unrecorded = detail.getByRole("region", {
+    name: "Evidence not yet recorded as done",
+  });
+  await expect(unrecorded).toContainText(
+    `Implemented — recorded as not done. Owner: not named by the registration (its operations' handler owners: ${owner.operation.handler_owner}).`,
+  );
+  await expect(panel).not.toContainText("Remaining duties");
   const operations = detail.getByRole("list", {
     name: "Operations of ARCH-C01",
   });
@@ -373,6 +440,62 @@ test("a held observation turns stale with its observation time and base", async 
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
 
+test("a lost connection is an authority change: selection and draft are discarded, never shown as current", async ({
+  owner,
+  server,
+}) => {
+  const { page } = owner;
+  await overview(page, server.origin);
+  const panel = inspection(page);
+  await panel.getByRole("button", { name: "Inspect ARCH-C01" }).click();
+  const field = panel.getByLabel("Capability ID contains", { exact: false });
+  await field.fill("ARCH");
+  // No answer arrives. The client no longer knows the current authority (it
+  // drops its policy epoch on every failed read), so nothing held is shown.
+  await page.route(owner.endpoint, (route) => route.abort("connectionfailed"));
+  await expect(page.getByRole("status")).toHaveText(
+    "Connection lost. Current registration is unknown.",
+    poll,
+  );
+  await expect(panel.locator("[data-state]")).toHaveText([
+    "Unknown: Missing evidence: A response from the workbench (connection lost). Nothing is shown in its place.",
+  ]);
+  await expect(panel.locator("input, article, table, time")).toHaveCount(0);
+  await expect(panel).not.toContainText("ARCH-C01");
+  // Polling continues; the next answer starts a new observation.
+  await page.unroute(owner.endpoint);
+  await expect(page.getByRole("status")).toHaveText(
+    "Current registration checked.",
+    poll,
+  );
+  await expect(field).toHaveValue("");
+  await expect(panel.getByRole("article")).toHaveCount(0);
+  await expect(panel.locator('[data-state="current"]')).toHaveCount(1);
+});
+
+test("a malformed served module list is an unknown state, not an empty navigation", async ({
+  owner,
+  server,
+}) => {
+  const { page } = owner;
+  await page.route(server.origin + "/workbench", async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(
+      /(<script id="workbench-modules" type="application\/json">)[^<]*(<\/script>)/,
+      '$1[["catalog","Catalog"],["catalog","Again"]]$2',
+    );
+    expect(body).toContain('"Again"');
+    await route.fulfill({ response, body });
+  });
+  await overview(page, server.origin);
+  const nav = page.getByRole("navigation", { name: "Workbench modules" });
+  await expect(nav.locator('[data-state="unknown"]')).toHaveText(
+    "Unknown: Missing evidence: The workbench module list this page serves could not be read; reload this page. Nothing is shown in its place.",
+  );
+  await expect(nav.getByRole("link", { name: "Again" })).toHaveCount(0);
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
 test("the inspection reflows at 320 px and 200% text with 44 px targets, visible focus and no violations", async ({
   owner,
   server,
@@ -397,34 +520,36 @@ test("the inspection reflows at 320 px and 200% text with 44 px targets, visible
     await focused.evaluate((el) => getComputedStyle(el).outlineWidth),
   ).toBe("3px");
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
-  for (const [width, font] of [
-    [320, "100%"],
-    [720, "200%"],
+  // The platform's own fonts, then a wide font stack (Verdana, else DejaVu
+  // Sans, the hosted Linux default): font metrics differ by platform, and a
+  // reflow that holds only for narrow glyphs does not hold.
+  for (const [width, font, wide] of [
+    [320, "100%", false],
+    [720, "200%", false],
+    [320, "100%", true],
+    [720, "200%", true],
   ] as const) {
     await page.setViewportSize({ width, height: 900 });
-    await page.evaluate((f) => {
-      document.documentElement.style.fontSize = f;
-    }, font);
+    await page.evaluate(
+      ([f, w]) => {
+        document.documentElement.style.fontSize = f;
+        // A constructed sheet: the page's CSP refuses inline <style>.
+        const sheet = new CSSStyleSheet();
+        if (w)
+          sheet.replaceSync(
+            '* { font-family: Verdana, "DejaVu Sans", sans-serif !important; letter-spacing: 0.02em !important; }',
+          );
+        document.adoptedStyleSheets = [sheet];
+      },
+      [font, wide] as const,
+    );
+    const overflow = await pageOverflow(page);
+    const conditions = `${width} px, ${font} text, ${wide ? "wide" : "platform"} fonts`;
+    expect(overflow.offenders, conditions).toEqual([]);
     expect(
-      await page.evaluate(() =>
-        [...document.querySelectorAll("body *")]
-          .filter((el) => el.getBoundingClientRect().right > innerWidth + 0.5)
-          .filter((el) => !el.closest(".scroll"))
-          .map(
-            (el) =>
-              el.tagName +
-              "." +
-              el.className +
-              ":" +
-              el.textContent!.slice(0, 30),
-          ),
-      ),
-    ).toEqual([]);
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
+      overflow.scrollWidth,
+      `${conditions}: ${JSON.stringify(overflow.offenders)}`,
+    ).toBeLessThanOrEqual(overflow.innerWidth);
     // Wide data scrolls inside its labelled region, never the page.
     await expect(
       panel.getByRole("region", { name: /Operations & recovery capabilities/ }),
