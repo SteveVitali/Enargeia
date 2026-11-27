@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG12A         # 115p; fifteenth of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG11B
+nextTicket:      CODEORG12B         # 115p.B; sixteenth of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG12A
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg11b    # PR #52 → main (operator merged #51)
+chainTip:        stevenvitali/enargeia-v09-codeorg12a    # PR #pending → stevenvitali/enargeia-v09-codeorg11b (#52 open)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-27T07:06:31Z
+updatedAt:       2026-11-27T07:52:46Z
 ```
 
 ## OPEN FINDINGS
@@ -804,3 +804,5 @@ updatedAt:       2026-11-27T07:06:31Z
 
 - 2026-11-27T07:20:20Z — repair — review: CODEORG11B at c59eaf4c (CI run 45956415333 success, including pg on the hosted service). A fresh independent review found no major issue, AC1–AC3 PASS: collections identical to the author's (3292→3314, 0 lost); its own count of 661 assertions maps every one; both engine renames complete and pinned; the fixtures-only guard and the two replaced interception controls are decisive. Accepted minors (recorded, no repair round): a few test docstrings still narrate the review history; two historical proof scripts (CODEORG10A/10B-proof differential.py) read the old field name but nothing runs them. Nit routed: the architecture.md tests/support row → CODEORG12A. PR #52 body synced and marked ready for operator review. Next: CODEORG12A on stevenvitali/enargeia-v09-codeorg12a from c59eaf4c. · harness: claude-code/claude-opus-5-5/coordinator
 
+
+- 2026-11-27 — CODEORG12A done — stevenvitali/enargeia-v09-codeorg12a · PR #pending · base stevenvitali/enargeia-v09-codeorg11b (#52 open) · engine.workbench: engine/admin gone; urls table only, views/{dispatch,accounts,shell,assets,problems}, messages, account_forms, account_operations (by operation_id), capability_catalog, registration (release() bytes; view builds the response; explicit check), documents (parse once); account.html layout + one template per page (byte-equal); APP-19 copy; engine.checkout for every checkout read; port parsed once; server tests/support/workbench_server.py by one spec constant; public framework modules rule (middleware, passwords) replaces the two known internal imports. **Verify:** lint 0; landed PASS at 045d35a2 (FAIL 166 at base); map PASS; offline 2781 → 2805 passed / 533 deselected; review self-test 356; frontend unit 108; Chromium 31; 3314 → 3338, 523 renamed, 24 new, 0 lost; differential 315 exchanges, only the 7 shell pages differ, by the listed copy; controls 12/12; wheel probe modes equal; make workbench served; no fresh in-ticket reviewer (usage limits); PostgreSQL legs and test-pg-teardown NOT run locally (F-045), hosted CI decides. **Deferrals:** none opened or closed; locator notes D-ADMIN01A1-1/-2, D-CODEORG02-1. **Deviations:** ADR-094 (public framework modules; release seam; changed release assertions, intent kept). · chainTip → stevenvitali/enargeia-v09-codeorg12a · next → CODEORG12B · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
