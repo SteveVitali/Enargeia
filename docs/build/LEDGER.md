@@ -829,3 +829,5 @@ updatedAt:       2026-11-27T10:05:04Z
 
 - 2026-11-27T10:08:36Z — repair — external-state: SteveVitali merged PR #54 (CODEORG12B) at 2026-11-27T09:44:20Z (merge ab2e73da). CODEORG13A's PR targets main (#55 filled before push). Under F-045 the pg legs rely on hosted CI. · harness: claude-code/claude-opus-5-5/coordinator
 
+
+- 2026-11-27T10:09:17Z — repair — CODEORG13A review plan: one fresh independent review that is also a behaviour auditor, since the shared client owns response lifetime and authority-loss handling. The author's esbuild declaration-level comparison already showed only one new accessor and two renames, so a separate second audit would duplicate that comparison under the account usage limits. The reviewer runs its own old-vs-new client comparison. · harness: claude-code/claude-opus-5-5/coordinator
