@@ -646,3 +646,27 @@ outgoing document before a `withReloadedRegistration` reload. The test server de
 `Content-Length` on buffered responses. The subtest lint rule covers `tests/unit/**`: a `t.test`
 subtest is awaited (`void` is refused too: the parent's later code would run before it finishes).
 Old → new test map: `docs/build/reports/CODEORG14-proof/test-id-map.json`.
+
+## 2026-11-27T17:36:24Z — ADMIN01A2 common inspection library (ADR-102)
+
+Common inspection components live in `frontend/src/inspection/` and are imported from
+`src/workbench-inspection.ts` only: typed display states (`readDisplay`, `observationState`),
+bounds (`pageOf` 50/200 rows, `neighbourhood` 3/20/200/500), `StateNotice`, `ProgressLedger`,
+`ObligationPanel`, `ResourceHeader`, `EvidenceSummary`, `ActionMenu` (a control only for an
+`available` action with an `onInvoke`), `VersionDiff`, `PagedTable`, `BoundedGraph`, `DraftForm`.
+They hold no transport, cache or authority: ADMIN01B passes its own expected `base` and
+`onInvoke`. The shell remounts the mounted `CapabilityInspector` on every authority change or
+refusal. The module list has one owner (`engine.workbench.routes.MODULES`), served as the JSON
+element `#workbench-modules`; never add a client copy. The browser test server adds `widen` and
+`advance_epoch` (mirrored in `ServerCommand`).
+
+## 2026-11-27T18:30:47Z — ADMIN01A2 repair round (ADR-103)
+
+`ReadStatus` and `refusalStatus` are in `frontend/src/api/read-status.ts`, imported from
+`src/workbench-client.ts` (also re-exported by `workbench-inspection.ts`); `shell/status.ts` keeps only
+the status-line messages, and nothing under `inspection/` imports `shell/`. `neighbourhood` adjacency
+entries may set `incoming` (a relation is its direction and label; key `edgeKey`); invalid producer
+limits are refused and reported. `servedModules` returns `null` for a missing or malformed list and the
+shell shows it as an unknown state. Every failed registration read discards the inspection's selection,
+draft and held observations (A1's client signals an authority change on each). Unit tests that render
+components use `frontend/tests/unit/render-components.ts` (esbuild bundle, `renderToStaticMarkup`).

@@ -145,7 +145,8 @@ collection). Passing them is necessary, not sufficient.
 ## Frontend
 
 29. `src/` is organised by responsibility: `api/` (wire parsing, registration, client), `polling/`
-    (schedule, visibility, poll), `shell/` (React components). One module owns each piece of state.
+    (schedule, visibility, poll), `shell/` (React components), `inspection/` (the common inspection
+    components, public through `workbench-inspection.ts`). One module owns each piece of state.
 30. Wire types and constants come from `wire.generated.ts` or one exported constant; tests import
     them rather than repeating literals.
 31. User-visible copy describes the capability, never a ticket ("available when the current-control

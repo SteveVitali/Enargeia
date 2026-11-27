@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { servedModules } from "./shell/modules.ts";
 import { Shell } from "./shell/shell.tsx";
 import { WorkbenchClient } from "./workbench-client.ts";
 import "./workbench.css";
@@ -17,5 +18,7 @@ if (root) {
       version: root.dataset.catalogVersion ?? "",
     },
   );
-  createRoot(root).render(<Shell root={root} client={client} />);
+  createRoot(root).render(
+    <Shell root={root} client={client} modules={servedModules(document)} />,
+  );
 }

@@ -62,6 +62,8 @@ def _module_page(
         {
             "title": MODULES.get(module, "Engineering workbench"),
             "modules": MODULES,
+            # The one module list: the client reads it from this JSON element (no copy of its own).
+            "module_list": list(MODULES.items()),
             "module": module,
             "realm": rt.realm,
             "scope": context.principal_scope_ref,

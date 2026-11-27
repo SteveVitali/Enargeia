@@ -139,6 +139,187 @@ button {
   color: white;
   cursor: pointer;
 }
+.state,
+.ledger {
+  margin: var(--s3) 0;
+  padding: var(--s3) var(--s4);
+  border-radius: var(--evidence-radius);
+  border: 1px solid var(--boundary);
+  border-inline-start-width: 6px;
+  overflow-wrap: anywhere;
+}
+.state-blocked,
+.state-conflict,
+.state-outcome_unknown {
+  background: var(--block-bg);
+  color: var(--block);
+}
+.state-stale,
+.state-partial,
+.state-unknown,
+.state-loading,
+.state-no_safe_answer {
+  background: var(--wait-bg);
+  color: var(--wait);
+  border-style: dashed;
+}
+.state-current,
+.state-completed {
+  background: var(--selected);
+}
+.state-empty,
+.ledger {
+  background: var(--surface);
+}
+.state ul {
+  margin: var(--s1) 0 0;
+}
+.transition {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.scroll > table {
+  min-width: 36rem;
+}
+button {
+  min-width: 44px;
+  overflow-wrap: anywhere;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+caption {
+  text-align: start;
+  font-weight: 700;
+  padding: var(--s2) 0;
+}
+th,
+td {
+  text-align: start;
+  vertical-align: top;
+  padding: var(--s2);
+  border-bottom: 1px solid var(--separator);
+  overflow-wrap: anywhere;
+}
+tr.selected > :first-child {
+  box-shadow: inset 4px 0 var(--action);
+}
+button.sort {
+  background: none;
+  color: var(--ink);
+  border-color: transparent;
+  font-weight: 700;
+  padding-inline: 0;
+}
+/* The pressed cue is an underline, which survives focus and forced colours;
+   the inset outline is dropped while the 3px focus ring is shown. */
+button[aria-pressed="true"] {
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+}
+button[aria-pressed="true"]:not(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}
+.paged-controls,
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  align-items: end;
+}
+.record {
+  border: 1px solid var(--separator);
+  border-radius: var(--evidence-radius);
+  padding: var(--s3);
+  margin: var(--s2) 0;
+}
+.record dt {
+  font-weight: 700;
+}
+.record dd {
+  margin: 0 0 var(--s2);
+}
+.resource-header dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--s1) var(--s3);
+}
+.resource-header dd {
+  margin: 0;
+}
+/* Observed values are long tokens (IDs, versions, owners): they wrap at any
+   point rather than widen the page, whatever the platform's font metrics. */
+#inspection,
+#activity {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .resource-header dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .resource-header dt {
+    margin-top: var(--s2);
+  }
+}
+code {
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, monospace;
+}
+.badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px var(--s2);
+  border: 1px solid currentColor;
+  border-radius: var(--evidence-radius);
+}
+.badge.no,
+.badge.unrecorded {
+  color: var(--wait);
+  border-style: dashed;
+}
+.hint {
+  font-size: 0.875rem;
+  color: var(--secondary);
+}
+.field-error {
+  color: var(--block);
+}
+[aria-invalid="true"] {
+  border: 2px solid var(--block);
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.detail,
+.graph {
+  border-top: 1px solid var(--separator);
+  margin-top: var(--s4);
+  padding-top: var(--s3);
+}
+.outline,
+.outline ul {
+  list-style: none;
+  padding-inline-start: var(--s4);
+}
+.actions li,
+.outline li {
+  margin: var(--s1) 0;
+  overflow-wrap: anywhere;
+}
 .banner,
 .error {
   padding: var(--s3) var(--s4);
@@ -170,7 +351,7 @@ button {
 }
 @media (max-width: 760px) {
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   main,
   header.brand {
