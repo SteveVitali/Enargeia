@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { capabilityRead } from "../../../src/wire.generated.ts";
 import { ReadError, WorkbenchClient } from "../../../src/workbench-client.ts";
 
 const binding = { stage: "O208", version: "fixture" };
@@ -41,7 +42,7 @@ test("reset releases a refused body between fetch completion and reader attachme
   deliver(
     new Refusal(stream, {
       status: 503,
-      headers: { "Content-Type": "application/problem+json" },
+      headers: { "Content-Type": capabilityRead.problem },
     }),
   );
   // Fetch's await resumes first. Its query result has not reached the outer reader yet.

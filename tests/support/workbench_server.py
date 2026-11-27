@@ -1,11 +1,13 @@
 """The workbench test server for the browser suite: the real workbench on a loopback port.
 
-``frontend/tests/browser/shell.spec.ts`` runs it as ``python -u -m tests.support.workbench_server``
-from the repository root (its ``WORKBENCH_SERVER_MODULE`` names this module). It prints the origin
-as one JSON line, then answers one JSON command per stdin line over private process pipes: a
-synthetic delivery code (no mailbox HTTP URL), the inert account acknowledgement, and switches
-for the fixture current-control witness and registration provider. ``Control`` and ``Provider``
-are also the pytest tests' fixture witness and provider.
+``frontend/tests/browser/support/workbench-server.ts`` runs it as ``python -u -m
+tests.support.workbench_server`` from the repository root (its ``WORKBENCH_SERVER_MODULE`` names
+this module). It prints the origin as one JSON line, then answers one JSON command per stdin line
+over private process pipes: a synthetic delivery code (no mailbox HTTP URL), the inert account
+acknowledgement, and switches for the fixture current-control witness and registration provider.
+The commands are ``Op``; the browser side's ``ServerCommand`` union names the same set
+(``tests/engine/workbench/test_workbench_server.py`` checks both). ``Control`` and ``Provider`` are
+also the pytest tests' fixture witness and provider.
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ import sys
 import threading
 from collections.abc import Callable, Iterable
 from datetime import datetime
+from enum import StrEnum
 from typing import Any
 from wsgiref.simple_server import make_server
 
@@ -102,6 +105,53 @@ class Provider:
         )
 
 
+class Op(StrEnum):
+    """The test server's commands: the ``op`` member of each stdin line."""
+
+    DELIVERY = "delivery"
+    RENDER_ACK = "render_ack"
+    ENABLE = "enable"
+    DISABLE = "disable"
+    EXPIRE_REGISTRATION = "expire_registration"
+    HIDE_CAPABILITIES = "hide_capabilities"
+    DENY_REGISTRATION = "deny_registration"
+    STALL_REFUSAL = "stall_refusal"
+    RELEASE_REFUSAL = "release_refusal"
+    PEER_CLOSED = "peer_closed"
+
+
+class DeclaredLength:
+    """Declare ``Content-Length`` on every buffered response.
+
+    wsgiref answers HTTP/1.0 and sets a length only for a one-item iterable, so a Django response
+    was close-delimited: a cleanly closed truncated body read as finished. With the length
+    declared, Chromium fails a short body (``ERR_CONTENT_LENGTH_MISMATCH``) and the browser
+    capture helpers can compare the bytes they captured (D-REPAIR01D-2 gap 2). A streaming
+    response keeps close-delimited framing: its length is unknown before its last chunk.
+    """
+
+    def __init__(self, app: Any) -> None:
+        self.app = app
+
+    def __call__(
+        self, environ: dict[str, Any], start_response: Callable[..., Any]
+    ) -> Iterable[bytes]:
+        started: list[tuple[str, list[tuple[str, str]], Any]] = []
+
+        def defer(status: str, fields: list[tuple[str, str]], exc_info: Any = None) -> Any:
+            started.append((status, fields, exc_info))
+            return lambda data: None
+
+        response = self.app(environ, defer)
+        (status, fields, exc_info) = started[-1]
+        declared = any(k.lower() == "content-length" for k, _ in fields)
+        if not getattr(response, "streaming", True) and not declared:
+            fields = [*fields, ("Content-Length", str(len(response.content)))]
+        start_response(status, fields, exc_info)
+        passed: Iterable[bytes] = response
+        return passed
+
+
 class PeerHandler(PrivateRequestHandler):
     def get_environ(self) -> dict[str, Any]:
         environ: dict[str, Any] = super().get_environ()
@@ -160,7 +210,7 @@ def main() -> None:
     # The application is installed after Django setup (``set_app``), so none is given here.
     with make_server("localhost", 0, None, handler_class=PeerHandler) as http:  # type: ignore[call-overload]
         os.environ["ENARGEIA_WORKBENCH_PORT"] = str(http.server_port)
-        stall = StalledRefusal(get_wsgi_application())
+        stall = StalledRefusal(DeclaredLength(get_wsgi_application()))
         http.set_app(stall)
         rt = runtime()
         worker = threading.Thread(target=http.serve_forever, daemon=True)
@@ -169,8 +219,9 @@ def main() -> None:
         try:
             for line in sys.stdin:
                 req = json.loads(line)
+                op = Op(req["op"])
                 reply: dict[str, object]
-                if req["op"] == "delivery":
+                if op is Op.DELIVERY:
                     delivery = next(
                         (
                             d
@@ -180,7 +231,7 @@ def main() -> None:
                         None,
                     )
                     reply = {"code": delivery.code if delivery else None}
-                elif req["op"] == "render_ack":
+                elif op is Op.RENDER_ACK:
                     # Inert representation only. No account, proof or receipt lookup.
                     request_id = req["request_id"]
                     reply = {
@@ -190,41 +241,41 @@ def main() -> None:
                             {"done": True, "request_id": request_id, "generation": 3},
                         ),
                     }
-                elif req["op"] == "enable":
+                elif op is Op.ENABLE:
                     ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
                     rt.identity.logout(ctx.secret, rt.now())
                     rt.identity.control = Control()
                     rt.provider = Provider(ctx.metadata)
                     reply = {"ok": True}
-                elif req["op"] == "expire_registration":
+                elif op is Op.EXPIRE_REGISTRATION:
                     assert isinstance(rt.provider, Provider)
                     rt.provider.expired = True
                     reply = {"ok": True}
-                elif req["op"] == "hide_capabilities":
+                elif op is Op.HIDE_CAPABILITIES:
                     assert isinstance(rt.provider, Provider)
                     rt.provider.show_capabilities = False
                     reply = {"ok": True}
-                elif req["op"] == "deny_registration":
+                elif op is Op.DENY_REGISTRATION:
                     assert isinstance(rt.provider, Provider)
                     rt.provider.allow_registration = False
                     reply = {"ok": True}
-                elif req["op"] == "stall_refusal":
+                elif op is Op.STALL_REFUSAL:
                     rt.provider = None
                     stall.release.clear()
                     stall.closed.clear()
                     stall.armed.set()
                     reply = {"ok": True}
-                elif req["op"] == "release_refusal":
+                elif op is Op.RELEASE_REFUSAL:
                     pending = stall.pending.is_set() and not stall.release.is_set()
                     stall.release.set()
                     reply = {"pending": pending and not stall.closed.is_set()}
-                elif req["op"] == "peer_closed":
+                elif op is Op.PEER_CLOSED:
                     reply = {"closed": stall.closed.is_set()}
-                elif req["op"] == "disable":
+                elif op is Op.DISABLE:
                     rt.provider = None
                     reply = {"ok": True}
                 else:
-                    raise ValueError("unknown test request")
+                    raise AssertionError(f"unhandled test request {op}")
                 print(json.dumps(reply), flush=True)
         finally:
             stall.release.set()

@@ -2,7 +2,13 @@ import { expect, test, type Request } from "@playwright/test";
 import { once } from "node:events";
 import { createServer, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { withResponseBody } from "./support/response-body.ts";
+import { withPausedBody } from "./paused.ts";
+import {
+  cancelledStreamBody,
+  finishedStreamBody,
+  withStreamedBody,
+  type StreamRecord,
+} from "./streamed.ts";
 
 for (const kind of ["fetch", "submission"] as const) {
   test(`finite ${kind} bytes require successful transfer of the selected request`, async ({
@@ -48,7 +54,7 @@ for (const kind of ["fetch", "submission"] as const) {
             ? page.waitForEvent("requestfailed", matches)
             : page.waitForEvent("requestfinished", matches);
         let consumed: Promise<string | null> | undefined;
-        const observation = withResponseBody(page, endpoint, kind, async () => {
+        const act = async () => {
           if (json) {
             consumed = page.evaluate(async (url) => {
               const response = await fetch(url);
@@ -68,7 +74,11 @@ for (const kind of ["fetch", "submission"] as const) {
               }, endpoint);
           }
           return selected;
-        });
+        };
+        const observation =
+          kind === "fetch"
+            ? withStreamedBody(page, endpoint, act, "single-json-value")
+            : withPausedBody(page, endpoint, kind, act);
         if (path === "/partial") {
           await expect(observation).rejects.toThrow(/transfer did not finish/);
         } else {
@@ -157,10 +167,9 @@ for (const [first, second, selectedNumber] of [
       page.on("requestfailed", (r) => {
         if (matches(r)) terminals.set(r, r.failure()!.errorText);
       });
-      const observation = withResponseBody(
+      const observation = withStreamedBody(
         page,
         endpoint,
-        "fetch",
         async () => {
           const earlier = page.waitForRequest(matches);
           await page.evaluate(() => {
@@ -219,6 +228,7 @@ for (const [first, second, selectedNumber] of [
           chosen = selectedNumber === 1 ? one : two.request();
           return chosen.response();
         },
+        "single-json-value",
       );
       if (selectedShort) {
         await expect(observation).rejects.toThrow(
@@ -253,26 +263,30 @@ test("page closure preserves its cause through session detach", async ({
 }) => {
   // No producer or response body is involved in this cleanup path.
   await expect(
-    withResponseBody(
-      page,
-      "http://127.0.0.1/registration",
-      "fetch",
-      async () => {
-        await page.close();
-        return null;
-      },
-    ),
+    withStreamedBody(page, "http://127.0.0.1/registration", async () => {
+      await page.close();
+      return null;
+    }),
   ).rejects.toThrow(/^page closed \[fetch ordering:/);
 });
 
 // Chromium can cancel a fetch locally after delivering its whole body
 // (ADR-068). Only a complete JSON body survives that cancellation: a prefix,
 // a body shorter than its declared length, or a complete body whose exchange
-// fails instead of being cancelled still fails the transfer check.
-for (const mode of ["complete", "prefix", "declared", "reset"] as const) {
-  test(`a fetch ${mode === "reset" ? "reset" : "cancelled"} after ${mode === "reset" ? "complete" : mode} bytes`, async ({
-    page,
-  }) => {
+// fails instead of being cancelled still fails the transfer check. So does a
+// complete body whose caller states no single-value JSON contract (ADR-100).
+const cancellationTitle = (mode: string) =>
+  mode === "uncontracted"
+    ? "a fetch cancelled after complete bytes without the single-value JSON contract"
+    : `a fetch ${mode === "reset" ? "reset" : "cancelled"} after ${mode === "reset" ? "complete" : mode} bytes`;
+for (const mode of [
+  "complete",
+  "prefix",
+  "declared",
+  "reset",
+  "uncontracted",
+] as const) {
+  test(cancellationTitle(mode), async ({ page }) => {
     const body = '{"code":"origin_rejected"}';
     const sent = mode === "prefix" ? body.slice(0, 12) : body;
     const server = createServer((req, res) => {
@@ -307,31 +321,36 @@ for (const mode of ["complete", "prefix", "declared", "reset"] as const) {
       const matches = (request: Request) => request.url() === endpoint;
       const terminal = page.waitForEvent("requestfailed", matches);
       let read: Promise<string> | undefined;
-      const observation = withResponseBody(page, endpoint, "fetch", () => {
-        const selected = page.waitForResponse((r) => matches(r.request()));
-        read = page.evaluate(
-          async ([expected, reset]) => {
-            const response = await fetch("/held", { cache: "no-store" });
-            const reader = response.body!.getReader();
-            const decoder = new TextDecoder();
-            let text = "";
-            try {
-              while (text.length < expected || reset) {
-                const chunk = await reader.read();
-                if (chunk.done) break;
-                text += decoder.decode(chunk.value, { stream: true });
+      const observation = withStreamedBody(
+        page,
+        endpoint,
+        () => {
+          const selected = page.waitForResponse((r) => matches(r.request()));
+          read = page.evaluate(
+            async ([expected, reset]) => {
+              const response = await fetch("/held", { cache: "no-store" });
+              const reader = response.body!.getReader();
+              const decoder = new TextDecoder();
+              let text = "";
+              try {
+                while (text.length < expected || reset) {
+                  const chunk = await reader.read();
+                  if (chunk.done) break;
+                  text += decoder.decode(chunk.value, { stream: true });
+                }
+              } catch (error) {
+                if (!(error instanceof TypeError)) throw error;
+                return text;
               }
-            } catch (error) {
-              if (!(error instanceof TypeError)) throw error;
+              await reader.cancel();
               return text;
-            }
-            await reader.cancel();
-            return text;
-          },
-          [sent.length, mode === "reset"] as const,
-        );
-        return selected;
-      });
+            },
+            [sent.length, mode === "reset"] as const,
+          );
+          return selected;
+        },
+        mode === "uncontracted" ? undefined : "single-json-value",
+      );
       if (mode === "complete") {
         const captured = await observation;
         expect(captured.response.status()).toBe(403);
@@ -354,3 +373,152 @@ for (const mode of ["complete", "prefix", "declared", "reset"] as const) {
     }
   });
 }
+
+// D-REPAIR01D-2 gap 5: a streamed body is the bytes of every chunk, and it must
+// equal the response's declared length.
+test("a streamed body delivered in chunks equals its declared length", async ({
+  page,
+}) => {
+  const parts = ['{"items":[', '"first"]}'];
+  const body = parts.join("");
+  const server = createServer((req, res) => {
+    if (req.url === "/") {
+      res.setHeader("Content-Type", "text/html");
+      res.end("<p>ready</p>");
+      return;
+    }
+    res.writeHead(200, {
+      "Content-Type": "application/json",
+      "Content-Length": Buffer.byteLength(body),
+      "Cache-Control": "no-store",
+    });
+    res.write(parts[0], () => setTimeout(() => res.end(parts[1]), 50));
+  });
+  server.listen(0, "127.0.0.1");
+  try {
+    await once(server, "listening");
+    const origin = "http://127.0.0.1:" + (server.address() as AddressInfo).port;
+    const endpoint = origin + "/chunked";
+    await page.goto(origin);
+    const captured = await withStreamedBody(page, endpoint, async () => {
+      const selected = page.waitForResponse((r) => r.url() === endpoint);
+      await page.evaluate(async () => (await fetch("/chunked")).text());
+      return selected;
+    });
+    expect(captured.bytes.toString("utf8")).toBe(body);
+  } finally {
+    server.closeAllConnections();
+    await new Promise<void>((resolve, reject) =>
+      server.close((error) => (error ? reject(error) : resolve())),
+    );
+  }
+});
+
+// The acceptance decisions as pure functions: each case flips one condition
+// of an accepted neighbour, so removing that condition fails its case.
+const json = { "content-type": "application/json" };
+const object = Buffer.from('{"code":"origin_rejected"}');
+const stream = (end: StreamRecord["end"], ...chunks: Buffer[]) => ({
+  buffered: Buffer.alloc(0),
+  chunks,
+  end,
+});
+const finished = { kind: "finished", streaming: true } as const;
+const cancelled = {
+  kind: "failed",
+  errorText: "net::ERR_ABORTED",
+  canceled: true,
+  streaming: true,
+} as const;
+
+test("a finished stream yields its bytes only at its declared length", () => {
+  const halves = [object.subarray(0, 9), object.subarray(9)];
+  const length = { ...json, "content-length": String(object.length) };
+  expect(finishedStreamBody(stream(finished, ...halves), length)).toEqual(
+    object,
+  );
+  // Close-delimited framing declares no length to compare.
+  expect(finishedStreamBody(stream(finished, ...halves), json)).toEqual(object);
+  // Seeded truncation: a chunk missing from the capture under a correct length.
+  expect(String(finishedStreamBody(stream(finished, halves[1]!), length))).toBe(
+    `Error: Captured ${halves[1]!.length} streamed bytes, but the response declares Content-Length ${object.length}.`,
+  );
+  // A content-coded body streams decoded bytes; its length is not comparable.
+  expect(
+    finishedStreamBody(stream(finished, ...halves), {
+      ...length,
+      "content-length": "3",
+      "content-encoding": "gzip",
+    }),
+  ).toEqual(object);
+  expect(finishedStreamBody(stream(cancelled, object), json)).toBeInstanceOf(
+    Error,
+  );
+  expect(
+    finishedStreamBody(stream({ ...finished, streaming: false }, object), json),
+  ).toBeInstanceOf(Error);
+});
+
+test("a cancelled stream is accepted only under every condition", () => {
+  const accept = (
+    record: StreamRecord,
+    headers: Record<string, string> = json,
+    contract: "single-json-value" | undefined = "single-json-value",
+  ) => cancelledStreamBody(record, headers, contract);
+  expect(accept(stream(cancelled, object))).toEqual(object);
+  // The caller's single-value JSON contract (gap 1).
+  expect(
+    cancelledStreamBody(stream(cancelled, object), json, undefined),
+  ).toBeUndefined();
+  // This stream's own loadingFailed reported canceled.
+  expect(
+    accept(stream({ ...cancelled, canceled: false }, object)),
+  ).toBeUndefined();
+  expect(
+    accept(stream({ ...cancelled, errorText: "net::ERR_FAILED" }, object)),
+  ).toBeUndefined();
+  // DevTools saw this stream finish, not cancel (the old `cancelled.has`).
+  expect(accept(stream(finished, object))).toBeUndefined();
+  expect(
+    accept(stream({ ...cancelled, streaming: false }, object)),
+  ).toBeUndefined();
+  // One JSON object or array: a scalar could be a prefix of a longer one.
+  expect(accept(stream(cancelled, Buffer.from("12")))).toBeUndefined();
+  expect(accept(stream(cancelled, Buffer.from("[1]")))).toEqual(
+    Buffer.from("[1]"),
+  );
+  // A strict prefix of an object never parses.
+  expect(accept(stream(cancelled, object.subarray(0, 12)))).toBeUndefined();
+  // Strict UTF-8 and no content coding.
+  expect(
+    accept(stream(cancelled, Buffer.from([0x5b, 0x22, 0xff, 0x22, 0x5d]))),
+  ).toBeUndefined();
+  expect(
+    accept(stream(cancelled, object), {
+      ...json,
+      "content-encoding": "gzip",
+    }),
+  ).toBeUndefined();
+  expect(
+    accept(stream(cancelled, object), {
+      ...json,
+      "content-encoding": "identity",
+    }),
+  ).toEqual(object);
+  // A JSON media type and the declared length.
+  expect(
+    accept(stream(cancelled, object), { "content-type": "text/plain" }),
+  ).toBeUndefined();
+  expect(
+    accept(stream(cancelled, object), {
+      ...json,
+      "content-length": String(object.length + 7),
+    }),
+  ).toBeUndefined();
+  expect(
+    accept(stream(cancelled, object), {
+      "content-type": "application/problem+json",
+      "content-length": String(object.length),
+    }),
+  ).toEqual(object);
+});

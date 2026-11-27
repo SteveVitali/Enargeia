@@ -73,7 +73,7 @@ test("refresh and later polls report the terminal response that retired the clie
           {
             status,
             headers: {
-              "Content-Type": "application/problem+json",
+              "Content-Type": capabilityRead.problem,
               "Retry-After": "19",
             },
           },
@@ -243,7 +243,7 @@ for (const initialStatus of [200, 503]) {
       "scope",
       "first",
       async (_, init) => {
-        const token = new Headers(init?.headers).get("X-CSRF-Token")!;
+        const token = new Headers(init?.headers).get(capabilityRead.csrf)!;
         calls.push(token);
         if (token === "second") return jsonResponse(page);
         return initialStatus === 503

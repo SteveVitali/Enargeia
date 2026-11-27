@@ -1,0 +1,99 @@
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import { createInterface } from "node:readline";
+
+/** The repository root (this file is frontend/tests/browser/support/). */
+export const REPOSITORY_ROOT = resolve(import.meta.dirname, "../../../..");
+
+// The Python test server, run as a module from the repository root
+// (tests/support/workbench_server.py; tests/engine/workbench/test_workbench_server.py checks it).
+const WORKBENCH_SERVER_MODULE = "tests.support.workbench_server";
+
+/**
+ * The server's commands, one JSON object per stdin line. The Python `Op` enum
+ * in tests/support/workbench_server.py names the same set (checked by
+ * tests/engine/workbench/test_workbench_server.py).
+ */
+export type ServerCommand =
+  | { op: "delivery"; mailbox: string; path: "/verify" | "/recover" }
+  | { op: "render_ack"; request_id: string }
+  | { op: "enable"; mailbox: string; password: string }
+  | { op: "disable" }
+  | { op: "expire_registration" }
+  | { op: "hide_capabilities" }
+  | { op: "deny_registration" }
+  | { op: "stall_refusal" }
+  | { op: "release_refusal" }
+  | { op: "peer_closed" };
+
+/** Each command's reply line. */
+type Replies = {
+  delivery: { code: string | null };
+  render_ack: { supported: boolean; html: string };
+  enable: { ok: true };
+  disable: { ok: true };
+  expire_registration: { ok: true };
+  hide_capabilities: { ok: true };
+  deny_registration: { ok: true };
+  stall_refusal: { ok: true };
+  release_refusal: { pending: boolean };
+  peer_closed: { closed: boolean };
+};
+
+export type ServerReply<C extends ServerCommand> = Replies[C["op"]];
+
+export type WorkbenchServer = {
+  origin: string;
+  command<C extends ServerCommand>(command: C): Promise<ServerReply<C>>;
+};
+
+/**
+ * The project's Python interpreter: uv's project environment
+ * (`UV_PROJECT_ENVIRONMENT`, relative to the repository root) or `.venv`.
+ */
+export function projectPython(env = process.env) {
+  const venv = resolve(REPOSITORY_ROOT, env.UV_PROJECT_ENVIRONMENT || ".venv");
+  const python = resolve(venv, "bin/python");
+  if (!existsSync(python))
+    throw Error(`No project interpreter at ${python}; run make setup.`);
+  return python;
+}
+
+/**
+ * Start the workbench test server; `stop` closes its command pipe and waits
+ * for it to exit.
+ */
+export async function startWorkbenchServer() {
+  const proc = spawn(projectPython(), ["-u", "-m", WORKBENCH_SERVER_MODULE], {
+    cwd: REPOSITORY_ROOT,
+    stdio: ["pipe", "pipe", "inherit"],
+  });
+  const lines = createInterface({ input: proc.stdout })[Symbol.asyncIterator]();
+  const read = async (): Promise<unknown> => {
+    const next = await lines.next();
+    if (next.done) throw Error("Workbench test server closed");
+    return JSON.parse(next.value);
+  };
+  const closed = once(proc, "close");
+  const stop = async () => {
+    proc.stdin.end();
+    await closed;
+  };
+  try {
+    const { origin } = (await read()) as { origin?: string };
+    if (!origin) throw Error("Missing test origin");
+    const server: WorkbenchServer = {
+      origin,
+      command: async <C extends ServerCommand>(command: C) => {
+        proc.stdin.write(JSON.stringify(command) + "\n");
+        return (await read()) as ServerReply<C>;
+      },
+    };
+    return { server, stop };
+  } catch (cause) {
+    await stop();
+    throw cause;
+  }
+}

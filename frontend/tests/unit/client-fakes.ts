@@ -10,6 +10,7 @@ import {
   ReadError,
   WorkbenchClient,
 } from "../../src/workbench-client.ts";
+import { capabilityRead } from "../../src/wire.generated.ts";
 
 function frozen<T>(value: T): T {
   if (value !== null && typeof value === "object") {
@@ -170,7 +171,7 @@ export function dependencyRefusal() {
   return new Response(JSON.stringify(dependencyProblem), {
     status: 503,
     headers: {
-      "Content-Type": "application/problem+json",
+      "Content-Type": capabilityRead.problem,
       "Retry-After": "23",
     },
   });
@@ -202,7 +203,7 @@ export function requestLimited() {
   return Response.json(capacityProblem, {
     status: 429,
     headers: {
-      "Content-Type": "application/problem+json",
+      "Content-Type": capabilityRead.problem,
       "Retry-After": "19",
     },
   });
@@ -218,7 +219,7 @@ export function responseWithRetryAfter(
     status,
     headers: {
       "Content-Type":
-        status === 200 ? "application/json" : "application/problem+json",
+        status === 200 ? capabilityRead.response : capabilityRead.problem,
       "Retry-After": String(seconds),
     },
   });
