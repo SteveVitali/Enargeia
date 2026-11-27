@@ -1,0 +1,539 @@
+{
+ "before": 3271,
+ "after": 3283,
+ "renamed": 129,
+ "new": [
+  "tests/architecture/test_support_imports.py::test_the_schema_tests_are_a_fixtures_only_area[a-decoder-helper-from-the-conftest]",
+  "tests/architecture/test_support_imports.py::test_the_schema_tests_are_a_fixtures_only_area[a-guard-from-a-test-module]",
+  "tests/architecture/test_support_imports.py::test_the_schema_tests_are_a_fixtures_only_area[a-helper-from-another-area-test-module]",
+  "tests/engine/schemas/test_review_journey_import_guard.py::test_a_parenthesized_relative_import_is_caught_by_the_shared_scan",
+  "tests/engine/schemas/test_review_journey_import_guard.py::test_a_relative_import_module_against_dunder_name_is_resolved",
+  "tests/engine/schemas/test_review_journey_import_guard.py::test_the_import_guard_catches_every_form[from-relative-package-import-parenthesized]",
+  "tests/engine/schemas/test_review_journey_import_guard.py::test_the_import_guard_catches_every_form[import-module-relative-to-dunder-name]",
+  "tests/harness/test_deadlines.py::test_a_body_that_finishes_in_time_leaves_no_interrupt_behind",
+  "tests/harness/test_deadlines.py::test_a_limit_reached_as_the_body_ends_raises_timeout_error_and_nothing_else",
+  "tests/harness/test_deadlines.py::test_a_real_keyboard_interrupt_propagates",
+  "tests/harness/test_deadlines.py::test_an_endless_body_is_stopped_with_timeout_error",
+  "tests/harness/test_deadlines.py::test_time_limit_refuses_a_thread_other_than_the_main_thread"
+ ],
+ "lost": 0,
+ "problems": [],
+ "map": [
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_1_an_expected_body_that_differs_from_the_original_is_refused",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_an_expected_body_that_differs_from_the_original_is_refused"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_1_changed_bytes_under_the_pinned_digest_refuse_the_registration",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_changed_bytes_under_the_pinned_digest_refuse_the_registration"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_1_the_inventory_oracle_reports_a_changed_body",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_the_inventory_oracle_reports_a_changed_body"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_2_a_changed_ref_in_an_expected_body_disagrees",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_a_changed_ref_in_an_expected_body_disagrees"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_2_a_changed_ref_in_the_source_breaks_the_closure",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_a_changed_ref_in_the_source_breaks_the_closure"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_2_a_changed_schema_uri_or_version_is_refused",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_a_changed_schema_uri_or_version_is_refused"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_3_a_missing_source_file_blocks_registration",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_a_missing_source_file_blocks_registration"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_3_an_extension_whose_import_is_unregistered_is_refused",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_an_extension_whose_import_is_unregistered_is_refused"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_3_an_unregistered_imported_body_blocks_complete_registration",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_an_unregistered_imported_body_blocks_complete_registration"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_4_a_changed_document_head_is_refused_and_the_registry_is_unchanged",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_a_changed_document_head_is_refused_and_the_registry_is_unchanged"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_5_a_changed_grain_or_clock_schema_disagrees[/$defs/ApprovedJoinContract-<lambda>0]",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_a_changed_grain_or_clock_schema_disagrees[left-grain-not-required]"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_5_a_changed_grain_or_clock_schema_disagrees[/$defs/ApprovedJoinContract-<lambda>1]",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_a_changed_grain_or_clock_schema_disagrees[right-grain-removed]"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_5_a_changed_grain_or_clock_schema_disagrees[/$defs/F2_Clock-<lambda>0]",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_a_changed_grain_or_clock_schema_disagrees[clock-precisions-reordered]"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_5_a_changed_grain_or_clock_schema_disagrees[/$defs/F2_Clock-<lambda>1]",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_a_changed_grain_or_clock_schema_disagrees[clock-timezone-widened]"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_6_missing_reordered_or_changed_selections_fail_the_complete_oracle[<lambda>-/required/0]",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_missing_reordered_or_changed_selections_fail_the_complete_oracle[required-reordered]"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_6_missing_reordered_or_changed_selections_fail_the_complete_oracle[<lambda>-additionalProperties]",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_missing_reordered_or_changed_selections_fail_the_complete_oracle[body-value-changed]"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_6_missing_reordered_or_changed_selections_fail_the_complete_oracle[<lambda>-missing]",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_missing_reordered_or_changed_selections_fail_the_complete_oracle[selection-added]"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_6_missing_reordered_or_changed_selections_fail_the_complete_oracle[<lambda>-order differs]",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_missing_reordered_or_changed_selections_fail_the_complete_oracle[selection-moved]"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_6_missing_reordered_or_changed_selections_fail_the_complete_oracle[<lambda>-repeats]",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_missing_reordered_or_changed_selections_fail_the_complete_oracle[selection-repeated]"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_6_missing_reordered_or_changed_selections_fail_the_complete_oracle[<lambda>-unexpected]",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_missing_reordered_or_changed_selections_fail_the_complete_oracle[selection-removed]"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_6_reversed_key_order_is_a_difference_even_with_equal_values",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_reversed_key_order_is_a_difference_even_with_equal_values"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_each_check_is_decisive[closure]",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_each_check_is_decisive[closure]"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_each_check_is_decisive[digest]",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_each_check_is_decisive[digest]"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_each_check_is_decisive[expected-body]",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_each_check_is_decisive[expected-body]"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_each_check_is_decisive[identity]",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_each_check_is_decisive[identity]"
+  },
+  {
+   "old": "tests/engine/schemas/test_adverse.py::test_each_check_is_decisive[shape]",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_each_check_is_decisive[shape]"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_a_file_ref_into_the_nested_root_document_is_refused_in_both_readings[/$defs/VersionRef]",
+   "new": "tests/engine/schemas/test_nested_roots.py::test_a_file_ref_into_the_nested_root_document_is_refused_in_both_readings[/$defs/VersionRef]"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_a_file_ref_into_the_nested_root_document_is_refused_in_both_readings[/design_schema/$defs/VersionRef]",
+   "new": "tests/engine/schemas/test_nested_roots.py::test_a_file_ref_into_the_nested_root_document_is_refused_in_both_readings[/design_schema/$defs/VersionRef]"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_a_file_ref_into_the_nested_root_document_is_refused_in_both_readings[/design_schema]",
+   "new": "tests/engine/schemas/test_nested_roots.py::test_a_file_ref_into_the_nested_root_document_is_refused_in_both_readings[/design_schema]"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_a_file_ref_into_the_nested_root_document_is_refused_in_both_readings[]",
+   "new": "tests/engine/schemas/test_nested_roots.py::test_a_file_ref_into_the_nested_root_document_is_refused_in_both_readings[]"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_a_ref_into_a_non_schema_value_is_refused",
+   "new": "tests/engine/schemas/test_ref_targets.py::test_a_ref_into_a_non_schema_value_is_refused"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_a_relabelled_nested_root_document_is_refused_by_identity[urn:attacker:anything:1.0.0]",
+   "new": "tests/engine/schemas/test_nested_roots.py::test_a_relabelled_nested_root_document_is_refused_by_identity[urn:attacker:anything:1.0.0]"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_a_relabelled_nested_root_document_is_refused_by_identity[urn:enargeia:schema:F6:1.0.0]",
+   "new": "tests/engine/schemas/test_nested_roots.py::test_a_relabelled_nested_root_document_is_refused_by_identity[urn:enargeia:schema:F6:1.0.0]"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_an_undeclared_nested_root_document_is_refused",
+   "new": "tests/engine/schemas/test_nested_roots.py::test_an_undeclared_nested_root_document_is_refused"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_f2_is_still_reached_by_its_uri_and_same_document_refs_keep_resolving",
+   "new": "tests/engine/schemas/test_nested_roots.py::test_f2_is_still_reached_by_its_uri_and_same_document_refs_keep_resolving"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_no_registered_body_uses_a_file_ref_into_a_nested_root_document",
+   "new": "tests/engine/schemas/test_nested_roots.py::test_no_registered_body_uses_a_file_ref_into_a_nested_root_document"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_no_schemas_module_reaches_the_review_journey",
+   "new": "tests/engine/schemas/test_review_journey_import_guard.py::test_no_schemas_module_reaches_the_review_journey"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_the_audit_probe_ref_to_a_string_is_reported_by_closure",
+   "new": "tests/engine/schemas/test_ref_targets.py::test_a_ref_to_a_string_in_a_source_is_reported_by_the_closure"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_the_declared_nested_root_table_is_exactly_f2",
+   "new": "tests/engine/schemas/test_nested_roots.py::test_the_declared_nested_root_table_is_exactly_f2"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_the_import_guard_allows_unrelated_text",
+   "new": "tests/engine/schemas/test_review_journey_import_guard.py::test_the_import_guard_allows_unrelated_text"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_the_import_guard_catches_every_form[__import__]",
+   "new": "tests/engine/schemas/test_review_journey_import_guard.py::test_the_import_guard_catches_every_form[dunder-import]"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_the_import_guard_catches_every_form[from module import]",
+   "new": "tests/engine/schemas/test_review_journey_import_guard.py::test_the_import_guard_catches_every_form[from-module-import]"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_the_import_guard_catches_every_form[from package import as]",
+   "new": "tests/engine/schemas/test_review_journey_import_guard.py::test_the_import_guard_catches_every_form[from-package-import-as]"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_the_import_guard_catches_every_form[from package import]",
+   "new": "tests/engine/schemas/test_review_journey_import_guard.py::test_the_import_guard_catches_every_form[from-package-import]"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_the_import_guard_catches_every_form[from relative submodule]",
+   "new": "tests/engine/schemas/test_review_journey_import_guard.py::test_the_import_guard_catches_every_form[from-relative-submodule]"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_the_import_guard_catches_every_form[from submodule import]",
+   "new": "tests/engine/schemas/test_review_journey_import_guard.py::test_the_import_guard_catches_every_form[from-submodule]"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_the_import_guard_catches_every_form[import as]",
+   "new": "tests/engine/schemas/test_review_journey_import_guard.py::test_the_import_guard_catches_every_form[import-as]"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_the_import_guard_catches_every_form[import]",
+   "new": "tests/engine/schemas/test_review_journey_import_guard.py::test_the_import_guard_catches_every_form[import]"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_the_import_guard_catches_every_form[import_module relative]",
+   "new": "tests/engine/schemas/test_review_journey_import_guard.py::test_the_import_guard_catches_every_form[import-module-relative]"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_the_import_guard_catches_every_form[import_module]",
+   "new": "tests/engine/schemas/test_review_journey_import_guard.py::test_the_import_guard_catches_every_form[import-module]"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_the_import_guard_targets_the_review_journey_package",
+   "new": "tests/engine/schemas/test_review_journey_import_guard.py::test_the_import_guard_targets_the_review_journey_package"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_the_private_body_is_reachable_only_outside_the_public_api",
+   "new": "tests/engine/schemas/test_public_immutability.py::test_the_private_body_is_reachable_only_outside_the_public_api"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_the_registry_is_built_once_on_concurrent_first_access",
+   "new": "tests/engine/schemas/test_singleton_construction.py::test_the_registry_is_built_once_on_concurrent_first_access"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_the_reset_seam_forgets_only_the_cached_registry",
+   "new": "tests/engine/schemas/test_singleton_construction.py::test_the_reset_seam_forgets_only_the_cached_registry"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_the_sem00f_pointer_binding_resolves_as_the_codec_pointer",
+   "new": "tests/engine/schemas/test_pointer_parity.py::test_the_review_journey_pointer_binding_resolves_as_the_codec_pointer"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_the_unsorted_value_report_holds_the_sorted_problems",
+   "new": "tests/engine/schemas/test_pointer_parity.py::test_the_unsorted_value_report_holds_the_sorted_problems"
+  },
+  {
+   "old": "tests/engine/schemas/test_e1_repairs.py::test_values_returned_by_public_accessors_do_not_alter_the_registry",
+   "new": "tests/engine/schemas/test_public_immutability.py::test_values_returned_by_public_accessors_do_not_alter_the_registry"
+  },
+  {
+   "old": "tests/engine/schemas/test_second_audit.py::test_a_count_at_the_bound_still_registers",
+   "new": "tests/engine/schemas/test_numeric_limits.py::test_a_count_at_the_bound_still_registers"
+  },
+  {
+   "old": "tests/engine/schemas/test_second_audit.py::test_a_ref_to_an_object_that_is_not_a_schema_position_is_refused[#/$defs/Digest/const]",
+   "new": "tests/engine/schemas/test_ref_targets.py::test_a_ref_to_an_object_that_is_not_a_schema_position_is_refused[#/$defs/Digest/const]"
+  },
+  {
+   "old": "tests/engine/schemas/test_second_audit.py::test_a_ref_to_an_object_that_is_not_a_schema_position_is_refused[#/$defs/Digest/default]",
+   "new": "tests/engine/schemas/test_ref_targets.py::test_a_ref_to_an_object_that_is_not_a_schema_position_is_refused[#/$defs/Digest/default]"
+  },
+  {
+   "old": "tests/engine/schemas/test_second_audit.py::test_a_ref_to_an_object_that_is_not_a_schema_position_is_refused[#/$defs/Digest/examples/0]",
+   "new": "tests/engine/schemas/test_ref_targets.py::test_a_ref_to_an_object_that_is_not_a_schema_position_is_refused[#/$defs/Digest/examples/0]"
+  },
+  {
+   "old": "tests/engine/schemas/test_second_audit.py::test_a_ref_to_an_object_that_is_not_a_schema_position_is_refused[#/$defs/Digest/properties]",
+   "new": "tests/engine/schemas/test_ref_targets.py::test_a_ref_to_an_object_that_is_not_a_schema_position_is_refused[#/$defs/Digest/properties]"
+  },
+  {
+   "old": "tests/engine/schemas/test_second_audit.py::test_a_short_huge_count_is_refused_promptly_not_built_as_an_int",
+   "new": "tests/engine/schemas/test_numeric_limits.py::test_a_short_huge_count_is_refused_promptly_not_built_as_an_int"
+  },
+  {
+   "old": "tests/engine/schemas/test_second_audit.py::test_an_out_of_range_count_or_multiple_of_is_a_selection_problem[\"maxItems\": 10000000000000000000,-maxItems exceeds the count bound]",
+   "new": "tests/engine/schemas/test_numeric_limits.py::test_an_out_of_range_count_or_multiple_of_is_a_selection_problem[max-items-over-the-bound]"
+  },
+  {
+   "old": "tests/engine/schemas/test_second_audit.py::test_an_out_of_range_count_or_multiple_of_is_a_selection_problem[\"maxLength\": 1.5,-maxLength is a non-negative integer]",
+   "new": "tests/engine/schemas/test_numeric_limits.py::test_an_out_of_range_count_or_multiple_of_is_a_selection_problem[max-length-fraction]"
+  },
+  {
+   "old": "tests/engine/schemas/test_second_audit.py::test_an_out_of_range_count_or_multiple_of_is_a_selection_problem[\"minLength\": 1e1000000000000000000,-minLength exceeds the count bound]",
+   "new": "tests/engine/schemas/test_numeric_limits.py::test_an_out_of_range_count_or_multiple_of_is_a_selection_problem[min-length-huge-exponent]"
+  },
+  {
+   "old": "tests/engine/schemas/test_second_audit.py::test_an_out_of_range_count_or_multiple_of_is_a_selection_problem[\"minProperties\": -1e1000000000000000000,-minProperties is a non-negative integer]",
+   "new": "tests/engine/schemas/test_numeric_limits.py::test_an_out_of_range_count_or_multiple_of_is_a_selection_problem[min-properties-negative-huge]"
+  },
+  {
+   "old": "tests/engine/schemas/test_second_audit.py::test_an_out_of_range_count_or_multiple_of_is_a_selection_problem[\"multipleOf\": -1e1000000000000000000,-multipleOf is a positive number]",
+   "new": "tests/engine/schemas/test_numeric_limits.py::test_an_out_of_range_count_or_multiple_of_is_a_selection_problem[multiple-of-negative-huge]"
+  },
+  {
+   "old": "tests/engine/schemas/test_second_audit.py::test_an_out_of_range_count_or_multiple_of_is_a_selection_problem[\"multipleOf\": 1e1000000000000000000,-multipleOf reject_decimal_range]",
+   "new": "tests/engine/schemas/test_numeric_limits.py::test_an_out_of_range_count_or_multiple_of_is_a_selection_problem[multiple-of-huge-exponent]"
+  },
+  {
+   "old": "tests/engine/schemas/test_second_audit.py::test_every_registered_body_ref_lands_on_a_schema_position",
+   "new": "tests/engine/schemas/test_ref_targets.py::test_every_registered_body_ref_lands_on_a_schema_position"
+  },
+  {
+   "old": "tests/engine/schemas/test_second_audit.py::test_resolve_ref_refuses_a_non_schema_position_directly",
+   "new": "tests/engine/schemas/test_ref_targets.py::test_resolve_ref_refuses_a_non_schema_position_directly"
+  },
+  {
+   "old": "tests/engine/schemas/test_second_audit.py::test_schema_positions_still_resolve",
+   "new": "tests/engine/schemas/test_ref_targets.py::test_schema_positions_still_resolve"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_a_container_reached_shallow_and_again_deep_is_refused_as_shared",
+   "new": "tests/engine/schemas/test_plain_json_instances.py::test_a_container_reached_shallow_and_again_deep_is_refused_as_shared"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_a_cyclic_instance_is_reported_and_terminates[0]",
+   "new": "tests/engine/schemas/test_plain_json_instances.py::test_a_cyclic_instance_is_reported_and_terminates[dict-holding-itself]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_a_cyclic_instance_is_reported_and_terminates[1]",
+   "new": "tests/engine/schemas/test_plain_json_instances.py::test_a_cyclic_instance_is_reported_and_terminates[list-holding-itself]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_a_cyclic_instance_is_reported_and_terminates[2]",
+   "new": "tests/engine/schemas/test_plain_json_instances.py::test_a_cyclic_instance_is_reported_and_terminates[cycle-through-a-list]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_a_lone_surrogate_member_name_is_a_non_json_instance",
+   "new": "tests/engine/schemas/test_plain_json_instances.py::test_a_lone_surrogate_member_name_is_a_non_json_instance"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_a_lone_surrogate_on_a_non_pattern_path_is_a_non_json_instance",
+   "new": "tests/engine/schemas/test_plain_json_instances.py::test_a_lone_surrogate_on_a_non_pattern_path_is_a_non_json_instance"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_a_lone_surrogate_on_a_pattern_path_is_a_non_json_instance",
+   "new": "tests/engine/schemas/test_plain_json_instances.py::test_a_lone_surrogate_on_a_pattern_path_is_a_non_json_instance"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_a_shared_container_value_is_refused_quickly",
+   "new": "tests/engine/schemas/test_plain_json_instances.py::test_a_shared_container_value_is_refused_quickly"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_a_str_subclass_is_not_a_plain_json_value",
+   "new": "tests/engine/schemas/test_plain_json_instances.py::test_a_str_subclass_is_not_a_plain_json_value"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_child_timeout_starts_at_readiness_and_reaps_a_stall[False]",
+   "new": "tests/harness/test_deadlines.py::test_child_timeout_starts_at_readiness_and_reaps_a_stall[False]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_child_timeout_starts_at_readiness_and_reaps_a_stall[True]",
+   "new": "tests/harness/test_deadlines.py::test_child_timeout_starts_at_readiness_and_reaps_a_stall[True]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_dict_and_list_subclasses_are_not_plain_json_values",
+   "new": "tests/engine/schemas/test_plain_json_instances.py::test_dict_and_list_subclasses_are_not_plain_json_values"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_fund04_is_never_more_permissive_than_f0_validator",
+   "new": "tests/engine/schemas/test_policy_validator_differential.py::test_the_policy_record_validator_is_never_more_permissive"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_instance_problems_walks_each_container_once",
+   "new": "tests/engine/schemas/test_plain_json_instances.py::test_instance_problems_walks_each_container_once"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_json_instance_refuses_cycles_and_over_deep_values_without_recursion_error",
+   "new": "tests/engine/schemas/test_plain_json_instances.py::test_json_instance_refuses_cycles_and_over_deep_values_without_recursion_error"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_meta_schema_problems_names_a_meta_invalid_body",
+   "new": "tests/engine/schemas/test_construction_refusals.py::test_meta_schema_problems_names_a_meta_invalid_body"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_over_deep_and_shared_instances",
+   "new": "tests/engine/schemas/test_plain_json_instances.py::test_over_deep_and_shared_instances"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_ready_child_output_is_preserved_when_the_writer_finishes_first",
+   "new": "tests/harness/test_deadlines.py::test_ready_child_output_is_preserved_when_the_writer_finishes_first"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_shared_containers_are_refused_by_the_walk",
+   "new": "tests/engine/schemas/test_plain_json_instances.py::test_shared_containers_are_refused_by_the_walk"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_the_construction_walker_finds_nested_keywords[leaf0-patternProperties would use Python regular]",
+   "new": "tests/engine/schemas/test_construction_refusals.py::test_the_construction_walker_finds_nested_keywords[pattern-properties]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_the_construction_walker_finds_nested_keywords[leaf1-is not ECMA-262]",
+   "new": "tests/engine/schemas/test_construction_refusals.py::test_the_construction_walker_finds_nested_keywords[python-only-pattern]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_the_inventory_oracle_names_each_unregistered_selection",
+   "new": "tests/engine/schemas/test_decisive_checks.py::test_the_inventory_oracle_names_each_unregistered_selection"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_the_registry_and_validator_are_built_once_on_concurrent_first_access[mixed]",
+   "new": "tests/engine/schemas/test_singleton_construction.py::test_the_registry_and_validator_are_built_once_on_concurrent_first_access[mixed]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_the_registry_and_validator_are_built_once_on_concurrent_first_access[registry-first]",
+   "new": "tests/engine/schemas/test_singleton_construction.py::test_the_registry_and_validator_are_built_once_on_concurrent_first_access[registry-first]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_the_registry_and_validator_are_built_once_on_concurrent_first_access[validator-first]",
+   "new": "tests/engine/schemas/test_singleton_construction.py::test_the_registry_and_validator_are_built_once_on_concurrent_first_access[validator-first]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_the_reset_seams_forget_only_the_cached_objects",
+   "new": "tests/engine/schemas/test_singleton_construction.py::test_the_reset_seams_forget_only_the_cached_objects"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_a_registered_body_holding_schema_is_refused_at_construction[body0-/$defs/X/properties/a]",
+   "new": "tests/engine/schemas/test_construction_refusals.py::test_a_registered_body_holding_schema_is_refused_at_construction[nested-dialect]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_a_registered_body_holding_schema_is_refused_at_construction[body1-/$defs/X]",
+   "new": "tests/engine/schemas/test_construction_refusals.py::test_a_registered_body_holding_schema_is_refused_at_construction[root-dialect]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_a_registered_body_holding_schema_is_refused_at_construction[body2-/$defs/X/const]",
+   "new": "tests/engine/schemas/test_construction_refusals.py::test_a_registered_body_holding_schema_is_refused_at_construction[any-object]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_a_second_validation_sees_an_in_place_change",
+   "new": "tests/engine/schemas/test_ref_memo_equivalence.py::test_a_second_validation_sees_an_in_place_change"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_a_type_whose_name_raises_is_reported",
+   "new": "tests/engine/schemas/test_plain_json_instances.py::test_a_type_whose_name_raises_is_reported"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_no_registered_body_holds_schema",
+   "new": "tests/engine/schemas/test_construction_refusals.py::test_no_registered_body_holds_schema"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_schema_in_a_body_would_drop_the_ecma_pattern",
+   "new": "tests/engine/schemas/test_construction_refusals.py::test_schema_in_a_body_would_drop_the_ecma_pattern"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_the_memo_key_holds_the_dynamic_scope_and_the_base_uri[dynamic scope]",
+   "new": "tests/engine/schemas/test_ref_memo_equivalence.py::test_the_memo_key_holds_the_dynamic_scope_and_the_base_uri[dynamic scope]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_the_memo_key_holds_the_dynamic_scope_and_the_base_uri[two $id bases]",
+   "new": "tests/engine/schemas/test_ref_memo_equivalence.py::test_the_memo_key_holds_the_dynamic_scope_and_the_base_uri[two $id bases]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_the_memo_key_holds_the_dynamic_scope_and_the_base_uri[two retrieval URIs]",
+   "new": "tests/engine/schemas/test_ref_memo_equivalence.py::test_the_memo_key_holds_the_dynamic_scope_and_the_base_uri[two retrieval URIs]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_validation_issues_copy_deepcopy_and_pickle_to_equal_values",
+   "new": "tests/engine/schemas/test_validation_issue.py::test_validation_issues_copy_deepcopy_and_pickle_to_equal_values"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_validation_issues_match_positionally_in_dataclass_field_order",
+   "new": "tests/engine/schemas/test_validation_issue.py::test_validation_issues_match_positionally_in_dataclass_field_order"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_a_deep_invalid_ir_chain_completes_quickly[128]",
+   "new": "tests/engine/schemas/test_ref_memo_equivalence.py::test_a_deep_invalid_ir_chain_completes_quickly[128]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_a_deep_invalid_ir_chain_completes_quickly[8]",
+   "new": "tests/engine/schemas/test_ref_memo_equivalence.py::test_a_deep_invalid_ir_chain_completes_quickly[8]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_a_member_name_whose_repr_raises_is_reported",
+   "new": "tests/engine/schemas/test_plain_json_instances.py::test_a_member_name_whose_repr_raises_is_reported"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_a_valid_128_level_ir_chain_stays_fast",
+   "new": "tests/engine/schemas/test_ref_memo_equivalence.py::test_a_valid_128_level_ir_chain_stays_fast"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_an_over_long_integer_is_a_non_json_instance",
+   "new": "tests/engine/schemas/test_numeric_limits.py::test_an_over_long_integer_is_a_non_json_instance"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_fund04_accepts_only_non_json_mutants_f0_refuses",
+   "new": "tests/engine/schemas/test_policy_validator_differential.py::test_the_policy_record_validator_accepts_only_non_json_mutants_refused_here"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_int_and_json_number_subclasses_are_not_plain_json_values",
+   "new": "tests/engine/schemas/test_plain_json_instances.py::test_int_and_json_number_subclasses_are_not_plain_json_values"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_json_instance_refuses_an_integer_beyond_a_lowered_limit",
+   "new": "tests/engine/schemas/test_numeric_limits.py::test_json_instance_refuses_an_integer_beyond_a_lowered_limit"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_json_instance_refuses_out_of_range_exponents_with_instance_error",
+   "new": "tests/engine/schemas/test_numeric_limits.py::test_json_instance_refuses_out_of_range_exponents_with_instance_error"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_memoized_results_equal_unmemoized_for_every_registered_schema",
+   "new": "tests/engine/schemas/test_ref_memo_equivalence.py::test_memoized_results_equal_unmemoized_for_every_registered_schema"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_memoized_results_equal_unmemoized_for_invalid_ir_chains[1]",
+   "new": "tests/engine/schemas/test_ref_memo_equivalence.py::test_memoized_results_equal_unmemoized_for_invalid_ir_chains[1]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_memoized_results_equal_unmemoized_for_invalid_ir_chains[2]",
+   "new": "tests/engine/schemas/test_ref_memo_equivalence.py::test_memoized_results_equal_unmemoized_for_invalid_ir_chains[2]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_memoized_results_equal_unmemoized_for_invalid_ir_chains[3]",
+   "new": "tests/engine/schemas/test_ref_memo_equivalence.py::test_memoized_results_equal_unmemoized_for_invalid_ir_chains[3]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_memoized_results_equal_unmemoized_for_invalid_ir_chains[4]",
+   "new": "tests/engine/schemas/test_ref_memo_equivalence.py::test_memoized_results_equal_unmemoized_for_invalid_ir_chains[4]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_memoized_results_equal_unmemoized_for_invalid_ir_chains[5]",
+   "new": "tests/engine/schemas/test_ref_memo_equivalence.py::test_memoized_results_equal_unmemoized_for_invalid_ir_chains[5]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_memoized_results_equal_unmemoized_for_the_c202_cases_and_their_mutants",
+   "new": "tests/engine/schemas/test_ref_memo_equivalence.py::test_memoized_results_equal_unmemoized_for_the_c202_cases_and_their_mutants"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_memoized_results_equal_unmemoized_for_the_fund04_corpus",
+   "new": "tests/engine/schemas/test_ref_memo_equivalence.py::test_memoized_results_equal_unmemoized_for_the_policy_records"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_memoized_results_equal_unmemoized_for_valid_and_mixed_ir_chains",
+   "new": "tests/engine/schemas/test_ref_memo_equivalence.py::test_memoized_results_equal_unmemoized_for_valid_and_mixed_ir_chains"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_the_memo_is_per_call_and_issues_are_immutable_values",
+   "new": "tests/engine/schemas/test_ref_memo_equivalence.py::test_the_memo_is_per_call_and_issues_are_immutable_values"
+  }
+ ]
+}

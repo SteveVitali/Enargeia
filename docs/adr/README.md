@@ -96,3 +96,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-088](ADR-088-engine-schemas-one-registry-one-validator-and-the-checkout-locator.md) | `engine.schemas`: one selection table, one registry, one validator, and the checkout locator | CODEORG09 (115m), B45 | Proposed |
 | [ADR-089](ADR-089-engine-synthetic-review-journey-and-contract-cases.md) | `engine.synthetic`: the review journey and the contract cases | CODEORG10A (115n), B45 | Proposed |
 | [ADR-090](ADR-090-engine-synthetic-corpus-and-generation-inputs.md) | `engine.synthetic.corpus`: the fixture corpus and the generation inputs | CODEORG10B (115n), B45 | Proposed |
+| [ADR-091](ADR-091-schema-tests-by-invariant-and-a-portable-time-limit.md) | Schema tests by invariant, a fixtures-only schemas area and a portable time limit | CODEORG11A (115o), B45 | Proposed |
+| [ADR-092](ADR-092-time-limit-sigint-handler-and-exit-path.md) | The time limit delivers SIGINT to its own handler and owns its exit path | CODEORG11A (115o) repair round, B45 | Proposed |

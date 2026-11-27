@@ -10,33 +10,17 @@ the per-call memo) are decisiveness tests, proven by the mutant they kill.
 from __future__ import annotations
 
 import copy
-import hashlib
-import json
-import pickle
 from collections.abc import Callable, Iterator
 from dataclasses import replace
 from types import MappingProxyType
 from typing import Any
 
 import pytest
-from referencing import Registry
-from referencing.jsonschema import DRAFT202012
 
 from engine.codec import resolve_pointer
 from engine.schemas import (
-    InstanceError,
-    SchemaDocument,
-    SchemaRegistry,
     SchemaValidator,
-    SchemaValidatorError,
-    Selection,
-    ValidationIssue,
-    instance_problems,
-    json_instance,
-    register,
 )
-from engine.schemas import validator as schema_validator_module
-from engine.schemas.validator import _objects, plain
 from engine.synthetic import contract_cases, review_journey
 from engine.synthetic.contract_cases import (
     CASE_ASSIGNMENTS,
@@ -48,10 +32,7 @@ from engine.synthetic.contract_cases import (
 
 from .test_conformance import ARTIFACTS, FakeFixture, FakeRegistry
 from .test_repair01c_second_audit import (
-    INVALID_LEAF,
-    IR,
     _assignment,
-    _chain,
     _entry,
     _forged_body,
     _row,
@@ -60,7 +41,6 @@ from .test_repair01c_second_audit import (
 ROW_CHANGED = "row changed while the case was evaluated"
 EXACT_CHANGED = "exact parse row changed while the case was evaluated"
 NOT_EXACT = "assignment is not exactly a FixtureSchemaAssignment"
-DIALECT = "https://json-schema.org/draft/2020-12/schema"
 
 
 # --- N1: caller code ran between the checks and the validation -----------------------------
@@ -291,277 +271,13 @@ def test_a_subclassed_assignment_with_pinned_values_still_fails(
 # --- N3: ValidationIssue copy, deepcopy, pickle and match ----------------------------------
 
 
-def _issues(validator: SchemaValidator) -> list[ValidationIssue]:
-    """A directly built issue and a validation issue whose alternatives are still pending."""
-    result = validator.validate_entry(_chain(3, INVALID_LEAF), _entry(validator, IR))
-    lazy = result.issues[0]
-    assert lazy._pending is not None  # alternatives not yet converted
-    direct = ValidationIssue("/a", "/type", "type", "m", "urn:x#/$defs/A", "urn:x#/$defs/A/type")
-    return [direct, lazy]
-
-
-def test_validation_issues_copy_deepcopy_and_pickle_to_equal_values(
-    validator: SchemaValidator,
-) -> None:
-    """N3. On 1145c35c each raised ``AttributeError`` (the immutable ``__setattr__`` refused the
-    slot state); the frozen dataclass at ce8082ba supported all three."""
-    for issue in _issues(validator):
-        for twin in (
-            copy.copy(issue),
-            copy.deepcopy(issue),
-            pickle.loads(pickle.dumps(issue)),
-            pickle.loads(pickle.dumps(issue, protocol=0)),
-        ):
-            assert type(twin) is ValidationIssue
-            assert twin == issue and hash(twin) == hash(issue) and repr(twin) == repr(issue)
-            assert twin._pending is None
-            with pytest.raises(AttributeError, match="immutable"):
-                twin.message = "x"  # type: ignore[misc]
-
-
-def test_validation_issues_match_positionally_in_dataclass_field_order(
-    validator: SchemaValidator,
-) -> None:
-    """N3. ``__match_args__`` is the dataclass's field order (missing on 1145c35c)."""
-    assert ValidationIssue.__match_args__ == (
-        "instance_path",
-        "schema_path",
-        "keyword",
-        "message",
-        "entry_uri",
-        "keyword_location",
-        "alternatives",
-    )
-    for issue in _issues(validator):
-        match issue:
-            case ValidationIssue(path, schema_path, keyword, message, entry, location, alts):
-                assert (path, schema_path, keyword, message, entry, location, alts) == (
-                    issue.instance_path,
-                    issue.schema_path,
-                    issue.keyword,
-                    issue.message,
-                    issue.entry_uri,
-                    issue.keyword_location,
-                    issue.alternatives,
-                )
-            case _:
-                pytest.fail("no positional match")
-
-
 # --- N4: a body holding "$schema" would switch the engine's validator class ----------------
-
-
-def _synthetic(defs: dict[str, Any]) -> tuple[SchemaDocument, dict[str, bytes]]:
-    data = json.dumps({"$schema": DIALECT, "$id": "urn:test:n4:1", "$defs": defs}).encode()
-    document = SchemaDocument(
-        path="tests/synthetic/n4.json",
-        uri="urn:test:n4:1",
-        version="1",
-        sha256=hashlib.sha256(data).hexdigest(),
-    )
-    return document, {document.path: data}
-
-
-def _unchecked_registry(monkeypatch: pytest.MonkeyPatch, defs: dict[str, Any]) -> SchemaRegistry:
-    """A registry built directly with J0's shape check patched out (J0 refuses ``$schema`` in
-    a schema position itself; the validator's refusal is defence in depth)."""
-    from engine.schemas import registry as j0_module
-
-    document, sources = _synthetic(defs)
-    selections = [Selection(document, f"/$defs/{name}") for name in defs]
-    with monkeypatch.context() as patched:
-        patched.setattr(j0_module, "shape_problems", lambda body: [])
-        return register("N4", selections, sources=sources)
-
-
-NESTED_DIALECT = {
-    "type": "object",
-    "properties": {"a": {"$schema": DIALECT, "type": "string", "pattern": "^a$"}},
-}
-
-
-@pytest.mark.parametrize(
-    ("body", "at"),
-    [
-        (NESTED_DIALECT, "/$defs/X/properties/a"),
-        ({"$schema": DIALECT, "type": "string"}, "/$defs/X"),
-        ({"const": {"$schema": "urn:other"}}, "/$defs/X/const"),  # any object (ADR-029 §4)
-    ],
-)
-def test_a_registered_body_holding_schema_is_refused_at_construction(
-    monkeypatch: pytest.MonkeyPatch, body: dict[str, Any], at: str
-) -> None:
-    """N4. On 1145c35c the validator was built; jsonschema's ``evolve`` then switched to the
-    stock 2020-12 class wherever it descended into the ``$schema`` object."""
-    registry = _unchecked_registry(monkeypatch, {"X": body})
-    with pytest.raises(SchemaValidatorError) as caught:
-        SchemaValidator(registry)
-    assert caught.value.problems == (
-        f"urn:test:n4:1#{at}: $schema in a registered body would switch the engine's "
-        "dialect class (its ECMA pattern and $ref memo); not supported",
-    )
-
-
-def test_schema_in_a_body_would_drop_the_ecma_pattern(monkeypatch: pytest.MonkeyPatch) -> None:
-    """N4, why: with the refusal patched out, the ``$schema`` object is validated by the stock
-    class, whose Python ``re`` lets ``$`` match before a trailing line feed."""
-    registry = _unchecked_registry(monkeypatch, {"X": NESTED_DIALECT})
-    monkeypatch.setattr(schema_validator_module, "_dialect_problems", lambda document, defs: [])
-    entry = registry.lookup_uri("urn:test:n4:1", "/$defs/X")
-    switched = SchemaValidator(registry).validate_entry({"a": "a\n"}, entry)
-    assert switched.valid  # ECMA-262 would refuse it: the hook was dropped
-
-
-def test_no_registered_body_holds_schema(registry: SchemaRegistry) -> None:
-    """N4. The 180 composed entries are unaffected: none holds a ``$schema`` member anywhere,
-    and the validator over them still builds."""
-    assert len(registry) == 180
-    holding = [
-        f"{entry.uri}{at}"
-        for entry in registry
-        for at, node in _objects("", plain(entry.body()))
-        if "$schema" in node
-    ]
-    assert holding == []
-    assert len(SchemaValidator(registry).meta_schema_problems()) == 0
 
 
 # --- N5(a): a type whose __name__ raises ---------------------------------------------------
 
 
-class _NamelessMeta(type):
-    @property
-    def __name__(cls) -> str:  # type: ignore[override]
-        raise RuntimeError("no name")
-
-
-class _Nameless(metaclass=_NamelessMeta):
-    pass
-
-
-def test_a_type_whose_name_raises_is_reported(validator: SchemaValidator) -> None:
-    """N5(a). On 1145c35c ``instance_problems`` raised ``RuntimeError`` (it read the type's
-    ``__name__`` through the metaclass); now the name is read through ``type`` itself."""
-    value, key = _Nameless(), _Nameless()
-    assert instance_problems({"a": value}) == ["/a: _Nameless is not a plain JSON value"]
-    assert instance_problems({key: 1}) == ["/: member name of type _Nameless is not a string"]
-    with pytest.raises(InstanceError, match="_Nameless is not a plain JSON value"):
-        json_instance([value])  # type: ignore[list-item]
-    with pytest.raises(InstanceError, match="_Nameless is not a plain JSON value"):
-        validator.validate_entry([value], _entry(validator, IR))
-
-
 # --- N5(c): memo-key and per-call-memo decisiveness ----------------------------------------
-
-
-def _engine_errors(
-    root: dict[str, Any], resources: list[tuple[str, Any]], instance: object, *, memo: bool
-) -> list[tuple[str, list[object], list[object]]]:
-    """The validator's own engine (its ``$ref`` keyword included) over a synthetic resource
-    registry, with the per-call memo on (as ``validate_entry`` sets it) or off."""
-    from engine.schemas import validator as module
-
-    registry: Registry[Any] = Registry().with_resources(
-        [(uri, DRAFT202012.create_resource(contents)) for uri, contents in resources]
-    )
-    engine = module._Engine(root, registry=registry)
-    token = module._REF_MEMO.set({} if memo else None)
-    try:
-        return [
-            (e.message, list(e.absolute_path), list(e.absolute_schema_path))
-            for e in engine.iter_errors(instance)
-        ]
-    finally:
-        module._REF_MEMO.reset(token)
-
-
-def _dynamic_scope_case() -> tuple[dict[str, Any], list[tuple[str, Any]], object]:
-    """One ``$ref`` (``list``) evaluated on one node, at one target and base URI, under two
-    dynamic scopes (``strlist``, ``intlist``) that bind its ``$dynamicRef`` differently."""
-    base = "https://n5.test/"
-    generic = {
-        "$id": f"{base}list",
-        "type": "array",
-        "items": {"$dynamicRef": "#item"},
-        "$defs": {"item": {"$dynamicAnchor": "item"}},
-    }
-
-    def typed(name: str, kind: str) -> dict[str, Any]:
-        return {
-            "$id": f"{base}{name}",
-            "$ref": "list",
-            "$defs": {"item": {"$dynamicAnchor": "item", "type": kind}},
-        }
-
-    resources = [
-        (f"{base}list", generic),
-        (f"{base}strlist", typed("strlist", "string")),
-        (f"{base}intlist", typed("intlist", "integer")),
-    ]
-    root = {"allOf": [{"$ref": f"{base}strlist"}, {"$ref": f"{base}intlist"}]}
-    return root, resources, ["a"]
-
-
-def _two_bases_case(embedded: bool) -> tuple[dict[str, Any], list[tuple[str, Any]], object]:
-    """One target object reached under two base URIs (two retrieval URIs of one resource, or
-    one object embedded under two ``$id`` bases), whose relative ``$ref`` then differs."""
-    base = "https://n5.test/"
-    target = {"$ref": "leaf"}
-    leaves = [(f"{base}a/leaf", {"type": "string"}), (f"{base}b/leaf", {"type": "integer"})]
-    if embedded:
-        resources = [
-            (f"{base}a/", {"$id": f"{base}a/", "$defs": {"t": target}}),
-            (f"{base}b/", {"$id": f"{base}b/", "$defs": {"t": target}}),
-            *leaves,
-        ]
-        refs = [f"{base}a/#/$defs/t", f"{base}b/#/$defs/t"]
-    else:
-        resources = [(f"{base}a/t", target), (f"{base}b/t", target), *leaves]
-        refs = [f"{base}a/t", f"{base}b/t"]
-    return {"allOf": [{"$ref": ref} for ref in refs]}, resources, "x"
-
-
-def _memo_cases() -> Iterator[tuple[str, tuple[dict[str, Any], list[tuple[str, Any]], object]]]:
-    yield "dynamic scope", _dynamic_scope_case()
-    yield "two retrieval URIs", _two_bases_case(False)
-    yield "two $id bases", _two_bases_case(True)
-
-
-@pytest.mark.parametrize("case", [pytest.param(case, id=name) for name, case in _memo_cases()])
-def test_the_memo_key_holds_the_dynamic_scope_and_the_base_uri(
-    case: tuple[dict[str, Any], list[tuple[str, Any]], object],
-) -> None:
-    """N5(c), mutants K1 (key without the dynamic scope: killed by the first case) and K2
-    (key without the base URI: killed by the other two). Each case evaluates one ``$ref`` on
-    one node and target twice with different results, so a key without that part reuses the
-    wrong one."""
-    root, resources, instance = case
-    memo = _engine_errors(root, resources, instance, memo=True)
-    assert memo == _engine_errors(root, resources, instance, memo=False)
-    assert len(memo) == 1 and "integer" in memo[0][0]  # only the integer branch fails
-
-
-def test_a_second_validation_sees_an_in_place_change(
-    fixture: review_journey.PopulatedFixture, validator: SchemaValidator
-) -> None:
-    """N5(c), mutant T1 (one process-global memo): validate, change the same instance object
-    in place (the root and a nested node), validate again: the second result is the changed
-    instance's, not a stale hit."""
-    case = "/schema_instance_checks/0"
-    entry = _entry(validator, _assignment(case).schema_selector)
-    instance = _row(fixture, case)["instance"]
-    assert validator.validate_entry(instance, entry).valid
-    instance["forged_member"] = True
-    changed = validator.validate_entry(instance, entry)
-    assert not changed.valid
-    assert changed.issues == validator._unmemoized_result(instance, entry).issues
-    del instance["forged_member"]
-    assert validator.validate_entry(instance, entry).valid
-    nested = _chain(3, {"op": "read", "selector": "a"})
-    ir = _entry(validator, IR)
-    assert validator.validate_entry(nested, ir).valid
-    nested["input"]["input"]["selector"] = ""
-    assert not validator.validate_entry(nested, ir).valid
 
 
 class _AlwaysEqual(str):

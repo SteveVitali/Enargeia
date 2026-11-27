@@ -1,0 +1,174 @@
+{
+ "engine_file": "/Users/stevenvitali/Enargeia-wt/scratch-11a/tree/engine/__init__.py",
+ "controls": [
+  {
+   "id": "guard-shared-scan-removed",
+   "files": [
+    "tests/engine/schemas/test_review_journey_import_guard.py"
+   ],
+   "tests": [
+    "tests/engine/schemas/test_review_journey_import_guard.py::test_the_import_guard_catches_every_form[from-relative-package-import-parenthesized]"
+   ],
+   "intact": "1 passed in 0.01s",
+   "mutated": "1 failed in 0.03s",
+   "decisive": true
+  },
+  {
+   "id": "guard-module-context-dropped",
+   "files": [
+    "tests/engine/schemas/test_review_journey_import_guard.py"
+   ],
+   "tests": [
+    "tests/engine/schemas/test_review_journey_import_guard.py::test_the_import_guard_catches_every_form[from-relative-package-import-parenthesized]"
+   ],
+   "intact": "1 passed in 0.01s",
+   "mutated": "1 failed in 0.03s",
+   "decisive": true
+  },
+  {
+   "id": "guard-seeded-parenthesized-relative-import",
+   "files": [
+    "engine/schemas/registry.py"
+   ],
+   "tests": [
+    "tests/engine/schemas/test_review_journey_import_guard.py::test_no_schemas_module_reaches_the_review_journey"
+   ],
+   "intact": "1 passed in 0.04s",
+   "mutated": "1 failed in 0.03s",
+   "decisive": true
+  },
+  {
+   "id": "guard-seeded-dunder-name-import-module",
+   "files": [
+    "engine/schemas/shape.py"
+   ],
+   "tests": [
+    "tests/engine/schemas/test_review_journey_import_guard.py::test_no_schemas_module_reaches_the_review_journey"
+   ],
+   "intact": "1 passed in 0.04s",
+   "mutated": "1 failed in 0.04s",
+   "decisive": true
+  },
+  {
+   "id": "imports-dunder-name-unresolved",
+   "files": [
+    "tests/support/imports.py"
+   ],
+   "tests": [
+    "tests/engine/schemas/test_review_journey_import_guard.py::test_a_relative_import_module_against_dunder_name_is_resolved"
+   ],
+   "intact": "1 passed in 0.01s",
+   "mutated": "1 failed in 0.02s",
+   "decisive": true
+  },
+  {
+   "id": "fixtures-only-schemas-area-dropped",
+   "files": [
+    "tests/architecture/test_support_imports.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_the_schema_tests_are_a_fixtures_only_area"
+   ],
+   "intact": "3 passed in 0.01s",
+   "mutated": "3 failed in 0.02s",
+   "decisive": true
+  },
+  {
+   "id": "fixtures-only-seeded-conftest-import",
+   "files": [
+    "tests/engine/schemas/test_nested_roots.py"
+   ],
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_no_test_imports_moved_support_from_a_conftest_or_a_test_module"
+   ],
+   "intact": "1 passed in 0.21s",
+   "mutated": "1 failed in 0.22s",
+   "decisive": true
+  },
+  {
+   "id": "time-limit-no-interrupt",
+   "files": [
+    "tests/support/deadlines.py"
+   ],
+   "tests": [
+    "tests/harness/test_deadlines.py::test_an_endless_body_is_stopped_with_timeout_error"
+   ],
+   "intact": "1 passed in 0.29s",
+   "mutated": "1 failed in 60.04s (0:01:00)",
+   "decisive": true
+  },
+  {
+   "id": "time-limit-watchdog-not-stopped",
+   "files": [
+    "tests/support/deadlines.py"
+   ],
+   "tests": [
+    "tests/harness/test_deadlines.py::test_a_body_that_finishes_in_time_leaves_no_interrupt_behind"
+   ],
+   "intact": "1 passed in 0.70s",
+   "mutated": "1 failed in 0.73s",
+   "decisive": true
+  },
+  {
+   "id": "time-limit-real-interrupt-converted",
+   "files": [
+    "tests/support/deadlines.py"
+   ],
+   "tests": [
+    "tests/harness/test_deadlines.py::test_a_real_keyboard_interrupt_propagates"
+   ],
+   "intact": "1 passed in 0.07s",
+   "mutated": "1 failed in 0.10s",
+   "decisive": true
+  },
+  {
+   "id": "time-limit-other-thread-allowed",
+   "files": [
+    "tests/support/deadlines.py"
+   ],
+   "tests": [
+    "tests/harness/test_deadlines.py::test_time_limit_refuses_a_thread_other_than_the_main_thread"
+   ],
+   "intact": "1 passed in 0.07s",
+   "mutated": "1 failed in 0.09s",
+   "decisive": true
+  },
+  {
+   "id": "patch-registry-shape_problems",
+   "files": [
+    "engine/schemas/registry.py"
+   ],
+   "tests": [
+    "tests/engine/schemas/test_construction_refusals.py::test_meta_schema_problems_names_a_meta_invalid_body",
+    "tests/engine/schemas/test_decisive_checks.py::test_each_check_is_decisive[shape]"
+   ],
+   "intact": "2 passed in 0.03s",
+   "mutated": "2 failed in 0.06s",
+   "decisive": true
+  },
+  {
+   "id": "patch-validator-_dialect_problems",
+   "files": [
+    "engine/schemas/validator.py"
+   ],
+   "tests": [
+    "tests/engine/schemas/test_construction_refusals.py::test_schema_in_a_body_would_drop_the_ecma_pattern"
+   ],
+   "intact": "1 passed in 0.01s",
+   "mutated": "1 failed in 0.03s",
+   "decisive": true
+  },
+  {
+   "id": "patch-record-schemas-_date_time",
+   "files": [
+    "engine/use_policy/record_schemas.py"
+   ],
+   "tests": [
+    "tests/engine/schemas/test_policy_validator_differential.py::test_the_policy_record_validator_is_never_more_permissive"
+   ],
+   "intact": "1 passed in 0.59s",
+   "mutated": "1 failed in 0.14s",
+   "decisive": true
+  }
+ ]
+}

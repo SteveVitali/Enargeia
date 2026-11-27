@@ -534,3 +534,18 @@ are `semantic_owner_provenance`/`consumers_provenance`. Modules:
 (checkout-only; patch seam `corpus.sources.repository_root`). One output text changed on purpose:
 the reason of the two `EffectAllocationManifest` records names `schema_registry`, not
 `f0_registry`. Tests are in `tests/engine/synthetic/corpus/`.
+
+## 2026-11-27T05:41:44Z — CODEORG11A schema tests by invariant (ADR-091)
+
+The schema tests are grouped by invariant; no file is named after a review round and no module
+under `tests/engine/schemas/` imports a conftest or a test module (a fixtures-only area of
+`tests/architecture/test_support_imports.py`). The schemas conftest declares fixtures only, with
+qualified names: `closure_companion` (was `companion`), `shared_fixtures_companion_by_closure_decoder`
+(was `f0_companion`), `shared_fixtures_companion`, `composed_registry` (was `registry`),
+`closure_only_registry`, `composed_validator` (was `validator`), `journey_fixture` (was `fixture`),
+`closure_originals` (was `originals`) and `lowered_int_digit_limit`. The decoders
+(`decode_closure_companion`, `decode_shared_fixtures_companion`), `file_bytes` and the shared
+builders are `tests/engine/schemas/support.py`. The validator tests of the contract-case round
+files are now in `tests/engine/schemas/`; their adapter tests stay in place for CODEORG11B. A test
+that must not hang uses `tests.support.deadlines.time_limit` (portable; never `signal.SIGALRM`);
+a child-process probe reads its output with `tests.support.deadlines.output_after_ready`.

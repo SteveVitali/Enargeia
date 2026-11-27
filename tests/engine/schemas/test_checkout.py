@@ -70,8 +70,8 @@ def test_a_marker_above_the_package_directory_is_not_searched(tmp_path: Path) ->
 
 
 def test_the_registry_and_validator_load_their_documents_through_the_locator(
-    registry: SchemaRegistry,
-    validator: SchemaValidator,
+    composed_registry: SchemaRegistry,
+    composed_validator: SchemaValidator,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -95,10 +95,10 @@ def test_the_registry_and_validator_load_their_documents_through_the_locator(
             assert all("source-path" in p and str(tmp_path) in p for p in caught.value.problems)
         assert seen
     finally:
-        registry_module._REGISTRY.reset_for_tests(registry)
-        validator_module._VALIDATOR.reset_for_tests(validator)
-    assert validator_module.schema_validator() is validator
-    assert validator.registry is registry_module.schema_registry() is registry
+        registry_module._REGISTRY.reset_for_tests(composed_registry)
+        validator_module._VALIDATOR.reset_for_tests(composed_validator)
+    assert validator_module.schema_validator() is composed_validator
+    assert composed_validator.registry is registry_module.schema_registry() is composed_registry
 
 
 def test_no_schemas_module_counts_parent_directories() -> None:
