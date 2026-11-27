@@ -870,3 +870,5 @@ updatedAt:       2026-11-27T21:19:50Z
 
 - 2026-11-27T21:21:52Z — repair — external-state: SteveVitali merged PR #58 (ADMIN01A2) at 2026-11-27T19:10:40Z (merge 1da4d7ea). ADMIN01B's PR targets main (#59 filled before push, including the D-REPAIR01D-F039 as-of). Under F-045 the pg legs rely on hosted CI. · harness: claude-code/claude-opus-5-5/coordinator
 
+
+- 2026-11-27T21:22:43Z — repair — ADMIN01B review plan: draft PR #59 at b053c716. Feature ticket on the workbench primitive, so two fresh passes run in parallel: a contract and packet reviewer and an adversarial auditor. Each is pointed at the ADR-104 decisions: the browser-side http-command/1 fingerprint (a second canonical-JSON runtime, in tension with the ADR-007/075 sole owner), the in-process ledger and admission book with no writer (D-ADMIN01B-2), D-REPAIR01D-F039 closed by ADR, and D-ADMIN01B-5 (receipt ETag stripped by the security middleware). The auditor also probes idempotency, replay, fingerprint parity, admission and security ordering. Hosted CI is polled. · harness: claude-code/claude-opus-5-5/coordinator
