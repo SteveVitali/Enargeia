@@ -98,7 +98,10 @@ export function AuthoringPanel({
   const waiting = useRef<AbortController | null>(null);
   if (!scope.realm)
     return (
-      <section className="panel" aria-label="Author a library document">
+      <section
+        className="panel command-panel"
+        aria-label="Author a library document"
+      >
         <h2>Author a library document</h2>
         <StateNotice state={UNCONNECTED} />
       </section>
@@ -177,7 +180,10 @@ export function AuthoringPanel({
   const expired = (p: CommandPrecondition) =>
     Date.parse(p.expires_at) <= Date.now();
   return (
-    <section className="panel" aria-label="Author a library document">
+    <section
+      className="panel command-panel"
+      aria-label="Author a library document"
+    >
       <h2>Author a library document</h2>
       <label>
         Kind
@@ -366,7 +372,10 @@ export function RecoveryPanel({
   >();
   if (!scope.realm)
     return (
-      <section className="panel" aria-label="Command status and recovery">
+      <section
+        className="panel command-panel"
+        aria-label="Command status and recovery"
+      >
         <h2>Command status and recovery</h2>
         <StateNotice state={UNCONNECTED} />
       </section>
@@ -404,7 +413,10 @@ export function RecoveryPanel({
     );
   };
   return (
-    <section className="panel" aria-label="Command status and recovery">
+    <section
+      className="panel command-panel"
+      aria-label="Command status and recovery"
+    >
       <h2>Command status and recovery</h2>
       <fieldset>
         <legend>Look up an original command</legend>

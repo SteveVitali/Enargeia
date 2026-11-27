@@ -31,6 +31,20 @@ from engine.security import SecurityContext
 from engine.security.identity.signup import _public_result_supported
 from engine.workbench import Evidence, GrantScope, Subject, catalog
 from engine.workbench.__main__ import SETTINGS_MODULE, PrivateRequestHandler
+from engine.workbench.commands import (
+    Absence,
+    BudgetRootState,
+    CommandRegistry,
+    Invocation,
+    KindOwner,
+    Namespace,
+    OwnerResult,
+    PathParameter,
+    Progress,
+    Ref,
+    ResultVisibility,
+    TargetHead,
+)
 from engine.workbench.runtime import runtime
 
 
@@ -112,6 +126,101 @@ class Provider:
         )
 
 
+COMMAND_PURPOSE = "workbench fixture authoring"
+_COMMAND_OPERATIONS = frozenset(
+    {"e201_precondition_read", "e201_ops_1", "e201_ops_2", "e201_authoring_create"}
+)
+
+
+class Commands:
+    """Fixture command provider for the principal and tenant in ``ids``: the synthetic realm,
+    one journey purpose, control generation 1 and the admitted budget root ``fixture-root``.
+    Absence is never reconciled (lookups of unseen keys stay unknown)."""
+
+    realm = "synthetic"
+    complete_readiness: object | None = None
+
+    def __init__(self, ids: dict[str, Any]) -> None:
+        self.ids = ids
+
+    def current(
+        self, context: SecurityContext, realm: str, purpose: str, now: datetime
+    ) -> GrantScope | None:
+        if purpose != COMMAND_PURPOSE or context.principal_id != self.ids["principal_id"]:
+            return None
+        return GrantScope(
+            principal_id=context.principal_id,
+            tenant_id=context.tenant_id,
+            principal_scope_ref=context.principal_scope_ref,
+            realm=realm,
+            purpose=purpose,
+            operations=_COMMAND_OPERATIONS,
+            permissions=frozenset(
+                {
+                    "engine.commands.inspect",
+                    "engine.operations.read",
+                    "engine.operations.lookup",
+                    "engine.artifact.author",
+                    "engine.meaning.author",
+                }
+            ),
+            policy_epoch="fixture-epoch",
+            expires_at=context.expires_at,
+            policy_permits=True,
+            lineage_complete=True,
+            retention_permits=True,
+        )
+
+    def control_generation(self, tenant_id: str, now: datetime) -> int:
+        return 1
+
+    def target_head(
+        self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope
+    ) -> TargetHead | None:
+        return None
+
+    def budget_root(self, scope: GrantScope, budget_root_id: str) -> BudgetRootState | None:
+        return "admitted" if budget_root_id == "fixture-root" else "absent"
+
+    def reconcile_absence(
+        self, namespace: Namespace, fingerprint: str, now: datetime
+    ) -> Absence | None:
+        return None
+
+    def result_visibility(
+        self, scope: GrantScope, operation_id: str, result_refs: tuple[Ref, ...]
+    ) -> ResultVisibility | None:
+        return "unavailable"
+
+    def stored_claim_reliance(
+        self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope
+    ) -> bool | None:
+        return None
+
+
+class KindOwnerFixture:
+    """Fixture owner of the ``KnowledgeDefinition`` authoring kind (no storage, no read)."""
+
+    def author(self, invocation: Invocation) -> OwnerResult:
+        ref = Ref(
+            "urn:enargeia:phase2:E201:fixture-state:2",
+            "KnowledgeDefinition",
+            invocation.command_id,
+            "1",
+            "0" * 64,
+        )
+        audit = Ref(ref.schema_uri, "AuditReceipt", "audit-" + invocation.command_id, "1", "1" * 64)
+        return OwnerResult(
+            ref, None, "succeeded", Progress(1, 1, "fixture command", None), (ref,), audit
+        )
+
+    def read(self, scope: GrantScope, artifact_id: str, version: str | None, now: datetime) -> None:
+        return None
+
+    def kinds(self, tenant_id: str, realm: str, artifact_id: str) -> None:
+        return None
+
+
 class Op(StrEnum):
     """The test server's commands: the ``op`` member of each stdin line."""
 
@@ -127,6 +236,7 @@ class Op(StrEnum):
     PEER_CLOSED = "peer_closed"
     WIDEN = "widen"
     ADVANCE_EPOCH = "advance_epoch"
+    CONNECT_COMMANDS = "connect_commands"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -144,6 +254,7 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.PEER_CLOSED: frozenset(),
     Op.WIDEN: frozenset(),
     Op.ADVANCE_EPOCH: frozenset(),
+    Op.CONNECT_COMMANDS: frozenset({"mailbox", "password"}),
 }
 
 # Statuses whose response has no body, so it declares no length (RFC 9110 §8.6).
@@ -312,6 +423,16 @@ def main() -> None:
                 elif op is Op.ADVANCE_EPOCH:
                     assert isinstance(rt.provider, Provider)
                     rt.provider.epoch += 1
+                    reply = {"ok": True}
+                elif op is Op.CONNECT_COMMANDS:
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    rt.identity.control = Control()
+                    owner = KindOwnerFixture()
+                    rt.command_provider = Commands(ctx.metadata)
+                    rt.command_registry = CommandRegistry(catalog()).with_kind(
+                        "KnowledgeDefinition", KindOwner(owner.author, owner.read), owner.kinds
+                    )
                     reply = {"ok": True}
                 elif op is Op.DISABLE:
                     rt.provider = None

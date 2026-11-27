@@ -204,3 +204,17 @@ def test_revoked_permission_refuses_the_replay(command_world, signed_in):
     again = session.author(authoring_body(tenant), "key-v", etag)
     assert again.status_code == 403
     assert json.loads(again.content)["code"] == "forbidden"
+
+
+def test_a_reused_key_with_another_body_is_a_conflict_before_admission(command_world, signed_in):
+    """A known key with a different body is 409 even without an If-Match: the namespace answers
+    before any admission check, so a reused key never looks like a missing precondition."""
+    session, _world, owner = command_world
+    tenant = signed_in[1].tenant_id
+    etag = _admit(session, tenant)
+    assert session.author(authoring_body(tenant), "key-c", etag).status_code == 202
+    changed = authoring_body(tenant)
+    changed["input"]["body"]["name"] = "other"
+    response = session.author(changed, "key-c", None)
+    assert response.status_code == 409
+    assert len(owner.invocations) == 1

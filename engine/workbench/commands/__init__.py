@@ -30,7 +30,14 @@ from .dispatcher import (
 )
 from .fingerprint import command_fingerprint, command_preimage, schema_digest
 from .ledger import CommandLedger, Entry, Namespace, Tombstone
-from .provider import Absence, CommandProvider, CommandState, TargetHead
+from .provider import (
+    Absence,
+    BudgetRootState,
+    CommandProvider,
+    CommandState,
+    ResultVisibility,
+    TargetHead,
+)
 from .service import CommandService, LookupOutcome
 from .status import G4_PRESENTATION, OPERATION_STATES, Operation, Progress, presentation_state
 from .submission import submit
@@ -58,6 +65,7 @@ __all__ = [
     "AdmissionBook",
     "AuthoredKinds",
     "AuthoredReader",
+    "BudgetRootState",
     "CommandContext",
     "CommandHandler",
     "CommandLedger",
@@ -79,6 +87,7 @@ __all__ = [
     "PathParameter",
     "Progress",
     "Ref",
+    "ResultVisibility",
     "TargetHead",
     "Tombstone",
     "command_fingerprint",

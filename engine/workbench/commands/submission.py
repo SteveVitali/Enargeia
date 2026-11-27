@@ -123,9 +123,9 @@ def submit(
         input_body=body.exact,
     )
     ledger = service.state.ledger
+    # A known key skips admission: the ledger answers it (the original, or 409 for another
+    # fingerprint, or 410 after retention) before any precondition is consulted.
     existing = ledger.outcome(namespace, now)
-    if existing is not None and existing.fingerprint != fingerprint:
-        raise CommandRefusal("conflict", 409, "key_fingerprint_conflict")
     if existing is None:
         service.state.admissions.verify(if_match, service.binding(context, target, scope, now), now)
         _check_guard(service, context, command, scope.policy_epoch, now)

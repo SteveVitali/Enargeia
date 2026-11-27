@@ -246,14 +246,14 @@ export function Shell({
           />
           {commands && root.dataset.module === "meaning" && (
             <AuthoringPanel
-              key={mount.generation}
+              key={"authoring-" + mount.generation}
               client={commands}
               scope={commandScope}
             />
           )}
           {commands && root.dataset.module === "operations" && (
             <RecoveryPanel
-              key={mount.generation}
+              key={"recovery-" + mount.generation}
               client={commands}
               scope={commandScope}
             />

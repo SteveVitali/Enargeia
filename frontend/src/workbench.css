@@ -261,8 +261,31 @@ button[aria-pressed="true"]:not(:focus-visible) {
 /* Observed values are long tokens (IDs, versions, owners): they wrap at any
    point rather than widen the page, whatever the platform's font metrics. */
 #inspection,
-#activity {
+#activity,
+.command-panel {
   overflow-wrap: anywhere;
+}
+.command-panel dd {
+  margin: 0 0 var(--s2);
+}
+.command-panel textarea,
+.command-panel input:not([type="checkbox"]),
+.command-panel select {
+  display: block;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.command-panel label,
+.command-panel fieldset {
+  display: block;
+  min-width: 0;
+}
+.command-panel textarea,
+.command-panel select {
+  width: 100%;
+}
+.command-panel textarea {
+  min-height: 6rem;
 }
 @media (max-width: 480px) {
   .resource-header dl {
