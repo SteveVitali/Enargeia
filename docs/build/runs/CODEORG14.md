@@ -108,3 +108,28 @@ feature specs; credential entries of the supplementary journey run under both cr
 ## Evidence report
 
 See docs/build/pr/CODEORG14.md (the PR body) and the gap table above.
+
+## Repair round — 2026-11-27T17:00:27Z
+
+Trigger: independent review of PR #57 at 7df787ca (oracles sound, conservation intact; three gaps).
+Worktree /Users/stevenvitali/Enargeia-wt/codeorg14-fix, branch codeorg14-fix from origin/stevenvitali/enargeia-v09-codeorg14 (7df787ca). Harness: claude-code/claude-opus-5-5/subagent. Docker not called (F-045). Decisions: ADR-101 (ADR-100 unchanged).
+
+| item | outcome | evidence |
+|---|---|---|
+| 1 S1 settle wiring | fixed | `streamedStrategy(contract)` exported; `response-body.spec.ts › the streamed strategy settles a capture through both decisions`; seed (settle returns concatenated chunks, no `finishedStreamBody`) fails it: Expected the Content-Length error, Received `origin_rejected"}`; 18 others pass |
+| 1 S6 tracker commit | fixed | `registration.spec.ts › a reload releases the replaced document's unreported read` (route holds the first read; probe: a replaced document's held read reports neither finished nor failed, route- or server-held); seed (no `reads.commit()`) fails: "registration reads settle while the document is hidden" |
+| 1 S5 reload binding | fixed (cheap control exists) | `registration.spec.ts › a reload binds its read to the one reloaded document` (plain reload accepted; superseded `/stall` navigation → two DevTools document requests, one commit, one read); seed (no `bindReloadedRead` call) fails the `rejects.toThrow` |
+| 2 D-REPAIR01D-2 row | fixed in place | 7 cells; status cell `DONE 2026-11-27 — … (as-of #57) · history: OPEN 2026-11-26`; dated correction note appended. History check: hosted range 2eb54a40..HEAD no violations; incremental 7df787ca..HEAD reports `status-date` (2026-11-27 already in the malformed row's 8th cell; no truthful new date exists; ADR-101 §4) |
+| 3 shell checks per journey | restored | `JOURNEY_OWNERS` + `startBrowser` option; 5 tests × 4 journey owners (5 renamed with the journey prefix, 15 added); test-id-map.json dated correction (`corrections[0]`, after = 77, lost = 0) |
+| nit ServerCommand fields | done | `OP_FIELDS`; server refuses other fields; union ↔ fields test + control; seed p1 (dispatch check removed) fails `test_the_server_refuses_a_command_with_other_fields` |
+| nit 204 length | done | `DeclaredLength` skips 1xx/204/304; seed p2 fails `test_a_bodiless_status_declares_no_length` |
+
+Evidence:
+- Receipts: docs/build/reports/CODEORG14-proof/controls-repair.log. Each seed is one edit on an isolated copy. Frontend seeds run Playwright from the copy's `frontend/`. Python seeds run from the copy root, with engine and server `__file__` inside the copy. The intact worktree passes every case.
+- `make lint`: exit 0 (ruff, mypy, Prettier, tsc, ESLint, review `inventory`/`map`/`live` PASS). `check_review.py landed --ticket CODEORG14 --rev HEAD`: PASS.
+- Frontend unit: 138/138. `make test-browser`: 77/77 ×3 (2.2, 2.0, 2.5 min).
+- `--repeat-each 5` of registration-status, layout-accessibility, no-js-fallback, support/registration.spec.ts and support/response-body/response-body.spec.ts: 249/250. The one failure was a 30 s timeout while setting up the `server` fixture: the Python server's start was slow under host load 5.4, then BrokenPipe on kill. The failing test, `registration presentation …`, was unchanged in this round. A rerun of registration-status ×5 gave 45/45.
+- Python offline (`-m "not pg"`) over tests/support, tests/harness, tests/architecture and tests/engine/workbench: 947 passed / 26 deselected. `test_workbench_server.py`: 9 passed (+4).
+- build-memory validator: tree no violations (18 warnings); history as in item 2.
+- Import identity from /Users/stevenvitali/Enargeia (UV_PROJECT_ENVIRONMENT unset): /Users/stevenvitali/Enargeia/engine/__init__.py.
+- Not run: PostgreSQL legs and `make test-pg-teardown` (F-045; hosted CI decides).

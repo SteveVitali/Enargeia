@@ -1,31 +1,39 @@
 import { randomUUID } from "node:crypto";
 import { enterPassword } from "./support/account-flows.ts";
-import { expect, test } from "./support/fixtures.ts";
+import { JOURNEY_OWNERS, expect, test } from "./support/fixtures.ts";
 import { MODULES, ROUTES, modulePage } from "./support/routes.ts";
 
-test("script-free navigation consumes the same server-held session", async ({
-  browser,
-  owner,
-  server,
-}) => {
-  const passive = await browser.newContext({
-    javaScriptEnabled: false,
-    storageState: await owner.context.storageState(),
+// The former journey ran these checks for each of its four account journeys
+// (ADR-101 §3).
+for (const { journey, credential, start } of JOURNEY_OWNERS) {
+  test.describe(journey, () => {
+    test.use({ credential, startBrowser: start });
+
+    test("script-free navigation consumes the same server-held session", async ({
+      browser,
+      owner,
+      server,
+    }) => {
+      const passive = await browser.newContext({
+        javaScriptEnabled: false,
+        storageState: await owner.context.storageState(),
+      });
+      try {
+        const fallback = await passive.newPage();
+        for (const name of MODULES) {
+          await fallback.goto(server.origin + modulePage(name));
+          await expect(
+            fallback
+              .getByRole("navigation", { name: "Workbench modules" })
+              .getByRole("link"),
+          ).toHaveCount(6);
+        }
+      } finally {
+        await passive.close();
+      }
+    });
   });
-  try {
-    const fallback = await passive.newPage();
-    for (const name of MODULES) {
-      await fallback.goto(server.origin + modulePage(name));
-      await expect(
-        fallback
-          .getByRole("navigation", { name: "Workbench modules" })
-          .getByRole("link"),
-      ).toHaveCount(6);
-    }
-  } finally {
-    await passive.close();
-  }
-});
+}
 
 test("a script-free holder can submit an ordinary single-line signup password", async ({
   browser,

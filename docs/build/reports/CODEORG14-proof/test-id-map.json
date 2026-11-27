@@ -375,5 +375,94 @@
    "tests/engine/workbench/test_workbench_server.py::test_the_server_declares_the_length_of_a_buffered_response"
   ],
   "lost": []
- }
+ },
+ "corrections": [
+  {
+   "date": "2026-11-27T16:46:38Z",
+   "by": "CODEORG14 repair round (ADR-101)",
+   "correction": "The first-round map called the shell checks of shell.spec.ts:283-443 (at 2eb54a40) 'same_browser_middle'. They ran outside every `if (same)`, for all four journeys. They now run once per journey owner (JOURNEY_OWNERS in support/fixtures.ts). Read 'same_browser_middle_moved_to' for these five checks as moved to the per-journey tests below; the 'after' count is now 77.",
+   "after": 77,
+   "lost": 0,
+   "renamed": [
+    {
+     "first_round": "frontend/tests/browser/registration-status.spec.ts › the reloaded shell lists the operation its own registration read permits",
+     "repair": "frontend/tests/browser/registration-status.spec.ts › same browser account lifecycle › the reloaded shell lists the operation its own registration read permits"
+    },
+    {
+     "first_round": "frontend/tests/browser/layout-accessibility.spec.ts › the command palette is keyboard-operable and the shell fits 320 px without violations",
+     "repair": "frontend/tests/browser/layout-accessibility.spec.ts › same browser account lifecycle › the command palette is keyboard-operable and the shell fits 320 px without violations"
+    },
+    {
+     "first_round": "frontend/tests/browser/layout-accessibility.spec.ts › the mounted HTML, JavaScript and CSS stay within the transfer budget",
+     "repair": "frontend/tests/browser/layout-accessibility.spec.ts › same browser account lifecycle › the mounted HTML, JavaScript and CSS stay within the transfer budget"
+    },
+    {
+     "first_round": "frontend/tests/browser/layout-accessibility.spec.ts › the shell reflows at 200% text in a 720 px viewport",
+     "repair": "frontend/tests/browser/layout-accessibility.spec.ts › same browser account lifecycle › the shell reflows at 200% text in a 720 px viewport"
+    },
+    {
+     "first_round": "frontend/tests/browser/no-js-fallback.spec.ts › script-free navigation consumes the same server-held session",
+     "repair": "frontend/tests/browser/no-js-fallback.spec.ts › same browser account lifecycle › script-free navigation consumes the same server-held session"
+    }
+   ],
+   "per_journey_added": [
+    "frontend/tests/browser/registration-status.spec.ts › holder changes browser › the reloaded shell lists the operation its own registration read permits",
+    "frontend/tests/browser/registration-status.spec.ts › separate initiating person and mailbox holder › the reloaded shell lists the operation its own registration read permits",
+    "frontend/tests/browser/registration-status.spec.ts › supplementary-character holder credential › the reloaded shell lists the operation its own registration read permits",
+    "frontend/tests/browser/layout-accessibility.spec.ts › holder changes browser › the command palette is keyboard-operable and the shell fits 320 px without violations",
+    "frontend/tests/browser/layout-accessibility.spec.ts › separate initiating person and mailbox holder › the command palette is keyboard-operable and the shell fits 320 px without violations",
+    "frontend/tests/browser/layout-accessibility.spec.ts › supplementary-character holder credential › the command palette is keyboard-operable and the shell fits 320 px without violations",
+    "frontend/tests/browser/layout-accessibility.spec.ts › holder changes browser › the mounted HTML, JavaScript and CSS stay within the transfer budget",
+    "frontend/tests/browser/layout-accessibility.spec.ts › separate initiating person and mailbox holder › the mounted HTML, JavaScript and CSS stay within the transfer budget",
+    "frontend/tests/browser/layout-accessibility.spec.ts › supplementary-character holder credential › the mounted HTML, JavaScript and CSS stay within the transfer budget",
+    "frontend/tests/browser/layout-accessibility.spec.ts › holder changes browser › the shell reflows at 200% text in a 720 px viewport",
+    "frontend/tests/browser/layout-accessibility.spec.ts › separate initiating person and mailbox holder › the shell reflows at 200% text in a 720 px viewport",
+    "frontend/tests/browser/layout-accessibility.spec.ts › supplementary-character holder credential › the shell reflows at 200% text in a 720 px viewport",
+    "frontend/tests/browser/no-js-fallback.spec.ts › holder changes browser › script-free navigation consumes the same server-held session",
+    "frontend/tests/browser/no-js-fallback.spec.ts › separate initiating person and mailbox holder › script-free navigation consumes the same server-held session",
+    "frontend/tests/browser/no-js-fallback.spec.ts › supplementary-character holder credential › script-free navigation consumes the same server-held session"
+   ],
+   "wiring_controls_added": [
+    "frontend/tests/browser/support/response-body/response-body.spec.ts › the streamed strategy settles a capture through both decisions",
+    "frontend/tests/browser/support/registration.spec.ts › a reload releases the replaced document's unreported read",
+    "frontend/tests/browser/support/registration.spec.ts › a reload binds its read to the one reloaded document"
+   ],
+   "python_added": [
+    "tests/engine/workbench/test_workbench_server.py::test_the_browser_protocol_union_carries_exactly_each_commands_fields",
+    "tests/engine/workbench/test_workbench_server.py::test_the_field_check_reports_a_missing_renamed_or_extra_field",
+    "tests/engine/workbench/test_workbench_server.py::test_a_bodiless_status_declares_no_length",
+    "tests/engine/workbench/test_workbench_server.py::test_the_server_refuses_a_command_with_other_fields"
+   ],
+   "journey_owners": {
+    "same browser account lifecycle": [
+     "frontend/tests/browser/registration-status.spec.ts › same browser account lifecycle › the reloaded shell lists the operation its own registration read permits",
+     "frontend/tests/browser/layout-accessibility.spec.ts › same browser account lifecycle › the command palette is keyboard-operable and the shell fits 320 px without violations",
+     "frontend/tests/browser/layout-accessibility.spec.ts › same browser account lifecycle › the mounted HTML, JavaScript and CSS stay within the transfer budget",
+     "frontend/tests/browser/layout-accessibility.spec.ts › same browser account lifecycle › the shell reflows at 200% text in a 720 px viewport",
+     "frontend/tests/browser/no-js-fallback.spec.ts › same browser account lifecycle › script-free navigation consumes the same server-held session"
+    ],
+    "holder changes browser": [
+     "frontend/tests/browser/registration-status.spec.ts › holder changes browser › the reloaded shell lists the operation its own registration read permits",
+     "frontend/tests/browser/layout-accessibility.spec.ts › holder changes browser › the command palette is keyboard-operable and the shell fits 320 px without violations",
+     "frontend/tests/browser/layout-accessibility.spec.ts › holder changes browser › the mounted HTML, JavaScript and CSS stay within the transfer budget",
+     "frontend/tests/browser/layout-accessibility.spec.ts › holder changes browser › the shell reflows at 200% text in a 720 px viewport",
+     "frontend/tests/browser/no-js-fallback.spec.ts › holder changes browser › script-free navigation consumes the same server-held session"
+    ],
+    "separate initiating person and mailbox holder": [
+     "frontend/tests/browser/registration-status.spec.ts › separate initiating person and mailbox holder › the reloaded shell lists the operation its own registration read permits",
+     "frontend/tests/browser/layout-accessibility.spec.ts › separate initiating person and mailbox holder › the command palette is keyboard-operable and the shell fits 320 px without violations",
+     "frontend/tests/browser/layout-accessibility.spec.ts › separate initiating person and mailbox holder › the mounted HTML, JavaScript and CSS stay within the transfer budget",
+     "frontend/tests/browser/layout-accessibility.spec.ts › separate initiating person and mailbox holder › the shell reflows at 200% text in a 720 px viewport",
+     "frontend/tests/browser/no-js-fallback.spec.ts › separate initiating person and mailbox holder › script-free navigation consumes the same server-held session"
+    ],
+    "supplementary-character holder credential": [
+     "frontend/tests/browser/registration-status.spec.ts › supplementary-character holder credential › the reloaded shell lists the operation its own registration read permits",
+     "frontend/tests/browser/layout-accessibility.spec.ts › supplementary-character holder credential › the command palette is keyboard-operable and the shell fits 320 px without violations",
+     "frontend/tests/browser/layout-accessibility.spec.ts › supplementary-character holder credential › the mounted HTML, JavaScript and CSS stay within the transfer budget",
+     "frontend/tests/browser/layout-accessibility.spec.ts › supplementary-character holder credential › the shell reflows at 200% text in a 720 px viewport",
+     "frontend/tests/browser/no-js-fallback.spec.ts › supplementary-character holder credential › script-free navigation consumes the same server-held session"
+    ]
+   }
+  }
+ ]
 }
