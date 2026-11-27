@@ -141,3 +141,36 @@ Requirement ids stamped: REQ-P2-ADMIN-0003, -0005, -0016, -0017. Deferrals: open
 closed D-REPAIR01D-F039; notes on D-ADMIN01A1-1/-2, D-FUND02-2, D-AMEND01-2. Deviations: ADR-104
 (in-process ledger, no grant; F039 reload outcome kept; restricted browser fingerprint; receipt
 ETag in the body). ci: pending (coordinator records at push).
+
+## Repair round (2026-11-27T21:52:23Z, ADR-105)
+
+Scope: bounded repair of draft PR #59 at pushed head b053c716 after two independent passes
+(contract review and adversarial audit). Worktree /Users/stevenvitali/Enargeia-wt/admin01b-fix,
+branch admin01b-fix from origin/stevenvitali/enargeia-v09-admin01b. No status, CURRENT STATE or
+PHASE LOG change; ADR-103/ADR-104 are pushed and unchanged, amended by ADR-105.
+
+| finding | outcome | evidence |
+|---|---|---|
+| M1 known-key decided outside the lock (admission/guard/budget bypass) | repaired: `reserve(create=False)` then create only after the new-key checks (ADR-105 §1; ADR-104 §3/§5 linearizability corrected) | test_submission_race.py: 2 failed on the old submission (202, owner ran), pass after |
+| M2 lost connection discarded the outcome-unknown command | repaired: `CommandClient` keeps the pending command per session; answers dropped at authority change; discarded at session change; full lookup identity shown (ADR-105 §2, amends ADR-103 §5) | browser: reviewers' probe failed on the pre-repair frontend (region gone, scratch copy), passes; session-end discard test; unit store tests |
+| m3 receipt read before current authority; no kind recheck | repaired (ADR-105 §3) | test_command_guards.py: control-order and kind tests failed before |
+| m4 no per-principal ledger quota | repaired: `LEDGER_PER_PRINCIPAL` 1,000 (the admission book already had 256) (ADR-105 §4) | test_namespace_ledger.py quota test |
+| m5 preview claim, editable inputs, duplicate members | repaired: preview = prepared command; edit discards; strictJSON (ADR-105 §5) | browser preview test (duplicate refused, edit discards, two clicks → one POST) |
+| m6 surviving mutants | killing tests added (ADR-105 §11) | removal controls below |
+| m7 unpinned TS sources; no differential | repaired: SHA-256 pins; shared corpus recomputed by both runtimes (ADR-105 §7) | appending one byte to E201-journeys.json on the copy fails the TS test; test_fingerprint_corpus.py |
+| m8 F039 assertion | repaired: 403 → `sessionCheck` → "Reload this page" (ADR-105 §8) | client-authority.test.ts |
+| m9 D-ADMIN01B-5 attribution | recorded: dated DEFERRALS note (FUND03/security co-owner, precise rule); ADR-105 §9 | DEFERRALS 2026-11-27T21:52:23Z |
+| nit: control characters in Idempotency-Key | repaired (RFC 9110 field values; ADR-105 §10) | test_command_guards.py: 4 failed before |
+| nit: command 403 csrf → read client; codec guard naming | not done, reasons recorded (ADR-105 Consequences) | — |
+
+Removal controls on isolated copies (scratch /Users/stevenvitali/Enargeia-wt/admin01b-fix-scratch/copy,
+import identity `/Users/stevenvitali/Enargeia-wt/admin01b-fix-scratch/copy/engine/__init__.py`):
+Python 10/10 killed (old two-section key decision; receipt control order; receipt kind recheck;
+receipt principal; ledger quota; `create=False` creating; header control characters; guard
+epoch/generation; CSRF skipped on the authoring POST and on the lookup POST, as middleware-level
+exemptions because the route table refuses a non-CSRF class for a session POST). TypeScript 12/12
+killed (authority change discards the pending command; pending ignores the session — killed by the
+unit test, the browser test passes through `#set`'s stopped check; answers kept across authority
+change; 5xx receipt admitted; non-Problem 5xx refused; send not single flight; retry ignores the
+principal; lookup recorded across a change; JSON.parse collapse; edit keeps the preview; panel
+keeps submit; panel and client guards both removed).
