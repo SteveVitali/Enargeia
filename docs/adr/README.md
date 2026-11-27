@@ -95,3 +95,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-087](ADR-087-use-policy-repair-frozen-schema-view-schema-positions-and-the-gate-name.md) | `engine.use_policy` repair: a deep-frozen schema view, enums bound once, schema positions only, and the `gate` name | CODEORG08 (115l), B45 — repair round after independent review and second audit | Proposed |
 | [ADR-088](ADR-088-engine-schemas-one-registry-one-validator-and-the-checkout-locator.md) | `engine.schemas`: one selection table, one registry, one validator, and the checkout locator | CODEORG09 (115m), B45 | Proposed |
 | [ADR-089](ADR-089-engine-synthetic-review-journey-and-contract-cases.md) | `engine.synthetic`: the review journey and the contract cases | CODEORG10A (115n), B45 | Proposed |
+| [ADR-090](ADR-090-engine-synthetic-corpus-and-generation-inputs.md) | `engine.synthetic.corpus`: the fixture corpus and the generation inputs | CODEORG10B (115n), B45 | Proposed |

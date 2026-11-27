@@ -1,0 +1,68 @@
+{
+ "method": "differential.py run from the base snapshot (git archive f42b581c, engine.__file__ in the snapshot) and from the work tree (engine.__file__ in the work tree) with the same interpreter; compare.py normalizes only the three renamed exception class names (A3PreparationError, A3HistoricalUnavailable, FixtureSourceError) in recorded strings",
+ "base_engine_file": "/Users/stevenvitali/Enargeia-wt/scratch-10b/base/engine/__init__.py",
+ "head_engine_file": "/Users/stevenvitali/Enargeia-wt/codeorg10b/engine/__init__.py",
+ "leaf_values": {
+  "base": 8813,
+  "head": 8813
+ },
+ "sections": {
+  "A3_BINDING": 0,
+  "CORPUS": 2,
+  "EXPECTED_UNRESOLVED": 0,
+  "KEY_ORDER_RELAXED": 0,
+  "REGISTRY_ORDER": 0,
+  "SOURCE_DOCUMENTS": 0,
+  "caller-validator": 0,
+  "contract_cases": 0,
+  "corpus": 0,
+  "generation_inputs": 0,
+  "historical": 0,
+  "inventory": 0,
+  "mutations": 0,
+  "qualifications": 0,
+  "refusals": 0,
+  "repeated": 0,
+  "resolver": 0,
+  "subset": 0
+ },
+ "differences": [
+  "VAL",
+  "   CORPUS/1/note",
+  "   declared type D201 EffectAllocationManifest (allocation-AB) is not registered in f0_registry (DATA00F0 selected no such schema); not validated, never substituted (D-DATA00F1-2)",
+  "   declared type D201 EffectAllocationManifest (allocation-AB) is not registered in schema_registry (engine.schemas selects no such schema); not validated, never substituted (D-DATA00F1-2)",
+  "VAL",
+  "   CORPUS/16/note",
+  "   declared type D201 EffectAllocationManifest (native-allocation-AB) is not registered in f0_registry (DATA00F0 selected no such schema); not validated, never substituted (D-DATA00F1-2)",
+  "   declared type D201 EffectAllocationManifest (native-allocation-AB) is not registered in schema_registry (engine.schemas selects no such schema); not validated, never substituted (D-DATA00F1-2)"
+ ],
+ "expected_differences": "exactly the two CORPUS notes of D201 correction_registry/2 and /18 (the _UNREGISTERED reason now names schema_registry; ADR-090 \u00a73)",
+ "headline": {
+  "passed": true,
+  "records": 30,
+  "unresolved": 28,
+  "generation_closure": 71,
+  "closure_registries": [
+   [
+    "C202",
+    51
+   ],
+   [
+    "D201.correction_registry",
+    11
+   ],
+   [
+    "D201.registry_additions",
+    9
+   ],
+   [
+    "E201.records",
+    0
+   ]
+  ],
+  "historical": "HistoricalScopeUnavailable",
+  "mutated_rebuilds": 30,
+  "contract_cases": 83,
+  "contract_cases_passed": true
+ }
+}

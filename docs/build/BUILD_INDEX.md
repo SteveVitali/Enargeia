@@ -46,3 +46,4 @@
 | 115l | CODEORG08 | ticket | stevenvitali/enargeia-v09-codeorg08 | #47 | main | 2026-11-27 | ADR-086 | — → — | fixture-only | runs/CODEORG08.md | claude-code/claude-opus-5-5 |
 | 115m | CODEORG09 | ticket | stevenvitali/enargeia-v09-codeorg09 | #48 | main | 2026-11-27 | ADR-088 | — → — | fixture-only | runs/CODEORG09.md | claude-code/claude-opus-5-5 |
 | 115n | CODEORG10A | ticket | stevenvitali/enargeia-v09-codeorg10a | #49 | main | 2026-11-27 | ADR-089 | — → — | fixture-only | runs/CODEORG10A.md | claude-code/claude-opus-5-5 |
+| 115n.B | CODEORG10B | ticket | stevenvitali/enargeia-v09-codeorg10b | #pending | stevenvitali/enargeia-v09-codeorg10a | 2026-11-27 | ADR-090 | — → — | fixture-only | runs/CODEORG10B.md | claude-code/claude-opus-5-5 |
