@@ -1,6 +1,6 @@
 # ADMIN01B — Shared HTTP command, admission, recovery and closed-kind dispatcher
 
-PR-Identity: ADMIN01B · PR #pending → stevenvitali/enargeia-v09-admin01a2 (PR #58) while #58 is open, else main
+PR-Identity: ADMIN01B · PR #59 → main (operator merged #58)
 
 ## Summary
 
