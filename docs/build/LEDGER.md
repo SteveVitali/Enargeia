@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG11A         # 115o; thirteenth of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG10B
+nextTicket:      CODEORG11B         # 115o; fourteenth of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG11A
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg10b    # PR #50 → main (operator merged #49)
+chainTip:        stevenvitali/enargeia-v09-codeorg11a    # PR #pending → stevenvitali/enargeia-v09-codeorg10b (#50 open)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-27T05:06:35Z
+updatedAt:       2026-11-27T05:49:20Z
 ```
 
 ## OPEN FINDINGS
@@ -786,3 +786,5 @@ updatedAt:       2026-11-27T05:06:35Z
 
 - 2026-11-27T05:20:26Z — repair — review: CODEORG10B at c8986703 (CI run 45944010718 success, including pg on the hosted service). The combined fresh independent review and second differential audit admits it, with no major issue. Base-vs-head differential (about 580 KB per side): only the two intended EffectAllocationManifest reason texts changed. 25 import forms were seeded against the ownership guard and every one fails; production corpus imports fail five ways; conservation exact (3250→3271). Minor: the shared scan's new `__name__` branch has no failing control (the branch is verified correct by seed) → routed to CODEORG11A. Nit: the "f0-validated" output text → CODEORG11B. PR #50 body synced (base line corrected) and marked ready for operator review. Next: CODEORG11A on stevenvitali/enargeia-v09-codeorg11a from c8986703. · harness: claude-code/claude-opus-5-5/coordinator
 
+
+- 2026-11-27 — CODEORG11A done — stevenvitali/enargeia-v09-codeorg11a · PR #pending · base stevenvitali/enargeia-v09-codeorg10b (#50 open) · schema tests by invariant: the three round files and the validator tests of the contract-case round files → 13 behaviour-named files (adapter tests left for CODEORG11B); fixtures-only conftest, qualified fixture names, tests/engine/schemas/support.py, schemas a fixtures-only area; §9 guard on the shared scan (parenthesized relative seed; __name__ control + receipt); portable time_limit and output_after_ready in tests/support/deadlines.py (no SIGALRM); scoped int-digit limit; param ids; invariant docstrings. **Verify:** lint 0; landed PASS at b069fa6b (FAIL 10 at base); offline 2750 passed / 533 deselected; review self-test 356; frontend unit 108; Chromium 31; 3271 → 3283, 129 renamed, 12 new, 0 lost; assertions 618 verbatim + 4 manual, 0 unmapped, distinct 501 → 511; files pass alone; controls 14/14; no fresh in-ticket reviewer (usage limits); PostgreSQL legs NOT run locally (F-045), hosted CI decides; test-pg-teardown not required. **Deferrals:** none opened or closed; locator notes D-DATA00J0-1/-2, D-CODEORG02-1 (schemas part done). **Deviations:** ADR-091. · chainTip → stevenvitali/enargeia-v09-codeorg11a · next → CODEORG11B · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent

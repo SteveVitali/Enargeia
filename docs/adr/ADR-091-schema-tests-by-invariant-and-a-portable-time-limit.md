@@ -106,3 +106,20 @@ the name so the patch cannot reach it fails the test (`controls.json`).
   (`output_after_ready`).
 - The race between the limit and the body's end is exercised by a 200-iteration sanity test, not
   by a removal control: no deterministic way exists to make the interrupt pending at exit.
+
+## Alternatives considered
+
+- **One shared decoder.** Rejected: each decoder reads one packet's own rule, and the cross-check
+  of the 110 shared selections needs two independent readings.
+- **The guard as the shared scan alone.** Rejected: the old guard also flagged the journey's name
+  in text and in any string constant; dropping those would lose forms it caught.
+- **A thread that runs the body (no interrupt).** Rejected: a hung body would keep running (and
+  allocating) after the test failed; the interrupt stops it as SIGALRM did.
+- **pytest-timeout.** Rejected: a new dependency, out of scope (no dependency upgrades).
+
+## Revisit trigger
+
+CODEORG11B dissolves the contract-case round files (it may reuse `tests/engine/schemas/support.py`
+names or `tests/support/deadlines.py`); CODEORG12B's general import scan subsumes the
+fixtures-only area entry; any test that needs to bound work inside one C call moves to a child
+process.
