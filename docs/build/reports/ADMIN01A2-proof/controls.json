@@ -1,0 +1,182 @@
+{
+ "action-menu-offers-unsupported": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 8,
+  "tail": [
+   "    Error: expect(locator).toContainText(expected) failed",
+   "  1 failed"
+  ]
+ },
+ "inspector-not-remounted": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 12,
+  "tail": [
+   "    Error: expect(locator).toHaveCount(expected) failed",
+   "  1 failed"
+  ]
+ },
+ "refusal-keeps-observation": {
+  "exit": 0,
+  "decisive": false,
+  "seconds": 7,
+  "tail": [
+   "  1 passed (6.8s)"
+  ]
+ },
+ "page-size-unbounded": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 1,
+  "tail": [
+   "\u2139 fail 1",
+   "\u2716 failing tests:",
+   "\u2716 a page holds 50 rows by default and never more than 200 (1.039958ms)"
+  ]
+ },
+ "graph-roots-unbounded": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 8,
+  "tail": [
+   "    Error: expect(locator).toContainText(expected) failed",
+   "  1 failed"
+  ]
+ },
+ "draft-base-not-recorded": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 17,
+  "tail": [
+   "    Error: expect(locator).toContainText(expected) failed",
+   "  1 failed"
+  ]
+ },
+ "never-stale": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 8,
+  "tail": [
+   "    Error: expect(locator).toContainText(expected) failed",
+   "  1 failed"
+  ]
+ },
+ "previous-not-kept": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 10,
+  "tail": [
+   "    Error: expect(locator).toHaveCount(expected) failed",
+   "  1 failed"
+  ]
+ },
+ "caption-focus-removed": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 7,
+  "tail": [
+   "    Error: expect(locator).toBeFocused() failed",
+   "  1 failed"
+  ]
+ },
+ "error-summary-focus-removed": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 8,
+  "tail": [
+   "    Error: expect(locator).toBeFocused() failed",
+   "  1 failed"
+  ]
+ },
+ "module-json-removed": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 1,
+  "tail": [
+   "1 failed, 1 passed in 0.30s"
+  ]
+ },
+ "client-module-copy": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 1,
+  "tail": [
+   "1 failed, 1 passed in 0.30s"
+  ]
+ },
+ "refusal-gate-and-forget-removed": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 18,
+  "tail": [
+   "    Error: expect(locator).toHaveText(expected) failed",
+   "  1 failed"
+  ]
+ },
+ "graph-table-select-diverges": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 8,
+  "tail": [
+   "    Error: expect(locator).toHaveAttribute(expected) failed",
+   "  1 failed"
+  ]
+ },
+ "drawer-ignores-status": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 10,
+  "tail": [
+   "    Error: expect(locator).toHaveText(expected) failed",
+   "  1 failed"
+  ]
+ },
+ "stale-does-not-disable": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 8,
+  "tail": [
+   "    Error: expect(locator).toBeDisabled() failed",
+   "  1 failed"
+  ]
+ },
+ "stale-not-announced": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 8,
+  "tail": [
+   "    Error: expect(locator).toHaveText(expected) failed",
+   "  1 failed"
+  ]
+ },
+ "earlier-authority-kept": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 12,
+  "tail": [
+   "    Error: expect(locator).toHaveText(expected) failed",
+   "  1 failed"
+  ]
+ },
+ "edge-pairs-not-deduplicated": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 1,
+  "tail": [
+   "\u2139 fail 1",
+   "\u2716 failing tests:",
+   "\u2716 a node reached many times past the bound is one omission; a relation seen from both ends is one edge (1.807458ms)"
+  ]
+ },
+ "cut-nodes-not-distinct": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 1,
+  "tail": [
+   "\u2139 fail 1",
+   "\u2716 failing tests:",
+   "\u2716 a node reached many times past the bound is one omission; a relation seen from both ends is one edge (10.813834ms)"
+  ]
+ }
+}

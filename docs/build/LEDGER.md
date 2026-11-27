@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      ADMIN01A2          # 115b; the 19 admitted CODEORG corrective tickets are done
-lastCompleted:   CODEORG14
+nextTicket:      ADMIN01B           # 116
+lastCompleted:   ADMIN01A2
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg14    # PR #57 → main (operator merged #56)
+chainTip:        stevenvitali/enargeia-v09-admin01a2    # PR #pending → codeorg14 (#57) or main
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-27T11:49:01Z
+updatedAt:       2026-11-27T17:57:38Z
 ```
 
 ## OPEN FINDINGS
@@ -850,3 +850,4 @@ updatedAt:       2026-11-27T11:49:01Z
 
 - 2026-11-27T17:13:50Z — repair — external-state: CODEORG14 repair head 95d03e0a CI success (run 46038525516, including pg on the hosted service and hosted Linux Chromium). PR #57 body synced and marked ready for operator review. The CODEORG corrective chain (CODEORG02…CODEORG14) is complete pending operator merges of #57. RETURN PASS is empty; no pause is recorded at this boundary. Next: ADMIN01A2 (115b) on stevenvitali/enargeia-v09-admin01a2 from 95d03e0a, with a dated dispatch note (PR-Identity, path translation after CODEORG, B55 harness). Workbench is a primitive, so it gets an independent review plus a second audit. · harness: claude-code/claude-opus-5-5/coordinator
 
+- 2026-11-27 — ADMIN01A2 done — stevenvitali/enargeia-v09-admin01a2 · PR #pending · base stevenvitali/enargeia-v09-codeorg14 (PR #57) · common inspection library in frontend/src/inspection (public workbench-inspection.ts): typed display states with safe refusal owners, 50/200 paging, 3/20/200/500 bounded graph with node and relation tables, resource header, evidence, action menu (control only for available+onInvoke), version diff, draft form (conflict-kept, error summary, stale-disabled), progress ledger, obligations; mounted capability inspection over the shell's one poll (remounted on every authority change or refusal) and blocked activity drawer; APP-18 module list served from routes.MODULES. **Verify:** lint 0; unit 138 → 155; Playwright 84/84, new spec 21/21 (×3); offline 2945 passed / 533 deselected; review-checker 356; fail-before 2+2; controls 19/20 decisive (+1 combined layer control); fresh design review 3 major/7 minor repaired; shell 99.3 kB gz, feedback 9.1–17.4 ms (fixture only); PostgreSQL not run locally (F-045), none changed. **Deferrals:** opened D-ADMIN01A2-1, D-ADMIN01A2-2; notes D-ADMIN01A1-1/-2. **Deviations:** ADR-102 §7 heavy views deferred-mounted, not code-split. · chainTip → stevenvitali/enargeia-v09-admin01a2 · next → ADMIN01B · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
