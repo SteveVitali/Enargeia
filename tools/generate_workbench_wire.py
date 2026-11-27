@@ -1,4 +1,4 @@
-"""Generate the one typed E201 read from its effective OpenAPI/closed definition bodies."""
+"""Generate the typed E201 read and command wire from its effective OpenAPI/closed definitions."""
 
 from __future__ import annotations
 
@@ -89,6 +89,35 @@ def generated() -> str:
                 "}",
             ]
         )
+    commands = catalog().command_bootstrap()
+    emitted = set(bootstrap["definitions"])
+    for name, schema in commands["definitions"].items():
+        if name in emitted:
+            if schema != bootstrap["definitions"][name]:
+                raise ValueError(f"{name} differs between the two E201 bindings")
+            continue
+        t, check = emit(schema, "v")
+        doc.extend(
+            [
+                f"export type {name} = {t};",
+                f"export function is{name}(v: unknown): v is {name} {{",
+                f"  return {check};",
+                "}",
+            ]
+        )
+    routes = {
+        key: {"method": op["method"].upper(), "path": op["path"]}
+        for key, op in commands["operations"].items()
+    }
+    create = commands["operations"]["e201_authoring_create"]["operation"]
+    command_wire = {
+        "routes": routes,
+        "idempotencyHeader": "Idempotency-Key",
+        "preconditionHeader": create["x-precondition"]["http_header"],
+        "authoringKinds": list(catalog().kind_permissions()),
+        "problem": "application/problem+json",
+    }
+    doc.append(f"export const commandWire = {json.dumps(command_wire)} as const;")
     params = {p["name"]: p["schema"] for p in api["parameters"]}
     wire = {
         "operation": api["operationId"],

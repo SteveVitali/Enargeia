@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      ADMIN01B           # 116
-lastCompleted:   ADMIN01A2
+nextTicket:      FUND06             # 117
+lastCompleted:   ADMIN01B
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-admin01a2    # PR #58 → main (operator merged #57)
+chainTip:        stevenvitali/enargeia-v09-admin01b    # PR #59 → main (operator merged #58)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-27T17:57:38Z
+updatedAt:       2026-11-27T21:19:50Z
 ```
 
 ## OPEN FINDINGS
@@ -862,3 +862,17 @@ updatedAt:       2026-11-27T17:57:38Z
 - 2026-11-27T18:16:33Z — repair — external-state: CI FAILURE on ADMIN01A2 head 29946dbf (run 46046030040). pytest 3478 passed including pg; review 356; frontend unit passed; Chromium 83/84. Failed: common-inspection.spec.ts:376, the inspection reflow test, at :427 (scrollWidth <= innerWidth false on the Ubuntu runner; passes on macOS: a font-metric overflow at 320 px / 200% text). Routed as item 12 (major) to the running repair; it must be proved locally with a deliberately wider font and confirmed on hosted CI. PR #58 stays draft. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-27T18:48:22Z — repair — ADMIN01A2 repair e3489a1c merged (ADR-103), all 12 items and nits: the focus ring is restored on pressed buttons (an underline as the pressed cue; the inset outline only when not focus-visible); the graph outline lists each node and relation once; invalid limits are refused and listed; Map-based reason text; strict served-module keys; directional relation identity; every failed read discards selection, draft and observation (ADR-103 §5; A1 signals an authority change on every failed read; a draft survives only an ordinary conflict; pinned by a browser test); an injection render suite; a malformed module list shows as unknown; ReadStatus moved to api/read-status.ts (no cycle); expression editor deferred to D-ADMIN01A2-3 (SEM02A with SEM01C); evidence relabelled; gap rows added; Linux reflow (the resource-header dd overflowed at 320 px; wrap anywhere plus one column below 480 px; the test gains a wide-font pass that failed before the fix). The coordinator verified: the pressed outline is gated by :not(:focus-visible); the new graph render test fails against the 29946dbf component and passes against the fix. Author: unit 162/162, browser 86/86 twice, controls 13/14 decisive (the 14th, the lone shell forget() removal, is covered by the client signal). · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-27T19:05:24Z — repair — external-state: ADMIN01A2 repair head e0826ce2 CI success (run 46052303835, including pg on the hosted service and hosted Linux Chromium; the reflow fix confirmed on Linux). PR #58 body synced and marked ready for operator review. Next: ADMIN01B (116) on stevenvitali/enargeia-v09-admin01b from e0826ce2, with a dated dispatch note (PR-Identity, path and ADR-102/103 API translation, F039 routing, B43 preflight: about 45k tokens of mandatory inputs, admitted with the stop-before-full rule). · harness: claude-code/claude-opus-5-5/coordinator
+
+
+- 2026-11-27 — ADMIN01B done — stevenvitali/enargeia-v09-admin01b · PR #59 · base main (operator merged #58, 1da4d7ea) · shared HTTP command protocol engine/workbench/commands (Django-free): closed request decoders over the sole codec, http-command/1 (E201 vector, Python and browser), admission ETag book (≤300 s, bound, one key per admission, never *), namespace ledger (identity before effect, replay after current checks, 409/410, unknown on owner failure, read-only six-state lookup), closed operation/kind dispatcher with BR-PROOF phase and no completed shortcut past an uninstalled owner, G4 receipt presentation; five routes mounted, every one a typed 503 in the shipped runtime; one current-check path (registration.current_scope); client command adapter, receipt/lookup/authoring/recovery panels with binding diff. **Verify:** lint 0; offline 3077 passed / 533 deselected; unit 162 → 179; Playwright 90/90, new spec 12/12 (×3); review-checker 356; removal controls 20/20 Python + 3/3 TS; fail-before 2 (wide-font reflow, duplicate key); fresh review 3 major/8 minor repaired; PostgreSQL not run locally (F-045), none changed. **Deferrals:** opened D-ADMIN01B-1…5; closed D-REPAIR01D-F039; notes D-ADMIN01A1-1/-2, D-FUND02-2, D-AMEND01-2. **Deviations:** ADR-104 (in-process ledger, no writer grant; F039 reload outcome kept; restricted browser fingerprint; receipt ETag in body). · chainTip → stevenvitali/enargeia-v09-admin01b · next → FUND06 · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-11-27T21:21:52Z — repair — external-state: SteveVitali merged PR #58 (ADMIN01A2) at 2026-11-27T19:10:40Z (merge 1da4d7ea). ADMIN01B's PR targets main (#59 filled before push, including the D-REPAIR01D-F039 as-of). Under F-045 the pg legs rely on hosted CI. · harness: claude-code/claude-opus-5-5/coordinator
+
+
+- 2026-11-27T21:22:43Z — repair — ADMIN01B review plan: draft PR #59 at b053c716. Feature ticket on the workbench primitive, so two fresh passes run in parallel: a contract and packet reviewer and an adversarial auditor. Each is pointed at the ADR-104 decisions: the browser-side http-command/1 fingerprint (a second canonical-JSON runtime, in tension with the ADR-007/075 sole owner), the in-process ledger and admission book with no writer (D-ADMIN01B-2), D-REPAIR01D-F039 closed by ADR, and D-ADMIN01B-5 (receipt ETag stripped by the security middleware). The auditor also probes idempotency, replay, fingerprint parity, admission and security ordering. Hosted CI is polled. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-27T21:34:05Z — repair — review: ADMIN01B at b053c716. Contract review: packet values all match (statuses, Problem codes, lookup outcomes, headers, fingerprint inputs, 300 s admission); the browser fingerprint is genuinely required (the closed lookup schema needs it); the in-process ledger is permitted (B22); the dispatcher conforms; AC1 met, AC3/AC4 met-engineered. Adversarial audit: fingerprint parity 0/4000 mismatches; 8 concurrent same-key submits give one invocation. MAJOR (both passes): a failed registration read remounts the authoring panel and discards the outcome-unknown command identity (key, If-Match, body, fingerprint), contrary to the packet's preserve-until-resolved; probe-confirmed. MAJOR (audit): submission.py decides known versus new key outside the ledger lock, so a refusal in the window lets a same-key request with a different body, forged If-Match and exhausted budget get 202 (fixture layer only; shipped routes return 503). Minors: the receipt read checks authority after the ledger and lacks the kind recheck; no per-principal quotas; an inaccurate preview; 9 surviving mutants (including CSRF on the authoring POST); unpinned TS vector reads; a half-pinned F039 test; D-ADMIN01B-5 attribution. One bounded repair (ADR-105). CI run 46069822181 in progress. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-27T22:04:12Z — repair — ADMIN01B repair f5a8d621 merged (ADR-105): known versus new key decided in one locked step, with the new-key checks before creation; the pending command identity (key, If-Match, body, fingerprint, principal, target) held across transient read failures and epoch changes and discarded on sign-out or principal change, with the full lookup identity shown (ADR-105 §2 amends ADR-103 §5 for sent commands); the receipt read checks current control first and rechecks the kind; LEDGER_PER_PRINCIPAL 1000 (the admission book already had 256 per principal); the full-request preview, invalidated on edit, refusing duplicate keys; killing tests for the surviving mutants; pinned TS vector reads plus a cross-runtime corpus; F039 maps to sessionCheck; the D-ADMIN01B-5 co-owner note; control characters refused in Idempotency-Key and If-Match. Two nits declined with reasons in ADR-105. The coordinator verified: test_submission_race passes 3/3 on the fix; with only submission.py reverted to b053c716 on the new ledger it fails on behaviour (the smuggled same-key request gets 202). Author: controls 10/10 Python and 12/12 TS; offline 3102; unit 186; browser 93/93 twice. · harness: claude-code/claude-opus-5-5/coordinator

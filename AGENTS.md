@@ -670,3 +670,23 @@ limits are refused and reported. `servedModules` returns `null` for a missing or
 shell shows it as an unknown state. Every failed registration read discards the inspection's selection,
 draft and held observations (A1's client signals an authority change on each). Unit tests that render
 components use `frontend/tests/unit/render-components.ts` (esbuild bundle, `renderToStaticMarkup`).
+
+## 2026-11-27T20:36:25Z — ADMIN01B shared HTTP command protocol (ADR-104)
+
+Every mutating engine operation goes through `engine.workbench.commands` (Django-free; Django
+adapter `engine.workbench.views.commands`, routes `engine.workbench.routes.COMMAND_ROUTES`):
+`precondition` → admission `If-Match` (`AdmissionBook`, at most 300 s, never `*`) →
+`submit` (`http-command/1` fingerprint, namespace `CommandLedger`, 202 `Operation`) → `lookup`
+(found / authoritative_absent / unknown / expired / denied / conflict; read-only). Owners install
+handlers only through `CommandRegistry.with_handler(op, handler)` (catalog mutations with an
+`x-precondition`) or `with_kind(kind, KindOwner(author, read), stored_kinds)` (closed authoring
+kinds) and connect current state by implementing `CommandProvider` on `Runtime.command_provider`;
+nothing is installed or connected in the shipped runtime, so every command route is a typed 503.
+Reads and commands share `engine.workbench.registration.current_scope`; actor and tenant come only
+from the minted `SecurityContext`. The ledger and admission book are in-process (no database
+writer, no grant; the durable ledger is D-ADMIN01B-2). Frontend: `WorkbenchClient.commands()`
+(`src/api/commands.ts`; never a new key automatically, lost responses are outcome unknown),
+`src/api/fingerprint.ts` (refuses values outside the workbench JSON domain), panels in
+`src/commands/` public through `src/workbench-commands.ts`. Command tests use the
+`command_world` / `signed_in` fixtures in `tests/engine/workbench/commands/`; the browser test
+server's `connect_commands` op installs the fixture provider and kind owner.

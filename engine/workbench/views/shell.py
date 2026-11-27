@@ -70,6 +70,10 @@ def _module_page(
             "catalog_stage": registration.stage,
             "catalog_version": registration.version,
             "control_missing": rt.provider is None,
+            # The signed-in owner's own tenant and the connected command realm (empty while no
+            # command provider is connected): the command panels build their targets from these.
+            "tenant": context.tenant_id,
+            "command_realm": rt.command_provider.realm if rt.command_provider else "",
         },
     )
     return response

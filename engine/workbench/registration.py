@@ -171,6 +171,25 @@ def _current(
     provider: DiscoveryProvider | None,
     now: datetime,
 ) -> GrantScope:
+    current = getattr(provider, "current", None)
+    lookup = partial(current, context, realm, now) if callable(current) else None
+    return current_scope(identity, context, realm, now, lookup)
+
+
+def current_scope(
+    identity: IdentityAuthority,
+    context: SecurityContext,
+    realm: str,
+    now: datetime,
+    lookup: Callable[[], object] | None,
+    purpose: str = "workbench_registration",
+    operation_id: str = "arch_c01_4",
+    subject: Subject | None = None,
+) -> GrantScope:
+    """The current checked grant scope of ``context`` for ``purpose``, in order: the identity's
+    current authority (401/503), the current-control witness and a provider ``lookup`` (503),
+    then the scope ``lookup`` returns (``_checked_scope``) and the exact permission of
+    ``operation_id`` for ``subject`` (403). Shared by every workbench read and command."""
     cause = None
     try:
         snapshot = identity.current_authority(context)
@@ -183,19 +202,24 @@ def _current(
             raise ReadFailure("current_authority_unknown", 503, "identity") from cause
         raise ReadFailure("unauthenticated", 401, "identity") from cause
     available = getattr(identity.control, "available", None)
-    current = getattr(provider, "current", None)
     if (
         not callable(available)
         or _read_dependency(available, context.tenant_id, now) is not True
-        or not callable(current)
+        or lookup is None
     ):
         raise ReadFailure("current_authority_unknown", 503, "control")
-    scope = _read_dependency(current, context, realm, now)
-    return _checked_scope(scope, context, realm, now)
+    scope = _read_dependency(lookup)
+    return _checked_scope(scope, context, realm, now, purpose, operation_id, subject)
 
 
 def _checked_scope(
-    scope: object, context: SecurityContext, realm: str, now: datetime
+    scope: object,
+    context: SecurityContext,
+    realm: str,
+    now: datetime,
+    purpose: str = "workbench_registration",
+    operation_id: str = "arch_c01_4",
+    subject: Subject | None = None,
 ) -> GrantScope:
     if (
         type(scope) is not GrantScope
@@ -217,7 +241,7 @@ def _checked_scope(
         "tenant_id": context.tenant_id,
         "principal_scope_ref": context.principal_scope_ref,
         "realm": realm,
-        "purpose": "workbench_registration",
+        "purpose": purpose,
     }
     incomplete = False
     for name, required in expected.items():
@@ -235,7 +259,7 @@ def _checked_scope(
         for field_name in ("policy_permits", "lineage_complete", "retention_permits")
     ):
         raise ReadFailure("current_authority_unknown", 503, "policy")
-    require_operation(scope, catalog().operation("arch_c01_4"), Subject())
+    require_operation(scope, catalog().operation(operation_id), subject or Subject())
     return scope
 
 

@@ -67,3 +67,24 @@ PASSWORD_ENTRY_ERROR: Final = "Check the quoted password and its escapes, then e
 READ_UNAVAILABLE: Final = "The requested workbench read is unavailable."
 # The plain-text body when the frontend bundle has not been built.
 ASSETS_NOT_BUILT: Final = "Workbench assets have not been built."
+# The detail of each command-protocol problem, by E201 Problem code (safe: no names, counts or
+# digests of anything the caller may not read).
+COMMAND_DETAIL: Final = MappingProxyType(
+    {
+        "invalid_request": "The request does not match the operation's closed request schema.",
+        "unauthenticated": "Sign in again.",
+        "forbidden": "Current authority does not permit this operation.",
+        "absent": "The requested resource is unavailable.",
+        "method_not_allowed": "This method is not registered for this route.",
+        "conflict": "The request conflicts with the original command or the current head.",
+        "stale_version": "The precondition is stale: read the current version and review again.",
+        "expired": "The retained command identity has expired.",
+        "invalid_semantics": "The request is well-formed but not valid for this operation.",
+        "budget_exhausted": "The budget root has no remaining allowance.",
+        "capacity": "Capacity is exhausted; try again later.",
+        "precondition_required": "Read the command precondition first and send its If-Match.",
+        "current_authority_unknown": "Current authority could not be verified.",
+        "dependency_unavailable": "The service that owns this operation is not connected.",
+        "outcome_unknown": "The command outcome is unknown: look up the original command.",
+    }
+)

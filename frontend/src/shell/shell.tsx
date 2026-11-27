@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   poll,
   refusalStatus,
@@ -12,6 +12,7 @@ import {
   StateNotice,
   type Observed,
 } from "../workbench-inspection.ts";
+import { AuthoringPanel, RecoveryPanel } from "../workbench-commands.ts";
 import { CommandPalette } from "./command-palette.tsx";
 import type { WorkbenchModule } from "./modules.ts";
 import { OperationResults } from "./operation-results.tsx";
@@ -145,6 +146,21 @@ export function Shell({
     op.operation_id.toLowerCase().includes(search.toLowerCase()),
   );
   const module = modules?.find(([key]) => key === root.dataset.module);
+  // The command panels share this client's session; an authority change
+  // remounts them (`generation`), discarding the draft and any preview. A
+  // sent command whose outcome is unresolved is the command client's pending
+  // command, not the panel's: the remounted panel shows it again under the
+  // same session, and a session change discards it (ADR-105 §2).
+  const commanding =
+    root.dataset.module === "meaning" || root.dataset.module === "operations";
+  const commands = useMemo(
+    () => (commanding ? client.commands() : null),
+    [client, commanding],
+  );
+  const commandScope = {
+    tenant: root.dataset.tenant ?? "",
+    realm: root.dataset.commandRealm ?? "",
+  };
   const modulePath = module ? "/workbench/" + module[0] : "/workbench";
   const results = (
     <OperationResults found={found} items={items} status={status} />
@@ -231,6 +247,20 @@ export function Shell({
             module={module && { key: module[0], label: module[1] }}
             focusHeading={mount.refocus}
           />
+          {commands && root.dataset.module === "meaning" && (
+            <AuthoringPanel
+              key={"authoring-" + mount.generation}
+              client={commands}
+              scope={commandScope}
+            />
+          )}
+          {commands && root.dataset.module === "operations" && (
+            <RecoveryPanel
+              key={"recovery-" + mount.generation}
+              client={commands}
+              scope={commandScope}
+            />
+          )}
           <ActivityDrawer items={items} status={status} />
         </section>
       </div>

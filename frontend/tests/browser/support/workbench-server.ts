@@ -28,7 +28,8 @@ export type ServerCommand =
   | { op: "release_refusal" }
   | { op: "peer_closed" }
   | { op: "widen" }
-  | { op: "advance_epoch" };
+  | { op: "advance_epoch" }
+  | { op: "connect_commands"; mailbox: string; password: string };
 
 /** Each command's reply line. */
 type Replies = {
@@ -44,6 +45,7 @@ type Replies = {
   peer_closed: { closed: boolean };
   widen: { ok: true };
   advance_epoch: { ok: true };
+  connect_commands: { ok: true };
 };
 
 export type ServerReply<C extends ServerCommand> = Replies[C["op"]];
