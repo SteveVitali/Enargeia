@@ -174,3 +174,13 @@ unit test, the browser test passes through `#set`'s stopped check; answers kept 
 change; 5xx receipt admitted; non-Problem 5xx refused; send not single flight; retry ignores the
 principal; lookup recorded across a change; JSON.parse collapse; edit keeps the preview; panel
 keeps submit; panel and client guards both removed).
+
+Repair-round verification (head before this record): `make lint` 0 (incl. Prettier, tsc, ESLint,
+check_review inventory/map/live PASS); offline `pytest -m "not pg"` 3102 passed / 533 deselected
+(tests/engine/workbench + tests/architecture 1045 before the corpus test); `test_check_review.py`
+356 passed; frontend unit 186/186; `make test-browser` 93/93 twice; `command-recovery.spec.ts
+--repeat-each 3` 21/21 (reflow incl. wide-font passes at preview, outcome-unknown and receipt
+states); build-memory tree 0 violations (18 warnings, none naming a file of this round) and history
+over origin/stevenvitali/enargeia-v09-admin01b..HEAD 0 violations. PostgreSQL tests not run
+locally (F-045; none added or changed). Original checkout import identity:
+/Users/stevenvitali/Enargeia/engine/__init__.py. ci: pending (coordinator records at push).

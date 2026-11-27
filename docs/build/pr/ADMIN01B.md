@@ -57,6 +57,11 @@ found 3 major and 8 minor issues, all repaired with tests (ADR-104 §10). Postgr
 run locally (F-045; none added or changed); hosted CI runs them. Details:
 `docs/build/runs/ADMIN01B.md` (Evidence log).
 
+Repair round (ADR-105): `make lint` 0; offline pytest 3102 passed / 533 deselected; frontend unit
+186/186; Playwright 93/93 twice, `command-recovery.spec.ts` 21/21 over three repeats; review
+checker 356; removal controls 10/10 Python and 12/12 TypeScript on isolated copies; the reviewers'
+lost-connection probe fails on the pre-repair frontend. Details: run ledger "Repair round".
+
 ## Repair round (2026-11-27, ADR-105)
 
 Two independent passes over b053c716 found 2 major and 7 minor issues; all repaired or recorded:
