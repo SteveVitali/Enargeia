@@ -83,6 +83,20 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > (`BuiltOnce`, one reset seam per singleton). `engine/checkout.py` locates checkout-only files by
 > its marker. `engine/data/data00f0` keeps only the C202 case harness (CODEORG10A). Tests are in
 > `tests/engine/schemas/` (slices of the table in `tests/support/schemas.py`).
+> **Update (CODEORG10A, ADR-089):** `engine/synthetic/` is in place and `engine/semantics` and
+> `engine/data/data00f0` are gone. The root holds `REALM` (`"synthetic-fixture"`, owned once) and
+> imports no subpackage. `review_journey/` (formerly `engine/semantics/sem00f`): `load_journey`
+> (formerly `load_fixture`), `source` (pin from `engine.schemas.C202`, read through
+> `engine.checkout`), `records` (formerly `registry`: `FixtureRegistry`, `ArtifactSchemaAssignment`
+> with `*_provenance` fields) and `integrity` (formerly `journey`: `journey_problems`,
+> `IntegrityProblem`; the inline-binding locations are key paths, no pointer parse).
+> `contract_cases/` (the former case harness): `check_contract_cases` (formerly
+> `run_c202_adapter`), `CASE_ASSIGNMENTS`, `CASE_MEMBER_ORDER`, `CaseReport`, `CaseRefusal`,
+> `CaseProblem`; modules `conformance` (formerly `adapter`; its docstring states the
+> anti-forgery invariant), `assignments`, `member_order`. Tests are in
+> `tests/engine/synthetic/{review_journey,contract_cases}/` and `tests/engine/synthetic/test_checkout.py`;
+> the import-scan helper the module-name guards share is `tests/support/imports.py`. No known
+> layer departure is left in the dependency-rules test.
 > Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
@@ -270,12 +284,13 @@ codec      control     checkout          (depend on no engine package)
 | `engine/control.py` (CODEORG06) | current-control witness: `CurrentControl`, `CONTROL_UNAVAILABLE` | unchanged |
 | `engine/use_policy/` (CODEORG08) | source-use authority: `evaluation`, `gate` (sealed outcomes, the one seal, the gate), `registry`, `registry_records`, `records`, `vocabulary`, `scope_rules`, `entitlement`, `record_schemas` (closed policy-record validator; packaged `record_schemas.json`, pinned, lazy); tests `tests/engine/use_policy/`, builders `tests/support/use_policy.py` | unchanged |
 | `engine/schemas/` (CODEORG09) | JSON Schema: `documents`, `selections` (`SELECTIONS`, `SELECTION_INVENTORY`), `registry` (`schema_registry()`, `register`, `inventory_diff`, the oracles), `shape`, `validator` (`schema_validator()`), `singleton` (`BuiltOnce`); checkout-only; tests `tests/engine/schemas/`, provenance slices `tests/support/schemas.py` | unchanged |
-| `engine/checkout.py` (CODEORG09) | `repository_root()`: the directory holding `engine/` whose `pyproject.toml` declares `enargeia-engine` | unchanged; CODEORG10A/10B/12A adopt it |
-| `engine/data/data00f0/` case harness, `data00f1/`, `engine/semantics/sem00f/` | synthetic fixtures | `engine/synthetic/` (CODEORG10A: review journey, contract cases; CODEORG10B: corpus; tests regrouped CODEORG11A/11B) |
+| `engine/checkout.py` (CODEORG09) | `repository_root()`: the directory holding `engine/` whose `pyproject.toml` declares `enargeia-engine`; adopted by `engine.schemas` and `engine.synthetic` (CODEORG10A) | unchanged; CODEORG10B/12A adopt it |
+| `engine/synthetic/` (CODEORG10A) | synthetic-fixture realm: `REALM`; `review_journey/` (`source`, `records`, `integrity`; `load_journey`), `contract_cases/` (`conformance`, `assignments`, `member_order`; `check_contract_cases`); checkout-only; tests `tests/engine/synthetic/` | unchanged; CODEORG10B adds `corpus/`; tests regrouped CODEORG11B |
+| `engine/data/data00f1/` | synthetic fixture corpus | `engine/synthetic/corpus/` (CODEORG10B) |
 | `engine/admin/admin01a1/` | workbench | `engine/workbench/` (CODEORG12A; tests regrouped CODEORG12B) |
 | `frontend/src/client.ts`, `index.tsx` | workbench client and shell | `frontend/src/{api,polling,shell}/` (CODEORG13A; unit tests split CODEORG13B) |
 | `tests/engine/<area>/<ticket>/` | tests | `tests/engine/<package>/` with the package |
-| `tests/support/` (CODEORG02) | importable test support: `use_policy` (the policy `World` builder and `Available` control fake, CODEORG08), `single_objects` (the engine-module seal scan, CODEORG08), `paths` (`REPO_ROOT`, packet and design locations), `postgres` (harness types, server, builders; `PgCluster.role_conn`/`admin_execute`/`adopt_roles`, `CommittedStateGuard`, CODEORG05B), `database/base_fragment.py` (the test-only base applier, CODEORG04), `database/contract_rows.py` (the one core-contract row builder, CODEORG05B), `database/seams.py`, `pytest_session.py` (separate sessions for wiring tests), `django` (the one test configuration), `codec_guard` | unchanged; later tickets add `workbench_server.py` |
+| `tests/support/` (CODEORG02) | importable test support: `use_policy` (the policy `World` builder and `Available` control fake, CODEORG08), `single_objects` (the engine-module seal scan, CODEORG08), `paths` (`REPO_ROOT`, packet and design locations), `postgres` (harness types, server, builders; `PgCluster.role_conn`/`admin_execute`/`adopt_roles`, `CommittedStateGuard`, CODEORG05B), `database/base_fragment.py` (the test-only base applier, CODEORG04), `database/contract_rows.py` (the one core-contract row builder, CODEORG05B), `database/seams.py`, `pytest_session.py` (separate sessions for wiring tests), `django` (the one test configuration), `codec_guard`, `imports` (the AST import scan the module-name guards share, CODEORG10A) | unchanged; later tickets add `workbench_server.py` |
 | `tests/architecture/` (CODEORG02) | dependency rules, codec sole-owner guard, library-only entry points | unchanged; each move ticket updates their tables |
 | `tests/harness/` (CODEORG02) | PostgreSQL harness script and its tests (`test_harness_config.py`, `test_pg_teardown.py`) | unchanged |
 
@@ -290,7 +305,7 @@ after the corrective tickets, without knowing any ticket ID.
 | Matching test? | `tests/engine/foundation/fund03/test_identity.py` + `test_authorization.py` + `test_generation_transitions.py`, and admin tests that drive the authority only | `tests/engine/security/identity/test_sessions.py` (+ generations) | — |
 | Where is the codec/digest profile for `release-manifest/2`? | landed (CODEORG03A): `engine/codec/digests.py` `PROFILES`; at `df428f29` it was `engine/foundation/fund02/profiles.py:110`, subject :369 | `engine/codec/digests.py` | codec depends on nothing |
 | Where is JSON Schema validation? | landed (CODEORG09): `engine/schemas/validator.py` `schema_validator()`, `engine/schemas/registry.py` `schema_registry()`; at `df428f29` it was `engine/data/data00f0/validator.py` (`f0_validator`), registry split over `data00j0/registry.py` and `data00f0/registry.py` | `engine/schemas/validator.py` `schema_validator()`; `engine/schemas/registry.py` `schema_registry()` | schemas → codec, checkout |
-| Where is the fixture factory? | `engine/data/data00f1/factory.py` `build_corpus`, fed by `engine.semantics.sem00f.load_fixture(realm=...)` | `engine/synthetic/corpus/factory.py`, fed by `engine.synthetic.review_journey.load_journey` | production may not import `engine.synthetic` |
+| Where is the fixture factory? | `engine/data/data00f1/factory.py` `build_corpus`, fed by `engine.synthetic.review_journey.load_journey(realm=...)` (landed CODEORG10A; at `df428f29` `engine.semantics.sem00f.load_fixture`) | `engine/synthetic/corpus/factory.py`, fed by `engine.synthetic.review_journey.load_journey` | production may not import `engine.synthetic` |
 | Where is source-use policy evaluation? | landed (CODEORG08): `engine/use_policy/evaluation.py` `evaluate_use`, `engine/use_policy/gate.py` `gate`; at `df428f29` it was `engine/foundation/fund04/evaluate.py:258` `evaluate_use`, gate :590 | `engine/use_policy/evaluation.py`, `engine/use_policy/gate.py` | use_policy → control, codec (no security, no Django) |
 | Where is the workbench transport? | route table `admin01a1/routes.py`, views inside `admin01a1/urls.py`, middleware `foundation/fund03/browser.py:334`, settings `admin01a1/settings.py` | `engine/workbench/{routes.py,urls.py,views/}`, `engine/security/middleware.py` | workbench → security; middleware named by one dotted string |
 | Where is the database set up, in order? | landed (CODEORG04): the `engine/database/` docstring; at `df428f29` it was `fund01_2/installer.py:127` → `fund02_1/installer.py:162` → `fund03/isolation.py` → `amend01/installer.py:101` (order known from AGENTS prose or the fixture chain) | `engine/database/` docstring and subpackages `core_contract → storage → isolation → row_security` | database → security only for `tenant_transaction`'s sealed decision |

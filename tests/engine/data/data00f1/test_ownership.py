@@ -1,38 +1,51 @@
 """Sole owners (AC-OWNERS): the package imports no second loader, registry, validator or codec,
-and never SEM00F (production modules must not; the caller passes SEM00F's fixture in)."""
+and never the review journey (the caller passes the loaded journey in)."""
 
 from __future__ import annotations
 
 import ast
+import importlib.util
 import pkgutil
 from pathlib import Path
 
 import pytest
 
-from engine import schemas
+from engine import schemas, synthetic
 from engine.data import data00f1
+from engine.synthetic import review_journey
 
 PACKAGE = Path(data00f1.__file__).parent
 # A second registry or validator is any internal module of the schemas package: the package root
 # (``engine.schemas``) is the one registry and validator interface and stays allowed (ADR-088).
-FORBIDDEN_IMPORTS = ("engine.semantics", f"{schemas.__name__}.", "jsonschema", "referencing")
-SCHEMAS_SUBMODULES = frozenset(module.name for module in pkgutil.iter_modules(schemas.__path__))
+# The review journey is a second loader: the caller passes the loaded journey in.
+FORBIDDEN_IMPORTS = (
+    review_journey.__name__,
+    f"{schemas.__name__}.",
+    "jsonschema",
+    "referencing",
+)
+# Packages whose submodules a ``from <package> import <submodule>`` reaches.
+SUBMODULES = {
+    package.__name__: frozenset(module.name for module in pkgutil.iter_modules(package.__path__))
+    for package in (schemas, synthetic)
+}
+SCHEMAS_SUBMODULES = SUBMODULES[schemas.__name__]
 
 
 def _imports_of(text: str) -> set[str]:
-    """Every absolute module an import names, including ``engine.schemas.<module>`` reached as
-    ``from engine.schemas import <module>``."""
+    """Every absolute module an import names, including ``engine.schemas.<module>`` and
+    ``engine.synthetic.<subpackage>`` reached as ``from <package> import <module>``."""
     names: set[str] = set()
     for node in ast.walk(ast.parse(text)):
         if isinstance(node, ast.Import):
             names.update(alias.name for alias in node.names)
         elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
             names.add(node.module)
-            if node.module == schemas.__name__:
+            if node.module in SUBMODULES:
                 names.update(
                     f"{node.module}.{alias.name}"
                     for alias in node.names
-                    if alias.name in SCHEMAS_SUBMODULES
+                    if alias.name in SUBMODULES[node.module]
                 )
     return names
 
@@ -57,6 +70,26 @@ def _second_owners(text: str) -> set[str]:
 def test_a_seeded_schemas_submodule_import_is_a_second_owner(source: str) -> None:
     """Removal-sensitive control: importing a schemas internal module is reported."""
     assert _second_owners(source)
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        pytest.param(f"import {review_journey.__name__}\n", id="import-journey"),
+        pytest.param("from engine.synthetic import review_journey\n", id="journey-via-package"),
+        pytest.param(f"from {review_journey.__name__}.source import C202_SOURCE\n", id="submodule"),
+    ],
+)
+def test_a_seeded_review_journey_import_is_a_second_owner(source: str) -> None:
+    """Removal-sensitive control: importing the review journey (a second loader) is reported."""
+    assert _second_owners(source)
+
+
+def test_every_forbidden_import_names_an_importable_module() -> None:
+    """A retarget to a name no module has (a vacuous guard) fails here."""
+    for name in FORBIDDEN_IMPORTS:
+        assert importlib.util.find_spec(name.removesuffix(".")) is not None, name
+    assert _second_owners("from engine.synthetic import REALM\n") == set()
 
 
 def test_the_schemas_package_root_is_the_allowed_interface() -> None:

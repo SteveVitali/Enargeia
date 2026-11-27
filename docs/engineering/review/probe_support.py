@@ -27,6 +27,12 @@ number of extracted schema documents).
 and fail outside the checkout as the baseline did (``SchemaRegistrationError`` ``source``, now
 with the checkout locator's message). A new ``checkout locator`` probe names
 ``engine.checkout.repository_root``.
+
+2026-11-27 (CODEORG10A, ADR-089): the review journey probe names
+``engine.synthetic.review_journey.load_journey`` (label kept); it stays checkout-only and fails
+outside the checkout as the baseline did (``FixtureSourceError`` ``source-path``, now with the
+checkout locator's message). A new ``contract cases`` probe imports
+``engine.synthetic.contract_cases`` (the case run itself needs the loaded journey).
 """
 
 import importlib
@@ -95,7 +101,11 @@ probe(
 )
 probe(
     "review journey (sem00f.load_fixture)",
-    lambda: module("engine.semantics.sem00f").load_fixture(realm="synthetic-fixture"),  # type: ignore[attr-defined]
+    lambda: module("engine.synthetic.review_journey").load_journey(realm="synthetic-fixture"),  # type: ignore[attr-defined]
+)
+probe(
+    "contract cases (engine.synthetic.contract_cases)",
+    lambda: module("engine.synthetic.contract_cases").check_contract_cases.__name__,  # type: ignore[attr-defined]
 )
 probe(
     "workbench capability catalog",

@@ -1,0 +1,32 @@
+{
+ "method": "differential.py run on the base tree (git archive edb4141a) and on the work tree with PYTHONPATH=<tree> python -P (engine.__file__ asserted inside each tree); exception class AdapterRefusal compared as its rename CaseRefusal",
+ "sections": {
+  "adopted_problems": "equal",
+  "adopted_report": "equal",
+  "assignments": "equal",
+  "cases_forged": "equal",
+  "cases_real": "equal",
+  "evidence_class": "equal",
+  "json_resolutions": "equal",
+  "member_order": "equal",
+  "mutation_count": "equal",
+  "mutations": "equal",
+  "record_count": "equal",
+  "refusals": "equal",
+  "resolutions": "equal",
+  "schema_assignments": "equal",
+  "source": "equal"
+ },
+ "counts": {
+  "mutations": 8574,
+  "inline_binding_mutations": 72,
+  "mutations_with_problems": 7668,
+  "case_outcomes": 83,
+  "records": 129,
+  "resolutions": 645,
+  "json_reference_resolutions": 633,
+  "loader_refusals": 13
+ },
+ "base_cases_passed": true,
+ "head_cases_passed": true
+}

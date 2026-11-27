@@ -493,3 +493,22 @@ CODEORG10A. `engine.checkout.repository_root()` is the one locator of checkout-o
 directory holding `engine/` whose `pyproject.toml` declares `enargeia-engine`); the schemas stay
 checkout-only. The storage package no longer re-exports `D201_CONTRACTS_PATH`/`_SHA256` (import
 them from `engine.codec`). Schema tests are in `tests/engine/schemas/`.
+
+## 2026-11-27T03:43:40Z — CODEORG10A engine.synthetic: review journey and contract cases (ADR-089)
+
+`engine/semantics/sem00f` is now `engine.synthetic.review_journey` and the case harness of
+`engine/data/data00f0` is `engine.synthetic.contract_cases`; both old packages are gone. Read the
+"C202 populated fixture" and "composed schemas and validator" bullets above with these names:
+`sem00f.load_fixture(realm=...)` is `review_journey.load_journey(realm=REALM)` with
+`from engine.synthetic import REALM` (the realm value `"synthetic-fixture"` is owned there once;
+`load_fixture_bytes` is `load_journey_bytes`); `run_c202_adapter` is
+`contract_cases.check_contract_cases`, `C202_ASSIGNMENTS` is `CASE_ASSIGNMENTS`,
+`C202_MEMBER_ORDER` is `CASE_MEMBER_ORDER`, `AdapterReport`/`AdapterRefusal`/`Problem` are
+`CaseReport`/`CaseRefusal`/`CaseProblem`; the journey's `Problem` is `IntegrityProblem`, its
+`SchemaAssignment` is `ArtifactSchemaAssignment` (owner fields `*_provenance`) and its pointer
+error is `JourneyPointerError`. Modules: `review_journey.{source,records,integrity}` (formerly
+`source`, `registry`, `journey`), `contract_cases.{conformance,assignments,member_order}`
+(formerly `adapter`, ...). The journey reads its pinned bytes through
+`engine.checkout.repository_root()`; the C202 pin is `engine.schemas.C202`. Production code may
+not import `engine.synthetic` (the exception table stays empty until DATA03B). Tests are in
+`tests/engine/synthetic/`; import-ban guards use `tests/support/imports.reaching`.

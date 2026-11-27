@@ -1,5 +1,5 @@
 """REPAIR01B (E1-07): exact nested-root identity, ``$ref`` targets that are schemas, no file
-``$ref`` into a nested-root document, the no-SEM00F import guard, the pointer-helper
+``$ref`` into a nested-root document, the no-review-journey import guard, the pointer-helper
 differential, single construction under concurrency and public immutability.
 
 No committed byte is edited: the changed-source probes hash their own altered copies.
@@ -10,6 +10,7 @@ from __future__ import annotations
 import ast
 import dataclasses
 import hashlib
+import importlib
 import json
 import subprocess
 import sys
@@ -19,7 +20,7 @@ from typing import Any
 
 import pytest
 
-from engine import schemas
+from engine import schemas, synthetic
 from engine.codec import canonical_json as cjson
 from engine.codec import json_pointer as j0_pointer
 from engine.schemas import (
@@ -34,7 +35,8 @@ from engine.schemas import (
     register,
 )
 from engine.schemas.documents import NESTED_ROOT_URIS
-from engine.semantics.sem00f import source as sem00f_source
+from engine.synthetic import review_journey
+from engine.synthetic.review_journey import source as journey_source
 from tests.support.paths import REPO_ROOT
 from tests.support.schemas import CLOSURE_DOCUMENTS, CLOSURE_SELECTIONS
 
@@ -157,75 +159,89 @@ def test_no_registered_body_uses_a_file_ref_into_a_nested_root_document() -> Non
     assert union.closure_problems() == []
 
 
-# --- 9. the no-SEM00F import guard (E1-07-004) ---------------------------------------------
+# --- 9. the no-review-journey import guard (E1-07-004) ---------------------------------------
 
-SEM00F_MODULE = "engine.semantics.sem00f"
+# The guard's target is the loaded package's own name (a module object), never a literal that a
+# rename could leave matching nothing.
+JOURNEY_MODULE = review_journey.__name__
+JOURNEY_PACKAGE, _, JOURNEY_LEAF = JOURNEY_MODULE.rpartition(".")
 
 
-def sem00f_import_violations(text: str) -> list[str]:
-    """Every way a module can reach SEM00F: the landed SEM00F guard's two markers
-    (``semantics.sem00f``, ``import sem00f``) plus an AST walk of import statements and string
-    arguments to dynamic importers, so aliases and line breaks do not hide it."""
-    hits = [marker for marker in ("semantics.sem00f", "import sem00f") if marker in text]
+def review_journey_import_violations(text: str) -> list[str]:
+    """Every way a module can reach the review journey: its dotted name and ``import <leaf>``
+    as text markers, plus an AST walk of import statements and string arguments to dynamic
+    importers, so aliases and line breaks do not hide it."""
+    # The dotted name without its first component also catches a relative submodule import
+    # (``from ..synthetic.review_journey import ...``).
+    relative = JOURNEY_MODULE.partition(".")[2]
+    markers = (JOURNEY_MODULE, relative, f"import {JOURNEY_LEAF}")
+    hits = [marker for marker in markers if marker in text]
     for node in ast.walk(ast.parse(text)):
         if isinstance(node, ast.Import):
-            hits += [a.name for a in node.names if a.name.startswith(SEM00F_MODULE)]
+            hits += [a.name for a in node.names if a.name.startswith(JOURNEY_MODULE)]
         elif isinstance(node, ast.ImportFrom) and node.module:
             module = node.module if node.level == 0 else f"<relative>.{node.module}"
-            if module.startswith(SEM00F_MODULE):
+            if module.startswith(JOURNEY_MODULE):
                 hits.append(module)
-            elif module == "engine.semantics" and any(a.name == "sem00f" for a in node.names):
-                hits.append(f"{module}.sem00f")
+            elif module == JOURNEY_PACKAGE and any(a.name == JOURNEY_LEAF for a in node.names):
+                hits.append(f"{module}.{JOURNEY_LEAF}")
         elif isinstance(node, ast.Constant) and isinstance(node.value, str):
             last = node.value.rsplit(".", 1)[-1]
-            if node.value.startswith(SEM00F_MODULE) or last == "sem00f":
+            if node.value.startswith(JOURNEY_MODULE) or last == JOURNEY_LEAF:
                 hits.append(f"string {node.value!r}")
     return hits
 
 
-SEM00F_IMPORT_FORMS = {
-    "import": "import engine.semantics.sem00f",
-    "import as": "import engine.semantics.sem00f as x",
-    "from package import": "from engine.semantics import sem00f",
-    "from package import as": "from engine.semantics import (\n    sem00f as fixture,\n)",
-    "from module import": "from engine.semantics.sem00f import load_fixture",
-    "from submodule import": "from engine.semantics.sem00f.source import resolve_pointer",
-    "import_module": 'import importlib\nimportlib.import_module("engine.semantics.sem00f")',
-    "__import__": '__import__("engine.semantics.sem00f")',
+JOURNEY_IMPORT_FORMS = {
+    "import": f"import {JOURNEY_MODULE}",
+    "import as": f"import {JOURNEY_MODULE} as x",
+    "from package import": f"from {JOURNEY_PACKAGE} import {JOURNEY_LEAF}",
+    "from package import as": f"from {JOURNEY_PACKAGE} import (\n    {JOURNEY_LEAF} as fixture,\n)",
+    "from module import": f"from {JOURNEY_MODULE} import load_journey",
+    "from submodule import": f"from {JOURNEY_MODULE}.source import resolve_pointer",
+    "from relative submodule": (f"from ..{JOURNEY_MODULE.partition('.')[2]} import load_journey"),
+    "import_module": f'import importlib\nimportlib.import_module("{JOURNEY_MODULE}")',
+    "__import__": f'__import__("{JOURNEY_MODULE}")',
     "import_module relative": (
-        'import importlib\nimportlib.import_module(".sem00f", "engine.semantics")'
+        f'import importlib\nimportlib.import_module(".{JOURNEY_LEAF}", "{JOURNEY_PACKAGE}")'
     ),
 }
 
 
-@pytest.mark.parametrize("form", sorted(SEM00F_IMPORT_FORMS))
+@pytest.mark.parametrize("form", sorted(JOURNEY_IMPORT_FORMS))
 def test_the_import_guard_catches_every_form(form: str) -> None:
-    assert sem00f_import_violations(SEM00F_IMPORT_FORMS[form]), form
+    assert review_journey_import_violations(JOURNEY_IMPORT_FORMS[form]), form
 
 
 def test_the_import_guard_allows_unrelated_text() -> None:
     allowed = [
         "from engine.codec import canonical_json",
-        '"""The SEM00F fixture library is test-only (ADR-016)."""',
-        "from engine.semantics import other",
+        '"""The review journey fixture library is test-only (ADR-016)."""',
+        f"from {JOURNEY_PACKAGE} import REALM",
     ]
     for text in allowed:
-        assert sem00f_import_violations(text) == [], text
+        assert review_journey_import_violations(text) == [], text
 
 
-def test_no_j0_module_reaches_sem00f() -> None:
-    modules = sorted(PACKAGE.glob("*.py"))
+def test_the_import_guard_targets_the_review_journey_package() -> None:
+    """A vacuous retarget (a name no package has) fails here."""
+    assert importlib.import_module(JOURNEY_MODULE) is review_journey
+    assert synthetic.__name__ == JOURNEY_PACKAGE
+
+
+def test_no_schemas_module_reaches_the_review_journey() -> None:
+    modules = sorted(p for p in PACKAGE.rglob("*.py") if "__pycache__" not in p.parts)
     assert modules
     for path in modules:
-        assert sem00f_import_violations(path.read_text(encoding="utf-8")) == [], path.name
+        assert review_journey_import_violations(path.read_text(encoding="utf-8")) == [], path.name
 
 
-# --- 10. SEM00F's binding of the codec pointer (E1-07-005) ------------------------------------
-# The duplication E1-07-005 accepted is retired: both now use the codec's ``json_pointer`` (SEM00F
-# through its own ``PointerError`` binding and unsorted report). These tests check that binding
-# and the unsorted report against the codec; they no longer compare two helpers. The differential
-# against the former copies themselves is tests/engine/codec/test_json_pointer.py (ADR-075 §6,
-# ADR-076 §4).
+# --- 10. the review journey's binding of the codec pointer (E1-07-005) -----------------------
+# The duplication E1-07-005 accepted is retired: both now use the codec's ``json_pointer`` (the
+# journey through its own ``JourneyPointerError`` binding and unsorted report). These tests check
+# that binding and the unsorted report against the codec; they no longer compare two helpers. The
+# differential against the former copies themselves is tests/engine/codec/test_json_pointer.py
+# (ADR-075 §6, ADR-076 §4).
 
 DOCUMENT_TEXT = (
     '{"a/b": {"m~n": [10, {"": null, "x": [true, false]}], "~1": "lit"}, "": 0,'
@@ -271,7 +287,10 @@ def test_the_sem00f_pointer_binding_resolves_as_the_codec_pointer() -> None:
         for pointer in POINTERS:
             j0 = _outcome(j0_pointer.resolve_pointer, j0_pointer.PointerError, document, pointer)
             sem = _outcome(
-                sem00f_source.resolve_pointer, sem00f_source.PointerError, document, pointer
+                journey_source.resolve_pointer,
+                journey_source.JourneyPointerError,
+                document,
+                pointer,
             )
             assert j0 == sem, pointer
     outcomes = {_outcome(j0_pointer.resolve_pointer, LookupError, plain, p)[0] for p in POINTERS}

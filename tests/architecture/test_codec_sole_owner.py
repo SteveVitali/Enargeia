@@ -322,7 +322,7 @@ def test_no_other_engine_module_resolves_pointers_or_loads_pinned_documents() ->
     "relative",
     [
         "engine/data/data00f1/sources.py",
-        "engine/semantics/sem00f/source.py",
+        "engine/synthetic/review_journey/source.py",
         "engine/schemas/documents.py",
         "engine/admin/admin01a1/catalog.py",
     ],

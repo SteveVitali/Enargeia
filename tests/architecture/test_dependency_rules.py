@@ -14,9 +14,10 @@ under any alias), and fails on:
   (conventions rule 10), unless listed in ``KNOWN_INTERNAL_IMPORTS`` with its ticket;
 * a ticket-ID token in a production path or module name (conventions rule 1), unless it is one of
   today's names in ``KNOWN_TICKET_NAMES``, which each move ticket deletes;
-* a production import of the synthetic-fixture layer, including the names the schema package
-  re-exports from it (``SYNTHETIC_REEXPORTED_NAMES``), unless its exact importer and exact names
-  are a row of ``SYNTHETIC_IMPORT_EXCEPTIONS`` citing an ADR. That table is empty and fails closed:
+* a production import of the synthetic-fixture layer (``engine.synthetic`` and today's modules the
+  layer table maps to it), unless its exact importer and exact names are a row of
+  ``SYNTHETIC_IMPORT_EXCEPTIONS`` citing an ADR; no known edge may cover one. That table is empty
+  and fails closed:
   a row may name only ``SYNTHETIC_EXCEPTION_MODULE`` and only ``SYNTHETIC_EXCEPTION_NAMES``, at most
   one importer may exist, and the table must equal the ``import_exceptions`` rows of
   ``docs/engineering/review/module-map.json`` that record a dotted importer (ADR-070 §1, ADR-071
@@ -61,7 +62,6 @@ LAYERS: Mapping[str, str] = MappingProxyType(
     {
         "engine": "root",
         "engine.data": "root",
-        "engine.semantics": "root",
         "engine.admin": "root",
         # codec
         "engine.codec": "codec",
@@ -75,14 +75,9 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         # checkout locator and schemas (CODEORG09)
         "engine.checkout": "checkout",
         "engine.schemas": "schemas",
-        # the case-harness package, classified as schemas until CODEORG10A deletes it
-        "engine.data.data00f0": "schemas",
-        # synthetic (CODEORG10A/10B: engine.synthetic)
-        "engine.data.data00f0.adapter": "synthetic",
-        "engine.data.data00f0.assignments": "synthetic",
-        "engine.data.data00f0.member_order": "synthetic",
+        # synthetic (CODEORG10A: review journey, contract cases; CODEORG10B moves the corpus)
+        "engine.synthetic": "synthetic",
         "engine.data.data00f1": "synthetic",
-        "engine.semantics.sem00f": "synthetic",
         # workbench (CODEORG12A: engine.workbench)
         "engine.admin.admin01a1": "workbench",
         # importable test support (ADR-069 §2: tests may import every engine package)
@@ -131,67 +126,9 @@ def known(*rows: tuple[str, str, str, tuple[str, ...]]) -> tuple[KnownEdge, ...]
 
 
 # Cross-layer edges in today's tree that the target layout removes, each with the ticket that
-# removes it (module-map.json ``removed_edges`` and architecture.md "Forbidden examples").
-KNOWN_EDGES: tuple[KnownEdge, ...] = known(
-    # schemas -> synthetic: the schema package re-exports the C202 case harness
-    (
-        "engine.data.data00f0",
-        "engine.data.data00f0.adapter",
-        "CODEORG10A",
-        (
-            "(module)",
-            "AdapterRefusal",
-            "AdapterReport",
-            "CaseOutcome",
-            "PopulatedFixtureLike",
-            "Problem",
-            "evaluate_case",
-            "require_fixture",
-            "run_c202_adapter",
-        ),
-    ),
-    (
-        "engine.data.data00f0",
-        "engine.data.data00f0.assignments",
-        "CODEORG10A",
-        ("(module)", "C202_ASSIGNMENTS", "FixtureSchemaAssignment", "GROUPS"),
-    ),
-    (
-        "engine.data.data00f0",
-        "engine.data.data00f0.member_order",
-        "CODEORG10A",
-        ("(module)", "C202_MEMBER_ORDER"),
-    ),
-)
-# The only known edges that may reach the synthetic layer: the schema package's re-exports of
-# the C202 case harness (module-map.json ``removed_edges``, CODEORG10A).
-SYNTHETIC_REEXPORT_EDGES = frozenset(
-    {
-        ("engine.data.data00f0", "engine.data.data00f0.adapter"),
-        ("engine.data.data00f0", "engine.data.data00f0.assignments"),
-        ("engine.data.data00f0", "engine.data.data00f0.member_order"),
-    }
-)
-# The names the schema package re-exports from those synthetic modules. Taking one of them from
-# the package reaches the synthetic layer through an allowed schemas import, so outside the
-# package and the synthetic layer it is a synthetic import (ADR-074); CODEORG10A drops them.
-SYNTHETIC_REEXPORT_PACKAGES = frozenset(importer for importer, _ in SYNTHETIC_REEXPORT_EDGES)
-SYNTHETIC_REEXPORTED_NAMES = frozenset(
-    {
-        "AdapterRefusal",
-        "AdapterReport",
-        "CaseOutcome",
-        "PopulatedFixtureLike",
-        "Problem",
-        "evaluate_case",
-        "require_fixture",
-        "run_c202_adapter",
-        "C202_ASSIGNMENTS",
-        "FixtureSchemaAssignment",
-        "GROUPS",
-        "C202_MEMBER_ORDER",
-    }
-)
+# removes it (module-map.json ``removed_edges`` and architecture.md "Forbidden examples"). None is
+# left: CODEORG10A removed the schema package's re-exports of the case harness, the last ones.
+KNOWN_EDGES: tuple[KnownEdge, ...] = known()
 # Production imports of another package's internal module (that package declares ``__all__``).
 # Each names the later of the importer's and the target's move tickets; an earlier move renames
 # the entry, the named ticket deletes it by importing from the package (ADR-073).
@@ -228,8 +165,6 @@ class TicketName:
 KNOWN_TICKET_NAMES: tuple[TicketName, ...] = tuple(
     TicketName(*row)
     for row in (
-        ("engine/data/data00f0", "CODEORG10A"),
-        ("engine/semantics/sem00f", "CODEORG10A"),
         ("engine/data/data00f1", "CODEORG10B"),
         ("engine/admin/admin01a1", "CODEORG12A"),
     )
@@ -665,32 +600,16 @@ def synthetic_import_violations(tree: Tree) -> list[str]:
     """Production imports of the synthetic layer not covered by an exact exception row."""
     problems = exception_table_problems(tree)
     rows = {row.importer: row for row in tree.exceptions}
-    # A known edge may cover a synthetic target only if it is one of the pinned re-exports.
-    known = {
-        (e.importer, e.target)
-        for e in tree.known_edges
-        if (e.importer, e.target) in SYNTHETIC_REEXPORT_EDGES
-    }
+    # A known edge never covers a synthetic target: only an exception row may (ADR-070 §1).
     for edge in tree.known_edges:
-        pair = (edge.importer, edge.target)
-        if is_synthetic(edge.target, tree.layers) and pair not in SYNTHETIC_REEXPORT_EDGES:
+        if is_synthetic(edge.target, tree.layers):
             problems.append(
                 f"known edge {edge} targets the synthetic realm: only an exception row may"
             )
     for found in all_imports(tree):
         if not is_production(found.importer) or is_synthetic(found.importer, tree.layers):
             continue
-        if found.target in SYNTHETIC_REEXPORT_PACKAGES and not (
-            found.importer == found.target or found.importer.startswith(found.target + ".")
-        ):
-            reached = reexport_reach(found)
-            if reached:
-                problems.append(
-                    f"{found.importer} takes {reached} from {found.target} (line {found.line}): "
-                    "re-exports of the synthetic case harness are synthetic imports (ADR-074)"
-                )
-            continue
-        if not is_synthetic(found.target, tree.layers) or (found.importer, found.target) in known:
+        if not is_synthetic(found.target, tree.layers):
             continue
         row = rows.get(found.importer)
         if (
@@ -706,18 +625,6 @@ def synthetic_import_violations(tree: Tree) -> list[str]:
             "production never imports the synthetic-fixture realm (ADR-070 §1)"
         )
     return problems
-
-
-def reexport_reach(found: Import) -> list[str]:
-    """The synthetic re-exports an import of a re-exporting package may reach: the names it
-    takes, everything for a star import, or a module import whose attribute reads are unknown."""
-    if found.names:
-        if "*" in found.names:
-            return ["*"]
-        return sorted(set(found.names) & SYNTHETIC_REEXPORTED_NAMES)
-    if not found.attributes:
-        return [MODULE_IMPORT]
-    return sorted(set(found.attributes) & SYNTHETIC_REEXPORTED_NAMES)
 
 
 def all_violations(tree: Tree) -> list[str]:
@@ -917,7 +824,12 @@ ALLOWED_ROW = SyntheticImportException(
     adr="ADR-070, ADR-071",
 )
 ADAPTER_SOURCE = "from engine.synthetic.corpus import GenerationInputs, prepare_generation_inputs\n"
-SCHEMAS = "engine/data/data00f0/__init__.py"  # importer of known edges (CODEORG10A)
+# A seeded forbidden edge (use_policy -> database) and the known entry pinning what it takes, for
+# the pinned-name controls now that no known edge is left in the live tree.
+FORBIDDEN_EDGE_SOURCE = "from engine.database.storage import install\n"
+SEEDED_KNOWN_EDGE = KnownEdge(
+    module_name(ADAPTER), "engine.database.storage", "CODEORG10B", frozenset({"install"})
+)
 SETTINGS = "engine/admin/admin01a1/settings.py"  # importer of a known internal import (CODEORG12A)
 ACCOUNTS = "engine/admin/admin01a1/accounts.py"
 WORKBENCH_SEED = "engine/admin/admin01a1/seeded.py"
@@ -991,13 +903,19 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         ),
         pytest.param(
             layer_violations,
-            lambda: seeded(plus(SCHEMAS, "from .adapter import evaluate_cases\n")),
-            "takes ['evaluate_cases'] from engine.data.data00f0.adapter beyond the known edge",
+            lambda: seeded(
+                (ADAPTER, FORBIDDEN_EDGE_SOURCE + "from engine.database.storage import verify\n"),
+                known_edges=(SEEDED_KNOWN_EDGE,),
+            ),
+            "takes ['verify'] from engine.database.storage beyond the known edge",
             id="new-name-behind-a-known-edge",
         ),
         pytest.param(
             layer_violations,
-            lambda: seeded(known_edges=with_pinned(KNOWN_EDGES, module_name(SCHEMAS), "gone")),
+            lambda: seeded(
+                (ADAPTER, FORBIDDEN_EDGE_SOURCE),
+                known_edges=with_pinned((SEEDED_KNOWN_EDGE,), module_name(ADAPTER), "gone"),
+            ),
             "no longer takes ['gone']",
             id="stale-pinned-name-on-a-known-edge",
         ),
@@ -1115,32 +1033,38 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         ),
         pytest.param(
             synthetic_import_violations,
-            lambda: seeded((WORKBENCH_SEED, "from engine.data.data00f0 import run_c202_adapter\n")),
-            "re-exports of the synthetic case harness are synthetic imports",
-            id="workbench-takes-the-case-harness-from-the-schema-package",
+            lambda: seeded(
+                (
+                    WORKBENCH_SEED,
+                    "from engine.synthetic.contract_cases import check_contract_cases\n",
+                )
+            ),
+            "imports check_contract_cases from synthetic engine.synthetic.contract_cases",
+            id="workbench-imports-the-contract-cases",
         ),
         pytest.param(
             synthetic_import_violations,
-            lambda: seeded(plus(ACCOUNTS, "from engine.data.data00f0 import C202_ASSIGNMENTS\n")),
-            "takes ['C202_ASSIGNMENTS'] from engine.data.data00f0",
-            id="re-exported-name-beside-allowed-schema-names",
+            lambda: seeded(plus(ACCOUNTS, "from engine.synthetic import REALM\n")),
+            "imports REALM from synthetic engine.synthetic",
+            id="synthetic-name-beside-allowed-imports",
         ),
         pytest.param(
             synthetic_import_violations,
             lambda: seeded(
                 (
                     WORKBENCH_SEED,
-                    "from engine.data import data00f0\nRUN = data00f0.run_c202_adapter\n",
+                    "from engine.synthetic import review_journey\n"
+                    "load = review_journey.load_journey\n",
                 )
             ),
-            "takes ['run_c202_adapter'] from engine.data.data00f0",
-            id="re-exported-name-read-through-a-module-import",
+            "imports the module from synthetic engine.synthetic.review_journey",
+            id="synthetic-subpackage-imported-through-the-package",
         ),
         pytest.param(
             synthetic_import_violations,
-            lambda: seeded((WORKBENCH_SEED, "from engine.data.data00f0 import *\n")),
-            "takes ['*'] from engine.data.data00f0",
-            id="star-import-of-the-schema-package",
+            lambda: seeded((WORKBENCH_SEED, "from engine.synthetic.contract_cases import *\n")),
+            "imports * from synthetic engine.synthetic.contract_cases",
+            id="star-import-of-a-synthetic-package",
         ),
         pytest.param(
             synthetic_import_violations,
@@ -1151,7 +1075,8 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         pytest.param(
             synthetic_import_violations,
             lambda: seeded(
-                (APPLY, "from engine.semantics.sem00f import load_fixture\n"), layers=APPLY_LAYERS
+                (APPLY, "from engine.synthetic.review_journey import load_journey\n"),
+                layers=APPLY_LAYERS,
             ),
             "production never imports the synthetic-fixture realm",
             id="synthetic-import-from-an-engine-module-mapped-to-test-support",
@@ -1175,7 +1100,7 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         ),
         pytest.param(
             synthetic_import_violations,
-            lambda: seeded((ADAPTER, "from engine.semantics.sem00f import load_fixture\n")),
+            lambda: seeded((ADAPTER, "from engine.data.data00f1 import build_corpus\n")),
             "production never imports the synthetic-fixture realm",
             id="production-imports-todays-synthetic-module",
         ),
@@ -1286,9 +1211,9 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         pytest.param(
             synthetic_import_violations,
             lambda: seeded(
-                ("engine/semantics/sem00f/inside.py", ADAPTER_SOURCE),
+                ("engine/data/data00f1/inside.py", ADAPTER_SOURCE),
                 exceptions=(
-                    dataclasses.replace(ALLOWED_ROW, importer="engine.semantics.sem00f.inside"),
+                    dataclasses.replace(ALLOWED_ROW, importer="engine.data.data00f1.inside"),
                 ),
             ),
             "not a production module",
@@ -1328,19 +1253,16 @@ def _removed_edge_pairs() -> set[tuple[str, str]]:
     }
 
 
-def test_the_synthetic_reexported_names_are_what_the_pinned_reexports_take() -> None:
-    """The re-exported names barred outside the package are exactly the names its pinned
-    re-export edges take, so a new re-export cannot slip past the synthetic bar."""
-    taken = {
-        name
-        for edge in KNOWN_EDGES
-        if (edge.importer, edge.target) in SYNTHETIC_REEXPORT_EDGES
-        for name in edge.names
-    }
-    assert taken - {MODULE_IMPORT} == SYNTHETIC_REEXPORTED_NAMES
+def test_no_known_edge_reaches_the_synthetic_layer() -> None:
+    """No known edge reaches the synthetic layer any more: the schema package's re-exports of the
+    case harness are gone (CODEORG10A), so a re-export of a synthetic name can only come back as
+    a production import of the realm, which ``synthetic_import_violations`` reports."""
+    assert [e for e in KNOWN_EDGES if is_synthetic(e.target, LAYERS)] == []
+    tree = seeded(("engine/schemas/reexport.py", "from engine.synthetic.contract_cases import *\n"))
+    assert any("engine.schemas.reexport imports *" in p for p in synthetic_import_violations(tree))
 
 
-def test_an_allowed_schema_import_beside_the_reexports_is_not_synthetic() -> None:
+def test_an_allowed_schema_import_is_not_synthetic() -> None:
     """Negative control: the workbench's validator imports from the schema package stay allowed."""
     tree = seeded((WORKBENCH_SEED, "from engine.schemas import InstanceError, json_instance\n"))
     assert synthetic_import_violations(tree) == []
@@ -1354,15 +1276,44 @@ def test_the_allowed_layers_equal_the_reviewed_module_map() -> None:
     assert {layer: frozenset(deps) for layer, deps in recorded.items()} == dict(ALLOWED)
 
 
-def test_synthetic_reexport_edges_are_the_reviewed_removed_edges() -> None:
-    """The only known edges allowed to reach the synthetic layer are module-map ``removed_edges``,
-    and every removed edge of the plan whose importer still exists is a listed known edge (the
-    ticket that removes an edge deletes its importer's entry, as CODEORG04 did)."""
-    known = {(e.importer, e.target) for e in KNOWN_EDGES}
-    assert _removed_edge_pairs() >= SYNTHETIC_REEXPORT_EDGES
-    sources = live_tree().sources
-    pending = {
-        (importer, target) for importer, target in _removed_edge_pairs() if importer in sources
-    }
-    assert pending, "no removed edge is pending: the comparison would be vacuous"
-    assert known >= pending
+def removed_edge_recurrences(tree: Tree) -> list[str]:
+    """Imports that re-create an edge the plan removed (module-map.json ``removed_edges``):
+    the importer imports the target itself, or names it as a submodule of its package."""
+    removed = _removed_edge_pairs()
+    problems = []
+    for found in all_imports(tree):
+        reached = {found.target, *(f"{found.target}.{name}" for name in found.names)}
+        for target in sorted(reached):
+            if (found.importer, target) in removed:
+                problems.append(f"{found.importer} imports {target}: a removed edge recurs")
+    return problems
+
+
+def test_no_removed_edge_of_the_plan_recurs() -> None:
+    """Every edge the plan removed stays removed: no live import re-creates one (the tickets that
+    removed them deleted their importers' entries, as CODEORG04 and CODEORG10A did), and no known
+    edge lists one again."""
+    assert _removed_edge_pairs(), "the plan records no removed edge: the check would be vacuous"
+    assert removed_edge_recurrences(live_tree()) == []
+    assert {(e.importer, e.target) for e in KNOWN_EDGES} & _removed_edge_pairs() == set()
+
+
+def _removed_edges() -> list[dict[str, str]]:
+    edges = _module_map()["removed_edges"]
+    assert isinstance(edges, list)
+    return edges
+
+
+@pytest.mark.parametrize("form", ["name-from-the-module", "submodule-through-the-package"])
+@pytest.mark.parametrize("index", range(len(_removed_edges())))
+def test_a_seeded_removed_edge_is_reported(index: int, form: str) -> None:
+    """Removal-sensitive control: each removed edge of the plan, seeded back into its importer
+    (a name from the target module, or the target as a submodule of the package), is reported."""
+    edge = _removed_edges()[index]
+    leaf = edge["target"].rpartition(".")[2]
+    if form == "name-from-the-module":
+        text = f"from .{leaf} import seeded\n"
+    else:
+        text = f"from . import {leaf}\n"
+    tree = seeded((edge["source"], text))
+    assert any("a removed edge recurs" in p for p in removed_edge_recurrences(tree))
