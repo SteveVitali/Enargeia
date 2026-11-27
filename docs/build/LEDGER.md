@@ -775,3 +775,5 @@ updatedAt:       2026-11-27T04:06:26Z
 
 - 2026-11-27T04:08:51Z — repair — external-state: SteveVitali merged PR #48 (CODEORG09) at 2026-11-27T02:39:58Z (merge 1df0fbc8). CODEORG10A's PR targets main (#49 filled before push). Under F-045 the pg legs rely on hosted CI. No harness change, so no teardown run is owed. · harness: claude-code/claude-opus-5-5/coordinator
 
+
+- 2026-11-27T04:09:28Z — repair — CODEORG10A review plan: one combined fresh independent review plus second differential audit, instead of two separate agents. This is a coordinator decision for efficiency under the account usage limits: the ticket moves synthetic fixture code; the author already ran a 15-section base-vs-head differential (8,574 journey mutations, 83 C202 cases, refusals) with 31/31 controls; and an in-run fresh reviewer's major finding was fixed before commit. The combined role runs its own differential and guard seeding. · harness: claude-code/claude-opus-5-5/coordinator
