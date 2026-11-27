@@ -659,3 +659,14 @@ They hold no transport, cache or authority: ADMIN01B passes its own expected `ba
 refusal. The module list has one owner (`engine.workbench.routes.MODULES`), served as the JSON
 element `#workbench-modules`; never add a client copy. The browser test server adds `widen` and
 `advance_epoch` (mirrored in `ServerCommand`).
+
+## 2026-11-27T18:30:47Z — ADMIN01A2 repair round (ADR-103)
+
+`ReadStatus` and `refusalStatus` are in `frontend/src/api/read-status.ts`, imported from
+`src/workbench-client.ts` (also re-exported by `workbench-inspection.ts`); `shell/status.ts` keeps only
+the status-line messages, and nothing under `inspection/` imports `shell/`. `neighbourhood` adjacency
+entries may set `incoming` (a relation is its direction and label; key `edgeKey`); invalid producer
+limits are refused and reported. `servedModules` returns `null` for a missing or malformed list and the
+shell shows it as an unknown state. Every failed registration read discards the inspection's selection,
+draft and held observations (A1's client signals an authority change on each). Unit tests that render
+components use `frontend/tests/unit/render-components.ts` (esbuild bundle, `renderToStaticMarkup`).

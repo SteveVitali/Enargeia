@@ -1,0 +1,137 @@
+{
+ "pressed-outline-beats-focus": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 6,
+  "tail": [
+   "    Error: expect(received).toEqual(expected) // deep equality",
+   "  1 failed"
+  ]
+ },
+ "graph-outline-per-path": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 1,
+  "tail": [
+   "ℹ fail 1",
+   "✖ failing tests:",
+   "✖ the outline renders each node and relation once, bounded at the caps (813.793708ms)"
+  ]
+ },
+ "graph-limits-unvalidated": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 0,
+  "tail": [
+   "ℹ fail 1",
+   "✖ failing tests:",
+   "✖ a requested limit that is not a whole number of at least 0 is refused and reported (1.082291ms)"
+  ]
+ },
+ "relation-direction-merged": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 0,
+  "tail": [
+   "ℹ fail 1",
+   "✖ failing tests:",
+   "✖ A→B and B→A with one label are two relations; ids never collide in a relation key (0.765ms)"
+  ]
+ },
+ "reason-object-lookup": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 0,
+  "tail": [
+   "ℹ fail 1",
+   "✖ failing tests:",
+   "✖ a reason code naming an object property is an unknown code, not a crash (0.554417ms)"
+  ]
+ },
+ "module-duplicate-keys": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 0,
+  "tail": [
+   "ℹ fail 1",
+   "✖ failing tests:",
+   "✖ a missing, unparsable or malformed list is reported as no list (null) (0.724208ms)"
+  ]
+ },
+ "module-route-key-unchecked": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 0,
+  "tail": [
+   "ℹ fail 1",
+   "✖ failing tests:",
+   "✖ a missing, unparsable or malformed list is reported as no list (null) (0.682ms)"
+  ]
+ },
+ "module-null-not-shown": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 9,
+  "tail": [
+   "    Error: expect(locator).toHaveText(expected) failed",
+   "    Error: element(s) not found",
+   "  1 failed"
+  ]
+ },
+ "observed-text-as-markup": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 0,
+  "tail": [
+   "ℹ fail 1",
+   "✖ failing tests:",
+   "✖ observed values render as text in every component (24.844625ms)"
+  ]
+ },
+ "disabled-reason-not-described": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 0,
+  "tail": [
+   "ℹ fail 1",
+   "✖ failing tests:",
+   "✖ a disabled action names its reason through aria-describedby (0.442167ms)"
+  ]
+ },
+ "failed-read-keeps-state": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 13,
+  "tail": [
+   "    Error: expect(locator).toHaveCount(expected) failed",
+   "  1 failed"
+  ]
+ },
+ "failure-callback-forget-only": {
+  "exit": 0,
+  "decisive": false,
+  "seconds": 8,
+  "tail": [
+   "  1 passed (6.9s)"
+  ]
+ },
+ "evidence-panel-reads-duties": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 8,
+  "tail": [
+   "    Error: expect(locator).toContainText(expected) failed",
+   "    Error: element(s) not found",
+   "  1 failed"
+  ]
+ },
+ "inspection-wrap-removed": {
+  "exit": 1,
+  "decisive": true,
+  "seconds": 4,
+  "tail": [
+   "    Error: 320 px, 100% text, wide fonts",
+   "  1 failed"
+  ]
+ }
+}
