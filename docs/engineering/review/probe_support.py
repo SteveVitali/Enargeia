@@ -16,6 +16,11 @@ names.
 
 2026-11-26 (CODEORG06, ADR-084): the security probe names ``engine.security`` (label kept; result
 equals the baseline's); a new ``control witness`` probe names ``engine.control``.
+
+2026-11-26 (CODEORG08, ADR-086): the use-policy probe names ``engine.use_policy.record_schemas``
+(label kept; it reports the module name, so its value names the new path); a new ``use policy
+record schemas resource`` probe reads the packaged, pinned JSON from the installed package (the
+number of extracted schema documents).
 """
 
 import importlib
@@ -64,7 +69,11 @@ probe(
 )
 probe(
     "use policy record schemas (fund04.schemas)",
-    lambda: module("engine.foundation.fund04.schemas").__name__,  # type: ignore[attr-defined]
+    lambda: module("engine.use_policy.record_schemas").__name__,  # type: ignore[attr-defined]
+)
+probe(
+    "use policy record schemas resource (engine.use_policy.SCHEMAS)",
+    lambda: len(module("engine.use_policy").SCHEMAS),  # type: ignore[attr-defined]
 )
 probe(
     "schema registry (data00j0.j0_registry)",

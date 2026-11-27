@@ -1,0 +1,230 @@
+{
+ "controls": [
+  {
+   "control": "intact",
+   "mutation": null,
+   "tests": [
+    "tests/engine/use_policy/",
+    "tests/architecture/test_support_imports.py",
+    "tests/architecture/test_dependency_rules.py",
+    "tests/architecture/test_django_free_imports.py",
+    "tests/engine/security/test_single_objects.py"
+   ],
+   "exit": 0,
+   "summary": [
+    "272 passed, 2 deselected in 10.21s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg08-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "eager-load-at-import",
+   "mutation": "engine/use_policy/record_schemas.py",
+   "tests": [
+    "tests/engine/use_policy/test_record_schema_loading.py::test_importing_the_package_reads_no_resource_and_first_use_reads_it_once"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.11s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg08-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "pin-not-checked",
+   "mutation": "engine/use_policy/record_schemas.py",
+   "tests": [
+    "tests/engine/use_policy/test_record_schema_loading.py::test_a_changed_byte_is_refused_by_the_pin_before_parsing"
+   ],
+   "exit": 1,
+   "summary": [
+    "3 failed in 0.14s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg08-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "not-cached",
+   "mutation": "engine/use_policy/record_schemas.py",
+   "tests": [
+    "tests/engine/use_policy/test_record_schema_loading.py::test_concurrent_first_uses_parse_once"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.07s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg08-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "mutable-table",
+   "mutation": "engine/use_policy/vocabulary.py",
+   "tests": [
+    "tests/engine/use_policy/test_module_structure.py::test_every_public_module_table_is_immutable"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.04s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg08-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "registry-entitlement-cycle",
+   "mutation": "engine/use_policy/entitlement.py",
+   "tests": [
+    "tests/engine/use_policy/test_module_structure.py::test_the_module_graph_has_no_cycle"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.05s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg08-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "second-seal-binding",
+   "mutation": "engine/use_policy/evaluation.py",
+   "tests": [
+    "tests/engine/use_policy/test_module_structure.py::test_the_seal_is_one_object_bound_only_by_the_gate"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.30s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg08-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "unescaped-ref-walker",
+   "mutation": "engine/use_policy/record_schemas.py",
+   "tests": [
+    "tests/engine/use_policy/test_record_schema_loading.py::test_an_escaped_token_resolves_through_the_codec_pointer"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.10s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg08-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "fixtures-only-area-rule-off",
+   "mutation": "tests/architecture/test_support_imports.py",
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_a_fixtures_only_area_reports_every_conftest_or_test_module_import"
+   ],
+   "exit": 1,
+   "summary": [
+    "5 failed in 0.05s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg08-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "world-not-a-moved-name",
+   "mutation": "tests/architecture/test_support_imports.py",
+   "tests": [
+    "tests/architecture/test_support_imports.py::test_each_seeded_support_import_is_reported"
+   ],
+   "exit": 1,
+   "summary": [
+    "2 failed, 7 passed in 0.04s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg08-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "internal-subpackage-advice-names-the-subpackage",
+   "mutation": "tests/architecture/test_dependency_rules.py",
+   "tests": [
+    "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed, 43 passed in 4.83s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg08-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "seeded-leak-left-bound",
+   "mutation": "tests/engine/security/test_single_objects.py",
+   "tests": [
+    "tests/engine/security/test_single_objects.py::test_a_seeded_binding_in_a_module_nobody_imported_is_reported"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.32s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg08-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "evaluator-loads-django",
+   "mutation": "engine/use_policy/evaluation.py",
+   "tests": [
+    "tests/architecture/test_django_free_imports.py"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed, 3 passed in 1.75s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg08-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "evaluator-imports-security",
+   "mutation": "engine/use_policy/evaluation.py",
+   "tests": [
+    "tests/architecture/test_dependency_rules.py::test_engine_imports_follow_the_layer_rules"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.37s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg08-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "lifecycle-walk-stops-early",
+   "mutation": "tests/engine/use_policy/test_evaluation.py",
+   "tests": [
+    "tests/engine/use_policy/test_evaluation.py::test_lifecycle_stage_gates_acts_but_never_grants"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.09s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg08-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "fixture-resource-not-synthetic",
+   "mutation": "tests/support/use_policy.py",
+   "tests": [
+    "tests/engine/use_policy/test_gate.py::test_fixture_resources_are_unrelated_to_toronto"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.08s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg08-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "unknown-owner-not-recorded",
+   "mutation": "tests/support/use_policy.py",
+   "tests": [
+    "tests/engine/use_policy/test_registry.py::test_unknown_owner_known_value_is_valid_scope"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.04s"
+   ],
+   "engine": "/Users/stevenvitali/Enargeia-wt/codeorg08-scratch/ctrl/engine/__init__.py",
+   "as_expected": true
+  }
+ ],
+ "all_as_expected": true
+}

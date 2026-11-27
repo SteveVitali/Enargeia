@@ -1,0 +1,5 @@
+engine: /Users/stevenvitali/Enargeia-wt/codeorg08/engine/__init__.py
+unpatched: SchemaError urn:enargeia:schema:F1:1.0.0#/$defs/UseScope at /valid_from: not an RFC 3339 date-time
+patched record_schemas._date_time: accepted (the patch intercepts)
+patched record_schemas._resource_bytes: called 1 time(s) on first use
+patched record_schemas._parse_documents: called 1 time(s)

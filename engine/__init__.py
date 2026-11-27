@@ -12,10 +12,11 @@ literals, producer codecs, the RFC 6901 JSON pointer and pinned-document loading
 contract, storage, isolation, row security; the package docstring states the order);
 ``engine.security``, permissions, limits, security context, release checks, identity, tokens,
 passwords, service credentials, browser transport policy and the Django middleware
-(``engine.security.middleware``); and ``engine.control``, the current-control witness interface.
+(``engine.security.middleware``); ``engine.control``, the current-control witness interface; and
+``engine.use_policy``, the source-use authority (evaluation, the gate and its seal, the policy
+registry, the vocabularies and the closed policy-record validator over its packaged schemas).
 Today's other paths, each with the package it is moving to:
 
-* ``engine/foundation/fund04`` -> ``engine.use_policy``: source-use evaluation, gate, registry.
 * ``engine/data/data00j0`` and the ``data00f0`` registry/validator -> ``engine.schemas``: pinned
   schema documents, one registry, one JSON Schema validator.
 * ``engine/semantics/sem00f``, ``engine/data/data00f1`` and the ``data00f0`` case harness ->
