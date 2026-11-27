@@ -43,7 +43,7 @@ Requirement ids: **B45**; CODEORG08 **AC1–AC4**. No canonical REQ id changes o
 - **CODEORG07 review minors**: `snapshot` is out of the identity store's `__all__`; the seeded
   seal-leak control unbinds `engine.seeded_seal_leak`; ADR-085 §2's ADMIN02 wording is corrected
   in ADR-086 §10.
-- **Docs**: ADR-086 (+ index), architecture.md current layout, AGENTS.md dated note,
+- **Docs**: ADR-086, ADR-087 (repair round) (+ index), architecture.md current layout, AGENTS.md dated note,
   `engine/__init__.py`, `probe_support.py` dated note, DEFERRALS notes.
 
 ## Design decisions (ADR-086)
@@ -75,6 +75,32 @@ Requirement ids: **B45**; CODEORG08 **AC1–AC4**. No canonical REQ id changes o
 - Removal controls: 16/16 (`docs/build/reports/CODEORG08-proof/controls.json`).
 - Wheel probe outside the checkout equals CODEORG07's except the renamed module; the packaged JSON loads from the wheel.
 - ci: pending (coordinator records at push).
+
+## Repair round (ADR-087)
+
+After the independent review and the second audit (no major findings):
+
+- **Frozen schema view, enums bound once.** `SCHEMAS` and `sources()` are now deep-frozen
+  (mappingproxies and tuples; `thaw(...)` gives plain JSON), so a write to the shared view is
+  refused and cannot widen `vocabulary.ACTS`. Each schema-derived enum is resolved once under a
+  lock and then bound, so `ACTS is ACTS`. Import still reads no file. Three equality tests now
+  compare `thaw(...)`; one of them is data00j0's `test_consumers`.
+- **Schema positions only.** `validate`, `enum_values` and `$ref` refuse fragments that do not
+  name a schema (`#/$defs`, `.../type`, `.../properties`, `.../required/0`, …). The fail-open the
+  pre-CODEORG08 walker had on these, and its array-index variant, are removed.
+- **Import graph.** The cycle scan now reads absolute imports, root re-exports (resolved to their
+  home modules), `..use_policy` imports and `import_module` with a literal name.
+- **`gate`.** The root function keeps its name, and the module keeps its map path. The shadowing
+  rules are documented in ADR-087 §5, architecture.md and the root docstring. A guard scan
+  refuses `import engine.use_policy.gate` and dotted patch targets under it.
+- **Nits.** The "parsed once" wording is corrected. `_LAZY` is immutable, and the frozen-table
+  test now covers the root and private names.
+- **Evidence.** The differential of the pushed head 5352f58e against the repair shows 53,024
+  outcomes and 0 differences. All 14 of 14 removal controls behaved as expected
+  (`repair-controls.json`). Fail-before evidence is in `repair-fail-before.txt`. `make lint`
+  exits 0. Offline tests: 2663 passed. Frontend unit: 108 of 108. Chromium: 31 of 31. 3196
+  tests are collected and none is lost. The PostgreSQL legs were not run locally (Docker hung,
+  F-045); hosted CI runs them at the pushed head.
 
 ## Deferrals
 

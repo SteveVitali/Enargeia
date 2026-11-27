@@ -67,6 +67,13 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `engine.use_policy.gate`). Tests are in `tests/engine/use_policy/` (fixture `policy_world`); the
 > `World` builder and `Available` fake are `tests/support/use_policy.py`; the engine-module seal scan
 > is `tests/support/single_objects.py`.
+> **Update (CODEORG08 repair, ADR-087):** `SCHEMAS` and `sources()` are deep-frozen (mappingproxies
+> and tuples; `thaw(...)` for plain JSON); each schema-derived enum is resolved once and bound;
+> a definition or `$ref` must name a schema position. The root's `gate` is the function and shadows
+> the module attribute: reach the module with `from engine.use_policy.gate import …`,
+> `importlib.import_module("engine.use_policy.gate")` or `unittest.mock.patch`, never with
+> `import engine.use_policy.gate [as g]` or a dotted `monkeypatch.setattr("engine.use_policy.gate.X")`
+> (a scan in `tests/engine/use_policy/test_module_structure.py` refuses both).
 > Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
