@@ -1,0 +1,934 @@
+{
+ "before": 108,
+ "after": 108,
+ "lost": 0,
+ "renamed": [
+  {
+   "old_file": "frontend/tests/unit/api/transport-refusal.test.ts",
+   "old": "only the closed FUND03 JSON 403 supplies browser or session guidance",
+   "new_file": "frontend/tests/unit/api/transport-refusal.test.ts",
+   "new": "only the closed security JSON 403 codes supply browser or session guidance",
+   "renamed": true,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "both original E201 descriptor examples and their nested negatives use the typed GET",
+   "new_file": "frontend/tests/unit/api/client.test.ts",
+   "new": "the design's capability-discovery examples and their nested negatives use the typed GET",
+   "renamed": true,
+   "subtests": [
+    "HTTP 409 as application/json",
+    "HTTP 409 as application/problem+json",
+    "HTTP 401 as application/json",
+    "HTTP 401 as application/problem+json",
+    "HTTP 403 as application/json",
+    "HTTP 403 as application/problem+json",
+    "HTTP 503 as application/json",
+    "HTTP 503 as application/problem+json"
+   ]
+  }
+ ],
+ "subtests_added": 30,
+ "runtime_tests_after": 138,
+ "tests": [
+  {
+   "old_file": "frontend/tests/unit/api/response-lifetime.test.ts",
+   "old": "reset releases a refused body between fetch completion and reader attachment",
+   "new_file": "frontend/tests/unit/api/response-lifetime.test.ts",
+   "new": "reset releases a refused body between fetch completion and reader attachment",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/api/response-lifetime.test.ts",
+   "old": "an unexpected successful response releases its unread body",
+   "new_file": "frontend/tests/unit/api/response-lifetime.test.ts",
+   "new": "an unexpected successful response releases its unread body",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/api/transport-refusal.test.ts",
+   "old": "only the closed FUND03 JSON 403 supplies browser or session guidance",
+   "new_file": "frontend/tests/unit/api/transport-refusal.test.ts",
+   "new": "only the closed security JSON 403 codes supply browser or session guidance",
+   "renamed": true,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "registered GET supplies only same-origin credentials and browser-controlled proof",
+   "new_file": "frontend/tests/unit/api/client.test.ts",
+   "new": "registered GET supplies only same-origin credentials and browser-controlled proof",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "closed typed response and strict JSON reject a different or ambiguous representation",
+   "new_file": "frontend/tests/unit/api/json.test.ts",
+   "new": "closed typed response and strict JSON reject a different or ambiguous representation",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "old response cannot survive realm change, and loss stops further fetches",
+   "new_file": "frontend/tests/unit/api/client.test.ts",
+   "new": "old response cannot survive realm change, and loss stops further fetches",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "poll intervals respect elapsed state, hidden tabs and longer server delay",
+   "new_file": "frontend/tests/unit/polling/schedule.test.ts",
+   "new": "poll intervals respect elapsed state, hidden tabs and longer server delay",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "poll schedules actual reads, respects Retry-After across visibility, stops on terminal",
+   "new_file": "frontend/tests/unit/polling/schedule.test.ts",
+   "new": "poll schedules actual reads, respects Retry-After across visibility, stops on terminal",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "typed refusal stops polling and preserves the safe Problem",
+   "new_file": "frontend/tests/unit/api/client.test.ts",
+   "new": "typed refusal stops polling and preserves the safe Problem",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "read rejects invalid UTF-8, oversize payloads and wrong successful status",
+   "new_file": "frontend/tests/unit/api/json.test.ts",
+   "new": "read rejects invalid UTF-8, oversize payloads and wrong successful status",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "registration requires the exact associated maturity fields and records actual wait",
+   "new_file": "frontend/tests/unit/api/registration.test.ts",
+   "new": "registration requires the exact associated maturity fields and records actual wait",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a real state transition resets the one-minute backoff",
+   "new_file": "frontend/tests/unit/polling/schedule.test.ts",
+   "new": "a real state transition resets the one-minute backoff",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "registration rejects historical stages and nonstring versions even on empty pages",
+   "new_file": "frontend/tests/unit/api/registration.test.ts",
+   "new": "registration rejects historical stages and nonstring versions even on empty pages",
+   "renamed": false,
+   "subtests": [
+    "empty page with changed version",
+    "empty page with changed stage",
+    "empty page with changed policy_epoch",
+    "populated page with changed version",
+    "populated page with changed stage",
+    "populated page with changed policy_epoch"
+   ]
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "HTTP status must agree before a Problem is exposed",
+   "new_file": "frontend/tests/unit/api/client.test.ts",
+   "new": "HTTP status must agree before a Problem is exposed",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "both original E201 descriptor examples and their nested negatives use the typed GET",
+   "new_file": "frontend/tests/unit/api/client.test.ts",
+   "new": "the design's capability-discovery examples and their nested negatives use the typed GET",
+   "renamed": true,
+   "subtests": [
+    "HTTP 409 as application/json",
+    "HTTP 409 as application/problem+json",
+    "HTTP 401 as application/json",
+    "HTTP 401 as application/problem+json",
+    "HTTP 403 as application/json",
+    "HTTP 403 as application/problem+json",
+    "HTTP 503 as application/json",
+    "HTTP 503 as application/problem+json"
+   ]
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "wire decoding preserves the integer constraint before JavaScript rounding",
+   "new_file": "frontend/tests/unit/api/json.test.ts",
+   "new": "wire decoding preserves the integer constraint before JavaScript rounding",
+   "renamed": false,
+   "subtests": [
+    "capability list of 1048576 bytes, Content-Length absent",
+    "capability list of 1048576 bytes, Content-Length 8",
+    "capability list of 1048577 bytes, Content-Length absent",
+    "capability list of 1048577 bytes, Content-Length 8",
+    "registration of 1048576 bytes, Content-Length absent",
+    "registration of 1048576 bytes, Content-Length 8",
+    "registration of 1048577 bytes, Content-Length absent",
+    "registration of 1048577 bytes, Content-Length 8",
+    "registration of 2097152 bytes, Content-Length absent",
+    "registration of 2097152 bytes, Content-Length 8",
+    "registration of 2097153 bytes, Content-Length absent",
+    "registration of 2097153 bytes, Content-Length 8"
+   ]
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "registration binds empty and populated pages to the server declaration and epoch",
+   "new_file": "frontend/tests/unit/api/registration.test.ts",
+   "new": "registration binds empty and populated pages to the server declaration and epoch",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "changing only the registration version drops a late page",
+   "new_file": "frontend/tests/unit/api/registration.test.ts",
+   "new": "changing only the registration version drops a late page",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a missing server declaration never starts a registration read",
+   "new_file": "frontend/tests/unit/api/registration.test.ts",
+   "new": "a missing server declaration never starts a registration read",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a new current epoch discards earlier observations and in-flight reads",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "new": "a new current epoch discards earlier observations and in-flight reads",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "overlapping registration polls share the outcome across epoch changes and invalid pages",
+   "new_file": "frontend/tests/unit/polling/pool.test.ts",
+   "new": "overlapping registration polls share the outcome across epoch changes and invalid pages",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a registration started by obsolete body cleanup owns its new lifetime",
+   "new_file": "frontend/tests/unit/api/body-disposal.test.ts",
+   "new": "a registration started by obsolete body cleanup owns its new lifetime",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a retired read cannot detach a new pending registration or change its failure",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "new": "a retired read cannot detach a new pending registration or change its failure",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "an outgoing transport cannot reclaim the shared promise after a synchronous reset",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "new": "an outgoing transport cannot reclaim the shared promise after a synchronous reset",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "registration keeps its declared binding until explicit reset",
+   "new_file": "frontend/tests/unit/api/registration.test.ts",
+   "new": "registration keeps its declared binding until explicit reset",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "capability and registration reads share one current opaque epoch",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "new": "capability and registration reads share one current opaque epoch",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "visible generation makes a second physical registration read",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "visible generation makes a second physical registration read",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a retired read's 401 ends the session once before its replacement refusal",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "new": "a retired read's 401 ends the session once before its replacement refusal",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a retired read's 403 or 200 is still discarded for its replacement",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "new": "a retired read's 403 or 200 is still discarded for its replacement",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a visibility-retired 401 handled after a reset cannot close the new session",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "new": "a visibility-retired 401 handled after a reset cannot close the new session",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a read retired by a reset cannot end the new session with its 401",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "new": "a read retired by a reset cannot end the new session with its 401",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "only declared Problem media exposes an error body, preserving refusal status",
+   "new_file": "frontend/tests/unit/api/client.test.ts",
+   "new": "only declared Problem media exposes an error body, preserving refusal status",
+   "renamed": false,
+   "subtests": [
+    "application/problem+json body with a typed Problem",
+    "application/problem+json body \"{\"",
+    "application/problem+json body \"{}\"",
+    "text/html body \"untyped\""
+   ]
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a capability epoch transition invalidates dependent views and allows the next registration",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "new": "a capability epoch transition invalidates dependent views and allows the next registration",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "an authority subscriber can close the session before a replacement page is published",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "new": "an authority subscriber can close the session before a replacement page is published",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "registration 404 retires the shared scope and stops the actual poll",
+   "new_file": "frontend/tests/unit/api/client.test.ts",
+   "new": "registration 404 retires the shared scope and stops the actual poll",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "an absent individual page preserves registration authority",
+   "new_file": "frontend/tests/unit/api/client.test.ts",
+   "new": "an absent individual page preserves registration authority",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "registration and capability pages agree on the Unicode scalar epoch limit",
+   "new_file": "frontend/tests/unit/api/registration.test.ts",
+   "new": "registration and capability pages agree on the Unicode scalar epoch limit",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies",
+   "new_file": "frontend/tests/unit/api/json.test.ts",
+   "new": "list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "registration retires subscribed display before reading a stalled refusal",
+   "new_file": "frontend/tests/unit/api/body-disposal.test.ts",
+   "new": "registration retires subscribed display before reading a stalled refusal",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "invalid registration clears subscribed state and admits a subsequent valid read",
+   "new_file": "frontend/tests/unit/api/registration.test.ts",
+   "new": "invalid registration clears subscribed state and admits a subsequent valid read",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "reset during a refusal cancels the old diagnostic and preserves the new session",
+   "new_file": "frontend/tests/unit/api/body-disposal.test.ts",
+   "new": "reset during a refusal cancels the old diagnostic and preserves the new session",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "missing bootstrap binding retires prior observations once and permits a new capability read",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "new": "missing bootstrap binding retires prior observations once and permits a new capability read",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a subscriber reset supersedes even a typed diagnostic from invalid registration",
+   "new_file": "frontend/tests/unit/api/client-authority.test.ts",
+   "new": "a subscriber reset supersedes even a typed diagnostic from invalid registration",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "diagnostic disposal owns unattached, attached and unused bodies",
+   "new_file": "frontend/tests/unit/api/body-disposal.test.ts",
+   "new": "diagnostic disposal owns unattached, attached and unused bodies",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "refresh and later polls report the terminal response that retired the client",
+   "new_file": "frontend/tests/unit/polling/poll.test.ts",
+   "new": "refresh and later polls report the terminal response that retired the client",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "closing during obsolete body retirement preserves the winning refusal",
+   "new_file": "frontend/tests/unit/api/body-disposal.test.ts",
+   "new": "closing during obsolete body retirement preserves the winning refusal",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a capability poll learns why its sibling retired the shared read scope",
+   "new_file": "frontend/tests/unit/polling/poll.test.ts",
+   "new": "a capability poll learns why its sibling retired the shared read scope",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a poll callback for HTTP 200 can refresh a replacement session",
+   "new_file": "frontend/tests/unit/polling/poll.test.ts",
+   "new": "a poll callback for HTTP 200 can refresh a replacement session",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a poll callback for HTTP 503 can refresh a replacement session",
+   "new_file": "frontend/tests/unit/polling/poll.test.ts",
+   "new": "a poll callback for HTTP 503 can refresh a replacement session",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "coalesced HTTP 200 polls keep the replacement after callback delivery",
+   "new_file": "frontend/tests/unit/polling/poll.test.ts",
+   "new": "coalesced HTTP 200 polls keep the replacement after callback delivery",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "coalesced HTTP 503 polls keep the replacement after callback delivery",
+   "new_file": "frontend/tests/unit/polling/poll.test.ts",
+   "new": "coalesced HTTP 503 polls keep the replacement after callback delivery",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "coalesced callers and later polls own independent nested Problem data",
+   "new_file": "frontend/tests/unit/polling/pool.test.ts",
+   "new": "coalesced callers and later polls own independent nested Problem data",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a delayed source cannot hand a retired success to the projection",
+   "new_file": "frontend/tests/unit/polling/poll.test.ts",
+   "new": "a delayed source cannot hand a retired success to the projection",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "function and wrapped projections retain the request through every await",
+   "new_file": "frontend/tests/unit/polling/poll-requests.test.ts",
+   "new": "function and wrapped projections retain the request through every await",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "unbound projections cannot publish a client observation",
+   "new_file": "frontend/tests/unit/polling/poll-requests.test.ts",
+   "new": "unbound projections cannot publish a client observation",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "coalesced successes keep nested registration and capability data intact",
+   "new_file": "frontend/tests/unit/polling/pool.test.ts",
+   "new": "coalesced successes keep nested registration and capability data intact",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "an ordinary failure that resumes after a successful read has no stale detail or backoff",
+   "new_file": "frontend/tests/unit/polling/poll-requests.test.ts",
+   "new": "an ordinary failure that resumes after a successful read has no stale detail or backoff",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "supplying the missing binding from the 503 callback keeps the replacement poll",
+   "new_file": "frontend/tests/unit/polling/poll-requests.test.ts",
+   "new": "supplying the missing binding from the 503 callback keeps the replacement poll",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "observer mutation and reentrant visibility preserve the producer retry deadline",
+   "new_file": "frontend/tests/unit/polling/schedule.test.ts",
+   "new": "observer mutation and reentrant visibility preserve the producer retry deadline",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "refresh inside the first 429 callback supersedes both observers' old backoff",
+   "new_file": "frontend/tests/unit/polling/poll-requests.test.ts",
+   "new": "refresh inside the first 429 callback supersedes both observers' old backoff",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "same-epoch capability projection belongs to its request and query",
+   "new_file": "frontend/tests/unit/polling/poll-requests.test.ts",
+   "new": "same-epoch capability projection belongs to its request and query",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "an observation accessor cannot deliver data after replacing its request",
+   "new_file": "frontend/tests/unit/polling/poll-requests.test.ts",
+   "new": "an observation accessor cannot deliver data after replacing its request",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a retired poll waiting to start cannot invalidate the next visible GET",
+   "new_file": "frontend/tests/unit/polling/poll-requests.test.ts",
+   "new": "a retired poll waiting to start cannot invalidate the next visible GET",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a projected observation retains the current request's terminal Problem",
+   "new_file": "frontend/tests/unit/polling/poll-requests.test.ts",
+   "new": "a projected observation retains the current request's terminal Problem",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "visible capability polling replaces a pending GET through the same read owner",
+   "new_file": "frontend/tests/unit/polling/poll-requests.test.ts",
+   "new": "visible capability polling replaces a pending GET through the same read owner",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "two resources in a visible projection share its fresh client generation",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "two resources in a visible projection share its fresh client generation",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a compound poll reports the failure that retired its completed reads",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "new": "a compound poll reports the failure that retired its completed reads",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "one visible transition shares each current resource across asynchronous subscribers",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "one visible transition shares each current resource across asynchronous subscribers",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "direct and polling subscribers receive stable transport errors from one failed GET",
+   "new_file": "frontend/tests/unit/polling/pool.test.ts",
+   "new": "direct and polling subscribers receive stable transport errors from one failed GET",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a shared visible refresh respects a peer's later deadline",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "a shared visible refresh respects a peer's later deadline",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a concurrent manual read supersedes an earlier visible result before projection",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "a concurrent manual read supersedes an earlier visible result before projection",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a settled source awaiting projection observes its sibling's current refusal",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "a settled source awaiting projection observes its sibling's current refusal",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "visibility keeps the Retry-After owned by a compound registration failure",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "new": "visibility keeps the Retry-After owned by a compound registration failure",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "registration Retry-After across a capability read: same epoch",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "new": "registration Retry-After across a capability read: same epoch",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "registration Retry-After across a capability read: new epoch",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "new": "registration Retry-After across a capability read: new epoch",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "registration Retry-After across a capability read: new session",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "new": "registration Retry-After across a capability read: new session",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "registration Retry-After across a capability read: first epoch",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "new": "registration Retry-After across a capability read: first epoch",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "capability HTTP 200 retains its wait across registration failure and refresh",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "new": "capability HTTP 200 retains its wait across registration failure and refresh",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "capability HTTP 429 retains its wait across registration failure and refresh",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "new": "capability HTTP 429 retains its wait across registration failure and refresh",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "subscribers can consume fresh class projections of one shared page",
+   "new_file": "frontend/tests/unit/polling/pool.test.ts",
+   "new": "subscribers can consume fresh class projections of one shared page",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "compound poll honors the successful registration wait while reporting a shorter 429",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "new": "compound poll honors the successful registration wait while reporting a shorter 429",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "compound poll honors the successful capability wait while reporting a shorter 429",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "new": "compound poll honors the successful capability wait while reporting a shorter 429",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "visibility while a successful projection awaits stays fresh at the response deadline",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "new": "visibility while a successful projection awaits stays fresh at the response deadline",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a sibling response completed after Promise.all rejects extends the pending fresh read",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "new": "a sibling response completed after Promise.all rejects extends the pending fresh read",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a later poll checks its exact query, while ordinary direct GETs remain available",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "new": "a later poll checks its exact query, while ordinary direct GETs remain available",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a stalled successful body may be superseded before its Retry-After is validated",
+   "new_file": "frontend/tests/unit/api/body-disposal.test.ts",
+   "new": "a stalled successful body may be superseded before its Retry-After is validated",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a delayed 429 retains its own seconds across body and callback waits",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "new": "a delayed 429 retains its own seconds across body and callback waits",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a delayed 429 retains its own HTTP date across body and callback waits",
+   "new_file": "frontend/tests/unit/polling/retry-after.test.ts",
+   "new": "a delayed 429 retains its own HTTP date across body and callback waits",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a queued fresh registration resumes when its genuine epoch is replaced",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "a queued fresh registration resumes when its genuine epoch is replaced",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "hiding a later subscriber preserves the fresh GET it is already waiting to send",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "hiding a later subscriber preserves the fresh GET it is already waiting to send",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a peer waking just after the shared fresh GET validates can join that delivery",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "a peer waking just after the shared fresh GET validates can join that delivery",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "staggered visible resources keep their own GETs (later event: false)",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "staggered visible resources keep their own GETs (later event: false)",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "staggered visible resources keep their own GETs (later event: true)",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "staggered visible resources keep their own GETs (later event: true)",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "first-bind waiters can join a visible result through renewed delay (epoch changes: false)",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "first-bind waiters can join a visible result through renewed delay (epoch changes: false)",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "first-bind waiters can join a visible result through renewed delay (epoch changes: true)",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "first-bind waiters can join a visible result through renewed delay (epoch changes: true)",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a delayed visible source meets a newer event with its peer pending",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "a delayed visible source meets a newer event with its peer pending",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a delayed visible source meets a newer event with its peer projecting",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "a delayed visible source meets a newer event with its peer projecting",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a delayed visible source meets a newer event with its peer released",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "a delayed visible source meets a newer event with its peer released",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "transport reentry keeps the newest visible GET and direct promise for the resource",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "transport reentry keeps the newest visible GET and direct promise for the resource",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "only observers in the refused read generation inherit the terminal Problem",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "only observers in the refused read generation inherit the terminal Problem",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "pending capability reads share exactly the same named parameters and values",
+   "new_file": "frontend/tests/unit/polling/pool.test.ts",
+   "new": "pending capability reads share exactly the same named parameters and values",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "visible capability read with reordered parameters: pending peer, cursor record",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "visible capability read with reordered parameters: pending peer, cursor record",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "visible capability read with reordered parameters: pending peer, cursor other",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "visible capability read with reordered parameters: pending peer, cursor other",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "visible capability read with reordered parameters: projecting peer, cursor record",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "visible capability read with reordered parameters: projecting peer, cursor record",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "visible capability read with reordered parameters: projecting peer, cursor other",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "visible capability read with reordered parameters: projecting peer, cursor other",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "reordered first-bind peer joins through renewed delay (early direct pending: false)",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "reordered first-bind peer joins through renewed delay (early direct pending: false)",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "reordered first-bind peer joins through renewed delay (early direct pending: true)",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "reordered first-bind peer joins through renewed delay (early direct pending: true)",
+   "renamed": false,
+   "subtests": []
+  },
+  {
+   "old_file": "frontend/tests/unit/client.test.ts",
+   "old": "a visible poll keeps its deadline when a reordered direct GET is sent early",
+   "new_file": "frontend/tests/unit/polling/visible-refresh.test.ts",
+   "new": "a visible poll keeps its deadline when a reordered direct GET is sent early",
+   "renamed": false,
+   "subtests": []
+  }
+ ]
+}

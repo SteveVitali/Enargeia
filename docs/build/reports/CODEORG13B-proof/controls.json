@@ -1,0 +1,44 @@
+[
+  {
+    "control": "runner-refuses-a-misplaced-test",
+    "intact": true,
+    "seeded": false,
+    "decisive": true
+  },
+  {
+    "control": "runner-refuses-a-nested-misplaced-test",
+    "intact": true,
+    "seeded": true,
+    "decisive": true
+  },
+  {
+    "control": "runner-passes-the-intact-tree",
+    "intact": true,
+    "seeded": true,
+    "decisive": true
+  },
+  {
+    "control": "eslint-refuses-an-unawaited-subtest",
+    "intact": true,
+    "seeded": false,
+    "decisive": true
+  },
+  {
+    "control": "eslint-allows-registrations-and-reports-other-floating-promises",
+    "intact": true,
+    "seeded": true,
+    "decisive": true
+  },
+  {
+    "control": "shared-fixtures-are-frozen",
+    "intact": true,
+    "seeded": false,
+    "decisive": true
+  },
+  {
+    "control": "a-named-subtest-reports-the-failing-case",
+    "intact": true,
+    "seeded": true,
+    "decisive": true
+  }
+]

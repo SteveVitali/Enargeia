@@ -617,3 +617,13 @@ bus → `src/polling/visibility.ts`; `ReadPool`, deliveries and `PollRequest` �
 and `frontend/tests/browser/support/` (helpers). The browser server constant is in `frontend/tests/browser/shell.spec.ts`.
 Tests lint with type-aware `no-floating-promises`; drop a promise deliberately with `void`. The shell copy no
 longer names tickets ("Current authority could not be verified: the current-control service is not connected.").
+
+## 2026-11-27T10:38:31Z — CODEORG13B frontend client unit tests by behaviour
+
+The client unit tests are split by behaviour: `frontend/tests/unit/api/` (`json`, `registration`,
+`client`, `client-authority`, `body-disposal`, plus `response-lifetime`, `transport-refusal`) and
+`frontend/tests/unit/polling/` (`schedule`, `poll`, `poll-requests`, `retry-after`, `pool`,
+`visible-refresh`), over the shared fakes in `frontend/tests/unit/client-fakes.ts` (named by what they
+do; module-level fixtures deep-frozen). Wire identities come from `src/wire.generated.ts`
+(`capabilityRead`) or `REGISTRATION_PATH`. `npm run test:unit` refuses any `*.test.ts` under
+`frontend/tests/` outside `tests/unit/`; lint requires each `t.test` subtest to be awaited (ADR-099).

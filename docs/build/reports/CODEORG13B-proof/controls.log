@@ -1,0 +1,197 @@
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13b-scratch/controls/misplaced-top/frontend && node tests/run-unit-tests.ts)
+exit 1
+Unit tests outside tests/unit/ would not run: tests/seed.test.ts.
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13b-scratch/controls/misplaced-top/frontend && node tests/run-unit-tests.ts)
+exit 0
+✔ staggered visible resources keep their own GETs (later event: true) (1.774708ms)
+✔ first-bind waiters can join a visible result through renewed delay (epoch changes: false) (0.857458ms)
+✔ first-bind waiters can join a visible result through renewed delay (epoch changes: true) (0.567791ms)
+✔ a delayed visible source meets a newer event with its peer pending (0.78875ms)
+✔ a delayed visible source meets a newer event with its peer projecting (0.711209ms)
+✔ a delayed visible source meets a newer event with its peer released (1.343416ms)
+✔ transport reentry keeps the newest visible GET and direct promise for the resource (0.666208ms)
+✔ only observers in the refused read generation inherit the terminal Problem (1.435708ms)
+✔ visible capability read with reordered parameters: pending peer, cursor record (0.780167ms)
+✔ visible capability read with reordered parameters: pending peer, cursor other (0.591333ms)
+✔ visible capability read with reordered parameters: projecting peer, cursor record (0.831334ms)
+✔ visible capability read with reordered parameters: projecting peer, cursor other (0.815542ms)
+✔ reordered first-bind peer joins through renewed delay (early direct pending: false) (1.241042ms)
+✔ reordered first-bind peer joins through renewed delay (early direct pending: true) (1.661625ms)
+✔ a visible poll keeps its deadline when a reordered direct GET is sent early (1.763792ms)
+ℹ tests 138
+ℹ suites 0
+ℹ pass 138
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 566.493791
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13b-scratch/controls/misplaced-nested/frontend && node tests/run-unit-tests.ts)
+exit 1
+Unit tests outside tests/unit/ would not run: tests/browser/support/seed.test.ts.
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13b-scratch/controls/intact/frontend && node tests/run-unit-tests.ts)
+exit 0
+4292ms)
+✔ staggered visible resources keep their own GETs (later event: true) (1.795792ms)
+✔ first-bind waiters can join a visible result through renewed delay (epoch changes: false) (0.788958ms)
+✔ first-bind waiters can join a visible result through renewed delay (epoch changes: true) (0.615709ms)
+✔ a delayed visible source meets a newer event with its peer pending (0.71125ms)
+✔ a delayed visible source meets a newer event with its peer projecting (0.642208ms)
+✔ a delayed visible source meets a newer event with its peer released (0.764625ms)
+✔ transport reentry keeps the newest visible GET and direct promise for the resource (0.758083ms)
+✔ only observers in the refused read generation inherit the terminal Problem (1.270666ms)
+✔ visible capability read with reordered parameters: pending peer, cursor record (0.75925ms)
+✔ visible capability read with reordered parameters: pending peer, cursor other (1.141583ms)
+✔ visible capability read with reordered parameters: projecting peer, cursor record (0.526ms)
+✔ visible capability read with reordered parameters: projecting peer, cursor other (0.470208ms)
+✔ reordered first-bind peer joins through renewed delay (early direct pending: false) (0.874417ms)
+✔ reordered first-bind peer joins through renewed delay (early direct pending: true) (0.87275ms)
+✔ a visible poll keeps its deadline when a reordered direct GET is sent early (0.705ms)
+ℹ tests 138
+ℹ suites 0
+ℹ pass 138
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 550.697125
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13b-scratch/controls/eslint-subtest/frontend && npx --no-install eslint tests/unit/seeded.test.ts)
+exit 1
+
+/Users/stevenvitali/Enargeia-wt/codeorg13b-scratch/controls/eslint-subtest/frontend/tests/unit/seeded.test.ts
+  3:3  error  Await the subtest (or `void` it explicitly): only module-level node:test registrations are known safe  no-restricted-syntax
+
+✖ 1 problem (1 error, 0 warnings)
+
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13b-scratch/controls/eslint-subtest/frontend && npx --no-install eslint tests/unit/seeded.test.ts)
+exit 0
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13b-scratch/controls/eslint-allowed/frontend && npx --no-install eslint tests/unit/allowed.test.ts)
+exit 0
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13b-scratch/controls/eslint-allowed/frontend && npx --no-install eslint tests/unit/floating.test.ts)
+exit 1
+
+/Users/stevenvitali/Enargeia-wt/codeorg13b-scratch/controls/eslint-allowed/frontend/tests/unit/floating.test.ts
+  3:3  error  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator  @typescript-eslint/no-floating-promises
+
+✖ 1 problem (1 error, 0 warnings)
+
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13b-scratch/controls/frozen-fixtures/frontend && node --test tests/unit/seeded.test.ts)
+exit 0
+✔ seeded mutation (0.376708ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 84.886292
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13b-scratch/controls/frozen-fixtures/frontend && node --test tests/unit/seeded.test.ts)
+exit 1
+✖ seeded mutation (0.557792ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78.064042
+
+✖ failing tests:
+
+test at tests/unit/seeded.test.ts:4:1
+✖ seeded mutation (0.557792ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///Users/stevenvitali/Enargeia-wt/codeorg13b-scratch/controls/frozen-fixtures/frontend/tests/unit/seeded.test.ts:5:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13b-scratch/controls/named-case/frontend && node --test tests/unit/api/json.test.ts)
+exit 0
+✔ closed typed response and strict JSON reject a different or ambiguous representation (14.603625ms)
+✔ read rejects invalid UTF-8, oversize payloads and wrong successful status (1.130667ms)
+✔ wire decoding preserves the integer constraint before JavaScript rounding (0.256042ms)
+▶ list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies
+  ✔ capability list of 1048576 bytes, Content-Length absent (34.3345ms)
+  ✔ capability list of 1048576 bytes, Content-Length 8 (29.693167ms)
+  ✔ capability list of 1048577 bytes, Content-Length absent (0.936958ms)
+  ✔ capability list of 1048577 bytes, Content-Length 8 (0.819875ms)
+  ✔ registration of 1048576 bytes, Content-Length absent (26.295416ms)
+  ✔ registration of 1048576 bytes, Content-Length 8 (26.16425ms)
+  ✔ registration of 1048577 bytes, Content-Length absent (24.124458ms)
+  ✔ registration of 1048577 bytes, Content-Length 8 (41.070834ms)
+  ✔ registration of 2097152 bytes, Content-Length absent (64.608ms)
+  ✔ registration of 2097152 bytes, Content-Length 8 (64.316708ms)
+  ✔ registration of 2097153 bytes, Content-Length absent (1.3575ms)
+  ✔ registration of 2097153 bytes, Content-Length 8 (1.347208ms)
+✔ list and bootstrap enforce their own streamed UTF-8 byte bounds and cancel excess bodies (316.098375ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 420.326292
+
+
+$ (cd /Users/stevenvitali/Enargeia-wt/codeorg13b-scratch/controls/named-case/frontend && node --test tests/unit/api/json.test.ts)
+exit 1
+tali/Enargeia-wt/codeorg13b-scratch/controls/named-case/frontend/tests/unit/api/json.test.ts:133:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (file:///Users/stevenvitali/Enargeia-wt/codeorg13b-scratch/controls/named-case/frontend/tests/unit/api/json.test.ts:86:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /response bound/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/unit/api/json.test.ts:86:17
+✖ capability list of 1048577 bytes, Content-Length 8 (26.420625ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///Users/stevenvitali/Enargeia-wt/codeorg13b-scratch/controls/named-case/frontend/tests/unit/api/json.test.ts:133:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (file:///Users/stevenvitali/Enargeia-wt/codeorg13b-scratch/controls/named-case/frontend/tests/unit/api/json.test.ts:86:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /response bound/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+

@@ -248,3 +248,7 @@ Pre-existing normalized debt is tracked in `docs/build/BACKLOG.csv`; a row here 
 - D-REPAIR01D-F039 → owner, duty and status unchanged (OPEN; ADMIN01B). Locator note (ADR-098): the client code the row names (`client.ts`) is now `frontend/src/api/client.ts` (`WorkbenchClient`; the post-header close is in its `read`/`get` path) and `frontend/src/polling/` (`pool.ts` deliveries, `poll.ts`); the client unit tests are `frontend/tests/unit/client.test.ts` (CODEORG13B splits it).
 - D-REPAIR01D-2 → owner, duty and status unchanged (OPEN; CODEORG14). Locator note: the helpers are `frontend/tests/browser/support/response-body.ts` and `reload-registration.ts` (moved byte-identical; docs/build/reports/CODEORG13A-proof/moved-files.txt).
 - D-FUND03-1 → owner, duty and status unchanged. Locator note: `frontend/tests/shell.spec.ts` is `frontend/tests/browser/shell.spec.ts`.
+
+## 2026-11-27T10:38:31Z — CODEORG13B frontend client unit tests by behaviour: locator note (no status change)
+
+- D-REPAIR01D-F039 → owner, duty and status unchanged (OPEN; ADMIN01B). Locator note (ADR-099): `frontend/tests/unit/client.test.ts` is split by behaviour; the post-header 401 tests the row's proxy rests on (`a retired read's 401 ends the session once before its replacement refusal` and its neighbours) are `frontend/tests/unit/api/client-authority.test.ts`, names and assertions unchanged (docs/build/reports/CODEORG13B-proof/test-id-map.json). A forced pre-header-abort client unit test, when ADMIN01B adds it, belongs there.
