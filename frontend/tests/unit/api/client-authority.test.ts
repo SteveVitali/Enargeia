@@ -3,7 +3,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { capabilityRead } from "../../../src/wire.generated.ts";
-import { ReadError, WorkbenchClient } from "../../../src/workbench-client.ts";
+import {
+  ReadError,
+  refusalStatus,
+  WorkbenchClient,
+} from "../../../src/workbench-client.ts";
 import {
   REGISTRATION_PATH,
   emptyCapabilityPage,
@@ -211,6 +215,34 @@ test("a retired read's 401 ends the session once before its replacement refusal"
       (e: unknown) => e instanceof ReadError && e.status === 401,
     );
     assert.equal(race.replies.length, 2);
+  } finally {
+    race.stop();
+    race.client.close();
+  }
+});
+
+test("a read aborted before its 401 headers ends in the safe reload outcome", async (t) => {
+  // D-REPAIR01D-F039: the server ended the session (flushed it, rotated CSRF)
+  // but the visibility refresh aborted the read before its headers, so the
+  // 401 is never seen. The replacement's stale-token 403 is the outcome:
+  // "reload this page" (ADR-104 §6), reads stop and nothing is shown.
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1 });
+  const binding = { stage: "O208", version: "pinned" };
+  const race = racingRegistrationPoll(binding);
+  try {
+    assert.equal(race.replies.length, 1);
+    race.doc.dispatchEvent(new Event("visibilitychange"));
+    assert.equal(race.replies.length, 2, "the replacement read started");
+    race.replies[1]!(staleTokenRefusal());
+    await flushMacrotasks();
+    assert.deepEqual(race.seen, [403]);
+    let failure: unknown;
+    await race.client.registration().catch((e: unknown) => (failure = e));
+    assert.ok(failure instanceof ReadError);
+    assert.equal(refusalStatus(failure), "signedOut");
+    t.mock.timers.tick(60000);
+    await flushMacrotasks();
+    assert.equal(race.replies.length, 2, "no further read after the refusal");
   } finally {
     race.stop();
     race.client.close();

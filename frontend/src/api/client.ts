@@ -19,6 +19,7 @@ import {
 } from "../polling/pool.ts";
 import { retryDelay, RetrySchedule } from "../polling/schedule.ts";
 import { latestRefresh } from "../polling/visibility.ts";
+import { CommandClient } from "./commands.ts";
 import { copyFailure, ReadError, superseded } from "./errors.ts";
 import {
   freezePage,
@@ -214,6 +215,15 @@ export class WorkbenchClient {
     const version = this.retireReads();
     if (hasDependents && this.session === session && this.version === version)
       this.authorityEvents.dispatchEvent(new Event("change"));
+  }
+  /** The command adapter over this session's token and transport. */
+  commands(): CommandClient {
+    return new CommandClient({
+      fetcher: this.fetcher,
+      token: () => this.token,
+      stopped: () => this.stopped,
+      signedOut: () => this.close(),
+    });
   }
   close(): void {
     if (this.stopped && this.retiringAfterRefusal) return;

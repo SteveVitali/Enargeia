@@ -9,3 +9,17 @@ export type { Evidence, Registration } from "./api/registration.ts";
 export { poll, pollDelay, type Observation } from "./polling/poll.ts";
 export type { PollRequest } from "./polling/pool.ts";
 export { retryDelay } from "./polling/schedule.ts";
+export {
+  CommandClient,
+  retryPermitted,
+  type LookupOutcome,
+  type PreparedCommand,
+  type Refusal,
+  type SubmitOutcome,
+} from "./api/commands.ts";
+export {
+  commandFingerprint,
+  commandPreimage,
+  FingerprintError,
+  type CommandJson,
+} from "./api/fingerprint.ts";
