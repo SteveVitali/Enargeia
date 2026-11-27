@@ -32,7 +32,7 @@ DJANGO_FREE_MODULES = (
     "engine.database.storage",
     "engine.database.isolation",
     "engine.database.row_security",
-    "engine.foundation.fund04",
+    "engine.use_policy",
     "engine.control",
     "engine.codec",
     "engine.security",

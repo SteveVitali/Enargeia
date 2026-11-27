@@ -1,10 +1,10 @@
 """The sole versioned policy registry: append-only F1 records, delegation, holds, entitlements.
 
-``PolicyRegistry`` is an in-process restricted store (fixture-level authority, like FUND03's
-``IdentityAuthority``; durable persistence is D-FUND04-2). Every write:
+``PolicyRegistry`` is an in-process restricted store (fixture-level authority, like the security
+package's ``IdentityAuthority``; durable persistence is DEFERRALS D-FUND04-2). Every write:
 
 * comes from an actor holding a *supplied* appointment (``appointments``) or a current
-  delegation from such an appointee; FUND04 never infers an appointment, so the default
+  delegation from such an appointee; the registry never infers an appointment, so the default
   registry has none and can record nothing;
 * is append-only: a version is recorded once, never edited or deleted; a new decision version
   must supersede the current one (no forked history); expiry never renews, deletes or creates a
@@ -27,8 +27,27 @@ from datetime import datetime
 from types import MappingProxyType
 from typing import Any, Final
 
-from .catalog import (
-    ACTS,
+from . import vocabulary
+from .entitlement import entitlement_excess
+from .records import (
+    AdmissionDecision,
+    ExceptionCase,
+    FieldPolicy,
+    LifecycleTransition,
+    RecordError,
+    RecordVersion,
+    SourceResource,
+    aware,
+    thaw,
+)
+from .registry_records import (
+    CustomerEntitlement,
+    DecisionEntry,
+    Delegation,
+    PolicySnapshot,
+    SourceHold,
+)
+from .vocabulary import (
     AGENT_ROLES,
     BLOCKING_STATES,
     CUSTOMER_ACTS,
@@ -43,17 +62,6 @@ from .catalog import (
     SUSPEND_ROLES,
     UNRESOLVED_USES,
 )
-from .records import (
-    AdmissionDecision,
-    ExceptionCase,
-    FieldPolicy,
-    LifecycleTransition,
-    RecordError,
-    SourceResource,
-    VersionRef,
-    aware,
-    thaw,
-)
 
 NON_DELEGABLE_ROLES: Final = frozenset({"accountable_operator", "independent_reviewer"})
 
@@ -66,120 +74,30 @@ class HistoryError(ValueError):
     """The write would rewrite, fork or backdate history (nothing is recorded)."""
 
 
-@dataclass(frozen=True, slots=True)
-class Delegation:
-    """FUND04 purpose-scoped delegation (internal record, not an F1 schema type)."""
-
-    ref: VersionRef
-    supersedes: VersionRef | None
-    delegator: str
-    delegate: str
-    role: str
-    acts: frozenset[str]
-    purposes: frozenset[str]
-    rationale: str
-    granted_at: datetime
-    review_by: datetime
-    hard_expires_at: datetime | None = None
-    revoked: bool = False
-
-    def valid_until(self) -> datetime:
-        hard = self.hard_expires_at
-        return self.review_by if hard is None else min(self.review_by, hard)
-
-    def current(self, now: datetime) -> bool:
-        return not self.revoked and self.granted_at <= now < self.valid_until()
-
-
-@dataclass(frozen=True, slots=True)
-class SourceHold:
-    """An active source/protected-file hold: restricts immediately, never grants."""
-
-    id: str
-    resources: frozenset[VersionRef]
-    acts: frozenset[str]  # empty: every act
-    reason: str
-    protected: bool
-    installed_by: str
-    installed_at: datetime
-    released_at: datetime | None = None
-    released_by: str | None = None
-
-    def blocks(self, resource: VersionRef, act: str, now: datetime) -> bool:
-        active = self.installed_at <= now and (self.released_at is None or now < self.released_at)
-        return active and resource in self.resources and (not self.acts or act in self.acts)
-
-
-@dataclass(frozen=True, slots=True)
-class CustomerEntitlement:
-    """A customer (tenant) use entitlement: necessary for customer channels, never sufficient."""
-
-    ref: VersionRef
-    supersedes: VersionRef | None
-    tenant_id: str
-    recipients: frozenset[str]
-    acts: frozenset[str]
-    channels: frozenset[str]
-    purposes: frozenset[str]
-    resources: frozenset[VersionRef]
-    valid_from: datetime
-    valid_until: datetime
-    revoked: bool = False
-
-    def current(self, now: datetime) -> bool:
-        return not self.revoked and self.valid_from <= now < self.valid_until
-
-
-@dataclass(frozen=True, slots=True)
-class DecisionEntry:
-    decision: AdmissionDecision
-    purpose_class: str
-    recorded_by: str
-    recorded_at: datetime
-
-
-@dataclass(frozen=True, slots=True)
-class PolicySnapshot:
-    """An immutable, consistent view of current policy at one epoch."""
-
-    authority_id: str
-    epoch: int
-    resources: Mapping[VersionRef, SourceResource]
-    lifecycle: Mapping[VersionRef, str]
-    field_policies: Mapping[VersionRef, FieldPolicy]
-    current_field_policies: frozenset[VersionRef]
-    decisions: Mapping[VersionRef, DecisionEntry]
-    superseded: frozenset[VersionRef]
-    exceptions: Mapping[str, ExceptionCase]
-    holds: Mapping[str, SourceHold]
-    delegations: Mapping[VersionRef, Delegation]
-    entitlements: Mapping[VersionRef, CustomerEntitlement]
-
-
 @dataclass
 class _State:
     epoch: int = 0
-    resources: dict[VersionRef, SourceResource] = field(default_factory=dict)
-    proposer: dict[VersionRef, str] = field(default_factory=dict)
-    recorded_at: dict[VersionRef, datetime] = field(default_factory=dict)
-    lifecycle: dict[VersionRef, str] = field(default_factory=dict)
-    paused_from: dict[VersionRef, str] = field(default_factory=dict)
-    transitions: dict[VersionRef, list[LifecycleTransition]] = field(default_factory=dict)
-    field_policies: dict[VersionRef, FieldPolicy] = field(default_factory=dict)
-    current_field: dict[str, VersionRef] = field(default_factory=dict)
-    decisions: dict[VersionRef, DecisionEntry] = field(default_factory=dict)
-    current_decision: dict[str, VersionRef] = field(default_factory=dict)
-    superseded: set[VersionRef] = field(default_factory=set)
+    resources: dict[RecordVersion, SourceResource] = field(default_factory=dict)
+    proposer: dict[RecordVersion, str] = field(default_factory=dict)
+    recorded_at: dict[RecordVersion, datetime] = field(default_factory=dict)
+    lifecycle: dict[RecordVersion, str] = field(default_factory=dict)
+    paused_from: dict[RecordVersion, str] = field(default_factory=dict)
+    transitions: dict[RecordVersion, list[LifecycleTransition]] = field(default_factory=dict)
+    field_policies: dict[RecordVersion, FieldPolicy] = field(default_factory=dict)
+    current_field: dict[str, RecordVersion] = field(default_factory=dict)
+    decisions: dict[RecordVersion, DecisionEntry] = field(default_factory=dict)
+    current_decision: dict[str, RecordVersion] = field(default_factory=dict)
+    superseded: set[RecordVersion] = field(default_factory=set)
     exceptions: dict[str, list[ExceptionCase]] = field(default_factory=dict)
     holds: dict[str, list[SourceHold]] = field(default_factory=dict)
-    delegations: dict[VersionRef, Delegation] = field(default_factory=dict)
-    current_delegation: dict[str, VersionRef] = field(default_factory=dict)
-    entitlements: dict[VersionRef, CustomerEntitlement] = field(default_factory=dict)
-    current_entitlement: dict[str, VersionRef] = field(default_factory=dict)
+    delegations: dict[RecordVersion, Delegation] = field(default_factory=dict)
+    current_delegation: dict[str, RecordVersion] = field(default_factory=dict)
+    entitlements: dict[RecordVersion, CustomerEntitlement] = field(default_factory=dict)
+    current_entitlement: dict[str, RecordVersion] = field(default_factory=dict)
 
 
 class PolicyRegistry:
-    """The sole FUND04 policy authority (in-process; see the module docstring)."""
+    """The sole policy authority (in-process; see the module docstring)."""
 
     def __init__(self, appointments: Mapping[str, frozenset[str]] | None = None) -> None:
         supplied = dict(appointments or {})
@@ -236,7 +154,7 @@ class PolicyRegistry:
                 raise AuthorityError("the delegator must hold the role by appointment")
             if d.delegate == d.delegator or not d.rationale.strip():
                 raise HistoryError("delegation needs a distinct delegate and a rationale")
-            if not d.acts or not d.acts <= set(ACTS) or not d.purposes:
+            if not d.acts or not d.acts <= set(vocabulary.ACTS) or not d.purposes:
                 raise HistoryError("delegation names exact acts and purposes")
             if aware(d.granted_at) < now or d.valid_until() <= d.granted_at:
                 raise HistoryError("delegation is prospective with a finite validity")
@@ -251,7 +169,9 @@ class PolicyRegistry:
             self._s.current_delegation[d.ref.id] = d.ref
             return self._commit()
 
-    def revoke_delegation(self, ref: VersionRef, version: str, *, actor: str, now: datetime) -> int:
+    def revoke_delegation(
+        self, ref: RecordVersion, version: str, *, actor: str, now: datetime
+    ) -> int:
         """Revocation is a new version (history kept), by the delegator or an operator."""
         now = aware(now)
         with self._lock:
@@ -261,7 +181,7 @@ class PolicyRegistry:
             if actor != current.delegator:
                 self._authority(actor, frozenset({"accountable_operator"}), now)
             revoked = replace(
-                current, ref=VersionRef(ref.id, version), supersedes=ref, revoked=True
+                current, ref=RecordVersion(ref.id, version), supersedes=ref, revoked=True
             )
             self._version(revoked.ref, ref, self._s.current_delegation, self._s.delegations)
             self._s.delegations[revoked.ref] = revoked
@@ -270,10 +190,10 @@ class PolicyRegistry:
 
     @staticmethod
     def _version(
-        ref: VersionRef,
-        supersedes: VersionRef | None,
-        current: Mapping[str, VersionRef],
-        store: Mapping[VersionRef, Any],
+        ref: RecordVersion,
+        supersedes: RecordVersion | None,
+        current: Mapping[str, RecordVersion],
+        store: Mapping[RecordVersion, Any],
     ) -> None:
         if ref in store:
             raise HistoryError(f"{ref.id}@{ref.version} is already recorded (immutable)")
@@ -440,7 +360,7 @@ class PolicyRegistry:
             return self._commit()
 
     def _no_self_admission(
-        self, actor: str, resources: frozenset[VersionRef], *, delegated: bool
+        self, actor: str, resources: frozenset[RecordVersion], *, delegated: bool
     ) -> None:
         """An agent (or a delegate) never admits a source it proposed itself."""
         agent = bool(self._appointments.get(actor, frozenset()) & AGENT_ROLES)
@@ -477,7 +397,7 @@ class PolicyRegistry:
             self._authority(hold.installed_by, QUARANTINE_ROLES, now)
             if hold.id in self._s.holds or not hold.resources or hold.installed_at > now:
                 raise HistoryError("a hold is new, names resources and takes effect now")
-            if hold.released_at is not None or not hold.acts <= set(ACTS):
+            if hold.released_at is not None or not hold.acts <= set(vocabulary.ACTS):
                 raise HistoryError("a new hold is unreleased with exact acts")
             self._s.holds[hold.id] = [hold]
             return self._commit()
@@ -498,8 +418,6 @@ class PolicyRegistry:
     def record_entitlement(
         self, entitlement: CustomerEntitlement, *, actor: str, now: datetime
     ) -> int:
-        from .entitlement import entitlement_excess
-
         now = aware(now)
         e = entitlement
         with self._lock:
@@ -576,11 +494,6 @@ class PolicyRegistry:
 __all__ = [
     "NON_DELEGABLE_ROLES",
     "AuthorityError",
-    "CustomerEntitlement",
-    "DecisionEntry",
-    "Delegation",
     "HistoryError",
     "PolicyRegistry",
-    "PolicySnapshot",
-    "SourceHold",
 ]

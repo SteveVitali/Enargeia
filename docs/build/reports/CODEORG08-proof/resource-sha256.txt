@@ -1,0 +1,4 @@
+base ee996e85: cccb4fbb2db5f72af8a40bd83d0297f2a116f14d1be44671f4320757e8835c47  engine/foundation/fund04/schemas.json
+head: cccb4fbb2db5f72af8a40bd83d0297f2a116f14d1be44671f4320757e8835c47  engine/use_policy/record_schemas.json
+code pin RECORD_SCHEMAS_SHA256: cccb4fbb2db5f72af8a40bd83d0297f2a116f14d1be44671f4320757e8835c47
+ rename engine/{foundation/fund04/schemas.json => use_policy/record_schemas.json} (100%)

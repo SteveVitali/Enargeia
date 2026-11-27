@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG08          # 115l; ninth of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG07
+nextTicket:      CODEORG09          # 115m; tenth of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG08
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg07    # PR #46 → main (operator merged #45)
+chainTip:        stevenvitali/enargeia-v09-codeorg08    # PR #47 → main (operator merged #46)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-26T22:29:42Z
+updatedAt:       2026-11-27T00:49:25Z
 ```
 
 ## OPEN FINDINGS
@@ -153,6 +153,14 @@ updatedAt:       2026-11-26T22:29:42Z
 - 2026-11-26T18:45:37Z · F-043 · validator ticket-id grammar · CI run 45876671755 on PR #44 (1325b165) failed only the build-memory tree check (BM-LEDGER-06 vacuous: 11 of 23 PHASE LOG done entries parse). The pinned e981ec57 grammar rejects uppercase-suffixed ids (SEM00F, REPAIR01D, CODEORG03A/05A/05B…). Fix: pin CI to the operator's a135161 build-memory fix (ADR-082), with no check relaxed and no skill edited. · OPEN until hosted CI passes with the new pin · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-26T19:08:54Z · F-043 · resolution · With CI pinned to a135161 (ADR-082, revisit trigger appended), run on PR #44 head d19a1efb passed: build-memory tree check 0 violations (18 warnings), history check 0 violations, full suite green. · RESOLVED · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T23:05:10Z · F-044 · host disk exhaustion · During the CODEORG07 review and audit, /System/Volumes/Data hit ENOSPC (about 1.07 GB free at the coordinator's check). The build's own footprint was under 1 GB (two worktrees, scratch, no containers); other host processes caused the spike. Free space returned to about 10.5 GB within minutes after the coordinator removed only build-created worktrees and scratch. The independent review was stopped before reporting and will be rerun. The second audit had completed static AST equivalence of every function, name-resolution and lock-scope checks, and a seed-1 differential with fault injection (0 differences); its remaining items are rerun. Under B50 the drive paused below the floor and resumes above it. No user resources were touched. · OPEN (host condition; monitor) · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T23:40:14Z · F-044 · update · Host free space recovered to about 20.9 GB. Two later agent interruptions were transient API network errors (ENOTFOUND); both agents resumed with their worktrees intact. · OPEN (host condition; monitor) · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-27T00:51:14Z · F-045 · local Docker unavailable · Docker Desktop on the host stopped responding (CLI and socket calls hang; other sessions' clients hang too; even a timeout-guarded probe hung). The coordinator did not restart it, because other sessions depend on it. CODEORG08's 533 PostgreSQL tests could not run locally, so they are verified by hosted CI at the pushed head (real PostgreSQL 18 service). CODEORG08 changes no PostgreSQL harness, so test-pg-teardown is not required for it. Later tickets that change the harness need Docker back, or the operator's direction. · OPEN (host condition) · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-27T00:51:14Z · F-028/F-030 · locator note · After CODEORG08 the FUND04 code these findings cite lives in engine/use_policy (evaluation, record_schemas, gate; see ADR-086 and the module map). The findings' substance and their REPAIR01A owner are unchanged. · harness: claude-code/claude-opus-5-5/coordinator
 
 ## GATE DECISIONS
 
@@ -743,3 +751,12 @@ updatedAt:       2026-11-26T22:29:42Z
 
 - 2026-11-26T22:43:55Z — repair — external-state: SteveVitali merged PR #45 (CODEORG06) at 2026-11-26T20:12:57Z (merge ed088274). CODEORG07's PR targets main (#46 filled before push). The coordinator accepts ADR-085's decisions: dependency-rule seeded controls repointed to modules that stay internal; two workbench-default test modules kept whole because their fixture constants collide; the wider store snapshot (stricter); and the ADMIN02 durable-store import, routed by a dated note on ADMIN02. Local caveat: the final full run at the close head had two unchanged-file timing tests and one Chromium shell.spec.ts:134 variant fail under load average about 25–30, with a different variant on each run. All pass on standalone reruns, and the full run at dc1ea410 was green. Hosted CI is authoritative. · harness: claude-code/claude-opus-5-5/coordinator
 
+- 2026-11-26T23:05:10Z — repair — CODEORG07: CI success on pushed head ff93df22 (run 45906668758; the boundary wait's own exit 1 was a transient api.github.com connection error). Review and audit status per F-044: the review is rerun; the audit's completed parts found no major or minor issue (nits: store.snapshot is a public test-only reader of hash material; _mint is now reachable via identity.sessions instead of identity, with the same exposure; monkeypatching identity._hash now fails loudly). A focused audit completion covers the remaining items. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-26T23:40:14Z — repair — review: CODEORG07 at ff93df22 (CI run 45906668758 success). A fresh independent review (rerun after F-044) found no major issue, AC1–AC4 PASS. All 696 verbatim inventory rows were found; collections match base and head byte for byte (3122→3132, 0 lost); the INTERNAL_SUBPACKAGES and seal-scan controls are decisive; the seeded Django store import fails. Minors: misleading fix advice in the internal-subpackage rule, and in-package private helper crossings (an accepted trade). The second security audit, with its completion after F-044, found no major or minor issue: static AST equivalence; 37,500-step differential corpora over 5 seeds with about 1,100 armed faults per seed (0 differences); about 2,460 workbench requests (0 differences); 17 threaded same-key scenarios × 30 (one effect per key in both trees); Django-free imports and object identity confirmed. The minors are routed by a dated note to CODEORG08. PR #46 body synced and marked ready for operator review. Next: CODEORG08 on stevenvitali/enargeia-v09-codeorg08 from ff93df22. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-27 — CODEORG08 done — stevenvitali/enargeia-v09-codeorg08 · PR #47 · base main (operator merged #46, 14429984) · engine/foundation/fund04 → engine.use_policy (evaluation; gate = sealed outcomes + the one _SEALED seal + gate/release_policy; registry + registry_records, no cycle; records RecordVersion; vocabulary frozen tables; scope_rules; entitlement; record_schemas pinned cccb4fbb…, lazy, parsed once, $ref via engine.codec.resolve_pointer); engine/foundation removed; tests → tests/engine/use_policy (policy_world), World/Available → tests/support/use_policy.py, seal scan → tests/support/single_objects.py; fixtures-only rule; INTERNAL_SUBPACKAGES advice → engine.security; store snapshot out of __all__; seeded leak unbound. **Verify:** lint 0; landed PASS (FAIL 264 at base); offline 2628 passed, frontend unit 108, Chromium 31; 0 tests lost (3132 → 3161, test-id-map.json); differential 52,814 outcomes / 0 diffs (sensitivity 120); 16/16 controls; wheel probe equals CODEORG07's; PostgreSQL legs: NOT run locally (Docker unavailable, F-045); verified by hosted CI at the pushed head (coordinator records the run id); test-pg-teardown not required (no PG harness/path change). **Deferrals:** none opened or closed; D-CODEORG03A-2 → PARTIAL (use-policy leg); D-CODEORG02-1 use-policy part done (stays OPEN); locator notes. **Deviations:** ADR-086 (Evaluation/Binding live in gate.py with the seal; PEP 562 lazy names; root binds the function gate; ADR-085 §2 correction). · chainTip → stevenvitali/enargeia-v09-codeorg08 · next → CODEORG09 · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-11-27T00:51:14Z — repair — external-state: SteveVitali merged PR #46 (CODEORG07) at 2026-11-26T23:42:18Z (merge 14429984). CODEORG08's PR targets main (#47 filled before push). Under F-045 the PostgreSQL legs rely on hosted CI at the pushed head. The coordinator flipped D-CODEORG03A-3 to DONE (as-of #41). · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-27T01:18:51Z — repair — review: CODEORG08 at 5352f58e (CI run 45919186527 success: 3161 Python incl. the 533 pg tests on the PostgreSQL 18 service, 356 self-test, node 0 skipped, 31 Chromium). A fresh independent review found no major issue, AC1–AC3 PASS: 90 $refs resolve to identical targets, 133 definitions are AST-equal apart from intended changes, conservation is exact. A second whole-diff audit found no major issue: 25,330-event policy and 6×10,961-event validator differentials show 0 differences; first use holds under 64 threads; seals unchanged; tampered bytes fail closed. Minors, fixed in 9ed182b2 (ADR-087): the schema view is deep-frozen and the enums are cached (mutation refused; ACTS is ACTS; the coordinator verified this on the repair tree); non-schema fragments refused; the import-cycle test sees absolute and importlib forms; the gate naming is guarded and documented. Repair differential 53,024 outcomes, 0 differences; 14/14 controls. · harness: claude-code/claude-opus-5-5/coordinator

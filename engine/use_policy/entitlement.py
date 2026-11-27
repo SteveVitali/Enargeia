@@ -6,19 +6,16 @@ and resource. ``entitlement_excess`` lists every entitlement tuple no current de
 the registry refuses to record an entitlement with any excess, and the evaluator independently
 requires both a current entitlement *and* a permitting policy decision (an entitlement is
 necessary for customer channels, never sufficient). Actual customer agreements, delivery
-versions and correction delivery stay at their conditional owners (D-FUND04-3).
+versions and correction delivery stay at their conditional owners (DEFERRALS D-FUND04-3).
 """
 
 from __future__ import annotations
 
 from datetime import datetime
-from typing import TYPE_CHECKING
 
-from .catalog import CUSTOMER_CHANNELS
-from .rules import decision_problems, mandatory_dimensions
-
-if TYPE_CHECKING:
-    from .registry import CustomerEntitlement, PolicySnapshot
+from .registry_records import CustomerEntitlement, PolicySnapshot
+from .scope_rules import decision_problems, mandatory_dimensions
+from .vocabulary import CUSTOMER_CHANNELS
 
 
 def entitlement_excess(

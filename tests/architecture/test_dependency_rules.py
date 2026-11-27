@@ -60,7 +60,6 @@ ADR_DIRECTORY = REPO_ROOT / "docs/adr"
 LAYERS: Mapping[str, str] = MappingProxyType(
     {
         "engine": "root",
-        "engine.foundation": "root",
         "engine.data": "root",
         "engine.semantics": "root",
         "engine.admin": "root",
@@ -71,8 +70,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         # control and security (CODEORG06)
         "engine.control": "control",
         "engine.security": "security",
-        # use_policy (CODEORG08: engine.use_policy)
-        "engine.foundation.fund04": "use_policy",
+        # use_policy (CODEORG08)
+        "engine.use_policy": "use_policy",
         # schemas (CODEORG09: engine.schemas)
         "engine.data.data00j0": "schemas",
         "engine.data.data00f0": "schemas",
@@ -227,7 +226,6 @@ class TicketName:
 KNOWN_TICKET_NAMES: tuple[TicketName, ...] = tuple(
     TicketName(*row)
     for row in (
-        ("engine/foundation/fund04", "CODEORG08"),
         ("engine/data/data00j0", "CODEORG09"),
         ("engine/data/data00f0", "CODEORG10A"),
         ("engine/semantics/sem00f", "CODEORG10A"),
@@ -558,6 +556,14 @@ def pinned_name_problems(
 INTERNAL_SUBPACKAGES = frozenset({"engine.security.identity"})
 
 
+def public_seam(package: str) -> str:
+    """The package a consumer imports from instead: the nearest enclosing package that is not
+    internal (``engine.security.identity`` -> ``engine.security``)."""
+    while package in INTERNAL_SUBPACKAGES:
+        package = package.rpartition(".")[0]
+    return package
+
+
 def owning_package(module: str, sources: Mapping[str, Source]) -> str | None:
     """The package whose internal module ``module`` is: its parent package, if scanned."""
     parent = module.rpartition(".")[0]
@@ -585,7 +591,7 @@ def internal_import_violations(tree: Tree) -> list[str]:
         if pair not in known:
             problems.append(
                 f"{found.importer} imports {found.target}, an internal module of {package} "
-                f"(which declares __all__; import from {package})"
+                f"(which declares __all__; import from {public_seam(package)})"
             )
     for edge in tree.known_internal:
         if (edge.importer, edge.target) not in seen:
@@ -898,7 +904,7 @@ def seeded(*files: tuple[str, str], **tables: object) -> Tree:
     return dataclasses.replace(live_tree(), sources=sources, **tables)  # type: ignore[arg-type]
 
 
-ADAPTER = "engine/foundation/fund04/generation_adapter.py"
+ADAPTER = "engine/use_policy/generation_adapter.py"
 # A hypothetical engine module whose target layer is test support (as the base applier was until
 # CODEORG04 moved it to tests/support): the production rules still apply to it.
 APPLY = "engine/database/fixture_applier.py"
@@ -1046,6 +1052,12 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         ),
         pytest.param(
             internal_import_violations,
+            lambda: seeded((ADAPTER, "from engine.security.identity.challenges import Delivery\n")),
+            "(which declares __all__; import from engine.security)",
+            id="internal-subpackage-module-import-advises-the-public-seam",
+        ),
+        pytest.param(
+            internal_import_violations,
             lambda: seeded((ADAPTER, "from engine.security import passwords\n")),
             "an internal module of engine.security",
             id="internal-module-import-from-package",
@@ -1064,8 +1076,8 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         ),
         pytest.param(
             ticket_name_violations,
-            lambda: seeded(("engine/foundation/fund04/ops01_gate.py", "")),
-            "engine/foundation/fund04/ops01_gate carries a ticket ID",
+            lambda: seeded(("engine/use_policy/ops01_gate.py", "")),
+            "engine/use_policy/ops01_gate carries a ticket ID",
             id="ticket-id-module-name",
         ),
         pytest.param(
@@ -1076,8 +1088,8 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         ),
         pytest.param(
             ticket_name_violations,
-            lambda: seeded(paths=("engine/foundation/fund04/ops01.sql",)),
-            "engine/foundation/fund04/ops01 carries a ticket ID",
+            lambda: seeded(paths=("engine/use_policy/ops01.sql",)),
+            "engine/use_policy/ops01 carries a ticket ID",
             id="ticket-id-resource-name",
         ),
         pytest.param(

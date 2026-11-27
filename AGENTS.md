@@ -454,3 +454,20 @@ through `engine.security.identity.store.snapshot`; fault-injection patch targets
 `identity.store._Credential` and `identity.challenges.require_transition`. Identity tests are in
 `tests/engine/security/identity/` by flow (helpers in its `support.py`); security-wide helpers are
 in `tests/engine/security/support.py`; conftests declare fixtures only.
+
+## 2026-11-27T00:14:39Z — CODEORG08 engine.use_policy (ADR-086)
+
+`engine/foundation/fund04` is now `engine/use_policy`, and `engine/foundation/` is gone. Modules:
+`evaluation` (`evaluate_use`, `UseRequest`, `ContributingInput`, identity adapters), `gate` (the
+sealed `Evaluation`/`Binding`/`GateFailure`, the one `_SEALED` seal, `gate`, `release_policy`,
+`PolicySource`/`UNAVAILABLE_POLICY`), `registry` (`PolicyRegistry`) with its value types in
+`registry_records`, `records` (F1 views; `VersionRef` is now `RecordVersion`), `vocabulary`
+(formerly `catalog`; frozen tables), `scope_rules` (formerly `rules`), `entitlement`, and
+`record_schemas` (formerly `schemas`: the closed policy-record validator) with
+`record_schemas.json` (bytes unchanged, pinned by `RECORD_SCHEMAS_SHA256`, read on first use).
+Import from `engine.use_policy`; the schema-derived names (`ACTS`, `DIMENSIONS`, ... and
+`SCHEMAS`) resolve lazily, so importing the package reads no file. The root binds the function
+`gate`: take the module with `from engine.use_policy.gate import ...`. Read the FUND04 sentences
+of the "composed schemas and validator" bullet with these names (kept as written). Tests are in
+`tests/engine/use_policy/` (fixture `policy_world`); the `World` builder, the `Available`
+control fake and the historical Toronto use decisions are in `tests/support/use_policy.py`.

@@ -1,0 +1,7 @@
+pushed head 5352f58e (git archive copy; engine realpath <scratch>/pushed/engine/__init__.py)
+accepted /$defs
+accepted /$defs/UseScope/type
+accepted /$defs/UseScope/properties
+accepted /$defs/UseScope/required/0
+ACTS is ACTS False
+widened True

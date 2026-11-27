@@ -14,8 +14,8 @@ from datetime import UTC, datetime
 from types import MappingProxyType
 from typing import Any, Final
 
-from .catalog import DIMENSIONS
-from .schemas import F1_URI, definition_uri, validate
+from . import vocabulary
+from .record_schemas import F1_URI, definition_uri, validate
 
 
 class RecordError(ValueError):
@@ -65,14 +65,15 @@ def _optional_time(value: Any) -> datetime | None:
 
 
 @dataclass(frozen=True, slots=True, order=True)
-class VersionRef:
-    """F1 ``VersionRef``: an immutable ``{id, version}`` identity."""
+class RecordVersion:
+    """F1 ``VersionRef``: an immutable ``{id, version}`` identity (distinct from the codec's
+    four-member ``engine.codec.VersionRef``)."""
 
     id: str
     version: str
 
     @classmethod
-    def from_json(cls, value: Mapping[str, Any]) -> VersionRef:
+    def from_json(cls, value: Mapping[str, Any]) -> RecordVersion:
         validate(_def("VersionRef"), value)
         return cls(value["id"], value["version"])
 
@@ -100,8 +101,8 @@ class KnownValue:
         return self.value is not None
 
 
-def _refs(values: Sequence[Mapping[str, Any]]) -> tuple[VersionRef, ...]:
-    return tuple(VersionRef(v["id"], v["version"]) for v in values)
+def _refs(values: Sequence[Mapping[str, Any]]) -> tuple[RecordVersion, ...]:
+    return tuple(RecordVersion(v["id"], v["version"]) for v in values)
 
 
 def _known(values: Sequence[Mapping[str, Any]]) -> tuple[KnownValue, ...]:
@@ -113,8 +114,8 @@ class UseScope:
     """F1 ``UseScope``: the exact actor/resource/field/act/purpose/channel/recipient tuple."""
 
     raw: Mapping[str, Any]
-    resource_versions: frozenset[VersionRef]
-    field_policy_versions: frozenset[VersionRef]
+    resource_versions: frozenset[RecordVersion]
+    field_policy_versions: frozenset[RecordVersion]
     actors: frozenset[str]
     act: str
     purpose: str
@@ -205,20 +206,20 @@ def _dimension(value: Mapping[str, Any]) -> DimensionDecision:
 @dataclass(frozen=True, slots=True)
 class SourceResource:
     raw: Mapping[str, Any]
-    ref: VersionRef
+    ref: RecordVersion
     lifecycle: str
 
     @classmethod
     def from_json(cls, value: Mapping[str, Any]) -> SourceResource:
         validate(_def("SourceResource"), value)
-        return cls(freeze(value), VersionRef(value["id"], value["version"]), value["lifecycle"])
+        return cls(freeze(value), RecordVersion(value["id"], value["version"]), value["lifecycle"])
 
 
 @dataclass(frozen=True, slots=True)
 class AdmissionDecision:
     raw: Mapping[str, Any]
-    ref: VersionRef
-    supersedes: VersionRef | None
+    ref: RecordVersion
+    supersedes: RecordVersion | None
     scope: UseScope
     dimensions: Mapping[str, DimensionDecision]
     assessor: str
@@ -236,13 +237,13 @@ class AdmissionDecision:
         validate(_def("AdmissionDecision"), value)
         dimensions = [_dimension(d) for d in value["dimensions"]]
         names = [d.dimension for d in dimensions]
-        if sorted(names) != sorted(DIMENSIONS):
+        if sorted(names) != sorted(vocabulary.DIMENSIONS):
             raise RecordError("AdmissionDecision: exactly one decision per each of 13 dimensions")
         supersedes = value["supersedes"]
         decision = cls(
             raw=freeze(value),
-            ref=VersionRef(value["id"], value["version"]),
-            supersedes=None if supersedes is None else VersionRef.from_json(supersedes),
+            ref=RecordVersion(value["id"], value["version"]),
+            supersedes=None if supersedes is None else RecordVersion.from_json(supersedes),
             scope=UseScope.from_json(value["scope"]),
             dimensions=MappingProxyType({d.dimension: d for d in dimensions}),
             assessor=value["assessor"],
@@ -271,8 +272,8 @@ class AdmissionDecision:
 @dataclass(frozen=True, slots=True)
 class FieldPolicy:
     raw: Mapping[str, Any]
-    ref: VersionRef
-    resource_versions: frozenset[VersionRef]
+    ref: RecordVersion
+    resource_versions: frozenset[RecordVersion]
     native_fields: frozenset[str]
     data_class: str
     output_projection_ref: str | None
@@ -284,7 +285,7 @@ class FieldPolicy:
         validate(_def("FieldPolicy"), value)
         return cls(
             raw=freeze(value),
-            ref=VersionRef(value["id"], value["version"]),
+            ref=RecordVersion(value["id"], value["version"]),
             resource_versions=frozenset(_refs(value["resource_versions"])),
             native_fields=frozenset(value["native_fields"]),
             data_class=value["data_class"],
@@ -297,22 +298,22 @@ class FieldPolicy:
 @dataclass(frozen=True, slots=True)
 class LifecycleTransition:
     raw: Mapping[str, Any]
-    resource_ref: VersionRef
-    use_scope_ref: VersionRef
+    resource_ref: RecordVersion
+    use_scope_ref: RecordVersion
     from_state: str
     to_state: str
     actor: str
     delegated_role: str
     at: datetime
-    decision_versions: tuple[VersionRef, ...]
+    decision_versions: tuple[RecordVersion, ...]
 
     @classmethod
     def from_json(cls, value: Mapping[str, Any]) -> LifecycleTransition:
         validate(_def("LifecycleTransition"), value)
         return cls(
             raw=freeze(value),
-            resource_ref=VersionRef.from_json(value["resource_ref"]),
-            use_scope_ref=VersionRef.from_json(value["use_scope_ref"]),
+            resource_ref=RecordVersion.from_json(value["resource_ref"]),
+            use_scope_ref=RecordVersion.from_json(value["use_scope_ref"]),
             from_state=value["from_state"],
             to_state=value["to_state"],
             actor=value["actor"],
@@ -328,7 +329,7 @@ class ExceptionCase:
     id: str
     scope: UseScope
     state: str
-    resolution_decision_ref: VersionRef | None
+    resolution_decision_ref: RecordVersion | None
 
     @classmethod
     def from_json(cls, value: Mapping[str, Any]) -> ExceptionCase:
@@ -339,7 +340,7 @@ class ExceptionCase:
             id=value["id"],
             scope=UseScope.from_json(value["scope"]),
             state=value["state"],
-            resolution_decision_ref=None if ref is None else VersionRef.from_json(ref),
+            resolution_decision_ref=None if ref is None else RecordVersion.from_json(ref),
         )
         if case.state == "resolved" and case.resolution_decision_ref is None:
             raise RecordError("ExceptionCase: resolved requires a resolution_decision_ref")
@@ -362,9 +363,9 @@ __all__ = [
     "KnownValue",
     "LifecycleTransition",
     "RecordError",
+    "RecordVersion",
     "SourceResource",
     "UseScope",
-    "VersionRef",
     "aware",
     "format_time",
     "freeze",

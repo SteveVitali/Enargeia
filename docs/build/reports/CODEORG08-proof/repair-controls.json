@@ -1,0 +1,205 @@
+{
+ "about": "CODEORG08 repair-round scratch-copy removal controls (ADR-087); driver repair-controls.py in this directory.",
+ "checkout": "<checkout>",
+ "all_as_expected": true,
+ "controls": [
+  {
+   "control": "intact",
+   "mutation": null,
+   "tests": [
+    "tests/engine/use_policy/",
+    "tests/engine/data/data00j0/test_consumers.py"
+   ],
+   "exit": 0,
+   "summary": [
+    "250 passed, 2 deselected in 1.48s"
+   ],
+   "engine": "<scratch>/ctrl/engine/__init__.py",
+   "engine_realpath": "<scratch>/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "schema-view-not-deep-frozen",
+   "mutation": "engine/use_policy/record_schemas.py",
+   "tests": [
+    "tests/engine/use_policy/test_record_schema_loading.py::test_the_shared_schema_view_is_frozen_all_the_way_down",
+    "tests/engine/use_policy/test_record_schema_loading.py::test_a_write_to_the_shared_view_is_refused_and_cannot_widen_the_vocabulary"
+   ],
+   "exit": 1,
+   "summary": [
+    "2 failed in 0.04s"
+   ],
+   "engine": "<scratch>/ctrl/engine/__init__.py",
+   "engine_realpath": "<scratch>/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "derived-enum-not-bound",
+   "mutation": "engine/use_policy/vocabulary.py",
+   "tests": [
+    "tests/engine/use_policy/test_record_schema_loading.py::test_each_derived_enum_resolves_once_and_stays_the_same_object"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.04s"
+   ],
+   "engine": "<scratch>/ctrl/engine/__init__.py",
+   "engine_realpath": "<scratch>/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "schema-position-check-removed",
+   "mutation": "engine/use_policy/record_schemas.py",
+   "tests": [
+    "tests/engine/use_policy/test_record_schema_loading.py::test_a_definition_that_names_no_schema_is_refused"
+   ],
+   "exit": 1,
+   "summary": [
+    "9 failed in 0.06s"
+   ],
+   "engine": "<scratch>/ctrl/engine/__init__.py",
+   "engine_realpath": "<scratch>/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "only-the-mapping-check-kept",
+   "mutation": "engine/use_policy/record_schemas.py",
+   "tests": [
+    "tests/engine/use_policy/test_record_schema_loading.py::test_a_definition_that_names_no_schema_is_refused"
+   ],
+   "exit": 1,
+   "summary": [
+    "2 failed, 7 passed in 0.05s"
+   ],
+   "engine": "<scratch>/ctrl/engine/__init__.py",
+   "engine_realpath": "<scratch>/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "root-re-exports-not-resolved",
+   "mutation": "tests/engine/use_policy/test_module_structure.py",
+   "tests": [
+    "tests/engine/use_policy/test_module_structure.py::test_a_seeded_cycle_is_reported"
+   ],
+   "exit": 1,
+   "summary": [
+    "2 failed, 8 passed in 0.37s"
+   ],
+   "engine": "<scratch>/ctrl/engine/__init__.py",
+   "engine_realpath": "<scratch>/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "absolute-package-import-not-read",
+   "mutation": "tests/engine/use_policy/test_module_structure.py",
+   "tests": [
+    "tests/engine/use_policy/test_module_structure.py::test_a_seeded_cycle_is_reported"
+   ],
+   "exit": 1,
+   "summary": [
+    "5 failed, 5 passed in 0.35s"
+   ],
+   "engine": "<scratch>/ctrl/engine/__init__.py",
+   "engine_realpath": "<scratch>/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "parent-relative-import-not-resolved",
+   "mutation": "tests/engine/use_policy/test_module_structure.py",
+   "tests": [
+    "tests/engine/use_policy/test_module_structure.py::test_a_seeded_cycle_is_reported"
+   ],
+   "exit": 1,
+   "summary": [
+    "2 failed, 8 passed in 0.35s"
+   ],
+   "engine": "<scratch>/ctrl/engine/__init__.py",
+   "engine_realpath": "<scratch>/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "import-module-call-not-read",
+   "mutation": "tests/engine/use_policy/test_module_structure.py",
+   "tests": [
+    "tests/engine/use_policy/test_module_structure.py::test_a_seeded_cycle_is_reported"
+   ],
+   "exit": 1,
+   "summary": [
+    "2 failed, 8 passed in 0.34s"
+   ],
+   "engine": "<scratch>/ctrl/engine/__init__.py",
+   "engine_realpath": "<scratch>/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "gate-import-scan-off",
+   "mutation": "tests/engine/use_policy/test_module_structure.py",
+   "tests": [
+    "tests/engine/use_policy/test_module_structure.py::test_a_seeded_shadowed_gate_use_is_reported"
+   ],
+   "exit": 1,
+   "summary": [
+    "2 failed, 3 passed in 0.04s"
+   ],
+   "engine": "<scratch>/ctrl/engine/__init__.py",
+   "engine_realpath": "<scratch>/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "gate-string-target-scan-off",
+   "mutation": "tests/engine/use_policy/test_module_structure.py",
+   "tests": [
+    "tests/engine/use_policy/test_module_structure.py::test_a_seeded_shadowed_gate_use_is_reported"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed, 4 passed in 0.03s"
+   ],
+   "engine": "<scratch>/ctrl/engine/__init__.py",
+   "engine_realpath": "<scratch>/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "shadowed-gate-import-seeded",
+   "mutation": "tests/engine/use_policy/test_gate.py",
+   "tests": [
+    "tests/engine/use_policy/test_module_structure.py::test_no_module_reaches_the_gate_module_through_the_package_attribute"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.37s"
+   ],
+   "engine": "<scratch>/ctrl/engine/__init__.py",
+   "engine_realpath": "<scratch>/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "lazy-table-mutable",
+   "mutation": "engine/use_policy/__init__.py",
+   "tests": [
+    "tests/engine/use_policy/test_module_structure.py::test_every_public_module_table_is_immutable"
+   ],
+   "exit": 1,
+   "summary": [
+    "1 failed in 0.03s"
+   ],
+   "engine": "<scratch>/ctrl/engine/__init__.py",
+   "engine_realpath": "<scratch>/ctrl/engine/__init__.py",
+   "as_expected": true
+  },
+  {
+   "control": "private-tables-not-scanned",
+   "mutation": "tests/engine/use_policy/test_module_structure.py",
+   "tests": [
+    "tests/engine/use_policy/test_module_structure.py::test_a_seeded_mutable_table_is_reported"
+   ],
+   "exit": 1,
+   "summary": [
+    "2 failed, 1 passed in 0.04s"
+   ],
+   "engine": "<scratch>/ctrl/engine/__init__.py",
+   "engine_realpath": "<scratch>/ctrl/engine/__init__.py",
+   "as_expected": true
+  }
+ ]
+}

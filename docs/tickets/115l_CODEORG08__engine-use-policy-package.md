@@ -79,3 +79,8 @@ Admitted to the chain. A grouped independent review at 5c9df418 covered the whol
 ## 2026-11-26T12:09:03Z — coordinator routing note (D-CODEORG03A-2)
 
 engine/foundation/fund04/schemas.py:97-101 walks `$ref` fragments without ~0/~1 unescaping, which makes it a second pointer walker that the codec sole-owner guard cannot see. When this ticket moves the policy package, replace the walk with engine.codec.json_pointer, or justify keeping it in this ticket's ADR. Show that the resolved targets are identical for every registered `$ref`. Harness: claude-code/claude-opus-5-5/coordinator.
+
+## 2026-11-26T23:40:14Z — coordinator routing note (CODEORG07 review)
+
+When this ticket edits tests/architecture/test_dependency_rules.py, fix the advice the INTERNAL_SUBPACKAGES rule gives (around line 588). For a module under engine.security.identity it says "import from engine.security.identity", but importing from that package is itself a violation; the advice must point to the public `engine.security` seam. ADR-085 §2's ADMIN02 suggestion has the same mismatch. Record the correction in this ticket's ADR (the 140_ADMIN02 routing note is already worded correctly). Also, if cheap: drop `snapshot` from engine.security.identity.store's `__all__` (it is a test-only reader) or add a check that no production module references it; and stop the seeded control in tests/engine/security/test_single_objects.py from leaving `engine.seeded_seal_leak` bound after the test. Harness: claude-code/claude-opus-5-5/coordinator.
+

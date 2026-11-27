@@ -363,7 +363,7 @@ def test_memoized_results_equal_unmemoized_for_the_fund04_corpus(
     validator: SchemaValidator,
 ) -> None:
     """Finding 2 differential (a): FUND04's World records and their mutants (the F2 entries)."""
-    from engine.foundation.fund04.schemas import F2_URI
+    from engine.use_policy.record_schemas import F2_URI
 
     checked = 0
     for name, base in _fund04_corpus():
@@ -589,8 +589,8 @@ def _non_json_mutants(instance: object) -> Iterator[tuple[str, object]]:
 def test_fund04_accepts_only_non_json_mutants_f0_refuses(validator: SchemaValidator) -> None:
     """Finding 5. FUND04 is never more permissive on JSON-valid instances of the named corpus;
     it accepts these non-JSON values: lone surrogates in strings (``FUND04_ONLY_ACCEPTS``)."""
-    from engine.foundation.fund04.schemas import F2_URI, SchemaError
-    from engine.foundation.fund04.schemas import validate as fund04_validate
+    from engine.use_policy.record_schemas import F2_URI, SchemaError
+    from engine.use_policy.record_schemas import validate as fund04_validate
 
     only_fund04: collections.Counter[str] = collections.Counter()
     checked: collections.Counter[str] = collections.Counter()

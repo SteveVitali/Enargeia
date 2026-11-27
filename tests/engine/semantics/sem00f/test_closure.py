@@ -7,9 +7,9 @@ from pathlib import Path
 from typing import Any
 
 from engine.codec.producer_codecs import FIXTURE_PYTHON_JSON_ASCII
-from engine.foundation.fund04 import Binding
 from engine.semantics import sem00f
 from engine.semantics.sem00f import source
+from engine.use_policy import Binding
 
 PACKAGE = Path(sem00f.__file__).parent
 

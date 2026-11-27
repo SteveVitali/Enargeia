@@ -1,4 +1,4 @@
-"""F2 PolicyBinding / F3 PolicyGateFailure recheck seam, FUND03 adapter and exact identities."""
+"""The F2 PolicyBinding / F3 PolicyGateFailure recheck, the release-check adapter, identities."""
 
 from __future__ import annotations
 
@@ -10,47 +10,47 @@ import pytest
 
 from engine.codec.refs import NativeRef
 from engine.control import CONTROL_UNAVAILABLE
-from engine.foundation.fund04 import (
+from engine.security import ReleaseRequest
+from engine.use_policy import (
+    POLICY_BINDING,
     UNAVAILABLE_POLICY,
     Binding,
     Evaluation,
     GateFailure,
     SourceHold,
-    evaluate_use,
-    gate,
-)
-from engine.foundation.fund04.evaluate import (
-    POLICY_BINDING,
     artifact_ref,
+    evaluate_use,
     evaluation_ref,
+    gate,
     release_policy,
     storage_identity,
+    thaw,
 )
-from engine.foundation.fund04.schemas import validate
-from engine.security import ReleaseRequest
-
-from .conftest import DAY, R1, T0, T1, World, dim, ref, resource_json, value_input
+from engine.use_policy.record_schemas import validate
+from tests.support.use_policy import DAY, R1, T0, T1, World, dim, ref, resource_json, value_input
 
 RETENTION = ref("RD-1")
 
 
 @pytest.fixture
-def ready(world: World) -> World:
-    world.decide()
-    world.entitle()
-    return world
+def ready(policy_world: World) -> World:
+    policy_world.decide()
+    policy_world.entitle()
+    return policy_world
 
 
-def _evaluate(world: World, **kw: Any) -> Evaluation:
-    outcome = evaluate_use(world.request(**kw), world.registry, world.control, T1)
+def _evaluate(policy_world: World, **kw: Any) -> Evaluation:
+    outcome = evaluate_use(
+        policy_world.request(**kw), policy_world.registry, policy_world.control, T1
+    )
     assert isinstance(outcome, Evaluation)
     return outcome
 
 
-def _gate(world: World, evaluation: Evaluation | None, **kw: Any) -> Binding | GateFailure:
+def _gate(policy_world: World, evaluation: Evaluation | None, **kw: Any) -> Binding | GateFailure:
     args: dict[str, Any] = {
-        "act": "serve", "stage": "serve", "policy": world.registry, "control": world.control,
-        "retention_ref": RETENTION, "retention_allowed": True,
+        "act": "serve", "stage": "serve", "policy": policy_world.registry,
+        "control": policy_world.control, "retention_ref": RETENTION, "retention_allowed": True,
         "evidence_locator": "fund04:evaluation", "now": T1,
     }  # fmt: skip
     args.update(kw)
@@ -123,10 +123,12 @@ def test_expired_permit_is_not_current(ready: World) -> None:
     _failure(_gate(ready, evaluation, now=late), "evaluation_unavailable")
 
 
-def test_real_denial_is_recordable_but_never_executes(world: World) -> None:
-    world.decide(dims={"row_subset_redistribution": dim("row_subset_redistribution", "withheld")})
-    evaluation = _evaluate(world, entitlement=None)
-    result = _gate(world, evaluation)
+def test_real_denial_is_recordable_but_never_executes(policy_world: World) -> None:
+    policy_world.decide(
+        dims={"row_subset_redistribution": dim("row_subset_redistribution", "withheld")}
+    )
+    evaluation = _evaluate(policy_world, entitlement=None)
+    result = _gate(policy_world, evaluation)
     assert isinstance(result, Binding) and not result.executable
     assert result.to_json()["f1_evaluation"]["allowed_projection_ref"] is None
 
@@ -153,17 +155,27 @@ def test_exact_unversioned_identity(ready: World) -> None:
     assert other.id != evaluation.id
 
 
-def test_validity_is_the_earliest_contributor(world: World) -> None:
+def test_validity_is_the_earliest_contributor(policy_world: World) -> None:
     name = "attribution_branding_currentness"
-    world.decide(review_by=T0 + 60 * DAY, dims={name: dim(name, review_by=T0 + 10 * DAY)})
-    world.entitle(valid_until=T0 + 20 * DAY)
-    evaluation = _evaluate(world)
+    policy_world.decide(review_by=T0 + 60 * DAY, dims={name: dim(name, review_by=T0 + 10 * DAY)})
+    policy_world.entitle(valid_until=T0 + 20 * DAY)
+    evaluation = _evaluate(policy_world)
     assert evaluation.valid_until == T0 + 10 * DAY
-    _failure(_gate(world, evaluation, now=T0 + 11 * DAY), "evaluation_unavailable")
+    _failure(_gate(policy_world, evaluation, now=T0 + 11 * DAY), "evaluation_unavailable")
 
 
-def test_fixture_resources_are_unrelated_to_toronto(world: World) -> None:
-    assert R1.id == "R1"  # synthetic identities only; no held or source data in fixtures
+def test_fixture_resources_are_unrelated_to_toronto(policy_world: World) -> None:
+    """Every fixture resource is a synthetic identity with synthetic provenance; no held or
+    source data reaches the fixtures."""
+    resources = policy_world.registry.snapshot().resources
+    assert resources, "the fixture world recorded no resource"
+    for resource in resources.values():
+        assert resource.raw["host"] == "synthetic.example"
+        assert resource.raw["issuer"] == "Synthetic Issuer"
+        assert [p["path_or_url"] for p in resource.raw["provenance_refs"]] == [
+            "synthetic://fixture"
+        ]
+        assert "toronto" not in repr(thaw(resource.raw)).lower()
 
 
 def test_sealed_records_are_read_only_and_copies_are_unsealed(ready: World) -> None:
@@ -196,12 +208,12 @@ def test_sealed_records_are_read_only_and_copies_are_unsealed(ready: World) -> N
     assert not binding.sealed and release_policy(binding) == "unknown"
 
 
-def test_personal_field_validity_bounded_by_contact_dimension(world: World) -> None:
-    world.decide(dims={"contact_personal": dim("contact_personal", review_by=T0 + 2 * DAY)})
-    world.entitle()
-    personal = _evaluate(world, inputs=[value_input(R1, ["PERMIT_NUM", "OWNER_NAME"])])
+def test_personal_field_validity_bounded_by_contact_dimension(policy_world: World) -> None:
+    policy_world.decide(dims={"contact_personal": dim("contact_personal", review_by=T0 + 2 * DAY)})
+    policy_world.entitle()
+    personal = _evaluate(policy_world, inputs=[value_input(R1, ["PERMIT_NUM", "OWNER_NAME"])])
     assert personal.valid_until == T0 + 2 * DAY
-    assert _evaluate(world).valid_until == T0 + 30 * DAY  # no personal field: not bounded
+    assert _evaluate(policy_world).valid_until == T0 + 30 * DAY  # no personal field: not bounded
 
 
 def test_seal_covers_projection_tenant_and_registry(ready: World) -> None:

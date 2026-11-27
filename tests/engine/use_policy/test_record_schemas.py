@@ -12,8 +12,8 @@ import pytest
 
 from engine.codec.canonical_json import JsonNumber
 from engine.database.core_contract import assemble
-from engine.foundation.fund04 import catalog
-from engine.foundation.fund04.schemas import (
+from engine.use_policy import thaw, vocabulary
+from engine.use_policy.record_schemas import (
     F1_URI,
     F3_URI,
     SCHEMAS,
@@ -25,8 +25,7 @@ from engine.foundation.fund04.schemas import (
     validate,
 )
 from tests.support.paths import REPO_ROOT
-
-from .conftest import T1, World
+from tests.support.use_policy import HISTORICAL_TORONTO_USE_DECISIONS, T1, World
 
 
 def _pointer(document: Any, selector: str) -> Any:
@@ -40,7 +39,7 @@ def test_every_vendored_selector_equals_its_pinned_source() -> None:
         data = (REPO_ROOT / source["path"]).read_bytes()
         assert hashlib.sha256(data).hexdigest() == source["sha256"] == SOURCE_SHA256[source["uri"]]
         document = json.loads(data)
-        vendored = SCHEMAS[source["uri"]]
+        vendored = thaw(SCHEMAS[source["uri"]])  # the frozen view as plain JSON (ADR-087)
         selectors = source["selectors"]
         if len(selectors) == 1 and selectors[0].split("/")[-2] != "$defs":
             assert vendored == _pointer(document, selectors[0])
@@ -60,16 +59,16 @@ def test_pins_equal_the_j1_schema_catalogs() -> None:
 
 def test_f1_packet_vocabularies_are_exact() -> None:
     packet = json.loads((REPO_ROOT / "docs/design/F1_artifacts/P01_contract.json").read_text())
-    assert [u["id"] for u in packet["unresolved_uses"]] == list(catalog.UNRESOLVED_USES)
+    assert [u["id"] for u in packet["unresolved_uses"]] == list(vocabulary.UNRESOLVED_USES)
     for u in packet["unresolved_uses"]:
-        mine = catalog.UNRESOLVED_USES[u["id"]]
+        mine = vocabulary.UNRESOLVED_USES[u["id"]]
         assert (mine.owner, mine.before, mine.landing) == (u["owner"], u["before"], u["landing"])
     assert [
         (d["id"], d["status"], tuple(d["unresolved"])) for d in packet["use_decisions"]
-    ] == list(catalog.HISTORICAL_TORONTO_USE_DECISIONS)
-    assert set(catalog.ACT_DIMENSIONS) == set(catalog.ACTS)
-    assert all(d <= set(catalog.DIMENSIONS) for d in catalog.ACT_DIMENSIONS.values())
-    assert len(catalog.DIMENSIONS) == 13 and len(catalog.ACTS) == 15
+    ] == list(HISTORICAL_TORONTO_USE_DECISIONS)
+    assert set(vocabulary.ACT_DIMENSIONS) == set(vocabulary.ACTS)
+    assert all(d <= set(vocabulary.DIMENSIONS) for d in vocabulary.ACT_DIMENSIONS.values())
+    assert len(vocabulary.DIMENSIONS) == 13 and len(vocabulary.ACTS) == 15
 
 
 def test_unsupported_keyword_is_refused() -> None:
@@ -91,11 +90,13 @@ def test_closed_object_rules(value: Any) -> None:
         validate(VERSION_REF, value)
 
 
-def test_integer_bool_and_number_exactness(world: World) -> None:
-    from engine.foundation.fund04 import evaluate_use
+def test_integer_bool_and_number_exactness(policy_world: World) -> None:
+    from engine.use_policy import evaluate_use
 
     evaluation = definition_uri(F1_URI, "UseEvaluation")
-    record = evaluate_use(world.request(), world.registry, world.control, T1).to_json()  # type: ignore[union-attr]
+    record = evaluate_use(
+        policy_world.request(), policy_world.registry, policy_world.control, T1
+    ).to_json()  # type: ignore[union-attr]
     validate(evaluation, record)
     validate(evaluation, {**record, "policy_epoch": JsonNumber.from_token("2e0")})
     bad_epochs: list[Any] = [True, -1, JsonNumber.from_token("1.5"), "1", None]
@@ -106,7 +107,7 @@ def test_integer_bool_and_number_exactness(world: World) -> None:
         validate(evaluation, {**record, "recheck_at_publish": False})
     with pytest.raises(SchemaError):
         validate(evaluation, {**record, "input_lineage_refs": []})
-    from engine.foundation.fund04.schemas import _is_integer
+    from engine.use_policy.record_schemas import _is_integer
 
     assert _is_integer(JsonNumber.from_token("1e3")) and _is_integer(3)
     assert not _is_integer(False)
@@ -127,7 +128,7 @@ def test_date_time_format_and_oneof() -> None:
     scope = definition_uri(F1_URI, "SourceResource")
     with pytest.raises(SchemaError):
         validate(scope, {"id": "x"})
-    from engine.foundation.fund04.schemas import _date_time
+    from engine.use_policy.record_schemas import _date_time
 
     assert _date_time("2030-01-01T00:00:00Z") and _date_time("2030-01-01T00:00:00.5+02:00")
     assert not _date_time("2030-13-01T00:00:00Z") and not _date_time("2030-01-01")
