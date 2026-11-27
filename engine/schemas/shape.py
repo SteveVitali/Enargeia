@@ -8,6 +8,11 @@ change the base URI or add dynamic resolution (``$id``, ``$anchor``, ``$dynamicR
 ``$dynamicAnchor``) inside a selected body are refused too: the registry resolves ``$ref``
 only against the original document identity. It is a static check of the body; it validates no
 instance and grants nothing.
+
+The keyword vocabulary is public and shared: ``SUBSCHEMA_KEYWORDS`` (a keyword whose value is one
+schema), ``SUBSCHEMA_MAP_KEYWORDS`` (an object of schemas), ``SUBSCHEMA_LIST_KEYWORDS`` (an array
+of schemas) and ``KEYWORDS`` (every keyword a body may hold). The registry's schema-position rule
+and the validator's subschema walk use these same sets, so the three cannot drift apart.
 """
 
 from __future__ import annotations
@@ -19,14 +24,16 @@ from typing import Final
 from engine.codec import CodecError, Json, JsonNumber, escape
 
 TYPE_NAMES: Final = frozenset({"null", "boolean", "object", "array", "number", "string", "integer"})
-_SCHEMA: Final = frozenset(
+SUBSCHEMA_KEYWORDS: Final = frozenset(
     {
         "not", "if", "then", "else", "items", "contains", "additionalProperties",
         "propertyNames", "unevaluatedItems", "unevaluatedProperties", "contentSchema",
     }
 )  # fmt: skip
-_SCHEMA_MAP: Final = frozenset({"$defs", "properties", "patternProperties", "dependentSchemas"})
-_SCHEMA_LIST: Final = frozenset({"allOf", "anyOf", "oneOf", "prefixItems"})
+SUBSCHEMA_MAP_KEYWORDS: Final = frozenset(
+    {"$defs", "properties", "patternProperties", "dependentSchemas"}
+)
+SUBSCHEMA_LIST_KEYWORDS: Final = frozenset({"allOf", "anyOf", "oneOf", "prefixItems"})
 _COUNT: Final = frozenset(
     {
         "maxLength", "minLength", "maxItems", "minItems", "maxContains", "minContains",
@@ -46,9 +53,9 @@ _BASE_CHANGING: Final = frozenset(
     {"$id", "$anchor", "$dynamicRef", "$dynamicAnchor", "$vocabulary", "$schema"}
 )
 KEYWORDS: Final = (
-    _SCHEMA
-    | _SCHEMA_MAP
-    | _SCHEMA_LIST
+    SUBSCHEMA_KEYWORDS
+    | SUBSCHEMA_MAP_KEYWORDS
+    | SUBSCHEMA_LIST_KEYWORDS
     | _COUNT
     | _NUMBER
     | _STRING
@@ -102,16 +109,16 @@ def shape_problems(body: Json, at: str = "") -> list[str]:
                 problems.append(f"{here}: base-changing or meta-schema keyword {key} in a body")
             elif key not in KEYWORDS:
                 problems.append(f"{here}: unknown keyword {key!r}")
-            elif key in _SCHEMA:
+            elif key in SUBSCHEMA_KEYWORDS:
                 stack.append((value, here))
-            elif key in _SCHEMA_MAP:
+            elif key in SUBSCHEMA_MAP_KEYWORDS:
                 if not isinstance(value, dict):
                     problems.append(f"{here}: {key} is an object of schemas")
                 else:
                     stack.extend((v, f"{here}/{escape(k)}") for k, v in value.items())
                     if key == "patternProperties":
                         problems.extend(_pattern_problems(here, list(value)))
-            elif key in _SCHEMA_LIST:
+            elif key in SUBSCHEMA_LIST_KEYWORDS:
                 if not isinstance(value, list) or not value:
                     problems.append(f"{here}: {key} is a non-empty array of schemas")
                 else:
@@ -202,11 +209,11 @@ def _refs(schema: Json, path: str) -> Iterator[tuple[str, str]]:
         here = f"{path}/{escape(key)}"
         if key == "$ref" and isinstance(value, str):
             yield here, value
-        elif key in _SCHEMA:
+        elif key in SUBSCHEMA_KEYWORDS:
             yield from _refs(value, here)
-        elif key in _SCHEMA_MAP and isinstance(value, dict):
+        elif key in SUBSCHEMA_MAP_KEYWORDS and isinstance(value, dict):
             for name, sub in value.items():
                 yield from _refs(sub, f"{here}/{escape(name)}")
-        elif key in _SCHEMA_LIST and isinstance(value, list):
+        elif key in SUBSCHEMA_LIST_KEYWORDS and isinstance(value, list):
             for index, sub in enumerate(value):
                 yield from _refs(sub, f"{here}/{index}")

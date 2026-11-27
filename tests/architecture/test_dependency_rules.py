@@ -72,8 +72,10 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.security": "security",
         # use_policy (CODEORG08)
         "engine.use_policy": "use_policy",
-        # schemas (CODEORG09: engine.schemas)
-        "engine.data.data00j0": "schemas",
+        # checkout locator and schemas (CODEORG09)
+        "engine.checkout": "checkout",
+        "engine.schemas": "schemas",
+        # the case-harness package, classified as schemas until CODEORG10A deletes it
         "engine.data.data00f0": "schemas",
         # synthetic (CODEORG10A/10B: engine.synthetic)
         "engine.data.data00f0.adapter": "synthetic",
@@ -226,7 +228,6 @@ class TicketName:
 KNOWN_TICKET_NAMES: tuple[TicketName, ...] = tuple(
     TicketName(*row)
     for row in (
-        ("engine/data/data00j0", "CODEORG09"),
         ("engine/data/data00f0", "CODEORG10A"),
         ("engine/semantics/sem00f", "CODEORG10A"),
         ("engine/data/data00f1", "CODEORG10B"),
@@ -1341,7 +1342,7 @@ def test_the_synthetic_reexported_names_are_what_the_pinned_reexports_take() -> 
 
 def test_an_allowed_schema_import_beside_the_reexports_is_not_synthetic() -> None:
     """Negative control: the workbench's validator imports from the schema package stay allowed."""
-    tree = seeded((WORKBENCH_SEED, "from engine.data.data00f0 import InstanceError\n"))
+    tree = seeded((WORKBENCH_SEED, "from engine.schemas import InstanceError, json_instance\n"))
     assert synthetic_import_violations(tree) == []
 
 

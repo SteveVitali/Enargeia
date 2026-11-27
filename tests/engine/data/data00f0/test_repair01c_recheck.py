@@ -28,16 +28,22 @@ from engine.data.data00f0 import (
     C202_ASSIGNMENTS,
     AdapterReport,
     FixtureSchemaAssignment,
-    InstanceError,
-    SchemaValidator,
-    SchemaValidatorError,
-    ValidationIssue,
     evaluate_case,
-    json_instance,
     run_c202_adapter,
 )
-from engine.data.data00f0.validator import _objects, instance_problems, plain
-from engine.data.data00j0 import SchemaDocument, SchemaRegistry, Selection, register
+from engine.schemas import (
+    InstanceError,
+    SchemaDocument,
+    SchemaRegistry,
+    SchemaValidator,
+    SchemaValidatorError,
+    Selection,
+    ValidationIssue,
+    json_instance,
+    register,
+)
+from engine.schemas import validator as schema_validator_module
+from engine.schemas.validator import _objects, instance_problems, plain
 from engine.semantics import sem00f
 
 from .test_adapter import ARTIFACTS, FakeFixture, FakeRegistry
@@ -359,7 +365,7 @@ def _synthetic(defs: dict[str, Any]) -> tuple[SchemaDocument, dict[str, bytes]]:
 def _unchecked_registry(monkeypatch: pytest.MonkeyPatch, defs: dict[str, Any]) -> SchemaRegistry:
     """A registry built directly with J0's shape check patched out (J0 refuses ``$schema`` in
     a schema position itself; the validator's refusal is defence in depth)."""
-    from engine.data.data00j0 import registry as j0_module
+    from engine.schemas import registry as j0_module
 
     document, sources = _synthetic(defs)
     selections = [Selection(document, f"/$defs/{name}") for name in defs]
@@ -400,7 +406,7 @@ def test_schema_in_a_body_would_drop_the_ecma_pattern(monkeypatch: pytest.Monkey
     """N4, why: with the refusal patched out, the ``$schema`` object is validated by the stock
     class, whose Python ``re`` lets ``$`` match before a trailing line feed."""
     registry = _unchecked_registry(monkeypatch, {"X": NESTED_DIALECT})
-    monkeypatch.setattr(data00f0.validator, "_dialect_problems", lambda document, defs: [])
+    monkeypatch.setattr(schema_validator_module, "_dialect_problems", lambda document, defs: [])
     entry = registry.lookup_uri("urn:test:n4:1", "/$defs/X")
     switched = SchemaValidator(registry).validate_entry({"a": "a\n"}, entry)
     assert switched.valid  # ECMA-262 would refuse it: the hook was dropped
@@ -453,7 +459,7 @@ def _engine_errors(
 ) -> list[tuple[str, list[object], list[object]]]:
     """The validator's own engine (its ``$ref`` keyword included) over a synthetic resource
     registry, with the per-call memo on (as ``validate_entry`` sets it) or off."""
-    from engine.data.data00f0 import validator as module
+    from engine.schemas import validator as module
 
     registry: Registry[Any] = Registry().with_resources(
         [(uri, DRAFT202012.create_resource(contents)) for uri, contents in resources]

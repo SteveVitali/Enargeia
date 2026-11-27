@@ -6,8 +6,8 @@ consumption binding of ``E201-backend-fixture-state.json#/records/150``:
 
 * ``build_corpus(fixture)``: the 30 records from the SHA-256-pinned committed sources, each
   checked for existence, exact body (per-record pin; both parsed views agree), its own identity
-  under its owner's FUND02 rule, its declared schema through exactly ``f0_validator()``, and every
-  reference over the declared registries (``resolution``), with the C202 registry taken from
+  under its owner's FUND02 rule, its declared schema through exactly ``schema_validator()``, and
+  every reference over the declared registries (``resolution``), with the C202 registry taken from
   SEM00F's loaded fixture, which the caller passes in (this package never imports SEM00F);
 * ``inventory_problems(expected, corpus)``: a caller's selection list must be exactly the pinned
   corpus in order with typed-equal bodies;

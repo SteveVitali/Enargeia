@@ -19,7 +19,7 @@ import textwrap
 
 import pytest
 
-from engine.data.data00j0 import (
+from engine.schemas import (
     C201,
     C202,
     D201,
@@ -30,8 +30,8 @@ from engine.data.data00j0 import (
     Selection,
     register,
 )
-from engine.data.data00j0.selections import J0_SELECTIONS
 from tests.support.paths import REPO_ROOT
+from tests.support.schemas import CLOSURE_SELECTIONS
 
 _ANCHOR = '    "Digest": {\n'
 
@@ -44,7 +44,7 @@ def _register_with_digest_prefix(original: bytes, inserted: str) -> SchemaRegist
     data = text.replace(_ANCHOR, _ANCHOR + "      " + inserted + "\n").encode("utf-8")
     changed = dataclasses.replace(C201, sha256=hashlib.sha256(data).hexdigest())
     documents = {C201: changed, C202: C202, D201: D201, F2: F2}
-    selections = [Selection(documents[d], s) for d, s in J0_SELECTIONS]
+    selections = [Selection(documents[d], s) for d, s in CLOSURE_SELECTIONS]
     return register("X", selections, sources={C201.path: data})
 
 
@@ -72,20 +72,18 @@ def test_an_out_of_range_count_or_multiple_of_is_a_selection_problem(
 
 
 def test_a_count_at_the_bound_still_registers(originals: dict[str, bytes]) -> None:
-    registry = _register_with_digest_prefix(
+    closure_only_registry = _register_with_digest_prefix(
         originals[C201.path], '"maxLength": 9990000000000000000, "minLength": 0, "multipleOf": 7,'
     )
-    assert len(registry) == 114
+    assert len(closure_only_registry) == 114
 
 
 _HANG_PROBE = textwrap.dedent(
     """
     import dataclasses, hashlib, json
-    from engine.data.data00j0 import (
-        C201, C202, D201, F2, SchemaRegistrationError, Selection, register,
-    )
-    from engine.data.data00j0.selections import J0_SELECTIONS
-    from engine.data.data00j0.sources import REPO_ROOT
+    from engine.schemas import C201, C202, D201, F2, SchemaRegistrationError, Selection, register
+    from tests.support.schemas import CLOSURE_SELECTIONS
+    from tests.support.paths import REPO_ROOT
 
     anchor = '    "Digest": {\\n'
     text = (REPO_ROOT / C201.path).read_text(encoding="utf-8")
@@ -93,7 +91,7 @@ _HANG_PROBE = textwrap.dedent(
     changed = dataclasses.replace(C201, sha256=hashlib.sha256(data).hexdigest())
     documents = {C201: changed, C202: C202, D201: D201, F2: F2}
     try:
-        register("X", [Selection(documents[d], s) for d, s in J0_SELECTIONS],
+        register("X", [Selection(documents[d], s) for d, s in CLOSURE_SELECTIONS],
                  sources={C201.path: data})
         print(json.dumps({"code": None}))
     except SchemaRegistrationError as exc:
@@ -148,11 +146,13 @@ def test_a_ref_to_an_object_that_is_not_a_schema_position_is_refused(
     assert ref in info.value.problems[0] and "not a schema position" in info.value.problems[0]
 
 
-def test_resolve_ref_refuses_a_non_schema_position_directly(registry: SchemaRegistry) -> None:
-    owner = registry.lookup_uri(f"{C202.uri}#/$defs/ArtifactDescriptor")
+def test_resolve_ref_refuses_a_non_schema_position_directly(
+    closure_only_registry: SchemaRegistry,
+) -> None:
+    owner = closure_only_registry.lookup_uri(f"{C202.uri}#/$defs/ArtifactDescriptor")
     for ref in ("#/$defs/ArtifactRef/properties", f"{C201.uri}#/$defs/Digest/properties"):
         with pytest.raises(SchemaLookupError, match="not a schema position"):
-            registry.resolve_ref(owner, ref)
+            closure_only_registry.resolve_ref(owner, ref)
 
 
 def test_schema_positions_still_resolve(originals: dict[str, bytes]) -> None:
@@ -168,14 +168,14 @@ def test_schema_positions_still_resolve(originals: dict[str, bytes]) -> None:
         '{"$ref": "#/$defs/Digest/properties/hex"}, '
         '{"$ref": "#/$defs/Digest/additionalProperties"}, {"$ref": "#/$defs/Digest"}],'
     )
-    registry = _register_with_digest_prefix(originals[C201.path], inserted)
-    assert registry.closure_problems() == []
+    closure_only_registry = _register_with_digest_prefix(originals[C201.path], inserted)
+    assert closure_only_registry.closure_problems() == []
 
 
 def test_every_registered_body_ref_lands_on_a_schema_position() -> None:
-    from engine.data.data00f0 import f0_registry
+    from engine.schemas import schema_registry
 
-    union = f0_registry()
+    union = schema_registry()
     resolved = [union.resolve_ref(entry, ref) for entry in union for _at, ref in entry.refs()]
     assert len(union) == 180 and resolved  # every one resolves under the repaired check
     assert union.closure_problems() == []

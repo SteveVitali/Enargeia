@@ -3,9 +3,10 @@ registry's exact bodies, offline, with ECMA-262 ``pattern``.
 
 Engine: ``jsonschema`` (``Draft202012Validator``, pinned in ``uv.lock``) with ``referencing`` for
 ``$ref``. No second registry or loader: the validator only *projects* the registered entries of a
-``SchemaRegistry`` (``f0_registry()`` by default) into in-memory resources, one per registered
-document, holding exactly that document's registered ``$defs`` (plain-``json`` copies of the exact
-FUND02 bodies; every number is an integer, which DATA00J0's stdlib-parity rule guarantees). A
+``SchemaRegistry`` (``schema_registry()`` for ``schema_validator()``) into in-memory resources, one
+per registered document, holding exactly that document's registered ``$defs`` (plain-``json``
+copies of the exact codec bodies; every number is an integer, which the registry's stdlib-parity
+rule guarantees). A
 ``$ref`` to anything not registered therefore fails: there is no partial or substituted body.
 
 Each projection is reachable under two URIs: its original document URI (for absolute references,
@@ -53,8 +54,13 @@ Semantics fixed here (ADR-019):
   to validate, while the issue tree of an invalid deep chain, whose size is exponential in its
   depth, is only expanded as far as a caller reads it. Results are those of the unmemoized engine
   exactly (a differential test compares them issue for issue).
-* ``f0_validator()`` (like ``f0_registry()``) is built exactly once, also on concurrent first
-  access: the build runs under a lock (ADR-026).
+* ``schema_validator()`` (like ``schema_registry()``) is built exactly once, also on concurrent
+  first access (the package's locked-singleton helper; ADR-026), and its ``registry`` is
+  ``schema_registry()``.
+* The ``$ref`` memo and the error copies use the ``jsonschema``/``referencing`` private API
+  (pinned in ``uv.lock``; ADR-028). That use is confined to the section marked "jsonschema
+  private API" below, with its regression tests (the differential against the unmemoized engine
+  and the pinned-version check).
 
 A pass is structural only: never runtime eligibility, source truth, human truth or current
 authorization (the semantic constraints C202 says JSON Schema does not prove stay their owners').
@@ -64,7 +70,6 @@ from __future__ import annotations
 
 import math
 import sys
-import threading
 from collections import deque
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from contextvars import ContextVar
@@ -91,13 +96,20 @@ from engine.codec import (
     resolve_pointer,
     unescape,
 )
-from engine.data.data00j0 import SchemaDocument, SchemaEntry, SchemaLookupError, SchemaRegistry
 
-from .registry import QUALIFICATION, f0_registry
+from .documents import SchemaDocument
+from .registry import SchemaEntry, SchemaLookupError, SchemaRegistry, schema_registry
+from .shape import SUBSCHEMA_KEYWORDS, SUBSCHEMA_LIST_KEYWORDS, SUBSCHEMA_MAP_KEYWORDS
+from .singleton import BuiltOnce
 
 DIALECT: Final = "https://json-schema.org/draft/2020-12/schema"
 ECMA_FLAGS: Final = "u"
 _PYTHON_REGEX_KEYWORDS: Final = frozenset({"patternProperties"})
+VALIDATION_QUALIFICATION: Final = (
+    "static schema conformance only: exact original bodies, identities, $ref closure and "
+    "structural instance validation; no runtime eligibility, source truth, human truth or "
+    "current authorization"
+)
 
 
 class SchemaValidatorError(ValueError):
@@ -130,13 +142,22 @@ def _ecma_pattern(
         yield ValidationError(f"{instance!r} does not match {pattern!r}")
 
 
+# --- jsonschema private API -------------------------------------------------------------------
+# The only use of jsonschema/referencing internals (pinned jsonschema 4.26.0, referencing 0.37.0;
+# ADR-028): ``Validator._validate_reference``, ``Validator._resolver``,
+# ``jsonschema.exceptions._WrappedReferencingError``, ``Resolver._base_uri`` and
+# ``Resolver.dynamic_scope()`` in ``_memoized_ref``, and the error copy in ``_fresh``. An upgrade
+# must re-run the memo differential (results equal to the unmemoized engine, issue for issue).
+
 # The ``$ref`` memo of the ``validate`` call running in this context (``None``: unmemoized, the
 # engine's own ``$ref``). Key: (id of the instance node, id of the resolved target, base URI,
 # dynamic scope); value: (the node, the target, the pristine top-level errors). Holding the node
 # and the target keeps both alive, so an id is never reused within the call (ADR-028).
 _RefKey = tuple[int, int, str, tuple[str, ...]]
 _RefMemo = dict[_RefKey, tuple[object, object, tuple[ValidationError, ...]]]
-_REF_MEMO: Final[ContextVar[_RefMemo | None]] = ContextVar("data00f0_ref_memo", default=None)
+_REF_MEMO: Final[ContextVar[_RefMemo | None]] = ContextVar(
+    "schema_validation_ref_memo", default=None
+)
 
 
 def _fresh(error: ValidationError) -> ValidationError:
@@ -185,6 +206,8 @@ _Engine: Final[Any] = jsonschema.validators.extend(
     jsonschema.Draft202012Validator, {"pattern": _ecma_pattern, "$ref": _memoized_ref}
 )
 _META: Final[Any] = jsonschema.Draft202012Validator(jsonschema.Draft202012Validator.META_SCHEMA)
+
+# --- end of the jsonschema private API ---------------------------------------------------------
 
 
 def internal_uri(document: SchemaDocument) -> str:
@@ -571,7 +594,7 @@ class ValidationResult:
     version: str
     digest: str
     issues: tuple[ValidationIssue, ...]
-    qualification: str = QUALIFICATION
+    qualification: str = VALIDATION_QUALIFICATION
 
     @property
     def valid(self) -> bool:
@@ -762,27 +785,14 @@ def _subschemas(at: str, node: Any) -> Iterator[tuple[str, Mapping[str, Any]]]:
     yield at, node
     for key, value in node.items():
         here = f"{at}/{escape(key)}"
-        if key in {"$defs", "properties", "patternProperties", "dependentSchemas"} and isinstance(
-            value, dict
-        ):
+        if key in SUBSCHEMA_MAP_KEYWORDS and isinstance(value, dict):
             for name, child in value.items():
                 yield from _subschemas(f"{here}/{escape(name)}", child)
-        elif key in {"allOf", "anyOf", "oneOf", "prefixItems"} and isinstance(value, list):
+        elif key in SUBSCHEMA_LIST_KEYWORDS and isinstance(value, list):
             for i, child in enumerate(value):
                 yield from _subschemas(f"{here}/{i}", child)
-        elif key in {
-            "items",
-            "contains",
-            "additionalProperties",
-            "propertyNames",
-            "if",
-            "then",
-            "else",
-            "not",
-            "unevaluatedItems",
-            "unevaluatedProperties",
-            "contentSchema",  # an annotation in 2020-12, but its patterns are still checked
-        }:
+        elif key in SUBSCHEMA_KEYWORDS:
+            # ``contentSchema`` is an annotation in 2020-12, but its patterns are still checked.
             yield from _subschemas(here, value)
 
 
@@ -792,7 +802,7 @@ def _dialect_problems(document: SchemaDocument, defs: Mapping[str, Any]) -> list
     the engine descends into an object holding ``$schema``, jsonschema's ``evolve`` switches to
     the validator class that ``$schema`` names, dropping the ECMA ``pattern`` and the ``$ref``
     memo. Every object, schema position or not, since a ``$ref`` may point at any node
-    (ADR-029; DATA00J0's shape check already refuses it in a schema position)."""
+    (ADR-029; the registry's shape check already refuses it in a schema position)."""
     return [
         f"{document.uri}#/$defs/{escape(name)}{at}: $schema in a registered body would switch "
         "the engine's dialect class (its ECMA pattern and $ref memo); not supported"
@@ -834,26 +844,13 @@ def pattern_inventory(registry: SchemaRegistry) -> tuple[tuple[str, str], ...]:
     return tuple(found)
 
 
-_F0_VALIDATOR_LOCK: Final = threading.Lock()
-_f0_validator: SchemaValidator | None = None
+# The one validator (test seam: ``_VALIDATOR.reset_for_tests``).
+_VALIDATOR: Final[BuiltOnce[SchemaValidator]] = BuiltOnce(
+    lambda: SchemaValidator(schema_registry())
+)
 
 
-def f0_validator() -> SchemaValidator:
-    """The validator over the composed 180-entry registry, built exactly once (also on
-    concurrent first access: the build runs under a lock; ADR-026)."""
-    global _f0_validator
-    validator = _f0_validator
-    if validator is None:
-        with _F0_VALIDATOR_LOCK:
-            validator = _f0_validator
-            if validator is None:
-                validator = SchemaValidator(f0_registry())
-                _f0_validator = validator
-    return validator
-
-
-def _reset_for_tests() -> None:
-    """Forget the built validator so a test can observe a first build (tests only)."""
-    global _f0_validator
-    with _F0_VALIDATOR_LOCK:
-        _f0_validator = None
+def schema_validator() -> SchemaValidator:
+    """The validator over the complete registry (``schema_registry()``, 180 entries), built
+    exactly once (also on concurrent first access; ADR-026)."""
+    return _VALIDATOR.get()

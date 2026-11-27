@@ -471,3 +471,25 @@ Import from `engine.use_policy`; the schema-derived names (`ACTS`, `DIMENSIONS`,
 of the "composed schemas and validator" bullet with these names (kept as written). Tests are in
 `tests/engine/use_policy/` (fixture `policy_world`); the `World` builder, the `Available`
 control fake and the historical Toronto use decisions are in `tests/support/use_policy.py`.
+
+## 2026-11-27T02:01:23Z — CODEORG09 engine.schemas and engine.checkout (ADR-088)
+
+`engine/data/data00j0` and the registry, selection, document and validator modules of
+`engine/data/data00f0` are now `engine/schemas`: `documents` (the five pinned schema documents,
+`SCHEMA_DOCUMENTS`; the D201 pin is the codec's `D201_CONTRACTS_SHA256`), `selections` (the one
+ordered table `SELECTIONS`: 114 rows with provenance `DATA00J0`, then 66 with `DATA00F0`;
+`SELECTION_INVENTORY` is the DATA00F0 companion's 176), `registry` (`schema_registry()`, the one
+registry of all 180 entries; entries and registries say `provenance`/`provenances`, formerly
+`registrar`/`registrars`; `inventory_diff`, the one ordered-inventory comparison), `shape` (the
+public keyword vocabulary), `validator` (`schema_validator()`, `validator.registry is
+schema_registry()`) and `singleton` (`BuiltOnce`; test seams `registry._REGISTRY.reset_for_tests`
+and `validator._VALIDATOR.reset_for_tests`, which also restore a saved object). Read the
+"D203 schema registry" and "composed schemas and validator" bullets above with these names:
+`j0_registry()` and `f0_registry()` are both `schema_registry()` (a registry of the DATA00J0
+slice alone is built with `register`; tests take it from `tests/support/schemas.py`),
+`f0_validator()` is `schema_validator()`, `inventory_problems` is `selection_inventory_problems`.
+Import from `engine.schemas`; `engine/data/data00f0` keeps only the C202 case harness until
+CODEORG10A. `engine.checkout.repository_root()` is the one locator of checkout-only files (the
+directory holding `engine/` whose `pyproject.toml` declares `enargeia-engine`); the schemas stay
+checkout-only. The storage package no longer re-exports `D201_CONTRACTS_PATH`/`_SHA256` (import
+them from `engine.codec`). Schema tests are in `tests/engine/schemas/`.

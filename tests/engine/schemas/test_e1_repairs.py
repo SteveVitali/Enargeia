@@ -19,32 +19,31 @@ from typing import Any
 
 import pytest
 
+from engine import schemas
 from engine.codec import canonical_json as cjson
 from engine.codec import json_pointer as j0_pointer
-from engine.data import data00j0
-from engine.data.data00j0 import (
+from engine.schemas import (
     C201,
     C202,
     D201,
     F2,
-    J0_DOCUMENTS,
     SchemaLookupError,
     SchemaRegistrationError,
     SchemaRegistry,
     Selection,
     register,
 )
-from engine.data.data00j0.selections import J0_SELECTIONS
-from engine.data.data00j0.sources import NESTED_ROOT_URIS
+from engine.schemas.documents import NESTED_ROOT_URIS
 from engine.semantics.sem00f import source as sem00f_source
 from tests.support.paths import REPO_ROOT
+from tests.support.schemas import CLOSURE_DOCUMENTS, CLOSURE_SELECTIONS
 
-PACKAGE = Path(data00j0.__file__).parent
+PACKAGE = Path(schemas.__file__).parent
 F2_FILE_REF = "../F2_artifacts/P01_contract.json"
 
 
 def _selections(document: object) -> list[str]:
-    return [selector for d, selector in J0_SELECTIONS if d is document]
+    return [selector for d, selector in CLOSURE_SELECTIONS if d is document]
 
 
 # --- 6. exact nested-root identity (E1-07-001) ---------------------------------------------
@@ -81,16 +80,19 @@ def test_the_declared_nested_root_table_is_exactly_f2() -> None:
 # --- 7. a $ref must land on a schema (E1-07-002) -------------------------------------------
 
 
-def test_a_ref_into_a_non_schema_value_is_refused(registry: SchemaRegistry) -> None:
-    digest = registry.lookup_uri(f"{C201.uri}#/$defs/Digest")
+def test_a_ref_into_a_non_schema_value_is_refused(closure_only_registry: SchemaRegistry) -> None:
+    digest = closure_only_registry.lookup_uri(f"{C201.uri}#/$defs/Digest")
     for ref in ("#/$defs/Digest/type", "#/$defs/Digest/required", "#/$defs/Digest/required/0"):
         with pytest.raises(SchemaLookupError, match="not a JSON Schema"):
-            registry.resolve_ref(digest, ref)
-    assert registry.resolve_ref(digest, "#/$defs/Digest/properties/hex").target() == {
+            closure_only_registry.resolve_ref(digest, ref)
+    assert closure_only_registry.resolve_ref(digest, "#/$defs/Digest/properties/hex").target() == {
         "type": "string",
         "pattern": "^[0-9a-f]{64}$",
     }
-    assert registry.resolve_ref(digest, "#/$defs/Digest/additionalProperties").target() is False
+    assert (
+        closure_only_registry.resolve_ref(digest, "#/$defs/Digest/additionalProperties").target()
+        is False
+    )
 
 
 def test_the_audit_probe_ref_to_a_string_is_reported_by_closure(
@@ -103,7 +105,7 @@ def test_the_audit_probe_ref_to_a_string_is_reported_by_closure(
     data = text.replace(anchor, anchor + "      " + probe + "\n").encode("utf-8")
     changed = dataclasses.replace(C201, sha256=hashlib.sha256(data).hexdigest())
     documents = {C201: changed, C202: C202, D201: D201, F2: F2}
-    selections = [Selection(documents[d], s) for d, s in J0_SELECTIONS]
+    selections = [Selection(documents[d], s) for d, s in CLOSURE_SELECTIONS]
     with pytest.raises(SchemaRegistrationError) as info:
         register("X", selections, sources={C201.path: data})
     assert info.value.code == "closure"
@@ -119,31 +121,31 @@ def test_the_audit_probe_ref_to_a_string_is_reported_by_closure(
     "fragment", ["/design_schema/$defs/VersionRef", "/$defs/VersionRef", "", "/design_schema"]
 )
 def test_a_file_ref_into_the_nested_root_document_is_refused_in_both_readings(
-    registry: SchemaRegistry, fragment: str
+    closure_only_registry: SchemaRegistry, fragment: str
 ) -> None:
-    descriptor = registry.lookup_file(C202.path, "/$defs/ArtifactDescriptor")
+    descriptor = closure_only_registry.lookup_file(C202.path, "/$defs/ArtifactDescriptor")
     with pytest.raises(SchemaLookupError, match=r"nested-root document .* ambiguous"):
-        registry.resolve_ref(descriptor, f"{F2_FILE_REF}#{fragment}")
+        closure_only_registry.resolve_ref(descriptor, f"{F2_FILE_REF}#{fragment}")
 
 
 def test_f2_is_still_reached_by_its_uri_and_same_document_refs_keep_resolving(
-    registry: SchemaRegistry,
+    closure_only_registry: SchemaRegistry,
 ) -> None:
-    descriptor = registry.lookup_file(C202.path, "/$defs/ArtifactDescriptor")
-    resolved = registry.resolve_ref(descriptor, f"{F2.uri}#/$defs/VersionRef")
+    descriptor = closure_only_registry.lookup_file(C202.path, "/$defs/ArtifactDescriptor")
+    resolved = closure_only_registry.resolve_ref(descriptor, f"{F2.uri}#/$defs/VersionRef")
     assert resolved.entry.uri == f"{F2.uri}#/$defs/VersionRef" and resolved.pointer == ""
-    f2_entry = registry.lookup_uri(f"{F2.uri}#/$defs/PolicyBinding")
+    f2_entry = closure_only_registry.lookup_uri(f"{F2.uri}#/$defs/PolicyBinding")
     for at, ref in f2_entry.refs():
         if ref.startswith("#"):
-            assert registry.resolve_ref(f2_entry, ref).entry.document == F2, at
-    c201_ref = registry.resolve_ref(descriptor, "C201-contracts.json#/$defs/Digest")
+            assert closure_only_registry.resolve_ref(f2_entry, ref).entry.document == F2, at
+    c201_ref = closure_only_registry.resolve_ref(descriptor, "C201-contracts.json#/$defs/Digest")
     assert c201_ref.entry.document == C201
 
 
 def test_no_registered_body_uses_a_file_ref_into_a_nested_root_document() -> None:
-    from engine.data.data00f0 import f0_registry
+    from engine.schemas import schema_registry
 
-    union = f0_registry()  # the closed 180-entry union builds under the repaired closure
+    union = schema_registry()  # the closed 180-entry union builds under the repaired closure
     nested_paths = {path for path, _root in NESTED_ROOT_URIS}
     for entry in union:
         for at, ref in entry.refs():
@@ -311,7 +313,7 @@ def test_the_unsorted_value_report_holds_the_sorted_problems() -> None:
 CONCURRENT_FIRST_ACCESS = textwrap.dedent(
     """
     import json, threading, time
-    from engine.data.data00j0 import registry as module
+    from engine.schemas import registry as module
 
     builds = []
     original = module.register
@@ -327,7 +329,7 @@ CONCURRENT_FIRST_ACCESS = textwrap.dedent(
 
     def first_access():
         barrier.wait()
-        results.append(module.j0_registry())
+        results.append(module.schema_registry())
 
     workers = [threading.Thread(target=first_access) for _ in range(threads)]
     for worker in workers:
@@ -335,12 +337,14 @@ CONCURRENT_FIRST_ACCESS = textwrap.dedent(
     for worker in workers:
         worker.join()
     print(json.dumps({"builds": len(builds), "objects": len({id(r) for r in results}),
-                      "results": len(results), "entries": len(results[0])}))
+                      "results": len(results), "entries": len(results[0].entries("DATA00J0"))}))
     """
 )
 
 
-def test_j0_registry_is_built_once_on_concurrent_first_access() -> None:
+def test_the_registry_is_built_once_on_concurrent_first_access() -> None:
+    """One ``register`` build (of the DATA00J0 slice, then extended) and one object for eight
+    threads arriving together, in a fresh interpreter (E1-02-003)."""
     completed = subprocess.run(
         [sys.executable, "-c", CONCURRENT_FIRST_ACCESS],
         capture_output=True,
@@ -353,38 +357,40 @@ def test_j0_registry_is_built_once_on_concurrent_first_access() -> None:
     assert outcome == {"builds": 1, "objects": 1, "results": 8, "entries": 114}
 
 
-def test_reset_for_tests_forgets_only_the_cached_registry(registry: SchemaRegistry) -> None:
-    from engine.data.data00j0 import registry as module
+def test_the_reset_seam_forgets_only_the_cached_registry(registry: SchemaRegistry) -> None:
+    """The registry's one test seam forgets the built object (the next access builds an equal
+    one) and puts back the session object other fixtures hold."""
+    from engine.schemas import registry as module
 
-    assert module.j0_registry() is registry
-    module._reset_for_tests()
+    assert module.schema_registry() is registry
+    module._REGISTRY.reset_for_tests()
     try:
-        rebuilt = module.j0_registry()
+        rebuilt = module.schema_registry()
         assert rebuilt is not registry and rebuilt.inventory() == registry.inventory()
-        assert module.j0_registry() is rebuilt
+        assert module.schema_registry() is rebuilt
     finally:
-        module._reset_for_tests()
-        module._j0 = registry  # restore the session registry other fixtures hold
+        module._REGISTRY.reset_for_tests(registry)  # restore the session registry
+    assert module.schema_registry() is registry
 
 
 # --- 12. public immutability (E1-07-009) ---------------------------------------------------
 
 
 def test_values_returned_by_public_accessors_do_not_alter_the_registry(
-    registry: SchemaRegistry,
+    closure_only_registry: SchemaRegistry,
 ) -> None:
     uri = f"{C201.uri}#/$defs/Digest"
-    entry = registry.lookup_uri(uri)
+    entry = closure_only_registry.lookup_uri(uri)
     before = json.dumps(cjson.encode(entry.body()).decode())
     body = entry.body()
     assert isinstance(body, dict)
     body["type"] = "array"
     body.clear()
     for returned in (
-        registry.lookup_uri(uri),
-        registry.lookup_uri(C201.uri, "/$defs/Digest"),
-        registry.lookup_file(C201.path, "/$defs/Digest"),
-        registry.require(uri, version=C201.version, digest=C201.sha256),
+        closure_only_registry.lookup_uri(uri),
+        closure_only_registry.lookup_uri(C201.uri, "/$defs/Digest"),
+        closure_only_registry.lookup_file(C201.path, "/$defs/Digest"),
+        closure_only_registry.require(uri, version=C201.version, digest=C201.sha256),
     ):
         assert returned is entry
         with pytest.raises(dataclasses.FrozenInstanceError):
@@ -393,15 +399,18 @@ def test_values_returned_by_public_accessors_do_not_alter_the_registry(
         assert isinstance(copy, dict)
         copy["additionalProperties"] = True
     # ADR-024: a schema position (the bare ``properties`` map is no longer a $ref target).
-    target = registry.resolve_ref(entry, "#/$defs/Digest/properties/hex").target()
+    target = closure_only_registry.resolve_ref(entry, "#/$defs/Digest/properties/hex").target()
     assert isinstance(target, dict)
     target.pop("pattern")
     with pytest.raises(TypeError):
-        registry._by_uri[uri] = entry  # type: ignore[index]
+        closure_only_registry._by_uri[uri] = entry  # type: ignore[index]
     with pytest.raises(AttributeError):
-        registry._entries = ()  # type: ignore[misc]
-    assert json.dumps(cjson.encode(registry.lookup_uri(uri).body()).decode()) == before
-    assert "pattern" in registry.resolve_ref(entry, "#/$defs/Digest/properties/hex").target()  # type: ignore[operator]
+        closure_only_registry._entries = ()  # type: ignore[misc]
+    assert json.dumps(cjson.encode(closure_only_registry.lookup_uri(uri).body()).decode()) == before
+    assert (
+        "pattern"
+        in closure_only_registry.resolve_ref(entry, "#/$defs/Digest/properties/hex").target()
+    )  # type: ignore[operator]
 
 
 def test_the_private_body_is_reachable_only_outside_the_public_api() -> None:
@@ -413,6 +422,6 @@ def test_the_private_body_is_reachable_only_outside_the_public_api() -> None:
     assert isinstance(raw, dict)
     raw["x-probe"] = True
     assert entry.body()["x-probe"] is True  # type: ignore[index, call-overload]
-    shared = data00j0.j0_registry().lookup_uri(f"{F2.uri}#/$defs/VersionRef")
+    shared = schemas.schema_registry().lookup_uri(f"{F2.uri}#/$defs/VersionRef")
     assert "x-probe" not in shared.body()  # type: ignore[operator]
-    assert {d.path for d in J0_DOCUMENTS} >= {F2.path}
+    assert {d.path for d in CLOSURE_DOCUMENTS} >= {F2.path}

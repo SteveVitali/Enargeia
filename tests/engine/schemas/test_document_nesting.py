@@ -14,10 +14,10 @@ from typing import Any
 from engine.codec import canonical_json as cjson
 from engine.codec import conformance
 from engine.codec.canonical_json import MAX_NESTING_DEPTH
-from engine.data.data00f0.sources import D202
-from engine.data.data00j0 import J0_DOCUMENTS
+from engine.schemas.documents import D202
 from engine.semantics import sem00f
 from tests.support.paths import REPO_ROOT
+from tests.support.schemas import CLOSURE_DOCUMENTS
 
 
 def _depth(value: Any) -> int:
@@ -40,7 +40,7 @@ def test_the_bound_covers_every_committed_document_a_landed_consumer_parses() ->
         conformance.D201_FIXTURES_PATH,
         sem00f.C202_SOURCE.path,
         D202.path,
-        *(document.path for document in J0_DOCUMENTS),
+        *(document.path for document in CLOSURE_DOCUMENTS),
     }
     for path in sorted(paths):
         data = (REPO_ROOT / path).read_bytes()

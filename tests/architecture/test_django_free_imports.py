@@ -25,7 +25,8 @@ from tests.support.paths import REPO_ROOT
 # setup steps (isolation needs the security package's sealed ``Decision``), the use-policy
 # evaluator, the current-control witness, the codec, the security package root itself, the
 # identity package root and the identity store interface (a durable store implements it in
-# ``engine/database/`` without Django, ADR-071 §4).
+# ``engine/database/`` without Django, ADR-071 §4), the checkout locator and the schema registry
+# and validator.
 DJANGO_FREE_MODULES = (
     "engine.database",
     "engine.database.core_contract",
@@ -38,6 +39,8 @@ DJANGO_FREE_MODULES = (
     "engine.security",
     "engine.security.identity",
     "engine.security.identity.store",
+    "engine.checkout",
+    "engine.schemas",
 )
 
 _CHILD = """

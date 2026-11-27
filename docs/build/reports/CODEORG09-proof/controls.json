@@ -1,0 +1,103 @@
+{
+ "engine_file": "/Users/stevenvitali/Enargeia-wt/codeorg09-scratch/controls/tree/engine/__init__.py",
+ "controls": [
+  {
+   "id": "checkout-marker-ignored",
+   "file": "engine/checkout.py",
+   "intact": "7 passed in 0.12s",
+   "mutated": "1 failed, 2 passed in 0.03s",
+   "decisive": true
+  },
+  {
+   "id": "checkout-searches-ancestors",
+   "file": "engine/checkout.py",
+   "intact": "7 passed in 0.14s",
+   "mutated": "1 failed, 4 passed in 0.04s",
+   "decisive": true
+  },
+  {
+   "id": "documents-count-parents",
+   "file": "engine/schemas/documents.py",
+   "intact": "7 passed in 0.12s",
+   "mutated": "1 failed, 5 passed in 0.22s",
+   "decisive": true
+  },
+  {
+   "id": "ownership-guard-not-narrowed",
+   "file": "tests/engine/data/data00f1/test_ownership.py",
+   "intact": "7 passed in 0.04s",
+   "mutated": "1 failed in 0.03s",
+   "decisive": true
+  },
+  {
+   "id": "ownership-root-submodule-branch-off",
+   "file": "tests/engine/data/data00f1/test_ownership.py",
+   "intact": "7 passed in 0.03s",
+   "mutated": "1 failed, 2 passed in 0.03s",
+   "decisive": true
+  },
+  {
+   "id": "ownership-forbids-the-root",
+   "file": "tests/engine/data/data00f1/test_ownership.py",
+   "intact": "7 passed in 0.04s",
+   "mutated": "1 failed, 4 passed in 0.03s",
+   "decisive": true
+  },
+  {
+   "id": "d201-digest-literal-repeated",
+   "file": "engine/database/storage/artifacts.py",
+   "intact": "20 passed in 0.17s",
+   "mutated": "1 failed, 19 passed in 0.17s",
+   "decisive": true
+  },
+  {
+   "id": "d201-path-redefined-in-storage",
+   "file": "engine/database/storage/artifacts.py",
+   "intact": "1 passed in 0.03s",
+   "mutated": "1 failed in 0.04s",
+   "decisive": true
+  },
+  {
+   "id": "singleton-inner-recheck-removed",
+   "file": "engine/schemas/singleton.py",
+   "intact": "4 passed in 2.32s",
+   "mutated": "1 failed in 2.53s",
+   "decisive": true
+  },
+  {
+   "id": "singleton-reset-ignores-restore",
+   "file": "engine/schemas/singleton.py",
+   "intact": "1 passed in 0.18s",
+   "mutated": "1 failed in 0.30s",
+   "decisive": true
+  },
+  {
+   "id": "composition-identity-by-value",
+   "file": "engine/schemas/registry.py",
+   "intact": "1 passed in 0.19s",
+   "mutated": "1 failed in 0.21s",
+   "decisive": true
+  },
+  {
+   "id": "inventory-diff-order-off",
+   "file": "engine/schemas/registry.py",
+   "intact": "41 passed in 0.76s",
+   "mutated": "1 failed, 28 passed in 0.65s",
+   "decisive": true
+  },
+  {
+   "id": "build-bypasses-register-patch-target",
+   "file": "engine/schemas/registry.py",
+   "intact": "1 passed in 0.41s",
+   "mutated": "1 failed in 0.25s",
+   "decisive": true
+  },
+  {
+   "id": "validator-subschema-walk-misses-map",
+   "file": "engine/schemas/validator.py",
+   "intact": "36 passed in 1.00s",
+   "mutated": "1 failed, 35 passed in 1.15s",
+   "decisive": true
+  }
+ ]
+}

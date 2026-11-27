@@ -7,16 +7,18 @@ from typing import Any
 import pytest
 
 from engine.codec import canonical_json as cjson
-from engine.data.data00j0 import SchemaRegistry, shape_problems
-from engine.data.data00j0.shape import refs
+from engine.schemas import SchemaRegistry, shape_problems
+from engine.schemas.shape import refs
 
 
 def _exact(text: str) -> Any:
     return cjson.parse(text.encode())
 
 
-def test_every_registered_body_has_a_complete_2020_12_shape(registry: SchemaRegistry) -> None:
-    for entry in registry:
+def test_every_registered_body_has_a_complete_2020_12_shape(
+    closure_only_registry: SchemaRegistry,
+) -> None:
+    for entry in closure_only_registry:
         assert shape_problems(entry.body()) == [], entry.uri
 
 

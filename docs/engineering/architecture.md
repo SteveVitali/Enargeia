@@ -74,6 +74,15 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `importlib.import_module("engine.use_policy.gate")` or `unittest.mock.patch`, never with
 > `import engine.use_policy.gate [as g]` or a dotted `monkeypatch.setattr("engine.use_policy.gate.X")`
 > (a scan in `tests/engine/use_policy/test_module_structure.py` refuses both).
+> **Update (CODEORG09, ADR-088):** `engine/schemas/` replaces `engine/data/data00j0` and the
+> registry/validator part of `engine/data/data00f0`: `documents` (five pinned documents; the D201
+> pin is `engine.codec.D201_CONTRACTS_SHA256`), `selections` (one ordered table `SELECTIONS`, 114
+> `DATA00J0` then 66 `DATA00F0` rows, provenance as data), `registry` (`schema_registry()`, the one
+> registry; `inventory_diff`), `shape` (the public keyword vocabulary), `validator`
+> (`schema_validator()`; jsonschema private API in one marked section) and `singleton`
+> (`BuiltOnce`, one reset seam per singleton). `engine/checkout.py` locates checkout-only files by
+> its marker. `engine/data/data00f0` keeps only the C202 case harness (CODEORG10A). Tests are in
+> `tests/engine/schemas/` (slices of the table in `tests/support/schemas.py`).
 > Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
@@ -260,7 +269,8 @@ codec      control     checkout          (depend on no engine package)
 | `engine/security/` (CODEORG06, CODEORG07) | security: `permissions`, `limits`, `context` (mint seal), `authorization` (ReleaseCheck/NoticeReleaseCheck, `context_problem`), `identity/` (by flow: `signup`, `sessions`, `api_keys`, `account_actions`, `recovery`, `email_change`, `challenges`, `generations`; `store.py` the Django-free store and `snapshot` seam; `authority.py` the `IdentityAuthority` façade; lazy root), `tokens`, `passwords`, `service_credentials`, `browser` (transport policy), `middleware` (Django adapter, the one user of Django's private CSRF API); tests `tests/engine/security/`, identity tests by flow in `tests/engine/security/identity/` | unchanged |
 | `engine/control.py` (CODEORG06) | current-control witness: `CurrentControl`, `CONTROL_UNAVAILABLE` | unchanged |
 | `engine/use_policy/` (CODEORG08) | source-use authority: `evaluation`, `gate` (sealed outcomes, the one seal, the gate), `registry`, `registry_records`, `records`, `vocabulary`, `scope_rules`, `entitlement`, `record_schemas` (closed policy-record validator; packaged `record_schemas.json`, pinned, lazy); tests `tests/engine/use_policy/`, builders `tests/support/use_policy.py` | unchanged |
-| `engine/data/data00j0/` (its `pointer.py` merged into `engine/codec/json_pointer.py`) + `data00f0/` validator part | schema registry and validator | `engine/schemas/` (CODEORG09) |
+| `engine/schemas/` (CODEORG09) | JSON Schema: `documents`, `selections` (`SELECTIONS`, `SELECTION_INVENTORY`), `registry` (`schema_registry()`, `register`, `inventory_diff`, the oracles), `shape`, `validator` (`schema_validator()`), `singleton` (`BuiltOnce`); checkout-only; tests `tests/engine/schemas/`, provenance slices `tests/support/schemas.py` | unchanged |
+| `engine/checkout.py` (CODEORG09) | `repository_root()`: the directory holding `engine/` whose `pyproject.toml` declares `enargeia-engine` | unchanged; CODEORG10A/10B/12A adopt it |
 | `engine/data/data00f0/` case harness, `data00f1/`, `engine/semantics/sem00f/` | synthetic fixtures | `engine/synthetic/` (CODEORG10A: review journey, contract cases; CODEORG10B: corpus; tests regrouped CODEORG11A/11B) |
 | `engine/admin/admin01a1/` | workbench | `engine/workbench/` (CODEORG12A; tests regrouped CODEORG12B) |
 | `frontend/src/client.ts`, `index.tsx` | workbench client and shell | `frontend/src/{api,polling,shell}/` (CODEORG13A; unit tests split CODEORG13B) |
@@ -279,7 +289,7 @@ after the corrective tickets, without knowing any ticket ID.
 | Where is session revocation? | `engine/foundation/fund03/identity.py:699` logout, `_revoke` :1311, generation advance :1350-1396 — "FUND03 = security", then a 1654-line file | `engine/security/identity/sessions.py` (logout, revoke) and `identity/generations.py`; façade `engine.security.IdentityAuthority` | Workbench imports only `engine.security`; no database import |
 | Matching test? | `tests/engine/foundation/fund03/test_identity.py` + `test_authorization.py` + `test_generation_transitions.py`, and admin tests that drive the authority only | `tests/engine/security/identity/test_sessions.py` (+ generations) | — |
 | Where is the codec/digest profile for `release-manifest/2`? | landed (CODEORG03A): `engine/codec/digests.py` `PROFILES`; at `df428f29` it was `engine/foundation/fund02/profiles.py:110`, subject :369 | `engine/codec/digests.py` | codec depends on nothing |
-| Where is JSON Schema validation? | `engine/data/data00f0/validator.py` (`f0_validator`), registry split over `data00j0/registry.py` and `data00f0/registry.py` | `engine/schemas/validator.py` `schema_validator()`; `engine/schemas/registry.py` `schema_registry()` | schemas → codec, checkout |
+| Where is JSON Schema validation? | landed (CODEORG09): `engine/schemas/validator.py` `schema_validator()`, `engine/schemas/registry.py` `schema_registry()`; at `df428f29` it was `engine/data/data00f0/validator.py` (`f0_validator`), registry split over `data00j0/registry.py` and `data00f0/registry.py` | `engine/schemas/validator.py` `schema_validator()`; `engine/schemas/registry.py` `schema_registry()` | schemas → codec, checkout |
 | Where is the fixture factory? | `engine/data/data00f1/factory.py` `build_corpus`, fed by `engine.semantics.sem00f.load_fixture(realm=...)` | `engine/synthetic/corpus/factory.py`, fed by `engine.synthetic.review_journey.load_journey` | production may not import `engine.synthetic` |
 | Where is source-use policy evaluation? | landed (CODEORG08): `engine/use_policy/evaluation.py` `evaluate_use`, `engine/use_policy/gate.py` `gate`; at `df428f29` it was `engine/foundation/fund04/evaluate.py:258` `evaluate_use`, gate :590 | `engine/use_policy/evaluation.py`, `engine/use_policy/gate.py` | use_policy → control, codec (no security, no Django) |
 | Where is the workbench transport? | route table `admin01a1/routes.py`, views inside `admin01a1/urls.py`, middleware `foundation/fund03/browser.py:334`, settings `admin01a1/settings.py` | `engine/workbench/{routes.py,urls.py,views/}`, `engine/security/middleware.py` | workbench → security; middleware named by one dotted string |

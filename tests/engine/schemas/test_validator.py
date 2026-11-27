@@ -14,27 +14,23 @@ from referencing.exceptions import Unresolvable
 
 from engine.codec import resolve_pointer
 from engine.codec.canonical_json import JsonNumber
-from engine.data.data00f0 import (
-    InstanceError,
-    SchemaValidator,
-    SchemaValidatorError,
-    ValidationIssue,
-    json_instance,
-)
-from engine.data.data00f0 import (
-    validator as validator_module,
-)
-from engine.data.data00f0.validator import internal_uri, pattern_inventory, plain
-from engine.data.data00j0 import (
+from engine.schemas import (
     C201,
     C202,
+    InstanceError,
     SchemaDocument,
     SchemaLookupError,
     SchemaRegistry,
+    SchemaValidator,
+    SchemaValidatorError,
     Selection,
-    j0_registry,
+    ValidationIssue,
+    json_instance,
     register,
 )
+from engine.schemas import validator as validator_module
+from engine.schemas.validator import internal_uri, pattern_inventory, plain
+from tests.support.schemas import closure_registry
 
 from .conftest import file_bytes
 
@@ -141,7 +137,7 @@ def test_validate_pins_version_and_digest_and_refuses_foreign_entries(
         validator.validate(
             instance, f"{C201.uri}#/$defs/Nope", version=C201.version, digest=C201.sha256
         )
-    other = j0_registry().extend("OTHER", [Selection(C202, "/$defs/BudgetProfile")])
+    other = closure_registry().extend("OTHER", [Selection(C202, "/$defs/BudgetProfile")])
     with pytest.raises(SchemaLookupError):
         validator.validate_entry(instance, other.lookup_file(C202.path, "/$defs/BudgetProfile"))
 
@@ -180,13 +176,13 @@ def test_results_withhold_runtime_claims(validator: SchemaValidator) -> None:
 
 def test_the_validator_is_immutable(validator: SchemaValidator) -> None:
     with pytest.raises(AttributeError):
-        validator._registry = j0_registry()  # type: ignore[misc]
+        validator._registry = closure_registry()  # type: ignore[misc]
 
 
 def test_a_validator_over_any_registry_projects_exactly_its_entries(
     registry: SchemaRegistry,
 ) -> None:
-    j0_only = SchemaValidator(j0_registry())
+    j0_only = SchemaValidator(closure_registry())
     assert sum(len(p["$defs"]) for p in j0_only._projections.values()) == 114
     assert sum(len(p["$defs"]) for p in SchemaValidator(registry)._projections.values()) == 180
 
@@ -366,3 +362,31 @@ def test_json_instance_refuses_with_instance_error(value: Any) -> None:
         pytest.fail("json_instance raised SchemaValidatorError")
     except InstanceError:
         pass
+
+
+def test_the_validator_walks_exactly_the_shape_vocabulary(validator: SchemaValidator) -> None:
+    """The validator's subschema walk (behind ``pattern_inventory`` and the ECMA and
+    Python-regex refusals) and the shape check share one keyword vocabulary: an independent walk
+    over the public ``SUBSCHEMA_*`` sets finds exactly the same ``pattern`` locations."""
+    from engine.schemas import SUBSCHEMA_KEYWORDS, SUBSCHEMA_LIST_KEYWORDS, SUBSCHEMA_MAP_KEYWORDS
+
+    def walk(at: str, node: Any) -> list[tuple[str, str]]:
+        if not isinstance(node, dict):
+            return []
+        found = [(at, node["pattern"])] if isinstance(node.get("pattern"), str) else []
+        for key, value in node.items():
+            here = f"{at}/{key}"
+            if key in SUBSCHEMA_MAP_KEYWORDS and isinstance(value, dict):
+                found += [p for name, child in value.items() for p in walk(f"{here}/{name}", child)]
+            elif key in SUBSCHEMA_LIST_KEYWORDS and isinstance(value, list):
+                found += [p for i, child in enumerate(value) for p in walk(f"{here}/{i}", child)]
+            elif key in SUBSCHEMA_KEYWORDS:
+                found += walk(here, value)
+        return found
+
+    expected = [
+        (f"{entry.uri}{at}", pattern)
+        for entry in validator.registry
+        for at, pattern in walk("", plain(entry.body()))
+    ]
+    assert expected and sorted(pattern_inventory(validator.registry)) == sorted(expected)

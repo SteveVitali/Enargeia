@@ -6,13 +6,14 @@ from typing import Any
 
 import pytest
 
-from engine.data.data00j0 import D201, J0_DOCUMENTS, SchemaRegistry
+from engine.schemas import D201, SchemaRegistry
+from tests.support.schemas import CLOSURE_DOCUMENTS
 
 pytestmark = pytest.mark.pg
 
 
 def test_installed_catalog_rows_agree_with_registered_uris_and_digests(
-    pg_cluster: Any, storage_db: Any, registry: SchemaRegistry
+    pg_cluster: Any, storage_db: Any, closure_only_registry: SchemaRegistry
 ) -> None:
     with pg_cluster.role_conn(storage_db.name, storage_db.migrator) as conn:
         rows = conn.execute(
@@ -20,8 +21,8 @@ def test_installed_catalog_rows_agree_with_registered_uris_and_digests(
             "UNION ALL SELECT schema_uri, schema_artifact_digest FROM j1_contract.schema_catalog"
         ).fetchall()
         conn.rollback()
-    by_document = {d.uri: d.sha256 for d in J0_DOCUMENTS}
-    registered = {e.uri: e for e in registry}
+    by_document = {d.uri: d.sha256 for d in CLOSURE_DOCUMENTS}
+    registered = {e.uri: e for e in closure_only_registry}
     same_document = [(uri, digest) for uri, digest in rows if uri.split("#")[0] in by_document]
     assert same_document
     for uri, digest in same_document:

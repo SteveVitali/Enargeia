@@ -1,4 +1,4 @@
-"""DATA00F0 fixtures: the decoded planning companion, the composed registry and validator, and
+"""DATA00F0 fixtures: the decoded planning companion, the one schema registry and validator, and
 SEM00F's loaded fixture.
 
 The companion (``docs/build/planning/v09/packets/DATA00F0/companion.json``) is decoded here with
@@ -17,8 +17,7 @@ from typing import Any
 import pytest
 
 from engine.data import data00f0
-from engine.data.data00f0 import SchemaValidator
-from engine.data.data00j0 import SchemaRegistry
+from engine.schemas import SchemaRegistry, SchemaValidator, schema_registry, schema_validator
 from engine.semantics import sem00f
 from tests.support.paths import REPO_ROOT, packet
 
@@ -66,12 +65,12 @@ def companion() -> dict[str, Any]:
 
 @pytest.fixture(scope="session")
 def registry() -> SchemaRegistry:
-    return data00f0.f0_registry()
+    return schema_registry()
 
 
 @pytest.fixture(scope="session")
 def validator() -> SchemaValidator:
-    return data00f0.f0_validator()
+    return schema_validator()
 
 
 @pytest.fixture(scope="session")

@@ -3,19 +3,27 @@
 A ``SchemaDocument`` is one committed design file that holds JSON Schema definitions, with the
 original identity its own source declares:
 
-* ``uri``: the document's ``$id`` (C201, C202, D201). The F2 contract file carries no ``$id``;
-  its URI ``urn:enargeia:schema:F2:1.0.0`` and schema root ``/design_schema`` are the ones the
-  D201 ``x-imports`` entry, the J1 ``schema_catalog`` rows and FUND04 already bind to that file.
+* ``uri``: the document's ``$id`` (C201, C202, D201, D202). The F2 contract file carries no
+  ``$id``; its URI ``urn:enargeia:schema:F2:1.0.0`` and schema root ``/design_schema`` are the ones
+  the D201 ``x-imports`` entry, the J1 ``schema_catalog`` rows and the use-policy records already
+  bind to that file.
 * ``version``: the version token the identity carries (the last ``:`` segment of the URI; for
   F2 also its ``contract_version`` ``F2/1.0.0``). Checked against the bytes at load.
 * ``sha256``: SHA-256 of the committed file bytes, the ``artifact_sha256`` convention of the J1
-  and D201 schema catalogs. Nothing is re-serialized before hashing.
+  and D201 schema catalogs. Nothing is re-serialized before hashing. The D201 contracts pin is
+  the codec's (``engine.codec.D201_CONTRACTS_SHA256``, with its path), never repeated here. The
+  D202 pin equals the planning ``effective-index.json`` ``original_sha256`` (``changed: false``)
+  and the DATA00F0 ``closure.json`` provenance; a test checks both.
 
-The pinned loader of the sole codec checks the bytes and parses them (``load_pinned_views``:
-strict canonical parse, exact numbers). The registry also keeps the stdlib view of the same bytes
-and requires every *selected* body to agree with it value-for-value (``value_problems``), so no
+``SCHEMA_DOCUMENTS`` is every registered document: C201, C202, D201, F2, then D202. The pinned
+loader of the sole codec checks the bytes and parses them (``load_pinned_views``: strict
+canonical parse, exact numbers). The registry also keeps the stdlib view of the same bytes and
+requires every *selected* body to agree with it value-for-value (``value_problems``), so no
 registered body carries a number a plain ``json`` consumer would round. (Unselected parts of a
 file, e.g. F2 examples with fractional numbers, are not registered and not checked.)
+
+The files are read from the repository checkout (``engine.checkout.repository_root()``): this is
+a checkout-only capability, and an installed wheel without the checkout fails to read them.
 """
 
 from __future__ import annotations
@@ -25,9 +33,12 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Final
 
+from engine.checkout import repository_root
 from engine.codec import (
     C201_SCHEMA_ID,
     C202_SCHEMA_ID,
+    D201_CONTRACTS_PATH,
+    D201_CONTRACTS_SHA256,
     D201_SCHEMA_ID,
     CodecError,
     Json,
@@ -36,8 +47,6 @@ from engine.codec import (
     load_pinned_views,
     resolve_pointer,
 )
-
-REPO_ROOT: Final = Path(__file__).resolve().parents[3]
 
 
 class SchemaSourceError(ValueError):
@@ -87,10 +96,10 @@ C202: Final = SchemaDocument(
     sha256="b6b6855f8fa77ab0a749b6a83e480680a294fe337c96be763352dbbc6aa89786",
 )
 D201: Final = SchemaDocument(
-    path="docs/design/engine-phase2/D201-contracts.json",
+    path=D201_CONTRACTS_PATH,
     uri=D201_SCHEMA_ID,
     version="1",
-    sha256="716a856425c7edbd2e03623909687e8b122be1b998320aa62e526cd215bfad13",
+    sha256=D201_CONTRACTS_SHA256,
 )
 F2: Final = SchemaDocument(
     path="docs/design/F2_artifacts/P01_contract.json",
@@ -99,7 +108,14 @@ F2: Final = SchemaDocument(
     sha256="03513f1d736f497cb908ef590b49d4c6b8222c2391808588018fbf436b143891",
     root="/design_schema",
 )
-J0_DOCUMENTS: Final = (C201, C202, D201, F2)
+D202: Final = SchemaDocument(
+    path="docs/design/engine-phase2/D202-contracts.json",
+    uri="urn:enargeia:engine-phase2:D202:contracts:1",
+    version="1",
+    sha256="7e60c48cc66ecfe18a5ccaf0a30c236ba280156b685a6c730c50bd725738c0ae",
+)
+# Every registered document, in registration order of first use.
+SCHEMA_DOCUMENTS: Final = (C201, C202, D201, F2, D202)
 
 # The only nested-root schema documents and the exact URI each one is registered under, by
 # (repository path, schema root). A nested root has no ``$id`` of its own, so its version suffix
@@ -130,10 +146,11 @@ class LoadedDocument:
     plain: Any  # the stdlib ``json`` view of the same bytes
 
 
-def read_document(document: SchemaDocument, root: Path = REPO_ROOT) -> bytes:
-    """The committed bytes of ``document`` (``load_document`` checks their hash)."""
+def read_document(document: SchemaDocument, root: Path | None = None) -> bytes:
+    """The committed bytes of ``document`` (``load_document`` checks their hash), under ``root``
+    (default: the repository checkout). A missing checkout is a ``source-path`` refusal too."""
     try:
-        data = (root / document.path).read_bytes()
+        data = ((repository_root() if root is None else root) / document.path).read_bytes()
     except OSError as exc:
         raise SchemaSourceError("source-path", f"{document.path}: {exc}") from exc
     return data

@@ -9,24 +9,25 @@ from dataclasses import replace
 
 import pytest
 
+from engine.codec import D201_CONTRACTS_PATH, D201_CONTRACTS_SHA256
 from engine.codec.refs import C201_SCHEMA_ID, C202_SCHEMA_ID, D201_SCHEMA_ID
-from engine.data.data00j0 import (
+from engine.database import core_contract, storage
+from engine.schemas import (
     C201,
     C202,
     D201,
     F2,
-    J0_DOCUMENTS,
     SchemaDocument,
     SchemaSourceError,
     load_document,
     read_document,
 )
-from engine.database import core_contract, storage
 from engine.use_policy import record_schemas
 from tests.support.paths import REPO_ROOT
+from tests.support.schemas import CLOSURE_DOCUMENTS
 
 
-@pytest.mark.parametrize("document", J0_DOCUMENTS, ids=lambda d: d.path.rsplit("/", 1)[1])
+@pytest.mark.parametrize("document", CLOSURE_DOCUMENTS, ids=lambda d: d.path.rsplit("/", 1)[1])
 def test_pins_are_the_committed_bytes_and_identity(document: SchemaDocument) -> None:
     data = read_document(document)
     assert hashlib.sha256(data).hexdigest() == document.sha256
@@ -46,14 +47,17 @@ def test_uris_are_the_original_ids_and_the_imported_f2_binding() -> None:
         record_schemas.SOURCE_SHA256[record_schemas.F2_URI] == F2.sha256
         and F2.uri == record_schemas.F2_URI
     )
-    assert D201.sha256 == storage.D201_CONTRACTS_SHA256
+    # One D201 contracts pin (the codec's), shared by the schema document and the storage
+    # catalog registration (ADR-070 §6).
+    assert D201.sha256 is D201_CONTRACTS_SHA256 and D201.path is D201_CONTRACTS_PATH
+    assert storage.D201_HANDLE_REGISTRATION.artifact_sha256 is D201_CONTRACTS_SHA256
     assert D201.uri == storage.D201_CONTRACTS_SCHEMA_ID
 
 
 def test_digests_agree_with_every_j1_catalog_row_of_the_same_document() -> None:
     sql = core_contract.assemble().sql.decode("utf-8")  # base + tail, read by the installer
     rows = re.findall(r"'(urn:enargeia:[^'#]+)#[^']*', '?([a-f0-9]{64})'", sql)
-    by_uri = {d.uri: d.sha256 for d in J0_DOCUMENTS}
+    by_uri = {d.uri: d.sha256 for d in CLOSURE_DOCUMENTS}
     matched = [(uri, digest) for uri, digest in rows if uri in by_uri]
     assert any(uri == F2.uri for uri, _ in matched)
     assert all(digest == by_uri[uri] for uri, digest in matched)
@@ -115,3 +119,18 @@ def test_a_missing_file_is_refused(tmp_path: object) -> None:
     with pytest.raises(SchemaSourceError) as caught:
         read_document(C201, root=REPO_ROOT / "no-such-directory")
     assert caught.value.code == "source-path"
+
+
+def test_the_d201_contracts_digest_is_written_once_in_engine() -> None:
+    """One constant per pin (ADR-070 §6): the D201 contracts digest literal appears in the codec
+    (its owner) and in the pinned storage SQL text quoted by the storage definition, nowhere
+    else in ``engine``."""
+    engine_root = REPO_ROOT / "engine"
+    modules = sorted(engine_root.rglob("*.py"))
+    assert modules
+    holders = [
+        path.relative_to(REPO_ROOT).as_posix()
+        for path in modules
+        if D201_CONTRACTS_SHA256 in path.read_text(encoding="utf-8")
+    ]
+    assert holders == ["engine/codec/conformance.py", "engine/database/storage/definition.py"]

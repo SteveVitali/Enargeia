@@ -13,7 +13,7 @@ import pytest
 
 from engine.codec import PointerError, resolve_pointer, value_problems
 from engine.codec import canonical_json as cjson
-from engine.data.data00j0 import (
+from engine.schemas import (
     C201,
     C202,
     F2,
@@ -22,12 +22,12 @@ from engine.data.data00j0 import (
     SchemaRegistry,
     SchemaSourceError,
     Selection,
-    j0_registry,
     load_document,
     register,
     selection_problems,
 )
-from engine.data.data00j0.registry import SchemaEntry
+from engine.schemas.registry import SchemaEntry
+from tests.support.schemas import CLOSURE, closure_registry
 
 from .conftest import PACKETS, decode_companion
 
@@ -43,25 +43,28 @@ def _changed(companion: dict[str, Any], selector: str, change: Any) -> list[dict
 
 
 def test_a_changed_number_in_an_expected_body_fails_the_oracle(
-    companion: dict[str, Any], registry: SchemaRegistry
+    companion: dict[str, Any], closure_only_registry: SchemaRegistry
 ) -> None:
     expected = _changed(
         companion,
         "/$defs/ArtifactRef",
         lambda b: b["properties"]["id"].update(minLength=b["properties"]["id"]["minLength"] + 1),
     )
-    assert any("number" in p for p in selection_problems(registry, expected))
+    assert any(
+        "number" in p
+        for p in selection_problems(closure_only_registry, expected, provenance=CLOSURE)
+    )
 
 
 def test_a_boolean_never_equals_a_number(
-    companion: dict[str, Any], registry: SchemaRegistry
+    companion: dict[str, Any], closure_only_registry: SchemaRegistry
 ) -> None:
     expected = _changed(
         companion,
         "/$defs/ArtifactDescriptor",
         lambda b: b["properties"]["runtime_authority"].update(const=0),
     )
-    problems = selection_problems(registry, expected)
+    problems = selection_problems(closure_only_registry, expected, provenance=CLOSURE)
     assert any("runtime_authority/const" in p for p in problems), problems
     assert value_problems(cjson.parse(b"true"), 1) and value_problems(cjson.parse(b"1"), True)
     assert value_problems(cjson.parse(b"null"), False) and value_problems(cjson.parse(b'"1"'), 1)
@@ -128,7 +131,7 @@ def test_schema_is_refused_inside_a_selected_body(originals: dict[str, bytes]) -
 def test_data00f0_can_extend_with_its_66_expecting_its_own_companion_bodies() -> None:
     """The F0 companion's delete/set factoring reorders members of some bodies; F0 compares by
     JSON object equality (``key_order=False``) and every value, type and array order stays exact."""
-    j0 = j0_registry()
+    j0 = closure_registry()
     f0 = decode_companion(PACKETS / "DATA00F0/companion.json")["selections"]
     own = [s for s in f0 if (s["path"], s["selector"]) not in set(j0.inventory())]
     documents = {d.path: d for d in j0.documents}
@@ -160,18 +163,18 @@ def test_an_expected_body_is_keyword_only_and_null_is_a_value() -> None:
 
 
 def test_the_registry_cannot_be_built_or_changed_outside_register_and_extend(
-    registry: SchemaRegistry,
+    closure_only_registry: SchemaRegistry,
 ) -> None:
     fake = SchemaEntry(C202, "/$defs/ArtifactRef", "DATA00J0", {"type": "string"})
     with pytest.raises(TypeError):
         SchemaRegistry((C202,), (fake,))
     with pytest.raises(AttributeError):
-        registry._entries = ()  # type: ignore[misc]
+        closure_only_registry._entries = ()  # type: ignore[misc]
     with pytest.raises(AttributeError):
-        del registry._by_uri
+        del closure_only_registry._by_uri
     with pytest.raises(TypeError):
-        registry._by_uri["x"] = fake  # type: ignore[index]
-    assert len(j0_registry()) == 114
+        closure_only_registry._by_uri["x"] = fake  # type: ignore[index]
+    assert len(closure_registry()) == 114
 
 
 def test_order_insensitive_mode_still_refuses_extra_or_missing_members() -> None:
@@ -187,6 +190,9 @@ def test_order_insensitive_mode_still_refuses_extra_or_missing_members() -> None
         assert value_problems(exact, other, key_order=False), other
 
 
-def test_copying_an_immutable_registry_returns_it(registry: SchemaRegistry) -> None:
-    assert copy.copy(registry) is registry and copy.deepcopy(registry) is registry
-    assert copy.deepcopy({"r": registry})["r"] is registry
+def test_copying_an_immutable_registry_returns_it(closure_only_registry: SchemaRegistry) -> None:
+    assert (
+        copy.copy(closure_only_registry) is closure_only_registry
+        and copy.deepcopy(closure_only_registry) is closure_only_registry
+    )
+    assert copy.deepcopy({"r": closure_only_registry})["r"] is closure_only_registry

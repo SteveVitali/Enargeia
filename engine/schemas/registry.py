@@ -1,14 +1,20 @@
 """The single schema registry: exact original bodies under their original URI, version and digest.
 
+``schema_registry()`` is the one registry of the complete registered set: every row of
+``SELECTIONS`` (the 114 ``DATA00J0`` rows, then the 66 ``DATA00F0`` rows), read from the pinned
+original bytes, built exactly once (also on concurrent first access). Its entries keep their
+selection's ``provenance``.
+
 ``SchemaRegistry`` is immutable. ``register`` builds one from pinned documents and ordered
 selections; ``SchemaRegistry.extend`` returns a new registry that keeps every existing entry
-unchanged and adds a later producer's own selections (DATA00F0 extends DATA00J0's registry this
-way). Every build and extension is all-or-nothing and refuses:
+unchanged and adds another provenance's selections (the complete registry is the ``DATA00J0``
+selections extended by the ``DATA00F0`` ones). Every build and extension is all-or-nothing and
+refuses:
 
 * a source whose bytes, parse, identity, version or URI differ from the pinned original;
 * a selector outside the document's schema root, or naming no node;
 * a selection already registered (by file and selector, or by URI), even with an equal body:
-  a registered schema is registered exactly once;
+  a registered schema is registered exactly once; and a provenance that already registered;
 * a document whose path or URI is already registered with a different identity;
 * a body that fails the complete 2020-12 shape check, or differs from an expected body;
 * any ``$ref`` in the resulting union that does not resolve to a registered entry (an
@@ -22,18 +28,21 @@ relative file ``$ref`` may not name a nested-root document (F2 ``P01_contract.js
 would resolve its fragment against the file root, while the projections resolve it against the
 nested root, so a body reaches F2 by its URI (``urn:enargeia:schema:F2:1.0.0#...``) instead
 (ADR-022). A nested-root document must carry exactly its declared URI
-(``sources.NESTED_ROOT_URIS``).
+(``documents.NESTED_ROOT_URIS``).
 
-Static schema conformance only: no instance is validated here (the composed validator is
-DATA00F0's), and nothing grants runtime eligibility, source truth or current authorization.
+``selection_problems``, ``selection_inventory_problems`` and ``composition_problems`` are the
+complete oracles over a registry, and ``inventory_diff`` is the one ordered-inventory comparison
+they (and other inventory oracles) share.
+
+Static schema conformance only: no instance is validated here (``validator`` does that), and
+nothing grants runtime eligibility, source truth or current authorization.
 """
 
 from __future__ import annotations
 
 import copy
 import posixpath
-import threading
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Hashable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import MappingProxyType
@@ -41,18 +50,30 @@ from typing import Final, NoReturn
 
 from engine.codec import Json, PointerError, resolve_pointer, unescape, value_problems
 
-from .shape import _SCHEMA, _SCHEMA_LIST, _SCHEMA_MAP, refs, shape_problems
-from .sources import (
-    REPO_ROOT,
+from .documents import (
+    SCHEMA_DOCUMENTS,
     LoadedDocument,
     SchemaDocument,
     load_document,
     nested_root_problems,
     read_document,
 )
+from .selections import (
+    KEY_ORDER_RELAXED,
+    SELECTION_INVENTORY,
+    SELECTIONS,
+    SelectionProvenance,
+)
+from .shape import (
+    SUBSCHEMA_KEYWORDS,
+    SUBSCHEMA_LIST_KEYWORDS,
+    SUBSCHEMA_MAP_KEYWORDS,
+    refs,
+    shape_problems,
+)
+from .singleton import BuiltOnce
 
-REGISTRAR: Final = "DATA00J0"
-QUALIFICATION: Final = (
+REGISTRATION_QUALIFICATION: Final = (
     "static schema registration only: exact original bodies, identities and $ref closure; no "
     "instance validation, runtime eligibility, source truth or current authorization"
 )
@@ -77,7 +98,7 @@ class SchemaEntry:
 
     document: SchemaDocument
     selector: str  # RFC 6901 pointer in the file
-    registrar: str
+    provenance: str  # the selection's provenance (``SelectionProvenance`` in ``SELECTIONS``)
     _body: Json = field(repr=False, compare=False)
 
     @property
@@ -141,11 +162,11 @@ def _schema_position(pointer: str) -> bool:
     for raw in pointer.split("/")[1:] if pointer else []:
         token = unescape(raw)
         # A member name or an array index under a map or list keyword, or a single-schema keyword.
-        if state != "schema" or token in _SCHEMA:
+        if state != "schema" or token in SUBSCHEMA_KEYWORDS:
             state = "schema"
-        elif token in _SCHEMA_MAP:
+        elif token in SUBSCHEMA_MAP_KEYWORDS:
             state = "map"
-        elif token in _SCHEMA_LIST:
+        elif token in SUBSCHEMA_LIST_KEYWORDS:
             state = "list"
         else:
             return False
@@ -187,12 +208,12 @@ class SchemaRegistry:
     Built only by ``register``/``extend`` (which run every check); attributes cannot be set
     after construction and the internal maps are read-only views."""
 
-    __slots__ = ("_by_file", "_by_uri", "_documents", "_entries", "_registrars")
+    __slots__ = ("_by_file", "_by_uri", "_documents", "_entries", "_provenances")
     _documents: tuple[SchemaDocument, ...]
     _entries: tuple[SchemaEntry, ...]
     _by_file: Mapping[tuple[str, str], SchemaEntry]
     _by_uri: Mapping[str, SchemaEntry]
-    _registrars: tuple[str, ...]
+    _provenances: tuple[str, ...]
 
     def __init__(
         self,
@@ -208,7 +229,7 @@ class SchemaRegistry:
         init(self, "_entries", tuple(entries))
         init(self, "_by_file", MappingProxyType({(e.path, e.selector): e for e in entries}))
         init(self, "_by_uri", MappingProxyType({e.uri: e for e in entries}))
-        init(self, "_registrars", tuple(dict.fromkeys(e.registrar for e in entries)))
+        init(self, "_provenances", tuple(dict.fromkeys(e.provenance for e in entries)))
 
     def __setattr__(self, name: str, value: object) -> NoReturn:
         raise AttributeError(f"SchemaRegistry is immutable (cannot set {name})")
@@ -233,14 +254,15 @@ class SchemaRegistry:
         return self._documents
 
     @property
-    def registrars(self) -> tuple[str, ...]:
-        return self._registrars
+    def provenances(self) -> tuple[str, ...]:
+        """Every provenance with an entry, in registration order."""
+        return self._provenances
 
-    def entries(self, registrar: str | None = None) -> tuple[SchemaEntry, ...]:
-        """All entries in registration order, or only one registrar's."""
-        if registrar is None:
+    def entries(self, provenance: str | None = None) -> tuple[SchemaEntry, ...]:
+        """All entries in registration order, or only one provenance's."""
+        if provenance is None:
             return self._entries
-        return tuple(e for e in self._entries if e.registrar == registrar)
+        return tuple(e for e in self._entries if e.provenance == provenance)
 
     def inventory(self) -> tuple[tuple[str, str], ...]:
         """Ordered ``(file, selector)`` of every entry."""
@@ -357,21 +379,23 @@ class SchemaRegistry:
 
     def extend(
         self,
-        registrar: str,
+        provenance: str,
         selections: Sequence[Selection],
         *,
-        root: Path = REPO_ROOT,
+        root: Path | None = None,
         sources: Mapping[str, bytes] | None = None,
     ) -> SchemaRegistry:
-        """A new registry with every existing entry unchanged plus ``registrar``'s selections.
+        """A new registry with every existing entry unchanged plus ``provenance``'s selections.
 
         ``self`` is never modified; any refusal raises ``SchemaRegistrationError`` and
-        registers nothing. ``sources`` (path → bytes) replaces reading the committed file, for
-        callers that already hold the exact bytes; they are hash-checked all the same.
+        registers nothing. A provenance registers once (the refusal code and message keep their
+        original ``registrar`` wording). Files are read under ``root`` (default: the repository
+        checkout); ``sources`` (path → bytes) replaces reading the committed file, for callers
+        that already hold the exact bytes; they are hash-checked all the same.
         """
-        if not registrar or registrar in self._registrars:
+        if not provenance or provenance in self._provenances:
             raise SchemaRegistrationError(
-                "registrar", [f"registrar {registrar!r} is empty or has already registered"]
+                "registrar", [f"registrar {provenance!r} is empty or has already registered"]
             )
         if not selections:
             raise SchemaRegistrationError("selections", ["no selection to register"])
@@ -427,7 +451,7 @@ class SchemaRegistry:
             except PointerError as exc:
                 problems.append(f"{document.path}: missing node {exc}")
                 continue
-            entry = SchemaEntry(document, selector, registrar, copy.deepcopy(body))
+            entry = SchemaEntry(document, selector, provenance, copy.deepcopy(body))
             problems.extend(f"{entry.uri} typed value: {p}" for p in value_problems(body, plain))
             if entry.uri in self._by_uri:  # defensive: implied by path/identity uniqueness
                 problems.append(f"{entry.uri}: URI already registered")
@@ -451,25 +475,54 @@ class SchemaRegistry:
         return result
 
 
+@dataclass(frozen=True, slots=True)
+class InventoryDiff[K: Hashable]:
+    """How a candidate ordered inventory differs from a reference one (keys compared by equality).
+
+    ``missing``: reference keys absent from the candidate, in reference order. ``unexpected``:
+    candidate keys absent from the reference, in candidate order. ``first_difference``: when both
+    hold exactly the same keys, equally many, the first index at which their orders differ
+    (``None`` when they are equal or when keys are missing, unexpected or repeated)."""
+
+    missing: tuple[K, ...]
+    unexpected: tuple[K, ...]
+    first_difference: int | None
+
+
+def inventory_diff[K: Hashable](reference: Sequence[K], candidate: Sequence[K]) -> InventoryDiff[K]:
+    """The one ordered-inventory comparison (see ``InventoryDiff``). Callers report repeats and
+    word the messages; this decides membership and order only."""
+    reference_set, candidate_set = set(reference), set(candidate)
+    missing = tuple(key for key in reference if key not in candidate_set)
+    unexpected = tuple(key for key in candidate if key not in reference_set)
+    first: int | None = None
+    if not missing and not unexpected and len(reference) == len(candidate):
+        first = next(
+            (i for i, (a, b) in enumerate(zip(reference, candidate, strict=True)) if a != b), None
+        )
+    return InventoryDiff(missing, unexpected, first)
+
+
 def selection_problems(
     registry: SchemaRegistry,
     expected: Sequence[Mapping[str, object]],
     *,
-    registrar: str = REGISTRAR,
+    provenance: str,
 ) -> list[str]:
-    """The complete inventory oracle: ``registrar``'s entries must be exactly ``expected``
-    (``{"path", "selector", "body"}`` items, plain ``json`` values), in the same order, with
-    typed-equal bodies. Reports every missing, unexpected, reordered and changed selection."""
-    entries = registry.entries(registrar)
+    """The complete inventory oracle of one provenance: ``provenance``'s entries must be exactly
+    ``expected`` (``{"path", "selector", "body"}`` items, plain ``json`` values), in the same
+    order, with typed-equal bodies. Reports every missing, unexpected, reordered and changed
+    selection."""
+    entries = registry.entries(provenance)
     have = [(e.path, e.selector) for e in entries]
     want = [(str(x["path"]), str(x["selector"])) for x in expected]
-    have_set, want_set = set(have), set(want)
-    problems = [f"missing {p}{s}" for p, s in want if (p, s) not in have_set]
-    problems += [f"unexpected {p}{s}" for p, s in have if (p, s) not in want_set]
+    diff = inventory_diff(want, have)
+    problems = [f"missing {p}{s}" for p, s in diff.missing]
+    problems += [f"unexpected {p}{s}" for p, s in diff.unexpected]
     if len(set(want)) != len(want):
         problems.append("expected inventory repeats a selection")
-    if not problems and have != want:
-        first = next(i for i, (a, b) in enumerate(zip(have, want, strict=True)) if a != b)
+    if not problems and diff.first_difference is not None:
+        first = diff.first_difference
         problems.append(
             f"order differs at {first}: registered {have[first]} expected {want[first]}"
         )
@@ -485,38 +538,120 @@ EMPTY: Final = SchemaRegistry((), (), _build=_BUILD)
 
 
 def register(
-    registrar: str,
+    provenance: str,
     selections: Sequence[Selection],
     *,
-    root: Path = REPO_ROOT,
+    root: Path | None = None,
     sources: Mapping[str, bytes] | None = None,
 ) -> SchemaRegistry:
-    """A fresh registry holding exactly ``registrar``'s selections (complete closure required)."""
-    return EMPTY.extend(registrar, selections, root=root, sources=sources)
+    """A fresh registry holding exactly ``provenance``'s selections (complete closure required)."""
+    return EMPTY.extend(provenance, selections, root=root, sources=sources)
 
 
-_J0_LOCK: Final = threading.Lock()
-_j0: SchemaRegistry | None = None
-
-
-def j0_registry() -> SchemaRegistry:
-    """DATA00J0's registry of its 114 selections, built exactly once (also on concurrent first
-    access: the build runs under a lock) from the pinned original bytes."""
-    global _j0
-    registry = _j0
-    if registry is None:
-        with _J0_LOCK:
-            registry = _j0
-            if registry is None:
-                from .selections import J0_SELECTIONS
-
-                registry = register(REGISTRAR, [Selection(d, s) for d, s in J0_SELECTIONS])
-                _j0 = registry
+def _build_registry() -> SchemaRegistry:
+    """``SELECTIONS`` registered provenance by provenance, in table order: the first
+    provenance's selections by ``register``, each later provenance's by ``extend``."""
+    slices: dict[str, list[Selection]] = {}
+    for row in SELECTIONS:
+        slices.setdefault(row.provenance, []).append(Selection(row.document, row.selector))
+    (first, selections), *later = slices.items()
+    registry = register(first, selections)
+    for provenance, more in later:
+        registry = registry.extend(provenance, more)
     return registry
 
 
-def _reset_for_tests() -> None:
-    """Forget the built J0 registry so a test can observe a first build (tests only)."""
-    global _j0
-    with _J0_LOCK:
-        _j0 = None
+# The one registry (test seam: ``_REGISTRY.reset_for_tests``).
+_REGISTRY: Final[BuiltOnce[SchemaRegistry]] = BuiltOnce(lambda: _build_registry())
+
+
+def schema_registry() -> SchemaRegistry:
+    """The complete registered set: every ``SELECTIONS`` row (114 ``DATA00J0`` entries, then 66
+    ``DATA00F0`` entries; 180 with a closed ``$ref`` union), read from the pinned original bytes
+    and built exactly once (also on concurrent first access)."""
+    return _REGISTRY.get()
+
+
+_SHARED_FIXTURES: Final[SelectionProvenance] = "DATA00F0"
+
+
+def selection_inventory_problems(
+    registry: SchemaRegistry,
+    expected: Sequence[Mapping[str, object]],
+    *,
+    inventory: Sequence[tuple[SchemaDocument, str, str]] = SELECTION_INVENTORY,
+) -> list[str]:
+    """The complete ordered oracle over the DATA00F0 companion selections (``{"path",
+    "selector", "body"}`` items, plain ``json`` values) across both provenances.
+
+    * ``expected`` must be exactly ``inventory`` in order (no missing, extra, repeated or
+      reordered selection);
+    * each selection is registered, under exactly the provenance the inventory names;
+    * the ``DATA00F0`` entries are exactly that provenance's selections, in order (nothing more);
+    * every body is typed-equal to the expected one: strictly (value, type, key order, array
+      order, null), except the ``KEY_ORDER_RELAXED`` bodies, compared by JSON object equality.
+    """
+    problems: list[str] = []
+    want = [(str(x["path"]), str(x["selector"])) for x in expected]
+    pinned = [(d.path, s) for d, s, _ in inventory]
+    if len(set(want)) != len(want):
+        problems.append("expected inventory repeats a selection")
+    diff = inventory_diff(pinned, want)
+    problems += [f"missing {p}{s}" for p, s in diff.missing]
+    problems += [f"unexpected {p}{s}" for p, s in diff.unexpected]
+    if not problems and diff.first_difference is not None:
+        first = diff.first_difference
+        problems.append(f"order differs at {first}: pinned {pinned[first]} expected {want[first]}")
+
+    own_provenance = _SHARED_FIXTURES
+    own = [
+        (p, s) for (p, s), (_, _, r) in zip(pinned, inventory, strict=True) if r == own_provenance
+    ]
+    registered_own = [(e.path, e.selector) for e in registry.entries(own_provenance)]
+    if registered_own != own:
+        problems.append(f"{own_provenance} entries are not exactly its {len(own)} own selections")
+
+    provenance_of = {(p, s): r for (p, s), (_, _, r) in zip(pinned, inventory, strict=True)}
+    for item, key in zip(expected, want, strict=True):
+        try:
+            entry = registry.lookup_file(*key)
+        except SchemaLookupError:
+            problems.append(f"not registered {key[0]}{key[1]}")
+            continue
+        provenance = provenance_of.get(key)
+        if provenance is not None and entry.provenance != provenance:
+            problems.append(f"{entry.uri}: registered by {entry.provenance}, not {provenance}")
+        relaxed = key in KEY_ORDER_RELAXED
+        problems.extend(
+            f"{entry.uri}: {p}" for p in entry.problems_against(item["body"], key_order=not relaxed)
+        )
+    return problems
+
+
+def composition_problems(registry: SchemaRegistry) -> list[str]:
+    """Invariants of the complete registry, for a consumer that receives one from elsewhere: the
+    two provenances in table order, the ``DATA00J0`` entries the very (unchanged) entries of
+    ``schema_registry()``, the ``DATA00F0`` entries exactly that provenance's ``SELECTIONS`` rows,
+    the five pinned documents and a closed ``$ref`` union. (A whole-document URI cannot be
+    registered at all: ``extend`` refuses the schema root.)"""
+    problems: list[str] = []
+    one = schema_registry()
+    order = tuple(dict.fromkeys(row.provenance for row in SELECTIONS))
+    first = order[0]
+    entries = registry.entries()
+    if registry.provenances != order:
+        problems.append(f"registrars {registry.provenances} are not ({', '.join(order)})")
+    closure = one.entries(first)
+    if len(entries) < len(closure) or any(
+        a is not b for a, b in zip(entries[: len(closure)], closure, strict=True)
+    ):
+        problems.append(f"the {first} entries are not the unchanged J0 registry entries")
+    own = [(e.document, e.selector) for e in registry.entries(_SHARED_FIXTURES)]
+    if own != [(r.document, r.selector) for r in SELECTIONS if r.provenance == _SHARED_FIXTURES]:
+        problems.append(f"{_SHARED_FIXTURES} entries are not exactly its pinned selections")
+    if len(registry.documents) != len(SCHEMA_DOCUMENTS) or set(registry.documents) != set(
+        SCHEMA_DOCUMENTS
+    ):
+        problems.append("registered documents are not exactly the five pinned documents")
+    problems.extend(registry.closure_problems())
+    return problems

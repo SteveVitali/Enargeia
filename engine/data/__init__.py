@@ -1,1 +1,1 @@
-"""Data-fixture and schema packages (D203). ``data00j0`` is the sole D203 schema registrar."""
+"""Data-fixture packages (D203) moving to ``engine.synthetic``; schemas are ``engine.schemas``."""

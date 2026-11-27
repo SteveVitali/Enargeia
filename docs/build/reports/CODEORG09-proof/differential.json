@@ -1,0 +1,94 @@
+{
+ "method": "tools differential.py run with each tree's own interpreter (python -I): base f98fcaa8 worktree, head = CODEORG09 working tree; sections compared by canonical JSON dump",
+ "base_engine": "/Users/stevenvitali/Enargeia-wt/codeorg09-base/engine/__init__.py",
+ "head_engine": "/Users/stevenvitali/Enargeia-wt/codeorg09/engine/__init__.py",
+ "sections": {
+  "adversarial": {
+   "equal": true,
+   "sha256_base": "848018f9f9ea141c53ff435d68aaf48b0b2a8e31561bcda1e325c29f310eff6f",
+   "sha256_head": "848018f9f9ea141c53ff435d68aaf48b0b2a8e31561bcda1e325c29f310eff6f"
+  },
+  "c202": {
+   "equal": true,
+   "sha256_base": "ce5d9d3be2e5c7d2766a1f9f445ed545e855822fc6b9bf364b563aaaa90f6545",
+   "sha256_head": "ce5d9d3be2e5c7d2766a1f9f445ed545e855822fc6b9bf364b563aaaa90f6545"
+  },
+  "corpus": {
+   "equal": true,
+   "sha256_base": "90557cfc3bc6f3bbdb571e3b49a40644213ba8556e91ce06ce6500b6c7374832",
+   "sha256_head": "90557cfc3bc6f3bbdb571e3b49a40644213ba8556e91ce06ce6500b6c7374832"
+  },
+  "generic": {
+   "equal": true,
+   "sha256_base": "bfd2bd9bd71ea52b2edb745cba985e4ce1fecace817e13210d439e0a208a188b",
+   "sha256_head": "bfd2bd9bd71ea52b2edb745cba985e4ce1fecace817e13210d439e0a208a188b"
+  },
+  "identity": {
+   "equal": true,
+   "sha256_base": "06528fa72aeac3de75a0544c9c118593e9fff26460f021cc1596864e359019e1",
+   "sha256_head": "06528fa72aeac3de75a0544c9c118593e9fff26460f021cc1596864e359019e1"
+  },
+  "json_instance": {
+   "equal": true,
+   "sha256_base": "610adaaf62fef7abfc5c962996b629cba4fac9731cebcbfbd5b9b876866da91b",
+   "sha256_head": "610adaaf62fef7abfc5c962996b629cba4fac9731cebcbfbd5b9b876866da91b"
+  },
+  "memo_diffs": {
+   "equal": true,
+   "sha256_base": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+   "sha256_head": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+  },
+  "registry": {
+   "equal": true,
+   "sha256_base": "dbefb7ef93e0b8e4f8873068efa63e723293a38f07d560dcc5837764accdfd6e",
+   "sha256_head": "dbefb7ef93e0b8e4f8873068efa63e723293a38f07d560dcc5837764accdfd6e"
+  },
+  "validator": {
+   "equal": true,
+   "sha256_base": "3ae2d12fe8be516f322dc7766522d8ef74eeb138bd4eff3da393b33d7a9ddc44",
+   "sha256_head": "3ae2d12fe8be516f322dc7766522d8ef74eeb138bd4eff3da393b33d7a9ddc44"
+  }
+ },
+ "counts": {
+  "registry_entries": 180,
+  "refs_resolved": 696,
+  "generic_validations": 2340,
+  "adversarial": 90,
+  "c202_cases": 83,
+  "c202_passed": true,
+  "corpus_records": 30,
+  "corpus_passed": true,
+  "memo_differences": 0,
+  "meta_schema_problems": 0,
+  "ref_agreement_problems": 0,
+  "patterns": 10
+ },
+ "identity": {
+  "base": {
+   "j0 entries identical": true,
+   "registry singleton": true,
+   "validator singleton": true,
+   "validator.registry is registry": true
+  },
+  "head": {
+   "j0 entries identical": true,
+   "registry singleton": true,
+   "validator singleton": true,
+   "validator.registry is registry": true
+  }
+ },
+ "sensitivity": {
+  "mutation": "engine/schemas/validator.py lone-surrogate string check disabled, in the isolated copy (engine.__file__ = the copy)",
+  "sections_equal_to_base": {
+   "adversarial": false,
+   "c202": true,
+   "corpus": true,
+   "generic": true,
+   "identity": true,
+   "json_instance": false,
+   "memo_diffs": true,
+   "registry": true,
+   "validator": true
+  }
+ }
+}

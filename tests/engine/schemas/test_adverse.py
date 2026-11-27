@@ -31,10 +31,9 @@ from typing import Any
 import pytest
 
 from engine.codec import pinned as pinned_module
-from engine.data.data00j0 import (
+from engine.schemas import (
     C201,
     C202,
-    J0_SELECTIONS,
     SchemaDocument,
     SchemaLookupError,
     SchemaRegistrationError,
@@ -43,12 +42,9 @@ from engine.data.data00j0 import (
     register,
     selection_problems,
 )
-from engine.data.data00j0 import (
-    registry as registry_module,
-)
-from engine.data.data00j0 import (
-    sources as sources_module,
-)
+from engine.schemas import documents as sources_module
+from engine.schemas import registry as registry_module
+from tests.support.schemas import CLOSURE, CLOSURE_SELECTIONS
 
 ARTIFACT_REF = "/$defs/ArtifactRef"
 
@@ -66,7 +62,7 @@ def _mutated(
 
 
 def _j0_with(document: SchemaDocument, replacement: SchemaDocument) -> list[Selection]:
-    return [Selection(replacement if d is document else d, s) for d, s in J0_SELECTIONS]
+    return [Selection(replacement if d is document else d, s) for d, s in CLOSURE_SELECTIONS]
 
 
 def _expect(companion: dict[str, Any], selector: str) -> dict[str, Any]:
@@ -81,7 +77,9 @@ def test_1_changed_bytes_under_the_pinned_digest_refuse_the_registration(
 ) -> None:
     data = _mutated(originals, C202, b'"minLength": 1', b'"minLength": 2')
     with pytest.raises(SchemaRegistrationError) as caught:
-        register("MUTANT", [Selection(d, s) for d, s in J0_SELECTIONS], sources={C202.path: data})
+        register(
+            "MUTANT", [Selection(d, s) for d, s in CLOSURE_SELECTIONS], sources={C202.path: data}
+        )
     assert caught.value.code == "source" and "sha256" in caught.value.problems[0]
 
 
@@ -98,11 +96,14 @@ def test_1_an_expected_body_that_differs_from_the_original_is_refused(
 
 
 def test_1_the_inventory_oracle_reports_a_changed_body(
-    companion: dict[str, Any], registry: SchemaRegistry
+    companion: dict[str, Any], closure_only_registry: SchemaRegistry
 ) -> None:
     expected = copy.deepcopy(companion["selections"])
     expected[0]["body"]["required"] = expected[0]["body"]["required"][:-1]
-    assert any("array shape differs" in p for p in selection_problems(registry, expected))
+    assert any(
+        "array shape differs" in p
+        for p in selection_problems(closure_only_registry, expected, provenance=CLOSURE)
+    )
 
 
 # 2 — changed ref / schema / version
@@ -118,16 +119,16 @@ def test_2_a_changed_ref_in_the_source_breaks_the_closure(originals: dict[str, b
 
 
 def test_2_a_changed_ref_in_an_expected_body_disagrees(
-    companion: dict[str, Any], registry: SchemaRegistry
+    companion: dict[str, Any], closure_only_registry: SchemaRegistry
 ) -> None:
     expected = copy.deepcopy(companion["selections"])
     expected[0]["body"]["properties"]["artifact"]["$ref"] = "#/$defs/EvidenceRef"
-    problems = selection_problems(registry, expected)
+    problems = selection_problems(closure_only_registry, expected, provenance=CLOSURE)
     assert problems and "/properties/artifact/$ref" in problems[0]
 
 
 def test_2_a_changed_schema_uri_or_version_is_refused(
-    originals: dict[str, bytes], registry: SchemaRegistry
+    originals: dict[str, bytes], closure_only_registry: SchemaRegistry
 ) -> None:
     data = _mutated(
         originals,
@@ -139,19 +140,19 @@ def test_2_a_changed_schema_uri_or_version_is_refused(
         _rehashed(C201, data), uri="urn:enargeia:phase2:c201:candidate:2", version="2"
     )
     with pytest.raises(SchemaRegistrationError) as caught:  # the original registration is pinned
-        registry.extend(
+        closure_only_registry.extend(
             "LATER", [Selection(relabelled, "/$defs/EvidenceNeed")], sources={C201.path: data}
         )
     assert caught.value.code == "document-identity"
     with pytest.raises(SchemaLookupError):
-        registry.require(C201.uri, "/$defs/Digest", version="2", digest=C201.sha256)
+        closure_only_registry.require(C201.uri, "/$defs/Digest", version="2", digest=C201.sha256)
 
 
 # 3 — unavailable imported body
 
 
 def test_3_an_unregistered_imported_body_blocks_complete_registration() -> None:
-    without = [Selection(d, s) for d, s in J0_SELECTIONS if (d, s) != (C201, "/$defs/Digest")]
+    without = [Selection(d, s) for d, s in CLOSURE_SELECTIONS if (d, s) != (C201, "/$defs/Digest")]
     with pytest.raises(SchemaRegistrationError) as caught:
         register("PARTIAL", without)
     assert caught.value.code == "closure"
@@ -159,10 +160,12 @@ def test_3_an_unregistered_imported_body_blocks_complete_registration() -> None:
     assert all("/$defs/Digest'" in p for p in caught.value.problems)
 
 
-def test_3_an_extension_whose_import_is_unregistered_is_refused(registry: SchemaRegistry) -> None:
+def test_3_an_extension_whose_import_is_unregistered_is_refused(
+    closure_only_registry: SchemaRegistry,
+) -> None:
     # C202 EvidenceNeed imports C201 EvidenceNeed, which no producer registered yet.
     with pytest.raises(SchemaRegistrationError) as caught:
-        registry.extend("LATER", [Selection(C202, "/$defs/EvidenceNeed")])
+        closure_only_registry.extend("LATER", [Selection(C202, "/$defs/EvidenceNeed")])
     assert caught.value.code == "closure"
 
 
@@ -176,9 +179,9 @@ def test_3_a_missing_source_file_blocks_registration(tmp_path: Path) -> None:
 
 
 def test_4_a_changed_document_head_is_refused_and_the_registry_is_unchanged(
-    originals: dict[str, bytes], registry: SchemaRegistry
+    originals: dict[str, bytes], closure_only_registry: SchemaRegistry
 ) -> None:
-    before = registry.entries()
+    before = closure_only_registry.entries()
     data = _mutated(originals, C202, b'"minLength": 1', b'"minLength": 2')
     head = _rehashed(C202, data)
     for selections, code, sources in (
@@ -187,10 +190,10 @@ def test_4_a_changed_document_head_is_refused_and_the_registry_is_unchanged(
         ([Selection(C202, "/$defs/BudgetProfile")] * 2, "selection", None),
     ):
         with pytest.raises(SchemaRegistrationError) as caught:
-            registry.extend("LATER", selections, sources=sources)
+            closure_only_registry.extend("LATER", selections, sources=sources)
         assert caught.value.code == code
-    assert all(a is b for a, b in zip(registry.entries(), before, strict=True))
-    assert registry.registrars == ("DATA00J0",)
+    assert all(a is b for a, b in zip(closure_only_registry.entries(), before, strict=True))
+    assert closure_only_registry.provenances == ("DATA00J0",)
 
 
 # 5 — wrong join grain or clock disagrees with the exact oracle
@@ -210,14 +213,14 @@ def test_4_a_changed_document_head_is_refused_and_the_registry_is_unchanged(
 )
 def test_5_a_changed_grain_or_clock_schema_disagrees(
     companion: dict[str, Any],
-    registry: SchemaRegistry,
+    closure_only_registry: SchemaRegistry,
     selector: str,
     mutate: Callable[[dict[str, Any]], object],
 ) -> None:
     expected = copy.deepcopy(companion["selections"])
     item = next(s for s in expected if s["selector"] == selector)
     mutate(item["body"])
-    assert selection_problems(registry, expected)
+    assert selection_problems(closure_only_registry, expected, provenance=CLOSURE)
 
 
 # 6 — missing / reordered / extra / changed in the complete oracle
@@ -236,24 +239,27 @@ def test_5_a_changed_grain_or_clock_schema_disagrees(
 )
 def test_6_missing_reordered_or_changed_selections_fail_the_complete_oracle(
     companion: dict[str, Any],
-    registry: SchemaRegistry,
+    closure_only_registry: SchemaRegistry,
     change: Callable[[list[dict[str, Any]]], object],
     message: str,
 ) -> None:
     expected = copy.deepcopy(companion["selections"])
     change(expected)
-    problems = selection_problems(registry, expected)
+    problems = selection_problems(closure_only_registry, expected, provenance=CLOSURE)
     assert any(message in p for p in problems), problems
 
 
 def test_6_reversed_key_order_is_a_difference_even_with_equal_values(
-    companion: dict[str, Any], registry: SchemaRegistry
+    companion: dict[str, Any], closure_only_registry: SchemaRegistry
 ) -> None:
     expected = copy.deepcopy(companion["selections"])
     body = expected[1]["body"]
     expected[1]["body"] = dict(reversed(list(body.items())))
     assert expected[1]["body"] == body  # equal as JSON objects
-    assert any("key order" in p for p in selection_problems(registry, expected))
+    assert any(
+        "key order" in p
+        for p in selection_problems(closure_only_registry, expected, provenance=CLOSURE)
+    )
 
 
 # Removing a decisive check makes the adverse case pass (so its negative test above would fail).
@@ -304,7 +310,8 @@ DECISIVE: list[tuple[str, Any, str, Callable[[dict[str, bytes], dict[str, Any]],
         registry_module.SchemaRegistry,
         "closure_problems",
         lambda o, c: register(
-            "X", [Selection(d, s) for d, s in J0_SELECTIONS if (d, s) != (C201, "/$defs/Digest")]
+            "X",
+            [Selection(d, s) for d, s in CLOSURE_SELECTIONS if (d, s) != (C201, "/$defs/Digest")],
         ),
     ),
 ]

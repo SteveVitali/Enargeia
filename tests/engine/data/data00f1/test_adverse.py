@@ -11,7 +11,6 @@ from typing import Any
 
 import pytest
 
-from engine.data.data00f0 import SchemaValidator, f0_registry
 from engine.data.data00f1 import (
     CORPUS,
     FixtureFactoryRefusal,
@@ -25,6 +24,7 @@ from engine.data.data00f1.corpus import SchemaAssignment
 from engine.data.data00f1.factory import FixtureCorpus
 from engine.data.data00f1.resolution import ReferenceResolver
 from engine.data.data00f1.sources import D201_FIXTURES, E201_STATE
+from engine.schemas import SchemaValidator, schema_registry
 
 from .conftest import Rebuild
 
@@ -345,7 +345,7 @@ def test_c202_identities_go_only_through_fund02(
 
 
 def test_a_caller_validator_never_passes(c202_fixture: Any) -> None:
-    corpus = build_corpus(c202_fixture, validator=SchemaValidator(f0_registry()))
+    corpus = build_corpus(c202_fixture, validator=SchemaValidator(schema_registry()))
     assert corpus.problems == () and corpus.f0_validated is False and corpus.passed is False
 
 
@@ -445,9 +445,9 @@ def test_a_schema_document_at_another_digest_is_refused(
     is refused by the registry (never validated against a substitute)."""
     documents = tuple(
         dataclasses.replace(d, sha256="0" * 64) if d.uri.endswith(":D201:contracts:1") else d
-        for d in factory.F0_DOCUMENTS
+        for d in factory.SCHEMA_DOCUMENTS
     )
-    monkeypatch.setattr(factory, "F0_DOCUMENTS", documents)
+    monkeypatch.setattr(factory, "SCHEMA_DOCUMENTS", documents)
     corpus = build_corpus(c202_fixture)
     failed = {p.record for p in corpus.problems if p.code == "schema"}
     d201_assigned = {

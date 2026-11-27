@@ -107,9 +107,7 @@ PACKAGES = [
                 {
                     "CORE_CONTRACT_CHANGES",
                     "CatalogRegistration",
-                    "D201_CONTRACTS_PATH",
                     "D201_CONTRACTS_SCHEMA_ID",
-                    "D201_CONTRACTS_SHA256",
                     "D201_HANDLE_REGISTRATION",
                     "DEFERRED_BODY_CHECKS",
                     "DeferredBodyCheck",

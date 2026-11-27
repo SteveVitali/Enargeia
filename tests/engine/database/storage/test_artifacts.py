@@ -12,11 +12,10 @@ from importlib import resources
 import pytest
 
 import engine.database.storage.artifacts as artifacts_module
+from engine.codec import D201_CONTRACTS_PATH, D201_CONTRACTS_SHA256
 from engine.database.pinned_sql import statement_sequence_digest, statement_sha256
 from engine.database.storage import (
-    D201_CONTRACTS_PATH,
     D201_CONTRACTS_SCHEMA_ID,
-    D201_CONTRACTS_SHA256,
     D201_HANDLE_REGISTRATION,
     DEFERRED_BODY_CHECKS,
     ENGINE_STORAGE,
@@ -245,6 +244,14 @@ def test_d201_handle_registration_is_derived_from_the_accepted_d201_contract() -
         "id",
         False,
     )
+
+
+def test_the_registration_takes_the_codec_d201_contracts_digest() -> None:
+    """The D201 handle registration's digest is the codec's one D201 contracts pin (the same
+    object), not a second copy in the storage package (ADR-070 §6)."""
+    assert D201_HANDLE_REGISTRATION.artifact_sha256 is D201_CONTRACTS_SHA256
+    assert not hasattr(artifacts_module, "D201_CONTRACTS_PATH")
+    assert artifacts_module.D201_CONTRACTS_SHA256 is D201_CONTRACTS_SHA256
 
 
 def test_the_accepted_d201_contract_digest_is_the_one_the_reviewed_packet_cites() -> None:

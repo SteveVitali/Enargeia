@@ -57,7 +57,7 @@ from engine.codec import (
     verify_fixture_identity,
     verify_logical_artifact,
 )
-from engine.data.data00f0 import f0_validator
+from engine.schemas import schema_validator
 
 from .sources import (
     D201_FIXTURES,
@@ -166,9 +166,9 @@ def self_identity_pointers(node: Any) -> frozenset[str]:
 
 
 def c202_document() -> LoadedDocument:
-    """The C202 bytes registered in DATA00F0 (``f0_validator``'s own registry, never a caller's),
-    hashed before parsing and parsed by FUND02 (``sources.load``)."""
-    entry = f0_validator().registry.document(uri=C202_SCHEMA_ID)
+    """The C202 bytes registered in the schema registry (``schema_validator``'s own registry,
+    never a caller's), hashed before parsing and parsed by FUND02 (``sources.load``)."""
+    entry = schema_validator().registry.document(uri=C202_SCHEMA_ID)
     document = FixtureDocument(entry.path, entry.sha256)
     return load(document, read_bytes(document))
 
