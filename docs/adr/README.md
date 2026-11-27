@@ -106,3 +106,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-098](ADR-098-frontend-client-modules-one-public-module-and-guarded-test-discovery.md) | Frontend client modules, one public module and guarded test discovery | CODEORG13A (115q), B45 | Proposed |
 | [ADR-099](ADR-099-frontend-client-unit-tests-by-behaviour.md) | Frontend client unit tests by behaviour, shared client fakes and a stricter unit runner | CODEORG13B (115q), B45 | Proposed |
 | [ADR-100](ADR-100-browser-specs-by-feature-and-hardened-capture-helpers.md) | Browser specs by feature, one owner per browser support concern, and hardened capture helpers | CODEORG14 (115r) | Proposed |
+| [ADR-101](ADR-101-browser-capture-wiring-controls-and-journey-owners.md) | Browser capture wiring controls, the shell checks per journey owner, and the D-REPAIR01D-2 row shape | CODEORG14 (115r), repair round after the independent review of PR #57 | Proposed |

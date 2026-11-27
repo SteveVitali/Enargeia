@@ -120,6 +120,25 @@ class Op(StrEnum):
     PEER_CLOSED = "peer_closed"
 
 
+# The request fields each command carries besides ``op``; the server refuses any other set, and
+# tests/engine/workbench/test_workbench_server.py checks the browser union names the same.
+OP_FIELDS: dict[Op, frozenset[str]] = {
+    Op.DELIVERY: frozenset({"mailbox", "path"}),
+    Op.RENDER_ACK: frozenset({"request_id"}),
+    Op.ENABLE: frozenset({"mailbox", "password"}),
+    Op.DISABLE: frozenset(),
+    Op.EXPIRE_REGISTRATION: frozenset(),
+    Op.HIDE_CAPABILITIES: frozenset(),
+    Op.DENY_REGISTRATION: frozenset(),
+    Op.STALL_REFUSAL: frozenset(),
+    Op.RELEASE_REFUSAL: frozenset(),
+    Op.PEER_CLOSED: frozenset(),
+}
+
+# Statuses whose response has no body, so it declares no length (RFC 9110 §8.6).
+BODILESS = (204, 304)
+
+
 class DeclaredLength:
     """Declare ``Content-Length`` on every buffered response.
 
@@ -145,7 +164,9 @@ class DeclaredLength:
         response = self.app(environ, defer)
         (status, fields, exc_info) = started[-1]
         declared = any(k.lower() == "content-length" for k, _ in fields)
-        if not getattr(response, "streaming", True) and not declared:
+        code = int(status.split(" ", 1)[0])
+        bodiless = code < 200 or code in BODILESS
+        if not getattr(response, "streaming", True) and not declared and not bodiless:
             fields = [*fields, ("Content-Length", str(len(response.content)))]
         start_response(status, fields, exc_info)
         passed: Iterable[bytes] = response
@@ -220,6 +241,8 @@ def main() -> None:
             for line in sys.stdin:
                 req = json.loads(line)
                 op = Op(req["op"])
+                if set(req) != {"op", *OP_FIELDS[op]}:
+                    raise AssertionError(f"test request {op} carries {sorted(req)}")
                 reply: dict[str, object]
                 if op is Op.DELIVERY:
                     delivery = next(

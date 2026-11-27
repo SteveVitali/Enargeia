@@ -1,5 +1,10 @@
 import { capabilityRead } from "../../src/wire.generated.ts";
-import { expect, test, type Owner } from "./support/fixtures.ts";
+import {
+  JOURNEY_OWNERS,
+  expect,
+  test,
+  type Owner,
+} from "./support/fixtures.ts";
 import { withReloadedRegistration } from "./support/registration.ts";
 import { withPausedBody } from "./support/response-body/paused.ts";
 import { withStreamedBody } from "./support/response-body/streamed.ts";
@@ -25,30 +30,39 @@ async function restore(owner: Owner) {
   await expect(owner.page.getByRole("status")).toHaveText(CHECKED);
 }
 
-test("the reloaded shell lists the operation its own registration read permits", async ({
-  owner,
-}) => {
-  const { page, endpoint, operation } = owner;
-  // The reload must select the new document's GET (ADR-067).
-  await owner.reads.quiesce();
-  const { navigation: shell, registration } = await withReloadedRegistration(
-    page,
-    endpoint,
-    () => withPausedBody(page, page.url(), "navigation", () => page.reload()),
-  );
-  expect(registration.status()).toBe(200);
-  await expect(page.getByRole("status")).toHaveText(CHECKED);
-  await expect(
-    page.getByRole("listitem").filter({
-      hasText:
-        operation.operation_id + " · Unavailable · " + operation.handler_owner,
-    }),
-  ).toBeVisible();
-  expect(shell.response.headers()["cache-control"]).toContain("no-store");
-  expect(shell.response.headers()["content-security-policy"]).not.toMatch(
-    /unsafe-inline|unsafe-eval/,
-  );
-});
+// The former journey ran these checks for each of its four account journeys
+// (ADR-101 §3).
+for (const { journey, credential, start } of JOURNEY_OWNERS) {
+  test.describe(journey, () => {
+    test.use({ credential, startBrowser: start });
+
+    test("the reloaded shell lists the operation its own registration read permits", async ({
+      owner,
+    }) => {
+      const { page, endpoint, operation } = owner;
+      // The reload must select the new document's GET (ADR-067).
+      await owner.reads.quiesce();
+      const { navigation: shell, registration } =
+        await withReloadedRegistration(page, endpoint, () =>
+          withPausedBody(page, page.url(), "navigation", () => page.reload()),
+        );
+      expect(registration.status()).toBe(200);
+      await expect(page.getByRole("status")).toHaveText(CHECKED);
+      await expect(
+        page.getByRole("listitem").filter({
+          hasText:
+            operation.operation_id +
+            " · Unavailable · " +
+            operation.handler_owner,
+        }),
+      ).toBeVisible();
+      expect(shell.response.headers()["cache-control"]).toContain("no-store");
+      expect(shell.response.headers()["content-security-policy"]).not.toMatch(
+        /unsafe-inline|unsafe-eval/,
+      );
+    });
+  });
+}
 
 // Each step observes exactly the reloaded document's bootstrap GET (ADR-064).
 // No other registration read may start meanwhile (ADR-067): the document open

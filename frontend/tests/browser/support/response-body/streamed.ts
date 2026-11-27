@@ -121,17 +121,14 @@ export function completeJSON(bytes: Buffer, headers: Record<string, string>) {
 }
 
 /**
- * The finite fetch response the action returns, with the bytes the renderer
- * streamed to the page (ADR-068). The request pauses only at its request stage
- * and is never paused at its response: a paused fetch body can reach the page
- * intact while Chromium reports ERR_ABORTED.
+ * The streamed capture strategy (ADR-068): the request pauses only at its
+ * request stage and is never paused at its response, since a paused fetch
+ * body can reach the page intact while Chromium reports ERR_ABORTED. Its
+ * `settle` is the only caller of `finishedStreamBody` and
+ * `cancelledStreamBody`; exported so a fake capture can exercise that wiring
+ * (ADR-101 §1).
  */
-export function withStreamedBody(
-  page: Page,
-  endpoint: string,
-  action: () => Promise<Response | null>,
-  contract?: BodyContract,
-) {
+export function streamedStrategy(contract?: BodyContract): BodyStrategy {
   const streams = new Map<string, StreamRecord & { done: () => void }>();
   const strategy: BodyStrategy = {
     stage: "Request",
@@ -221,5 +218,24 @@ export function withStreamedBody(
         : cancelledStreamBody(stream, headers, contract);
     },
   };
-  return observeResponseBody(page, endpoint, "fetch", strategy, action);
+  return strategy;
+}
+
+/**
+ * The finite fetch response the action returns, with the bytes the renderer
+ * streamed to the page (ADR-068), read by `streamedStrategy`.
+ */
+export function withStreamedBody(
+  page: Page,
+  endpoint: string,
+  action: () => Promise<Response | null>,
+  contract?: BodyContract,
+) {
+  return observeResponseBody(
+    page,
+    endpoint,
+    "fetch",
+    streamedStrategy(contract),
+    action,
+  );
 }

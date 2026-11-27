@@ -3,9 +3,11 @@ import { once } from "node:events";
 import { createServer, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { withPausedBody } from "./paused.ts";
+import type { Capture } from "./observe.ts";
 import {
   cancelledStreamBody,
   finishedStreamBody,
+  streamedStrategy,
   withStreamedBody,
   type StreamRecord,
 } from "./streamed.ts";
@@ -521,4 +523,66 @@ test("a cancelled stream is accepted only under every condition", () => {
       "content-length": String(object.length),
     }),
   ).toEqual(object);
+});
+
+// ADR-101 §1: the strategy's settle is the wiring of the two decisions above
+// into the capture, so it is checked through a fake capture. Skipping either
+// decision, or dropping the caller's contract, fails a case here.
+test("the streamed strategy settles a capture through both decisions", () => {
+  const noLog = () => undefined;
+  const capture = (record: StreamRecord, headers: Record<string, string>) =>
+    ({
+      url: "http://localhost:1/read",
+      status: 200,
+      headers,
+      result: Promise.resolve(Buffer.alloc(0)),
+      stream: record,
+    }) as Capture & { stream: StreamRecord };
+  const length = { ...json, "content-length": String(object.length) };
+  const halves = [object.subarray(0, 9), object.subarray(9)];
+  const settle = (
+    outcome: string,
+    record: StreamRecord,
+    headers: Record<string, string>,
+    contract?: "single-json-value",
+  ) =>
+    streamedStrategy(contract).settle(
+      outcome,
+      capture(record, headers),
+      Buffer.alloc(0),
+      noLog,
+    );
+  // A finished capture is finishedStreamBody's: its bytes at their length.
+  expect(settle("finished", stream(finished, ...halves), length)).toEqual(
+    object,
+  );
+  expect(String(settle("finished", stream(finished, halves[1]!), length))).toBe(
+    `Error: Captured ${halves[1]!.length} streamed bytes, but the response declares Content-Length ${object.length}.`,
+  );
+  expect(
+    settle("finished", stream({ ...finished, streaming: false }, object), json),
+  ).toBeInstanceOf(Error);
+  // A cancelled capture is cancelledStreamBody's, under the caller's contract.
+  const aborted = "failed net::ERR_ABORTED";
+  expect(
+    settle(aborted, stream(cancelled, object), json, "single-json-value"),
+  ).toEqual(object);
+  expect(settle(aborted, stream(cancelled, object), json)).toBeUndefined();
+  expect(
+    settle(
+      aborted,
+      stream(cancelled, object.subarray(0, 12)),
+      json,
+      "single-json-value",
+    ),
+  ).toBeUndefined();
+  // A failed stream command fails a finished request and never settles a
+  // cancelled one; only ERR_ABORTED may reach settle unfinished.
+  const failure = Error("stream command failed");
+  const strategy = streamedStrategy("single-json-value");
+  const fake = capture(stream(finished, object), json);
+  expect(strategy.settle("finished", fake, failure, noLog)).toBe(failure);
+  expect(strategy.settle(aborted, fake, failure, noLog)).toBeUndefined();
+  expect(strategy.accepts(aborted)).toBe(true);
+  expect(strategy.accepts("failed net::ERR_FAILED")).toBe(false);
 });

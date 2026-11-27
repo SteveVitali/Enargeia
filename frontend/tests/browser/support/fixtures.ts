@@ -21,6 +21,41 @@ import {
 /** Which characters a test credential is made of. */
 export type Credential = "ascii" | "supplementary";
 
+/**
+ * Where the account was started: in the owner's own browser, or in another
+ * browser whose person then hands the mailbox to the owner (the holder).
+ */
+export type StartBrowser = "same" | "other";
+
+/**
+ * The four account journeys of the former shell journey, as owner options.
+ * The shell, layout, accessibility, budget and script-free checks ran in each
+ * of them, so their specs run once per journey owner (ADR-101 §3). The two
+ * other-browser journeys differed only in name there, and do here.
+ */
+export const JOURNEY_OWNERS = [
+  {
+    journey: "same browser account lifecycle",
+    credential: "ascii",
+    start: "same",
+  },
+  { journey: "holder changes browser", credential: "ascii", start: "other" },
+  {
+    journey: "separate initiating person and mailbox holder",
+    credential: "ascii",
+    start: "other",
+  },
+  {
+    journey: "supplementary-character holder credential",
+    credential: "supplementary",
+    start: "same",
+  },
+] as const satisfies readonly {
+  journey: string;
+  credential: Credential;
+  start: StartBrowser;
+}[];
+
 export const newMailbox = () => randomUUID() + "@example.invalid";
 
 /** A fresh password; a supplementary one is 80 astral characters plus 10. */
@@ -96,6 +131,7 @@ type Fixtures = {
   server: WorkbenchServer;
   accountFlows: AccountFlows;
   credential: Credential;
+  startBrowser: StartBrowser;
   originGuard: boolean;
   owner: Owner;
 };
@@ -113,14 +149,24 @@ export const test = base.extend<Fixtures>({
     await use(accountFlows(server));
   },
   credential: ["ascii", { option: true }],
+  startBrowser: ["same", { option: true }],
   // The journeys this fixture replaces routed every request (ADR-068 notes
   // the routing layer's timing). The F-039 tests ran without it.
   originGuard: [true, { option: true }],
   owner: async (
-    { browser, server, accountFlows: flows, credential, originGuard },
+    {
+      browser,
+      server,
+      accountFlows: flows,
+      credential,
+      startBrowser,
+      originGuard,
+    },
     use,
   ) => {
     const context = await browser.newContext();
+    const start =
+      startBrowser === "other" ? await browser.newContext() : undefined;
     try {
       const guard = originGuard
         ? await guardOrigin(context, server.origin)
@@ -130,7 +176,18 @@ export const test = base.extend<Fixtures>({
       const reads = trackRegistrationReads(page, endpoint);
       const mailbox = newMailbox();
       let password = newPassword(credential, "🌍");
-      await flows.signUp(page, mailbox, password);
+      if (start) {
+        // The account is started in another browser, which then closes.
+        const startGuard = originGuard
+          ? await guardOrigin(start, server.origin)
+          : undefined;
+        await flows.signUp(await start.newPage(), mailbox, password);
+        if (startGuard)
+          expect(startGuard.outside, "start requests outside the origin").toBe(
+            0,
+          );
+        await start.close();
+      } else await flows.signUp(page, mailbox, password);
       await flows.verify(page, mailbox);
       password = newPassword(credential);
       await flows.setPassword(page, mailbox, password, "2");
@@ -182,6 +239,7 @@ export const test = base.extend<Fixtures>({
       });
       if (guard) expect(guard.outside, "requests outside the origin").toBe(0);
     } finally {
+      await start?.close();
       await context.close();
     }
   },
