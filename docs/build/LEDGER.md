@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG11B         # 115o; fourteenth of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG11A
+nextTicket:      CODEORG12A         # 115p; fifteenth of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG11B
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg11a    # PR #51 → main (operator merged #50)
+chainTip:        stevenvitali/enargeia-v09-codeorg11b    # PR #pending → stevenvitali/enargeia-v09-codeorg11a (#51 ready, unmerged)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-27T05:49:20Z
+updatedAt:       2026-11-27T07:06:31Z
 ```
 
 ## OPEN FINDINGS
@@ -797,3 +797,5 @@ updatedAt:       2026-11-27T05:49:20Z
 - 2026-11-27T06:23:09Z — repair — CODEORG11A time_limit repair 58e7643b merged (ADR-092): while armed, a SIGINT handler is installed; delivery uses pthread_kill; signals during enter/exit are recorded and raised after bookkeeping. The coordinator verified on the repair tree: a backtracking regex, a long C sum and a blocking sleep under a 0.2 s limit each raise TimeoutError and the session survives (the sleep is woken at 0.21 s; C calls return first, as documented). Author receipts: 9 child-session controls, fail-before on a6de50d2, 2759 offline passed, lint 0. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-27T06:36:58Z — repair — CODEORG11A external-state: CI success on pushed head 6ceb0821 (run 45951521777, including pg on the hosted service). PR #51 body synced and marked ready for operator review. origin/main e445c7db unchanged. Next: CODEORG11B on stevenvitali/enargeia-v09-codeorg11b from 6ceb0821. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-27 — CODEORG11B done — stevenvitali/enargeia-v09-codeorg11b · PR #pending · base stevenvitali/enargeia-v09-codeorg11a (#51 ready, unmerged) · synthetic tests by behaviour: the eight contract-case and corpus round files → 15 behaviour-named files (test_case_forgery, test_corpus_seal, test_generation_inputs ← test_a3, …); tests/engine/synthetic/support.py; fixtures-only conftests with qualified names (one journey_fixture); synthetic a fixtures-only area; case_row/case_assignment/c202_entry one copy in tests/support; routed renames CaseOutcome/CaseReport.f0_validated → schema_validated and "not a sealed schema-validated build" (pinned); REALM literal pin; param ids; invariant docstrings. **Verify:** lint 0; landed PASS at ade2b4ac (FAIL 19 at base); map PASS; offline 2781 passed / 533 deselected; review self-test 356; 3292 → 3314, 174 renamed, 22 new, 0 lost; assertions 755 verbatim + 3 manual, 0 unmapped, distinct 628 → 635; 24 files pass alone; controls 22/22; frontend not run (no frontend change); no fresh in-ticket reviewer (usage limits); PostgreSQL legs NOT run locally (F-045), hosted CI decides. **Deferrals:** none opened or closed; locator notes D-DATA00F1-1/-4/-5, D-CODEORG02-1 (synthetic part done). **Deviations:** ADR-093 (two routed engine renames). · chainTip → stevenvitali/enargeia-v09-codeorg11b · next → CODEORG12A · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
