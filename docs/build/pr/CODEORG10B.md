@@ -1,6 +1,6 @@
 # CODEORG10B — engine.synthetic: corpus and generation inputs
 
-PR-Identity: CODEORG10B · PR #pending · base stevenvitali/enargeia-v09-codeorg10a (#49, ready, unmerged; main once merged) · draft
+PR-Identity: CODEORG10B · PR #50 → main (operator merged #49) · base stevenvitali/enargeia-v09-codeorg10a (#49, ready, unmerged; main once merged) · draft
 
 ## Summary
 

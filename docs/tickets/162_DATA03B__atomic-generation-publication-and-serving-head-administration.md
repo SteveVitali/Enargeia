@@ -134,3 +134,7 @@ Implement only the trusted fixed record150/arch_c04_4 adapter into the original 
 - Sole operation handlers: arch_c04_1, arch_c04_2, arch_c04_3, arch_c04_4, arch_c04_5, arch_c04_6, arch_c05_1, arch_c05_2, arch_c05_3, arch_c05_4, arch_c05_5. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/DATA03B.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+## 2026-11-27T05:08:32Z — coordinator routing note (CODEORG10B, ADR-070/071/090)
+
+engine.synthetic.corpus.prepare_generation_inputs can raise CorpusSourceError, which is not one of the five names the DATA03B synthetic-import exception allows (ADR-070 §1, ADR-071 §1). The A3 adapter therefore cannot catch it by name. When this ticket adds its single exception-table row, decide how the adapter handles corpus source failures: add the exception class to the allowed names through a reviewed ADR, or have the corpus raise one of the allowed types. Keep the table fail-closed, with a seeded control. Harness: claude-code/claude-opus-5-5/coordinator.

@@ -77,3 +77,7 @@ Admitted to the chain. A grouped independent review at 5c9df418 covered the whol
 ## 2026-11-27T04:27:18Z — coordinator routing note (CODEORG10A review)
 
 tests/engine/synthetic/contract_cases/test_conformance.py:300 asserts the tautology `REALM == REALM` (it replaced base's two-constant check). When this ticket regroups the synthetic tests, drop it or make it meaningful, for example by pinning REALM's literal value. Harness: claude-code/claude-opus-5-5/coordinator.
+
+## 2026-11-27T05:08:32Z — coordinator routing note (CODEORG10B)
+
+engine.synthetic.contract_cases still names its fields CaseOutcome.f0_validated / CaseReport.f0_validated (the old validator name). When this ticket regroups the synthetic tests, rename them to schema_validated (consistent with FixtureCorpus.schema_validated from CODEORG10B), with every consumer and pinned expectation updated explicitly and recorded. Harness: claude-code/claude-opus-5-5/coordinator.
