@@ -1,0 +1,344 @@
+"""The closed request shapes of the shared HTTP command protocol (E201 HTTP/OpenAPI contract).
+
+A command request body is read from its original bytes by the sole codec (``engine.codec.parse``:
+duplicate keys, non-JSON numbers and malformed text are refused), so the exact value the
+fingerprint hashes is the value the server decodes. ``decode_target``, ``decode_lookup`` and
+``decode_context`` then accept exactly the E201 ``CommandTarget``, ``LookupInput`` and
+``CommandContext`` definitions (every member required, no other member, the declared string
+bounds, enums and patterns) and return frozen values. A refusal is a ``CommandRefusal`` with
+status 400 and one ``field_errors`` entry per offending RFC 6901 pointer.
+
+``CommandRefusal`` is the one error of the command protocol; the view turns it into the closed
+E201 ``Problem``. Only the pinned definitions decide what these shapes are: a test derives every
+member set, bound and enum here from them, so the two cannot drift silently.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Any, Final
+
+from engine.codec import CodecError, Json, escape, parse
+from engine.schemas import InstanceError, json_instance
+
+REALMS: Final = ("synthetic", "evaluation", "production")
+ID_MAX: Final = 256
+REASON_MAX: Final = 4096
+PATH_PARAMETERS_MAX: Final = 1000
+_DIGEST = re.compile(r"[a-f0-9]{64}")
+
+
+@dataclass(frozen=True, slots=True)
+class FieldError:
+    pointer: str
+    code: str
+
+
+class CommandRefusal(Exception):
+    """A typed refusal of the command protocol: the closed E201 ``Problem`` fields it carries.
+
+    ``guard`` names the check that refused (internal diagnostics; never sent to the client)."""
+
+    def __init__(
+        self,
+        code: str,
+        status: int,
+        guard: str,
+        *,
+        operation_id: str | None = None,
+        field_errors: Sequence[FieldError] = (),
+        retryable: bool = False,
+        next_operation_ids: Sequence[str] = (),
+    ) -> None:
+        super().__init__(f"{status} {code}: {guard}")
+        self.code, self.status, self.guard = code, status, guard
+        self.operation_id = operation_id
+        self.field_errors = tuple(field_errors)
+        self.retryable = retryable
+        self.next_operation_ids = tuple(next_operation_ids)
+
+
+@dataclass(frozen=True, slots=True)
+class Ref:
+    """An E201 ``Ref``: a versioned or unversioned transport locator of one registered artifact."""
+
+    schema_uri: str
+    kind: str
+    id: str
+    version: str | None = None
+    digest: str | None = None
+
+    def wire(self) -> dict[str, str]:
+        out = {"schema_uri": self.schema_uri, "kind": self.kind, "id": self.id}
+        if self.version is not None and self.digest is not None:
+            out |= {"version": self.version, "digest": self.digest}
+        return out
+
+
+@dataclass(frozen=True, slots=True)
+class PathParameter:
+    name: str
+    value: str
+
+
+@dataclass(frozen=True, slots=True)
+class CommandTarget:
+    """The exact operation, path bindings and subject scope a precondition or lookup names."""
+
+    operation_id: str
+    path_parameters: tuple[PathParameter, ...]
+    realm: str
+    tenant_id: str | None
+    purpose: str
+
+    def sorted_parameters(self) -> tuple[PathParameter, ...]:
+        return tuple(sorted(self.path_parameters, key=lambda p: p.name))
+
+    def wire(self) -> dict[str, Any]:
+        return {
+            "operation_id": self.operation_id,
+            "path_parameters": [{"name": p.name, "value": p.value} for p in self.path_parameters],
+            "realm": self.realm,
+            "tenant_id": self.tenant_id,
+            "purpose": self.purpose,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class LookupInput:
+    target: CommandTarget
+    idempotency_key: str
+    request_fingerprint: str
+
+
+@dataclass(frozen=True, slots=True)
+class Scope:
+    tenant_id: str | None
+    realm: str
+    purpose: str
+    source_refs: tuple[Ref, ...]
+    module_refs: tuple[Ref, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Guard:
+    expected_policy_epoch: str
+    expected_control_generation: int
+    scope: Scope
+    budget_root_id: str
+    authority_refs: tuple[Ref, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class CommandContext:
+    reason: str
+    guard: Guard
+    evidence_refs: tuple[Ref, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Body:
+    """A request body as received: its exact codec value and its plain JSON instance."""
+
+    exact: Json = field(repr=False)
+    plain: Any = field(repr=False)
+
+
+def read_body(data: bytes) -> Body:
+    """Parse a request body's original bytes with the sole codec; refuse non-JSON (400)."""
+    try:
+        exact = parse(data)
+        plain = json_instance(exact)
+    except (CodecError, InstanceError):
+        raise CommandRefusal("invalid_request", 400, "malformed_body") from None
+    return Body(exact, plain)
+
+
+class _Reader:
+    """Collects every field error of one body before refusing it."""
+
+    def __init__(self) -> None:
+        self.errors: list[FieldError] = []
+
+    def fail(self, pointer: str, code: str) -> None:
+        self.errors.append(FieldError(pointer or "/", code))
+
+    def done(self, guard: str) -> None:
+        if self.errors:
+            raise CommandRefusal("invalid_request", 400, guard, field_errors=self.errors)
+
+    def members(self, value: object, pointer: str, names: Sequence[str]) -> Mapping[str, Any]:
+        if type(value) is not dict:
+            self.fail(pointer, "type")
+            return {}
+        for name in value:
+            if name not in names:
+                self.fail(f"{pointer}/{escape(name)}", "unexpected")
+        for name in names:
+            if name not in value:
+                self.fail(f"{pointer}/{escape(name)}", "required")
+        return {name: value[name] for name in names if name in value}
+
+    def text(self, value: object, pointer: str, maximum: int = ID_MAX) -> str:
+        if type(value) is not str:
+            self.fail(pointer, "type")
+            return ""
+        if not 1 <= len(value) <= maximum:
+            self.fail(pointer, "length")
+        return value
+
+    def items(self, value: object, pointer: str, maximum: int | None = None) -> list[Any]:
+        if type(value) is not list:
+            self.fail(pointer, "type")
+            return []
+        if maximum is not None and len(value) > maximum:
+            self.fail(pointer, "max_items")
+        return value
+
+    def ref(self, value: object, pointer: str) -> Ref:
+        names = ("schema_uri", "kind", "id", "version", "digest")
+        versioned = type(value) is dict and ("version" in value or "digest" in value)
+        got = self.members(value, pointer, names if versioned else names[:3])
+        texts = [self.text(got.get(n), f"{pointer}/{n}") for n in names[:3] if n in got]
+        if not versioned:
+            return Ref(texts[0], texts[1], texts[2]) if len(texts) == 3 else Ref("", "", "")
+        version = self.text(got.get("version"), f"{pointer}/version") if "version" in got else ""
+        digest = got.get("digest")
+        if "digest" in got and (type(digest) is not str or not _DIGEST.fullmatch(digest)):
+            self.fail(f"{pointer}/digest", "pattern")
+        if len(texts) != 3 or type(digest) is not str:
+            return Ref("", "", "")
+        return Ref(texts[0], texts[1], texts[2], version, digest)
+
+    def refs(self, value: object, pointer: str) -> tuple[Ref, ...]:
+        return tuple(
+            self.ref(item, f"{pointer}/{index}")
+            for index, item in enumerate(self.items(value, pointer))
+        )
+
+    def tenant(self, value: object, pointer: str) -> str | None:
+        return None if value is None else self.text(value, pointer)
+
+    def realm(self, value: object, pointer: str) -> str:
+        if value not in REALMS or type(value) is not str:
+            self.fail(pointer, "enum")
+            return ""
+        return value
+
+    def target(self, value: object, pointer: str) -> CommandTarget:
+        names = ("operation_id", "path_parameters", "realm", "tenant_id", "purpose")
+        got = self.members(value, pointer, names)
+        parameters = []
+        listed = self.items(got.get("path_parameters", []), f"{pointer}/path_parameters")
+        if len(listed) > PATH_PARAMETERS_MAX:
+            self.fail(f"{pointer}/path_parameters", "max_items")
+        for index, item in enumerate(listed):
+            at = f"{pointer}/path_parameters/{index}"
+            entry = self.members(item, at, ("name", "value"))
+            parameters.append(
+                PathParameter(
+                    self.text(entry.get("name"), f"{at}/name"),
+                    self.text(entry.get("value"), f"{at}/value"),
+                )
+            )
+        return CommandTarget(
+            self.text(got.get("operation_id"), f"{pointer}/operation_id"),
+            tuple(parameters),
+            self.realm(got.get("realm"), f"{pointer}/realm"),
+            self.tenant(got.get("tenant_id"), f"{pointer}/tenant_id"),
+            self.text(got.get("purpose"), f"{pointer}/purpose"),
+        )
+
+    def scope(self, value: object, pointer: str) -> Scope:
+        got = self.members(
+            value, pointer, ("tenant_id", "realm", "purpose", "source_refs", "module_refs")
+        )
+        return Scope(
+            self.tenant(got.get("tenant_id"), f"{pointer}/tenant_id"),
+            self.realm(got.get("realm"), f"{pointer}/realm"),
+            self.text(got.get("purpose"), f"{pointer}/purpose"),
+            self.refs(got.get("source_refs", []), f"{pointer}/source_refs"),
+            self.refs(got.get("module_refs", []), f"{pointer}/module_refs"),
+        )
+
+    def guard(self, value: object, pointer: str) -> Guard:
+        names = (
+            "expected_policy_epoch",
+            "expected_control_generation",
+            "scope",
+            "budget_root_id",
+            "authority_refs",
+        )
+        got = self.members(value, pointer, names)
+        generation = got.get("expected_control_generation")
+        if type(generation) is not int or generation < 0:
+            self.fail(f"{pointer}/expected_control_generation", "minimum")
+            generation = -1
+        return Guard(
+            self.text(got.get("expected_policy_epoch"), f"{pointer}/expected_policy_epoch"),
+            generation,
+            self.scope(got.get("scope"), f"{pointer}/scope"),
+            self.text(got.get("budget_root_id"), f"{pointer}/budget_root_id"),
+            self.refs(got.get("authority_refs", []), f"{pointer}/authority_refs"),
+        )
+
+    def context(self, value: object, pointer: str) -> CommandContext:
+        got = self.members(value, pointer, ("reason", "guard", "evidence_refs"))
+        return CommandContext(
+            self.text(got.get("reason"), f"{pointer}/reason", REASON_MAX),
+            self.guard(got.get("guard"), f"{pointer}/guard"),
+            self.refs(got.get("evidence_refs", []), f"{pointer}/evidence_refs"),
+        )
+
+
+def decode_target(plain: object) -> CommandTarget:
+    """The E201 ``CommandTarget`` of a precondition read body (400 on any other shape)."""
+    reader = _Reader()
+    target = reader.target(plain, "")
+    reader.done("command_target_shape")
+    return target
+
+
+def decode_lookup(plain: object) -> LookupInput:
+    """The E201 ``LookupInput`` of an outcome lookup body (400 on any other shape)."""
+    reader = _Reader()
+    got = reader.members(plain, "", ("target", "idempotency_key", "request_fingerprint"))
+    target = reader.target(got.get("target"), "/target")
+    key = reader.text(got.get("idempotency_key"), "/idempotency_key")
+    fingerprint = got.get("request_fingerprint")
+    if "request_fingerprint" in got and (
+        type(fingerprint) is not str or not _DIGEST.fullmatch(fingerprint)
+    ):
+        reader.fail("/request_fingerprint", "pattern")
+    reader.done("lookup_input_shape")
+    return LookupInput(target, key, str(fingerprint))
+
+
+def decode_context(plain: object, pointer: str = "/context") -> CommandContext:
+    """The E201 ``CommandContext`` at ``pointer`` of a command body (400 on any other shape)."""
+    reader = _Reader()
+    context = reader.context(plain, pointer)
+    reader.done("command_context_shape")
+    return context
+
+
+def decode_envelope(plain: object, input_names: Sequence[str]) -> tuple[CommandContext, Any]:
+    """A command body ``{context, input}``: its exact ``CommandContext`` and its raw input, which
+    the operation's owner decodes. Refuses (400) any other top-level member."""
+    reader = _Reader()
+    got = reader.members(plain, "", ("context", "input"))
+    context = reader.context(got.get("context"), "/context")
+    raw = got.get("input")
+    if "input" in got and input_names:
+        reader.members(raw, "/input", input_names)
+    reader.done("command_body_shape")
+    return context, raw
+
+
+def header_text(value: str | None) -> str | None:
+    """A single request header value within the E201 header bounds, else ``None``."""
+    if value is None or not 1 <= len(value) <= ID_MAX or "," in value:
+        return None
+    return value

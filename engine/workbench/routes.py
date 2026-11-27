@@ -22,6 +22,16 @@ ACCOUNT = {
 }
 
 
+# The command protocol's routes: (route pattern, method, E201 operation).
+COMMAND_ROUTES = (
+    ("/v1/engine/command-preconditions", "POST", "e201_precondition_read"),
+    ("/v1/engine/operations/lookup", "POST", "e201_ops_2"),
+    ("/v1/engine/operations/{id}", "GET", "e201_ops_1"),
+    ("/v1/engine/authoring-artifacts", "POST", "e201_authoring_create"),
+    ("/v1/engine/authoring-artifacts/{id}", "GET", "e201_authoring_read"),
+)
+
+
 @dataclass(frozen=True, slots=True)
 class Binding:
     route: Route
@@ -56,6 +66,11 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         add(path, "GET", RequestClass.HTML_GET)
     # Normal bootstrap only. FUND05 mounts the operational endpoint when it lands.
     add("/workbench/registration", "GET", RequestClass.SAFE_JSON, ("arch_c01_4",))
+    # The shared command protocol (E201 §3): its two read-only POSTs, the receipt read and the
+    # closed authoring convention. Each is the same handler for the browser and API clients.
+    for path, method, operation in COMMAND_ROUTES:
+        kind = RequestClass.UNSAFE_JSON if method == "POST" else RequestClass.SAFE_JSON
+        add(path, method, kind, (operation,))
     return result
 
 

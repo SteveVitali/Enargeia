@@ -9,6 +9,8 @@ from django.conf import settings
 
 from engine.security import Delivery, DigestKey, IdentityAuthority
 
+from .capability_catalog import catalog
+from .commands import CommandProvider, CommandRegistry, CommandService, CommandState
 from .registration import DiscoveryProvider
 from .terms import FIXTURE_TERMS
 
@@ -20,9 +22,28 @@ class Runtime:
     deliveries: deque[Delivery] = field(default_factory=lambda: deque(maxlen=256), repr=False)
     provider: DiscoveryProvider | None = None
     realm: str = "synthetic-fixture"
+    # No command provider until the current-control, budget-root and job/effect owners connect.
+    command_provider: CommandProvider | None = None
+    command_registry: CommandRegistry | None = None
+    command_state: CommandState = field(
+        default_factory=lambda: CommandState.started(DigestKey.generate(), datetime.now(UTC)),
+        repr=False,
+    )
 
     def now(self) -> datetime:
         return datetime.now(UTC)
+
+    def commands(self) -> CommandService:
+        """The shared command handlers over this runtime (the registry is built on first use)."""
+        if self.command_registry is None:
+            self.command_registry = CommandRegistry(catalog())
+        return CommandService(
+            self.identity,
+            self.command_provider,
+            self.command_registry,
+            self.command_state,
+            self.now,
+        )
 
 
 _lock = Lock()
