@@ -24,7 +24,8 @@ Threat model of the row re-validation. The flows re-check the rows they read fro
   ``dict`` in a row map) vouches for a row.
 
 The re-validation belongs to the flows that decide; the store states the threat once, here.
-``snapshot`` is the documented read-only inspection seam for tests. See ADR-008 and ADR-085.
+``snapshot`` is the documented read-only inspection seam for tests only, so it is not in
+``__all__``. See ADR-008, ADR-085 and ADR-086.
 """
 
 from __future__ import annotations
@@ -304,4 +305,4 @@ def snapshot(store: IdentityStore) -> dict[str, dict[Any, Any]]:
         }
 
 
-__all__ = ["SNAPSHOT_STORES", "IdentityStore", "RateWindow", "SafeFailure", "snapshot"]
+__all__ = ["SNAPSHOT_STORES", "IdentityStore", "RateWindow", "SafeFailure"]

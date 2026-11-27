@@ -10,8 +10,8 @@ import pytest
 from engine.codec import refs as fund02_refs
 from engine.data import data00j0
 from engine.data.data00j0 import C202, F2, SchemaRegistry
-from engine.foundation.fund04 import schemas as fund04
 from engine.semantics import sem00f
+from engine.use_policy import record_schemas
 
 PACKAGE = Path(data00j0.__file__).parent
 
@@ -19,7 +19,7 @@ PACKAGE = Path(data00j0.__file__).parent
 def test_fund04_vendored_f2_definitions_equal_the_registered_bodies(
     registry: SchemaRegistry,
 ) -> None:
-    vendored = fund04.SCHEMAS[fund04.F2_URI]["$defs"]
+    vendored = record_schemas.SCHEMAS[record_schemas.F2_URI]["$defs"]
     j0_f2 = [e for e in registry if e.document == F2]
     assert {e.fragment.rsplit("/", 1)[1] for e in j0_f2} == set(vendored)
     for entry in j0_f2:

@@ -7,26 +7,24 @@ second copy or an extra module binding would split or leak them. The scan first 
 engine module (``pkgutil.walk_packages`` over ``engine``, entry-point ``__main__`` modules
 excepted), so its verdict does not depend on which modules earlier tests happened to load, then
 checks every loaded engine module for a module attribute bound to each seal: only its owner may
-hold it. See ADR-069 §8 and ADR-085.
+hold it (``tests.support.single_objects.holders``). See ADR-069 §8 and ADR-085.
 """
 
 from __future__ import annotations
 
-import importlib
 import inspect
-import pkgutil
 import sys
 from pathlib import Path
-from types import ModuleType
 
 import pytest
 
 import engine
 import engine.control
-import engine.foundation.fund04.evaluate
 import engine.security
+import engine.use_policy.evaluation
 from engine.security import authorization, context, service_credentials
 from engine.security.identity import authority
+from tests.support.single_objects import holders
 
 SEALS = {
     "context._MINT": (context._MINT, {"engine.security.context"}),
@@ -36,36 +34,6 @@ SEALS = {
         {"engine.security.service_credentials"},
     ),
 }
-
-
-def import_engine_modules() -> list[str]:
-    """Import every module under ``engine`` (``__main__`` entry points excepted); their names."""
-    names = []
-    for info in pkgutil.walk_packages(engine.__path__, "engine."):
-        if info.name.rpartition(".")[2] == "__main__":
-            continue  # running an entry point is not importing a module
-        importlib.import_module(info.name)
-        names.append(info.name)
-    return names
-
-
-def holders(value: object) -> set[str]:
-    """Names of engine modules with a module attribute bound to exactly ``value``.
-
-    Every engine module is imported first, so a binding in a module no earlier test loaded is
-    still seen."""
-    assert import_engine_modules(), "no engine module was found"
-    loaded = [
-        (name, module)
-        for name, module in list(sys.modules.items())
-        if isinstance(module, ModuleType) and (name == "engine" or name.startswith("engine."))
-    ]
-    assert len(loaded) > 1, "no engine module was inspected"
-    return {
-        name
-        for name, module in loaded
-        if any(attribute is value for attribute in vars(module).values())
-    }
 
 
 @pytest.mark.parametrize("seal", sorted(SEALS))
@@ -95,6 +63,9 @@ def test_a_seeded_binding_in_a_module_nobody_imported_is_reported(
         assert "engine.seeded_seal_leak" in holders(context._MINT)
     finally:
         sys.modules.pop("engine.seeded_seal_leak", None)
+        # importing a submodule binds it on its package: unbind it so nothing leaks
+        vars(engine).pop("seeded_seal_leak", None)
+    assert not hasattr(engine, "seeded_seal_leak")
 
 
 def test_the_deny_all_witness_and_its_protocol_are_single_objects() -> None:
@@ -104,7 +75,7 @@ def test_the_deny_all_witness_and_its_protocol_are_single_objects() -> None:
     assert default is engine.control.CONTROL_UNAVAILABLE
     assert authority.CONTROL_UNAVAILABLE is engine.control.CONTROL_UNAVAILABLE
     assert authorization.CurrentControl is engine.control.CurrentControl
-    assert engine.foundation.fund04.evaluate.CurrentControl is engine.control.CurrentControl
+    assert engine.use_policy.evaluation.CurrentControl is engine.control.CurrentControl
     assert engine.control.CONTROL_UNAVAILABLE.available("any-tenant", None) is False  # type: ignore[arg-type]
 
 

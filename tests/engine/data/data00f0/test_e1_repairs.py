@@ -571,9 +571,8 @@ def test_seam_view_neg_fails_at_its_exact_keyword(report: data00f0.AdapterReport
 
 def _fund04_corpus() -> list[tuple[str, object]]:
     """FUND04's own records from its conftest ``World`` as (F2 definition, instance) pairs."""
-    from engine.foundation.fund04 import Binding, Evaluation, evaluate_use, gate
-
-    from ...foundation.fund04.conftest import T1, World, ref
+    from engine.use_policy import Binding, Evaluation, evaluate_use, gate
+    from tests.support.use_policy import T1, World, ref
 
     corpus: list[tuple[str, object]] = []
     world = World()
@@ -635,9 +634,9 @@ def test_fund04_is_never_more_permissive_than_f0_validator(
     """Every instance FUND04's closed validator accepts, ``f0_validator`` accepts; the instances
     FUND04 alone rejects are recorded: each is a ``format: date-time`` rejection (asserted only
     by FUND04; ``f0_validator`` treats ``format`` as an annotation)."""
-    from engine.foundation.fund04 import schemas as fund04_schemas
-    from engine.foundation.fund04.schemas import F2_URI, SCHEMAS, SchemaError
-    from engine.foundation.fund04.schemas import validate as fund04_validate
+    from engine.use_policy import record_schemas as fund04_schemas
+    from engine.use_policy.record_schemas import F2_URI, SCHEMAS, SchemaError
+    from engine.use_policy.record_schemas import validate as fund04_validate
 
     shared = list(SCHEMAS[F2_URI]["$defs"])
     assert shared == [

@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 
 from engine.control import CONTROL_UNAVAILABLE
-from engine.foundation.fund04 import (
+from engine.use_policy import (
     UNAVAILABLE_POLICY,
     AuthorityError,
     Delegation,
@@ -21,10 +21,9 @@ from engine.foundation.fund04 import (
     SourceHold,
     evaluate_use,
 )
-from engine.foundation.fund04.records import USE_EVALUATION
-from engine.foundation.fund04.schemas import validate
-
-from .conftest import (
+from engine.use_policy.record_schemas import validate
+from engine.use_policy.records import USE_EVALUATION
+from tests.support.use_policy import (
     DAY,
     FP_EXCLUDED,
     FP_ID,
@@ -49,16 +48,18 @@ from .conftest import (
 )
 
 
-def run(world: World, request: Any = None, now: Any = T1) -> Evaluation:
-    outcome = evaluate_use(request or world.request(), world.registry, world.control, now)
+def run(policy_world: World, request: Any = None, now: Any = T1) -> Evaluation:
+    outcome = evaluate_use(
+        request or policy_world.request(), policy_world.registry, policy_world.control, now
+    )
     assert isinstance(outcome, Evaluation), outcome
     validate(USE_EVALUATION, outcome.record)
     assert outcome.sealed
     return outcome
 
 
-def denied(world: World, request: Any = None, now: Any = T1) -> set[str]:
-    outcome = run(world, request, now)
+def denied(policy_world: World, request: Any = None, now: Any = T1) -> set[str]:
+    outcome = run(policy_world, request, now)
     assert outcome.result == "deny", outcome.record
     assert outcome.projection is None and outcome.to_json()["allowed_projection_ref"] is None
     assert outcome.to_json()["decision_versions"] == []
@@ -66,10 +67,10 @@ def denied(world: World, request: Any = None, now: Any = T1) -> set[str]:
 
 
 @pytest.fixture
-def ready(world: World) -> World:
-    world.decide()
-    world.entitle()
-    return world
+def ready(policy_world: World) -> World:
+    policy_world.decide()
+    policy_world.entitle()
+    return policy_world
 
 
 def test_baseline_permits(ready: World) -> None:
@@ -92,8 +93,8 @@ def test_baseline_permits(ready: World) -> None:
 # -- deny by default and absent authority (AC2) ------------------------------------------
 
 
-def test_empty_registry_denies(world: World) -> None:
-    assert denied(world) >= {"no_matching_decision"}
+def test_empty_registry_denies(policy_world: World) -> None:
+    assert denied(policy_world) >= {"no_matching_decision"}
 
 
 def test_shipped_witness_returns_policy_gate_failure(ready: World) -> None:
@@ -125,9 +126,11 @@ def test_no_lineage_cannot_fabricate_an_evaluation(ready: World) -> None:
     assert isinstance(outcome, GateFailure) and outcome.reason_code == "evaluation_unavailable"
 
 
-def test_deny_reasons_are_safe_codes(world: World) -> None:
-    world.decide(dims={"row_subset_redistribution": dim("row_subset_redistribution", "withheld")})
-    reasons = denied(world, world.request(entitlement=None))
+def test_deny_reasons_are_safe_codes(policy_world: World) -> None:
+    policy_world.decide(
+        dims={"row_subset_redistribution": dim("row_subset_redistribution", "withheld")}
+    )
+    reasons = denied(policy_world, policy_world.request(entitlement=None))
     for code in reasons:
         assert "R1" not in code and "PERMIT" not in code and "tenant-a" not in code
 
@@ -152,10 +155,10 @@ def test_each_tuple_dimension_must_match_exactly(ready: World, change: dict[str,
     assert "no_matching_decision" in denied(ready, ready.request(**change))
 
 
-def test_request_subset_of_decision_channels_matches(world: World) -> None:
-    world.decide(channels=["pull_api", "console"])
-    world.entitle(channels=frozenset({"pull_api"}))
-    assert run(world).result == "permit"
+def test_request_subset_of_decision_channels_matches(policy_world: World) -> None:
+    policy_world.decide(channels=["pull_api", "console"])
+    policy_world.entitle(channels=frozenset({"pull_api"}))
+    assert run(policy_world).result == "permit"
 
 
 def test_material_unknown_blocks(ready: World) -> None:
@@ -172,33 +175,33 @@ def test_purpose_class_must_match_its_recorded_decision(ready: World) -> None:
     assert "no_matching_decision" in reasons
 
 
-def test_restricted_purpose_needs_contact_dimension(world: World) -> None:
+def test_restricted_purpose_needs_contact_dimension(policy_world: World) -> None:
     withheld = {"contact_personal": dim("contact_personal", "withheld")}
-    world.decide(purpose="campaign-x", purpose_class="campaign", dims=withheld)
+    policy_world.decide(purpose="campaign-x", purpose_class="campaign", dims=withheld)
     # The upstream-bounded comparison refuses an entitlement the decision cannot support.
     with pytest.raises(AuthorityError):
-        world.entitle(purposes=frozenset({"campaign-x"}))
-    request = world.request(purpose="campaign-x", purpose_class="campaign", entitlement=None)
-    assert "dimension_withheld" in denied(world, request)
+        policy_world.entitle(purposes=frozenset({"campaign-x"}))
+    request = policy_world.request(purpose="campaign-x", purpose_class="campaign", entitlement=None)
+    assert "dimension_withheld" in denied(policy_world, request)
 
 
-def test_restricted_purpose_with_its_own_allowed_decision_permits(world: World) -> None:
-    world.decide(purpose="campaign-x", purpose_class="campaign")
-    world.entitle(purposes=frozenset({"campaign-x"}))
-    request = world.request(purpose="campaign-x", purpose_class="campaign")
-    assert run(world, request).result == "permit"
+def test_restricted_purpose_with_its_own_allowed_decision_permits(policy_world: World) -> None:
+    policy_world.decide(purpose="campaign-x", purpose_class="campaign")
+    policy_world.entitle(purposes=frozenset({"campaign-x"}))
+    request = policy_world.request(purpose="campaign-x", purpose_class="campaign")
+    assert run(policy_world, request).result == "permit"
 
 
-def test_prohibited_use(world: World) -> None:
-    world.decide(prohibited=["serve"])
+def test_prohibited_use(policy_world: World) -> None:
+    policy_world.decide(prohibited=["serve"])
     with pytest.raises(AuthorityError):
-        world.entitle()
-    assert "prohibited_use" in denied(world, world.request(entitlement=None))
+        policy_world.entitle()
+    assert "prohibited_use" in denied(policy_world, policy_world.request(entitlement=None))
 
 
-def test_decision_not_effective_does_not_permit(world: World) -> None:
-    world.decide(record_state="proposed")
-    assert "no_matching_decision" in denied(world, world.request(entitlement=None))
+def test_decision_not_effective_does_not_permit(policy_world: World) -> None:
+    policy_world.decide(record_state="proposed")
+    assert "no_matching_decision" in denied(policy_world, policy_world.request(entitlement=None))
 
 
 # -- dimensions --------------------------------------------------------------------------
@@ -212,9 +215,11 @@ def test_decision_not_effective_does_not_permit(world: World) -> None:
         ("not_applicable", "dimension_not_applicable"),
     ],
 )
-def test_mandatory_dimension_must_permit(world: World, status: str, reason: str) -> None:
-    world.decide(dims={"row_subset_redistribution": dim("row_subset_redistribution", status)})
-    assert reason in denied(world, world.request(entitlement=None))
+def test_mandatory_dimension_must_permit(policy_world: World, status: str, reason: str) -> None:
+    policy_world.decide(
+        dims={"row_subset_redistribution": dim("row_subset_redistribution", status)}
+    )
+    assert reason in denied(policy_world, policy_world.request(entitlement=None))
 
 
 def test_unknown_unrelated_dimension_does_not_block() -> None:
@@ -227,38 +232,40 @@ def test_unknown_unrelated_dimension_does_not_block() -> None:
     assert run(other).result == "permit"
 
 
-def test_conditional_dimension(world: World) -> None:
-    world.decide(
+def test_conditional_dimension(policy_world: World) -> None:
+    policy_world.decide(
         dims={"attribution_branding_currentness": dim(
             "attribution_branding_currentness", "conditional", conditions=[condition()]
         )}
     )  # fmt: skip
-    world.entitle()
-    assert run(world).result == "permit"
+    policy_world.entitle()
+    assert run(policy_world).result == "permit"
 
 
 @pytest.mark.parametrize(
     "cond", [condition("unsatisfied"), condition("unknown"), condition(evidenced=False)]
 )
-def test_conditional_needs_every_condition_evidenced(world: World, cond: dict[str, Any]) -> None:
+def test_conditional_needs_every_condition_evidenced(
+    policy_world: World, cond: dict[str, Any]
+) -> None:
     name = "attribution_branding_currentness"
-    world.decide(dims={name: dim(name, "conditional", conditions=[cond])})
-    assert "condition_unmet" in denied(world, world.request(entitlement=None))
+    policy_world.decide(dims={name: dim(name, "conditional", conditions=[cond])})
+    assert "condition_unmet" in denied(policy_world, policy_world.request(entitlement=None))
 
 
-def test_blocked_act_on_a_dimension(world: World) -> None:
+def test_blocked_act_on_a_dimension(policy_world: World) -> None:
     name = "suppression_deletion_withdrawal"
-    world.decide(dims={name: dim(name, blocked_act="serve")})
-    assert "blocked_act" in denied(world, world.request(entitlement=None))
+    policy_world.decide(dims={name: dim(name, blocked_act="serve")})
+    assert "blocked_act" in denied(policy_world, policy_world.request(entitlement=None))
 
 
-def test_derived_input_makes_derivative_dimension_mandatory(world: World) -> None:
+def test_derived_input_makes_derivative_dimension_mandatory(policy_world: World) -> None:
     name = "derivative_events_aggregates"
-    world.decide(dims={name: dim(name, "withheld")})
-    world.entitle()
-    assert run(world).result == "permit"  # value-only: not mandatory
+    policy_world.decide(dims={name: dim(name, "withheld")})
+    policy_world.entitle()
+    assert run(policy_world).result == "permit"  # value-only: not mandatory
     selection = [value_input(R1, ["PERMIT_NUM"], roles=["value", "selection"])]
-    assert "dimension_withheld" in denied(world, world.request(selection))
+    assert "dimension_withheld" in denied(policy_world, policy_world.request(selection))
 
 
 # -- fields and pre-sharing minimization (AC4) -------------------------------------------
@@ -285,14 +292,16 @@ def test_excluded_field_used_for_selection_taints_output(ready: World) -> None:
     assert "restricted_control_input" in denied(ready, request)
 
 
-def test_personal_field_minimized_unless_contact_allowed(world: World) -> None:
-    world.decide(dims={"contact_personal": dim("contact_personal", "withheld")})
-    world.entitle()
-    outcome = run(world, world.request([value_input(R1, ["PERMIT_NUM", "OWNER_NAME"])]))
+def test_personal_field_minimized_unless_contact_allowed(policy_world: World) -> None:
+    policy_world.decide(dims={"contact_personal": dim("contact_personal", "withheld")})
+    policy_world.entitle()
+    outcome = run(
+        policy_world, policy_world.request([value_input(R1, ["PERMIT_NUM", "OWNER_NAME"])])
+    )
     assert outcome.result == "permit"
     assert outcome.projection.omitted == ((R1, "OWNER_NAME"),)  # type: ignore[union-attr]
     required = [value_input(R1, ["PERMIT_NUM", "OWNER_NAME"], required=["OWNER_NAME"])]
-    assert "dimension_withheld" in denied(world, world.request(required))
+    assert "dimension_withheld" in denied(policy_world, policy_world.request(required))
 
 
 def test_personal_field_included_with_allowed_contact_dimension(ready: World) -> None:
@@ -300,34 +309,34 @@ def test_personal_field_included_with_allowed_contact_dimension(ready: World) ->
     assert (R1, "OWNER_NAME", FP_PERSON) in outcome.projection.included  # type: ignore[union-attr]
 
 
-def test_internal_only_field_not_shared_but_internal_use_ok(world: World) -> None:
-    world.decide()
-    world.decide("D-int", act="derive", channels=["internal_research"])
-    world.entitle()
-    shared = run(world, world.request([value_input(R1, ["PERMIT_NUM", "GEO_ID"])]))
+def test_internal_only_field_not_shared_but_internal_use_ok(policy_world: World) -> None:
+    policy_world.decide()
+    policy_world.decide("D-int", act="derive", channels=["internal_research"])
+    policy_world.entitle()
+    shared = run(policy_world, policy_world.request([value_input(R1, ["PERMIT_NUM", "GEO_ID"])]))
     assert shared.projection.omitted == ((R1, "GEO_ID"),)  # type: ignore[union-attr]
-    internal = world.request(
+    internal = policy_world.request(
         [value_input(R1, ["PERMIT_NUM", "GEO_ID"])],
         act="derive",
         channels=["internal_research"],
         entitlement=None,
     )
-    outcome = run(world, internal)
+    outcome = run(policy_world, internal)
     assert (R1, "GEO_ID", FP_INTERNAL) in outcome.projection.included  # type: ignore[union-attr]
 
 
-def test_excluded_purpose_on_field_policy(world: World) -> None:
-    world.registry.record_field_policy(_fp_with_exclusion(), actor="assessor", now=T0)
-    world.decide(
+def test_excluded_purpose_on_field_policy(policy_world: World) -> None:
+    policy_world.registry.record_field_policy(_fp_with_exclusion(), actor="assessor", now=T0)
+    policy_world.decide(
         field_policies=[ref("FP-id", "2"), FP_PERSON, FP_EXCLUDED, FP_INTERNAL, FP_R2, FP_R3]
     )
-    world.entitle()
-    request = world.request([value_input(R1, ["PERMIT_NUM"], required=["PERMIT_NUM"])])
-    assert "required_field_blocked" in denied(world, request)
+    policy_world.entitle()
+    request = policy_world.request([value_input(R1, ["PERMIT_NUM"], required=["PERMIT_NUM"])])
+    assert "required_field_blocked" in denied(policy_world, request)
 
 
 def _fp_with_exclusion() -> dict[str, Any]:
-    from .conftest import field_policy_json
+    from tests.support.use_policy import field_policy_json
 
     return field_policy_json(
         "FP-id", [R1], ["PERMIT_NUM", "STATUS"], version="2", excluded_purposes=["reference-sync"]
@@ -342,40 +351,40 @@ def test_stale_field_policy_binding_in_request_denies(ready: World) -> None:
 # -- composition: all inputs, independence, conflicts and order (AC1) --------------------
 
 
-def test_restricted_contributing_input_denies_derived_output(world: World) -> None:
-    world.decide()
-    world.decide(
+def test_restricted_contributing_input_denies_derived_output(policy_world: World) -> None:
+    policy_world.decide()
+    policy_world.decide(
         "D-R3",
         [R3],
         dims={"row_subset_redistribution": dim("row_subset_redistribution", "withheld")},
     )
-    world.entitle(resources=frozenset({R1, R2}))
+    policy_world.entitle(resources=frozenset({R1, R2}))
     mixed = [value_input(R1, ["PERMIT_NUM"]), value_input(R3, ["PERMIT_NUM"], roles=["join"])]
-    reasons = denied(world, world.request(mixed, entitlement=None))
+    reasons = denied(policy_world, policy_world.request(mixed, entitlement=None))
     assert "dimension_withheld" in reasons
 
 
-def test_independent_rebuild_without_restricted_input_permits(world: World) -> None:
-    world.decide()
-    world.decide(
+def test_independent_rebuild_without_restricted_input_permits(policy_world: World) -> None:
+    policy_world.decide()
+    policy_world.decide(
         "D-R3",
         [R3],
         dims={"row_subset_redistribution": dim("row_subset_redistribution", "withheld")},
     )
-    world.entitle()
+    policy_world.entitle()
     rebuilt = [value_input(R1, ["PERMIT_NUM"]), value_input(R2, ["PERMIT_NUM"], roles=["join"])]
-    outcome = run(world, world.request(rebuilt))
+    outcome = run(policy_world, policy_world.request(rebuilt))
     assert outcome.result == "permit"
     assert outcome.to_json()["required_notice_refs"] == ["notice-attribution", "notice-r2"]
 
 
-def test_unrelated_restricted_source_does_not_contaminate(world: World) -> None:
-    world.decide()
-    world.registry.install_hold(
+def test_unrelated_restricted_source_does_not_contaminate(policy_world: World) -> None:
+    policy_world.decide()
+    policy_world.registry.install_hold(
         SourceHold("H3", frozenset({R3}), frozenset(), "synthetic", False, "collector", T0), now=T0
     )
-    world.entitle()
-    assert run(world).result == "permit"
+    policy_world.entitle()
+    assert run(policy_world).result == "permit"
 
 
 def test_every_input_is_checked_not_only_value_inputs(ready: World) -> None:
@@ -428,26 +437,28 @@ def test_superseded_version_no_longer_governs(ready: World) -> None:
 # -- expiry, review and no renewal (AC3) -------------------------------------------------
 
 
-def test_review_overdue_and_hard_expiry(world: World) -> None:
-    world.decide(review_by=T0 + 10 * DAY)
-    world.decide("D-hard", resources=[R3], review_by=T0 + 20 * DAY, hard=T0 + 5 * DAY)
-    assert "review_overdue" in denied(world, world.request(entitlement=None), T0 + 11 * DAY)
-    expired = world.request([value_input(R3, ["PERMIT_NUM"])], entitlement=None)
-    assert "decision_expired" in denied(world, expired, T0 + 6 * DAY)
+def test_review_overdue_and_hard_expiry(policy_world: World) -> None:
+    policy_world.decide(review_by=T0 + 10 * DAY)
+    policy_world.decide("D-hard", resources=[R3], review_by=T0 + 20 * DAY, hard=T0 + 5 * DAY)
+    assert "review_overdue" in denied(
+        policy_world, policy_world.request(entitlement=None), T0 + 11 * DAY
+    )
+    expired = policy_world.request([value_input(R3, ["PERMIT_NUM"])], entitlement=None)
+    assert "decision_expired" in denied(policy_world, expired, T0 + 6 * DAY)
     # Expiry neither renews nor deletes: the same single version is still the history.
-    assert [e.decision.ref for e in world.registry.history("decision", "D1")] == [ref("D1")]
+    assert [e.decision.ref for e in policy_world.registry.history("decision", "D1")] == [ref("D1")]
 
 
-def test_dimension_expiry_bounds_validity(world: World) -> None:
+def test_dimension_expiry_bounds_validity(policy_world: World) -> None:
     name = "attribution_branding_currentness"
-    world.decide(dims={name: dim(name, review_by=T0 + 3 * DAY)})
-    world.entitle()
-    assert run(world).valid_until == T0 + 3 * DAY
-    assert "dimension_expired" in denied(world, now=T0 + 4 * DAY)
+    policy_world.decide(dims={name: dim(name, review_by=T0 + 3 * DAY)})
+    policy_world.entitle()
+    assert run(policy_world).valid_until == T0 + 3 * DAY
+    assert "dimension_expired" in denied(policy_world, now=T0 + 4 * DAY)
 
 
 def test_lifecycle_blocking_states(ready: World) -> None:
-    from .conftest import transition_json
+    from tests.support.use_policy import transition_json
 
     ready.registry.record_transition(
         transition_json(R1, "active", "quarantined", "collector", "collector", T0), now=T0
@@ -455,33 +466,38 @@ def test_lifecycle_blocking_states(ready: World) -> None:
     assert "resource_unavailable" in denied(ready)
 
 
-def test_lifecycle_stage_gates_acts_but_never_grants(world: World) -> None:
-    from .conftest import LIFECYCLE_PATH, transition_json
+def test_lifecycle_stage_gates_acts_but_never_grants(policy_world: World) -> None:
+    from tests.support.use_policy import LIFECYCLE_PATH, transition_json
 
-    world.decide(activate=False)
-    world.decide("D-int", act="derive", channels=["internal_research"], activate=False)
-    world.decide("D-doc", act="access_document", channels=["internal_research"], activate=False)
-    internal = world.request(act="derive", channels=["internal_research"], entitlement=None)
-    document = world.request(
+    policy_world.decide(activate=False)
+    policy_world.decide("D-int", act="derive", channels=["internal_research"], activate=False)
+    policy_world.decide(
+        "D-doc", act="access_document", channels=["internal_research"], activate=False
+    )
+    internal = policy_world.request(act="derive", channels=["internal_research"], entitlement=None)
+    document = policy_world.request(
         act="access_document", channels=["internal_research"], entitlement=None
     )
-    shared = world.request(entitlement=None)
+    shared = policy_world.request(entitlement=None)
     for request in (internal, document, shared):
-        assert "lifecycle_not_admitted" in denied(world, request)  # still discovered
-    for step, (frm, to, actor, role, reviewer) in enumerate(LIFECYCLE_PATH):
-        world.registry.record_transition(
+        assert "lifecycle_not_admitted" in denied(policy_world, request)  # still discovered
+    for frm, to, actor, role, reviewer in LIFECYCLE_PATH:
+        policy_world.registry.record_transition(
             transition_json(R1, frm, to, actor, role, T0, decisions=[ref("D1")]),
             now=T0, reviewer=reviewer,
         )  # fmt: skip
         if to == "provenance_checked":
-            assert run(world, document).result == "permit"
-            assert "lifecycle_not_admitted" in denied(world, internal)
+            assert run(policy_world, document).result == "permit"
+            assert "lifecycle_not_admitted" in denied(policy_world, internal)
         if to == "rights_reviewed":
-            assert run(world, internal).result == "permit"
+            assert run(policy_world, internal).result == "permit"
         if to != "active":
-            assert "lifecycle_not_admitted" in denied(world, shared)
-        assert step < len(LIFECYCLE_PATH)
-    assert "no_entitlement" in denied(world, shared)  # active, but the lifecycle never grants
+            assert "lifecycle_not_admitted" in denied(policy_world, shared)
+    # The walk really reached the end: every gated stage above was observed on the way.
+    assert policy_world.registry.snapshot().lifecycle[R1] == "active"
+    assert "no_entitlement" in denied(
+        policy_world, shared
+    )  # active, but the lifecycle never grants
 
 
 def test_hold_release_restores_only_through_operator(ready: World) -> None:
@@ -492,19 +508,21 @@ def test_hold_release_restores_only_through_operator(ready: World) -> None:
     assert run(ready).result == "permit"
 
 
-def test_unresolved_use_guards_its_acts(world: World) -> None:
-    world.decide(unresolved=["U01"])
-    world.decide("D-int", act="derive", channels=["internal_research"], unresolved=["U01"])
-    assert "unresolved_use" in denied(world, world.request(entitlement=None))
-    internal = world.request(act="derive", channels=["internal_research"], entitlement=None)
-    assert run(world, internal).result == "permit"
+def test_unresolved_use_guards_its_acts(policy_world: World) -> None:
+    policy_world.decide(unresolved=["U01"])
+    policy_world.decide("D-int", act="derive", channels=["internal_research"], unresolved=["U01"])
+    assert "unresolved_use" in denied(policy_world, policy_world.request(entitlement=None))
+    internal = policy_world.request(act="derive", channels=["internal_research"], entitlement=None)
+    assert run(policy_world, internal).result == "permit"
 
 
-def test_open_exception_withholds_and_never_grants(world: World) -> None:
-    world.decide(dims={"row_subset_redistribution": dim("row_subset_redistribution", "withheld")})
+def test_open_exception_withholds_and_never_grants(policy_world: World) -> None:
+    policy_world.decide(
+        dims={"row_subset_redistribution": dim("row_subset_redistribution", "withheld")}
+    )
     case = _exception("open")
-    world.registry.record_exception(case, actor="collector", now=T0)
-    reasons = denied(world, world.request(entitlement=None))
+    policy_world.registry.record_exception(case, actor="collector", now=T0)
+    reasons = denied(policy_world, policy_world.request(entitlement=None))
     assert {"open_exception", "dimension_withheld"} <= reasons
 
 
@@ -564,41 +582,45 @@ def test_tenant_private_input_stays_with_its_tenant(ready: World) -> None:
     assert "tenant_scope" in denied(ready, ready.request(other))
 
 
-def test_customer_channel_needs_current_entitlement(world: World) -> None:
-    world.decide()
-    assert "no_entitlement" in denied(world, world.request(entitlement=None))
-    world.entitle()
-    assert "no_entitlement" in denied(world, world.request(tenant_id="tenant-b"))
-    assert "no_entitlement" in denied(world, world.request(), T0 + 31 * DAY)
-    assert run(world).result == "permit"
+def test_customer_channel_needs_current_entitlement(policy_world: World) -> None:
+    policy_world.decide()
+    assert "no_entitlement" in denied(policy_world, policy_world.request(entitlement=None))
+    policy_world.entitle()
+    assert "no_entitlement" in denied(policy_world, policy_world.request(tenant_id="tenant-b"))
+    assert "no_entitlement" in denied(policy_world, policy_world.request(), T0 + 31 * DAY)
+    assert run(policy_world).result == "permit"
 
 
-def test_entitlement_is_never_sufficient(world: World) -> None:
-    world.decide()
-    world.entitle()
+def test_entitlement_is_never_sufficient(policy_world: World) -> None:
+    policy_world.decide()
+    policy_world.entitle()
     withheld = {"row_subset_redistribution": dim("row_subset_redistribution", "withheld")}
-    world.decide("D1", version="2", supersedes=ref("D1"), dims=withheld)
-    assert "dimension_withheld" in denied(world)
+    policy_world.decide("D1", version="2", supersedes=ref("D1"), dims=withheld)
+    assert "dimension_withheld" in denied(policy_world)
 
 
-def test_historical_toronto_scope_is_not_permission(world: World) -> None:
-    from engine.foundation.fund04.catalog import HISTORICAL_TORONTO_USE_DECISIONS
+def test_historical_toronto_scope_is_not_permission(policy_world: World) -> None:
+    from tests.support.use_policy import HISTORICAL_TORONTO_USE_DECISIONS
 
     assert ("M01", "allowed_for_defined_use", ()) in HISTORICAL_TORONTO_USE_DECISIONS
-    internal = world.request(act="access_document", channels=["internal_design"], entitlement=None)
-    assert "no_matching_decision" in denied(world, internal)
+    internal = policy_world.request(
+        act="access_document", channels=["internal_design"], entitlement=None
+    )
+    assert "no_matching_decision" in denied(policy_world, internal)
 
 
 def test_decision_json_fixture_is_schema_valid() -> None:
-    from engine.foundation.fund04.records import AdmissionDecision
+    from engine.use_policy.records import AdmissionDecision
 
     AdmissionDecision.from_json(decision_json("D", scope_json([R1], [FP_ID])))
 
 
-def test_optional_personal_field_respects_unresolved_u06(world: World) -> None:
-    world.decide(unresolved=["U06"])
-    world.entitle()
-    outcome = run(world, world.request([value_input(R1, ["PERMIT_NUM", "OWNER_NAME"])]))
+def test_optional_personal_field_respects_unresolved_u06(policy_world: World) -> None:
+    policy_world.decide(unresolved=["U06"])
+    policy_world.entitle()
+    outcome = run(
+        policy_world, policy_world.request([value_input(R1, ["PERMIT_NUM", "OWNER_NAME"])])
+    )
     assert outcome.result == "permit"
     assert outcome.projection.omitted == ((R1, "OWNER_NAME"),)  # type: ignore[union-attr]
 
@@ -607,15 +629,15 @@ def test_optional_personal_field_respects_unresolved_u06(world: World) -> None:
 
 
 @pytest.mark.parametrize("name", ["excerpt_media", "contact_personal", "automated_bulk"])
-def test_blocked_act_binds_on_non_mandatory_dimensions(world: World, name: str) -> None:
-    world.decide(dims={name: dim(name, "withheld", blocked_act="serve")})
-    assert "blocked_act" in denied(world, world.request(entitlement=None))
+def test_blocked_act_binds_on_non_mandatory_dimensions(policy_world: World, name: str) -> None:
+    policy_world.decide(dims={name: dim(name, "withheld", blocked_act="serve")})
+    assert "blocked_act" in denied(policy_world, policy_world.request(entitlement=None))
 
 
-def test_allowed_dimension_with_unmet_condition_does_not_permit(world: World) -> None:
+def test_allowed_dimension_with_unmet_condition_does_not_permit(policy_world: World) -> None:
     name = "row_subset_redistribution"
-    world.decide(dims={name: dim(name, conditions=[condition("unsatisfied")])})
-    assert "condition_unmet" in denied(world, world.request(entitlement=None))
+    policy_world.decide(dims={name: dim(name, conditions=[condition("unsatisfied")])})
+    assert "condition_unmet" in denied(policy_world, policy_world.request(entitlement=None))
 
 
 def test_request_window_binds(ready: World) -> None:
@@ -627,16 +649,16 @@ def test_request_window_binds(ready: World) -> None:
     assert run(ready, bounded).valid_until == T1 + DAY
 
 
-def test_unknown_reviewer_is_a_material_unknown(world: World) -> None:
-    value = decision_json("D-u", scope_json([R1, R2], [*world.all_r1(), FP_R2, FP_R3]))
+def test_unknown_reviewer_is_a_material_unknown(policy_world: World) -> None:
+    value = decision_json("D-u", scope_json([R1, R2], [*policy_world.all_r1(), FP_R2, FP_R3]))
     value["reviewer"] = unknown()
-    world.registry.record_decision(value, actor="assessor", purpose_class="general", now=T0)
-    world.activate(R1, ref("D-u"))
-    assert "material_unknown" in denied(world, world.request(entitlement=None))
+    policy_world.registry.record_decision(value, actor="assessor", purpose_class="general", now=T0)
+    policy_world.activate(R1, ref("D-u"))
+    assert "material_unknown" in denied(policy_world, policy_world.request(entitlement=None))
 
 
 def test_correction_notice_uses_its_own_envelope_while_payload_is_suspended(ready: World) -> None:
-    from .conftest import field_policy_json, resource_json, transition_json
+    from tests.support.use_policy import field_policy_json, resource_json, transition_json
 
     envelope, fp = ref("R-delivery"), ref("FP-delivery")
     registry = ready.registry

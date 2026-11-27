@@ -9,7 +9,8 @@ from __future__ import annotations
 from collections.abc import Iterable
 from datetime import datetime
 
-from .catalog import (
+from .records import AdmissionDecision, KnownValue, RecordVersion, UseScope
+from .vocabulary import (
     ACT_DIMENSIONS,
     CONTACT_DIMENSION,
     DERIVATIVE_DIMENSION,
@@ -17,7 +18,6 @@ from .catalog import (
     RESTRICTED_PURPOSE_CLASSES,
     UNRESOLVED_USES,
 )
-from .records import AdmissionDecision, KnownValue, UseScope, VersionRef
 
 
 def _known_subset(requested: Iterable[KnownValue], allowed: Iterable[KnownValue]) -> bool:
@@ -28,8 +28,8 @@ def _known_subset(requested: Iterable[KnownValue], allowed: Iterable[KnownValue]
 def scope_covers(
     decision: UseScope,
     request: UseScope,
-    resource: VersionRef,
-    field_policies: frozenset[VersionRef],
+    resource: RecordVersion,
+    field_policies: frozenset[RecordVersion],
     now: datetime,
 ) -> bool:
     """Exact tuple match: the decision lists every requested value; no wildcard, no inheritance."""

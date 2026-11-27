@@ -1,6 +1,7 @@
-"""The evaluation at the landed J1 storage seam: the catalog pins FUND04's exact schema sources
-and an F1.UseEvaluation row keeps its unversioned identity. Everything rolls back; this writes
-no durable record and mounts no writer (D-FUND04-2)."""
+"""An evaluation's row identity at the J1 storage seam: the catalogs pin the policy-record
+validator's exact schema sources, and an F1.UseEvaluation row keeps its unversioned identity
+(accepted with an empty version key, refused with a version or another id). Everything rolls
+back; this writes no durable record and mounts no writer (DEFERRALS D-FUND04-2)."""
 
 from __future__ import annotations
 
@@ -11,12 +12,11 @@ import psycopg
 import pytest
 
 from engine.database import core_contract
-from engine.foundation.fund04 import Evaluation, evaluate_use
-from engine.foundation.fund04.evaluate import storage_identity
-from engine.foundation.fund04.schemas import SOURCE_SHA256
+from engine.use_policy import Evaluation, evaluate_use
+from engine.use_policy.evaluation import storage_identity
+from engine.use_policy.record_schemas import SOURCE_SHA256
 from tests.support.database.contract_rows import CoreContractRows
-
-from .conftest import T1, World
+from tests.support.use_policy import T1, World
 
 pytestmark = pytest.mark.pg
 
@@ -61,10 +61,10 @@ def _insert(conn: psycopg.Connection[Any], record_type: str, object_id: str, ver
 
 
 def test_use_evaluation_row_is_unversioned(conn: psycopg.Connection[Any]) -> None:
-    world = World()
-    world.decide()
-    world.entitle()
-    outcome = evaluate_use(world.request(), world.registry, world.control, T1)
+    policy_world = World()
+    policy_world.decide()
+    policy_world.entitle()
+    outcome = evaluate_use(policy_world.request(), policy_world.registry, policy_world.control, T1)
     assert isinstance(outcome, Evaluation)
     record_type, object_id, version_key = storage_identity(outcome)
     body = outcome.to_json()
@@ -73,6 +73,12 @@ def test_use_evaluation_row_is_unversioned(conn: psycopg.Connection[Any]) -> Non
     conn.execute("SELECT set_config('app.tenant_id', 'tenant-a', true)")
     conn.execute("SAVEPOINT ok")
     _insert(conn, record_type, object_id, version_key, body)
+    stored = conn.execute(
+        "SELECT record_type, object_id, version_key, body->>'id' FROM g2_contract.validated_record"
+        " WHERE storage_id = %s",
+        (f"s-{object_id}-{version_key}",),
+    ).fetchall()
+    assert stored == [("F1.UseEvaluation", outcome.id, "", outcome.id)]
     conn.execute("ROLLBACK TO SAVEPOINT ok")
     for version, oid in (("1", object_id), ("", "someone-else")):
         conn.execute("SAVEPOINT bad")

@@ -1,8 +1,11 @@
-"""FUND04 fixtures: a synthetic policy world built only through the registry's own write path.
+"""Use-policy test support: a synthetic policy world built only through the registry's write path.
 
 Every actor, appointment, resource, field and decision here is synthetic test data (fixture
 times are illustrative, not observations). Appointments are supplied explicitly, as a caller
-must; nothing is inferred. ``World.request`` builds the exact server-classified UseRequest.
+must; nothing is inferred. ``World.request`` builds the exact server-classified UseRequest;
+``Available`` is a test witness standing in for the current-control witness. The use-policy
+tests' ``policy_world`` fixture is a fresh ``World``; the schema-validator tests build their
+corpus from the same ``World``.
 """
 
 from __future__ import annotations
@@ -11,16 +14,16 @@ from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-import pytest
-
-from engine.foundation.fund04 import (
+from engine.use_policy import (
+    DIMENSIONS,
     ContributingInput,
     CustomerEntitlement,
     PolicyRegistry,
+    RecordVersion,
     UseRequest,
+    UseScope,
+    format_time,
 )
-from engine.foundation.fund04.catalog import DIMENSIONS
-from engine.foundation.fund04.records import UseScope, VersionRef, format_time
 
 # Synthetic, illustrative fixture clock (not an observation date).
 T0 = datetime(2030, 1, 1, tzinfo=UTC)
@@ -41,14 +44,14 @@ APPOINTMENTS: Mapping[str, frozenset[str]] = {
 
 
 class Available:
-    """Test witness standing in for the OPS01 current-control witness."""
+    """Test witness standing in for the current-control witness: always available."""
 
     def available(self, tenant_id: str, now: datetime) -> bool:
         return True
 
 
-def ref(object_id: str, version: str = "1") -> VersionRef:
-    return VersionRef(object_id, version)
+def ref(object_id: str, version: str = "1") -> RecordVersion:
+    return RecordVersion(object_id, version)
 
 
 def kv(value: str) -> dict[str, Any]:
@@ -73,8 +76,8 @@ def evidence() -> dict[str, Any]:
 
 
 def scope_json(
-    resources: Iterable[VersionRef],
-    field_policies: Iterable[VersionRef],
+    resources: Iterable[RecordVersion],
+    field_policies: Iterable[RecordVersion],
     *,
     act: str = "serve",
     purpose: str = "reference-sync",
@@ -147,7 +150,7 @@ def decision_json(
     scope: dict[str, Any],
     *,
     version: str = "1",
-    supersedes: VersionRef | None = None,
+    supersedes: RecordVersion | None = None,
     dims: Mapping[str, dict[str, Any]] | None = None,
     record_state: str = "effective",
     assessed_at: datetime = T0,
@@ -201,7 +204,7 @@ def resource_json(object_id: str, version: str = "1") -> dict[str, Any]:
 
 def field_policy_json(
     object_id: str,
-    resources: Iterable[VersionRef],
+    resources: Iterable[RecordVersion],
     fields: Iterable[str],
     *,
     version: str = "1",
@@ -229,13 +232,13 @@ def field_policy_json(
 
 
 def transition_json(
-    resource: VersionRef,
+    resource: RecordVersion,
     from_state: str,
     to_state: str,
     actor: str,
     role: str,
     at: datetime,
-    decisions: Iterable[VersionRef] = (ref("D-anchor"),),
+    decisions: Iterable[RecordVersion] = (ref("D-anchor"),),
 ) -> dict[str, Any]:
     return {
         "resource_ref": resource.to_json(),
@@ -292,14 +295,14 @@ class World:
         for p in policies:
             r.record_field_policy(p, actor="assessor", now=T0)
 
-    def all_r1(self) -> list[VersionRef]:
+    def all_r1(self) -> list[RecordVersion]:
         return [FP_ID, FP_PERSON, FP_EXCLUDED, FP_INTERNAL]
 
     def decide(
         self,
         object_id: str = "D1",
-        resources: Iterable[VersionRef] = (R1, R2),
-        field_policies: Iterable[VersionRef] | None = None,
+        resources: Iterable[RecordVersion] = (R1, R2),
+        field_policies: Iterable[RecordVersion] | None = None,
         *,
         purpose_class: str = "general",
         actor: str = "assessor",
@@ -321,7 +324,9 @@ class World:
                 )
         return value
 
-    def activate(self, resource: VersionRef, decision: VersionRef, now: datetime = T0) -> None:
+    def activate(
+        self, resource: RecordVersion, decision: RecordVersion, now: datetime = T0
+    ) -> None:
         """Walk a discovered resource to ``active`` through the registry's transition path."""
         if self.registry.snapshot().lifecycle[resource] != "discovered":
             return
@@ -357,9 +362,9 @@ class World:
         purpose_class: str = "general",
         lineage_complete: bool = True,
         tenant_id: str | None = "tenant-a",
-        delegation: VersionRef | None = None,
-        entitlement: VersionRef | None = ENT,
-        field_policies: Iterable[VersionRef] | None = None,
+        delegation: RecordVersion | None = None,
+        entitlement: RecordVersion | None = ENT,
+        field_policies: Iterable[RecordVersion] | None = None,
         **scope_kw: Any,
     ) -> UseRequest:
         items = tuple(inputs) if inputs is not None else (value_input(R1, ["PERMIT_NUM"]),)
@@ -392,7 +397,7 @@ _SCOPE_KEYS = frozenset(
 
 
 def value_input(
-    resource: VersionRef,
+    resource: RecordVersion,
     fields: Iterable[str],
     *,
     required: Iterable[str] = (),
@@ -410,6 +415,24 @@ def value_input(
     )
 
 
-@pytest.fixture
-def world() -> World:
-    return World()
+# F1 contract /use_decisions: (id, status, unresolved). Documentary history of the superseded
+# Toronto selection, kept for the tests that check it is never permission: never an
+# AdmissionDecision and never consulted by the evaluator (formerly a production constant).
+HISTORICAL_TORONTO_USE_DECISIONS = (
+    ("M01", "allowed_for_defined_use", ()),
+    ("M02", "withheld", ("U02",)),
+    ("M03", "withheld", ("U02",)),
+    ("M04", "withheld", ("U01",)),
+    ("M05", "withheld", ("U01", "U02")),
+    ("M06", "withheld", ("U01",)),
+    ("M07", "withheld", ("U01",)),
+    ("M08", "conditional", ("U05",)),
+    ("M09", "withheld", ("U03",)),
+    ("M10", "withheld", ("U01",)),
+    ("M11", "conditional", ("U04",)),
+    ("M12", "conditional", ("U01", "U04")),
+    ("M13", "withheld", ()),
+    ("M14", "withheld", ("U01", "U04")),
+    ("M15", "withheld", ("U05",)),
+    ("M16", "withheld", ("U06",)),
+)

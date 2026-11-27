@@ -22,7 +22,7 @@ from engine.data.data00j0 import (
     read_document,
 )
 from engine.database import core_contract, storage
-from engine.foundation.fund04 import schemas as fund04
+from engine.use_policy import record_schemas
 from tests.support.paths import REPO_ROOT
 
 
@@ -42,7 +42,10 @@ def test_uris_are_the_original_ids_and_the_imported_f2_binding() -> None:
     f2_import = next(i for i in d201["x-imports"] if i["uri"] == F2.uri)
     assert (f2_import["path"], f2_import["selector"]) == (F2.path, F2.root)
     assert json.loads((REPO_ROOT / F2.path).read_bytes())["contract_version"] == "F2/1.0.0"
-    assert fund04.SOURCE_SHA256[fund04.F2_URI] == F2.sha256 and F2.uri == fund04.F2_URI
+    assert (
+        record_schemas.SOURCE_SHA256[record_schemas.F2_URI] == F2.sha256
+        and F2.uri == record_schemas.F2_URI
+    )
     assert D201.sha256 == storage.D201_CONTRACTS_SHA256
     assert D201.uri == storage.D201_CONTRACTS_SCHEMA_ID
 

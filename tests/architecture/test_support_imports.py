@@ -1,6 +1,7 @@
 """Test support is imported from ``tests.support``, never from a conftest or another test module
 (conventions rule 23). This checks the support code moved into ``tests/support`` (the harness,
-the repository root, the codec guard and the test-only base applier); the remaining
+the repository root, the codec guard, the test-only base applier and the use-policy world), and
+that no module of a fixtures-only area imports a conftest or a test module; the remaining
 ``from .conftest import`` uses of area-specific helpers belong to the area tickets
 (FOUNDATION-TESTS-04)."""
 
@@ -31,21 +32,41 @@ MOVED_NAMES = frozenset(
         "apply_base_fragment",
         "PG_IMAGE",
         "DSN_ENV",
+        # the use-policy world builder and control fake (tests/support/use_policy.py)
+        "World",
+        "Available",
+        "HISTORICAL_TORONTO_USE_DECISIONS",
     }
 )
+# Areas whose conftest files declare fixtures only: no module under them imports a conftest or
+# a test module (conventions rule 23; D-CODEORG02-1, the area part of each move ticket).
+FIXTURES_ONLY_AREAS = ("tests/engine/use_policy/",)
 # Test modules that used to hold support code; nothing may import them.
 FORMER_SUPPORT_MODULES = frozenset({"test_ownership", "test_pg_teardown", "test_harness_config"})
+
+
+def _test_module(name: str) -> bool:
+    """Whether the dotted ``name`` is a conftest or a test module."""
+    leaf = name.rpartition(".")[2]
+    return leaf == "conftest" or leaf.startswith("test_")
 
 
 def support_import_violations(path: str, text: str) -> list[str]:
     """Imports in one test file of moved support code from a conftest or a test module."""
     problems: list[str] = []
+    fixtures_only = path.startswith(FIXTURES_ONLY_AREAS)
     for node in ast.walk(ast.parse(text)):
         if isinstance(node, ast.ImportFrom):
             module = node.module or ""
             leaf = module.rpartition(".")[2]
             names = {alias.name for alias in node.names}
-            if leaf == "conftest" and (
+            if fixtures_only and (
+                _test_module(module) or (not module and any(map(_test_module, names)))
+            ):
+                problems.append(
+                    f"{path}:{node.lineno} imports from {module or names} in a fixtures-only area"
+                )
+            elif leaf == "conftest" and (
                 (node.level == 0 and module in ("tests.conftest", "conftest"))
                 or names & MOVED_NAMES
             ):
@@ -56,7 +77,11 @@ def support_import_violations(path: str, text: str) -> list[str]:
                 problems.append(f"{path}:{node.lineno} imports the root conftest")
         elif isinstance(node, ast.Import):
             for alias in node.names:
-                if alias.name in ("tests.conftest", "conftest"):
+                if fixtures_only and _test_module(alias.name):
+                    problems.append(
+                        f"{path}:{node.lineno} imports {alias.name} in a fixtures-only area"
+                    )
+                elif alias.name in ("tests.conftest", "conftest"):
                     problems.append(f"{path}:{node.lineno} imports {alias.name}")
     return problems
 
@@ -81,11 +106,42 @@ def test_no_test_imports_moved_support_from_a_conftest_or_a_test_module() -> Non
         pytest.param("import conftest\n", id="the-conftest-plugin-module"),
         pytest.param("from .test_ownership import codec_violations\n", id="guard-from-a-test"),
         pytest.param("from . import test_ownership\n", id="guard-test-module"),
+        pytest.param("from .conftest import World, ref\n", id="policy-world-from-a-conftest"),
+        pytest.param(
+            "from ...use_policy.conftest import Available\n", id="control-fake-from-a-conftest"
+        ),
     ],
 )
 def test_each_seeded_support_import_is_reported(source: str) -> None:
     """Removal-sensitive control: every form of the banned import is reported."""
     assert support_import_violations("tests/x/test_seeded.py", source)
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        pytest.param("from .conftest import T0\n", id="any-name-from-the-local-conftest"),
+        pytest.param("from .test_gate import _evaluate\n", id="a-helper-from-a-test-module"),
+        pytest.param("from . import test_gate\n", id="a-test-module"),
+        pytest.param("import tests.engine.use_policy.conftest\n", id="the-conftest-module"),
+        pytest.param(
+            "from tests.engine.use_policy.test_registry import _t\n", id="an-absolute-test-module"
+        ),
+    ],
+)
+def test_a_fixtures_only_area_reports_every_conftest_or_test_module_import(source: str) -> None:
+    """Removal-sensitive control: under a fixtures-only area (the use-policy tests) importing
+    anything from a conftest or a test module is reported; the same import elsewhere is left to
+    its area ticket."""
+    assert support_import_violations("tests/engine/use_policy/test_seeded.py", source)
+    if "T0" in source:
+        assert support_import_violations("tests/x/test_seeded.py", source) == []
+
+
+def test_a_fixtures_only_area_may_import_its_support_module() -> None:
+    """Negative control: the use-policy tests take their builders from ``tests.support``."""
+    source = "from tests.support.use_policy import World, ref\nimport pytest\n"
+    assert support_import_violations("tests/engine/use_policy/test_x.py", source) == []
 
 
 def test_area_helpers_from_a_local_conftest_are_not_this_rule() -> None:
