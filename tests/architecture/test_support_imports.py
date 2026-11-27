@@ -40,7 +40,11 @@ MOVED_NAMES = frozenset(
 )
 # Areas whose conftest files declare fixtures only: no module under them imports a conftest or
 # a test module (conventions rule 23; D-CODEORG02-1, the area part of each move ticket).
-FIXTURES_ONLY_AREAS = ("tests/engine/use_policy/", "tests/engine/schemas/")
+FIXTURES_ONLY_AREAS = (
+    "tests/engine/use_policy/",
+    "tests/engine/schemas/",
+    "tests/engine/synthetic/",
+)
 # Test modules that used to hold support code; nothing may import them.
 FORMER_SUPPORT_MODULES = frozenset({"test_ownership", "test_pg_teardown", "test_harness_config"})
 
@@ -147,7 +151,7 @@ def test_a_fixtures_only_area_reports_every_conftest_or_test_module_import(sourc
             id="a-guard-from-a-test-module",
         ),
         pytest.param(
-            "from tests.engine.synthetic.contract_cases.test_e1_repairs import _mutants\n",
+            "from tests.engine.synthetic.contract_cases.test_case_forgery import _forged_fixture\n",
             id="a-helper-from-another-area-test-module",
         ),
     ],
@@ -157,6 +161,35 @@ def test_the_schema_tests_are_a_fixtures_only_area(source: str) -> None:
     test module is reported (their helpers are in ``tests/engine/schemas/support.py``)."""
     assert support_import_violations("tests/engine/schemas/test_seeded.py", source)
     assert support_import_violations("tests/engine/schemas/support.py", source)
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        pytest.param("from .conftest import Rebuild\n", id="a-type-from-the-conftest"),
+        pytest.param("from .test_conformance import FakeFixture\n", id="a-fake-from-a-test-module"),
+        pytest.param("from . import test_conformance\n", id="a-test-module"),
+        pytest.param(
+            "from tests.engine.schemas.test_ref_memo_equivalence import case_row\n",
+            id="a-helper-from-another-area-test-module",
+        ),
+        pytest.param("import tests.engine.synthetic.corpus.conftest\n", id="the-conftest-module"),
+    ],
+)
+@pytest.mark.parametrize(
+    "path",
+    [
+        pytest.param("tests/engine/synthetic/contract_cases/test_seeded.py", id="contract-cases"),
+        pytest.param("tests/engine/synthetic/corpus/test_seeded.py", id="corpus"),
+        pytest.param("tests/engine/synthetic/review_journey/test_seeded.py", id="review-journey"),
+        pytest.param("tests/engine/synthetic/support.py", id="support"),
+    ],
+)
+def test_the_synthetic_tests_are_a_fixtures_only_area(path: str, source: str) -> None:
+    """Removal-sensitive control: under the synthetic-fixture tests importing anything from a
+    conftest or a test module is reported (their fakes and builders are in
+    ``tests/engine/synthetic/support.py``; D-CODEORG02-1)."""
+    assert support_import_violations(path, source)
 
 
 def test_a_fixtures_only_area_may_import_its_support_module() -> None:

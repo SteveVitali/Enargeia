@@ -549,3 +549,20 @@ builders are `tests/engine/schemas/support.py`. The validator tests of the contr
 files are now in `tests/engine/schemas/`; their adapter tests stay in place for CODEORG11B. A test
 that must not hang uses `tests.support.deadlines.time_limit` (portable; never `signal.SIGALRM`);
 a child-process probe reads its output with `tests.support.deadlines.output_after_ready`.
+
+## 2026-11-27T07:01:07Z — CODEORG11B synthetic tests by behaviour (ADR-093)
+
+The synthetic-fixture tests are grouped by behaviour; no file is named after a review round and no
+module under `tests/engine/synthetic/` imports a conftest or a test module (a fixtures-only area of
+`tests/architecture/test_support_imports.py`). Shared fakes and builders (`FakeFixture`,
+`FakeRegistry`, the forged rows, `decode_corpus_companion`, `Rebuild`, the corpus paths) are
+`tests/engine/synthetic/support.py`. The conftests declare fixtures only, with qualified names:
+`journey_fixture` (one session fixture in `tests/engine/synthetic/conftest.py`; was `fixture`,
+`c202_fixture` and `loaded`), `composed_validator`, `case_report`, `corpus_companion`,
+`fixture_corpus`, `corpus_source_bytes`, `rebuild_corpus`, `altered_binding`, `journey_source_bytes`,
+`journey_document`, `journey_copy`, `journey_recipe`, `journey_packet_root` and
+`journey_interface_audit`. `tests/support/contract_cases.py` (`case_row`, `case_assignment`) and
+`tests/support/schemas.py` (`c202_entry`) are shared by the schema and synthetic tests. The
+contract-case outcome field is `CaseOutcome.schema_validated` / `CaseReport.schema_validated` (was
+`f0_validated`), and an unsealed corpus without problems is refused with `not a sealed
+schema-validated build`.

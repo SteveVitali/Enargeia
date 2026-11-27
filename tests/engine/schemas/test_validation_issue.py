@@ -19,9 +19,9 @@ from engine.schemas import (
 from tests.engine.schemas.support import (
     INVALID_LEAF,
     IR,
-    c202_entry,
     ir_chain,
 )
+from tests.support.schemas import c202_entry
 
 
 def _issues(validator: SchemaValidator) -> list[ValidationIssue]:

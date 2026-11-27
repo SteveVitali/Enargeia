@@ -8,7 +8,6 @@ See ADR-028 and ADR-029 (operator decision B32).
 
 from __future__ import annotations
 
-import copy
 import json
 import time
 from collections.abc import Iterator
@@ -18,7 +17,6 @@ import pytest
 from referencing import Registry
 from referencing.jsonschema import DRAFT202012
 
-from engine.codec import resolve_pointer
 from engine.schemas import (
     SchemaEntry,
     SchemaValidator,
@@ -31,12 +29,13 @@ from tests.engine.schemas.support import (
     INVALID_LEAF,
     IR,
     VALID_LEAF,
-    c202_entry,
     ir_chain,
     mutants,
     policy_record_corpus,
 )
+from tests.support.contract_cases import case_assignment, case_row
 from tests.support.deadlines import time_limit
+from tests.support.schemas import c202_entry
 
 # Memoized results equal unmemoized results.
 
@@ -56,18 +55,6 @@ def _sampled(items: list[Any], count: int) -> list[Any]:
         return items
     step = len(items) / count
     return [items[int(i * step)] for i in range(count)]
-
-
-def case_assignment(case: str) -> Any:
-    """The pinned assignment of a C202 case."""
-    return next(a for a in CASE_ASSIGNMENTS if a.case_selector == case)
-
-
-def case_row(journey_fixture: review_journey.PopulatedFixture, case: str) -> dict[str, Any]:
-    """A deep copy of the committed row of ``case`` (the journey's fixture view)."""
-    row = copy.deepcopy(resolve_pointer(journey_fixture.parsed.fixture_view, case))
-    assert isinstance(row, dict)
-    return row
 
 
 def test_memoized_results_equal_unmemoized_for_the_c202_cases_and_their_mutants(

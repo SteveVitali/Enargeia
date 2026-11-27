@@ -32,9 +32,7 @@ from engine.schemas import (
     D201,
     F2,
     SchemaDocument,
-    SchemaEntry,
     SchemaRegistry,
-    SchemaValidator,
     Selection,
     register,
 )
@@ -181,11 +179,6 @@ def ir_chain(levels: int, leaf: dict[str, Any]) -> dict[str, Any]:
     for _ in range(levels - 1):
         value = {"op": "preserve_native", "input": value}
     return value
-
-
-def c202_entry(validator: SchemaValidator, selector: str) -> SchemaEntry:
-    """The registered C202 entry at ``selector``, at C202's pinned version and digest."""
-    return validator.registry.require(C202.uri, selector, version=C202.version, digest=C202.sha256)
 
 
 def policy_record_corpus() -> list[tuple[str, object]]:

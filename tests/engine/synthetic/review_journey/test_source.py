@@ -29,29 +29,31 @@ def _code(exc: pytest.ExceptionInfo[FixtureSourceError]) -> str:
 
 
 def test_loads_every_declared_selection_value_for_value(
-    loaded: review_journey.PopulatedFixture, document: Any
+    journey_fixture: review_journey.PopulatedFixture, journey_document: Any
 ) -> None:
     for selector in C202_SOURCE.selectors:
-        assert loaded.selection(selector) == resolve_pointer(document, selector)
-    assert loaded.journey() == document["x_review_journey"]
-    assert loaded.realm == REALM and loaded.runtime_authority is False
-    assert "no runtime eligibility" in loaded.evidence_class
+        assert journey_fixture.selection(selector) == resolve_pointer(journey_document, selector)
+    assert journey_fixture.journey() == journey_document["x_review_journey"]
+    assert journey_fixture.realm == REALM and journey_fixture.runtime_authority is False
+    assert "no runtime eligibility" in journey_fixture.evidence_class
 
 
-def test_handles_are_copies_not_the_shared_fixture(loaded: review_journey.PopulatedFixture) -> None:
-    value = loaded.value("/execution_request")
+def test_handles_are_copies_not_the_shared_fixture(
+    journey_fixture: review_journey.PopulatedFixture,
+) -> None:
+    value = journey_fixture.value("/execution_request")
     value["program_ref"]["digest"] = "0" * 64
-    loaded.selection("/x_abi_ownership")["C202"].clear()
-    assert loaded.value("/execution_request") != value
-    assert loaded.selection("/x_abi_ownership")["C202"]
+    journey_fixture.selection("/x_abi_ownership")["C202"].clear()
+    assert journey_fixture.value("/execution_request") != value
+    assert journey_fixture.selection("/x_abi_ownership")["C202"]
     with pytest.raises(FixtureSourceError) as exc:
-        loaded.value("/no_such_node")
+        journey_fixture.value("/no_such_node")
     assert _code(exc) == "missing-node"
 
 
-def test_corrupted_byte_is_refused(raw: bytes) -> None:
-    corrupted = raw.replace(b'"0007"', b'"0008"', 1)
-    assert corrupted != raw
+def test_corrupted_byte_is_refused(journey_source_bytes: bytes) -> None:
+    corrupted = journey_source_bytes.replace(b'"0007"', b'"0008"', 1)
+    assert corrupted != journey_source_bytes
     with pytest.raises(FixtureSourceError) as exc:
         review_journey.load_journey_bytes(corrupted, realm=REALM)
     assert _code(exc) == "source-hash"
@@ -123,16 +125,20 @@ def test_typed_value_agreement_catches_each_difference(text: str, view: Any) -> 
 
 
 @pytest.mark.parametrize("realm", ["production", "staging", "", "Synthetic-Fixture", "live"])
-def test_only_the_synthetic_realm_loads(realm: str, raw: bytes, tmp_path: Path) -> None:
+def test_only_the_synthetic_realm_loads(
+    realm: str, journey_source_bytes: bytes, tmp_path: Path
+) -> None:
     with pytest.raises(FixtureRealmError):
-        review_journey.load_journey_bytes(raw, realm=realm)
+        review_journey.load_journey_bytes(journey_source_bytes, realm=realm)
     with pytest.raises(FixtureRealmError):  # refused before any file is read
         review_journey.load_journey(realm=realm, root=tmp_path)
 
 
-def test_selection_must_be_declared_and_present(loaded: review_journey.PopulatedFixture) -> None:
+def test_selection_must_be_declared_and_present(
+    journey_fixture: review_journey.PopulatedFixture,
+) -> None:
     with pytest.raises(FixtureSourceError) as exc:
-        loaded.selection("/$defs")
+        journey_fixture.selection("/$defs")
     assert _code(exc) == "selector"
     absent = source.ParsedSource(
         FixtureSource("x", "0" * 64, "urn:x", ("/gone",)), {}, {"present": 1}

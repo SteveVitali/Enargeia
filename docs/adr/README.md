@@ -98,3 +98,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-090](ADR-090-engine-synthetic-corpus-and-generation-inputs.md) | `engine.synthetic.corpus`: the fixture corpus and the generation inputs | CODEORG10B (115n), B45 | Proposed |
 | [ADR-091](ADR-091-schema-tests-by-invariant-and-a-portable-time-limit.md) | Schema tests by invariant, a fixtures-only schemas area and a portable time limit | CODEORG11A (115o), B45 | Proposed |
 | [ADR-092](ADR-092-time-limit-sigint-handler-and-exit-path.md) | The time limit delivers SIGINT to its own handler and owns its exit path | CODEORG11A (115o) repair round, B45 | Proposed |
+| [ADR-093](ADR-093-synthetic-tests-by-behaviour-and-a-fixtures-only-synthetic-area.md) | Synthetic tests by behaviour, a fixtures-only synthetic area and two recorded renames | CODEORG11B (115o), B45 | Proposed |

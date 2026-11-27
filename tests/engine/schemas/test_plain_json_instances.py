@@ -32,11 +32,11 @@ from tests.engine.schemas.support import (
     DIGEST,
     IR,
     PINNED,
-    c202_entry,
     digest_instance,
 )
 from tests.support.deadlines import output_after_ready, time_limit
 from tests.support.paths import REPO_ROOT
+from tests.support.schemas import c202_entry
 
 # Lone surrogates.
 

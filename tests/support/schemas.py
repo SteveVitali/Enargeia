@@ -15,11 +15,14 @@ import threading
 from typing import Final
 
 from engine.schemas import (
+    C202,
     SCHEMA_DOCUMENTS,
     SELECTION_INVENTORY,
     SELECTIONS,
     SchemaDocument,
+    SchemaEntry,
     SchemaRegistry,
+    SchemaValidator,
     Selection,
     SelectionProvenance,
     register,
@@ -60,3 +63,8 @@ def closure_registry() -> SchemaRegistry:
         if not _closure:
             _closure.append(register(CLOSURE, [Selection(d, s) for d, s in CLOSURE_SELECTIONS]))
         return _closure[0]
+
+
+def c202_entry(validator: SchemaValidator, selector: str) -> SchemaEntry:
+    """The registered C202 entry at ``selector``, at C202's pinned version and digest."""
+    return validator.registry.require(C202.uri, selector, version=C202.version, digest=C202.sha256)
