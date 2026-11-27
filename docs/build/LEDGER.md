@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG08          # 115l; ninth of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG07
+nextTicket:      CODEORG09          # 115m; tenth of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG08
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg07    # PR #46 → main (operator merged #45)
+chainTip:        stevenvitali/enargeia-v09-codeorg08    # PR #pending → stevenvitali/enargeia-v09-codeorg07 (#46 open)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-26T22:29:42Z
+updatedAt:       2026-11-27T00:49:25Z
 ```
 
 ## OPEN FINDINGS
@@ -751,3 +751,4 @@ updatedAt:       2026-11-26T22:29:42Z
 
 - 2026-11-26T23:40:14Z — repair — review: CODEORG07 at ff93df22 (CI run 45906668758 success). A fresh independent review (rerun after F-044) found no major issue, AC1–AC4 PASS. All 696 verbatim inventory rows were found; collections match base and head byte for byte (3122→3132, 0 lost); the INTERNAL_SUBPACKAGES and seal-scan controls are decisive; the seeded Django store import fails. Minors: misleading fix advice in the internal-subpackage rule, and in-package private helper crossings (an accepted trade). The second security audit, with its completion after F-044, found no major or minor issue: static AST equivalence; 37,500-step differential corpora over 5 seeds with about 1,100 armed faults per seed (0 differences); about 2,460 workbench requests (0 differences); 17 threaded same-key scenarios × 30 (one effect per key in both trees); Django-free imports and object identity confirmed. The minors are routed by a dated note to CODEORG08. PR #46 body synced and marked ready for operator review. Next: CODEORG08 on stevenvitali/enargeia-v09-codeorg08 from ff93df22. · harness: claude-code/claude-opus-5-5/coordinator
 
+- 2026-11-27 — CODEORG08 done — stevenvitali/enargeia-v09-codeorg08 · PR #pending · base stevenvitali/enargeia-v09-codeorg07 (#46 open) · engine/foundation/fund04 → engine.use_policy (evaluation; gate = sealed outcomes + the one _SEALED seal + gate/release_policy; registry + registry_records, no cycle; records RecordVersion; vocabulary frozen tables; scope_rules; entitlement; record_schemas pinned cccb4fbb…, lazy, parsed once, $ref via engine.codec.resolve_pointer); engine/foundation removed; tests → tests/engine/use_policy (policy_world), World/Available → tests/support/use_policy.py, seal scan → tests/support/single_objects.py; fixtures-only rule; INTERNAL_SUBPACKAGES advice → engine.security; store snapshot out of __all__; seeded leak unbound. **Verify:** lint 0; landed PASS (FAIL 264 at base); offline 2628 passed, frontend unit 108, Chromium 31; 0 tests lost (3132 → 3161, test-id-map.json); differential 52,814 outcomes / 0 diffs (sensitivity 120); 16/16 controls; wheel probe equals CODEORG07's; PostgreSQL legs: NOT run locally (Docker unavailable, F-045); verified by hosted CI at the pushed head (coordinator records the run id); test-pg-teardown not required (no PG harness/path change). **Deferrals:** none opened or closed; D-CODEORG03A-2 → PARTIAL (use-policy leg); D-CODEORG02-1 use-policy part done (stays OPEN); locator notes. **Deviations:** ADR-086 (Evaluation/Binding live in gate.py with the seal; PEP 562 lazy names; root binds the function gate; ADR-085 §2 correction). · chainTip → stevenvitali/enargeia-v09-codeorg08 · next → CODEORG09 · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
