@@ -1,0 +1,128 @@
+{
+ "engine.__file__": "/Users/stevenvitali/Enargeia-wt/codeorg12a-scratch/controls-copy/engine/__init__.py",
+ "controls": [
+  {
+   "control": "public-framework-module-rule-removed",
+   "file": "tests/architecture/test_dependency_rules.py",
+   "tests": [
+    "tests/architecture/test_dependency_rules.py"
+   ],
+   "clean_exit": 0,
+   "mutated_exit": 1,
+   "ok": true
+  },
+  {
+   "control": "public-framework-module-problems-unchecked",
+   "file": "tests/architecture/test_dependency_rules.py",
+   "tests": [
+    "tests/architecture/test_dependency_rules.py"
+   ],
+   "clean_exit": 0,
+   "mutated_exit": 1,
+   "ok": true
+  },
+  {
+   "control": "django-import-in-the-registration-read",
+   "file": "engine/workbench/registration.py",
+   "tests": [
+    "tests/architecture/test_django_free_imports.py",
+    "tests/engine/workbench/test_registration_release.py"
+   ],
+   "clean_exit": 0,
+   "mutated_exit": 1,
+   "ok": true
+  },
+  {
+   "control": "explicit-provider-check-removed",
+   "file": "engine/workbench/registration.py",
+   "tests": [
+    "tests/engine/workbench/test_registration_release.py"
+   ],
+   "clean_exit": 0,
+   "mutated_exit": 1,
+   "ok": true
+  },
+  {
+   "control": "operation-selection-check-removed",
+   "file": "engine/workbench/account_operations.py",
+   "tests": [
+    "tests/engine/workbench/test_catalog.py"
+   ],
+   "clean_exit": 0,
+   "mutated_exit": 1,
+   "ok": true
+  },
+  {
+   "control": "ticket-id-copy-restored",
+   "file": "engine/workbench/templates/workbench.html",
+   "tests": [
+    "tests/engine/workbench/test_page_copy.py"
+   ],
+   "clean_exit": 0,
+   "mutated_exit": 1,
+   "ok": true
+  },
+  {
+   "control": "browser-server-constant-renamed",
+   "file": "frontend/tests/shell.spec.ts",
+   "tests": [
+    "tests/engine/workbench/test_workbench_server.py"
+   ],
+   "clean_exit": 0,
+   "mutated_exit": 1,
+   "ok": true
+  },
+  {
+   "control": "runtime-patch-target-bypassed",
+   "file": "engine/workbench/views/dispatch.py",
+   "tests": [
+    "tests/engine/workbench/test_mount.py"
+   ],
+   "clean_exit": 0,
+   "mutated_exit": 1,
+   "ok": true
+  },
+  {
+   "control": "read-patch-target-bypassed",
+   "file": "engine/workbench/views/shell.py",
+   "tests": [
+    "tests/engine/workbench/test_error_precedence.py"
+   ],
+   "clean_exit": 0,
+   "mutated_exit": 1,
+   "ok": true
+  },
+  {
+   "control": "release-patch-target-bypassed",
+   "file": "engine/workbench/views/shell.py",
+   "tests": [
+    "tests/engine/workbench/test_reader.py",
+    "tests/engine/workbench/test_snapshot_and_terms.py"
+   ],
+   "clean_exit": 0,
+   "mutated_exit": 1,
+   "ok": true
+  },
+  {
+   "control": "limits-patch-target-bypassed",
+   "file": "engine/workbench/registration.py",
+   "tests": [
+    "tests/engine/workbench/test_registration_release.py",
+    "tests/engine/workbench/test_error_precedence.py"
+   ],
+   "clean_exit": 0,
+   "mutated_exit": 1,
+   "ok": true
+  },
+  {
+   "control": "form-operation-patch-target-bypassed",
+   "file": "engine/workbench/account_forms.py",
+   "tests": [
+    "tests/engine/workbench/test_escaped_password.py"
+   ],
+   "clean_exit": 0,
+   "mutated_exit": 1,
+   "ok": true
+  }
+ ]
+}

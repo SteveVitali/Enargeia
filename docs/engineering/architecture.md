@@ -132,6 +132,21 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `tests/architecture/test_support_imports.py`. `case_row`/`case_assignment` are
 > `tests/support/contract_cases.py` and `c202_entry` is `tests/support/schemas.py`, shared by the
 > schema and synthetic tests. `CaseOutcome`/`CaseReport.f0_validated` are `schema_validated`.
+> **Update (CODEORG12A, ADR-094):** `engine/workbench/` is in place and `engine/admin/` is gone:
+> `urls.py` is the URL table only; `views/` holds the per-route callable and transport checks
+> (`dispatch`), the account pages (`accounts`), the shell pages and registration read (`shell`), the
+> bundle files (`assets`) and the problem response (`problems`); `messages.py` the copy;
+> `account_forms`, `account_operations` (rows selected by `operation_id`), `capability_catalog`,
+> `registration` (it releases bytes, the view builds the response), `documents` (pinned documents
+> parsed once), `routes`, `runtime`, `terms`, `settings` and `__main__` (`python -m
+> engine.workbench`; the port is parsed once, in settings). One template per account page
+> (`templates/account/*.html`) extends the `account.html` layout. Every checkout read goes through
+> `engine.checkout`. The browser server is `tests/support/workbench_server.py`, run as a module by
+> one constant in `frontend/tests/shell.spec.ts`; the workbench tests are in `tests/engine/workbench/`
+> (regrouped by CODEORG12B). `engine.security.middleware` and `engine.security.passwords` are the
+> security package's public framework modules: Django-loading modules its root never imports,
+> imported by their own path (the dependency-rules test's `PUBLIC_FRAMEWORK_MODULES`, seeded
+> controls). No known departure is left in that test.
 > Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
@@ -194,8 +209,9 @@ engine/
     contract_cases/      C202 example cases checked against their schemas
     corpus/              shared fixture corpus, reference resolution, generation inputs (A3)
   workbench/           Django engineering workbench: __main__, settings, urls (table only),
-                       views/, routes, account_forms, account_operations, capability_catalog,
-                       registration, runtime, terms, templates/
+                       views/ (dispatch, accounts, shell, assets, problems), routes, messages,
+                       account_forms, account_operations, capability_catalog, registration,
+                       documents, runtime, terms, templates/ (account.html layout, account/ pages)
 frontend/
   src/ index.tsx, account.ts, shell/ (components), api/ (json, registration, client, errors),
        polling/ (schedule, visibility, pool, poll), wire.generated.ts, workbench.css
@@ -217,11 +233,11 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.codec` | the sole engine-cjson/1 codec, digest profiles, typed refs, literals, producer-codec identities, JSON pointer and typed comparison, pinned-document loader, D201 vectors | `parse`, `encode`, `digest`, `owner_digest`, refs, `load_pinned_json`/`load_pinned_views`, `resolve_pointer`, `value_problems`/`typed_problems` (all from `engine.codec`); the module `engine.codec.conformance` | wheel-owned |
 | `engine.control` | the current-control witness Protocol and the deny-all witness (OPS01 will own the implementation) | `CurrentControl`, `CONTROL_UNAVAILABLE` | wheel-owned |
 | `engine.database` | ordered schema installation and runtime isolation | `core_contract.install/verify_installation/require_complete_installation`, `storage.*`, `isolation.apply_isolation/require_isolated_installation/tenant_transaction`, `row_security.apply_row_security/require_row_security` | wheel-owned (SQL via `importlib.resources`) |
-| `engine.security` | permissions, security context, release checks, identity authority, browser transport policy | `IdentityAuthority`, `SecurityContext`, `evaluate`, `RouteTable`; Django: `engine.security.middleware.BrowserSecurityMiddleware`, `DJANGO_SECURITY_SETTINGS` | wheel-owned |
+| `engine.security` | permissions, security context, release checks, identity authority, browser transport policy | `IdentityAuthority`, `SecurityContext`, `evaluate`, `RouteTable`; the public framework modules (Django-loading, never imported by the root): `engine.security.middleware` (`BrowserSecurityMiddleware`, `DJANGO_SECURITY_SETTINGS`) and `engine.security.passwords` (the password policy and its `MIN_LENGTH`/`MAX_LENGTH`) | wheel-owned |
 | `engine.use_policy` | F1/F2/F3 use evaluation, gate, registry | `evaluate_use`, `gate`, `PolicyRegistry` | wheel-owned (JSON via `importlib.resources`) |
 | `engine.schemas` | pinned schema documents, the registry, the validator | `schema_registry()`, `schema_validator()`, `json_instance` | checkout-only (reads `docs/design`) |
 | `engine.synthetic` | synthetic-fixture realm loaders and conformance | `review_journey.load_journey`, `contract_cases.check_contract_cases`, `corpus.build_corpus`, `corpus.prepare_generation_inputs` | checkout-only |
-| `engine.workbench` | the workbench Django app | `python -m engine.workbench`, `engine.workbench.settings`, `engine.workbench.urls` | checkout-only (`docs/` contracts, `frontend/dist`) |
+| `engine.workbench` | the workbench Django app | `python -m engine.workbench`, `engine.workbench.settings`, `engine.workbench.urls`; the Django-free package root: `catalog`, `Catalog`, `read_registration`, `RegistrationRead`, `ReadFailure`, `DiscoveryProvider`, `GrantScope`, `Subject`, `Evidence` | checkout-only (`docs/` contracts, `frontend/dist`) |
 
 The support modes were measured, not assumed: the wheel was built at `df428f29`, installed outside the
 checkout and each entry point probed ([review/baseline-support.json](review/baseline-support.json)).
@@ -249,6 +265,14 @@ codec      control     checkout          (depend on no engine package)
   `use_policy → security` (until CODEORG06 the evaluator imported `fund03.authorization`; it now
   imports `engine.control`), any production
   package `→ synthetic`, any `engine` module `→ tests`.
+- **Public framework modules** (ADR-094): a package whose root must stay Django-free (ADR-070 §3)
+  exposes its Django-loading modules by their own path: `engine.security.middleware` and
+  `engine.security.passwords`. Code outside the package imports them there; every other internal
+  module is reached through the package root. The dependency-rules test lists them in
+  `PUBLIC_FRAMEWORK_MODULES` and checks each entry imports Django and is never imported by its
+  package root (seeded controls). Each entry names its exact workbench importers
+  (`engine.workbench.settings` for `middleware`, `engine.workbench.account_forms` for
+  `passwords`), which may take only names of the module's own literal `__all__` (ADR-095).
 - One owner each: one codec, one schema registry, one schema validator, one identity authority, one
   use-policy evaluator and gate, one migration lock. `engine.use_policy.record_schemas` is the
   deliberate, documented second validator for policy records only (ADR-009, ADR-026–028; REPAIR01A
@@ -319,12 +343,12 @@ codec      control     checkout          (depend on no engine package)
 | `engine/control.py` (CODEORG06) | current-control witness: `CurrentControl`, `CONTROL_UNAVAILABLE` | unchanged |
 | `engine/use_policy/` (CODEORG08) | source-use authority: `evaluation`, `gate` (sealed outcomes, the one seal, the gate), `registry`, `registry_records`, `records`, `vocabulary`, `scope_rules`, `entitlement`, `record_schemas` (closed policy-record validator; packaged `record_schemas.json`, pinned, lazy); tests `tests/engine/use_policy/`, builders `tests/support/use_policy.py` | unchanged |
 | `engine/schemas/` (CODEORG09) | JSON Schema: `documents`, `selections` (`SELECTIONS`, `SELECTION_INVENTORY`), `registry` (`schema_registry()`, `register`, `inventory_diff`, the oracles), `shape`, `validator` (`schema_validator()`), `singleton` (`BuiltOnce`); checkout-only; tests `tests/engine/schemas/`, provenance slices `tests/support/schemas.py`, grouped by invariant with `support.py` (CODEORG11A) | unchanged |
-| `engine/checkout.py` (CODEORG09) | `repository_root()`: the directory holding `engine/` whose `pyproject.toml` declares `enargeia-engine`; adopted by `engine.schemas` and `engine.synthetic` (CODEORG10A, CODEORG10B) | unchanged; CODEORG12A adopts it |
+| `engine/checkout.py` (CODEORG09) | `repository_root()`: the directory holding `engine/` whose `pyproject.toml` declares `enargeia-engine`; the only checkout locator, used by `engine.schemas`, `engine.synthetic` (CODEORG10A, CODEORG10B) and `engine.workbench` (CODEORG12A) | unchanged |
 | `engine/synthetic/` (CODEORG10A, CODEORG10B) | synthetic-fixture realm: `REALM`; `review_journey/` (`source`, `records`, `integrity`; `load_journey`), `contract_cases/` (`conformance`, `assignments`, `member_order`; `check_contract_cases`), `corpus/` (`specs`, `factory`, `references`, `sources`, `generation_inputs`; `build_corpus`, `prepare_generation_inputs`); checkout-only; tests `tests/engine/synthetic/` | unchanged; tests regrouped CODEORG11B |
-| `engine/admin/admin01a1/` | workbench | `engine/workbench/` (CODEORG12A; tests regrouped CODEORG12B) |
+| `engine/workbench/` (CODEORG12A) | workbench: `urls` (table only), `views/` (`dispatch`, `accounts`, `shell`, `assets`, `problems`), `messages`, `account_forms`, `account_operations`, `capability_catalog`, `registration`, `documents`, `routes`, `runtime`, `terms`, `settings`, `__main__`; `templates/` (`account.html` layout, `account/` pages, password partials, `workbench.html`); checkout-only; tests `tests/engine/workbench/` | unchanged; tests regrouped CODEORG12B |
 | `frontend/src/client.ts`, `index.tsx` | workbench client and shell | `frontend/src/{api,polling,shell}/` (CODEORG13A; unit tests split CODEORG13B) |
 | `tests/engine/<area>/<ticket>/` | tests | `tests/engine/<package>/` with the package |
-| `tests/support/` (CODEORG02) | importable test support: `use_policy` (the policy `World` builder and `Available` control fake, CODEORG08), `single_objects` (the engine-module seal scan, CODEORG08), `paths` (`REPO_ROOT`, packet and design locations), `postgres` (harness types, server, builders; `PgCluster.role_conn`/`admin_execute`/`adopt_roles`, `CommittedStateGuard`, CODEORG05B), `database/base_fragment.py` (the test-only base applier, CODEORG04), `database/contract_rows.py` (the one core-contract row builder, CODEORG05B), `database/seams.py`, `contract_cases.py` (`case_row`, `case_assignment`, CODEORG11B), `pytest_session.py` (separate sessions for wiring tests), `django` (the one test configuration), `codec_guard`, `imports` (the AST import scan the module-name guards share, CODEORG10A), `deadlines` (the portable `time_limit` and `output_after_ready`, CODEORG11A) | unchanged; later tickets add `workbench_server.py` |
+| `tests/support/` (CODEORG02) | importable test support: `use_policy` (the policy `World` builder and `Available` control fake, CODEORG08), `single_objects` (the engine-module seal scan, CODEORG08), `paths` (`REPO_ROOT`, packet and design locations), `postgres` (harness types, server, builders; `PgCluster.role_conn`/`admin_execute`/`adopt_roles`, `CommittedStateGuard`, CODEORG05B), `database/base_fragment.py` (the test-only base applier, CODEORG04), `database/contract_rows.py` (the one core-contract row builder, CODEORG05B), `database/seams.py`, `contract_cases.py` (`case_row`, `case_assignment`, CODEORG11B), `schemas.py` (the provenance slices and `c202_entry`, CODEORG11A, CODEORG11B), `workbench_server.py` (the browser suite's workbench server, run as a module, CODEORG12A), `pytest_session.py` (separate sessions for wiring tests), `django` (the one test configuration), `codec_guard`, `imports` (the AST import scan the module-name guards share, CODEORG10A), `ticket_ids` (the one ticket-ID token the module-name rule and the copy check share, CODEORG12A), `deadlines` (the portable `time_limit` and `output_after_ready`, CODEORG11A) | unchanged |
 | `tests/architecture/` (CODEORG02) | dependency rules, codec sole-owner guard, library-only entry points | unchanged; each move ticket updates their tables |
 | `tests/harness/` (CODEORG02) | PostgreSQL harness script and its tests (`test_harness_config.py`, `test_pg_teardown.py`); `test_deadlines.py` (CODEORG11A) | unchanged |
 

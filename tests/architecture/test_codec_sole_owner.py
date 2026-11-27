@@ -324,7 +324,7 @@ def test_no_other_engine_module_resolves_pointers_or_loads_pinned_documents() ->
         "engine/synthetic/corpus/sources.py",
         "engine/synthetic/review_journey/source.py",
         "engine/schemas/documents.py",
-        "engine/admin/admin01a1/catalog.py",
+        "engine/workbench/capability_catalog.py",
     ],
 )
 def test_a_former_copy_seeded_into_a_former_owner_fails(relative: str) -> None:

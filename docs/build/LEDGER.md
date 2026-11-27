@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG12A         # 115p; fifteenth of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG11B
+nextTicket:      CODEORG12B         # 115p.B; sixteenth of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG12A
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg11b    # PR #52 → main (operator merged #51)
+chainTip:        stevenvitali/enargeia-v09-codeorg12a    # PR #53 → main (operator merged #52)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-27T07:06:31Z
+updatedAt:       2026-11-27T07:52:46Z
 ```
 
 ## OPEN FINDINGS
@@ -802,3 +802,14 @@ updatedAt:       2026-11-27T07:06:31Z
 
 - 2026-11-27T07:08:21Z — repair — external-state: SteveVitali merged PR #51 (CODEORG11A) at 2026-11-27T06:38:12Z (merge a12d0fb2). CODEORG11B's PR targets main (#52 filled before push). Under F-045 the pg legs rely on hosted CI; no harness change. · harness: claude-code/claude-opus-5-5/coordinator
 
+- 2026-11-27T07:20:20Z — repair — review: CODEORG11B at c59eaf4c (CI run 45956415333 success, including pg on the hosted service). A fresh independent review found no major issue, AC1–AC3 PASS: collections identical to the author's (3292→3314, 0 lost); its own count of 661 assertions maps every one; both engine renames complete and pinned; the fixtures-only guard and the two replaced interception controls are decisive. Accepted minors (recorded, no repair round): a few test docstrings still narrate the review history; two historical proof scripts (CODEORG10A/10B-proof differential.py) read the old field name but nothing runs them. Nit routed: the architecture.md tests/support row → CODEORG12A. PR #52 body synced and marked ready for operator review. Next: CODEORG12A on stevenvitali/enargeia-v09-codeorg12a from c59eaf4c. · harness: claude-code/claude-opus-5-5/coordinator
+
+
+- 2026-11-27 — CODEORG12A done — stevenvitali/enargeia-v09-codeorg12a · PR #53 · base main (operator merged #52, 5a304fad) · engine.workbench: engine/admin gone; urls table only, views/{dispatch,accounts,shell,assets,problems}, messages, account_forms, account_operations (by operation_id), capability_catalog, registration (release() bytes; view builds the response; explicit check), documents (parse once); account.html layout + one template per page (byte-equal); APP-19 copy; engine.checkout for every checkout read; port parsed once; server tests/support/workbench_server.py by one spec constant; public framework modules rule (middleware, passwords) replaces the two known internal imports. **Verify:** lint 0; landed PASS at 045d35a2 (FAIL 166 at base); map PASS; offline 2781 → 2805 passed / 533 deselected; review self-test 356; frontend unit 108; Chromium 31; 3314 → 3338, 523 renamed, 24 new, 0 lost; differential 315 exchanges, only the 7 shell pages differ, by the listed copy; controls 12/12; wheel probe modes equal; make workbench served; no fresh in-ticket reviewer (usage limits); PostgreSQL legs and test-pg-teardown NOT run locally (F-045), hosted CI decides. **Deferrals:** none opened or closed; locator notes D-ADMIN01A1-1/-2, D-CODEORG02-1. **Deviations:** ADR-094 (public framework modules; release seam; changed release assertions, intent kept). · chainTip → stevenvitali/enargeia-v09-codeorg12a · next → CODEORG12B · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-11-27T07:57:30Z — repair — external-state: SteveVitali merged PR #52 (CODEORG11B) at 2026-11-27T07:20:45Z (merge 5a304fad). CODEORG12A's PR targets main (#53 filled before push). Under F-045 the pg legs rely on hosted CI. Process note: the worker stopped its own `make workbench` probe with a broad `pkill -f "python -m engine.workbench"` pattern that could also match another session's server. Later briefs require killing the worker's own PID only. · harness: claude-code/claude-opus-5-5/coordinator
+
+
+- 2026-11-27T08:11:52Z — repair — review: CODEORG12A at 527e18f1 (CI run 45962063765 success, including pg on the hosted service). A fresh independent review found no major issue, all ACs PASS: templates byte-equal over 1,536 context combinations; the release seam unchanged; conservation exact (3314→3338). A second whole-diff security audit found no runtime regression: a 30,911-record differential × 3 seeds was raw-identical except the accepted copy change (2 per seed); release ordering is identical; no new path to protected bytes; the synthetic table is empty. Both independently found the same minor: the public-framework-module exemption checks neither imported names nor importer, so private helpers in middleware/passwords pass from any layer. Routed to a bounded repair (limit to __all__ and to the needed importers, seeded controls, ADR-095), plus the page-copy prefix nit. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-27T08:23:52Z — repair — CODEORG12A rule fix 23cbd615 merged (ADR-095): middleware may be imported only from engine.workbench.settings and passwords only from engine.workbench.account_forms; only __all__ names are excused; dotted, dynamic, star and handed-on module forms are refused. The coordinator verified by seeding into the live tree: a private middleware helper imported from engine/database fails, and passwords imported from an unlisted workbench module fails (2 failed each); the clean tree passes 92/92. Author receipts: 11 seeds plus importer-list controls; with the narrowing reverted all 11 seeds pass; offline 2823 passed. · harness: claude-code/claude-opus-5-5/coordinator

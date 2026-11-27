@@ -40,6 +40,12 @@ with ``CorpusSourceError`` ``source-path`` and the checkout locator's message; a
 ``engine/data/data00f1`` failed there the same way), and a new ``generation inputs`` probe imports
 ``prepare_generation_inputs``. The other labels are kept: they are the keys of the reviewed
 baseline (``baseline-support.json``), compared label by label.
+
+2026-11-27 (CODEORG12A, ADR-094): the two workbench probes name ``engine.workbench.catalog``
+(the package root's public name; the module is ``engine.workbench.capability_catalog``) and
+``engine.workbench.account_operations.account_operations`` (labels kept). Both stay checkout-only
+and fail outside the checkout, now with the checkout locator's ``CheckoutNotFoundError`` (at the
+base they failed with ``FileNotFoundError`` on a ``parents[3]`` path).
 """
 
 import importlib
@@ -124,10 +130,10 @@ probe(
 )
 probe(
     "workbench capability catalog",
-    lambda: module("engine.admin.admin01a1.catalog").catalog(),  # type: ignore[attr-defined]
+    lambda: module("engine.workbench").catalog(),  # type: ignore[attr-defined]
 )
 probe(
     "workbench account operations",
-    lambda: module("engine.admin.admin01a1.account_contract").account_operations(),  # type: ignore[attr-defined]
+    lambda: module("engine.workbench.account_operations").account_operations(),  # type: ignore[attr-defined]
 )
 print(json.dumps(results, indent=1))

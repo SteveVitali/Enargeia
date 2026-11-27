@@ -1,12 +1,14 @@
 """The installers, the use-policy evaluator and the light packages import without Django.
 
 Django is loaded only by ``engine.security.passwords``, ``engine.security.middleware`` and the
-workbench (conventions rule 11). The suite configures Django for the whole test process
+workbench's Django modules (conventions rule 11); the workbench package root, its capability
+catalog and its registration read load none. The suite configures Django for the whole test process
 (``tests.support.django``), so an in-process check could not fail: each check imports in a fresh
 child interpreter and reports whether ``django`` reached ``sys.modules``. Scratch copies of the
 engine with an eager middleware import in the security package root, an eager façade import in
-the identity package root or a ``passwords`` import in the identity store show the check can
-fail. See ADR-070 §3, ADR-071 §4 and ADR-085.
+the identity package root, a ``passwords`` import in the identity store, a Django response import
+in the registration read or an eager account-forms import in the workbench root show the check
+can fail. See ADR-070 §3, ADR-071 §4, ADR-085 and ADR-094.
 """
 
 from __future__ import annotations
@@ -25,8 +27,9 @@ from tests.support.paths import REPO_ROOT
 # setup steps (isolation needs the security package's sealed ``Decision``), the use-policy
 # evaluator, the current-control witness, the codec, the security package root itself, the
 # identity package root and the identity store interface (a durable store implements it in
-# ``engine/database/`` without Django, ADR-071 §4), the checkout locator and the schema registry
-# and validator.
+# ``engine/database/`` without Django, ADR-071 §4), the checkout locator, the schema registry
+# and validator, and the workbench package root with its capability catalog and registration
+# read (domain logic builds no HTTP response; the views do, conventions rule 20, ADR-094).
 DJANGO_FREE_MODULES = (
     "engine.database",
     "engine.database.core_contract",
@@ -41,6 +44,9 @@ DJANGO_FREE_MODULES = (
     "engine.security.identity.store",
     "engine.checkout",
     "engine.schemas",
+    "engine.workbench",
+    "engine.workbench.capability_catalog",
+    "engine.workbench.registration",
 )
 
 _CHILD = """
@@ -98,6 +104,16 @@ def test_installers_and_policy_paths_import_without_django() -> None:
             "security/identity/store.py",
             "from .. import passwords  # seeded",
             id="passwords-in-the-identity-store",
+        ),
+        pytest.param(
+            "workbench/registration.py",
+            "from django.http import HttpResponse  # seeded",
+            id="http-response-in-the-registration-read",
+        ),
+        pytest.param(
+            "workbench/__init__.py",
+            "from . import account_forms  # seeded",
+            id="account-forms-in-the-workbench-root",
         ),
     ],
 )

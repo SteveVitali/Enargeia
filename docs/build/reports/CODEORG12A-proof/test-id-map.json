@@ -1,0 +1,2128 @@
+{
+ "about": "CODEORG12A collected test ids (uv run pytest --collect-only -q | sort): before at 248e4345, after at the head; every before id maps to an after id by the directory move tests/engine/admin/admin01a1/ -> tests/engine/workbench/ and the codec-guard parameter path engine/admin/admin01a1/catalog.py -> engine/workbench/capability_catalog.py.",
+ "before": 3314,
+ "after": 3338,
+ "renamed": 523,
+ "new": 24,
+ "lost": [],
+ "renames": [
+  {
+   "old": "tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails[engine/admin/admin01a1/catalog.py]",
+   "new": "tests/architecture/test_codec_sole_owner.py::test_a_former_copy_seeded_into_a_former_owner_fails[engine/workbench/capability_catalog.py]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_account_disclosure.py::test_changed_declaration_requires_its_own_form_reference",
+   "new": "tests/engine/workbench/test_account_disclosure.py::test_changed_declaration_requires_its_own_form_reference"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_account_disclosure.py::test_public_acknowledgement_requires_renderable_retained_id[False-/recover]",
+   "new": "tests/engine/workbench/test_account_disclosure.py::test_public_acknowledgement_requires_renderable_retained_id[False-/recover]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_account_disclosure.py::test_public_acknowledgement_requires_renderable_retained_id[False-/verify]",
+   "new": "tests/engine/workbench/test_account_disclosure.py::test_public_acknowledgement_requires_renderable_retained_id[False-/verify]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_account_disclosure.py::test_public_acknowledgement_requires_renderable_retained_id[True-/recover]",
+   "new": "tests/engine/workbench/test_account_disclosure.py::test_public_acknowledgement_requires_renderable_retained_id[True-/recover]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_account_disclosure.py::test_public_acknowledgement_requires_renderable_retained_id[True-/verify]",
+   "new": "tests/engine/workbench/test_account_disclosure.py::test_public_acknowledgement_requires_renderable_retained_id[True-/verify]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_account_disclosure.py::test_signup_discloses_exact_fixture_before_acceptance[1]",
+   "new": "tests/engine/workbench/test_account_disclosure.py::test_signup_discloses_exact_fixture_before_acceptance[1]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_account_disclosure.py::test_signup_discloses_exact_fixture_before_acceptance[revised]",
+   "new": "tests/engine/workbench/test_account_disclosure.py::test_signup_discloses_exact_fixture_before_acceptance[revised]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_account_disclosure.py::test_unavailable_disclosure_cannot_authorize_signup[None]",
+   "new": "tests/engine/workbench/test_account_disclosure.py::test_unavailable_disclosure_cannot_authorize_signup[None]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_account_disclosure.py::test_unavailable_disclosure_cannot_authorize_signup[declaration1]",
+   "new": "tests/engine/workbench/test_account_disclosure.py::test_unavailable_disclosure_cannot_authorize_signup[declaration1]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_catalog.py::test_account_registry_refuses_same_id_substituted_scheme",
+   "new": "tests/engine/workbench/test_catalog.py::test_account_registry_refuses_same_id_substituted_scheme"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_catalog.py::test_alias_is_same_handler_and_never_an_extra_operation",
+   "new": "tests/engine/workbench/test_catalog.py::test_alias_is_same_handler_and_never_an_extra_operation"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_catalog.py::test_all_associations_and_versions[0-original]",
+   "new": "tests/engine/workbench/test_catalog.py::test_all_associations_and_versions[0-original]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_catalog.py::test_all_associations_and_versions[1-O207]",
+   "new": "tests/engine/workbench/test_catalog.py::test_all_associations_and_versions[1-O207]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_catalog.py::test_all_associations_and_versions[2-O208]",
+   "new": "tests/engine/workbench/test_catalog.py::test_all_associations_and_versions[2-O208]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_catalog.py::test_association_refuses_mismatched_order_owner_permission_and_duplicate",
+   "new": "tests/engine/workbench/test_catalog.py::test_association_refuses_mismatched_order_owner_permission_and_duplicate"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_catalog.py::test_binding_requires_source_request_result_and_secondary_guard[milestone_guards-value2-guard]",
+   "new": "tests/engine/workbench/test_catalog.py::test_binding_requires_source_request_result_and_secondary_guard[milestone_guards-value2-guard]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_catalog.py::test_binding_requires_source_request_result_and_secondary_guard[request_schema-value0-schema]",
+   "new": "tests/engine/workbench/test_catalog.py::test_binding_requires_source_request_result_and_secondary_guard[request_schema-value0-schema]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_catalog.py::test_binding_requires_source_request_result_and_secondary_guard[response_schema-value1-schema]",
+   "new": "tests/engine/workbench/test_catalog.py::test_binding_requires_source_request_result_and_secondary_guard[response_schema-value1-schema]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_catalog.py::test_bootstrap_complete_and_copies_private",
+   "new": "tests/engine/workbench/test_catalog.py::test_bootstrap_complete_and_copies_private"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_catalog.py::test_each_overlay_requires_the_named_base_and_result_digest",
+   "new": "tests/engine/workbench/test_catalog.py::test_each_overlay_requires_the_named_base_and_result_digest"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_catalog.py::test_missing_owner_entry_refuses_whole_denominator",
+   "new": "tests/engine/workbench/test_catalog.py::test_missing_owner_entry_refuses_whole_denominator"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_catalog.py::test_old_pinned_version_never_resolves_to_new_stage",
+   "new": "tests/engine/workbench/test_catalog.py::test_old_pinned_version_never_resolves_to_new_stage"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_catalog.py::test_source_pin_and_typed_overlay_before_images",
+   "new": "tests/engine/workbench/test_catalog.py::test_source_pin_and_typed_overlay_before_images"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_catalog.py::test_study_enforcement_matches_the_exact_selected_contract[O207]",
+   "new": "tests/engine/workbench/test_catalog.py::test_study_enforcement_matches_the_exact_selected_contract[O207]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_catalog.py::test_study_enforcement_matches_the_exact_selected_contract[O208]",
+   "new": "tests/engine/workbench/test_catalog.py::test_study_enforcement_matches_the_exact_selected_contract[O208]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_catalog.py::test_study_enforcement_matches_the_exact_selected_contract[original]",
+   "new": "tests/engine/workbench/test_catalog.py::test_study_enforcement_matches_the_exact_selected_contract[original]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_direct_prepared_read_at_expiry[connection]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_direct_prepared_read_at_expiry[connection]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_direct_prepared_read_at_expiry[timeout]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_direct_prepared_read_at_expiry[timeout]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_direct_prepared_read_at_expiry[unreadable]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_direct_prepared_read_at_expiry[unreadable]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_non_tuple_declaration_with_valid_submission",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_non_tuple_declaration_with_valid_submission"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_rendered_scalar_declaration_and_submitted_neighbors[1]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_rendered_scalar_declaration_and_submitted_neighbors[1]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_rendered_scalar_declaration_and_submitted_neighbors[256]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_rendered_scalar_declaration_and_submitted_neighbors[256]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[first-connection-expired]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[first-connection-expired]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[first-connection-live]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[first-connection-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[first-timeout-expired]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[first-timeout-expired]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[first-timeout-live]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[first-timeout-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[first-unreadable-expired]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[first-unreadable-expired]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[first-unreadable-live]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[first-unreadable-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[initial-connection-expired]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[initial-connection-expired]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[initial-connection-live]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[initial-connection-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[initial-timeout-expired]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[initial-timeout-expired]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[initial-timeout-live]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[initial-timeout-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[initial-unreadable-expired]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[initial-unreadable-expired]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[initial-unreadable-live]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[initial-unreadable-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[later-connection-expired]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[later-connection-expired]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[later-connection-live]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[later-connection-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[later-timeout-expired]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[later-timeout-expired]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[later-timeout-live]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[later-timeout-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[later-unreadable-expired]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[later-unreadable-expired]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[later-unreadable-live]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[later-unreadable-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[response-connection-expired]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[response-connection-expired]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[response-connection-live]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[response-connection-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[response-timeout-expired]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[response-timeout-expired]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[response-timeout-live]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[response-timeout-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[response-unreadable-expired]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[response-unreadable-expired]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[response-unreadable-live]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[response-unreadable-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[serialization-connection-expired]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[serialization-connection-expired]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[serialization-connection-live]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[serialization-connection-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[serialization-timeout-expired]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[serialization-timeout-expired]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[serialization-timeout-live]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[serialization-timeout-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[serialization-unreadable-expired]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[serialization-unreadable-expired]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_snapshot_error_precedence[serialization-unreadable-live]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_snapshot_error_precedence[serialization-unreadable-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[direct-digest]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[direct-digest]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[direct-extra]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[direct-extra]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[direct-id-empty]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[direct-id-empty]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[direct-id-long]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[direct-id-long]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[direct-id-scalar]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[direct-id-scalar]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[direct-kind]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[direct-kind]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[direct-missing]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[direct-missing]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[direct-short]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[direct-short]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[direct-version-empty]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[direct-version-empty]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[direct-version-long]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[direct-version-long]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[direct-version-scalar]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[direct-version-scalar]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[rendered-digest]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[rendered-digest]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[rendered-extra]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[rendered-extra]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[rendered-id-empty]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[rendered-id-empty]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[rendered-id-long]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[rendered-id-long]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[rendered-id-scalar]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[rendered-id-scalar]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[rendered-kind]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[rendered-kind]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[rendered-missing]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[rendered-missing]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[rendered-short]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[rendered-short]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[rendered-version-empty]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[rendered-version-empty]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[rendered-version-long]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[rendered-version-long]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[rendered-version-scalar]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[rendered-version-scalar]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[submitted-digest]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[submitted-digest]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[submitted-extra]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[submitted-extra]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[submitted-id-empty]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[submitted-id-empty]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[submitted-id-long]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[submitted-id-long]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[submitted-id-scalar]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[submitted-id-scalar]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[submitted-kind]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[submitted-kind]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[submitted-missing]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[submitted-missing]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[submitted-short]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[submitted-short]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[submitted-version-empty]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[submitted-version-empty]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[submitted-version-long]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[submitted-version-long]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_error_precedence.py::test_unavailable_terms[submitted-version-scalar]",
+   "new": "tests/engine/workbench/test_error_precedence.py::test_unavailable_terms[submitted-version-scalar]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_ambiguous_form_never_reaches_dispatch[both]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_ambiguous_form_never_reaches_dispatch[both]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_ambiguous_form_never_reaches_dispatch[duplicate-field]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_ambiguous_form_never_reaches_dispatch[duplicate-field]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_ambiguous_form_never_reaches_dispatch[duplicate-mode]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_ambiguous_form_never_reaches_dispatch[duplicate-mode]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_ambiguous_form_never_reaches_dispatch[unknown-mode]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_ambiguous_form_never_reaches_dispatch[unknown-mode]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_ambiguous_form_never_reaches_dispatch[unselected]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_ambiguous_form_never_reaches_dispatch[unselected]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_ambiguous_form_never_reaches_dispatch[wrong-field]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_ambiguous_form_never_reaches_dispatch[wrong-field]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[array]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[array]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[control]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[control]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[escape]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[escape]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[incomplete]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[incomplete]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[long]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[long]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[non-ascii]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[non-ascii]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[null]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[null]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[number]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[number]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[object]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[object]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[oversized]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[oversized]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[padding]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[padding]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[short]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[short]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[surrogate]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[surrogate]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[two-values]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_bad_representation_is_a_safe_actionable_retry[two-values]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_escaped_and_ordinary_entry_have_distinct_exact_values[backslash]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_escaped_and_ordinary_entry_have_distinct_exact_values[backslash]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_escaped_and_ordinary_entry_have_distinct_exact_values[cr]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_escaped_and_ordinary_entry_have_distinct_exact_values[cr]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_escaped_and_ordinary_entry_have_distinct_exact_values[crlf]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_escaped_and_ordinary_entry_have_distinct_exact_values[crlf]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_escaped_and_ordinary_entry_have_distinct_exact_values[lf]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_escaped_and_ordinary_entry_have_distinct_exact_values[lf]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_escaped_and_ordinary_entry_have_distinct_exact_values[maximum]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_escaped_and_ordinary_entry_have_distinct_exact_values[maximum]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_escaped_and_ordinary_entry_have_distinct_exact_values[minimum]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_escaped_and_ordinary_entry_have_distinct_exact_values[minimum]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_escaped_and_ordinary_entry_have_distinct_exact_values[quotes]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_escaped_and_ordinary_entry_have_distinct_exact_values[quotes]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_escaped_and_ordinary_entry_have_distinct_exact_values[scalars]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_escaped_and_ordinary_entry_have_distinct_exact_values[scalars]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_escaped_holder_and_restricted_replacement[cr]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_escaped_holder_and_restricted_replacement[cr]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_escaped_holder_and_restricted_replacement[crlf]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_escaped_holder_and_restricted_replacement[crlf]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_escaped_password.py::test_escaped_holder_and_restricted_replacement[lf]",
+   "new": "tests/engine/workbench/test_escaped_password.py::test_escaped_holder_and_restricted_replacement[lf]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_a_realm_change_invalidates_bootstrap_and_never_replays_the_previous_post",
+   "new": "tests/engine/workbench/test_mount.py::test_a_realm_change_invalidates_bootstrap_and_never_replays_the_previous_post"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target[completeRecovery-/recover-1-password-form]",
+   "new": "tests/engine/workbench/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target[completeRecovery-/recover-1-password-form]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target[createSession-/signin-0-account-form]",
+   "new": "tests/engine/workbench/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target[createSession-/signin-0-account-form]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target[endSession-/workbench/logout-0-account-form]",
+   "new": "tests/engine/workbench/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target[endSession-/workbench/logout-0-account-form]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target[reauthenticate-/workbench/reauth-0-account-form]",
+   "new": "tests/engine/workbench/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target[reauthenticate-/workbench/reauth-0-account-form]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target[requestRecovery-/recover-0-account-form]",
+   "new": "tests/engine/workbench/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target[requestRecovery-/recover-0-account-form]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target[requestSignup-/signup-0-account-form]",
+   "new": "tests/engine/workbench/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target[requestSignup-/signup-0-account-form]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target[verifyMailbox-/verify-0-account-form]",
+   "new": "tests/engine/workbench/test_mount.py::test_account_error_has_safe_request_id_and_actionable_target[verifyMailbox-/verify-0-account-form]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_bindings_match_original_forms_and_wire",
+   "new": "tests/engine/workbench/test_mount.py::test_bindings_match_original_forms_and_wire"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_closed_form_bounds_precede_identity_calls[/signup-updates0-invalid_request]",
+   "new": "tests/engine/workbench/test_mount.py::test_closed_form_bounds_precede_identity_calls[/signup-updates0-invalid_request]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_closed_form_bounds_precede_identity_calls[/signup-updates1-invalid_request]",
+   "new": "tests/engine/workbench/test_mount.py::test_closed_form_bounds_precede_identity_calls[/signup-updates1-invalid_request]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_closed_form_bounds_precede_identity_calls[/signup-updates2-invalid_request]",
+   "new": "tests/engine/workbench/test_mount.py::test_closed_form_bounds_precede_identity_calls[/signup-updates2-invalid_request]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_closed_form_bounds_precede_identity_calls[/signup-updates3-invalid_request]",
+   "new": "tests/engine/workbench/test_mount.py::test_closed_form_bounds_precede_identity_calls[/signup-updates3-invalid_request]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_closed_form_bounds_precede_identity_calls[/signup-updates4-invalid_request]",
+   "new": "tests/engine/workbench/test_mount.py::test_closed_form_bounds_precede_identity_calls[/signup-updates4-invalid_request]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_closed_form_bounds_precede_identity_calls[/verify-updates5-invalid_request]",
+   "new": "tests/engine/workbench/test_mount.py::test_closed_form_bounds_precede_identity_calls[/verify-updates5-invalid_request]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_closed_form_bounds_precede_identity_calls[/verify-updates6-invalid_request]",
+   "new": "tests/engine/workbench/test_mount.py::test_closed_form_bounds_precede_identity_calls[/verify-updates6-invalid_request]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_closed_otp_and_public_error_preserve_only_safe_fields",
+   "new": "tests/engine/workbench/test_mount.py::test_closed_otp_and_public_error_preserve_only_safe_fields"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_even_matching_invalid_server_declaration_cannot_issue[terms0]",
+   "new": "tests/engine/workbench/test_mount.py::test_even_matching_invalid_server_declaration_cannot_issue[terms0]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_even_matching_invalid_server_declaration_cannot_issue[terms1]",
+   "new": "tests/engine/workbench/test_mount.py::test_even_matching_invalid_server_declaration_cannot_issue[terms1]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_even_matching_invalid_server_declaration_cannot_issue[terms2]",
+   "new": "tests/engine/workbench/test_mount.py::test_even_matching_invalid_server_declaration_cannot_issue[terms2]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_even_matching_invalid_server_declaration_cannot_issue[terms3]",
+   "new": "tests/engine/workbench/test_mount.py::test_even_matching_invalid_server_declaration_cannot_issue[terms3]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_even_matching_invalid_server_declaration_cannot_issue[terms4]",
+   "new": "tests/engine/workbench/test_mount.py::test_even_matching_invalid_server_declaration_cannot_issue[terms4]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_lost_session_error_links_to_the_present_signin_control",
+   "new": "tests/engine/workbench/test_mount.py::test_lost_session_error_links_to_the_present_signin_control"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_multi_process_mount_is_refused_before_identity_effect",
+   "new": "tests/engine/workbench/test_mount.py::test_multi_process_mount_is_refused_before_identity_effect"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_parser_rejects_multipart_form_even_with_maintained_csrf",
+   "new": "tests/engine/workbench/test_mount.py::test_parser_rejects_multipart_form_even_with_maintained_csrf"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_recovery_intents_do_not_cross_session_or_shape",
+   "new": "tests/engine/workbench/test_mount.py::test_recovery_intents_do_not_cross_session_or_shape"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_reject_swapped_resolved_view",
+   "new": "tests/engine/workbench/test_mount.py::test_reject_swapped_resolved_view"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_reset_checks_live_membership_before_commit_and_again_at_replay",
+   "new": "tests/engine/workbench/test_mount.py::test_reset_checks_live_membership_before_commit_and_again_at_replay"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_reset_is_bound_to_current_mailbox_and_revokes",
+   "new": "tests/engine/workbench/test_mount.py::test_reset_is_bound_to_current_mailbox_and_revokes"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_revoked_session_can_start_an_ordinary_new_signin",
+   "new": "tests/engine/workbench/test_mount.py::test_revoked_session_can_start_an_ordinary_new_signin"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_session_rotation_and_revoke_reach_real_guards",
+   "new": "tests/engine/workbench/test_mount.py::test_session_rotation_and_revoke_reach_real_guards"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_signin_rotates_both_preauth_values_and_respects_safe_return",
+   "new": "tests/engine/workbench/test_mount.py::test_signin_rotates_both_preauth_values_and_respects_safe_return"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_signup_refuses_before_delivery[csrf]",
+   "new": "tests/engine/workbench/test_mount.py::test_signup_refuses_before_delivery[csrf]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_signup_refuses_before_delivery[duplicate]",
+   "new": "tests/engine/workbench/test_mount.py::test_signup_refuses_before_delivery[duplicate]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_signup_refuses_before_delivery[engine-key]",
+   "new": "tests/engine/workbench/test_mount.py::test_signup_refuses_before_delivery[engine-key]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_signup_refuses_before_delivery[extra]",
+   "new": "tests/engine/workbench/test_mount.py::test_signup_refuses_before_delivery[extra]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_signup_refuses_before_delivery[missing-permission]",
+   "new": "tests/engine/workbench/test_mount.py::test_signup_refuses_before_delivery[missing-permission]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_signup_refuses_before_delivery[missing-terms]",
+   "new": "tests/engine/workbench/test_mount.py::test_signup_refuses_before_delivery[missing-terms]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_signup_refuses_before_delivery[mixed]",
+   "new": "tests/engine/workbench/test_mount.py::test_signup_refuses_before_delivery[mixed]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_signup_refuses_before_delivery[origin]",
+   "new": "tests/engine/workbench/test_mount.py::test_signup_refuses_before_delivery[origin]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_signup_refuses_before_delivery[reclassified]",
+   "new": "tests/engine/workbench/test_mount.py::test_signup_refuses_before_delivery[reclassified]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_signup_refuses_before_delivery[unavailable]",
+   "new": "tests/engine/workbench/test_mount.py::test_signup_refuses_before_delivery[unavailable]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_signup_refuses_before_delivery[wrong-digest]",
+   "new": "tests/engine/workbench/test_mount.py::test_signup_refuses_before_delivery[wrong-digest]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_signup_refuses_before_delivery[wrong-kind]",
+   "new": "tests/engine/workbench/test_mount.py::test_signup_refuses_before_delivery[wrong-kind]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_signup_refuses_before_delivery[wrong-version]",
+   "new": "tests/engine/workbench/test_mount.py::test_signup_refuses_before_delivery[wrong-version]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_signup_requests_are_generic_for_active_suppressed_and_new",
+   "new": "tests/engine/workbench/test_mount.py::test_signup_requests_are_generic_for_active_suppressed_and_new"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_signup_terms_conversion_uses_the_safe_form_error",
+   "new": "tests/engine/workbench/test_mount.py::test_signup_terms_conversion_uses_the_safe_form_error"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_mount.py::test_valid_signed_in_owner_cannot_use_preauthentication_forms",
+   "new": "tests/engine/workbench/test_mount.py::test_valid_signed_in_owner_cannot_use_preauthentication_forms"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_closed_former_membership_does_not_hide_the_sole_current_owner",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_closed_former_membership_does_not_hide_the_sole_current_owner"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_credential_tenant_binding_is_current_for_session_and_release",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_credential_tenant_binding_is_current_for_session_and_release"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_credential_use_requires_one_current_owner_and_matching_mailbox[closed_tenant]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_credential_use_requires_one_current_owner_and_matching_mailbox[closed_tenant]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_credential_use_requires_one_current_owner_and_matching_mailbox[mailbox_index]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_credential_use_requires_one_current_owner_and_matching_mailbox[mailbox_index]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_credential_use_requires_one_current_owner_and_matching_mailbox[missing_tenant]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_credential_use_requires_one_current_owner_and_matching_mailbox[missing_tenant]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_credential_use_requires_one_current_owner_and_matching_mailbox[two_memberships]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_credential_use_requires_one_current_owner_and_matching_mailbox[two_memberships]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_historical_account_effect_needs_a_current_owner[False-reset_password]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_historical_account_effect_needs_a_current_owner[False-reset_password]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_historical_account_effect_needs_a_current_owner[False-verify_email]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_historical_account_effect_needs_a_current_owner[False-verify_email]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_historical_account_effect_needs_a_current_owner[True-reset_password]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_historical_account_effect_needs_a_current_owner[True-reset_password]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_historical_account_effect_needs_a_current_owner[True-verify_email]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_historical_account_effect_needs_a_current_owner[True-verify_email]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_issued_session_and_minted_context_require_current_eligible_owner[mailbox]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_issued_session_and_minted_context_require_current_eligible_owner[mailbox]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_issued_session_and_minted_context_require_current_eligible_owner[role]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_issued_session_and_minted_context_require_current_eligible_owner[role]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_missing_mailbox_evidence_field_suppresses_delivery[mailbox_ref]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_missing_mailbox_evidence_field_suppresses_delivery[mailbox_ref]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_missing_mailbox_evidence_field_suppresses_delivery[principal_id]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_missing_mailbox_evidence_field_suppresses_delivery[principal_id]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_missing_redemption_principal_has_a_closed_account_error[/recover-False]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_missing_redemption_principal_has_a_closed_account_error[/recover-False]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_missing_redemption_principal_has_a_closed_account_error[/recover-True]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_missing_redemption_principal_has_a_closed_account_error[/recover-True]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_missing_redemption_principal_has_a_closed_account_error[/verify-False]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_missing_redemption_principal_has_a_closed_account_error[/verify-False]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_missing_redemption_principal_has_a_closed_account_error[/verify-True]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_missing_redemption_principal_has_a_closed_account_error[/verify-True]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_ordinary_reset_request_suppresses_ineligible_delivery[mailbox]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_ordinary_reset_request_suppresses_ineligible_delivery[mailbox]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_ordinary_reset_request_suppresses_ineligible_delivery[role]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_ordinary_reset_request_suppresses_ineligible_delivery[role]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_replacing_owner_during_password_check_retires_old_verifier",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_replacing_owner_during_password_check_retires_old_verifier"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_reset_prepares_before_first_effect",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_reset_prepares_before_first_effect"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_reset_requires_eligible_owner_before_hash_and_at_commit[False-mailbox]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_reset_requires_eligible_owner_before_hash_and_at_commit[False-mailbox]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_reset_requires_eligible_owner_before_hash_and_at_commit[False-role]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_reset_requires_eligible_owner_before_hash_and_at_commit[False-role]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_reset_requires_eligible_owner_before_hash_and_at_commit[True-mailbox]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_reset_requires_eligible_owner_before_hash_and_at_commit[True-mailbox]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_reset_requires_eligible_owner_before_hash_and_at_commit[True-role]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_reset_requires_eligible_owner_before_hash_and_at_commit[True-role]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_signin_mailbox_must_match_the_owner_evidence",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_signin_mailbox_must_match_the_owner_evidence"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_signin_requires_current_eligible_owner_at_password_check_and_commit[False-mailbox]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_signin_requires_current_eligible_owner_at_password_check_and_commit[False-mailbox]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_signin_requires_current_eligible_owner_at_password_check_and_commit[False-role]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_signin_requires_current_eligible_owner_at_password_check_and_commit[False-role]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_signin_requires_current_eligible_owner_at_password_check_and_commit[True-mailbox]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_signin_requires_current_eligible_owner_at_password_check_and_commit[True-mailbox]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_signin_requires_current_eligible_owner_at_password_check_and_commit[True-role]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_signin_requires_current_eligible_owner_at_password_check_and_commit[True-role]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_step_up_cannot_rotate_with_a_replaced_verifier",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_step_up_cannot_rotate_with_a_replaced_verifier"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_unresolvable_evidence_suppresses_ordinary_reset[False]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_unresolvable_evidence_suppresses_ordinary_reset[False]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_owner_eligibility.py::test_unresolvable_evidence_suppresses_ordinary_reset[True]",
+   "new": "tests/engine/workbench/test_owner_eligibility.py::test_unresolvable_evidence_suppresses_ordinary_reset[True]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_password_entry.py::test_exact_holder_password_on_the_four_forms[ ]",
+   "new": "tests/engine/workbench/test_password_entry.py::test_exact_holder_password_on_the_four_forms[ ]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_password_entry.py::test_exact_holder_password_on_the_four_forms[\\U0001f511]",
+   "new": "tests/engine/workbench/test_password_entry.py::test_exact_holder_password_on_the_four_forms[\\U0001f511]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_password_entry.py::test_exact_holder_password_on_the_four_forms[\\n]",
+   "new": "tests/engine/workbench/test_password_entry.py::test_exact_holder_password_on_the_four_forms[\\n]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_password_entry.py::test_exact_holder_password_on_the_four_forms[\\r\\n]",
+   "new": "tests/engine/workbench/test_password_entry.py::test_exact_holder_password_on_the_four_forms[\\r\\n]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_password_entry.py::test_exact_holder_password_on_the_four_forms[\\r]",
+   "new": "tests/engine/workbench/test_password_entry.py::test_exact_holder_password_on_the_four_forms[\\r]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_password_entry.py::test_exact_holder_password_on_the_four_forms[\\u2028]",
+   "new": "tests/engine/workbench/test_password_entry.py::test_exact_holder_password_on_the_four_forms[\\u2028]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[expires_at]",
+   "new": "tests/engine/workbench/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[expires_at]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[lineage_complete]",
+   "new": "tests/engine/workbench/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[lineage_complete]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[operations]",
+   "new": "tests/engine/workbench/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[operations]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[permissions]",
+   "new": "tests/engine/workbench/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[permissions]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[policy_epoch]",
+   "new": "tests/engine/workbench/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[policy_epoch]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[policy_permits]",
+   "new": "tests/engine/workbench/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[policy_permits]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[principal_id]",
+   "new": "tests/engine/workbench/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[principal_id]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[principal_scope_ref]",
+   "new": "tests/engine/workbench/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[principal_scope_ref]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[purpose]",
+   "new": "tests/engine/workbench/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[purpose]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[realm]",
+   "new": "tests/engine/workbench/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[realm]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[retention_permits]",
+   "new": "tests/engine/workbench/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[retention_permits]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[tenant_id]",
+   "new": "tests/engine/workbench/test_reader.py::test_absent_grant_member_fails_before_metadata_or_bytes[tenant_id]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_current_dependency_loss_ends_the_mounted_stream[none-0]",
+   "new": "tests/engine/workbench/test_reader.py::test_current_dependency_loss_ends_the_mounted_stream[none-0]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_current_dependency_loss_ends_the_mounted_stream[none-1]",
+   "new": "tests/engine/workbench/test_reader.py::test_current_dependency_loss_ends_the_mounted_stream[none-1]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_current_dependency_loss_ends_the_mounted_stream[timeout-0]",
+   "new": "tests/engine/workbench/test_reader.py::test_current_dependency_loss_ends_the_mounted_stream[timeout-0]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_current_dependency_loss_ends_the_mounted_stream[timeout-1]",
+   "new": "tests/engine/workbench/test_reader.py::test_current_dependency_loss_ends_the_mounted_stream[timeout-1]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_dependency_failure_uses_the_unavailable_problem[ConnectionError-available]",
+   "new": "tests/engine/workbench/test_reader.py::test_dependency_failure_uses_the_unavailable_problem[ConnectionError-available]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_dependency_failure_uses_the_unavailable_problem[ConnectionError-current]",
+   "new": "tests/engine/workbench/test_reader.py::test_dependency_failure_uses_the_unavailable_problem[ConnectionError-current]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_dependency_failure_uses_the_unavailable_problem[ConnectionError-evidence]",
+   "new": "tests/engine/workbench/test_reader.py::test_dependency_failure_uses_the_unavailable_problem[ConnectionError-evidence]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_dependency_failure_uses_the_unavailable_problem[ConnectionError-subject]",
+   "new": "tests/engine/workbench/test_reader.py::test_dependency_failure_uses_the_unavailable_problem[ConnectionError-subject]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_dependency_failure_uses_the_unavailable_problem[ConnectionError-visible_capabilities]",
+   "new": "tests/engine/workbench/test_reader.py::test_dependency_failure_uses_the_unavailable_problem[ConnectionError-visible_capabilities]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_dependency_failure_uses_the_unavailable_problem[TimeoutError-available]",
+   "new": "tests/engine/workbench/test_reader.py::test_dependency_failure_uses_the_unavailable_problem[TimeoutError-available]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_dependency_failure_uses_the_unavailable_problem[TimeoutError-current]",
+   "new": "tests/engine/workbench/test_reader.py::test_dependency_failure_uses_the_unavailable_problem[TimeoutError-current]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_dependency_failure_uses_the_unavailable_problem[TimeoutError-evidence]",
+   "new": "tests/engine/workbench/test_reader.py::test_dependency_failure_uses_the_unavailable_problem[TimeoutError-evidence]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_dependency_failure_uses_the_unavailable_problem[TimeoutError-subject]",
+   "new": "tests/engine/workbench/test_reader.py::test_dependency_failure_uses_the_unavailable_problem[TimeoutError-subject]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_dependency_failure_uses_the_unavailable_problem[TimeoutError-visible_capabilities]",
+   "new": "tests/engine/workbench/test_reader.py::test_dependency_failure_uses_the_unavailable_problem[TimeoutError-visible_capabilities]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_epoch_rechecked_before_releasing_prepared_bytes[buffered]",
+   "new": "tests/engine/workbench/test_reader.py::test_epoch_rechecked_before_releasing_prepared_bytes[buffered]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_epoch_rechecked_before_releasing_prepared_bytes[first_chunk]",
+   "new": "tests/engine/workbench/test_reader.py::test_epoch_rechecked_before_releasing_prepared_bytes[first_chunk]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_epoch_rechecked_before_releasing_prepared_bytes[later_chunk]",
+   "new": "tests/engine/workbench/test_reader.py::test_epoch_rechecked_before_releasing_prepared_bytes[later_chunk]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[operations]",
+   "new": "tests/engine/workbench/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[operations]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[permissions]",
+   "new": "tests/engine/workbench/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[permissions]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[principal_id]",
+   "new": "tests/engine/workbench/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[principal_id]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[principal_scope_ref]",
+   "new": "tests/engine/workbench/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[principal_scope_ref]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[purpose]",
+   "new": "tests/engine/workbench/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[purpose]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[realm]",
+   "new": "tests/engine/workbench/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[realm]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[tenant_id]",
+   "new": "tests/engine/workbench/test_reader.py::test_grant_fact_types_are_checked_before_metadata_lookup[tenant_id]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-expires_at-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-expires_at-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-expires_at-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-expires_at-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-lineage_complete-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-lineage_complete-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-lineage_complete-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-lineage_complete-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-operations-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-operations-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-operations-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-operations-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-permissions-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-permissions-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-permissions-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-permissions-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-policy_epoch-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-policy_epoch-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-policy_epoch-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-policy_epoch-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-policy_permits-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-policy_permits-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-policy_permits-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-policy_permits-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-principal_id-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-principal_id-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-principal_id-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-principal_id-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-principal_scope_ref-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-principal_scope_ref-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-principal_scope_ref-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-principal_scope_ref-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-purpose-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-purpose-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-purpose-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-purpose-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-realm-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-realm-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-realm-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-realm-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-retention_permits-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-retention_permits-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-retention_permits-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-retention_permits-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-tenant_id-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-tenant_id-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-tenant_id-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[buffer-tenant_id-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-expires_at-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-expires_at-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-expires_at-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-expires_at-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-lineage_complete-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-lineage_complete-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-lineage_complete-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-lineage_complete-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-operations-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-operations-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-operations-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-operations-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-permissions-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-permissions-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-permissions-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-permissions-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-policy_epoch-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-policy_epoch-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-policy_epoch-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-policy_epoch-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-policy_permits-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-policy_permits-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-policy_permits-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-policy_permits-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-principal_id-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-principal_id-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-principal_id-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-principal_id-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-principal_scope_ref-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-principal_scope_ref-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-principal_scope_ref-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-principal_scope_ref-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-purpose-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-purpose-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-purpose-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-purpose-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-realm-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-realm-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-realm-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-realm-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-retention_permits-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-retention_permits-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-retention_permits-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-retention_permits-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-tenant_id-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-tenant_id-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-tenant_id-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[first-tenant_id-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-expires_at-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-expires_at-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-expires_at-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-expires_at-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-lineage_complete-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-lineage_complete-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-lineage_complete-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-lineage_complete-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-operations-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-operations-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-operations-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-operations-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-permissions-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-permissions-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-permissions-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-permissions-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-policy_epoch-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-policy_epoch-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-policy_epoch-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-policy_epoch-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-policy_permits-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-policy_permits-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-policy_permits-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-policy_permits-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-principal_id-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-principal_id-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-principal_id-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-principal_id-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-principal_scope_ref-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-principal_scope_ref-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-principal_scope_ref-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-principal_scope_ref-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-purpose-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-purpose-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-purpose-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-purpose-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-realm-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-realm-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-realm-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-realm-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-retention_permits-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-retention_permits-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-retention_permits-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-retention_permits-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-tenant_id-live]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-tenant_id-live]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-tenant_id-prepared]",
+   "new": "tests/engine/workbench/test_reader.py::test_incomplete_grant_stops_prepared_read_at_its_release_boundary[next-tenant_id-prepared]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_installation_continuity_precedes_expired_identity[False-401]",
+   "new": "tests/engine/workbench/test_reader.py::test_installation_continuity_precedes_expired_identity[False-401]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_installation_continuity_precedes_expired_identity[True-503]",
+   "new": "tests/engine/workbench/test_reader.py::test_installation_continuity_precedes_expired_identity[True-503]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_large_authorized_registration_rechecks_before_every_chunk",
+   "new": "tests/engine/workbench/test_reader.py::test_large_authorized_registration_rechecks_before_every_chunk"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[17-buffered]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_actor_at_each_metadata_boundary[17-buffered]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[17-first_chunk]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_actor_at_each_metadata_boundary[17-first_chunk]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[17-initial]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_actor_at_each_metadata_boundary[17-initial]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[17-later_chunk]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_actor_at_each_metadata_boundary[17-later_chunk]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[True-buffered]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_actor_at_each_metadata_boundary[True-buffered]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[True-first_chunk]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_actor_at_each_metadata_boundary[True-first_chunk]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[True-initial]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_actor_at_each_metadata_boundary[True-initial]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[True-later_chunk]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_actor_at_each_metadata_boundary[True-later_chunk]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[independent-buffered]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_actor_at_each_metadata_boundary[independent-buffered]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[independent-first_chunk]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_actor_at_each_metadata_boundary[independent-first_chunk]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[independent-initial]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_actor_at_each_metadata_boundary[independent-initial]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[independent-later_chunk]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_actor_at_each_metadata_boundary[independent-later_chunk]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value2-buffered]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value2-buffered]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value2-first_chunk]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value2-first_chunk]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value2-initial]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value2-initial]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value2-later_chunk]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value2-later_chunk]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value4-buffered]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value4-buffered]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value4-first_chunk]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value4-first_chunk]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value4-initial]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value4-initial]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value4-later_chunk]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_actor_at_each_metadata_boundary[value4-later_chunk]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[control]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[control]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[empty_permission]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[empty_permission]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[epoch_scalar]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[epoch_scalar]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[expiry_type]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[expiry_type]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[expiry_zone]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[expiry_zone]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[late_visibility]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[late_visibility]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[scope_type]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[scope_type]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[visibility]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_current_proof_is_unavailable_before_protected_serialization[visibility]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup[17]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup[17]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup[None]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup[None]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup[True]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup[True]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup[epoch]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup[epoch]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup[value3]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup[value3]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup[value5]",
+   "new": "tests/engine/workbench/test_reader.py::test_malformed_epoch_refuses_before_metadata_lookup[value5]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_epoch_is_unavailable_after_exact_binding",
+   "new": "tests/engine/workbench/test_reader.py::test_missing_policy_epoch_is_unavailable_after_exact_binding"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[buffered-lineage_complete]",
+   "new": "tests/engine/workbench/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[buffered-lineage_complete]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[buffered-policy_permits]",
+   "new": "tests/engine/workbench/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[buffered-policy_permits]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[buffered-retention_permits]",
+   "new": "tests/engine/workbench/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[buffered-retention_permits]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[first_chunk-lineage_complete]",
+   "new": "tests/engine/workbench/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[first_chunk-lineage_complete]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[first_chunk-policy_permits]",
+   "new": "tests/engine/workbench/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[first_chunk-policy_permits]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[first_chunk-retention_permits]",
+   "new": "tests/engine/workbench/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[first_chunk-retention_permits]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[initial-lineage_complete]",
+   "new": "tests/engine/workbench/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[initial-lineage_complete]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[initial-policy_permits]",
+   "new": "tests/engine/workbench/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[initial-policy_permits]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[initial-retention_permits]",
+   "new": "tests/engine/workbench/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[initial-retention_permits]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[later_chunk-lineage_complete]",
+   "new": "tests/engine/workbench/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[later_chunk-lineage_complete]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[later_chunk-policy_permits]",
+   "new": "tests/engine/workbench/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[later_chunk-policy_permits]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[later_chunk-retention_permits]",
+   "new": "tests/engine/workbench/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[later_chunk-retention_permits]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[other_realm-lineage_complete]",
+   "new": "tests/engine/workbench/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[other_realm-lineage_complete]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[other_realm-policy_permits]",
+   "new": "tests/engine/workbench/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[other_realm-policy_permits]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[other_realm-retention_permits]",
+   "new": "tests/engine/workbench/test_reader.py::test_missing_policy_fact_refuses_before_lookup_or_release[other_realm-retention_permits]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_mixed_grant_evidence_preserves_classification_order[expires_at-realm-different-503]",
+   "new": "tests/engine/workbench/test_reader.py::test_mixed_grant_evidence_preserves_classification_order[expires_at-realm-different-503]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_mixed_grant_evidence_preserves_classification_order[operations-realm-different-503]",
+   "new": "tests/engine/workbench/test_reader.py::test_mixed_grant_evidence_preserves_classification_order[operations-realm-different-503]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_mixed_grant_evidence_preserves_classification_order[permissions-realm-different-503]",
+   "new": "tests/engine/workbench/test_reader.py::test_mixed_grant_evidence_preserves_classification_order[permissions-realm-different-503]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_mixed_grant_evidence_preserves_classification_order[policy_permits-realm-different-404]",
+   "new": "tests/engine/workbench/test_reader.py::test_mixed_grant_evidence_preserves_classification_order[policy_permits-realm-different-404]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_mixed_grant_evidence_preserves_classification_order[principal_scope_ref-policy_epoch-None-503]",
+   "new": "tests/engine/workbench/test_reader.py::test_mixed_grant_evidence_preserves_classification_order[principal_scope_ref-policy_epoch-None-503]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_mixed_grant_evidence_preserves_classification_order[purpose-expires_at-value4-404]",
+   "new": "tests/engine/workbench/test_reader.py::test_mixed_grant_evidence_preserves_classification_order[purpose-expires_at-value4-404]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_mixed_grant_evidence_preserves_classification_order[tenant_id-realm-different-404]",
+   "new": "tests/engine/workbench/test_reader.py::test_mixed_grant_evidence_preserves_classification_order[tenant_id-realm-different-404]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_no_provider_no_control_and_release_recheck",
+   "new": "tests/engine/workbench/test_reader.py::test_no_provider_no_control_and_release_recheck"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_only_required_stored_subject_members_decide[e201_authoring_create-kind]",
+   "new": "tests/engine/workbench/test_reader.py::test_only_required_stored_subject_members_decide[e201_authoring_create-kind]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_only_required_stored_subject_members_decide[e201_authoring_read-kind]",
+   "new": "tests/engine/workbench/test_reader.py::test_only_required_stored_subject_members_decide[e201_authoring_read-kind]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_only_required_stored_subject_members_decide[e201_ops_2-selected_operation]",
+   "new": "tests/engine/workbench/test_reader.py::test_only_required_stored_subject_members_decide[e201_ops_2-selected_operation]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_only_required_stored_subject_members_decide[e201_precondition_read-selected_scope]",
+   "new": "tests/engine/workbench/test_reader.py::test_only_required_stored_subject_members_decide[e201_precondition_read-selected_scope]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_only_required_stored_subject_members_decide[sem_c07_6-actor]",
+   "new": "tests/engine/workbench/test_reader.py::test_only_required_stored_subject_members_decide[sem_c07_6-actor]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_original_cases_traverse_the_mounted_filter[e201_ops_2-sem_c10_5-original_operation_current_permission_denied]",
+   "new": "tests/engine/workbench/test_reader.py::test_original_cases_traverse_the_mounted_filter[e201_ops_2-sem_c10_5-original_operation_current_permission_denied]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_original_cases_traverse_the_mounted_filter[sem_c07_6-None-exact_permission_denied]",
+   "new": "tests/engine/workbench/test_reader.py::test_original_cases_traverse_the_mounted_filter[sem_c07_6-None-exact_permission_denied]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_original_cases_traverse_the_mounted_filter[sem_c07_6-None-independent_actor_required]",
+   "new": "tests/engine/workbench/test_reader.py::test_original_cases_traverse_the_mounted_filter[sem_c07_6-None-independent_actor_required]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_original_negative_cases_reach_their_declared_guard",
+   "new": "tests/engine/workbench/test_reader.py::test_original_negative_cases_reach_their_declared_guard"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_original_operation_read_posts_need_the_actual_stored_target_scope[e201_ops_2]",
+   "new": "tests/engine/workbench/test_reader.py::test_original_operation_read_posts_need_the_actual_stored_target_scope[e201_ops_2]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_original_operation_read_posts_need_the_actual_stored_target_scope[e201_precondition_read]",
+   "new": "tests/engine/workbench/test_reader.py::test_original_operation_read_posts_need_the_actual_stored_target_scope[e201_precondition_read]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_provider_programming_error_remains_diagnostic",
+   "new": "tests/engine/workbench/test_reader.py::test_provider_programming_error_remains_diagnostic"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_refusal_precedes_even_metadata_lookup[expires_at-value11-404]",
+   "new": "tests/engine/workbench/test_reader.py::test_refusal_precedes_even_metadata_lookup[expires_at-value11-404]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_refusal_precedes_even_metadata_lookup[lineage_complete-False-503]",
+   "new": "tests/engine/workbench/test_reader.py::test_refusal_precedes_even_metadata_lookup[lineage_complete-False-503]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_refusal_precedes_even_metadata_lookup[operations-value5-403]",
+   "new": "tests/engine/workbench/test_reader.py::test_refusal_precedes_even_metadata_lookup[operations-value5-403]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_refusal_precedes_even_metadata_lookup[permissions-value6-403]",
+   "new": "tests/engine/workbench/test_reader.py::test_refusal_precedes_even_metadata_lookup[permissions-value6-403]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_refusal_precedes_even_metadata_lookup[policy_epoch--503]",
+   "new": "tests/engine/workbench/test_reader.py::test_refusal_precedes_even_metadata_lookup[policy_epoch--503]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_refusal_precedes_even_metadata_lookup[policy_permits-False-503]",
+   "new": "tests/engine/workbench/test_reader.py::test_refusal_precedes_even_metadata_lookup[policy_permits-False-503]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_refusal_precedes_even_metadata_lookup[principal_id-other-404]",
+   "new": "tests/engine/workbench/test_reader.py::test_refusal_precedes_even_metadata_lookup[principal_id-other-404]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_refusal_precedes_even_metadata_lookup[principal_scope_ref-other-404]",
+   "new": "tests/engine/workbench/test_reader.py::test_refusal_precedes_even_metadata_lookup[principal_scope_ref-other-404]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_refusal_precedes_even_metadata_lookup[purpose-other-404]",
+   "new": "tests/engine/workbench/test_reader.py::test_refusal_precedes_even_metadata_lookup[purpose-other-404]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_refusal_precedes_even_metadata_lookup[realm-other-404]",
+   "new": "tests/engine/workbench/test_reader.py::test_refusal_precedes_even_metadata_lookup[realm-other-404]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_refusal_precedes_even_metadata_lookup[retention_permits-False-503]",
+   "new": "tests/engine/workbench/test_reader.py::test_refusal_precedes_even_metadata_lookup[retention_permits-False-503]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_refusal_precedes_even_metadata_lookup[tenant_id-other-404]",
+   "new": "tests/engine/workbench/test_reader.py::test_refusal_precedes_even_metadata_lookup[tenant_id-other-404]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_registration_uses_fund03_kind_authority_and_opaque_owning_command_grants_nothing",
+   "new": "tests/engine/workbench/test_reader.py::test_registration_uses_fund03_kind_authority_and_opaque_owning_command_grants_nothing"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[buffer-expires_at]",
+   "new": "tests/engine/workbench/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[buffer-expires_at]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[buffer-intact]",
+   "new": "tests/engine/workbench/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[buffer-intact]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[buffer-operations]",
+   "new": "tests/engine/workbench/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[buffer-operations]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[buffer-permissions]",
+   "new": "tests/engine/workbench/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[buffer-permissions]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[buffer-policy_epoch]",
+   "new": "tests/engine/workbench/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[buffer-policy_epoch]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[first-expires_at]",
+   "new": "tests/engine/workbench/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[first-expires_at]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[first-intact]",
+   "new": "tests/engine/workbench/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[first-intact]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[first-operations]",
+   "new": "tests/engine/workbench/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[first-operations]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[first-permissions]",
+   "new": "tests/engine/workbench/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[first-permissions]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[first-policy_epoch]",
+   "new": "tests/engine/workbench/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[first-policy_epoch]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[next-expires_at]",
+   "new": "tests/engine/workbench/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[next-expires_at]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[next-intact]",
+   "new": "tests/engine/workbench/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[next-intact]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[next-operations]",
+   "new": "tests/engine/workbench/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[next-operations]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[next-permissions]",
+   "new": "tests/engine/workbench/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[next-permissions]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[next-policy_epoch]",
+   "new": "tests/engine/workbench/test_reader.py::test_release_needs_the_prepared_grant_unchanged_even_when_still_valid[next-policy_epoch]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_reports_only_individually_permitted_rows_and_maturity",
+   "new": "tests/engine/workbench/test_reader.py::test_reports_only_individually_permitted_rows_and_maturity"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_retiring_provider_during_large_read_stops_the_bound_stream",
+   "new": "tests/engine/workbench/test_reader.py::test_retiring_provider_during_large_read_stops_the_bound_stream"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_stored_deciding_fact_must_have_its_declared_type[e201_authoring_read-kind]",
+   "new": "tests/engine/workbench/test_reader.py::test_stored_deciding_fact_must_have_its_declared_type[e201_authoring_read-kind]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_stored_deciding_fact_must_have_its_declared_type[e201_ops_2-operation]",
+   "new": "tests/engine/workbench/test_reader.py::test_stored_deciding_fact_must_have_its_declared_type[e201_ops_2-operation]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_stored_deciding_fact_must_have_its_declared_type[e201_precondition_read-scope]",
+   "new": "tests/engine/workbench/test_reader.py::test_stored_deciding_fact_must_have_its_declared_type[e201_precondition_read-scope]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_stored_deciding_fact_must_have_its_declared_type[e201_precondition_read-scope_tuple]",
+   "new": "tests/engine/workbench/test_reader.py::test_stored_deciding_fact_must_have_its_declared_type[e201_precondition_read-scope_tuple]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_stored_deciding_fact_must_have_its_declared_type[sem_c07_6-subject]",
+   "new": "tests/engine/workbench/test_reader.py::test_stored_deciding_fact_must_have_its_declared_type[sem_c07_6-subject]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_stored_kind_grants_are_conjunctive",
+   "new": "tests/engine/workbench/test_reader.py::test_stored_kind_grants_are_conjunctive"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release[buffered-e201_authoring_create-kind-kind_permission_denied]",
+   "new": "tests/engine/workbench/test_reader.py::test_subject_eligibility_at_each_release[buffered-e201_authoring_create-kind-kind_permission_denied]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release[buffered-e201_authoring_read-kind-kind_permission_denied]",
+   "new": "tests/engine/workbench/test_reader.py::test_subject_eligibility_at_each_release[buffered-e201_authoring_read-kind-kind_permission_denied]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release[buffered-e201_ops_2-operation-original_operation_current_permission_denied]",
+   "new": "tests/engine/workbench/test_reader.py::test_subject_eligibility_at_each_release[buffered-e201_ops_2-operation-original_operation_current_permission_denied]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release[buffered-e201_ops_2-scope-original_subject_scope_denied]",
+   "new": "tests/engine/workbench/test_reader.py::test_subject_eligibility_at_each_release[buffered-e201_ops_2-scope-original_subject_scope_denied]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release[buffered-e201_precondition_read-operation-original_operation_current_permission_denied]",
+   "new": "tests/engine/workbench/test_reader.py::test_subject_eligibility_at_each_release[buffered-e201_precondition_read-operation-original_operation_current_permission_denied]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release[buffered-e201_precondition_read-scope-original_subject_scope_denied]",
+   "new": "tests/engine/workbench/test_reader.py::test_subject_eligibility_at_each_release[buffered-e201_precondition_read-scope-original_subject_scope_denied]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release[buffered-sem_c07_6-actor-independent_actor_required]",
+   "new": "tests/engine/workbench/test_reader.py::test_subject_eligibility_at_each_release[buffered-sem_c07_6-actor-independent_actor_required]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release[first_chunk-e201_authoring_create-kind-kind_permission_denied]",
+   "new": "tests/engine/workbench/test_reader.py::test_subject_eligibility_at_each_release[first_chunk-e201_authoring_create-kind-kind_permission_denied]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release[first_chunk-e201_authoring_read-kind-kind_permission_denied]",
+   "new": "tests/engine/workbench/test_reader.py::test_subject_eligibility_at_each_release[first_chunk-e201_authoring_read-kind-kind_permission_denied]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release[first_chunk-e201_ops_2-operation-original_operation_current_permission_denied]",
+   "new": "tests/engine/workbench/test_reader.py::test_subject_eligibility_at_each_release[first_chunk-e201_ops_2-operation-original_operation_current_permission_denied]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release[first_chunk-e201_ops_2-scope-original_subject_scope_denied]",
+   "new": "tests/engine/workbench/test_reader.py::test_subject_eligibility_at_each_release[first_chunk-e201_ops_2-scope-original_subject_scope_denied]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release[first_chunk-e201_precondition_read-operation-original_operation_current_permission_denied]",
+   "new": "tests/engine/workbench/test_reader.py::test_subject_eligibility_at_each_release[first_chunk-e201_precondition_read-operation-original_operation_current_permission_denied]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release[first_chunk-e201_precondition_read-scope-original_subject_scope_denied]",
+   "new": "tests/engine/workbench/test_reader.py::test_subject_eligibility_at_each_release[first_chunk-e201_precondition_read-scope-original_subject_scope_denied]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release[first_chunk-sem_c07_6-actor-independent_actor_required]",
+   "new": "tests/engine/workbench/test_reader.py::test_subject_eligibility_at_each_release[first_chunk-sem_c07_6-actor-independent_actor_required]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release[later_chunk-e201_authoring_create-kind-kind_permission_denied]",
+   "new": "tests/engine/workbench/test_reader.py::test_subject_eligibility_at_each_release[later_chunk-e201_authoring_create-kind-kind_permission_denied]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release[later_chunk-e201_authoring_read-kind-kind_permission_denied]",
+   "new": "tests/engine/workbench/test_reader.py::test_subject_eligibility_at_each_release[later_chunk-e201_authoring_read-kind-kind_permission_denied]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release[later_chunk-e201_ops_2-operation-original_operation_current_permission_denied]",
+   "new": "tests/engine/workbench/test_reader.py::test_subject_eligibility_at_each_release[later_chunk-e201_ops_2-operation-original_operation_current_permission_denied]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release[later_chunk-e201_ops_2-scope-original_subject_scope_denied]",
+   "new": "tests/engine/workbench/test_reader.py::test_subject_eligibility_at_each_release[later_chunk-e201_ops_2-scope-original_subject_scope_denied]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release[later_chunk-e201_precondition_read-operation-original_operation_current_permission_denied]",
+   "new": "tests/engine/workbench/test_reader.py::test_subject_eligibility_at_each_release[later_chunk-e201_precondition_read-operation-original_operation_current_permission_denied]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release[later_chunk-e201_precondition_read-scope-original_subject_scope_denied]",
+   "new": "tests/engine/workbench/test_reader.py::test_subject_eligibility_at_each_release[later_chunk-e201_precondition_read-scope-original_subject_scope_denied]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_subject_eligibility_at_each_release[later_chunk-sem_c07_6-actor-independent_actor_required]",
+   "new": "tests/engine/workbench/test_reader.py::test_subject_eligibility_at_each_release[later_chunk-sem_c07_6-actor-independent_actor_required]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_supplied_incomplete_maturity_refuses_whole_result[bound]",
+   "new": "tests/engine/workbench/test_reader.py::test_supplied_incomplete_maturity_refuses_whole_result[bound]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_supplied_incomplete_maturity_refuses_whole_result[capability_id]",
+   "new": "tests/engine/workbench/test_reader.py::test_supplied_incomplete_maturity_refuses_whole_result[capability_id]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_supplied_incomplete_maturity_refuses_whole_result[designed]",
+   "new": "tests/engine/workbench/test_reader.py::test_supplied_incomplete_maturity_refuses_whole_result[designed]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_supplied_incomplete_maturity_refuses_whole_result[fixture_tested]",
+   "new": "tests/engine/workbench/test_reader.py::test_supplied_incomplete_maturity_refuses_whole_result[fixture_tested]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_supplied_incomplete_maturity_refuses_whole_result[implemented]",
+   "new": "tests/engine/workbench/test_reader.py::test_supplied_incomplete_maturity_refuses_whole_result[implemented]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_supplied_incomplete_maturity_refuses_whole_result[quality_demonstrated]",
+   "new": "tests/engine/workbench/test_reader.py::test_supplied_incomplete_maturity_refuses_whole_result[quality_demonstrated]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_supplied_incomplete_maturity_refuses_whole_result[runtime_verified]",
+   "new": "tests/engine/workbench/test_reader.py::test_supplied_incomplete_maturity_refuses_whole_result[runtime_verified]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_supplied_incomplete_maturity_refuses_whole_result[stage]",
+   "new": "tests/engine/workbench/test_reader.py::test_supplied_incomplete_maturity_refuses_whole_result[stage]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_supplied_incomplete_maturity_refuses_whole_result[version]",
+   "new": "tests/engine/workbench/test_reader.py::test_supplied_incomplete_maturity_refuses_whole_result[version]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_typed_metadata_release_rejects_malformed_proof_and_lost_visibility",
+   "new": "tests/engine/workbench/test_reader.py::test_typed_metadata_release_rejects_malformed_proof_and_lost_visibility"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader.py::test_unknown_epoch_cannot_disclose_an_inaccessible_subject",
+   "new": "tests/engine/workbench/test_reader.py::test_unknown_epoch_cannot_disclose_an_inaccessible_subject"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader_control_witness.py::test_registration_reader_needs_a_callable_control_witness[absent]",
+   "new": "tests/engine/workbench/test_reader_control_witness.py::test_registration_reader_needs_a_callable_control_witness[absent]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader_control_witness.py::test_registration_reader_needs_a_callable_control_witness[callable]",
+   "new": "tests/engine/workbench/test_reader_control_witness.py::test_registration_reader_needs_a_callable_control_witness[callable]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_reader_control_witness.py::test_registration_reader_needs_a_callable_control_witness[not_callable]",
+   "new": "tests/engine/workbench/test_reader_control_witness.py::test_registration_reader_needs_a_callable_control_witness[not_callable]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_signin_return.py::test_originating_form_keeps_safe_destination_across_retry[requested0-/workbench/knowledge]",
+   "new": "tests/engine/workbench/test_signin_return.py::test_originating_form_keeps_safe_destination_across_retry[requested0-/workbench/knowledge]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_signin_return.py::test_originating_form_keeps_safe_destination_across_retry[requested1-/workbench/evaluation]",
+   "new": "tests/engine/workbench/test_signin_return.py::test_originating_form_keeps_safe_destination_across_retry[requested1-/workbench/evaluation]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_signin_return.py::test_originating_form_keeps_safe_destination_across_retry[requested2-/workbench]",
+   "new": "tests/engine/workbench/test_signin_return.py::test_originating_form_keeps_safe_destination_across_retry[requested2-/workbench]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_signin_return.py::test_originating_form_keeps_safe_destination_across_retry[requested3-/workbench]",
+   "new": "tests/engine/workbench/test_signin_return.py::test_originating_form_keeps_safe_destination_across_retry[requested3-/workbench]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_signin_return.py::test_originating_form_keeps_safe_destination_across_retry[requested4-/workbench]",
+   "new": "tests/engine/workbench/test_signin_return.py::test_originating_form_keeps_safe_destination_across_retry[requested4-/workbench]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_direct_snapshot_loss[connection]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_direct_snapshot_loss[connection]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_direct_snapshot_loss[revoked]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_direct_snapshot_loss[revoked]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_direct_snapshot_loss[timeout]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_direct_snapshot_loss[timeout]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_signup_configuration_order[None-{-503]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_signup_configuration_order[None-{-503]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_signup_configuration_order[declaration1-null-503]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_signup_configuration_order[declaration1-null-503]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_signup_configuration_order[declaration2-{-400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_signup_configuration_order[declaration2-{-400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_snapshot_loss[None-first]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_snapshot_loss[None-first]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_snapshot_loss[None-initial]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_snapshot_loss[None-initial]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_snapshot_loss[None-later]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_snapshot_loss[None-later]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_snapshot_loss[None-response]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_snapshot_loss[None-response]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_snapshot_loss[connection-first]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_snapshot_loss[connection-first]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_snapshot_loss[connection-initial]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_snapshot_loss[connection-initial]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_snapshot_loss[connection-later]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_snapshot_loss[connection-later]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_snapshot_loss[connection-response]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_snapshot_loss[connection-response]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_snapshot_loss[revoked-first]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_snapshot_loss[revoked-first]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_snapshot_loss[revoked-initial]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_snapshot_loss[revoked-initial]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_snapshot_loss[revoked-later]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_snapshot_loss[revoked-later]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_snapshot_loss[revoked-response]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_snapshot_loss[revoked-response]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_snapshot_loss[timeout-first]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_snapshot_loss[timeout-first]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_snapshot_loss[timeout-initial]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_snapshot_loss[timeout-initial]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_snapshot_loss[timeout-later]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_snapshot_loss[timeout-later]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_snapshot_loss[timeout-response]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_snapshot_loss[timeout-response]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_snapshot_owner_order_and_programming_error",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_snapshot_owner_order_and_programming_error"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[digest-0000000000000000000000000000000000000000000000000000000000000000-403]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[digest-0000000000000000000000000000000000000000000000000000000000000000-403]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[digest-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA-400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[digest-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA-400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[digest-None-400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[digest-None-400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[digest-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[digest-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[digest-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n-400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[digest-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n-400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[digest-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg-400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[digest-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg-400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[extra-True-400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[extra-True-400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[id--400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[id--400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[id-value14-400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[id-value14-400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[id-value23-403]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[id-value23-403]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[id-x-403]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[id-x-403]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[kind-source_profile-403]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[kind-source_profile-403]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[kind-unknown-400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[kind-unknown-400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[kind-value8-400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[kind-value8-400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[match-None-202]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[match-None-202]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[missing-digest-400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[missing-digest-400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[missing-id-400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[missing-id-400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[missing-kind-400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[missing-kind-400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[missing-version-400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[missing-version-400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[object-None-400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[object-None-400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[object-value1-400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[object-value1-400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[version--400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[version--400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[version-0.5-400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[version-0.5-400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[version-1-400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[version-1-400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[version-1.1-400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[version-1.1-400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[version-v-403]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[version-v-403]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[version-value15-400]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[version-value15-400]"
+  },
+  {
+   "old": "tests/engine/admin/admin01a1/test_snapshot_and_terms.py::test_submitted_signup_reference[version-value25-403]",
+   "new": "tests/engine/workbench/test_snapshot_and_terms.py::test_submitted_signup_reference[version-value25-403]"
+  }
+ ],
+ "new_ids": [
+  "tests/architecture/test_dependency_rules.py::test_each_public_framework_module_loads_django_and_its_root_never_imports_it",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[internal-import-beside-a-public-framework-module-import]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[public-framework-module-entry-removed]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[public-framework-module-imported-by-its-root]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[public-framework-module-outside-a-package-with-all]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[public-framework-module-without-django]",
+  "tests/architecture/test_dependency_rules.py::test_each_rule_reports_its_seeded_violation[stale-public-framework-module]",
+  "tests/architecture/test_django_free_imports.py::test_a_seeded_django_import_is_reported[account-forms-in-the-workbench-root]",
+  "tests/architecture/test_django_free_imports.py::test_a_seeded_django_import_is_reported[http-response-in-the-registration-read]",
+  "tests/engine/workbench/test_catalog.py::test_account_operation_selection_refuses_a_missing_or_repeated_row[missing]",
+  "tests/engine/workbench/test_catalog.py::test_account_operation_selection_refuses_a_missing_or_repeated_row[repeated]",
+  "tests/engine/workbench/test_catalog.py::test_account_operations_are_the_rows_the_reviewed_slices_selected",
+  "tests/engine/workbench/test_page_copy.py::test_no_account_page_carries_a_ticket_identifier[/recover]",
+  "tests/engine/workbench/test_page_copy.py::test_no_account_page_carries_a_ticket_identifier[/signin]",
+  "tests/engine/workbench/test_page_copy.py::test_no_account_page_carries_a_ticket_identifier[/signup]",
+  "tests/engine/workbench/test_page_copy.py::test_no_account_page_carries_a_ticket_identifier[/verify]",
+  "tests/engine/workbench/test_page_copy.py::test_the_shell_names_the_missing_current_control_service",
+  "tests/engine/workbench/test_page_copy.py::test_the_ticket_pattern_finds_the_former_copy",
+  "tests/engine/workbench/test_registration_release.py::test_a_body_within_one_chunk_is_released_whole",
+  "tests/engine/workbench/test_registration_release.py::test_a_longer_body_is_released_by_chunks_with_a_recheck_before_each",
+  "tests/engine/workbench/test_registration_release.py::test_a_missing_provider_is_refused_by_an_explicit_check",
+  "tests/engine/workbench/test_registration_release.py::test_the_registration_read_has_no_assert_and_imports_no_django",
+  "tests/engine/workbench/test_workbench_server.py::test_the_browser_spec_names_this_server_module_once_and_runs_it",
+  "tests/engine/workbench/test_workbench_server.py::test_the_constant_pattern_reports_a_changed_module_name"
+ ]
+}

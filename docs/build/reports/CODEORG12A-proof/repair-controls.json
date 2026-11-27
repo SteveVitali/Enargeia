@@ -1,0 +1,129 @@
+{
+ "clean": {
+  "exit": 0,
+  "engine": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/engine/__init__.py",
+  "support": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/tests/support/ticket_ids.py",
+  "summary": "101 passed in 5.25s",
+  "failed": []
+ },
+ "exemption-unnarrowed": {
+  "exit": 1,
+  "engine": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/engine/__init__.py",
+  "support": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/tests/support/ticket_ids.py",
+  "summary": "12 failed, 89 passed in 5.37s",
+  "failed": [
+   "tests/architecture/test_dependency_rules.py::test_a_computed_all_excuses_nothing",
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[a-database-module-imports-the-adapter]",
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[a-dotted-module-import]",
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[a-dynamic-import]",
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[a-name-outside-the-modules-all]",
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[a-private-attribute-through-an-aliased-module]",
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[a-private-attribute-through-the-module]",
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[a-star-import]",
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[an-internal-module-through-a-re-export]",
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[an-unlisted-workbench-module]",
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[private-and-imported-names-of-the-adapter]",
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[the-module-object-handed-on]"
+  ]
+ },
+ "names-unchecked": {
+  "exit": 1,
+  "engine": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/engine/__init__.py",
+  "support": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/tests/support/ticket_ids.py",
+  "summary": "7 failed, 94 passed in 5.33s",
+  "failed": [
+   "tests/architecture/test_dependency_rules.py::test_a_computed_all_excuses_nothing",
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[a-name-outside-the-modules-all]",
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[a-private-attribute-through-an-aliased-module]",
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[a-private-attribute-through-the-module]",
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[a-star-import]",
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[an-internal-module-through-a-re-export]",
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[private-and-imported-names-of-the-adapter]"
+  ]
+ },
+ "importer-unchecked": {
+  "exit": 1,
+  "engine": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/engine/__init__.py",
+  "support": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/tests/support/ticket_ids.py",
+  "summary": "2 failed, 99 passed in 5.28s",
+  "failed": [
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[a-database-module-imports-the-adapter]",
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[an-unlisted-workbench-module]"
+  ]
+ },
+ "bare-use-unchecked": {
+  "exit": 1,
+  "engine": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/engine/__init__.py",
+  "support": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/tests/support/ticket_ids.py",
+  "summary": "1 failed, 100 passed in 5.25s",
+  "failed": [
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[the-module-object-handed-on]"
+  ]
+ },
+ "bound-unchecked": {
+  "exit": 1,
+  "engine": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/engine/__init__.py",
+  "support": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/tests/support/ticket_ids.py",
+  "summary": "2 failed, 99 passed in 5.24s",
+  "failed": [
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[a-dotted-module-import]",
+   "tests/architecture/test_dependency_rules.py::test_an_unexcused_public_framework_module_import_is_reported[a-dynamic-import]"
+  ]
+ },
+ "importer-layer-unchecked": {
+  "exit": 1,
+  "engine": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/engine/__init__.py",
+  "support": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/tests/support/ticket_ids.py",
+  "summary": "1 failed, 100 passed in 5.24s",
+  "failed": [
+   "tests/architecture/test_dependency_rules.py::test_the_framework_importer_lists_are_checked[a-listed-importer-below-the-workbench]"
+  ]
+ },
+ "stale-importer-unchecked": {
+  "exit": 1,
+  "engine": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/engine/__init__.py",
+  "support": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/tests/support/ticket_ids.py",
+  "summary": "1 failed, 100 passed in 5.20s",
+  "failed": [
+   "tests/architecture/test_dependency_rules.py::test_the_framework_importer_lists_are_checked[a-stale-listed-importer]"
+  ]
+ },
+ "literal-all-unchecked": {
+  "exit": 1,
+  "engine": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/engine/__init__.py",
+  "support": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/tests/support/ticket_ids.py",
+  "summary": "1 failed, 100 passed in 5.17s",
+  "failed": [
+   "tests/architecture/test_dependency_rules.py::test_a_computed_all_excuses_nothing"
+  ]
+ },
+ "copy-token-disabled": {
+  "exit": 1,
+  "engine": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/engine/__init__.py",
+  "support": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/tests/support/ticket_ids.py",
+  "summary": "1 failed, 100 passed in 5.41s",
+  "failed": [
+   "tests/engine/workbench/test_page_copy.py::test_the_ticket_pattern_finds_the_former_copy"
+  ]
+ },
+ "copy-old-eleven-prefixes": {
+  "exit": 1,
+  "engine": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/engine/__init__.py",
+  "support": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/tests/support/ticket_ids.py",
+  "summary": "1 failed, 100 passed in 5.58s",
+  "failed": [
+   "tests/engine/workbench/test_page_copy.py::test_the_ticket_pattern_finds_the_former_copy"
+  ]
+ },
+ "copy-label-seeded": {
+  "exit": 1,
+  "engine": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/engine/__init__.py",
+  "support": "/Users/stevenvitali/Enargeia-wt/codeorg12a-fix-scratch/copy/tests/support/ticket_ids.py",
+  "summary": "3 failed, 98 passed in 5.23s",
+  "failed": [
+   "tests/engine/workbench/test_page_copy.py::test_no_copy_table_or_module_label_carries_a_ticket_identifier",
+   "tests/engine/workbench/test_page_copy.py::test_no_signed_in_page_or_state_carries_a_ticket_identifier",
+   "tests/engine/workbench/test_page_copy.py::test_the_shell_names_the_missing_current_control_service"
+  ]
+ }
+}

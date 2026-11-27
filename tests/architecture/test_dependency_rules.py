@@ -11,7 +11,11 @@ under any alias), and fails on:
   too, so the removing ticket deletes it);
 * any import of ``tests`` from an ``engine`` module;
 * an import of another package's internal module when that package declares ``__all__``
-  (conventions rule 10), unless listed in ``KNOWN_INTERNAL_IMPORTS`` with its ticket;
+  (conventions rule 10), unless listed in ``KNOWN_INTERNAL_IMPORTS`` with its ticket, or the
+  module is one of the package's public framework modules (``PUBLIC_FRAMEWORK_MODULES``): a module
+  that imports Django and that its package root never imports, named by its own path (ADR-094),
+  which only its listed workbench importers may import, and only for its own ``__all__`` names
+  (ADR-095);
 * a ticket-ID token in a production path or module name (conventions rule 1), unless it is one of
   today's names in ``KNOWN_TICKET_NAMES``, which each move ticket deletes;
 * a production import of the synthetic-fixture layer (``engine.synthetic`` and today's modules the
@@ -48,6 +52,7 @@ from types import MappingProxyType
 import pytest
 
 from tests.support.paths import REPO_ROOT
+from tests.support.ticket_ids import TICKET_TOKEN
 
 ENGINE = REPO_ROOT / "engine"
 TEST_SUPPORT = REPO_ROOT / "tests/support"
@@ -62,7 +67,6 @@ ADR_DIRECTORY = REPO_ROOT / "docs/adr"
 LAYERS: Mapping[str, str] = MappingProxyType(
     {
         "engine": "root",
-        "engine.admin": "root",
         # codec
         "engine.codec": "codec",
         # database (CODEORG04)
@@ -77,8 +81,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.schemas": "schemas",
         # synthetic (CODEORG10A: review journey, contract cases; CODEORG10B: corpus)
         "engine.synthetic": "synthetic",
-        # workbench (CODEORG12A: engine.workbench)
-        "engine.admin.admin01a1": "workbench",
+        # workbench (CODEORG12A)
+        "engine.workbench": "workbench",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
@@ -130,24 +134,45 @@ def known(*rows: tuple[str, str, str, tuple[str, ...]]) -> tuple[KnownEdge, ...]
 KNOWN_EDGES: tuple[KnownEdge, ...] = known()
 # Production imports of another package's internal module (that package declares ``__all__``).
 # Each names the later of the importer's and the target's move tickets; an earlier move renames
-# the entry, the named ticket deletes it by importing from the package (ADR-073).
-KNOWN_INTERNAL_IMPORTS: tuple[KnownEdge, ...] = known(
-    # The workbench takes the password length bounds from the Django-backed password module,
-    # which the security package root never imports (ADR-070 §3).
-    (
-        "engine.admin.admin01a1.accounts",
-        "engine.security.passwords",
-        "CODEORG12A",
-        ("(module)", "MAX_LENGTH", "MIN_LENGTH"),
-    ),
-    # The workbench settings take the exact security settings from the Django adapter module.
-    (
-        "engine.admin.admin01a1.settings",
-        "engine.security.middleware",
-        "CODEORG12A",
-        ("DJANGO_SECURITY_SETTINGS",),
-    ),
+# the entry, the named ticket deletes it by importing from the package (ADR-073). None is left:
+# CODEORG12A's two workbench imports name public framework modules (below, ADR-094).
+KNOWN_INTERNAL_IMPORTS: tuple[KnownEdge, ...] = known()
+
+
+@dataclass(frozen=True)
+class FrameworkModule:
+    """A public framework module: why it is public and the exact modules that may import it."""
+
+    reason: str
+    # the exact production importers outside the package, each in ``FRAMEWORK_IMPORTER_LAYER``
+    importers: frozenset[str]
+
+
+# Public framework modules: modules of a package that declares ``__all__`` which load Django, so
+# the package root (Django-free, ADR-070 §3) never imports them. They are public by their own
+# path (architecture.md, "Package responsibilities") to exactly the listed importers, and only
+# for the names of their own ``__all__`` (ADR-095). ``public_framework_module_problems`` keeps the
+# table honest: each entry is a scanned module with a literal ``__all__`` that imports Django and
+# that its package root never imports; each listed importer is a workbench module importing it
+# (ADR-094, ADR-095).
+PUBLIC_FRAMEWORK_MODULES: Mapping[str, FrameworkModule] = MappingProxyType(
+    {
+        # MIDDLEWARE names BrowserSecurityMiddleware by this path; settings take its exact
+        # DJANGO_SECURITY_SETTINGS (conventions rule 12).
+        "engine.security.middleware": FrameworkModule(
+            "the Django adapter and the exact security settings",
+            frozenset({"engine.workbench.settings"}),
+        ),
+        # The password policy over Django's hashers, with its length bounds.
+        "engine.security.passwords": FrameworkModule(
+            "the password policy over Django's maintained hashers",
+            frozenset({"engine.workbench.account_forms"}),
+        ),
+    }
 )
+# The one layer that loads Django (architecture.md, "No Django below the workbench"): only its
+# modules may be listed importers of a public framework module.
+FRAMEWORK_IMPORTER_LAYER = "workbench"
 # Today's module whose target layer differs from its package's, classified by its package
 # until the named ticket moves it (module-map.json gives the target).
 PENDING_LAYER_MOVES: Mapping[str, str] = MappingProxyType({})
@@ -161,22 +186,12 @@ class TicketName:
     ticket: str
 
 
-KNOWN_TICKET_NAMES: tuple[TicketName, ...] = tuple(
-    TicketName(*row) for row in (("engine/admin/admin01a1", "CODEORG12A"),)
-)
+# None is left: CODEORG12A moved the last ticket-named path to engine/workbench.
+KNOWN_TICKET_NAMES: tuple[TicketName, ...] = ()
 
-# Ticket-ID tokens (conventions rule 1): a ticket prefix of docs/tickets/00_MANIFEST.md directly
-# followed by its number, in any case, with an optional separator. Design-contract IDs (C201,
-# D201, E201, F1, J1, A3, ...) are not ticket prefixes.
-TICKET_PREFIXES = (
-    "admin", "amend", "cap", "codeorg", "data", "disc", "doc", "eval", "fund", "gate", "human",
-    "live", "market", "native", "o207f", "ops", "proof", "pub", "read", "rec", "repair", "res",
-    "runtime", "sec", "sem", "transfer",
-)  # fmt: skip
-TICKET_TOKEN = re.compile(
-    r"(?<![a-z0-9])(?:(?:" + "|".join(TICKET_PREFIXES) + r")[-_.]?[a-z]?\d|gate[-_.]?accept)",
-    re.IGNORECASE,
-)
+# Ticket-ID tokens (conventions rule 1) are ``tests.support.ticket_ids.TICKET_TOKEN``: a ticket
+# prefix of docs/tickets/00_MANIFEST.md (``TICKET_PREFIXES``) directly followed by its number. The
+# user-visible copy check (tests/engine/workbench/test_page_copy.py) uses the same token.
 
 # --- the synthetic-fixture import exception (ADR-070 §1, ADR-071 §1) ---------------------------
 
@@ -259,6 +274,8 @@ class Import:
     names: tuple[str, ...]
     line: int
     attributes: tuple[str, ...] = ()
+    # the simple name a module import binds (``None`` for names, a dotted or a dynamic import)
+    bound: str | None = None
 
 
 # ``importlib.import_module("engine.x")`` and ``__import__("engine.x")`` count as imports, also
@@ -329,7 +346,7 @@ def imports(source: Source, modules: Mapping[str, Source]) -> Iterator[Import]:
         if isinstance(node, ast.Import):
             for alias in node.names:
                 bound = alias.asname or (None if "." in alias.name else alias.name)
-                yield Import(source.module, alias.name, (), node.lineno, through(bound))
+                yield Import(source.module, alias.name, (), node.lineno, through(bound), bound)
         elif isinstance(node, ast.ImportFrom):
             if node.level:
                 package = resolve_relative(source, node.level, node.module)
@@ -340,7 +357,7 @@ def imports(source: Source, modules: Mapping[str, Source]) -> Iterator[Import]:
                 submodule = f"{package}.{alias.name}"
                 if alias.name != "*" and submodule in modules:
                     bound = alias.asname or alias.name
-                    yield Import(source.module, submodule, (), node.lineno, through(bound))
+                    yield Import(source.module, submodule, (), node.lineno, through(bound), bound)
                 else:
                     direct.append(alias.name)
             if direct:
@@ -393,6 +410,7 @@ class Tree:
     layers: Mapping[str, str] = LAYERS
     known_edges: tuple[KnownEdge, ...] = KNOWN_EDGES
     known_internal: tuple[KnownEdge, ...] = KNOWN_INTERNAL_IMPORTS
+    public_modules: Mapping[str, FrameworkModule] = PUBLIC_FRAMEWORK_MODULES
     known_names: tuple[TicketName, ...] = KNOWN_TICKET_NAMES
     exceptions: tuple[SyntheticImportException, ...] = SYNTHETIC_IMPORT_EXCEPTIONS
     # every file under engine/ (Python or not), repository-relative, for the name rule
@@ -517,6 +535,15 @@ def internal_import_violations(tree: Tree) -> list[str]:
             continue
         if found.importer == package or found.importer.startswith(package + "."):
             continue
+        if found.target in tree.public_modules:
+            refused = framework_import_problem(found, tree)
+            if refused is None:
+                continue  # public by its own path, to this importer, for its __all__ names
+            problems.append(
+                f"{found.importer} imports {found.target}, a public framework module of "
+                f"{package}, but {refused} (line {found.line}; ADR-095)"
+            )
+            continue
         pair = (found.importer, found.target)
         seen.setdefault(pair, set()).update(names_taken(found))
         if pair not in known:
@@ -528,6 +555,106 @@ def internal_import_violations(tree: Tree) -> list[str]:
         if (edge.importer, edge.target) not in seen:
             problems.append(f"known internal import {edge} no longer occurs: delete it")
     problems += pinned_name_problems("internal import", tree.known_internal, seen)
+    return problems
+
+
+def literal_all(source: Source) -> frozenset[str] | None:
+    """The module's ``__all__`` when its last top-level binding is a literal list or tuple of
+    strings, else ``None`` (a computed ``__all__`` excuses nothing)."""
+    value: ast.expr | None = None
+    for node in ast.parse(source.text).body:
+        targets = node.targets if isinstance(node, ast.Assign) else []
+        if isinstance(node, ast.AnnAssign | ast.AugAssign):
+            targets = [node.target]
+        if any(isinstance(t, ast.Name) and t.id == "__all__" for t in targets):
+            value = node.value if not isinstance(node, ast.AugAssign) else None
+    if not isinstance(value, ast.List | ast.Tuple):
+        return None
+    names = [e.value for e in value.elts if isinstance(e, ast.Constant)]
+    if len(names) != len(value.elts) or not all(isinstance(n, str) for n in names):
+        return None
+    return frozenset(str(n) for n in names)
+
+
+def bare_uses(source: Source, name: str) -> bool:
+    """Whether ``name`` is read other than as ``name.attr`` (passed on, ``getattr``-ed, ...)."""
+    tree = parsed(source.text)[0]
+    through = {
+        id(node.value)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name)
+    }
+    return any(
+        isinstance(node, ast.Name)
+        and node.id == name
+        and isinstance(node.ctx, ast.Load)
+        and id(node) not in through
+        for node in ast.walk(tree)
+    )
+
+
+def framework_import_problem(found: Import, tree: Tree) -> str | None:
+    """Why this import of a public framework module is not excused, or ``None``: only a listed
+    importer, and only names of the module's own ``__all__``, taken by name or read as
+    attributes of a module bound to a simple name and used for nothing else (ADR-095)."""
+    entry = tree.public_modules[found.target]
+    if found.importer not in entry.importers:
+        return f"only {sorted(entry.importers)} may import it"
+    exported = literal_all(tree.sources[found.target]) or frozenset()
+    if found.names:
+        taken = set(found.names)
+    elif found.bound is None:
+        return "a module import must bind a simple name (no dotted or dynamic import)"
+    elif bare_uses(tree.sources[found.importer], found.bound):
+        return f"{found.bound} is used other than to read an attribute"
+    else:
+        taken = set(found.attributes)
+    beyond = sorted(taken - exported)
+    if beyond:
+        return f"it takes {beyond}, beyond its __all__ {sorted(exported)}"
+    return None
+
+
+def imports_django(source: Source, modules: Mapping[str, Source]) -> bool:
+    return any(
+        i.target == "django" or i.target.startswith("django.") for i in imports(source, modules)
+    )
+
+
+def public_framework_module_problems(tree: Tree) -> list[str]:
+    """Each public framework module is a scanned, non-package module of a package that declares
+    ``__all__``; it imports Django and its package root never imports it (ADR-094)."""
+    problems: list[str] = []
+    for module in tree.public_modules:
+        source = tree.sources.get(module)
+        package = owning_package(module, tree.sources)
+        if source is None or source.is_package:
+            problems.append(f"public framework module {module} no longer exists as a module")
+            continue
+        if package is None or not declares_all(tree.sources[package]):
+            problems.append(f"public framework module {module} is not in a package with __all__")
+            continue
+        if not imports_django(source, tree.sources):
+            problems.append(f"public framework module {module} does not import Django")
+        if literal_all(source) is None:
+            problems.append(f"public framework module {module} declares no literal __all__")
+        for importer in sorted(tree.public_modules[module].importers):
+            if layer_of(importer, tree.layers) != FRAMEWORK_IMPORTER_LAYER:
+                problems.append(
+                    f"public framework module {module} lists importer {importer} outside the "
+                    f"{FRAMEWORK_IMPORTER_LAYER} layer"
+                )
+            elif importer not in tree.sources or not any(
+                i.target == module for i in imports(tree.sources[importer], tree.sources)
+            ):
+                problems.append(
+                    f"public framework module {module} lists importer {importer}, which does "
+                    "not import it"
+                )
+        if any(i.target == module for i in imports(tree.sources[package], tree.sources)):
+            problems.append(
+                f"public framework module {module} is imported by its package root {package}"
+            )
     return problems
 
 
@@ -626,6 +753,7 @@ def all_violations(tree: Tree) -> list[str]:
     return (
         layer_violations(tree)
         + internal_import_violations(tree)
+        + public_framework_module_problems(tree)
         + ticket_name_violations(tree)
         + synthetic_import_violations(tree)
     )
@@ -691,6 +819,14 @@ def test_no_production_module_imports_another_packages_internal_module() -> None
     """Code outside a package that declares ``__all__`` imports from the package, not from its
     internal modules (conventions rule 10)."""
     assert internal_import_violations(live_tree()) == []
+
+
+def test_each_public_framework_module_loads_django_and_its_root_never_imports_it() -> None:
+    """The public framework modules are exactly what their rule says: Django-loading modules
+    their Django-free package root never imports, so the table cannot excuse an internal module
+    (ADR-094)."""
+    assert public_framework_module_problems(live_tree()) == []
+    assert PUBLIC_FRAMEWORK_MODULES, "no public framework module is declared"
 
 
 def test_no_production_path_or_module_name_carries_a_ticket_id() -> None:
@@ -833,9 +969,90 @@ FORBIDDEN_EDGE_SOURCE = "from engine.database.storage import install\n"
 SEEDED_KNOWN_EDGE = KnownEdge(
     module_name(ADAPTER), "engine.database.storage", "CODEORG10B", frozenset({"install"})
 )
-SETTINGS = "engine/admin/admin01a1/settings.py"  # importer of a known internal import (CODEORG12A)
-ACCOUNTS = "engine/admin/admin01a1/accounts.py"
-WORKBENCH_SEED = "engine/admin/admin01a1/seeded.py"
+SETTINGS = "engine/workbench/settings.py"  # imports the public framework module middleware
+ACCOUNTS = "engine/workbench/account_forms.py"
+WORKBENCH_SEED = "engine/workbench/seeded.py"
+# A seeded internal import (use_policy -> engine.security.tokens) and the known entry pinning what
+# it takes, for the pinned-name controls now that no known internal import is left in the tree.
+INTERNAL_IMPORT_SOURCE = "from engine.security.tokens import new_secret\n"
+# A seeded public framework module entry for the table controls (no importer may use it).
+SEEDED_FRAMEWORK = FrameworkModule("seeded", frozenset())
+MIDDLEWARE = "engine.security.middleware"
+DATABASE_SEED = "engine/database/seeded.py"
+
+
+def with_importers(module: str, *importers: str) -> Mapping[str, FrameworkModule]:
+    """The live table with ``importers`` added to ``module``'s entry."""
+    entry = PUBLIC_FRAMEWORK_MODULES[module]
+    added = dataclasses.replace(entry, importers=entry.importers | set(importers))
+    return {**PUBLIC_FRAMEWORK_MODULES, module: added}
+
+
+# Imports of a public framework module the exemption does not excuse (ADR-095): each was
+# accepted by the unnarrowed exemption of ADR-094 and must be reported.
+UNEXCUSED_FRAMEWORK_IMPORTS = [
+    pytest.param(
+        (ACCOUNTS, "from engine.security.passwords import hash_password, check\n"),
+        "takes ['check'], beyond its __all__",
+        id="a-name-outside-the-modules-all",
+    ),
+    pytest.param(
+        (
+            SETTINGS,
+            "from engine.security.middleware import _django_csrf_ok, _headers, django_settings\n",
+        ),
+        "takes ['_django_csrf_ok', '_headers', 'django_settings'], beyond its __all__",
+        id="private-and-imported-names-of-the-adapter",
+    ),
+    pytest.param(
+        (SETTINGS, "from engine.security import middleware\nCSRF = middleware._django_csrf_ok\n"),
+        "takes ['_django_csrf_ok'], beyond its __all__",
+        id="a-private-attribute-through-the-module",
+    ),
+    pytest.param(
+        (SETTINGS, "import engine.security.middleware as adapter\nH = adapter._headers\n"),
+        "takes ['_headers'], beyond its __all__",
+        id="a-private-attribute-through-an-aliased-module",
+    ),
+    pytest.param(
+        (SETTINGS, "from engine.security.middleware import browser\n"),
+        "takes ['browser'], beyond its __all__",
+        id="an-internal-module-through-a-re-export",
+    ),
+    pytest.param(
+        (SETTINGS, "from engine.security.middleware import *\n"),
+        "takes ['*'], beyond its __all__",
+        id="a-star-import",
+    ),
+    pytest.param(
+        (SETTINGS, 'from engine.security import middleware\nH = getattr(middleware, "_headers")\n'),
+        "middleware is used other than to read an attribute",
+        id="the-module-object-handed-on",
+    ),
+    pytest.param(
+        (SETTINGS, "import engine.security.middleware\n"),
+        "a module import must bind a simple name",
+        id="a-dotted-module-import",
+    ),
+    pytest.param(
+        (SETTINGS, 'importlib.import_module("engine.security.middleware")\n'),
+        "a module import must bind a simple name",
+        id="a-dynamic-import",
+    ),
+    pytest.param(
+        (DATABASE_SEED, "from engine.security.middleware import DJANGO_SECURITY_SETTINGS\n"),
+        "only ['engine.workbench.settings'] may import it",
+        id="a-database-module-imports-the-adapter",
+    ),
+    pytest.param(
+        (WORKBENCH_SEED, "from engine.security.passwords import MIN_LENGTH\n"),
+        "only ['engine.workbench.account_forms'] may import it",
+        id="an-unlisted-workbench-module",
+    ),
+]
+SEEDED_KNOWN_INTERNAL = KnownEdge(
+    module_name(ADAPTER), "engine.security.tokens", "CODEORG12A", frozenset({"new_secret"})
+)
 
 
 def plus(path: str, text: str) -> tuple[str, str]:
@@ -925,15 +1142,31 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         pytest.param(
             internal_import_violations,
             lambda: seeded(
-                plus(SETTINGS, "from engine.security.middleware import settings_problems\n")
+                (
+                    ADAPTER,
+                    INTERNAL_IMPORT_SOURCE
+                    + "from engine.security.tokens import new_secret, digests_equal\n",
+                ),
+                known_internal=(SEEDED_KNOWN_INTERNAL,),
             ),
-            "takes ['settings_problems'] from engine.security.middleware beyond the known internal",
+            "takes ['digests_equal'] from engine.security.tokens beyond the known internal",
             id="new-name-behind-a-known-internal-import",
         ),
         pytest.param(
             internal_import_violations,
-            lambda: seeded(plus(ACCOUNTS, "LIMIT = passwords.hash_password\n")),
-            "takes ['hash_password'] from engine.security.passwords beyond the known",
+            lambda: seeded(
+                (
+                    ADAPTER,
+                    "from engine.security import tokens\n"
+                    "A = tokens.new_secret\nB = tokens.digests_equal\n",
+                ),
+                known_internal=(
+                    dataclasses.replace(
+                        SEEDED_KNOWN_INTERNAL, names=frozenset({"(module)", "new_secret"})
+                    ),
+                ),
+            ),
+            "takes ['digests_equal'] from engine.security.tokens beyond the known",
             id="new-attribute-behind-a-known-module-import",
         ),
         pytest.param(
@@ -950,12 +1183,59 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         pytest.param(
             internal_import_violations,
             lambda: seeded(
-                known_internal=with_pinned(
-                    KNOWN_INTERNAL_IMPORTS, "engine.admin.admin01a1.settings", "gone"
-                )
+                (ADAPTER, INTERNAL_IMPORT_SOURCE),
+                known_internal=with_pinned((SEEDED_KNOWN_INTERNAL,), module_name(ADAPTER), "gone"),
             ),
             "no longer takes ['gone']",
             id="stale-pinned-name-on-a-known-internal-import",
+        ),
+        pytest.param(
+            internal_import_violations,
+            lambda: seeded(public_modules={}),
+            "imports engine.security.middleware, an internal module of engine.security",
+            id="public-framework-module-entry-removed",
+        ),
+        pytest.param(
+            internal_import_violations,
+            lambda: seeded(plus(ACCOUNTS, "from engine.security.tokens import new_secret\n")),
+            "imports engine.security.tokens, an internal module of engine.security",
+            id="internal-import-beside-a-public-framework-module-import",
+        ),
+        pytest.param(
+            public_framework_module_problems,
+            lambda: seeded(
+                public_modules={
+                    **PUBLIC_FRAMEWORK_MODULES,
+                    "engine.security.tokens": SEEDED_FRAMEWORK,
+                }
+            ),
+            "public framework module engine.security.tokens does not import Django",
+            id="public-framework-module-without-django",
+        ),
+        pytest.param(
+            public_framework_module_problems,
+            lambda: seeded(plus("engine/security/__init__.py", "from . import passwords\n")),
+            "public framework module engine.security.passwords is imported by its package root",
+            id="public-framework-module-imported-by-its-root",
+        ),
+        pytest.param(
+            public_framework_module_problems,
+            lambda: seeded(
+                public_modules={
+                    **PUBLIC_FRAMEWORK_MODULES,
+                    "engine.security.gone": SEEDED_FRAMEWORK,
+                }
+            ),
+            "public framework module engine.security.gone no longer exists",
+            id="stale-public-framework-module",
+        ),
+        pytest.param(
+            public_framework_module_problems,
+            lambda: seeded(
+                public_modules={**PUBLIC_FRAMEWORK_MODULES, "engine.checkout": SEEDED_FRAMEWORK}
+            ),
+            "public framework module engine.checkout is not in a package with __all__",
+            id="public-framework-module-outside-a-package-with-all",
         ),
         pytest.param(
             internal_import_violations,
@@ -980,7 +1260,7 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
         ),
         pytest.param(
             internal_import_violations,
-            lambda: seeded((ADAPTER, "from engine.security import passwords\n")),
+            lambda: seeded((ADAPTER, "from engine.security import tokens\n")),
             "an internal module of engine.security",
             id="internal-module-import-from-package",
         ),
@@ -1128,10 +1408,10 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
             synthetic_import_violations,
             lambda: seeded(
                 (ADAPTER, ADAPTER_SOURCE),
-                ("engine/admin/admin01a1/second.py", ADAPTER_SOURCE),
+                ("engine/workbench/second.py", ADAPTER_SOURCE),
                 exceptions=(
                     ALLOWED_ROW,
-                    dataclasses.replace(ALLOWED_ROW, importer="engine.admin.admin01a1.second"),
+                    dataclasses.replace(ALLOWED_ROW, importer="engine.workbench.second"),
                 ),
             ),
             "at most one importer",
@@ -1141,10 +1421,10 @@ def with_pinned(edges: tuple[KnownEdge, ...], importer: str, extra: str) -> tupl
             synthetic_import_violations,
             lambda: seeded(
                 (ADAPTER, ADAPTER_SOURCE),
-                ("engine/admin/admin01a1/second.py", ADAPTER_SOURCE),
+                ("engine/workbench/second.py", ADAPTER_SOURCE),
                 exceptions=(ALLOWED_ROW,),
             ),
-            "engine.admin.admin01a1.second imports",
+            "engine.workbench.second imports",
             id="second-unlisted-importer",
         ),
         pytest.param(
@@ -1231,6 +1511,66 @@ def test_each_rule_reports_its_seeded_violation(
     violation fails here."""
     problems = check(tree())
     assert any(expected in p for p in problems), problems
+
+
+@pytest.mark.parametrize(("seed", "expected"), UNEXCUSED_FRAMEWORK_IMPORTS)
+def test_an_unexcused_public_framework_module_import_is_reported(
+    seed: tuple[str, str], expected: str
+) -> None:
+    """The exemption covers only a listed importer taking names of the module's own ``__all__``
+    (ADR-095): each seeded import beside the live ones is reported."""
+    path, text = seed
+    live = module_name(path) in live_tree().sources
+    problems = internal_import_violations(seeded(plus(path, text) if live else (path, text)))
+    assert any(
+        expected in p and "a public framework module of engine.security" in p for p in problems
+    ), problems
+
+
+@pytest.mark.parametrize(
+    ("tables", "expected"),
+    [
+        pytest.param(
+            lambda: {"public_modules": with_importers(MIDDLEWARE, "engine.database.storage")},
+            "lists importer engine.database.storage outside the workbench layer",
+            id="a-listed-importer-below-the-workbench",
+        ),
+        pytest.param(
+            lambda: {"public_modules": with_importers(MIDDLEWARE, "engine.workbench.urls")},
+            "lists importer engine.workbench.urls, which does not import it",
+            id="a-stale-listed-importer",
+        ),
+    ],
+)
+def test_the_framework_importer_lists_are_checked(
+    tables: Callable[[], dict[str, object]], expected: str
+) -> None:
+    """Each listed importer is a workbench module that imports its framework module (ADR-095)."""
+    problems = public_framework_module_problems(seeded(**tables()))
+    assert any(expected in p for p in problems), problems
+
+
+def test_a_computed_all_excuses_nothing() -> None:
+    """A public framework module must declare a literal ``__all__``; a rebinding it cannot read
+    statically is reported and excuses no name (ADR-095)."""
+    tree = seeded(plus("engine/security/passwords.py", "__all__ = [*__all__, 'check']\n"))
+    assert any(
+        "engine.security.passwords declares no literal __all__" in p
+        for p in public_framework_module_problems(tree)
+    )
+    assert any(
+        "engine.workbench.account_forms imports engine.security.passwords" in p
+        for p in internal_import_violations(tree)
+    )
+
+
+def test_a_listed_importer_may_read_exported_names_through_the_module() -> None:
+    """The positive control: the listed importer may take ``__all__`` names by name or as
+    attributes of the module it binds (ADR-095)."""
+    text = "from engine.security import middleware\nM = middleware.BrowserSecurityMiddleware\n"
+    tree = seeded(plus(SETTINGS, text))
+    assert internal_import_violations(tree) == []
+    assert public_framework_module_problems(tree) == []
 
 
 def test_an_exact_exception_row_admits_exactly_its_importer_and_names() -> None:

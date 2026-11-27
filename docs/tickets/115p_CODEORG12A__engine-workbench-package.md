@@ -85,3 +85,8 @@ Admitted to the chain. A grouped independent review at 5c9df418 covered the whol
 ## 2026-11-26T20:11:31Z — coordinator routing note (CODEORG06 review and audit)
 
 tests/architecture/test_dependency_rules.py keeps two internal-import entries labelled "removed by CODEORG12A": `admin01a1.accounts → engine.security.passwords` (password length bounds) and `admin01a1.settings → engine.security.middleware` (DJANGO_SECURITY_SETTINGS). ADR-084 records that the settings → middleware edge cannot simply be removed, because middleware is a public Django adapter module. Decide it here: expose the bounds and settings through a public seam, or record a public-framework-module rule in an ADR with a seeded control. Remove or rename each entry accordingly; the dependency test fails on a stale entry. Also, accounts.py gets `passwords` with `from engine.security import (..., passwords)`, which works only through Python's submodule fallback. Import the submodule explicitly (or use the chosen seam). Harness: claude-code/claude-opus-5-5/coordinator.
+
+## 2026-11-27T07:20:20Z — coordinator routing note (CODEORG11B review)
+
+docs/engineering/architecture.md's `tests/support/` row (around line 327) lists contract_cases.py but not schemas.py, which now holds c202_entry. Add it when this ticket updates architecture.md for the workbench move. Harness: claude-code/claude-opus-5-5/coordinator.
+
