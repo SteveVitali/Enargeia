@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG13B         # 115q.B; eighteenth of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG13A
+nextTicket:      CODEORG14          # 115r; nineteenth of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG13B
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg13a    # PR #55 → main (operator merged #54)
+chainTip:        stevenvitali/enargeia-v09-codeorg13b    # PR #pending → stevenvitali/enargeia-v09-codeorg13a (#55) or main
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-27T10:05:04Z
+updatedAt:       2026-11-27T10:42:45Z
 ```
 
 ## OPEN FINDINGS
@@ -834,3 +834,4 @@ updatedAt:       2026-11-27T10:05:04Z
 
 - 2026-11-27T10:23:42Z — repair — review: CODEORG13A at ad799c97 (CI run 45979604179 success, including pg on the hosted service). A fresh independent review and behaviour audit recommends approval with no major issue and no behaviour change. All 46 old top-level declarations map; poll, retry, pool, visibility, strict decoding (the 1/2 MiB limits) and lifetime are identical; latestRefresh() is equivalent; module-level state is unchanged; the served bundle is byte-equal. Minors routed by a dated note to CODEORG13B: the runner silently skips a single misplaced *.test.ts; two stale architecture.md rows; the slightly broad node:test eslint exemption. PR #55 body synced and marked ready for operator review. Next: CODEORG13B on stevenvitali/enargeia-v09-codeorg13b from a4ba31c8. · harness: claude-code/claude-opus-5-5/coordinator
 
+- 2026-11-27 — CODEORG13B done — stevenvitali/enargeia-v09-codeorg13b · PR #pending · base stevenvitali/enargeia-v09-codeorg13a (#55) · client unit tests by behaviour: tests/unit/client.test.ts split into api/{json,registration,client,client-authority,body-disposal} and polling/{schedule,poll,poll-requests,retry-after,pool,visible-refresh} over tests/unit/client-fakes.ts (named fakes and flushes, frozen fixtures, REGISTRATION_PATH); capabilityRead from wire.generated.ts; four case loops as 30 named subtests; stop() in finally; two titles without ticket ids; run-unit-tests.ts refuses a *.test.ts outside tests/unit/; ESLint rejects an un-awaited subtest; architecture.md rows current. **Verify:** lint 0; landed PASS at d47ca8cf (FAIL 6 at base); map PASS; unit 108 → 138 (108 top-level + 30 subtests), 0 lost, 2 renamed; assertions 410/410 equal after renames; each file alone passes; Chromium 31; offline 2936 passed / 533 deselected; controls 7/7 decisive; no fresh in-ticket reviewer (usage limits); PostgreSQL legs and test-pg-teardown NOT run locally (F-045), hosted CI decides. **Deferrals:** none opened or closed; locator note D-REPAIR01D-F039. **Deviations:** ADR-099 (extra behaviour files; cadence literals kept as independent oracle; corrects ADR-098's misplaced-discovery claim). · chainTip → stevenvitali/enargeia-v09-codeorg13b · next → CODEORG14 · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
