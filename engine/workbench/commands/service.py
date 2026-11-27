@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING, Any, Final
 
 from engine.security import SecurityContext
 
-from ..registration import GrantScope, ReadFailure, Subject, current_scope
+from ..registration import GrantScope, ReadFailure, Subject, current_scope, require_operation
 from .admission import AdmissionBinding
 from .dispatcher import CommandRegistry
 from .fingerprint import schema_digest
@@ -33,6 +33,9 @@ if TYPE_CHECKING:  # the identity names resolve lazily at run time (engine.secur
 
 _DEPENDENCY_ERRORS: Final = (TimeoutError, ConnectionError)
 AUTHORING_CREATE: Final = "e201_authoring_create"
+# A scope lookup that answers nothing: ``require_control`` runs the identity and control checks
+# of ``current_scope`` and stops at its scope check (guard ``scope``).
+_NO_SCOPE: Final = lambda: None  # noqa: E731
 NEXT_ACTIONS: Final = (
     "wait_and_repeat_lookup",
     "owner_reconciliation_required",
@@ -94,6 +97,17 @@ class CommandService:
             )
         except ReadFailure as failure:
             raise CommandRefusal(failure.code, failure.status, failure.guard) from None
+
+    def require_control(self, context: SecurityContext, now: datetime) -> None:
+        """The identity's current authority, the current-control witness and a connected
+        provider, before any storage is consulted (401/503)."""
+        try:
+            current_scope(self.identity, context, self.realm, now, _NO_SCOPE)
+        except ReadFailure as failure:
+            if failure.guard != "scope":
+                raise CommandRefusal(failure.code, failure.status, failure.guard) from None
+        if self.provider is None:
+            raise CommandRefusal("current_authority_unknown", 503, "provider_missing")
 
     def require_provider(self) -> CommandProvider:
         if self.provider is None:
@@ -255,6 +269,16 @@ class CommandService:
         scope: GrantScope,
         result: Callable[..., LookupOutcome],
     ) -> LookupOutcome:
+        if entry.kind is not None:
+            # An authoring command's outcome also needs that kind's current author permission.
+            try:
+                require_operation(
+                    scope,
+                    self.registry.catalog.operation(AUTHORING_CREATE),
+                    Subject(kind=entry.kind),
+                )
+            except ReadFailure:
+                return result(403, "denied", "DENIED", next_action="obtain_current_authority")
         if entry.state == "reserved":
             return result(200, "unknown", "UNSETTLED", next_action="wait_and_repeat_lookup")
         if entry.state == "unknown" or entry.operation is None:
@@ -299,11 +323,19 @@ class CommandService:
         """``GET /v1/engine/authoring-artifacts/{id}``: the stored kind's owner read, with the
         artifact-read and the stored kind's read permission (503 until a kind owner exists)."""
         now = self.clock()
+        # Current authority before storage: an unavailable control is 503 for every artifact.
+        self.require_control(context, now)
         stored = self.registry.stored_kind(context.tenant_id, self.realm, artifact_id)
         if stored is None:
             raise CommandRefusal("absent", 404, "artifact_absent")
         kind, purpose = stored
-        scope = self.scope_for(context, purpose, "e201_authoring_read", now, Subject(kind=kind))
+        try:
+            scope = self.scope_for(context, purpose, "e201_authoring_read", now, Subject(kind=kind))
+        except CommandRefusal as refusal:
+            # Denied and absent are the same safe 404: existence is never disclosed.
+            if refusal.status in (403, 404):
+                raise CommandRefusal("absent", 404, "artifact_absent") from None
+            raise
         read = self.registry.kind_owner(kind).read(scope, artifact_id, version, now)
         if read is None:
             raise CommandRefusal("absent", 404, "artifact_absent")

@@ -20,6 +20,7 @@ import {
 import {
   retryPermitted,
   type CommandClient,
+  FingerprintError,
   type PreparedCommand,
   type Refusal,
 } from "../workbench-client.ts";
@@ -48,7 +49,10 @@ type Phase =
       readonly step: "unknown";
       readonly command: PreparedCommand;
       readonly lookup?: LookupResult;
+      /** A refused lookup: the outcome is still unknown and the lookup stays available. */
+      readonly lookupRefusal?: Refusal;
     }
+  | { readonly step: "preparing" }
   | {
       readonly step: "refused";
       readonly refusal: Refusal;
@@ -131,6 +135,8 @@ export function AuthoringPanel({
       setBodyError("The document body is not valid JSON.");
       return;
     }
+    // Single flight: the submit control is gone before any await, so one intent is one key.
+    setPhase({ step: "preparing" });
     const context: CommandContext = {
       reason,
       guard: {
@@ -148,13 +154,23 @@ export function AuthoringPanel({
       },
       evidence_refs: [],
     };
-    const command = await client.prepare(
-      CREATE,
-      commandWire.routes[CREATE].path,
-      precondition,
-      context,
-      { kind, body: input as never },
-    );
+    let command: PreparedCommand;
+    try {
+      command = await client.prepare(
+        CREATE,
+        commandWire.routes[CREATE].path,
+        precondition,
+        context,
+        { kind, body: input as never },
+      );
+    } catch (error) {
+      if (!(error instanceof FingerprintError)) throw error;
+      setBodyError(
+        "The document body holds a value the workbench cannot send exactly (a fraction or an out-of-range number).",
+      );
+      setPhase({ step: "preview", precondition });
+      return;
+    }
     await send(command);
   };
   const send = async (command: PreparedCommand) => {
@@ -174,7 +190,7 @@ export function AuthoringPanel({
     setPhase(
       answer.kind === "result"
         ? { step: "unknown", command, lookup: answer.result }
-        : { step: "refused", refusal: answer, command },
+        : { step: "unknown", command, lookupRefusal: answer },
     );
   };
   const expired = (p: CommandPrecondition) =>
@@ -233,7 +249,9 @@ export function AuthoringPanel({
       )}
       <button
         type="button"
-        disabled={!purpose || phase.step === "sending"}
+        disabled={
+          !purpose || phase.step === "sending" || phase.step === "preparing"
+        }
         onClick={() => void readPrecondition()}
       >
         Read the command precondition
@@ -304,6 +322,9 @@ export function AuthoringPanel({
             </button>
           </section>
         )}
+        {phase.step === "preparing" && (
+          <StateNotice state={{ kind: "loading" }} />
+        )}
         {phase.step === "sending" && (
           <section aria-label="Sending">
             <StateNotice state={{ kind: "loading" }} />
@@ -328,6 +349,9 @@ export function AuthoringPanel({
               Look up the outcome
             </button>
             {phase.lookup && <LookupResultView result={phase.lookup} />}
+            {phase.lookupRefusal && (
+              <RefusalNotice refusal={phase.lookupRefusal} />
+            )}
             {phase.lookup && retryPermitted(phase.command, phase.lookup) && (
               <button type="button" onClick={() => void send(phase.command)}>
                 Resend exactly the original command

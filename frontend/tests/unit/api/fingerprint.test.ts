@@ -109,3 +109,9 @@ test("values outside the workbench domain are refused", () => {
     assert.throws(() => canonicalText(value as CommandJson), FingerprintError);
   assert.equal(canonicalText([-0, 0, 1200, -5, 10]), "[0,0,1.2e3,-5e0,1e1]");
 });
+
+test("sparse arrays and non-plain objects are refused, never encoded differently", () => {
+  for (const value of [[, 1], new Date(0), { toJSON: () => 1 }, new Map()])
+    assert.throws(() => canonicalText(value as never), FingerprintError);
+  assert.equal(canonicalText(Object.create(null) as never), "{}");
+});

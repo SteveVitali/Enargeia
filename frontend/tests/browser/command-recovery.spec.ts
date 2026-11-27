@@ -158,6 +158,20 @@ test("a lost response is outcome unknown and the lookup finds the original", asy
   await panel.getByRole("button", { name: "Submit this command" }).click();
   const unknown = panel.getByRole("region", { name: "Outcome unknown" });
   await expect(unknown.locator("[data-state='outcome_unknown']")).toBeVisible();
+  // A lookup that itself fails keeps the outcome unknown and the lookup available.
+  let lookups = 0;
+  await page.route(
+    server.origin + commandWire.routes.e201_ops_2.path,
+    async (route) => {
+      if (lookups++ === 0) await route.abort("connectionreset");
+      else await route.continue();
+    },
+  );
+  await unknown.getByRole("button", { name: "Look up the outcome" }).click();
+  await expect(unknown.locator("[data-state='no_safe_answer']")).toBeVisible();
+  await expect(
+    panel.getByRole("button", { name: /Read the command precondition/ }),
+  ).toBeVisible();
   await unknown.getByRole("button", { name: "Look up the outcome" }).click();
   const lookup = unknown.getByRole("region", { name: "Outcome lookup" });
   await expect(lookup).toContainText("Lookup: found");

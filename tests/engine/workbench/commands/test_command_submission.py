@@ -207,14 +207,93 @@ def test_revoked_permission_refuses_the_replay(command_world, signed_in):
 
 
 def test_a_reused_key_with_another_body_is_a_conflict_before_admission(command_world, signed_in):
-    """A known key with a different body is 409 even without an If-Match: the namespace answers
-    before any admission check, so a reused key never looks like a missing precondition."""
-    session, _world, owner = command_world
+    """A known key with a different body is 409 even when its admission is no longer current:
+    the namespace answers before the admission is consulted."""
+    session, world, owner = command_world
     tenant = signed_in[1].tenant_id
     etag = _admit(session, tenant)
     assert session.author(authoring_body(tenant), "key-c", etag).status_code == 202
+    world.generation = 9  # the admission is stale now
     changed = authoring_body(tenant)
     changed["input"]["body"]["name"] = "other"
-    response = session.author(changed, "key-c", None)
+    response = session.author(changed, "key-c", etag)
     assert response.status_code == 409
     assert len(owner.invocations) == 1
+
+
+def test_every_command_and_replay_needs_a_concrete_if_match(command_world, signed_in):
+    """A replay without If-Match is 428 like any command, never a fingerprint conflict."""
+    session, _world, owner = command_world
+    tenant = signed_in[1].tenant_id
+    etag = _admit(session, tenant)
+    assert session.author(authoring_body(tenant), "key-q", etag).status_code == 202
+    assert session.author(authoring_body(tenant), "key-q", None).status_code == 428
+    assert len(owner.invocations) == 1
+
+
+def test_one_admission_admits_one_command(command_world, signed_in):
+    """Two keys under one admission (a double submit) admit one command; the second is 412."""
+    session, _world, owner = command_world
+    tenant = signed_in[1].tenant_id
+    etag = _admit(session, tenant)
+    assert session.author(authoring_body(tenant), "key-1", etag).status_code == 202
+    second = session.author(authoring_body(tenant), "key-2", etag)
+    assert second.status_code == 412
+    assert len(owner.invocations) == 1
+
+
+def _install(rt, author, owner):
+    from engine.workbench.capability_catalog import catalog
+    from engine.workbench.commands import CommandRegistry, KindOwner
+
+    rt.command_registry = CommandRegistry(catalog()).with_kind(
+        "KnowledgeDefinition", KindOwner(author, owner.read), owner.kinds
+    )
+
+
+def test_an_owner_refusal_before_effect_passes_through_and_frees_the_key(
+    command_world, signed_in, workbench_mount
+):
+    """An owner's typed refusal (its own head conflict) is its own status, not
+    outcome_unknown, and the key is released: the same command is admitted once corrected."""
+    from engine.workbench.commands import CommandRefusal
+
+    session, _world, owner = command_world
+    tenant = signed_in[1].tenant_id
+
+    def refusing(invocation):
+        raise CommandRefusal("conflict", 409, "owner_head_conflict")
+
+    _install(workbench_mount, refusing, owner)
+    etag = _admit(session, tenant)
+    refused = session.author(authoring_body(tenant), "key-o", etag)
+    assert refused.status_code == 409 and refused.json()["code"] == "conflict"
+    _install(workbench_mount, owner.author, owner)
+    again = session.author(authoring_body(tenant), "key-o", etag)
+    assert again.status_code == 202 and len(owner.invocations) == 1
+
+
+@pytest.mark.parametrize(
+    "result",
+    [
+        pytest.param({"target_ref": "not-a-ref"}, id="target-ref"),
+        pytest.param({"job_id": 7}, id="job-id"),
+        pytest.param({"result_refs": ["x"]}, id="result-refs"),
+        pytest.param({"producer_state": "compacting"}, id="producer-state"),
+    ],
+)
+def test_an_invalid_owner_result_is_never_settled(
+    command_world, signed_in, workbench_mount, result
+):
+    """Every receipt field is checked before settling: a malformed owner result leaves the
+    outcome unknown (the same key replays unknown) instead of a receipt that later crashes."""
+    from dataclasses import replace as replaced
+
+    session, _world, owner = command_world
+    tenant = signed_in[1].tenant_id
+    _install(workbench_mount, lambda i: replaced(owner.author(i), **result), owner)
+    etag = _admit(session, tenant)
+    response = session.author(authoring_body(tenant), "key-b", etag)
+    assert response.status_code == 503 and response.json()["code"] == "outcome_unknown"
+    again = session.author(authoring_body(tenant), "key-b", etag)
+    assert again.status_code == 503 and again.json()["code"] == "outcome_unknown"

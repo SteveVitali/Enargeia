@@ -7,8 +7,10 @@ the original receipt, after every current check above; different: 409), then for
 the admission ``If-Match`` (428/412), the expected policy epoch and control generation (412) and
 the budget root (503 until its owner exists; never a placeholder). The original identity is
 recorded in the ledger *before* the owner runs; the owner's result becomes the durable receipt
-(202 ``Operation``), and an owner failure leaves the outcome unknown (503 ``outcome_unknown``):
-only an outcome lookup can resolve it, never a fresh key.
+(202 ``Operation``); an owner's typed refusal is made before any effect and releases the
+reservation; any other owner failure or an invalid owner result leaves the outcome unknown
+(503 ``outcome_unknown``): only an outcome lookup can resolve it, never a fresh key. An
+admission admits one key; a replay still needs its concrete ``If-Match``.
 """
 
 from __future__ import annotations
@@ -36,13 +38,51 @@ from .wire import (
 )
 
 
+def _text(value: object) -> bool:
+    return type(value) is str and 1 <= len(value) <= 256
+
+
+def _ref(value: object) -> bool:
+    if type(value) is not Ref:
+        return False
+    names = (value.schema_uri, value.kind, value.id)
+    if not all(_text(n) for n in names):
+        return False
+    if value.version is None and value.digest is None:
+        return True
+    digest = value.digest
+    return (
+        _text(value.version)
+        and type(digest) is str
+        and len(digest) == 64
+        and not (digest.strip("0123456789abcdef"))
+    )
+
+
+def _progress(value: object) -> bool:
+    if type(value) is not Progress:
+        return False
+    return (
+        type(value.completed) is int
+        and value.completed >= 0
+        and (value.total is None or (type(value.total) is int and value.total >= 0))
+        and _text(value.unit)
+        and (value.basis_ref is None or _ref(value.basis_ref))
+    )
+
+
 def _owner_result(result: object) -> OwnerResult:
+    """The owner's receipt fields, every one checked before anything is settled."""
     if (
         type(result) is not OwnerResult
-        or presentation_state(getattr(result, "producer_state", "")) is None
-        or type(result.progress) is not Progress
-        or type(result.audit_ref) is not Ref
-        or not all(type(ref) is Ref for ref in result.result_refs)
+        or type(result.producer_state) is not str
+        or presentation_state(result.producer_state) is None
+        or not _progress(result.progress)
+        or not _ref(result.audit_ref)
+        or not (result.target_ref is None or _ref(result.target_ref))
+        or not (result.job_id is None or _text(result.job_id))
+        or type(result.result_refs) is not tuple
+        or not all(_ref(ref) for ref in result.result_refs)
     ):
         raise CommandRefusal("outcome_unknown", 503, "owner_result_invalid")
     return result
@@ -75,10 +115,18 @@ def submit(
     key = header_text(idempotency_key)
     if key is None:
         raise CommandRefusal("invalid_request", 400, "idempotency_key_missing")
+    # Every command, a replay included, carries one concrete If-Match (428 otherwise).
+    precondition = header_text(if_match)
+    if precondition is None or precondition.strip() == "*":
+        raise CommandRefusal("precondition_required", 428, "admission_missing")
     body = read_body(data)
     command, raw_input = decode_envelope(body.plain, ())
     registry = service.registry
     registry.require_mutation(operation_id)
+    declared = registry.catalog.operation(operation_id).http()["operation"]["x-precondition"]
+    given = sorted(p.name for p in path_parameters)
+    if given != sorted(declared["path_parameter_names"]) or len(set(given)) != len(given):
+        raise CommandRefusal("invalid_request", 400, "path_parameters_differ")
     now = service.clock()
     scope_ref = command.guard.scope
     kind = raw_input.get("kind") if type(raw_input) is dict else None
@@ -119,7 +167,7 @@ def submit(
         method="POST",
         operation_id=operation_id,
         path_parameters=path_parameters,
-        if_match=if_match or "",
+        if_match=precondition,
         input_body=body.exact,
     )
     ledger = service.state.ledger
@@ -127,10 +175,18 @@ def submit(
     # fingerprint, or 410 after retention) before any precondition is consulted.
     existing = ledger.outcome(namespace, now)
     if existing is None:
-        service.state.admissions.verify(if_match, service.binding(context, target, scope, now), now)
+        binding = service.binding(context, target, scope, now)
+        service.state.admissions.verify(precondition, binding, now, key)
         _check_guard(service, context, command, scope.policy_epoch, now)
         _require_budget_root(service, scope, command.guard.budget_root_id)
-    reservation = ledger.reserve(namespace, fingerprint, target.purpose, new_identifier("cmd"), now)
+    reservation = ledger.reserve(
+        namespace,
+        fingerprint,
+        target.purpose,
+        new_identifier("cmd"),
+        now,
+        kind if operation_id == AUTHORING_CREATE else None,
+    )
     entry = reservation.entry
     if not reservation.created:
         if entry.state == "settled" and entry.operation is not None:
@@ -152,6 +208,14 @@ def submit(
     )
     try:
         result = _owner_result(handler(invocation))
+    except CommandRefusal as refusal:
+        if refusal.guard == "owner_result_invalid":
+            ledger.mark_unknown(namespace)
+            raise
+        # The owner's typed refusal (e.g. its own head conflict or semantic rejection) is made
+        # before any effect: the reservation is released and the owner's status passes through.
+        ledger.release(namespace)
+        raise
     except Exception:
         ledger.mark_unknown(namespace)
         raise CommandRefusal("outcome_unknown", 503, "owner_failed") from None

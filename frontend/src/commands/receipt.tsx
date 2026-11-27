@@ -136,7 +136,9 @@ export function RefusalNotice({ refusal }: { refusal: Refusal }) {
           reason:
             refusal.status === 401
               ? "Session ended. Sign in again."
-              : "The request was refused before it reached the command service; reload this page.",
+              : refusal.status === 0
+                ? "The command service could not be reached; try again."
+                : "The request was refused before it reached the command service; reload this page.",
         }}
       />
     );

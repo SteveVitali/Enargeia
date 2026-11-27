@@ -92,6 +92,20 @@ require an ADR if the TypeScript client computes the fingerprint without full co
    (`Catalog.command_bootstrap()`, the effective E201 bodies) and `commandWire`; the shell reads
    the owner's own tenant and the connected command realm from the page.
 
+10. **Fresh-review repairs (before push).** An admission admits one command: the first
+    `Idempotency-Key` that verifies takes it, another key is 412 (a double submit cannot become
+    two effects), and the panel is single-flight. Every command and replay carries a concrete
+    `If-Match` (428 first). An owner's typed `CommandRefusal` is a pre-effect refusal: its status
+    passes through and the reservation is released; any other owner failure, or an owner result
+    with any malformed receipt field, leaves the key `unknown`. A failed lookup keeps the
+    outcome unknown with the lookup available. An authoring command's outcome also needs its
+    kind's current author permission. The authored read checks current authority before
+    storage and answers denied and absent with the same 404. Tombstones are bounded
+    (`TOMBSTONE_RETENTION`; dropping one moves `retained_since`); a principal holds at most
+    `ADMISSION_PER_PRINCIPAL` unexpired admissions. Path bindings must equal the operation's
+    declared names at submit too. The browser fingerprint refuses sparse arrays and non-plain
+    objects.
+
 ## Consequences
 
 - Fixture-verified: protocol and mounted HTTP tests (`tests/engine/workbench/commands/`), unit

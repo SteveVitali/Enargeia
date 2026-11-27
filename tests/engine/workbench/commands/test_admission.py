@@ -30,9 +30,9 @@ def test_an_issued_admission_verifies_only_within_its_lifetime():
     assert (
         admission.expires_at - admission.issued_at == ADMISSION_LIFETIME <= timedelta(seconds=300)
     )
-    assert book.verify(admission.etag, BINDING, NOW + timedelta(seconds=299)) == admission
+    assert book.verify(admission.etag, BINDING, NOW + timedelta(seconds=299), "k") == admission
     with pytest.raises(CommandRefusal) as stale:
-        book.verify(admission.etag, BINDING, NOW + ADMISSION_LIFETIME)
+        book.verify(admission.etag, BINDING, NOW + ADMISSION_LIFETIME, "k")
     assert stale.value.status == 412
 
 
@@ -52,7 +52,7 @@ def test_any_changed_dependency_makes_the_admission_stale(change):
     book = AdmissionBook(DigestKey.generate())
     admission = book.issue(BINDING, NOW)
     with pytest.raises(CommandRefusal) as stale:
-        book.verify(admission.etag, replace(BINDING, **change), NOW)
+        book.verify(admission.etag, replace(BINDING, **change), NOW, "k")
     assert (stale.value.status, stale.value.code) == (412, "stale_version")
 
 
@@ -60,7 +60,7 @@ def test_a_restarted_book_knows_no_earlier_token():
     """Another book (a restarted process, another key) never admits a token it did not issue."""
     admission = AdmissionBook(DigestKey.generate()).issue(BINDING, NOW)
     with pytest.raises(CommandRefusal):
-        AdmissionBook(DigestKey.generate()).verify(admission.etag, BINDING, NOW)
+        AdmissionBook(DigestKey.generate()).verify(admission.etag, BINDING, NOW, "k")
 
 
 def test_a_full_book_refuses_rather_than_forgetting():
@@ -127,3 +127,27 @@ def test_precondition_for_an_uninstalled_owner_is_unavailable(command_world, sig
     )
     response = session.precondition(target(signed_in[1].tenant_id, "e201_filters_create"))
     assert response.status_code == 503 and response.json()["code"] == "dependency_unavailable"
+
+
+def test_one_admission_admits_one_key():
+    """The first key that verifies takes the admission; another key with it is stale (412)."""
+    book = AdmissionBook(DigestKey.generate())
+    admission = book.issue(BINDING, NOW)
+    book.verify(admission.etag, BINDING, NOW, "first")
+    book.verify(admission.etag, BINDING, NOW, "first")
+    with pytest.raises(CommandRefusal) as used:
+        book.verify(admission.etag, BINDING, NOW, "second")
+    assert (used.value.status, used.value.guard) == (412, "admission_used")
+
+
+def test_one_principal_cannot_exhaust_the_book():
+    """A principal holds at most its quota of unexpired admissions; others still get theirs."""
+    from engine.workbench.commands.admission import ADMISSION_PER_PRINCIPAL
+
+    book = AdmissionBook(DigestKey.generate())
+    for n in range(ADMISSION_PER_PRINCIPAL):
+        book.issue(replace(BINDING, purpose=f"p{n}"), NOW)
+    with pytest.raises(CommandRefusal) as quota:
+        book.issue(replace(BINDING, purpose="over"), NOW)
+    assert quota.value.guard == "admission_quota"
+    book.issue(replace(BINDING, principal_id="other"), NOW)

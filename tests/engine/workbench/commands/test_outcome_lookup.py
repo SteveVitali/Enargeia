@@ -167,3 +167,13 @@ def test_fingerprint_binds_path_parameters_by_name():
     assert command_fingerprint(path_parameters=a, **common) != command_fingerprint(
         path_parameters=[PathParameter("a", "1"), PathParameter("b", "3")], **common
     )
+
+
+def test_revoked_kind_permission_denies_an_authoring_outcome(admitted):
+    """An authoring command's outcome also needs its kind's current author permission."""
+    session, world, _owner, context, etag, body, _receipt = admitted
+    world.scope = replace(
+        world.scope, permissions=world.scope.permissions - {"engine.meaning.author"}
+    )
+    response = session.lookup(_query(context, "key-C6", _fingerprint(context, etag, body)))
+    assert response.status_code == 403 and response.json()["state"] == "denied"

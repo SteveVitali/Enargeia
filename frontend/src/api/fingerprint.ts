@@ -68,7 +68,10 @@ export function canonicalText(value: CommandJson, depth = 0): string {
   if (value === false) return "false";
   if (typeof value === "number") return encodeNumber(value);
   if (typeof value === "string") return encodeString(value);
-  if (Array.isArray(value))
+  if (Array.isArray(value)) {
+    // A hole would encode here but serialise as null in the body: refuse it.
+    for (let i = 0; i < value.length; i++)
+      if (!Object.hasOwn(value, i)) throw new FingerprintError("sparse array");
     return (
       "[" +
       (value as readonly CommandJson[])
@@ -76,7 +79,15 @@ export function canonicalText(value: CommandJson, depth = 0): string {
         .join(",") +
       "]"
     );
+  }
   if (typeof value === "object") {
+    // Only plain records: a Date, a class instance or a toJSON value serialises differently.
+    const prototype = Object.getPrototypeOf(value) as unknown;
+    if (
+      (prototype !== Object.prototype && prototype !== null) ||
+      "toJSON" in value
+    )
+      throw new FingerprintError("not a plain JSON object");
     const record = value as { readonly [key: string]: CommandJson };
     const keys = Object.keys(record).sort(compareScalars);
     return (
