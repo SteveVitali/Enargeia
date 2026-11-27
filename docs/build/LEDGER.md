@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      CODEORG09          # 115m; tenth of the 19 admitted CODEORG corrective tickets
-lastCompleted:   CODEORG08
+nextTicket:      CODEORG10A         # 115n; eleventh of the 19 admitted CODEORG corrective tickets
+lastCompleted:   CODEORG09
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-codeorg08    # PR #47 → main (operator merged #46)
+chainTip:        stevenvitali/enargeia-v09-codeorg09    # PR #pending → stevenvitali/enargeia-v09-codeorg08 while #47 is open
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-27T00:49:25Z
+updatedAt:       2026-11-27T02:20:59Z
 ```
 
 ## OPEN FINDINGS
@@ -762,3 +762,5 @@ updatedAt:       2026-11-27T00:49:25Z
 - 2026-11-27T01:18:51Z — repair — review: CODEORG08 at 5352f58e (CI run 45919186527 success: 3161 Python incl. the 533 pg tests on the PostgreSQL 18 service, 356 self-test, node 0 skipped, 31 Chromium). A fresh independent review found no major issue, AC1–AC3 PASS: 90 $refs resolve to identical targets, 133 definitions are AST-equal apart from intended changes, conservation is exact. A second whole-diff audit found no major issue: 25,330-event policy and 6×10,961-event validator differentials show 0 differences; first use holds under 64 threads; seals unchanged; tampered bytes fail closed. Minors, fixed in 9ed182b2 (ADR-087): the schema view is deep-frozen and the enums are cached (mutation refused; ACTS is ACTS; the coordinator verified this on the repair tree); non-schema fragments refused; the import-cycle test sees absolute and importlib forms; the gate naming is guarded and documented. Repair differential 53,024 outcomes, 0 differences; 14/14 controls. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-27T01:31:25Z — repair — CODEORG08 external-state: CI success on pushed head 4cdcf6f8 (run 45921947377, including the pg tests on the hosted PostgreSQL 18 service; local Docker is still unavailable, F-045). PR #47 body synced and marked ready for operator review. origin/main 14429984 unchanged. Process note: the first fix merge was interrupted mid-operation, leaving an uncommitted partial state; nothing was pushed in that state. The coordinator verified the worktree equalled the fix branch, reset, re-merged and re-added its ledger entry. Next: CODEORG09 on stevenvitali/enargeia-v09-codeorg09 from 4cdcf6f8; PR base stevenvitali/enargeia-v09-codeorg08 while #47 is open. It merges the schema registry and validator (sole owners), so a second audit follows. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-27 — CODEORG09 done — stevenvitali/enargeia-v09-codeorg09 · PR #pending · base stevenvitali/enargeia-v09-codeorg08 (#47 open) · engine/data/data00j0 + data00f0 registry/selections/sources/validator → engine/schemas (documents; selections: one SELECTIONS table, 114 DATA00J0 then 66 DATA00F0 rows, provenance field; registry: schema_registry(), registrar→provenance, inventory_diff; shape public vocabulary; validator: schema_validator(), private API section, ContextVar renamed; singleton BuiltOnce, one reset seam each); engine/checkout.py repository_root() by marker; one D201 digest (codec), storage re-exports dropped; data00f0 keeps only the case harness; tests → tests/engine/schemas (registry/companion merged), slices in tests/support/schemas.py; data00f1 ownership guard narrowed to schemas submodules. **Verify:** lint 0; landed PASS (FAIL 295 at base); offline 2681 passed (base 2663), frontend unit 108, Chromium 31, review self-test 356; 0 tests lost (3196 → 3214, test-id-map.json); differential 9/9 sections equal (180 entries, 696 refs, 2,340 generic + 90 adversarial validations, 83 C202 cases, 30 corpus records; sensitivity shown); 17/17 controls; wheel probe support modes equal to base; in-ticket fresh review: no major, minors fixed (3cd5698e); PostgreSQL legs NOT run locally (Docker unavailable, F-045), hosted CI decides; test-pg-teardown not required (no PG harness/path change). **Deferrals:** none opened or closed; locator notes (D-DATA00J0-1/-2, D-REPAIR01B-1/-2, D-DATA00F1-2, D-SEM00F-2, D-CODEORG01-2, D-CODEORG03A-1, D-CODEORG02-1). **Deviations:** ADR-088 (Literal provenance, refusal code `registrar` kept; composition requires the one registry's entries; repeated pinned inventory now reported; storage D201 re-exports dropped; instance_problems public). · chainTip → stevenvitali/enargeia-v09-codeorg09 · next → CODEORG10A · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
