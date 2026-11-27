@@ -120,6 +120,18 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `tests/architecture/test_support_imports.py`. `tests/support/deadlines.py` holds the portable
 > `time_limit` (no `signal.SIGALRM`) and `output_after_ready` (formerly
 > `tests/engine/synthetic/contract_cases/child_output.py`), tested in `tests/harness/test_deadlines.py`.
+> **Update (CODEORG11B, ADR-093):** the synthetic-fixture tests are grouped by behaviour. The
+> round-named files are gone: `tests/engine/synthetic/contract_cases/` holds `test_conformance`,
+> `test_case_forgery`, `test_non_json_rows`, `test_member_order`, `test_pinned_assignments`,
+> `test_report_passing`, `test_record_reads` and `test_consumers`; `tests/engine/synthetic/corpus/`
+> holds `test_corpus`, `test_handles`, `test_corpus_seal`, `test_generation_inputs` (formerly
+> `test_a3`), `test_c202_resolution`, `test_reference_resolution`, `test_source_pins`,
+> `test_record_identity`, `test_record_schemas`, `test_inventory` and `test_ownership`. Shared fakes
+> and builders are `tests/engine/synthetic/support.py`; the conftests declare fixtures only
+> (`journey_fixture` once in `tests/engine/synthetic/conftest.py`), and the area is fixtures-only in
+> `tests/architecture/test_support_imports.py`. `case_row`/`case_assignment` are
+> `tests/support/contract_cases.py` and `c202_entry` is `tests/support/schemas.py`, shared by the
+> schema and synthetic tests. `CaseOutcome`/`CaseReport.f0_validated` are `schema_validated`.
 > Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
@@ -312,7 +324,7 @@ codec      control     checkout          (depend on no engine package)
 | `engine/admin/admin01a1/` | workbench | `engine/workbench/` (CODEORG12A; tests regrouped CODEORG12B) |
 | `frontend/src/client.ts`, `index.tsx` | workbench client and shell | `frontend/src/{api,polling,shell}/` (CODEORG13A; unit tests split CODEORG13B) |
 | `tests/engine/<area>/<ticket>/` | tests | `tests/engine/<package>/` with the package |
-| `tests/support/` (CODEORG02) | importable test support: `use_policy` (the policy `World` builder and `Available` control fake, CODEORG08), `single_objects` (the engine-module seal scan, CODEORG08), `paths` (`REPO_ROOT`, packet and design locations), `postgres` (harness types, server, builders; `PgCluster.role_conn`/`admin_execute`/`adopt_roles`, `CommittedStateGuard`, CODEORG05B), `database/base_fragment.py` (the test-only base applier, CODEORG04), `database/contract_rows.py` (the one core-contract row builder, CODEORG05B), `database/seams.py`, `pytest_session.py` (separate sessions for wiring tests), `django` (the one test configuration), `codec_guard`, `imports` (the AST import scan the module-name guards share, CODEORG10A), `deadlines` (the portable `time_limit` and `output_after_ready`, CODEORG11A) | unchanged; later tickets add `workbench_server.py` |
+| `tests/support/` (CODEORG02) | importable test support: `use_policy` (the policy `World` builder and `Available` control fake, CODEORG08), `single_objects` (the engine-module seal scan, CODEORG08), `paths` (`REPO_ROOT`, packet and design locations), `postgres` (harness types, server, builders; `PgCluster.role_conn`/`admin_execute`/`adopt_roles`, `CommittedStateGuard`, CODEORG05B), `database/base_fragment.py` (the test-only base applier, CODEORG04), `database/contract_rows.py` (the one core-contract row builder, CODEORG05B), `database/seams.py`, `contract_cases.py` (`case_row`, `case_assignment`, CODEORG11B), `pytest_session.py` (separate sessions for wiring tests), `django` (the one test configuration), `codec_guard`, `imports` (the AST import scan the module-name guards share, CODEORG10A), `deadlines` (the portable `time_limit` and `output_after_ready`, CODEORG11A) | unchanged; later tickets add `workbench_server.py` |
 | `tests/architecture/` (CODEORG02) | dependency rules, codec sole-owner guard, library-only entry points | unchanged; each move ticket updates their tables |
 | `tests/harness/` (CODEORG02) | PostgreSQL harness script and its tests (`test_harness_config.py`, `test_pg_teardown.py`); `test_deadlines.py` (CODEORG11A) | unchanged |
 

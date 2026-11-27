@@ -1,0 +1,729 @@
+{
+ "before": 3292,
+ "after": 3314,
+ "renamed": 174,
+ "new": [
+  "tests/architecture/test_support_imports.py::test_the_synthetic_tests_are_a_fixtures_only_area[contract-cases-a-fake-from-a-test-module]",
+  "tests/architecture/test_support_imports.py::test_the_synthetic_tests_are_a_fixtures_only_area[contract-cases-a-helper-from-another-area-test-module]",
+  "tests/architecture/test_support_imports.py::test_the_synthetic_tests_are_a_fixtures_only_area[contract-cases-a-test-module]",
+  "tests/architecture/test_support_imports.py::test_the_synthetic_tests_are_a_fixtures_only_area[contract-cases-a-type-from-the-conftest]",
+  "tests/architecture/test_support_imports.py::test_the_synthetic_tests_are_a_fixtures_only_area[contract-cases-the-conftest-module]",
+  "tests/architecture/test_support_imports.py::test_the_synthetic_tests_are_a_fixtures_only_area[corpus-a-fake-from-a-test-module]",
+  "tests/architecture/test_support_imports.py::test_the_synthetic_tests_are_a_fixtures_only_area[corpus-a-helper-from-another-area-test-module]",
+  "tests/architecture/test_support_imports.py::test_the_synthetic_tests_are_a_fixtures_only_area[corpus-a-test-module]",
+  "tests/architecture/test_support_imports.py::test_the_synthetic_tests_are_a_fixtures_only_area[corpus-a-type-from-the-conftest]",
+  "tests/architecture/test_support_imports.py::test_the_synthetic_tests_are_a_fixtures_only_area[corpus-the-conftest-module]",
+  "tests/architecture/test_support_imports.py::test_the_synthetic_tests_are_a_fixtures_only_area[review-journey-a-fake-from-a-test-module]",
+  "tests/architecture/test_support_imports.py::test_the_synthetic_tests_are_a_fixtures_only_area[review-journey-a-helper-from-another-area-test-module]",
+  "tests/architecture/test_support_imports.py::test_the_synthetic_tests_are_a_fixtures_only_area[review-journey-a-test-module]",
+  "tests/architecture/test_support_imports.py::test_the_synthetic_tests_are_a_fixtures_only_area[review-journey-a-type-from-the-conftest]",
+  "tests/architecture/test_support_imports.py::test_the_synthetic_tests_are_a_fixtures_only_area[review-journey-the-conftest-module]",
+  "tests/architecture/test_support_imports.py::test_the_synthetic_tests_are_a_fixtures_only_area[support-a-fake-from-a-test-module]",
+  "tests/architecture/test_support_imports.py::test_the_synthetic_tests_are_a_fixtures_only_area[support-a-helper-from-another-area-test-module]",
+  "tests/architecture/test_support_imports.py::test_the_synthetic_tests_are_a_fixtures_only_area[support-a-test-module]",
+  "tests/architecture/test_support_imports.py::test_the_synthetic_tests_are_a_fixtures_only_area[support-a-type-from-the-conftest]",
+  "tests/architecture/test_support_imports.py::test_the_synthetic_tests_are_a_fixtures_only_area[support-the-conftest-module]",
+  "tests/engine/synthetic/contract_cases/test_report_passing.py::test_the_validator_record_is_named_schema_validated",
+  "tests/engine/synthetic/corpus/test_corpus_seal.py::test_an_unsealed_corpus_without_problems_is_named_not_schema_validated"
+ ],
+ "lost": 0,
+ "problems": [],
+ "map": [
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_conformance.py::test_a_consistently_forged_fixture_body_is_reported",
+   "new": "tests/engine/synthetic/contract_cases/test_case_forgery.py::test_a_consistently_forged_fixture_body_is_reported"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_conformance.py::test_a_forged_body_with_a_recomputed_assignment_digest_does_not_pass",
+   "new": "tests/engine/synthetic/contract_cases/test_case_forgery.py::test_a_forged_body_with_a_recomputed_assignment_digest_does_not_pass"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_conformance.py::test_a_report_built_from_other_assignments_does_not_pass",
+   "new": "tests/engine/synthetic/contract_cases/test_report_passing.py::test_a_report_built_from_other_assignments_does_not_pass"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_conformance.py::test_every_sem00f_artifact_assignment_is_validated",
+   "new": "tests/engine/synthetic/contract_cases/test_conformance.py::test_every_journey_artifact_assignment_is_validated"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_a_member_reordered_body_is_reported",
+   "new": "tests/engine/synthetic/contract_cases/test_member_order.py::test_a_member_reordered_body_is_reported"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_a_member_reordered_row_is_reported",
+   "new": "tests/engine/synthetic/contract_cases/test_member_order.py::test_a_member_reordered_row_is_reported"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_a_nested_member_reorder_of_an_artifact_is_reported",
+   "new": "tests/engine/synthetic/contract_cases/test_member_order.py::test_a_nested_member_reorder_of_an_artifact_is_reported"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_a_repeated_artifact_record_pointer_is_reported",
+   "new": "tests/engine/synthetic/contract_cases/test_record_reads.py::test_a_repeated_artifact_record_pointer_is_reported"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_an_unassigned_artifact_record_is_reported",
+   "new": "tests/engine/synthetic/contract_cases/test_record_reads.py::test_an_unassigned_artifact_record_is_reported"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_an_unavailable_case_group_is_reported",
+   "new": "tests/engine/synthetic/contract_cases/test_conformance.py::test_an_unavailable_case_group_is_reported"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_member_pointers_order_and_bounds",
+   "new": "tests/engine/synthetic/contract_cases/test_member_order.py::test_member_pointers_order_and_bounds"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_passed_requires_each_expected_outcome_even_without_problems",
+   "new": "tests/engine/synthetic/contract_cases/test_report_passing.py::test_passed_requires_each_expected_outcome_even_without_problems"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_seam_view_neg_fails_at_its_exact_keyword",
+   "new": "tests/engine/synthetic/contract_cases/test_conformance.py::test_seam_view_neg_fails_at_its_exact_keyword"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_the_adapter_reports_a_cyclic_forged_body",
+   "new": "tests/engine/synthetic/contract_cases/test_non_json_rows.py::test_the_adapter_reports_a_cyclic_forged_body"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_the_adapter_reports_a_surrogate_forged_body",
+   "new": "tests/engine/synthetic/contract_cases/test_non_json_rows.py::test_the_adapter_reports_a_surrogate_forged_body"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_e1_repairs.py::test_the_order_pins_are_the_committed_document_order",
+   "new": "tests/engine/synthetic/contract_cases/test_member_order.py::test_the_order_pins_are_the_committed_document_order"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_final_recheck.py::test_a_body_shown_differently_on_a_second_read_is_not_read_again",
+   "new": "tests/engine/synthetic/contract_cases/test_record_reads.py::test_a_body_shown_differently_on_a_second_read_is_not_read_again"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_final_recheck.py::test_a_caller_supplied_validator_never_passes[falsy-subclass]",
+   "new": "tests/engine/synthetic/contract_cases/test_report_passing.py::test_a_caller_supplied_validator_never_passes[falsy-subclass]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_final_recheck.py::test_a_caller_supplied_validator_never_passes[fresh-non-default]",
+   "new": "tests/engine/synthetic/contract_cases/test_report_passing.py::test_a_caller_supplied_validator_never_passes[fresh-non-default]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_final_recheck.py::test_a_caller_supplied_validator_never_passes[subclass]",
+   "new": "tests/engine/synthetic/contract_cases/test_report_passing.py::test_a_caller_supplied_validator_never_passes[subclass]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_final_recheck.py::test_a_long_report_does_not_pass_and_does_not_raise",
+   "new": "tests/engine/synthetic/contract_cases/test_report_passing.py::test_a_long_report_does_not_pass_and_does_not_raise"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_final_recheck.py::test_a_read_varying_mapping_is_evaluated_as_first_read",
+   "new": "tests/engine/synthetic/contract_cases/test_pinned_assignments.py::test_a_read_varying_mapping_is_evaluated_as_first_read"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_final_recheck.py::test_a_row_changed_between_the_check_and_the_copy_is_reported",
+   "new": "tests/engine/synthetic/contract_cases/test_case_forgery.py::test_a_row_changed_between_the_check_and_the_copy_is_reported"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_final_recheck.py::test_a_short_report_does_not_pass_and_does_not_raise[cut0]",
+   "new": "tests/engine/synthetic/contract_cases/test_report_passing.py::test_a_short_report_does_not_pass_and_does_not_raise[all-but-the-last]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_final_recheck.py::test_a_short_report_does_not_pass_and_does_not_raise[cut1]",
+   "new": "tests/engine/synthetic/contract_cases/test_report_passing.py::test_a_short_report_does_not_pass_and_does_not_raise[only-the-first]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_final_recheck.py::test_a_short_report_does_not_pass_and_does_not_raise[cut2]",
+   "new": "tests/engine/synthetic/contract_cases/test_report_passing.py::test_a_short_report_does_not_pass_and_does_not_raise[no-outcome]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_final_recheck.py::test_an_outcome_names_the_assignment_that_was_evaluated",
+   "new": "tests/engine/synthetic/contract_cases/test_pinned_assignments.py::test_an_outcome_names_the_assignment_that_was_evaluated"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_final_recheck.py::test_an_unresolvable_assignment_is_named_only_with_a_problem",
+   "new": "tests/engine/synthetic/contract_cases/test_pinned_assignments.py::test_an_unresolvable_assignment_is_named_only_with_a_problem"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_final_recheck.py::test_each_record_handle_is_read_once",
+   "new": "tests/engine/synthetic/contract_cases/test_record_reads.py::test_each_record_handle_is_read_once"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_final_recheck.py::test_reordered_metadata_does_not_resolve_to_the_pin",
+   "new": "tests/engine/synthetic/contract_cases/test_pinned_assignments.py::test_reordered_metadata_does_not_resolve_to_the_pin"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_final_recheck.py::test_the_default_validator_is_recorded",
+   "new": "tests/engine/synthetic/contract_cases/test_report_passing.py::test_the_default_validator_is_recorded"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_final_recheck.py::test_the_registry_is_read_once",
+   "new": "tests/engine/synthetic/contract_cases/test_record_reads.py::test_the_registry_is_read_once"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_final_recheck.py::test_the_resolved_copy_shares_no_nested_value",
+   "new": "tests/engine/synthetic/contract_cases/test_pinned_assignments.py::test_the_resolved_copy_shares_no_nested_value"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_a_hook_that_rewrites_its_row_in_place_is_reported[body]",
+   "new": "tests/engine/synthetic/contract_cases/test_case_forgery.py::test_a_hook_that_rewrites_its_row_in_place_is_reported[body]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_a_hook_that_rewrites_its_row_in_place_is_reported[schema]",
+   "new": "tests/engine/synthetic/contract_cases/test_case_forgery.py::test_a_hook_that_rewrites_its_row_in_place_is_reported[schema]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_a_hook_that_rewrites_the_exact_parse_row_is_reported",
+   "new": "tests/engine/synthetic/contract_cases/test_case_forgery.py::test_a_hook_that_rewrites_the_exact_parse_row_is_reported"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_a_report_of_foreign_case_outcomes_does_not_pass",
+   "new": "tests/engine/synthetic/contract_cases/test_report_passing.py::test_a_report_of_foreign_case_outcomes_does_not_pass"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_a_row_rewritten_into_a_non_plain_value_is_reported[_as_subclass]",
+   "new": "tests/engine/synthetic/contract_cases/test_case_forgery.py::test_a_row_rewritten_into_a_non_plain_value_is_reported[row-as-a-dict-subclass]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_a_row_rewritten_into_a_non_plain_value_is_reported[_rekeyed]",
+   "new": "tests/engine/synthetic/contract_cases/test_case_forgery.py::test_a_row_rewritten_into_a_non_plain_value_is_reported[always-equal-member-names]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_a_subclassed_assignment_cannot_vouch_for_its_case",
+   "new": "tests/engine/synthetic/contract_cases/test_pinned_assignments.py::test_a_subclassed_assignment_cannot_vouch_for_its_case"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_a_subclassed_assignment_with_pinned_values_still_fails",
+   "new": "tests/engine/synthetic/contract_cases/test_pinned_assignments.py::test_a_subclassed_assignment_with_pinned_values_still_fails"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_an_assignment_equal_only_under_python_equality_is_not_the_pinned_one",
+   "new": "tests/engine/synthetic/contract_cases/test_pinned_assignments.py::test_an_assignment_equal_only_under_python_equality_is_not_the_pinned_one"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_an_assignment_that_is_not_plain_is_reported_and_not_evaluated[nan-metadata]",
+   "new": "tests/engine/synthetic/contract_cases/test_pinned_assignments.py::test_an_assignment_that_is_not_plain_is_reported_and_not_evaluated[nan-metadata]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_an_assignment_that_is_not_plain_is_reported_and_not_evaluated[not-an-assignment]",
+   "new": "tests/engine/synthetic/contract_cases/test_pinned_assignments.py::test_an_assignment_that_is_not_plain_is_reported_and_not_evaluated[not-an-assignment]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_an_assignment_that_is_not_plain_is_reported_and_not_evaluated[str-subclass-selector]",
+   "new": "tests/engine/synthetic/contract_cases/test_pinned_assignments.py::test_an_assignment_that_is_not_plain_is_reported_and_not_evaluated[str-subclass-selector]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_an_assignment_that_is_not_plain_is_reported_and_not_evaluated[unreadable-metadata]",
+   "new": "tests/engine/synthetic/contract_cases/test_pinned_assignments.py::test_an_assignment_that_is_not_plain_is_reported_and_not_evaluated[unreadable-metadata]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_recheck.py::test_record_handles_are_read_with_exact_strings",
+   "new": "tests/engine/synthetic/contract_cases/test_record_reads.py::test_record_handles_are_read_with_exact_strings"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_a_forged_exact_parse_is_reported",
+   "new": "tests/engine/synthetic/contract_cases/test_case_forgery.py::test_a_forged_exact_parse_is_reported"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_a_list_subclass_case_group_is_not_a_list",
+   "new": "tests/engine/synthetic/contract_cases/test_case_forgery.py::test_a_list_subclass_case_group_is_not_a_list"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_a_shared_container_row_is_refused_quickly_through_the_adapter",
+   "new": "tests/engine/synthetic/contract_cases/test_non_json_rows.py::test_a_shared_container_row_is_refused_quickly_through_the_adapter"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_a_subclass_artifact_record_body_is_reported",
+   "new": "tests/engine/synthetic/contract_cases/test_case_forgery.py::test_a_subclass_artifact_record_body_is_reported"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_a_subclass_row_forgery_is_reported[/schema_instance_checks/0]",
+   "new": "tests/engine/synthetic/contract_cases/test_case_forgery.py::test_a_subclass_row_forgery_is_reported[/schema_instance_checks/0]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_a_subclass_row_forgery_is_reported[/schema_instance_checks/5]",
+   "new": "tests/engine/synthetic/contract_cases/test_case_forgery.py::test_a_subclass_row_forgery_is_reported[/schema_instance_checks/5]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_an_over_long_integer_body_is_reported_by_the_adapter",
+   "new": "tests/engine/synthetic/contract_cases/test_non_json_rows.py::test_an_over_long_integer_body_is_reported_by_the_adapter"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_member_pointers_refuses_a_cyclic_value[_cyclic_dict]",
+   "new": "tests/engine/synthetic/contract_cases/test_member_order.py::test_member_pointers_refuses_a_cyclic_value[object-holding-itself-in-a-list]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_member_pointers_refuses_a_cyclic_value[_cyclic_list]",
+   "new": "tests/engine/synthetic/contract_cases/test_member_order.py::test_member_pointers_refuses_a_cyclic_value[list-holding-itself]"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_shared_row_writer_can_finish_before_parent_reads",
+   "new": "tests/engine/synthetic/contract_cases/test_non_json_rows.py::test_shared_row_writer_can_finish_before_parent_reads"
+  },
+  {
+   "old": "tests/engine/synthetic/contract_cases/test_repair01c_second_audit.py::test_the_exact_parse_is_held_to_the_pinned_digest_not_the_callers",
+   "new": "tests/engine/synthetic/contract_cases/test_case_forgery.py::test_the_exact_parse_is_held_to_the_pinned_digest_not_the_callers"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_a_binding_without_its_current_resolution_is_refused",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_a_binding_without_its_current_resolution_is_refused"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_a_body_under_the_missing_identity_would_be_refused_not_used",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_a_body_under_the_missing_identity_would_be_refused_not_used"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_a_changed_wrapper_never_prepares",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_a_changed_wrapper_never_prepares"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_a_missing_current_body_fails_preparation",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_a_missing_current_body_fails_preparation"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_a_missing_current_field_fails_preparation",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_a_missing_current_field_fails_preparation"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_a_record_with_problems_never_prepares",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_a_record_with_problems_never_prepares"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_a_wrapper_record_passing_corpus_checks_is_still_digest_checked",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_a_wrapper_record_passing_corpus_checks_is_still_digest_checked"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_an_altered_binding_is_refused[downgraded]",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_an_altered_binding_is_refused[downgraded]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_an_altered_binding_is_refused[historical-as-current]",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_an_altered_binding_is_refused[historical-as-current]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_an_altered_binding_is_refused[historical-selector]",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_an_altered_binding_is_refused[historical-selector]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_an_altered_binding_is_refused[operation]",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_an_altered_binding_is_refused[operation]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_an_altered_binding_is_refused[record]",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_an_altered_binding_is_refused[record]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_an_altered_binding_is_refused[shape]",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_an_altered_binding_is_refused[shape]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_an_altered_binding_is_refused[substitution]",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_an_altered_binding_is_refused[substitution]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_caller_binding_bytes_are_refused_by_the_pin",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_caller_binding_bytes_are_refused_by_the_pin"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_candidate_identity_mismatch_rejects[equality]",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_candidate_identity_mismatch_rejects[equality]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_candidate_identity_mismatch_rejects[generation]",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_candidate_identity_mismatch_rejects[generation]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_candidate_identity_mismatch_rejects[manifest]",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_candidate_identity_mismatch_rejects[manifest]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_candidate_identity_mismatch_rejects[no-node]",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_candidate_identity_mismatch_rejects[no-node]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_candidate_identity_mismatch_rejects[receipt-missing]",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_candidate_identity_mismatch_rejects[receipt-missing]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_candidate_identity_mismatch_rejects[unpinned]",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_candidate_identity_mismatch_rejects[unpinned]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_candidate_identity_mismatch_rejects[vector-order]",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_candidate_identity_mismatch_rejects[vector-order]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_no_api_takes_a_selector_or_scope",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_no_api_takes_a_selector_or_scope"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_prepared_inputs_are_the_exact_wrapper_fields_and_closure",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_prepared_inputs_are_the_exact_wrapper_fields_and_closure"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_receipt_and_proof_locations_are_checked",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_receipt_and_proof_locations_are_checked"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_the_current_closure_resolves_completely_and_transitively",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_the_current_closure_resolves_completely_and_transitively"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_the_design_binding_is_the_packet_binding_and_names_the_committed_bytes",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_the_design_binding_is_the_packet_binding_and_names_the_committed_bytes"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_the_historical_scope_vector_is_unavailable",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_the_historical_scope_vector_is_unavailable"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_a3.py::test_wrapper_digest_is_checked_before_mapping",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_wrapper_digest_is_checked_before_mapping"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_a_body_that_fails_its_schema_is_reported",
+   "new": "tests/engine/synthetic/corpus/test_record_schemas.py::test_a_body_that_fails_its_schema_is_reported"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_a_caller_validator_never_passes",
+   "new": "tests/engine/synthetic/corpus/test_corpus_seal.py::test_a_caller_validator_never_passes"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_a_changed_correction_body_is_a_reference_conflict",
+   "new": "tests/engine/synthetic/corpus/test_reference_resolution.py::test_a_changed_correction_body_is_a_reference_conflict"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_a_changed_source_byte_refuses_the_build",
+   "new": "tests/engine/synthetic/corpus/test_source_pins.py::test_a_changed_source_byte_refuses_the_build"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_a_changed_wrapper_body_is_named_by_pin_and_identity",
+   "new": "tests/engine/synthetic/corpus/test_record_identity.py::test_a_changed_wrapper_body_is_named_by_pin_and_identity"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_a_changed_wrapper_digest_is_refused",
+   "new": "tests/engine/synthetic/corpus/test_record_identity.py::test_a_changed_wrapper_digest_is_refused"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_a_conflicting_registry_body_is_reported",
+   "new": "tests/engine/synthetic/corpus/test_reference_resolution.py::test_a_conflicting_registry_body_is_reported"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_a_forged_c202_body_is_a_conflict",
+   "new": "tests/engine/synthetic/corpus/test_c202_resolution.py::test_a_forged_c202_body_is_a_conflict"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_a_missing_fixture_record_is_reported_not_fabricated",
+   "new": "tests/engine/synthetic/corpus/test_inventory.py::test_a_missing_fixture_record_is_reported_not_fabricated"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_a_non_whole_body_digest_rule_is_refused",
+   "new": "tests/engine/synthetic/corpus/test_record_identity.py::test_a_non_whole_body_digest_rule_is_refused"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_a_registry_addition_must_declare_the_fixture_codec",
+   "new": "tests/engine/synthetic/corpus/test_record_identity.py::test_a_registry_addition_must_declare_the_fixture_codec"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_a_reserialized_but_equal_source_is_refused",
+   "new": "tests/engine/synthetic/corpus/test_source_pins.py::test_a_reserialized_but_equal_source_is_refused"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_a_schema_document_at_another_digest_is_refused",
+   "new": "tests/engine/synthetic/corpus/test_record_schemas.py::test_a_schema_document_at_another_digest_is_refused"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_a_substituted_location_is_reported",
+   "new": "tests/engine/synthetic/corpus/test_inventory.py::test_a_substituted_location_is_reported"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_a_substituted_wrapper_realm_is_reported",
+   "new": "tests/engine/synthetic/corpus/test_record_identity.py::test_a_substituted_wrapper_realm_is_reported"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_a_wrong_reference_is_reported",
+   "new": "tests/engine/synthetic/corpus/test_reference_resolution.py::test_a_wrong_reference_is_reported"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_a_wrong_schema_is_reported",
+   "new": "tests/engine/synthetic/corpus/test_record_schemas.py::test_a_wrong_schema_is_reported"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_an_inner_artifact_is_verified_on_its_own",
+   "new": "tests/engine/synthetic/corpus/test_record_identity.py::test_an_inner_artifact_is_verified_on_its_own"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_an_unregistered_schema_is_reported_never_substituted",
+   "new": "tests/engine/synthetic/corpus/test_record_schemas.py::test_an_unregistered_schema_is_reported_never_substituted"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_c202_identities_go_only_through_fund02",
+   "new": "tests/engine/synthetic/corpus/test_c202_resolution.py::test_c202_identities_go_only_through_the_codec"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_equal_digest_bodies_that_differ_are_a_conflict",
+   "new": "tests/engine/synthetic/corpus/test_reference_resolution.py::test_equal_digest_bodies_that_differ_are_a_conflict"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_identity_is_checked_even_when_the_node_pin_is_rewritten",
+   "new": "tests/engine/synthetic/corpus/test_record_identity.py::test_identity_is_checked_even_when_the_node_pin_is_rewritten"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_only_the_synthetic_authority_free_pinned_c202_fixture_is_accepted",
+   "new": "tests/engine/synthetic/corpus/test_c202_resolution.py::test_only_the_synthetic_authority_free_pinned_c202_fixture_is_accepted"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_the_expected_inventory_is_exact",
+   "new": "tests/engine/synthetic/corpus/test_inventory.py::test_the_expected_inventory_is_exact"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_the_pinned_unresolved_set_is_an_exact_oracle",
+   "new": "tests/engine/synthetic/corpus/test_reference_resolution.py::test_the_pinned_unresolved_set_is_an_exact_oracle"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_the_resolver_has_no_kind_id_only_lookup",
+   "new": "tests/engine/synthetic/corpus/test_c202_resolution.py::test_the_resolver_has_no_kind_id_only_lookup"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_typed_comparison_is_strict_both_ways",
+   "new": "tests/engine/synthetic/corpus/test_reference_resolution.py::test_typed_comparison_is_strict_both_ways"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_adverse.py::test_views_that_disagree_are_reported",
+   "new": "tests/engine/synthetic/corpus/test_source_pins.py::test_views_that_disagree_are_reported"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_corpus.py::test_declared_schemas_validate_through_f0",
+   "new": "tests/engine/synthetic/corpus/test_corpus.py::test_declared_schemas_validate_through_the_schema_validator"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_corpus.py::test_handles_are_immutable_and_return_copies",
+   "new": "tests/engine/synthetic/corpus/test_handles.py::test_handles_are_immutable_and_return_copies"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_recheck.py::test_a3_refuses_a_member_reordered_wrapper[wrapper-body]",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_preparation_refuses_a_member_reordered_wrapper[wrapper-body]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_recheck.py::test_a3_refuses_a_member_reordered_wrapper[wrapper]",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_preparation_refuses_a_member_reordered_wrapper[wrapper]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_recheck.py::test_a_read_varying_reference_is_read_once",
+   "new": "tests/engine/synthetic/corpus/test_c202_resolution.py::test_a_read_varying_reference_is_read_once"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_recheck.py::test_an_in_place_rewrite_of_a_sealed_field_never_passes[corpus.resolver]",
+   "new": "tests/engine/synthetic/corpus/test_corpus_seal.py::test_an_in_place_rewrite_of_a_sealed_field_never_passes[corpus.resolver]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_recheck.py::test_an_in_place_rewrite_of_a_sealed_field_never_passes[record.references]",
+   "new": "tests/engine/synthetic/corpus/test_corpus_seal.py::test_an_in_place_rewrite_of_a_sealed_field_never_passes[record.references]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_recheck.py::test_an_in_place_rewrite_of_a_sealed_field_never_passes[record.schema_result]",
+   "new": "tests/engine/synthetic/corpus/test_corpus_seal.py::test_an_in_place_rewrite_of_a_sealed_field_never_passes[record.schema_result]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_review.py::test_a3_inputs_come_only_from_a_passed_corpus",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_generation_inputs_come_only_from_a_passed_corpus"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_review.py::test_a_genuine_record_at_another_location_is_a_conflict",
+   "new": "tests/engine/synthetic/corpus/test_c202_resolution.py::test_a_genuine_record_at_another_location_is_a_conflict"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_review.py::test_a_record_at_a_non_registry_location_is_a_conflict[/$defs]",
+   "new": "tests/engine/synthetic/corpus/test_c202_resolution.py::test_a_record_at_a_non_registry_location_is_a_conflict[/$defs]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_review.py::test_a_record_at_a_non_registry_location_is_a_conflict[/x_review_journey/x/0/body]",
+   "new": "tests/engine/synthetic/corpus/test_c202_resolution.py::test_a_record_at_a_non_registry_location_is_a_conflict[/x_review_journey/x/0/body]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_review.py::test_a_record_at_a_non_registry_location_is_a_conflict[/x_review_journey]",
+   "new": "tests/engine/synthetic/corpus/test_c202_resolution.py::test_a_record_at_a_non_registry_location_is_a_conflict[/x_review_journey]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_review.py::test_a_registry_answering_with_another_record_never_passes[artifact-refs]",
+   "new": "tests/engine/synthetic/corpus/test_c202_resolution.py::test_a_registry_answering_with_another_record_never_passes[artifact-refs]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_review.py::test_a_registry_answering_with_another_record_never_passes[every-ref]",
+   "new": "tests/engine/synthetic/corpus/test_c202_resolution.py::test_a_registry_answering_with_another_record_never_passes[every-ref]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_review.py::test_a_registry_identity_of_another_type_is_refused",
+   "new": "tests/engine/synthetic/corpus/test_c202_resolution.py::test_a_registry_identity_of_another_type_is_refused"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_review.py::test_a_registry_ignoring_schema_version_is_refused",
+   "new": "tests/engine/synthetic/corpus/test_c202_resolution.py::test_a_registry_ignoring_schema_version_is_refused"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_review.py::test_a_reordered_record_body_is_a_conflict",
+   "new": "tests/engine/synthetic/corpus/test_c202_resolution.py::test_a_reordered_record_body_is_a_conflict"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_review.py::test_an_identical_body_under_another_committed_identity_is_a_conflict",
+   "new": "tests/engine/synthetic/corpus/test_c202_resolution.py::test_an_identical_body_under_another_committed_identity_is_a_conflict"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_review.py::test_e201_fixture_state_refs_resolve_only_against_whole_body_hashes",
+   "new": "tests/engine/synthetic/corpus/test_reference_resolution.py::test_e201_fixture_state_refs_resolve_only_against_whole_body_hashes"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_review.py::test_every_reported_location_dereferences_in_the_committed_bytes",
+   "new": "tests/engine/synthetic/corpus/test_reference_resolution.py::test_every_reported_location_dereferences_in_the_committed_bytes"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_review.py::test_floats_are_refused_as_non_exact_numbers",
+   "new": "tests/engine/synthetic/corpus/test_handles.py::test_floats_are_refused_as_non_exact_numbers"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_review.py::test_genuine_sem00f_records_are_the_committed_bytes",
+   "new": "tests/engine/synthetic/corpus/test_c202_resolution.py::test_genuine_journey_records_are_the_committed_bytes"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_review.py::test_no_mutable_state_is_reachable_from_the_handles",
+   "new": "tests/engine/synthetic/corpus/test_handles.py::test_no_mutable_state_is_reachable_from_the_handles"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_review.py::test_receipt_locations_are_a_set_in_the_binding",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_receipt_locations_are_a_set_in_the_binding"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_review.py::test_the_a3_closure_uses_no_e201_inner_artifact",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_the_current_closure_uses_no_e201_inner_artifact"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_a3_checks_the_pinned_node_hash",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_preparation_checks_the_pinned_node_hash"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_a3_never_uses_the_corpus_resolver",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_preparation_never_uses_the_corpus_resolver"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_a3_refuses_what_is_not_a_corpus",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_preparation_refuses_what_is_not_a_corpus"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_a3_rereads_the_committed_wrapper",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_preparation_rereads_the_committed_wrapper"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_a_bypassed_source_pin_is_never_sealed",
+   "new": "tests/engine/synthetic/corpus/test_corpus_seal.py::test_a_bypassed_source_pin_is_never_sealed"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_a_bytes_subclass_source_is_refused",
+   "new": "tests/engine/synthetic/corpus/test_source_pins.py::test_a_bytes_subclass_source_is_refused"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_a_c202_body_whose_views_differ_is_a_conflict",
+   "new": "tests/engine/synthetic/corpus/test_c202_resolution.py::test_a_c202_body_whose_views_differ_is_a_conflict"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_a_constructed_corpus_never_passes",
+   "new": "tests/engine/synthetic/corpus/test_corpus_seal.py::test_a_constructed_corpus_never_passes"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_a_foreign_resolver_never_passes",
+   "new": "tests/engine/synthetic/corpus/test_corpus_seal.py::test_a_foreign_resolver_never_passes"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_a_misbehaving_registry_is_a_reported_conflict[no-record]",
+   "new": "tests/engine/synthetic/corpus/test_c202_resolution.py::test_a_misbehaving_registry_is_a_reported_conflict[no-record]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_a_misbehaving_registry_is_a_reported_conflict[raises]",
+   "new": "tests/engine/synthetic/corpus/test_c202_resolution.py::test_a_misbehaving_registry_is_a_reported_conflict[raises]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_a_read_varying_corpus_sequence_never_passes",
+   "new": "tests/engine/synthetic/corpus/test_corpus_seal.py::test_a_read_varying_corpus_sequence_never_passes"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_a_replaced_record_never_passes",
+   "new": "tests/engine/synthetic/corpus/test_corpus_seal.py::test_a_replaced_record_never_passes"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_an_indexed_body_whose_views_differ_is_a_conflict[addition]",
+   "new": "tests/engine/synthetic/corpus/test_reference_resolution.py::test_an_indexed_body_whose_views_differ_is_a_conflict[addition]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_an_indexed_body_whose_views_differ_is_a_conflict[correction]",
+   "new": "tests/engine/synthetic/corpus/test_reference_resolution.py::test_an_indexed_body_whose_views_differ_is_a_conflict[correction]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_an_indexed_body_whose_views_differ_is_a_conflict[e201-record]",
+   "new": "tests/engine/synthetic/corpus/test_reference_resolution.py::test_an_indexed_body_whose_views_differ_is_a_conflict[e201-record]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_array_indices_have_no_leading_zero",
+   "new": "tests/engine/synthetic/corpus/test_reference_resolution.py::test_array_indices_have_no_leading_zero"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_body_artifact_is_skipped_only_for_an_e201_wrapper",
+   "new": "tests/engine/synthetic/corpus/test_reference_resolution.py::test_body_artifact_is_skipped_only_for_an_e201_wrapper"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_corpus_specs_must_be_exactly_corpus_specs",
+   "new": "tests/engine/synthetic/corpus/test_corpus_seal.py::test_corpus_specs_must_be_exactly_corpus_specs"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_each_candidate_equality_is_decisive[0]",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_each_candidate_equality_is_decisive[first-equality]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_each_candidate_equality_is_decisive[1]",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_each_candidate_equality_is_decisive[second-equality]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_each_candidate_equality_is_decisive[2]",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_each_candidate_equality_is_decisive[third-equality]"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_each_derived_condition_is_decisive_on_a_resealed_corpus",
+   "new": "tests/engine/synthetic/corpus/test_corpus_seal.py::test_each_derived_condition_is_decisive_on_a_resealed_corpus"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_each_receipt_resolves_to_its_own_body",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_each_receipt_resolves_to_its_own_body"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_inventory_reports_a_record_the_corpus_lacks",
+   "new": "tests/engine/synthetic/corpus/test_inventory.py::test_inventory_reports_a_record_the_corpus_lacks"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_key_order_is_relaxed_only_at_records_153_body",
+   "new": "tests/engine/synthetic/corpus/test_reference_resolution.py::test_key_order_is_relaxed_only_at_records_153_body"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_missing_and_mistyped_sources_are_source_errors",
+   "new": "tests/engine/synthetic/corpus/test_source_pins.py::test_missing_and_mistyped_sources_are_source_errors"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_mistyped_binding_bytes_are_binding_altered",
+   "new": "tests/engine/synthetic/corpus/test_generation_inputs.py::test_mistyped_binding_bytes_are_binding_altered"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_non_references_and_non_lists_are_reported",
+   "new": "tests/engine/synthetic/corpus/test_reference_resolution.py::test_non_references_and_non_lists_are_reported"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_only_whole_body_records_are_indexed",
+   "new": "tests/engine/synthetic/corpus/test_reference_resolution.py::test_only_whole_body_records_are_indexed"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_replaced_problems_never_pass",
+   "new": "tests/engine/synthetic/corpus/test_corpus_seal.py::test_replaced_problems_never_pass"
+  },
+  {
+   "old": "tests/engine/synthetic/corpus/test_second_audit.py::test_the_schema_registry_rows_are_described_as_such",
+   "new": "tests/engine/synthetic/corpus/test_record_schemas.py::test_the_schema_registry_rows_are_described_as_such"
+  },
+  {
+   "old": "tests/engine/synthetic/review_journey/test_records.py::test_each_typed_ref_form_resolves_through_fund02",
+   "new": "tests/engine/synthetic/review_journey/test_records.py::test_each_typed_ref_form_resolves_through_the_codec"
+  }
+ ]
+}

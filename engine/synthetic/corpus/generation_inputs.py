@@ -205,7 +205,9 @@ def prepare_generation_inputs(
     if record.problems:
         raise GenerationInputsError("wrapper", "; ".join(p.detail for p in record.problems))
     if not corpus.passed:  # unsealed, any problem, a caller's validator (ADR-032, ADR-033)
-        detail = "; ".join(p.detail for p in corpus.problems) or "not a sealed f0-validated build"
+        detail = (
+            "; ".join(p.detail for p in corpus.problems) or "not a sealed schema-validated build"
+        )
         raise GenerationInputsError("corpus", f"the corpus did not pass: {detail}")
     documents = _pinned_documents()
     wrapper = _committed_wrapper(record, documents)

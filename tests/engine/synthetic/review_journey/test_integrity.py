@@ -46,12 +46,12 @@ def codes(j: Any) -> set[str]:
 
 
 def test_adopted_journey_passes_and_agrees_with_the_original_recipe(
-    journey: Any, recipe: Recipe
+    journey_copy: Any, journey_recipe: Recipe
 ) -> None:
-    report = validate_journey(journey)
-    assert report.recipe_result() == recipe(journey)
+    report = validate_journey(journey_copy)
+    assert report.recipe_result() == journey_recipe(journey_copy)
     # The source's own recorded deep-walk readout (consistency_check.deep_walk) is reproduced.
-    assert report.recipe_result() == journey["consistency_check"]["deep_walk"]
+    assert report.recipe_result() == journey_copy["consistency_check"]["deep_walk"]
     assert sum(report.ref_forms.values()) == report.versioned_ref_occurrences
     assert set(report.ref_forms) == {
         "C202.ArtifactRef",
@@ -63,11 +63,11 @@ def test_adopted_journey_passes_and_agrees_with_the_original_recipe(
 
 
 def test_the_adopted_journey_has_no_integrity_problems_under_the_c202_logical_subject(
-    journey: Any,
+    journey_copy: Any,
 ) -> None:
     """The adopted journey reports no problem with the codec's C202 fixture-identity subject
     (each artifact verified as its full record under its own envelope; ADR-022, E1-04-001)."""
-    problems, _ = journey_problems(journey)
+    problems, _ = journey_problems(journey_copy)
     assert problems == []
 
 
@@ -118,17 +118,17 @@ SOURCE_READOUTS: list[tuple[str, Mutation, str]] = [
 
 @pytest.mark.parametrize(("name", "mutate", "code"), SOURCE_READOUTS, ids=lambda x: x)
 def test_source_mutation_readouts_are_rejected(
-    name: str, mutate: Mutation, code: str, journey: Any, recipe: Recipe
+    name: str, mutate: Mutation, code: str, journey_copy: Any, journey_recipe: Recipe
 ) -> None:
-    assert {r["id"] for r in journey["consistency_check"]["mutation_readouts"]} == {
+    assert {r["id"] for r in journey_copy["consistency_check"]["mutation_readouts"]} == {
         n for n, _, _ in SOURCE_READOUTS
     }
-    mutate(journey)
-    assert code in codes(journey)
+    mutate(journey_copy)
+    assert code in codes(journey_copy)
     with pytest.raises(FixtureIntegrityError):
-        validate_journey(journey)
+        validate_journey(journey_copy)
     with pytest.raises((AssertionError, KeyError)):
-        recipe(journey)
+        journey_recipe(journey_copy)
 
 
 def _corrupt_artifact(j: Any) -> None:
@@ -491,39 +491,46 @@ CASES: list[tuple[str, Mutation, str, bool]] = [
 
 @pytest.mark.parametrize(("case", "mutate", "code", "recipe_rejects"), CASES, ids=lambda x: x)
 def test_each_guard_rejects_its_mutation(
-    case: str, mutate: Mutation, code: str, recipe_rejects: bool, journey: Any, recipe: Recipe
+    case: str,
+    mutate: Mutation,
+    code: str,
+    recipe_rejects: bool,
+    journey_copy: Any,
+    journey_recipe: Recipe,
 ) -> None:
-    mutate(journey)
-    found = codes(journey)
+    mutate(journey_copy)
+    found = codes(journey_copy)
     assert code in found, (case, found)
     with pytest.raises(FixtureIntegrityError) as exc:
-        validate_journey(journey)
+        validate_journey(journey_copy)
     assert code in exc.value.codes
     if recipe_rejects:
         with pytest.raises((AssertionError, KeyError, StopIteration)):
-            recipe(journey)
+            journey_recipe(journey_copy)
 
 
-def test_duplicate_identity_is_invisible_to_the_recipe(journey: Any, recipe: Recipe) -> None:
-    _duplicate_artifact(journey)
-    assert recipe(journey)["status"] == "PASS"  # why the library adds its own guard
-    assert "duplicate-identity" in codes(journey)
+def test_duplicate_identity_is_invisible_to_the_recipe(
+    journey_copy: Any, journey_recipe: Recipe
+) -> None:
+    _duplicate_artifact(journey_copy)
+    assert journey_recipe(journey_copy)["status"] == "PASS"  # why the library adds its own guard
+    assert "duplicate-identity" in codes(journey_copy)
 
 
-def test_problems_are_collected_not_first_only(journey: Any) -> None:
-    _stale_generation(journey)
-    _placeholder(journey)
-    _receipt(journey)
-    assert {"control-generation", "placeholder", "receipt-binding"} <= codes(journey)
+def test_problems_are_collected_not_first_only(journey_copy: Any) -> None:
+    _stale_generation(journey_copy)
+    _placeholder(journey_copy)
+    _receipt(journey_copy)
+    assert {"control-generation", "placeholder", "receipt-binding"} <= codes(journey_copy)
 
 
 def test_a_non_object_journey_is_a_missing_node() -> None:
     assert codes([]) == {"missing-node"}
 
 
-def test_a_second_digest_for_one_identity_is_ambiguous(journey: Any) -> None:
-    _wrong_digest(journey)
-    assert {"ambiguous-ref", "ref-digest"} <= codes(journey)
+def test_a_second_digest_for_one_identity_is_ambiguous(journey_copy: Any) -> None:
+    _wrong_digest(journey_copy)
+    assert {"ambiguous-ref", "ref-digest"} <= codes(journey_copy)
 
 
 def _instance_list(j: Any) -> None:
@@ -571,30 +578,32 @@ MALFORMED: list[Mutation] = [
 
 
 @pytest.mark.parametrize("mutate", MALFORMED, ids=lambda m: m.__name__)
-def test_malformed_nodes_are_recorded_problems_not_crashes(mutate: Mutation, journey: Any) -> None:
-    mutate(journey)
-    problems, _ = journey_problems(journey)  # never raises
+def test_malformed_nodes_are_recorded_problems_not_crashes(
+    mutate: Mutation, journey_copy: Any
+) -> None:
+    mutate(journey_copy)
+    problems, _ = journey_problems(journey_copy)  # never raises
     assert {"malformed-node", "missing-node", "typed-ref"} & {p.code for p in problems}
     with pytest.raises(FixtureIntegrityError):
-        validate_journey(journey)
+        validate_journey(journey_copy)
 
 
-def test_one_malformed_row_does_not_hide_later_rows(journey: Any) -> None:
-    _instance_list(journey)
-    _, report = journey_problems(journey)
-    assert report.local_artifacts == len(journey["artifacts"]) - 1  # the rest stay indexed
-    assert report.external_registry_records == len(journey["scenario_registry"])
+def test_one_malformed_row_does_not_hide_later_rows(journey_copy: Any) -> None:
+    _instance_list(journey_copy)
+    _, report = journey_problems(journey_copy)
+    assert report.local_artifacts == len(journey_copy["artifacts"]) - 1  # the rest stay indexed
+    assert report.external_registry_records == len(journey_copy["scenario_registry"])
 
 
-def test_inline_binding_problems_name_the_original_pointers(journey: Any) -> None:
+def test_inline_binding_problems_name_the_original_pointers(journey_copy: Any) -> None:
     """The inline-binding locations are walked as key paths (no pointer string is parsed outside
     the codec) and reported at the same RFC 6901 pointers as before: a missing intermediate node
     at its own prefix, a changed binding at the binding's pointer (D-CODEORG03A-2)."""
-    del journey["native_acceptance_sidecars"][0]["policy_binding"]
-    journey["expected_emission"]["proposals"][0]["current_policy_binding"]["f1_evaluation"][
+    del journey_copy["native_acceptance_sidecars"][0]["policy_binding"]
+    journey_copy["expected_emission"]["proposals"][0]["current_policy_binding"]["f1_evaluation"][
         "id"
     ] = "elsewhere"
-    found = {(p.code, p.path) for p in journey_problems(journey)[0]}
+    found = {(p.code, p.path) for p in journey_problems(journey_copy)[0]}
     assert ("missing-node", "/native_acceptance_sidecars/0/policy_binding") in found
     assert ("inline-binding", "/expected_emission/proposals/0/current_policy_binding") in found
 

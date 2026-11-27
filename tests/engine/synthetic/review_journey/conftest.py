@@ -1,5 +1,6 @@
-"""SEM00F fixtures: the pinned adopted C202 source, the loaded fixture, fresh journey copies,
-the original recipe as a differential oracle, and the decoded SEM00F planning packet.
+"""Review-journey fixtures: the pinned adopted C202 source, fresh journey copies, the original
+recipe as a differential oracle, and the decoded planning packet (the loaded journey is the
+shared ``journey_fixture``; the packet decoders are in ``support``).
 
 The recipe text is executed from the SHA-256-pinned source bytes (test-only oracle, never
 library code): the library must agree with it on the positive fixture and on every mutation it
@@ -15,87 +16,47 @@ from typing import Any
 
 import pytest
 
-from engine.synthetic import REALM, review_journey
+from engine.synthetic import review_journey
 from engine.synthetic.review_journey import source
-from tests.support.paths import packet
-
-PACKET = packet("SEM00F")
+from tests.engine.synthetic.support import JOURNEY_PACKET, decode_packet_objects, decode_packet_rows
 
 
 @pytest.fixture(scope="session")
-def raw() -> bytes:
+def journey_source_bytes() -> bytes:
     return source.read_source(review_journey.C202_SOURCE)
 
 
 @pytest.fixture(scope="session")
-def document(raw: bytes) -> Any:
-    return json.loads(raw)
-
-
-@pytest.fixture(scope="session")
-def loaded() -> review_journey.PopulatedFixture:
-    return review_journey.load_journey(realm=REALM)
+def journey_document(journey_source_bytes: bytes) -> Any:
+    return json.loads(journey_source_bytes)
 
 
 @pytest.fixture
-def journey(document: Any) -> Any:
+def journey_copy(journey_document: Any) -> Any:
     """A fresh, mutable deep copy of /x_review_journey for one test."""
-    return copy.deepcopy(document["x_review_journey"])
+    return copy.deepcopy(journey_document["x_review_journey"])
 
 
 @pytest.fixture(scope="session")
-def recipe(document: Any) -> Callable[[Any], dict[str, Any]]:
+def journey_recipe(journey_document: Any) -> Callable[[Any], dict[str, Any]]:
     """The adopted recipe's ``validate_journey`` exactly as written in the pinned source."""
     namespace: dict[str, Any] = {}
-    exec(document["x_journey_consistency_recipe"]["function_source"], namespace)
+    exec(journey_document["x_journey_consistency_recipe"]["function_source"], namespace)
     return namespace["validate_journey"]  # type: ignore[no-any-return]
 
 
-def _decode_rows(value: Any, layouts: list[list[str]], nodes: list[Any]) -> Any:
-    if isinstance(value, dict):
-        if set(value) == {"$pack"}:
-            return _decode_rows(nodes[value["$pack"]], layouts, nodes)
-        if set(value) == {"$row"}:
-            row = value["$row"]
-            header = layouts[row[0]]
-            assert len(header) == len(row) - 1
-            pairs = zip(header, row[1:], strict=True)
-            return {k: _decode_rows(v, layouts, nodes) for k, v in pairs}
-        return {k: _decode_rows(v, layouts, nodes) for k, v in value.items()}
-    if isinstance(value, list):
-        return [_decode_rows(v, layouts, nodes) for v in value]
-    return value
-
-
 @pytest.fixture(scope="session")
-def packet_root() -> Any:
+def journey_packet_root() -> Any:
     """contract.factored.json decoded by its declared field-table/$pack rule."""
-    data = json.loads((PACKET / "contract.factored.json").read_bytes())
+    data = json.loads((JOURNEY_PACKET / "contract.factored.json").read_bytes())
     document = data["document"]
-    roots = _decode_rows(document["roots"], data["record_layouts"], document["nodes"])
+    roots = decode_packet_rows(document["roots"], data["record_layouts"], document["nodes"])
     assert len(roots) == 1
     return roots[0]
 
 
-def _decode_objects(value: Any, dictionary: dict[str, Any]) -> Any:
-    if isinstance(value, dict):
-        if set(value) == {"$packet_value"}:
-            return _decode_objects(dictionary[value["$packet_value"]], dictionary)
-        if "$packet_object" in value:
-            base = copy.deepcopy(_decode_objects(dictionary[value["$packet_object"]], dictionary))
-            for key in value.get("delete", []):
-                del base[key]
-            for key, item in value.get("set", {}).items():
-                base[key] = _decode_objects(item, dictionary)
-            return base
-        return {k: _decode_objects(v, dictionary) for k, v in value.items()}
-    if isinstance(value, list):
-        return [_decode_objects(v, dictionary) for v in value]
-    return value
-
-
 @pytest.fixture(scope="session")
-def interface_audit() -> Any:
+def journey_interface_audit() -> Any:
     """interface-contracts.json decoded by its declared $packet_value/$packet_object rule."""
-    data = json.loads((PACKET / "interface-contracts.json").read_bytes())
-    return _decode_objects(data["roots"][0], data["dictionary"])
+    data = json.loads((JOURNEY_PACKET / "interface-contracts.json").read_bytes())
+    return decode_packet_objects(data["roots"][0], data["dictionary"])

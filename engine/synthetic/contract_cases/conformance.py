@@ -259,7 +259,7 @@ class CaseOutcome:
     problems: tuple[CaseProblem, ...]
     # The validator used was exactly ``schema_validator()`` (ADR-030): a caller's own validator,
     # even a fresh ``SchemaValidator`` over the same registry, never makes a case pass.
-    f0_validated: bool = False
+    schema_validated: bool = False
 
     @property
     def expected_valid(self) -> bool:
@@ -271,7 +271,11 @@ class CaseOutcome:
 
     @property
     def passed(self) -> bool:
-        return not self.problems and self.f0_validated is True and self.valid is self.expected_valid
+        return (
+            not self.problems
+            and self.schema_validated is True
+            and self.valid is self.expected_valid
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -287,11 +291,11 @@ class CaseReport:
         return self.fixture_problems + tuple(p for o in self.outcomes for p in o.problems)
 
     @property
-    def f0_validated(self) -> bool:
+    def schema_validated(self) -> bool:
         """There are case outcomes, and every one was validated by exactly ``schema_validator()``
         (ADR-030)."""
         return bool(self.outcomes) and all(
-            type(o) is CaseOutcome and o.f0_validated is True for o in self.outcomes
+            type(o) is CaseOutcome and o.schema_validated is True for o in self.outcomes
         )
 
     @property
@@ -503,7 +507,7 @@ def _evaluate(
     is reported (ADR-029)."""
     case = "" if assignment is None else assignment.case_selector
     problems: list[CaseProblem] = [CaseProblem("coverage", case, d) for d in resolve_problems]
-    f0_validated = validator is schema_validator()  # identity: never the caller's ``__eq__``
+    schema_validated = validator is schema_validator()  # identity: never the caller's ``__eq__``
 
     def problem(code: str, details: Iterable[str]) -> None:
         problems.extend(CaseProblem(code, case, d) for d in details)
@@ -513,7 +517,7 @@ def _evaluate(
         # only when it could not be resolved, and then ``resolve_problems`` is never empty
         # (ADR-030).
         named = original if assignment is None else assignment
-        return CaseOutcome(named, result, tuple(problems), f0_validated)  # type: ignore[arg-type]
+        return CaseOutcome(named, result, tuple(problems), schema_validated)  # type: ignore[arg-type]
 
     if assignment is None:
         return done()
