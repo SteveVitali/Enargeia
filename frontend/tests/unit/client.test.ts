@@ -9,7 +9,7 @@ import {
   retryDelay,
   strictJSON,
   WorkbenchClient,
-} from "../src/client.ts";
+} from "../../src/workbench-client.ts";
 
 const wire = {
   items: [],
@@ -380,7 +380,7 @@ test("both original E201 descriptor examples and their nested negatives use the 
   const original = JSON.parse(
     readFileSync(
       new URL(
-        "../../docs/design/engine-phase2/E201-journeys.json",
+        "../../../docs/design/engine-phase2/E201-journeys.json",
         import.meta.url,
       ),
       "utf8",

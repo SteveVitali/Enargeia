@@ -1,8 +1,9 @@
 """The browser suite starts the workbench test server by one module name.
 
-``frontend/tests/shell.spec.ts`` names the server in one constant, ``WORKBENCH_SERVER_MODULE``,
-and runs it with ``python -m``; renaming or moving ``tests/support/workbench_server.py`` without
-the constant fails here before the browser suite would (finding APP-TESTS-08).
+``frontend/tests/browser/shell.spec.ts`` names the server in one constant,
+``WORKBENCH_SERVER_MODULE``, and runs it with ``python -m``; renaming or moving
+``tests/support/workbench_server.py`` without the constant fails here before the browser suite
+would (finding APP-TESTS-08).
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ import re
 from tests.support import workbench_server
 from tests.support.paths import REPO_ROOT
 
-SPEC = REPO_ROOT / "frontend/tests/shell.spec.ts"
+SPEC = REPO_ROOT / "frontend/tests/browser/shell.spec.ts"
 CONSTANT = re.compile(r'^const WORKBENCH_SERVER_MODULE = "([^"]+)";$', re.MULTILINE)
 
 

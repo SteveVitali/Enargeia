@@ -2,7 +2,7 @@ import { expect, test, type Request } from "@playwright/test";
 import { once } from "node:events";
 import { createServer, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { withResponseBody } from "./response-body.ts";
+import { withResponseBody } from "./support/response-body.ts";
 
 for (const kind of ["fetch", "submission"] as const) {
   test(`finite ${kind} bytes require successful transfer of the selected request`, async ({

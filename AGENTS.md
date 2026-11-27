@@ -604,3 +604,16 @@ reference → `test_signup_terms_reference.py`; the registration read → `test_
 `tests/` may import a conftest or a test module in any form: `tests/architecture/test_support_imports.py`
 checks every file (relative, absolute, dynamic, `fromlist`, `pytest_plugins`). Put shared test code in
 `tests/support/` or the area's `support.py`.
+
+## 2026-11-27T10:02:02Z — CODEORG13A frontend client modules and test layout (ADR-098)
+
+`frontend/src/client.ts` is gone. Old → new: `ReadError` → `src/api/errors.ts`; `strictJSON` and bounded
+body decoding → `src/api/json.ts`; the registration shape (`Maturity` is now `Evidence`) → `src/api/registration.ts`;
+`WorkbenchClient` → `src/api/client.ts`; `RetrySchedule`/`retryDelay` → `src/polling/schedule.ts`; the visibility
+bus → `src/polling/visibility.ts`; `ReadPool`, deliveries and `PollRequest` → `src/polling/pool.ts`; `poll`/`pollDelay`
+→ `src/polling/poll.ts`; the `Shell` and its copy → `src/shell/`. Import the public API from
+`src/workbench-client.ts` only. Tests: `frontend/tests/unit/` (node:test; `npm run test:unit` runs
+`tests/run-unit-tests.ts`, which fails when it finds no test), `frontend/tests/browser/` (Playwright specs, any depth)
+and `frontend/tests/browser/support/` (helpers). The browser server constant is in `frontend/tests/browser/shell.spec.ts`.
+Tests lint with type-aware `no-floating-promises`; drop a promise deliberately with `void`. The shell copy no
+longer names tickets ("Current authority could not be verified: the current-control service is not connected.").

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ReadError, WorkbenchClient } from "../src/client.ts";
+import { ReadError, WorkbenchClient } from "../../../src/workbench-client.ts";
 
 test("only the closed FUND03 JSON 403 supplies browser or session guidance", async () => {
   for (const [status, media, body, code] of [

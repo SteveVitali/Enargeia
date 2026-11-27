@@ -1,0 +1,10 @@
+// The workbench client's public API: the read client, the poll loop and the
+// wire types they deliver. The shell and the unit tests import from here; the
+// modules under api/ and polling/ import one another directly.
+export { WorkbenchClient, type ReadObservation } from "./api/client.ts";
+export { ReadError } from "./api/errors.ts";
+export { strictJSON } from "./api/json.ts";
+export type { Evidence, Registration } from "./api/registration.ts";
+export { poll, pollDelay, type Observation } from "./polling/poll.ts";
+export type { PollRequest } from "./polling/pool.ts";
+export { retryDelay } from "./polling/schedule.ts";

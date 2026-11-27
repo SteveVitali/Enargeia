@@ -96,7 +96,7 @@ async function presentRegistration(
       503,
       "application/problem+json",
       JSON.stringify({ ...dependency, code: "current_authority_unknown" }),
-      "Current authority could not be verified. OPS01 owns the current-control witness.",
+      "Current authority could not be verified: the current-control service is not connected.",
     ],
     [
       503,

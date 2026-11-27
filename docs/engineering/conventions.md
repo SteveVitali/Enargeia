@@ -135,8 +135,9 @@ collection). Passing them is necessary, not sufficient.
     pass; never pin a living record (BM-TEST-01).
 28. Frontend: unit tests in `frontend/tests/unit/` mirror `src/`; Playwright specs in
     `frontend/tests/browser/`; helpers in `frontend/tests/browser/support/`, named after their export.
-    Discovery globs are recursive and each runner asserts it found tests. **[planned check: the
-    non-zero discovery guard of each frontend runner]**
+    Discovery globs are recursive and each runner asserts it found tests. **[checked:
+    `frontend/tests/run-unit-tests.ts` fails an empty node:test discovery; Playwright fails a run
+    with no test (never `--pass-with-no-tests`)]**
 
 ## Frontend
 
