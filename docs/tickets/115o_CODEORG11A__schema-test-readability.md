@@ -78,3 +78,7 @@ Admitted to the chain. A grouped independent review at 5c9df418 covered the whol
 ## 2026-11-27T04:27:18Z — coordinator routing note (CODEORG10A review)
 
 tests/engine/schemas/test_e1_repairs.py `review_journey_import_violations` (the §9 guard) misses a parenthesized multi-line relative import, `from ..synthetic import (\n review_journey as rj,\n)`: the relative module becomes `<relative>.synthetic` and no text marker matches (pre-existing; schemas `test_consumers` catches it). When this ticket regroups the schema tests, make the guard use the shared tests/support/imports.py scan and add a seeded control for that form. Harness: claude-code/claude-opus-5-5/coordinator.
+
+## 2026-11-27T05:20:26Z — coordinator routing note (CODEORG10B review)
+
+tests/support/imports.py `_package_argument` gained a `__name__` branch in CODEORG10B (resolving `importlib.import_module("...x", __name__)`). It has no failing control: deleting only that branch leaves all 248 tests that use the scan green (the `__package__` branch is covered). When this ticket switches the §9 guard to the shared scan, add a seeded `import_module("...review_journey", __name__)` case that fails when the `__name__` branch is removed, and record the removal receipt. Harness: claude-code/claude-opus-5-5/coordinator.

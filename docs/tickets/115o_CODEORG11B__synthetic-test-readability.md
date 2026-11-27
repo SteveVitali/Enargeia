@@ -81,3 +81,7 @@ tests/engine/synthetic/contract_cases/test_conformance.py:300 asserts the tautol
 ## 2026-11-27T05:08:32Z — coordinator routing note (CODEORG10B)
 
 engine.synthetic.contract_cases still names its fields CaseOutcome.f0_validated / CaseReport.f0_validated (the old validator name). When this ticket regroups the synthetic tests, rename them to schema_validated (consistent with FixtureCorpus.schema_validated from CODEORG10B), with every consumer and pinned expectation updated explicitly and recorded. Harness: claude-code/claude-opus-5-5/coordinator.
+
+## 2026-11-27T05:20:26Z — coordinator routing note (CODEORG10B review)
+
+engine/synthetic/corpus/generation_inputs still emits "not a sealed f0-validated build" (kept byte-equal by ADR-090 §4). When this ticket renames CaseOutcome/CaseReport.f0_validated, also rename this output text to the current validator name as a recorded output change, with pinned expectations updated explicitly. Harness: claude-code/claude-opus-5-5/coordinator.
