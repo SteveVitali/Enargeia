@@ -58,4 +58,31 @@ No source truth, H105 observation, service completion, accessibility conformance
 performance or composed proof is claimed. Injected positive current control is engineered
 evidence only.
 
+## Repair round (ADR-103)
+
+After a contract review, an adversarial audit and hosted CI (one Ubuntu reflow failure) on 29946dbf:
+
+- Focused pressed buttons keep the 3 px focus ring (pressed cue is an underline; inset outline only
+  when not `:focus-visible`).
+- The graph outline renders each node and relation once (it rendered once per path: exponential
+  within 200 nodes / 500 edges); invalid producer limits are refused and reported; a relation is its
+  direction and label (A→B ≠ B→A) with a collision-free key.
+- `reasonText` uses a `Map` (`__proto__` is an unknown code); `servedModules` refuses repeated and
+  non-route keys, and a missing/malformed module list is an `unknown` state in the navigation (APP-18).
+- `ReadStatus`/`refusalStatus` moved to `src/api/read-status.ts` (no inspection ↔ shell cycle).
+- Decided: every failed registration read discards selection, draft and held observations, since
+  A1's client signals an authority change on each; the draft survives only an ordinary conflict.
+- Evidence panel says "Evidence not yet recorded as done" and names no owner the registration
+  does not name; disabled reasons linked by `aria-describedby`; draft submit re-checks staleness.
+- Reflow on Linux fonts: a `dd` in the resource header overflowed at 320 px. Inspection text now wraps
+  anywhere and the header is one column below 480 px; the reflow test adds a wide-font pass
+  (reproduces the CI failure locally before the fix) and reports every overflowing element and text run.
+- Tests: unit render suite (escaping of markup/`javascript:` in every component, graph output bounds at
+  the caps, module-list notice, `aria-describedby`), bounds/module-list cases, browser lost-connection
+  and malformed module list, focus-visible on a pressed button. Removal controls 13/14 decisive
+  (`docs/build/reports/ADMIN01A2-proof/controls-repair.json`); the remaining single layer is covered by
+  the combined control. New D-row D-ADMIN01A2-3 (typed expression editor → SEM02A/SEM01C).
+- Verification: `make lint` 0; unit 162/162; Playwright 86/86 twice and the spec 27/27 (`--repeat-each 3`);
+  offline pytest (workbench + architecture) 896; shell 99.65 kB compressed; PG legs not run locally (F-045).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

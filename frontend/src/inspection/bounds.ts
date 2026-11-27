@@ -16,7 +16,11 @@ export type Page<T> = {
   readonly start: number;
 };
 
-/** The page of `rows` from `start` with at most `size` (≤ 200) rows. */
+/**
+ * The page of `rows` from `start` with at most `size` (≤ 200) rows. A size
+ * below 1 or not a number (0, NaN) takes the default 50; a negative size is 1
+ * row; a start outside the rows shows the nearest page.
+ */
 export function pageOf<T>(
   rows: readonly T[],
   start: number,
@@ -68,6 +72,18 @@ export type GraphEdge = {
   readonly label: string;
 };
 
+/**
+ * One relation of `id` as `adjacent` reports it: to `id` (`incoming`) or from
+ * it. A relation is identified by its direction and label, so A→B and B→A are
+ * two relations, and the same relation reached from both ends is one.
+ */
+export type Adjacent = {
+  readonly id: string;
+  readonly label: string;
+  readonly edge: string;
+  readonly incoming?: boolean;
+};
+
 /** A bounded neighbourhood and what the bounds left out. */
 export type Neighbourhood = {
   readonly nodes: readonly GraphNode[];
@@ -79,22 +95,30 @@ export type Neighbourhood = {
 /**
  * The breadth-first neighbourhood of `roots` up to the requested depth, cut at
  * the stricter of `limits` and GRAPH_LIMITS. Each cut is reported; nothing is
- * expanded beyond a bound and no edge names an omitted node.
+ * expanded beyond a bound and no edge names an omitted node. A requested
+ * limit that is not a non-negative integer (NaN, Infinity, -1, 2.5) is not
+ * applied: the default bound applies and the refusal is reported.
  */
 export function neighbourhood(
   roots: readonly { id: string; label: string }[],
-  adjacent: (
-    id: string,
-  ) => readonly { id: string; label: string; edge: string }[],
+  adjacent: (id: string) => readonly Adjacent[],
   requested: Partial<GraphLimits> = {},
 ): Neighbourhood {
   const limits = {} as Record<keyof GraphLimits, number>;
-  for (const key of Object.keys(GRAPH_LIMITS) as (keyof GraphLimits)[])
-    limits[key] = Math.max(
-      0,
-      Math.min(GRAPH_LIMITS[key], requested[key] ?? GRAPH_LIMITS[key]),
-    );
   const omissions: string[] = [];
+  for (const key of Object.keys(GRAPH_LIMITS) as (keyof GraphLimits)[]) {
+    const asked = requested[key];
+    const valid =
+      asked === undefined || (Number.isSafeInteger(asked) && asked >= 0);
+    if (!valid)
+      omissions.push(
+        `The requested ${key} limit ${String(asked)} is not a whole number of at least 0; the default ${GRAPH_LIMITS[key]} applies.`,
+      );
+    limits[key] =
+      valid && asked !== undefined
+        ? Math.min(GRAPH_LIMITS[key], asked)
+        : GRAPH_LIMITS[key];
+  }
   if (roots.length > limits.roots)
     omissions.push(
       `${roots.length - limits.roots} of ${roots.length} roots omitted: at most ${limits.roots} roots per request.`,
@@ -130,14 +154,17 @@ export function neighbourhood(
           next.push(added);
         }
         // The same relation reached from its other end is not a new edge.
-        const pair = [node.id, near.id].sort().join("\u0000") + near.edge;
-        if (seen.has(pair)) continue;
-        seen.add(pair);
+        const edge = near.incoming
+          ? { from: near.id, to: node.id, label: near.edge }
+          : { from: node.id, to: near.id, label: near.edge };
+        const key = edgeKey(edge);
+        if (seen.has(key)) continue;
+        seen.add(key);
         if (edges.length >= limits.edges) {
           cutEdges++;
           continue;
         }
-        edges.push({ from: node.id, to: near.id, label: near.edge });
+        edges.push(edge);
       }
     frontier = next;
   }
@@ -163,6 +190,10 @@ export function neighbourhood(
     );
   return { nodes: [...nodes.values()], edges, omissions };
 }
+
+/** A relation's identity: its direction and label (collision-free). */
+export const edgeKey = (e: GraphEdge) =>
+  JSON.stringify([e.from, e.to, e.label]);
 
 /** One field's change between two observed versions. */
 export type FieldChange = {

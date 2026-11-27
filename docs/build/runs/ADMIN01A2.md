@@ -168,3 +168,49 @@ REQ-UX-0501 legs); AC5 provisional pending coordinator review and CI. Deviations
 deferred-mounted rather than code-split (ADR-102 §7, D-ADMIN01A2-2). Requirement IDs
 REQ-UX-0500, REQ-UX-0501, REQ-P2-ADMIN-0020. Unverified here: PostgreSQL suites (none
 changed), hosted CI, independent coordinator review, every human/staging/live leg.
+
+## Repair round — 2026-11-27T18:45:35Z
+
+Bounded repair worker (claude-code/claude-opus-5-5/subagent), worktree
+/Users/stevenvitali/Enargeia-wt/admin01a2-fix, branch admin01a2-fix from origin 29946dbf. Inputs: the
+coordinator's contract review and adversarial audit (11 items + nits) and hosted CI item 12 (Ubuntu
+Chromium: the 320 px reflow test failed `scrollWidth <= innerWidth`). Decisions in ADR-103 (ADR-102 is
+pushed and unchanged). CURRENT STATE and the PHASE LOG are not touched by this round.
+
+| # | Finding | Outcome | Evidence |
+|---|---|---|---|
+| 1 | pressed outline out-specified `:focus-visible` | fixed: underline pressed cue; inset outline only `:not(:focus-visible)` | browser "overview…" asserts focus-visible, 3px solid, 3px offset, underline on the focused pressed Inspect; control `pressed-outline-beats-focus` decisive |
+| 2 | graph outline once per path (exponential) | fixed: each node/relation once; tables unchanged | unit "the outline renders each node and relation once, bounded at the caps" (49-relation chain and 200 nodes/500 relations); control `graph-outline-per-path` (the 29946dbf component) decisive |
+| 3 | NaN/Infinity/negative/fractional limits bypass caps | fixed: refused, defaults apply, reported in omissions | unit "a requested limit that is not a whole number…"; control decisive |
+| 4 | `reasonText` object lookup; module-list keys; edge keys | fixed: `Map`; `servedModules` refuses repeated/non-route keys; relation = direction + label, JSON key | unit reason, modules and "A→B and B→A…" tests; 4 controls decisive |
+| 5 | shell failure `forget()` vs "keep draft through ordinary conflict" | decided (ADR-103 §5): every failed read is an authority change (A1 client `invalidateRegistration` signals one on each failure) → discard; ordinary conflict = changed observation under unchanged authority keeps the draft | browser "a lost connection is an authority change…"; combined control `failed-read-keeps-state` decisive; single `failure-callback-forget-only` not decisive (covered by A1's signal; recorded) |
+| 6 | injection regression guard | added | unit "observed values render as text in every component" (markup and `javascript:` in header, evidence, diff, graph, notice, action menu); control `observed-text-as-markup` (dangerouslySetInnerHTML) decisive |
+| 7 | malformed module list fails silently | fixed: `null` list → unknown state in the navigation; comment corrected | browser "a malformed served module list…"; unit Shell render; control `module-null-not-shown` decisive |
+| 8 | `Status` cycle; API record | fixed: `ReadStatus`/`refusalStatus` in `api/read-status.ts`, re-exported; ADR-103 §§8–10 record ResourceHeader (authority, omissions) and defer the typed expression editor (D-ADMIN01A2-3 → SEM02A/SEM01C) | tsc/eslint; `make lint` |
+| 9 | "Remaining duties" over-reads | relabelled "Evidence not yet recorded as done"; no inferred owner | browser "overview…"; control `evidence-panel-reads-duties` decisive |
+| 10 | gap rows | added below | — |
+| 11 | ADR-102 §7 figure; D-rows in consequences | ADR-103 §13 and Consequences | — |
+| 12 | Ubuntu reflow overflow | cause: the header's "Not in this observation" `dd` text overflowed its narrow grid column; fixed with inherited `overflow-wrap: anywhere` on `#inspection`/`#activity` and a one-column header below 480 px; the test adds a wide-font pass (Verdana/DejaVu Sans, +0.02em, constructed sheet under CSP) and lists every element and text run past the viewport | before the CSS fix the wide-font pass failed locally ("text in dd right 336.6: Contrary evidence, stored history…"); after it passes, also at +0.12em; control `inspection-wrap-removed` decisive; hosted Linux CI confirmation is the coordinator's |
+| nits | relation row `selected`; `aria-describedby` for disabled reason; ref read in render; submit re-check; `pageOf` size 0 | all fixed/documented (size 0/NaN → default 50, tested) | unit describedby test (control decisive); code |
+
+Added gap rows (item 10):
+
+| Item | Status | Evidence |
+|---|---|---|
+| Realm/session reset mid-request | covered (A1 + inspection) | A1 `session-end.spec.ts` "cadence read meeting a reset", `poll-refresh-races.spec.ts`; the inspection remounts on every authority change ("a draft survives…": policy epoch and sign-out elsewhere) |
+| Cross-tenant / history / count non-disclosure | covered for the one readable registration; history n/a | Python `tests/engine/workbench/test_registration_read_disclosure.py` (A1); browser "refusals replace…" (no capability, count, table or caption after 403); no history read is connected (ADR-102 §5), earlier-authority observations are discarded ("a draft survives…") |
+| Version/ref mismatch | covered | A1 `registration-status.spec.ts` "a changed registration version or empty epoch is unknown until restored"; such a failed read discards the inspection (ADR-103 §5, "a lost connection is an authority change…") |
+| DOM vs direct-HTTP guard parity | covered | "overview…" (table rows == direct read, same principal/scope/version); "refusals replace…" (403 and 503 in the DOM and direct) |
+| Inspection under 2/10/30 s polling, larger Retry-After, stopped reads | covered by A1's poll; the inspection has no reader | unit `polling/schedule.test.ts` "poll intervals respect elapsed state, hidden tabs and longer server delay" and "poll schedules actual reads, respects Retry-After across visibility, stops on terminal"; "pages…" shows 0 non-poll requests; "refusals replace…" shows a refused (terminal) read stops until reload |
+
+Verification at the repair head (local macOS, Node 26.13.0, pinned headless Chromium; Docker hung,
+F-045: no PostgreSQL test run locally, no database code changed):
+
+- `make lint` exit 0 (incl. `check_review.py live: PASS`); frontend unit 162/162 (+7 vs 155);
+  offline pytest `tests/engine/workbench tests/architecture` 896 passed.
+- `make test-browser` twice: 86/86 and 86/86 (84 + 2 new); `common-inspection.spec.ts --repeat-each 3` 27/27.
+- Removal controls on the isolated copy /Users/stevenvitali/Enargeia-wt/admin01a2-fix-mut at 00944ea9
+  (`engine.__file__` = that copy): 13 of 14 decisive,
+  docs/build/reports/ADMIN01A2-proof/controls-repair.json.
+- Measured (3 runs, same conditions as before): shell 99,645–99,651 B compressed (design target
+  153,600 B); local feedback 3.2–17.1 ms, 0 of 18 over 100 ms. Not backend completion or production.

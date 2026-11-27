@@ -1,5 +1,4 @@
-import type { Registration } from "../workbench-client.ts";
-import type { Status } from "./status.ts";
+import type { ReadStatus, Registration } from "../workbench-client.ts";
 
 export type Operation = Registration["items"][number]["operations"][number];
 
@@ -11,7 +10,7 @@ export function OperationResults({
 }: {
   found: Operation[];
   items: Registration["items"];
-  status: Status;
+  status: ReadStatus;
 }) {
   return (
     <>

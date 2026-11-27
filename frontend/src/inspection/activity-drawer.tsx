@@ -2,7 +2,7 @@
 // receipt and status operations the current registration lists, each as
 // blocked with its owner, and otherwise says that none is available. It
 // invents no receipt, job, budget root or completion.
-import type { Status } from "../shell/status.ts";
+import type { ReadStatus } from "../workbench-client.ts";
 import type { Item } from "./capability-inspector.tsx";
 import { readDisplay } from "./display-state.ts";
 import { ActionMenu } from "./resource.tsx";
@@ -16,7 +16,7 @@ export function ActivityDrawer({
   status,
 }: {
   items: readonly Item[];
-  status: Status;
+  status: ReadStatus;
 }) {
   const read = readDisplay(status);
   if (read.kind !== "current")

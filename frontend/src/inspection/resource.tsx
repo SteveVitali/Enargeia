@@ -2,7 +2,7 @@
 // observation time), evidence axes, the permission-aware action menu and the
 // field-level version difference. Every value is shown as observed; an
 // unrecorded value stays "Not recorded", never a default.
-import type { Ref as ReactRef } from "react";
+import { useId, type Ref as ReactRef } from "react";
 import { fieldChanges } from "./bounds.ts";
 import { ageText } from "./display-state.ts";
 
@@ -125,13 +125,15 @@ export type InspectableAction = {
   readonly owner: string;
 };
 
-const reasons: Readonly<Record<string, string>> = {
-  handler_unavailable: "no handler is connected for this operation",
-};
+// A Map, not an object: a code such as "__proto__" or "constructor" is an
+// unknown code, never an inherited property.
+const reasons: ReadonlyMap<string, string> = new Map([
+  ["handler_unavailable", "no handler is connected for this operation"],
+]);
 
 /** A refusal or availability reason in words; an unknown code is quoted. */
 export const reasonText = (code: string | null) =>
-  code === null ? "no reason given" : (reasons[code] ?? `reason ${code}`);
+  code === null ? "no reason given" : (reasons.get(code) ?? `reason ${code}`);
 
 /**
  * The operations a grant lists. Only an available operation with an
@@ -150,6 +152,7 @@ export function ActionMenu({
   /** Set while the observation is not current (e.g. stale): no action runs. */
   disabledReason?: string;
 }) {
+  const why = useId();
   if (!actions.length)
     return <p>No operation is permitted for this resource.</p>;
   return (
@@ -160,11 +163,18 @@ export function ActionMenu({
             <>
               <button
                 disabled={disabledReason !== undefined}
+                aria-describedby={
+                  disabledReason !== undefined
+                    ? why + a.operation_id
+                    : undefined
+                }
                 onClick={() => onInvoke(a.operation_id)}
               >
                 Run <code>{a.operation_id}</code>
               </button>
-              {disabledReason}
+              {disabledReason !== undefined && (
+                <span id={why + a.operation_id}> {disabledReason}</span>
+              )}
             </>
           ) : (
             <>

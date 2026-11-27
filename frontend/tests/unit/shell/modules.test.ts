@@ -1,5 +1,6 @@
 // The served module list: the shell reads the server's JSON element and
-// declares no copy of its own; a malformed list yields no modules.
+// declares no copy of its own; a missing or malformed list is null, which the
+// shell reports as an unknown state.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MODULES_ELEMENT, servedModules } from "../../../src/shell/modules.ts";
@@ -21,16 +22,25 @@ test("the served pairs are read in order and frozen", () => {
   assert.ok(Object.isFrozen(modules) && Object.isFrozen(modules[0]));
 });
 
-test("a missing, unparsable or malformed list yields no modules", () => {
+test("a missing, unparsable or malformed list is reported as no list (null)", () => {
   for (const text of [
     null,
     "",
     "{",
+    "[]",
     '{"catalog":"Catalog"}',
     '[["catalog"]]',
     '[["catalog",""]]',
     '[["a","b","c"]]',
     "[[1,2]]",
+    // A repeated key would give two links and two React children one key.
+    '[["catalog","Catalog"],["catalog","Again"]]',
+    // A key becomes a URL path segment: route keys only.
+    '[["__proto__","Proto"]]',
+    '[["../signin","Up"]]',
+    '[["Catalog","Upper"]]',
+    '[["a b","Space"]]',
+    '[["","Empty"]]',
   ])
-    assert.deepEqual(servedModules(page(text)), [], String(text));
+    assert.equal(servedModules(page(text)), null, String(text));
 });

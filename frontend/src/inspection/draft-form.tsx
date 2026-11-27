@@ -40,6 +40,8 @@ export function DraftForm({
   const fieldId = (name: string) => `${id}-${name}`;
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    // Submission waits while the base is not current, however it is sent.
+    if (disabledReason !== undefined) return;
     const found: Record<string, string> = {};
     for (const f of fields) {
       const error = f.validate(values[f.name] ?? "");

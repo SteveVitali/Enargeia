@@ -3,7 +3,7 @@
 // never asserts a resolution its observation does not carry: an unknown effect
 // stays unknown, a refused read names its safe reason and owner, and an empty
 // frame is distinct from no safe answer.
-import type { Status } from "../shell/status.ts";
+import type { ReadStatus } from "../workbench-client.ts";
 
 /** A safe prerequisite: what is missing and which service owns it. */
 export type Prerequisite = { readonly reason: string; readonly owner: string };
@@ -72,7 +72,7 @@ const CONTROL: Prerequisite = {
  * actual typed refusal, `refusalStatus`). Every refusal removes the previously
  * shown records; none is reported as an empty frame.
  */
-export function readDisplay(status: Status): DisplayState {
+export function readDisplay(status: ReadStatus): DisplayState {
   switch (status) {
     case "checking":
       return { kind: "loading" };

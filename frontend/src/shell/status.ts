@@ -1,6 +1,6 @@
-// The shell's status line: one message per read outcome, chosen from the
-// refusal a poll reports.
-import { ReadError } from "../workbench-client.ts";
+// The shell's status line: one message per read outcome (`ReadStatus`, the
+// client's mapping of the refusal a poll reports).
+import type { ReadStatus } from "../workbench-client.ts";
 
 export const statusMessages = {
   checking: "Checking current access…",
@@ -20,23 +20,4 @@ export const statusMessages = {
     "Current authority could not be verified: the current-control service is not connected.",
   unknown: "Connection lost. Current registration is unknown.",
   closed: "Sign in again to check current access.",
-} as const;
-
-export type Status = keyof typeof statusMessages;
-
-export function refusalStatus(error: unknown): Status {
-  if (!(error instanceof ReadError)) return "unknown";
-  if (error.status === 401) return "signedOut";
-  if (error.status === 404)
-    return error.problem?.code === "absent" ? "absent" : "unreadable";
-  if (error.status === 503) {
-    if (error.problem?.code === "current_authority_unknown")
-      return "unavailable";
-    if (error.problem?.code === "dependency_unavailable") return "dependency";
-    return "unverified";
-  }
-  if (error.status !== 403) return "unverified";
-  if (error.transportCode === "fetch_metadata_required") return "browser";
-  if (error.transportCode === "csrf_rejected") return "sessionCheck";
-  return error.problem?.code === "forbidden" ? "restricted" : "unverified";
-}
+} as const satisfies Record<ReadStatus, string>;

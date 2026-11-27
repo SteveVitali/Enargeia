@@ -6,6 +6,7 @@ import { test } from "node:test";
 import {
   GRAPH_LIMITS,
   PAGE_SIZE_DEFAULT,
+  edgeKey,
   PAGE_SIZE_MAX,
   fieldChanges,
   neighbourhood,
@@ -24,7 +25,10 @@ test("a page holds 50 rows by default and never more than 200", () => {
   );
   for (const size of [201, 10_000, Infinity])
     assert.equal(pageOf(rows, 0, size).rows.length, 200);
+  // A size of 0 or NaN is no size: the default applies.
   assert.equal(pageOf(rows, 0, 0).rows.length, 50);
+  assert.equal(pageOf(rows, 0, NaN).rows.length, 50);
+  assert.equal(pageOf(rows, NaN, 50).start, 0);
   assert.equal(pageOf(rows, 0, -3).rows.length, 1);
 });
 
@@ -149,14 +153,80 @@ test("a node reached many times past the bound is one omission; a relation seen 
       "105 neighbours not shown: at most 200 nodes per request.",
     ),
   );
-  // Symmetric adjacency: a—b—c as a path; leaves are not reported as unexpanded.
-  const path: Record<string, string[]> = { a: ["b"], b: ["a", "c"], c: ["b"] };
+  // a→b→c as a path, each relation reported from both ends (incoming at its
+  // target): leaves are not reported as unexpanded.
+  const path: Record<string, [string, boolean][]> = {
+    a: [["b", false]],
+    b: [
+      ["a", true],
+      ["c", false],
+    ],
+    c: [["b", true]],
+  };
   const line = neighbourhood([{ id: "a", label: "a" }], (id) =>
-    (path[id] ?? []).map((n) => ({ id: n, label: n, edge: "next" })),
+    (path[id] ?? []).map(([n, incoming]) => ({
+      id: n,
+      label: n,
+      edge: "next",
+      incoming,
+    })),
   );
   assert.deepEqual(
     line.edges.map((e) => `${e.from}-${e.to}`),
     ["a-b", "b-c"],
   );
   assert.deepEqual(line.omissions, []);
+});
+
+test("A→B and B→A with one label are two relations; ids never collide in a relation key", () => {
+  const mutual = neighbourhood([{ id: "a", label: "a" }], (id) =>
+    id === "a"
+      ? [{ id: "b", label: "b", edge: "knows" }]
+      : id === "b"
+        ? [{ id: "a", label: "a", edge: "knows" }]
+        : [],
+  );
+  assert.deepEqual(
+    mutual.edges.map((e) => `${e.from}-${e.to}`),
+    ["a-b", "b-a"],
+  );
+  // The old "sorted ids + label" key made a—b labelled "\u0000c" equal to
+  // a—"b\u0000" … ; a JSON key keeps direction and every character.
+  assert.notEqual(
+    edgeKey({ from: "a", to: "b", label: "c" }),
+    edgeKey({ from: "b", to: "a", label: "c" }),
+  );
+  assert.notEqual(
+    edgeKey({ from: "a\u0000b", to: "c", label: "" }),
+    edgeKey({ from: "a", to: "b\u0000c", label: "" }),
+  );
+});
+
+test("a requested limit that is not a whole number of at least 0 is refused and reported", () => {
+  for (const bad of [NaN, Infinity, -1, 2.5]) {
+    const hood = neighbourhood(roots(30), star(30), {
+      roots: bad,
+      nodes: bad,
+      edges: bad,
+      depth: bad,
+    });
+    // The defaults apply: 20 roots, 200 nodes, 500 edges, 3 levels.
+    assert.equal(
+      hood.nodes.filter((n) => n.depth === 0).length,
+      20,
+      String(bad),
+    );
+    assert.ok(hood.nodes.length <= GRAPH_LIMITS.nodes);
+    assert.ok(hood.edges.length <= GRAPH_LIMITS.edges);
+    assert.ok(Math.max(...hood.nodes.map((n) => n.depth)) <= 3);
+    for (const key of ["roots", "nodes", "edges", "depth"])
+      assert.ok(
+        hood.omissions.includes(
+          `The requested ${key} limit ${String(bad)} is not a whole number of at least 0; the default ${GRAPH_LIMITS[key as keyof typeof GRAPH_LIMITS]} applies.`,
+        ),
+        `${key} ${String(bad)}`,
+      );
+  }
+  // 0 is a valid, strictest limit.
+  assert.equal(neighbourhood(roots(3), star(2), { roots: 0 }).nodes.length, 0);
 });
