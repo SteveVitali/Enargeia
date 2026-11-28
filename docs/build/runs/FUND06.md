@@ -160,7 +160,7 @@ written). Harness: claude-code/claude-opus-5-5/subagent.
 
 | # | finding | outcome | evidence (test; removal mutant) |
 |---|---|---|---|
-| 1 | attempt refund on settle | fixed: settle always spends the reserved attempts | `test_a_settled_attempt_always_spends_its_reserved_attempt`, `test_zero_usage_report_cannot_recycle_one_attempt`; pg `test_a_zero_usage_report_never_refunds_the_dispatched_attempt`; mutant 1 |
+| 1 | attempt refund on settle | fixed: settle always spends the reserved attempts | `test_a_settled_attempt_always_spends_its_reserved_attempt`, `test_zero_reported_usage_cannot_recycle_one_attempt`; pg `test_a_zero_usage_report_never_refunds_the_dispatched_attempt`; mutant 1 |
 | 2 | completed + `unknown_effect` held after settling | fixed: refused first; `finish` settles as unknown whenever the decision is a hold; `reconcile` requires the held reservation unknown | `test_unknown_effect_belongs_only_to_an_unknown_handoff`; pg `test_a_completed_effect_labelled_unknown_is_refused_before_settling`, `test_every_hold_keeps_its_reservation_unknown_and_resolvable`; mutants 7, 8 |
 | 3 | promote cleared `not_before` | fixed: `_set_state` keeps the stored due time unless given | pg `test_promotion_keeps_the_admitted_not_before` |
 | 4 | zero-charge lookups unbounded (JOB-27) | fixed: ≥ 1 `requests` per lookup; lookup ids not deduplicated (documented) | `test_a_lookup_charges_at_least_one_request`; pg `test_lookups_are_finite_even_when_each_finds_nothing`; mutant 20 |

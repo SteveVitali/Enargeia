@@ -95,7 +95,7 @@ None owned (contributor only; `requirements-owner.json` is empty).
   mutants killed; two redundant guards found and removed.
 - Fresh-context independent review: 1 blocker, 8 major, 5 minor, 1 nit, all repaired.
 - Hosted CI at 02c81311: success, all 568 pg tests (35 FUND06) passed.
-- Repair round: see the run ledger's "Repair round" (lint, offline counts, 30/30 removal pass on
+- Repair round: see the run ledger's "Repair round" (lint, offline counts, removal pass 28/29 then 2/2 on
   an isolated copy). **Not run locally:** the 44 FUND06 PostgreSQL tests at the repair head and a
   database-guard removal pass (Docker unresponsive, F-045); left to hosted CI.
 
