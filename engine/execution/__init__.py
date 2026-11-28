@@ -21,17 +21,26 @@ Disabled foundation: library and test entry points only. Nothing here dispatches
 mounts a route or grants a database privilege; with the shipped witness
 ``engine.control.CONTROL_UNAVAILABLE`` every positive operation is refused. The operational job
 owner mounts this same kernel (no second scheduler, budget ledger or effect writer) with current
-control, API and workbench controls. Fixture results are not runtime evidence. See ADR-106.
+control, API and workbench controls. Fixture results are not runtime evidence. See ADR-106 and
+ADR-107 (repair round: operator decision B57 on the G4 transition table).
 """
 
 from __future__ import annotations
 
-from .budget import AUTHORITY_TO_INCREASE, ZERO, Limits, RootLedger, RootState, Usage
+from .budget import (
+    AUTHORITY_TO_INCREASE,
+    MIN_NEXT_RESERVATION,
+    ZERO,
+    Limits,
+    RootLedger,
+    RootState,
+    Usage,
+)
 from .context import CurrentContext
 from .dependencies import Dependency, DependencyResult, Readiness, readiness, validate_plan
 from .effects import EffectRecord, next_recovery_revision, resolve_effect
 from .leases import CancellationScope, LeaseScope
-from .plans import JobPlan, canonical_digest
+from .plans import JobPlan, canonical_digest, scoped_ref
 from .refusals import ExecutionRefusal
 from .retry import Next, decide, retry_delay
 from .transactions import (
@@ -54,6 +63,7 @@ from .transactions import (
     root_budget_state,
 )
 from .vocabulary import (
+    B57_AMENDMENT,
     BUDGET_DIMENSIONS,
     CASH_DIMENSION,
     CLAIMABLE_STATES,
@@ -63,8 +73,10 @@ from .vocabulary import (
     INITIAL_STATES,
     JOB_KINDS,
     JOB_STATES,
+    MAX_OUTSTANDING_RESERVATIONS,
     OUTBOX_PROJECTION,
     PROPOSED_LIMITS,
+    SECTION_3_TRANSITIONS,
     TERMINAL_STATES,
     TRANSITIONS,
     WORKER_LEASE_PROJECTION,
@@ -74,6 +86,7 @@ from .vocabulary import (
 
 __all__ = [
     "AUTHORITY_TO_INCREASE",
+    "B57_AMENDMENT",
     "BUDGET_DIMENSIONS",
     "CASH_DIMENSION",
     "CLAIMABLE_STATES",
@@ -83,8 +96,11 @@ __all__ = [
     "INITIAL_STATES",
     "JOB_KINDS",
     "JOB_STATES",
+    "MAX_OUTSTANDING_RESERVATIONS",
+    "MIN_NEXT_RESERVATION",
     "OUTBOX_PROJECTION",
     "PROPOSED_LIMITS",
+    "SECTION_3_TRANSITIONS",
     "TERMINAL_STATES",
     "TRANSITIONS",
     "WORKER_LEASE_PROJECTION",
@@ -128,5 +144,6 @@ __all__ = [
     "resolve_effect",
     "retry_delay",
     "root_budget_state",
+    "scoped_ref",
     "validate_plan",
 ]

@@ -41,6 +41,16 @@ def canonical_digest(value: object) -> str:
     return hashlib.sha256(encode(value)).hexdigest()  # type: ignore[arg-type]
 
 
+def scoped_ref(kind: str, *parts: str) -> str:
+    """An injective, fixed-length reference to ``parts`` within ``kind``: ``<kind>:`` plus the
+    SHA-256 of the canonical JSON array of the parts. Distinct part tuples never share a
+    reference (the canonical array encoding is injective; ``a:b`` + ``c`` and ``a`` + ``b:c``
+    differ), and the reference fits every 256-character G4 reference field (ADR-107)."""
+    if not all(type(part) is str for part in parts):
+        raise ExecutionRefusal("invalid_job", "reference parts are strings")
+    return f"{kind}:{canonical_digest(list(parts))}"
+
+
 @dataclass(frozen=True, slots=True)
 class JobPlan:
     """One logical job as admitted: every G4 ``JobSpec`` field except ``state``."""

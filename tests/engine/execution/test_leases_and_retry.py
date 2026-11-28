@@ -108,10 +108,13 @@ def nxt(
         pytest.param("committed", None, "succeeded", id="committed"),
         pytest.param("handoff_unknown", None, "reconciliation_hold", id="unknown-handoff"),
         pytest.param(
-            "known_no_effect", "unknown_effect", "reconciliation_hold", id="unknown-class"
+            "handoff_unknown", "unknown_effect", "reconciliation_hold", id="unknown-class"
         ),
         pytest.param("known_no_effect", "semantic_drift", "quarantined", id="meaning"),
-        pytest.param("known_no_effect", "access", "quarantined", id="access"),
+        pytest.param("known_no_effect", "payload", "quarantined", id="payload"),
+        # G4 section 3 "running -> quarantined / suspended": current policy or access denial
+        # suspends (ADR-107; was quarantined).
+        pytest.param("known_no_effect", "access", "suspended", id="access"),
         pytest.param("known_no_effect", "policy", "suspended", id="policy"),
         pytest.param("known_no_effect", "budget", "dead_letter", id="budget"),
         pytest.param("known_no_effect", "deadline", "dead_letter", id="deadline"),
@@ -156,3 +159,55 @@ def test_a_completed_effect_with_a_failure_class_is_refused() -> None:
     for effect in ("committed", "observed_complete"):
         with refused("invalid_outcome"):
             nxt(effect, "transient")
+
+
+# --- repair round (ADR-107) ----------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("effect", ["committed", "observed_complete", "known_no_effect"])
+def test_unknown_effect_belongs_only_to_an_unknown_handoff(effect: str) -> None:
+    """A completed or known-absent effect labelled ``unknown_effect`` is contradictory and
+    refused: it must never reach a hold after its reservation was settled."""
+    with refused("invalid_outcome"):
+        nxt(effect, "unknown_effect")
+
+
+@pytest.mark.parametrize(
+    "bad", [float("nan"), float("inf"), -1, -0.5, True, "30"], ids=repr
+)
+def test_an_invalid_retry_after_is_a_typed_refusal(bad: object) -> None:
+    """A Retry-After that is not a finite non-negative number is refused (never an
+    ``OverflowError`` or a comparison with NaN)."""
+    with refused("invalid_outcome"):
+        nxt("known_no_effect", "transient", retry_after=bad)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("huge", [1e300, 10**400, 10**12], ids=["1e300", "10**400", "10**12"])
+def test_a_retry_after_past_the_deadline_is_a_dead_letter(huge: float) -> None:
+    """Waiting past the deadline stops, whatever the size of the Retry-After."""
+    assert nxt("known_no_effect", "transient", retry_after=huge).state == "dead_letter"
+
+
+@pytest.mark.parametrize("draw", [-5.0, float("nan"), 1e9])
+def test_the_jitter_source_is_clamped_into_its_interval(draw: float) -> None:
+    """A jitter source outside ``[0, high]`` is clamped (NaN waits the longest delay)."""
+    delay = retry_delay(4, lambda low, high: draw)
+    assert 0.0 <= delay <= 8.0
+    assert delay == (0.0 if draw < 0 else 8.0)
+
+
+def test_reclaim_is_allowed_exactly_at_the_lease_expiry() -> None:
+    """At ``lease_until`` the holder is expired (it can no longer commit) and the claim can be
+    reclaimed; a microsecond earlier it cannot."""
+    cancel = CancellationScope("c", 0, False)
+    lease = LeaseScope("s", "k", None, 0, None, "idle", "c", 0).claim(
+        "j", T0, 10, DEADLINE, cancel
+    )
+    until = lease.lease_until
+    assert until is not None
+    with refused("lease_unexpired"):
+        lease.reclaim(until - timedelta(microseconds=1))
+    lease.require_current("j", lease.fence, until - timedelta(microseconds=1), cancel)
+    with refused("lease_expired"):
+        lease.require_current("j", lease.fence, until, cancel)
+    assert lease.reclaim(until).fence == lease.fence + 1

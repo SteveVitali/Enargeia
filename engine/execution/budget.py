@@ -7,9 +7,14 @@ same root ledger, and ``spent + reserved <= approved`` holds in every dimension 
 
 * A reservation is the worst-case usage of one attempt or charge, taken durably before any
   external work. Settling it moves the actual usage (never more than reserved) to ``spent`` and
-  releases the rest.
+  releases the rest, except the attempts: an attempt is charged at dispatch (G4 section 4), so
+  settling always spends exactly the reserved attempts whatever the reported usage says.
 * A known pre-handoff failure (``known_no_effect``) releases only its own reservation; its
-  actual usage (an attempt is charged at dispatch) is still spent.
+  actual usage and its attempt are still spent.
+* A root ledger admits a reservation only before its approved expiry, within ``wall_seconds`` of
+  its opening and while fewer than ``MAX_OUTSTANDING_RESERVATIONS`` are outstanding (so the
+  unknown list never exceeds the G4 bound of 100). ``state`` answers ``admitted`` exactly when the
+  minimum next reservation (one attempt) would be admitted now (ADR-107).
 * An unknown outcome (``handoff_unknown``) keeps the whole reservation and lists it as unknown
   until reconciliation settles it; timeouts and process exits never prove no effect.
 * Cash: an unknown cash maximum (``None``) blocks a paid reservation; a reservation with an
@@ -21,12 +26,17 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from types import MappingProxyType
 from typing import Final, Literal
 
 from .refusals import ExecutionRefusal
-from .vocabulary import BUDGET_DIMENSIONS, CASH_DIMENSION, EffectState
+from .vocabulary import (
+    BUDGET_DIMENSIONS,
+    CASH_DIMENSION,
+    MAX_OUTSTANDING_RESERVATIONS,
+    EffectState,
+)
 
 Certainty = Literal["known", "unresolved"]
 RootState = Literal["admitted", "exhausted"]
@@ -81,6 +91,8 @@ class Usage:
 
 
 ZERO: Final = Usage.of()
+# The least any attempt reserves: the attempt itself (``claim`` requires exactly one).
+MIN_NEXT_RESERVATION: Final = Usage.of(attempts=1)
 
 
 def _add(a: Usage, b: Usage) -> Usage:
@@ -153,7 +165,11 @@ class Limits:
 
 @dataclass(frozen=True, slots=True)
 class RootLedger:
-    """One root ledger: approved limits, cumulative spent and outstanding reservations."""
+    """One root ledger: approved limits, cumulative spent and outstanding reservations.
+
+    ``opened_at`` is when the root was admitted (database time); the approved ``wall_seconds``
+    run from it.
+    """
 
     ledger_id: str
     root_job_id: str
@@ -162,11 +178,21 @@ class RootLedger:
     reservations: Mapping[str, Usage] = field(default_factory=dict)
     unknown: frozenset[str] = frozenset()
     updated_at: datetime | None = None
+    opened_at: datetime = field(kw_only=True)
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "reservations", MappingProxyType(dict(self.reservations)))
         if not self.unknown <= set(self.reservations):
             raise ExecutionRefusal("budget_inconsistent", "an unknown reservation is missing")
+        _aware("opened_at", self.opened_at)
+
+    @property
+    def wall_ends_at(self) -> datetime:
+        """When the approved wall time ends (never after the approved expiry)."""
+        span = self.limits.expires_at - self.opened_at
+        if self.limits.wall_seconds >= span.total_seconds():
+            return self.limits.expires_at
+        return self.opened_at + timedelta(seconds=self.limits.wall_seconds)
 
     @property
     def reserved(self) -> Usage:
@@ -189,34 +215,48 @@ class RootLedger:
         return Usage(counts, cash)
 
     def state(self, now: datetime) -> RootState:
-        """``exhausted`` once the limits expired or no further attempt fits; else ``admitted``."""
-        if _aware("now", now) >= self.limits.expires_at:
-            return "exhausted"
-        return "admitted" if self.remaining().counts["attempts"] > 0 else "exhausted"
+        """``admitted`` exactly when the minimum next reservation would be admitted at ``now``
+        (every dimension, cash, expiry, wall time and the outstanding bound, with unresolved
+        reservations still counted); else ``exhausted``."""
+        return "admitted" if self._refusal(MIN_NEXT_RESERVATION, now) is None else "exhausted"
 
     def reserve(self, reservation_id: str, amount: Usage, now: datetime) -> RootLedger:
         """Reserve ``amount`` durably before external work, or refuse with nothing changed."""
-        if _aware("now", now) >= self.limits.expires_at:
-            raise ExecutionRefusal("budget_expired", "the approved limits have expired")
-        if not reservation_id:
-            raise ExecutionRefusal("invalid_budget", "a reservation needs an identifier")
+        if type(reservation_id) is not str or not 1 <= len(reservation_id) <= 256:
+            raise ExecutionRefusal("invalid_budget", "a reservation needs a 1-256 identifier")
         if reservation_id in self.reservations:
             raise ExecutionRefusal("reservation_exists", "a reservation identifier is never reused")
+        refusal = self._refusal(amount, now)
+        if refusal is not None:
+            raise refusal
+        return replace(
+            self, reservations={**self.reservations, reservation_id: amount}, updated_at=now
+        )
+
+    def _refusal(self, amount: Usage, now: datetime) -> ExecutionRefusal | None:
+        """Why ``amount`` cannot be reserved at ``now``, or ``None``: the one admission rule
+        that ``reserve`` and ``state`` share."""
+        if _aware("now", now) >= self.limits.expires_at:
+            return ExecutionRefusal("budget_expired", "the approved limits have expired")
+        if now >= self.wall_ends_at:
+            return ExecutionRefusal("budget_exhausted", "the approved wall time has elapsed")
+        if len(self.reservations) >= MAX_OUTSTANDING_RESERVATIONS:
+            return ExecutionRefusal(
+                "budget_exhausted", f"{MAX_OUTSTANDING_RESERVATIONS} reservations are outstanding"
+            )
         if amount.cash_minor_units is None:
-            raise ExecutionRefusal("cash_unbounded", "an unknown cash maximum blocks the call")
+            return ExecutionRefusal("cash_unbounded", "an unknown cash maximum blocks the call")
         left = self.remaining()
         if amount.cash_minor_units > 0 and (
             self.limits.cash_minor_units is None or left.cash_minor_units is None
         ):
-            raise ExecutionRefusal("cash_cap_unset", "no authorized currency and amount")
+            return ExecutionRefusal("cash_cap_unset", "no authorized currency and amount")
         over = [n for n in BUDGET_DIMENSIONS if amount.counts[n] > left.counts[n]]
         if left.cash_minor_units is not None and amount.cash_minor_units > left.cash_minor_units:
             over.append(CASH_DIMENSION)
         if over:
-            raise ExecutionRefusal("budget_exhausted", f"exceeds the root limits: {over}")
-        return replace(
-            self, reservations={**self.reservations, reservation_id: amount}, updated_at=now
-        )
+            return ExecutionRefusal("budget_exhausted", f"exceeds the root limits: {over}")
+        return None
 
     def charge(self, reservation_id: str, amount: Usage, now: datetime) -> RootLedger:
         """Reserve and settle a known completed charge in one step (a child-job charge)."""
@@ -230,7 +270,8 @@ class RootLedger:
         """Settle one reservation with its actual outcome.
 
         ``handoff_unknown`` keeps the whole reservation as unknown. Every other outcome spends
-        ``actual`` (at most the reservation) and releases the rest of that reservation only.
+        ``actual`` (at most the reservation) and releases the rest of that reservation only; the
+        reserved attempts are always spent (charged at dispatch, never refunded).
         """
         if reservation_id not in self.reservations:
             raise ExecutionRefusal("reservation_missing", "no such outstanding reservation")
@@ -242,10 +283,13 @@ class RootLedger:
         if actual.cash_minor_units is None:
             raise ExecutionRefusal("invalid_outcome", "settle with a known cash amount")
         _sub(reserved, actual)  # actual never exceeds the reservation
+        charged = Usage(
+            {**actual.counts, "attempts": reserved.counts["attempts"]}, actual.cash_minor_units
+        )
         rest = {k: v for k, v in self.reservations.items() if k != reservation_id}
         return replace(
             self,
-            spent=_add(self.spent, actual),
+            spent=_add(self.spent, charged),
             reservations=rest,
             unknown=self.unknown - {reservation_id},
             updated_at=now,
