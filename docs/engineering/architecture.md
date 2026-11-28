@@ -201,6 +201,11 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `src/workbench-commands.ts`). Tests `tests/engine/workbench/commands/`,
 > `frontend/tests/unit/{api,commands}/`, browser spec `command-recovery.spec.ts`. No new package
 > edge; no database writer.
+> **Update (FUND06, ADR-106):** new package `engine/execution/`, the one durable-execution and
+> original-root budget kernel (`vocabulary`, `budget`, `dependencies`, `leases`, `effects`,
+> `retry`, `plans`, `context`, `refusals`, `transactions`), disabled: library and test entry
+> points only, no grant, no dispatcher. New layer edge `execution → control, codec`. Tests
+> `tests/engine/execution/`, support `tests/support/execution.py`.
 > Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
@@ -262,6 +267,10 @@ engine/
     review_journey/      the populated C202 review journey: loader, records, integrity
     contract_cases/      C202 example cases checked against their schemas
     corpus/              shared fixture corpus, reference resolution, generation inputs (A3)
+  execution/           durable execution and original-root budgets (disabled kernel): vocabulary,
+                       budget (root ledger), dependencies, leases (fences, cancellation scopes),
+                       effects (effect identity), retry, plans, context (current-control gate),
+                       transactions (atomic writes over the installed J1/G2 job rows)
   workbench/           Django engineering workbench: __main__, settings, urls (table only),
                        views/ (dispatch, accounts, shell, assets, problems), routes, messages,
                        account_forms, account_operations, capability_catalog, registration,
@@ -294,6 +303,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.schemas` | pinned schema documents, the registry, the validator | `schema_registry()`, `schema_validator()`, `json_instance` | checkout-only (reads `docs/design`) |
 | `engine.synthetic` | synthetic-fixture realm loaders and conformance | `review_journey.load_journey`, `contract_cases.check_contract_cases`, `corpus.build_corpus`, `corpus.prepare_generation_inputs` | checkout-only |
 | `engine.workbench` | the workbench Django app | `python -m engine.workbench`, `engine.workbench.settings`, `engine.workbench.urls`; the Django-free package root: `catalog`, `Catalog`, `read_registration`, `RegistrationRead`, `ReadFailure`, `DiscoveryProvider`, `GrantScope`, `Subject`, `Evidence` | checkout-only (`docs/` contracts, `frontend/dist`) |
+| `engine.execution` | the one durable-execution kernel: job states and transitions, root budget ledgers, dependencies, lease scopes and fences, cancellation scopes, effect identity, retry decisions and the atomic transactions over the installed J1/G2 job rows (disabled: nothing mounted or granted) | `register_job`, `claim`, `renew`, `finish`, `cancel`, `reclaim`, `reconcile`, `promote`, `require_effect_authority`, `root_budget_state`, `RootLedger`, `LeaseScope`, `CurrentContext` (all from `engine.execution`) | wheel-owned by construction (reads no checkout file; library only, no entry point; not yet measured by a wheel build) |
 
 The support modes were measured, not assumed: the wheel was built at `df428f29`, installed outside the
 checkout and each entry point probed ([review/baseline-support.json](review/baseline-support.json)).
@@ -312,11 +322,13 @@ codec      control     checkout          (depend on no engine package)
         ^                            |
    synthetic -> schemas, codec, checkout
    workbench -> security, schemas, control, codec, checkout
+   execution -> control, codec
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
   `use_policy → control, codec`; `schemas → codec, checkout`;
-  `synthetic → schemas, codec, checkout`; `workbench → security, schemas, control, codec, checkout`.
+  `synthetic → schemas, codec, checkout`; `workbench → security, schemas, control, codec, checkout`;
+  `execution → control, codec` (ADR-106: its transactions take a caller-owned connection).
 - Forbidden examples: `security → database` (until CODEORG04 `fund03.isolation` imported the installers),
   `use_policy → security` (until CODEORG06 the evaluator imported `fund03.authorization`; it now
   imports `engine.control`), any production

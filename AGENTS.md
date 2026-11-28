@@ -690,3 +690,31 @@ writer, no grant; the durable ledger is D-ADMIN01B-2). Frontend: `WorkbenchClien
 `src/commands/` public through `src/workbench-commands.ts`. Command tests use the
 `command_world` / `signed_in` fixtures in `tests/engine/workbench/commands/`; the browser test
 server's `connect_commands` op installs the fixture provider and kind owner.
+
+## 2026-11-28T18:30:14Z — FUND06 engine.execution (ADR-106)
+
+`engine.execution` is the one durable-execution and original-root budget kernel (G4 jobs over the
+installed J1/G2 rows): `vocabulary` (states, transitions, dimensions, predicates, G2
+projections), `budget` (`Usage`, `Limits`, `RootLedger`), `dependencies`, `leases`
+(`LeaseScope`, `CancellationScope`, fences), `effects`, `retry`, `plans` (`JobPlan`), `context`
+(`CurrentContext`) and `transactions` (`register_job`, `claim`, `renew`, `finish`, `cancel`,
+`complete_cancellation`, `reclaim`, `reconcile`, `promote`, `require_effect_authority`,
+`root_budget_state`). Layer `execution → control, codec`. Disabled: no route, worker, scheduler,
+`__main__` or grant; with `CONTROL_UNAVAILABLE` every positive operation is refused. The
+operational job owner mounts this kernel (never a second scheduler, budget ledger or effect
+writer) and owes D-FUND06-1…5. Callers own the transaction and the tenant context
+(`app.tenant_id`); `require_effect_authority` runs inside the writer's open transaction. Tests are
+in `tests/engine/execution/` (fixtures `execution_conn`, `committed_execution_db`); shared
+builders and the isolated-fixture witness are `tests/support/execution.py`.
+
+## 2026-11-28T19:42:41Z — FUND06 repair round (ADR-107)
+
+`CurrentContext(control, scope_id, policy_epoch, tenant_id)` names who acts; `require(now)` asks
+the witness about its own tenant. Every `engine.execution` operation takes a context and acts only
+on its scope and tenant (others are answered as missing): `cancel(conn, scope, authority_ref,
+context)`, `complete_cancellation(..., outcome, context)`, `reclaim(conn, job_id, context)`.
+`root_budget_state(conn, ledger_id, context)` returns `admitted`/`exhausted`/`absent` or `None`
+(control unavailable), the shape of `CommandProvider.budget_root`. The transition table is G4
+section 3 plus the operator's B57 amendment (`B57_AMENDMENT`); a completed cancellation succeeds
+only through `reconciliation_hold` and an authorized `reconcile`. Reservation and attempt-document
+ids are `scoped_ref(...)` digests; `RootLedger` takes `opened_at=` (wall time). Owes D-FUND06-1…8.
