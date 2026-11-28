@@ -55,7 +55,7 @@ def test_a_heartbeat_cannot_pass_the_absolute_deadline() -> None:  # G4-JOB-04
     near = DEADLINE - timedelta(seconds=10)
     a = idle().claim("A", near, 60, DEADLINE, LIVE)
     assert a.lease_until == DEADLINE
-    with refused("lease_expired|deadline"):
+    with refused("lease_expired"):
         a.renew("A", a.fence, DEADLINE, 60, DEADLINE, LIVE)
     with refused("deadline"):
         idle().claim("A", DEADLINE, 60, DEADLINE, LIVE)
@@ -149,3 +149,10 @@ def test_success_needs_an_actual_effect() -> None:
     """A success without a committed or observed effect is refused, not recorded."""
     with refused("invalid_outcome"):
         nxt("not_started", None)
+
+
+def test_a_completed_effect_with_a_failure_class_is_refused() -> None:
+    """A committed or observed effect is never classified as a failed, retryable attempt."""
+    for effect in ("committed", "observed_complete"):
+        with refused("invalid_outcome"):
+            nxt(effect, "transient")

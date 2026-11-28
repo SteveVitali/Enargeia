@@ -83,9 +83,9 @@ class LeaseScope:
         cancellation: CancellationScope,
     ) -> LeaseScope:
         """Compare-and-set renewal: same job and fence, unexpired, before the deadline."""
+        # The expiry is clamped to the deadline, so at the deadline the claim has expired and
+        # ``require_current`` refuses: a heartbeat never passes the absolute deadline.
         self.require_current(job_id, fence, now, cancellation)
-        if now >= deadline_at:
-            raise ExecutionRefusal("deadline", "a heartbeat cannot pass the absolute deadline")
         return replace(self, lease_until=_until(now, lease_seconds, deadline_at))
 
     def reclaim(self, now: datetime) -> LeaseScope:

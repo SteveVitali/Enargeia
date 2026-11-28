@@ -14,6 +14,7 @@ from engine.execution import (
     resolve_effect,
     validate_plan,
 )
+from tests.support.deadlines import time_limit
 from tests.support.execution import DIGEST
 
 
@@ -37,7 +38,7 @@ def dep(job_id: str, predicate: str = "published", *, required: bool = True) -> 
 )
 def test_a_cyclic_missing_repeated_or_unbounded_plan_is_rejected(plan: dict) -> None:  # type: ignore[type-arg]
     """Missing, cyclic, self, repeated or more than 100 dependencies reject the whole plan."""
-    with pytest.raises(ExecutionRefusal, match=r"^plan_rejected"):
+    with time_limit(5), pytest.raises(ExecutionRefusal, match=r"^plan_rejected"):
         validate_plan(plan)
 
 

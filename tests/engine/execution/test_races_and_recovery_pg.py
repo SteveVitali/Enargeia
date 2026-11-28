@@ -31,6 +31,13 @@ def session(pg_cluster: PgCluster, db: CoreContractDb) -> Iterator[Connection]:
         yield conn
 
 
+def committed(conn: Connection, read, *args):  # type: ignore[no-untyped-def]
+    """Run a read and commit it, so the connection is idle for the next kernel call."""
+    result = read(conn, *args)
+    conn.commit()
+    return result
+
+
 def run_both(*calls) -> list[object]:  # type: ignore[no-untyped-def]
     """Run the calls in threads released together; each result is its value or its refusal."""
     gate = threading.Barrier(len(calls))
@@ -77,7 +84,7 @@ def test_cancel_and_accept_serialize_on_the_same_locks(
     effect accepted and stops only the remaining work (accept wins first)."""
     db = committed_execution_db
     with session(pg_cluster, db) as writer, session(pg_cluster, db) as canceller:
-        ex.register_job(writer, plan("serial-a"), AUTHORITY, context())
+        ex.register_job(writer, plan("serial-a", lease_key="serial-a"), AUTHORITY, context())
         got = ex.claim(writer, "serial-a", "serial-a-1", attempt(), context())
         entered = threading.Event()
         order: list[str] = []
@@ -98,7 +105,7 @@ def test_cancel_and_accept_serialize_on_the_same_locks(
 
         run_both(accept, cancel)
         assert order == ["accepted", "cancelled"]
-        assert job_rows(canceller, "serial-a").state == "succeeded"
+        assert committed(canceller, job_rows, "serial-a").state == "succeeded"
 
 
 def test_cancel_first_rejects_the_later_acceptance(
@@ -107,7 +114,7 @@ def test_cancel_first_rejects_the_later_acceptance(
     """Cancel wins first: the staged worker's TX-A guard is refused (zero new effects)."""
     db = committed_execution_db
     with session(pg_cluster, db) as conn:
-        ex.register_job(conn, plan("serial-b"), AUTHORITY, context())
+        ex.register_job(conn, plan("serial-b", lease_key="serial-b"), AUTHORITY, context())
         got = ex.claim(conn, "serial-b", "serial-b-1", attempt(), context())
         ex.cancel(conn, "cancel-serial-b", "authority:cancel")
         with (
@@ -125,13 +132,20 @@ def test_a_crash_keeps_the_reservation_and_recovery_reclaims_with_a_new_fence(  
     job with the reservation unknown, and the next claim fits only the remaining budget."""
     db = committed_execution_db
     with session(pg_cluster, db) as worker:
-        ex.register_job(worker, plan("crash-a", approved=limits(requests=5)), AUTHORITY, context())
+        ex.register_job(
+            worker,
+            plan("crash-a", lease_key="crash-a", approved=limits(requests=5)),
+            AUTHORITY,
+            context(),
+        )
         got = ex.claim(
             worker, "crash-a", "crash-a-1", attempt(requests=4), context(), lease_seconds=1
         )
-    # the worker's connection is gone; a restarted process reads the durable state
+    # the worker's connection is gone; a restarted process reads the durable state, and each
+    # read is committed so every kernel call below runs (and commits) its own transaction
     with session(pg_cluster, db) as recovery:
-        assert ledger_columns(recovery, "ledger-crash-a")[1]["crash-a-1"]["requests"] == 4
+        reserved = committed(recovery, ledger_columns, "ledger-crash-a")[1]
+        assert reserved["crash-a/crash-a-1"]["requests"] == 4
         time.sleep(1.2)
         with pytest.raises(ExecutionRefusal, match=r"^lease_expired"):
             ex.renew(recovery, "crash-a", got.fence, context())
@@ -144,22 +158,23 @@ def test_a_crash_keeps_the_reservation_and_recovery_reclaims_with_a_new_fence(  
                 context(),
             )
         assert ex.reclaim(recovery, "crash-a") == "reconciliation_hold"
-        rows = job_rows(recovery, "crash-a")
-        assert (rows.lease_fence, rows.claim_state) == (got.fence + 1, "idle")
-        _, _, unknown, certainty = ledger_columns(recovery, "ledger-crash-a")
-        assert unknown == ["crash-a-1"] and certainty == "unresolved"
+    with session(pg_cluster, db) as observer:
+        rows = committed(observer, job_rows, "crash-a")
+        assert (rows.state, rows.lease_fence, rows.claim_state) == (
+            "reconciliation_hold", got.fence + 1, "idle",
+        )  # fmt: skip
+        _, _, unknown, certainty = committed(observer, ledger_columns, "ledger-crash-a")
+        assert unknown == ["crash-a/crash-a-1"] and certainty == "unresolved"
         state = ex.reconcile(
-            recovery, "crash-a", "absent", lookup_id="crash-a-r1",
+            observer, "crash-a", "absent", lookup_id="crash-a-r1",
             lookup=ex.Usage.of(requests=1), actual=attempt(), context=context(),
             uniform=lambda low, high: 0.0,
         )  # fmt: skip
         assert state == "retry_wait"
         with pytest.raises(ExecutionRefusal, match=r"^budget_exhausted"):
-            ex.claim(recovery, "crash-a", "crash-a-2", attempt(requests=5), context())
-        assert (
-            ex.claim(recovery, "crash-a", "crash-a-2", attempt(requests=4), context()).fence
-            == got.fence + 2
-        )
+            ex.claim(observer, "crash-a", "crash-a-2", attempt(requests=5), context())
+        again = ex.claim(observer, "crash-a", "crash-a-2", attempt(requests=4), context())
+        assert again.fence == got.fence + 2
 
 
 def test_a_heartbeat_cannot_pass_the_deadline_in_the_database(  # G4-JOB-04
@@ -173,11 +188,14 @@ def test_a_heartbeat_cannot_pass_the_deadline_in_the_database(  # G4-JOB-04
         now = conn.execute(b"SELECT clock_timestamp()").fetchone()[0]  # type: ignore[index]
         conn.commit()
         job = plan(
-            "deadline-a", created_at=now - timedelta(seconds=1), deadline=timedelta(seconds=3)
+            "deadline-a",
+            lease_key="deadline-a",
+            created_at=now - timedelta(seconds=1),
+            deadline=timedelta(seconds=3),
         )
         ex.register_job(conn, job, AUTHORITY, context())
         got = ex.claim(conn, "deadline-a", "deadline-a-1", attempt(), context(), lease_seconds=60)
         assert got.lease_until == job.deadline_at
         time.sleep(max(0.0, (job.deadline_at - now).total_seconds()) + 0.2)
-        with pytest.raises(ExecutionRefusal, match=r"^(lease_expired|deadline)"):
+        with pytest.raises(ExecutionRefusal, match=r"^lease_expired"):
             ex.renew(conn, "deadline-a", got.fence, context())

@@ -57,7 +57,7 @@ OWNER = {
     "G4-JOB-16": "F4/I1 agent evidence and abstention: later agent-task owner",
     "G4-JOB-17": "release guard (tested A deployed B): release-only (OPS04/G5)",
     "G4-JOB-18": "F2/F6 replay levels: the replay owner",
-    "G4-JOB-19": "F6/G3 policy epoch after staging: OPS03; the kernel refuses a changed epoch",
+    "G4-JOB-19": "F6/G3 policy epoch after staging: the TX-A writer (staged expected epoch), OPS03",
     "G4-JOB-20": "G3 correction authority after cancellation: the correction-lane owner",
     "G4-JOB-21": "corrective reserve: the corrective-duty owner (G6/H5); release-only (OPS04)",
     "G4-JOB-22": "provider dedup expiry: the billing reconciler (G2 ProviderCommand)",

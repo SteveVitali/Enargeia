@@ -54,6 +54,8 @@ def decide(
     """The next job state after an attempt with ``effect`` and ``failure``."""
     if effect == "handoff_unknown" or failure == "unknown_effect":
         return Next("reconciliation_hold")
+    if failure is not None and effect in ("committed", "observed_complete"):
+        raise ExecutionRefusal("invalid_outcome", "a completed effect is not a failed attempt")
     if failure is None:
         if effect in ("committed", "observed_complete"):
             return Next("succeeded")

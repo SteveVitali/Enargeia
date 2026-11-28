@@ -63,16 +63,15 @@ class DependencyResult:
 def validate_plan(
     plan: Mapping[str, Sequence[Dependency]], known_jobs: frozenset[str] = frozenset()
 ) -> None:
-    """Refuse a plan whose dependencies are missing, repeated, self-referential, cyclic or more
-    than the bound; ``known_jobs`` are already registered jobs a new job may depend on."""
+    """Refuse a plan whose dependencies are missing, repeated, cyclic (a self-dependency is the
+    shortest cycle) or more than the bound; ``known_jobs`` are already registered jobs a new job
+    may depend on."""
     for job_id, deps in plan.items():
         if len(deps) > MAX_DEPENDENCIES:
             raise ExecutionRefusal("plan_rejected", f"{job_id} has more than {MAX_DEPENDENCIES}")
         targets = [d.job_id for d in deps]
         if len(set(targets)) != len(targets):
             raise ExecutionRefusal("plan_rejected", f"{job_id} names a dependency twice")
-        if job_id in targets:
-            raise ExecutionRefusal("plan_rejected", f"{job_id} depends on itself")
         missing = [t for t in targets if t not in plan and t not in known_jobs]
         if missing:
             raise ExecutionRefusal("plan_rejected", f"{job_id} depends on unknown jobs {missing}")

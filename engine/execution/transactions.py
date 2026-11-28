@@ -45,6 +45,7 @@ from .vocabulary import (
     G2_MAX_ATTEMPTS,
     OUTBOX_PROJECTION,
     PROPOSED_LIMITS,
+    TERMINAL_STATES,
     WORKER_LEASE_PROJECTION,
     EffectState,
     FailureClass,
@@ -413,6 +414,15 @@ def _set_state(
         )
 
 
+def _reservation(job: _Job, attempt_id: str) -> str:
+    """The root-ledger reservation of one attempt, namespaced by its job."""
+    return f"{job.job_id}/{attempt_id}"
+
+
+def _attempt_document_id(job: _Job, attempt_id: str, revision: str) -> str:
+    return f"attempt:{job.job_id}:{attempt_id}#{revision}"
+
+
 def _attempt_document(
     conn: Connection,
     job: _Job,
@@ -421,9 +431,8 @@ def _attempt_document(
     body: Mapping[str, object],
     now: datetime,
 ) -> None:
-    _document(
-        conn, f"{attempt_id}#{revision}", "G4.Attempt", body, job.tenant_id, job.authority, now
-    )
+    document_id = _attempt_document_id(job, attempt_id, revision)
+    _document(conn, document_id, "G4.Attempt", body, job.tenant_id, job.authority, now)
 
 
 def _attempt_body(
@@ -442,7 +451,7 @@ def _attempt_body(
         "fence": fence,
         "effect_key": job.spec["effect_key"],
         "request_digest": job.logical_fingerprint,
-        "budget_reservation_ref": attempt_id,
+        "budget_reservation_ref": _reservation(job, attempt_id),
         "started_at": started_at.isoformat(),
         "finished_at": None if outcome is None else now.isoformat(),
         "effect_state": "not_started" if outcome is None else outcome.effect_state,
@@ -494,6 +503,10 @@ def register_job(
         _require_control(conn, context, plan.scope_id, plan.tenant_id, now, exclusive=True)
         if plan.deadline_at <= now:
             raise ExecutionRefusal("deadline", "the deadline has passed")
+        if plan.tenant_id is None:
+            # A tenantless document needs the writer-only shared path (AM-02) and its grants,
+            # which the operational job owner adds (D-FUND06-4); until then refuse explicitly.
+            raise ExecutionRefusal("tenant_required", "tenantless jobs need the shared writer")
         fingerprint = plan.logical_fingerprint()
         same_key = _one(
             conn,
@@ -616,14 +629,18 @@ def _ensure_lease_scope(conn: Connection, plan: JobPlan) -> None:
 
 def _admit_child(conn: Connection, plan: JobPlan, cancellation: CancellationScope) -> None:
     parent, _ = _lock_job(conn, plan.parent_job_id or "")
-    if (parent.scope_id, parent.root_ledger_id, parent.cancellation_scope_id) != (
-        plan.scope_id,
-        plan.budget_ledger_id,
-        cancellation.cancellation_scope_id,
-    ):
+    if (
+        parent.scope_id,
+        parent.tenant_id,
+        parent.root_ledger_id,
+        parent.cancellation_scope_id,
+    ) != (plan.scope_id, plan.tenant_id, plan.budget_ledger_id, cancellation.cancellation_scope_id):
         raise ExecutionRefusal(
-            "child_mismatch", "a child shares its parent's scope, root ledger and cancellation"
+            "child_mismatch",
+            "a child shares its parent's scope, tenant, root ledger and cancellation scope",
         )
+    if parent.state in TERMINAL_STATES:
+        raise ExecutionRefusal("child_mismatch", f"a {parent.state} parent admits no child")
     ledger = _lock_ledger(conn, plan.budget_ledger_id)
     if ledger.limits != plan.limits:
         raise ExecutionRefusal("child_mismatch", "a child is bound by its root's approved limits")
@@ -712,8 +729,14 @@ def claim(
             raise ExecutionRefusal("not_due", "the job is not due yet")
         if attempts >= max_attempts:
             raise ExecutionRefusal("budget_exhausted", "the job has no attempt left")
+        if _one(
+            conn,
+            "SELECT 1 FROM j1_contract.document WHERE document_id=%s",
+            _attempt_document_id(job, attempt_id, "claim"),
+        ):
+            raise ExecutionRefusal("attempt_exists", "an attempt identifier is never reused")
         claimed = lease.claim(job_id, now, lease_seconds, deadline, cancellation)
-        ledger = ledger.reserve(attempt_id, reservation, now)
+        ledger = ledger.reserve(_reservation(job, attempt_id), reservation, now)
         until = _until(claimed)
         _store_lease(conn, claimed)
         _store_ledger(conn, ledger, now)
@@ -767,7 +790,14 @@ def require_effect_authority(
 ) -> EffectAuthority:
     """The effect-boundary guard a writer runs inside its own TX-A/TX-P transaction: current
     control, the current job pointer and fence, an active unexpired lease, an unchanged
-    uncancelled generation, a running job before its deadline and an unexpired root ledger."""
+    uncancelled generation, a running job before its deadline and an unexpired root ledger.
+
+    Refused outside an open transaction: the locks it takes must hold until the writer commits.
+    """
+    if conn.info.transaction_status != psycopg.pq.TransactionStatus.INTRANS:
+        raise ExecutionRefusal(
+            "transaction_required", "run the guard inside the writer's transaction"
+        )
     now = _now(conn)
     peek = _peek_job(conn, job_id)
     _require_control(conn, context, peek.scope_id, peek.tenant_id, now)
@@ -815,7 +845,9 @@ def finish(
         attempt_id, ordinal, claimed_fence, started = _claimed_attempt(conn, job)
         if (attempt_id, claimed_fence) != (outcome.attempt_id, fence):
             raise ExecutionRefusal("stale_fence", "the outcome is for another attempt")
-        ledger = ledger.settle(attempt_id, outcome.effect_state, outcome.actual, now)
+        ledger = ledger.settle(
+            _reservation(job, attempt_id), outcome.effect_state, outcome.actual, now
+        )
         nxt = decide(
             outcome.effect_state,
             outcome.failure_class,
@@ -918,9 +950,12 @@ def cancel(
         return Cancellation(cancelled.generation, tuple(done), tuple(stopping))
 
 
-def complete_cancellation(conn: Connection, job_id: str, outcome: AttemptOutcome) -> JobState:
-    """Record the stopped attempt of a ``cancel_requested`` job: ``cancelled`` when its effect is
-    known (a committed effect stays committed and spent), ``reconciliation_hold`` when unknown."""
+def complete_cancellation(
+    conn: Connection, job_id: str, fence: int, outcome: AttemptOutcome
+) -> JobState:
+    """Record the stopped attempt (claimed at ``fence``) of a ``cancel_requested`` job: an effect
+    that actually completed stays a success (accepted truth is never rewritten as cancelled), a
+    known absent effect is ``cancelled`` and an unknown one holds for reconciliation."""
     with conn.transaction():
         now = _now(conn)
         peek = _peek_job(conn, job_id)
@@ -931,16 +966,20 @@ def complete_cancellation(conn: Connection, job_id: str, outcome: AttemptOutcome
         ledger = _lock_ledger(conn, job.root_ledger_id)
         if job.state != "cancel_requested":
             raise ExecutionRefusal("invalid_transition", "the job is not stopping")
-        attempt_id, ordinal, fence, started = _claimed_attempt(conn, job)
-        if attempt_id != outcome.attempt_id:
+        attempt_id, ordinal, claimed_fence, started = _claimed_attempt(conn, job)
+        if (attempt_id, claimed_fence) != (outcome.attempt_id, fence):
             raise ExecutionRefusal("stale_fence", "the outcome is for another attempt")
         effect = outcome.effect_state
         if effect == "not_started":
-            effect, actual = "known_no_effect", outcome.actual
+            effect = "known_no_effect"
+        ledger = ledger.settle(_reservation(job, attempt_id), effect, outcome.actual, now)
+        state: JobState
+        if effect == "handoff_unknown":
+            state = "reconciliation_hold"
+        elif effect in ("committed", "observed_complete"):
+            state = "succeeded"
         else:
-            actual = outcome.actual
-        ledger = ledger.settle(attempt_id, effect, actual, now)
-        state: JobState = "reconciliation_hold" if effect == "handoff_unknown" else "cancelled"
+            state = "cancelled"
         _store_ledger(conn, ledger, now)
         _set_state(conn, job, state)
         body = _attempt_body(job, attempt_id, ordinal, fence, started, outcome, now)
@@ -963,7 +1002,7 @@ def reclaim(conn: Connection, job_id: str) -> JobState:
             raise ExecutionRefusal("not_claimed", "the job holds no claim")
         reclaimed = lease.reclaim(now)
         attempt_id, ordinal, fence, started = _claimed_attempt(conn, job)
-        ledger = ledger.settle(attempt_id, "handoff_unknown", None, now)
+        ledger = ledger.settle(_reservation(job, attempt_id), "handoff_unknown", None, now)
         _store_lease(conn, reclaimed)
         _store_ledger(conn, ledger, now)
         _set_state(conn, job, "reconciliation_hold", fence=reclaimed.fence)
@@ -992,33 +1031,37 @@ def reconcile(
 
     The lookup is reserved and charged in the root ledger first; with no reconciliation budget
     left the job stays an owned hold (``reconciliation_exhausted``). ``unknown`` keeps the hold,
-    ``completed`` returns the prior effect as success, ``absent`` retries only when attempts,
-    time and budget remain, else stops as a dead letter.
+    ``completed`` returns the prior effect as success, ``absent`` is ``cancelled`` in a cancelled
+    scope and otherwise retries only when attempts, time and budget remain, else stops as a dead
+    letter.
     """
     with conn.transaction():
         now = _now(conn)
         peek = _peek_job(conn, job_id)
         _require_control(conn, context, peek.scope_id, peek.tenant_id, now)
-        _lock_cancellation(conn, peek.cancellation_scope_id)
+        cancellation = _lock_cancellation(conn, peek.cancellation_scope_id)
         _lock_lease(conn, peek.scope_id, peek.lease_key)
         job, (attempts, max_attempts, deadline, _) = _lock_job(conn, job_id)
         ledger = _lock_ledger(conn, job.root_ledger_id)
         if job.state != "reconciliation_hold":
             raise ExecutionRefusal("invalid_transition", "the job is not held for reconciliation")
         try:
-            ledger = ledger.charge(lookup_id, lookup, now)
+            ledger = ledger.charge(f"lookup:{job.job_id}/{lookup_id}", lookup, now)
         except ExecutionRefusal as refusal:
             raise ExecutionRefusal("reconciliation_exhausted", refusal.detail) from None
-        attempt_id, _, _, _ = _claimed_attempt(conn, job)
+        reserved = _reservation(job, _claimed_attempt(conn, job)[0])
         state: JobState
         if finding == "unknown":
             _store_ledger(conn, ledger, now)
             return "reconciliation_hold"
         if finding == "completed":
-            ledger = ledger.settle(attempt_id, "observed_complete", actual, now)
+            ledger = ledger.settle(reserved, "observed_complete", actual, now)
             state, due = "succeeded", None
+        elif cancellation.cancelled:
+            ledger = ledger.settle(reserved, "known_no_effect", actual, now)
+            state, due = "cancelled", None
         else:
-            ledger = ledger.settle(attempt_id, "known_no_effect", actual, now)
+            ledger = ledger.settle(reserved, "known_no_effect", actual, now)
             nxt = decide(
                 "known_no_effect", "transient", attempts_used=attempts,
                 max_attempts=max_attempts, now=now, deadline_at=deadline,
@@ -1033,23 +1076,24 @@ def reconcile(
 
 
 def root_budget_state(
-    conn: Connection, ledger_id: str, context: CurrentContext
+    conn: Connection, ledger_id: str, tenant_id: str, context: CurrentContext
 ) -> RootState | Literal["absent"]:
-    """The budget-root answer a command needs: ``admitted``, ``exhausted`` or ``absent``.
+    """The budget-root answer a command for ``tenant_id`` in the context's scope needs:
+    ``admitted``, ``exhausted`` or ``absent``.
 
-    Refused (``control_unavailable``) unless current control is available for the root job's
-    scope and tenant; a caller maps the refusal to "unavailable".
+    Refused (``control_unavailable``) unless current control is available for that tenant and
+    scope (a caller maps the refusal to "unavailable"). A root of another tenant or scope is
+    ``absent``: its existence is not disclosed.
     """
     with conn.transaction():
         now = _now(conn)
+        _require_control(conn, context, context.scope_id, tenant_id, now)
         row = _one(
             conn,
             "SELECT j.scope_id, j.tenant_id FROM j1_contract.root_budget b"
             " JOIN j1_contract.job j ON j.job_id = b.root_job_id WHERE b.ledger_id=%s",
             ledger_id,
         )
-        if row is None:
-            context.require(None, now)
+        if row is None or (row[0], row[1]) != (context.scope_id, tenant_id):
             return "absent"
-        _require_control(conn, context, row[0], row[1], now)
         return _lock_ledger(conn, ledger_id).state(now)

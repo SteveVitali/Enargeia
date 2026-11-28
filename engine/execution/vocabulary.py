@@ -66,12 +66,17 @@ TRANSITIONS: Final[frozenset[tuple[JobState, JobState]]] = frozenset(
         ("running", "cancel_requested"),
         ("cancel_requested", "cancelled"),
         ("cancel_requested", "reconciliation_hold"),
+        # The stopped attempt had actually completed: accepted truth is never rewritten as
+        # cancelled (G4 section 3; bridge ``completion``; ADR-106).
+        ("cancel_requested", "succeeded"),
         ("reconciliation_hold", "ready"),
         ("reconciliation_hold", "retry_wait"),
         ("reconciliation_hold", "succeeded"),
         # G4 section 4 "Budget/time exhausted -> explicit dead letter": a reconciled absent
         # effect with no attempt, time or budget left stops instead of retrying (ADR-106).
         ("reconciliation_hold", "dead_letter"),
+        # A reconciled absent effect in a cancelled scope stops (ADR-106).
+        ("reconciliation_hold", "cancelled"),
     }
 )
 CLAIMABLE_STATES: Final[frozenset[JobState]] = frozenset({"ready", "retry_wait"})
