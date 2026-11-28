@@ -202,3 +202,30 @@ Evidence:
   `/Users/stevenvitali/Enargeia/engine/__init__.py`.
 
 No new PHASE LOG entry; CURRENT STATE and GATE DECISIONS untouched.
+
+## Repair round 2 (2026-11-28T20:17:15Z)
+
+Hosted CI at 8ddcfffd (run 46184504476): 3835 passed, 1 failed,
+`test_tenant_scoping_pg.py::test_admission_never_consults_or_joins_another_tenants_rows`, with
+`RaiseException: document needs actual typed use evaluation and retention disposition` raised by
+`j1_contract.check_document_authority_refs()`. It came from the test's final `same_key`
+registration (`test_tenant_scoping_pg.py:94` -> `register_job` -> `_admit_cancellation` ->
+`_document`, the `G4.CancellationScope` insert for tenant `t2`).
+
+Root cause: test setup (a), not the kernel. The test added tenant `t2` without any records of its
+own and registered `t2`'s jobs with `AUTHORITY`, which names `t1`'s `vr-policy`/`vr-retention`.
+`g2_contract.validated_record` has forced tenant row security, so under the `t2` tenant context the
+trigger cannot see `t1`'s records and refuses the document. That refusal is correct: a tenant's
+document must not cite another tenant's use evaluation. The kernel passes the caller's
+`RecordAuthority` unchanged, as it does for every other document it inserts. The earlier `t2` calls
+were refused before any document insert, so only the accepted registration reached the trigger.
+
+Fix: a test helper `add_tenant` inserts `t2` and its own F1.UseEvaluation and
+F6.RetentionDisposition through `CoreContractRows(seed=False)`, and returns their
+`RecordAuthority`. The `t2` registrations in the admission test use that authority. All assertions
+are unchanged. The kernel, the trigger, the pinned SQL and the ADRs are unchanged, so no ADR-108.
+
+Evidence: Docker did not answer a bounded 15 s `docker info` probe (F-045), so the pg test was
+**not run locally** and is left to hosted CI. The other results are listed in the hand-back.
+
+No new PHASE LOG entry; CURRENT STATE and GATE DECISIONS untouched.
