@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      FUND06             # 117
-lastCompleted:   ADMIN01B
+nextTicket:      REPAIR01A          # 117a
+lastCompleted:   FUND06
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-admin01b    # PR #59 → main (operator merged #58)
+chainTip:        stevenvitali/enargeia-v09-fund06    # PR #pending → main (operator merged #59)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-27T21:19:50Z
+updatedAt:       2026-11-28T18:33:16Z
 ```
 
 ## OPEN FINDINGS
@@ -881,3 +881,5 @@ updatedAt:       2026-11-27T21:19:50Z
 
 - 2026-11-28T17:48:13Z — repair — dispatch: FUND06 (117) on stevenvitali/enargeia-v09-fund06 from 6d310b92, with a dated dispatch note (PR-Identity, path translation, the ADR-104/105 budget-root seam, preflight about 27k tokens of packet inputs). Docker is still unresponsive at dispatch (docker info: no response in 15 s; F-045) after the operator chose a restart. The worker begins reading, planning and writing code and tests, polls Docker, and runs the pg suite locally once it responds; the PR is not readied on hosted CI alone. · harness: claude-code/claude-opus-5-5/coordinator
 
+
+- 2026-11-28 — FUND06 done — stevenvitali/enargeia-v09-fund06 · PR #pending · base main (ADMIN01B #59 merged; local 212d057a) · disabled durable-execution and original-root budget kernel engine/execution (vocabulary, root ledger, dependencies, lease scopes and fences, cancellation scopes, effect identity, retry, current-context gate, atomic transactions over the installed J1/G2 job rows; one lock order, DB clock; no SQL, grant, route, worker or dispatcher; every positive op refused under CONTROL_UNAVAILABLE); budget-root seam root_budget_state for ADMIN01B. **Verify:** lint 0; offline suite green (see runs/FUND06.md); pure removal pass 31/31 killed on an isolated copy; fresh review 1 blocker/8 major/5 minor/1 nit repaired; 35 PostgreSQL tests written and desk-checked but NOT run locally (Docker unresponsive, F-045). **Deferrals:** opened D-FUND06-1…5; notes D-ADMIN01A1-1, D-ADMIN01B-1/-2, D-AMEND01-2. **Deviations:** ADR-106 (layer execution → control, codec; three added G4 transitions; reservation map in outstanding_reserved; tenantless admission refused). · chainTip → stevenvitali/enargeia-v09-fund06 · next → REPAIR01A · ci: pending (coordinator records at push) · layer: engineered (pg legs unrun) · harness: claude-code/claude-opus-5-5/subagent
