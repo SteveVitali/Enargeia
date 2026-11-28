@@ -505,7 +505,7 @@ def register_job(
             raise ExecutionRefusal("deadline", "the deadline has passed")
         if plan.tenant_id is None:
             # A tenantless document needs the writer-only shared path (AM-02) and its grants,
-            # which the operational job owner adds (D-FUND06-4); until then refuse explicitly.
+            # which the operational job owner adds (D-FUND06-3); until then refuse explicitly.
             raise ExecutionRefusal("tenant_required", "tenantless jobs need the shared writer")
         fingerprint = plan.logical_fingerprint()
         same_key = _one(

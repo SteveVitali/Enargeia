@@ -64,7 +64,7 @@ OWNER = {
     "G4-JOB-23": "sibling quota consumer: the release worker (G2 UsageConsumer)",
     "G4-JOB-24": "rollback with a newer barrier: G5 recovery (OPS01/OPS04)",
     "G4-JOB-26": "F5 occurrence identity through repair: the event owner",
-    "G4-JOB-28": "clock ambiguity and skew suspension: measured by G5 (OPS01/OPS04), D-FUND06-3",
+    "G4-JOB-28": "clock ambiguity and skew suspension: measured by G5 (OPS01/OPS04), D-FUND06-2",
     "G4-JOB-29": "forbidden dedup selector: F6/G2 retention owners (OPS03)",
     "G4-JOB-30": "gateway compromise residual: G3/G5 security operations",
 }
