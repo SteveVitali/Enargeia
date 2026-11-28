@@ -1,10 +1,11 @@
 """Every operation acts only for its context's scope and tenant, and derived identifiers never
 collide (ADR-107). One connection, rolled back.
 
-A second tenant ``t2`` is added in the same scope ``s1``; acting as ``t2`` sets the transaction's
-tenant context (document row security admits only that tenant's documents) and uses a context
-naming ``t2``. Another tenant's jobs, cancellation scopes and roots are answered exactly as
-missing ones are.
+A second tenant ``t2`` is added in the same scope ``s1`` with its own F1 use evaluation and F6
+retention disposition (row security hides ``t1``'s, so a ``t2`` document cannot cite them); acting
+as ``t2`` sets the transaction's tenant context (document row security admits only that tenant's
+documents) and uses a context naming ``t2``. Another tenant's jobs, cancellation scopes and roots
+are answered exactly as missing ones are.
 """
 
 from __future__ import annotations
@@ -12,8 +13,9 @@ from __future__ import annotations
 import pytest
 
 from engine import execution as ex
-from engine.execution import AttemptOutcome, ExecutionRefusal
+from engine.execution import AttemptOutcome, ExecutionRefusal, RecordAuthority
 from tests.engine.execution.support import job_rows, ledger_columns, value
+from tests.support.database.contract_rows import CoreContractRows
 from tests.support.execution import AUTHORITY, attempt, context, plan
 from tests.support.postgres import Connection
 
@@ -22,6 +24,26 @@ pytestmark = pytest.mark.pg
 
 def refused(code: str):  # type: ignore[no-untyped-def]
     return pytest.raises(ExecutionRefusal, match=f"^{code}")
+
+
+def add_tenant(conn: Connection, tenant_id: str) -> RecordAuthority:
+    """Tenant ``tenant_id`` with its own F1 and F6 records in scope ``s1``; the tenant context is
+    restored to ``t1``."""
+    rows = CoreContractRows(conn, integrated=True, seed=False)
+    rows.tenant(tenant_id)
+    rows.tenant_context(tenant_id)
+    authority = RecordAuthority(
+        rows.validated_record(
+            f"vr-policy-{tenant_id}", "F1.UseEvaluation", body={"id": tenant_id},
+            tenant_id=tenant_id,
+        ),
+        rows.validated_record(
+            f"vr-retention-{tenant_id}", "F6.RetentionDisposition", body={"id": tenant_id},
+            tenant_id=tenant_id,
+        ),
+    )  # fmt: skip
+    rows.tenant_context("t1")
+    return authority
 
 
 def act_as(conn: Connection, tenant_id: str) -> ex.CurrentContext:
@@ -35,7 +57,7 @@ def test_another_tenant_cannot_act_on_or_probe_a_tenants_jobs(execution_conn: Co
     conn = execution_conn
     ex.register_job(conn, plan(), AUTHORITY, context())
     got = ex.claim(conn, "job-a", "a1", attempt(), context())
-    conn.execute(b"INSERT INTO g2_contract.tenant VALUES ('t2', 0, 0, 'active')")
+    add_tenant(conn, "t2")
     t2 = act_as(conn, "t2")
     stopped = AttemptOutcome("a1", "known_no_effect", "cancelled", attempt())
     for job_id in ("job-a", "job-none"):
@@ -71,27 +93,27 @@ def test_admission_never_consults_or_joins_another_tenants_rows(
     or a return of ``t1``'s."""
     conn = execution_conn
     ex.register_job(conn, plan(), AUTHORITY, context())
-    conn.execute(b"INSERT INTO g2_contract.tenant VALUES ('t2', 0, 0, 'active')")
+    t2_authority = add_tenant(conn, "t2")
     t2 = act_as(conn, "t2")
     joining = plan("job-t2", tenant_id="t2", cancellation="cancel-job-a", lease_key="lease-t2")
     with refused("cancellation_exists"):
-        ex.register_job(conn, joining, AUTHORITY, t2)
+        ex.register_job(conn, joining, t2_authority, t2)
     for target in ("job-a", "job-none"):
         dependent = plan(
             "job-t2", tenant_id="t2", lease_key="lease-t2",
             dependencies=(ex.Dependency(target, True, "captured"),),
         )  # fmt: skip
         with refused("plan_rejected"):
-            ex.register_job(conn, dependent, AUTHORITY, t2)
+            ex.register_job(conn, dependent, t2_authority, t2)
     for parent in ("job-a", "job-none"):
         child = plan("job-t2c", parent=parent, tenant_id="t2", lease_key="lease-t2c")
         with refused("child_mismatch"):
-            ex.register_job(conn, child, AUTHORITY, t2)
+            ex.register_job(conn, child, t2_authority, t2)
     same_key = plan(
         "job-t2", tenant_id="t2", effect_key="effect-job-a", payload_digest="b" * 64,
         lease_key="lease-t2",
     )  # fmt: skip
-    assert ex.register_job(conn, same_key, AUTHORITY, t2) == ex.Registration(
+    assert ex.register_job(conn, same_key, t2_authority, t2) == ex.Registration(
         "job-t2", "ready", True
     )
     act_as(conn, "t1")

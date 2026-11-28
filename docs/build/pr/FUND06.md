@@ -98,6 +98,10 @@ None owned (contributor only; `requirements-owner.json` is empty).
 - Repair round: see the run ledger's "Repair round" (lint, offline counts, removal pass 28/29 then 2/2 on
   an isolated copy). **Not run locally:** the 44 FUND06 PostgreSQL tests at the repair head and a
   database-guard removal pass (Docker unresponsive, F-045); left to hosted CI.
+- Repair round 2: hosted CI at 8ddcfffd had 1 of 3836 failing,
+  `test_admission_never_consults_or_joins_another_tenants_rows`: the test cited `t1`'s F1/F6
+  records from tenant `t2`, which row security hides, so the document-authority trigger refused it.
+  The test now gives `t2` its own records (kernel and trigger unchanged).
 
 ## Deviations / deferrals
 
