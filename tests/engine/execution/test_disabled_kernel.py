@@ -149,9 +149,7 @@ def test_every_module_imports_without_side_effects() -> None:
     """In a fresh interpreter, importing every module opens no file, socket or database
     connection and loads no Django (import is cheap and inert)."""
     names = _modules()
-    assert {f"engine.execution.{m}" for m in ("budget", "transactions", "vocabulary")} <= set(
-        names
-    )
+    assert {f"engine.execution.{m}" for m in ("budget", "transactions", "vocabulary")} <= set(names)
     # The codec and psycopg are imported first so only the kernel's own import is probed.
     preload = "import engine.codec, engine.control, psycopg\n"
     probe = subprocess.run(

@@ -96,10 +96,10 @@ def test_transitions_outside_the_table_are_refused(source: str, target: str) -> 
 def test_the_transition_table_is_section_3_plus_exactly_the_b57_amendment() -> None:
     """``TRANSITIONS`` is the G4 section 3 table plus the operator-approved amendment B57: the
     two reconciliation exits (a) dead letter and (b) cancelled, and nothing else (ADR-107)."""
-    assert execution.B57_AMENDMENT == {
+    assert {
         ("reconciliation_hold", "dead_letter"),
         ("reconciliation_hold", "cancelled"),
-    }
+    } == execution.B57_AMENDMENT
     assert not execution.B57_AMENDMENT & execution.SECTION_3_TRANSITIONS
     assert execution.TRANSITIONS == execution.SECTION_3_TRANSITIONS | execution.B57_AMENDMENT
     for pair in execution.B57_AMENDMENT:

@@ -172,9 +172,7 @@ def test_unknown_effect_belongs_only_to_an_unknown_handoff(effect: str) -> None:
         nxt(effect, "unknown_effect")
 
 
-@pytest.mark.parametrize(
-    "bad", [float("nan"), float("inf"), -1, -0.5, True, "30"], ids=repr
-)
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), -1, -0.5, True, "30"], ids=repr)
 def test_an_invalid_retry_after_is_a_typed_refusal(bad: object) -> None:
     """A Retry-After that is not a finite non-negative number is refused (never an
     ``OverflowError`` or a comparison with NaN)."""
@@ -200,9 +198,7 @@ def test_reclaim_is_allowed_exactly_at_the_lease_expiry() -> None:
     """At ``lease_until`` the holder is expired (it can no longer commit) and the claim can be
     reclaimed; a microsecond earlier it cannot."""
     cancel = CancellationScope("c", 0, False)
-    lease = LeaseScope("s", "k", None, 0, None, "idle", "c", 0).claim(
-        "j", T0, 10, DEADLINE, cancel
-    )
+    lease = LeaseScope("s", "k", None, 0, None, "idle", "c", 0).claim("j", T0, 10, DEADLINE, cancel)
     until = lease.lease_until
     assert until is not None
     with refused("lease_unexpired"):

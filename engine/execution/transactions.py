@@ -588,6 +588,8 @@ def register_job(
         ready = readiness(plan.dependencies, results or {})
         if ready == "blocked_dependency":
             raise ExecutionRefusal("plan_rejected", "a required dependency has failed")
+        if not plan.is_root:
+            _require_parent(conn, plan)
         cancellation = _admit_cancellation(conn, plan, authority, now)
         _ensure_lease_scope(conn, plan)
         if not plan.is_root:
@@ -684,6 +686,25 @@ def _ensure_lease_scope(conn: Connection, plan: JobPlan) -> None:
         plan.cancellation_scope_id,
     )
     _lock_lease(conn, plan.scope_id, plan.lease_key)
+
+
+def _require_parent(conn: Connection, plan: JobPlan) -> None:
+    """Before any lock or insert: the parent is a job of the child's scope and tenant with the
+    child's root ledger and cancellation scope. A parent of another tenant or scope gets the same
+    answer as a missing one (no existence oracle)."""
+    row = _one(
+        conn,
+        "SELECT root_ledger_id, cancellation_scope_id FROM j1_contract.job"
+        " WHERE job_id=%s AND scope_id=%s AND tenant_id=%s",
+        plan.parent_job_id,
+        plan.scope_id,
+        plan.tenant_id,
+    )
+    if row is None or tuple(row) != (plan.budget_ledger_id, plan.cancellation_scope_id):
+        raise ExecutionRefusal(
+            "child_mismatch",
+            "a child shares its parent's scope, tenant, root ledger and cancellation scope",
+        )
 
 
 def _admit_child(conn: Connection, plan: JobPlan, cancellation: CancellationScope) -> None:
