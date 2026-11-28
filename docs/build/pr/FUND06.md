@@ -1,6 +1,6 @@
 # FUND06 — Durable execution and root-budget kernel
 
-PR-Identity: FUND06 · PR #pending → main (ADMIN01B #59 merged)
+PR-Identity: FUND06 · PR #60 → main (ADMIN01B #59 merged)
 
 > **PostgreSQL legs not yet run locally.** Docker Desktop was unresponsive for the whole run
 > (F-045; every bounded `docker info` probe timed out). The 35 database tests in
