@@ -1,0 +1,169 @@
+"""One cumulative root ledger bounds every attempt, retry, restart and child of a logical job."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+from datetime import timedelta
+
+import pytest
+
+from engine.execution import AUTHORITY_TO_INCREASE, ExecutionRefusal, RootLedger, Usage
+from tests.support.execution import T0, attempt, limits
+
+NOW = T0 + timedelta(hours=1)
+
+
+def ledger(**counts: int) -> RootLedger:
+    return RootLedger("ledger-1", "job-1", limits(**counts))
+
+
+def refused(code: str):  # type: ignore[no-untyped-def]
+    return pytest.raises(ExecutionRefusal, match=f"^{code}")
+
+
+def test_spent_plus_reserved_never_exceeds_the_approved_limits() -> None:
+    """A reservation that would push spent + reserved past a cap is refused, unchanged."""
+    book = ledger(requests=3).reserve("a1", attempt(requests=2), NOW)
+    with refused("budget_exhausted"):
+        book.reserve("a2", attempt(requests=2), NOW)
+    assert book.remaining().counts["requests"] == 1
+
+
+def test_a_reservation_survives_a_restart_and_bounds_the_next(  # G4-JOB-05
+) -> None:
+    """A reserved call whose worker crashed keeps its reservation; the next fits only what is
+    left (a rebuilt ledger from the stored columns gives the same answer)."""
+    book = ledger(attempts=2, requests=5).reserve("a1", attempt(requests=4), NOW)
+    stored = book.to_json()
+    rebuilt = RootLedger(
+        book.ledger_id,
+        book.root_job_id,
+        book.limits,
+        Usage.from_json(stored["cumulative_spent"]),  # type: ignore[arg-type]
+        {k: Usage.from_json(v) for k, v in stored["outstanding_reserved"].items()},  # type: ignore[attr-defined]
+        frozenset(stored["unknown_reservations"]),  # type: ignore[arg-type]
+    )
+    assert rebuilt.reserved == book.reserved
+    with refused("budget_exhausted"):
+        rebuilt.reserve("a2", attempt(requests=2), NOW)
+    rebuilt.reserve("a2", attempt(requests=1), NOW)
+
+
+def test_hidden_retries_and_children_debit_the_same_root(  # G4-JOB-06
+) -> None:
+    """A new attempt ID or a child charge cannot reset the counters: every one counts."""
+    book = ledger(attempts=2, child_jobs=1)
+    book = book.reserve("a1", attempt(), NOW).settle("a1", "known_no_effect", attempt(), NOW)
+    book = book.reserve("a2-sdk-retry", attempt(), NOW)
+    with refused("budget_exhausted"):
+        book.reserve("a3-new-id", attempt(), NOW)
+    book = book.charge("child:c1", Usage.of(child_jobs=1), NOW)
+    with refused("budget_exhausted"):
+        book.charge("child:c2", Usage.of(child_jobs=1), NOW)
+
+
+def test_a_known_failure_releases_only_its_own_reservation() -> None:
+    """``known_no_effect`` spends the actual use and frees the rest of that reservation only."""
+    book = ledger().reserve("a1", attempt(requests=4), NOW).reserve("a2", attempt(requests=3), NOW)
+    book = book.settle("a1", "known_no_effect", attempt(requests=1), NOW)
+    assert book.spent.counts["requests"] == 1
+    assert book.reserved.counts["requests"] == 3
+    assert set(book.reservations) == {"a2"}
+
+
+def test_an_unknown_outcome_keeps_its_whole_reservation_until_reconciled() -> None:
+    """``handoff_unknown`` keeps the maximum reserved and the ledger unresolved; only a later
+    known settlement releases it."""
+    book = ledger().reserve("a1", attempt(requests=4), NOW)
+    book = book.settle("a1", "handoff_unknown", None, NOW)
+    assert book.certainty == "unresolved"
+    assert book.reserved.counts["requests"] == 4 and book.unknown == {"a1"}
+    book = book.settle("a1", "committed", attempt(requests=2), NOW)
+    assert book.certainty == "known" and book.spent.counts["requests"] == 2
+
+
+def test_actual_use_cannot_exceed_its_reservation() -> None:
+    """Settling more than the worst-case reservation is refused (no retroactive overspend)."""
+    book = ledger().reserve("a1", attempt(requests=1), NOW)
+    with refused("budget_inconsistent"):
+        book.settle("a1", "committed", attempt(requests=2), NOW)
+
+
+@pytest.mark.parametrize(
+    ("caps", "amount", "code"),
+    [
+        pytest.param(
+            {}, Usage.of(attempts=1, cash_minor_units=None), "cash_unbounded", id="unknown-cash"
+        ),
+        pytest.param(
+            {}, Usage.of(attempts=1, cash_minor_units=1), "cash_cap_unset", id="no-cash-cap"
+        ),
+        pytest.param(
+            {"cash_minor_units": 5, "cash_currency": "USD"},
+            Usage.of(attempts=1, cash_minor_units=6),
+            "budget_exhausted",
+            id="over-cash-cap",
+        ),
+    ],
+)
+def test_unknown_or_unauthorized_cash_blocks_a_paid_call(  # G4-JOB-25
+    caps: dict[str, object], amount: Usage, code: str
+) -> None:
+    """An unknown cash maximum or price blocks the call; a cap is a currency and an amount."""
+    book = RootLedger("l", "j", limits(**caps))  # type: ignore[arg-type]
+    with refused(code):
+        book.reserve("a1", amount, NOW)
+
+
+def test_cash_needs_a_currency_and_an_amount_together() -> None:
+    """An amount without a currency (or the reverse) is not an authorized cash cap."""
+    with refused("invalid_budget"):
+        limits(cash_minor_units=5)
+
+
+def test_expired_limits_admit_nothing() -> None:
+    """After ``expires_at`` the root is exhausted and refuses every reservation."""
+    book = RootLedger("l", "j", limits(expires_at=NOW))
+    assert book.state(NOW) == "exhausted"
+    with refused("budget_expired"):
+        book.reserve("a1", attempt(), NOW)
+
+
+def test_the_root_is_exhausted_when_no_attempt_fits() -> None:
+    """``admitted`` while an attempt still fits; ``exhausted`` once the attempts are used."""
+    book = ledger(attempts=1)
+    assert book.state(NOW) == "admitted"
+    assert book.reserve("a1", attempt(), NOW).state(NOW) == "exhausted"
+
+
+def test_nothing_can_raise_the_approved_limits() -> None:
+    """The ledger has no increase operation and the contract's authority flag is false."""
+    assert AUTHORITY_TO_INCREASE is False
+    assert not [name for name in dir(RootLedger) if "increase" in name or "raise" in name]
+
+
+def test_a_reservation_identifier_is_never_reused() -> None:
+    """Re-reserving a settled or outstanding identifier is refused, so a retry cannot replay."""
+    book = ledger().reserve("a1", attempt(), NOW)
+    with refused("reservation_exists"):
+        book.reserve("a1", attempt(), NOW)
+
+
+@pytest.mark.parametrize(
+    "counts",
+    [
+        pytest.param({"attempts": -1}, id="negative"),
+        pytest.param({"attempts": True}, id="boolean"),
+        pytest.param({"attempts": 1.0}, id="float"),
+    ],
+)
+def test_counts_are_non_negative_integers(counts: dict[str, object]) -> None:
+    """A count that is negative, boolean or fractional is refused."""
+    with refused("invalid_budget"):
+        Usage.of(**counts)  # type: ignore[arg-type]
+
+
+def test_a_naive_expiry_is_refused() -> None:
+    """Times are timezone-aware instants, never naive values."""
+    with refused("invalid_time"):
+        replace(limits(), expires_at=T0.replace(tzinfo=None))

@@ -29,7 +29,8 @@ from tests.support.paths import REPO_ROOT
 # identity package root and the identity store interface (a durable store implements it in
 # ``engine/database/`` without Django, ADR-071 §4), the checkout locator, the schema registry
 # and validator, and the workbench package root with its capability catalog and registration
-# read (domain logic builds no HTTP response; the views do, conventions rule 20, ADR-094).
+# read (domain logic builds no HTTP response; the views do, conventions rule 20, ADR-094), and
+# the durable-execution kernel (ADR-106).
 DJANGO_FREE_MODULES = (
     "engine.database",
     "engine.database.core_contract",
@@ -47,6 +48,7 @@ DJANGO_FREE_MODULES = (
     "engine.workbench",
     "engine.workbench.capability_catalog",
     "engine.workbench.registration",
+    "engine.execution",
 )
 
 _CHILD = """

@@ -1,0 +1,262 @@
+"""The original-root budget ledger: one cumulative ledger per logical root job.
+
+Every attempt, retry, process restart, hidden retry and child job of one logical work debits the
+same root ledger, and ``spent + reserved <= approved`` holds in every dimension at every step
+(G4 semantic invariants). Values are immutable; each operation returns the next ledger or raises
+``ExecutionRefusal`` and changes nothing.
+
+* A reservation is the worst-case usage of one attempt or charge, taken durably before any
+  external work. Settling it moves the actual usage (never more than reserved) to ``spent`` and
+  releases the rest.
+* A known pre-handoff failure (``known_no_effect``) releases only its own reservation; its
+  actual usage (an attempt is charged at dispatch) is still spent.
+* An unknown outcome (``handoff_unknown``) keeps the whole reservation and lists it as unknown
+  until reconciliation settles it; timeouts and process exits never prove no effect.
+* Cash: an unknown cash maximum (``None``) blocks a paid reservation; a reservation with an
+  unknown cash amount is refused outright. Nothing can raise the approved limits: there is no
+  increase operation (``authority_to_increase`` is ``false`` in the G4 BudgetLedger).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
+from datetime import datetime
+from types import MappingProxyType
+from typing import Final, Literal
+
+from .refusals import ExecutionRefusal
+from .vocabulary import BUDGET_DIMENSIONS, CASH_DIMENSION, EffectState
+
+Certainty = Literal["known", "unresolved"]
+RootState = Literal["admitted", "exhausted"]
+AUTHORITY_TO_INCREASE: Final = False
+
+
+def _count(name: str, value: object) -> int:
+    if type(value) is not int or value < 0:
+        raise ExecutionRefusal("invalid_budget", f"{name} must be a non-negative integer")
+    return value
+
+
+def _aware(name: str, value: object) -> datetime:
+    if not isinstance(value, datetime) or value.utcoffset() is None:
+        raise ExecutionRefusal("invalid_time", f"{name} must be a timezone-aware instant")
+    return value
+
+
+@dataclass(frozen=True, slots=True)
+class Usage:
+    """An amount in every counted dimension plus cash (``None``: unknown cash)."""
+
+    counts: Mapping[str, int]
+    cash_minor_units: int | None = 0
+
+    def __post_init__(self) -> None:
+        if set(self.counts) != set(BUDGET_DIMENSIONS):
+            raise ExecutionRefusal("invalid_budget", "usage must name exactly every dimension")
+        counts = {name: _count(name, self.counts[name]) for name in BUDGET_DIMENSIONS}
+        object.__setattr__(self, "counts", MappingProxyType(counts))
+        if self.cash_minor_units is not None:
+            _count(CASH_DIMENSION, self.cash_minor_units)
+
+    @classmethod
+    def of(cls, cash_minor_units: int | None = 0, **counts: int) -> Usage:
+        """A usage naming only its non-zero dimensions; every other dimension is zero."""
+        unknown = set(counts) - set(BUDGET_DIMENSIONS)
+        if unknown:
+            raise ExecutionRefusal("invalid_budget", f"unknown dimensions {sorted(unknown)}")
+        return cls({name: counts.get(name, 0) for name in BUDGET_DIMENSIONS}, cash_minor_units)
+
+    def to_json(self) -> dict[str, int | None]:
+        return {**self.counts, CASH_DIMENSION: self.cash_minor_units}
+
+    @classmethod
+    def from_json(cls, value: Mapping[str, object]) -> Usage:
+        if set(value) != {*BUDGET_DIMENSIONS, CASH_DIMENSION}:
+            raise ExecutionRefusal("invalid_budget", "stored usage has other dimensions")
+        cash = value[CASH_DIMENSION]
+        counts = {name: _count(name, value[name]) for name in BUDGET_DIMENSIONS}
+        return cls(counts, None if cash is None else _count(CASH_DIMENSION, cash))
+
+
+ZERO: Final = Usage.of()
+
+
+def _add(a: Usage, b: Usage) -> Usage:
+    cash = (
+        None
+        if a.cash_minor_units is None or b.cash_minor_units is None
+        else (a.cash_minor_units + b.cash_minor_units)
+    )
+    return Usage({n: a.counts[n] + b.counts[n] for n in BUDGET_DIMENSIONS}, cash)
+
+
+def _sub(a: Usage, b: Usage) -> Usage:
+    counts = {n: a.counts[n] - b.counts[n] for n in BUDGET_DIMENSIONS}
+    cash = (
+        None
+        if a.cash_minor_units is None or b.cash_minor_units is None
+        else (a.cash_minor_units - b.cash_minor_units)
+    )
+    if min(counts.values()) < 0 or (cash is not None and cash < 0):
+        raise ExecutionRefusal("budget_inconsistent", "a release exceeds what was reserved")
+    return Usage(counts, cash)
+
+
+@dataclass(frozen=True, slots=True)
+class Limits:
+    """The approved finite limits of one root ledger (the G4 ``Limits`` record).
+
+    ``adoption_ref`` names the actual adoption evidence; the kernel never creates one. Cash is
+    authorized only as a currency and an amount together; both ``None`` means no paid use.
+    """
+
+    counts: Mapping[str, int]
+    cash_minor_units: int | None
+    cash_currency: str | None
+    wall_seconds: int
+    adoption_ref: str
+    expires_at: datetime
+
+    def __post_init__(self) -> None:
+        Usage(self.counts)  # every dimension, each a non-negative integer
+        object.__setattr__(self, "counts", MappingProxyType(dict(self.counts)))
+        if (self.cash_minor_units is None) != (self.cash_currency is None):
+            raise ExecutionRefusal("invalid_budget", "cash needs both a currency and an amount")
+        if self.cash_minor_units is not None:
+            _count(CASH_DIMENSION, self.cash_minor_units)
+        currency = self.cash_currency
+        if currency is not None and not (
+            type(currency) is str
+            and len(currency) == 3
+            and currency.isascii()
+            and currency.isupper()
+        ):
+            raise ExecutionRefusal("invalid_budget", "cash_currency must be three capitals")
+        if type(self.wall_seconds) is not int or self.wall_seconds < 1:
+            raise ExecutionRefusal("invalid_budget", "wall_seconds must be a positive integer")
+        if type(self.adoption_ref) is not str or not 1 <= len(self.adoption_ref) <= 256:
+            raise ExecutionRefusal("invalid_budget", "limits need an adoption reference")
+        _aware("expires_at", self.expires_at)
+
+    def to_json(self) -> dict[str, object]:
+        return {
+            **self.counts,
+            CASH_DIMENSION: self.cash_minor_units,
+            "cash_currency": self.cash_currency,
+            "wall_seconds": self.wall_seconds,
+            "adoption_ref": self.adoption_ref,
+            "expires_at": self.expires_at.isoformat(),
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class RootLedger:
+    """One root ledger: approved limits, cumulative spent and outstanding reservations."""
+
+    ledger_id: str
+    root_job_id: str
+    limits: Limits
+    spent: Usage = ZERO
+    reservations: Mapping[str, Usage] = field(default_factory=dict)
+    unknown: frozenset[str] = frozenset()
+    updated_at: datetime | None = None
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "reservations", MappingProxyType(dict(self.reservations)))
+        if not self.unknown <= set(self.reservations):
+            raise ExecutionRefusal("budget_inconsistent", "an unknown reservation is missing")
+
+    @property
+    def reserved(self) -> Usage:
+        total = ZERO
+        for amount in self.reservations.values():
+            total = _add(total, amount)
+        return total
+
+    @property
+    def certainty(self) -> Certainty:
+        return "unresolved" if self.unknown else "known"
+
+    def remaining(self) -> Usage:
+        """What can still be reserved in each dimension (cash ``None``: no paid use)."""
+        committed = _add(self.spent, self.reserved)
+        counts = {n: self.limits.counts[n] - committed.counts[n] for n in BUDGET_DIMENSIONS}
+        cap = self.limits.cash_minor_units
+        used = committed.cash_minor_units
+        cash = None if cap is None or used is None else cap - used
+        return Usage(counts, cash)
+
+    def state(self, now: datetime) -> RootState:
+        """``exhausted`` once the limits expired or no further attempt fits; else ``admitted``."""
+        if _aware("now", now) >= self.limits.expires_at:
+            return "exhausted"
+        return "admitted" if self.remaining().counts["attempts"] > 0 else "exhausted"
+
+    def reserve(self, reservation_id: str, amount: Usage, now: datetime) -> RootLedger:
+        """Reserve ``amount`` durably before external work, or refuse with nothing changed."""
+        if _aware("now", now) >= self.limits.expires_at:
+            raise ExecutionRefusal("budget_expired", "the approved limits have expired")
+        if not reservation_id:
+            raise ExecutionRefusal("invalid_budget", "a reservation needs an identifier")
+        if reservation_id in self.reservations:
+            raise ExecutionRefusal("reservation_exists", "a reservation identifier is never reused")
+        if amount.cash_minor_units is None:
+            raise ExecutionRefusal("cash_unbounded", "an unknown cash maximum blocks the call")
+        left = self.remaining()
+        if amount.cash_minor_units > 0 and (
+            self.limits.cash_minor_units is None or left.cash_minor_units is None
+        ):
+            raise ExecutionRefusal("cash_cap_unset", "no authorized currency and amount")
+        over = [n for n in BUDGET_DIMENSIONS if amount.counts[n] > left.counts[n]]
+        if left.cash_minor_units is not None and amount.cash_minor_units > left.cash_minor_units:
+            over.append(CASH_DIMENSION)
+        if over:
+            raise ExecutionRefusal("budget_exhausted", f"exceeds the root limits: {over}")
+        return replace(
+            self, reservations={**self.reservations, reservation_id: amount}, updated_at=now
+        )
+
+    def charge(self, reservation_id: str, amount: Usage, now: datetime) -> RootLedger:
+        """Reserve and settle a known completed charge in one step (a child-job charge)."""
+        return self.reserve(reservation_id, amount, now).settle(
+            reservation_id, "committed", amount, now
+        )
+
+    def settle(
+        self, reservation_id: str, effect: EffectState, actual: Usage | None, now: datetime
+    ) -> RootLedger:
+        """Settle one reservation with its actual outcome.
+
+        ``handoff_unknown`` keeps the whole reservation as unknown. Every other outcome spends
+        ``actual`` (at most the reservation) and releases the rest of that reservation only.
+        """
+        if reservation_id not in self.reservations:
+            raise ExecutionRefusal("reservation_missing", "no such outstanding reservation")
+        if effect == "handoff_unknown":
+            return replace(self, unknown=self.unknown | {reservation_id}, updated_at=now)
+        if effect == "not_started" or actual is None:
+            raise ExecutionRefusal("invalid_outcome", "a settled reservation needs its actual use")
+        reserved = self.reservations[reservation_id]
+        if actual.cash_minor_units is None:
+            raise ExecutionRefusal("invalid_outcome", "settle with a known cash amount")
+        _sub(reserved, actual)  # actual never exceeds the reservation
+        rest = {k: v for k, v in self.reservations.items() if k != reservation_id}
+        return replace(
+            self,
+            spent=_add(self.spent, actual),
+            reservations=rest,
+            unknown=self.unknown - {reservation_id},
+            updated_at=now,
+        )
+
+    def to_json(self) -> dict[str, object]:
+        """The stored root-ledger columns: cumulative spent, outstanding reservations by
+        reference, unknown reservation references and certainty (ADR-106)."""
+        return {
+            "cumulative_spent": self.spent.to_json(),
+            "outstanding_reserved": {k: v.to_json() for k, v in sorted(self.reservations.items())},
+            "unknown_reservations": sorted(self.unknown),
+            "certainty": self.certainty,
+        }

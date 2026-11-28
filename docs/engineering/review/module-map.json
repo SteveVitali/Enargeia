@@ -42,6 +42,7 @@
   "engine.schemas": "schemas",
   "engine.synthetic": "synthetic",
   "engine.workbench": "workbench",
+  "engine.execution": "execution",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -78,6 +79,10 @@
    "codec",
    "checkout"
   ],
+  "execution": [
+   "control",
+   "codec"
+  ],
   "test_support": [
    "database",
    "security",
@@ -87,7 +92,8 @@
    "use_policy",
    "schemas",
    "synthetic",
-   "workbench"
+   "workbench",
+   "execution"
   ]
  },
  "removed_edges": [
