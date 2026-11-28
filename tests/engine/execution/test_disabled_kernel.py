@@ -60,11 +60,11 @@ def test_the_context_asks_the_witness_for_its_own_tenant() -> None:
     """The witness is asked about the context's tenant, and the context binds exactly one scope
     and tenant (ADR-107)."""
     witness = AskedFor()
-    ctx = CurrentContext(witness, "s1", 0, "t1")
+    ctx = CurrentContext(witness, "s1", 0, "t7")
     ctx.require(NOW)
-    assert witness.asked == ["t1"]
-    assert ctx.acts_for("s1", "t1")
-    assert not ctx.acts_for("s1", "t2") and not ctx.acts_for("s2", "t1")
+    assert witness.asked == ["t7"]
+    assert ctx.acts_for("s1", "t7")
+    assert not ctx.acts_for("s1", "t2") and not ctx.acts_for("s2", "t7")
     assert not ctx.acts_for("s1", None)
     for bad in ("", "x" * 257, None):
         with pytest.raises(ExecutionRefusal, match=r"^invalid_context"):
