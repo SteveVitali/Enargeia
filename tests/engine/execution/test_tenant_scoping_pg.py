@@ -34,7 +34,7 @@ def add_tenant(conn: Connection, tenant_id: str) -> RecordAuthority:
     rows.tenant_context(tenant_id)
     authority = RecordAuthority(
         rows.validated_record(
-            f"vr-policy-{tenant_id}", "F1.UseEvaluation", body={"id": tenant_id},
+            f"vr-policy-{tenant_id}", "F1.UseEvaluation", body={"id": f"vr-policy-{tenant_id}"},
             tenant_id=tenant_id,
         ),
         rows.validated_record(

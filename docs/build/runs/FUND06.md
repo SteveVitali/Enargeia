@@ -229,3 +229,7 @@ Evidence: Docker did not answer a bounded 15 s `docker info` probe (F-045), so t
 **not run locally** and is left to hosted CI. The other results are listed in the hand-back.
 
 No new PHASE LOG entry; CURRENT STATE and GATE DECISIONS untouched.
+
+### 2026-11-28T20:31:10Z — Repair round 3 (coordinator)
+
+Hosted CI on 8bd3d21e (run 46186093081): 2 failed, 3834 passed. Both tenant-scoping pg tests failed in the repair-2 `add_tenant` helper with CheckViolation `validated_record_check3`. The `F1.UseEvaluation` row used `body={"id": tenant_id}`, but core_base.sql requires `body->>'id' = object_id` for that record type (as the base seed does: `body={"id": POLICY}`). Fix: the body id equals the storage id (`vr-policy-<tenant>`). Test only; no assertion, kernel, trigger or pinned SQL changed. pg is unrun locally (Docker hung, F-045); hosted CI decides. · harness: claude-code/claude-opus-5-5/coordinator
