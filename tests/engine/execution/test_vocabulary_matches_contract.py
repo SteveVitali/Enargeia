@@ -48,6 +48,12 @@ def test_g2_projections_are_the_bridge_projections() -> None:
     assert dict(execution.OUTBOX_PROJECTION) == bridge["outbox_state_projection"]
 
 
+def test_every_proposed_limit_is_carried() -> None:
+    """No G4 ``/proposed_limits`` entry is dropped (the agent limits and the cash-cap rule
+    included); only the status note is not a limit."""
+    assert set(vocabulary.PROPOSED_LIMITS) == set(g4_contract()["proposed_limits"]) - {"status"}
+
+
 @pytest.mark.parametrize("name", sorted(vocabulary.PROPOSED_LIMITS))
 def test_proposed_limits_are_the_unadopted_contract_defaults(name: str) -> None:
     """Each proposed default equals G4 ``/proposed_limits`` (unadopted; approved limits win)."""
@@ -75,6 +81,9 @@ def test_transitions_stay_inside_the_job_states() -> None:
         pytest.param("quarantined", "ready", id="no-automatic-retry-of-meaning-failure"),
         pytest.param("reconciliation_hold", "running", id="hold-never-claims-directly"),
         pytest.param("running", "cancelled", id="running-cancels-through-cancel-requested"),
+        # Operator decision B57: a completed cancellation succeeds only through a hold and a
+        # currently authorized lookup.
+        pytest.param("cancel_requested", "succeeded", id="b57-no-success-from-cancel-requested"),
     ],
 )
 def test_transitions_outside_the_table_are_refused(source: str, target: str) -> None:
@@ -82,3 +91,18 @@ def test_transitions_outside_the_table_are_refused(source: str, target: str) -> 
     with pytest.raises(execution.ExecutionRefusal) as refused:
         execution.require_transition(source, target)
     assert refused.value.code == "invalid_transition"
+
+
+def test_the_transition_table_is_section_3_plus_exactly_the_b57_amendment() -> None:
+    """``TRANSITIONS`` is the G4 section 3 table plus the operator-approved amendment B57: the
+    two reconciliation exits (a) dead letter and (b) cancelled, and nothing else (ADR-107)."""
+    assert {
+        ("reconciliation_hold", "dead_letter"),
+        ("reconciliation_hold", "cancelled"),
+    } == execution.B57_AMENDMENT
+    assert not execution.B57_AMENDMENT & execution.SECTION_3_TRANSITIONS
+    assert execution.TRANSITIONS == execution.SECTION_3_TRANSITIONS | execution.B57_AMENDMENT
+    for pair in execution.B57_AMENDMENT:
+        execution.require_transition(*pair)
+    into_success = {s for s, t in execution.TRANSITIONS if t == "succeeded"}
+    assert into_success == {"running", "reconciliation_hold"}

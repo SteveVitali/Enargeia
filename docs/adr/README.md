@@ -112,3 +112,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-104](ADR-104-shared-http-command-protocol-in-process-ledger-and-closed-dispatch.md) | Shared HTTP command protocol — in-process ledger, closed dispatch and the browser fingerprint | ADMIN01B (116) | Proposed |
 | [ADR-105](ADR-105-command-repair-round-atomic-admission-pending-command-and-receipt-read-order.md) | Command repair round — atomic key admission, the pending command, receipt-read order and the full-request preview | ADMIN01B (116) | Proposed |
 | [ADR-106](ADR-106-durable-execution-kernel-disabled-over-installed-rows.md) | Durable-execution and root-budget kernel, disabled, over the installed J1/G2 rows | FUND06 | Accepted |
+| [ADR-107](ADR-107-durable-execution-repair-round-b57-attempt-charge-and-tenant-scoping.md) | Durable-execution repair round: the B57 G4 amendment, the attempt charge, holds and tenant scoping | FUND06 (repair round) | Accepted |

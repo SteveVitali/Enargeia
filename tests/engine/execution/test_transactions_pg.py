@@ -27,6 +27,9 @@ from tests.support.postgres import Connection, CoreContractDb, PgCluster
 pytestmark = pytest.mark.pg
 
 
+A1 = ex.scoped_ref("attempt", "job-a", "a1")  # job-a's attempt a1 reservation
+
+
 def zero(low: float, high: float) -> float:
     return 0.0
 
@@ -89,8 +92,8 @@ def test_no_unavailable_context_admits_or_claims(execution_conn: Connection, set
         ex.register_job(execution_conn, plan("job-b"), AUTHORITY, ctx)
     with refused("control_unavailable|policy_epoch_changed"):
         ex.claim(execution_conn, "job-a", "a1", attempt(), ctx)
-    with refused("control_unavailable|policy_epoch_changed"):
-        ex.root_budget_state(execution_conn, "ledger-job-a", "t1", ctx)
+    # The budget-root seam answers ``None`` (unavailable: 503 at the command layer).
+    assert ex.root_budget_state(execution_conn, "ledger-job-a", ctx) is None
     assert job_rows(execution_conn, "job-a").state == "ready"
     assert value(execution_conn, "SELECT count(*) FROM j1_contract.job") == 1
 
@@ -125,12 +128,12 @@ def test_a_claim_increments_the_fence_and_reserves_before_external_work(
     assert (rows.claim_state, rows.current_job_id) == ("active", "job-a")
     assert outbox_state(execution_conn, "out-1")[:2] == ("leased", 1)
     _, reserved, _, _ = ledger_columns(execution_conn, "ledger-job-a")
-    assert reserved == {"job-a/a1": attempt(requests=2).to_json()}
+    assert reserved == {A1: attempt(requests=2).to_json()}
     assert (
         value(
             execution_conn,
-            "SELECT body->>'effect_state' FROM j1_contract.document"
-            " WHERE document_id='attempt:job-a:a1#claim'",
+            "SELECT body->>'effect_state' FROM j1_contract.document WHERE document_id=%s",
+            f"{A1}#claim",
         )
         == "not_started"
     )
@@ -172,7 +175,7 @@ def test_retries_and_children_share_one_root_attempt_budget(  # G4-JOB-06
         ex.claim(execution_conn, "job-a", "a2", attempt(), context())
     spent, _, _, _ = ledger_columns(execution_conn, "ledger-job-a")
     assert (spent["attempts"], spent["child_jobs"]) == (2, 1)
-    assert ex.root_budget_state(execution_conn, "ledger-job-a", "t1", context()) == "exhausted"
+    assert ex.root_budget_state(execution_conn, "ledger-job-a", context()) == "exhausted"
 
 
 def test_a_child_cannot_escape_its_root(execution_conn: Connection) -> None:
@@ -192,7 +195,7 @@ def test_cancel_before_acceptance_rejects_the_effect(
     register(execution_conn)
     register(execution_conn, plan("job-c", parent="job-a", lease_key="lease-c"))
     got = ex.claim(execution_conn, "job-a", "a1", attempt(), context())
-    outcome = ex.cancel(execution_conn, "cancel-job-a", "authority:cancel")
+    outcome = ex.cancel(execution_conn, "cancel-job-a", "authority:cancel", context())
     assert (outcome.generation, outcome.cancelled, outcome.cancel_requested) == (
         1, ("job-c",), ("job-a",),
     )  # fmt: skip
@@ -202,7 +205,8 @@ def test_cancel_before_acceptance_rejects_the_effect(
         ex.finish(execution_conn, "job-a", got.fence, ok("a1"), context())
     assert job_rows(execution_conn, "job-a").lease_fence == got.fence + 1
     done = AttemptOutcome("a1", "known_no_effect", "cancelled", attempt(), None)
-    assert ex.complete_cancellation(execution_conn, "job-a", got.fence, done) == "cancelled"
+    stopped = ex.complete_cancellation(execution_conn, "job-a", got.fence, done, context())
+    assert stopped == "cancelled"
     with refused("cancelled"):
         register(execution_conn, plan("job-d", parent="job-a", lease_key="lease-d"))
 
@@ -217,7 +221,7 @@ def test_accepted_work_survives_a_later_cancellation(
     bind_outbox(execution_conn, "out-p", "job-p")
     got = ex.claim(execution_conn, "job-a", "a1", attempt(), context())
     ex.finish(execution_conn, "job-a", got.fence, ok("a1"), context())
-    outcome = ex.cancel(execution_conn, "cancel-job-a", "authority:cancel")
+    outcome = ex.cancel(execution_conn, "cancel-job-a", "authority:cancel", context())
     assert outcome.cancelled == ("job-p",)
     assert job_rows(execution_conn, "job-a").state == "succeeded"
     assert outbox_state(execution_conn, "out-a")[0] == "done"
@@ -234,11 +238,7 @@ def test_an_unknown_outcome_holds_and_reconciles_under_the_same_key(  # G4-JOB-0
     lost = AttemptOutcome("a1", "handoff_unknown", None, None)
     assert ex.finish(execution_conn, "job-a", got.fence, lost, context()) == "reconciliation_hold"
     _, reserved, unknown, certainty = ledger_columns(execution_conn, "ledger-job-a")
-    assert (
-        reserved["job-a/a1"]["requests"] == 3
-        and unknown == ["job-a/a1"]
-        and certainty == "unresolved"
-    )
+    assert reserved[A1]["requests"] == 3 and unknown == [A1] and certainty == "unresolved"
     look = {"lookup": Usage.of(requests=1), "actual": None, "context": context()}
     assert ex.reconcile(execution_conn, "job-a", "unknown", lookup_id="r1", **look) == (  # type: ignore[arg-type]
         "reconciliation_hold"
@@ -328,10 +328,10 @@ def test_waiting_jobs_need_the_exact_dependency_predicate(
 def test_the_budget_root_answers_admitted_exhausted_or_absent(execution_conn: Connection) -> None:
     """The command seam's three answers, each behind current control."""
     register(execution_conn, plan(approved=limits(attempts=1)))
-    assert ex.root_budget_state(execution_conn, "ledger-job-a", "t1", context()) == "admitted"
-    assert ex.root_budget_state(execution_conn, "ledger-missing", "t1", context()) == "absent"
+    assert ex.root_budget_state(execution_conn, "ledger-job-a", context()) == "admitted"
+    assert ex.root_budget_state(execution_conn, "ledger-missing", context()) == "absent"
     ex.claim(execution_conn, "job-a", "a1", attempt(), context())
-    assert ex.root_budget_state(execution_conn, "ledger-job-a", "t1", context()) == "exhausted"
+    assert ex.root_budget_state(execution_conn, "ledger-job-a", context()) == "exhausted"
 
 
 def test_a_failure_without_current_control_is_still_recorded(execution_conn: Connection) -> None:
@@ -420,20 +420,38 @@ def test_a_done_outbox_effect_stays_done_through_cancellation(execution_conn: Co
     execution_conn.execute(
         b"UPDATE g2_contract.outbox SET state='done', lease_until=NULL WHERE outbox_id='out-1'"
     )
-    ex.cancel(execution_conn, "cancel-job-a", "authority:cancel")
+    ex.cancel(execution_conn, "cancel-job-a", "authority:cancel", context())
     assert job_rows(execution_conn, "job-a").state == "cancel_requested"
     assert outbox_state(execution_conn, "out-1")[0] == "done"
 
 
-def test_a_stopped_attempt_that_completed_is_a_success(execution_conn: Connection) -> None:
-    """Cancellation after a real committed effect keeps it: ``succeeded``, outbox ``done``."""
+def test_a_stopped_attempt_that_completed_succeeds_only_through_an_authorized_lookup(
+    execution_conn: Connection,
+) -> None:
+    """B57: a stopped holder reporting a completed effect holds (reservation kept unknown);
+    only a currently authorized lookup finding it completed makes it ``succeeded`` (outbox
+    ``done``), and no lookup succeeds under an unavailable control witness."""
     register(execution_conn)
     bind_outbox(execution_conn, "out-1", "job-a")
     got = ex.claim(execution_conn, "job-a", "a1", attempt(), context())
-    ex.cancel(execution_conn, "cancel-job-a", "authority:cancel")
+    ex.cancel(execution_conn, "cancel-job-a", "authority:cancel", context())
     with refused("stale_fence"):
-        ex.complete_cancellation(execution_conn, "job-a", got.fence + 1, ok("a1"))
-    assert ex.complete_cancellation(execution_conn, "job-a", got.fence, ok("a1")) == "succeeded"
+        ex.complete_cancellation(execution_conn, "job-a", got.fence + 1, ok("a1"), context())
+    held = ex.complete_cancellation(execution_conn, "job-a", got.fence, ok("a1"), context())
+    assert held == "reconciliation_hold"
+    _, reserved, unknown, _ = ledger_columns(execution_conn, "ledger-job-a")
+    assert unknown == [A1] and A1 in reserved
+    look = {"lookup": Usage.of(requests=1), "actual": attempt(), "uniform": zero}
+    with refused("control_unavailable"):
+        ex.reconcile(
+            execution_conn, "job-a", "completed", lookup_id="r1",
+            context=context(available=False), **look,  # type: ignore[arg-type]
+        )  # fmt: skip
+    assert job_rows(execution_conn, "job-a").state == "reconciliation_hold"
+    state = ex.reconcile(
+        execution_conn, "job-a", "completed", lookup_id="r1", context=context(), **look,  # type: ignore[arg-type]
+    )  # fmt: skip
+    assert state == "succeeded"
     assert outbox_state(execution_conn, "out-1")[0] == "done"
 
 
@@ -441,9 +459,9 @@ def test_an_absent_effect_in_a_cancelled_scope_is_cancelled(execution_conn: Conn
     """A held job of a cancelled scope never returns to the queue after reconciliation."""
     register(execution_conn)
     got = ex.claim(execution_conn, "job-a", "a1", attempt(), context())
-    ex.cancel(execution_conn, "cancel-job-a", "authority:cancel")
+    ex.cancel(execution_conn, "cancel-job-a", "authority:cancel", context())
     lost = AttemptOutcome("a1", "handoff_unknown", None, None)
-    assert ex.complete_cancellation(execution_conn, "job-a", got.fence, lost) == (
+    assert ex.complete_cancellation(execution_conn, "job-a", got.fence, lost, context()) == (
         "reconciliation_hold"
     )
     state = ex.reconcile(
@@ -472,9 +490,131 @@ def test_tenantless_and_cross_tenant_admission_is_refused(execution_conn: Connec
     register(execution_conn)
     execution_conn.execute(b"INSERT INTO g2_contract.tenant VALUES ('t2', 0, 0, 'active')")
     with refused("child_mismatch"):
-        register(execution_conn, plan("job-c", parent="job-a", tenant_id="t2", lease_key="c"))
-    assert ex.root_budget_state(execution_conn, "ledger-job-a", "t2", context()) == "absent"
+        ex.register_job(
+            execution_conn, plan("job-c", parent="job-a", tenant_id="t2", lease_key="c"),
+            AUTHORITY, context(tenant_id="t2"),
+        )  # fmt: skip
+    t2 = context(tenant_id="t2")
+    assert ex.root_budget_state(execution_conn, "ledger-job-a", t2) == "absent"
     got = ex.claim(execution_conn, "job-a", "a1", attempt(), context())
     ex.finish(execution_conn, "job-a", got.fence, ok("a1"), context())
     with refused("child_mismatch"):
         register(execution_conn, plan("job-d", parent="job-a", lease_key="d"))
+
+
+def test_a_zero_usage_report_never_refunds_the_dispatched_attempt(
+    execution_conn: Connection,
+) -> None:
+    """With one approved root attempt, a known failure reporting zero usage still spends it:
+    the child's attempt is refused (the attempt is charged at dispatch; G4 section 4)."""
+    register(execution_conn, plan(approved=limits(attempts=1)))
+    register(
+        execution_conn, plan("job-c", parent="job-a", approved=limits(attempts=1), lease_key="c")
+    )
+    got = ex.claim(execution_conn, "job-a", "a1", attempt(), context())
+    nothing = AttemptOutcome("a1", "known_no_effect", "transient", Usage.of(), None)
+    assert ex.finish(execution_conn, "job-a", got.fence, nothing, context(), uniform=zero) == (
+        "dead_letter"
+    )
+    spent, reserved, _, _ = ledger_columns(execution_conn, "ledger-job-a")
+    assert (spent["attempts"], reserved) == (1, {})
+    with refused("budget_exhausted"):
+        ex.claim(execution_conn, "job-c", "c1", attempt(), context())
+    assert ex.root_budget_state(execution_conn, "ledger-job-a", context()) == "exhausted"
+
+
+def test_a_completed_effect_labelled_unknown_is_refused_before_settling(
+    execution_conn: Connection,
+) -> None:
+    """``committed`` with ``unknown_effect`` is contradictory: refused with the reservation
+    still outstanding, never a hold whose reservation was already settled."""
+    register(execution_conn)
+    got = ex.claim(execution_conn, "job-a", "a1", attempt(), context())
+    both = AttemptOutcome("a1", "committed", "unknown_effect", attempt(), "r")
+    with refused("invalid_outcome"):
+        ex.finish(execution_conn, "job-a", got.fence, both, context())
+    assert job_rows(execution_conn, "job-a").state == "running"
+    assert A1 in ledger_columns(execution_conn, "ledger-job-a")[1]
+
+
+def test_every_hold_keeps_its_reservation_unknown_and_resolvable(
+    execution_conn: Connection,
+) -> None:
+    """An unknown handoff with a failure class holds with the whole reservation unknown, so a
+    later lookup settles it (no ``reservation_missing``)."""
+    register(execution_conn)
+    got = ex.claim(execution_conn, "job-a", "a1", attempt(requests=2), context())
+    lost = AttemptOutcome("a1", "handoff_unknown", "transient", None)
+    assert ex.finish(execution_conn, "job-a", got.fence, lost, context()) == "reconciliation_hold"
+    _, reserved, unknown, _ = ledger_columns(execution_conn, "ledger-job-a")
+    assert unknown == [A1] and reserved[A1]["requests"] == 2
+    state = ex.reconcile(
+        execution_conn, "job-a", "absent", lookup_id="r1", lookup=Usage.of(requests=1),
+        actual=attempt(), context=context(), uniform=zero,
+    )  # fmt: skip
+    assert state == "retry_wait"
+
+
+def test_promotion_keeps_the_admitted_not_before(execution_conn: Connection) -> None:
+    """``waiting -> ready`` keeps the job's ``not_before`` as its earliest claim time: no claim
+    before it (G4 section 3 due time)."""
+    register(execution_conn)
+    later = value(execution_conn, "SELECT clock_timestamp() + interval '1 day'")
+    dep = ex.Dependency("job-a", True, "published")
+    waiting = replace(plan("job-b", dependencies=(dep,), lease_key="lease-b"), not_before=later)
+    assert register(execution_conn, waiting).state == "waiting"
+    published = {"job-a": ex.DependencyResult({"published": "a" * 64}, True)}
+    assert ex.promote(execution_conn, "job-b", published, context()) == "ready"
+    stored = value(
+        execution_conn, "SELECT next_attempt_at FROM g2_contract.worker_lease WHERE job_id='job-b'"
+    )
+    assert stored == later
+    with refused("not_due"):
+        ex.claim(execution_conn, "job-b", "b1", attempt(), context())
+
+
+def test_lookups_are_finite_even_when_each_finds_nothing(  # G4-JOB-27
+    execution_conn: Connection,
+) -> None:
+    """Every lookup charges a request, so repeated ``unknown`` findings exhaust the allowance
+    and the job stays an owned hold."""
+    register(execution_conn, plan(approved=limits(requests=3)))
+    got = ex.claim(execution_conn, "job-a", "a1", attempt(), context())
+    lost = AttemptOutcome("a1", "handoff_unknown", None, None)
+    ex.finish(execution_conn, "job-a", got.fence, lost, context())
+    look = {"lookup": Usage.of(requests=1), "actual": None, "context": context()}
+    for n in range(3):
+        assert ex.reconcile(execution_conn, "job-a", "unknown", lookup_id="r", **look) == (  # type: ignore[arg-type]
+            "reconciliation_hold"
+        ), n
+    with refused("reconciliation_exhausted"):
+        ex.reconcile(execution_conn, "job-a", "unknown", lookup_id="r", **look)  # type: ignore[arg-type]
+    assert job_rows(execution_conn, "job-a").state == "reconciliation_hold"
+    assert ledger_columns(execution_conn, "ledger-job-a")[0]["requests"] == 3
+
+
+def test_renew_promote_reconcile_and_the_effect_guard_need_current_control(
+    execution_conn: Connection,
+) -> None:
+    """Under an unavailable witness each positive operation is refused and changes nothing."""
+    register(execution_conn)
+    got = ex.claim(execution_conn, "job-a", "a1", attempt(), context())
+    down = context(available=False)
+    with refused("control_unavailable"):
+        ex.renew(execution_conn, "job-a", got.fence, down)
+    with execution_conn.transaction(), refused("control_unavailable"):
+        ex.require_effect_authority(execution_conn, "job-a", got.fence, down)
+    lost = AttemptOutcome("a1", "handoff_unknown", None, None)
+    assert ex.finish(execution_conn, "job-a", got.fence, lost, down) == "reconciliation_hold"
+    with refused("control_unavailable"):
+        ex.reconcile(
+            execution_conn, "job-a", "completed", lookup_id="r1", lookup=Usage.of(requests=1),
+            actual=attempt(), context=down,
+        )  # fmt: skip
+    assert job_rows(execution_conn, "job-a").state == "reconciliation_hold"
+    dep = ex.Dependency("job-a", True, "published")
+    register(execution_conn, plan("job-b", dependencies=(dep,), lease_key="lease-b"))
+    published = {"job-a": ex.DependencyResult({"published": "a" * 64}, True)}
+    with refused("control_unavailable"):
+        ex.promote(execution_conn, "job-b", published, down)
+    assert job_rows(execution_conn, "job-b").state == "waiting"

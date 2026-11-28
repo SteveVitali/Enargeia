@@ -6,6 +6,8 @@ from __future__ import annotations
 import ast
 import importlib
 import pkgutil
+import subprocess
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -39,8 +41,34 @@ class Truthy:
 def test_an_unavailable_context_refuses_every_positive_operation(witness: object) -> None:
     """Only an answer of exactly ``True`` from the witness passes the context gate."""
     with pytest.raises(ExecutionRefusal, match=r"^control_unavailable"):
-        CurrentContext(witness, "s1", 0).require("t1", NOW)  # type: ignore[arg-type]
-    CurrentContext(AvailableWitness(), "s1", 0).require("t1", NOW)
+        CurrentContext(witness, "s1", 0, "t1").require(NOW)  # type: ignore[arg-type]
+    CurrentContext(AvailableWitness(), "s1", 0, "t1").require(NOW)
+
+
+class AskedFor:
+    """A witness recording the tenant it is asked about."""
+
+    def __init__(self) -> None:
+        self.asked: list[str] = []
+
+    def available(self, tenant_id: str, now: datetime) -> bool:
+        self.asked.append(tenant_id)
+        return True
+
+
+def test_the_context_asks_the_witness_for_its_own_tenant() -> None:
+    """The witness is asked about the context's tenant, and the context binds exactly one scope
+    and tenant (ADR-107)."""
+    witness = AskedFor()
+    ctx = CurrentContext(witness, "s1", 0, "t7")
+    ctx.require(NOW)
+    assert witness.asked == ["t7"]
+    assert ctx.acts_for("s1", "t7")
+    assert not ctx.acts_for("s1", "t2") and not ctx.acts_for("s2", "t7")
+    assert not ctx.acts_for("s1", None)
+    for bad in ("", "x" * 257, None):
+        with pytest.raises(ExecutionRefusal, match=r"^invalid_context"):
+            CurrentContext(witness, "s1", 0, bad)  # type: ignore[arg-type]
 
 
 def _modules() -> list[str]:
@@ -97,7 +125,47 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     assert importers == []
 
 
+_IMPORT_PROBE = """
+import builtins, io, socket, sys
+import psycopg
+
+def refuse(*args, **kwargs):
+    raise AssertionError("side effect at import")
+
+for module_name in sys.argv[1:]:
+    real_open = builtins.open
+    builtins.open = io.open = refuse
+    socket.socket = refuse
+    psycopg.connect = refuse
+    try:
+        __import__(module_name)
+    finally:
+        builtins.open = io.open = real_open
+print("imported", len(sys.argv) - 1)
+"""
+
+
 def test_every_module_imports_without_side_effects() -> None:
-    """Importing each module reads no file and opens no connection (import is cheap)."""
-    for name in _modules():
-        importlib.import_module(name)
+    """In a fresh interpreter, importing every module opens no file, socket or database
+    connection and loads no Django (import is cheap and inert)."""
+    names = _modules()
+    assert {f"engine.execution.{m}" for m in ("budget", "transactions", "vocabulary")} <= set(names)
+    # The codec and psycopg are imported first so only the kernel's own import is probed.
+    preload = "import engine.codec, engine.control, psycopg\n"
+    probe = subprocess.run(
+        [sys.executable, "-c", preload + _IMPORT_PROBE + _DJANGO_CHECK, *names],
+        capture_output=True,
+        text=True,
+        cwd=REPO_ROOT,
+        timeout=120,
+        check=False,
+    )
+    assert probe.returncode == 0, probe.stderr
+    assert probe.stdout.splitlines() == [f"imported {len(names)}", "django absent"]
+    for name in names:
+        assert importlib.import_module(name).__name__ == name
+
+
+_DJANGO_CHECK = """
+print("django absent" if "django" not in sys.modules else "django loaded")
+"""

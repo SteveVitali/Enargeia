@@ -100,7 +100,7 @@ def test_cancel_and_accept_serialize_on_the_same_locks(
 
         def cancel() -> None:
             entered.wait(10)
-            ex.cancel(canceller, "cancel-serial-a", "authority:cancel")
+            ex.cancel(canceller, "cancel-serial-a", "authority:cancel", context())
             order.append("cancelled")
 
         run_both(accept, cancel)
@@ -116,12 +116,15 @@ def test_cancel_first_rejects_the_later_acceptance(
     with session(pg_cluster, db) as conn:
         ex.register_job(conn, plan("serial-b", lease_key="serial-b"), AUTHORITY, context())
         got = ex.claim(conn, "serial-b", "serial-b-1", attempt(), context())
-        ex.cancel(conn, "cancel-serial-b", "authority:cancel")
+        ex.cancel(conn, "cancel-serial-b", "authority:cancel", context())
         with (
             pytest.raises(ExecutionRefusal, match=r"^(stale_fence|cancelled)"),
             conn.transaction(),
         ):
             ex.require_effect_authority(conn, "serial-b", got.fence, context())
+
+
+CRASH_A1 = ex.scoped_ref("attempt", "crash-a", "crash-a-1")
 
 
 def test_a_crash_keeps_the_reservation_and_recovery_reclaims_with_a_new_fence(  # G4-JOB-05
@@ -145,7 +148,7 @@ def test_a_crash_keeps_the_reservation_and_recovery_reclaims_with_a_new_fence(  
     # read is committed so every kernel call below runs (and commits) its own transaction
     with session(pg_cluster, db) as recovery:
         reserved = committed(recovery, ledger_columns, "ledger-crash-a")[1]
-        assert reserved["crash-a/crash-a-1"]["requests"] == 4
+        assert reserved[CRASH_A1]["requests"] == 4
         time.sleep(1.2)
         with pytest.raises(ExecutionRefusal, match=r"^lease_expired"):
             ex.renew(recovery, "crash-a", got.fence, context())
@@ -157,14 +160,14 @@ def test_a_crash_keeps_the_reservation_and_recovery_reclaims_with_a_new_fence(  
                 AttemptOutcome("crash-a-1", "committed", None, attempt(), "r"),
                 context(),
             )
-        assert ex.reclaim(recovery, "crash-a") == "reconciliation_hold"
+        assert ex.reclaim(recovery, "crash-a", context()) == "reconciliation_hold"
     with session(pg_cluster, db) as observer:
         rows = committed(observer, job_rows, "crash-a")
         assert (rows.state, rows.lease_fence, rows.claim_state) == (
             "reconciliation_hold", got.fence + 1, "idle",
         )  # fmt: skip
         _, _, unknown, certainty = committed(observer, ledger_columns, "ledger-crash-a")
-        assert unknown == ["crash-a/crash-a-1"] and certainty == "unresolved"
+        assert unknown == [CRASH_A1] and certainty == "unresolved"
         state = ex.reconcile(
             observer, "crash-a", "absent", lookup_id="crash-a-r1",
             lookup=ex.Usage.of(requests=1), actual=attempt(), context=context(),

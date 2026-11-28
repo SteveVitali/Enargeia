@@ -706,3 +706,15 @@ writer) and owes D-FUND06-1…5. Callers own the transaction and the tenant cont
 (`app.tenant_id`); `require_effect_authority` runs inside the writer's open transaction. Tests are
 in `tests/engine/execution/` (fixtures `execution_conn`, `committed_execution_db`); shared
 builders and the isolated-fixture witness are `tests/support/execution.py`.
+
+## 2026-11-28T19:42:41Z — FUND06 repair round (ADR-107)
+
+`CurrentContext(control, scope_id, policy_epoch, tenant_id)` names who acts; `require(now)` asks
+the witness about its own tenant. Every `engine.execution` operation takes a context and acts only
+on its scope and tenant (others are answered as missing): `cancel(conn, scope, authority_ref,
+context)`, `complete_cancellation(..., outcome, context)`, `reclaim(conn, job_id, context)`.
+`root_budget_state(conn, ledger_id, context)` returns `admitted`/`exhausted`/`absent` or `None`
+(control unavailable), the shape of `CommandProvider.budget_root`. The transition table is G4
+section 3 plus the operator's B57 amendment (`B57_AMENDMENT`); a completed cancellation succeeds
+only through `reconciliation_hold` and an authorized `reconcile`. Reservation and attempt-document
+ids are `scoped_ref(...)` digests; `RootLedger` takes `opened_at=` (wall time). Owes D-FUND06-1…8.

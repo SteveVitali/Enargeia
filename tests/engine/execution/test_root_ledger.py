@@ -7,14 +7,20 @@ from datetime import timedelta
 
 import pytest
 
-from engine.execution import AUTHORITY_TO_INCREASE, ExecutionRefusal, RootLedger, Usage
+from engine.execution import (
+    AUTHORITY_TO_INCREASE,
+    MAX_OUTSTANDING_RESERVATIONS,
+    ExecutionRefusal,
+    RootLedger,
+    Usage,
+)
 from tests.support.execution import T0, attempt, limits
 
 NOW = T0 + timedelta(hours=1)
 
 
 def ledger(**counts: int) -> RootLedger:
-    return RootLedger("ledger-1", "job-1", limits(**counts))
+    return RootLedger("ledger-1", "job-1", limits(**counts), opened_at=NOW)
 
 
 def refused(code: str):  # type: ignore[no-untyped-def]
@@ -42,6 +48,7 @@ def test_a_reservation_survives_a_restart_and_bounds_the_next(  # G4-JOB-05
         Usage.from_json(stored["cumulative_spent"]),  # type: ignore[arg-type]
         {k: Usage.from_json(v) for k, v in stored["outstanding_reserved"].items()},  # type: ignore[attr-defined]
         frozenset(stored["unknown_reservations"]),  # type: ignore[arg-type]
+        opened_at=book.opened_at,
     )
     assert rebuilt.reserved == book.reserved
     with refused("budget_exhausted"):
@@ -110,7 +117,7 @@ def test_unknown_or_unauthorized_cash_blocks_a_paid_call(  # G4-JOB-25
     caps: dict[str, object], amount: Usage, code: str
 ) -> None:
     """An unknown cash maximum or price blocks the call; a cap is a currency and an amount."""
-    book = RootLedger("l", "j", limits(**caps))  # type: ignore[arg-type]
+    book = RootLedger("l", "j", limits(**caps), opened_at=NOW)  # type: ignore[arg-type]
     with refused(code):
         book.reserve("a1", amount, NOW)
 
@@ -123,7 +130,7 @@ def test_cash_needs_a_currency_and_an_amount_together() -> None:
 
 def test_expired_limits_admit_nothing() -> None:
     """After ``expires_at`` the root is exhausted and refuses every reservation."""
-    book = RootLedger("l", "j", limits(expires_at=NOW))
+    book = RootLedger("l", "j", limits(expires_at=NOW), opened_at=NOW)
     assert book.state(NOW) == "exhausted"
     with refused("budget_expired"):
         book.reserve("a1", attempt(), NOW)
@@ -167,3 +174,95 @@ def test_a_naive_expiry_is_refused() -> None:
     """Times are timezone-aware instants, never naive values."""
     with refused("invalid_time"):
         replace(limits(), expires_at=T0.replace(tzinfo=None))
+
+
+# --- repair round (ADR-107) ----------------------------------------------------------------------
+
+SETTLED_OUTCOMES = ("known_no_effect", "committed", "observed_complete")
+
+
+@pytest.mark.parametrize("effect", SETTLED_OUTCOMES)
+@pytest.mark.parametrize("reported", [0, 1])
+def test_a_settled_attempt_always_spends_its_reserved_attempt(effect: str, reported: int) -> None:
+    """An attempt is charged at dispatch: whatever usage the outcome reports, settling spends
+    exactly the reserved attempt, so a known pre-handoff failure refunds none."""
+    book = ledger(attempts=3, requests=5)
+    for n in range(1, 4):
+        reported_use = Usage.of(attempts=reported, requests=1)
+        book = book.reserve(f"a{n}", attempt(requests=2), NOW)
+        book = book.settle(f"a{n}", effect, reported_use, NOW)  # type: ignore[arg-type]
+        assert book.spent.counts["attempts"] == n
+        assert book.spent.counts["requests"] == n
+    with refused("budget_exhausted"):
+        book.reserve("a4", attempt(), NOW)
+
+
+def test_zero_reported_usage_cannot_recycle_one_attempt() -> None:
+    """With one approved attempt, a known failure reporting zero usage leaves none: the next
+    attempt (another retry or a child) is refused, never twenty."""
+    book = ledger(attempts=1).reserve("a1", attempt(), NOW)
+    book = book.settle("a1", "known_no_effect", Usage.of(), NOW)
+    assert book.spent.counts["attempts"] == 1
+    assert book.state(NOW) == "exhausted"
+    with refused("budget_exhausted"):
+        book.reserve("c1", attempt(), NOW)
+
+
+def test_the_approved_wall_time_bounds_the_root() -> None:
+    """``wall_seconds`` (900 in the fixture) run from the root's opening: at the end the root
+    is exhausted and refuses reservations; just before it, it admits."""
+    book = ledger()
+    end = NOW + timedelta(seconds=900)
+    assert book.wall_ends_at == end
+    assert book.state(end - timedelta(microseconds=1)) == "admitted"
+    book.reserve("a1", attempt(), end - timedelta(microseconds=1))
+    assert book.state(end) == "exhausted"
+    with refused("budget_exhausted"):
+        book.reserve("a1", attempt(), end)
+
+
+def test_a_wall_time_past_the_expiry_ends_at_the_expiry() -> None:
+    """A wall time longer than the approval ends at ``expires_at`` (no overflow)."""
+    approved = replace(limits(), wall_seconds=10**18)
+    book = RootLedger("l", "j", approved, opened_at=NOW)
+    assert book.wall_ends_at == approved.expires_at
+
+
+def test_outstanding_reservations_are_bounded_so_unknowns_stay_within_100() -> None:
+    """At most 100 reservations are outstanding (G4 ``unknown_reservations`` maxItems 100): the
+    next is refused and the root reads exhausted, so the unknown list can never exceed it."""
+    assert MAX_OUTSTANDING_RESERVATIONS == 100
+    book = ledger(attempts=500)
+    for n in range(100):
+        book = book.reserve(f"a{n}", attempt(), NOW).settle(f"a{n}", "handoff_unknown", None, NOW)
+    assert len(book.unknown) == 100
+    assert book.state(NOW) == "exhausted"
+    with refused("budget_exhausted"):
+        book.reserve("a100", attempt(), NOW)
+    book = book.settle("a0", "known_no_effect", attempt(), NOW)
+    assert book.state(NOW) == "admitted"
+
+
+def test_state_counts_unresolved_reservations() -> None:
+    """An unresolved reservation still holds its attempt: with the last attempt unknown the
+    root is exhausted, not admitted (the command layer must not see a false admission)."""
+    book = ledger(attempts=2).reserve("a1", attempt(), NOW)
+    assert book.state(NOW) == "admitted"
+    book = book.reserve("a2", attempt(), NOW).settle("a2", "handoff_unknown", None, NOW)
+    assert book.state(NOW) == "exhausted"
+
+
+def test_state_is_exactly_whether_the_minimum_next_reservation_fits() -> None:
+    """``state`` shares ``reserve``'s admission rule: requests exhausted alone still admits a
+    one-attempt reservation, attempts exhausted does not, an expired approval does not."""
+    book = ledger(attempts=3, requests=1).reserve("a1", attempt(requests=1), NOW)
+    assert book.state(NOW) == "admitted"
+    book.reserve("a2", attempt(), NOW)
+    assert ledger(attempts=0).state(NOW) == "exhausted"
+
+
+@pytest.mark.parametrize("bad", ["", "x" * 257, None])
+def test_a_reservation_identifier_is_bounded(bad: object) -> None:
+    """A reservation identifier is 1-256 characters (the G4 reference bound)."""
+    with refused("invalid_budget"):
+        ledger().reserve(bad, attempt(), NOW)  # type: ignore[arg-type]

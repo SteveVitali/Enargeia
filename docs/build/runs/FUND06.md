@@ -148,3 +148,57 @@ Kernel engineered and its pure layer fixture-verified (all pure ACs met with rem
 tests); the database layer is engineered and independently desk-checked but its fixture
 verification is pending the PostgreSQL run (AC1/AC3 met-engineered until then). No operational
 capability, grant or mount; owed legs D-FUND06-1…5. CI: pending (coordinator records at push).
+
+## Repair round — 2026-11-28T19:11:04Z to 2026-11-28T20:00:27Z
+
+Trigger: the coordinator's contract review and adversarial audit at 02c81311 (hosted CI run
+46176812289 green, all 568 pg) and operator decision B57 (LEDGER GATE DECISIONS: G4 amendment
+(a) `reconciliation_hold → dead_letter` and (b) `reconciliation_hold → cancelled` approved;
+(c) `cancel_requested → succeeded` dropped). Worktree `fund06-fix` from 631c2e96 (the
+coordinator's B57 commit on top of 02c81311). Decisions: ADR-107 (ADR-106 is pushed and stays as
+written). Harness: claude-code/claude-opus-5-5/subagent.
+
+| # | finding | outcome | evidence (test; removal mutant) |
+|---|---|---|---|
+| 1 | attempt refund on settle | fixed: settle always spends the reserved attempts | `test_a_settled_attempt_always_spends_its_reserved_attempt`, `test_zero_reported_usage_cannot_recycle_one_attempt`; pg `test_a_zero_usage_report_never_refunds_the_dispatched_attempt`; mutant 1 |
+| 2 | completed + `unknown_effect` held after settling | fixed: refused first; `finish` settles as unknown whenever the decision is a hold; `reconcile` requires the held reservation unknown | `test_unknown_effect_belongs_only_to_an_unknown_handoff`; pg `test_a_completed_effect_labelled_unknown_is_refused_before_settling`, `test_every_hold_keeps_its_reservation_unknown_and_resolvable`; mutants 7, 8 |
+| 3 | promote cleared `not_before` | fixed: `_set_state` keeps the stored due time unless given | pg `test_promotion_keeps_the_admitted_not_before` |
+| 4 | zero-charge lookups unbounded (JOB-27) | fixed: ≥ 1 `requests` per lookup; lookup ids not deduplicated (documented) | `test_a_lookup_charges_at_least_one_request`; pg `test_lookups_are_finite_even_when_each_finds_nothing`; mutant 20 |
+| 5 | B57 | `TRANSITIONS = SECTION_3_TRANSITIONS | B57_AMENDMENT`; completed cancellation → hold → `succeeded` only via `reconcile` under control | `test_the_transition_table_is_section_3_plus_exactly_the_b57_amendment`, `…[b57-no-success-from-cancel-requested]`; pg `test_a_stopped_attempt_that_completed_succeeds_only_through_an_authorized_lookup`, `test_an_absent_effect_retries_only_within_attempts` (a), `test_an_absent_effect_in_a_cancelled_scope_is_cancelled` (b); mutant 27 |
+| 6 | G4 documents unvalidated; unbounded ids | D-FUND06-8 (G4 not in `engine.schemas`; registry not FUND06's); ids bounded 1-256; `AttemptOutcome` holds only G4 values; references fixed-length | `test_identifiers_and_inputs.py`; mutants 19, 21, 22, 24, 25 |
+| 7 | `wall_seconds`, 100-unknown cap | enforced (`opened_at` from the Limits document; ≤ 100 outstanding) | `test_the_approved_wall_time_bounds_the_root`, `test_a_wall_time_past_the_expiry_ends_at_the_expiry`, `test_outstanding_reservations_are_bounded_so_unknowns_stay_within_100`; mutants 2, 3, 4 |
+| 8 | `state()` attempts-only; seam shape; FOR UPDATE | `state()` = minimum next reservation admitted (shared rule); `root_budget_state(conn, ledger, context)` returns `None` when control is unavailable (ADMIN01B 503); no row lock | `test_state_counts_unresolved_reservations`, `test_state_is_exactly_whether_the_minimum_next_reservation_fits`; pg `test_no_unavailable_context_admits_or_claims`; mutant 5 |
+| 9 | Retry-After NaN/inf/huge; negative jitter | refused (NaN, inf, negative, non-number); any size past the deadline a dead letter; jitter clamped | `test_an_invalid_retry_after_is_a_typed_refusal`, `test_a_retry_after_past_the_deadline_is_a_dead_letter`, `test_the_jitter_source_is_clamped_into_its_interval`; mutants 9-13 |
+| 10 | cross-tenant joins and oracles | context carries `tenant_id`; every operation (cancel/complete_cancellation/reclaim take context) scoped; same-key and dependency lookups scoped; root opens a new cancellation scope; foreign parent = missing; D-FUND06-1 note (callers of restrictive ops, opaque ids, tenant-qualified keys) | `test_the_context_asks_the_witness_for_its_own_tenant`; pg `test_tenant_scoping_pg.py` (2 tests); mutants 15, 16 (both forms), 17 |
+| 11 | non-injective ids | `scoped_ref` (SHA-256 of the canonical JSON array) for reservations, attempt documents, child and lookup charges | `test_scoped_references_are_injective_where_joined_strings_collide`; pg `test_identifiers_joined_by_separators_never_collide`; mutant 26 |
+| 12 | control-gate coverage | renew, promote, reconcile, `require_effect_authority` under an unavailable context; reclaim at exactly `lease_until`; one attempt at claim | pg `test_renew_promote_reconcile_and_the_effect_guard_need_current_control`; `test_reclaim_is_allowed_exactly_at_the_lease_expiry`; `test_a_claim_reserves_exactly_one_attempt` (M34); mutant 18 |
+| 13 | 8 routed cases without a row | D-FUND06-6 (JOB-14/17/21/24, OPS04), D-FUND06-7 (JOB-22/23/29/30) | `test_routed_cases_without_an_earlier_row_name_their_deferral` |
+| nits | Connection alias; proposed limits; `access`; import test | alias kept, reason recorded (ADR-107 §12); all proposed limits carried; `access` → `suspended` (G4 §3); import probe in a fresh interpreter refuses file/socket/connection and Django | `test_every_proposed_limit_is_carried`; `…[access]`; `test_every_module_imports_without_side_effects`; mutants 14, 28, 29 |
+
+Changed existing assertions (intent kept, listed in ADR-107): `access` outcome, the
+`unknown-class` case, the stopped-completed cancellation test, the budget-root answer under an
+unavailable context, the other-tenant child admission context, reservation/document ids.
+
+Evidence:
+
+- Docker: bounded 15 s `docker info` probes at 19:11:04Z and 20:00:27Z both timed out (F-045).
+  No Docker resource touched. The 44 FUND06 PostgreSQL tests (36 + 3 + 5) at this head are
+  **not run locally**; left to hosted CI at the coordinator's push. No pg removal pass.
+- `make lint`: exit 0 (ruff, format, mypy strict, tsc/eslint/prettier, review checker
+  inventory/map/live PASS).
+- `make test-offline`: 3258 passed, 1 failed, 577 deselected (940 s); the failure is the known
+  load-sensitive timing test `test_ref_memo_equivalence.py::test_a_deep_invalid_ir_chain_completes_quickly[128]`,
+  which passes standalone (2 passed, 6.2 s). Earlier, two `test_codec_sole_owner` fold-budget
+  timing tests failed under load in a combined run and passed standalone (347 passed).
+- Removal pass (scratch `fund06-fix-scratch/mutants.py`, isolated copy, import identity
+  `/Users/stevenvitali/Enargeia-wt/fund06-fix-scratch/copy/engine/__init__.py`, intact 156
+  passed): 28/29 killed; the survivor (witness asked for a literal `"t1"`, equal to the test
+  tenant) was a weak test, strengthened to tenant `t7`, and both forms then killed (2/2). The
+  fail-before of each new offline check is its removal mutant.
+- build-memory: history over `origin/stevenvitali/enargeia-v09-fund06..HEAD` no violations; tree
+  2 violations, both the pre-existing duplicate `CAP.3` ticket file (F-040), none in a file this
+  round added.
+- Original checkout identity (UV_PROJECT_ENVIRONMENT unset):
+  `/Users/stevenvitali/Enargeia/engine/__init__.py`.
+
+No new PHASE LOG entry; CURRENT STATE and GATE DECISIONS untouched.

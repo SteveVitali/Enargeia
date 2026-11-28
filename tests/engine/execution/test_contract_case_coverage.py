@@ -52,22 +52,39 @@ OWNER = {
     "G4-JOB-11": "F2 partition completeness: the acceptance owner (DATA)",
     "G4-JOB-12": "F2/F5 comparable frames and events: the acceptance and event owners",
     "G4-JOB-13": "F2/G3 fetch classification: the collector and fetch-validator owners",
-    "G4-JOB-14": "F4/H5 representation versus meaning: the repair owner; release-only (OPS04)",
+    "G4-JOB-14": "F4/H5 representation vs meaning: repair owner; release-only (OPS04), D-FUND06-6",
     "G4-JOB-15": "G3/G4 agent tool capability: no agent dispatch exists; agent tasks are later",
     "G4-JOB-16": "F4/I1 agent evidence and abstention: later agent-task owner",
-    "G4-JOB-17": "release guard (tested A deployed B): release-only (OPS04/G5)",
+    "G4-JOB-17": "release guard (tested A deployed B): release-only (OPS04/G5), D-FUND06-6",
     "G4-JOB-18": "F2/F6 replay levels: the replay owner",
     "G4-JOB-19": "F6/G3 policy epoch after staging: the TX-A writer (staged expected epoch), OPS03",
     "G4-JOB-20": "G3 correction authority after cancellation: the correction-lane owner",
-    "G4-JOB-21": "corrective reserve: the corrective-duty owner (G6/H5); release-only (OPS04)",
-    "G4-JOB-22": "provider dedup expiry: the billing reconciler (G2 ProviderCommand)",
-    "G4-JOB-23": "sibling quota consumer: the release worker (G2 UsageConsumer)",
-    "G4-JOB-24": "rollback with a newer barrier: G5 recovery (OPS01/OPS04)",
+    "G4-JOB-21": "corrective reserve: duty owner (G6/H5); release-only (OPS04), D-FUND06-6",
+    "G4-JOB-22": "provider dedup expiry: the billing reconciler (G2 ProviderCommand), D-FUND06-7",
+    "G4-JOB-23": "sibling quota consumer: the release worker (G2 UsageConsumer), D-FUND06-7",
+    "G4-JOB-24": "rollback with a newer barrier: G5 recovery (OPS01/OPS04), D-FUND06-6",
     "G4-JOB-26": "F5 occurrence identity through repair: the event owner",
     "G4-JOB-28": "clock ambiguity and skew suspension: measured by G5 (OPS01/OPS04), D-FUND06-2",
-    "G4-JOB-29": "forbidden dedup selector: F6/G2 retention owners (OPS03)",
-    "G4-JOB-30": "gateway compromise residual: G3/G5 security operations",
+    "G4-JOB-29": "forbidden dedup selector: F6/G2 retention owners (OPS03), D-FUND06-7",
+    "G4-JOB-30": "gateway compromise residual: G3/G5 security operations, D-FUND06-7",
 }
+
+
+DEFERRED = {
+    "D-FUND06-6": ("G4-JOB-14", "G4-JOB-17", "G4-JOB-21", "G4-JOB-24"),
+    "D-FUND06-7": ("G4-JOB-22", "G4-JOB-23", "G4-JOB-29", "G4-JOB-30"),
+}
+
+
+def test_routed_cases_without_an_earlier_row_name_their_deferral() -> None:
+    """The release-only and other-owner cases name the DEFERRALS row that keeps them (the
+    rows themselves are in the append-only deferral ledger, not pinned here)."""
+    assert sorted(c for cases in DEFERRED.values() for c in cases) == sorted(
+        c for c, text in OWNER.items() if "D-FUND06-6" in text or "D-FUND06-7" in text
+    )
+    for row, cases in DEFERRED.items():
+        for case_id in cases:
+            assert row in OWNER[case_id], case_id
 
 
 def test_every_contract_case_is_dispositioned_once() -> None:

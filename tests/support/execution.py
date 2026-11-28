@@ -132,10 +132,10 @@ def plan(
 
 
 def context(
-    scope_id: str = "s1", policy_epoch: int = 0, *, available: bool = True
+    scope_id: str = "s1", policy_epoch: int = 0, *, available: bool = True, tenant_id: str = "t1"
 ) -> CurrentContext:
     witness = AvailableWitness() if available else CONTROL_UNAVAILABLE
-    return CurrentContext(witness, scope_id, policy_epoch)
+    return CurrentContext(witness, scope_id, policy_epoch, tenant_id)
 
 
 AUTHORITY = RecordAuthority("vr-policy", "vr-retention")

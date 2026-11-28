@@ -2,12 +2,11 @@
 
 PR-Identity: FUND06 · PR #60 → main (ADMIN01B #59 merged)
 
-> **PostgreSQL legs not yet run locally.** Docker Desktop was unresponsive for the whole run
-> (F-045; every bounded `docker info` probe timed out). The 35 database tests in
-> `tests/engine/execution/test_transactions_pg.py` (30) and `test_races_and_recovery_pg.py` (5)
-> were written, independently desk-checked and repaired, but have not executed. They must pass
-> locally (pinned `postgis/postgis:18-3.6`) before this PR is readied; hosted CI alone is not
-> the record.
+> **PostgreSQL legs.** At 02c81311 hosted CI run 46176812289 passed all 568 pg tests, including
+> the 35 FUND06 ones, on the PostgreSQL 18 service. The repair round (ADR-107) changes and adds
+> database tests (now 44 in `test_transactions_pg.py` 36, `test_tenant_scoping_pg.py` 3,
+> `test_races_and_recovery_pg.py` 5); local Docker was still unresponsive (F-045), so they are
+> **unrun locally** and left to hosted CI at the coordinator's push.
 
 ## Summary
 
@@ -37,10 +36,38 @@ rows. OPS02 mounts this same kernel; nothing here dispatches, schedules, mounts 
 - No new SQL, table, type, policy or grant (F-013 verifier unchanged; F-018 left to the operator
   via the coordinator). `outstanding_reserved` maps reservation refs to worst-case usage;
   immutable `G4.Attempt`/`G4.CancellationScope` documents journal attempts and cancellations.
-- Added transitions `reconciliation_hold → dead_letter|cancelled`, `cancel_requested →
-  succeeded` (completed effects are never rewritten as cancelled).
-- Budget-root seam: `root_budget_state(conn, ledger, tenant, context)` for ADMIN01B's
-  `CommandProvider.budget_root`, other tenants' roots `absent`.
+- Transition table: G4 section 3 plus the operator-approved amendment B57
+  (`reconciliation_hold → dead_letter|cancelled`); no `cancel_requested → succeeded`: a completed
+  cancellation succeeds only through `reconciliation_hold` and a currently authorized lookup
+  (ADR-107 supersedes ADR-106 §6(a) in part).
+- Budget-root seam: `root_budget_state(conn, ledger, context)` answers `admitted`, `exhausted`,
+  `absent` or `None` (control unavailable), the shape of ADMIN01B's `CommandProvider.budget_root`;
+  other tenants' roots are `absent`.
+
+## Repair round (ADR-107)
+
+Contract review and adversarial audit at 02c81311, operator decision B57:
+
+- Attempts are charged at dispatch: settling always spends the reserved attempt (zero-usage
+  reports no longer refund it; a root attempt limit of 1 now admits one attempt).
+- Contradictory outcomes refused (`committed`/`observed_complete` with a failure class;
+  `unknown_effect` only with `handoff_unknown`); every hold keeps its reservation unknown.
+- Transitions keep the stored due time: promotion keeps `not_before`.
+- Each lookup charges at least one request (G4-JOB-27 finite); lookup ids are not deduplicated
+  (a repeat is charged again).
+- B57 transitions; completed cancellation through the hold and an authorized lookup.
+- `wall_seconds` and the 100-reservation bound enforced; `state()` is exactly "the minimum next
+  reservation would be admitted"; the budget-root answer reads without a row lock.
+- Retry-After: NaN/inf/negative refused, any size past the deadline a dead letter; jitter clamped.
+- The context names its tenant; every operation (cancel, complete_cancellation, reclaim too)
+  acts only on its scope and tenant; same-key and dependency lookups scoped; a root opens a new
+  cancellation scope; a foreign parent reads as missing.
+- Injective fixed-length references (`scoped_ref`); caller ids bounded 1-256; `AttemptOutcome`
+  holds only G4 values. G4 schema validation before insert is D-FUND06-8 (registry not owned).
+- `access` suspends; all proposed limits carried; the import test asserts no file, socket,
+  connection or Django at import; control-gate, reclaim-boundary and one-attempt tests added.
+- DEFERRALS D-FUND06-6 (release-only JOB-14/17/21/24), -7 (JOB-22/23/29/30), -8; notes on
+  D-FUND06-1 (restrictive-operation callers, opaque ids, tenant-qualified keys) and D-ADMIN01B-1.
 
 ## Requirement ids
 
@@ -67,13 +94,17 @@ None owned (contributor only; `requirements-owner.json` is empty).
   `/Users/stevenvitali/Enargeia-wt/fund06-mut/copy/engine/__init__.py`): 31/31 pure-guard
   mutants killed; two redundant guards found and removed.
 - Fresh-context independent review: 1 blocker, 8 major, 5 minor, 1 nit, all repaired.
-- **Not run:** the 35 PostgreSQL tests and the database-guard removal pass (Docker down).
+- Hosted CI at 02c81311: success, all 568 pg tests (35 FUND06) passed.
+- Repair round: see the run ledger's "Repair round" (lint, offline counts, removal pass 28/29 then 2/2 on
+  an isolated copy). **Not run locally:** the 44 FUND06 PostgreSQL tests at the repair head and a
+  database-guard removal pass (Docker unresponsive, F-045); left to hosted CI.
 
 ## Deviations / deferrals
 
 ADR-106 (decisions above). D-FUND06-1 operational mount (OPS02), -2 clock skew (OPS01/OPS04),
 -3 tenantless jobs (OPS02 + AM-02 grants), -4 staging recovery (TX-A writer), -5 budget adoption
-(operator, P).
+(operator, P), -6 release-only cases (OPS04), -7 routed runtime cases (their owners), -8 G4 schema
+validation before insert (schema-registry owner). ADR-107 changed assertions are listed there.
 
 CI: pending (coordinator records at push).
 
