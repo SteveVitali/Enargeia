@@ -35,25 +35,52 @@ REALM = "synthetic"
 BUDGET_ROOT = "operations-root"
 G5 = "urn:enargeia:schema:G5:1.0.0"
 OPERATIONS = frozenset(
-    {"e201_precondition_read", "e201_ops_1", "e201_ops_2", "arch_c15_1", "arch_c15_2",
-     "arch_c15_3", "arch_c15_4", "arch_c15_5", "arch_c15_6", "arch_c16_1", "arch_c16_2",
-     "arch_c16_3", "arch_c16_5"}
-)  # fmt: skip
+    {
+        "e201_precondition_read",
+        "e201_ops_1",
+        "e201_ops_2",
+        "arch_c15_1",
+        "arch_c15_2",
+        "arch_c15_3",
+        "arch_c15_4",
+        "arch_c15_5",
+        "arch_c15_6",
+        "arch_c16_1",
+        "arch_c16_2",
+        "arch_c16_3",
+        "arch_c16_5",
+    }
+)
 PERMISSIONS = frozenset(
-    {"engine.commands.inspect", "engine.operations.read", "engine.operations.lookup",
-     "engine.operations.validate", "engine.operations.cutover", "engine.operations.plan",
-     "engine.operations.control"}
-)  # fmt: skip
+    {
+        "engine.commands.inspect",
+        "engine.operations.read",
+        "engine.operations.lookup",
+        "engine.operations.validate",
+        "engine.operations.cutover",
+        "engine.operations.plan",
+        "engine.operations.control",
+    }
+)
 
 
-def operations_grant(principal_id: str, tenant_id: str, scope_ref: str, now: datetime,
-                     **changes: Any) -> GrantScope:  # fmt: skip
+def operations_grant(
+    principal_id: str, tenant_id: str, scope_ref: str, now: datetime, **changes: Any
+) -> GrantScope:
     scope = GrantScope(
-        principal_id=principal_id, tenant_id=tenant_id, principal_scope_ref=scope_ref,
-        realm=REALM, purpose=OPERATIONS_PURPOSE, operations=OPERATIONS, permissions=PERMISSIONS,
-        policy_epoch="7", expires_at=now + timedelta(days=1), policy_permits=True,
-        lineage_complete=True, retention_permits=True,
-    )  # fmt: skip
+        principal_id=principal_id,
+        tenant_id=tenant_id,
+        principal_scope_ref=scope_ref,
+        realm=REALM,
+        purpose=OPERATIONS_PURPOSE,
+        operations=OPERATIONS,
+        permissions=PERMISSIONS,
+        policy_epoch="7",
+        expires_at=now + timedelta(days=1),
+        policy_permits=True,
+        lineage_complete=True,
+        retention_permits=True,
+    )
     return replace(scope, **changes)
 
 
@@ -98,8 +125,9 @@ class OperationsProvider:
     def control_generation(self, tenant_id: str, now: datetime) -> int:
         return self.generation
 
-    def target_head(self, operation_id: str, path_parameters: tuple[PathParameter, ...],
-                    scope: GrantScope) -> TargetHead | None:  # fmt: skip
+    def target_head(
+        self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope
+    ) -> TargetHead | None:
         return self.owner.target_head(operation_id, path_parameters, scope)
 
     def budget_root(self, scope: GrantScope, budget_root_id: str) -> str:
@@ -119,50 +147,91 @@ def context_body(tenant_id: str, *, generation: int = 0, **guard: Any) -> dict[s
     return {
         "reason": "Isolated operations fixture; no live authority",
         "guard": {
-            "expected_policy_epoch": "7", "expected_control_generation": generation,
-            "scope": {"tenant_id": tenant_id, "realm": REALM, "purpose": OPERATIONS_PURPOSE,
-                      "source_refs": [], "module_refs": []},
-            "budget_root_id": BUDGET_ROOT, "authority_refs": [], **guard,
+            "expected_policy_epoch": "7",
+            "expected_control_generation": generation,
+            "scope": {
+                "tenant_id": tenant_id,
+                "realm": REALM,
+                "purpose": OPERATIONS_PURPOSE,
+                "source_refs": [],
+                "module_refs": [],
+            },
+            "budget_root_id": BUDGET_ROOT,
+            "authority_refs": [],
+            **guard,
         },
         "evidence_refs": [],
-    }  # fmt: skip
+    }
 
 
 def command_target(
     tenant_id: str, operation_id: str, identifier: str | None = None
 ) -> dict[str, Any]:
     parameters = [] if identifier is None else [{"name": "id", "value": identifier}]
-    return {"operation_id": operation_id, "path_parameters": parameters, "realm": REALM,
-            "tenant_id": tenant_id, "purpose": OPERATIONS_PURPOSE}  # fmt: skip
+    return {
+        "operation_id": operation_id,
+        "path_parameters": parameters,
+        "realm": REALM,
+        "tenant_id": tenant_id,
+        "purpose": OPERATIONS_PURPOSE,
+    }
 
 
 DIGEST = "c" * 64
 
 
 def fixture_ref(kind: str, identifier: str) -> dict[str, str]:
-    return {"schema_uri": "urn:enargeia:phase2:E201:fixture-state:2", "kind": kind,
-            "id": identifier}  # fmt: skip
+    return {
+        "schema_uri": "urn:enargeia:phase2:E201:fixture-state:2",
+        "kind": kind,
+        "id": identifier,
+    }
 
 
-def rehearsal_body(name: str = "nightly", version: str = "1", *, previous: Any = None,
-                   deployment: str = "dep", old: str = "inc-1", scopes: tuple[str, ...] = ()
-                   ) -> dict[str, Any]:  # fmt: skip
+def rehearsal_body(
+    name: str = "nightly",
+    version: str = "1",
+    *,
+    previous: Any = None,
+    deployment: str = "dep",
+    old: str = "inc-1",
+    scopes: tuple[str, ...] = (),
+) -> dict[str, Any]:
     plan = {
-        "name": f"{name} plan", "version": version, "expected_previous": None,
-        "deployment_id": deployment, "backup_ref": fixture_ref("Backup", "b1"),
-        "backup_digest": DIGEST, "backup_point": "2026-11-29T00:00:00Z",
-        "expected_schema_digest": DIGEST, "expected_release_digest": DIGEST,
-        "old_incarnation": old, "new_incarnation": "inc-2",
-        "scope_refs": [{"schema_uri": "urn:enargeia:schema:G2:control_scope",
-                        "kind": "ControlScope", "id": s} for s in scopes],
-        "network_isolation": True, "witness_endpoint_ref": fixture_ref("Witness", "w1"),
-        "original_frontier_ref": fixture_ref("Frontier", "f1"), "required_controls": ["deny"],
+        "name": f"{name} plan",
+        "version": version,
+        "expected_previous": None,
+        "deployment_id": deployment,
+        "backup_ref": fixture_ref("Backup", "b1"),
+        "backup_digest": DIGEST,
+        "backup_point": "2026-11-29T00:00:00Z",
+        "expected_schema_digest": DIGEST,
+        "expected_release_digest": DIGEST,
+        "old_incarnation": old,
+        "new_incarnation": "inc-2",
+        "scope_refs": [
+            {"schema_uri": "urn:enargeia:schema:G2:control_scope", "kind": "ControlScope", "id": s}
+            for s in scopes
+        ],
+        "network_isolation": True,
+        "witness_endpoint_ref": fixture_ref("Witness", "w1"),
+        "original_frontier_ref": fixture_ref("Frontier", "f1"),
+        "required_controls": ["deny"],
         "retention_disposition_ref": fixture_ref("Retention", "r1"),
-        "negative_canary_refs": [], "positive_canary_refs": [], "max_elapsed_ms": 60000,
-    }  # fmt: skip
-    return {"name": name, "version": version, "expected_previous": previous, "plan": plan,
-            "rehearsal_only": True, "isolated_target_ref": fixture_ref("Target", "isolated"),
-            "failure_injections": ["stale_witness"], "observe_metrics": ["lost_interval_ms"]}  # fmt: skip
+        "negative_canary_refs": [],
+        "positive_canary_refs": [],
+        "max_elapsed_ms": 60000,
+    }
+    return {
+        "name": name,
+        "version": version,
+        "expected_previous": previous,
+        "plan": plan,
+        "rehearsal_only": True,
+        "isolated_target_ref": fixture_ref("Target", "isolated"),
+        "failure_injections": ["stale_witness"],
+        "observe_metrics": ["lost_interval_ms"],
+    }
 
 
 # --- the browser suite's in-memory control state ----------------------------------------------
@@ -182,9 +251,7 @@ class MemoryControlState:
 
     def __init__(self, scope_ids: tuple[str, ...]) -> None:
         self.scopes_by_id = {s: _Scope() for s in scope_ids}
-        self.requests: dict[
-            str, tuple[str, str, bool]
-        ] = {}  # mutation id -> (scope, op, available)
+        self.requests: dict[str, tuple[str, str, bool]] = {}
         self._lose = 0
         self.fenced = False
         self.at = datetime(2026, 11, 29, tzinfo=UTC)
@@ -213,7 +280,7 @@ class MemoryControlState:
                 open_phase=s.open_phase,
                 review_at=self.at,
                 floor=None,
-            )  # fmt: skip
+            )
             for i, s in sorted(self.scopes_by_id.items())
         )
 
@@ -239,8 +306,18 @@ class MemoryControlState:
         if phase == "completed":
             scope.settled += 1
             scope.available = available
-        scope.events.append(ControlEvent(scope.prepare, request.id, phase, operation, "operator",
-                                         self.at, f"ev-{request.id}", DIGEST))  # fmt: skip
+        scope.events.append(
+            ControlEvent(
+                scope.prepare,
+                request.id,
+                phase,
+                operation,
+                "operator",
+                self.at,
+                f"ev-{request.id}",
+                DIGEST,
+            )
+        )
         return ControlOutcome(phase, scope_id, request.id, scope.prepare)
 
     def recovery_check(self, grant: GrantScope, plan: PlanBinding) -> RecoveryCheck:
