@@ -57,3 +57,4 @@
 | 115b | ADMIN01A2 | ticket | stevenvitali/enargeia-v09-admin01a2 | #58 | main | 2026-11-27 | ADR-102 | D-ADMIN01A2-1, D-ADMIN01A2-2 → — | fixture-only | runs/ADMIN01A2.md#evidence-log | claude-code/claude-opus-5-5 |
 | 116 | ADMIN01B | ticket | stevenvitali/enargeia-v09-admin01b | #59 | main | 2026-11-27 | ADR-104 | D-ADMIN01B-1, D-ADMIN01B-2, D-ADMIN01B-3, D-ADMIN01B-4, D-ADMIN01B-5 → D-REPAIR01D-F039 | fixture-only | runs/ADMIN01B.md#evidence-log | claude-code/claude-opus-5-5 |
 | 117 | FUND06 | ticket | stevenvitali/enargeia-v09-fund06 | #60 | main | 2026-11-28 | ADR-106 | D-FUND06-1, D-FUND06-2, D-FUND06-3, D-FUND06-4, D-FUND06-5 → — | engineered | runs/FUND06.md#evidence-log | claude-code/claude-opus-5-5 |
+| 117a | REPAIR01A | ticket | stevenvitali/enargeia-v09-repair01a | #61 | main | 2026-11-29 | ADR-108, ADR-109 | D-REPAIR01A-3, D-REPAIR01A-4 → D-CODEORG03A-1 | fixture-only | runs/REPAIR01A.md#evidence-log | claude-code/claude-opus-5-5 |

@@ -130,3 +130,17 @@ changed; no new dependency; no schema object added (F-013 n/a). Relies on, witho
 D-FUND03-4 (no tenantless writer path → in-process registry); not on D-FUND02.1-2, the
 transactional rollback reading or the SourceRecordHandleV2 derivation. Final code head `ba72c14`: `make test` 782 passed (PostgreSQL 18.6), `make lint`
 clean. CI: recorded in the header after push.
+
+## 2026-11-28T21:24:16Z — dated note (REPAIR01A, ADR-108)
+
+The E1 evaluation (branch `stevenvitali/enargeia-v09-eval-e1`, commit `090d283`) contradicted two
+claims of this ledger. (1) AC4's "protected holds cannot be released": a hold bound one resource
+version, so recording a new version of the same resource id routed around it (E1-01-001; claim
+E1-01-007). (2) The universal-AC coverage claim ("every new behaviour has a test that fails if it
+is removed"): seven mutants survived in round 1 (E1-01-006), and the evaluator's entitlement
+clauses had no deciding test (E1-01-r2-002). REPAIR01A (117a) repaired both: a hold now binds every
+version of each named resource id, and every decisive check the audit named has a test killed by
+its single-check mutation (docs/build/runs/REPAIR01A.md#evidence). It also repaired entitlement
+revocation, collector delegation, self-review, the dimension bound on entitlements, exception
+resolution and the transition clock; all seven readings are provisional under B10 (D-FUND04-6).
+The original text above is unchanged.
