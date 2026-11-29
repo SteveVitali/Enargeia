@@ -90,3 +90,5 @@ with PostgreSQL, browser suite, check_review live, build-memory tree and history
 
 FUND06 (PR #60) merged before its owed database-layer removal pass finished, so the pass lands here (commit ff26992d; `engine/` untouched). 158 single-guard mutants of `engine/execution/transactions.py` ran against the pinned PostGIS harness on isolated copies: 130 killed (18 by 15 new pg tests in `tests/engine/execution/`) and 28 equivalent with recorded reasons, with no kernel defect. Evidence: `docs/build/reports/FUND06-proof/db-removal.json` and the dated section in `docs/build/runs/FUND06.md`.
 
+
+**Repair round (2026-11-29, test-only):** the surviving mutants of the second independent review (four dispatched mutations, three gaps: exception open point, first-version open default, tuple and cycle/shared walk of the record validator's JSON-text check) are now killed by new tests in `test_registry_write_guards.py` and `test_record_schema_json_text.py`; `engine/` unchanged; receipts in `docs/build/reports/REPAIR01A-proof/repair-round-mutants.json`; the pointer `~` nit is D-REPAIR01A-5.

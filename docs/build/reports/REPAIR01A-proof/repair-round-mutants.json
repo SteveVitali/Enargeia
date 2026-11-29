@@ -1,0 +1,129 @@
+{
+ "import_identity": "/Users/stevenvitali/Enargeia-wt/repair01a-fix-mut/copy/engine/__init__.py",
+ "copy_of": "/Users/stevenvitali/Enargeia-wt/repair01a-fix",
+ "intact_new": {
+  "rc": 0,
+  "summary": "9 passed in 0.33s",
+  "failed": []
+ },
+ "intact_existing_suite": {
+  "rc": 0,
+  "summary": "322 passed, 11 deselected in 13.47s",
+  "failed": []
+ },
+ "restored_new": {
+  "rc": 0,
+  "summary": "9 passed in 0.06s",
+  "failed": []
+ },
+ "results": [
+  {
+   "gap": "1",
+   "check": "exception open point kept (setdefault -> overwrite)",
+   "file": "engine/use_policy/registry.py",
+   "mutation": {
+    "from": "self._s.exception_opened.setdefault(case.id, epoch)",
+    "to": "self._s.exception_opened[case.id] = epoch"
+   },
+   "new_tests": [
+    "tests/engine/use_policy/test_registry_write_guards.py::test_a_resolution_counts_from_the_original_open_not_a_later_version"
+   ],
+   "mutated_new": {
+    "rc": 1,
+    "summary": "1 failed in 0.20s",
+    "failed": [
+     "tests/engine/use_policy/test_registry_write_guards.py::test_a_resolution_counts_from_the_original_open_not_a_later_version"
+    ]
+   },
+   "mutated_existing_suite": {
+    "rc": 0,
+    "summary": "322 passed, 11 deselected in 8.45s",
+    "failed": []
+   },
+   "status": "KILLED"
+  },
+  {
+   "gap": "2",
+   "check": "first-version open default (epoch + 1 -> 0)",
+   "file": "engine/use_policy/registry.py",
+   "mutation": {
+    "from": "self._s.exception_opened.get(case.id, self._s.epoch + 1)",
+    "to": "self._s.exception_opened.get(case.id, 0)"
+   },
+   "new_tests": [
+    "tests/engine/use_policy/test_registry_write_guards.py::test_a_first_pending_version_naming_a_resolution_is_refused[open]",
+    "tests/engine/use_policy/test_registry_write_guards.py::test_a_first_pending_version_naming_a_resolution_is_refused[narrowed]"
+   ],
+   "mutated_new": {
+    "rc": 1,
+    "summary": "2 failed in 0.16s",
+    "failed": [
+     "tests/engine/use_policy/test_registry_write_guards.py::test_a_first_pending_version_naming_a_resolution_is_refused[open]",
+     "tests/engine/use_policy/test_registry_write_guards.py::test_a_first_pending_version_naming_a_resolution_is_refused[narrowed]"
+    ]
+   },
+   "mutated_existing_suite": {
+    "rc": 0,
+    "summary": "322 passed, 11 deselected in 8.01s",
+    "failed": []
+   },
+   "status": "KILLED"
+  },
+  {
+   "gap": "3a",
+   "check": "JSON-text walk covers tuples",
+   "file": "engine/use_policy/record_schemas.py",
+   "mutation": {
+    "from": "if not isinstance(node, Mapping | list | tuple) or id(node) in seen:",
+    "to": "if not isinstance(node, Mapping | list) or id(node) in seen:"
+   },
+   "new_tests": [
+    "tests/engine/use_policy/test_record_schema_json_text.py::test_a_string_holding_a_surrogate_inside_a_tuple_is_refused"
+   ],
+   "mutated_new": {
+    "rc": 1,
+    "summary": "1 failed in 0.06s",
+    "failed": [
+     "tests/engine/use_policy/test_record_schema_json_text.py::test_a_string_holding_a_surrogate_inside_a_tuple_is_refused"
+    ]
+   },
+   "mutated_existing_suite": {
+    "rc": 0,
+    "summary": "322 passed, 11 deselected in 6.46s",
+    "failed": []
+   },
+   "status": "KILLED"
+  },
+  {
+   "gap": "3b",
+   "check": "JSON-text walk cycle/shared guard",
+   "file": "engine/use_policy/record_schemas.py",
+   "mutation": {
+    "from": "if not isinstance(node, Mapping | list | tuple) or id(node) in seen:",
+    "to": "if not isinstance(node, Mapping | list | tuple):"
+   },
+   "new_tests": [
+    "tests/engine/use_policy/test_record_schema_json_text.py::test_a_cyclic_or_shared_value_terminates_and_the_schema_decides[cyclic-list-member]",
+    "tests/engine/use_policy/test_record_schema_json_text.py::test_a_cyclic_or_shared_value_terminates_and_the_schema_decides[cyclic-mapping]",
+    "tests/engine/use_policy/test_record_schema_json_text.py::test_a_cyclic_or_shared_value_terminates_and_the_schema_decides[shared-dag-member]",
+    "tests/engine/use_policy/test_record_schema_json_text.py::test_a_cyclic_or_shared_value_terminates_and_the_schema_decides[cyclic-actors-array]"
+   ],
+   "mutated_new": {
+    "rc": 1,
+    "summary": "4 failed in 20.47s",
+    "failed": [
+     "tests/engine/use_policy/test_record_schema_json_text.py::test_a_cyclic_or_shared_value_terminates_and_the_schema_decides[cyclic-list-member]",
+     "tests/engine/use_policy/test_record_schema_json_text.py::test_a_cyclic_or_shared_value_terminates_and_the_schema_decides[cyclic-mapping]",
+     "tests/engine/use_policy/test_record_schema_json_text.py::test_a_cyclic_or_shared_value_terminates_and_the_schema_decides[shared-dag-member]",
+     "tests/engine/use_policy/test_record_schema_json_text.py::test_a_cyclic_or_shared_value_terminates_and_the_schema_decides[cyclic-actors-array]"
+    ]
+   },
+   "mutated_existing_suite": {
+    "rc": 0,
+    "summary": "322 passed, 11 deselected in 2.65s",
+    "failed": []
+   },
+   "status": "KILLED"
+  }
+ ]
+}

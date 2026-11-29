@@ -261,6 +261,34 @@ def test_a_resolution_must_be_recorded_after_the_exception(policy_world: World) 
     assert _state(policy_world, "exception", "X1") == before
 
 
+def test_a_resolution_counts_from_the_original_open_not_a_later_version(
+    policy_world: World,
+) -> None:
+    """A covering decision recorded after the exception opened but before a later ``narrowed``
+    version still resolves it: the exception's open point is its first version's write, never
+    moved by a later pending version."""
+    policy_world.registry.record_exception(_case(), actor="collector", now=T0)
+    policy_world.decide()
+    policy_world.registry.record_exception(_case("narrowed"), actor="assessor", now=T0)
+    policy_world.registry.record_exception(_case("resolved", ref("D1")), actor="assessor", now=T0)
+    states = [case.state for case in policy_world.registry.history("exception", "X1")]
+    assert states == ["open", "narrowed", "resolved"]
+
+
+@pytest.mark.parametrize("state", ["open", "narrowed"])
+def test_a_first_pending_version_naming_a_resolution_is_refused(
+    policy_world: World, state: str
+) -> None:
+    """A first (pending) version naming a covering decision is refused: no decision can have
+    been recorded after an exception that is only now opening (the open point of a first version
+    is the write it would commit); nothing is recorded."""
+    policy_world.decide()
+    before = _state(policy_world, "exception", "X1")
+    with pytest.raises(HistoryError, match="after"):
+        policy_world.registry.record_exception(_case(state, ref("D1")), actor="collector", now=T0)
+    assert _state(policy_world, "exception", "X1") == before
+
+
 def test_a_covering_superseding_decision_resolves_and_lifts_the_denial(policy_world: World) -> None:
     """A covering decision recorded after the exception resolves it, and the open-exception
     review lifts."""

@@ -293,3 +293,35 @@ are answered here (ADR-108 §8-§9, ADR-109); closing their OPEN FINDINGS lines 
 **Unverified:** hosted CI (pending at push); the load-sensitive timing bounds above locally.
 
 **CI:** pending (coordinator records at push).
+
+## Repair round (2026-11-29T20:50:02Z, test-only)
+
+Base 33035372 (B59 resume); worktree /Users/stevenvitali/Enargeia-wt/repair01a-fix, branch
+repair01a-fix. A second independent review found no major finding but five surviving mutants,
+three test gaps; the dispatch names four mutations (two in `registry.py`, two in
+`record_schemas.py`), each run below.
+`engine/` is unchanged; no ADR (ADR-108/109 stay as pushed); no CURRENT STATE, GATE DECISIONS or
+PHASE LOG change.
+
+| Gap | Mutant (on the isolated copy) | New killing test | Mutated | Unmutated |
+|---|---|---|---|---|
+| 1 | `registry.record_exception`: `exception_opened.setdefault(case.id, epoch)` → `exception_opened[case.id] = epoch` | `test_registry_write_guards.py::test_a_resolution_counts_from_the_original_open_not_a_later_version` (open → decide D1 → `narrowed` → resolve by D1) | 1 failed (KILLED) | passes |
+| 2 | `_resolution_guards`: default `self._s.epoch + 1` → `0` | `test_registry_write_guards.py::test_a_first_pending_version_naming_a_resolution_is_refused[open/narrowed]` | 2 failed (KILLED) | passes |
+| 3a | `_json_text_problem`: `Mapping \| list \| tuple` → `Mapping \| list` | `test_record_schema_json_text.py::test_a_string_holding_a_surrogate_inside_a_tuple_is_refused` | 1 failed (KILLED) | passes |
+| 3b | `_json_text_problem`: `or id(node) in seen` removed | `test_record_schema_json_text.py::test_a_cyclic_or_shared_value_terminates_and_the_schema_decides[cyclic-list-member, cyclic-mapping, shared-dag-member, cyclic-actors-array]` (`tests.support.deadlines.time_limit(5)`; the shared case is a 64-level DAG, 2**64 paths) | 4 failed, 20.5 s: each hit its 5 s limit (KILLED) | passes |
+
+Also added (documents the outcome, kills nothing new): `test_a_surrogate_in_a_shared_container_is_refused`.
+Documented outcome pinned: the walk ends, then the schema decides (an unconstrained member is
+refused as unexpected; a cycle inside the string array `actors` is refused at `actors/1`).
+
+Receipt: `docs/build/reports/REPAIR01A-proof/repair-round-mutants.json` (runner
+`/Users/stevenvitali/Enargeia-wt/repair01a-fix-mut/run.py`, outside the repository). The copy
+(`engine/`, `tests/`, `pyproject.toml`, `docs` symlinked) ran from inside itself; import identity
+`/Users/stevenvitali/Enargeia-wt/repair01a-fix-mut/copy/engine/__init__.py`. Intact: the 9 new tests
+pass and the rest of `tests/engine/use_policy` (offline, new tests deselected) 322 passed. Under
+every mutant that existing suite still passes 322/322 (each was a real gap) and the new tests fail;
+restored, the 9 pass again.
+
+Nit routed, not changed: `engine.codec.json_pointer.unescape` passes a `~` not followed by `0`/`1`
+through as a literal member name (RFC 6901 §3 refuses it); same on base. New row D-REPAIR01A-5
+(owner: the codec owner's next ticket touching the pointer, or REC.2).
