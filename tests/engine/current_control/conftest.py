@@ -2,40 +2,28 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 
 import pytest
-from psycopg import sql
 
-from tests.support.current_control import OPS_SCOPE, Connection, ControlWorld
-from tests.support.database.contract_rows import CoreContractRows
+from tests.support.current_control import Connection, ControlWorld, seed_control_database
 from tests.support.postgres import PgCluster, RowSecurityDb, RowSecurityFactory
 
+
 @pytest.fixture(scope="module")
-def control_db(pg_cluster: PgCluster, row_security_factory: RowSecurityFactory) -> RowSecurityDb:
-    """A row-security database (AM-02 writer-only tenantless path): the controller's G5
-    evidence is shared, tenantless evidence. The writer's table grants here are fixture grants
-    on a throwaway database; production grants stay with the operational owner (D-AMEND01-2)."""
-    database = row_security_factory("ops01")
-    writer = sql.Identifier(database.binding.role("validated_writer"))
-    with pg_cluster.role_conn(database.name, None) as admin:
-        admin.execute(sql.SQL("GRANT USAGE ON SCHEMA g2_contract, j1_contract TO {}").format(writer))
-        admin.execute(
-            sql.SQL(
-                "GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA g2_contract, j1_contract TO {}"
-            ).format(writer)
-        )
-        admin.commit()
-    with pg_cluster.role_conn(database.name, database.migrator) as conn:
-        rows = CoreContractRows(conn, integrated=True)
-        rows.scope(OPS_SCOPE)
-        conn.execute(
-            b"UPDATE g2_contract.control_scope SET control_available=true,"
-            b" barrier_installed=false WHERE scope_id=%s",
-            (OPS_SCOPE,),
-        )
-        conn.commit()
-    return database
+def control_db_factory(
+    pg_cluster: PgCluster, row_security_factory: RowSecurityFactory
+) -> Callable[[], RowSecurityDb]:
+    """``factory() -> RowSecurityDb``: a row-security database (AM-02 writer-only tenantless
+    path; the controller's G5 evidence is shared, tenantless evidence) seeded with tenant t1 and
+    the controller's operations scope. Its writer table grants are fixture grants on a throwaway
+    database; production grants stay with the operational owner (D-AMEND01-2)."""
+    return lambda: seed_control_database(pg_cluster, row_security_factory("ops01"))
+
+
+@pytest.fixture(scope="module")
+def control_db(control_db_factory: Callable[[], RowSecurityDb]) -> RowSecurityDb:
+    return control_db_factory()
 
 
 @pytest.fixture

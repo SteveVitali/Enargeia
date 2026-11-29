@@ -23,11 +23,12 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import psycopg
+from psycopg import sql
 
 from engine.current_control import (
     CasResult,
-    ControlMutation,
     Controller,
+    ControlMutation,
     ControlSession,
     Envelope,
     FreshRead,
@@ -37,9 +38,12 @@ from engine.current_control import (
     request_fingerprint,
     snapshot_digest,
 )
+from engine.current_control.witness import Phase
 from engine.execution import RecordAuthority, register_job
 
+from .database.contract_rows import CoreContractRows
 from .execution import AvailableWitness, context, plan
+from .postgres import PgCluster, RowSecurityDb
 
 Connection = psycopg.Connection[Any]
 IDENTITY = "controller:fixture"
@@ -207,13 +211,13 @@ class ControlWorld:
         conn.commit()
 
     @staticmethod
-    def _envelope(key: HeadKey, revision: int, phase: str, until: datetime) -> Envelope:
+    def _envelope(key: HeadKey, revision: int, phase: Phase, until: datetime) -> Envelope:
         snapshot = f"snapshot {key.scope_id} {revision}".encode()
         return Envelope(
             key.deployment_id, key.scope_id, INCARNATION, revision, secrets.token_hex(8),
             phase, f"snap:{key.scope_id}:{revision}", snapshot_digest(snapshot), COVERAGE, True,
             until, until, "permitted", "0" * 64, 0, 0,
-        )  # type: ignore[arg-type]  # fmt: skip
+        )  # fmt: skip
 
     def controller(self, **changes: Any) -> Controller:
         base = Controller(
@@ -271,7 +275,7 @@ def row(conn: Connection, query: str, *params: object) -> Any:
     return None if found is None else (found[0] if len(found) == 1 else tuple(found))
 
 
-def scope_state(conn: Connection, scope: str) -> tuple[Any, ...]:
+def scope_state(conn: Connection, scope: str) -> Any:
     """(control_available, mirror pending, prepare, settled, open intent phase or None)."""
     return row(
         conn,
@@ -284,4 +288,39 @@ def scope_state(conn: Connection, scope: str) -> tuple[Any, ...]:
     )
 
 
-__all__ = ["AvailableWitness", "Clock", "ControlWorld", "InProcessWitness", "row", "scope_state"]
+def seed_control_database(pg_cluster: PgCluster, database: RowSecurityDb) -> RowSecurityDb:
+    """Fixture grants for the bound writer on a throwaway row-security database (production
+    grants stay with the operational owner, D-AMEND01-2), tenant t1 and the operations scope."""
+    writer = sql.Identifier(database.binding.role("validated_writer"))
+    with pg_cluster.role_conn(database.name, None) as admin:
+        admin.execute(
+            sql.SQL("GRANT USAGE ON SCHEMA g2_contract, j1_contract TO {}").format(writer)
+        )
+        admin.execute(
+            sql.SQL(
+                "GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA"
+                " g2_contract, j1_contract TO {}"
+            ).format(writer)
+        )
+        admin.commit()
+    with pg_cluster.role_conn(database.name, database.migrator) as conn:
+        rows = CoreContractRows(conn, integrated=True)
+        rows.scope(OPS_SCOPE)
+        conn.execute(
+            b"UPDATE g2_contract.control_scope SET control_available=true,"
+            b" barrier_installed=false WHERE scope_id=%s",
+            (OPS_SCOPE,),
+        )
+        conn.commit()
+    return database
+
+
+__all__ = [
+    "AvailableWitness",
+    "Clock",
+    "ControlWorld",
+    "InProcessWitness",
+    "row",
+    "scope_state",
+    "seed_control_database",
+]

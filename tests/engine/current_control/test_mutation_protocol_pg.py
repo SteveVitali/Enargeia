@@ -288,7 +288,7 @@ def test_t1_requires_the_original_root_budget(
         control_conn.commit()
         ledger += w.uid
     m = _mutation(w, control_conn, ledger=ledger)
-    with pytest.raises(ControlRefusal, match="budget_root_absent|budget_root_scope"):
+    with pytest.raises(ControlRefusal, match=r"budget_root_absent|budget_root_scope"):
         m.prepare()
     assert scope_state(control_conn, scope) == (False, False, 0, 0, None)
 

@@ -6,8 +6,9 @@ from inside the caller's own open transaction on ``conn`` (a release, claim, TX-
 1. take the deployment shared lock (transaction-scoped) and then lock the scope row for share,
    so a protocol transaction of the same scope serializes with this decision;
 2. require no global deny (``recovery_incarnation.blocked`` false), the scope's
-   ``control_available`` true and its semantic barrier not installed, **no open ``control_intent``**, the mirror not pending and on the
-   active incarnation, and the tenant active;
+   ``control_available`` true and its semantic barrier not installed, **no open
+   ``control_intent``**, the mirror not pending and on the active incarnation, and the tenant
+   active;
 3. then obtain *fresh* direct reads of the deployment head and the scope head (new request
    nonce each, single-use response nonce, at most 2 s old, no future clock, bounded clock
    uncertainty) and require both ready, unexpired, on the active incarnation, with the scope
@@ -83,7 +84,8 @@ class ReleaseGate:
             "SELECT pg_advisory_xact_lock_shared(%s)", (lock_key("deployment", self.deployment_id),)
         )
         row = conn.execute(
-            "SELECT s.control_available AND NOT s.barrier_installed, i.blocked, i.active_incarnation, m.deployment_id,"
+            "SELECT s.control_available AND NOT s.barrier_installed, i.blocked,"
+            " i.active_incarnation, m.deployment_id,"
             " m.incarnation, m.pending, m.witness_revision, m.mutation_nonce, m.snapshot_digest,"
             " m.coverage_digest, t.state,"
             " EXISTS (SELECT 1 FROM j1_contract.control_intent c WHERE c.scope_id = s.scope_id"

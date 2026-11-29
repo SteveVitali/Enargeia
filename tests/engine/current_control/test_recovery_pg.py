@@ -1,0 +1,162 @@
+"""Abandoned intents, the recovery fence, the intent frontier and the selective/reset decision
+(AC3, G5-OPS-02/05/16)."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import replace
+
+import pytest
+
+from engine.current_control import (
+    ControlRefusal,
+    ControlSession,
+    HeadKey,
+    Mutation,
+    RecoveryRegistry,
+    capture_frontier,
+    database_identity,
+    fence_abandoned,
+    global_deny,
+    selective_recovery,
+)
+from tests.support.current_control import INCARNATION, Connection, ControlWorld, scope_state
+from tests.support.postgres import RowSecurityDb
+
+pytestmark = pytest.mark.pg
+
+
+@pytest.fixture
+def control_db(control_db_factory: Callable[[], RowSecurityDb]) -> RowSecurityDb:
+    """One database per test: a database holds exactly one deployment's scope inventory."""
+    return control_db_factory()
+
+
+@pytest.fixture
+def two_scopes(control_conn: Connection) -> ControlWorld:
+    world = ControlWorld(control_conn, "a", "b")
+    for scope in ("s1", "ops"):  # the rest of this deployment's registered inventory
+        control_conn.execute(
+            b"INSERT INTO j1_contract.control_mirror VALUES (%s, %s, %s, 0, 'n0', %s, %s, false,"
+            b" 0, 0)", (scope, world.deployment, INCARNATION, "a" * 64, "b" * 64))  # fmt: skip
+    control_conn.commit()
+    return world
+
+
+def _abandon(world: ControlWorld, conn: Connection, scope: str) -> Mutation:
+    """A mutation that wrote its pending head and then lost its session and context."""
+    m = Mutation(world.session(conn, scope), world.controller(), world.context(scope))
+    m.prepare(), m.write_pending()
+    m.session.close()
+    return m
+
+
+def test_a_new_lock_owner_fences_an_abandoned_intent_and_late_writes_cannot_reopen(
+    two_scopes: ControlWorld, control_conn: Connection
+) -> None:
+    w, scope = two_scopes, two_scopes.scopes[0]
+    old = _abandon(w, control_conn, scope)
+    session = w.session(control_conn, scope)
+    with pytest.raises(ControlRefusal, match="open_intent"):
+        Mutation(session, w.controller(), w.context(scope)).prepare()
+    assert fence_abandoned(session, w.controller(), scope) == "blocked"
+    assert scope_state(control_conn, scope) == (False, True, 1, 1, None)
+    key = HeadKey(w.deployment, scope)
+    assert w.witness.head(key)[1].phase == "blocked"
+    late = w.witness.writer().compare_and_set(  # the old controller's ready write
+        key, old.pending_etag or "", old.context.head("ready", old.pending_nonce or "")
+    )
+    assert late.state == "precondition_failed"
+    assert fence_abandoned(session, w.controller(), scope) == "none"
+    # Readmission is a new mutation with current authority from the blocked head.
+    assert Mutation(session, w.controller(), w.context(scope)).run() == "completed"
+
+
+def test_fencing_retries_a_412_and_leaves_unknown_open(
+    two_scopes: ControlWorld, control_conn: Connection
+) -> None:
+    w, scope = two_scopes, two_scopes.scopes[0]
+    _abandon(w, control_conn, scope)
+    session = w.session(control_conn, scope)
+    w.witness.drop_next()
+    assert fence_abandoned(session, w.controller(), scope) == "unknown"
+    assert scope_state(control_conn, scope)[4] == "witness_pending"  # still open, denied
+    assert fence_abandoned(session, w.controller(), scope) == "blocked"
+
+
+def _registry(world: ControlWorld, conn: Connection, scopes: frozenset[str]) -> RecoveryRegistry:
+    identity = database_identity(conn)
+    conn.rollback()
+    return RecoveryRegistry(identity, "tls://original", INCARNATION, scopes, "binding:fixture")
+
+
+def _inventory(conn: Connection) -> frozenset[str]:
+    found = conn.execute(b"SELECT scope_id FROM g2_contract.control_scope").fetchall()
+    conn.rollback()
+    return frozenset(r[0] for r in found)
+
+
+def test_selective_recovery_needs_a_complete_settled_frontier_from_the_held_original(
+    two_scopes: ControlWorld, control_conn: Connection
+) -> None:
+    w = two_scopes
+    a, b = w.scopes
+    _abandon(w, control_conn, a)
+    recovery = ControlSession(control_conn, w.deployment, exclusive=True).open()
+    controller = w.controller()
+    fence = global_deny(recovery, controller)
+    assert fence is not None
+    registry = _registry(w, control_conn, _inventory(control_conn))
+
+    frontier = capture_frontier(recovery, controller, registry, fence_nonce=fence,
+                                request_nonce="req-1")  # fmt: skip
+    decision = selective_recovery(frontier, registry, fence_nonce=fence, request_nonce="req-1",
+                                  now=w.clock(), session=recovery)  # fmt: skip
+    assert decision.mode == "reset_only"
+    assert set(decision.reasons) == {"unsettled_prepare", "open_intents"}
+
+    for scope in sorted(registry.scope_ids & set(w.scopes)):  # sorted, on the held session
+        fence_abandoned(recovery, controller, scope)
+    frontier = capture_frontier(recovery, controller, registry, fence_nonce=fence,
+                                request_nonce="req-2")  # fmt: skip
+    ok = selective_recovery(frontier, registry, fence_nonce=fence, request_nonce="req-2",
+                            now=w.clock(), session=recovery)  # fmt: skip
+    assert ok.mode == "selective", ok.reasons
+    assert b in frontier.scope_ids
+
+    checks = {
+        "frontier_stale": dict(now=w.clock() + __import__("datetime").timedelta(seconds=3)),
+        "fence_nonce_mismatch": dict(fence_nonce="another-fence"),
+        "request_nonce_mismatch": dict(request_nonce="req-other"),
+    }
+    for reason, change in checks.items():
+        args = dict(fence_nonce=fence, request_nonce="req-2", now=w.clock(), session=recovery)
+        args.update(change)
+        assert selective_recovery(frontier, registry, **args).reasons == (reason,)  # type: ignore[arg-type]
+    smaller = replace(registry, scope_ids=registry.scope_ids - {b})
+    assert "scope_inventory_mismatch" in selective_recovery(
+        frontier, smaller, fence_nonce=fence, request_nonce="req-2", now=w.clock(),
+        session=recovery).reasons  # fmt: skip
+    assert selective_recovery(None, registry, fence_nonce=fence, request_nonce="req-2",
+                              now=w.clock(), session=recovery).mode == "reset_only"  # fmt: skip
+    recovery.close()
+    assert "original_session_lost" in selective_recovery(
+        frontier, registry, fence_nonce=fence, request_nonce="req-2", now=w.clock(),
+        session=recovery).reasons  # fmt: skip
+
+
+def test_the_frontier_is_never_read_from_another_database_or_without_the_fence(
+    two_scopes: ControlWorld, control_conn: Connection
+) -> None:
+    w = two_scopes
+    recovery = ControlSession(control_conn, w.deployment, exclusive=True).open()
+    controller = w.controller()
+    registry = _registry(w, control_conn, _inventory(control_conn))
+    with pytest.raises(ControlRefusal, match="fence_not_current"):
+        capture_frontier(recovery, controller, registry, fence_nonce="none", request_nonce="r")
+    fence = global_deny(recovery, controller)
+    assert fence is not None
+    candidate = replace(registry, provider_database_id="candidate:1")
+    with pytest.raises(ControlRefusal, match="not_original_primary"):
+        capture_frontier(recovery, controller, candidate, fence_nonce=fence, request_nonce="r")
+    recovery.close()

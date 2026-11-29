@@ -10,20 +10,19 @@ memory: no table stores the intended payload, its reference or its digest, so a 
 never be reconstructed from history (G5 §3, ``request_context.loss_or_expiry``).
 
 ``request_fingerprint`` is the G5 fingerprint: SHA-256 of the UTF-8 canonical JSON (sorted keys,
-compact separators, ASCII) of ``{mutation, intended, intended_control_available}`` without the
-fingerprint and phase members. The canonical bytes come from the one codec (``engine.codec``);
-every fingerprinted string is printable ASCII and every number an integer, so the codec's
-canonical bytes and that spelling coincide byte for byte (ADR-110 §3).
+compact separators, ASCII; no floats) of ``{mutation, intended, intended_control_available}``
+without the fingerprint and phase members. That spelling is the G5 contract's own preimage, not
+an engine digest profile: the engine codec spells integers differently (``1e0``), so the reviewed
+``_g5_canonical`` site produces it (ADR-110 §3; codec guard allowlist).
 """
 
 from __future__ import annotations
 
 import hashlib
+import json
 from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any, Final, Literal
-
-from engine.codec import encode
 
 from .refusals import ControlRefusal
 from .values import count as _count
@@ -107,15 +106,21 @@ def _subject(
     }
 
 
+def _g5_canonical(subject: dict[str, Any]) -> bytes:
+    """The G5 control_protocol fingerprint preimage (sorted, compact, ASCII, no NaN)."""
+    return json.dumps(
+        subject, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False
+    ).encode("ascii")
+
+
 def request_fingerprint(
     mutation: ControlMutation, intended: Envelope, intended_control_available: bool
 ) -> str:
     """The G5 request fingerprint (see the module docstring)."""
     if type(intended_control_available) is not bool:
         raise ControlRefusal("invalid_mutation", "intended_control_available is a boolean")
-    return hashlib.sha256(
-        encode(_subject(mutation, intended, intended_control_available))
-    ).hexdigest()
+    subject = _subject(mutation, intended, intended_control_available)
+    return hashlib.sha256(_g5_canonical(subject)).hexdigest()
 
 
 @dataclass(frozen=True, slots=True, eq=False)

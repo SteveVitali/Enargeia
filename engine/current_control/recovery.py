@@ -216,12 +216,14 @@ def capture_frontier(
             raise ControlRefusal("fence_not_current", "the original is not fenced and denied")
         scopes = _rows(
             conn,
-            "SELECT s.scope_id, m.prepare_generation, m.settled_generation FROM"
+            "SELECT s.scope_id, m.prepare_generation, m.settled_generation, m.deployment_id FROM"
             " g2_contract.control_scope s LEFT JOIN j1_contract.control_mirror m"
             " USING (scope_id) ORDER BY s.scope_id",
         )
         if any(row[1] is None for row in scopes):
             raise ControlRefusal("incomplete_inventory", "a scope has no control mirror")
+        if any(row[3] != session.deployment_id for row in scopes):
+            raise ControlRefusal("foreign_deployment", "a scope is mirrored for another deployment")
         open_ids = _rows(
             conn,
             "SELECT scope_id || '/' || mutation_id FROM j1_contract.control_intent"
