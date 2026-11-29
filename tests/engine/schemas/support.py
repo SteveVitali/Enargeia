@@ -183,7 +183,7 @@ def ir_chain(levels: int, leaf: dict[str, Any]) -> dict[str, Any]:
 
 def policy_record_corpus() -> list[tuple[str, object]]:
     """The use-policy records built from ``World`` as (F2 definition, instance) pairs."""
-    from engine.use_policy import Binding, Evaluation, evaluate_use, gate
+    from engine.use_policy import Binding, Evaluation, ReleaseAudience, evaluate_use, gate
     from tests.support.use_policy import T1, World, ref
 
     corpus: list[tuple[str, object]] = []
@@ -202,6 +202,10 @@ def policy_record_corpus() -> list[tuple[str, object]]:
         bound = gate(
             evaluation, act="serve", stage="serve", policy=world.registry, control=world.control,
             retention_ref=ref("RD-1"), retention_allowed=True, evidence_locator="fund04:e",
+            release=ReleaseAudience(  # the evaluated release itself (ADR-110 §6)
+                evaluation.tenant_id, frozenset(record["request_scope"]["recipients"]),
+                frozenset(record["request_scope"]["channels"]),
+            ),
             now=T1,
         )  # fmt: skip
         if isinstance(bound, Binding):

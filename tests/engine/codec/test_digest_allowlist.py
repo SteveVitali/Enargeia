@@ -30,8 +30,10 @@ def test_the_dumps_allowlist_is_exact() -> None:
     """The allowlist holds exactly the five reviewed modules (ADR-024 adds four to the two of
     ADR-022; CODEORG04 moved them into engine/database, ADR-079; CODEORG05A merged the two
     statement-sequence digests into the one pinned-SQL verifier and moved the definition digest
-    to the shared snapshot module, ADR-080)."""
+    to the shared snapshot module, ADR-080). OPS01 adds the G5 request fingerprint, whose
+    contract fixes its own preimage (ADR-110 §3): six."""
     assert sorted(DUMPS_DIGEST_ALLOWLIST) == [
+        "engine/current_control/request.py",
         "engine/database/core_contract/installer.py",
         "engine/database/definition.py",
         "engine/database/pinned_sql.py",
