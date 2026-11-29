@@ -78,7 +78,7 @@ class InProcessWitness:
     _delay: int = 0
     _delayed: list[tuple[HeadKey, str, Envelope]] = field(default_factory=list)
     read_age: timedelta = timedelta(0)
-    read_fault: Callable[[HeadKey], FreshRead | None] | None = None
+    read_fault: Callable[[HeadKey, str], FreshRead | None] | None = None
 
     def put(self, envelope: Envelope) -> str:
         etag = secrets.token_hex(8)
@@ -138,7 +138,7 @@ class InProcessWitness:
     def read(self, key: HeadKey, request_nonce: str) -> FreshRead | None:
         self.reads += 1
         if self.read_fault is not None:
-            return self.read_fault(key)
+            return self.read_fault(key, request_nonce)
         current = self.heads.get(key)
         if current is None:
             return None

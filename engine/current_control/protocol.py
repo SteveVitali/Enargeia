@@ -258,6 +258,31 @@ class Mutation:
         """T1: durable denial and intent, committed before any external write."""
         if self.state != "new":
             raise ControlRefusal("invalid_step", f"T1 runs once, not from {self.state}")
+        try:
+            return self._prepare()
+        except ControlRefusal:
+            raise
+        except Exception as error:
+            m = self.context.mutation
+            with self.session.transaction() as conn:
+                row = _one(
+                    conn,
+                    "SELECT fingerprint, prepare_generation, phase, evidence_id FROM"
+                    " j1_contract.control_intent WHERE scope_id=%s AND mutation_id=%s",
+                    m.scope_id,
+                    m.mutation_id,
+                )
+            if row is None or (row[0], row[2], row[3]) != (
+                m.fingerprint,
+                "DB_prepare_denied",
+                evidence_id(m.scope_id, m.mutation_id),
+            ):
+                raise ControlRefusal("outcome_unknown", "T1 did not commit") from error
+            self.prepare_generation = int(row[1])
+            self.state = "DB_prepare_denied"
+            return self.state
+
+    def _prepare(self) -> str:
         m, c = self.context.mutation, self.controller
         with self.session.transaction() as conn:
             self._lock_scope(conn)
@@ -349,6 +374,8 @@ class Mutation:
         else:
             self._recheck_only("pending_unknown")
             ours = self._ours("pending")
+            if ours == "":
+                return self.state  # the head cannot be read now: stay unknown
             if ours is not None:
                 return self._pending_written(ours)
         assert self.pending_nonce is not None
@@ -359,6 +386,8 @@ class Mutation:
             return self._pending_written(result.etag)
         if result.state == "precondition_failed":
             ours = self._ours("pending")  # an earlier attempt of ours may have landed late
+            if ours == "":
+                return self.state
             if ours is not None:
                 return self._pending_written(ours)
             self.state = "conflict"
@@ -370,11 +399,12 @@ class Mutation:
         return self.state
 
     def _ours(self, phase: Literal["pending", "ready"]) -> str | None:
-        """The direct head's ETag when it is exactly this mutation's ``phase`` head."""
+        """The direct head's ETag when it is exactly this mutation's ``phase`` head; ``""`` when
+        no fresh direct read is available (unknown, never "not ours")."""
         assert self.pending_nonce is not None
         fresh = self.controller.fresh_head(self.key, self._nonces)
         if fresh is None:
-            return None
+            return ""
         envelope, etag = fresh
         expected = self.context.head(phase, self.pending_nonce)
         return etag if envelope == expected else None
@@ -463,6 +493,8 @@ class Mutation:
         else:
             self._recheck_only("ready_unknown")
             ours = self._ours("ready")
+            if ours == "":
+                return self.state
             if ours is not None:
                 self.ready_etag = ours
                 return self.state
@@ -474,6 +506,8 @@ class Mutation:
             self.ready_etag = result.etag
         elif result.state == "precondition_failed":
             ours = self._ours("ready")
+            if ours == "":
+                return self.state
             if ours is not None:
                 self.ready_etag = ours
             else:
@@ -486,7 +520,9 @@ class Mutation:
         if self.state == "completed":
             return self._recheck_completed()
         if self.state == "DB_finalize":
-            return self._resolve_commit("ready_unknown", "completed", "DB_finalize")
+            if self._resolve_commit("ready_unknown", "completed", "DB_finalize") == "completed":
+                return self._recheck_completed()
+            return self.state
         if self.state != "ready_unknown" or self.ready_etag is None:
             raise ControlRefusal("invalid_step", f"T3 does not run from {self.state}")
         m = self.context.mutation
@@ -496,6 +532,13 @@ class Mutation:
                 self._lock_scope(conn)
                 self._intent(conn, phase="ready_unknown")
                 self._guard(conn)
+                blocked = _one(
+                    conn,
+                    "SELECT blocked FROM j1_contract.recovery_incarnation WHERE deployment_id=%s",
+                    self.key.deployment_id,
+                )
+                if blocked is None or blocked[0] is not False:
+                    raise ControlRefusal("deployment_denied", "the deployment is globally denied")
                 self._require_direct_ready()
                 mirror = self._mirror(conn)
                 if (mirror[2], mirror[3], mirror[6], mirror[7]) != (
@@ -539,7 +582,10 @@ class Mutation:
         )
         if deployment is None:
             raise ControlRefusal("witness_unavailable", "no fresh direct deployment head")
-        if deployment[0].incarnation != self.context.intended.incarnation:
+        head = deployment[0]
+        if head.phase != "ready" or not head.unexpired(self.controller.clock()):
+            raise ControlRefusal("deployment_denied", "the deployment head is not ready")
+        if head.incarnation != self.context.intended.incarnation:
             raise ControlRefusal(
                 "incarnation_fenced", "the deployment head names another incarnation"
             )

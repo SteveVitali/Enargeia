@@ -16,6 +16,7 @@ follow (``request_context.loss_or_expiry``).
 from __future__ import annotations
 
 import hashlib
+import secrets
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any, Final
@@ -64,8 +65,10 @@ class ControlSession:
         self.scope_id = scope_id
         self.exclusive = exclusive
         self._keys: tuple[int, ...] = ()
+        self._held: tuple[tuple[str, int], ...] = ()
         self._pid: int | None = None
         self._lost = False
+        self.token: str | None = None
 
     @property
     def deployment_key(self) -> int:
@@ -78,19 +81,33 @@ class ControlSession:
             raise ControlRefusal("invalid_session", "an idle transactional connection is pinned")
         deploy = self.deployment_key
         conn = self.conn
-        if self.exclusive:
-            conn.execute("SELECT pg_advisory_lock(%s)", (deploy,))
-            keys: tuple[int, ...] = (deploy,)
-        else:
-            assert self.scope_id is not None
-            scope = lock_key("scope", self.deployment_id, self.scope_id)
-            conn.execute("SELECT pg_advisory_lock_shared(%s)", (deploy,))
-            conn.execute("SELECT pg_advisory_lock(%s)", (scope,))
-            keys = (deploy, scope)
-        row = conn.execute("SELECT pg_backend_pid()").fetchone()
-        conn.commit()
-        self._keys, self._pid = keys, (None if row is None else int(row[0]))
+        held: list[tuple[str, int]] = []
+        try:
+            if self.exclusive:
+                conn.execute("SELECT pg_advisory_lock(%s)", (deploy,))
+                held.append(("pg_advisory_unlock", deploy))
+            else:
+                assert self.scope_id is not None
+                scope = lock_key("scope", self.deployment_id, self.scope_id)
+                conn.execute("SELECT pg_advisory_lock_shared(%s)", (deploy,))
+                held.append(("pg_advisory_unlock_shared", deploy))
+                conn.execute("SELECT pg_advisory_lock(%s)", (scope,))
+                held.append(("pg_advisory_unlock", scope))
+            row = conn.execute("SELECT pg_backend_pid()").fetchone()
+            conn.commit()
+        except BaseException:
+            self._lost = True
+            _release(conn, held)
+            raise
+        self._held = tuple(held)
+        self._keys = tuple(key for _, key in held)
+        self._pid = None if row is None else int(row[0])
+        self.token = secrets.token_hex(16)  # this opening of the session; never reused
         return self
+
+    @property
+    def backend_pid(self) -> int | None:
+        return self._pid
 
     def alive(self) -> bool:
         """Whether this same backend still holds every lock of the session (fail closed)."""
@@ -126,20 +143,33 @@ class ControlSession:
             yield self.conn
 
     def close(self) -> None:
-        """Release the session locks (never used to clear a denial)."""
-        if self._pid is None or self._lost:
+        """Release the session locks (never used to clear a denial). A session whose locks may
+        still be held but cannot be verified closes its connection, which releases them."""
+        if self._pid is None:
             return
-        try:
-            if not _idle(self.conn):
-                self.conn.rollback()
-            for key in reversed(self._keys):
-                fn = "pg_advisory_unlock_shared" if (
-                    key == self.deployment_key and not self.exclusive
-                ) else "pg_advisory_unlock"  # fmt: skip
-                self.conn.execute(f"SELECT {fn}(%s)", (key,))
-            self.conn.commit()
-        finally:
-            self._lost = True
+        held, self._held, self._pid = self._held, (), None
+        if self._lost:
+            self.conn.close()
+            return
+        self._lost = True
+        if not _release(self.conn, list(held)):
+            self.conn.close()
+
+
+def _release(conn: Connection, held: list[tuple[str, int]]) -> bool:
+    """Unlock ``held`` in reverse order; ``False`` when the connection could not do it."""
+    try:
+        if not _idle(conn):
+            conn.rollback()
+        for fn, key in reversed(held):
+            if fn == "pg_advisory_unlock_shared":
+                conn.execute("SELECT pg_advisory_unlock_shared(%s)", (key,))
+            else:
+                conn.execute("SELECT pg_advisory_unlock(%s)", (key,))
+        conn.commit()
+    except Exception:
+        return False
+    return True
 
 
 __all__ = ["Connection", "ControlSession", "lock_key"]

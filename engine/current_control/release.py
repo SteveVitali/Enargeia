@@ -80,9 +80,12 @@ class ReleaseGate:
         wall = self._clock()
         if abs(now - wall) > self._uncertainty:
             return False
-        conn.execute(
-            "SELECT pg_advisory_xact_lock_shared(%s)", (lock_key("deployment", self.deployment_id),)
-        )
+        granted = conn.execute(  # never wait behind a recovery's exclusive lock: deny instead
+            "SELECT pg_try_advisory_xact_lock_shared(%s)",
+            (lock_key("deployment", self.deployment_id),),
+        ).fetchone()
+        if granted is None or granted[0] is not True:
+            return False
         row = conn.execute(
             "SELECT s.control_available AND NOT s.barrier_installed, i.blocked,"
             " i.active_incarnation, m.deployment_id,"

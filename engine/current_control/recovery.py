@@ -5,7 +5,8 @@
   finishes it. It compare-and-sets the latest direct head to ``blocked`` with a new nonce
   (rereading and retrying a bounded number of times when a 412 shows an earlier winner), and only
   then records the intent ``blocked`` with the mirror still pending and ``control_available``
-  false. Old pending/ready writes are fenced by ETag. An unknown answer leaves it open.
+  false. Old pending/ready writes are fenced by ETag. An unknown answer leaves it open. A fenced
+  intent is never counted as settled: its lost context makes the deployment reset-only (G5 §3).
 * ``global_deny``: the recovery fence. On the deployment-exclusive session it first commits the
   durable deployment denial (``recovery_incarnation.blocked``), then fences the deployment head
   to ``blocked`` with a new nonce.
@@ -106,7 +107,7 @@ def fence_abandoned(
         )
         conn.execute(
             b"UPDATE j1_contract.control_mirror SET witness_revision=%s, mutation_nonce=%s,"
-            b" pending=true, settled_generation=settled_generation+1 WHERE scope_id=%s",
+            b" pending=true WHERE scope_id=%s",
             (head.revision, head.mutation_nonce, scope_id),
         )
         conn.execute(
@@ -199,6 +200,7 @@ def capture_frontier(
     """Read the intent frontier of the original primary under the held recovery fence."""
     if not session.exclusive:
         raise ControlRefusal("invalid_session", "the frontier is read under the exclusive fence")
+    observed_at = controller.clock()  # conservative: the age counts from before the read
     fresh = controller.fresh_head(HeadKey.deployment(session.deployment_id), NonceBook())
     if fresh is None or fresh[0].phase != "blocked" or fresh[0].mutation_nonce != fence_nonce:
         raise ControlRefusal("fence_not_current", "the deployment head is not this fence")
@@ -230,13 +232,13 @@ def capture_frontier(
             " WHERE phase NOT IN ('completed','blocked') ORDER BY 1",
         )
     return IntentFrontier(
-        frontier_id=controller.nonce(),
+        frontier_id=f"frontier:{session.token}:{controller.nonce()}",
         origin_database_id=registry.provider_database_id,
         origin_incarnation=registry.original_incarnation,
         request_nonce=request_nonce,
         response_nonce=controller.nonce(),
         global_fence_nonce=fence_nonce,
-        observed_at=controller.clock(),
+        observed_at=observed_at,
         scope_ids=tuple(row[0] for row in scopes),
         prepare_generation=sum(int(row[1]) for row in scopes),
         settled_generation=sum(int(row[2]) for row in scopes),
@@ -277,7 +279,10 @@ def selective_recovery(
          "scope_inventory_mismatch"),
         (f.prepare_generation == f.settled_generation, "unsettled_prepare"),
         (not f.open_intent_ids, "open_intents"),
-        (session.exclusive and session.alive(), "original_session_lost"),
+        (session.exclusive and session.alive()
+         and session.token is not None
+         and f.frontier_id.startswith(f"frontier:{session.token}:"),
+         "original_session_lost"),
     )  # fmt: skip
     reasons = tuple(reason for ok, reason in checks if not ok)
     return RecoveryDecision("reset_only" if reasons else "selective", reasons)

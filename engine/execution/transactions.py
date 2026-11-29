@@ -223,13 +223,13 @@ def _require_control(
     and the stored control scope are current."""
     if not context.acts_for(scope_id, tenant_id):
         raise ExecutionRefusal("control_unavailable", "the context names another scope or tenant")
-    context.require(now)
-    row = _one(
+    row = _one(  # the row lock first: a witness locking it for share must not need an upgrade
         conn,
         "SELECT policy_epoch, control_available, barrier_installed FROM g2_contract.control_scope"
         " WHERE scope_id=%s " + ("FOR UPDATE" if exclusive else "FOR SHARE"),
         scope_id,
     )
+    context.require(now)
     if row is None or row[1] is not True or row[2] is not False:
         raise ExecutionRefusal("control_unavailable", "the control scope is not available")
     if row[0] != context.policy_epoch:

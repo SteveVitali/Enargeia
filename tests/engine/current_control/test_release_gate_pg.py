@@ -82,6 +82,9 @@ def test_database_denials(
         m.prepare()  # T1 committed: denied before any external write
         control_conn.execute(b"UPDATE g2_contract.control_scope SET control_available=true"
                              b" WHERE scope_id=%s", (opened,))  # fmt: skip
+        # only the open intent denies
+        control_conn.execute(b"UPDATE j1_contract.control_mirror SET pending=false"
+                             b" WHERE scope_id=%s", (opened,))  # fmt: skip
     statements = {
         "global_deny": "UPDATE j1_contract.recovery_incarnation SET blocked=true"
         " WHERE deployment_id=%s",
@@ -98,11 +101,11 @@ def test_database_denials(
 
 
 def _fault(world: ControlWorld, kind: str) -> object:
-    def fault(key: HeadKey) -> FreshRead | None:
+    def fault(key: HeadKey, request_nonce: str) -> FreshRead | None:
         etag, head = world.witness.head(key)
         now = world.clock()
-        read = FreshRead("n", secrets.token_hex(4), True, True, "controller:fixture", now, now,
-                         etag, head)  # fmt: skip
+        read = FreshRead(request_nonce, secrets.token_hex(4), True, True, "controller:fixture",
+                         now, now, etag, head)  # fmt: skip
         if kind == "stale":
             return replace(read, read_at=now - timedelta(seconds=3),
                            received_at=now - timedelta(seconds=3))  # fmt: skip
@@ -140,13 +143,24 @@ def test_wrong_request_nonce_reused_response_and_moved_head_deny(
     w = control_world
     fixed = {}
 
-    def replay(key: HeadKey) -> FreshRead:
+    def replay(key: HeadKey, request_nonce: str) -> FreshRead:
         etag, head = w.witness.head(key)
         return fixed.setdefault(key, FreshRead("n", "same", True, True, "controller:fixture",
                                                w.clock(), w.clock(), etag, head))  # fmt: skip
 
     w.witness.read_fault = replay  # echoes a request nonce that is not the gate's
     assert not _available(w, control_conn, opened)
+
+    def same_response(key: HeadKey, request_nonce: str) -> FreshRead:
+        etag, head = w.witness.head(key)
+        return FreshRead(request_nonce, f"resp-{key.scope_id}", True, True, "controller:fixture",
+                         w.clock(), w.clock(), etag, head)  # fmt: skip
+
+    w.witness.read_fault = same_response  # a valid read, but its response nonce is reused
+    gate = w.gate(control_conn, opened)
+    with control_conn.transaction():
+        assert gate.available("t1", w.clock())
+        assert not gate.available("t1", w.clock())
     w.witness.read_fault = None
     key = HeadKey(w.deployment, opened)
     etag, head = w.witness.head(key)
@@ -176,8 +190,9 @@ def test_the_gate_serializes_with_protocol_transactions(
         other_conn.execute(b"SET lock_timeout = '300ms'")
         other_conn.commit()
         m = Mutation(w.session(other_conn, opened), w.controller(), w.context(opened))
-        with pytest.raises(psycopg.errors.LockNotAvailable):
-            m.prepare()
+        with pytest.raises(ControlRefusal, match="outcome_unknown") as refused:
+            m.prepare()  # T1 waited on the release's row lock and gave up; nothing committed
+        assert isinstance(refused.value.__cause__, psycopg.errors.LockNotAvailable)
     other_conn.rollback()
     assert m.state == "new"
 
@@ -211,3 +226,29 @@ def test_the_g4_kernel_admits_work_only_through_the_real_gate(
     second = plan(f"job2-{w.uid}", scope_id=opened, lease_key=f"l2-{w.uid}")
     with pytest.raises(ExecutionRefusal, match="control_unavailable"):
         register_job(control_conn, second, RECORDS, CurrentContext(gate, opened, 0, "t1"))
+
+
+def test_a_faithful_fault_read_allows(
+    control_world: ControlWorld, control_conn: Connection, opened: str
+) -> None:
+    """Control for the fault cases: the same builder without a fault allows."""
+    w = control_world
+
+    def faithful(key: HeadKey, request_nonce: str) -> FreshRead:
+        etag, head = w.witness.head(key)
+        return FreshRead(request_nonce, secrets.token_hex(4), True, True, "controller:fixture",
+                         w.clock(), w.clock(), etag, head)  # fmt: skip
+
+    w.witness.read_fault = faithful
+    assert _available(w, control_conn, opened)
+
+
+def test_the_gate_denies_instead_of_waiting_behind_recovery(
+    control_world: ControlWorld, control_conn: Connection, other_conn: Connection, opened: str
+) -> None:
+    from engine.current_control import ControlSession
+
+    recovery = ControlSession(other_conn, control_world.deployment, exclusive=True).open()
+    assert not _available(control_world, control_conn, opened)
+    recovery.close()
+    assert _available(control_world, control_conn, opened)

@@ -184,7 +184,7 @@ def test_lost_ready_answer_stays_denied_until_resumed(
     m.prepare(), m.write_pending(), m.apply()
     w.witness.lose_next()
     assert m.write_ready() == "ready_unknown" and m.ready_etag is None
-    assert m.run() == "ready_unknown" or m.state == "completed"
+    assert scope_state(control_conn, scope) == (False, True, 1, 0, "ready_unknown")
     assert m.run() == "completed"
     assert scope_state(control_conn, scope) == (True, False, 1, 1, None)
 

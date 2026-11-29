@@ -60,7 +60,7 @@ def test_a_new_lock_owner_fences_an_abandoned_intent_and_late_writes_cannot_reop
     with pytest.raises(ControlRefusal, match="open_intent"):
         Mutation(session, w.controller(), w.context(scope)).prepare()
     assert fence_abandoned(session, w.controller(), scope) == "blocked"
-    assert scope_state(control_conn, scope) == (False, True, 1, 1, None)
+    assert scope_state(control_conn, scope) == (False, True, 1, 0, None)  # fenced, not settled
     key = HeadKey(w.deployment, scope)
     assert w.witness.head(key)[1].phase == "blocked"
     late = w.witness.writer().compare_and_set(  # the old controller's ready write
@@ -119,6 +119,29 @@ def test_selective_recovery_needs_a_complete_settled_frontier_from_the_held_orig
         fence_abandoned(recovery, controller, scope)
     frontier = capture_frontier(recovery, controller, registry, fence_nonce=fence,
                                 request_nonce="req-2")  # fmt: skip
+    fenced = selective_recovery(frontier, registry, fence_nonce=fence, request_nonce="req-2",
+                                now=w.clock(), session=recovery)  # fmt: skip
+    # The fenced intent's context was lost: never settled, so recovery stays reset-only.
+    assert (fenced.mode, fenced.reasons) == ("reset_only", ("unsettled_prepare",))
+    assert b in frontier.scope_ids
+    recovery.close()
+
+
+def test_a_settled_frontier_from_the_held_original_allows_selective_recovery(
+    two_scopes: ControlWorld, control_conn: Connection
+) -> None:
+    w = two_scopes
+    a, b = w.scopes
+    done = Mutation(w.session(control_conn, a), w.controller(), w.context(a))
+    assert done.run() == "completed"
+    done.session.close()
+    recovery = ControlSession(control_conn, w.deployment, exclusive=True).open()
+    controller = w.controller()
+    fence = global_deny(recovery, controller)
+    assert fence is not None
+    registry = _registry(w, control_conn, _inventory(control_conn))
+    frontier = capture_frontier(recovery, controller, registry, fence_nonce=fence,
+                                request_nonce="req-2")  # fmt: skip
     ok = selective_recovery(frontier, registry, fence_nonce=fence, request_nonce="req-2",
                             now=w.clock(), session=recovery)  # fmt: skip
     assert ok.mode == "selective", ok.reasons
@@ -143,6 +166,11 @@ def test_selective_recovery_needs_a_complete_settled_frontier_from_the_held_orig
     assert "original_session_lost" in selective_recovery(
         frontier, registry, fence_nonce=fence, request_nonce="req-2", now=w.clock(),
         session=recovery).reasons  # fmt: skip
+    again = ControlSession(control_conn, w.deployment, exclusive=True).open()  # reacquired
+    assert "original_session_lost" in selective_recovery(  # the old frontier is not this one's
+        frontier, registry, fence_nonce=fence, request_nonce="req-2", now=w.clock(),
+        session=again).reasons  # fmt: skip
+    again.close()
 
 
 def test_the_frontier_is_never_read_from_another_database_or_without_the_fence(
