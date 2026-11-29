@@ -65,6 +65,11 @@ class ReleaseGate:
         self._nonce = nonce
         self._nonces = NonceBook()
 
+    def bound_to(self, connection: object, scope_id: str) -> bool:
+        """Whether this gate answers for ``scope_id`` in ``connection``'s transaction: only its
+        own connection and scope (``engine.control.serves``)."""
+        return connection is self._conn and scope_id == self.scope_id
+
     def available(self, tenant_id: str, now: datetime) -> bool:
         try:
             return self._decide(tenant_id, now) is True

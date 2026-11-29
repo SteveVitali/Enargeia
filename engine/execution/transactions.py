@@ -37,6 +37,7 @@ from typing import Any, Literal
 import psycopg
 
 from engine.codec import encode
+from engine.control import serves
 
 from .budget import Limits, RootLedger, RootState, Usage
 from .context import CurrentContext
@@ -223,6 +224,8 @@ def _require_control(
     and the stored control scope are current."""
     if not context.acts_for(scope_id, tenant_id):
         raise ExecutionRefusal("control_unavailable", "the context names another scope or tenant")
+    if not serves(context.control, conn, scope_id):
+        raise ExecutionRefusal("control_unavailable", "the witness answers for another connection")
     row = _one(  # the row lock first: a witness locking it for share must not need an upgrade
         conn,
         "SELECT policy_epoch, control_available, barrier_installed FROM g2_contract.control_scope"

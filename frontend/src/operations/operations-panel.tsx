@@ -633,7 +633,10 @@ export function OperationsPanel({
       </section>
     );
   return (
-    <section className="panel operations" aria-label="Barriers and recovery">
+    <section
+      className="panel command-panel operations"
+      aria-label="Barriers and recovery"
+    >
       <h2>Barriers and recovery</h2>
       <button type="button" onClick={refresh}>
         Read current state again

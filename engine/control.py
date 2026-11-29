@@ -10,6 +10,12 @@ denies every tenant at every time, so every check fails closed with ``unavailabl
 ``is_available`` is the one way a consumer asks: only the exact answer ``True`` counts, and an
 exception, a timeout or any other value (a truthy string, ``1``, ``None``) is unavailable.
 
+A witness that answers from one caller's transaction (``ReleaseGate``) is connection-bound: it
+exposes ``bound_to(connection, scope_id)``. ``serves`` is how a consumer holding a connection
+asks whether the witness may answer for that connection and scope: a bound witness only for
+its own (exactly ``True``; an exception or any other answer refuses), an unbound witness (the
+unavailable sentinel, which denies anyway) always (ADR-112).
+
 This module depends on no engine package and on no framework, so every layer may use it.
 ``CONTROL_UNAVAILABLE`` is one object: callers and tests compare it by identity.
 """
@@ -45,4 +51,15 @@ def is_available(control: CurrentControl, tenant_id: str, now: datetime) -> bool
     return answer is True
 
 
-__all__ = ["CONTROL_UNAVAILABLE", "CurrentControl", "is_available"]
+def serves(control: CurrentControl, connection: object, scope_id: str) -> bool:
+    """Whether ``control`` may answer for ``scope_id`` inside ``connection``'s transaction."""
+    bound = getattr(control, "bound_to", None)
+    if bound is None:
+        return True
+    try:
+        return bound(connection, scope_id) is True
+    except Exception:
+        return False
+
+
+__all__ = ["CONTROL_UNAVAILABLE", "CurrentControl", "is_available", "serves"]

@@ -31,7 +31,12 @@ export type ServerCommand =
   | { op: "advance_epoch" }
   | { op: "connect_commands"; mailbox: string; password: string }
   | { op: "connect_operations"; mailbox: string; password: string }
-  | { op: "prepare_control"; scope: string; operation: string; available: boolean }
+  | {
+      op: "prepare_control";
+      scope: string;
+      operation: string;
+      available: boolean;
+    }
   | { op: "lose_control_answer" }
   | { op: "fence_deployment" }
   | { op: "revoke_control" };
@@ -53,7 +58,13 @@ type Replies = {
   connect_commands: { ok: true };
   connect_operations: { ok: true };
   prepare_control: {
-    ref: { schema_uri: string; kind: string; id: string; version: string; digest: string };
+    ref: {
+      schema_uri: string;
+      kind: string;
+      id: string;
+      version: string;
+      digest: string;
+    };
   };
   lose_control_answer: { ok: true };
   fence_deployment: { ok: true };

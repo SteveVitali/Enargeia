@@ -252,3 +252,41 @@ def test_the_gate_denies_instead_of_waiting_behind_recovery(
     assert not _available(control_world, control_conn, opened)
     recovery.close()
     assert _available(control_world, control_conn, opened)
+
+
+def test_the_kernel_refuses_a_gate_bound_to_another_connection_or_scope(
+    control_world: ControlWorld, control_conn: Connection, other_conn: Connection, opened: str
+) -> None:
+    """A connection-bound gate answers only for its own transaction and scope: the kernel asks
+    ``engine.control.serves`` before it trusts the answer (ADR-112)."""
+    w = control_world
+    elsewhere = w.gate(other_conn, opened)
+    job = plan(f"job-{w.uid}", scope_id=opened, lease_key=f"l-{w.uid}")
+    with pytest.raises(ExecutionRefusal, match="another connection"):
+        register_job(control_conn, job, RECORDS, CurrentContext(elsewhere, opened, 0, "t1"))
+    control_conn.rollback()
+    other_scope = w.gate(control_conn, "ops")
+    with pytest.raises(ExecutionRefusal, match="another connection"):
+        register_job(control_conn, job, RECORDS, CurrentContext(other_scope, opened, 0, "t1"))
+    control_conn.rollback()
+    own = w.gate(control_conn, opened)
+    assert register_job(control_conn, job, RECORDS, CurrentContext(own, opened, 0, "t1")).job_id
+
+
+def test_serves_fails_closed_on_a_bound_witness_that_misanswers() -> None:
+    from engine.control import CONTROL_UNAVAILABLE, serves
+
+    class Raising:
+        def available(self, tenant_id: str, now: object) -> bool:
+            return True
+
+        def bound_to(self, connection: object, scope_id: str) -> bool:
+            raise RuntimeError("binding unknown")
+
+    class Truthy(Raising):
+        def bound_to(self, connection: object, scope_id: str) -> bool:
+            return "yes"  # type: ignore[return-value]
+
+    assert serves(CONTROL_UNAVAILABLE, object(), "s") is True
+    assert serves(Raising(), object(), "s") is False
+    assert serves(Truthy(), object(), "s") is False
