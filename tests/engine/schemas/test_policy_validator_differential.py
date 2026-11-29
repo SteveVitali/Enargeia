@@ -1,10 +1,11 @@
 """The use-policy record validator (``engine.use_policy.record_schemas``) is never more
 permissive than the schema validator on JSON-valid instances of the shared F2 definitions, over
 the named corpus (the records built from ``World`` and their mutants). What it alone rejects is
-``format: date-time`` (an assertion there, an annotation here); what it alone accepts is non-JSON:
-lone surrogates in strings (``POLICY_VALIDATOR_ONLY_ACCEPTS``, routed to REPAIR01A).
+``format: date-time`` (an assertion there, an annotation here). On the non-JSON mutants the two
+agree: since ADR-108 §8 it refuses lone surrogates too (``POLICY_VALIDATOR_ONLY_ACCEPTS`` is
+empty; it held 234 surrogate mutants before, finding F-030).
 
-See ADR-026, ADR-027 and ADR-028 (E1-02-009, E1-02-r2-004).
+See ADR-026, ADR-027, ADR-028 (E1-02-009, E1-02-r2-004) and ADR-108.
 """
 
 from __future__ import annotations
@@ -80,16 +81,13 @@ def test_the_policy_record_validator_is_never_more_permissive(
         fund04_validate(uri, instance)
 
 
-# Observed on the named corpus: the only mutants the policy record validator accepts while
-# schema_validator refuses are lone surrogates in a string value (U+D800 alone, or U+DC00
-# appended). It is unchanged here (routed to REPAIR01A, which updates this record when it
-# repairs it).
+# Observed on the named corpus before ADR-108: the only mutants the policy record validator
+# accepted while schema_validator refused were lone surrogates in a string value (U+D800 alone,
+# 117, or U+DC00 appended, 117). It now refuses them with SchemaError (finding F-030), so the
+# two validators agree on every non-JSON mutant.
 
 
-POLICY_VALIDATOR_ONLY_ACCEPTS: dict[str, int] = {
-    "lone surrogate": 117,
-    "appended lone surrogate": 117,
-}
+POLICY_VALIDATOR_ONLY_ACCEPTS: dict[str, int] = {}
 
 
 def _non_json_mutants(instance: object) -> Iterator[tuple[str, object]]:
@@ -122,9 +120,9 @@ def _non_json_mutants(instance: object) -> Iterator[tuple[str, object]]:
 def test_the_policy_record_validator_accepts_only_non_json_mutants_refused_here(
     composed_validator: SchemaValidator,
 ) -> None:
-    """On JSON-valid instances the policy record validator is never more permissive; it accepts
-    exactly these non-JSON values the schema validator refuses: lone surrogates in strings
-    (``POLICY_VALIDATOR_ONLY_ACCEPTS``)."""
+    """On JSON-valid instances the policy record validator is never more permissive, and it
+    accepts no non-JSON value the schema validator refuses (``POLICY_VALIDATOR_ONLY_ACCEPTS`` is
+    empty); every mutant label is exercised."""
     from engine.use_policy.record_schemas import F2_URI, SchemaError
     from engine.use_policy.record_schemas import validate as fund04_validate
 

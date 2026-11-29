@@ -5,8 +5,11 @@ The one owner of:
 * the pointer token grammar: ``escape`` and ``unescape`` (``~0`` stands for ``~`` and ``~1`` for
   ``/``; ``unescape`` replaces ``~1`` first, so ``~01`` is ``~1``, never ``/``);
 * ``resolve_pointer``: exact resolution over plain or exact values. Object members are matched
-  exactly; an array index is a canonical decimal (no sign, no leading zero). A pointer that names
-  no node raises ``PointerError``, or the ``PointerError`` subclass the caller passes as ``error``;
+  exactly; an array index is exactly RFC 6901's ``array-index`` (``0``, or an ASCII ``1``-``9``
+  followed by ASCII digits: no sign, no leading zero, no other Unicode digit), and an index longer
+  than any index of the array is out of range without being converted. A pointer that names no
+  node, a malformed index included, raises ``PointerError``, or the ``PointerError`` subclass the
+  caller passes as ``error``, never another exception (ADR-109);
 * two typed comparisons. Both are sensitive to value, JSON type, object member order, array order
   and length, and null, and neither accepts a binary float as a number:
 
@@ -23,15 +26,21 @@ Neither comparison is a codec: parsing and canonical encoding belong to ``canoni
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
 from decimal import Decimal
-from typing import Any
+from typing import Any, Final
 
 from .canonical_json import Json, JsonNumber
 
 
 class PointerError(LookupError):
     """An RFC 6901 pointer names no node."""
+
+
+# RFC 6901 ``array-index = %x30 / ( %x31-39 *%x30-39 )``: ASCII digits only (``[0-9]`` is the
+# literal range; ``\d`` and ``str.isdigit`` admit other Unicode digits).
+_ARRAY_INDEX: Final = re.compile("0|[1-9][0-9]*")
 
 
 def escape(token: str) -> str:
@@ -63,9 +72,11 @@ def resolve_pointer(
                 raise error(f"{pointer!r}: no member {token!r}")
             node = node[token]
         elif isinstance(node, Sequence) and not isinstance(node, str):
-            if not token.isdigit() or (token != "0" and token.startswith("0")):
+            if _ARRAY_INDEX.fullmatch(token) is None:
                 raise error(f"{pointer!r}: {token!r} is not an array index")
-            if int(token) >= len(node):
+            # A canonical index with more digits than the length is out of range, decided before
+            # int() (which refuses a string of more than 4300 digits with ValueError).
+            if len(token) > len(str(len(node))) or int(token) >= len(node):
                 raise error(f"{pointer!r}: index {token} out of range")
             node = node[int(token)]
         else:

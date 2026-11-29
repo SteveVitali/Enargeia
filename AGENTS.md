@@ -718,3 +718,18 @@ context)`, `complete_cancellation(..., outcome, context)`, `reclaim(conn, job_id
 section 3 plus the operator's B57 amendment (`B57_AMENDMENT`); a completed cancellation succeeds
 only through `reconciliation_hold` and an authorized `reconcile`. Reservation and attempt-document
 ids are `scoped_ref(...)` digests; `RootLedger` takes `opened_at=` (wall time). Owes D-FUND06-1…8.
+
+## 2026-11-28T21:24:16Z — REPAIR01A use-policy repairs and the pointer index grammar (ADR-108, ADR-109)
+
+Read the use-policy and codec bullets above with these changes (kept as written). A `SourceHold`
+binds every version of each resource id it names. Revoke an entitlement only with
+`PolicyRegistry.revoke_entitlement(ref, version, actor=, now=)` (appointed operator, current
+version, always recordable, final: `record_entitlement` refuses `revoked=True` and any version of a
+revoked id). `record_delegation` refuses a decision-recording role to a collector or an unappointed
+delegate; `record_decision` refuses self-review; `record_transition` needs `at == now`; an
+exception opens pending and resolves only by naming a covering decision recorded after it. An
+entitlement is bounded by its supporting decisions' mandatory dimensions. All seven readings are
+provisional (B10, D-FUND04-6). `engine.use_policy.record_schemas` now refuses lone surrogates with
+`SchemaError` (the "accepts lone-surrogate strings" sentence above no longer holds). The codec's
+`resolve_pointer` accepts only RFC 6901 ASCII array indexes and raises `PointerError` (or the
+caller's `error=` class) for every malformed or over-long one.

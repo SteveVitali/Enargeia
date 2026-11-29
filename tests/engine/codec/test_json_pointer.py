@@ -8,7 +8,10 @@ so the three can live side by side). The differential tests drive every consumer
 and its former copy over the union of the former copies' test cases and require equal results,
 equal exception type and equal message (ADR-075). The behaviour tests pin each behaviour of the
 former copies directly: escapes, leading zeros, float refusal, ``key_order``, ``unordered`` and
-the report order.
+the report order. One result changes on purpose (ADR-109): an array index outside RFC 6901's
+ASCII grammar, which every former copy accepted (a non-ASCII decimal digit) or let escape as a
+bare ``ValueError`` (a digit ``int()`` refuses), is now a ``PointerError`` in the consumer's class
+(``MALFORMED_INDEX_POINTERS``).
 """
 
 from __future__ import annotations
@@ -307,9 +310,14 @@ POINTERS = [
     "/a~1b/m~0n/01",
     "/a~1b/m~0n/2",
     "/zz",
-    # a digit the index parser itself refuses (int() raises; same for every copy)
+    # a digit the index parser itself refuses (int() raised in every former copy)
     "/arr/" + SUPERSCRIPT_TWO,
+    # a non-ASCII decimal digit every former copy accepted as an index
+    "/arr/" + ARABIC_ZERO,
 ]
+# The intended change of ADR-109 (finding F-042): these pointers are refused as not an array
+# index, in the class each consumer's callers catch; every other pointer is unchanged.
+MALFORMED_INDEX_POINTERS = frozenset({"/arr/" + SUPERSCRIPT_TWO, "/arr/" + ARABIC_ZERO})
 LEADING_ZERO_TOKENS = ("01", "00", "-1", "+1", "1.0")
 VALUE_PAIRS = [
     # data00j0 test_e1_repairs, test_strictness; sem00f test_source
@@ -410,17 +418,23 @@ def test_each_consumer_resolves_every_pointer_as_its_former_copy(
     former_error: type[Exception],
 ) -> None:
     """Differential: the same node (by identity), or the same exception kind and message, where
-    a former ``PointerError`` becomes the class the consumer's callers catch."""
-    refused = 0
+    a former ``PointerError`` becomes the class the consumer's callers catch; a malformed index
+    (``MALFORMED_INDEX_POINTERS``) is now refused in that class (ADR-109)."""
+    refused = changed = 0
     for document in _documents():
         for pointer in POINTERS:
             now, before = _outcome(current, document, pointer), _outcome(former, document, pointer)
-            if before[0] == "raise" and before[1] is former_error:
+            if pointer in MALFORMED_INDEX_POINTERS:
+                changed += 1
+                assert before[1] is not former_error, pointer  # accepted, or a bare ValueError
+                assert now[:2] == ("raise", caught) and "is not an array index" in now[2], pointer
+            elif before[0] == "raise" and before[1] is former_error:
                 refused += 1
                 assert now == ("raise", caught, before[2]), pointer
             else:
                 assert now == before, pointer
     assert refused  # the corpus has refused pointers as well as resolving ones
+    assert changed == 2 * len(MALFORMED_INDEX_POINTERS)
 
 
 @pytest.mark.parametrize(("current", "caught", "former", "former_error"), RESOLVERS)
@@ -554,14 +568,15 @@ def test_pointer_shapes_and_the_raised_class() -> None:
         resolve_pointer(document, "/zz", error=OwnError)
 
 
-def test_a_non_ascii_digit_index_is_reported_as_written() -> None:
-    """Every former copy accepted a Unicode decimal digit as an index (``str.isdigit``). The
-    former SEM00F copy printed an out-of-range index as its integer value; the codec, like the
-    data00j0 and data00f1 copies, prints the token as written. This message is the one result
-    of a former copy that changes (ADR-075)."""
-    assert resolve_pointer([7], "/" + ARABIC_ZERO) == 7  # accepted, as by every former copy
-    with pytest.raises(PointerError, match=f"index {ARABIC_THREE} out of range"):
-        resolve_pointer([7], "/" + ARABIC_THREE)
+def test_a_non_ascii_digit_index_is_refused_unlike_the_former_copies() -> None:
+    """Every former copy accepted a Unicode decimal digit as an index (``str.isdigit``), and the
+    former SEM00F copy printed an out-of-range one as its integer value. The codec refuses both as
+    not an array index (RFC 6901 allows ASCII digits only; ADR-109, which supersedes the accepted
+    reading of ADR-075 here)."""
+    for digit in (ARABIC_ZERO, ARABIC_THREE):
+        with pytest.raises(PointerError, match="is not an array index"):
+            resolve_pointer([7], "/" + digit)
+    assert _sem_resolve_pointer([7], "/" + ARABIC_ZERO) == 7  # the former oracle, unchanged
     with pytest.raises(_SemPointerError, match="index 3 out of range"):
         _sem_resolve_pointer([7], "/" + ARABIC_THREE)
 

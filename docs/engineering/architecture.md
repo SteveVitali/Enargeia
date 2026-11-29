@@ -343,8 +343,9 @@ codec      control     checkout          (depend on no engine package)
   `passwords`), which may take only names of the module's own literal `__all__` (ADR-095).
 - One owner each: one codec, one schema registry, one schema validator, one identity authority, one
   use-policy evaluator and gate, one migration lock. `engine.use_policy.record_schemas` is the
-  deliberate, documented second validator for policy records only (ADR-009, ADR-026–028; REPAIR01A
-  F-030 owns any consolidation).
+  deliberate, documented second validator for policy records only (ADR-009, ADR-026–028). Since
+  ADR-108 §8 it refuses lone surrogates as the shared validator does; it differs only in asserting
+  `format: date-time`.
 - **One named exception** (ADR-070 §1, names amended by ADR-071 §1): exactly one production module,
   the fixed A3 fixture adapter DATA03B creates, may import `prepare_generation_inputs`,
   `GenerationInputs`, `GenerationInputsError`, `resolve_historical_scope_vector` and

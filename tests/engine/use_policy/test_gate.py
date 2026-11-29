@@ -156,10 +156,12 @@ def test_exact_unversioned_identity(ready: World) -> None:
 
 
 def test_validity_is_the_earliest_contributor(policy_world: World) -> None:
-    name = "attribution_branding_currentness"
+    # The contact dimension of a shared personal field bounds the evaluation, and no entitlement
+    # bound covers it; a mandatory serve dimension now bounds the entitlement too (ADR-108 §5).
+    name = "contact_personal"
     policy_world.decide(review_by=T0 + 60 * DAY, dims={name: dim(name, review_by=T0 + 10 * DAY)})
     policy_world.entitle(valid_until=T0 + 20 * DAY)
-    evaluation = _evaluate(policy_world)
+    evaluation = _evaluate(policy_world, inputs=[value_input(R1, ["PERMIT_NUM", "OWNER_NAME"])])
     assert evaluation.valid_until == T0 + 10 * DAY
     _failure(_gate(policy_world, evaluation, now=T0 + 11 * DAY), "evaluation_unavailable")
 
