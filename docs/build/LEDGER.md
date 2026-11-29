@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
-nextTicket:      REPAIR01A          # 117a
-lastCompleted:   FUND06
+nextTicket:      OPS01              # 118
+lastCompleted:   REPAIR01A
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-fund06    # PR #60 → main (operator merged #59)
+chainTip:        stevenvitali/enargeia-v09-repair01a    # PR #pending → main (FUND06 #60 merged)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-28T18:33:16Z
+updatedAt:       2026-11-29T18:53:18Z
 ```
 
 ## OPEN FINDINGS
@@ -901,3 +901,5 @@ updatedAt:       2026-11-28T18:33:16Z
 - 2026-11-28T20:49:00Z — repair — external-state: FUND06 head 3e2a983c CI success (run 46186825701): 3836 passed including every FUND06 pg test on the hosted PostgreSQL 18 service; review checker 356; Chromium 93. PR #60 body synced and marked ready for operator review. The FUND06 pg legs are hosted-CI-verified only, never run locally (Docker hung throughout, F-045); the database-layer removal pass is still owed. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-28T20:50:51Z — repair — Docker responsive again (server 29.1.3; F-045 resolved by operator restart). The coordinator ran FUND06's pg tests locally at 794f684b: `uv run pytest -m pg tests/engine/execution` 44 passed in 69.90 s on the pinned postgis/postgis:18-3.6 harness, container removed after. FUND06 pg legs are now locally and hosted verified. The database-layer removal pass is dispatched as a bounded follow-up on the FUND06 branch. Next: REPAIR01A (117a) on stevenvitali/enargeia-v09-repair01a from 794f684b. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-29 — REPAIR01A done — stevenvitali/enargeia-v09-repair01a · PR #pending · base main (FUND06 #60 merged; local 345fe94f) · use-policy E1 repairs (ADR-108, provisional under B10/D-FUND04-6): holds bind every version of a named resource id; revoke_entitlement (operator, current version, always recordable, final); no decision-recording delegation to a collector or unappointed actor and no delegated collector decision; no self-review; entitlements bounded by mandatory dimensions; exceptions open pending and resolve only by a current unexpired effective covering decision recorded later in registry order; transitions at the recording clock; policy-record validator refuses lone surrogates (F-030); codec pointer index exactly RFC 6901 ASCII, every malformed index a PointerError (ADR-109, F-042); decisive-check tests. Finished by a fresh worker after the first was interrupted at 6e33d6b9. **Verify:** lint 0; pytest incl. PG 3982 passed + 4 load-sensitive timing failures (codec-guard 1 s budgets, memo deep chain; unchanged areas, base copy fails the same at load ~30; hosted CI decides); final head 6c3c29bf affected + consumer suites 848 passed incl. PG; review checker 356, frontend unit 186, Chromium 93; fail-before 65 on an isolated 345fe94f copy; mutation 65/66 killed + 1 equivalent (schema minItems); fresh independent review 0 major, fixes in 6c3c29bf. **Deferrals:** opened D-REPAIR01A-3, D-REPAIR01A-4; closed D-CODEORG03A-1; notes D-FUND04-6, D-FUND04-2; F-028/F-030/F-042 answered (coordinator owns OPEN FINDINGS). **Deviations:** ADR-108 §10 behaviour-named test files; four existing tests changed with intent kept (ADR-108, ADR-109 §4), flagged. · chainTip → stevenvitali/enargeia-v09-repair01a · next → OPS01 · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
