@@ -18,11 +18,11 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   PAUSED             # B60 operator pause; resume OPS01 from its worktree draft
+projectStatus:   IN_PROGRESS        # B61 resume after the B60 pause
 nextTicket:      OPS01              # 118
 lastCompleted:   REPAIR01A
 blockedOn:
-pauseRequested:  true
+pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_design_spec_v0.9.1.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-29T21:42:19Z
+updatedAt:       2026-11-29T22:21:21Z
 ```
 
 ## OPEN FINDINGS
@@ -248,6 +248,7 @@ updatedAt:       2026-11-29T21:42:19Z
 | 2026-11-29T19:37:17Z | BUILD | operator pause | B58 | "Please finish work currently in progress and pause safely/robustly. We will resume exactly where we left off in this session later." (Claude Code chat) | Recorder's reading: let the running REPAIR01A combined review and audit finish and record its result; dispatch nothing new (no repair, no OPS01, no readiness change beyond recording); leave PR #61 draft; projectStatus PAUSED, pauseRequested true until the operator resumes. | decision |
 | 2026-11-29T20:44:36Z | BUILD | operator resume | B59 | "resume" (Claude Code chat) | Recorder's reading: lifts B58; continue exactly from the recorded resume point: a bounded test-only REPAIR01A repair for the review's minors 1–3, then readiness of PR #61, closing F-028/F-030/F-042, and OPS01. | decision |
 | 2026-11-29T21:42:19Z | BUILD | operator pause | B60 | "Please finish work currently in progress and pause safely/robustly. We will resume exactly where we left off in this session later." (Claude Code chat) | Recorder's reading: the OPS01 worker had already stopped on the 5-hour usage limit; record its on-disk state, dispatch nothing, projectStatus PAUSED and pauseRequested true until the operator resumes. | decision |
+| 2026-11-29T22:21:21Z | BUILD | operator resume | B61 | "resume" (Claude Code chat) | Recorder's reading: lifts B60; the OPS01 worker is resumed from its worktree (2a06abc3 + uncommitted work). | decision |
 
 ## RETURN PASS
 
@@ -932,3 +933,4 @@ updatedAt:       2026-11-29T21:42:19Z
 
 - 2026-11-29T21:42:19Z — pause — B60 operator pause. External state: SteveVitali merged PR #61 (REPAIR01A) at 2026-11-29T21:26:40Z b8158fcd. The OPS01 worker stopped on the account 5-hour usage limit (HTTP 429) before finishing. On-disk state in worktree /Users/stevenvitali/Enargeia-wt/ops01, branch ops01-work: one commit, 2a06abc3 ("current-control controller (engine.current_control), fail-closed consumers, gate release-context recheck"), plus UNCOMMITTED, unverified work: modified engine/current_control/{recovery,request}.py, tests/engine/current_control/{conftest,test_mutation_protocol_pg}.py, tests/support/{codec_guard,current_control}.py; new tests/engine/current_control/{test_recovery_pg,test_values_and_decisions}.py. The worker was writing recovery and value tests. No worker process or container of the build is running. RESUME POINT: resume the OPS01 worker from that worktree. If its transcript is unavailable, start a fresh worker that treats 2a06abc3 plus the uncommitted files as an unreviewed draft, verifies them against the full contract and packet, finishes, and runs the full suite with local pg. Then the coordinator integrates, PR → main (#61 merged), CI, an independent review plus an adversarial audit (security-critical primitive), and readiness. · harness: claude-code/claude-opus-5-5/coordinator
 
+- 2026-11-29T22:21:21Z — pause — B61 operator resume; B60 lifted. The OPS01 worker resumed with its transcript intact from worktree /Users/stevenvitali/Enargeia-wt/ops01 (2a06abc3 + 8 uncommitted changes). · harness: claude-code/claude-opus-5-5/coordinator
