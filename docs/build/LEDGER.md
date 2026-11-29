@@ -22,7 +22,7 @@ projectStatus:   IN_PROGRESS        # B61 resume after the B60 pause
 nextTicket:      OPS01              # 118
 lastCompleted:   REPAIR01A
 blockedOn:
-pauseRequested:  false
+pauseRequested:  true
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_design_spec_v0.9.1.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-29T22:21:21Z
+updatedAt:       2026-11-29T23:36:13Z
 ```
 
 ## OPEN FINDINGS
@@ -249,6 +249,7 @@ updatedAt:       2026-11-29T22:21:21Z
 | 2026-11-29T20:44:36Z | BUILD | operator resume | B59 | "resume" (Claude Code chat) | Recorder's reading: lifts B58; continue exactly from the recorded resume point: a bounded test-only REPAIR01A repair for the review's minors 1–3, then readiness of PR #61, closing F-028/F-030/F-042, and OPS01. | decision |
 | 2026-11-29T21:42:19Z | BUILD | operator pause | B60 | "Please finish work currently in progress and pause safely/robustly. We will resume exactly where we left off in this session later." (Claude Code chat) | Recorder's reading: the OPS01 worker had already stopped on the 5-hour usage limit; record its on-disk state, dispatch nothing, projectStatus PAUSED and pauseRequested true until the operator resumes. | decision |
 | 2026-11-29T22:21:21Z | BUILD | operator resume | B61 | "resume" (Claude Code chat) | Recorder's reading: lifts B60; the OPS01 worker is resumed from its worktree (2a06abc3 + uncommitted work). | decision |
+| 2026-11-29T23:36:13Z | BUILD | operator pause | B62 | "Please finish work currently in progress (e.g., active sub-agents) and pause safely/robustly after completion. We will resume exactly where we left off in this session later." (Claude Code chat) | Recorder's reading: let the running OPS01 continuation worker finish; integrate and record its result (push, open the draft PR, read CI); dispatch no new worker, review or ticket; then projectStatus PAUSED until the operator resumes. | decision |
 
 ## RETURN PASS
 
@@ -936,3 +937,6 @@ updatedAt:       2026-11-29T22:21:21Z
 - 2026-11-29T22:21:21Z — pause — B61 operator resume; B60 lifted. The OPS01 worker resumed with its transcript intact from worktree /Users/stevenvitali/Enargeia-wt/ops01 (2a06abc3 + 8 uncommitted changes). · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-29T23:28:03Z — repair — OPS01 first worker handed back PARTIAL at e1a6e2f1 (5 commits on a7b5f6b6, unpushed). Landed: engine/current_control (controller protocol on one pinned session, T1/T2/T3 with unknown outcomes kept denied, ReleaseGate as the real CurrentControl witness with fresh direct reads and single-use nonces valid at most 2 s, chunk rechecks of at most 64 KiB, recovery fence and intent frontier with selective-only-when-settled recovery, restore-cutover as a decision only); fail-closed consumers via engine.control.is_available (exact True only); D-REPAIR01A-1 closed (ReleaseAudience binding); require_root_capacity at every protocol step. AC1/AC2 met; AC3 met-engineered (D-OPS01-3); AC4/AC-UI MISSED → D-OPS01-1; AC-LAYERS met-engineered (D-OPS01-4). Fresh review: 9 findings fixed in e6c5cd8a. ADR-110/111. The full suite was not rerun after the last test-only fix (ed1de676). LEDGER and BUILD_INDEX not advanced. The coordinator removed orphaned harness container cab4fc9fcfe3 (label enargeia-test=1, created 22:30:53Z during the worker's killed make test, no live pytest) with --force --volumes, as the harness teardown does. A fresh continuation worker is dispatched in the same worktree for D-OPS01-1 (ARCH-C15/C16 handlers and the /workbench/operations views), a whole-ticket fresh review, the full make test with local pg, and the complete closeout. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-29T23:36:13Z — pause — B62 pause requested (pauseRequested true): the OPS01 continuation worker (D-OPS01-1 handlers and views, whole-ticket review, full make test, closeout) runs to completion in worktree /Users/stevenvitali/Enargeia-wt/ops01 on ops01-work (base e1a6e2f1). The coordinator then integrates, pushes and opens the draft PR, records CI, and sets projectStatus PAUSED. If this session ends first, resume from that worktree: its commits are the record. · harness: claude-code/claude-opus-5-5/coordinator
+
