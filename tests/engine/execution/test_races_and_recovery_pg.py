@@ -11,12 +11,14 @@ import threading
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
+from dataclasses import replace
 
 import pytest
 
 from engine import execution as ex
 from engine.execution import AttemptOutcome, ExecutionRefusal
-from tests.engine.execution.support import job_rows, ledger_columns
+from tests.engine.execution.support import job_rows, ledger_columns, make_control_available
+from tests.support.database.contract_rows import CoreContractRows
 from tests.support.execution import AUTHORITY, attempt, context, limits, plan
 from tests.support.postgres import Connection, CoreContractDb, PgCluster
 
@@ -202,3 +204,289 @@ def test_a_heartbeat_cannot_pass_the_deadline_in_the_database(  # G4-JOB-04
         time.sleep(max(0.0, (job.deadline_at - now).total_seconds()) + 0.2)
         with pytest.raises(ExecutionRefusal, match=r"^lease_expired"):
             ex.renew(conn, "deadline-a", got.fence, context())
+
+
+# --- deterministic interleavings --------------------------------------------------------------
+#
+# The holder keeps a transaction open; the contender's call runs in a thread. ``contend`` waits
+# until the contender is blocked by the holder (``pg_blocking_pids``) or has finished, then
+# commits the holder and returns (waited, the contender's result). No timing decides the order.
+
+
+def contend(holder: Connection, contender: Connection, call, probe: Connection):  # type: ignore[no-untyped-def]
+    result: list[object] = []
+
+    def run() -> None:
+        try:
+            result.append(call())
+        except Exception as error:  # the contender's refusal or failure is its result
+            result.append(error)
+
+    thread = threading.Thread(target=run, daemon=True)
+    thread.start()
+    pids = (holder.info.backend_pid, contender.info.backend_pid)
+    deadline = time.monotonic() + 30
+    waited = False
+    while thread.is_alive():
+        row = probe.execute(b"SELECT %s = ANY(pg_blocking_pids(%s))", pids).fetchone()
+        probe.rollback()
+        if row is not None and row[0]:
+            waited = True
+            break
+        assert time.monotonic() < deadline, "the contender neither waited nor finished"
+        time.sleep(0.01)
+    holder.commit()
+    thread.join(30)
+    assert not thread.is_alive() and len(result) == 1
+    return waited, result[0]
+
+
+def refusal_code(value: object) -> str | None:
+    return value.code if isinstance(value, ExecutionRefusal) else None
+
+
+def test_same_key_admissions_serialize_on_the_control_scope(  # G4-JOB-09
+    pg_cluster: PgCluster, committed_execution_db: CoreContractDb
+) -> None:
+    """While one admission of an effect key is uncommitted, a second admission of the same
+    request waits for it (admission takes the control scope FOR UPDATE), then returns the
+    admitted job: one job per effect key, never two."""
+    db = committed_execution_db
+    with (
+        session(pg_cluster, db) as first,
+        session(pg_cluster, db) as second,
+        session(pg_cluster, db) as probe,
+    ):
+        admitted = plan("key-1", effect_key="effect-serial-key", lease_key="key-1")
+        again = replace(
+            admitted, job_id="key-2", lease_key="key-2", budget_ledger_id="ledger-key-2",
+            cancellation_scope_id="cancel-key-2",
+        )  # fmt: skip
+        first.execute(b"SELECT 1")  # the holder's open transaction
+        ex.register_job(first, admitted, AUTHORITY, context())
+        waited, got = contend(
+            first, second, lambda: ex.register_job(second, again, AUTHORITY, context()), probe
+        )
+        assert waited
+        assert got == ex.Registration("key-1", "ready", False)
+        count = committed(
+            probe, lambda c: c.execute(
+                b"SELECT count(*) FROM j1_contract.job WHERE job_id IN ('key-1', 'key-2')"
+            ).fetchone()[0],
+        )  # fmt: skip
+        assert count == 1
+
+
+def test_a_cancellation_waits_for_an_inflight_claim_and_revokes_it(
+    pg_cluster: PgCluster, committed_execution_db: CoreContractDb
+) -> None:
+    """A claim holds its cancellation scope FOR UPDATE until it commits: the concurrent
+    cancellation waits, then revokes the new claim (fence + 1) and asks the job to stop."""
+    db = committed_execution_db
+    with (
+        session(pg_cluster, db) as claimer,
+        session(pg_cluster, db) as canceller,
+        session(pg_cluster, db) as probe,
+    ):
+        ex.register_job(claimer, plan("inflight-a", lease_key="inflight-a"), AUTHORITY, context())
+        claimer.execute(b"SELECT 1")
+        got = ex.claim(claimer, "inflight-a", "inflight-a-1", attempt(), context())
+        waited, outcome = contend(
+            claimer, canceller,
+            lambda: ex.cancel(canceller, "cancel-inflight-a", "authority:cancel", context()),
+            probe,
+        )  # fmt: skip
+        assert waited
+        assert outcome == ex.Cancellation(1, (), ("inflight-a",))
+        rows = committed(probe, job_rows, "inflight-a")
+        assert (rows.state, rows.lease_fence, rows.claim_state) == (
+            "cancel_requested", got.fence + 1, "revoked",
+        )  # fmt: skip
+
+
+def test_a_claim_waits_for_an_inflight_claim_of_its_lease_key(
+    pg_cluster: PgCluster, committed_execution_db: CoreContractDb
+) -> None:
+    """Two jobs of one lease key in different cancellation scopes: the second claim waits for
+    the uncommitted first (the lease scope is locked FOR UPDATE) and is then refused."""
+    db = committed_execution_db
+    with (
+        session(pg_cluster, db) as first,
+        session(pg_cluster, db) as second,
+        session(pg_cluster, db) as probe,
+    ):
+        for job_id in ("race-3", "race-4"):
+            ex.register_job(first, plan(job_id, lease_key="race-b"), AUTHORITY, context())
+        first.execute(b"SELECT 1")
+        ex.claim(first, "race-3", "race-3-a", attempt(), context())
+        waited, got = contend(
+            first, second, lambda: ex.claim(second, "race-4", "race-4-a", attempt(), context()),
+            probe,
+        )  # fmt: skip
+        assert waited and refusal_code(got) == "lease_held"
+        assert committed(probe, job_rows, "race-4").state == "ready"
+
+
+def test_a_promotion_waits_for_an_inflight_cancellation_and_keeps_it(
+    pg_cluster: PgCluster, committed_execution_db: CoreContractDb
+) -> None:
+    """A promotion locks the job FOR UPDATE: behind an uncommitted cancellation of the waiting
+    job it waits, then finds the job cancelled and refuses; a cancelled job never turns ready."""
+    db = committed_execution_db
+    dep = ex.Dependency("prom-d", True, "published")
+    published = {"prom-d": ex.DependencyResult({"published": "a" * 64}, True)}
+    with (
+        session(pg_cluster, db) as canceller,
+        session(pg_cluster, db) as promoter,
+        session(pg_cluster, db) as probe,
+    ):
+        ex.register_job(canceller, plan("prom-d", lease_key="prom-d"), AUTHORITY, context())
+        waiting = plan("prom-w", lease_key="prom-w", dependencies=(dep,))
+        assert ex.register_job(canceller, waiting, AUTHORITY, context()).state == "waiting"
+        canceller.execute(b"SELECT 1")
+        ex.cancel(canceller, "cancel-prom-w", "authority:cancel", context())
+        waited, got = contend(
+            canceller, promoter, lambda: ex.promote(promoter, "prom-w", published, context()),
+            probe,
+        )  # fmt: skip
+        assert waited and refusal_code(got) == "invalid_transition"
+        assert committed(probe, job_rows, "prom-w").state == "cancelled"
+
+
+def _new_scope(conn: Connection, scope_id: str) -> None:
+    CoreContractRows(conn, integrated=True, seed=False).scope(scope_id)
+    make_control_available(conn, scope_id)
+    conn.commit()
+
+
+def _running(conn: Connection, scope: str, job_id: str, lease_seconds: int = 60) -> ex.Claim:
+    ex.register_job(conn, plan(job_id, scope_id=scope, lease_key=job_id), AUTHORITY, context(scope))
+    return ex.claim(
+        conn, job_id, f"{job_id}-1", attempt(), context(scope), lease_seconds=lease_seconds
+    )
+
+
+def _lost(job_id: str) -> AttemptOutcome:
+    return AttemptOutcome(f"{job_id}-1", "handoff_unknown", None, None)
+
+
+def _prepare(conn: Connection, op: str, scope: str, job_id: str):  # type: ignore[no-untyped-def]
+    """Commit the state ``op`` starts from; return the call and its expected result."""
+    ctx = context(scope)
+    if op == "claim":
+        ex.register_job(conn, plan(job_id, scope_id=scope, lease_key=job_id), AUTHORITY, ctx)
+        return lambda c: ex.claim(c, job_id, f"{job_id}-1", attempt(), ctx)
+    if op == "register":
+        ex.register_job(conn, plan(f"{job_id}-first", scope_id=scope, lease_key=job_id),
+                        AUTHORITY, ctx)  # fmt: skip
+        return lambda c: (
+            ex.register_job(c, plan(job_id, scope_id=scope, lease_key=job_id), AUTHORITY, ctx).state
+        )
+    if op == "promote":
+        dep = ex.Dependency(f"{job_id}-d", True, "published")
+        ex.register_job(conn, plan(f"{job_id}-d", scope_id=scope, lease_key=f"{job_id}-d"),
+                        AUTHORITY, ctx)  # fmt: skip
+        waiting = plan(job_id, scope_id=scope, lease_key=job_id, dependencies=(dep,))
+        ex.register_job(conn, waiting, AUTHORITY, ctx)
+        failed = {f"{job_id}-d": ex.DependencyResult({}, True)}
+        return lambda c: ex.promote(c, job_id, failed, ctx)
+    got = _running(conn, scope, job_id, lease_seconds=1 if op == "reclaim" else 60)
+    if op == "cancel":
+        return lambda c: ex.cancel(c, f"cancel-{job_id}", "authority:cancel", ctx)
+    if op == "finish":
+        failure = AttemptOutcome(f"{job_id}-1", "known_no_effect", "transient", attempt(), None)
+        return lambda c: ex.finish(c, job_id, got.fence, failure, ctx, uniform=lambda a, b: 0.0)
+    if op == "complete_cancellation":
+        ex.cancel(conn, f"cancel-{job_id}", "authority:cancel", ctx)
+        stopped = AttemptOutcome(f"{job_id}-1", "known_no_effect", "cancelled", attempt(), None)
+        return lambda c: ex.complete_cancellation(c, job_id, got.fence, stopped, ctx)
+    if op == "reclaim":
+        time.sleep(1.2)  # database time passes the one-second claim
+        return lambda c: ex.reclaim(c, job_id, ctx)
+    assert op == "reconcile"
+    ex.finish(conn, job_id, got.fence, _lost(job_id), ctx)
+    return lambda c: ex.reconcile(
+        c, job_id, "unknown", lookup_id="lookup-1", lookup=ex.Usage.of(requests=1), actual=None,
+        context=ctx,
+    )  # fmt: skip
+
+
+HOLDERS = {
+    # The current-control service installing a barrier on the scope (uncommitted).
+    "barrier": b"UPDATE g2_contract.control_scope SET barrier_installed=true WHERE scope_id=%s",
+    "cancellation": b"SELECT 1 FROM j1_contract.cancellation_scope"
+    b" WHERE cancellation_scope_id=%s FOR UPDATE",
+    "lease": b"SELECT 1 FROM j1_contract.lease_scope WHERE lease_key=%s FOR UPDATE",
+}
+
+
+@pytest.mark.parametrize(
+    ("holder", "op", "expected"),
+    [
+        # A positive operation waits for the barrier's commit and then sees it.
+        ("barrier", "claim", "control_unavailable"),
+        # Restrictive operations take the control scope FOR SHARE too, never wait for control.
+        ("barrier", "cancel", "stop-requested"),
+        ("barrier", "finish", "retry_wait"),
+        ("barrier", "complete_cancellation", "cancelled"),
+        ("barrier", "reclaim", "reconciliation_hold"),
+        ("barrier", "promote", "blocked_dependency"),
+        ("cancellation", "complete_cancellation", "cancelled"),
+        ("cancellation", "reclaim", "reconciliation_hold"),
+        ("lease", "register", "ready"),
+        ("lease", "complete_cancellation", "cancelled"),
+        ("lease", "reconcile", "reconciliation_hold"),
+    ],
+)
+def test_each_operation_takes_its_locks_in_the_one_order(
+    pg_cluster: PgCluster,
+    committed_execution_db: CoreContractDb,
+    holder: str,
+    op: str,
+    expected: object,
+) -> None:
+    """ADR-106 §4: each operation locks the control scope, then the cancellation scope, then the
+    lease scope before its other rows, so it waits behind a writer of any of them (here the
+    control-scope writer installing a barrier, or a holder of the job's cancellation or lease
+    scope) and then completes from the committed state."""
+    db = committed_execution_db
+    scope = f"lock-{holder}-{op}"
+    job_id = f"{holder}-{op}"
+    with (
+        session(pg_cluster, db) as setup,
+        session(pg_cluster, db) as writer,
+        session(pg_cluster, db) as contender,
+        session(pg_cluster, db) as probe,
+    ):
+        _new_scope(setup, scope)
+        call = _prepare(setup, op, scope, job_id)
+        target = {"barrier": scope, "cancellation": f"cancel-{job_id}", "lease": job_id}
+        writer.execute(HOLDERS[holder], (target[holder],))
+        waited, got = contend(writer, contender, lambda: call(contender), probe)
+        assert waited, f"{op} did not wait for the {holder} holder"
+        if expected == "stop-requested":
+            expected = ex.Cancellation(1, (), (job_id,))
+        assert (refusal_code(got) or got) == expected
+
+
+def test_a_budget_root_read_never_waits_for_a_ledger_writer(
+    pg_cluster: PgCluster, committed_execution_db: CoreContractDb
+) -> None:
+    """``root_budget_state`` is read-only and takes no row lock on the ledger: while a writer
+    holds the root ledger row it answers at once from the committed state."""
+    db = committed_execution_db
+    with (
+        session(pg_cluster, db) as setup,
+        session(pg_cluster, db) as writer,
+        session(pg_cluster, db) as reader,
+        session(pg_cluster, db) as probe,
+    ):
+        ex.register_job(setup, plan("rbs-a", lease_key="rbs-a"), AUTHORITY, context())
+        writer.execute(
+            b"SELECT 1 FROM j1_contract.root_budget WHERE ledger_id='ledger-rbs-a' FOR UPDATE"
+        )
+        waited, got = contend(
+            writer, reader, lambda: ex.root_budget_state(reader, "ledger-rbs-a", context()), probe
+        )
+        assert not waited
+        assert got == "admitted"
