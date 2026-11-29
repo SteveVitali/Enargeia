@@ -18,11 +18,11 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   IN_PROGRESS        # B54 resume; Claude Code coordinator (B55)
+projectStatus:   PAUSED             # B58 operator pause; resume at REPAIR01A review/readiness
 nextTicket:      OPS01              # 118
 lastCompleted:   REPAIR01A
 blockedOn:
-pauseRequested:  false
+pauseRequested:  true
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_design_spec_v0.9.1.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-29T18:53:18Z
+updatedAt:       2026-11-29T19:37:17Z
 ```
 
 ## OPEN FINDINGS
@@ -242,6 +242,7 @@ updatedAt:       2026-11-29T18:53:18Z
 | 2026-11-25T16:34:20Z | BUILD | handoff objective | B55 | "Claude Code carries it (Recommended)" (Claude Code ask-user answer to: is the Devin handoff still the end goal?) | Recorder's reading: B52's Devin SWE-2 bootstrap, 256k split/routing and handoff-package deliverables are withdrawn. REPAIR01D quality closure and CODEORG01 plus its reviewed corrections stay next, then ADMIN01A2 and the unchanged chain, driven by this coordinator with fresh Claude Opus subagent workers and fresh-context independent reviewers. All other B52 operating controls (one PR per ticket, draft until checks and exact-head CI pass, operator-only merge, B50 disk floor, F-018/AM-04/ADMIN02 gates) remain. | decision |
 | 2026-11-25T16:34:20Z | REPAIR01D | original AC1–5 proof / F-037 | B56 | "Claude does it openly (Recommended)" (Claude Code ask-user answer; option text: brief an Opus worker in plain terms with the same scope Codex had, record the coordinator change and why it is ordinary defensive testing; if Claude declines or anything gets flagged, stop and record it with no rewording) | Recorder's reading: dispatch the original isolated synthetic AC1–5 fail-before/single-guard-removal/intact-neighbor proof to a fresh Claude Opus worker under the unchanged acceptance terms; stop and record on any refusal or flag. Not a waiver. | decision |
 | 2026-11-28T19:10:00Z | FUND06 | G4 job-state amendment | B57 | "Approve a+b, drop c (Recommended)" (Claude Code ask-user answer; option text: "Record (a) and (b) as an operator-approved G4 amendment; remove (c) and route a completed cancellation through reconciliation_hold → succeeded with a current-control lookup, as the packet specifies.") | Recorder's reading: the accepted G4 job-state table gains exactly reconciliation_hold → dead_letter (budget/time exhausted) and reconciliation_hold → cancelled, as an operator-approved amendment recorded in FUND06's repair ADR. cancel_requested → succeeded is NOT approved: a completed cancellation goes cancel_requested → reconciliation_hold → succeeded through a currently authorized lookup, and no success path exists under CONTROL_UNAVAILABLE. No other G4 value changes. | decision |
+| 2026-11-29T19:37:17Z | BUILD | operator pause | B58 | "Please finish work currently in progress and pause safely/robustly. We will resume exactly where we left off in this session later." (Claude Code chat) | Recorder's reading: let the running REPAIR01A combined review and audit finish and record its result; dispatch nothing new (no repair, no OPS01, no readiness change beyond recording); leave PR #61 draft; projectStatus PAUSED, pauseRequested true until the operator resumes. | decision |
 
 ## RETURN PASS
 
@@ -912,3 +913,6 @@ updatedAt:       2026-11-29T18:53:18Z
 
 
 - 2026-11-29T18:57:42Z — repair — REPAIR01A review plan: draft PR #61 at 9d70b217. use_policy and codec are primitives; under the account usage limit the independent review and adversarial audit run as one combined fresh pass (as for 10A/10B), on top of the in-ticket fresh review that found no major issue. The pass covers E1 conformance, the four changed assertions, whether ADR-108 §5/§6 are spec changes, hold, revocation and delegation escapes, write guards, the pointer grammar and its consumers, and seeded mutants. Hosted CI is polled. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-29T19:37:17Z — pause — B58 operator pause. CI run 46298103163 success on REPAIR01A head 9d70b217: 4036 passed with pg, including the timing budgets that failed locally; review checker 356; Chromium 93. In flight: one combined fresh review and audit of PR #61 (worktree /Users/stevenvitali/Enargeia-wt/review-repair01a, read-only); its result will be recorded below. RESUME POINT: (1) read that result; (2) if there are findings, a bounded REPAIR01A repair round, else sync the PR #61 body and mark it ready; (3) close OPEN FINDINGS F-028, F-030 and F-042 per ADR-108 §8–9 and ADR-109; (4) dispatch OPS01 (118) from the REPAIR01A tip. PR #61 is draft, CI green; #37–#60 merged. Docker up; usage limit hit 2026-11-28 (weekly reset Dec 1). · harness: claude-code/claude-opus-5-5/coordinator
+
