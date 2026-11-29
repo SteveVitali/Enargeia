@@ -921,3 +921,5 @@ updatedAt:       2026-11-29T20:44:36Z
 
 - 2026-11-29T20:44:36Z — pause — B59 operator resume; B58 lifted. PR #61 is draft with CI green at 056a20d9. Dispatching the bounded test-only REPAIR01A repair from the resume point. · harness: claude-code/claude-opus-5-5/coordinator
 
+
+- 2026-11-29T20:52:54Z — repair — REPAIR01A test-only repair bc74d561 merged: killing tests for the review's surviving mutants (gap 1 a resolution counted from the original open; gap 2 a first pending version naming a resolution; gap 3a a surrogate inside a tuple; gap 3b cyclic and shared values terminate under time_limit and are refused). Receipts in docs/build/reports/REPAIR01A-proof/repair-round-mutants.json; the existing 322 use_policy tests passed under every mutant, so each was a real gap. D-REPAIR01A-5 opened (codec unescape passes ~2, trailing ~ and ~a through; pre-existing, outside F-042). The coordinator verified gap 1 on a scratch copy (engine.__file__ inside it): the new test passes unmutated and fails with setdefault replaced by an overwrite. engine/ is unchanged. Author: 1165 passed with pg, 0 failed. · harness: claude-code/claude-opus-5-5/coordinator
