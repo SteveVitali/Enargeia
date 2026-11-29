@@ -116,3 +116,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-108](ADR-108-use-policy-e1-repairs-hold-scope-revocation-delegation-and-write-guards.md) | Use-policy E1 repairs: hold scope, entitlement revocation, delegation and write guards (amends ADR-009..012) | REPAIR01A (117a) | Accepted |
 | [ADR-109](ADR-109-codec-pointer-array-index-grammar-is-exactly-rfc-6901.md) | The codec pointer's array-index grammar is exactly RFC 6901 | REPAIR01A (117a), coordinator scope note 2026-11-26T12:09:03Z | Accepted |
 | [ADR-110](ADR-110-current-control-controller-and-fail-closed-consumers.md) | The current-control controller (`engine.current_control`) and fail-closed consumers | OPS01 (118) | Accepted |
+| [ADR-111](ADR-111-ops01-flagged-test-changes-and-review-hardening.md) | OPS01 flagged test changes and review hardening of the current-control controller | OPS01 (118) | Accepted |
