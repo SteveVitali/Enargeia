@@ -1,0 +1,325 @@
+"""The ARCH-C15/C16 wire documents: E201 ``BarrierInspection``, ``RecoveryInspection``,
+``ResourceState``, ``HistoryEntry`` and the bounded page around them.
+
+Every document is projected from the controller's current state or the rehearsal book under the
+caller's current grant scope: each action's availability repeats the caller's exact scoped
+permission (``disabled``/``permission_denied`` when the grant lacks the operation or its
+permission), and barrier impact (``arch_c16_4``) is always ``unsupported`` until its semantic
+owner lands (RES04A), with the omission ``impact_unavailable``. A restore manifest and restore
+readiness are never claimed (``null``): the candidate restore is not built (D-OPS01-3).
+"""
+
+from __future__ import annotations
+
+import hashlib
+from datetime import UTC, datetime
+from typing import Any, Final
+
+from engine.codec import encode
+
+from ..capability_catalog import Catalog
+from ..commands import Ref
+from ..registration import GrantScope
+from .control_state import ControlEvent, ScopeControl
+from .rehearsals import E201, Record
+
+SCOPE_SCHEMA: Final = "urn:enargeia:schema:G2:control_scope"
+G5: Final = "urn:enargeia:schema:G5:1.0.0"
+FLOOR_SCHEMA: Final = "urn:enargeia:schema:J1:recovery_floor"
+OWNER_ROLE: Final = "operations controller"
+IMPACT_OWNER: Final = "semantic impact provider"
+MISSING_RESTORE: Final = ("restore_manifest", "restore_readiness", "candidate_database")
+
+
+def wire_time(moment: datetime) -> str:
+    return moment.astimezone(UTC).isoformat().replace("+00:00", "Z")
+
+
+def digest_of(value: Any) -> str:
+    return hashlib.sha256(encode(value)).hexdigest()
+
+
+def permitted(catalog: Catalog, grant: GrantScope, operation_id: str) -> bool:
+    return (
+        operation_id in grant.operations
+        and catalog.operation(operation_id).permission in grant.permissions
+    )
+
+
+def action(
+    catalog: Catalog, grant: GrantScope, operation_id: str, blocked: str | None
+) -> dict[str, Any]:
+    """One E201 ``ActionAvailability`` under the caller's exact scoped permission."""
+    if not permitted(catalog, grant, operation_id):
+        state, reason = "disabled", "permission_denied"
+    elif blocked is not None:
+        state, reason = "blocked", blocked
+    else:
+        state, reason = "available", None
+    return {
+        "operation_id": operation_id,
+        "state": state,
+        "reason_code": reason,
+        "prerequisite_refs": [],
+        "owner_role": OWNER_ROLE,
+        "precondition_operation_id": "e201_precondition_read",
+    }
+
+
+IMPACT_ACTION: Final[dict[str, Any]] = {
+    "operation_id": "arch_c16_4",
+    "state": "unsupported",
+    "reason_code": "impact_provider_unavailable",
+    "prerequisite_refs": [],
+    "owner_role": IMPACT_OWNER,
+    "precondition_operation_id": None,
+}
+
+
+def page(
+    items: list[dict[str, Any]],
+    next_cursor: str | None,
+    omissions: list[str],
+    grant: GrantScope,
+    kind: str,
+) -> dict[str, Any]:
+    """The bounded E201 page around ``items``."""
+    snapshot = Ref(
+        E201,
+        kind,
+        f"{kind}:{digest_of(items)[:16]}",
+        grant.policy_epoch,
+        digest_of({"items": items, "next": next_cursor}),
+    )
+    return {
+        "items": items,
+        "next_cursor": next_cursor,
+        "snapshot_ref": snapshot.wire(),
+        "completeness": "partial" if omissions else "complete_in_frame",
+        "omission_codes": omissions,
+        "policy_epoch": grant.policy_epoch,
+    }
+
+
+# --- ARCH-C16 barriers ---------------------------------------------------------------------
+
+
+def scope_ref(scope_id: str) -> Ref:
+    return Ref(SCOPE_SCHEMA, "ControlScope", scope_id)
+
+
+def lifecycle(scope: ScopeControl) -> str:
+    """The scope's control phase: an open intent's phase, else its settled control."""
+    if scope.open_phase is not None:
+        return scope.open_phase
+    if scope.deployment_blocked:
+        return "deployment_denied"
+    if scope.barrier_installed:
+        return "barrier_installed"
+    return "available" if scope.control_available else "denied"
+
+
+_REASONS: Final = {
+    "available": "Current control permits this scope; no barrier is installed.",
+    "denied": "Current control denies this scope.",
+    "barrier_installed": "A semantic barrier contains this scope.",
+    "deployment_denied": "The deployment is denied (recovery fence); every scope is denied.",
+}
+
+
+def _blocked(scope: ScopeControl) -> str | None:
+    if scope.deployment_blocked:
+        return "deployment_denied"
+    if scope.open_phase is not None:
+        return "open_intent"
+    return None
+
+
+def floor_ref(scope: ScopeControl) -> Ref | None:
+    floor = scope.floor
+    if floor is None:
+        return None
+    return Ref(
+        FLOOR_SCHEMA,
+        "RecoveryFloor",
+        f"{scope.scope_id}@{floor.incarnation}",
+        f"knowledge:{floor.knowledge_ceiling}/publication:{floor.publication_ceiling}",
+        floor.witness_digest,
+    )
+
+
+def barrier(
+    scope: ScopeControl, events: tuple[ControlEvent, ...], grant: GrantScope, catalog: Catalog
+) -> dict[str, Any]:
+    """The E201 ``BarrierInspection`` of one control scope."""
+    phase = lifecycle(scope)
+    evidence = [evidence_ref(e).wire() for e in events[-1:]]
+    floor = floor_ref(scope)
+    if floor is not None:
+        evidence.append(floor.wire())
+    reason = _REASONS.get(phase, f"A control mutation is open in phase {phase}; denied.")
+    return {
+        "id": scope.scope_id,
+        "scope_refs": [scope_ref(scope.scope_id).wire()],
+        "reason": reason,
+        "installed_at": wire_time(scope.review_at),
+        "current_generation": scope.settled_generation,
+        "required_obligations": [],
+        "repair_refs": [],
+        "reopen_eligible": (
+            not scope.control_available
+            and _blocked(scope) is None
+            and permitted(catalog, grant, "arch_c16_5")
+        ),
+        "evidence_refs": evidence,
+    }
+
+
+def barrier_state(
+    scope: ScopeControl, grant: GrantScope, catalog: Catalog, now: datetime
+) -> dict[str, Any]:
+    """The E201 ``ResourceState`` of one control scope."""
+    phase = lifecycle(scope)
+    floor = floor_ref(scope)
+    state = {
+        "phase": phase,
+        "generations": [scope.prepare_generation, scope.settled_generation],
+        "revision": scope.witness_revision,
+        "pending": scope.mirror_pending,
+        "floor": None if floor is None else floor.wire(),
+    }
+    omissions = ["impact_unavailable"] + ([] if floor else ["recovery_floor_absent"])
+    return {
+        "ref": scope_ref(scope.scope_id).wire(),
+        "etag": digest_of(state)[:32],
+        "lifecycle": phase,
+        "observed_at": wire_time(now),
+        "policy_epoch": grant.policy_epoch,
+        "availability": "available",
+        "omissions": omissions,
+        "actions": [action(catalog, grant, "arch_c16_5", _blocked(scope)), dict(IMPACT_ACTION)],
+        "links": [{"rel": "history", "operation_id": "arch_c16_3", "resource_id": scope.scope_id}],
+    }
+
+
+def evidence_ref(event: ControlEvent) -> Ref:
+    return Ref(
+        G5, "G5.ControlMutation", event.evidence_id, str(event.sequence), event.evidence_digest
+    )
+
+
+def control_history(event: ControlEvent, operation_id: str | None) -> dict[str, Any]:
+    """One E201 ``HistoryEntry`` of a scope's control intent."""
+    return {
+        "sequence": event.sequence,
+        "at": wire_time(event.recorded_at),
+        "actor_display": event.actor_id,
+        "action": f"{event.operation} ({event.phase})",
+        "before_ref": None,
+        "after_ref": None,
+        "operation_id": operation_id or event.evidence_id,
+        "evidence_refs": [evidence_ref(event).wire()],
+        "outstanding_obligation_refs": [],
+    }
+
+
+# --- ARCH-C15 recovery ---------------------------------------------------------------------
+
+
+def recovery_missing(record: Record) -> list[str]:
+    """What the rehearsal still lacks before any cutover: the candidate restore's evidence and
+    the latest validation's reasons."""
+    missing = list(MISSING_RESTORE)
+    if not record.validations:
+        return ["validation", *missing]
+    check = record.validations[-1].check
+    if check.mode != "selective":
+        missing.append("selective_recovery")
+    return [*missing, *(r for r in check.reasons if r not in missing)]
+
+
+def recovery(record: Record, operation: dict[str, Any]) -> dict[str, Any]:
+    """The E201 ``RecoveryInspection`` of one rehearsal."""
+    return {
+        "plan": record.head.rehearsal.body["plan"],
+        "manifest": None,
+        "readiness": None,
+        "operation": operation,
+        "negative_canary_readouts": [],
+        "positive_canary_readouts": [],
+        "missing_prerequisites": recovery_missing(record),
+    }
+
+
+def recovery_lifecycle(record: Record) -> str:
+    if not record.validations:
+        return "proposed"
+    mode = record.validations[-1].check.mode
+    return "validation_blocked" if mode is None else f"validated_{mode}"
+
+
+def recovery_state(
+    record: Record, grant: GrantScope, catalog: Catalog, now: datetime
+) -> dict[str, Any]:
+    """The E201 ``ResourceState`` of one rehearsal."""
+    return {
+        "ref": record.head.ref.wire(),
+        "etag": record.etag,
+        "lifecycle": recovery_lifecycle(record),
+        "observed_at": wire_time(now),
+        "policy_epoch": grant.policy_epoch,
+        "availability": "available",
+        "omissions": ["restore_manifest_unavailable", "restore_readiness_unavailable"],
+        "actions": [
+            action(catalog, grant, "arch_c15_4", None),
+            action(catalog, grant, "arch_c15_5", "restore_readiness_unavailable"),
+        ],
+        "links": [
+            {"rel": "history", "operation_id": "arch_c15_3", "resource_id": record.rehearsal_id}
+        ],
+    }
+
+
+def recovery_history(record: Record, receipt: Any) -> list[dict[str, Any]]:
+    """The rehearsal's proposals and validations as E201 ``HistoryEntry`` values, in order;
+    ``receipt(command_id)`` names each one's receipt operation ID when it is retained."""
+    entries: list[tuple[datetime, dict[str, Any]]] = []
+    for version in record.versions:
+        entries.append(
+            (
+                version.created_at,
+                {
+                    "action": f"propose version {version.ref.version}",
+                    "actor_display": version.author_id,
+                    "before_ref": None if version.previous is None else version.previous.wire(),
+                    "after_ref": version.ref.wire(),
+                    "operation_id": receipt(version.command_id) or version.command_id,
+                    "evidence_refs": [],
+                },
+            )
+        )
+    for validation in record.validations:
+        mode = validation.check.mode or "not decided"
+        entries.append(
+            (
+                validation.at,
+                {
+                    "action": f"validate: {mode}"
+                    + (
+                        f" ({', '.join(validation.check.reasons)})"
+                        if validation.check.reasons
+                        else ""
+                    ),
+                    "actor_display": validation.actor_id,
+                    "before_ref": validation.rehearsal_ref.wire(),
+                    "after_ref": validation.ref.wire(),
+                    "operation_id": receipt(validation.command_id) or validation.command_id,
+                    "evidence_refs": [validation.ref.wire()],
+                },
+            )
+        )
+    entries.sort(key=lambda pair: pair[0])
+    return [
+        {"sequence": index, "at": wire_time(at), **entry, "outstanding_obligation_refs": []}
+        for index, (at, entry) in enumerate(entries)
+    ]

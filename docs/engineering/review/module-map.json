@@ -78,7 +78,8 @@
    "schemas",
    "control",
    "codec",
-   "checkout"
+   "checkout",
+   "current_control"
   ],
   "execution": [
    "control",

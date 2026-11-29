@@ -107,7 +107,9 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
         "use_policy": frozenset({"control", "codec"}),
         "schemas": frozenset({"codec", "checkout"}),
         "synthetic": frozenset({"schemas", "codec", "checkout"}),
-        "workbench": frozenset({"security", "schemas", "control", "codec", "checkout"}),
+        "workbench": frozenset(
+            {"security", "schemas", "control", "codec", "checkout", "current_control"}
+        ),
         "execution": frozenset({"control", "codec"}),
         "current_control": frozenset({"execution", "control", "codec"}),
         "test_support": PRODUCTION_LAYERS - {"root"},

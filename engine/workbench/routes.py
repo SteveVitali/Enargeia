@@ -32,6 +32,23 @@ COMMAND_ROUTES = (
 )
 
 
+# The ARCH-C15 recovery and ARCH-C16 barrier routes: (route pattern, method, E201 operation).
+# Barrier impact (``arch_c16_4``) is not mounted until its semantic owner lands (RES04A).
+OPERATION_ROUTES = (
+    ("/v1/engine/recovery", "GET", "arch_c15_1"),
+    # Before ``{id}``: a literal segment is matched first.
+    ("/v1/engine/recovery/rehearsals", "POST", "arch_c15_6"),
+    ("/v1/engine/recovery/{id}", "GET", "arch_c15_2"),
+    ("/v1/engine/recovery/{id}/history", "GET", "arch_c15_3"),
+    ("/v1/engine/recovery/{id}/validate", "POST", "arch_c15_4"),
+    ("/v1/engine/recovery/{id}/cutover", "POST", "arch_c15_5"),
+    ("/v1/engine/barriers", "GET", "arch_c16_1"),
+    ("/v1/engine/barriers/{id}", "GET", "arch_c16_2"),
+    ("/v1/engine/barriers/{id}/history", "GET", "arch_c16_3"),
+    ("/v1/engine/barrier-actions", "POST", "arch_c16_5"),
+)
+
+
 @dataclass(frozen=True, slots=True)
 class Binding:
     route: Route
@@ -68,7 +85,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
     add("/workbench/registration", "GET", RequestClass.SAFE_JSON, ("arch_c01_4",))
     # The shared command protocol (E201 §3): its two read-only POSTs, the receipt read and the
     # closed authoring convention. Each is the same handler for the browser and API clients.
-    for path, method, operation in COMMAND_ROUTES:
+    for path, method, operation in (*COMMAND_ROUTES, *OPERATION_ROUTES):
         kind = RequestClass.UNSAFE_JSON if method == "POST" else RequestClass.SAFE_JSON
         add(path, method, kind, (operation,))
     return result

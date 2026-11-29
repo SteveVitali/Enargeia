@@ -321,13 +321,14 @@ codec      control     checkout          (depend on no engine package)
    +-- schemas -> codec, checkout    |
         ^                            |
    synthetic -> schemas, codec, checkout
-   workbench -> security, schemas, control, codec, checkout
+   workbench -> security, schemas, control, codec, checkout, current_control
    execution -> control, codec
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
   `use_policy → control, codec`; `schemas → codec, checkout`;
-  `synthetic → schemas, codec, checkout`; `workbench → security, schemas, control, codec, checkout`;
+  `synthetic → schemas, codec, checkout`; `workbench → security, schemas, control, codec, checkout, current_control` (ADR-112: the
+  recovery and barrier owner `engine.workbench.operations` drives the controller);
   `execution → control, codec` (ADR-106: its transactions take a caller-owned connection).
 - Forbidden examples: `security → database` (until CODEORG04 `fund03.isolation` imported the installers),
   `use_policy → security` (until CODEORG06 the evaluator imported `fund03.authorization`; it now

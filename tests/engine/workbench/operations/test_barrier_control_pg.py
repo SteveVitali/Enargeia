@@ -1,0 +1,156 @@
+"""ARCH-C16 barriers through the mounted HTTP routes over the real controller (PostgreSQL).
+
+Every read and command enters the same shared handlers the browser uses; the controller and the
+in-process witness are the only current-control authority. A control command drives the whole G5
+protocol; an unknown witness answer stays denied and is reported as ``outcome_unknown``; a refusal
+before the durable denial is a typed Problem and writes nothing.
+"""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from tests.support.current_control import scope_state
+from tests.support.operations import request_ref
+
+pytestmark = pytest.mark.pg
+
+
+def _control(world, scope, operation="unblock", available=True, **changes):
+    context = world.control.context(scope, operation=operation, available=available, **changes)
+    world.requests.put(context)
+    return {"target_ref": request_ref(context).wire(), "checkpoint_ref": None, "basis_refs": []}
+
+
+def test_the_barrier_list_and_inspection_show_current_control(operations_world):
+    a, b = operations_world.scopes
+    page = operations_world.json("/v1/engine/barriers")
+    assert [item["id"] for item in page["items"]] == [a, b]
+    assert page["completeness"] == "complete_in_frame" and page["policy_epoch"] == "7"
+    inspected = operations_world.json(f"/v1/engine/barriers/{a}")
+    state = inspected["state"]
+    assert state["lifecycle"] == "denied"
+    actions = {x["operation_id"]: x for x in state["actions"]}
+    assert actions["arch_c16_5"]["state"] == "available"
+    assert actions["arch_c16_4"] == {
+        "operation_id": "arch_c16_4", "state": "unsupported",
+        "reason_code": "impact_provider_unavailable", "prerequisite_refs": [],
+        "owner_role": "semantic impact provider", "precondition_operation_id": None,
+    }  # fmt: skip
+    assert "impact_unavailable" in state["omissions"]
+    assert "recovery_floor_absent" in state["omissions"]
+    assert inspected["document"]["current_generation"] == 0
+    assert inspected["document"]["reopen_eligible"] is True
+    assert operations_world.json(f"/v1/engine/barriers/{a}/history")["items"] == []
+
+
+def test_a_control_command_runs_the_whole_protocol_and_its_history(operations_world):
+    a = operations_world.scopes[0]
+    response, _, _ = operations_world.command("arch_c16_5", _control(operations_world, a))
+    assert response.status_code == 202, response.content
+    receipt = json.loads(response.content)
+    assert (receipt["state"], receipt["producer_state"]) == ("succeeded", "succeeded")
+    assert receipt["progress"] == {"completed": 5, "total": 5, "unit": "G5 control step",
+                                   "basis_ref": None}  # fmt: skip
+    assert scope_state(operations_world.control.conn, a) == (True, False, 1, 1, None)
+    inspected = operations_world.json(f"/v1/engine/barriers/{a}")
+    assert inspected["state"]["lifecycle"] == "available"
+    assert inspected["document"]["current_generation"] == 1
+    assert inspected["document"]["reopen_eligible"] is False
+    blocked, _, _ = operations_world.command(
+        "arch_c16_5", _control(operations_world, a, "restrict", False)
+    )
+    assert json.loads(blocked.content)["state"] == "succeeded"
+    assert scope_state(operations_world.control.conn, a) == (False, False, 2, 2, None)
+    history = operations_world.json(f"/v1/engine/barriers/{a}/history")["items"]
+    assert [(h["sequence"], h["action"]) for h in history] == [
+        (1, "unblock (completed)"), (2, "restrict (completed)"),
+    ]  # fmt: skip
+    assert history[0]["operation_id"] == receipt["operation_id"]
+    assert history[0]["evidence_refs"][0]["kind"] == "G5.ControlMutation"
+    # The same key and body replays the original receipt; nothing runs twice.
+    status = operations_world.get(f"/v1/engine/operations/{receipt['operation_id']}")
+    assert json.loads(status.content) == receipt
+
+
+def test_a_lost_witness_answer_stays_denied_and_blocks_further_control(operations_world):
+    a = operations_world.scopes[0]
+    operations_world.control.witness.lose_next()
+    response, _, _ = operations_world.command("arch_c16_5", _control(operations_world, a))
+    receipt = json.loads(response.content)
+    assert response.status_code == 202
+    assert (receipt["state"], receipt["progress"]["completed"]) == ("outcome_unknown", 1)
+    assert scope_state(operations_world.control.conn, a) == (False, True, 1, 0, "pending_unknown")
+    state = operations_world.json(f"/v1/engine/barriers/{a}")["state"]
+    assert state["lifecycle"] == "pending_unknown"
+    control = next(x for x in state["actions"] if x["operation_id"] == "arch_c16_5")
+    assert (control["state"], control["reason_code"]) == ("blocked", "open_intent")
+    second, _, _ = operations_world.command("arch_c16_5", _control(operations_world, a))
+    assert second.status_code == 409
+    assert json.loads(second.content)["code"] == "conflict"
+
+
+def test_a_refusal_before_the_denial_is_a_problem_and_writes_nothing(operations_world):
+    a = operations_world.scopes[0]
+    operations_world.control.authority.answer = False
+    response, _, _ = operations_world.command("arch_c16_5", _control(operations_world, a))
+    assert (response.status_code, json.loads(response.content)["code"]) == (403, "forbidden")
+    assert scope_state(operations_world.control.conn, a) == (False, False, 0, 0, None)
+
+
+def test_an_unknown_or_changed_control_request_is_refused(operations_world):
+    a = operations_world.scopes[0]
+    body = _control(operations_world, a)
+    changed = {**body, "target_ref": {**body["target_ref"], "digest": "d" * 64}}
+    response, _, _ = operations_world.command("arch_c16_5", changed)
+    assert (response.status_code, json.loads(response.content)["code"]) == (409, "conflict")
+    absent = {**body, "target_ref": {**body["target_ref"], "id": "never-prepared"}}
+    response, _, _ = operations_world.command("arch_c16_5", absent)
+    assert response.status_code == 404
+    assert scope_state(operations_world.control.conn, a) == (False, False, 0, 0, None)
+
+
+def test_a_scope_outside_the_grant_is_absent_everywhere(operations_world):
+    a, b = operations_world.scopes
+    operations_world.visible.discard(b)
+    assert [i["id"] for i in operations_world.json("/v1/engine/barriers")["items"]] == [a]
+    assert operations_world.get(f"/v1/engine/barriers/{b}").status_code == 404
+    assert operations_world.get(f"/v1/engine/barriers/{b}/history").status_code == 404
+    response, _, _ = operations_world.command("arch_c16_5", _control(operations_world, b))
+    assert response.status_code == 404
+    assert scope_state(operations_world.control.conn, b) == (False, False, 0, 0, None)
+
+
+def test_the_actual_scoped_permission_is_repeated_on_every_action(operations_world):
+    a = operations_world.scopes[0]
+    grant = operations_world.provider.grant
+    operations_world.provider.grant = grant.__class__(**{
+        **{f: getattr(grant, f) for f in grant.__slots__},
+        "permissions": grant.permissions - {"engine.operations.control"},
+    })  # fmt: skip
+    state = operations_world.json(f"/v1/engine/barriers/{a}")["state"]
+    control = next(x for x in state["actions"] if x["operation_id"] == "arch_c16_5")
+    assert (control["state"], control["reason_code"]) == ("disabled", "permission_denied")
+    assert operations_world.json(f"/v1/engine/barriers/{a}")["document"]["reopen_eligible"] is False
+    target = {"operation_id": "arch_c16_5", "path_parameters": [], "realm": "synthetic",
+              "tenant_id": operations_world.tenant, "purpose": "operations control"}  # fmt: skip
+    pre = operations_world.session.precondition(target)
+    assert pre.status_code == 403
+    assert scope_state(operations_world.control.conn, a) == (False, False, 0, 0, None)
+
+
+def test_paging_and_query_bounds(operations_world):
+    a, b = operations_world.scopes
+    first = operations_world.json("/v1/engine/barriers?limit=1")
+    assert [i["id"] for i in first["items"]] == [a] and first["next_cursor"] == a
+    second = operations_world.json(f"/v1/engine/barriers?limit=1&cursor={a}")
+    assert [i["id"] for i in second["items"]] == [b] and second["next_cursor"] is None
+    only = operations_world.json(f"/v1/engine/barriers?filter_ref={b}")
+    assert [i["id"] for i in only["items"]] == [b]
+    for query in ("limit=0", "limit=201", "limit=x", "other=1", "limit=1&limit=2"):
+        response = operations_world.get(f"/v1/engine/barriers?{query}")
+        assert response.status_code == 400, query
+    response = operations_world.get("/v1/engine/barriers")
+    assert response["Cache-Control"] == "no-store, private"
