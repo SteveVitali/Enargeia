@@ -18,7 +18,16 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from engine.current_control import RequestContext
-from engine.workbench.commands import Absence, PathParameter, Ref, TargetHead
+from engine.security import SecurityContext
+from engine.workbench.commands import (
+    Absence,
+    BudgetRootState,
+    Namespace,
+    PathParameter,
+    Ref,
+    ResultVisibility,
+    TargetHead,
+)
 from engine.workbench.operations import (
     CONTROL_REQUEST_KIND,
     OPERATIONS_PURPOSE,
@@ -109,7 +118,10 @@ class OperationsProvider:
     """The injected ``CommandProvider`` of the operations tests (module docstring)."""
 
     realm = REALM
-    complete_readiness = None
+
+    @property
+    def complete_readiness(self) -> object | None:
+        return None
 
     def __init__(self, grant: GrantScope, owner: OperationsOwner) -> None:
         self.grant = grant
@@ -117,7 +129,9 @@ class OperationsProvider:
         self.generation = 0
         self.root = "admitted"
 
-    def current(self, context: Any, realm: str, purpose: str, now: datetime) -> GrantScope | None:
+    def current(
+        self, context: SecurityContext, realm: str, purpose: str, now: datetime
+    ) -> GrantScope | None:
         if (context.principal_id, purpose) != (self.grant.principal_id, self.grant.purpose):
             return None
         return self.grant
@@ -130,16 +144,22 @@ class OperationsProvider:
     ) -> TargetHead | None:
         return self.owner.target_head(operation_id, path_parameters, scope)
 
-    def budget_root(self, scope: GrantScope, budget_root_id: str) -> str:
-        return self.root if budget_root_id == BUDGET_ROOT else "absent"
+    def budget_root(self, scope: GrantScope, budget_root_id: str) -> BudgetRootState | None:
+        return "admitted" if budget_root_id == BUDGET_ROOT and self.root == "admitted" else "absent"
 
-    def reconcile_absence(self, namespace: Any, fingerprint: str, now: datetime) -> Absence | None:
+    def reconcile_absence(
+        self, namespace: Namespace, fingerprint: str, now: datetime
+    ) -> Absence | None:
         return None
 
-    def result_visibility(self, scope: GrantScope, operation_id: str, refs: Any) -> str:
+    def result_visibility(
+        self, scope: GrantScope, operation_id: str, result_refs: tuple[Ref, ...]
+    ) -> ResultVisibility | None:
         return "available"
 
-    def stored_claim_reliance(self, operation_id: str, parameters: Any, scope: Any) -> None:
+    def stored_claim_reliance(
+        self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope
+    ) -> bool | None:
         return None
 
 

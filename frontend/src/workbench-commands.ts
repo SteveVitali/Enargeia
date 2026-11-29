@@ -3,6 +3,7 @@
 export {
   AuthoringPanel,
   CommandIdentity,
+  PendingView,
   RecoveryPanel,
   type CommandScope,
 } from "./commands/command-panel.tsx";
@@ -11,3 +12,4 @@ export {
   ReceiptPanel,
   RefusalNotice,
 } from "./commands/receipt.tsx";
+export { OperationsPanel } from "./operations/operations-panel.tsx";

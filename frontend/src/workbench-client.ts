@@ -24,3 +24,17 @@ export {
   FingerprintError,
   type CommandJson,
 } from "./api/fingerprint.ts";
+export {
+  isBarrierInspection,
+  isBarrierPage,
+  isHistoryPage,
+  isRecoveryInspection,
+  isRecoveryPage,
+  operationsRoutes,
+  type Barrier,
+  type HistoryEntry,
+  type Inspected,
+  type Page,
+  type Recovery,
+  type ResourceState,
+} from "./api/operations.ts";
