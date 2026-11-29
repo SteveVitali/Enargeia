@@ -52,11 +52,23 @@ class OperationsWorld:
         self.mount = mount
         self.control = ControlWorld(connect(), "a", "b")
         self.scopes = self.control.scopes
+        conn = self.control.conn
+        # The rest of this deployment's registered inventory (the seeded scopes) is mirrored too.
+        others = [r[0] for r in conn.execute(
+            b"SELECT scope_id FROM g2_contract.control_scope WHERE scope_id NOT IN"
+            b" (SELECT scope_id FROM j1_contract.control_mirror)").fetchall()]  # fmt: skip
+        for scope in others:
+            conn.execute(
+                b"INSERT INTO j1_contract.control_mirror VALUES (%s, %s, %s, 0, 'n0', %s, %s,"
+                b" false, 0, 0)",
+                (scope, self.control.deployment, INCARNATION, "a" * 64, "b" * 64),
+            )
+        conn.commit()
         self.requests = LiveRequestBook()
         registry = RecoveryRegistry(
             provider_database_id=database_identity(connect()),
             endpoint="fixture", original_incarnation=INCARNATION,
-            scope_ids=frozenset(self.scopes), binding_ref="binding-1",
+            scope_ids=frozenset((*self.scopes, *others)), binding_ref="binding-1",
         )  # fmt: skip
         self.visible = set(self.scopes)
         self.state = DatabaseControlState(

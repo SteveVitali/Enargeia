@@ -19,9 +19,10 @@ def operations_session(workbench_mount, workbench_client):
     return signed_in_session(workbench_mount, workbench_client)
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture
 def operations_db(pg_cluster: PgCluster, row_security_factory: RowSecurityFactory) -> RowSecurityDb:
-    """A committed row-security control database (fixture writer grants, D-AMEND01-2)."""
+    """A committed row-security control database per test (one deployment's whole scope
+    inventory per database; fixture writer grants, D-AMEND01-2)."""
     return seed_control_database(pg_cluster, row_security_factory("ops01"))
 
 
