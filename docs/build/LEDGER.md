@@ -18,11 +18,11 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   PAUSED             # B58 operator pause; resume at REPAIR01A review/readiness
+projectStatus:   IN_PROGRESS        # B59 resume after the B58 pause
 nextTicket:      OPS01              # 118
 lastCompleted:   REPAIR01A
 blockedOn:
-pauseRequested:  true
+pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_design_spec_v0.9.1.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-29T19:37:49Z
+updatedAt:       2026-11-29T20:44:36Z
 ```
 
 ## OPEN FINDINGS
@@ -243,6 +243,7 @@ updatedAt:       2026-11-29T19:37:49Z
 | 2026-11-25T16:34:20Z | REPAIR01D | original AC1–5 proof / F-037 | B56 | "Claude does it openly (Recommended)" (Claude Code ask-user answer; option text: brief an Opus worker in plain terms with the same scope Codex had, record the coordinator change and why it is ordinary defensive testing; if Claude declines or anything gets flagged, stop and record it with no rewording) | Recorder's reading: dispatch the original isolated synthetic AC1–5 fail-before/single-guard-removal/intact-neighbor proof to a fresh Claude Opus worker under the unchanged acceptance terms; stop and record on any refusal or flag. Not a waiver. | decision |
 | 2026-11-28T19:10:00Z | FUND06 | G4 job-state amendment | B57 | "Approve a+b, drop c (Recommended)" (Claude Code ask-user answer; option text: "Record (a) and (b) as an operator-approved G4 amendment; remove (c) and route a completed cancellation through reconciliation_hold → succeeded with a current-control lookup, as the packet specifies.") | Recorder's reading: the accepted G4 job-state table gains exactly reconciliation_hold → dead_letter (budget/time exhausted) and reconciliation_hold → cancelled, as an operator-approved amendment recorded in FUND06's repair ADR. cancel_requested → succeeded is NOT approved: a completed cancellation goes cancel_requested → reconciliation_hold → succeeded through a currently authorized lookup, and no success path exists under CONTROL_UNAVAILABLE. No other G4 value changes. | decision |
 | 2026-11-29T19:37:17Z | BUILD | operator pause | B58 | "Please finish work currently in progress and pause safely/robustly. We will resume exactly where we left off in this session later." (Claude Code chat) | Recorder's reading: let the running REPAIR01A combined review and audit finish and record its result; dispatch nothing new (no repair, no OPS01, no readiness change beyond recording); leave PR #61 draft; projectStatus PAUSED, pauseRequested true until the operator resumes. | decision |
+| 2026-11-29T20:44:36Z | BUILD | operator resume | B59 | "resume" (Claude Code chat) | Recorder's reading: lifts B58; continue exactly from the recorded resume point: a bounded test-only REPAIR01A repair for the review's minors 1–3, then readiness of PR #61, closing F-028/F-030/F-042, and OPS01. | decision |
 
 ## RETURN PASS
 
@@ -917,4 +918,6 @@ updatedAt:       2026-11-29T19:37:49Z
 - 2026-11-29T19:37:17Z — pause — B58 operator pause. CI run 46298103163 success on REPAIR01A head 9d70b217: 4036 passed with pg, including the timing budgets that failed locally; review checker 356; Chromium 93. In flight: one combined fresh review and audit of PR #61 (worktree /Users/stevenvitali/Enargeia-wt/review-repair01a, read-only); its result will be recorded below. RESUME POINT: (1) read that result; (2) if there are findings, a bounded REPAIR01A repair round, else sync the PR #61 body and mark it ready; (3) close OPEN FINDINGS F-028, F-030 and F-042 per ADR-108 §8–9 and ADR-109; (4) dispatch OPS01 (118) from the REPAIR01A tip. PR #61 is draft, CI green; #37–#60 merged. Docker up; usage limit hit 2026-11-28 (weekly reset Dec 1). · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-29T19:37:49Z — pause — review: REPAIR01A at 9d70b217, one combined fresh review and audit. No major finding. AC1–AC9 met (fail-before confirmed: the 8 new test files on base 3e2a983c give 65 failed / 86 passed; deliverable 13 true; all four changed assertions keep intent). ADR-108 §5 is backed by the contract ("every mandatory dimension _supported consults"); §6 only narrows (reading 6, provisional under B10), so no operator sign-off is needed. Pointer probes all raise PointerError, with consumers covered. Mutation: 39 mutants, 30 killed, 4 equivalent, 5 surviving, which are the minors. Minor 1: registry.record_exception `exception_opened.setdefault` → overwrite survives (no test resolves an exception with a decision recorded between its open and a later narrowed version). Minor 2: the `_resolution_guards` default `epoch + 1` → 0 survives (a pending first version naming a resolution ref is untested). Minor 3: record_schemas._json_text_problem: tuple-branch removal and cycle-guard removal survive (no surrogate-in-tuple, no cyclic or shared value test; the docstring claims termination). Minor 4 (rejected or expired exceptions lift open_exception; per-version matching) is already D-REPAIR01A-4, for the operator. Nits: `unescape` passes `~2` through instead of refusing it (RFC 6901; same on base, outside F-042); a bare ValueError for an int member name over 4300 digits (same on base); test_dimension_expiry moved to an internal channel. Timing-budget failures in test_codec_sole_owner reproduce on base under load around 60; CI is green. RESUME POINT (B58, unchanged otherwise): dispatch one bounded REPAIR01A test-only repair for minors 1–3 (killing tests with removal receipts) plus optionally the `~2` unescape nit as a dated D-row; then coordinator verify, push, CI, sync the PR #61 body, mark ready, close OPEN FINDINGS F-028/F-030/F-042, and dispatch OPS01. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-29T20:44:36Z — pause — B59 operator resume; B58 lifted. PR #61 is draft with CI green at 056a20d9. Dispatching the bounded test-only REPAIR01A repair from the resume point. · harness: claude-code/claude-opus-5-5/coordinator
 
