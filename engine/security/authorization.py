@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Final
 
-from engine.control import CurrentControl
+from engine.control import CurrentControl, is_available
 
 from .context import SecurityContext, is_minted
 from .limits import LIMITS
@@ -269,7 +269,7 @@ def evaluate(
         return _deny("forbidden", operation_id, now, "lineage/retention")
     if not 0 <= request.chunk_bytes <= LIMITS.release_chunk_bytes:
         return _deny("invalid_request", operation_id, now, "chunk exceeds 64 KiB")
-    if not control.available(context.tenant_id, now):
+    if not is_available(control, context.tenant_id, now):
         return _deny("unavailable", operation_id, now, "current control unavailable")
     return _sealed(Decision(True, "allowed", operation_id, now, purpose.value, context.tenant_id))
 
@@ -358,7 +358,7 @@ def evaluate_notice(
     for ok, name in problems:
         if not ok:
             return _deny("forbidden", op, now, f"notice {name}")
-    if not control.available(check.tenant_id, now):
+    if not is_available(control, check.tenant_id, now):
         return _deny("unavailable", op, now, "current control unavailable")
     return _sealed(Decision(True, "allowed", op, now, "notice", check.tenant_id))
 

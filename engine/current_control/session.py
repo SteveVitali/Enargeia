@@ -1,0 +1,145 @@
+"""The controller's pinned PostgreSQL session and its session advisory locks (G5 §3).
+
+A ``ControlSession`` owns one dedicated connection for its whole life and never returns it to a
+pool while locked. ``open`` takes, outside any transaction, the deployment lock (shared for a
+single-scope mutator, exclusive for a cross-scope control or recovery transition) and then the
+scope's session lock; the row locks of each protocol transaction come after them, then the G4
+rows (J1 §3 global lock order). Session locks survive commits, so they serialize mutators
+across T1, the pending write, T2, the ready write and T3.
+
+``alive`` asks the server whether this backend still holds exactly its locks. Connection loss,
+a different backend or a missing lock ends the session's authority to proceed for good: the
+durable denial T1 committed survives, and only blocked-head fencing and supported recovery may
+follow (``request_context.loss_or_expiry``).
+"""
+
+from __future__ import annotations
+
+import hashlib
+from collections.abc import Iterator
+from contextlib import contextmanager
+from typing import Any, Final
+
+import psycopg
+
+from .refusals import ControlRefusal
+from .values import text
+
+Connection = psycopg.Connection[Any]
+_LOCK_PREFIX: Final = b"enargeia/current-control-lock/1\n"
+
+
+def lock_key(kind: str, *ids: str) -> int:
+    """The signed 64-bit advisory key of a deployment or scope lock (injective preimage)."""
+    preimage = _LOCK_PREFIX + "\x00".join((kind, *ids)).encode("utf-8")
+    return int.from_bytes(hashlib.sha256(preimage).digest()[:8], "big", signed=True)
+
+
+def _idle(conn: Connection) -> bool:
+    return conn.info.transaction_status == psycopg.pq.TransactionStatus.IDLE
+
+
+class ControlSession:
+    """One pinned controller session for a deployment, optionally for one scope."""
+
+    def __init__(
+        self,
+        conn: Connection,
+        deployment_id: str,
+        *,
+        scope_id: str | None = None,
+        exclusive: bool = False,
+    ) -> None:
+        text("deployment_id", deployment_id)
+        if scope_id is not None:
+            text("scope_id", scope_id)
+            if scope_id.startswith("@"):
+                raise ControlRefusal("invalid_scope", "scope identifiers never start with @")
+        if (scope_id is None) == (exclusive is False):
+            raise ControlRefusal(
+                "invalid_session", "a session is either one scope's or deployment-exclusive"
+            )
+        self.conn = conn
+        self.deployment_id = deployment_id
+        self.scope_id = scope_id
+        self.exclusive = exclusive
+        self._keys: tuple[int, ...] = ()
+        self._pid: int | None = None
+        self._lost = False
+
+    @property
+    def deployment_key(self) -> int:
+        return lock_key("deployment", self.deployment_id)
+
+    def open(self) -> ControlSession:
+        if self._pid is not None or self._lost:
+            raise ControlRefusal("invalid_session", "a session opens once")
+        if not _idle(self.conn) or self.conn.autocommit:
+            raise ControlRefusal("invalid_session", "an idle transactional connection is pinned")
+        deploy = self.deployment_key
+        conn = self.conn
+        if self.exclusive:
+            conn.execute("SELECT pg_advisory_lock(%s)", (deploy,))
+            keys: tuple[int, ...] = (deploy,)
+        else:
+            assert self.scope_id is not None
+            scope = lock_key("scope", self.deployment_id, self.scope_id)
+            conn.execute("SELECT pg_advisory_lock_shared(%s)", (deploy,))
+            conn.execute("SELECT pg_advisory_lock(%s)", (scope,))
+            keys = (deploy, scope)
+        row = conn.execute("SELECT pg_backend_pid()").fetchone()
+        conn.commit()
+        self._keys, self._pid = keys, (None if row is None else int(row[0]))
+        return self
+
+    def alive(self) -> bool:
+        """Whether this same backend still holds every lock of the session (fail closed)."""
+        if self._lost or self._pid is None:
+            return False
+        try:
+            was_idle = _idle(self.conn)
+            row = self.conn.execute(
+                "SELECT pg_backend_pid(), count(*) FROM pg_locks WHERE locktype='advisory'"
+                " AND pid=pg_backend_pid() AND granted AND objsubid=1"
+                " AND ((classid::bigint << 32) | objid::bigint) = ANY(%s::bigint[])",
+                (list(self._keys),),
+            ).fetchone()
+            if was_idle:
+                self.conn.rollback()
+        except Exception:
+            self._lost = True
+            return False
+        if row is None or row[0] != self._pid or row[1] != len(self._keys):
+            self._lost = True
+            return False
+        return True
+
+    def require_alive(self) -> None:
+        if not self.alive():
+            raise ControlRefusal("session_lost", "the pinned control session was lost")
+
+    @contextmanager
+    def transaction(self) -> Iterator[Connection]:
+        """One protocol transaction on the pinned connection, after a liveness check."""
+        self.require_alive()
+        with self.conn.transaction():
+            yield self.conn
+
+    def close(self) -> None:
+        """Release the session locks (never used to clear a denial)."""
+        if self._pid is None or self._lost:
+            return
+        try:
+            if not _idle(self.conn):
+                self.conn.rollback()
+            for key in reversed(self._keys):
+                fn = "pg_advisory_unlock_shared" if (
+                    key == self.deployment_key and not self.exclusive
+                ) else "pg_advisory_unlock"  # fmt: skip
+                self.conn.execute(f"SELECT {fn}(%s)", (key,))
+            self.conn.commit()
+        finally:
+            self._lost = True
+
+
+__all__ = ["Connection", "ControlSession", "lock_key"]

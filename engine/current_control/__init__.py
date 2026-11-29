@@ -1,0 +1,109 @@
+"""The current-control controller: the one owner of G5 control mutation, the release gate, the
+independent witness protocol, incarnation fencing and selective recovery or reset.
+
+Modules by responsibility:
+
+* ``witness``: the independent witness's typed heads (``Envelope``, ``FreshRead``,
+  ``CasResult``), its two custody interfaces (``WitnessReader``, ``WitnessWriter``) and the one
+  fresh-read acceptance check (``verify_fresh_read``: ≤ 2 s, single-use nonces);
+* ``request``: ``ControlMutation`` evidence, the live ``RequestContext`` and the G5 request
+  fingerprint;
+* ``session``: the pinned ``ControlSession`` and its session advisory locks;
+* ``protocol``: ``Mutation`` (T1 → pending write → T2 → ready write → T3, same-session resume)
+  and the ``Controller`` capabilities;
+* ``release``: ``ReleaseGate``, the real ``engine.control.CurrentControl`` witness, and
+  ``release_chunks`` (the gate before every ≤ 64 KiB chunk);
+* ``recovery``: abandoned-intent fencing, the recovery fence, the intent frontier, the
+  selective/reset decision and the RB1 cutover decision.
+
+Lock order (J1 §3): deployment session lock (shared, or exclusive for recovery) → scope session
+lock → control-scope row → G4 rows (the root budget through ``engine.execution``). The root budget
+is the one ``engine.execution`` ledger; this package never keeps its own.
+
+Disabled in the shipped runtime: no witness service, route, worker or grant is connected here, so
+every consumer still answers through ``engine.control.CONTROL_UNAVAILABLE``. Fixture results are
+not staging, live or human evidence (ADR-110; D-OPS01-1…6).
+"""
+
+from __future__ import annotations
+
+from .protocol import OPEN_PHASES, Controller, Mutation, MutationAuthority, evidence_id
+from .recovery import (
+    FENCE_ATTEMPTS,
+    IntentFrontier,
+    RecoveryDecision,
+    RecoveryRegistry,
+    capture_frontier,
+    cutover_permitted,
+    database_identity,
+    fence_abandoned,
+    global_deny,
+    selective_recovery,
+)
+from .refusals import ControlRefusal
+from .release import CHUNK_BYTES, ReleaseGate, release_chunks
+from .request import (
+    MAX_SNAPSHOT_BYTES,
+    OPERATIONS,
+    ControlMutation,
+    RequestContext,
+    request_fingerprint,
+    snapshot_digest,
+)
+from .session import ControlSession, lock_key
+from .witness import (
+    DEPLOYMENT_SCOPE,
+    FRESHNESS,
+    MAX_CLOCK_UNCERTAINTY,
+    CasResult,
+    Envelope,
+    FreshRead,
+    HeadKey,
+    NonceBook,
+    WitnessReader,
+    WitnessWriter,
+    envelope_from_json,
+    verify_fresh_read,
+)
+
+__all__ = [
+    "CHUNK_BYTES",
+    "DEPLOYMENT_SCOPE",
+    "FENCE_ATTEMPTS",
+    "FRESHNESS",
+    "MAX_CLOCK_UNCERTAINTY",
+    "MAX_SNAPSHOT_BYTES",
+    "OPEN_PHASES",
+    "OPERATIONS",
+    "CasResult",
+    "ControlMutation",
+    "ControlRefusal",
+    "ControlSession",
+    "Controller",
+    "Envelope",
+    "FreshRead",
+    "HeadKey",
+    "IntentFrontier",
+    "Mutation",
+    "MutationAuthority",
+    "NonceBook",
+    "RecoveryDecision",
+    "RecoveryRegistry",
+    "ReleaseGate",
+    "RequestContext",
+    "WitnessReader",
+    "WitnessWriter",
+    "capture_frontier",
+    "cutover_permitted",
+    "database_identity",
+    "envelope_from_json",
+    "evidence_id",
+    "fence_abandoned",
+    "global_deny",
+    "lock_key",
+    "release_chunks",
+    "request_fingerprint",
+    "selective_recovery",
+    "snapshot_digest",
+    "verify_fresh_read",
+]

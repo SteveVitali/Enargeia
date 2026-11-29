@@ -1174,6 +1174,35 @@ def reconcile(
         return state
 
 
+def require_root_capacity(conn: Connection, ledger_id: str, scope_id: str) -> None:
+    """The restrictive budget read of the current-control protocol (ADR-110 §4): inside the
+    caller's open transaction, after its control-scope row lock, lock the root ledger for share
+    and refuse unless it exists, its root job belongs to ``scope_id`` and the minimum next
+    reservation would be admitted now (``budget_root_absent``, ``budget_root_scope``,
+    ``budget_exhausted``).
+
+    It needs no current control (the controller calls it while the scope is denied) and changes
+    nothing: it is the same ledger every reservation uses, never a second budget authority.
+    """
+    _text("ledger_id", ledger_id)
+    _text("scope_id", scope_id)
+    if conn.info.transaction_status != psycopg.pq.TransactionStatus.INTRANS:
+        raise ExecutionRefusal("transaction_required", "the caller's transaction holds the locks")
+    row = _one(
+        conn,
+        "SELECT j.scope_id FROM j1_contract.root_budget b"
+        " JOIN j1_contract.job j ON j.job_id = b.root_job_id WHERE b.ledger_id=%s"
+        " FOR SHARE OF b",
+        ledger_id,
+    )
+    if row is None:
+        raise ExecutionRefusal("budget_root_absent", "no such root ledger")
+    if row[0] != scope_id:
+        raise ExecutionRefusal("budget_root_scope", "the root ledger belongs to another scope")
+    if _lock_ledger(conn, ledger_id, lock=False).state(_now(conn)) != "admitted":
+        raise ExecutionRefusal("budget_exhausted", "the root ledger has no remaining capacity")
+
+
 def root_budget_state(
     conn: Connection, ledger_id: str, context: CurrentContext
 ) -> RootState | Literal["absent"] | None:

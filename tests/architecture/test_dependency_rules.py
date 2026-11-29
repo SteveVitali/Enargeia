@@ -85,13 +85,15 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.workbench": "workbench",
         # durable execution and root budgets (ADR-106)
         "engine.execution": "execution",
+        # the current-control controller (ADR-110)
+        "engine.current_control": "current_control",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
 )
 PRODUCTION_LAYERS = frozenset(
     {"root", "codec", "control", "checkout", "database", "security", "use_policy", "schemas",
-     "synthetic", "workbench", "execution"}
+     "synthetic", "workbench", "execution", "current_control"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -107,6 +109,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
         "synthetic": frozenset({"schemas", "codec", "checkout"}),
         "workbench": frozenset({"security", "schemas", "control", "codec", "checkout"}),
         "execution": frozenset({"control", "codec"}),
+        "current_control": frozenset({"execution", "control", "codec"}),
         "test_support": PRODUCTION_LAYERS - {"root"},
     }
 )

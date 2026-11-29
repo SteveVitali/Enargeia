@@ -43,6 +43,7 @@
   "engine.synthetic": "synthetic",
   "engine.workbench": "workbench",
   "engine.execution": "execution",
+  "engine.current_control": "current_control",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -83,6 +84,11 @@
    "control",
    "codec"
   ],
+  "current_control": [
+   "execution",
+   "control",
+   "codec"
+  ],
   "test_support": [
    "database",
    "security",
@@ -93,7 +99,8 @@
    "schemas",
    "synthetic",
    "workbench",
-   "execution"
+   "execution",
+   "current_control"
   ]
  },
  "removed_edges": [
