@@ -233,3 +233,39 @@ No new PHASE LOG entry; CURRENT STATE and GATE DECISIONS untouched.
 ### 2026-11-28T20:31:10Z — Repair round 3 (coordinator)
 
 Hosted CI on 8bd3d21e (run 46186093081): 2 failed, 3834 passed. Both tenant-scoping pg tests failed in the repair-2 `add_tenant` helper with CheckViolation `validated_record_check3`. The `F1.UseEvaluation` row used `body={"id": tenant_id}`, but core_base.sql requires `body->>'id' = object_id` for that record type (as the base seed does: `body={"id": POLICY}`). Fix: the body id equals the storage id (`vr-policy-<tenant>`). Test only; no assertion, kernel, trigger or pinned SQL changed. pg is unrun locally (Docker hung, F-045); hosted CI decides. · harness: claude-code/claude-opus-5-5/coordinator
+
+## 2026-11-29T18:37:32Z — Database-layer removal pass (post-merge follow-up)
+
+FUND06 (PR #60) is merged; this pass closes the "DB guard removal pass owed with the pg run" row
+of the test-obligation table above. Test-only: `engine/` is unchanged. Record:
+`docs/build/reports/FUND06-proof/db-removal.json` (every mutant, its verdict, killing test or
+equivalence reason).
+
+- Method: 158 single-guard mutants of `engine/execution/transactions.py` (control/epoch/barrier
+  and witness checks, context/scope/tenant filters, every `FOR UPDATE`/`FOR SHARE`, holder and
+  fence checks, the one-attempt check, every budget reserve/charge/settle call, the transition
+  check, effect-key/fingerprint identity, the 1-256 identifier bounds, `AttemptOutcome` fields,
+  defensive missing-row checks, and a refusal-keeps-writes mutant per transaction). Each ran on an
+  isolated copy (`/Users/stevenvitali/Enargeia-wt/fund06-mut/slot0..3`) from inside the copy;
+  every run's `engine.__file__` resolved to its copy and the loaded source held the mutant.
+  Command: `python -m pytest -x -q tests/engine/execution` (offline and pg), against one throwaway
+  container of the pinned `postgis/postgis:18-3.6` digest via `ENARGEIA_TEST_PG_DSN` (removed
+  after the pass).
+- Result: 112 killed by the existing and inherited tests; 46 survived. 28 are equivalent (8
+  unreachable missing-row checks; 6 locks subsumed by an earlier lock every kernel writer takes:
+  worker lease, root ledger, outbox, the child admission's parent and ledger locks, cancel's
+  lease pre-lock; 9 redundant checks, e.g. the effect guard's deadline and limits expiry are
+  implied by the lease cap and `JobPlan`'s deadline <= expiry rule; 5 transactions with no
+  refusal after their first write). The other 18 are killed by new tests in a second pass (18/18).
+- New tests: `test_transactions_pg.py` (a second attempt's outcome; transition-table and
+  effect-guard defence in depth against rows changed outside the kernel; admission and outcome
+  refusals roll back their earlier writes; the parent check precedes any cancellation-scope read;
+  the G2 `max_attempts` floor; a stopped attempt's identifier; reclaim's worker-lease fence and
+  holder checks; reconcile settlement in a cancelled scope and the unresolved-reservation check),
+  `test_tenant_scoping_pg.py` (another tenant's or scope's cancelled root is only
+  `child_mismatch`; the same-key assertion now also refuses `effect_conflict`) and
+  `test_races_and_recovery_pg.py` (a budget-root read does not wait for a ledger writer; it uses
+  the deterministic `pg_blocking_pids` interleaving helper). The interrupted worker's uncommitted
+  tests (deterministic interleavings, input bounds, scope scoping) were reviewed and kept; one
+  weak assertion was strengthened.
+- No defect in `engine/execution` found. No ADR, LEDGER or BUILD_INDEX change.

@@ -12,7 +12,17 @@ from engine import execution as ex
 from engine.execution import AttemptOutcome, ExecutionRefusal, Usage
 from tests.support.execution import AUTHORITY, attempt, context, plan
 
-BAD_IDS = [pytest.param("", id="empty"), pytest.param("x" * 257, id="oversize")]
+
+class Text(str):
+    """A ``str`` subclass: identifiers are exact strings, never a subclass."""
+
+
+BAD_IDS = [
+    pytest.param("", id="empty"),
+    pytest.param("x" * 257, id="oversize"),
+    pytest.param(7, id="not-a-string"),
+    pytest.param(Text("a1"), id="str-subclass"),
+]
 
 
 class UnusedConnection:
@@ -119,3 +129,24 @@ def test_scoped_references_are_injective_where_joined_strings_collide() -> None:
     longest = ex.scoped_ref("attempt", "j" * 256, "a" * 256)
     assert len(longest) <= 256 and "#" not in longest
     assert ex.scoped_ref("attempt", "a", "b") != ex.scoped_ref("lookup", "a", "b")
+
+
+def test_a_reservation_and_a_lookup_must_be_usage_values() -> None:
+    """A mapping is not a ``Usage``: the claim and the lookup refuse it as an invalid budget."""
+    with refused("invalid_budget"):
+        ex.claim(CONN, "job-a", "a1", {"attempts": 1}, context())  # type: ignore[arg-type]
+    with refused("invalid_budget"):
+        ex.reconcile(
+            CONN, "job-a", "unknown", lookup_id="r1", lookup={"requests": 1},  # type: ignore[arg-type]
+            actual=None, context=context(),
+        )  # fmt: skip
+
+
+def test_a_cancellation_scope_and_a_ledger_identifier_are_bounded() -> None:
+    """The cancellation scope a caller names and the ledger a budget-root read names are
+    1-256-character identifiers, checked before any database work."""
+    for bad in ("", "c" * 257):
+        with refused("invalid_identifier"):
+            ex.cancel(CONN, bad, "authority:cancel", context())
+        with refused("invalid_identifier"):
+            ex.root_budget_state(CONN, bad, context())

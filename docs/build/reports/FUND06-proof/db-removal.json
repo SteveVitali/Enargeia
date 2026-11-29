@@ -1,0 +1,1929 @@
+{
+  "ticket": "FUND06",
+  "pass": "database-layer removal pass (post-merge follow-up)",
+  "recorded_at": "2026-11-29T18:37:18Z",
+  "base": "ddca6ba0",
+  "target": "engine/execution/transactions.py (unchanged; mutants applied only to isolated copies)",
+  "method": {
+    "copies": "rsync of the worktree (no .git/.venv/frontend/private) to /Users/stevenvitali/Enargeia-wt/fund06-mut/slot0..3; one single-line mutant per run; each run from inside its copy with the worktree interpreter (python -m pytest), so the copy is first on sys.path",
+    "import_identity": "per run: engine.__file__ and engine.execution.transactions.__file__ printed from the copy and the replacement text found in the loaded source; every run resolved to /Users/stevenvitali/Enargeia-wt/fund06-mut/slot0, /Users/stevenvitali/Enargeia-wt/fund06-mut/slot1, /Users/stevenvitali/Enargeia-wt/fund06-mut/slot2, /Users/stevenvitali/Enargeia-wt/fund06-mut/slot3",
+    "command": "python -m pytest -x -q -p no:cacheprovider tests/engine/execution (offline and pg tests together)",
+    "postgres": "ENARGEIA_TEST_PG_DSN to one throwaway container of the pinned postgis/postgis:18-3.6@sha256:4a43e3c3... (linux/amd64) started for this pass and removed after it; the harness creates its throwaway databases and roles per session",
+    "verdicts": "killed = pytest exit 1; survived = exit 0; every survivor is either explained as equivalent or killed by a new test in a second pass"
+  },
+  "counts": {
+    "guards_enumerated": 158,
+    "killed_first_pass": 112,
+    "killed_by_new_tests": 18,
+    "equivalent": 28,
+    "survived": 0
+  },
+  "defects": [],
+  "mutants": [
+    {
+      "id": "ao-attempt-id",
+      "guard": "AttemptOutcome attempt_id 1-256",
+      "line": 111,
+      "removed": "_text(\"attempt_id\", self.attempt_id)",
+      "replacement": "pass",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_an_attempt_identifier_is_bounded[empty]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "ao-effect",
+      "guard": "AttemptOutcome effect_state in EFFECT_STATES",
+      "line": 112,
+      "removed": "self.effect_state not in EFFECT_STATES",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_an_attempt_outcome_holds_only_contract_values[effect_state-done]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "ao-class",
+      "guard": "AttemptOutcome failure_class in FAILURE_CLASSES",
+      "line": 114,
+      "removed": "self.failure_class is not None and self.failure_class not in FAILURE_CLASSES",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_an_attempt_outcome_holds_only_contract_values[failure_class-flaky]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "ao-actual",
+      "guard": "AttemptOutcome actual is Usage",
+      "line": 116,
+      "removed": "self.actual is not None and not isinstance(self.actual, Usage)",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_an_attempt_outcome_holds_only_contract_values[actual-value6]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "ao-result-ref",
+      "guard": "AttemptOutcome result_ref 1-256",
+      "line": 119,
+      "removed": "_text(\"result_ref\", self.result_ref)",
+      "replacement": "pass",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_an_attempt_outcome_holds_only_contract_values[result_ref-]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "ao-retry-after",
+      "guard": "AttemptOutcome retry_after validated",
+      "line": 120,
+      "removed": "require_retry_after(self.retry_after_seconds)",
+      "replacement": "pass",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_an_attempt_outcome_holds_only_contract_values[retry_after_seconds-nan]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "ao-clock",
+      "guard": "AttemptOutcome observed_clock_basis in CLOCK_BASES",
+      "line": 121,
+      "removed": "self.observed_clock_basis not in CLOCK_BASES",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_an_attempt_outcome_holds_only_contract_values[observed_clock_basis-wall]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "text-all",
+      "guard": "_text: whole identifier check",
+      "line": 148,
+      "removed": "type(value) is not str or not 1 <= len(value) <= 256",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_an_attempt_identifier_is_bounded[empty]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "text-type",
+      "guard": "_text: exact str (subclass refused)",
+      "line": 148,
+      "removed": "type(value) is not str",
+      "replacement": "not isinstance(value, str)",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_an_attempt_identifier_is_bounded[str-subclass]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "text-min",
+      "guard": "_text: lower length bound",
+      "line": 148,
+      "removed": "not 1 <= len(value) <= 256",
+      "replacement": "not len(value) <= 256",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_an_attempt_identifier_is_bounded[empty]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "text-max",
+      "guard": "_text: upper length bound",
+      "line": 148,
+      "removed": "not 1 <= len(value) <= 256",
+      "replacement": "not 1 <= len(value)",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_an_attempt_identifier_is_bounded[oversize]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "now-none",
+      "guard": "_now: clock answered",
+      "line": 168,
+      "removed": "row is None",
+      "replacement": "False",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "clock_timestamp() always returns one row; the check cannot fire"
+    },
+    {
+      "id": "doc-uncatalogued",
+      "guard": "_document: record type catalogued",
+      "line": 190,
+      "removed": "uri is None",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_refused_transaction_changes_nothing"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "ctl-acts-for",
+      "guard": "_require_control: context acts for scope/tenant",
+      "line": 224,
+      "removed": "not context.acts_for(scope_id, tenant_id)",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_barrier_or_another_scope_refuses_positive_operations"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "ctl-witness",
+      "guard": "_require_control: witness require(now)",
+      "line": 226,
+      "removed": "context.require(now)",
+      "replacement": "pass",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_no_unavailable_context_admits_or_claims[shipped-witness-unavailable]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "ctl-nolock",
+      "guard": "_require_control: control-scope row lock",
+      "line": 230,
+      "removed": " \" WHERE scope_id=%s \" + (\"FOR UPDATE\" if exclusive else \"FOR SHARE\"),",
+      "replacement": " \" WHERE scope_id=%s \",",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_same_key_admissions_serialize_on_the_control_scope"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "ctl-share-only",
+      "guard": "_require_control: exclusive (FOR UPDATE) admission lock",
+      "line": 230,
+      "removed": "(\"FOR UPDATE\" if exclusive else \"FOR SHARE\")",
+      "replacement": "(\"FOR SHARE\")",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_same_key_admissions_serialize_on_the_control_scope"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "ctl-row-missing",
+      "guard": "_require_control: missing control row",
+      "line": 233,
+      "removed": "row is None or ",
+      "replacement": "",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_scope_without_a_stored_control_row_refuses_positive_operations"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "ctl-available",
+      "guard": "_require_control: control_available",
+      "line": 233,
+      "removed": " or row[1] is not True",
+      "replacement": "",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_no_unavailable_context_admits_or_claims[stored-control-unavailable]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "ctl-barrier",
+      "guard": "_require_control: barrier_installed",
+      "line": 233,
+      "removed": " or row[2] is not False",
+      "replacement": "",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_each_operation_takes_its_locks_in_the_one_order[barrier-claim-control_unavailable]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "ctl-epoch",
+      "guard": "_require_control: policy epoch",
+      "line": 235,
+      "removed": "row[0] != context.policy_epoch",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_no_unavailable_context_admits_or_claims[policy-epoch-changed]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "until-none",
+      "guard": "_until: active claim has expiry",
+      "line": 240,
+      "removed": "lease.lease_until is None",
+      "replacement": "False",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "lease.claim/renew always set lease_until for an active claim; unreachable"
+    },
+    {
+      "id": "scope-nolock",
+      "guard": "_lock_scope: FOR SHARE",
+      "line": 246,
+      "removed": " FOR SHARE",
+      "replacement": "",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_each_operation_takes_its_locks_in_the_one_order[barrier-cancel-stop-requested]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "peek-scope",
+      "guard": "_peek_job: scope filter",
+      "line": 292,
+      "removed": "AND j.scope_id=%s",
+      "replacement": "AND %s::text IS NOT NULL",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_tenant_scoping_pg.py::test_another_scopes_jobs_are_answered_as_missing"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "peek-tenant",
+      "guard": "_peek_job: tenant filter",
+      "line": 292,
+      "removed": "AND j.tenant_id=%s",
+      "replacement": "AND %s::text IS NOT NULL",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_tenant_scoping_pg.py::test_tenant_scoping_does_not_rely_on_the_transactions_tenant_context"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "peek-text",
+      "guard": "_peek_job: job_id 1-256",
+      "line": 293,
+      "removed": "_text(\"job_id\", job_id)",
+      "replacement": "job_id",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_job_identifier_is_bounded_before_any_lookup[empty]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "peek-none",
+      "guard": "_peek_job: missing job refused",
+      "line": 297,
+      "removed": "row is None",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_tenant_scoping_pg.py::test_another_tenant_cannot_act_on_or_probe_a_tenants_jobs"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "canc-nolock",
+      "guard": "_lock_cancellation: FOR UPDATE",
+      "line": 306,
+      "removed": " FOR UPDATE",
+      "replacement": "",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_a_cancellation_waits_for_an_inflight_claim_and_revokes_it"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "canc-none",
+      "guard": "_lock_cancellation: missing scope",
+      "line": 309,
+      "removed": "row is None",
+      "replacement": "False",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "unreachable defensive check: the row always exists when this runs (an FK from the job or lease row, or a row inserted earlier in the same transaction); removing it turns an impossible typed refusal into a TypeError, never observable on a verified installation"
+    },
+    {
+      "id": "lease-nolock",
+      "guard": "_lock_lease: FOR UPDATE",
+      "line": 319,
+      "removed": " FOR UPDATE",
+      "replacement": "",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_two_concurrent_claims_have_exactly_one_winner"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "lease-none",
+      "guard": "_lock_lease: missing lease scope",
+      "line": 323,
+      "removed": "row is None",
+      "replacement": "False",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "unreachable defensive check: the row always exists when this runs (an FK from the job or lease row, or a row inserted earlier in the same transaction); removing it turns an impossible typed refusal into a TypeError, never observable on a verified installation"
+    },
+    {
+      "id": "job-nolock",
+      "guard": "_lock_job: job FOR UPDATE OF j",
+      "line": 330,
+      "removed": " FOR UPDATE OF j",
+      "replacement": "",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_a_promotion_waits_for_an_inflight_cancellation_and_keeps_it"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "job-none",
+      "guard": "_lock_job: missing job",
+      "line": 331,
+      "removed": "row is None",
+      "replacement": "False",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "unreachable defensive check: the row always exists when this runs (an FK from the job or lease row, or a row inserted earlier in the same transaction); removing it turns an impossible typed refusal into a TypeError, never observable on a verified installation (_lock_job runs after _peek_job/_require_parent found the job)"
+    },
+    {
+      "id": "wl-nolock",
+      "guard": "_lock_job: worker_lease FOR UPDATE",
+      "line": 336,
+      "removed": " FOR UPDATE",
+      "replacement": "",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "subsumed lock: every kernel writer of a worker_lease row holds its job row FOR UPDATE first (_lock_job takes the job then the worker lease); no kernel decision can read a stale worker lease. Guards only against non-kernel writers, none of which exist (D-FUND06-1)"
+    },
+    {
+      "id": "wl-none",
+      "guard": "_lock_job: missing worker lease",
+      "line": 339,
+      "removed": "lease is None",
+      "replacement": "False",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "unreachable defensive check: the row always exists when this runs (an FK from the job or lease row, or a row inserted earlier in the same transaction); removing it turns an impossible typed refusal into a TypeError, never observable on a verified installation (worker_lease is inserted with the job and never deleted)"
+    },
+    {
+      "id": "ledger-nolock",
+      "guard": "_lock_ledger: FOR UPDATE OF b",
+      "line": 362,
+      "removed": " + (\" FOR UPDATE OF b\" if lock else \"\")",
+      "replacement": "",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "subsumed lock: a root ledger belongs to exactly one root tree, which has exactly one cancellation scope; every kernel writer of the ledger (register child, claim, finish, complete_cancellation, reclaim, reconcile) first locks that cancellation scope FOR UPDATE (register also the control scope FOR UPDATE), so ledger access is already serialized"
+    },
+    {
+      "id": "ledger-none",
+      "guard": "_lock_ledger: missing root ledger",
+      "line": 365,
+      "removed": "row is None",
+      "replacement": "False",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "unreachable defensive check: the row always exists when this runs (an FK from the job or lease row, or a row inserted earlier in the same transaction); removing it turns an impossible typed refusal into a TypeError, never observable on a verified installation (root_budget_state checks the root first; a child's ledger is its parent's, checked by _require_parent)"
+    },
+    {
+      "id": "transition",
+      "guard": "_set_state: require_transition",
+      "line": 429,
+      "removed": "require_transition(job.state, state)",
+      "replacement": "pass",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "killed",
+      "new_killing_test": "test_transactions_pg.py::test_no_operation_moves_a_job_outside_the_transition_table",
+      "second_pass_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_no_operation_moves_a_job_outside_the_transition_table"
+      ]
+    },
+    {
+      "id": "wl-due-coalesce",
+      "guard": "_set_state: worker_lease keeps due time",
+      "line": 435,
+      "removed": "next_attempt_at=COALESCE(%s, next_attempt_at)",
+      "replacement": "next_attempt_at=%s",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_promotion_keeps_the_admitted_not_before"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "outbox-nolock",
+      "guard": "_set_state: outbox FOR UPDATE OF o",
+      "line": 447,
+      "removed": " \" FOR UPDATE OF o\",",
+      "replacement": " \"\",",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "subsumed lock: each locked outbox row is then written by an UPDATE that takes the row lock itself and re-checks state <> 'done' on the latest version (READ COMMITTED); rows are updated in the same outbox_id order, so neither the outcome nor the lock order changes"
+    },
+    {
+      "id": "outbox-leased",
+      "guard": "_set_state: outbox fence/expiry only while leased",
+      "line": 451,
+      "removed": "leased = state == \"running\"",
+      "replacement": "leased = True",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_reclaim_leaves_the_outbox_at_the_claim_fence_without_an_expiry"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "outbox-due-coalesce",
+      "guard": "_set_state: outbox keeps due time",
+      "line": 455,
+      "removed": "next_attempt_at=COALESCE(%s, next_attempt_at)",
+      "replacement": "next_attempt_at=%s",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_the_outbox_keeps_its_due_time_like_the_worker_lease"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "outbox-done",
+      "guard": "_set_state: done outbox effect stays done",
+      "line": 456,
+      "removed": " AND state <> 'done'",
+      "replacement": "",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_done_outbox_effect_stays_done_through_cancellation"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "reservation-ref",
+      "guard": "_reservation: injective scoped_ref",
+      "line": 468,
+      "removed": "scoped_ref(\"attempt\", job.job_id, attempt_id)",
+      "replacement": "f\"{job.job_id}:{attempt_id}\"",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_a_crash_keeps_the_reservation_and_recovery_reclaims_with_a_new_fence"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "attempt-doc-ref",
+      "guard": "_attempt_document_id: injective scoped_ref",
+      "line": 474,
+      "removed": "{scoped_ref('attempt', job.job_id, attempt_id)}",
+      "replacement": "{job.job_id}:{attempt_id}",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_tenant_scoping_pg.py::test_identifiers_joined_by_separators_never_collide"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "claimed-like",
+      "guard": "_claimed_attempt: claim documents only",
+      "line": 520,
+      "removed": " AND document_id LIKE '%%#claim'",
+      "replacement": "",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "the claim, outcome and reclaimed documents of one attempt carry the same attempt_id, ordinal, fence and started_at, so the latest-ordinal row read is the same tuple"
+    },
+    {
+      "id": "claimed-order",
+      "guard": "_claimed_attempt: latest ordinal",
+      "line": 521,
+      "removed": " DESC LIMIT 1",
+      "replacement": " ASC LIMIT 1",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "killed",
+      "new_killing_test": "test_transactions_pg.py::test_a_second_attempts_outcome_is_recorded_against_that_attempt",
+      "second_pass_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_second_attempts_outcome_is_recorded_against_that_attempt"
+      ]
+    },
+    {
+      "id": "claimed-none",
+      "guard": "_claimed_attempt: missing claim",
+      "line": 524,
+      "removed": "row is None",
+      "replacement": "False",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "unreachable defensive check: the row always exists when this runs (an FK from the job or lease row, or a row inserted earlier in the same transaction); removing it turns an impossible typed refusal into a TypeError, never observable on a verified installation (every running/stopping/held job has its claim document)"
+    },
+    {
+      "id": "reg-tenantless",
+      "guard": "register: tenantless refused",
+      "line": 553,
+      "removed": "plan.tenant_id is None",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_a_tenantless_job_is_refused_before_any_database_work"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "reg-control",
+      "guard": "register: _require_control (exclusive)",
+      "line": 559,
+      "removed": "_require_control(conn, context, plan.scope_id, plan.tenant_id, now, exclusive=True)",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_same_key_admissions_serialize_on_the_control_scope"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "reg-deadline",
+      "guard": "register: passed deadline",
+      "line": 560,
+      "removed": "plan.deadline_at <= now",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_admission_refuses_a_passed_deadline_and_a_failed_dependency"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "reg-key-scope",
+      "guard": "register: same-key scope filter",
+      "line": 567,
+      "removed": "j.scope_id=%s",
+      "replacement": "%s::text IS NOT NULL",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_tenant_scoping_pg.py::test_another_scopes_jobs_are_answered_as_missing"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "reg-key-tenant",
+      "guard": "register: same-key tenant filter",
+      "line": 567,
+      "removed": "AND j.tenant_id=%s",
+      "replacement": "AND %s::text IS NOT NULL",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "killed",
+      "new_killing_test": "test_tenant_scoping_pg.py::test_tenant_scoping_does_not_rely_on_the_transactions_tenant_context (assertion strengthened: no effect_conflict)",
+      "second_pass_failure": [
+        "tests/engine/execution/test_tenant_scoping_pg.py::test_tenant_scoping_does_not_rely_on_the_transactions_tenant_context"
+      ]
+    },
+    {
+      "id": "reg-key-effect",
+      "guard": "register: same-key effect_key filter (effect identity)",
+      "line": 567,
+      "removed": "AND d.body->>'effect_key'=%s",
+      "replacement": "AND %s::text IS NOT NULL",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_two_concurrent_claims_have_exactly_one_winner"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "reg-fingerprint",
+      "guard": "register: same key, different fingerprint",
+      "line": 573,
+      "removed": "same_key[1] != fingerprint",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_same_key_resolves_identical_requests_and_conflicts_otherwise"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "reg-dep-scope",
+      "guard": "register: dependency scope filter",
+      "line": 581,
+      "removed": "AND scope_id=%s",
+      "replacement": "AND %s::text IS NOT NULL",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_tenant_scoping_pg.py::test_another_scopes_jobs_are_answered_as_missing"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "reg-dep-tenant",
+      "guard": "register: dependency tenant filter",
+      "line": 581,
+      "removed": "AND tenant_id=%s",
+      "replacement": "AND %s::text IS NOT NULL",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_tenant_scoping_pg.py::test_admission_never_consults_or_joins_another_tenants_rows"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "reg-validate",
+      "guard": "register: validate_plan",
+      "line": 587,
+      "removed": "validate_plan({plan.job_id: plan.dependencies}, known)",
+      "replacement": "pass",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_tenant_scoping_pg.py::test_admission_never_consults_or_joins_another_tenants_rows"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "reg-blocked",
+      "guard": "register: failed dependency refused",
+      "line": 589,
+      "removed": "ready == \"blocked_dependency\"",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_admission_refuses_a_passed_deadline_and_a_failed_dependency"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "reg-parent",
+      "guard": "register: _require_parent",
+      "line": 592,
+      "removed": "_require_parent(conn, plan)",
+      "replacement": "pass",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_tenant_scoping_pg.py::test_admission_never_consults_or_joins_another_tenants_rows"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "reg-admit-child",
+      "guard": "register: _admit_child",
+      "line": 596,
+      "removed": "_admit_child(conn, plan, cancellation)",
+      "replacement": "pass",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_child_cannot_escape_its_root"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "reg-g2-max",
+      "guard": "register: worker_lease max_attempts <= G2 cap",
+      "line": 607,
+      "removed": "max(1, min(G2_MAX_ATTEMPTS, plan.limits.counts[\"attempts\"]))",
+      "replacement": "max(1, plan.limits.counts[\"attempts\"])",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_the_g2_attempt_bound_is_checked_before_its_constraint"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "reg-g2-min",
+      "guard": "register: worker_lease max_attempts >= 1",
+      "line": 607,
+      "removed": "max(1, min(G2_MAX_ATTEMPTS, plan.limits.counts[\"attempts\"]))",
+      "replacement": "min(G2_MAX_ATTEMPTS, plan.limits.counts[\"attempts\"])",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "killed",
+      "new_killing_test": "test_transactions_pg.py::test_a_root_approved_for_no_attempt_is_admitted_but_never_claimed",
+      "second_pass_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_root_approved_for_no_attempt_is_admitted_but_never_claimed"
+      ]
+    },
+    {
+      "id": "reg-child-charge",
+      "guard": "register: child_jobs charge",
+      "line": 636,
+      "removed": "_store_ledger(conn, ledger.charge(charge, Usage.of(child_jobs=1), now), now)",
+      "replacement": "pass",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_retries_and_children_share_one_root_attempt_budget"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "adm-root-exists",
+      "guard": "admit_cancellation: root opens a new scope",
+      "line": 648,
+      "removed": "row is not None and plan.is_root",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_tenant_scoping_pg.py::test_admission_never_consults_or_joins_another_tenants_rows"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "adm-child-missing",
+      "guard": "admit_cancellation: child inherits scope",
+      "line": 653,
+      "removed": "not plan.is_root",
+      "replacement": "False",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "redundant: _require_parent has already required the child's cancellation scope to be its parent's, which exists"
+    },
+    {
+      "id": "adm-cancelled",
+      "guard": "admit_cancellation: cancelled scope refused",
+      "line": 673,
+      "removed": "cancellation.cancelled",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_cancel_before_acceptance_rejects_the_effect"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "ensure-lease-lock",
+      "guard": "ensure_lease_scope: lock lease",
+      "line": 688,
+      "removed": "_lock_lease(conn, plan.scope_id, plan.lease_key)",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_each_operation_takes_its_locks_in_the_one_order[lease-register-ready]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "parent-scope",
+      "guard": "require_parent: scope filter",
+      "line": 698,
+      "removed": "AND scope_id=%s",
+      "replacement": "AND %s::text IS NOT NULL",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "killed",
+      "new_killing_test": "test_tenant_scoping_pg.py::test_a_child_of_another_tenants_or_scopes_cancelled_root_is_only_a_mismatch",
+      "second_pass_failure": [
+        "tests/engine/execution/test_tenant_scoping_pg.py::test_a_child_of_another_tenants_or_scopes_cancelled_root_is_only_a_mismatch"
+      ]
+    },
+    {
+      "id": "parent-tenant",
+      "guard": "require_parent: tenant filter",
+      "line": 698,
+      "removed": "AND tenant_id=%s",
+      "replacement": "AND %s::text IS NOT NULL",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_tenant_scoping_pg.py::test_admission_never_consults_or_joins_another_tenants_rows"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "parent-tuple",
+      "guard": "require_parent: ledger/cancellation equality",
+      "line": 703,
+      "removed": " or tuple(row) != (plan.budget_ledger_id, plan.cancellation_scope_id)",
+      "replacement": "",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "killed",
+      "new_killing_test": "test_transactions_pg.py::test_a_child_naming_another_cancellation_scope_is_refused_before_consulting_it",
+      "second_pass_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_child_naming_another_cancellation_scope_is_refused_before_consulting_it"
+      ]
+    },
+    {
+      "id": "child-lockparent",
+      "guard": "admit_child: parent row lock",
+      "line": 711,
+      "removed": "parent, _ = _lock_job(conn, plan.parent_job_id or \"\")",
+      "replacement": "parent = _job_of(_one(conn, _JOB + \" WHERE j.job_id=%s\", plan.parent_job_id))  # type: ignore[arg-type]",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "subsumed lock: admission holds the control scope FOR UPDATE, and every kernel operation that changes a job of the scope takes that row FOR SHARE first, so the parent cannot change while a child is admitted"
+    },
+    {
+      "id": "child-identity",
+      "guard": "admit_child: identity tuple",
+      "line": 717,
+      "removed": ") != (plan.scope_id, plan.tenant_id, plan.budget_ledger_id, cancellation.cancellation_scope_id):",
+      "replacement": ") == (None,):",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "redundant with _require_parent, which checks the same scope, tenant, ledger and cancellation scope before any lock; those job columns are never updated"
+    },
+    {
+      "id": "child-terminal",
+      "guard": "admit_child: terminal parent",
+      "line": 722,
+      "removed": "parent.state in TERMINAL_STATES",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_tenantless_and_cross_tenant_admission_is_refused"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "child-lockledger",
+      "guard": "admit_child: ledger lock",
+      "line": 724,
+      "removed": "_lock_ledger(conn, plan.budget_ledger_id)",
+      "replacement": "_lock_ledger(conn, plan.budget_ledger_id, lock=False)",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "subsumed lock: as child-lockparent (control scope FOR UPDATE during admission; every ledger writer holds the control scope FOR SHARE)"
+    },
+    {
+      "id": "child-limits",
+      "guard": "admit_child: root's limits",
+      "line": 725,
+      "removed": "ledger.limits != plan.limits",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_child_cannot_escape_its_root"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "ledger-exists",
+      "guard": "open_root_ledger: one ledger per root",
+      "line": 732,
+      "removed": "if _one(",
+      "replacement": "if False and _one(",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_identifiers_are_never_reused"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "promote-scope",
+      "guard": "promote: lock control scope",
+      "line": 769,
+      "removed": "_lock_scope(conn, job.scope_id)",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_each_operation_takes_its_locks_in_the_one_order[barrier-promote-blocked_dependency]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "promote-waiting",
+      "guard": "promote: only waiting",
+      "line": 771,
+      "removed": "job.state != \"waiting\"",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_only_a_waiting_job_is_promoted"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "promote-control",
+      "guard": "promote: control for ready",
+      "line": 778,
+      "removed": "_require_control(conn, context, job.scope_id, job.tenant_id, now)",
+      "replacement": "pass",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_renew_promote_reconcile_and_the_effect_guard_need_current_control"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "claim-text",
+      "guard": "claim: attempt_id 1-256",
+      "line": 797,
+      "removed": "_text(\"attempt_id\", attempt_id)",
+      "replacement": "pass",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_an_attempt_identifier_is_bounded[empty]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "claim-usage",
+      "guard": "claim: reservation is Usage",
+      "line": 798,
+      "removed": "not isinstance(reservation, Usage) or ",
+      "replacement": "",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_a_reservation_and_a_lookup_must_be_usage_values"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "claim-one-attempt",
+      "guard": "claim: one-attempt reservation",
+      "line": 798,
+      "removed": " or reservation.counts[\"attempts\"] != 1",
+      "replacement": "",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_a_claim_reserves_exactly_one_attempt[0]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "claim-control",
+      "guard": "claim: _require_control",
+      "line": 803,
+      "removed": "_require_control(conn, context, peek.scope_id, peek.tenant_id, now)",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_each_operation_takes_its_locks_in_the_one_order[barrier-claim-control_unavailable]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "claim-claimable",
+      "guard": "claim: claimable state",
+      "line": 808,
+      "removed": "job.state not in CLAIMABLE_STATES",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_claim_increments_the_fence_and_reserves_before_external_work"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "claim-due",
+      "guard": "claim: not due",
+      "line": 810,
+      "removed": "next_attempt_at is not None and now < next_attempt_at",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_retry_is_not_claimed_before_it_is_due"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "claim-attempts",
+      "guard": "claim: attempts left",
+      "line": 812,
+      "removed": "attempts >= max_attempts",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_the_g2_attempt_bound_is_checked_before_its_constraint"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "claim-reuse",
+      "guard": "claim: attempt id never reused",
+      "line": 814,
+      "removed": "if _one(",
+      "replacement": "if False and _one(",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_identifiers_are_never_reused"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "claim-reserve",
+      "guard": "claim: root ledger reserve",
+      "line": 821,
+      "removed": "ledger = ledger.reserve(_reservation(job, attempt_id), reservation, now)",
+      "replacement": "ledger = ledger",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_cancel_and_accept_serialize_on_the_same_locks"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "renew-control",
+      "guard": "renew: _require_control",
+      "line": 847,
+      "removed": "_require_control(conn, context, peek.scope_id, peek.tenant_id, now)",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_renew_promote_reconcile_and_the_effect_guard_need_current_control"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "renew-outbox-leased",
+      "guard": "renew: only leased outbox follows",
+      "line": 863,
+      "removed": " AND o.state='leased'",
+      "replacement": "",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_renewal_never_gives_a_done_outbox_effect_an_expiry"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rea-intrans",
+      "guard": "effect guard: inside a transaction",
+      "line": 879,
+      "removed": "conn.info.transaction_status != psycopg.pq.TransactionStatus.INTRANS",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_the_effect_guard_runs_only_inside_the_writers_transaction"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rea-control",
+      "guard": "effect guard: _require_control",
+      "line": 885,
+      "removed": "_require_control(conn, context, peek.scope_id, peek.tenant_id, now)",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_renew_promote_reconcile_and_the_effect_guard_need_current_control"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rea-current",
+      "guard": "effect guard: lease.require_current",
+      "line": 890,
+      "removed": "lease.require_current(job_id, fence, now, cancellation)",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_the_effect_guard_needs_the_current_fence_and_an_unexpired_claim"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rea-running",
+      "guard": "effect guard: running job",
+      "line": 891,
+      "removed": "job.state != \"running\"",
+      "replacement": "False",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "killed",
+      "new_killing_test": "test_transactions_pg.py::test_no_operation_moves_a_job_outside_the_transition_table",
+      "second_pass_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_no_operation_moves_a_job_outside_the_transition_table"
+      ]
+    },
+    {
+      "id": "rea-deadline",
+      "guard": "effect guard: job deadline",
+      "line": 893,
+      "removed": "now >= deadline or ",
+      "replacement": "",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "redundant: the lease is capped at the job deadline (leases._until), so now >= deadline implies now >= lease_until and require_current refuses lease_expired first"
+    },
+    {
+      "id": "rea-expiry",
+      "guard": "effect guard: limits expiry",
+      "line": 893,
+      "removed": " or now >= ledger.limits.expires_at",
+      "replacement": "",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "redundant: JobPlan refuses deadline_at > limits.expires_at (plans.py), the lease is capped at the deadline, so an expired limit implies an expired lease and require_current refuses first"
+    },
+    {
+      "id": "fin-control-never",
+      "guard": "finish: control for success",
+      "line": 919,
+      "removed": "outcome.failure_class is None and outcome.effect_state != \"handoff_unknown\"",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_failure_without_current_control_is_still_recorded"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "fin-control-unknown",
+      "guard": "finish: unknown never needs control",
+      "line": 919,
+      "removed": " and outcome.effect_state != \"handoff_unknown\"",
+      "replacement": "",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_failure_without_current_control_is_still_recorded"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "fin-scope",
+      "guard": "finish: lock control scope (failure path)",
+      "line": 922,
+      "removed": "_lock_scope(conn, peek.scope_id)",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_each_operation_takes_its_locks_in_the_one_order[barrier-finish-retry_wait]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "fin-current",
+      "guard": "finish: lease.require_current",
+      "line": 927,
+      "removed": "lease.require_current(job_id, fence, now, cancellation)",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_a_crash_keeps_the_reservation_and_recovery_reclaims_with_a_new_fence"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "fin-fence",
+      "guard": "finish: outcome fence = claimed fence",
+      "line": 929,
+      "removed": "(attempt_id, claimed_fence) != (outcome.attempt_id, fence)",
+      "replacement": "attempt_id != outcome.attempt_id",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "redundant: lease.require_current already requires fence == the lease fence, which while the lease is active and points at this job equals the claimed attempt's fence"
+    },
+    {
+      "id": "fin-attempt",
+      "guard": "finish: outcome attempt = claimed attempt",
+      "line": 929,
+      "removed": "(attempt_id, claimed_fence) != (outcome.attempt_id, fence)",
+      "replacement": "claimed_fence != fence",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_an_outcome_must_name_the_current_attempt"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "fin-hold-unknown",
+      "guard": "finish: hold keeps reservation unknown",
+      "line": 943,
+      "removed": "effect = \"handoff_unknown\" if state == \"reconciliation_hold\" else outcome.effect_state",
+      "replacement": "effect = outcome.effect_state",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "redundant: retry.decide returns reconciliation_hold exactly when the effect is handoff_unknown, so the mapped effect equals outcome.effect_state"
+    },
+    {
+      "id": "fin-settle",
+      "guard": "finish: settle reservation",
+      "line": 944,
+      "removed": "ledger = ledger.settle(_reservation(job, attempt_id), effect, outcome.actual, now)",
+      "replacement": "ledger = ledger",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_each_operation_takes_its_locks_in_the_one_order[lease-reconcile-reconciliation_hold]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "fin-exhausted",
+      "guard": "finish: exhausted root dead-letters a retry",
+      "line": 945,
+      "removed": "state == \"retry_wait\" and ledger.state(now) == \"exhausted\"",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_retries_and_children_share_one_root_attempt_budget"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "fin-release",
+      "guard": "finish: release lease",
+      "line": 948,
+      "removed": "_store_lease(conn, lease.release(job_id, fence))",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_success_spends_the_actual_use_and_projects_done"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "fin-due",
+      "guard": "finish: due time only for retry_wait",
+      "line": 950,
+      "removed": " if state == \"retry_wait\" else None",
+      "replacement": "",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "unobservable: decide sets next_attempt_at only for retry_wait; the only other case is a retry turned dead_letter by an exhausted root, a terminal state no claim or transition ever reads the due time of"
+    },
+    {
+      "id": "cancel-text-scope",
+      "guard": "cancel: scope id 1-256",
+      "line": 971,
+      "removed": "_text(\"cancellation_scope_id\", cancellation_scope_id)",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_a_cancellation_scope_and_a_ledger_identifier_are_bounded"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "cancel-text-auth",
+      "guard": "cancel: authority_ref 1-256",
+      "line": 972,
+      "removed": "_text(\"authority_ref\", authority_ref)",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_lookup_and_cancellation_references_are_bounded[empty]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "cancel-owners",
+      "guard": "cancel: owners are the caller's scope/tenant",
+      "line": 980,
+      "removed": "[tuple(row) for row in owners] != [(context.scope_id, context.tenant_id)]",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_tenant_scoping_pg.py::test_another_scopes_jobs_are_answered_as_missing"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "cancel-scope",
+      "guard": "cancel: lock control scope",
+      "line": 982,
+      "removed": "_lock_scope(conn, context.scope_id)",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_each_operation_takes_its_locks_in_the_one_order[barrier-cancel-stop-requested]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "cancel-auth-tenant",
+      "guard": "cancel: authority document tenant",
+      "line": 993,
+      "removed": " or auth[0] != context.tenant_id",
+      "replacement": "",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "redundant: the owners check already requires every job of the cancellation scope to be the caller's tenant, and the scope's authority document is its root's, written with the root's tenant"
+    },
+    {
+      "id": "cancel-lease-forupdate",
+      "guard": "cancel: active leases FOR UPDATE",
+      "line": 1018,
+      "removed": " FOR UPDATE",
+      "replacement": "",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "subsumed lock: each selected lease scope is locked FOR UPDATE by _lock_lease on the next line, in the same (scope_id, lease_key) order; the cancellation scope FOR UPDATE already excludes a concurrent claim of these leases"
+    },
+    {
+      "id": "cancel-revoke",
+      "guard": "cancel: revoke active leases",
+      "line": 1021,
+      "removed": "_store_lease(conn, _lock_lease(conn, scope_id, lease_key).revoke())",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_a_cancellation_waits_for_an_inflight_claim_and_revokes_it"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "cancel-unstarted",
+      "guard": "cancel: unstarted jobs cancelled",
+      "line": 1030,
+      "removed": "job.state in (\"waiting\", \"ready\", \"retry_wait\")",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_a_promotion_waits_for_an_inflight_cancellation_and_keeps_it"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "cancel-running",
+      "guard": "cancel: running jobs asked to stop",
+      "line": 1033,
+      "removed": "job.state == \"running\"",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_a_cancellation_waits_for_an_inflight_claim_and_revokes_it"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "cc-scope",
+      "guard": "complete_cancellation: lock control scope",
+      "line": 1052,
+      "removed": "_lock_scope(conn, peek.scope_id)",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_each_operation_takes_its_locks_in_the_one_order[barrier-complete_cancellation-cancelled]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "cc-state",
+      "guard": "complete_cancellation: cancel_requested only",
+      "line": 1057,
+      "removed": "job.state != \"cancel_requested\"",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_stopping_and_reconciliation_need_their_own_states"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "cc-fence",
+      "guard": "complete_cancellation: outcome fence = claimed fence",
+      "line": 1060,
+      "removed": "(attempt_id, claimed_fence) != (outcome.attempt_id, fence)",
+      "replacement": "attempt_id != outcome.attempt_id",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_stopped_attempt_that_completed_succeeds_only_through_an_authorized_lookup"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "cc-attempt",
+      "guard": "complete_cancellation: outcome attempt = claimed attempt",
+      "line": 1060,
+      "removed": "(attempt_id, claimed_fence) != (outcome.attempt_id, fence)",
+      "replacement": "claimed_fence != fence",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "killed",
+      "new_killing_test": "test_transactions_pg.py::test_a_stopped_attempts_outcome_must_name_that_attempt",
+      "second_pass_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_stopped_attempts_outcome_must_name_that_attempt"
+      ]
+    },
+    {
+      "id": "cc-consistent",
+      "guard": "complete_cancellation: consistent outcome",
+      "line": 1062,
+      "removed": "require_consistent(outcome.effect_state, outcome.failure_class)",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_stopping_and_reconciliation_need_their_own_states"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "cc-b57",
+      "guard": "complete_cancellation: completed effect holds (B57)",
+      "line": 1064,
+      "removed": "outcome.effect_state in (\"not_started\", \"known_no_effect\")",
+      "replacement": "outcome.effect_state != \"handoff_unknown\"",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_stopped_attempt_that_completed_succeeds_only_through_an_authorized_lookup"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "cc-settle",
+      "guard": "complete_cancellation: settle reservation",
+      "line": 1069,
+      "removed": "ledger = ledger.settle(_reservation(job, attempt_id), effect, outcome.actual, now)",
+      "replacement": "ledger = ledger",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_stopped_attempt_that_completed_succeeds_only_through_an_authorized_lookup"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rc-scope",
+      "guard": "reclaim: lock control scope",
+      "line": 1084,
+      "removed": "_lock_scope(conn, peek.scope_id)",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_each_operation_takes_its_locks_in_the_one_order[barrier-reclaim-reconciliation_hold]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rc-state",
+      "guard": "reclaim: running job",
+      "line": 1089,
+      "removed": "job.state != \"running\" or ",
+      "replacement": "",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "killed",
+      "new_killing_test": "test_transactions_pg.py::test_reclaim_takes_back_only_the_running_holders_claim",
+      "second_pass_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_reclaim_takes_back_only_the_running_holders_claim"
+      ]
+    },
+    {
+      "id": "rc-pointer",
+      "guard": "reclaim: lease points at job",
+      "line": 1089,
+      "removed": " or lease.current_job_id != job_id",
+      "replacement": "",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "killed",
+      "new_killing_test": "test_transactions_pg.py::test_reclaim_takes_back_only_the_running_holders_claim",
+      "second_pass_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_reclaim_takes_back_only_the_running_holders_claim"
+      ]
+    },
+    {
+      "id": "rc-settle",
+      "guard": "reclaim: reservation kept unknown",
+      "line": 1093,
+      "removed": "ledger = ledger.settle(_reservation(job, attempt_id), \"handoff_unknown\", None, now)",
+      "replacement": "ledger = ledger",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_a_crash_keeps_the_reservation_and_recovery_reclaims_with_a_new_fence"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rc-fence",
+      "guard": "reclaim: worker fence follows reclaim",
+      "line": 1096,
+      "removed": ", fence=reclaimed.fence",
+      "replacement": "",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "killed",
+      "new_killing_test": "test_transactions_pg.py::test_a_reclaim_moves_the_worker_lease_fence_with_the_lease_scope",
+      "second_pass_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_reclaim_moves_the_worker_lease_fence_with_the_lease_scope"
+      ]
+    },
+    {
+      "id": "rec-text",
+      "guard": "reconcile: lookup_id 1-256",
+      "line": 1129,
+      "removed": "_text(\"lookup_id\", lookup_id)",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_lookup_and_cancellation_references_are_bounded[empty]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rec-finding",
+      "guard": "reconcile: finding in FINDINGS",
+      "line": 1130,
+      "removed": "finding not in FINDINGS",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_an_unknown_finding_value_is_refused"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rec-usage",
+      "guard": "reconcile: lookup is Usage",
+      "line": 1132,
+      "removed": "not isinstance(lookup, Usage) or ",
+      "replacement": "",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_a_reservation_and_a_lookup_must_be_usage_values"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rec-min-request",
+      "guard": "reconcile: lookup >= 1 request",
+      "line": 1132,
+      "removed": " or lookup.counts[\"requests\"] < 1",
+      "replacement": "",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_a_lookup_charges_at_least_one_request[zero]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rec-control",
+      "guard": "reconcile: _require_control",
+      "line": 1137,
+      "removed": "_require_control(conn, context, peek.scope_id, peek.tenant_id, now)",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_stopped_attempt_that_completed_succeeds_only_through_an_authorized_lookup"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rec-held",
+      "guard": "reconcile: held job only",
+      "line": 1142,
+      "removed": "job.state != \"reconciliation_hold\"",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_stopping_and_reconciliation_need_their_own_states"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rec-unknown",
+      "guard": "reconcile: held reservation unresolved",
+      "line": 1145,
+      "removed": "reserved not in ledger.unknown",
+      "replacement": "False",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "killed",
+      "new_killing_test": "test_transactions_pg.py::test_a_lookup_settles_only_a_hold_whose_reservation_is_unresolved",
+      "second_pass_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_lookup_settles_only_a_hold_whose_reservation_is_unresolved"
+      ]
+    },
+    {
+      "id": "rec-charge",
+      "guard": "reconcile: lookup charge",
+      "line": 1148,
+      "removed": "ledger = ledger.charge(scoped_ref(\"lookup\", job.job_id, lookup_id), lookup, now)",
+      "replacement": "ledger = ledger",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_a_crash_keeps_the_reservation_and_recovery_reclaims_with_a_new_fence"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rec-exhausted-code",
+      "guard": "reconcile: reconciliation_exhausted refusal",
+      "line": 1150,
+      "removed": "raise ExecutionRefusal(\"reconciliation_exhausted\", refusal.detail) from None",
+      "replacement": "raise",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_an_exhausted_reconciliation_allowance_stays_an_owned_hold"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rec-unknown-store",
+      "guard": "reconcile: unknown finding persists charge",
+      "line": 1154,
+      "removed": "_store_ledger(conn, ledger, now)",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_an_unknown_outcome_holds_and_reconciles_under_the_same_key"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rec-settle-completed",
+      "guard": "reconcile: completed settles",
+      "line": 1157,
+      "removed": "ledger = ledger.settle(reserved, \"observed_complete\", actual, now)",
+      "replacement": "ledger = ledger",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_an_unknown_outcome_holds_and_reconciles_under_the_same_key"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rec-cancelled",
+      "guard": "reconcile: absent in cancelled scope is cancelled",
+      "line": 1159,
+      "removed": "elif cancellation.cancelled:",
+      "replacement": "elif False:",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_an_absent_effect_in_a_cancelled_scope_is_cancelled"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rec-settle-cancelled",
+      "guard": "reconcile: cancelled settles",
+      "line": 1160,
+      "removed": "ledger = ledger.settle(reserved, \"known_no_effect\", actual, now)",
+      "replacement": "ledger = ledger",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "killed",
+      "new_killing_test": "test_transactions_pg.py::test_a_reconciled_absent_effect_in_a_cancelled_scope_settles_its_reservation",
+      "second_pass_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_reconciled_absent_effect_in_a_cancelled_scope_settles_its_reservation"
+      ]
+    },
+    {
+      "id": "rec-settle-absent",
+      "guard": "reconcile: absent settles",
+      "line": 1163,
+      "removed": "ledger = ledger.settle(reserved, \"known_no_effect\", actual, now)",
+      "replacement": "ledger = ledger",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_a_crash_keeps_the_reservation_and_recovery_reclaims_with_a_new_fence"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rec-exhausted",
+      "guard": "reconcile: exhausted root dead-letters a retry",
+      "line": 1170,
+      "removed": "state == \"retry_wait\" and ledger.state(now) == \"exhausted\"",
+      "replacement": "False",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_reconciled_absent_effect_stops_when_the_root_is_exhausted"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rbs-text",
+      "guard": "root_budget_state: ledger_id 1-256",
+      "line": 1187,
+      "removed": "_text(\"ledger_id\", ledger_id)",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_identifiers_and_inputs.py::test_a_cancellation_scope_and_a_ledger_identifier_are_bounded"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rbs-control",
+      "guard": "root_budget_state: control -> None",
+      "line": 1191,
+      "removed": "_require_control(conn, context, context.scope_id, context.tenant_id, now)",
+      "replacement": "None",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_no_unavailable_context_admits_or_claims[shipped-witness-unavailable]"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rbs-acts-for",
+      "guard": "root_budget_state: other scope/tenant absent",
+      "line": 1200,
+      "removed": " or not context.acts_for(row[0], row[1])",
+      "replacement": "",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_tenant_scoping_pg.py::test_another_tenant_cannot_act_on_or_probe_a_tenants_jobs"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rbs-nolock",
+      "guard": "root_budget_state: takes no row lock",
+      "line": 1202,
+      "removed": "lock=False",
+      "replacement": "lock=True",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "killed",
+      "new_killing_test": "test_races_and_recovery_pg.py::test_a_budget_root_read_never_waits_for_a_ledger_writer",
+      "second_pass_failure": [
+        "tests/engine/execution/test_races_and_recovery_pg.py::test_a_budget_root_read_never_waits_for_a_ledger_writer"
+      ]
+    },
+    {
+      "id": "rollback-register",
+      "guard": "register: refusal rolls back its writes",
+      "line": 557,
+      "removed": "with conn.transaction():",
+      "replacement": "with _keep_on_refusal(conn):",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "killed",
+      "new_killing_test": "test_transactions_pg.py::test_a_refused_admission_leaves_no_scope_lease_or_projection",
+      "second_pass_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_refused_admission_leaves_no_scope_lease_or_projection"
+      ]
+    },
+    {
+      "id": "rollback-promote",
+      "guard": "promote: refusal rolls back its writes",
+      "line": 766,
+      "removed": "with conn.transaction():",
+      "replacement": "with _keep_on_refusal(conn):",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "no refusal can follow promote's only write: _set_state calls require_transition before its first UPDATE"
+    },
+    {
+      "id": "rollback-claim",
+      "guard": "claim: refusal rolls back its writes",
+      "line": 800,
+      "removed": "with conn.transaction():",
+      "replacement": "with _keep_on_refusal(conn):",
+      "first_pass": "killed",
+      "first_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_refused_transaction_changes_nothing"
+      ],
+      "final": "killed"
+    },
+    {
+      "id": "rollback-renew",
+      "guard": "renew: refusal rolls back its writes",
+      "line": 844,
+      "removed": "with conn.transaction():",
+      "replacement": "with _keep_on_refusal(conn):",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "every refusal in renew precedes its first write"
+    },
+    {
+      "id": "rollback-finish",
+      "guard": "finish: refusal rolls back its writes",
+      "line": 916,
+      "removed": "with conn.transaction():",
+      "replacement": "with _keep_on_refusal(conn):",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "killed",
+      "new_killing_test": "test_transactions_pg.py::test_a_refusal_at_the_outcome_document_rolls_the_whole_outcome_back[finish]",
+      "second_pass_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_no_operation_moves_a_job_outside_the_transition_table"
+      ],
+      "note": "-x stopped at the transition test (also a refusal after finish's writes); the targeted rollback test alone was rerun against this mutant and fails"
+    },
+    {
+      "id": "rollback-cancel",
+      "guard": "cancel: refusal rolls back its writes",
+      "line": 973,
+      "removed": "with conn.transaction():",
+      "replacement": "with _keep_on_refusal(conn):",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "no reachable refusal follows cancel's first write (its document; the uncatalogued check precedes the insert, later lease/job reads are FK-backed, transitions from waiting/ready/retry_wait/running are permitted)"
+    },
+    {
+      "id": "rollback-complete_cancellation",
+      "guard": "complete_cancellation: refusal rolls back its writes",
+      "line": 1049,
+      "removed": "with conn.transaction():",
+      "replacement": "with _keep_on_refusal(conn):",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "killed",
+      "new_killing_test": "test_transactions_pg.py::test_a_refusal_at_the_outcome_document_rolls_the_whole_outcome_back[complete_cancellation]",
+      "second_pass_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_refusal_at_the_outcome_document_rolls_the_whole_outcome_back[complete_cancellation]"
+      ]
+    },
+    {
+      "id": "rollback-reclaim",
+      "guard": "reclaim: refusal rolls back its writes",
+      "line": 1081,
+      "removed": "with conn.transaction():",
+      "replacement": "with _keep_on_refusal(conn):",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "killed",
+      "new_killing_test": "test_transactions_pg.py::test_a_refusal_at_the_outcome_document_rolls_the_whole_outcome_back[reclaim]",
+      "second_pass_failure": [
+        "tests/engine/execution/test_transactions_pg.py::test_a_refusal_at_the_outcome_document_rolls_the_whole_outcome_back[reclaim]"
+      ]
+    },
+    {
+      "id": "rollback-reconcile",
+      "guard": "reconcile: refusal rolls back its writes",
+      "line": 1134,
+      "removed": "with conn.transaction():",
+      "replacement": "with _keep_on_refusal(conn):",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "no refusal follows reconcile's first write (_store_ledger; then _set_state from reconciliation_hold to a permitted target, or return)"
+    },
+    {
+      "id": "rollback-root_budget_state",
+      "guard": "root_budget_state: refusal rolls back its writes",
+      "line": 1188,
+      "removed": "with conn.transaction():",
+      "replacement": "with _keep_on_refusal(conn):",
+      "first_pass": "survived",
+      "first_failure": [],
+      "final": "equivalent",
+      "reason": "root_budget_state writes nothing"
+    }
+  ]
+}
