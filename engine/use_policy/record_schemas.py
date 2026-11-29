@@ -2,12 +2,12 @@
 
 "Schema" means JSON Schema here, as in ``engine.schemas``. This module is the policy-record
 validator for the use-policy authority's own records only, a deliberate second validator with a
-named boundary (ADR-009 §1). It differs from ``engine.schemas``' validator in two documented
-ways: it asserts ``format: date-time`` (the shared validator treats ``format`` as an annotation),
-and it accepts lone-surrogate strings, which the shared validator refuses as non-JSON (ADR-026,
-ADR-027, ADR-028). On JSON-valid instances of the shared F2 definitions it is never more
-permissive. Consolidating the two belongs to REPAIR01A (finding F-030); nothing else may validate
-policy records.
+named boundary (ADR-009 §1). It differs from ``engine.schemas``' validator in one documented way:
+it asserts ``format: date-time`` (the shared validator treats ``format`` as an annotation). Like
+the shared validator it accepts only JSON text: a string or member name holding a lone surrogate
+(which no JSON text can encode) is refused, here with ``SchemaError`` (ADR-108 §8; the shared
+validator's ``InstanceError``, ADR-026). On JSON-valid instances of the shared F2 definitions it
+is never more permissive. Nothing else may validate policy records.
 
 ``record_schemas.json`` is a lossless extraction of the named selectors of the accepted design
 contracts (F1 ``/type_system/schema``; F2 ``PolicyBinding`` and its transitive ``$defs``; F3
@@ -82,6 +82,8 @@ _KEYWORDS: Final = frozenset(
 _DATE_TIME: Final = re.compile(
     r"\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})"
 )
+# A surrogate code point (U+D800-U+DFFF): a Python ``str`` holding one is no JSON text.
+_SURROGATE: Final = re.compile("[\ud800-\udfff]")
 
 
 class SchemaError(ValueError):
@@ -333,9 +335,40 @@ def _date_time(text: str) -> bool:
     return True
 
 
+def _json_text_problem(value: object) -> tuple[str, str] | None:
+    """The first string or member name holding a surrogate, as ``(path, detail)``, else ``None``.
+
+    The whole value is walked, members the schema does not constrain included; a container met
+    again (shared or cyclic) is not walked twice, so the walk ends."""
+    stack: list[tuple[object, str]] = [(value, "")]
+    seen: set[int] = set()
+    while stack:
+        node, path = stack.pop()
+        if isinstance(node, str):
+            if _SURROGATE.search(node):
+                return path, "string holds a lone surrogate (not JSON text)"
+            continue
+        if not isinstance(node, Mapping | list | tuple) or id(node) in seen:
+            continue
+        seen.add(id(node))
+        if isinstance(node, Mapping):
+            for name in node:
+                if isinstance(name, str) and _SURROGATE.search(name):
+                    return path, "member name holds a lone surrogate (not JSON text)"
+            stack.extend((child, f"{path}/{name}") for name, child in node.items())
+        else:
+            stack.extend((child, f"{path}/{i}") for i, child in enumerate(node))
+    return None
+
+
 def validate(definition: str, value: object) -> None:
-    """Validate ``value`` against ``<schema uri>#/$defs/<Name>`` (or a whole schema URI)."""
+    """Validate ``value`` against ``<schema uri>#/$defs/<Name>`` (or a whole schema URI).
+
+    Only JSON text is valid: a lone surrogate anywhere in ``value`` is a ``SchemaError``."""
     uri, schema = _resolve(definition, "")
+    problem = _json_text_problem(value)
+    if problem is not None:
+        raise SchemaError(definition, *problem)
     _check(value, schema, uri, "", definition)
 
 

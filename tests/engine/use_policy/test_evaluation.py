@@ -450,11 +450,14 @@ def test_review_overdue_and_hard_expiry(policy_world: World) -> None:
 
 
 def test_dimension_expiry_bounds_validity(policy_world: World) -> None:
+    # An internal channel needs no entitlement; no entitlement outlives a mandatory dimension
+    # (ADR-108 §5), so on a customer channel the entitlement would end with it.
     name = "attribution_branding_currentness"
-    policy_world.decide(dims={name: dim(name, review_by=T0 + 3 * DAY)})
-    policy_world.entitle()
-    assert run(policy_world).valid_until == T0 + 3 * DAY
-    assert "dimension_expired" in denied(policy_world, now=T0 + 4 * DAY)
+    internal: dict[str, Any] = {"channels": ["internal_research"]}
+    policy_world.decide(dims={name: dim(name, review_by=T0 + 3 * DAY)}, **internal)
+    request = policy_world.request(entitlement=None, **internal)
+    assert run(policy_world, request).valid_until == T0 + 3 * DAY
+    assert "dimension_expired" in denied(policy_world, request, now=T0 + 4 * DAY)
 
 
 def test_lifecycle_blocking_states(ready: World) -> None:
@@ -552,8 +555,8 @@ def _exception(state: str) -> dict[str, Any]:
 
 def _delegation(**kw: Any) -> Delegation:
     values: dict[str, Any] = {
-        "ref": ref("DEL-1"), "supersedes": None, "delegator": "assessor", "delegate": "svc-api",
-        "role": "source_assessor", "acts": frozenset({"serve"}),
+        "ref": ref("DEL-1"), "supersedes": None, "delegator": "researcher", "delegate": "svc-api",
+        "role": "researcher", "acts": frozenset({"serve"}),
         "purposes": frozenset({"reference-sync"}), "rationale": "synthetic delegation",
         "granted_at": T0, "review_by": T0 + 2 * DAY,
     }  # fmt: skip

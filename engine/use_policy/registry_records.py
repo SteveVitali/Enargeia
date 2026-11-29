@@ -47,7 +47,14 @@ class Delegation:
 
 @dataclass(frozen=True, slots=True)
 class SourceHold:
-    """An active source/protected-file hold: restricts immediately, never grants."""
+    """An active source/protected-file hold: restricts immediately, never grants.
+
+    A hold binds every version of each resource id it names, whether that version was recorded
+    before or after the hold, so recording a new version never routes around it; ``resources``
+    keeps the exact versions the installer named. ``acts`` empty means every act. A resource
+    recorded under a different id is a different resource here (catalog identity is not the
+    policy registry's; DEFERRALS D-REPAIR01A-2). See ADR-108 §1.
+    """
 
     id: str
     resources: frozenset[RecordVersion]
@@ -61,7 +68,8 @@ class SourceHold:
 
     def blocks(self, resource: RecordVersion, act: str, now: datetime) -> bool:
         active = self.installed_at <= now and (self.released_at is None or now < self.released_at)
-        return active and resource in self.resources and (not self.acts or act in self.acts)
+        named = any(held.id == resource.id for held in self.resources)
+        return active and named and (not self.acts or act in self.acts)
 
 
 @dataclass(frozen=True, slots=True)

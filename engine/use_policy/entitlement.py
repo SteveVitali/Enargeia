@@ -3,10 +3,12 @@
 A customer entitlement may express internal-use, download, embedding or resale rights only as
 far as a current upstream admission decision permits the same act, channel, purpose, recipient
 and resource. ``entitlement_excess`` lists every entitlement tuple no current decision supports;
-the registry refuses to record an entitlement with any excess, and the evaluator independently
-requires both a current entitlement *and* a permitting policy decision (an entitlement is
-necessary for customer channels, never sufficient). Actual customer agreements, delivery
-versions and correction delivery stay at their conditional owners (DEFERRALS D-FUND04-3).
+the registry refuses to record an entitlement with any excess (in time too: a supporting
+decision and each of its mandatory dimensions must stay valid as long as the entitlement), and
+the evaluator independently requires both a current entitlement *and* a permitting policy
+decision (an entitlement is necessary for customer channels, never sufficient). Actual customer
+agreements, delivery versions and correction delivery stay at their conditional owners
+(DEFERRALS D-FUND04-3).
 """
 
 from __future__ import annotations
@@ -62,6 +64,14 @@ def _supported(
         dims = mandatory_dimensions(
             act, derived=False, personal=False, purpose_class=entry.purpose_class
         )
+        # Not broader in time than any mandatory dimension either: each one the evaluator
+        # consults for this act bounds the entitlement (ADR-108 §5).
+        if any(
+            (dimension := decision.dimensions.get(name)) is not None
+            and dimension.valid_until() < entitlement.valid_until
+            for name in dims
+        ):
+            continue
         if not decision_problems(
             decision,
             act=act,

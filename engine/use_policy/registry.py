@@ -15,6 +15,15 @@ Collectors and discovery agents can propose resources, execute an approved envel
 (``rights_reviewed -> sampled``) and narrow (quarantine), but cannot record admission
 decisions, review, qualify, activate or widen use. A delegated role cannot exceed its
 delegation's acts/purposes, cannot be re-delegated, and records internal-channel decisions only.
+A decision-recording role is never delegated to a collector or to an actor holding no
+appointment, and a collector records no decision under any delegation.
+
+Other write rules: a decision is never reviewed by its assessor or by whoever records it; a
+transition is stamped with the recording clock itself; an exception opens pending and is resolved
+only by naming a decision recorded after it whose scope covers it; an entitlement is revoked only
+by ``revoke_entitlement``, always (a revocation only narrows) and finally (the id is never
+re-versioned). These are the authority's provisional readings (operator decision B10, DEFERRALS
+D-FUND04-6). See ADR-108.
 """
 
 from __future__ import annotations
@@ -89,6 +98,10 @@ class _State:
     current_decision: dict[str, RecordVersion] = field(default_factory=dict)
     superseded: set[RecordVersion] = field(default_factory=set)
     exceptions: dict[str, list[ExceptionCase]] = field(default_factory=dict)
+    # Registry write order (the epoch each write committed): a resolution names a decision
+    # recorded after its exception opened, whatever their timestamps say.
+    decision_epoch: dict[RecordVersion, int] = field(default_factory=dict)
+    exception_opened: dict[str, int] = field(default_factory=dict)
     holds: dict[str, list[SourceHold]] = field(default_factory=dict)
     delegations: dict[RecordVersion, Delegation] = field(default_factory=dict)
     current_delegation: dict[str, RecordVersion] = field(default_factory=dict)
@@ -152,6 +165,18 @@ class PolicyRegistry:
                 raise AuthorityError(f"role {d.role!r} cannot be delegated")
             if d.role not in self._appointments.get(d.delegator, frozenset()):
                 raise AuthorityError("the delegator must hold the role by appointment")
+            if d.role in DECISION_RECORDING_ROLES:
+                # A collector making a rights judgment is not a delegated assessor (F1 section 5),
+                # and an actor with no appointment is nobody the registry knows.
+                held = self._appointments.get(d.delegate, frozenset())
+                if "collector" in held:
+                    raise AuthorityError(
+                        "a decision-recording role is not delegated to a collector"
+                    )
+                if not held:
+                    raise AuthorityError(
+                        "a decision-recording role is delegated only to an appointed delegate"
+                    )
             if d.delegate == d.delegator or not d.rationale.strip():
                 raise HistoryError("delegation needs a distinct delegate and a rationale")
             if not d.acts or not d.acts <= set(vocabulary.ACTS) or not d.purposes:
@@ -230,7 +255,7 @@ class PolicyRegistry:
                 raise HistoryError(f"transition from {t.from_state!r}, current is {state!r}")
             prior = self._s.transitions[t.resource_ref]
             floor = prior[-1].at if prior else self._s.recorded_at[t.resource_ref]
-            if t.at > now or t.at < floor:
+            if t.at != now or t.at < floor:
                 raise HistoryError("transition time is the actual recording time (no backdating)")
             # Only narrowing (quarantine, suspension) may be exercised under a delegation; every
             # other transition needs the role by appointment (a delegation's acts/purposes do
@@ -333,6 +358,11 @@ class PolicyRegistry:
             )
             if actor not in (decision.assessor, decision.accountable_operator):
                 raise AuthorityError("only the named assessor or operator records a decision")
+            if delegated and "collector" in self._appointments.get(actor, frozenset()):
+                raise AuthorityError("a collector records no decision under a delegation")
+            reviewer = decision.reviewer
+            if reviewer.known and reviewer.value in (decision.assessor, actor):
+                raise AuthorityError("a decision is never reviewed by its assessor or its recorder")
             if delegated and not scope.channels <= INTERNAL_CHANNELS:
                 raise AuthorityError("delegated authority records internal-channel decisions only")
             self._no_self_admission(actor, scope.resource_versions, delegated=delegated)
@@ -357,7 +387,9 @@ class PolicyRegistry:
                 self._s.superseded.add(decision.supersedes)
             self._s.decisions[decision.ref] = DecisionEntry(decision, purpose_class, actor, now)
             self._s.current_decision[decision.ref.id] = decision.ref
-            return self._commit()
+            epoch = self._commit()
+            self._s.decision_epoch[decision.ref] = epoch
+            return epoch
 
     def _no_self_admission(
         self, actor: str, resources: frozenset[RecordVersion], *, delegated: bool
@@ -375,6 +407,8 @@ class PolicyRegistry:
             history = self._s.exceptions.get(case.id, [])
             if not history:
                 self._authority(actor, ROLES, now)
+                if not case.pending:
+                    raise HistoryError("an exception opens pending (open or narrowed)")
             else:
                 self._authority(actor, DECISION_RECORDING_ROLES, now, delegable=False)
                 if not history[-1].pending:
@@ -384,11 +418,37 @@ class PolicyRegistry:
                 if case.pending and case.state == history[-1].state:
                     raise HistoryError("a new exception version changes its state")
             ref = case.resolution_decision_ref
-            if ref is not None and ref not in self._s.decisions:
-                raise HistoryError("resolution must name a recorded superseding decision")
+            if ref is not None:
+                self._resolution_guards(case, ref, now)
             # Only a fully checked write touches state (a refused write leaves nothing behind).
             self._s.exceptions[case.id] = [*history, case]
-            return self._commit()
+            epoch = self._commit()
+            self._s.exception_opened.setdefault(case.id, epoch)
+            return epoch
+
+    def _resolution_guards(self, case: ExceptionCase, ref: RecordVersion, now: datetime) -> None:
+        """A resolution names a current (unexpired, not superseded) effective decision recorded
+        after the exception opened (in registry write order) whose scope covers the exception's:
+        every resource version, same act and purpose."""
+        entry = self._s.decisions.get(ref)
+        if entry is None:
+            raise HistoryError("resolution must name a recorded superseding decision")
+        if (
+            entry.decision.record_state != "effective"
+            or ref in self._s.superseded
+            or not now < entry.decision.valid_until()
+        ):
+            raise HistoryError("resolution must name a current effective decision")
+        opened = self._s.exception_opened.get(case.id, self._s.epoch + 1)
+        if self._s.decision_epoch[ref] <= opened:
+            raise HistoryError("resolution must name a decision recorded after the exception")
+        scope, covering = case.scope, entry.decision.scope
+        if not (
+            scope.resource_versions <= covering.resource_versions
+            and covering.act == scope.act
+            and covering.purpose == scope.purpose
+        ):
+            raise HistoryError("resolution decision must cover the exception's exact scope")
 
     # -- holds ---------------------------------------------------------------------------
     def install_hold(self, hold: SourceHold, *, now: datetime) -> int:
@@ -422,6 +482,10 @@ class PolicyRegistry:
         e = entitlement
         with self._lock:
             self._authority(actor, frozenset({"accountable_operator"}), now)
+            if e.revoked:
+                raise HistoryError("an entitlement is revoked only by revoke_entitlement")
+            if any(x.revoked for r, x in self._s.entitlements.items() if r.id == e.ref.id):
+                raise HistoryError("revocation is final for this entitlement; re-grant a new id")
             if not e.acts <= CUSTOMER_ACTS or not (e.acts and e.channels and e.resources):
                 raise RecordError("entitlement names exact customer acts/channels/resources")
             if e.valid_from < now or e.valid_until <= e.valid_from:
@@ -432,6 +496,29 @@ class PolicyRegistry:
             self._version(e.ref, e.supersedes, self._s.current_entitlement, self._s.entitlements)
             self._s.entitlements[e.ref] = e
             self._s.current_entitlement[e.ref.id] = e.ref
+            return self._commit()
+
+    def revoke_entitlement(
+        self, ref: RecordVersion, version: str, *, actor: str, now: datetime
+    ) -> int:
+        """Revoke the current entitlement version: a new version superseding it with
+        ``revoked`` set and every other field equal (history kept). Only an appointed accountable
+        operator revokes. A revocation only narrows, so no upstream comparison runs and it is
+        always recordable; it is final, so the id is never re-versioned (ADR-108 §2)."""
+        now = aware(now)
+        with self._lock:
+            self._authority(actor, frozenset({"accountable_operator"}), now, delegable=False)
+            current = self._s.entitlements.get(self._s.current_entitlement.get(ref.id, ref))
+            if current is None or current.ref != ref:
+                raise HistoryError("revoke the current entitlement version")
+            if current.revoked:
+                raise HistoryError("the entitlement is already revoked (revocation is final)")
+            revoked = replace(
+                current, ref=RecordVersion(ref.id, version), supersedes=ref, revoked=True
+            )
+            self._version(revoked.ref, ref, self._s.current_entitlement, self._s.entitlements)
+            self._s.entitlements[revoked.ref] = revoked
+            self._s.current_entitlement[ref.id] = revoked.ref
             return self._commit()
 
     # -- reads ---------------------------------------------------------------------------
