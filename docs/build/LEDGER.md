@@ -18,11 +18,11 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   IN_PROGRESS        # B59 resume after the B58 pause
+projectStatus:   PAUSED             # B60 operator pause; resume OPS01 from its worktree draft
 nextTicket:      OPS01              # 118
 lastCompleted:   REPAIR01A
 blockedOn:
-pauseRequested:  false
+pauseRequested:  true
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_design_spec_v0.9.1.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-29T20:44:36Z
+updatedAt:       2026-11-29T21:42:19Z
 ```
 
 ## OPEN FINDINGS
@@ -247,6 +247,7 @@ updatedAt:       2026-11-29T20:44:36Z
 | 2026-11-28T19:10:00Z | FUND06 | G4 job-state amendment | B57 | "Approve a+b, drop c (Recommended)" (Claude Code ask-user answer; option text: "Record (a) and (b) as an operator-approved G4 amendment; remove (c) and route a completed cancellation through reconciliation_hold → succeeded with a current-control lookup, as the packet specifies.") | Recorder's reading: the accepted G4 job-state table gains exactly reconciliation_hold → dead_letter (budget/time exhausted) and reconciliation_hold → cancelled, as an operator-approved amendment recorded in FUND06's repair ADR. cancel_requested → succeeded is NOT approved: a completed cancellation goes cancel_requested → reconciliation_hold → succeeded through a currently authorized lookup, and no success path exists under CONTROL_UNAVAILABLE. No other G4 value changes. | decision |
 | 2026-11-29T19:37:17Z | BUILD | operator pause | B58 | "Please finish work currently in progress and pause safely/robustly. We will resume exactly where we left off in this session later." (Claude Code chat) | Recorder's reading: let the running REPAIR01A combined review and audit finish and record its result; dispatch nothing new (no repair, no OPS01, no readiness change beyond recording); leave PR #61 draft; projectStatus PAUSED, pauseRequested true until the operator resumes. | decision |
 | 2026-11-29T20:44:36Z | BUILD | operator resume | B59 | "resume" (Claude Code chat) | Recorder's reading: lifts B58; continue exactly from the recorded resume point: a bounded test-only REPAIR01A repair for the review's minors 1–3, then readiness of PR #61, closing F-028/F-030/F-042, and OPS01. | decision |
+| 2026-11-29T21:42:19Z | BUILD | operator pause | B60 | "Please finish work currently in progress and pause safely/robustly. We will resume exactly where we left off in this session later." (Claude Code chat) | Recorder's reading: the OPS01 worker had already stopped on the 5-hour usage limit; record its on-disk state, dispatch nothing, projectStatus PAUSED and pauseRequested true until the operator resumes. | decision |
 
 ## RETURN PASS
 
@@ -928,3 +929,6 @@ updatedAt:       2026-11-29T20:44:36Z
 - 2026-11-29T20:52:54Z — repair — REPAIR01A test-only repair bc74d561 merged: killing tests for the review's surviving mutants (gap 1 a resolution counted from the original open; gap 2 a first pending version naming a resolution; gap 3a a surrogate inside a tuple; gap 3b cyclic and shared values terminate under time_limit and are refused). Receipts in docs/build/reports/REPAIR01A-proof/repair-round-mutants.json; the existing 322 use_policy tests passed under every mutant, so each was a real gap. D-REPAIR01A-5 opened (codec unescape passes ~2, trailing ~ and ~a through; pre-existing, outside F-042). The coordinator verified gap 1 on a scratch copy (engine.__file__ inside it): the new test passes unmutated and fails with setdefault replaced by an overwrite. engine/ is unchanged. Author: 1165 passed with pg, 0 failed. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-29T21:07:30Z — repair — external-state: REPAIR01A head b243ff1b CI success (run 46308996358): 4045 passed with pg; review checker 356; Chromium 93. PR #61 body synced and marked ready for operator review (carries the FUND06 post-merge removal-pass tests). OPEN FINDINGS: F-030 and F-042 resolved, F-028 routed to D-REPAIR01A-3 (OPS03). Next: OPS01 (118) on stevenvitali/enargeia-v09-ops01 from this tip. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-29T21:42:19Z — pause — B60 operator pause. External state: SteveVitali merged PR #61 (REPAIR01A) at 2026-11-29T21:26:40Z b8158fcd. The OPS01 worker stopped on the account 5-hour usage limit (HTTP 429) before finishing. On-disk state in worktree /Users/stevenvitali/Enargeia-wt/ops01, branch ops01-work: one commit, 2a06abc3 ("current-control controller (engine.current_control), fail-closed consumers, gate release-context recheck"), plus UNCOMMITTED, unverified work: modified engine/current_control/{recovery,request}.py, tests/engine/current_control/{conftest,test_mutation_protocol_pg}.py, tests/support/{codec_guard,current_control}.py; new tests/engine/current_control/{test_recovery_pg,test_values_and_decisions}.py. The worker was writing recovery and value tests. No worker process or container of the build is running. RESUME POINT: resume the OPS01 worker from that worktree. If its transcript is unavailable, start a fresh worker that treats 2a06abc3 plus the uncommitted files as an unreviewed draft, verifies them against the full contract and packet, finishes, and runs the full suite with local pg. Then the coordinator integrates, PR → main (#61 merged), CI, an independent review plus an adversarial audit (security-critical primitive), and readiness. · harness: claude-code/claude-opus-5-5/coordinator
+
