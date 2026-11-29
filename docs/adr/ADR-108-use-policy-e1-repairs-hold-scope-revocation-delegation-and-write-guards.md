@@ -59,15 +59,21 @@ the first HUMAN-H102 real-source act, whichever is first).
 5. **Entitlements are bounded by the mandatory dimensions' validity.** In `entitlement_excess`, a
    decision supports an entitlement tuple only if every mandatory dimension `_supported` consults
    (the act's dimensions, not derived, not personal, plus the purpose class's) has `valid_until()`
-   at or after the entitlement's `valid_until`, as the decision itself already had to.
+   at or after the entitlement's `valid_until`, as the decision itself already had to. Residual,
+   kept as the contract words it ("every mandatory dimension `_supported` consults"): a personal
+   dimension (for example `contact_personal`) does not bound the entitlement, because whether a
+   request shares a personal field is known only per request; the evaluator still bounds each
+   evaluation by it (`tests/engine/use_policy/test_gate.py::test_validity_is_the_earliest_contributor`
+   relies on that). Whether entitlements should also be bounded by personal dimensions joins the
+   D-FUND04-6 reassessment with reading 5.
 6. **Exception resolution needs a covering decision later in registry order, and a first version
    must be pending.** `record_exception` refuses a first version that is not `open`/`narrowed`. A
-   version naming `resolution_decision_ref` must name a recorded, current (not superseded),
-   `effective` decision committed at a later registry epoch than the exception's first version
+   version naming `resolution_decision_ref` must name a recorded, current (not superseded and
+   not expired at the recording clock), `effective` decision committed at a later registry epoch than the exception's first version
    (not merely a later timestamp; the registry now keeps each decision's and each exception's
    commit epoch), whose scope covers the exception's: every resource version, the same act and
-   the same purpose. Requiring a current effective decision follows the independent review (a
-   retired covering decision resolved an exception otherwise). This amends ADR-010 §7 (closure
+   the same purpose. Requiring a current effective decision follows the independent reviews (a
+   retired, and then an expired, covering decision resolved an exception otherwise). This amends ADR-010 §7 (closure
    "only through resolved/rejected/expired" with any recorded decision). Unchanged, as ADR-010 §7
    reads: a `rejected` or `expired` version names no decision, and an exception matches the exact
    resource versions of its scope (it does not follow a new version as a hold now does;

@@ -190,7 +190,8 @@ def test_only_the_current_version_is_revoked(entitled: World) -> None:
     narrower = dataclasses.replace(first, ref=ENT_V2, supersedes=ENT, resources=frozenset({R1}))
     entitled.registry.record_entitlement(narrower, actor="operator", now=T0)
     before = _state(entitled)
-    with pytest.raises(HistoryError, match="current"):
+    # Refused by the revocation's own current-version clause, before the shared version rule.
+    with pytest.raises(HistoryError, match="revoke the current entitlement version"):
         entitled.registry.revoke_entitlement(ENT, "3", actor="operator", now=T0)
     assert _state(entitled) == before
     entitled.registry.revoke_entitlement(ENT_V2, "3", actor="operator", now=T0)

@@ -223,24 +223,28 @@ def test_a_resolution_must_name_a_recorded_decision(policy_world: World) -> None
     assert _state(policy_world, "exception", "X1") == before
 
 
-@pytest.mark.parametrize("state", ["retired", "superseded", "proposed"])
+@pytest.mark.parametrize("state", ["retired", "superseded", "proposed", "expired"])
 def test_a_resolution_must_name_a_current_effective_decision(
     policy_world: World, state: str
 ) -> None:
-    """A covering decision recorded after the exception resolves it only while it is effective
-    and not superseded; nothing is recorded otherwise."""
+    """A covering decision recorded after the exception resolves it only while it is effective,
+    not superseded and unexpired; nothing is recorded otherwise."""
     policy_world.decide()
     policy_world.registry.record_exception(_case(), actor="collector", now=T0)
+    now = T0
     if state == "superseded":
         policy_world.decide("D1", version="2", supersedes=ref("D1"))
         policy_world.decide("D1", version="3", supersedes=ref("D1", "2"))
         named = ref("D1", "2")
+    elif state == "expired":
+        policy_world.decide("D7", review_by=T0 + DAY, activate=False)
+        named, now = ref("D7"), T0 + 2 * DAY
     else:
         policy_world.decide("D7", record_state=state, activate=False)
         named = ref("D7")
     before = _state(policy_world, "exception", "X1")
     with pytest.raises(HistoryError, match="effective"):
-        policy_world.registry.record_exception(_case("resolved", named), actor="assessor", now=T0)
+        policy_world.registry.record_exception(_case("resolved", named), actor="assessor", now=now)
     assert _state(policy_world, "exception", "X1") == before
 
 
@@ -341,28 +345,29 @@ def _walk(world: World, resource: RecordVersion, to: str, decision: RecordVersio
 
 
 @pytest.mark.parametrize(
-    ("reviewer", "accepted"),
+    ("reviewer", "refusal"),
     [
-        pytest.param(None, False, id="no-reviewer"),
-        pytest.param("quality", False, id="reviewer-is-the-actor"),
-        pytest.param("mallory", False, id="unappointed-reviewer"),
-        pytest.param("assessor", False, id="reviewer-not-appointed-reviewer"),
-        pytest.param("reviewer", True, id="appointed-independent-reviewer"),
+        pytest.param(None, "distinct independent reviewer", id="no-reviewer"),
+        pytest.param("quality", "distinct independent reviewer", id="reviewer-is-the-actor"),
+        pytest.param("mallory", "holds none", id="unappointed-reviewer"),
+        pytest.param("assessor", "holds none", id="reviewer-not-appointed-reviewer"),
+        pytest.param("reviewer", None, id="appointed-independent-reviewer"),
     ],
 )
 def test_qualification_needs_a_distinct_appointed_reviewer(
-    policy_world: World, reviewer: str | None, accepted: bool
+    policy_world: World, reviewer: str | None, refusal: str | None
 ) -> None:
     """Qualification needs an independent reviewer who is not the actor and is appointed as
-    one; each refusal leaves no state."""
+    one; each refusal names its own clause (a missing reviewer is refused as missing, not as an
+    unappointed one) and leaves no state."""
     _walk(policy_world, R1, "sampled", ref("D-anchor"))
     step = transition_json(R1, "sampled", "qualified", "quality", "quality_owner", T0)
     before = _state(policy_world, "transitions", "R1")
-    if accepted:
+    if refusal is None:
         policy_world.registry.record_transition(step, now=T0, reviewer=reviewer)
         assert policy_world.registry.snapshot().lifecycle[R1] == "qualified"
         return
-    with pytest.raises(AuthorityError):
+    with pytest.raises(AuthorityError, match=refusal):
         policy_world.registry.record_transition(step, now=T0, reviewer=reviewer)
     assert _state(policy_world, "transitions", "R1") == before
 

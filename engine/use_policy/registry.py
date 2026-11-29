@@ -419,21 +419,25 @@ class PolicyRegistry:
                     raise HistoryError("a new exception version changes its state")
             ref = case.resolution_decision_ref
             if ref is not None:
-                self._resolution_guards(case, ref)
+                self._resolution_guards(case, ref, now)
             # Only a fully checked write touches state (a refused write leaves nothing behind).
             self._s.exceptions[case.id] = [*history, case]
             epoch = self._commit()
             self._s.exception_opened.setdefault(case.id, epoch)
             return epoch
 
-    def _resolution_guards(self, case: ExceptionCase, ref: RecordVersion) -> None:
-        """A resolution names a current effective decision recorded after the exception opened
-        (in registry write order) whose scope covers the exception's: every resource version,
-        same act and purpose."""
+    def _resolution_guards(self, case: ExceptionCase, ref: RecordVersion, now: datetime) -> None:
+        """A resolution names a current (unexpired, not superseded) effective decision recorded
+        after the exception opened (in registry write order) whose scope covers the exception's:
+        every resource version, same act and purpose."""
         entry = self._s.decisions.get(ref)
         if entry is None:
             raise HistoryError("resolution must name a recorded superseding decision")
-        if entry.decision.record_state != "effective" or ref in self._s.superseded:
+        if (
+            entry.decision.record_state != "effective"
+            or ref in self._s.superseded
+            or not now < entry.decision.valid_until()
+        ):
             raise HistoryError("resolution must name a current effective decision")
         opened = self._s.exception_opened.get(case.id, self._s.epoch + 1)
         if self._s.decision_epoch[ref] <= opened:
