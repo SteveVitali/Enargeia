@@ -1,6 +1,6 @@
 # REPAIR01A — use-policy hold, entitlement and delegation repairs, and decisive-check tests
 
-PR-Identity: REPAIR01A · PR #pending → main (FUND06 #60 merged)
+PR-Identity: REPAIR01A · PR #61 → main (FUND06 #60 merged)
 
 ## Summary
 
@@ -85,3 +85,8 @@ with PostgreSQL, browser suite, check_review live, build-memory tree and history
 (the coordinator records it at push).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+## Also in this PR: FUND06 post-merge follow-up (tests and records only)
+
+FUND06 (PR #60) merged before its owed database-layer removal pass finished, so the pass lands here (commit ff26992d; `engine/` untouched). 158 single-guard mutants of `engine/execution/transactions.py` ran against the pinned PostGIS harness on isolated copies: 130 killed (18 by 15 new pg tests in `tests/engine/execution/`) and 28 equivalent with recorded reasons, with no kernel defect. Evidence: `docs/build/reports/FUND06-proof/db-removal.json` and the dated section in `docs/build/runs/FUND06.md`.
+
