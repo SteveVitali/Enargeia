@@ -76,6 +76,17 @@ controller, operations owner, worker or grant, so every consumer still answers t
   offers "Retire every scope and readmit new scopes (RB7)" only while the server offers it, names
   the scopes it retires and states that their data is never served again and the old history and
   replay are lost. A retired scope reads as `retired` and leaves the barrier list.
+- **Repair round 3 (ADR-117)**: a later RB7 finishes from any partial state (its retired list
+  covers the inventory and may re-fence scopes an aborted RB7 already retired; the controller's
+  own budget scope is never retired); `fence_abandoned` fences a headless admitted scope by a
+  create-if-absent blocked head, so a late first create never lands; `global_deny` with an
+  unreadable head records a lost-context marker that fences the incarnation and that RB7 (and
+  `arch_c15_4`'s decision) can cite exactly; RB7 citations must be current F1/F6 decision records
+  (semantic head, not superseded/corrected/closed, permitting now) or current G3 principal or
+  membership documents; only the RB7 `DeploymentMutation` itself is a hold, running its own
+  contexts and definitions; admission T1 authenticates first; the readmission record and the
+  receipt name exactly what that RB7 retired; a retired scope's history is a labelled audit read.
+  The RB7 manifest bytes are not stored (ADR-117 §6 corrects ADR-116 §5).
 - **Consumers fail closed** through `engine.control.is_available` (only exact `True`), now including
   `evaluate_use`; the use-policy gate compares the exact evaluated release audience, but its
   derivation from the minted security context is still owed (D-REPAIR01A-1 reopened).
@@ -105,6 +116,7 @@ controller, operations owner, worker or grant, so every consumer still answers t
 | AC3 | met-engineered(D-OPS01-3) | `test_recovery_pg.py`; `tests/engine/workbench/operations/test_recovery_rehearsals_pg.py` |
 | D-OPS01-2 (cross-scope deny, reopen, RB7) | met (engineered+fixture): deny, reopen, recovery fence; faithful RB7 below (D-OPS01-11) | `tests/engine/current_control/test_recovery_fence_pg.py` (repair round 2, ADR-115); `tests/engine/current_control/test_cross_scope_pg.py` (tenant revoke over all scopes, reopen after one manifest, 13 injected faults, RB7 and its refusals); `tests/engine/workbench/operations/test_cross_scope_operations_pg.py`; `operations-control.spec.ts` (RB7 in the mounted view) |
 | D-OPS01-11 (faithful RB7) | met (engineered+fixture; staged/human at D-OPS01-10) | `tests/engine/current_control/test_rb7_readmission_pg.py` (retire, admit, reopen; no release before the finalize; 14 injected faults between retirements, between retire and admit, between new scopes and before the finalize; lost/dropped/delayed retirement and create answers; replay; old-ID reuse, citation and request-shape refusals); `test_cross_scope_operations_pg.py` (HTTP success, refusals, a stopped RB7); `operations-control.spec.ts` (mounted view, in memory); receipts `docs/build/reports/OPS01-proof/rb7-mutants.json` |
+| Round-3 review/audit (ADR-117) | met (engineered+fixture) | `tests/engine/current_control/test_rb7_resumption_pg.py` (a later RB7 from six partial states, headless fencing, the lost-context marker, retirement rechecks, lock order), `test_rb7_citations_and_admission_pg.py` (25 citation cases, the sealed hold, the installed definition, authentication order), `test_rb7_decision_binding.py`, HTTP HR1/HR2/marker in `test_cross_scope_operations_pg.py`; receipts `docs/build/reports/OPS01-proof/repair-round-3-mutants.json` |
 | AC4 | met (engineered+fixture) | `tests/engine/workbench/operations/` (PostgreSQL, real controller) |
 | AC-UI | met-fixture(D-OPS01-1) | `frontend/tests/browser/operations-control.spec.ts` (mounted view and direct HTTP, one receipt) |
 | AC-LAYERS | met-engineered(D-OPS01-4) | — |

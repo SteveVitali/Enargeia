@@ -294,7 +294,9 @@ def test_after_rb7_the_frontier_counts_only_the_new_incarnations_intents(
     assert again is not None
     # ADR-116: RB7 retired the old scopes, so the registry names the readmitted ones (G5: a
     # scope change updates the coverage and the registry); it named the same IDs in place.
-    current = replace(registry, original_incarnation="inc-2", scope_ids=frozenset(rb7.scope_ids))
+    # ADR-117 §1 (flagged): RB7 keeps the controller's own budget scope, so it stays registered.
+    current = replace(registry, original_incarnation="inc-2",
+                      scope_ids=frozenset((*rb7.scope_ids, "ops")))  # fmt: skip
     frontier = capture_frontier(recovery, controller, current, fence_nonce=again,
                                 request_nonce="new")  # fmt: skip
     assert frontier.prepare_generation == frontier.settled_generation == len(rb7.scopes)
@@ -302,3 +304,24 @@ def test_after_rb7_the_frontier_counts_only_the_new_incarnations_intents(
                                   now=w.clock(), session=recovery)  # fmt: skip
     assert decision.mode == "selective", decision.reasons
     recovery.close()
+
+
+def test_the_frontier_lists_open_intents_in_code_point_order(control_conn: Connection) -> None:
+    """``B`` sorts before ``a`` by code point (``COLLATE "C"``), whatever the database's own
+    collation sorts first (the review's frontier-open-ids collation mutant)."""
+    w = ControlWorld(control_conn, "a", "B")
+    for scope in ("s1", "ops"):  # the rest of this deployment's registered inventory
+        control_conn.execute(
+            b"INSERT INTO j1_contract.control_mirror VALUES (%s, %s, %s, 0, 'n0', %s, %s, false,"
+            b" 0, 0)", (scope, w.deployment, INCARNATION, "a" * 64, "b" * 64))  # fmt: skip
+    control_conn.commit()
+    opened = sorted(f"{s}/{_abandon(w, control_conn, s).context.mutation.mutation_id}"
+                    for s in w.scopes)  # fmt: skip
+    recovery = ControlSession(control_conn, w.deployment, exclusive=True).open()
+    fence = global_deny(recovery, w.controller())
+    assert fence is not None
+    registry = _registry(w, control_conn, _inventory(control_conn))
+    frontier = capture_frontier(recovery, w.controller(), registry, fence_nonce=fence,
+                                request_nonce="req")  # fmt: skip
+    recovery.close()
+    assert frontier.open_intent_ids == tuple(opened) and opened[0].startswith("B-")

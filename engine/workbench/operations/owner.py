@@ -60,6 +60,8 @@ from .rehearsals import E201, RehearsalBook, decode_rehearsal
 OPERATIONS_PURPOSE: Final = "operations control"
 READS: Final = ("arch_c15_1", "arch_c15_2", "arch_c15_3", "arch_c16_1", "arch_c16_2", "arch_c16_3")
 COMMANDS: Final = ("arch_c15_4", "arch_c15_5", "arch_c15_6", "arch_c16_5")
+# The omission code of a retired scope's history page: the control audit only (ADR-117 §7).
+RETIRED_HISTORY_LOST: Final = "scope_retired_history_and_replay_lost"
 LIMIT_DEFAULT: Final = 50
 LIMIT_MAX: Final = 200
 _QUERY: Final = frozenset({"cursor", "limit", "filter_ref"})
@@ -314,7 +316,11 @@ class OperationsOwner:
                 )
                 for e in events
             ]
-            return _paged(entries, cursor, limit, only, grant, "BarrierHistory")
+            # A retired scope's control evidence stays an audit read (G5 keeps immutable intent
+            # evidence apart from payload), labelled partial: its data history and replay are
+            # lost (RB7; ADR-117 §7).
+            lost = [RETIRED_HISTORY_LOST] if scope.retired else []
+            return _paged(entries, cursor, limit, only, grant, "BarrierHistory", lost)
         tenant, realm = grant.tenant_id, grant.realm
         visible = self._visible_ids(grant)
         if operation_id == "arch_c15_1":
@@ -402,9 +408,10 @@ def _paged(
     only: str | None,
     grant: GrantScope,
     kind: str,
+    omissions: list[str] | None = None,
 ) -> dict[str, Any]:
     """History pages by sequence: ``cursor`` is the last shown sequence; ``filter_ref`` keeps
-    entries whose evidence or after-ref names that ID."""
+    entries whose evidence or after-ref names that ID; ``omissions`` mark a partial page."""
     if cursor is not None and not cursor.isdecimal():
         raise CommandRefusal("invalid_request", 400, "cursor_parameter")
     kept = [
@@ -415,7 +422,7 @@ def _paged(
     ]
     shown = kept[:limit]
     more = str(shown[-1]["sequence"]) if len(kept) > limit else None
-    return projection.page(shown, more, [], grant, kind)
+    return projection.page(shown, more, [*(omissions or [])], grant, kind)
 
 
 def read_operations(

@@ -16,8 +16,14 @@ from typing import Any
 
 import pytest
 
-from engine.current_control import HeadKey, Mutation, fence_abandoned, global_deny
-from tests.support.current_control import INCARNATION, row, scope_state
+from engine.current_control import (
+    DeploymentMutation,
+    HeadKey,
+    Mutation,
+    fence_abandoned,
+    global_deny,
+)
+from tests.support.current_control import INCARNATION, OPS_SCOPE, row, scope_state
 from tests.support.operations import rehearsal_body, request_ref
 
 pytestmark = pytest.mark.pg
@@ -51,6 +57,12 @@ def _inventory(world) -> tuple[str, ...]:
     control.conn.commit()
     world.visible.update(control.inventory())
     return control.inventory()
+
+
+def _retirable(scopes: tuple[str, ...]) -> tuple[str, ...]:
+    """The scopes RB7 retires: the inventory without the controller's own budget scope, which
+    RB7 never retires (ADR-117 §1)."""
+    return tuple(s for s in scopes if s != OPS_SCOPE)
 
 
 def _released(world, scopes) -> dict[str, bool]:
@@ -218,7 +230,7 @@ def _reset_only(w, scopes) -> tuple[dict[str, Any], dict[str, Any]]:
 
 def test_rb7_readmits_every_scope_into_the_new_incarnation(operations_world):
     w = operations_world
-    scopes = _inventory(w)
+    scopes = _retirable(_inventory(w))
     head, validation = _reset_only(w, scopes)
     actions = {
         a["operation_id"]: a
@@ -241,7 +253,8 @@ def test_rb7_readmits_every_scope_into_the_new_incarnation(operations_world):
     assert not any(w.control.released(w.control.conn, s) for s in scopes)
     assert all(w.control.released(w.control.conn, s) for s in request.scope_ids)
     page = w.json("/v1/engine/barriers")  # retired scopes are never listed again
-    assert {item["id"] for item in page["items"]} == set(request.scope_ids)
+    # ADR-117 §1 (flagged): the controller's own budget scope is kept, never retired.
+    assert {item["id"] for item in page["items"]} == {*request.scope_ids, OPS_SCOPE}
     retired = w.json(f"/v1/engine/barriers/{scopes[0]}")  # still readable by ID, as retired
     assert retired["state"]["lifecycle"] == "retired"
     assert "old history and replay are lost" in retired["document"]["reason"]
@@ -273,7 +286,7 @@ def test_rb7_readmits_every_scope_into_the_new_incarnation(operations_world):
 
 def test_rb7_is_refused_without_its_reviewed_decision_or_live_request(operations_world):
     w = operations_world
-    scopes = _inventory(w)
+    scopes = _retirable(_inventory(w))
     head, validation = _reset_only(w, scopes)
     for readouts, status in (([], 409), ([head], 409), ([validation], 404)):
         response, _, _ = w.command("arch_c15_5", _review(head, readouts), head["id"])
@@ -306,7 +319,7 @@ def test_a_selective_decision_never_runs_rb7(operations_world):
     """RB7 runs only under ``reset_only``: a selective decision still needs restore readiness
     (D-OPS01-3), even with a live readmission request present."""
     w = operations_world
-    scopes = _inventory(w)
+    scopes = _retirable(_inventory(w))
     fence = w.control.exclusive(w.control.conn)
     try:
         assert global_deny(fence, w.control.controller()) is not None
@@ -362,7 +375,7 @@ def test_a_cross_scope_unblock_never_lifts_the_recovery_fence(operations_world):
     """Under a reviewed ``reset_only`` decision an ``arch_c16_5`` unblock (or restriction) on
     the old incarnation is a 409 that writes nothing; RB7 still runs afterwards."""
     w = operations_world
-    scopes = _inventory(w)
+    scopes = _retirable(_inventory(w))
     head, validation = _reset_only(w, scopes)
     writes = len(w.control.witness.writes)
     for request in (
@@ -386,7 +399,7 @@ def test_a_cross_scope_unblock_never_lifts_the_recovery_fence(operations_world):
 
 def test_rb7_refuses_a_decision_whose_fence_is_no_longer_current(operations_world):
     w = operations_world
-    scopes = _inventory(w)
+    scopes = _retirable(_inventory(w))
     head, validation = _reset_only(w, scopes)
     fence = w.control.exclusive(w.control.conn)
     try:  # the recovery owner fences again: the reviewed decision read the earlier fence
@@ -402,7 +415,7 @@ def test_rb7_refuses_a_decision_whose_fence_is_no_longer_current(operations_worl
 
 def test_rb7_never_runs_a_plan_version_its_decision_did_not_validate(operations_world):
     w = operations_world
-    scopes = _inventory(w)
+    scopes = _retirable(_inventory(w))
     head, validation = _reset_only(w, scopes)  # version 1 validated: inc-1 -> inc-2
     body = rehearsal_body(version="2", previous=head, deployment=w.control.deployment,
                           scopes=scopes)  # fmt: skip
@@ -420,7 +433,7 @@ def test_rb7_never_runs_a_plan_version_its_decision_did_not_validate(operations_
 
 def test_rb7_follows_the_latest_validation_not_an_earlier_reset_only(operations_world):
     w = operations_world
-    scopes = _inventory(w)
+    scopes = _retirable(_inventory(w))
     head, _ = _reset_only(w, scopes)
     w.control.witness.read_fault = lambda key, nonce: None  # no fresh head: not decided
     control = {"target_ref": head, "checkpoint_ref": None, "basis_refs": []}
@@ -445,7 +458,7 @@ def test_readmit_refuses_a_live_request_other_than_the_plan(operations_world, mi
     from engine.workbench.operations.control_state import PlanBinding
 
     w = operations_world
-    scopes = _inventory(w)
+    scopes = _retirable(_inventory(w))
     old = "inc-0" if mismatch == "old_incarnation" else INCARNATION
     request = w.control.deployment_request(
         actor=w.context.principal_id, old_incarnation=old, next_incarnation=NEW,
@@ -478,7 +491,7 @@ def test_rb7_refusals_before_the_global_deny_write_nothing(operations_world):
     """An RB7 that reuses an old scope ID, admits a scope the grant cannot see or cites a
     decision no registry holds is a Problem; nothing is written and the fence stays."""
     w = operations_world
-    scopes = _inventory(w)
+    scopes = _retirable(_inventory(w))
     head, validation = _reset_only(w, scopes)
     writes = len(w.control.witness.writes)
     cases = []
@@ -515,7 +528,7 @@ def test_an_rb7_that_stops_after_retiring_stays_denied_and_says_so(operations_wo
     scope whose evidence committed stays retired, nothing is readmitted, the deployment stays
     denied and the history says exactly that."""
     w = operations_world
-    scopes = _inventory(w)
+    scopes = _retirable(_inventory(w))
     head, validation = _reset_only(w, scopes)
     w.requests.put(_rb7_request(w))
     w.control.witness.lose_next()  # the deployment pending write's answer
@@ -525,10 +538,123 @@ def test_an_rb7_that_stops_after_retiring_stays_denied_and_says_so(operations_wo
     assert (response.status_code, receipt["state"]) == (202, "outcome_unknown"), receipt
     assert _blocked(w) == (INCARNATION, True)
     assert not any(w.control.released(w.control.conn, s) for s in scopes)
-    assert {i["id"] for i in w.json("/v1/engine/barriers")["items"]} == set(scopes[1:])
+    assert {i["id"] for i in w.json("/v1/engine/barriers")["items"]} == {*scopes[1:], OPS_SCOPE}
     history = w.json(f"/v1/engine/recovery/{head['id']}/history")["items"]
     assert history[-1]["action"] == (
         f"reset and readmit: outcome_unknown; retired {scopes[0]}; readmitted nothing;"
         " old history and replay lost; the deployment stays denied"
     )
     assert _actions(w, head)[0] == "readmission_outcome_unknown"
+
+
+# --- ADR-117: a later RB7 finishes; lost context is fenced; retired history is labelled ----------
+
+
+def _validated(w, body) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """Propose ``body`` and validate it: (rehearsal head, validation receipt, inspection)."""
+    plan, _, _ = w.command("arch_c15_6", body)
+    head = json.loads(plan.content)["target_ref"]
+    control = {"target_ref": head, "checkpoint_ref": None, "basis_refs": []}
+    validated, _, _ = w.command("arch_c15_4", control, head["id"])
+    return head, json.loads(validated.content), w.json(f"/v1/engine/recovery/{head['id']}")
+
+
+def test_a_refusal_after_the_last_retirement_is_finished_by_a_later_rb7(
+    operations_world, monkeypatch
+):
+    """HR1: each ``arch_c15_5`` runs a new mutation (no cross-request resume), so one transient
+    refusal right after the last retirement leaves every old scope retired and nothing admitted.
+    The recovery owner fences again and validates a new plan version naming the same scopes; the
+    later RB7 re-fences them and completes (it was denied forever: RB7 needed a non-empty
+    inventory)."""
+    w = operations_world
+    scopes = _retirable(_inventory(w))
+    head, validation = _reset_only(w, scopes)
+    original = DeploymentMutation._retire
+
+    def retire_then(self, scope):
+        state = original(self, scope)
+        if scope == self.request.retired[-1]:
+            w.control.authority.answer = False  # transient: restored right after the request
+        return state
+
+    monkeypatch.setattr(DeploymentMutation, "_retire", retire_then)
+    w.requests.put(_rb7_request(w))
+    response, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
+    monkeypatch.setattr(DeploymentMutation, "_retire", original)
+    w.control.authority.answer = True
+    first = json.loads(response.content)
+    assert (response.status_code, first["state"]) == (202, "blocked"), first
+    assert _blocked(w) == (INCARNATION, True)
+    assert _retirable(w.control.inventory()) == ()  # every old scope retired, none admitted
+    fence = w.control.exclusive(w.control.conn)
+    try:
+        assert global_deny(fence, w.control.controller()) is not None
+    finally:
+        fence.close()
+    body = rehearsal_body(version="2", previous=head, deployment=w.control.deployment,
+                          scopes=scopes)  # fmt: skip
+    head2, receipt, inspected = _validated(w, body)
+    # The rehearsal's lifecycle still shows the stopped run; the new version's validation
+    # decided reset_only and RB7 is offered again.
+    assert receipt["state"] == "succeeded", receipt
+    actions = {a["operation_id"]: a for a in inspected["state"]["actions"]}
+    assert actions["arch_c15_5"]["state"] == "available", actions["arch_c15_5"]
+    w.requests.requests.clear()  # the operator prepares the new live request (D-OPS01-7)
+    request = _rb7_request(w, retired=scopes)
+    w.requests.put(request)
+    again, _, _ = w.command("arch_c15_5", _review(head2, [receipt["result_refs"][0]]),
+                            head2["id"])  # fmt: skip
+    finished = json.loads(again.content)
+    assert (again.status_code, finished["state"]) == (202, "succeeded"), finished
+    assert _blocked(w) == (NEW, False)
+    assert not any(w.control.released(w.control.conn, s) for s in scopes)
+    assert all(w.control.released(w.control.conn, s) for s in request.scope_ids)
+
+
+def test_rb7_binds_to_the_lost_context_marker_of_an_unreadable_head(operations_world):
+    """The recovery fence could not read the head: a lost-context marker fences the incarnation
+    (a plain unblock is refused); the validation decides ``reset_only`` and cites the marker,
+    and RB7 binds to it exactly."""
+    w = operations_world
+    scopes = _retirable(_inventory(w))
+    fence = w.control.exclusive(w.control.conn)
+    w.control.witness.read_fault = lambda key, nonce: None
+    try:
+        assert global_deny(fence, w.control.controller()) is None
+    finally:
+        w.control.witness.read_fault = None
+        fence.close()
+    assert w.control.witness.writes == []
+    plain = _send(w, w.control.deployment_request(actor=w.context.principal_id))
+    assert (plain["status"], plain["code"]) == (409, "conflict"), plain
+    head, receipt, inspected = _validated(
+        w, rehearsal_body(deployment=w.control.deployment, scopes=scopes)
+    )
+    assert inspected["state"]["lifecycle"] == "validated_reset_only", inspected
+    request = _rb7_request(w)
+    w.requests.put(request)
+    response, _, _ = w.command("arch_c15_5", _review(head, [receipt["result_refs"][0]]),
+                               head["id"])  # fmt: skip
+    done = json.loads(response.content)
+    assert (response.status_code, done["state"]) == (202, "succeeded"), done
+    assert _blocked(w) == (NEW, False)
+    assert all(w.control.released(w.control.conn, s) for s in request.scope_ids)
+
+
+def test_a_retired_scopes_history_is_only_a_labelled_audit_read(operations_world):
+    """HR2: after RB7 a retired scope's control evidence stays readable for audit, but its page
+    says it is partial: the scope's history and replay are lost (ADR-117 §7)."""
+    w = operations_world
+    scopes = _retirable(_inventory(w))
+    head, validation = _reset_only(w, scopes)
+    request = _rb7_request(w)
+    w.requests.put(request)
+    response, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
+    assert response.status_code == 202
+    retired = w.json(f"/v1/engine/barriers/{scopes[0]}/history")
+    assert retired["items"]  # the control audit (its abandoned intent) is still evidence
+    assert (retired["completeness"], retired["omission_codes"]) == (
+        "partial", ["scope_retired_history_and_replay_lost"])  # fmt: skip
+    live = w.json(f"/v1/engine/barriers/{OPS_SCOPE}/history")  # a scope RB7 did not retire
+    assert (live["completeness"], live["omission_codes"]) == ("complete_in_frame", [])

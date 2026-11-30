@@ -43,10 +43,16 @@ manifest digest. ``DeploymentMutation`` drives it, one ``step`` at a time:
 **RB7 reset and readmission** (``recover_incarnation``, ADR-116) retires the old incarnation
 *and every old scope*, and readmits *new* scope IDs with a new baseline: G5 "do not reuse the old
 order scope: retire it, readmit a new scope/baseline", and RB7 "do not restore old data for
-service ... with explicit history/replay loss". Its request names the retired scopes (exactly
-the inventory at the global deny) and one admission context and ``ScopeDefinition`` per new
-scope; its coverage manifest (``readmission_manifest``) lists the new scopes, the retired ones,
-the definitions and the lost history and replay. After the deployment pending write (step 2):
+service ... with explicit history/replay loss". Its request names the retired scopes and one
+admission context and ``ScopeDefinition`` per new scope; its coverage manifest
+(``readmission_manifest``) lists the new scopes, the retired ones, the definitions and the lost
+history and replay. The retired scopes must cover the whole inventory at the global deny (every
+non-retired scope mirrored for the deployment, except the controller's own budget scope, which
+RB7 never retires: its original root budget runs every later recovery, and G5 forbids a fresh
+budget) and may also name scopes an earlier RB7 that never completed already retired on the same
+old incarnation; every one is (re)fenced by this RB7. So a later RB7 can always finish what an
+aborted one started, whatever it retired or admitted (ADR-117 §1). After the deployment pending
+write (step 2):
 
 * **Retire**, in sorted order: commit the retirement evidence of the blocked head it is about to
   write (the scope is then retired for good: never released, mutated or counted again), then
@@ -90,7 +96,13 @@ from .readmission import (
     retirement_document_id,
     scope_retired,
 )
-from .recovery import FENCE_ATTEMPTS, fence_recorded, record_readmission, recovery_fenced
+from .recovery import (
+    FENCE_ATTEMPTS,
+    fence_evidence,
+    fence_recorded,
+    record_readmission,
+    recovery_fenced,
+)
 from .refusals import ControlRefusal
 from .request import RequestContext, snapshot_digest
 from .session import Connection, ControlSession
@@ -285,6 +297,22 @@ class DeploymentMutation:
             self.key.deployment_id, self.request.deployment.mutation.mutation_id
         )
 
+    def scope_context(self, scope_id: str) -> RequestContext | None:
+        """This mutation's own live context of ``scope_id`` (the only one its hold runs)."""
+        for context in self.request.scopes:
+            if context.mutation.scope_id == scope_id:
+                return context
+        return None
+
+    def admission(self, scope_id: str) -> ScopeDefinition | None:
+        """RB7: this request's own definition of the new scope ``scope_id`` (else ``None``)."""
+        if not self.request.readmission:
+            return None
+        for definition in self.request.definitions:
+            if definition.scope_id == scope_id:
+                return definition
+        return None
+
     def require_held(self, conn: Connection) -> None:
         """The deployment is still denied by exactly this mutation: blocked, on the old
         incarnation, its recorded head the one this mutation last wrote (or expected), and its
@@ -350,7 +378,7 @@ class DeploymentMutation:
         """The inventory the global deny requires: the scopes RB7 retires, else the manifest."""
         return self.request.retired if self.request.readmission else self.scope_ids
 
-    def _inventory(self, conn: Connection, expected: tuple[str, ...]) -> None:
+    def _inventory_ids(self, conn: Connection) -> tuple[str, ...]:
         found = _rows(
             conn,
             # Code-point order (``COLLATE "C"``), the one order of ``scope_ids`` (Python
@@ -359,8 +387,38 @@ class DeploymentMutation:
             f' AND NOT {retired_sql("m.scope_id")} ORDER BY scope_id COLLATE "C"',
             self.key.deployment_id,
         )
-        if tuple(r[0] for r in found) != expected:
+        ids = tuple(r[0] for r in found)
+        if self.request.readmission:  # RB7 never retires or admits the controller's own scope
+            ids = tuple(i for i in ids if i != self.controller.budget_scope_id)
+        return ids
+
+    def _inventory(self, conn: Connection, expected: tuple[str, ...]) -> None:
+        if self._inventory_ids(conn) != expected:
             raise ControlRefusal("coverage_incomplete", "the manifest is not the scope inventory")
+
+    def _retirable(self, conn: Connection) -> None:
+        """RB7: the retired scopes cover the whole inventory (except the controller's own budget
+        scope, never retired) and any other is one already retired on the old incarnation."""
+        retired = set(self.request.retired)
+        if self.controller.budget_scope_id in retired:
+            raise ControlRefusal(
+                "controller_scope", "RB7 never retires the controller's own budget scope"
+            )
+        inventory = set(self._inventory_ids(conn))
+        if not inventory <= retired:
+            raise ControlRefusal("coverage_incomplete", "RB7 must retire the whole inventory")
+        old = (self.key.deployment_id, self.request.deployment.mutation.old_incarnation)
+        for scope in sorted(retired - inventory):
+            mirror = _one(
+                conn,
+                "SELECT deployment_id, incarnation FROM j1_contract.control_mirror"
+                " WHERE scope_id=%s",
+                scope,
+            )
+            if mirror != old or not scope_retired(conn, scope):
+                raise ControlRefusal(
+                    "coverage_incomplete", f"scope {scope} is not this inventory's"
+                )
 
     def _admissions_new(self, conn: Connection) -> None:
         """RB7: every admitted scope ID is new (never an existing or retired scope) and every
@@ -371,15 +429,19 @@ class DeploymentMutation:
                 conn, "SELECT 1 FROM g2_contract.control_scope WHERE scope_id=%s", scope
             ) is not None or scope_retired(conn, scope):
                 raise ControlRefusal("scope_reused", f"scope {scope} is not a new scope ID")
-            missing = citation_problems(conn, definition)
+            missing = citation_problems(conn, definition, self.controller.clock())
             if missing:
-                raise ControlRefusal("citation_invalid", f"no registry holds {', '.join(missing)}")
+                raise ControlRefusal(
+                    "citation_invalid", f"not a current decision: {', '.join(missing)}"
+                )
 
     # --- the steps --------------------------------------------------------------------------
 
-    def _fence_rules(self, conn: Connection, blocked: object) -> None:
+    def _fence_rules(self, conn: Connection, blocked: object, recorded_revision: int) -> bool:
         """The recovery fence (lost context) is lifted only by RB7 readmission, and RB7 runs only
-        from exactly the fence its reviewed decision read, into an incarnation never fenced."""
+        from exactly the fence its reviewed decision read, into an incarnation never fenced.
+        Returns whether RB7's fence is a lost-context marker over the recorded deployment head
+        (never written: the direct head must then still be that recorded head)."""
         m = self.request.deployment.mutation
         deployment = self.key.deployment_id
         fenced = recovery_fenced(conn, deployment, m.old_incarnation)
@@ -390,17 +452,38 @@ class DeploymentMutation:
                 raise ControlRefusal(
                     "recovery_fenced", "only RB7 readmission lifts the recovery fence"
                 )
-            return
+            return False
         if blocked is not True or not fenced:
             raise ControlRefusal(
                 "recovery_fence_absent", "readmission starts from the recovery fence"
             )
-        if self.recovery_fence is None or not fence_recorded(
+        evidence = None
+        if self.recovery_fence is not None and fence_recorded(
             conn, deployment, m.old_incarnation, self.recovery_fence
         ):
+            evidence = fence_evidence(conn, deployment, m.old_incarnation, self.recovery_fence)
+        if evidence is None:
             raise ControlRefusal("fence_differs", "not the fence the readmission decision read")
         if recovery_fenced(conn, deployment, m.next_incarnation):
             raise ControlRefusal("incarnation_reused", "the new incarnation was fenced before")
+        return evidence.revision == recorded_revision + 1
+
+    def _direct_expected(self, marker: bool) -> None:
+        """A fresh direct deployment head is the expected one (and, for RB7, the fence: its
+        written blocked head, or for a lost-context ``marker`` the recorded head it was taken
+        over), and the intended nonce is not the current head's."""
+        d = self.request.deployment
+        fresh = self.controller.fresh_head(self.key, self._nonces)
+        if fresh is None:
+            raise ControlRefusal("witness_unavailable", "no fresh direct deployment head")
+        head, etag = fresh
+        if etag != d.mutation.expected_etag:
+            raise ControlRefusal("revision_conflict", "the deployment head is not the expected one")
+        if head.mutation_nonce == d.intended.mutation_nonce:
+            raise ControlRefusal("nonce_reused", "the intended nonce is the current head's")
+        written = (head.phase, head.mutation_nonce) == ("blocked", self.recovery_fence)
+        if d.mutation.operation == READMISSION and not (written or marker):
+            raise ControlRefusal("fence_differs", "the deployment head is not the fence")
 
     def _scope_baselines(self, conn: Connection) -> None:
         """Every scope's expected head is its mirror's, and no intended nonce is reused."""
@@ -426,24 +509,6 @@ class DeploymentMutation:
                 )
             if mirror[3] == context.intended.mutation_nonce:
                 raise ControlRefusal("nonce_reused", f"scope {sm.scope_id} reuses its nonce")
-
-    def _direct_expected(self) -> None:
-        """A fresh direct deployment head is the expected one (and, for RB7, the fence), and
-        the intended nonce is not the current head's."""
-        d = self.request.deployment
-        fresh = self.controller.fresh_head(self.key, self._nonces)
-        if fresh is None:
-            raise ControlRefusal("witness_unavailable", "no fresh direct deployment head")
-        head, etag = fresh
-        if etag != d.mutation.expected_etag:
-            raise ControlRefusal("revision_conflict", "the deployment head is not the expected one")
-        if head.mutation_nonce == d.intended.mutation_nonce:
-            raise ControlRefusal("nonce_reused", "the intended nonce is the current head's")
-        if d.mutation.operation == READMISSION and (head.phase, head.mutation_nonce) != (
-            "blocked",
-            self.recovery_fence,
-        ):
-            raise ControlRefusal("fence_differs", "the deployment head is not the fence")
 
     def deny(self) -> str:
         """The global deny: evidence and ``blocked`` committed before any external write."""
@@ -484,8 +549,11 @@ class DeploymentMutation:
                     raise ControlRefusal(
                         "revision_conflict", "the deployment is not the expected head"
                     )
-                self._fence_rules(conn, row[1])
-                self._inventory(conn, self._before)
+                marker = self._fence_rules(conn, row[1], int(row[2]))
+                if self.request.readmission:
+                    self._retirable(conn)
+                else:
+                    self._inventory(conn, self.scope_ids)
                 if _one(
                     conn,
                     "SELECT 1 FROM j1_contract.control_intent WHERE scope_id = ANY(%s)"
@@ -497,7 +565,7 @@ class DeploymentMutation:
                     self._admissions_new(conn)
                 else:
                     self._scope_baselines(conn)
-                self._direct_expected()
+                self._direct_expected(marker)
                 record_evidence(conn, self.controller, self.evidence_id, m, now)
                 conn.execute(
                     b"UPDATE j1_contract.recovery_incarnation SET blocked=true"
@@ -676,8 +744,8 @@ class DeploymentMutation:
                     revision=head.revision + 1,
                     request_fingerprint=self.request.deployment.mutation.fingerprint,
                 )  # fmt: skip
-                self._record_retirement(scope, attempt)  # durable before the external write
-                self._retiring[scope] = attempt
+                if not self._commit_retirement(scope, attempt):  # durable before the write
+                    return "retire_unknown"
                 result = self.controller.cas(key, etag, attempt)
                 if result.state == "written":
                     return self._retired(scope, attempt)
@@ -688,6 +756,31 @@ class DeploymentMutation:
         except Exception:
             return "retire_unknown"  # a lost commit acknowledgement: the next step reads again
         return "conflict"
+
+    def _commit_retirement(self, scope: str, blocked: Envelope) -> bool:
+        """Commit the retirement evidence of ``blocked``; a lost commit acknowledgement is
+        resolved by reading whether that evidence exists (a committed retirement is reported,
+        never omitted). ``False``: not committed, or unknown (nothing is written after it)."""
+        try:
+            self._record_retirement(scope, blocked)
+        except ControlRefusal:
+            raise
+        except Exception:
+            try:
+                with self._session.transaction() as conn:
+                    found = _one(
+                        conn,
+                        "SELECT 1 FROM j1_contract.document WHERE document_id=%s",
+                        retirement_document_id(
+                            self.key.deployment_id, scope, blocked.mutation_nonce
+                        ),
+                    )
+            except Exception:
+                return False  # unknown: the next step reads the head again
+            if found is None:
+                return False
+        self._retiring[scope] = blocked
+        return True
 
     @property
     def retirement_recorded(self) -> tuple[str, ...]:
@@ -711,9 +804,18 @@ class DeploymentMutation:
 
     def _record_retirement(self, scope: str, blocked: Envelope) -> None:
         """The retirement evidence of the blocked head about to be written, the mirror pending
-        and the scope denied, in one transaction."""
+        and the scope denied, in one transaction. The blocked head advances past the mirrored
+        revision (the head it fences is at least the mirrored one)."""
         with self._session.transaction() as conn:
             self._lock_retiring(conn, scope)
+            mirrored = _one(
+                conn, "SELECT witness_revision FROM j1_contract.control_mirror WHERE scope_id=%s",
+                scope,
+            )  # fmt: skip
+            if mirrored is None or not blocked.revision > mirrored[0]:
+                raise ControlRefusal(
+                    "revision_conflict", f"scope {scope}'s blocked head does not advance it"
+                )
             if _one(
                 conn,
                 "SELECT 1 FROM j1_contract.control_intent WHERE scope_id=%s"

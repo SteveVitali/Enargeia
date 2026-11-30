@@ -34,8 +34,10 @@ stale ETag. A repeated finalization returns the prior result only after every cu
 writes nothing. A lost session or context leaves the intent open and the scope denied: a later
 lock owner runs ``fence_abandoned`` (blocked-head fencing), never this class.
 
-On the cross-scope path (``hold``, a ``DeploymentHold``: engine.current_control.deployment) the
-same steps run on the deployment-exclusive session (the G5 already-held-exclusive path): every
+On the cross-scope path (``hold``: exactly an ``engine.current_control.deployment``
+``DeploymentMutation``, checked by type identity, never any object of the ``DeploymentHold``
+shape; it must run the hold's own context of the scope) the same steps run on the
+deployment-exclusive session (the G5 already-held-exclusive path): every
 step also rechecks that the hold's global deny is still current, T3 requires the direct
 deployment head to be the hold's pending head instead of an open deployment, and an incarnation
 change is allowed only when the hold makes it. The mirror's incarnation never moves here: T2
@@ -43,13 +45,15 @@ writes the mirror's current incarnation (``old_incarnation``), and only the depl
 switches every mirror and the active incarnation together (one transaction under the deferred
 foreign key).
 
-**Admission** (``admit``, a ``ScopeDefinition``; only on an RB7 hold): the scope is new. T1
-first inserts its ``control_scope`` row from the definition (denied, the definition's semantic
-barrier) and its mirror at revision 0 with no head (``ABSENT_HEAD`` / ``ABSENT_SNAPSHOT``),
-refusing an ID that exists or was retired (``scope_reused``) and a decision citation no installed
-registry holds (``citation_invalid``); the pending write is then the create-if-absent write of
-the scope's first head (``Controller.cas`` over ``ABSENT_HEAD``), and every later step is the
-ordinary protocol. A retired scope never runs T1 again (``scope_retired``; ADR-116).
+**Admission** (``admit``, a ``ScopeDefinition``; only on an RB7 hold, and only that hold's own
+definition of the scope): the scope is new. T1 first authenticates (context, actor and approval,
+the hold; no lock taken), then inserts its ``control_scope`` row from the definition (denied,
+the definition's semantic barrier) and its mirror at revision 0 with no head (``ABSENT_HEAD``
+/ ``ABSENT_SNAPSHOT``), refusing an ID that exists or was retired (``scope_reused``) and a
+citation that is not a current decision (``citation_invalid``); the pending write is then the
+create-if-absent write of the scope's first head (``Controller.cas`` over ``ABSENT_HEAD``), and
+every later step is the ordinary protocol. A retired scope never runs T1 again
+(``scope_retired``; ADR-116).
 
 ``DB_apply_unknown`` and ``DB_finalize`` are the in-session names of a T2 or T3 commit whose
 acknowledgement was lost; the durable row then still says ``witness_pending`` or
@@ -100,7 +104,8 @@ _APPLIED: Final = frozenset({"DB_applied_denied", "ready_unknown", "DB_finalize"
 
 
 class DeploymentHold(Protocol):
-    """A cross-scope mutation's global deny, as each of its per-scope steps rechecks it."""
+    """A cross-scope mutation's global deny, as each of its per-scope steps rechecks it. Only a
+    ``DeploymentMutation`` is accepted as one (``Mutation`` checks the exact type)."""
 
     @property
     def session(self) -> ControlSession: ...
@@ -111,9 +116,20 @@ class DeploymentHold(Protocol):
     @property
     def incarnations(self) -> tuple[str, str]: ...
 
+    def scope_context(self, scope_id: str) -> RequestContext | None: ...
+
+    def admission(self, scope_id: str) -> ScopeDefinition | None: ...
+
     def require_held(self, conn: Connection) -> None: ...
 
     def require_direct_pending(self, nonces: NonceBook) -> None: ...
+
+
+def _sealed(hold: object) -> bool:
+    """Whether ``hold`` is exactly a ``DeploymentMutation`` (no duck-typed or subclassed hold)."""
+    from .deployment import DeploymentMutation  # the one hold type; imported late (cycle)
+
+    return type(hold) is DeploymentMutation
 
 
 class MutationAuthority(Protocol):
@@ -259,10 +275,13 @@ class Mutation:
         if type(claim) is not Claim:
             raise ControlRefusal("invalid_claim", "the mutation runs under the kernel's own claim")
         m = context.mutation
+        if hold is not None and not _sealed(hold):
+            raise ControlRefusal("invalid_hold", "only the cross-scope mutation itself holds")
         if admit is not None and (
             hold is None
             or type(admit) is not ScopeDefinition
             or admit.scope_id != m.scope_id
+            or hold.admission(m.scope_id) is not admit
             or hold.incarnations[0] == hold.incarnations[1]
         ):
             raise ControlRefusal("invalid_mutation", "a new scope is admitted only by RB7")
@@ -288,6 +307,8 @@ class Mutation:
                 )
             if (m.old_incarnation, m.next_incarnation) != hold.incarnations:
                 raise ControlRefusal("invalid_mutation", "the incarnation change is not the hold's")
+            if hold.scope_context(m.scope_id) is not context:
+                raise ControlRefusal("invalid_hold", "a cross-scope step runs its hold's context")
         if session.deployment_id != context.intended.deployment_id:
             raise ControlRefusal("invalid_session", "the session is this deployment's")
         self.hold = hold
@@ -317,9 +338,8 @@ class Mutation:
     def key(self) -> HeadKey:
         return HeadKey(self.context.intended.deployment_id, self.context.mutation.scope_id)
 
-    def _guard(self, conn: Connection) -> datetime:
-        """The current checks before every step, inside the step's transaction, after the scope
-        row lock (G4 rows come last: J1 §3 lock order)."""
+    def _authenticate(self, conn: Connection) -> datetime:
+        """The live context, the actor and approval and (cross-scope) the hold; no lock taken."""
         now = self.controller.clock()
         problems = self.context.problems(now)
         if problems:
@@ -328,6 +348,12 @@ class Mutation:
             raise ControlRefusal("authority_not_current", "actor or approval is not current")
         if self.hold is not None:
             self.hold.require_held(conn)  # the cross-scope global deny is still this one
+        return now
+
+    def _guard(self, conn: Connection) -> datetime:
+        """The current checks before every step, inside the step's transaction, after the scope
+        row lock (G4 rows come last: J1 §3 lock order)."""
+        now = self._authenticate(conn)
         try:
             require_root_claim(
                 conn,
@@ -481,6 +507,7 @@ class Mutation:
         m, c = self.context.mutation, self.controller
         with self.session.transaction() as conn:
             if self.admit is not None:
+                self._authenticate(conn)  # authenticated before any admission answer (G5)
                 self._admit_rows(conn)  # the new scope's rows, before its row lock (J1 order)
             row = self._lock_scope(conn)
             epoch = int(row[2])
@@ -559,9 +586,11 @@ class Mutation:
             conn, "SELECT 1 FROM g2_contract.control_scope WHERE scope_id=%s", m.scope_id
         ) is not None or scope_retired(conn, m.scope_id):
             raise ControlRefusal("scope_reused", "an admitted scope ID is new, never an old one")
-        missing = citation_problems(conn, d)
+        missing = citation_problems(conn, d, self.controller.clock())
         if missing:
-            raise ControlRefusal("citation_invalid", f"no registry holds {', '.join(missing)}")
+            raise ControlRefusal(
+                "citation_invalid", f"not a current decision: {', '.join(missing)}"
+            )
         _x(
             conn,
             "INSERT INTO g2_contract.control_scope (scope_id, policy_epoch, control_basis_ref,"

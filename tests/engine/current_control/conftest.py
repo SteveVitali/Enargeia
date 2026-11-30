@@ -45,3 +45,24 @@ def other_conn(pg_cluster: PgCluster, control_db: RowSecurityDb) -> Iterator[Con
 @pytest.fixture
 def control_world(control_conn: Connection) -> ControlWorld:
     return ControlWorld(control_conn, "s")
+
+
+@pytest.fixture
+def connect_writer(
+    pg_cluster: PgCluster, control_db: RowSecurityDb
+) -> Iterator[Callable[[], Connection]]:
+    """``connect()``: a fresh validated-writer connection for tenant t1 (all closed at the end;
+    closing one loses the session it holds)."""
+    opened: list[Connection] = []
+
+    def connect() -> Connection:
+        conn = pg_cluster.connect(control_db.name, role=control_db.binding.role("validated_writer"))
+        conn.execute(b"SELECT set_config('app.tenant_id', 't1', false)")
+        conn.commit()
+        opened.append(conn)
+        return conn
+
+    yield connect
+    for conn in opened:
+        if not conn.closed:
+            conn.close()

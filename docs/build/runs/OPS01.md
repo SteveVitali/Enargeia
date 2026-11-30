@@ -517,3 +517,109 @@ copy and draft `scope_refs`. No fixture, digest or pinned value was changed.
 - Credentials of retired scopes are not rotated (no credential store is connected; G3 and
   D-OPS01-4). The live readmission request, with its definitions, is still fixture-injected
   (D-OPS01-7).
+
+## Repair round 3 — review and audit of the faithful RB7 (ADR-116), 2026-11-30
+
+Harness: claude-code/claude-opus-5-5/subagent (fresh worker; one context, no compaction)
+Base: 8b0dee50 (OPS01 tip); work branch `ops01-fix3` (worktree /Users/stevenvitali/Enargeia-wt/ops01-fix)
+Started: about 2026-11-30T20:48Z · Decision record: ADR-117 (ADR-110 to ADR-116 unchanged)
+
+A fresh review and an adversarial audit found nothing that releases what must stay denied, but
+four major gaps (two liveness wedges, an unfenced lost context, stale citations), several minor
+gaps and 27 surviving mutants. The audit's probes P01-P20, HR1 and HR2 and the review's described
+scenarios were ported into real tests:
+- `tests/engine/current_control/test_rb7_resumption_pg.py` (new);
+- `tests/engine/current_control/test_rb7_citations_and_admission_pg.py` (new);
+- `tests/engine/current_control/test_rb7_decision_binding.py` (new, offline);
+- `test_values_and_decisions.py`, `test_recovery_pg.py` and `test_cross_scope_operations_pg.py`
+  (tests appended).
+
+### Per-finding outcome
+
+| finding | change | proving test(s) |
+|---|---|---|
+| MAJOR 1: RB7 wedges after the last retirement (P08, HR1) | the retired list covers the inventory and may re-fence scopes an aborted RB7 already retired on the old incarnation; every listed scope is re-fenced by the new RB7. The controller's own budget scope is never retired (`controller_scope`), so the HTTP fixture's `ops` is kept (ADR-117 §1) | `test_a_later_rb7_finishes_whatever_an_aborted_one_retired_or_admitted[after_pending, one_retired, all_retired, one_admitted, create_dropped, create_delayed]`, `test_after_every_old_scope_is_retired_only_rb7_moves_and_it_completes`, `test_rb7_may_name_only_inventory_or_scopes_already_retired_on_the_old_incarnation`, `test_rb7_never_retires_the_controllers_own_budget_scope`; HTTP `test_a_refusal_after_the_last_retirement_is_finished_by_a_later_rb7` |
+| MAJOR 2: a dropped create wedges a later RB7 (P09) | `fence_abandoned` fences a headless scope by a create-if-absent blocked head; a 412 means a head landed and it is read and fenced | `test_a_dropped_first_create_is_fenced_so_a_late_create_never_lands`, `test_fencing_a_headless_scope_reads_a_create_that_landed_first`, the `create_dropped`/`create_delayed` cases above |
+| MAJOR 3: an unreadable head leaves no recovery fence | `global_deny` records a lost-context marker in the denial transaction; `fenced_sql` matches it; RB7 binds to it while the direct head is the recorded head; `recovery_check` cites it (`lost_context_fence`) | `test_an_unreadable_head_records_a_lost_context_marker_only_rb7_lifts`, `test_a_marker_binds_only_the_recorded_head_it_was_taken_over`; HTTP `test_rb7_binds_to_the_lost_context_marker_of_an_unreadable_head` |
+| MAJOR 4: superseded or revoked citations (P07) | exact currency rule per family (ADR-117 §4); the fixture seeds current decisions (`CITED`) | `test_only_current_decisions_of_the_right_family_may_be_cited` (25 cases), `test_rb7_readmission_pg.py::test_an_admission_t1_refuses_a_citation_no_registry_holds` (rewritten, flagged) |
+| minor: barrier untested (P15) | — (test) | `test_the_definition_is_what_t1_installs_and_what_the_manifest_binds` |
+| minor: duck-typed hold (P02, P03) | `Mutation` accepts exactly a `DeploymentMutation`, its own context and its own RB7 definition | `test_only_the_rb7_mutation_itself_is_a_hold_and_only_for_its_own_scopes` |
+| minor: wrong retired scopes after a retried RB7 (P11) | `readmission_record` filters by the RB7's own fingerprint; admitted by its manifest digest | the `one_admitted` case and every case's record assertion |
+| minor: outcome omits a retirement whose ack was lost (P10) | `_commit_retirement` reads the evidence back | `test_a_lost_retirement_acknowledgement_still_reports_the_retired_scope`, `test_a_retirement_whose_commit_rolled_back_is_not_reported` |
+| minor: loss record is a digest only | doc claims corrected (ADR-117 §6): the manifest bytes are not stored (G5 keeps the intended snapshot out of the database, J1 catalogues no record for it); the durable record is listed exactly | — |
+| minor: retired history still served (HR2) | served as an audit read labelled `partial` / `scope_retired_history_and_replay_lost` (ADR-117 §7) | HTTP `test_a_retired_scopes_history_is_only_a_labelled_audit_read` |
+| minor: library RB7 needs no decision (P04 `current`) | one enforcement point stated (ADR-117 §8) and guarded | `test_rb7_decision_binding.py::test_only_the_workbench_recovery_owner_names_a_recovery_fence` |
+| nit: `_admit_rows` before authentication | T1 authenticates (no lock) before the admission rows | `test_admission_t1_authenticates_before_any_admission_answer` |
+| nit: credentials have no deferral owner | dated note on D-OPS01-4 | — |
+| review: retirement head revision unbound | the blocked head must advance past the mirrored revision | `test_the_retired_head_advances_past_the_mirrored_revision` |
+
+### Flagged test changes
+
+Listed with their kept intent in ADR-117: the unreadable-head assertion in
+`test_recovery_fence_pg.py`, the T1 citation re-check test in `test_rb7_readmission_pg.py`, the
+post-RB7 registry in `test_recovery_pg.py`, the RB7 tests in `test_cross_scope_operations_pg.py`
+(`_retirable`, barrier lists include the kept controller scope), and the support defaults
+(`ControlWorld.deployment_request`, `ControlWorld.definition`, `seed_control_database`,
+`connect_writer`). No fixture digest or pinned value changed.
+
+### Evidence log (repair round 3)
+
+- First run of `tests/engine/current_control` and `tests/engine/workbench/operations` after the
+  library change (collected before the test edits): 263 passed, 11 failed, all from the new rules
+  (hold identity before the existing session check, the substituted-definition citation test, the
+  kept controller scope, the unreadable-head assertion). The hold check was moved after the
+  existing session and incarnation checks (their refusals keep their codes); the rest are the
+  flagged changes above.
+- New tests found three mistakes in the tests themselves (a later RB7 reusing the aborted RB7's
+  new IDs, invalid G3 principal evidence, a D09 scenario that refused earlier) and one fixture
+  limit: scope IDs with a dot are not routable over HTTP, so the HR2 test reads the kept scope's
+  history as the unretired control.
+- Final `tests/engine/current_control`: 265 passed. HTTP RB7 and rehearsal files: 26 passed.
+- `make lint` PASS (ruff, format, strict mypy incl. tests/support and tools, tsc, eslint, prettier,
+  wire check, check_review inventory/map/live).
+- Full `make test` with local Docker PostgreSQL at load average about 30: Python 4389 collected,
+  4387 passed, 2 failed: the known load-sensitive codec fold-budget timings
+  (`test_codec_sole_owner.py::test_a_fold_beyond_its_work_budget_fails_closed_and_fast[a chain of
+  methods on a name bound 64 times]` and `[a method over every combination of its arguments]`);
+  standalone at load about 30 they failed again (2 failed in 4.7 s), standalone at load about 18
+  they passed (2 passed in 0.69 s). This round touches no codec or architecture file.
+  `test_ref_memo_equivalence.py` passed in the full run. `make test` stops at the first failing
+  step, so the later steps were run separately: review checker 356 passed, frontend unit
+  186/186, `make test-browser` 99 passed.
+- Mutants (`docs/build/reports/OPS01-proof/repair-round-3-mutants.json`, runner
+  `repair-round-3-mutate.py`; each in an rsync copy whose `engine.__file__` is
+  `…/scratchpad/r3-copy/engine/__init__.py` (pass 3: `r3b-copy`), with the loaded module file and
+  the replacement text checked per mutant):
+  - pass 1: 52 mutants (18 `fix-*` fail-before receipts, 4 `remove-*`, the review's 9 and the
+    audit's 21 survivors on the current text): 49 killed, 3 survived. `fix-authenticate-after-
+    admission-rows` survived because its test reached a retirement (which already checks
+    authority) before admission; the test now retires first (fail-before re-verified on a copy);
+  - pass 2: that mutant killed; pass 3: two RB7-set citation mutants whose text changed, ported:
+    killed; pass 4: the M12 port and four round-2 receipts whose text changed, ported: killed;
+  - final: 59 mutants, 57 killed, 2 equivalent with recorded arguments (audit-R01, audit-R02;
+    ADR-117), 0 surviving otherwise. The review's "probably equivalent" `retire-no-open-intent-
+    check` and `admit-any-hold`, and the audit's D01 and D13, are killed by tampering and request
+    tests.
+- Regression re-runs on this tree (receipts inside the same file): the RB7 set (`rb7-mutate.py`)
+  45 killed, 3 no longer match (all ported and killed above); the round-2 set
+  (`repair-round-2-mutate.py`) 37 killed, 3 survived (exactly the recorded equivalents audit-M02,
+  M15, M16), 15 no longer match (5 ported and killed this round, 7 ported earlier and killed in the
+  RB7 re-run, 3 obsolete in-place RB7). Nothing regressed.
+- build-memory history validator over 8b0dee50..HEAD: no violations.
+
+### Deferrals (repair round 3)
+
+- D-OPS01-11: status token kept OPEN. It is still 2026-11-30 (`date -u`), and the history
+  validator refuses a same-day flip; dated note added. The coordinator flips it on the next dated
+  change.
+- D-OPS01-4: dated note (credential retirement under RB7 belongs to this row).
+- D-OPS01-7: dated note (the single decision-enforcement point; HR1's new plan version).
+- D-OPS01-1, -3, -8, -10: unchanged.
+
+### Not done in this round
+
+- `LEDGER.md` and `BUILD_INDEX` untouched (the coordinator owns them).
+- New RB7 scope IDs in the fixtures contain a dot and are not routable by ID over HTTP; reads by
+  ID of a readmitted scope are therefore only tested through the barrier list. Not a finding of
+  this round; the preparation route (D-OPS01-7) chooses real IDs.
+- The original checkout still imports `/Users/stevenvitali/Enargeia/engine/__init__.py`.
