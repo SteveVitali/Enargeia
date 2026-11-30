@@ -279,7 +279,8 @@ class ControlWorld:
     def inventory(self) -> tuple[str, ...]:
         """The deployment's mirrored scope inventory, sorted (its complete coverage)."""
         rows = self.conn.execute(
-            b"SELECT scope_id FROM j1_contract.control_mirror WHERE deployment_id=%s ORDER BY 1",
+            b"SELECT scope_id FROM j1_contract.control_mirror WHERE deployment_id=%s"
+            b' ORDER BY scope_id COLLATE "C"',  # code-point order, the controller's one order
             (self.deployment,),
         ).fetchall()
         self.conn.rollback()

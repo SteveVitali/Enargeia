@@ -4,7 +4,8 @@ One ``Mutation`` drives one control change of one scope on one pinned ``ControlS
 its live ``RequestContext``:
 
 1. **T1** (one transaction, scope row locked): authenticate the current actor and approval,
-   check the original root budget, refuse a second open intent or a changed fingerprint, then
+   check the original root budget, refuse a globally denied deployment (outside the cross-scope
+   path: its T3 could never finalize), a second open intent or a changed fingerprint, then
    commit the immutable ``G5.ControlMutation`` evidence, the ``control_intent`` row
    (``DB_prepare_denied``), the cumulative prepare count, ``control_mirror.pending`` and
    ``control_available = false``. Nothing external is written before this commit.
@@ -184,6 +185,36 @@ def evidence_id(scope_id: str, mutation_id: str) -> str:
     return scoped_ref("control-mutation", scope_id, mutation_id)
 
 
+def record_document(
+    conn: Connection,
+    controller: Controller,
+    document: str,
+    record_type: str,
+    body: dict[str, Any],
+    now: datetime,
+) -> None:
+    """Insert one immutable catalogued G5 evidence ``body`` as ``document``."""
+    uri = _one(
+        conn, "SELECT schema_uri FROM j1_contract.schema_catalog WHERE record_type=%s", record_type
+    )
+    if uri is None:
+        raise ControlRefusal("uncatalogued", f"{record_type} is not catalogued")
+    _x(
+        conn,
+        "INSERT INTO j1_contract.document (document_id, record_type, schema_uri, body,"
+        " body_sha256, tenant_id, policy_binding_id, retention_disposition_id,"
+        " created_at) VALUES (%s, %s, %s, %s::jsonb, %s, NULL, %s, %s, %s)",
+        document,
+        record_type,
+        uri[0],
+        encode(body).decode("utf-8"),
+        canonical_digest(body),
+        controller.records.policy_binding_id,
+        controller.records.retention_disposition_id,
+        now,
+    )
+
+
 def record_evidence(
     conn: Connection,
     controller: Controller,
@@ -192,27 +223,7 @@ def record_evidence(
     now: datetime,
 ) -> None:
     """Insert the immutable ``G5.ControlMutation`` evidence of ``mutation`` as ``document``."""
-    uri = _one(
-        conn,
-        "SELECT schema_uri FROM j1_contract.schema_catalog WHERE record_type=%s",
-        "G5.ControlMutation",
-    )
-    if uri is None:
-        raise ControlRefusal("uncatalogued", "G5.ControlMutation is not catalogued")
-    _x(
-        conn,
-        "INSERT INTO j1_contract.document (document_id, record_type, schema_uri, body,"
-        " body_sha256, tenant_id, policy_binding_id, retention_disposition_id,"
-        " created_at) VALUES (%s, 'G5.ControlMutation', %s, %s::jsonb, %s, NULL, %s,"
-        " %s, %s)",
-        document,
-        uri[0],
-        encode(mutation.to_json()).decode("utf-8"),
-        canonical_digest(mutation.to_json()),
-        controller.records.policy_binding_id,
-        controller.records.retention_disposition_id,
-        now,
-    )
+    record_document(conn, controller, document, "G5.ControlMutation", mutation.to_json(), now)
 
 
 class Mutation:
@@ -442,6 +453,9 @@ class Mutation:
             row = self._lock_scope(conn)
             epoch = int(row[2])
             now = self._guard(conn)  # authenticate before any intent answer (G5 order)
+            # A denied deployment refuses here, before any witness write: its T3 could never
+            # finalize, so a T1 would only leave an open intent and a ready head behind.
+            self._require_deployment_open(conn)
             existing = _one(
                 conn,
                 "SELECT fingerprint FROM j1_contract.control_intent WHERE scope_id=%s"
@@ -777,5 +791,6 @@ __all__ = [
     "Mutation",
     "MutationAuthority",
     "evidence_id",
+    "record_document",
     "record_evidence",
 ]

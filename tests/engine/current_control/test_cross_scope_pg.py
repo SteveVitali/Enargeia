@@ -87,10 +87,12 @@ def test_a_tenant_revoke_over_all_scopes_denies_every_scope_from_the_global_deny
         single.run()
     single.session.close()
     assert not w.released(other_conn, w.scopes[0])
-    # Readmission of the abandoned deny: the lost single-scope intent is fenced first, then a
-    # new cross-scope revoke runs over the whole inventory.
+    # ADR-115 §6: it refuses at its T1, before any witness write, so no intent was opened.
+    assert single.state == "new" and _states(w, control_conn)[0][4] is None
+    # Readmission of the abandoned deny: any lost single-scope intent is fenced first (none was
+    # opened here), then a new cross-scope revoke runs over the whole inventory.
     session = w.exclusive(control_conn)
-    assert fence_abandoned(session, w.controller(), w.scopes[0]) == "blocked"
+    assert fence_abandoned(session, w.controller(), w.scopes[0]) == "none"
     request = w.deployment_request(operation="revoke", available=False)
     revoke = DeploymentMutation(session, w.controller(), request, w.claim)
     assert revoke.run() == "completed"
@@ -399,13 +401,16 @@ def test_rb7_readmits_every_scope_into_a_new_incarnation_from_the_recovery_fence
     a = w.scopes[0]
     old = _abandon(w, control_conn, a)
     fence = w.exclusive(control_conn)
-    assert global_deny(fence, w.controller()) is not None
+    nonce = global_deny(fence, w.controller())
+    assert nonce is not None
     unfenced = w.deployment_request(next_incarnation=NEW, operation="recover_incarnation")
     with pytest.raises(ControlRefusal, match="open_intent"):  # reconcile abandoned intents first
-        DeploymentMutation(fence, w.controller(), unfenced, w.claim).deny()
+        DeploymentMutation(fence, w.controller(), unfenced, w.claim, recovery_fence=nonce).deny()
     assert fence_abandoned(fence, w.controller(), a) == "blocked"
     request = w.deployment_request(next_incarnation=NEW, operation="recover_incarnation")
-    readmission = DeploymentMutation(fence, w.controller(), request, w.claim)
+    # ADR-115 §2: RB7 names the exact recovery fence its decision read.
+    readmission = DeploymentMutation(fence, w.controller(), request, w.claim,
+                                     recovery_fence=nonce)  # fmt: skip
     assert readmission.run() == "completed"
     fence.close()
     assert _deployment(w, control_conn)[:2] == (NEW, False)

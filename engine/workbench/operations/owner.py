@@ -16,8 +16,10 @@ current-control witness, provider, grant scope and the exact operation permissio
   manifest); an RB7 readmission request is refused there (it runs only under a reviewed plan).
 * ``arch_c15_6`` appends an immutable rehearsal proposal; ``arch_c15_4`` reads the recovery
   decision over the original's intent frontier and records it; ``arch_c15_5`` (cutover) under a
-  ``reset_only`` decision is RB7 reset and readmission (``ControlState.readmit``: every scope
-  into the plan's new incarnation from current authority, old data unavailable; ADR-114), and
+  ``reset_only`` decision of the plan's current version is RB7 reset and readmission
+  (``ControlState.readmit``: every scope into the plan's new incarnation from current authority,
+  only from exactly the recovery fence the decision read; ADR-114, ADR-115; what RB7 does and
+  does not yet do with old data is stated there), and
   otherwise refuses with a typed 503 until restore readiness and the candidate cutover exist
   (D-OPS01-3).
 * ``arch_c16_4`` (barrier impact) is never installed: its semantic owner is RES04A.
@@ -234,13 +236,16 @@ class OperationsOwner:
         if record.readmitted:
             raise CommandRefusal("conflict", 409, "readmission_completed")
         latest = record.validations[-1]
+        if latest.rehearsal_ref != record.head.ref:  # the decision is of an older plan version
+            raise CommandRefusal("conflict", 409, "validation_stale")
         if review.readout_refs != (latest.ref,):  # the operator reviewed exactly this decision
             raise CommandRefusal("conflict", 409, "validation_differs")
-        outcome: ControlOutcome = _ask(
+        outcome: ControlOutcome = _ask(  # only from the fence the decision read (ADR-115)
             self.state.readmit,
             invocation.scope,
             record.head.rehearsal.plan,
             invocation.context.guard.budget_root_id,
+            latest.check.fence_nonce,
         )
         run = self.book.readmit(
             tenant,

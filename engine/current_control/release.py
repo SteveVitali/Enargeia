@@ -5,7 +5,8 @@ from inside the caller's own open transaction on ``conn`` (a release, claim, TX-
 
 1. take the deployment shared lock (transaction-scoped) and then lock the scope row for share,
    so a protocol transaction of the same scope serializes with this decision;
-2. require no global deny (``recovery_incarnation.blocked`` false), the scope's
+2. require no global deny (``recovery_incarnation.blocked`` false) and no recovery fence on the
+   active incarnation (its fence evidence: the original is never reopened, ADR-115), the scope's
    ``control_available`` true and its semantic barrier not installed, **no open
    ``control_intent``**, the mirror not pending and on the active incarnation, and the tenant
    active;
@@ -39,6 +40,7 @@ from typing import Final
 
 import psycopg
 
+from .recovery import recovery_fenced
 from .refusals import ControlRefusal
 from .session import Connection, lock_key
 from .values import text
@@ -154,6 +156,7 @@ class ReleaseGate:
             or m_deploy != self.deployment_id
             or m_incarnation != active
             or tenant_state != "active"
+            or recovery_fenced(conn, self.deployment_id, active)
         ):
             return False
         deployment_read = self._fresh(HeadKey.deployment(self.deployment_id))

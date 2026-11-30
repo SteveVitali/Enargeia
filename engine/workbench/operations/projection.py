@@ -115,6 +115,8 @@ def lifecycle(scope: ScopeControl) -> str:
     """The scope's control phase: an open intent's phase, else its settled control."""
     if scope.open_phase is not None:
         return scope.open_phase
+    if scope.recovery_fenced:
+        return "recovery_fenced"
     if scope.deployment_blocked:
         return "deployment_denied"
     if scope.barrier_installed:
@@ -126,11 +128,20 @@ _REASONS: Final = {
     "available": "Current control permits this scope; no barrier is installed.",
     "denied": "Current control denies this scope.",
     "barrier_installed": "A semantic barrier contains this scope.",
-    "deployment_denied": "The deployment is denied (recovery fence); every scope is denied.",
+    "deployment_denied": (
+        "The deployment is denied (a cross-scope control mutation or restriction); every scope is"
+        " denied."
+    ),
+    "recovery_fenced": (
+        "The deployment is under the recovery fence (lost context): every scope is denied, and"
+        " only RB7 reset and readmission lifts it."
+    ),
 }
 
 
 def _blocked(scope: ScopeControl) -> str | None:
+    if scope.recovery_fenced:
+        return "recovery_fenced"
     if scope.deployment_blocked:
         return "deployment_denied"
     if scope.open_phase is not None:
@@ -272,12 +283,25 @@ def recovery(record: Record, operation: dict[str, Any]) -> dict[str, Any]:
 
 
 def readmission_eligible(record: Record) -> bool:
-    """RB7 may run: the latest validation decided ``reset_only`` and no readmission completed."""
+    """RB7 may run: the latest validation, of the plan's current version, decided
+    ``reset_only``, and no readmission completed (the controller then requires the fence that
+    decision read to be still current)."""
     return (
         bool(record.validations)
         and record.validations[-1].check.mode == "reset_only"
+        and record.validations[-1].rehearsal_ref == record.head.ref
         and not record.readmitted
     )
+
+
+def _readmission_blocked(record: Record) -> str | None:
+    if readmission_eligible(record):
+        return None
+    if record.readmitted:
+        return "readmission_completed"
+    if record.validations and record.validations[-1].check.mode == "reset_only":
+        return "validation_stale"  # the decision is of an older plan version
+    return "restore_readiness_unavailable"
 
 
 def recovery_lifecycle(record: Record) -> str:
@@ -305,16 +329,7 @@ def recovery_state(
         "actions": [
             action(catalog, grant, "arch_c15_4", None),
             action(
-                catalog,
-                grant,
-                "arch_c15_5",
-                None
-                if readmission_eligible(record)
-                else (
-                    "readmission_completed"
-                    if record.readmitted
-                    else "restore_readiness_unavailable"
-                ),
+                catalog, grant, "arch_c15_5", _readmission_blocked(record)
             ),  # RB7 under a reset-only decision; a selective cutover needs restore readiness
         ],
         "links": [
