@@ -1,0 +1,354 @@
+{
+  "ticket": "OPS01",
+  "item": "D-OPS01-2 cross-scope control and RB7 readmission (ADR-114)",
+  "recorded_at": "2026-11-30T09:10:47Z",
+  "method": {
+    "copies": "rsync of the worktree (no .git/.venv/node_modules/private/__pycache__) to the scratchpad copy /private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/d2-removal; one single-check removal per run, restored after it; tests run from inside the copy with the worktree interpreter (python -m pytest), so the copy is first on sys.path",
+    "import_identity": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/d2-removal/engine/__init__.py (asserted before the pass; each run also records the mutated module's __file__ and that the replacement text is in its loaded source)",
+    "postgres": "the default harness: a throwaway pinned postgis/postgis:18-3.6 container per pytest session, removed at its end",
+    "script": "docs/build/reports/OPS01-proof/cross-scope-mutate.py: the runner that produced these results, committed after lint-only edits (file writes through pathlib, an import order, a renamed loop variable; the mutant table and commands are unchanged)",
+    "verdicts": "killed = pytest exit 1; survived = exit 0"
+  },
+  "pass_1": {
+    "base": "9f25f7a9",
+    "note": "aborted at mutant 18 (finalize-intended-blocked) because ruff format had rewrapped its source line, so the removal string no longer matched; nothing was mutated for it",
+    "results": [
+      {
+        "id": "hold-recheck-in-scope-steps",
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_an_injected_failure_at_each_step_refuses_writes_nothing_further_and_stays_denied[recorded_deployment_head_changed_between_scopes]"
+        ]
+      },
+      {
+        "id": "held-blocked",
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_an_injected_failure_at_each_step_refuses_writes_nothing_further_and_stays_denied[deployment_reopened_between_scopes]"
+        ]
+      },
+      {
+        "id": "held-recorded-head",
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_an_injected_failure_at_each_step_refuses_writes_nothing_further_and_stays_denied[recorded_deployment_head_changed_between_scopes]"
+        ]
+      },
+      {
+        "id": "held-evidence",
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_another_mutations_deny_is_not_this_ones_hold"
+        ]
+      },
+      {
+        "id": "direct-pending-before-each-scope",
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_an_injected_failure_at_each_step_refuses_writes_nothing_further_and_stays_denied[deployment_head_changed_between_scopes]"
+        ]
+      },
+      {
+        "id": "direct-pending-in-scope-t3",
+        "verdict": "survived",
+        "first_failure": []
+      },
+      {
+        "id": "deny-inventory",
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_a_request_must_cover_exactly_the_inventory_and_name_one_manifest"
+        ]
+      },
+      {
+        "id": "deny-open-intent",
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_rb7_readmits_every_scope_into_a_new_incarnation_from_the_recovery_fence"
+        ]
+      },
+      {
+        "id": "deny-recovery-fence",
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_rb7_readmission_is_refused_without_the_fence_or_a_new_incarnation"
+        ]
+      },
+      {
+        "id": "deny-recorded-head",
+        "verdict": "survived",
+        "first_failure": []
+      },
+      {
+        "id": "problem-incarnation-change",
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_rb7_readmission_is_refused_without_the_fence_or_a_new_incarnation"
+        ]
+      },
+      {
+        "id": "problem-scope-request-mismatch",
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_a_request_must_cover_exactly_the_inventory_and_name_one_manifest"
+        ]
+      },
+      {
+        "id": "problem-manifest",
+        "verdict": "survived",
+        "first_failure": []
+      },
+      {
+        "id": "ready-write-coverage-check",
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_an_injected_failure_at_each_step_refuses_writes_nothing_further_and_stays_denied[mirror_changed_before_ready_write]"
+        ]
+      },
+      {
+        "id": "finalize-inventory",
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_an_injected_failure_at_each_step_refuses_writes_nothing_further_and_stays_denied[inventory_grew_before_finalize]"
+        ]
+      },
+      {
+        "id": "finalize-scope-heads",
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_an_injected_failure_at_each_step_refuses_writes_nothing_further_and_stays_denied[scope_head_changed_before_finalize]"
+        ]
+      },
+      {
+        "id": "finalize-deployment-head",
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_an_injected_failure_at_each_step_refuses_writes_nothing_further_and_stays_denied[deployment_head_changed_before_finalize]"
+        ]
+      }
+    ]
+  },
+  "pass_2": {
+    "base": "b5df6b00",
+    "note": "the three pass-1 survivors after new tests (b5df6b00) plus the eleven mutants pass 1 never reached",
+    "results": [
+      {
+        "id": "direct-pending-in-scope-t3",
+        "file": "engine/current_control/protocol.py",
+        "removed": "            self.hold.require_direct_pending(self._nonces)  # the hold's own pending head",
+        "replacement": "            pass",
+        "tests": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_a_deployment_head_changed_during_a_scope_is_refused_at_its_finalize"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/d2-removal/engine/current_control/protocol.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_a_deployment_head_changed_during_a_scope_is_refused_at_its_finalize"
+        ]
+      },
+      {
+        "id": "deny-recorded-head",
+        "file": "engine/current_control/deployment.py",
+        "removed": "if (row[0], row[2], row[3]) != (",
+        "replacement": "if False and (row[0], row[2], row[3]) != (",
+        "tests": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_a_request_from_a_stale_deployment_head_is_refused_before_the_deny"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/d2-removal/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_a_request_from_a_stale_deployment_head_is_refused_before_the_deny"
+        ]
+      },
+      {
+        "id": "problem-manifest",
+        "file": "engine/current_control/deployment.py",
+        "removed": "            found.append(\"coverage_manifest_mismatch\")",
+        "replacement": "            pass",
+        "tests": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_a_request_must_cover_exactly_the_inventory_and_name_one_manifest"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/d2-removal/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_a_request_must_cover_exactly_the_inventory_and_name_one_manifest"
+        ]
+      },
+      {
+        "id": "finalize-intended-blocked",
+        "file": "engine/current_control/deployment.py",
+        "removed": "                        not d.intended_control_available,\n                        e.revision,",
+        "replacement": "                        False,\n                        e.revision,",
+        "tests": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_a_tenant_revoke_over_all_scopes_denies_every_scope_from_the_global_deny"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/d2-removal/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_a_tenant_revoke_over_all_scopes_denies_every_scope_from_the_global_deny"
+        ]
+      },
+      {
+        "id": "finalize-incarnation-switch",
+        "file": "engine/current_control/deployment.py",
+        "removed": "                if m.next_incarnation != m.old_incarnation:\n                    conn.execute(",
+        "replacement": "                if False:\n                    conn.execute(",
+        "tests": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_rb7_readmits_every_scope_into_a_new_incarnation_from_the_recovery_fence"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/d2-removal/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_rb7_readmits_every_scope_into_a_new_incarnation_from_the_recovery_fence"
+        ]
+      },
+      {
+        "id": "t2-mirror-incarnation",
+        "file": "engine/current_control/protocol.py",
+        "removed": "                    m.old_incarnation,  # the mirror's incarnation moves only in a finalize",
+        "replacement": "                    e.incarnation,",
+        "tests": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_rb7_readmits_every_scope_into_a_new_incarnation_from_the_recovery_fence"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/d2-removal/engine/current_control/protocol.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_rb7_readmits_every_scope_into_a_new_incarnation_from_the_recovery_fence"
+        ]
+      },
+      {
+        "id": "lost-pending-not-conflict",
+        "file": "engine/current_control/deployment.py",
+        "removed": "            if ours is None and result.state == \"precondition_failed\":\n                self.state = \"conflict\"  # another head won: nothing of ours can land",
+        "replacement": "            if ours is None:\n                self.state = \"conflict\"  # another head won: nothing of ours can land",
+        "tests": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_an_injected_failure_at_each_step_refuses_writes_nothing_further_and_stays_denied[pending_write_lost]"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/d2-removal/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/current_control/test_cross_scope_pg.py::test_an_injected_failure_at_each_step_refuses_writes_nothing_further_and_stays_denied[pending_write_lost]"
+        ]
+      },
+      {
+        "id": "api-manifest-visible",
+        "file": "engine/workbench/operations/database.py",
+        "removed": "        if not set(request.scope_ids) <= self._visible(grant):",
+        "replacement": "        if False:",
+        "tests": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_cross_scope_requests_refused_before_the_global_deny_write_nothing"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/d2-removal/engine/workbench/operations/database.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_cross_scope_requests_refused_before_the_global_deny_write_nothing"
+        ]
+      },
+      {
+        "id": "api-readmission-only-through-recovery",
+        "file": "engine/workbench/operations/database.py",
+        "removed": "            if context.deployment.mutation.operation == READMISSION:  # RB7: reviewed plans only",
+        "replacement": "            if False:",
+        "tests": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_cross_scope_requests_refused_before_the_global_deny_write_nothing"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/d2-removal/engine/workbench/operations/database.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_cross_scope_requests_refused_before_the_global_deny_write_nothing"
+        ]
+      },
+      {
+        "id": "api-readmission-request-matches-plan",
+        "file": "engine/workbench/operations/database.py",
+        "removed": "            or set(plan.scope_ids) != set(request.scope_ids)\n",
+        "replacement": "",
+        "tests": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_is_refused_without_its_reviewed_decision_or_live_request"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/d2-removal/engine/workbench/operations/database.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_is_refused_without_its_reviewed_decision_or_live_request"
+        ]
+      },
+      {
+        "id": "api-reviewed-validation",
+        "file": "engine/workbench/operations/owner.py",
+        "removed": "        if review.readout_refs != (latest.ref,):  # the operator reviewed exactly this decision",
+        "replacement": "        if False:",
+        "tests": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_is_refused_without_its_reviewed_decision_or_live_request"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/d2-removal/engine/workbench/operations/owner.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_is_refused_without_its_reviewed_decision_or_live_request"
+        ]
+      },
+      {
+        "id": "api-readmission-once",
+        "file": "engine/workbench/operations/owner.py",
+        "removed": "        if record.readmitted:\n            raise CommandRefusal(\"conflict\", 409, \"readmission_completed\")",
+        "replacement": "        if False:\n            pass",
+        "tests": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_readmits_every_scope_into_the_new_incarnation"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/d2-removal/engine/workbench/operations/owner.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_readmits_every_scope_into_the_new_incarnation"
+        ]
+      },
+      {
+        "id": "api-reset-only-required",
+        "file": "engine/workbench/operations/owner.py",
+        "removed": "if not record.validations or record.validations[-1].check.mode != \"reset_only\":",
+        "replacement": "if not record.validations:",
+        "tests": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_a_selective_decision_never_runs_rb7"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/d2-removal/engine/workbench/operations/owner.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_a_selective_decision_never_runs_rb7"
+        ]
+      },
+      {
+        "id": "view-action-eligibility",
+        "file": "engine/workbench/operations/projection.py",
+        "removed": "        and record.validations[-1].check.mode == \"reset_only\"\n",
+        "replacement": "",
+        "tests": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_a_selective_decision_never_runs_rb7"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/d2-removal/engine/workbench/operations/projection.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "first_failure": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_a_selective_decision_never_runs_rb7"
+        ]
+      }
+    ]
+  },
+  "counts": {
+    "mutants": 28,
+    "killed_pass_1": 14,
+    "survived_pass_1": 3,
+    "killed_pass_2": 14,
+    "final_survivors": 0
+  }
+}
