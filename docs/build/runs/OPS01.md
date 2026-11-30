@@ -133,3 +133,54 @@ blocked/conflict in the browser suite.
   `#pending` until the coordinator opens the PR). History mode: see the closeout commit message.
 - Original checkout untouched: from /Users/stevenvitali/Enargeia (UV_PROJECT_ENVIRONMENT unset)
   `engine.__file__` is /Users/stevenvitali/Enargeia/engine/__init__.py (checked at closeout).
+
+## Repair round — independent review and audit findings, 2026-11-30
+
+Harness: claude-code/claude-opus-5-5/subagent (bounded repair worker; one context, no compaction)
+Base: c6e6db74 (local tip of stevenvitali/enargeia-v09-ops01); work branch `ops01-fix`
+(worktree /Users/stevenvitali/Enargeia-wt/ops01-fix)
+Started: 2026-11-30T04:29:04Z · Decision record: ADR-113 (ADR-110/111/112 unchanged)
+
+### Correction to the earlier AC tables
+
+The first run's row "Deliverable 4: G4 kernel integration … met" over-claimed: the controller
+rechecked only the root budget. It is met only from this round (row below). The continuation's
+"D-REPAIR01A-1 … met" is withdrawn: the row is reopened (ADR-113 §9).
+
+### Per-finding outcome
+
+| # | finding | outcome | evidence (test; removal receipt) |
+|---|---|---|---|
+| 1 | `evaluate_use` asked the witness directly | fixed (`is_available`) | test_evaluation.py::test_evaluation_fails_closed_on_any_witness_answer_but_true; M1 |
+| 2 | deliverable 4 over-claimed | fixed: epoch (T1 baseline), claim/fence/lease/cancellation/reservation/capacity (`execution.require_root_claim`), mirror expectation at every step | test_protocol_rechecks_pg.py (35 step×fault cases); M4–M7 |
+| 3 | D-OPS01-2 cross-scope deny + RB7 | **not started** (stopped before it; see below) | — |
+| 4 | restrict/revoke may intend availability | fixed (`operation_state_mismatch`) | test_a_restriction_can_never_intend_availability; M8 |
+| 5 | head nonce not the fingerprinted one | fixed (intended nonce; `nonce_reused`) | test_written_heads_carry_the_fingerprinted_intended_nonce; M9, M10 |
+| 6 | another deployment's session fences | fixed (`foreign_deployment`) | test_another_deployments_session_cannot_fence_a_live_intent; M20 |
+| 7 | same-session resume unreachable via API | fencing route: `arch_c16_5` naming an open intent without live context runs `fence_abandoned`; cross-request resume → D-OPS01-8 (OPS04, controller service) | test_a_request_whose_live_context_is_lost_fences_the_open_intent; M23 |
+| 8 | repeated finalization skipped the global deny (M27) | fixed | test_a_repeated_finalization_rechecks_the_global_deny; M11 |
+| 9 | deployment head not bound to its record | fixed (revision + ETag) | test_the_deployment_head_must_be_the_recorded_revision_and_etag; M17 |
+| 10 | T1 lock timeout reported unknown | fixed (`prepare_not_committed` → typed 503) | test_a_t1_lock_timeout_is_a_refusal_and_writes_nothing, test_the_gate_serializes_with_protocol_transactions; M13, M30 |
+| 11 | nonce single-use per gate | fixed (one book per connection) | test_a_response_nonce_is_single_use_across_gates_on_one_connection; M18 |
+| 12 | `installed_at` = `review_at`, `required_obligations: []` | latest T1 evidence time; omissions `barrier_installed_at_unknown`, `required_obligations_unavailable`; durable time/obligations → D-OPS01-9 | test_barrier_documents_state_what_they_cannot_know; M26, M27 |
+| 13 | D-REPAIR01A-1 over-claimed | reopened (append-only) with the precise owner note | DEFERRALS |
+| 14 | `serves` trusted unbound/raising witnesses | fixed (sentinel by identity only) | test_serves_refuses_unbound_witnesses_and_raising_lookups; M2, M3 |
+| 15 | release FOR SHARE across chunks blocks T1 | `ReleaseGate.chunk_gate` (savepoint per chunk decision) | test_a_stream_releases_its_locks_between_chunks_so_a_revocation_lands_mid_stream; M19 |
+| 16 | surviving mutants M22/M15/M18/M34/M31/M36/M37 | killed by new tests | M12, M15, M16, M24, M25, M21, M22 |
+| nit | authenticate before intent answers | fixed | test_t1_answers_authority_before_any_intent_answer; M14 |
+| nit | hand-rolled sha256 | `execution.canonical_digest` | existing protocol tests |
+| nit | recovery_check DoS | fence read before the exclusive session | test_an_unfenced_validation_takes_no_lock_from_running_mutators (no removal receipt) |
+| nit | rehearsal lists not filtered by grant scopes | fixed (every version's scopes visible; plan naming a hidden scope 404) | test_rehearsals_naming_a_hidden_scope_are_never_disclosed; M28, M29 |
+| nit | recovery rehearsal browser test under 5 workers | see evidence log | — |
+
+### Why item 3 (D-OPS01-2) stopped
+
+It is a new protocol path, not a fix: a deployment-exclusive cross-scope mutation (durable global
+deny intent and evidence, sorted per-scope T1→T3 on the already-held-exclusive session, a
+deployment-head pending→ready over one coverage manifest, reopen only when every head and mirror
+match), the RB7 reset/readmission operator flow (retire the old incarnation, readmit every scope
+from current authority with a new baseline, mirrors under the deferred FK) and an API/UI route,
+with crash/partial-subset tests at each seam. Estimate: about 500-700 lines of production code
+and 400-500 lines of tests plus an ADR; with this round's verification (full suite, browser ×3,
+removal receipts) it did not fit the remaining context. Everything else is committed; the
+owner of D-OPS01-2 is unchanged pending the coordinator and operator.
