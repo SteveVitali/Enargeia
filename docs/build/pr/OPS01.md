@@ -3,7 +3,7 @@
 PR-Identity: OPS01
 Spec: docs/tickets/118_OPS01__whole-current-control-independent-witness-and-same-session-recovery.md
 Requirement ids: REQ-OPS-0001 (engineered and fixture layers only; staging, live and human layers unpassed)
-Decision records: ADR-110, ADR-111, ADR-112
+Decision records: ADR-110, ADR-111, ADR-112, ADR-113 (repair round)
 
 ## Summary
 
@@ -16,12 +16,18 @@ controller, operations owner, worker or grant, so every consumer still answers t
 - **Mutation protocol** (`Mutation`): T1 commits the durable denial and the intent before any
   external write; then the pending compare-and-set, T2 (applied while denied), the ready
   compare-and-set and T3 (a fresh direct ready head of the live context). Every step rechecks the
-  pinned session, the context, current authority and the original root budget. An unknown outcome
-  stays denied and resumes only in the same session.
+  pinned session, the context (a restriction never intends availability), current authority, the
+  scope's policy epoch (T1's baseline), the mirror it expects and the controller's own G4 claim of
+  the original root job: fence, lease, cancellation generation, attempt reservation and remaining
+  root capacity (`engine.execution.require_root_claim`, ADR-113). The heads carry the intended
+  envelope's fingerprinted nonce. An unknown outcome stays denied and resumes only in the same
+  session; through the API a later request naming the open intent with no live context fences it.
 - **Release gate** (`ReleaseGate`): the real `CurrentControl` witness (fresh nonce-bound direct
-  reads, ≤ 2 s, no cache, deny instead of waiting); `release_chunks` rechecks before each ≤ 64 KiB
-  chunk. It is connection-bound: `engine.control.serves` lets the G4 kernel trust it only for its
-  own connection and scope (the first review's residual).
+  reads, ≤ 2 s, no cache, deny instead of waiting; the deployment head must be the recorded
+  revision and ETag; response nonces single-use per connection); `release_chunks` rechecks before
+  each ≤ 64 KiB chunk and `chunk_gate` releases each decision's locks so a revocation lands
+  mid-stream. It is connection-bound: `engine.control.serves` trusts only a bound witness for its
+  own connection and scope (or the unavailable sentinel itself).
 - **Recovery**: abandoned-intent fencing, the recovery fence, the original's intent frontier and
   the selective/reset-only decision; the RB1 cutover decision.
 - **Operations** (`engine.workbench.operations`): `arch_c16_5` drives one control mutation through
@@ -33,21 +39,24 @@ controller, operations owner, worker or grant, so every consumer still answers t
   action. Barrier impact (`arch_c16_4`) is unsupported and unrouted until RES04A.
 - **Workbench view**: `OperationsPanel` reads through the one command client; commands are reviewed
   and sent as the client's pending command (lookup and exact resend only).
-- **Consumers fail closed** through `engine.control.is_available` (only exact `True`); the use-policy
-  gate binds only the exact evaluated release audience (closes D-REPAIR01A-1);
-  `execution.require_root_capacity` is the one restrictive root-budget read.
+- **Consumers fail closed** through `engine.control.is_available` (only exact `True`), now including
+  `evaluate_use`; the use-policy gate compares the exact evaluated release audience, but its
+  derivation from the minted security context is still owed (D-REPAIR01A-1 reopened).
 
 ## Not in this PR (OPEN deferrals)
 
 | Deferral | What is missing |
 |---|---|
 | D-OPS01-1 | AC-UI staging-verified parity (PROOF04, H101); complete ARCH-C16 parity after RES04A impact |
-| D-OPS01-2 | Cross-scope deny/reopen; RB7 readmission flow |
+| D-OPS01-2 | Cross-scope deny/reopen; RB7 readmission flow (not started in the repair round) |
 | D-OPS01-3 | Candidate cutover, restore manifest and readiness |
 | D-OPS01-4 | The real witness service, custody and transport (staging, live and human layers) |
 | D-OPS01-5 | G5 schema validation |
 | D-OPS01-6 | Effect-witness and ceiling reservations |
 | D-OPS01-7 | Durable recovery-proposal store; the operator flow that prepares live control requests |
+| D-OPS01-8 | Same-session resume across HTTP requests (the controller service) |
+| D-OPS01-9 | Durable barrier installation time; required obligations (RES04A) |
+| D-REPAIR01A-1 | Release audience built from the minted security context by the first composed handler |
 
 ## AC → evidence
 
@@ -59,8 +68,8 @@ controller, operations owner, worker or grant, so every consumer still answers t
 | AC4 | met (engineered+fixture) | `tests/engine/workbench/operations/` (PostgreSQL, real controller) |
 | AC-UI | met-fixture(D-OPS01-1) | `frontend/tests/browser/operations-control.spec.ts` (mounted view and direct HTTP, one receipt) |
 | AC-LAYERS | met-engineered(D-OPS01-4) | — |
-| G4 integration | met | `test_the_g4_kernel_admits_work_only_through_the_real_gate`, `test_the_kernel_refuses_a_gate_bound_to_another_connection_or_scope` |
-| D-REPAIR01A-1 | met | `tests/engine/use_policy/test_gate.py` |
+| Deliverable 4 / G4 integration | met (engineered+fixture) | `tests/engine/current_control/test_protocol_rechecks_pg.py` (epoch, fence, lease, cancellation, reservation, budget and snapshot injected before T1/pending/T2/ready/T3), `test_the_g4_kernel_admits_work_only_through_the_real_gate` |
+| D-REPAIR01A-1 | reopened | gate comparison tested (`tests/engine/use_policy/test_gate.py`); production derivation owed |
 
 ## Verification
 

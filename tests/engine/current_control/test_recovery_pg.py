@@ -45,7 +45,7 @@ def two_scopes(control_conn: Connection) -> ControlWorld:
 
 def _abandon(world: ControlWorld, conn: Connection, scope: str) -> Mutation:
     """A mutation that wrote its pending head and then lost its session and context."""
-    m = Mutation(world.session(conn, scope), world.controller(), world.context(scope))
+    m = Mutation(world.session(conn, scope), world.controller(), world.context(scope), world.claim)
     m.prepare(), m.write_pending()
     m.session.close()
     return m
@@ -58,7 +58,7 @@ def test_a_new_lock_owner_fences_an_abandoned_intent_and_late_writes_cannot_reop
     old = _abandon(w, control_conn, scope)
     session = w.session(control_conn, scope)
     with pytest.raises(ControlRefusal, match="open_intent"):
-        Mutation(session, w.controller(), w.context(scope)).prepare()
+        Mutation(session, w.controller(), w.context(scope), w.claim).prepare()
     assert fence_abandoned(session, w.controller(), scope) == "blocked"
     assert scope_state(control_conn, scope) == (False, True, 1, 0, None)  # fenced, not settled
     key = HeadKey(w.deployment, scope)
@@ -69,7 +69,7 @@ def test_a_new_lock_owner_fences_an_abandoned_intent_and_late_writes_cannot_reop
     assert late.state == "precondition_failed"
     assert fence_abandoned(session, w.controller(), scope) == "none"
     # Readmission is a new mutation with current authority from the blocked head.
-    assert Mutation(session, w.controller(), w.context(scope)).run() == "completed"
+    assert Mutation(session, w.controller(), w.context(scope), w.claim).run() == "completed"
 
 
 def test_fencing_retries_a_412_and_leaves_unknown_open(
@@ -132,7 +132,7 @@ def test_a_settled_frontier_from_the_held_original_allows_selective_recovery(
 ) -> None:
     w = two_scopes
     a, b = w.scopes
-    done = Mutation(w.session(control_conn, a), w.controller(), w.context(a))
+    done = Mutation(w.session(control_conn, a), w.controller(), w.context(a), w.claim)
     assert done.run() == "completed"
     done.session.close()
     recovery = ControlSession(control_conn, w.deployment, exclusive=True).open()
@@ -188,3 +188,69 @@ def test_the_frontier_is_never_read_from_another_database_or_without_the_fence(
     with pytest.raises(ControlRefusal, match="not_original_primary"):
         capture_frontier(recovery, controller, candidate, fence_nonce=fence, request_nonce="r")
     recovery.close()
+
+
+@pytest.mark.parametrize("exclusive", [False, True])
+def test_another_deployments_session_cannot_fence_a_live_intent(
+    two_scopes: ControlWorld, control_conn: Connection, other_conn: Connection, exclusive: bool
+) -> None:
+    """A session of another deployment takes other lock keys, so it does not serialize with this
+    scope's mutator: it is refused (``foreign_deployment``) and the live intent is untouched."""
+    w, scope = two_scopes, two_scopes.scopes[0]
+    live = Mutation(w.session(control_conn, scope), w.controller(), w.context(scope), w.claim)
+    live.prepare()
+    foreign = (ControlSession(other_conn, "dep-other", exclusive=True) if exclusive
+               else ControlSession(other_conn, "dep-other", scope_id=scope)).open()  # fmt: skip
+    writes = len(w.witness.writes)
+    with pytest.raises(ControlRefusal, match="foreign_deployment"):
+        fence_abandoned(foreign, w.controller(), scope)
+    foreign.close()
+    assert len(w.witness.writes) == writes
+    assert scope_state(control_conn, scope)[4] == "DB_prepare_denied"
+    assert live.run() == "completed"  # the live mutation still owns its intent
+
+
+@pytest.mark.parametrize(
+    ("winners", "outcome", "attempts"), [(2, "blocked", 3), (3, "conflict", 3)]
+)
+def test_fencing_retries_an_earlier_winner_a_bounded_number_of_times(
+    two_scopes: ControlWorld, control_conn: Connection, winners: int, outcome: str, attempts: int
+) -> None:
+    """Each 412 rereads the latest head and retries; ``FENCE_ATTEMPTS`` (3) bound the retries."""
+    from engine.current_control import FENCE_ATTEMPTS
+
+    assert FENCE_ATTEMPTS == 3
+    w, scope = two_scopes, two_scopes.scopes[0]
+    _abandon(w, control_conn, scope)
+    writer, tried = w.witness.writer(), []
+
+    class EarlierWinner:
+        def compare_and_set(self, key: HeadKey, expected: str, envelope: object) -> object:
+            tried.append(expected)
+            if len(tried) <= winners:  # another write lands between the read and this CAS
+                w.witness.put(w.witness.head(key)[1])
+            return writer.compare_and_set(key, expected, envelope)  # type: ignore[arg-type]
+
+    session = w.session(control_conn, scope)
+    assert fence_abandoned(session, w.controller(writer=EarlierWinner()), scope) == outcome
+    assert len(tried) == attempts
+
+
+def test_a_session_on_another_backend_is_not_alive(
+    two_scopes: ControlWorld, control_conn: Connection, other_conn: Connection
+) -> None:
+    """Liveness is this same backend holding every lock: another backend holding the same locks
+    (as after a reconnect) is not this session's authority."""
+    w, scope = two_scopes, two_scopes.scopes[0]
+    session = w.session(control_conn, scope)
+    assert session.alive()
+    control_conn.execute(b"SELECT pg_advisory_unlock_all()")
+    control_conn.commit()
+    keys = session._keys  # the exact keys this session took
+    other_conn.execute(b"SELECT pg_advisory_lock_shared(%s)", (keys[0],))
+    other_conn.execute(b"SELECT pg_advisory_lock(%s)", (keys[1],))
+    other_conn.commit()
+    session.conn = other_conn
+    assert session.alive() is False
+    other_conn.execute(b"SELECT pg_advisory_unlock_all()")
+    other_conn.commit()

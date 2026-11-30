@@ -149,3 +149,45 @@ def test_cutover_is_refused_before_any_effect(operations_world):
               "purpose": "operations control"}  # fmt: skip
     assert operations_world.session.precondition(target).status_code == 404
     assert operations_world.json(f"/v1/engine/recovery/{rid}")["state"]["lifecycle"] == "proposed"
+
+
+def test_rehearsals_naming_a_hidden_scope_are_never_disclosed(operations_world):
+    """A rehearsal names scopes: it is shown, validated or cut over only while every scope of
+    every version is visible to the caller's grant, and a plan naming a hidden scope is refused
+    as absent (no existence oracle)."""
+    w = operations_world
+    a, b = w.scopes
+    head = json.loads(_plan(w).content)["target_ref"]
+    assert len(w.json("/v1/engine/recovery")["items"]) == 1
+    w.visible = {a}
+    assert w.json("/v1/engine/recovery")["items"] == []
+    for path in (f"/v1/engine/recovery/{head['id']}", f"/v1/engine/recovery/{head['id']}/history"):
+        assert w.get(path).status_code == 404
+    response, _, _ = w.command("arch_c15_4", {"target_ref": head, "checkpoint_ref": None,
+                                              "basis_refs": []}, head["id"])  # fmt: skip
+    assert response.status_code == 404
+    response, _, _ = w.command("arch_c15_5", _review(head), head["id"])
+    assert response.status_code == 404
+    refused = _plan(w, name="other")
+    assert (refused.status_code, json.loads(refused.content)["code"]) == (404, "absent")
+    w.visible = {a, b}
+    assert len(w.json("/v1/engine/recovery")["items"]) == 1
+
+
+def test_an_unfenced_validation_takes_no_lock_from_running_mutators(operations_world):
+    """The fence is read before the deployment-exclusive session: while a scope mutator holds
+    its session (deployment lock shared), validating an unfenced deployment answers
+    ``recovery_fence_absent`` at once instead of waiting behind, or stalling, that mutator."""
+    w = operations_world
+    head = json.loads(_plan(w).content)["target_ref"]
+    control = {"target_ref": head, "checkpoint_ref": None, "basis_refs": []}
+    mutator = ControlSession(w.state._connect(), w.control.deployment,
+                             scope_id=w.scopes[0]).open()  # fmt: skip
+    try:
+        response, _, _ = w.command("arch_c15_4", control, head["id"])
+    finally:
+        mutator.close()
+    assert json.loads(response.content)["state"] == "blocked"
+    document = w.json(f"/v1/engine/recovery/{head['id']}")["document"]
+    assert "recovery_fence_absent" in document["missing_prerequisites"]
+    assert "recovery_session_busy" not in document["missing_prerequisites"]

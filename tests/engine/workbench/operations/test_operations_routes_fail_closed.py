@@ -146,3 +146,31 @@ def test_the_input_decoders_follow_the_pinned_definitions():
         assert set(defs[name]["properties"]) == set(members)
     injections = defs["RecoveryRehearsalDraft"]["properties"]["failure_injections"]
     assert injections["items"]["enum"] == list(rehearsals.INJECTIONS)
+
+
+def test_an_engine_api_key_is_refused_on_every_operations_route(
+    workbench_mount, operations_session
+):
+    """Like the command-protocol routes, the operations routes serve the signed-in owner only:
+    a request carrying an engine key is a 400 Problem before any owner or state is asked, even
+    with the owner installed and the caller signed in."""
+    session, context = operations_session
+    grant = operations_grant(context.principal_id, context.tenant_id, context.principal_scope_ref,
+                             T0)  # fmt: skip
+    owner = OperationsOwner(MemoryControlState(("s1",)), catalog())
+    workbench_mount.command_provider = OperationsProvider(grant, owner)
+    workbench_mount.operations = owner
+    workbench_mount.command_registry = owner.install(CommandRegistry(catalog()))
+    assert session.get(READ_PATHS["arch_c16_1"]).status_code == 200  # control: owner serves
+    body = {"context": context_body(context.tenant_id), "input": {}}
+    for path in READ_PATHS.values():
+        response = session.get(path, HTTP_X_ENARGEIA_ENGINE_KEY="ek_fixture")
+        assert (response.status_code, json.loads(response.content)["code"]) == (
+            400, "invalid_request",
+        ), path  # fmt: skip
+    for path in COMMAND_PATHS.values():
+        response = session.post(path, body, HTTP_IDEMPOTENCY_KEY="k", HTTP_IF_MATCH="m",
+                                HTTP_X_ENARGEIA_ENGINE_KEY="ek_fixture")  # fmt: skip
+        assert (response.status_code, json.loads(response.content)["code"]) == (
+            400, "invalid_request",
+        ), path  # fmt: skip

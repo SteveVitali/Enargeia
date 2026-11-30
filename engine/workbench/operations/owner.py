@@ -145,6 +145,8 @@ class OperationsOwner:
     def plan(self, invocation: Invocation) -> OwnerResult:
         """``arch_c15_6``: append one immutable recovery rehearsal proposal."""
         rehearsal = decode_rehearsal(invocation.input)
+        if not set(rehearsal.plan.scope_ids) <= self._visible_ids(invocation.scope):
+            raise CommandRefusal("absent", 404, "scope_absent")  # never name a hidden scope
         version = self.book.append(
             invocation.tenant_id or "",
             invocation.realm,
@@ -167,7 +169,7 @@ class OperationsOwner:
         request = decode_control_input(invocation.input)
         tenant, realm = invocation.tenant_id or "", invocation.realm
         record = self.book.record(tenant, realm, _parameter(invocation))
-        if record is None:
+        if record is None or not _shown(record, self._visible_ids(invocation.scope)):
             raise CommandRefusal("absent", 404, "rehearsal_absent")
         if request.target_ref != record.head.ref:
             raise CommandRefusal("conflict", 409, "rehearsal_head_differs")
@@ -197,7 +199,7 @@ class OperationsOwner:
         record = self.book.record(
             invocation.tenant_id or "", invocation.realm, _parameter(invocation)
         )
-        if record is None:
+        if record is None or not _shown(record, self._visible_ids(invocation.scope)):
             raise CommandRefusal("absent", 404, "rehearsal_absent")
         if review.candidate_ref != record.head.ref:
             raise CommandRefusal("conflict", 409, "rehearsal_head_differs")
@@ -232,7 +234,8 @@ class OperationsOwner:
                     for i in shown
                 ]
                 more = shown[-1] if len(ids) > limit else None
-                return projection.page(items, more, [], grant, "BarrierPage")
+                omitted = projection.barrier_omissions([scopes[i] for i in shown])
+                return projection.page(items, more, omitted, grant, "BarrierPage")
             scope = scopes.get(identifier)
             if scope is None:
                 raise CommandRefusal("absent", 404, "barrier_absent")
@@ -251,6 +254,7 @@ class OperationsOwner:
             ]
             return _paged(entries, cursor, limit, only, grant, "BarrierHistory")
         tenant, realm = grant.tenant_id, grant.realm
+        visible = self._visible_ids(grant)
         if operation_id == "arch_c15_1":
             omissions: list[str] = []
             items = []
@@ -259,6 +263,7 @@ class OperationsOwner:
                 for r in self.book.records(tenant, realm)
                 if (only is None or r.rehearsal_id == only)
                 and (cursor is None or r.rehearsal_id > cursor)
+                and _shown(r, visible)
             ]
             for listed in records[:limit]:
                 latest = self._latest_receipt(listed, receipt)
@@ -269,7 +274,7 @@ class OperationsOwner:
             more = records[limit - 1].rehearsal_id if len(records) > limit else None
             return projection.page(items, more, sorted(set(omissions)), grant, "RecoveryPage")
         record = self.book.record(tenant, realm, identifier)
-        if record is None:
+        if record is None or not _shown(record, visible):
             raise CommandRefusal("absent", 404, "rehearsal_absent")
         if operation_id == "arch_c15_2":
             operation = self._latest_receipt(record, receipt)
@@ -281,6 +286,9 @@ class OperationsOwner:
             }
         entries = projection.recovery_history(record, self._receipts(receipt))
         return _paged(entries, cursor, limit, only, grant, "RecoveryHistory")
+
+    def _visible_ids(self, grant: GrantScope) -> frozenset[str]:
+        return frozenset(s.scope_id for s in _ask(self.state.scopes, grant))
 
     def _events(self, grant: GrantScope, scope_id: str) -> tuple[Any, ...]:
         found: tuple[Any, ...] = _ask(self.state.events, grant, scope_id)
@@ -302,6 +310,11 @@ class OperationsOwner:
     ) -> dict[str, Any] | None:
         commands = [v.command_id for v in record.validations] or [record.head.command_id]
         return receipt(commands[-1])
+
+
+def _shown(record: Any, visible: frozenset[str]) -> bool:
+    """A rehearsal is shown only when every version names only scopes the grant can see."""
+    return all(set(v.rehearsal.plan.scope_ids) <= visible for v in record.versions)
 
 
 def _query(query: Mapping[str, str]) -> tuple[str | None, int, str | None]:

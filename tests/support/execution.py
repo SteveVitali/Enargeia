@@ -40,9 +40,14 @@ def g4_contract() -> Any:
 
 
 class AvailableWitness:
-    """Isolated-fixture stand-in for the current-control witness: available for every tenant."""
+    """Isolated-fixture stand-in for the current-control witness: available for every tenant,
+    and bound to whatever connection and scope asks (``engine.control.serves`` refuses an
+    unbound witness other than the unavailable sentinel, ADR-113 §8)."""
 
     def available(self, tenant_id: str, now: datetime) -> bool:
+        return True
+
+    def bound_to(self, connection: object, scope_id: str) -> bool:
         return True
 
 

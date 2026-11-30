@@ -27,6 +27,8 @@ not staging, live or human evidence (ADR-110; D-OPS01-1…6).
 
 from __future__ import annotations
 
+from engine.execution import Claim  # the kernel's claim a Mutation runs under (ADR-113 §2)
+
 from .protocol import OPEN_PHASES, Controller, Mutation, MutationAuthority, evidence_id
 from .recovery import (
     FENCE_ATTEMPTS,
@@ -76,6 +78,7 @@ __all__ = [
     "OPEN_PHASES",
     "OPERATIONS",
     "CasResult",
+    "Claim",
     "ControlMutation",
     "ControlRefusal",
     "ControlSession",

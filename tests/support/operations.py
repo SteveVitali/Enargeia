@@ -18,6 +18,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from engine.current_control import RequestContext
+from engine.execution import Claim
 from engine.security import SecurityContext
 from engine.workbench.commands import (
     Absence,
@@ -99,10 +100,15 @@ def request_ref(context: RequestContext) -> Ref:
 
 
 class LiveRequestBook:
-    """The live pinned control requests (``LiveRequests``), in memory only."""
+    """The live pinned control requests (``LiveRequests``) and the controller's one G4 claim
+    they run under, in memory only."""
 
-    def __init__(self) -> None:
+    def __init__(self, claim: Claim | None = None) -> None:
         self.requests: dict[Ref, RequestContext] = {}
+        self.root_claim = claim
+
+    def claim(self, ref: Ref) -> Claim | None:
+        return self.root_claim if self.resolve(ref) is not None else None
 
     def put(self, context: RequestContext) -> Ref:
         ref = request_ref(context)
@@ -301,6 +307,7 @@ class MemoryControlState:
                 settled_generation=s.settled,
                 open_phase=s.open_phase,
                 review_at=self.at,
+                installed_at=self.at if s.events else None,
                 floor=None,
             )
             for i, s in sorted(self.scopes_by_id.items())

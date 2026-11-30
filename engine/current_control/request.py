@@ -33,6 +33,7 @@ from .witness import Envelope
 OPERATIONS: Final = frozenset(
     {"restrict", "revoke", "entitlement", "unblock", "recover_incarnation"}
 )
+RESTRICTIVE: Final = frozenset({"restrict", "revoke"})  # never intend availability
 MAX_SNAPSHOT_BYTES: Final = 1_048_576  # the proposed 1 MiB head limit (G5 §3)
 
 Operation = Literal["restrict", "revoke", "entitlement", "unblock", "recover_incarnation"]
@@ -155,6 +156,8 @@ class RequestContext:
             found.append("fingerprint_mismatch")
         if not e.unexpired(now):
             found.append("snapshot_expired")
+        if m.operation in RESTRICTIVE and self.intended_control_available:
+            found.append("operation_state_mismatch")  # a restriction never opens the scope
         return found
 
     def head(self, phase: Literal["pending", "ready"], nonce: str) -> Envelope:
@@ -165,6 +168,7 @@ class RequestContext:
 __all__ = [
     "MAX_SNAPSHOT_BYTES",
     "OPERATIONS",
+    "RESTRICTIVE",
     "ControlMutation",
     "Operation",
     "RequestContext",

@@ -154,10 +154,21 @@ def floor_ref(scope: ScopeControl) -> Ref | None:
     )
 
 
+def barrier_omissions(scopes: list[ScopeControl]) -> list[str]:
+    """What the barrier documents of ``scopes`` cannot state (ADR-113 §7): the required repair
+    obligations while the impact provider is unavailable (``required_obligations`` is then
+    empty, not "none required"), and the installation time of a scope with no recorded control
+    evidence (its ``installed_at`` is then only the scope's review time)."""
+    found = ["required_obligations_unavailable"]
+    if any(s.installed_at is None for s in scopes):
+        found.append("barrier_installed_at_unknown")
+    return sorted(found)
+
+
 def barrier(
     scope: ScopeControl, events: tuple[ControlEvent, ...], grant: GrantScope, catalog: Catalog
 ) -> dict[str, Any]:
-    """The E201 ``BarrierInspection`` of one control scope."""
+    """The E201 ``BarrierInspection`` of one control scope (read with ``barrier_omissions``)."""
     phase = lifecycle(scope)
     evidence = [evidence_ref(e).wire() for e in events[-1:]]
     floor = floor_ref(scope)
@@ -168,7 +179,7 @@ def barrier(
         "id": scope.scope_id,
         "scope_refs": [scope_ref(scope.scope_id).wire()],
         "reason": reason,
-        "installed_at": wire_time(scope.review_at),
+        "installed_at": wire_time(scope.installed_at or scope.review_at),
         "current_generation": scope.settled_generation,
         "required_obligations": [],
         "repair_refs": [],
@@ -194,7 +205,10 @@ def barrier_state(
         "pending": scope.mirror_pending,
         "floor": None if floor is None else floor.wire(),
     }
-    omissions = ["impact_unavailable"] + ([] if floor else ["recovery_floor_absent"])
+    omissions = sorted(
+        ["impact_unavailable", *barrier_omissions([scope])]
+        + ([] if floor else ["recovery_floor_absent"])
+    )
     return {
         "ref": scope_ref(scope.scope_id).wire(),
         "etag": digest_of(state)[:32],

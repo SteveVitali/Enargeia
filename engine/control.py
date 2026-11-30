@@ -13,8 +13,9 @@ exception, a timeout or any other value (a truthy string, ``1``, ``None``) is un
 A witness that answers from one caller's transaction (``ReleaseGate``) is connection-bound: it
 exposes ``bound_to(connection, scope_id)``. ``serves`` is how a consumer holding a connection
 asks whether the witness may answer for that connection and scope: a bound witness only for
-its own (exactly ``True``; an exception or any other answer refuses), an unbound witness (the
-unavailable sentinel, which denies anyway) always (ADR-112).
+its own (exactly ``True``; an exception, a missing or raising ``bound_to`` lookup or any other
+answer refuses). The only unbound witness it serves is the ``CONTROL_UNAVAILABLE`` sentinel
+itself (compared by identity), which denies anyway (ADR-112 §7, ADR-113 §8).
 
 This module depends on no engine package and on no framework, so every layer may use it.
 ``CONTROL_UNAVAILABLE`` is one object: callers and tests compare it by identity.
@@ -53,10 +54,12 @@ def is_available(control: CurrentControl, tenant_id: str, now: datetime) -> bool
 
 def serves(control: CurrentControl, connection: object, scope_id: str) -> bool:
     """Whether ``control`` may answer for ``scope_id`` inside ``connection``'s transaction."""
-    bound = getattr(control, "bound_to", None)
-    if bound is None:
-        return True
+    if control is CONTROL_UNAVAILABLE:
+        return True  # it denies every tenant at every time
     try:
+        bound = getattr(control, "bound_to", None)
+        if bound is None:
+            return False
         return bound(connection, scope_id) is True
     except Exception:
         return False

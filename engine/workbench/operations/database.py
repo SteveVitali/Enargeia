@@ -2,9 +2,13 @@
 
 Reads run in one read-only REPEATABLE READ transaction of a fresh connection and see only the
 scopes the grant covers (``visible``). ``control`` resolves the operator's live pinned request
-(``LiveRequests``: the intended snapshot is never durable), opens that scope's own
-``ControlSession`` and drives ``engine.current_control.Mutation`` through T1 → pending write →
-T2 → ready write → T3; an unknown outcome stays denied and is reported, never retried here.
+(``LiveRequests``: the intended snapshot and the controller's G4 claim are never durable), opens
+that scope's own ``ControlSession`` and drives ``engine.current_control.Mutation`` through T1 →
+pending write → T2 → ready write → T3; an unknown outcome stays denied and is reported. The
+session ends with the request, so an unknown outcome is not resumed by a later request (the
+same-session resume across requests is D-OPS01-8): a request naming a scope's *open* intent
+whose live context is gone runs the abandoned-intent fencing instead (``fence_abandoned``: the
+blocked head, the intent ``blocked``, the scope still denied; ADR-113 §5).
 ``recovery_check`` reads the frontier of the still-held original under a deployment-exclusive
 session; it never installs the recovery fence (that is the cross-scope deny flow, D-OPS01-2), so
 an unfenced deployment answers ``recovery_fence_absent``.
@@ -18,6 +22,7 @@ from typing import Any, Final, Protocol
 import psycopg
 
 from engine.current_control import (
+    Claim,
     Controller,
     ControlRefusal,
     ControlSession,
@@ -27,6 +32,7 @@ from engine.current_control import (
     RecoveryRegistry,
     RequestContext,
     capture_frontier,
+    fence_abandoned,
     selective_recovery,
 )
 
@@ -61,17 +67,30 @@ _REFUSALS: Final = {
     "deployment_absent": ("absent", 404),
     "context_invalid": ("stale_version", 412),
     "invalid_mutation": ("invalid_semantics", 422),
+    "invalid_claim": ("invalid_semantics", 422),
     "budget_root_absent": ("invalid_semantics", 422),
     "budget_root_scope": ("invalid_semantics", 422),
+    "budget_root_job": ("invalid_semantics", 422),
+    "nonce_reused": ("conflict", 409),
+    "stale_fence": ("conflict", 409),
+    "lease_expired": ("conflict", 409),
+    "cancelled": ("conflict", 409),
+    "reservation_absent": ("conflict", 409),
+    "deadline": ("conflict", 409),
+    # T1 failed inside its own transaction (e.g. its row lock timed out): it rolled back.
+    "prepare_not_committed": ("current_authority_unknown", 503),
 }
 # A session lock that is not granted within this bound refuses instead of waiting.
 LOCK_TIMEOUT: Final = b"SET lock_timeout = '2s'"
 
 
 class LiveRequests(Protocol):
-    """The operator's live pinned control requests, held only in memory."""
+    """The operator's live pinned control requests and the controller's G4 claim for each,
+    held only in memory."""
 
     def resolve(self, ref: Ref) -> RequestContext | None: ...
+
+    def claim(self, ref: Ref) -> Claim | None: ...
 
 
 Connection = Any
@@ -128,7 +147,10 @@ class DatabaseControlState:
             " m.settled_generation, (SELECT phase FROM j1_contract.control_intent c"
             "  WHERE c.scope_id = s.scope_id AND c.phase NOT IN ('completed','blocked')),"
             " s.review_at, f.incarnation, f.knowledge_ceiling, f.publication_ceiling,"
-            " f.witness_id, w.body_sha256"
+            " f.witness_id, w.body_sha256,"
+            " (SELECT d2.created_at FROM j1_contract.control_intent c2"
+            "  JOIN j1_contract.document d2 ON d2.document_id = c2.evidence_id"
+            "  WHERE c2.scope_id = s.scope_id ORDER BY c2.prepare_generation DESC LIMIT 1)"
             " FROM g2_contract.control_scope s"
             " JOIN j1_contract.control_mirror m USING (scope_id)"
             " JOIN j1_contract.recovery_incarnation d ON d.deployment_id = m.deployment_id"
@@ -154,6 +176,7 @@ class DatabaseControlState:
                 open_phase=r[10],
                 review_at=r[11],
                 floor=None if r[12] is None else Floor(r[12], int(r[13]), int(r[14]), r[15], r[16]),
+                installed_at=r[17],
             )
             for r in rows
         )
@@ -179,8 +202,13 @@ class DatabaseControlState:
 
     def control(self, grant: GrantScope, request: Ref, budget_root_id: str) -> ControlOutcome:
         context = self._requests.resolve(request)
-        if context is None or context.mutation.scope_id not in self._visible(grant):
+        if context is None:
+            return self._fence(grant, request)
+        if context.mutation.scope_id not in self._visible(grant):
             raise CommandRefusal("absent", 404, "control_request_absent")
+        claim = self._requests.claim(request)
+        if claim is None:
+            raise CommandRefusal("absent", 404, "control_claim_absent")
         body = context.mutation
         if (request.kind, request.id, request.version, request.digest) != (
             CONTROL_REQUEST_KIND,
@@ -203,7 +231,7 @@ class DatabaseControlState:
             except psycopg.errors.LockNotAvailable:  # not granted in time: nothing written
                 raise CommandRefusal("current_authority_unknown", 503, "control_lock") from None
             try:
-                mutation = Mutation(session, self._controller, context)
+                mutation = Mutation(session, self._controller, context, claim)
                 try:
                     state = mutation.run()
                 except ControlRefusal as refusal:
@@ -236,6 +264,52 @@ class DatabaseControlState:
         finally:
             conn.close()
 
+    def _fence(self, grant: GrantScope, request: Ref) -> ControlOutcome:
+        """The request names no live context: when it names exactly a visible scope's open
+        intent (its ID, version and fingerprint), that intent's context is lost, so fence it
+        (``fence_abandoned``); the scope stays denied. Anything else is absent."""
+        visible = sorted(self._visible(grant))
+        rows = self._read(
+            "SELECT c.scope_id, c.prepare_generation FROM j1_contract.control_intent c"
+            " JOIN j1_contract.document d ON d.document_id = c.evidence_id"
+            " JOIN j1_contract.control_mirror m ON m.scope_id = c.scope_id"
+            " WHERE c.mutation_id = %s AND c.fingerprint = %s AND %s = 'G5.ControlMutation'"
+            " AND (d.body->>'expected_revision')::bigint + 1 = %s::bigint"
+            " AND c.phase NOT IN ('completed','blocked') AND m.deployment_id = %s"
+            " AND c.scope_id = ANY(%s)",
+            request.id,
+            request.digest,
+            request.kind,
+            request.version if (request.version or "").isdecimal() else "-1",
+            self._deployment,
+            visible,
+        )
+        if len(rows) != 1:
+            raise CommandRefusal("absent", 404, "control_request_absent")
+        scope_id, generation = rows[0][0], int(rows[0][1])
+        conn = self._session_connection()
+        try:
+            try:
+                session = ControlSession(conn, self._deployment, scope_id=scope_id).open()
+            except psycopg.errors.LockNotAvailable:  # its own session may still be running
+                raise CommandRefusal("current_authority_unknown", 503, "control_lock") from None
+            try:
+                fenced = fence_abandoned(session, self._controller, scope_id)
+            finally:
+                session.close()
+        except ControlRefusal as refusal:
+            raise CommandRefusal(
+                "current_authority_unknown", 503, f"control:{refusal.code}"
+            ) from None
+        finally:
+            conn.close()
+        if fenced == "none":  # reconciled meanwhile: nothing was written
+            raise CommandRefusal("conflict", 409, "control_intent_not_open")
+        state = {"blocked": "blocked", "conflict": "conflict"}.get(fenced, "outcome_unknown")
+        return ControlOutcome(
+            state, scope_id, request.id, generation, "abandoned_intent", "blocked"
+        )
+
     # --- the recovery decision -------------------------------------------------------------
 
     def recovery_check(self, grant: GrantScope, plan: PlanBinding) -> RecoveryCheck:
@@ -254,16 +328,19 @@ class DatabaseControlState:
         if reasons:
             return RecoveryCheck(None, tuple(reasons), None)
         controller = self._controller
+        # The fence first, before any lock: an unfenced deployment never has its mutators
+        # stalled behind a validation's deployment-exclusive session (capture_frontier rechecks
+        # the same fence under the lock).
+        head = controller.fresh_head(HeadKey.deployment(self._deployment), NonceBook())
+        if head is None:
+            return RecoveryCheck(None, ("witness_unavailable",), None)
+        if head[0].phase != "blocked":
+            return RecoveryCheck(None, ("recovery_fence_absent",), None)
+        fence, request_nonce = head[0].mutation_nonce, controller.nonce()
         conn = self._session_connection()
         try:
             session = ControlSession(conn, self._deployment, exclusive=True).open()
             try:
-                head = controller.fresh_head(HeadKey.deployment(self._deployment), NonceBook())
-                if head is None:
-                    return RecoveryCheck(None, ("witness_unavailable",), None)
-                if head[0].phase != "blocked":
-                    return RecoveryCheck(None, ("recovery_fence_absent",), None)
-                fence, request_nonce = head[0].mutation_nonce, controller.nonce()
                 try:
                     frontier = capture_frontier(
                         session,

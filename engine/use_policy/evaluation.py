@@ -30,7 +30,7 @@ from datetime import datetime
 from typing import Any, Final
 
 from engine.codec import NativeRef
-from engine.control import CurrentControl
+from engine.control import CurrentControl, is_available
 
 from . import vocabulary
 from .gate import (
@@ -131,7 +131,7 @@ def evaluate_use(
 ) -> Evaluation | GateFailure:
     """Evaluate one exact act. Returns a sealed real evaluation or the exact F3 failure."""
     now = aware(now)
-    if not control.available(request.tenant_id or "", now):
+    if not is_available(control, request.tenant_id or "", now):
         return gate_failure("current_epoch_unavailable", "intake")
     snapshot = policy.snapshot()
     if snapshot is None:

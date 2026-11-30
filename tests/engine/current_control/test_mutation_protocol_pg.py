@@ -22,7 +22,8 @@ pytestmark = pytest.mark.pg
 
 def _mutation(world: ControlWorld, conn: Connection, **kw: object) -> Mutation:
     scope = world.scopes[0]
-    return Mutation(world.session(conn, scope), world.controller(), world.context(scope, **kw))  # type: ignore[arg-type]
+    context = world.context(scope, **kw)  # type: ignore[arg-type]
+    return Mutation(world.session(conn, scope), world.controller(), context, world.claim)
 
 
 def test_unblock_runs_every_phase_and_sets_the_intended_state(
@@ -73,7 +74,7 @@ def test_denial_and_intent_are_committed_before_the_first_external_write(
             return writer.compare_and_set(key, expected, envelope)  # type: ignore[arg-type]
 
     m = Mutation(w.session(control_conn, scope), w.controller(writer=Observing()),
-                 w.context(scope))  # fmt: skip
+                 w.context(scope), w.claim)  # fmt: skip
     assert m.run() == "completed"
     assert seen[0] == (False, True, 1, 0, "pending_unknown")
     assert seen[1] == (False, True, 1, 0, "ready_unknown")
@@ -253,14 +254,14 @@ def test_t1_refuses_conflicts_and_open_intents_before_writing(
     control_world: ControlWorld, control_conn: Connection
 ) -> None:
     w, scope = control_world, control_world.scopes[0]
-    first = _mutation(w, control_conn, mutation_id="m-same")
+    first = _mutation(w, control_conn, mutation_id="m-same", nonce="n-same")
     first.prepare()
     first.session.close()
-    second = _mutation(w, control_conn, mutation_id="m-same")
+    second = _mutation(w, control_conn, mutation_id="m-same", nonce="n-same")
     with pytest.raises(ControlRefusal, match="already_prepared"):
         second.prepare()
     second.session.close()
-    third = _mutation(w, control_conn, mutation_id="m-same", available=False)
+    third = _mutation(w, control_conn, mutation_id="m-same", nonce="n-same", available=False)
     with pytest.raises(ControlRefusal, match="fingerprint_conflict"):
         third.prepare()
     third.session.close()
@@ -306,8 +307,10 @@ def test_exhausted_root_budget_mid_protocol_stays_denied(
     limits = row(control_conn, "SELECT d.body FROM j1_contract.root_budget r JOIN"
                  " j1_contract.document d ON d.document_id = r.approved_limits_id"
                  " WHERE r.ledger_id=%s", w.ledger)  # fmt: skip
-    spent = json.dumps({**{n: limits[n] for n in BUDGET_DIMENSIONS},
-                        "cash_minor_units": limits["cash_minor_units"]})  # fmt: skip
+    left = {**{n: limits[n] for n in BUDGET_DIMENSIONS},
+            "cash_minor_units": limits["cash_minor_units"]}  # fmt: skip
+    left["attempts"] -= 1  # the controller's own claim still reserves its one attempt
+    spent = json.dumps(left)
     control_conn.execute(  # another consumer of the same root spent everything left
         b"UPDATE j1_contract.root_budget SET cumulative_spent=%s::jsonb WHERE ledger_id=%s",
         (spent, w.ledger),

@@ -29,7 +29,11 @@ def test_the_barrier_list_and_inspection_show_current_control(operations_world):
     a, b = operations_world.scopes
     page = operations_world.json("/v1/engine/barriers")
     assert [item["id"] for item in page["items"]] == [a, b]
-    assert page["completeness"] == "complete_in_frame" and page["policy_epoch"] == "7"
+    # Never-controlled scopes: obligations and installation time are declared unknown.
+    assert page["completeness"] == "partial" and page["policy_epoch"] == "7"
+    assert page["omission_codes"] == [
+        "barrier_installed_at_unknown", "required_obligations_unavailable",
+    ]  # fmt: skip
     inspected = operations_world.json(f"/v1/engine/barriers/{a}")
     state = inspected["state"]
     assert state["lifecycle"] == "denied"
@@ -163,7 +167,7 @@ class _StoppedMutation:
     def __init__(self, code, state):
         self.code, self.stop = code, state
 
-    def __call__(self, session, controller, context):
+    def __call__(self, session, controller, context, claim):
         self.state, self.prepare_generation = "new", None
         return self
 
@@ -180,6 +184,8 @@ class _StoppedMutation:
         ("session_lost", "new", "outcome_unknown"),  # T1's commit answer was lost
         ("outcome_unknown", "witness_pending", "outcome_unknown"),
         ("invalid_witness", "witness_pending", "blocked"),
+        ("authority_not_current", "witness_pending", "blocked"),  # listed, but after T1
+        ("budget_exhausted", "DB_prepare_denied", "blocked"),
     ],
 )
 def test_a_refusal_that_may_follow_the_denial_is_never_a_problem(
@@ -234,3 +240,73 @@ def test_a_database_failure_on_a_read_is_a_typed_503(operations_world, monkeypat
     assert (response.status_code, json.loads(response.content)["code"]) == (
         503, "current_authority_unknown",
     )  # fmt: skip
+
+
+def test_barrier_documents_state_what_they_cannot_know(operations_world):
+    """``installed_at`` is the recorded time of the scope's latest control evidence (its T1);
+    without one the page says the installation time is unknown, and ``required_obligations``
+    is always declared unavailable while the impact provider is (ADR-113 §7)."""
+    a = operations_world.scopes[0]
+    response, _, _ = operations_world.command("arch_c16_5", _control(operations_world, a))
+    assert response.status_code == 202, response.content
+    recorded = operations_world.control.conn.execute(
+        b"SELECT to_char(d.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS')"
+        b" FROM j1_contract.control_intent c JOIN j1_contract.document d"
+        b" ON d.document_id = c.evidence_id WHERE c.scope_id=%s", (a,)).fetchone()[0]  # fmt: skip
+    operations_world.control.conn.execute(  # a review time that is not the installation time
+        b"UPDATE g2_contract.control_scope SET review_at='2001-01-01T00:00:00Z' WHERE scope_id=%s",
+        (a,),
+    )
+    operations_world.control.conn.commit()
+    page = operations_world.json(f"/v1/engine/barriers?filter_ref={a}")
+    assert page["items"][0]["installed_at"].startswith(recorded)
+    assert page["omission_codes"] == ["required_obligations_unavailable"]
+    state = operations_world.json(f"/v1/engine/barriers/{a}")["state"]
+    assert "required_obligations_unavailable" in state["omissions"]
+    assert "barrier_installed_at_unknown" not in state["omissions"]
+    fresh = operations_world.scopes[1]
+    assert "barrier_installed_at_unknown" in operations_world.json(
+        f"/v1/engine/barriers/{fresh}")["state"]["omissions"]  # fmt: skip
+
+
+def test_a_t1_lock_timeout_is_a_refusal_and_writes_nothing(operations_world, pg_cluster):
+    """T1 waits at most the 2 s lock timeout for its scope row; when it gives up, its
+    transaction rolled back, so the answer is a typed 503 refusal, never ``outcome_unknown``."""
+    a = operations_world.scopes[0]
+    holder = operations_world.state._connect()  # another writer of the row
+    holder.execute(b"SELECT 1 FROM g2_contract.control_scope WHERE scope_id=%s FOR UPDATE", (a,))
+    try:
+        response, _, _ = operations_world.command("arch_c16_5", _control(operations_world, a))
+    finally:
+        holder.rollback()
+    problem = json.loads(response.content)
+    assert (response.status_code, problem["code"]) == (503, "current_authority_unknown"), problem
+    assert scope_state(operations_world.control.conn, a) == (False, False, 0, 0, None)
+    assert operations_world.control.witness.writes == []
+
+
+def test_a_request_whose_live_context_is_lost_fences_the_open_intent(operations_world):
+    """The handler's session ends with its request, so a lost pending answer leaves the intent
+    open; a later request naming exactly that open intent (no live context any more) runs the
+    abandoned-intent fencing: blocked head, intent ``blocked``, scope still denied."""
+    from engine.current_control import HeadKey
+
+    w = operations_world
+    a = w.scopes[0]
+    body = _control(w, a)
+    w.control.witness.lose_next()
+    response, _, _ = w.command("arch_c16_5", body)
+    assert json.loads(response.content)["state"] == "outcome_unknown"
+    assert scope_state(w.control.conn, a)[4] == "pending_unknown"
+    w.requests.requests.clear()  # the operator's live context is gone
+    response, _, _ = w.command("arch_c16_5", body)
+    assert response.status_code == 202, response.content
+    receipt = json.loads(response.content)
+    assert (receipt["state"], receipt["producer_state"]) == ("blocked", "blocked")
+    assert scope_state(w.control.conn, a) == (False, True, 1, 0, None)
+    assert w.control.witness.head(HeadKey(w.control.deployment, a))[1].phase == "blocked"
+    response, _, _ = w.command("arch_c16_5", body)  # nothing is open any more
+    assert (response.status_code, json.loads(response.content)["code"]) == (404, "absent")
+    other = {**body, "target_ref": {**body["target_ref"], "digest": "0" * 64}}
+    response, _, _ = w.command("arch_c16_5", other)
+    assert response.status_code == 404

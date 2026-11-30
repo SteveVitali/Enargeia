@@ -9,8 +9,10 @@ out without landing yet and lands later (``delay_next`` + ``land_delayed``), and
 
 ``ControlWorld`` seeds one deployment (its incarnation row, ready deployment head) and scopes
 (control-scope row, mirror, ready head) in a committed core-contract database, registers a G4
-root ledger in the controller's own operations scope through ``engine.execution``, and builds
-consistent ``RequestContext`` values and controllers.
+root ledger in the controller's own operations scope through ``engine.execution`` and claims its
+root job (``claim``: the controller's own G4 claim, fence and attempt reservation every protocol
+step rechecks), and builds consistent ``RequestContext`` values (each with a fresh intended
+nonce) and controllers.
 """
 
 from __future__ import annotations
@@ -39,10 +41,10 @@ from engine.current_control import (
     snapshot_digest,
 )
 from engine.current_control.witness import Phase
-from engine.execution import RecordAuthority, register_job
+from engine.execution import Claim, RecordAuthority, claim, register_job
 
 from .database.contract_rows import CoreContractRows
-from .execution import AvailableWitness, context, plan
+from .execution import AvailableWitness, attempt, context, plan
 from .postgres import PgCluster, RowSecurityDb
 
 Connection = psycopg.Connection[Any]
@@ -209,6 +211,10 @@ class ControlWorld:
                     lease_key=f"lease-{self.uid}")  # fmt: skip
         register_job(conn, root, RECORDS, context(OPS_SCOPE))
         conn.commit()
+        self.root_job = root.job_id
+        self.claim: Claim = claim(conn, root.job_id, f"attempt-{self.uid}", attempt(),
+                                  context(OPS_SCOPE))  # fmt: skip
+        conn.commit()
 
     @staticmethod
     def _envelope(key: HeadKey, revision: int, phase: Phase, until: datetime) -> Envelope:
@@ -238,12 +244,14 @@ class ControlWorld:
         valid_for: timedelta = timedelta(days=1),
         ledger: str | None = None,
         actor: str = "actor-1",
+        nonce: str | None = None,
     ) -> RequestContext:
         etag, head = self.witness.head(HeadKey(self.deployment, scope))
         data = snapshot or f"complete permitted snapshot {scope} {head.revision + 1}".encode()
         until = self.clock() + valid_for
         intended = replace(
-            head, revision=head.revision + 1, phase="ready", mutation_nonce="intended",
+            head, revision=head.revision + 1, phase="ready",
+            mutation_nonce=nonce or secrets.token_hex(8),
             snapshot_ref=f"snap:{scope}:{head.revision + 1}", snapshot_digest=snapshot_digest(data),
             valid_until=until, retention_until=until,
         )  # fmt: skip

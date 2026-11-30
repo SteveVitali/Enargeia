@@ -64,7 +64,7 @@ class OperationsWorld:
                 (scope, self.control.deployment, INCARNATION, "a" * 64, "b" * 64),
             )
         conn.commit()
-        self.requests = LiveRequestBook()
+        self.requests = LiveRequestBook(self.control.claim)
         registry = RecoveryRegistry(
             provider_database_id=database_identity(connect()),
             endpoint="fixture", original_incarnation=INCARNATION,
