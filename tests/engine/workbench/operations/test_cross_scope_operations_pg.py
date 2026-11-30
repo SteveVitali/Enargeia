@@ -262,3 +262,38 @@ def test_rb7_is_refused_without_its_reviewed_decision_or_live_request(operations
     response, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
     assert response.status_code == 403
     assert _blocked(w) == (INCARNATION, True)
+
+
+def test_a_selective_decision_never_runs_rb7(operations_world):
+    """RB7 runs only under ``reset_only``: a selective decision still needs restore readiness
+    (D-OPS01-3), even with a live readmission request present."""
+    w = operations_world
+    scopes = _inventory(w)
+    fence = w.control.exclusive(w.control.conn)
+    try:
+        assert global_deny(fence, w.control.controller()) is not None
+    finally:
+        fence.close()
+    plan, _, _ = w.command(
+        "arch_c15_6", rehearsal_body(deployment=w.control.deployment, scopes=scopes)
+    )
+    head = json.loads(plan.content)["target_ref"]
+    control = {"target_ref": head, "checkpoint_ref": None, "basis_refs": []}
+    validated, _, _ = w.command("arch_c15_4", control, head["id"])
+    validation = json.loads(validated.content)["result_refs"][0]
+    state = w.json(f"/v1/engine/recovery/{head['id']}")["state"]
+    assert state["lifecycle"] == "validated_selective"
+    actions = {a["operation_id"]: a for a in state["actions"]}
+    assert actions["arch_c15_5"]["reason_code"] == "restore_readiness_unavailable"
+    w.requests.put(
+        w.control.deployment_request(
+            actor=w.context.principal_id, next_incarnation=NEW, operation="recover_incarnation"
+        )
+    )
+    response, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
+    assert (response.status_code, b"restore_readiness_unavailable" in response.content) == (
+        503,
+        True,
+    )
+    assert _blocked(w) == (INCARNATION, True)
+    assert w.control.witness.head(HeadKey.deployment(w.control.deployment))[1].phase == "blocked"
