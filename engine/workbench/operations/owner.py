@@ -121,7 +121,14 @@ class OperationsOwner:
     def control(self, invocation: Invocation) -> OwnerResult:
         """``arch_c16_5``: one control mutation through the whole G5 protocol."""
         request = decode_control_input(invocation.input)
-        outcome: ControlOutcome = _ask(self.state.control, invocation.scope, request.target_ref)
+        if request.checkpoint_ref is not None:
+            raise CommandRefusal("invalid_semantics", 422, "control_checkpoint_unsupported")
+        outcome: ControlOutcome = _ask(
+            self.state.control,
+            invocation.scope,
+            request.target_ref,
+            invocation.context.guard.budget_root_id,
+        )
         self._control_commands[outcome.scope_id, outcome.mutation_id] = invocation.command_id
         audit = Ref(
             projection.G5, "G5.ControlMutation", evidence_id(outcome.scope_id, outcome.mutation_id)
@@ -130,8 +137,8 @@ class OperationsOwner:
             target_ref=projection.scope_ref(outcome.scope_id),
             job_id=None,
             producer_state=_PRODUCER.get(outcome.state, "outcome_unknown"),
-            progress=Progress(_STEP.get(outcome.state, 0), 5, "G5 control step", None),
-            result_refs=(request.target_ref,),
+            progress=Progress(_STEP.get(outcome.reached or "", 0), 5, "G5 control step", None),
+            result_refs=(request.target_ref, *request.basis_refs),
             audit_ref=audit,
         )
 
@@ -351,11 +358,13 @@ def read_operations(
     ledger = service.state.ledger
 
     def receipt(command_id: str) -> dict[str, Any] | None:
+        # Only the caller's own retained receipt, as the receipt read itself answers it.
         entry = ledger.by_command(command_id, now)
         if (
             entry is None
             or entry.operation is None
-            or entry.namespace.tenant_id != (grant.tenant_id)
+            or (entry.namespace.principal_id, entry.namespace.tenant_id, entry.namespace.realm)
+            != (grant.principal_id, grant.tenant_id, grant.realm)
         ):
             return None
         return entry.operation.wire()

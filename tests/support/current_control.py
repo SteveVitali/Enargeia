@@ -237,6 +237,7 @@ class ControlWorld:
         snapshot: bytes | None = None,
         valid_for: timedelta = timedelta(days=1),
         ledger: str | None = None,
+        actor: str = "actor-1",
     ) -> RequestContext:
         etag, head = self.witness.head(HeadKey(self.deployment, scope))
         data = snapshot or f"complete permitted snapshot {scope} {head.revision + 1}".encode()
@@ -247,7 +248,7 @@ class ControlWorld:
             valid_until=until, retention_until=until,
         )  # fmt: skip
         mutation = ControlMutation(
-            mutation_id or f"m-{secrets.token_hex(4)}", scope, "actor-1", 0, operation,  # type: ignore[arg-type]
+            mutation_id or f"m-{secrets.token_hex(4)}", scope, actor, 0, operation,  # type: ignore[arg-type]
             "0" * 64, head.revision, etag, INCARNATION, INCARNATION, "approval-1",
             ledger or self.ledger,
         )  # fmt: skip

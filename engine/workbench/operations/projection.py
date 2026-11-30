@@ -28,7 +28,10 @@ G5: Final = "urn:enargeia:schema:G5:1.0.0"
 FLOOR_SCHEMA: Final = "urn:enargeia:schema:J1:recovery_floor"
 OWNER_ROLE: Final = "operations controller"
 IMPACT_OWNER: Final = "semantic impact provider"
-MISSING_RESTORE: Final = ("restore_manifest", "restore_readiness", "candidate_database")
+# A recorded decision is a readout only: cutover also needs a still-live original session.
+MISSING_RESTORE: Final = (
+    "restore_manifest", "restore_readiness", "candidate_database", "live_original_session",
+)  # fmt: skip
 
 
 def wire_time(moment: datetime) -> str:
@@ -132,6 +135,9 @@ def _blocked(scope: ScopeControl) -> str | None:
         return "deployment_denied"
     if scope.open_phase is not None:
         return "open_intent"
+    if scope.barrier_installed:
+        # Reopening a semantic barrier relies on its impact, which has no provider yet.
+        return "impact_provider_unavailable"
     return None
 
 

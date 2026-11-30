@@ -80,6 +80,8 @@ class OperationsWorld:
         self.provider = OperationsProvider(
             operations_grant(c.principal_id, c.tenant_id, c.principal_scope_ref, T0), self.owner
         )
+        # The admitted budget root is the controller's own root ledger.
+        self.provider.root_id = self.control.ledger
         mount.command_provider = self.provider
         mount.command_registry = self.owner.install(CommandRegistry(catalog()))
         mount.operations = self.owner
@@ -107,6 +109,7 @@ class OperationsWorld:
         if key is None:
             key = f"key-{self.keys}"
         path = ROUTES[operation_id].replace("{id}", identifier or "")
+        guard.setdefault("budget_root_id", self.control.ledger)
         sent = {"context": context_body(self.tenant, **guard), "input": body}
         response = self.session.post(path, sent, HTTP_IDEMPOTENCY_KEY=key, HTTP_IF_MATCH=if_match)
         return response, if_match, key

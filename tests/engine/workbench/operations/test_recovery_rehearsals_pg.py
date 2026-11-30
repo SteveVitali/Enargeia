@@ -75,12 +75,14 @@ def test_a_draft_outside_the_closed_shape_reports_every_field(operations_world):
     body["rehearsal_only"] = False
     body["plan"]["network_isolation"] = False
     body["plan"]["backup_digest"] = "x"
+    body["plan"]["backup_point"] = "2026-02-30T00:00:00Z"
     body["failure_injections"] = ["unplanned"]
     response, _, _ = operations_world.command("arch_c15_6", body)
     problem = json.loads(response.content)
     assert (response.status_code, problem["code"]) == (400, "invalid_request")
     assert {e["pointer"] for e in problem["field_errors"]} == {
         "/input/rehearsal_only", "/input/plan/network_isolation", "/input/plan/backup_digest",
+        "/input/plan/backup_point",
         "/input/failure_injections/0",
     }  # fmt: skip
     assert operations_world.json("/v1/engine/recovery")["items"] == []

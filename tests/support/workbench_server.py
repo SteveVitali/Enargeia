@@ -486,7 +486,11 @@ def main() -> None:
                     assert isinstance(rt.operations, OperationsOwner)
                     memory = rt.operations.state
                     assert isinstance(memory, MemoryControlState)
-                    ref = memory.request(req["scope"], req["operation"], req["available"] is True)
+                    assert isinstance(rt.command_provider, OperationsCommands)
+                    actor = rt.command_provider.ids["principal_id"]
+                    ref = memory.request(
+                        req["scope"], req["operation"], req["available"] is True, actor
+                    )
                     reply = {"ref": ref.wire()}
                 elif op in (Op.LOSE_CONTROL_ANSWER, Op.FENCE_DEPLOYMENT):
                     assert isinstance(rt.operations, OperationsOwner)

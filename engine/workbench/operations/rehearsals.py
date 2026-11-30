@@ -75,6 +75,14 @@ _REHEARSAL: Final = (
 )
 
 
+def _real_time(value: str) -> bool:
+    try:
+        datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return True
+
+
 def _optional_ref(reader: FieldReader, value: object, pointer: str) -> Ref | None:
     return None if value is None else reader.ref(value, pointer)
 
@@ -96,7 +104,7 @@ def _plan(reader: FieldReader, value: object, pointer: str) -> PlanBinding:
         if type(digest) is not str or not _DIGEST.fullmatch(digest):
             reader.fail(f"{pointer}/{name}", "pattern")
     point = got.get("backup_point")
-    if type(point) is not str or not _TIME.fullmatch(point):
+    if type(point) is not str or not _TIME.fullmatch(point) or not _real_time(point):
         reader.fail(f"{pointer}/backup_point", "format")
     if got.get("network_isolation") is not True:
         reader.fail(f"{pointer}/network_isolation", "const")

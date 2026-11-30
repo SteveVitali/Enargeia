@@ -19,6 +19,7 @@ pytestmark = pytest.mark.pg
 
 
 def _control(world, scope, operation="unblock", available=True, **changes):
+    changes.setdefault("actor", world.context.principal_id)
     context = world.control.context(scope, operation=operation, available=available, **changes)
     world.requests.put(context)
     return {"target_ref": request_ref(context).wire(), "checkpoint_ref": None, "basis_refs": []}
@@ -154,3 +155,82 @@ def test_paging_and_query_bounds(operations_world):
         assert response.status_code == 400, query
     response = operations_world.get("/v1/engine/barriers")
     assert response["Cache-Control"] == "no-store, private"
+
+
+class _StoppedMutation:
+    """A mutation that stops with ``code`` after reaching ``state`` (the real one is replaced)."""
+
+    def __init__(self, code, state):
+        self.code, self.stop = code, state
+
+    def __call__(self, session, controller, context):
+        self.state, self.prepare_generation = "new", None
+        return self
+
+    def run(self):
+        from engine.current_control import ControlRefusal
+
+        self.state = self.stop
+        raise ControlRefusal(self.code, "stopped by the test")
+
+
+@pytest.mark.parametrize(
+    ("code", "reached", "shown"),
+    [
+        ("session_lost", "new", "outcome_unknown"),  # T1's commit answer was lost
+        ("outcome_unknown", "witness_pending", "outcome_unknown"),
+        ("invalid_witness", "witness_pending", "blocked"),
+    ],
+)
+def test_a_refusal_that_may_follow_the_denial_is_never_a_problem(
+    operations_world, monkeypatch, code, reached, shown
+):
+    from engine.workbench.operations import database
+
+    monkeypatch.setattr(database, "Mutation", _StoppedMutation(code, reached))
+    a = operations_world.scopes[0]
+    response, _, _ = operations_world.command("arch_c16_5", _control(operations_world, a))
+    assert response.status_code == 202, response.content
+    assert json.loads(response.content)["state"] == shown
+
+
+def test_the_caller_must_be_the_requests_actor_and_root(operations_world):
+    a = operations_world.scopes[0]
+    other = _control(operations_world, a, actor="someone-else")
+    response, _, _ = operations_world.command("arch_c16_5", other)
+    assert (response.status_code, json.loads(response.content)["code"]) == (403, "forbidden")
+    root = _control(operations_world, a, ledger="another-root")
+    response, _, _ = operations_world.command("arch_c16_5", root)
+    assert (response.status_code, json.loads(response.content)["code"]) == (409, "conflict")
+    checkpoint = {**_control(operations_world, a), "checkpoint_ref": {
+        "schema_uri": "urn:x", "kind": "Checkpoint", "id": "c"}}  # fmt: skip
+    response, _, _ = operations_world.command("arch_c16_5", checkpoint)
+    assert response.status_code == 422
+    assert scope_state(operations_world.control.conn, a) == (False, False, 0, 0, None)
+
+
+def test_an_installed_barrier_is_not_reopenable_without_impact(operations_world):
+    a = operations_world.scopes[0]
+    conn = operations_world.control.conn
+    conn.execute(
+        b"UPDATE g2_contract.control_scope SET barrier_installed=true WHERE scope_id=%s", (a,)
+    )
+    conn.commit()
+    inspected = operations_world.json(f"/v1/engine/barriers/{a}")
+    assert inspected["state"]["lifecycle"] == "barrier_installed"
+    assert inspected["document"]["reopen_eligible"] is False
+    control = next(x for x in inspected["state"]["actions"] if x["operation_id"] == "arch_c16_5")
+    assert (control["state"], control["reason_code"]) == ("blocked", "impact_provider_unavailable")
+
+
+def test_a_database_failure_on_a_read_is_a_typed_503(operations_world, monkeypatch):
+    import psycopg
+
+    def broken():
+        raise psycopg.OperationalError("database unavailable")
+
+    monkeypatch.setattr(operations_world.state, "_connect", broken)
+    response = operations_world.get("/v1/engine/barriers")
+    assert (response.status_code, json.loads(response.content)["code"]) == (
+        503, "current_authority_unknown",
+    )  # fmt: skip

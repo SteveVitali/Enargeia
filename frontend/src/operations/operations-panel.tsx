@@ -107,32 +107,56 @@ function History({ read }: { read: Read<Page<HistoryEntry>> | null }) {
   if (read.kind !== "current") return <ReadNotice read={read} />;
   if (!read.value.items.length)
     return <StateNotice state={{ kind: "empty", frame: "this history" }} />;
+  const partial = <PageNotice page={read.value} />;
   return (
-    <table>
-      <caption>History</caption>
-      <thead>
-        <tr>
-          <th scope="col">Sequence</th>
-          <th scope="col">At</th>
-          <th scope="col">Actor</th>
-          <th scope="col">Action</th>
-          <th scope="col">Receipt</th>
-        </tr>
-      </thead>
-      <tbody>
-        {read.value.items.map((h) => (
-          <tr key={h.sequence}>
-            <td>{h.sequence}</td>
-            <td>
-              <time dateTime={h.at}>{h.at}</time>
-            </td>
-            <td>{h.actor_display}</td>
-            <td>{h.action}</td>
-            <td>{h.operation_id}</td>
+    <>
+      {partial}
+      <table>
+        <caption>History</caption>
+        <thead>
+          <tr>
+            <th scope="col">Sequence</th>
+            <th scope="col">At</th>
+            <th scope="col">Actor</th>
+            <th scope="col">Action</th>
+            <th scope="col">Receipt or evidence</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {read.value.items.map((h) => (
+            <tr key={h.sequence}>
+              <td>{h.sequence}</td>
+              <td>
+                <time dateTime={h.at}>{h.at}</time>
+              </td>
+              <td>{h.actor_display}</td>
+              <td>{h.action}</td>
+              <td>{h.operation_id}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  );
+}
+
+/** A page that is not complete in its frame says what it omits. */
+function PageNotice<T>({ page }: { page: Page<T> }) {
+  if (page.completeness === "complete_in_frame" && !page.next_cursor)
+    return null;
+  return (
+    <StateNotice
+      state={{
+        kind: "partial",
+        shown: page.items.length,
+        denominator: null,
+        omission:
+          page.omission_codes.join(", ").replaceAll("_", " ") || "more items",
+        next: page.next_cursor
+          ? "more items follow; narrow the view"
+          : "read the current state again",
+      }}
+    />
   );
 }
 
@@ -652,6 +676,7 @@ export function OperationsPanel({
         {barriers && barriers.kind !== "current" && (
           <ReadNotice read={barriers} />
         )}
+        {barriers?.kind === "current" && <PageNotice page={barriers.value} />}
         {barriers?.kind === "current" &&
           (barriers.value.items.length ? (
             <ul aria-label="Control scopes">
@@ -688,6 +713,9 @@ export function OperationsPanel({
         <h3 id="recovery-list-heading">Recovery rehearsals</h3>
         {recoveries && recoveries.kind !== "current" && (
           <ReadNotice read={recoveries} />
+        )}
+        {recoveries?.kind === "current" && (
+          <PageNotice page={recoveries.value} />
         )}
         {recoveries?.kind === "current" &&
           (recoveries.value.items.length ? (

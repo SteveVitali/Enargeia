@@ -128,6 +128,7 @@ class OperationsProvider:
         self.owner = owner
         self.generation = 0
         self.root = "admitted"
+        self.root_id = BUDGET_ROOT
 
     def current(
         self, context: SecurityContext, realm: str, purpose: str, now: datetime
@@ -145,7 +146,9 @@ class OperationsProvider:
         return self.owner.target_head(operation_id, path_parameters, scope)
 
     def budget_root(self, scope: GrantScope, budget_root_id: str) -> BudgetRootState | None:
-        return "admitted" if budget_root_id == BUDGET_ROOT and self.root == "admitted" else "absent"
+        return (
+            "admitted" if budget_root_id == self.root_id and self.root == "admitted" else "absent"
+        )
 
     def reconcile_absence(
         self, namespace: Namespace, fingerprint: str, now: datetime
@@ -176,9 +179,8 @@ def context_body(tenant_id: str, *, generation: int = 0, **guard: Any) -> dict[s
                 "source_refs": [],
                 "module_refs": [],
             },
-            "budget_root_id": BUDGET_ROOT,
             "authority_refs": [],
-            **guard,
+            **{"budget_root_id": BUDGET_ROOT, **guard},
         },
         "evidence_refs": [],
     }
@@ -271,7 +273,7 @@ class MemoryControlState:
 
     def __init__(self, scope_ids: tuple[str, ...]) -> None:
         self.scopes_by_id = {s: _Scope() for s in scope_ids}
-        self.requests: dict[str, tuple[str, str, bool]] = {}
+        self.requests: dict[str, tuple[str, str, bool, str]] = {}
         self._lose = 0
         self.fenced = False
         self.at = datetime(2026, 11, 29, tzinfo=UTC)
@@ -279,9 +281,9 @@ class MemoryControlState:
     def lose_next(self) -> None:
         self._lose += 1
 
-    def request(self, scope_id: str, operation: str, available: bool) -> Ref:
+    def request(self, scope_id: str, operation: str, available: bool, actor: str) -> Ref:
         mutation_id = f"m-{len(self.requests) + 1}"
-        self.requests[mutation_id] = (scope_id, operation, available)
+        self.requests[mutation_id] = (scope_id, operation, available, actor)
         return Ref(G5, CONTROL_REQUEST_KIND, mutation_id, "1", DIGEST)
 
     def scopes(self, grant: GrantScope) -> tuple[ScopeControl, ...]:
@@ -308,13 +310,17 @@ class MemoryControlState:
         scope = self.scopes_by_id.get(scope_id)
         return None if scope is None else tuple(scope.events)
 
-    def control(self, grant: GrantScope, request: Ref) -> ControlOutcome:
+    def control(self, grant: GrantScope, request: Ref, budget_root_id: str) -> ControlOutcome:
         from engine.workbench.commands import CommandRefusal
 
         found = self.requests.get(request.id)
         if found is None:
             raise CommandRefusal("absent", 404, "control_request_absent")
-        scope_id, operation, available = found
+        scope_id, operation, available, actor = found
+        if actor != grant.principal_id:
+            raise CommandRefusal("forbidden", 403, "control_actor_differs")
+        if budget_root_id != BUDGET_ROOT:
+            raise CommandRefusal("conflict", 409, "control_budget_root_differs")
         scope = self.scopes_by_id[scope_id]
         if scope.open_phase is not None:
             raise CommandRefusal("conflict", 409, "control:open_intent")
@@ -338,7 +344,7 @@ class MemoryControlState:
                 DIGEST,
             )
         )
-        return ControlOutcome(phase, scope_id, request.id, scope.prepare)
+        return ControlOutcome(phase, scope_id, request.id, scope.prepare, None, phase)
 
     def recovery_check(self, grant: GrantScope, plan: PlanBinding) -> RecoveryCheck:
         if not self.fenced:

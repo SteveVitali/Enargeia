@@ -66,13 +66,15 @@ class ControlEvent:
 @dataclass(frozen=True, slots=True)
 class ControlOutcome:
     """Where one control mutation stopped: ``completed``, an unknown state (denied), or
-    ``blocked`` after a refusal that followed the durable denial (``refusal`` names it)."""
+    ``blocked`` after a refusal that followed the durable denial (``refusal`` names it);
+    ``reached`` is the controller phase it stopped in."""
 
     state: str
     scope_id: str
     mutation_id: str
     prepare_generation: int | None
     refusal: str | None = None
+    reached: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -102,6 +104,6 @@ class ControlState(Protocol):
 
     def events(self, grant: GrantScope, scope_id: str) -> tuple[ControlEvent, ...] | None: ...
 
-    def control(self, grant: GrantScope, request: Ref) -> ControlOutcome: ...
+    def control(self, grant: GrantScope, request: Ref, budget_root_id: str) -> ControlOutcome: ...
 
     def recovery_check(self, grant: GrantScope, plan: PlanBinding) -> RecoveryCheck: ...

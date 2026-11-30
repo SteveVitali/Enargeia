@@ -15,6 +15,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any, Final, Protocol
 
+import psycopg
+
 from engine.current_control import (
     Controller,
     ControlRefusal,
@@ -41,6 +43,10 @@ from .control_state import (
 
 CONTROL_REQUEST_KIND: Final = "G5.ControlMutation"
 _UNKNOWN: Final = frozenset({"pending_unknown", "ready_unknown", "DB_apply_unknown", "DB_finalize"})
+# Controller refusals that leave the outcome itself unknown (a lost answer, session or witness).
+_UNKNOWN_REFUSALS: Final = frozenset(
+    {"outcome_unknown", "session_lost", "witness_unavailable", "clock_unavailable"}
+)
 # A controller refusal before the durable denial (no effect yet) -> the closed Problem.
 _REFUSALS: Final = {
     "authority_not_current": ("forbidden", 403),
@@ -55,7 +61,11 @@ _REFUSALS: Final = {
     "deployment_absent": ("absent", 404),
     "context_invalid": ("stale_version", 412),
     "invalid_mutation": ("invalid_semantics", 422),
+    "budget_root_absent": ("invalid_semantics", 422),
+    "budget_root_scope": ("invalid_semantics", 422),
 }
+# A session lock that is not granted within this bound refuses instead of waiting.
+LOCK_TIMEOUT: Final = b"SET lock_timeout = '2s'"
 
 
 class LiveRequests(Protocol):
@@ -89,14 +99,26 @@ class DatabaseControlState:
     # --- reads -----------------------------------------------------------------------------
 
     def _read(self, query: str, *params: object) -> list[tuple[Any, ...]]:
-        conn = self._connect()
+        """One read-only snapshot read; a database failure is unknown current state (503)."""
+        try:
+            conn = self._connect()
+        except psycopg.Error:
+            raise CommandRefusal("current_authority_unknown", 503, "control_database") from None
         try:
             conn.execute(b"SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
             rows = conn.execute(query.encode(), params).fetchall()
             conn.rollback()
             return [tuple(row) for row in rows]
+        except psycopg.Error:
+            raise CommandRefusal("current_authority_unknown", 503, "control_database") from None
         finally:
             conn.close()
+
+    def _session_connection(self) -> Connection:
+        conn = self._connect()
+        conn.execute(LOCK_TIMEOUT)
+        conn.commit()
+        return conn
 
     def scopes(self, grant: GrantScope) -> tuple[ScopeControl, ...]:
         visible = sorted(self._visible(grant))
@@ -155,43 +177,55 @@ class DatabaseControlState:
 
     # --- the control mutation --------------------------------------------------------------
 
-    def control(self, grant: GrantScope, request: Ref) -> ControlOutcome:
+    def control(self, grant: GrantScope, request: Ref, budget_root_id: str) -> ControlOutcome:
         context = self._requests.resolve(request)
         if context is None or context.mutation.scope_id not in self._visible(grant):
             raise CommandRefusal("absent", 404, "control_request_absent")
-        mutation_body = context.mutation
-        if (request.kind, request.id, request.digest) != (
+        body = context.mutation
+        if (request.kind, request.id, request.version, request.digest) != (
             CONTROL_REQUEST_KIND,
-            mutation_body.mutation_id,
-            mutation_body.fingerprint,
+            body.mutation_id,
+            str(body.expected_revision + 1),
+            body.fingerprint,
         ):
             raise CommandRefusal("conflict", 409, "control_request_differs")
-        scope_id = mutation_body.scope_id
-        conn = self._connect()
+        # The caller is the request's actor, and the admitted budget root is the one the
+        # controller checks at every step: the receipt never names another (ADR-112 §2).
+        if body.actor_id != grant.principal_id:
+            raise CommandRefusal("forbidden", 403, "control_actor_differs")
+        if body.budget_ledger_id != budget_root_id:
+            raise CommandRefusal("conflict", 409, "control_budget_root_differs")
+        scope_id = body.scope_id
+        conn = self._session_connection()
         try:
-            session = ControlSession(conn, self._deployment, scope_id=scope_id).open()
+            try:
+                session = ControlSession(conn, self._deployment, scope_id=scope_id).open()
+            except psycopg.errors.LockNotAvailable:  # not granted in time: nothing written
+                raise CommandRefusal("current_authority_unknown", 503, "control_lock") from None
             try:
                 mutation = Mutation(session, self._controller, context)
                 try:
                     state = mutation.run()
                 except ControlRefusal as refusal:
-                    if mutation.state == "new":
-                        code, status = _REFUSALS.get(
-                            refusal.code, ("current_authority_unknown", 503)
-                        )
-                        raise CommandRefusal(code, status, f"control:{refusal.code}") from None
-                    # After T1 the scope is durably denied: report it, never hide the effect.
+                    known = _REFUSALS.get(refusal.code)
+                    if mutation.state == "new" and known is not None:
+                        # A listed refusal is made before T1 commits: nothing was written.
+                        raise CommandRefusal(*known, f"control:{refusal.code}") from None
+                    # T1 may have committed (or did): the scope stays durably denied. Never a
+                    # typed refusal, which would release the command and hide the denial.
+                    unknown = refusal.code in _UNKNOWN_REFUSALS or mutation.state == "new"
                     return ControlOutcome(
-                        "blocked",
+                        "outcome_unknown" if unknown else "blocked",
                         scope_id,
-                        mutation_body.mutation_id,
+                        body.mutation_id,
                         mutation.prepare_generation,
                         refusal.code,
+                        mutation.state,
                     )
                 if state not in ("completed", "conflict") and state not in _UNKNOWN:
                     state = "outcome_unknown"
                 return ControlOutcome(
-                    state, scope_id, mutation_body.mutation_id, mutation.prepare_generation
+                    state, scope_id, body.mutation_id, mutation.prepare_generation, None, state
                 )
             finally:
                 session.close()
@@ -220,7 +254,7 @@ class DatabaseControlState:
         if reasons:
             return RecoveryCheck(None, tuple(reasons), None)
         controller = self._controller
-        conn = self._connect()
+        conn = self._session_connection()
         try:
             session = ControlSession(conn, self._deployment, exclusive=True).open()
             try:
@@ -253,5 +287,7 @@ class DatabaseControlState:
                 session.close()
         except ControlRefusal as refusal:
             return RecoveryCheck(None, (refusal.code,), None)
+        except psycopg.errors.LockNotAvailable:
+            return RecoveryCheck(None, ("recovery_session_busy",), None)
         finally:
             conn.close()

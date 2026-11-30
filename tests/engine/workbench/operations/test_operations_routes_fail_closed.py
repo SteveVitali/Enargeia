@@ -99,9 +99,9 @@ def test_installing_the_owner_is_the_only_way_its_handlers_run(workbench_mount, 
     with pytest.raises(ValueError, match="not an admitted catalog mutation"):
         CommandRegistry(catalog()).with_handler("arch_c16_1", owner.control)
     pre = session.precondition(command_target(context.tenant_id, "arch_c16_5"))
+    target = state.request("s1", "unblock", True, context.principal_id).wire()
     body = {"context": context_body(context.tenant_id),
-            "input": {"target_ref": state.request("s1", "unblock", True).wire(),
-                      "checkpoint_ref": None, "basis_refs": []}}  # fmt: skip
+            "input": {"target_ref": target, "checkpoint_ref": None, "basis_refs": []}}  # fmt: skip
     response = session.post(
         COMMAND_PATHS["arch_c16_5"], body, HTTP_IDEMPOTENCY_KEY="k1",
         HTTP_IF_MATCH=json.loads(pre.content)["admission_etag"],
