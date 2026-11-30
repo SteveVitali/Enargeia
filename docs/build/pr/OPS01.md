@@ -3,7 +3,7 @@
 PR-Identity: OPS01
 Spec: docs/tickets/118_OPS01__whole-current-control-independent-witness-and-same-session-recovery.md
 Requirement ids: REQ-OPS-0001 (engineered and fixture layers only; staging, live and human layers unpassed)
-Decision records: ADR-110, ADR-111, ADR-112, ADR-113 (repair round), ADR-114 (cross-scope and RB7)
+Decision records: ADR-110, ADR-111, ADR-112, ADR-113 (repair round), ADR-114 (cross-scope and RB7), ADR-115 (repair round 2), ADR-116 (faithful RB7)
 
 ## Summary
 
@@ -47,26 +47,35 @@ controller, operations owner, worker or grant, so every consumer still answers t
   ordinary denial.
 - **RB7** is the `recover_incarnation` form. It runs only from exactly the fence its reviewed
   decision read and only on the validated plan version, with abandoned intents fenced first and
-  never into a previously fenced incarnation. **It readmits in place, so it stays offline**: the
-  scopes keep their IDs and old data, so the deployment stays denied, the readmission evidence
-  fences the new incarnation, and no scope is released (ADR-115 §5). G5's faithful
-  retire-and-readmit (new scope IDs and baseline, explicit history/replay loss) is not in this
-  PR (D-OPS01-11; D-OPS01-2 reopened in part). The intent frontier counts generations per incarnation (§7).
+  never into a previously fenced incarnation. **It retires every old scope and readmits new
+  scopes** (ADR-116, D-OPS01-11; replaces ADR-115 §5's offline in-place interim): each old
+  scope's retirement evidence commits before its head is fenced to blocked, and it is never
+  released, mutated or counted again; each new scope ID (never an old or existing one) is
+  admitted from an operator-supplied definition (policy epoch, control basis, review time,
+  semantic barrier, cited F1/F6/G3 decisions checked against the installed registries) through
+  T1 → create-if-absent pending write → T2 → ready write → T3 on the new incarnation. The
+  readmission manifest names the retired scopes, the definitions and the lost history and replay;
+  the deployment reopens only when every new scope matches it, and the release gate then serves
+  only the new scopes. The intent frontier counts generations per incarnation (ADR-115 §7) and
+  excludes retired scopes.
 - **Operations** (`engine.workbench.operations`): `arch_c16_5` drives one control mutation through
   the whole protocol (a refusal before T1 is a typed Problem; after it the receipt says `blocked` or
   `outcome_unknown`, never success); `arch_c15_6` appends immutable rehearsal versions;
   `arch_c15_4` records the recovery decision and the fence it read (it never installs the
   fence); `arch_c15_5` under a reviewed `reset_only` decision of the current plan version is RB7
   (the review cites exactly that validation; only from that fence; recorded on the rehearsal;
-  once only; offline as above), and otherwise is refused before any effect until restore
+  once only; it must retire exactly the plan's scopes and every new scope must be visible; the
+  receipt and history name what was retired and readmitted and the lost history and replay), and
+  otherwise is refused before any effect until restore
   readiness exists. `arch_c16_5` naming a live cross-scope request runs it over
   the whole inventory (every scope visible; readmission requests refused there). Six reads show phase, generation, floor,
   barrier, history, recovery decision, omissions and the caller's actual scoped permission on every
   action. Barrier impact (`arch_c16_4`) is unsupported and unrouted until RES04A.
 - **Workbench view**: `OperationsPanel` reads through the one command client; commands are reviewed
   and sent as the client's pending command (lookup and exact resend only). The rehearsal view
-  offers "Reset and readmit every scope (RB7)" only while the server offers it, and says that
-  the deployment stays denied afterwards.
+  offers "Retire every scope and readmit new scopes (RB7)" only while the server offers it, names
+  the scopes it retires and states that their data is never served again and the old history and
+  replay are lost. A retired scope reads as `retired` and leaves the barrier list.
 - **Consumers fail closed** through `engine.control.is_available` (only exact `True`), now including
   `evaluate_use`; the use-policy gate compares the exact evaluated release audience, but its
   derivation from the minted security context is still owed (D-REPAIR01A-1 reopened).
@@ -76,13 +85,13 @@ controller, operations owner, worker or grant, so every consumer still answers t
 | Deferral | What is missing |
 |---|---|
 | D-OPS01-1 | AC-UI staging-verified parity (PROOF04, H101); complete ARCH-C16 parity after RES04A impact; mounted-view (browser) coverage of revoke and reopen (ADR-115 §9: only RB7, in memory) |
-| D-OPS01-11 | G5's faithful RB7 (D-OPS01-2 reopened in part), which retires the old scopes and readmits new scope IDs and a new baseline with explicit history/replay loss (sizes in the run ledger, repair round 2). RB7 today is in place and offline |
+| D-OPS01-11 | Met at the engineered/fixture layer in this PR (ADR-116); its status token stays OPEN only because the history validator refuses a same-day flip (dated note in DEFERRALS). Its staged and human layers are D-OPS01-10 |
 | D-OPS01-10 | Staged rehearsal of the cross-scope deny and RB7 against the real witness service; the founder recovery owner's actual decisions |
 | D-OPS01-3 | Candidate cutover, restore manifest and readiness |
 | D-OPS01-4 | The real witness service, custody and transport (staging, live and human layers) |
 | D-OPS01-5 | G5 schema validation |
 | D-OPS01-6 | Effect-witness and ceiling reservations |
-| D-OPS01-7 | Durable recovery-proposal store; the operator flow that prepares live control requests |
+| D-OPS01-7 | Durable recovery-proposal store; the operator flow that prepares live control requests (including RB7's new scope definitions) |
 | D-OPS01-8 | Same-session resume across HTTP requests (the controller service) |
 | D-OPS01-9 | Durable barrier installation time; required obligations (RES04A) |
 | D-REPAIR01A-1 | Release audience built from the minted security context by the first composed handler |
@@ -94,7 +103,8 @@ controller, operations owner, worker or grant, so every consumer still answers t
 | AC1 | met (engineered+fixture) | `tests/engine/current_control/test_mutation_protocol_pg.py` |
 | AC2 | met (engineered+fixture) | `test_release_gate_pg.py`, `test_values_and_decisions.py` |
 | AC3 | met-engineered(D-OPS01-3) | `test_recovery_pg.py`; `tests/engine/workbench/operations/test_recovery_rehearsals_pg.py` |
-| D-OPS01-2 (cross-scope deny, reopen, RB7) | partial (engineered+fixture): deny, reopen, recovery fence, RB7 in place and offline; faithful RB7 owed | `tests/engine/current_control/test_recovery_fence_pg.py` (repair round 2, ADR-115); `tests/engine/current_control/test_cross_scope_pg.py` (tenant revoke over all scopes, reopen after one manifest, 13 injected faults, RB7 and its refusals); `tests/engine/workbench/operations/test_cross_scope_operations_pg.py`; `operations-control.spec.ts` (RB7 in the mounted view) |
+| D-OPS01-2 (cross-scope deny, reopen, RB7) | met (engineered+fixture): deny, reopen, recovery fence; faithful RB7 below (D-OPS01-11) | `tests/engine/current_control/test_recovery_fence_pg.py` (repair round 2, ADR-115); `tests/engine/current_control/test_cross_scope_pg.py` (tenant revoke over all scopes, reopen after one manifest, 13 injected faults, RB7 and its refusals); `tests/engine/workbench/operations/test_cross_scope_operations_pg.py`; `operations-control.spec.ts` (RB7 in the mounted view) |
+| D-OPS01-11 (faithful RB7) | met (engineered+fixture; staged/human at D-OPS01-10) | `tests/engine/current_control/test_rb7_readmission_pg.py` (retire, admit, reopen; no release before the finalize; 14 injected faults between retirements, between retire and admit, between new scopes and before the finalize; lost/dropped/delayed retirement and create answers; replay; old-ID reuse, citation and request-shape refusals); `test_cross_scope_operations_pg.py` (HTTP success, refusals, a stopped RB7); `operations-control.spec.ts` (mounted view, in memory); receipts `docs/build/reports/OPS01-proof/rb7-mutants.json` |
 | AC4 | met (engineered+fixture) | `tests/engine/workbench/operations/` (PostgreSQL, real controller) |
 | AC-UI | met-fixture(D-OPS01-1) | `frontend/tests/browser/operations-control.spec.ts` (mounted view and direct HTTP, one receipt) |
 | AC-LAYERS | met-engineered(D-OPS01-4) | — |

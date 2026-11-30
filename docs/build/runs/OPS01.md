@@ -419,3 +419,101 @@ The coordinator decides whether that is in OPS01.
   - Exit 0.
 - No test container was left behind. The original checkout still imports
   `/Users/stevenvitali/Enargeia/engine/__init__.py`.
+
+## RB7 continuation — G5's faithful RB7 reset and readmission (D-OPS01-11), 2026-11-30
+
+Harness: claude-code/claude-opus-5-5/subagent (fresh worker; one context, no compaction)
+Base: c9e556f4 (OPS01 tip after repair round 2); work branch `ops01-rb7`
+(worktree /Users/stevenvitali/Enargeia-wt/ops01-fix)
+Started: about 2026-11-30T11:55Z · Decision record: ADR-116 (ADR-110 to ADR-115 unchanged)
+
+The G5 protocol stays in OPS01 (the contract forbids splitting it). Coordinator decision
+(ledger): the new scopes' definitions are operator-supplied request inputs at the fixture layer;
+cited F1/F6/G3 references are validated where an installed registry can check them.
+
+### What landed
+
+| requirement (D-OPS01-11) | outcome | proving tests |
+|---|---|---|
+| Retire every old scope: blocked head, retirement evidence | `DeploymentMutation._retire`: evidence of the blocked head committed (scope denied, mirror pending) before the head write; bounded 412 retries; lost answers resumed in-session | `test_rb7_readmission_pg.py::test_rb7_retires_every_old_scope_and_serves_only_the_new_scopes`, `test_a_lost_retirement_write_is_resumed_in_the_session[lose,drop,delay]` |
+| Retired scopes excluded from inventory, manifest, frontier, release; never served again | `retired_sql` in the cross-scope inventory, `capture_frontier`, the release gate, the barrier list; T1 refuses `scope_retired` | `test_rb7_never_serves_the_old_scopes_and_reopens_only_the_new_ones` (old scope forced available is still denied), `test_cross_scope_pg::test_rb7_readmits…`, `test_recovery_pg::test_after_rb7_the_frontier_counts_only_the_new_incarnations_intents` |
+| Admit new scope IDs and a new baseline: T1 → pending CAS → T2 → ready CAS → T3 on the new incarnation, create-if-absent | `WitnessWriter.create_if_absent`, `Controller.cas` over `ABSENT_HEAD`; `Mutation(..., admit=ScopeDefinition)` | main test; `test_admission_runs_only_on_an_rb7_hold_and_only_for_an_absent_head`; `test_a_lost_create_answer_is_resumed_and_counted_once[lose,drop,delay]` |
+| History/replay loss recorded | readmission manifest (`lost: [history, replay]`, retired scopes, definitions; fingerprinted into every new head) and `readmission_record` | main test (record and manifest asserted) |
+| Reopen only when every new scope matches one manifest; never a partial subset | finalize checks the new scopes and that every retired scope is still retired at its blocked head | `test_no_scope_is_released_until_the_deployment_reopens`; fault table below |
+| Faults at each step (between retirements, between retire and admit, between new scopes, before the finalize): refused, nothing further written, still denied | 14 scenarios | `test_a_fault_at_each_rb7_step_refuses_writes_nothing_further_and_stays_denied[*]` |
+| Replay; RB7 reusing an old scope ID; citations; request shape | refused before the deny writes anything | `test_a_completed_rb7_is_never_replayed`, `test_an_rb7_that_reuses_an_old_scope_id_is_refused`, `test_a_scope_retired_by_an_earlier_rb7_is_never_readmitted`, `test_a_decision_citation_no_registry_holds_is_refused`, `test_an_admission_t1_refuses_a_citation_no_registry_holds`, `test_an_inconsistent_rb7_request_is_refused_before_anything_is_written[5]`, `test_an_rb7_must_retire_exactly_the_inventory` |
+| HTTP refusals and success | `arch_c15_5`: retires exactly the plan's scopes, new scopes visible; Problems `scope_reused`/`citation_invalid`/`scope_retired`; receipt and history name what was retired and readmitted | `test_cross_scope_operations_pg.py::test_rb7_readmits_every_scope_into_the_new_incarnation`, `test_rb7_refusals_before_the_global_deny_write_nothing`, `test_an_rb7_that_stops_after_retiring_stays_denied_and_says_so` |
+| View and in-memory state | "Retire every scope and readmit new scopes (RB7)", names the retired scopes and the loss; `MemoryControlState.readmit` retires and admits | `frontend/tests/browser/operations-control.spec.ts` (RB7 test) |
+| Shipped runtime | unchanged: every operations route is a typed 503 | `test_operations_routes_fail_closed.py` |
+
+Found and fixed while testing: a resumed admission whose head could not be read took the empty
+"unreadable" ETag as its own pending head; it now re-issues the conditional create and treats
+only a non-empty ETag as written (`revert-empty-etag-taken-as-ours` mutant).
+
+Kept invariants (ADR-113, ADR-115): the recovery fence is lifted only by RB7 from its exact
+fence; an incarnation is never reused; stale-validation refusal; one code-point order (the
+finalize locks retired and admitted rows in one order); per-step epoch, claim and mirror
+rechecks; fail-closed release; fingerprinted single-use nonces; head revision binding; unknown
+outcomes stay denied; CAS resume.
+
+### Flagged test changes
+
+Listed with their kept intent in ADR-116 ("Flagged test changes"): five existing RB7 assertions
+in `test_cross_scope_pg.py`, `test_recovery_fence_pg.py` (one in-place test replaced by its
+faithful counterpart), `test_recovery_pg.py`, three in `test_cross_scope_operations_pg.py`, one
+barrier-reason copy in `test_recovery_rehearsals_pg.py`, and the browser spec's RB7 group name,
+copy and draft `scope_refs`. No fixture, digest or pinned value was changed.
+
+### Evidence log (RB7 continuation)
+
+- `tests/engine/current_control` (local Docker PostgreSQL): after the library change, 185 passed
+  and 6 failed, all the expected in-place RB7 assertions (flagged above); after updating them,
+  225 passed. The new `test_rb7_readmission_pg.py` ended at 35 passed (its first run found two
+  bugs of mine: an `ORDER BY 1 COLLATE` and the empty-ETag resume above).
+- `tests/engine/workbench/operations`: one run found that retired scopes hid the rehearsal that
+  names them (its visibility derives from the scope listing); retired scopes are now kept in the
+  listing with lifecycle `retired` and omitted only from the barrier list. One barrier-reason
+  copy assertion was updated (flagged). The RB7 files then passed 23/23.
+- `frontend/tests/browser/operations-control.spec.ts`: 6/6.
+- Mutants (`docs/build/reports/OPS01-proof/rb7-mutants.json`, runner `rb7-mutate.py`; each in an
+  rsync copy whose `engine.__file__` is `…/scratchpad/rb7-copy/engine/__init__.py`, with the
+  loaded module file and replacement text checked per mutant):
+  - pass 1: 40 mutants, 38 killed, 2 survived (`remove-release-retired`: the test's forged old
+    scope was still denied by its blocked head, then by the test's own restriction;
+    `remove-scope-reused-problem`: no HTTP case reached the deny's `scope_reused`). Both tests now
+    isolate their check;
+  - pass 2: those two plus 8 repair-round-2 mutants whose target text moved, ported: 9 killed,
+    `remove-release-retired` survived once more (the restriction); pass 3 after switching it to an
+    unblock: killed;
+  - final: 48 mutants, 48 killed, 0 surviving.
+- Repair-round-2 mutant set re-run unchanged on this tree (`repair-round-2-mutate.py`, receipts
+  inside `rb7-mutants.json`): 55 mutants, 41 killed, 3 survived (exactly the recorded
+  equivalents audit-M02, M15, M16; ADR-115), 11 no longer match: 8 ported and killed (pass 2),
+  3 `fix-M5-*` target the removed in-place RB7 (replaced by `revert-rb7-stays-denied` and the
+  readmission-record assertions). Nothing regressed.
+- `make lint` PASS (ruff, format, strict mypy incl. tests/support and tools, tsc, eslint,
+  prettier, wire check, check_review inventory/map/live).
+- Full `make test` with local Docker PostgreSQL at load average about 33-36: Python 4345 passed,
+  2 failed: the two known load-sensitive codec fold-budget timings
+  (`test_codec_sole_owner.py::test_a_fold_beyond_its_work_budget_fails_closed_and_fast[a chain of
+  methods on a name bound 64 times]` and `[a method over every combination of its arguments]`).
+  Standalone at load about 23: 2 passed in 0.99 s. `make test` stops at the first failing step,
+  so the later steps were run separately: review checker 356 passed, frontend unit 186/186,
+  `make test-browser` 99 passed.
+- build-memory history validator over c9e556f4..HEAD: no violations.
+
+### Deferrals (RB7 continuation)
+
+- D-OPS01-11: met at the engineered/fixture layer; status token kept OPEN because a same-day
+  flip carries no new date and the history validator refuses it (BM-DEFER-01). The row's last
+  cell grew with the evidence; a dated note explains. The coordinator flips it on the next dated
+  change.
+- D-OPS01-10, -7: notes (staged/human RB7; the live request now carries the definitions).
+- D-OPS01-1, -3, -4, -8: unchanged.
+
+### Not done in this continuation
+
+- `LEDGER.md` and `BUILD_INDEX` untouched (the coordinator owns them in this round).
+- Credentials of retired scopes are not rotated (no credential store is connected; G3 and
+  D-OPS01-4). The live readmission request, with its definitions, is still fixture-injected
+  (D-OPS01-7).
