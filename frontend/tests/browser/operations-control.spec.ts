@@ -59,7 +59,7 @@ async function sendControl(page: Page, server: Server) {
   const { ref } = await server.command({
     op: "prepare_control",
     scope: "scope-a",
-    operation: "restrict",
+    action: "restrict",
     available: false,
   });
   const form = operations(page).getByRole("group", {

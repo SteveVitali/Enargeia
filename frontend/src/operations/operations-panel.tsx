@@ -1,4 +1,4 @@
-// The mounted `/workbench/operations` view of ARCH-C16 barriers and ARCH-C15
+// The operations module's mounted view of ARCH-C16 barriers and ARCH-C15
 // recovery rehearsals. Every read and command goes through the one command
 // client (same session, CSRF token and transport as the shell) to the same
 // HTTP handlers an engineering API client uses; nothing is computed here that

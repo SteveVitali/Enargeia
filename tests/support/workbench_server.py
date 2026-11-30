@@ -49,7 +49,12 @@ from engine.workbench.commands import (
 from engine.workbench.operations import OPERATIONS_PURPOSE, OperationsOwner
 from engine.workbench.runtime import runtime
 
-from .operations import MemoryControlState, OperationsProvider, operations_grant
+from .operations import (
+    BUDGET_ROOT,
+    MemoryControlState,
+    OperationsProvider,
+    operations_grant,
+)
 
 
 class Control:
@@ -234,6 +239,7 @@ class OperationsCommands(OperationsProvider):
         self.owner = owner
         self.generation = 0
         self.root = "admitted"
+        self.root_id = BUDGET_ROOT
         self.revoked = False
 
     def current(
@@ -289,7 +295,7 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.ADVANCE_EPOCH: frozenset(),
     Op.CONNECT_COMMANDS: frozenset({"mailbox", "password"}),
     Op.CONNECT_OPERATIONS: frozenset({"mailbox", "password"}),
-    Op.PREPARE_CONTROL: frozenset({"scope", "operation", "available"}),
+    Op.PREPARE_CONTROL: frozenset({"scope", "action", "available"}),
     Op.LOSE_CONTROL_ANSWER: frozenset(),
     Op.FENCE_DEPLOYMENT: frozenset(),
     Op.REVOKE_CONTROL: frozenset(),
@@ -489,7 +495,7 @@ def main() -> None:
                     assert isinstance(rt.command_provider, OperationsCommands)
                     actor = rt.command_provider.ids["principal_id"]
                     ref = memory.request(
-                        req["scope"], req["operation"], req["available"] is True, actor
+                        req["scope"], req["action"], req["available"] is True, actor
                     )
                     reply = {"ref": ref.wire()}
                 elif op in (Op.LOSE_CONTROL_ANSWER, Op.FENCE_DEPLOYMENT):

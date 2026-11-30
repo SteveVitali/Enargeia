@@ -31,12 +31,7 @@ export type ServerCommand =
   | { op: "advance_epoch" }
   | { op: "connect_commands"; mailbox: string; password: string }
   | { op: "connect_operations"; mailbox: string; password: string }
-  | {
-      op: "prepare_control";
-      scope: string;
-      operation: string;
-      available: boolean;
-    }
+  | { op: "prepare_control"; scope: string; action: string; available: boolean }
   | { op: "lose_control_answer" }
   | { op: "fence_deployment" }
   | { op: "revoke_control" };
