@@ -33,6 +33,15 @@ stale ETag. A repeated finalization returns the prior result only after every cu
 writes nothing. A lost session or context leaves the intent open and the scope denied: a later
 lock owner runs ``fence_abandoned`` (blocked-head fencing), never this class.
 
+On the cross-scope path (``hold``, a ``DeploymentHold``: engine.current_control.deployment) the
+same steps run on the deployment-exclusive session (the G5 already-held-exclusive path): every
+step also rechecks that the hold's global deny is still current, T3 requires the direct
+deployment head to be the hold's pending head instead of an open deployment, and an incarnation
+change is allowed only when the hold makes it. The mirror's incarnation never moves here: T2
+writes the mirror's current incarnation (``old_incarnation``), and only the deployment finalize
+switches every mirror and the active incarnation together (one transaction under the deferred
+foreign key).
+
 ``DB_apply_unknown`` and ``DB_finalize`` are the in-session names of a T2 or T3 commit whose
 acknowledgement was lost; the durable row then still says ``witness_pending`` or
 ``ready_unknown`` (or already the next phase), and ``resume`` reads which.
@@ -77,6 +86,23 @@ UNKNOWN_STATES: Final = frozenset(
     {"pending_unknown", "ready_unknown", "DB_apply_unknown", "DB_finalize"}
 )
 _APPLIED: Final = frozenset({"DB_applied_denied", "ready_unknown", "DB_finalize", "completed"})
+
+
+class DeploymentHold(Protocol):
+    """A cross-scope mutation's global deny, as each of its per-scope steps rechecks it."""
+
+    @property
+    def session(self) -> ControlSession: ...
+
+    @property
+    def scope_ids(self) -> tuple[str, ...]: ...
+
+    @property
+    def incarnations(self) -> tuple[str, str]: ...
+
+    def require_held(self, conn: Connection) -> None: ...
+
+    def require_direct_pending(self, nonces: NonceBook) -> None: ...
 
 
 class MutationAuthority(Protocol):
@@ -158,6 +184,37 @@ def evidence_id(scope_id: str, mutation_id: str) -> str:
     return scoped_ref("control-mutation", scope_id, mutation_id)
 
 
+def record_evidence(
+    conn: Connection,
+    controller: Controller,
+    document: str,
+    mutation: ControlMutation,
+    now: datetime,
+) -> None:
+    """Insert the immutable ``G5.ControlMutation`` evidence of ``mutation`` as ``document``."""
+    uri = _one(
+        conn,
+        "SELECT schema_uri FROM j1_contract.schema_catalog WHERE record_type=%s",
+        "G5.ControlMutation",
+    )
+    if uri is None:
+        raise ControlRefusal("uncatalogued", "G5.ControlMutation is not catalogued")
+    _x(
+        conn,
+        "INSERT INTO j1_contract.document (document_id, record_type, schema_uri, body,"
+        " body_sha256, tenant_id, policy_binding_id, retention_disposition_id,"
+        " created_at) VALUES (%s, 'G5.ControlMutation', %s, %s::jsonb, %s, NULL, %s,"
+        " %s, %s)",
+        document,
+        uri[0],
+        encode(mutation.to_json()).decode("utf-8"),
+        canonical_digest(mutation.to_json()),
+        controller.records.policy_binding_id,
+        controller.records.retention_disposition_id,
+        now,
+    )
+
+
 class Mutation:
     """One control mutation on one pinned session with its live context (module docstring)."""
 
@@ -167,17 +224,33 @@ class Mutation:
         controller: Controller,
         context: RequestContext,
         claim: Claim,
+        *,
+        hold: DeploymentHold | None = None,
     ) -> None:
         if type(claim) is not Claim:
             raise ControlRefusal("invalid_claim", "the mutation runs under the kernel's own claim")
-        if session.exclusive or session.scope_id != context.mutation.scope_id:
-            raise ControlRefusal("invalid_session", "the session is this scope's own session")
+        m = context.mutation
+        if hold is None:
+            if session.exclusive or session.scope_id != m.scope_id:
+                raise ControlRefusal("invalid_session", "the session is this scope's own session")
+            if m.next_incarnation != m.old_incarnation:
+                raise ControlRefusal(
+                    "invalid_mutation", "an incarnation change runs only on the recovery path"
+                )
+        else:
+            if (
+                session is not hold.session
+                or not session.exclusive
+                or (m.scope_id not in hold.scope_ids)
+            ):
+                raise ControlRefusal(
+                    "invalid_session", "a cross-scope step runs on its deployment-exclusive session"
+                )
+            if (m.old_incarnation, m.next_incarnation) != hold.incarnations:
+                raise ControlRefusal("invalid_mutation", "the incarnation change is not the hold's")
         if session.deployment_id != context.intended.deployment_id:
             raise ControlRefusal("invalid_session", "the session is this deployment's")
-        if context.mutation.next_incarnation != context.mutation.old_incarnation:
-            raise ControlRefusal(
-                "invalid_mutation", "an incarnation change runs only on the recovery path"
-            )
+        self.hold = hold
         self.session = session
         self.controller = controller
         self.context = context
@@ -212,6 +285,8 @@ class Mutation:
             raise ControlRefusal("context_invalid", ", ".join(problems))
         if not self.controller.authority_current(self.context.mutation, now):
             raise ControlRefusal("authority_not_current", "actor or approval is not current")
+        if self.hold is not None:
+            self.hold.require_held(conn)  # the cross-scope global deny is still this one
         try:
             require_root_claim(
                 conn,
@@ -244,7 +319,8 @@ class Mutation:
         mirror = self._mirror(conn)
         expected: tuple[Any, ...]
         if self.applied:
-            expected = (e.deployment_id, e.incarnation, e.revision, self.pending_nonce,
+            # The mirror's incarnation moves only in a deployment finalize (module docstring).
+            expected = (e.deployment_id, m.old_incarnation, e.revision, self.pending_nonce,
                         e.snapshot_digest, e.coverage_manifest_digest)  # fmt: skip
         else:
             expected = (e.deployment_id, m.old_incarnation, m.expected_revision,
@@ -257,6 +333,8 @@ class Mutation:
         return mirror
 
     def _require_deployment_open(self, conn: Connection) -> None:
+        if self.hold is not None:
+            return  # denied by the hold on purpose; ``_guard`` rechecked it is still the hold
         blocked = _one(
             conn,
             "SELECT blocked FROM j1_contract.recovery_incarnation WHERE deployment_id=%s",
@@ -394,28 +472,7 @@ class Mutation:
                 raise ControlRefusal("nonce_reused", "the intended nonce is the current head's")
             generation = int(mirror[7]) + 1
             document = evidence_id(m.scope_id, m.mutation_id)
-            raw = encode(m.to_json())
-            uri = _one(
-                conn,
-                "SELECT schema_uri FROM j1_contract.schema_catalog WHERE record_type=%s",
-                "G5.ControlMutation",
-            )
-            if uri is None:
-                raise ControlRefusal("uncatalogued", "G5.ControlMutation is not catalogued")
-            _x(
-                conn,
-                "INSERT INTO j1_contract.document (document_id, record_type, schema_uri, body,"
-                " body_sha256, tenant_id, policy_binding_id, retention_disposition_id,"
-                " created_at) VALUES (%s, 'G5.ControlMutation', %s, %s::jsonb, %s, NULL, %s,"
-                " %s, %s)",
-                document,
-                uri[0],
-                raw.decode("utf-8"),
-                canonical_digest(m.to_json()),
-                c.records.policy_binding_id,
-                c.records.retention_disposition_id,
-                now,
-            )
+            record_evidence(conn, c, document, m, now)
             _x(
                 conn,
                 "INSERT INTO j1_contract.control_intent (scope_id, mutation_id, fingerprint,"
@@ -517,7 +574,7 @@ class Mutation:
                     "UPDATE j1_contract.control_mirror SET incarnation=%s, witness_revision=%s,"
                     " mutation_nonce=%s, snapshot_digest=%s, coverage_digest=%s, pending=true"
                     " WHERE scope_id=%s",
-                    e.incarnation,
+                    m.old_incarnation,  # the mirror's incarnation moves only in a finalize
                     e.revision,
                     self.pending_nonce,
                     e.snapshot_digest,
@@ -645,6 +702,18 @@ class Mutation:
 
     def _require_direct_ready(self) -> None:
         assert self.pending_nonce is not None
+        if self.hold is not None:
+            self.hold.require_direct_pending(self._nonces)  # the hold's own pending head
+        else:
+            self._require_direct_deployment_ready()
+        fresh = self.controller.fresh_head(self.key, self._nonces)
+        if fresh is None:
+            raise ControlRefusal("witness_unavailable", "no fresh direct scope head")
+        if fresh != (self.context.head("ready", self.pending_nonce),
+                                      self.ready_etag):  # fmt: skip
+            raise ControlRefusal("witness_not_ready", "the direct head is not this ready head")
+
+    def _require_direct_deployment_ready(self) -> None:
         deployment = self.controller.fresh_head(
             HeadKey.deployment(self.key.deployment_id), self._nonces
         )
@@ -657,20 +726,14 @@ class Mutation:
             raise ControlRefusal(
                 "incarnation_fenced", "the deployment head names another incarnation"
             )
-        fresh = self.controller.fresh_head(self.key, self._nonces)
-        if fresh is None:
-            raise ControlRefusal("witness_unavailable", "no fresh direct scope head")
-        if fresh != (self.context.head("ready", self.pending_nonce),
-                                      self.ready_etag):  # fmt: skip
-            raise ControlRefusal("witness_not_ready", "the direct head is not this ready head")
 
     def _recheck_completed(self) -> str:
-        e = self.context.intended
+        e, m = self.context.intended, self.context.mutation
         with self.session.transaction() as conn:
             self._lock_scope(conn)
             self._intent(conn, phase="completed")
             mirror = self._mirror(conn)
-            if tuple(mirror[:7]) != (e.deployment_id, e.incarnation, e.revision,
+            if tuple(mirror[:7]) != (e.deployment_id, m.old_incarnation, e.revision,
                                      self.pending_nonce, e.snapshot_digest,
                                      e.coverage_manifest_digest, False):  # fmt: skip
                 raise ControlRefusal("mirror_mismatch", "the mirror moved after completion")
@@ -707,4 +770,12 @@ class Mutation:
         return self.state
 
 
-__all__ = ["OPEN_PHASES", "Controller", "Mutation", "MutationAuthority", "evidence_id"]
+__all__ = [
+    "OPEN_PHASES",
+    "Controller",
+    "DeploymentHold",
+    "Mutation",
+    "MutationAuthority",
+    "evidence_id",
+    "record_evidence",
+]
