@@ -394,3 +394,20 @@ The coordinator decides whether that is in OPS01.
     is killed by a constructor test.
   - The audit's mutants that were killed originally (M05–M08, M13, M14, M21, M24, M28, M30) were
     not re-run.
+
+### Deferrals (repair round 2)
+
+- D-OPS01-2: reopened in part. The token is kept (DONE), because the history validator refuses a
+  same-day flip; see the dated note.
+- D-OPS01-11 (new, OPEN): G5's faithful RB7.
+- D-OPS01-10: narrowed (the frontier baseline is resolved in-ticket).
+- D-OPS01-1, -3, -4, -7 and -8: unchanged. D-OPS01-1 carries a correction note: the browser spec
+  covers RB7 only, in memory.
+
+### Not done in this round
+
+- G5's faithful RB7 (D-OPS01-11; sizes above). It was stopped before it started, as the brief
+  required.
+- No browser spec was added for revoke and reopen through the mounted view. The claim was
+  corrected instead (ADR-115 §9).
+- `LEDGER.md` and `BUILD_INDEX` are untouched (the coordinator owns them in this round).
