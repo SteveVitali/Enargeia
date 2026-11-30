@@ -785,3 +785,177 @@ def test_an_in_place_readmission_stays_offline_and_never_serves_old_data(
     assert _head(w).phase == "ready" and _head(w).incarnation == NEW
     assert [scope_state(other_conn, s)[:2] for s in w.scopes] == [(True, False)] * 3
     assert not any(_released(w, other_conn))  # only the readmission evidence denies them now
+
+
+# --- the audit's held probes, kept as regression tests -----------------------------------------
+
+
+@pytest.mark.parametrize("commit", [True, False])
+def test_a_lost_deny_acknowledgement_is_resolved_from_the_record(
+    world: ControlWorld, control_conn: Connection, other_conn: Connection, commit: bool
+) -> None:
+    w = world
+    session = w.exclusive(control_conn)
+    dm = DeploymentMutation(session, w.controller(), w.deployment_request(), w.claim)
+    original = session.transaction
+
+    @contextmanager
+    def lost() -> Iterator[Any]:
+        session.transaction = original  # type: ignore[method-assign]
+        with session.conn.transaction() as tx:
+            yield session.conn
+            if not commit:
+                raise psycopg.Rollback(tx)
+        raise psycopg.OperationalError("commit acknowledgement lost (injected)")
+
+    session.transaction = lost  # type: ignore[method-assign]
+    if commit:
+        assert dm.deny() == "denied" and _deployment(w, other_conn)[1] is True
+    else:
+        assert _refused(dm, "deny") == "outcome_unknown"
+        assert _deployment(w, other_conn)[1] is False
+    session.close()
+
+
+@pytest.mark.parametrize("commit", [True, False])
+def test_a_lost_finalize_acknowledgement_is_resolved_from_the_record(
+    world: ControlWorld, control_conn: Connection, other_conn: Connection, commit: bool
+) -> None:
+    w = world
+    session = w.exclusive(control_conn)
+    dm = DeploymentMutation(session, w.controller(), w.deployment_request(), w.claim)
+    while dm.state != "deployment_ready":
+        dm.step()
+    with _lost_commit_ack(session, which=1) if commit else _rolled_back(session):
+        state = dm.step()
+    if commit:
+        assert state == "completed"
+    else:
+        assert state == "deployment_ready" and _deployment(w, other_conn)[1] is True
+        assert dm.step() == "completed"
+    session.close()
+    assert _deployment(w, other_conn)[1] is False
+
+
+@contextmanager
+def _rolled_back(session: ControlSession) -> Iterator[None]:
+    """The next transaction rolls back, then its acknowledgement is lost."""
+    original = session.transaction
+
+    @contextmanager
+    def transaction() -> Iterator[Any]:
+        session.transaction = original  # type: ignore[method-assign]
+        with session.conn.transaction() as tx:
+            yield session.conn
+            raise psycopg.Rollback(tx)
+        raise psycopg.OperationalError("commit acknowledgement lost (injected)")
+
+    session.transaction = transaction  # type: ignore[method-assign]
+    try:
+        yield
+    finally:
+        session.transaction = original  # type: ignore[method-assign]
+
+
+def test_replayed_and_foreign_requests_are_refused(
+    world: ControlWorld, control_conn: Connection, other_conn: Connection
+) -> None:
+    w = world
+    session = w.exclusive(control_conn)
+    request = w.deployment_request()
+    assert DeploymentMutation(session, w.controller(), request, w.claim).run() == "completed"
+    replay = DeploymentMutation(session, w.controller(), request, w.claim)
+    assert _refused(replay) in ("already_prepared", "revision_conflict")
+    revoke = w.deployment_request(operation="revoke", available=False)
+    DeploymentMutation(session, w.controller(), revoke, w.claim).deny()
+    session.close()
+    session = w.exclusive(control_conn)
+    lost = DeploymentMutation(session, w.controller(), revoke, w.claim)
+    assert _refused(lost) == "already_prepared"  # a lost deny never runs twice
+    other = ControlWorld(other_conn, "x")
+    graft = DeploymentRequest(revoke.deployment, other.deployment_request().scopes)
+    assert _refused(DeploymentMutation(session, w.controller(), graft, w.claim), "deny") in (
+        "context_invalid", "coverage_incomplete")  # fmt: skip
+    with pytest.raises(ControlRefusal, match="invalid_session"):
+        DeploymentMutation(session, w.controller(), other.deployment_request(), w.claim)
+    session.close()
+
+
+def test_an_inventory_change_mid_run_is_coverage_incomplete(
+    world: ControlWorld, control_conn: Connection, other_conn: Connection
+) -> None:
+    w = world
+    dm = DeploymentMutation(w.exclusive(control_conn), w.controller(), w.deployment_request(),
+                            w.claim)  # fmt: skip
+    assert [dm.step(), dm.step()] == ["denied", "deployment_pending"]
+    late = f"late-{w.uid}"
+    other_conn.execute(b"INSERT INTO g2_contract.control_scope (scope_id, policy_epoch,"
+                       b" control_basis_ref, review_at, barrier_installed, control_available)"
+                       b" VALUES (%s, 0, 'basis', now(), false, true)", (late,))  # fmt: skip
+    other_conn.execute(b"INSERT INTO j1_contract.control_mirror VALUES (%s, %s, %s, 0, 'n0', %s,"
+                       b" %s, false, 0, 0)", (late, w.deployment, INCARNATION, "a" * 64,
+                                              "b" * 64))  # fmt: skip
+    other_conn.commit()
+    with pytest.raises(ControlRefusal, match="coverage_incomplete"):
+        dm.run()
+    dm.session.close()
+    assert _deployment(w, other_conn)[1] is True
+
+
+def test_rb7_never_replays_nor_runs_for_another_deployment(
+    world: ControlWorld, control_conn: Connection, other_conn: Connection
+) -> None:
+    w = world
+    session = w.exclusive(control_conn)
+    nonce = global_deny(session, w.controller())
+    rb7 = w.deployment_request(next_incarnation=NEW, operation=RB7)
+    assert DeploymentMutation(session, w.controller(), rb7, w.claim,
+                              recovery_fence=nonce).run() == "completed"  # fmt: skip
+    again = DeploymentMutation(session, w.controller(), rb7, w.claim, recovery_fence=nonce)
+    assert _refused(again) in ("already_prepared", "revision_conflict")
+    second = w.deployment_request(next_incarnation="inc-3", operation=RB7)
+    assert _refused(DeploymentMutation(session, w.controller(), second, w.claim,
+                                       recovery_fence=nonce)) == "revision_conflict"  # fmt: skip
+    other = ControlWorld(other_conn, "x")
+    with pytest.raises(ControlRefusal, match="invalid_session"):
+        DeploymentMutation(session, w.controller(),
+                           other.deployment_request(next_incarnation=NEW, operation=RB7),
+                           w.claim)  # fmt: skip
+    session.close()
+
+
+@pytest.mark.parametrize("kind", ["stale", "foreign_identity", "replayed_response", "other_key"])
+def test_a_stale_or_foreign_witness_read_at_the_finalize_never_completes(
+    world: ControlWorld, control_conn: Connection, other_conn: Connection, kind: str
+) -> None:
+    from datetime import timedelta
+
+    from tests.support.current_control import InProcessWitness
+
+    w = world
+    session = w.exclusive(control_conn)
+    dm = DeploymentMutation(session, w.controller(), w.deployment_request(), w.claim)
+    while dm.state != "deployment_ready":
+        dm.step()
+    store, saved = w.witness, {}
+
+    def fault(key: HeadKey, nonce: str) -> Any:
+        real = InProcessWitness.read(store, key, nonce)
+        assert real is not None
+        if kind == "stale":
+            return replace(real, read_at=real.read_at - timedelta(seconds=3),
+                           received_at=real.received_at - timedelta(seconds=3))  # fmt: skip
+        if kind == "foreign_identity":
+            return replace(real, controller_identity="controller:other")
+        if kind == "replayed_response":
+            first = saved.setdefault("first", real)
+            return real if first is real else replace(real, response_nonce=first.response_nonce)
+        other = HeadKey(w.deployment, w.scopes[0]) if key.scope_id == "@deployment" else key
+        return replace(real, envelope=store.head(other)[1])
+
+    store.read_fault = fault
+    with pytest.raises(ControlRefusal):
+        dm.step()
+    store.read_fault = None
+    session.close()
+    assert dm.state != "completed" and _deployment(w, other_conn)[1] is True
