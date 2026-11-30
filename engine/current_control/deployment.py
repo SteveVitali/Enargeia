@@ -58,7 +58,8 @@ READMISSION: Final = "recover_incarnation"
 
 def coverage_manifest(deployment_id: str, incarnation: str, scope_ids: tuple[str, ...]) -> bytes:
     """The canonical coverage manifest of a deployment: its complete sorted scope inventory on
-    one incarnation (engine-cjson/1 bytes; its digest is every head's coverage digest)."""
+    one incarnation (the engine codec's canonical bytes; their digest is every head's coverage
+    digest)."""
     body = {"deployment_id": deployment_id, "incarnation": incarnation, "scope_ids": [*scope_ids]}
     return encode(body)
 
@@ -349,18 +350,17 @@ class DeploymentMutation:
             raise ControlRefusal("invalid_step", f"no deployment pending write from {self.state}")
         self._recheck()
         d = self.request.deployment
-        ours: str | None = None
         if self.state == "denied":
             head = d.head("pending", d.intended.mutation_nonce)
             result = self.controller.cas(self.key, d.mutation.expected_etag, head)
             ours = result.etag if result.state == "written" else self._ours("pending")
+            if ours is None and result.state == "precondition_failed":
+                self.state = "conflict"  # another head won: nothing of ours can land
+                return self.state
         else:
             ours = self._ours("pending")
-        if ours == "":
+        if not ours:  # unreadable, or a lost write that may still land: denied either way
             self.state = "pending_unknown"
-            return self.state
-        if ours is None:
-            self.state = "conflict" if self.state == "denied" else "pending_unknown"
             return self.state
         try:
             with self._session.transaction() as conn:
@@ -402,6 +402,9 @@ class DeploymentMutation:
             raise ControlRefusal("invalid_step", f"the scopes do not run from {self.state}")
         for context in self.request.scopes:
             scope = context.mutation.scope_id
+            # Before each scope starts: the direct deployment head is still this pending head
+            # (each per-scope step then rechecks the database side of the hold).
+            self.require_direct_pending(self._nonces)
             mutation = self.scope_mutations.get(scope)
             if mutation is None:
                 mutation = Mutation(self._session, self.controller, context, self.claim, hold=self)
@@ -459,13 +462,13 @@ class DeploymentMutation:
             head = d.head("ready", d.intended.mutation_nonce)
             result = self.controller.cas(self.key, self.pending_etag, head)
             ours = result.etag if result.state == "written" else self._ours("ready")
+            if ours is None and result.state == "precondition_failed":
+                self.state = "conflict"
+                return self.state
         else:
             ours = self._ours("ready")
         if not ours:
-            if ours is None and self.state == "scopes_settled":
-                self.state = "conflict"
-            else:
-                self.state = "ready_unknown"
+            self.state = "ready_unknown"
             return self.state
         self.ready_etag = ours
         self.state = "deployment_ready"
