@@ -70,6 +70,20 @@ def _released(world, scopes) -> dict[str, bool]:
     return released
 
 
+def _spy(obj: Any, name: str) -> list[Any]:
+    """Record every call of ``obj.name`` (still calling it): the refusal reason is internal
+    diagnostics, so a test proves which path ran by whether this was entered at all."""
+    calls: list[Any] = []
+    original = getattr(obj, name)
+
+    def spy(*args: Any) -> Any:
+        calls.append(args)
+        return original(*args)
+
+    setattr(obj, name, spy)
+    return calls
+
+
 def _blocked(world) -> Any:
     return row(
         world.control.conn,
@@ -227,9 +241,10 @@ def test_rb7_readmits_every_scope_into_the_new_incarnation(operations_world):
     assert actions["arch_c15_5"]["reason_code"] == "readmission_completed"
     history = w.json(f"/v1/engine/recovery/{head['id']}/history")["items"]
     assert [h["action"] for h in history][-1] == "reset and readmit: completed"
+    readmits = _spy(w.state, "readmit")
     again, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
     assert (again.status_code, json.loads(again.content)["code"]) == (409, "conflict")
-    assert b"readmission_completed" in again.content
+    assert readmits == []  # refused as already readmitted, before the controller is asked
 
 
 def test_rb7_is_refused_without_its_reviewed_decision_or_live_request(operations_world):
@@ -250,8 +265,9 @@ def test_rb7_is_refused_without_its_reviewed_decision_or_live_request(operations
         scopes=scopes[:-1],
     )
     w.requests.put(partial)
+    runs = _spy(w.state, "_cross_scope")
     response, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
-    assert (response.status_code, b"readmission_request_differs" in response.content) == (409, True)
+    assert (response.status_code, runs) == (409, [])  # refused before the cross-scope path
     w.requests.requests.clear()
     # A live request whose actor is not the caller: refused before the global deny.
     w.requests.put(
@@ -290,10 +306,12 @@ def test_a_selective_decision_never_runs_rb7(operations_world):
             actor=w.context.principal_id, next_incarnation=NEW, operation="recover_incarnation"
         )
     )
+    readmits = _spy(w.state, "readmit")
     response, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
-    assert (response.status_code, b"restore_readiness_unavailable" in response.content) == (
+    assert (response.status_code, json.loads(response.content)["code"]) == (
         503,
-        True,
+        "dependency_unavailable",
     )
+    assert readmits == []
     assert _blocked(w) == (INCARNATION, True)
     assert w.control.witness.head(HeadKey.deployment(w.control.deployment))[1].phase == "blocked"
