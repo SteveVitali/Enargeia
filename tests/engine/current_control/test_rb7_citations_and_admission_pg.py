@@ -311,6 +311,9 @@ def test_admission_t1_authenticates_before_any_admission_answer(
     w = world
     dm = _rb7(w, control_conn)
     assert [dm.step(), dm.step()] == ["denied", "deployment_pending"]
+    for scope in dm.request.retired:  # every retirement done: the next step is admission T1
+        dm.require_direct_pending(dm._nonces)
+        assert dm._retire(scope) == "retired"
     taken = dm.request.scope_ids[0]
     writer = connect_writer()
     writer.execute(
