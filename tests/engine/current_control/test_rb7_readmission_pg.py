@@ -32,7 +32,7 @@ from engine.current_control import (
     global_deny,
     readmission_record,
 )
-from tests.support.current_control import INCARNATION, ControlWorld, row
+from tests.support.current_control import CITED_RETENTION, INCARNATION, ControlWorld, row
 
 pytestmark = pytest.mark.pg
 
@@ -280,15 +280,42 @@ def test_admission_runs_only_on_an_rb7_hold_and_only_for_an_absent_head(
 
 
 def test_an_admission_t1_refuses_a_citation_no_registry_holds(
-    world: ControlWorld, control_conn: Connection, other_conn: Connection
+    world: ControlWorld,
+    control_conn: Connection,
+    other_conn: Connection,
+    pg_cluster: Any,
+    control_db: Any,
 ) -> None:
-    """T1 checks the citations again (defence in depth behind the global deny's check)."""
+    """T1 checks the citations again (defence in depth behind the global deny's check): a
+    decision corrected between the deny and T1 is no longer current. (ADR-117, flagged: the
+    admission now runs only its hold's own definition, so the citation changes in the registry
+    instead of in a substituted definition.)"""
     w = world
-    dm = _fenced_rb7(w, control_conn)
+    use = f"use-{w.uid}"
+    with pg_cluster.role_conn(control_db.name, None) as admin:
+        for storage in (use, f"fix-{w.uid}"):
+            admin.execute(
+                b"INSERT INTO g2_contract.validated_record (storage_id, record_type, object_id,"
+                b" version_key, storage_revision, tenant_id, scope_id, knowledge_sequence, body,"
+                b" body_sha256, validator_contract_sha256, validated_at,"
+                b" retention_disposition_ref) VALUES (%s, 'F1.UseEvaluation', %s, '', 0, 't1',"
+                b" 's1', 1, %s::jsonb, repeat('a', 64), repeat('b', 64), now(), 'retention')",
+                (storage, storage, json.dumps({"id": storage, "result": "permit",
+                                               "valid_until": "2999-01-01T00:00:00Z"})),
+            )  # fmt: skip
+            admin.execute(b"INSERT INTO g2_contract.semantic_head VALUES ('s1',"
+                          b" 'F1.UseEvaluation', %s, '', %s)", (storage, storage))  # fmt: skip
+        admin.commit()
+    ids = tuple(sorted(f"{s}.{NEW}" for s in w.scopes))
+    defs = tuple(w.definition(i, refs=tuple(sorted((CITED_RETENTION, use)))) for i in ids)
+    dm = _fenced_rb7(w, control_conn, definitions=defs)
     assert [dm.step(), dm.step()] == ["denied", "deployment_pending"]
+    with pg_cluster.role_conn(control_db.name, None) as admin:
+        admin.execute(b"INSERT INTO g2_contract.record_edge VALUES (%s, %s, 'corrects')",
+                      (f"fix-{w.uid}", use))  # fmt: skip
+        admin.commit()
     context, definition = dm.request.scopes[0], dm.request.definitions[0]
-    bad = replace(definition, decision_refs=("vr-missing",))
-    admission = Mutation(dm.session, w.controller(), context, w.claim, hold=dm, admit=bad)
+    admission = Mutation(dm.session, w.controller(), context, w.claim, hold=dm, admit=definition)
     with pytest.raises(ControlRefusal, match="citation_invalid"):
         admission.prepare()
     dm.session.close()

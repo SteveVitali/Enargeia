@@ -181,8 +181,8 @@ def test_the_release_gate_denies_a_fenced_incarnation_whatever_blocked_says(
 def test_global_deny_records_the_fence_evidence_before_its_head_write(
     world: ControlWorld, control_conn: Connection, other_conn: Connection
 ) -> None:
-    """A lost fence write still leaves the incarnation fenced; an unreadable head leaves only
-    the ordinary denial (no fence evidence, no fence written)."""
+    """A lost fence write still leaves the incarnation fenced; so does an unreadable head (a
+    lost-context marker is recorded, ADR-117 §3), but nothing is written to the witness."""
     w = world
     session = w.exclusive(control_conn)
     w.witness.drop_next()
@@ -197,7 +197,9 @@ def test_global_deny_records_the_fence_evidence_before_its_head_write(
     other.witness.read_fault = lambda key, nonce: None
     assert global_deny(session, other.controller()) is None
     session.close()
-    assert _deployment(other, other_conn)[1] is True and not _fenced(other, other_conn)
+    # ADR-117 §3 (flagged): the unreadable head now leaves the incarnation fenced (it was "only
+    # the ordinary denial", which a plain unblock lifted). Kept: nothing is written.
+    assert _deployment(other, other_conn)[1] is True and _fenced(other, other_conn)
     assert other.witness.writes == []
 
 

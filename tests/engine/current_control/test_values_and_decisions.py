@@ -18,6 +18,7 @@ from engine.current_control import (
     HeadKey,
     NonceBook,
     RecoveryDecision,
+    ScopeDefinition,
     cutover_permitted,
     envelope_from_json,
     request_fingerprint,
@@ -134,3 +135,26 @@ def test_a_completed_restore_never_reenables_and_a_changed_fingerprint_conflicts
     assert cutover_permitted(same, SELECTIVE) == (False, ("completed_diagnostic_only",))
     changed = {**same, "existing_fingerprint": "e" * 64}
     assert cutover_permitted(changed, SELECTIVE) == (False, ("fingerprint_conflict",))
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"decision_refs": ()},  # an RB7 scope is admitted only from cited decisions
+        {"decision_refs": ("vr-retention", "vr-policy")},  # unsorted
+        {"decision_refs": ("vr-policy", "vr-policy")},  # repeated
+        {"decision_refs": ["vr-policy"]},  # not a tuple
+        {"scope_id": "@deployment"},  # the deployment head's scope, never a control scope
+        {"barrier_installed": 1},
+        {"review_at": datetime(2026, 1, 1)},  # naive time
+    ],
+)
+def test_a_scope_definition_is_closed(change: dict[str, object]) -> None:
+    """P20 (audit mutants R03-R05): a new scope's definition refuses every malformed member."""
+    base: dict[str, object] = {
+        "scope_id": "n", "policy_epoch": 0, "control_basis_ref": "b", "review_at": NOW,
+        "barrier_installed": False, "decision_refs": ("vr-policy",),
+    }  # fmt: skip
+    ScopeDefinition(**base)  # type: ignore[arg-type]
+    with pytest.raises(ControlRefusal):
+        ScopeDefinition(**{**base, **change})  # type: ignore[arg-type]
