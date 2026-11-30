@@ -411,3 +411,11 @@ The coordinator decides whether that is in OPS01.
 - No browser spec was added for revoke and reopen through the mounted view. The claim was
   corrected instead (ADR-115 §9).
 - `LEDGER.md` and `BUILD_INDEX` are untouched (the coordinator owns them in this round).
+- Full `make test` with local Docker PostgreSQL at 39a9708a (code unchanged since 91e106fe):
+  - Python 4310 passed, 0 failed. The load-sensitive codec timing tests passed this time.
+  - Review checker: 356 passed.
+  - Frontend unit tests: 186/186.
+  - `make test-browser`: 99 passed.
+  - Exit 0.
+- No test container was left behind. The original checkout still imports
+  `/Users/stevenvitali/Enargeia/engine/__init__.py`.
