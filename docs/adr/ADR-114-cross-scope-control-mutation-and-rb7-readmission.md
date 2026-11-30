@@ -116,8 +116,8 @@ reopen only after one coverage manifest matches, refusal at each step and RB7 re
 through the library, the shared HTTP handler and the mounted view. These remain at their gates:
 the actual witness service, custody and transport (D-OPS01-4); operator preparation of live
 requests through a route (D-OPS01-7); cross-request resume (D-OPS01-8); restore/candidate
-cutover (D-OPS01-3); and OPS04/H101 staging qualification and the founder recovery owner's
-actual RB7 decisions.
+cutover (D-OPS01-3); and OPS04/H101 staging qualification, the founder recovery owner's
+actual RB7 decisions and the frontier-count baseline policy (new D-OPS01-10).
 
 ## Flagged test changes
 
