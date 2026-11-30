@@ -13,13 +13,26 @@ history/replay loss" (ADR-116).
   intent frontier; its ID is never readmitted.
 * ``ScopeDefinition`` is one new scope's definition: its policy epoch, control basis, review time,
   semantic barrier and the current F1/F6/G3 decisions it cites. At the fixture layer these are
-  operator request inputs (ADR-116 §2): the controller infers none of them, and it checks every
-  cited decision against the installed registries (``citation_problems``).
+  operator request inputs (ADR-116 §2): the controller infers none of them. ``citation_problems``
+  accepts a cited decision only when it is a genuine decision record of its family and *current*
+  by the installed records' own currency fields and edges (``CITED_TYPES``; ADR-117 §4):
+  - an F1/F6 ``g2_contract.validated_record`` of type ``F1.AdmissionDecision``,
+    ``F1.UseEvaluation`` or ``F6.RetentionDisposition`` that is the ``semantic_head`` of its
+    object in its scope, that no ``supersedes``/``corrects`` ``record_edge`` names as the parent,
+    that no ``knowledge_closure`` closed, and whose own body permits now (an effective, unexpired
+    admission; a ``permit`` use evaluation still valid; a ``retain``/``restrict_retained``
+    disposition not past its hard expiry);
+  - a G3 ``j1_contract.document`` of type ``G3.Principal`` or ``G3.Membership`` that is the
+    current pointer of an ``active`` principal (or of an ``active`` membership of an ``active``
+    principal).
+  Anything else, including a superseded, corrected, closed, revoked, denied, expired or foreign
+  record, is ``citation_invalid``.
 * ``readmission_manifest`` is an RB7 deployment's coverage manifest: the new incarnation's complete
   scope inventory plus the retired incarnation and scopes, the new definitions and the explicit
   loss of the old history and replay (``HISTORY_LOSS``). It is the deployment head's snapshot, so
-  its digest is fingerprinted into the deployment mutation and named by every new head.
-  ``readmission_record`` reads what a completed RB7 recorded.
+  its digest is fingerprinted into the deployment mutation and named by every new head. Its bytes
+  live only in the live request (G5 keeps the intended snapshot out of the database); the durable
+  record is its digest plus the rows ``readmission_record`` reads (ADR-117 §6).
 """
 
 from __future__ import annotations
@@ -48,12 +61,42 @@ HISTORY_LOSS: Final = ("history", "replay")  # what an RB7 reset never carries o
 # The mirror of a head that does not exist yet (an admitted scope before its first write): no
 # snapshot. Its digest is that of no bytes; its nonce is ``witness.ABSENT_HEAD``.
 ABSENT_SNAPSHOT: Final = hashlib.sha256(b"").hexdigest()
-# The registries a new scope's decisions may cite: F1/F6 validated records, G3 documents.
+# The decision record types a new scope's definition may cite, per family (module docstring).
+CITED_TYPES: Final = {
+    "F1": ("F1.AdmissionDecision", "F1.UseEvaluation"),
+    "F6": ("F6.RetentionDisposition",),
+    "G3": ("G3.Membership", "G3.Principal"),
+}
+# One cited reference is current (module docstring): parameters (ref, now, now, now, ref).
 _CITED: Final = (
-    "SELECT 1 FROM g2_contract.validated_record WHERE storage_id = %s"
-    " AND (starts_with(record_type, 'F1.') OR starts_with(record_type, 'F6.'))"
-    " UNION ALL SELECT 1 FROM j1_contract.document WHERE document_id = %s"
-    " AND starts_with(record_type, 'G3.')"
+    "SELECT 1 FROM g2_contract.validated_record v WHERE v.storage_id = %s"
+    " AND v.record_type IN ('F1.AdmissionDecision', 'F1.UseEvaluation',"
+    "  'F6.RetentionDisposition')"
+    " AND EXISTS (SELECT 1 FROM g2_contract.semantic_head h WHERE h.scope_id = v.scope_id"
+    "  AND h.record_type = v.record_type AND h.object_id = v.object_id"
+    "  AND h.storage_id = v.storage_id)"
+    " AND NOT EXISTS (SELECT 1 FROM g2_contract.record_edge e"
+    "  WHERE e.parent_storage_id = v.storage_id AND e.role IN ('supersedes', 'corrects'))"
+    " AND NOT EXISTS (SELECT 1 FROM g2_contract.knowledge_closure k"
+    "  WHERE k.prior_storage_id = v.storage_id)"
+    " AND CASE v.record_type"
+    "  WHEN 'F1.UseEvaluation' THEN v.body->>'result' = 'permit'"
+    "   AND (v.body->>'valid_until')::timestamptz > %s"
+    "  WHEN 'F1.AdmissionDecision' THEN v.body->>'record_state' = 'effective'"
+    "   AND (jsonb_typeof(v.body->'hard_expires_at') = 'null'"
+    "    OR (v.body->>'hard_expires_at')::timestamptz > %s)"
+    "  WHEN 'F6.RetentionDisposition' THEN v.body->>'decision' IN ('retain', 'restrict_retained')"
+    "   AND (jsonb_typeof(v.body->'hard_expiry') = 'null'"
+    "    OR (v.body->>'hard_expiry')::timestamptz > %s)"
+    " END"
+    " UNION ALL SELECT 1 FROM j1_contract.document d WHERE d.document_id = %s AND CASE"
+    "  d.record_type"
+    "  WHEN 'G3.Principal' THEN EXISTS (SELECT 1 FROM j1_contract.principal p"
+    "   WHERE p.document_id = d.document_id AND p.state = 'active')"
+    "  WHEN 'G3.Membership' THEN EXISTS (SELECT 1 FROM j1_contract.membership m"
+    "   JOIN j1_contract.principal p USING (principal_id) WHERE m.document_id = d.document_id"
+    "   AND m.state = 'active' AND p.state = 'active')"
+    " END"
 )
 
 
@@ -117,12 +160,14 @@ class ScopeDefinition:
         }
 
 
-def citation_problems(conn: Connection, definition: ScopeDefinition) -> list[str]:
-    """The decisions ``definition`` cites that no installed registry holds (empty: all do)."""
+def citation_problems(conn: Connection, definition: ScopeDefinition, now: datetime) -> list[str]:
+    """The decisions ``definition`` cites that are not current decisions at ``now`` (module
+    docstring; empty: every one is)."""
+    _aware("now", now)
     return [
         ref
         for ref in definition.decision_refs
-        if conn.execute(_CITED.encode(), (ref, ref)).fetchone() is None
+        if conn.execute(_CITED.encode(), (ref, now, now, now, ref)).fetchone() is None
     ]
 
 
@@ -152,8 +197,10 @@ def readmission_manifest(
 
 @dataclass(frozen=True, slots=True)
 class Readmission:
-    """What a completed RB7 recorded: the retired incarnation and scopes, the readmitted scopes,
-    the manifest digest every new head names and the explicit loss."""
+    """What a completed RB7 recorded: the retired incarnation and the scopes *this* RB7 retired
+    (its own retirement records), the readmitted scopes, the manifest digest every new head
+    names and the loss the manifest states (``HISTORY_LOSS``: the constant every RB7 manifest
+    carries; the manifest bytes themselves are not stored, ADR-117 §6)."""
 
     deployment_id: str
     old_incarnation: str
@@ -166,9 +213,13 @@ class Readmission:
 
 
 def readmission_record(conn: Connection, deployment_id: str) -> Readmission | None:
-    """The RB7 that readmitted the deployment's active incarnation, or ``None``."""
+    """The RB7 that readmitted the deployment's active incarnation, or ``None``. ``retired`` are
+    the scopes whose retirement records carry that RB7's own request fingerprint (an earlier,
+    aborted RB7's retirements are its own records, never this one's); ``admitted`` are the
+    non-retired scopes mirrored on the new incarnation under its manifest."""
     row = conn.execute(
         b"SELECT i.active_incarnation, d.document_id, d.body->>'snapshot_digest',"
+        b" d.body->>'request_fingerprint',"
         b" (SELECT c.body->>'old_incarnation' FROM j1_contract.document c"
         b"  WHERE c.record_type = 'G5.ControlMutation' AND c.body->>'scope_id' = %s"
         b"  AND c.body->>'operation' = 'recover_incarnation'"
@@ -181,26 +232,27 @@ def readmission_record(conn: Connection, deployment_id: str) -> Readmission | No
         b" WHERE i.deployment_id = %s",
         (DEPLOYMENT_SCOPE, DEPLOYMENT_SCOPE, deployment_id),
     ).fetchone()
-    if row is None or row[3] is None:
+    if row is None or row[4] is None:
         return None
-    new, evidence, digest, old = row
+    new, evidence, digest, fingerprint, old = row
     retired = conn.execute(
         (
             "SELECT s FROM (SELECT DISTINCT r.body->>'scope_id' AS s FROM j1_contract.document r"
             " WHERE r.record_type = 'G5.WitnessEnvelope'"
             f" AND starts_with(r.document_id, '{RETIRED_KIND}:') AND r.body->>'phase' = 'blocked'"
-            " AND r.body->>'deployment_id' = %s AND r.body->>'incarnation' = %s) x"
+            " AND r.body->>'deployment_id' = %s AND r.body->>'request_fingerprint' = %s) x"
             ' ORDER BY s COLLATE "C"'
         ).encode(),
-        (deployment_id, old),
+        (deployment_id, fingerprint),
     ).fetchall()
     admitted = conn.execute(
         (
             "SELECT m.scope_id FROM j1_contract.control_mirror m WHERE m.deployment_id = %s"
-            f" AND m.incarnation = %s AND NOT {retired_sql('m.scope_id')}"
+            " AND m.incarnation = %s AND m.coverage_digest = %s"
+            f" AND NOT {retired_sql('m.scope_id')}"
             ' ORDER BY m.scope_id COLLATE "C"'
         ).encode(),
-        (deployment_id, new),
+        (deployment_id, new, digest),
     ).fetchall()
     return Readmission(
         deployment_id, old, new, tuple(r[0] for r in retired), tuple(r[0] for r in admitted),
@@ -210,6 +262,7 @@ def readmission_record(conn: Connection, deployment_id: str) -> Readmission | No
 
 __all__ = [
     "ABSENT_SNAPSHOT",
+    "CITED_TYPES",
     "HISTORY_LOSS",
     "READMISSION_KIND",
     "RETIRED_KIND",

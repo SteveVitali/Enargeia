@@ -48,6 +48,7 @@ from engine.current_control import (
     capture_frontier,
     fence_abandoned,
     fenced_sql,
+    lost_context_fence,
     retired_sql,
     selective_recovery,
 )
@@ -473,11 +474,16 @@ class DatabaseControlState:
         head = controller.fresh_head(HeadKey.deployment(self._deployment), NonceBook())
         if head is None:
             return RecoveryCheck(None, ("witness_unavailable",), None)
-        if head[0].phase != "blocked":
-            return RecoveryCheck(None, ("recovery_fence_absent",), None)
-        fence, request_nonce = head[0].mutation_nonce, controller.nonce()
         conn = self._session_connection()
         try:
+            if head[0].phase == "blocked":
+                fence: str | None = head[0].mutation_nonce
+            else:  # a lost-context marker over this very head (ADR-117 §3), never a guess
+                with conn.transaction():
+                    fence = lost_context_fence(conn, self._deployment, head[1])
+            if fence is None:
+                return RecoveryCheck(None, ("recovery_fence_absent",), None)
+            request_nonce = controller.nonce()
             session = ControlSession(conn, self._deployment, exclusive=True).open()
             try:
                 try:

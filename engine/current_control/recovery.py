@@ -9,6 +9,11 @@
   then records the intent ``blocked`` with the mirror still pending and ``control_available``
   false. Old pending/ready writes are fenced by ETag. An unknown answer leaves it open. A fenced
   intent is never counted as settled: its lost context makes the deployment reset-only (G5 §3).
+  A scope admitted by RB7 whose first (create-if-absent) write never answered has no readable
+  head, and a negative read never proves absence (G5-OPS-03): its mirror is headless, so the
+  fence is itself a create-if-absent of the blocked head. If the earlier create had landed, this
+  write answers 412 and the landed head is read and fenced; if it lands later, it answers 412
+  for good (ADR-117 §2).
 * ``global_deny``: the recovery fence. On the deployment-exclusive session it reads the latest
   direct deployment head, then commits in one transaction the durable deployment denial
   (``recovery_incarnation.blocked``) and the immutable evidence of the blocked head it is about
@@ -17,7 +22,11 @@
   evidence marks the incarnation as under the recovery fence (lost context) for good: the
   original is never reopened (G5 ``recovery_lock_ownership``). Only RB7 readmission into a new
   incarnation lifts it (``engine.current_control.deployment``), and the release gate denies every
-  scope of a fenced incarnation whatever ``blocked`` says (ADR-115).
+  scope of a fenced incarnation whatever ``blocked`` says (ADR-115). When the head cannot be
+  read, the same transaction records a **lost-context marker** instead: the coarse blocked head
+  (no snapshot) one revision above the recorded deployment head, never written. It fences the
+  incarnation exactly like written fence evidence, and RB7 may cite its nonce while the direct
+  head is still the recorded head it was taken over (``lost_context_fence``; ADR-117 §3).
 * ``capture_frontier``: the ``IntentFrontierEvidence`` read of the *still-live original
   primary* while the fence is held: its identity must equal the independently held
   ``RecoveryRegistry`` binding, the deployment head must be the fence, and it lists every
@@ -47,7 +56,16 @@ from .protocol import Controller, record_document
 from .readmission import READMISSION_KIND, retired_sql
 from .refusals import ControlRefusal
 from .session import Connection, ControlSession
-from .witness import FRESHNESS, MAX_CLOCK_UNCERTAINTY, Envelope, HeadKey, NonceBook
+from .witness import (
+    ABSENT_HEAD,
+    DEPLOYMENT_SCOPE,
+    FRESHNESS,
+    MAX_CLOCK_UNCERTAINTY,
+    Envelope,
+    HeadKey,
+    NonceBook,
+    envelope_from_json,
+)
 
 FENCE_ATTEMPTS: Final = 3
 FENCE_RECORD: Final = "G5.WitnessEnvelope"
@@ -109,14 +127,79 @@ def _rows(conn: Connection, query: str, *params: object) -> list[tuple[Any, ...]
     return conn.execute(query.encode(), params or None).fetchall()
 
 
+def fence_evidence(
+    conn: Connection, deployment_id: str, incarnation: str, nonce: str
+) -> Envelope | None:
+    """The recorded fence (written fence evidence or lost-context marker) with ``nonce``."""
+    row = conn.execute(
+        b"SELECT body FROM j1_contract.document WHERE document_id=%s"
+        b" AND record_type='G5.WitnessEnvelope'",
+        (fence_document_id(deployment_id, incarnation, nonce),),
+    ).fetchone()
+    if row is None:
+        return None
+    fence = envelope_from_json(row[0])
+    expected = (DEPLOYMENT_SCOPE, "blocked", deployment_id, incarnation, nonce)
+    found = (fence.scope_id, fence.phase, fence.deployment_id, fence.incarnation,
+             fence.mutation_nonce)  # fmt: skip
+    return fence if found == expected else None
+
+
+def lost_context_fence(conn: Connection, deployment_id: str, direct_etag: str) -> str | None:
+    """The nonce of a lost-context marker that binds the deployment's current recorded head, when
+    the direct head is still that recorded head (``direct_etag``): one revision above it on the
+    active incarnation, never written. ``None`` when there is none."""
+    row = conn.execute(
+        (
+            # The fence evidence ``fenced_sql`` matches, on the active incarnation.
+            "SELECT f.body->>'mutation_nonce' FROM j1_contract.recovery_incarnation i"
+            " JOIN j1_contract.document f ON f.record_type = 'G5.WitnessEnvelope'"
+            " AND f.body->>'scope_id' = '@deployment' AND f.body->>'phase' = 'blocked'"
+            f" AND starts_with(f.document_id, '{_FENCE_KIND}:')"
+            " AND f.body->>'deployment_id' = i.deployment_id"
+            " AND f.body->>'incarnation' = i.active_incarnation"
+            " WHERE i.deployment_id = %s AND i.witness_etag = %s"
+            " AND (f.body->>'revision')::bigint = i.revision + 1"
+            " ORDER BY f.created_at DESC, f.body->>'mutation_nonce' COLLATE \"C\" LIMIT 1"
+        ).encode(),
+        (deployment_id, direct_etag),
+    ).fetchone()
+    return None if row is None else str(row[0])
+
+
+def _first_blocked(
+    controller: Controller, key: HeadKey, incarnation: str, fingerprint: str
+) -> Envelope:
+    """The blocked first head of a headless (admitted, never-written) scope: a coarse stop."""
+    now = controller.clock()
+    return Envelope(key.deployment_id, key.scope_id, incarnation, 1, controller.nonce(),
+                    "blocked", None, None, None, False, now, now, "coarse_only", fingerprint,
+                    0, 0)  # fmt: skip
+
+
 def _fence_head(
-    controller: Controller, key: HeadKey, fingerprint: str | None, nonces: NonceBook
+    controller: Controller,
+    key: HeadKey,
+    fingerprint: str | None,
+    nonces: NonceBook,
+    first: Envelope | None = None,
 ) -> tuple[Envelope, str] | Literal["unknown", "conflict"]:
-    """CAS the latest direct head of ``key`` to a new ``blocked`` head (bounded 412 retries)."""
+    """CAS the latest direct head of ``key`` to a new ``blocked`` head (bounded 412 retries).
+    With ``first`` (a headless scope, module docstring) an unreadable head is fenced by the
+    create-if-absent of ``first`` (a new nonce each attempt); a 412 means a head exists now."""
     for _ in range(FENCE_ATTEMPTS):
         fresh = controller.fresh_head(key, nonces)
         if fresh is None:
-            return "unknown"
+            if first is None:
+                return "unknown"
+            created = replace(first, mutation_nonce=controller.nonce())
+            result = controller.cas(key, ABSENT_HEAD, created)
+            if result.state == "written":
+                assert result.etag is not None
+                return created, result.etag
+            if result.state == "unknown":
+                return "unknown"
+            continue  # 412: a late create of the lost session landed; read it and fence it
         head, etag = fresh
         blocked = replace(
             head,
@@ -148,11 +231,14 @@ def fence_abandoned(
     with session.transaction() as conn:
         mirrored = _rows(
             conn,
-            "SELECT deployment_id FROM j1_contract.control_mirror WHERE scope_id=%s",
+            "SELECT deployment_id, witness_revision, mutation_nonce, incarnation"
+            " FROM j1_contract.control_mirror WHERE scope_id=%s",
             scope_id,
         )
-        if mirrored != [(session.deployment_id,)]:  # another deployment's lock never fences it
+        if [r[:1] for r in mirrored] != [(session.deployment_id,)]:
+            # another deployment's lock never fences it
             raise ControlRefusal("foreign_deployment", "the scope is not this deployment's")
+        headless = tuple(mirrored[0][1:3]) == (0, ABSENT_HEAD)
         rows = _rows(
             conn,
             "SELECT mutation_id, fingerprint FROM j1_contract.control_intent WHERE scope_id=%s"
@@ -162,9 +248,9 @@ def fence_abandoned(
     if not rows:
         return "none"
     mutation_id, fingerprint = rows[0]
-    fenced = _fence_head(
-        controller, HeadKey(session.deployment_id, scope_id), fingerprint, NonceBook()
-    )
+    key = HeadKey(session.deployment_id, scope_id)
+    first = _first_blocked(controller, key, mirrored[0][3], fingerprint) if headless else None
+    fenced = _fence_head(controller, key, fingerprint, NonceBook(), first)
     if not isinstance(fenced, tuple):
         return fenced
     head, _etag = fenced
@@ -215,11 +301,22 @@ def _record_fence_in(conn: Connection, controller: Controller, fence: Envelope) 
     )
 
 
+def _lost_context_marker(
+    controller: Controller, deployment_id: str, incarnation: str, recorded_revision: int
+) -> Envelope:
+    """The lost-context marker (module docstring): the coarse blocked deployment head one
+    revision above the recorded head, with a new nonce; recorded, never written."""
+    now = controller.clock()
+    return Envelope(deployment_id, DEPLOYMENT_SCOPE, incarnation, recorded_revision + 1,
+                    controller.nonce(), "blocked", None, None, None, False, now, now,
+                    "coarse_only", "0" * 64, 0, 0)  # fmt: skip
+
+
 def global_deny(session: ControlSession, controller: Controller) -> str | None:
     """The recovery fence (module docstring): durable deployment denial and the fence evidence
-    in one transaction, then the blocked deployment head. Returns the fence nonce, or ``None``
-    when the head could not be read or its write is unknown (the denial stays; when evidence was
-    recorded, the incarnation stays under the recovery fence)."""
+    in one transaction, then the blocked deployment head. Returns the written fence's nonce, or
+    ``None`` when the head could not be read (a lost-context marker is recorded instead) or its
+    write is unknown (the denial stays, and the incarnation stays under the recovery fence)."""
     if not session.exclusive:
         raise ControlRefusal("invalid_session", "the recovery fence is deployment-exclusive")
     key = HeadKey.deployment(session.deployment_id)
@@ -228,7 +325,7 @@ def global_deny(session: ControlSession, controller: Controller) -> str | None:
     with session.transaction() as conn:
         found = _rows(
             conn,
-            "SELECT active_incarnation FROM j1_contract.recovery_incarnation"
+            "SELECT active_incarnation, revision FROM j1_contract.recovery_incarnation"
             " WHERE deployment_id=%s FOR UPDATE",
             session.deployment_id,
         )
@@ -240,8 +337,10 @@ def global_deny(session: ControlSession, controller: Controller) -> str | None:
             (session.deployment_id,),
         )
         fence = None if fresh is None else _fence_envelope(controller, fresh[0], incarnation)
-        if fence is not None:
-            _record_fence_in(conn, controller, fence)
+        # Lost context is fenced whether or not the head can be read (G5 loss_or_expiry): the
+        # marker needs no head, so only RB7 lifts this denial (ADR-117 §3).
+        _record_fence_in(conn, controller, fence or _lost_context_marker(
+            controller, session.deployment_id, incarnation, int(found[0][1])))  # fmt: skip
     for attempt in range(FENCE_ATTEMPTS):
         if fresh is None or fence is None:
             return None  # no fresh head: the denial stays, the fence is not written
@@ -499,9 +598,11 @@ __all__ = [
     "database_identity",
     "fence_abandoned",
     "fence_document_id",
+    "fence_evidence",
     "fence_recorded",
     "fenced_sql",
     "global_deny",
+    "lost_context_fence",
     "record_readmission",
     "recovery_fenced",
     "selective_recovery",

@@ -64,6 +64,12 @@ INCARNATION = "inc-1"
 COVERAGE = hashlib.sha256(b"synthetic complete coverage manifest").hexdigest()
 OPS_SCOPE = "ops"
 RECORDS = RecordAuthority("vr-policy", "vr-retention")
+# Current decision records an RB7 scope definition cites (ADR-117 §4): an F1 use evaluation that
+# permits and is still valid, and an F6 retention disposition that retains, each the semantic
+# head of its object in scope s1 (``seed_control_database``).
+CITED_USE = "decision-use"
+CITED_RETENTION = "decision-retention"
+CITED = (CITED_RETENTION, CITED_USE)
 
 
 class Clock:
@@ -306,10 +312,11 @@ class ControlWorld:
         return tuple(r[0] for r in rows)
 
     def definition(
-        self, scope: str, *, refs: tuple[str, ...] = ("vr-policy", "vr-retention"),
+        self, scope: str, *, refs: tuple[str, ...] = CITED,
         barrier: bool = False, policy_epoch: int = 0,
     ) -> ScopeDefinition:  # fmt: skip
-        """An operator-supplied new scope definition citing the fixture's F1/F6 records."""
+        """An operator-supplied new scope definition citing the fixture's current F1/F6
+        decisions (``CITED``)."""
         return ScopeDefinition(scope, policy_epoch, f"snap:{scope}:1",
                                self.clock() + timedelta(days=30), barrier, refs)  # fmt: skip
 
@@ -361,14 +368,17 @@ class ControlWorld:
         """One cross-scope request over ``scopes`` (default: the whole inventory) under one
         coverage manifest, each scope's context and the deployment head's built from the
         current direct heads. An RB7 readmission (``recover_incarnation``) retires ``retired``
-        (default: the inventory) and admits ``scopes`` (default: one new ID per retired scope,
-        ``<old>.<new incarnation>``) under fixture definitions."""
+        (default: the inventory without the controller's own scope, which RB7 never retires) and
+        admits ``scopes`` (default: one new ID per retired scope, ``<old>.<new incarnation>``)
+        under fixture definitions."""
         upcoming = next_incarnation or old_incarnation
         rb7 = operation == READMISSION
         gone: tuple[str, ...] = ()
         defs: tuple[ScopeDefinition, ...] = ()
         if rb7:
-            gone = self.inventory() if retired is None else retired
+            # Never the controller's own budget scope (ADR-117 §1).
+            inventory = tuple(s for s in self.inventory() if s != OPS_SCOPE)
+            gone = inventory if retired is None else retired
             ids = tuple(sorted(f"{s}.{upcoming}" for s in gone)) if scopes is None else scopes
             defs = tuple(self.definition(s) for s in ids) if definitions is None else definitions
             manifest = readmission_manifest(self.deployment, upcoming, ids,
@@ -468,6 +478,20 @@ def seed_control_database(pg_cluster: PgCluster, database: RowSecurityDb) -> Row
     with pg_cluster.role_conn(database.name, database.migrator) as conn:
         rows = CoreContractRows(conn, integrated=True)
         rows.scope(OPS_SCOPE)
+        far = "2999-01-01T00:00:00Z"
+        cited: tuple[tuple[str, str, dict[str, object]], ...] = (
+            (CITED_USE, "F1.UseEvaluation", {"id": CITED_USE, "result": "permit",
+                                             "valid_until": far}),
+            (CITED_RETENTION, "F6.RetentionDisposition", {"kind": "RetentionDisposition",
+                                                          "decision": "retain",
+                                                          "hard_expiry": None}),
+        )  # fmt: skip
+        for storage, kind, body in cited:
+            rows.validated_record(storage, kind, body=body)
+            conn.execute(
+                b"INSERT INTO g2_contract.semantic_head VALUES (%s, %s, %s, '', %s)",
+                (rows.SCOPE, kind, storage, storage),
+            )
         conn.execute(
             b"UPDATE g2_contract.control_scope SET control_available=true,"
             b" barrier_installed=false WHERE scope_id=%s",
@@ -478,6 +502,9 @@ def seed_control_database(pg_cluster: PgCluster, database: RowSecurityDb) -> Row
 
 
 __all__ = [
+    "CITED",
+    "CITED_RETENTION",
+    "CITED_USE",
     "AvailableWitness",
     "Clock",
     "ControlWorld",
