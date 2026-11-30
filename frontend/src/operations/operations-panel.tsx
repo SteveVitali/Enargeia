@@ -6,7 +6,9 @@
 // generation and recovery floor, its barrier, its control history, every
 // refusal, the recovery decision and the caller's actual scoped permission
 // (each action's state and reason). Barrier impact stays unavailable until its
-// semantic owner is connected, and a cutover is never offered.
+// semantic owner is connected. A restore cutover is never offered; under a
+// reset-only recovery decision the server offers RB7 reset and readmission
+// (arch_c15_5), reviewed against exactly that decision before it is sent.
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { CommandContext, Ref } from "../wire.generated.ts";
 import {
@@ -463,6 +465,14 @@ function RecoveryDetail({
   if (read.kind !== "current") return <ReadNotice read={read} />;
   const { state, document } = read.value as Inspected<Recovery>;
   const validate = state.actions.find((a) => a.operation_id === "arch_c15_4");
+  const readmit = state.actions.find((a) => a.operation_id === "arch_c15_5");
+  // The reset-only decision the operator reviews: the latest validation readout.
+  const decision =
+    document.operation.operation_id && document.operation.result_refs.length
+      ? document.operation.result_refs.find(
+          (r) => r.kind === "RecoveryValidation",
+        )
+      : undefined;
   return (
     <section aria-labelledby="recovery-heading" className="panel">
       <h3 id="recovery-heading" tabIndex={-1}>
@@ -519,6 +529,54 @@ function RecoveryDetail({
                   target_ref: state.ref,
                   checkpoint_ref: null,
                   basis_refs: [],
+                } as unknown as CommandJson,
+                reason,
+                budgetRoot,
+              )
+            }
+            onSent={onChanged}
+          />
+        </fieldset>
+      )}
+      {readmit?.state === "available" && decision && (
+        <fieldset>
+          <legend>Reset and readmit every scope (RB7)</legend>
+          <p>
+            Every scope of {document.plan.deployment_id} is readmitted into{" "}
+            {document.plan.new_incarnation} from current authority. Old data
+            stays unavailable, and the deployment stays denied until every scope
+            matches one coverage manifest.
+          </p>
+          <label>
+            Budget root
+            <input
+              value={budgetRoot}
+              onChange={(e) => setBudgetRoot(e.target.value)}
+            />
+          </label>
+          <label>
+            Reason
+            <input value={reason} onChange={(e) => setReason(e.target.value)} />
+          </label>
+          <CommandReview
+            client={client}
+            label="Review the readmission"
+            disabled={!reason || !budgetRoot}
+            build={() =>
+              prepare(
+                client,
+                scope,
+                purpose,
+                "arch_c15_5",
+                operationsRoutes.cutover(id),
+                id,
+                {
+                  candidate_ref: state.ref,
+                  decision: "approve",
+                  rubric_ref: decision,
+                  readout_refs: [decision],
+                  impact_ref: state.ref,
+                  remaining_obligation_refs: [],
                 } as unknown as CommandJson,
                 reason,
                 budgetRoot,

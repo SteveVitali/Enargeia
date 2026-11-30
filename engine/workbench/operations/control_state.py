@@ -3,8 +3,10 @@
 ``ControlState`` is the seam between the ARCH-C15/C16 handlers and the one controller
 (``engine.current_control``): per visible control scope its current control, barrier, open intent
 phase, generations and recovery floor (``ScopeControl``); the scope's control history
-(``ControlEvent``); one control mutation driven through the whole G5 protocol (``control``); and
-the recovery frontier decision (``recovery_check``). ``DatabaseControlState`` implements it over
+(``ControlEvent``); one control mutation driven through the whole G5 protocol (``control``: one
+scope's, or a cross-scope mutation over the deployment's whole inventory); the recovery frontier
+decision (``recovery_check``); and RB7 reset and readmission of every scope into a new
+incarnation (``readmit``). ``DatabaseControlState`` implements it over
 PostgreSQL and the controller. The shipped runtime connects none, so every operations route
 refuses with a typed 503. A timeout or lost connection is unknown current state.
 """
@@ -70,7 +72,8 @@ class ControlEvent:
 class ControlOutcome:
     """Where one control mutation stopped: ``completed``, an unknown state (denied), or
     ``blocked`` after a refusal that followed the durable denial (``refusal`` names it);
-    ``reached`` is the controller phase it stopped in."""
+    ``reached`` is the controller phase it stopped in. A cross-scope mutation's ``scope_id`` is
+    the deployment head's (``@deployment``) and ``evidence_id`` names its evidence."""
 
     state: str
     scope_id: str
@@ -78,6 +81,7 @@ class ControlOutcome:
     prepare_generation: int | None
     refusal: str | None = None
     reached: str | None = None
+    evidence_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,3 +114,7 @@ class ControlState(Protocol):
     def control(self, grant: GrantScope, request: Ref, budget_root_id: str) -> ControlOutcome: ...
 
     def recovery_check(self, grant: GrantScope, plan: PlanBinding) -> RecoveryCheck: ...
+
+    def readmit(
+        self, grant: GrantScope, plan: PlanBinding, budget_root_id: str
+    ) -> ControlOutcome: ...

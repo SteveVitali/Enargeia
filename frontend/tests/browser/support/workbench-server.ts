@@ -34,6 +34,7 @@ export type ServerCommand =
   | { op: "prepare_control"; scope: string; action: string; available: boolean }
   | { op: "lose_control_answer" }
   | { op: "fence_deployment" }
+  | { op: "reset_only_recovery" }
   | { op: "revoke_control" };
 
 /** Each command's reply line. */
@@ -63,6 +64,7 @@ type Replies = {
   };
   lose_control_answer: { ok: true };
   fence_deployment: { ok: true };
+  reset_only_recovery: { ok: true };
   revoke_control: { ok: true };
 };
 

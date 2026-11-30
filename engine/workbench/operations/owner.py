@@ -11,9 +11,15 @@ current-control witness, provider, grant scope and the exact operation permissio
 * ``arch_c16_5`` drives one control mutation through the whole G5 protocol on the scope's own
   session (``ControlState.control``). A refusal before the durable denial is a typed Problem; once
   the scope is denied the receipt says ``blocked`` or ``outcome_unknown``, never success.
+* ``arch_c16_5`` naming a live cross-scope request runs it on the deployment-exclusive session
+  (the global deny first; the deployment reopens only when every scope matches one coverage
+  manifest); an RB7 readmission request is refused there (it runs only under a reviewed plan).
 * ``arch_c15_6`` appends an immutable rehearsal proposal; ``arch_c15_4`` reads the recovery
-  decision over the original's intent frontier and records it; ``arch_c15_5`` (cutover) refuses
-  with a typed 503 until restore readiness and the candidate cutover exist (D-OPS01-3).
+  decision over the original's intent frontier and records it; ``arch_c15_5`` (cutover) under a
+  ``reset_only`` decision is RB7 reset and readmission (``ControlState.readmit``: every scope
+  into the plan's new incarnation from current authority, old data unavailable; ADR-114), and
+  otherwise refuses with a typed 503 until restore readiness and the candidate cutover exist
+  (D-OPS01-3).
 * ``arch_c16_4`` (barrier impact) is never installed: its semantic owner is RES04A.
 
 Nothing is connected in the shipped runtime (``Runtime.operations`` is ``None``): every read and
@@ -26,7 +32,7 @@ from collections.abc import Callable, Mapping
 from datetime import datetime
 from typing import Any, Final
 
-from engine.current_control import evidence_id
+from engine.current_control import DEPLOYMENT_SCOPE, evidence_id
 from engine.security import SecurityContext
 
 from ..capability_catalog import Catalog
@@ -66,7 +72,28 @@ _STEP: Final = {
     "DB_finalize": 4,
     "completed": 5,
 }
+# The G5 cross-scope step each deployment-mutation state has reached.
+_CROSS_STEP: Final = {
+    "denied": 1,
+    "pending_unknown": 1,
+    "deployment_pending": 2,
+    "scopes_settled": 3,
+    "ready_unknown": 3,
+    "deployment_ready": 4,
+    "completed": 5,
+}
 _PRODUCER: Final = {"completed": "succeeded", "conflict": "blocked", "blocked": "blocked"}
+
+
+def _progress(outcome: ControlOutcome) -> Progress:
+    if outcome.scope_id == DEPLOYMENT_SCOPE:
+        return Progress(_CROSS_STEP.get(outcome.reached or "", 0), 5, "G5 cross-scope step", None)
+    return Progress(_STEP.get(outcome.reached or "", 0), 5, "G5 control step", None)
+
+
+def _audit(outcome: ControlOutcome) -> Ref:
+    document = outcome.evidence_id or evidence_id(outcome.scope_id, outcome.mutation_id)
+    return Ref(projection.G5, "G5.ControlMutation", document)
 
 
 def _ask[T](lookup: Callable[..., T | None], *args: object) -> T:
@@ -130,16 +157,13 @@ class OperationsOwner:
             invocation.context.guard.budget_root_id,
         )
         self._control_commands[outcome.scope_id, outcome.mutation_id] = invocation.command_id
-        audit = Ref(
-            projection.G5, "G5.ControlMutation", evidence_id(outcome.scope_id, outcome.mutation_id)
-        )
         return OwnerResult(
             target_ref=projection.scope_ref(outcome.scope_id),
             job_id=None,
             producer_state=_PRODUCER.get(outcome.state, "outcome_unknown"),
-            progress=Progress(_STEP.get(outcome.reached or "", 0), 5, "G5 control step", None),
+            progress=_progress(outcome),
             result_refs=(request.target_ref, *request.basis_refs),
-            audit_ref=audit,
+            audit_ref=_audit(outcome),
         )
 
     def plan(self, invocation: Invocation) -> OwnerResult:
@@ -194,18 +218,48 @@ class OperationsOwner:
         )
 
     def cutover(self, invocation: Invocation) -> OwnerResult:
-        """``arch_c15_5``: refused before any effect until restore readiness exists."""
+        """``arch_c15_5``: RB7 reset and readmission under a reviewed ``reset_only`` decision;
+        otherwise refused before any effect until restore readiness exists."""
         review = decode_review_input(invocation.input)
-        record = self.book.record(
-            invocation.tenant_id or "", invocation.realm, _parameter(invocation)
-        )
+        tenant, realm = invocation.tenant_id or "", invocation.realm
+        record = self.book.record(tenant, realm, _parameter(invocation))
         if record is None or not _shown(record, self._visible_ids(invocation.scope)):
             raise CommandRefusal("absent", 404, "rehearsal_absent")
         if review.candidate_ref != record.head.ref:
             raise CommandRefusal("conflict", 409, "rehearsal_head_differs")
         if review.decision != "approve":
             raise CommandRefusal("invalid_semantics", 422, "review_not_approved")
-        raise CommandRefusal("dependency_unavailable", 503, "restore_readiness_unavailable")
+        if not record.validations or record.validations[-1].check.mode != "reset_only":
+            raise CommandRefusal("dependency_unavailable", 503, "restore_readiness_unavailable")
+        if record.readmitted:
+            raise CommandRefusal("conflict", 409, "readmission_completed")
+        latest = record.validations[-1]
+        if review.readout_refs != (latest.ref,):  # the operator reviewed exactly this decision
+            raise CommandRefusal("conflict", 409, "validation_differs")
+        outcome: ControlOutcome = _ask(
+            self.state.readmit,
+            invocation.scope,
+            record.head.rehearsal.plan,
+            invocation.context.guard.budget_root_id,
+        )
+        run = self.book.readmit(
+            tenant,
+            realm,
+            record.rehearsal_id,
+            latest.ref,
+            outcome,
+            invocation.principal_id,
+            invocation.command_id,
+            invocation.now,
+        )
+        return OwnerResult(
+            target_ref=record.head.ref,
+            job_id=None,
+            producer_state=_PRODUCER.get(outcome.state, "outcome_unknown"),
+            progress=_progress(outcome),
+            result_refs=(run.ref, latest.ref),
+            audit_ref=_audit(outcome),
+        )
 
     # --- reads ------------------------------------------------------------------------------
 
@@ -308,7 +362,10 @@ class OperationsOwner:
     def _latest_receipt(
         record: Any, receipt: Callable[[str], dict[str, Any] | None]
     ) -> dict[str, Any] | None:
-        commands = [v.command_id for v in record.validations] or [record.head.command_id]
+        commands = [
+            *(v.command_id for v in record.validations),
+            *(r.command_id for r in record.readmissions),
+        ] or [record.head.command_id]
         return receipt(commands[-1])
 
 
