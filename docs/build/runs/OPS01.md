@@ -171,7 +171,7 @@ rechecked only the root budget. It is met only from this round (row below). The 
 | nit | hand-rolled sha256 | `execution.canonical_digest` | existing protocol tests |
 | nit | recovery_check DoS | fence read before the exclusive session | test_an_unfenced_validation_takes_no_lock_from_running_mutators (no removal receipt) |
 | nit | rehearsal lists not filtered by grant scopes | fixed (every version's scopes visible; plan naming a hidden scope 404) | test_rehearsals_naming_a_hidden_scope_are_never_disclosed; M28, M29 |
-| nit | recovery rehearsal browser test under 5 workers | see evidence log | — |
+| nit | recovery rehearsal browser test under 5 workers | not reproduced: operations spec 15/15 with `--workers=5 --repeat-each=3`; no change | evidence log |
 
 ### Why item 3 (D-OPS01-2) stopped
 
@@ -184,3 +184,32 @@ with crash/partial-subset tests at each seam. Estimate: about 500-700 lines of p
 and 400-500 lines of tests plus an ADR; with this round's verification (full suite, browser ×3,
 removal receipts) it did not fit the remaining context. Everything else is committed; the
 owner of D-OPS01-2 is unchanged pending the coordinator and operator.
+
+### Evidence log (repair round)
+
+- Fail-before and removal: 30 single-check mutants on an isolated detached worktree of 781cae4b
+  (`git worktree add --detach` in the scratchpad; import identity
+  `…/scratchpad/ops01-fix-removal/engine/__init__.py`), each run against its named test with the
+  check removed: 30/30 killed (M27 first survived because the fixture's `review_at` and the T1
+  time fell in one second; the test now sets a distinct review time and kills it). The new
+  behaviours are absent at c6e6db74, so each new test fails there by construction.
+- `make lint` PASS (ruff, format, mypy strict incl. tests/support, tsc/eslint/prettier, wire check,
+  check_review inventory/map/live). `check_review.py live` PASS; `landed --ticket OPS01` is not
+  applicable (`unknown ticket OPS01`: it covers CODEORG tickets only).
+- Full `make test` with local Docker PostgreSQL (tree of 560bb55e): Python 4223 passed, 6 failed:
+  3 load-sensitive codec fold-budget timings (`test_codec_sole_owner.py::test_a_fold_beyond…`,
+  `::test_a_wide_fold…`; load average about 110; they pass standalone on this head, 4/4 twice, and
+  on base c6e6db74), the dependency rule for `workbench → execution` (fixed in 781cae4b:
+  `Claim` through `engine.current_control`; 92/92 dependency tests pass) and
+  `test_the_kernel_refuses_a_gate_bound_to_another_connection_or_scope` (a frozen fixture clock
+  drifting past the gate's 1 s uncertainty under load; the test now refreshes it). The harness
+  container was removed at session end. An earlier operations run of mine (killed by me, PID
+  74129, while diagnosing) left container 526c49c5279d; removed by id.
+- Frontend unit 186/186; `make test-browser` 98 passed (serial); operations spec with 5 workers ×
+  3 repeats 15/15.
+- Targeted reruns at the final head (current_control, workbench/operations, execution,
+  use_policy, architecture, review checker): 1457 passed, 3 failed, the same three load-sensitive
+  codec timings (load average about 100), which pass standalone on the final head; `make lint`
+  PASS again.
+- build-memory history over origin/stevenvitali/enargeia-v09-ops01..HEAD: no violations; tree
+  mode: no violations (18 warnings, none naming a file of this round).
