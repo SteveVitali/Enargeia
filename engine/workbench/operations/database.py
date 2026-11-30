@@ -476,8 +476,8 @@ class DatabaseControlState:
                         request_nonce=request_nonce,
                     )
                 except ControlRefusal as refusal:
-                    current = None if refusal.code == "fence_not_current" else fence
-                    return RecoveryCheck("reset_only", (refusal.code,), None, current)
+                    # The fence read before the lock; RB7 rechecks that it is still current.
+                    return RecoveryCheck("reset_only", (refusal.code,), None, fence)
                 decision = selective_recovery(
                     frontier,
                     registry,

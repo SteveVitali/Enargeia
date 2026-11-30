@@ -306,3 +306,74 @@ caught only at that scope's T3).
 
 Nothing owed by D-OPS01-2 at the engineered/fixture layer. The staged and human layers are the
 new D-OPS01-10 (OPS04, founder recovery owner); D-OPS01-3/-4/-7/-8 are unchanged.
+
+## Repair round 2 — review and audit of D-OPS01-2 (ADR-114), 2026-11-30
+
+Harness: claude-code/claude-opus-5-5/subagent (fresh worker; one context, no compaction)
+Base: 7f4f3ecf (OPS01 tip); work branch `ops01-fix2` (worktree /Users/stevenvitali/Enargeia-wt/ops01-fix)
+Started: about 2026-11-30T10:05Z · Decision record: ADR-115 (ADR-110 to ADR-114 unchanged)
+
+Two independent passes (a review and an audit) reported one blocker, four major findings, eight
+minor findings and 33 surviving mutants. Their probes were ported into real tests:
+- `tests/engine/current_control/test_recovery_fence_pg.py` (new);
+- `test_cross_scope_operations_pg.py` (seven tests appended);
+- `test_recovery_pg.py` (one test appended).
+
+### Per-finding outcome
+
+| finding | change | proving test(s) |
+|---|---|---|
+| BLOCKER 1: a plain cross-scope unblock lifts the recovery fence | `global_deny` records the fence evidence (a `G5.WitnessEnvelope` of the blocked head) with the durable denial before it writes the head. A fenced incarnation refuses every cross-scope mutation but RB7 (`recovery_fenced`, 409 through `arch_c16_5`), and the release gate denies it whatever `blocked` says. The barrier label is `recovery_fenced`, distinct from `deployment_denied` | `test_a_plain_cross_scope_mutation_never_lifts_the_recovery_fence[unblock,restrict]`, `test_an_aborted_rb7_is_never_undone…`, `test_the_release_gate_denies_a_fenced_incarnation…`, `test_global_deny_records_the_fence_evidence…`, `test_the_frontier_is_read_only_under_a_recorded_fence`; HTTP `test_a_cross_scope_unblock_never_lifts_the_recovery_fence` |
+| MAJOR 2: RB7 accepts any blocked head | `DeploymentMutation(recovery_fence=)`: blocked, fenced, the fence evidence of exactly that nonce, the direct head that very blocked head, and a never-fenced new incarnation. `RecoveryCheck.fence_nonce` is bound into the validation ref | `test_rb7_needs_the_recovery_fence_not_a_revoke_or_a_stopped_run`, `test_rb7_runs_only_from_the_current_fence_its_decision_read`, `test_rb7_never_readmits_into_an_incarnation_fenced_before`; HTTP `test_rb7_refuses_a_decision_whose_fence_is_no_longer_current` |
+| MAJOR 3: RB7 runs an unvalidated plan version | `arch_c15_5` 409 `validation_stale` unless the latest validation is of the head version; the view action has the same check | HTTP `test_rb7_never_runs_a_plan_version_its_decision_did_not_validate` |
+| MAJOR 4: collation | code-point order: `COLLATE "C"` (inventory, frontier, barrier list, test support); the finalize lock order is the same | `test_mixed_case_and_punctuation_scopes_run_cross_scope_and_rb7`, `test_the_finalize_locks_scope_rows_in_code_point_order_then_the_deployment` |
+| MAJOR 5: RB7 not faithful | **Interim only (b); the faithful part was not started (sizes below).** RB7 readmits in place and stays offline: `blocked` stays true and the readmission evidence fences the new incarnation, so the release gate denies every scope and no old data is served. Copy, docstrings, ADR and DEFERRALS now say this | `test_an_in_place_readmission_stays_offline_and_never_serves_old_data` |
+| minor: no deployment CAS retry | `_resume`: a readable head that is not ours is written again; an unreadable one stays unknown | `test_a_lost_deployment_write_that_never_landed_is_written_again[denied,scopes_settled]` |
+| minor: lost pending record wedges | the pending candidate is accepted by `require_held` and resolved by the next step | `test_a_lost_pending_record_commit_is_resolved_in_the_same_session` |
+| minor: delayed ready write after abandonment | documented fail-closed (ADR-115 §8) | `test_a_late_ready_write_after_abandonment_stays_denied_until_rb7` |
+| minor: stale per-scope revision commits the deny | the deny checks every scope's mirror revision first | `test_a_stale_scope_revision_refuses_before_the_global_deny` |
+| minor: no deployment nonce-reuse check | the deny reads the direct head: expected ETag, nonce not reused (scope nonces too) | `test_a_reused_deployment_or_scope_nonce_is_refused…`, `test_a_recorded_etag_or_direct_head_other_than_expected…` |
+| minor: single-scope mutation on a denied deployment | T1 refuses `deployment_denied` before any witness write | `test_a_single_scope_mutation_on_a_denied_deployment_refuses_at_t1` |
+| minor: ADR-114 over-claims | corrected in ADR-115 §9 (the browser spec covers RB7 only, in memory; no browser test added) | — |
+| D-OPS01-10 frontier-count clause | generations are counted per incarnation (ADR-115 §7) | `test_recovery_pg.py::test_after_rb7_the_frontier_counts_only_the_new_incarnations_intents` |
+
+### MAJOR 5: why it stopped, and the sizes
+
+Most of this round's budget went to the rest of the findings. This round's diff so far is about
++475/−121 production lines (engine and frontend) and +1,000 test lines. G5's faithful RB7
+retires the old scopes and readmits new scope IDs and a new baseline, with explicit history and
+replay loss. It needs, within `engine.current_control` and its workbench owner:
+
+| part | estimate (changed lines) |
+|---|---|
+| a create-if-absent write on `WitnessWriter` (production protocol, `Controller`, the test witness) | about 40 |
+| an admission mode of `Mutation`: T1 inserts the new `control_scope` row and mirror; the pending write creates the head | about 120 |
+| the RB7 request as a retired list plus admitted contexts; a retire step (fence each old scope head, deny it, record retirement evidence); admission in sorted order; the finalize moves retired and admitted mirrors | about 200 |
+| retired scopes excluded from the inventory, frontier and release; one history/replay-loss evidence record | about 60 |
+| workbench: plan scopes mapped to retired and new scopes, visibility of the new scopes, the readmission record and history copy; view copy; the in-memory state and browser server | about 150 |
+| tests: support builders, library and HTTP tests, a browser spec update, mutant rows | about 500 |
+
+The total is about 1,100 changed lines, or roughly 120–150k tokens for one fresh worker. There is
+one dependency to decide: the new scopes' definitions (policy epoch, control basis, review time)
+come from current F1/F6/G3 decisions under RB7. At the fixture layer they can be request inputs.
+The coordinator decides whether that is in OPS01.
+
+### Evidence log (repair round 2)
+
+- Probes were ported first (the review's and the audit's library and HTTP probes). Their
+  fail-before evidence is the `fix-*` group in
+  `docs/build/reports/OPS01-proof/repair-round-2-mutants.json`. Each reverts one repair in an
+  isolated rsync copy, whose `engine.__file__` is inside the copy, and the ported tests then fail.
+- `tests/engine/current_control` and `tests/engine/workbench/operations` (local Docker PostgreSQL)
+  were run three times:
+  - after the first change set: 180 passed, 4 failed;
+  - after correcting those four assertions (ADR-115 flagged list): 224 passed;
+  - after the in-place RB7 change: 224 passed, 1 failed (`test_rb7_readmits…`: a request on the
+    old incarnation now refuses `deployment_denied` first, so its expectation changed and was
+    flagged). The rerun was 2/2.
+- `make lint` PASS: ruff, format, strict mypy including tests/support, tsc, eslint, prettier, the
+  wire check, and check_review inventory/map/live.
+- Frontend unit tests: 186/186.
+- build-memory history validator over 7f4f3ecf..HEAD: no violations. The first run flagged a
+  same-day status flip of D-OPS01-2 (BM-DEFER-01 status-date). Its token is therefore kept and
+  the owed part is the new row D-OPS01-11.
