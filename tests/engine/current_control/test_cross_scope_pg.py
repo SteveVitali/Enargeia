@@ -413,10 +413,12 @@ def test_rb7_readmits_every_scope_into_a_new_incarnation_from_the_recovery_fence
                                      recovery_fence=nonce)  # fmt: skip
     assert readmission.run() == "completed"
     fence.close()
-    assert _deployment(w, control_conn)[:2] == (NEW, False)
+    # ADR-115 §5: an in-place readmission keeps the deployment denied (the old data is not
+    # retired yet), so no scope is released; it was "every scope released" before.
+    assert _deployment(w, control_conn)[:2] == (NEW, True)
     assert {row(control_conn, "SELECT incarnation FROM j1_contract.control_mirror"
                 " WHERE scope_id=%s", s) for s in w.scopes} == {NEW}  # fmt: skip
-    assert all(w.released(other_conn, s) for s in w.scopes)
+    assert not any(w.released(other_conn, s) for s in w.scopes)
     # The old incarnation never serves again: the abandoned controller's late ready write is
     # fenced by ETag, and a single-scope request prepared on the old incarnation is refused.
     key = HeadKey(w.deployment, a)
@@ -425,12 +427,17 @@ def test_rb7_readmits_every_scope_into_a_new_incarnation_from_the_recovery_fence
     )
     assert late.state == "precondition_failed"
     stale = Mutation(w.session(control_conn, a), w.controller(), w.context(a), w.claim)
-    with pytest.raises(ControlRefusal, match="revision_conflict"):
+    # ADR-115 §§5-6: the deployment stays denied, so its T1 refuses on that first (it was the
+    # old incarnation's ``revision_conflict``, the next check).
+    with pytest.raises(ControlRefusal, match="deployment_denied"):
         stale.prepare()
     stale.session.close()
+    # ADR-115 §§5-6: the readmitted deployment stays denied, so even a restriction on the new
+    # incarnation refuses at its T1 (it completed before).
     current = Mutation(w.session(control_conn, a), w.controller(),
                        w.context(a, old_incarnation=NEW, available=False), w.claim)  # fmt: skip
-    assert current.run() == "completed"
+    with pytest.raises(ControlRefusal, match="deployment_denied"):
+        current.run()
     current.session.close()
     assert not w.released(other_conn, a)
 

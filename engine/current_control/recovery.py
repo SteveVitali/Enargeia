@@ -25,7 +25,8 @@
 * ``selective_recovery``: ``selective`` only when that frontier is fresh (≤ 2 s), names the exact
   fence and request nonces, covers exactly the registered scopes, has equal counts and no open
   intent, and the original session still holds its exclusive lock; otherwise ``reset_only``
-  (RB7: retire, readmit from current authority; old data unavailable).
+  (RB7: offline, then reset and readmission from current authority; ADR-115 §5 states what
+  readmission does and does not yet do with the old data).
 * ``cutover_permitted``: the RB1 exit, an AND over a G5 ``RestoreReadiness``; unknown is not
   pass, and a completed restore may only return its prior diagnostic, never re-enable service.
 
@@ -52,17 +53,34 @@ FENCE_RECORD: Final = "G5.WitnessEnvelope"
 _FENCE_KIND: Final = "recovery-fence"
 
 
+_READMISSION_KIND: Final = "readmission"
+
+
 def fenced_sql(deployment: str = "%s", incarnation: str = "%s") -> str:
-    """The one spelling of "the deployment's incarnation is under the recovery fence" (some fence
-    evidence names it) as an SQL predicate over two fixed SQL expressions (placeholders or column
-    references; never caller text). The release gate, the cross-scope protocol and the barrier
-    reads use it."""
+    """The one spelling of "the deployment's incarnation is under the recovery fence" as an SQL
+    predicate over two fixed SQL expressions (placeholders or column references; never caller
+    text): some fence evidence names it (a blocked deployment head ``global_deny`` recorded), or
+    the evidence of an in-place RB7 readmission into it (its ready deployment head; the scopes
+    still carry the old data, ADR-115 §5). The release gate, the cross-scope protocol and the
+    barrier reads use it."""
     return (
         "EXISTS (SELECT 1 FROM j1_contract.document f"
-        " WHERE f.record_type = 'G5.WitnessEnvelope'"
-        " AND starts_with(f.document_id, 'recovery-fence:')"
-        " AND f.body->>'scope_id' = '@deployment' AND f.body->>'phase' = 'blocked'"
+        " WHERE f.record_type = 'G5.WitnessEnvelope' AND f.body->>'scope_id' = '@deployment'"
+        " AND ((starts_with(f.document_id, 'recovery-fence:') AND f.body->>'phase' = 'blocked')"
+        "  OR (starts_with(f.document_id, 'readmission:') AND f.body->>'phase' = 'ready'))"
         f" AND f.body->>'deployment_id' = {deployment} AND f.body->>'incarnation' = {incarnation})"
+    )
+
+
+def record_readmission(conn: Connection, controller: Controller, head: Envelope) -> None:
+    """Record an in-place RB7 readmission's ready deployment head (fenced_sql)."""
+    record_document(
+        conn,
+        controller,
+        scoped_ref(_READMISSION_KIND, head.deployment_id, head.incarnation),
+        FENCE_RECORD,
+        head.to_json(),
+        controller.clock(),
     )
 
 
@@ -322,20 +340,34 @@ def capture_frontier(
             conn, session.deployment_id, registry.original_incarnation, fence_nonce
         ):
             raise ControlRefusal("fence_not_current", "the original is not fenced and denied")
+        # The generations are counted on the incarnation being recovered (ADR-115 §7): every
+        # intent prepared on it (its evidence names it as the next incarnation) and those of
+        # them that completed. An RB7 readmission starts a new incarnation, so intents fenced on
+        # the old one (lost context, never settled) are not this incarnation's prepares; no
+        # open intent is ever excluded (``open_ids`` below is unfiltered).
         scopes = _rows(
             conn,
-            "SELECT s.scope_id, m.prepare_generation, m.settled_generation, m.deployment_id FROM"
-            " g2_contract.control_scope s LEFT JOIN j1_contract.control_mirror m"
-            " USING (scope_id) ORDER BY s.scope_id",
+            "SELECT s.scope_id, m.deployment_id, m.prepare_generation,"
+            " (SELECT count(*) FROM j1_contract.control_intent c JOIN j1_contract.document d"
+            "  ON d.document_id = c.evidence_id WHERE c.scope_id = s.scope_id"
+            "  AND d.body->>'next_incarnation' = %s),"
+            " (SELECT count(*) FROM j1_contract.control_intent c JOIN j1_contract.document d"
+            "  ON d.document_id = c.evidence_id WHERE c.scope_id = s.scope_id"
+            "  AND d.body->>'next_incarnation' = %s AND c.phase = 'completed')"
+            " FROM g2_contract.control_scope s LEFT JOIN j1_contract.control_mirror m"
+            ' USING (scope_id) ORDER BY s.scope_id COLLATE "C"',
+            registry.original_incarnation,
+            registry.original_incarnation,
         )
-        if any(row[1] is None for row in scopes):
+        if any(row[2] is None for row in scopes):
             raise ControlRefusal("incomplete_inventory", "a scope has no control mirror")
-        if any(row[3] != session.deployment_id for row in scopes):
+        if any(row[1] != session.deployment_id for row in scopes):
             raise ControlRefusal("foreign_deployment", "a scope is mirrored for another deployment")
         open_ids = _rows(
             conn,
             "SELECT scope_id || '/' || mutation_id FROM j1_contract.control_intent"
-            " WHERE phase NOT IN ('completed','blocked') ORDER BY 1",
+            " WHERE phase NOT IN ('completed','blocked')"
+            " ORDER BY (scope_id || '/' || mutation_id) COLLATE \"C\"",
         )
     return IntentFrontier(
         frontier_id=f"frontier:{session.token}:{controller.nonce()}",
@@ -346,8 +378,8 @@ def capture_frontier(
         global_fence_nonce=fence_nonce,
         observed_at=observed_at,
         scope_ids=tuple(row[0] for row in scopes),
-        prepare_generation=sum(int(row[1]) for row in scopes),
-        settled_generation=sum(int(row[2]) for row in scopes),
+        prepare_generation=sum(int(row[3]) for row in scopes),
+        settled_generation=sum(int(row[4]) for row in scopes),
         open_intent_ids=tuple(row[0] for row in open_ids),
         provider_binding_ref=registry.binding_ref,
     )
@@ -470,6 +502,7 @@ __all__ = [
     "fence_recorded",
     "fenced_sql",
     "global_deny",
+    "record_readmission",
     "recovery_fenced",
     "selective_recovery",
 ]

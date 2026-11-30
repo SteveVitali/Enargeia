@@ -40,6 +40,15 @@ manifest digest. ``DeploymentMutation`` drives it, one ``step`` at a time:
    ``blocked`` becomes the *intended* value (a restriction keeps the deployment denied). Only
    now can any scope of the deployment be released, and never a partial ready subset.
 
+**RB7 today is in place, so it stays offline** (ADR-115 §5). It retires the old incarnation
+(fenced for good; its late writes fenced by ETag) and readmits every scope's control head into
+the new incarnation from current authority, but on the *same* scope IDs, whose old data is not
+retired. So its finalize also records the readmission evidence (``record_readmission``), which
+holds the new incarnation under the recovery fence, and leaves ``blocked`` true: the release
+gate denies every scope and no old data is served. G5's faithful RB7 (retire the old scopes and
+readmit new scopes and a new baseline, with explicit history/replay loss) is still owed under
+DEFERRALS D-OPS01-2 (reopened by repair round 2).
+
 A refusal or unknown outcome at any step writes nothing further and leaves the deployment
 denied. The deployment mutation's phase is not durable (only its evidence and the denial are):
 a lost session or context leaves the deployment denied. A new cross-scope mutation from the
@@ -62,7 +71,7 @@ from engine.codec import encode
 from engine.execution import Claim, ExecutionRefusal, require_root_claim, scoped_ref
 
 from .protocol import Controller, Mutation, record_evidence
-from .recovery import fence_recorded, recovery_fenced
+from .recovery import fence_recorded, record_readmission, recovery_fenced
 from .refusals import ControlRefusal
 from .request import RequestContext, snapshot_digest
 from .session import Connection, ControlSession
@@ -600,6 +609,13 @@ class DeploymentMutation:
         self.state = "deployment_ready"
         return self.state
 
+    @property
+    def blocked_after(self) -> bool:
+        """``recovery_incarnation.blocked`` after the finalize: the intended denial, and always
+        denied after an in-place RB7 readmission (its scopes still carry the old data)."""
+        d = self.request.deployment
+        return d.mutation.operation == READMISSION or not d.intended_control_available
+
     def finalize(self) -> str:
         """The deployment finalize (module docstring, step 5)."""
         if self.state != "deployment_ready" or self.ready_etag is None:
@@ -637,15 +653,12 @@ class DeploymentMutation:
                         b" WHERE deployment_id=%s AND scope_id = ANY(%s)",
                         (m.next_incarnation, self.key.deployment_id, list(self.scope_ids)),
                     )
+                if m.operation == READMISSION:  # in place: the old data is still there
+                    record_readmission(conn, self.controller, d.head("ready", e.mutation_nonce))
                 conn.execute(
                     b"UPDATE j1_contract.recovery_incarnation SET blocked=%s, revision=%s,"
                     b" witness_etag=%s WHERE deployment_id=%s",
-                    (
-                        not d.intended_control_available,
-                        e.revision,
-                        self.ready_etag,
-                        self.key.deployment_id,
-                    ),
+                    (self.blocked_after, e.revision, self.ready_etag, self.key.deployment_id),
                 )
         except ControlRefusal:
             raise
@@ -667,8 +680,8 @@ class DeploymentMutation:
                 )
         except Exception:
             return self.state  # unknown: still denied unless a later read shows the commit
-        done = (d.mutation.next_incarnation, not d.intended_control_available,
-                d.intended.revision, self.ready_etag)  # fmt: skip
+        done = (d.mutation.next_incarnation, self.blocked_after, d.intended.revision,
+                self.ready_etag)  # fmt: skip
         if row is not None and tuple(row) == done:
             self.state = "completed"
         return self.state

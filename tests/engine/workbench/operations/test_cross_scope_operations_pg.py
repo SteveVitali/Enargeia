@@ -236,8 +236,9 @@ def test_rb7_readmits_every_scope_into_the_new_incarnation(operations_world):
     receipt = json.loads(response.content)
     assert (response.status_code, receipt["state"]) == (202, "succeeded"), receipt
     assert receipt["result_refs"][1] == validation
-    assert _blocked(w) == (NEW, False)
-    _released(w, scopes)  # every scope reopens except where its semantic barrier stays
+    # ADR-115 §5: in place, the deployment stays denied and no scope (old data) is released.
+    assert _blocked(w) == (NEW, True)
+    assert not any(w.control.released(w.control.conn, s) for s in scopes)
     inspected = w.json(f"/v1/engine/recovery/{head['id']}")
     assert inspected["state"]["lifecycle"] == "readmitted"
     assert inspected["document"]["operation"] == receipt
@@ -359,7 +360,7 @@ def test_a_cross_scope_unblock_never_lifts_the_recovery_fence(operations_world):
     w.requests.put(_rb7_request(w))
     response, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
     assert (response.status_code, json.loads(response.content)["state"]) == (202, "succeeded")
-    assert _blocked(w) == (NEW, False)
+    assert _blocked(w) == (NEW, True)  # in place: offline (ADR-115 §5)
 
 
 def test_rb7_refuses_a_decision_whose_fence_is_no_longer_current(operations_world):

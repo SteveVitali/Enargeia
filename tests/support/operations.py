@@ -377,7 +377,8 @@ class MemoryControlState:
     def readmit(
         self, grant: GrantScope, plan: PlanBinding, budget_root_id: str, fence_nonce: str | None
     ) -> ControlOutcome:
-        """RB7 in memory: every scope readmitted into the plan's new incarnation at once."""
+        """RB7 in memory: every scope readmitted in place into the plan's new incarnation at
+        once; the deployment stays denied (ADR-115 §5)."""
         from engine.workbench.commands import CommandRefusal
 
         if budget_root_id != BUDGET_ROOT:
@@ -386,12 +387,11 @@ class MemoryControlState:
             raise CommandRefusal("conflict", 409, "control:recovery_fence_absent")
         if fence_nonce != FENCE:
             raise CommandRefusal("conflict", 409, "control:fence_differs")
-        for scope in self.scopes_by_id.values():
+        for scope in self.scopes_by_id.values():  # in place: every scope stays denied
             scope.prepare += 1
             scope.settled += 1
-            scope.available = True
             scope.open_phase = None
-        self.fenced, self.incarnation = False, plan.new_incarnation
+        self.incarnation = plan.new_incarnation  # still fenced: the old data is retained
         return ControlOutcome("completed", "@deployment", "readmission-1", None, None,
                               "completed", "ev-readmission-1")  # fmt: skip
 

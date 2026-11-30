@@ -53,8 +53,9 @@ class ScopeControl:
     # When the scope's latest control evidence (its T1) was recorded; ``None``: no control
     # mutation is recorded, so the current barrier's installation time is unknown.
     installed_at: datetime | None = None
-    # The deployment's active incarnation is under the recovery fence (lost context): only RB7
-    # readmission lifts it (ADR-115), unlike an ordinary cross-scope denial.
+    # The deployment's active incarnation is under the recovery fence (lost context, or an
+    # in-place RB7 readmission that still holds the old data; ADR-115), unlike an ordinary
+    # cross-scope denial: no cross-scope mutation but RB7 runs, and every scope stays denied.
     recovery_fenced: bool = False
 
 

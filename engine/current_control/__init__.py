@@ -14,7 +14,8 @@ Modules by responsibility:
 * ``deployment``: ``DeploymentMutation``, the cross-scope (deployment-exclusive) mutation: the
   global deny first, every scope in sorted order through the per-scope protocol, and the
   deployment head reopened only when every scope matches one coverage manifest; RB7
-  readmission into a new incarnation is its ``recover_incarnation`` form (ADR-114);
+  readmission into a new incarnation is its ``recover_incarnation`` form (ADR-114), today in
+  place and so offline: the deployment stays denied (ADR-115 §5);
 * ``release``: ``ReleaseGate``, the real ``engine.control.CurrentControl`` witness, and
   ``release_chunks`` (the gate before every ≤ 64 KiB chunk);
 * ``recovery``: abandoned-intent fencing, the recovery fence, the intent frontier, the

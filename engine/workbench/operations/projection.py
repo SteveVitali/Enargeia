@@ -133,8 +133,8 @@ _REASONS: Final = {
         " denied."
     ),
     "recovery_fenced": (
-        "The deployment is under the recovery fence (lost context): every scope is denied, and"
-        " only RB7 reset and readmission lifts it."
+        "The deployment is under the recovery fence (lost context, or an in-place RB7"
+        " readmission that still holds the old data): every scope is denied."
     ),
 }
 

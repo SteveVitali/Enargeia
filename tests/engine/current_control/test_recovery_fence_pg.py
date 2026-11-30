@@ -268,7 +268,7 @@ def test_rb7_runs_only_from_the_current_fence_its_decision_read(
     assert DeploymentMutation(session, w.controller(), rb7, w.claim,
                               recovery_fence=second).run() == "completed"  # fmt: skip
     session.close()
-    assert _deployment(w, other_conn)[:2] == (NEW, False)
+    assert _deployment(w, other_conn)[:2] == (NEW, True)  # in place: offline (ADR-115 §5)
 
 
 def test_rb7_never_readmits_into_an_incarnation_fenced_before(
@@ -305,7 +305,7 @@ def test_mixed_case_and_punctuation_scopes_run_cross_scope_and_rb7(
     assert DeploymentMutation(session, w.controller(), rb7, w.claim,
                               recovery_fence=nonce).run() == "completed"  # fmt: skip
     session.close()
-    assert _deployment(w, other_conn)[:2] == (NEW, False)
+    assert _deployment(w, other_conn)[:2] == (NEW, True)  # in place: offline (ADR-115 §5)
 
 
 class _Recording:
@@ -755,3 +755,33 @@ def test_a_late_ready_write_after_abandonment_stays_denied_until_rb7(
     assert DeploymentMutation(session, w.controller(), rb7, w.claim,
                               recovery_fence=nonce).run() == "completed"  # fmt: skip
     session.close()
+
+
+# --- MAJOR 5 (interim, ADR-115 §5): an in-place readmission stays offline ---------------------
+
+
+def test_an_in_place_readmission_stays_offline_and_never_serves_old_data(
+    world: ControlWorld, control_conn: Connection, other_conn: Connection
+) -> None:
+    """RB7 retires the old incarnation and readmits every scope's control head into the new one,
+    but on the same scope IDs, whose old data is not retired: the deployment stays denied, a
+    plain unblock on the new incarnation is refused, and the release gate denies every scope even
+    if ``blocked`` were cleared behind the protocol's back."""
+    w = world
+    session = w.exclusive(control_conn)
+    nonce = global_deny(session, w.controller())
+    rb7 = w.deployment_request(next_incarnation=NEW, operation=RB7)
+    assert DeploymentMutation(session, w.controller(), rb7, w.claim,
+                              recovery_fence=nonce).run() == "completed"  # fmt: skip
+    assert _deployment(w, other_conn)[:2] == (NEW, True) and _fenced(w, other_conn, NEW)
+    plain = w.deployment_request(old_incarnation=NEW)
+    assert _refused(DeploymentMutation(session, w.controller(), plain, w.claim)) == (
+        "recovery_fenced"
+    )
+    session.close()
+    control_conn.execute(b"UPDATE j1_contract.recovery_incarnation SET blocked=false"
+                         b" WHERE deployment_id=%s", (w.deployment,))  # fmt: skip
+    control_conn.commit()
+    assert _head(w).phase == "ready" and _head(w).incarnation == NEW
+    assert [scope_state(other_conn, s)[:2] for s in w.scopes] == [(True, False)] * 3
+    assert not any(_released(w, other_conn))  # only the readmission evidence denies them now
