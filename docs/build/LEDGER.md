@@ -18,7 +18,7 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   IN_PROGRESS        # B61 resume after the B60 pause
+projectStatus:   PAUSED             # B62 operator pause; resume at OPS01 PR #62 review
 nextTicket:      FUND05             # 119
 lastCompleted:   OPS01
 blockedOn:
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-ops01    # PR #pending → main (REPAIR01A #61 merged)
+chainTip:        stevenvitali/enargeia-v09-ops01    # PR #62 → main (REPAIR01A #61 merged)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-30T00:14:42Z
+updatedAt:       2026-11-30T00:42:41Z
 ```
 
 ## OPEN FINDINGS
@@ -940,4 +940,7 @@ updatedAt:       2026-11-30T00:14:42Z
 
 - 2026-11-29T23:36:13Z — pause — B62 pause requested (pauseRequested true): the OPS01 continuation worker (D-OPS01-1 handlers and views, whole-ticket review, full make test, closeout) runs to completion in worktree /Users/stevenvitali/Enargeia-wt/ops01 on ops01-work (base e1a6e2f1). The coordinator then integrates, pushes and opens the draft PR, records CI, and sets projectStatus PAUSED. If this session ends first, resume from that worktree: its commits are the record. · harness: claude-code/claude-opus-5-5/coordinator
 
-- 2026-11-30 — OPS01 done — stevenvitali/enargeia-v09-ops01 · PR #pending · base main (REPAIR01A #61 merged; local a7b5f6b6) · the one current-control controller engine.current_control (G5 T1 → pending CAS → T2 → ready CAS → T3, release gate, independent-witness protocol, fencing, selective/reset recovery decision; ADR-110/111) and, in a continuation run, its ARCH-C15 recovery and ARCH-C16 barrier operations on the shared command protocol (engine.workbench.operations: arch_c15_4/5/6 and arch_c16_5 installed via with_handler, six reads, DatabaseControlState over the controller; arch_c16_4 unrouted until RES04A) with the mounted /workbench/operations view; connection-bound witness check engine.control.serves (review residual); shipped runtime connects nothing (every operations route a typed 503). **Verify:** lint 0; full make test with local PG at c9056fee: Python 4161 passed 0 skipped, review checker 356, frontend unit 186, Chromium 98; new spec 5/5 ×3 incl. wide-font reflow; removal 10/10 killed on an isolated copy; two fresh independent reviews (9 findings; then 1 blocker/4 major/7 minor) fixed or recorded (ADR-111, ADR-112 §9). **Deferrals:** opened D-OPS01-1…7 (D-OPS01-1 narrowed to the staging leg and RES04A impact); closed D-REPAIR01A-1; notes D-ADMIN01B-1, D-ADMIN01A1-1, D-FUND04-4, D-FUND03-1, D-FUND06-1/-2/-7. **Deviations:** ADR-110 (layer current_control → execution, control, codec; G5 fingerprint spelling allowlisted), ADR-111 and ADR-112 §10 (flagged test changes, intent kept), ADR-112 (workbench → current_control; process-local rehearsal book). · chainTip → stevenvitali/enargeia-v09-ops01 · next → FUND05 · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
+- 2026-11-30 — OPS01 done — stevenvitali/enargeia-v09-ops01 · PR #62 · base main (REPAIR01A #61 merged; local a7b5f6b6) · the one current-control controller engine.current_control (G5 T1 → pending CAS → T2 → ready CAS → T3, release gate, independent-witness protocol, fencing, selective/reset recovery decision; ADR-110/111) and, in a continuation run, its ARCH-C15 recovery and ARCH-C16 barrier operations on the shared command protocol (engine.workbench.operations: arch_c15_4/5/6 and arch_c16_5 installed via with_handler, six reads, DatabaseControlState over the controller; arch_c16_4 unrouted until RES04A) with the mounted /workbench/operations view; connection-bound witness check engine.control.serves (review residual); shipped runtime connects nothing (every operations route a typed 503). **Verify:** lint 0; full make test with local PG at c9056fee: Python 4161 passed 0 skipped, review checker 356, frontend unit 186, Chromium 98; new spec 5/5 ×3 incl. wide-font reflow; removal 10/10 killed on an isolated copy; two fresh independent reviews (9 findings; then 1 blocker/4 major/7 minor) fixed or recorded (ADR-111, ADR-112 §9). **Deferrals:** opened D-OPS01-1…7 (D-OPS01-1 narrowed to the staging leg and RES04A impact); closed D-REPAIR01A-1; notes D-ADMIN01B-1, D-ADMIN01A1-1, D-FUND04-4, D-FUND03-1, D-FUND06-1/-2/-7. **Deviations:** ADR-110 (layer current_control → execution, control, codec; G5 fingerprint spelling allowlisted), ADR-111 and ADR-112 §10 (flagged test changes, intent kept), ADR-112 (workbench → current_control; process-local rehearsal book). · chainTip → stevenvitali/enargeia-v09-ops01 · next → FUND05 · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-11-30T00:42:41Z — pause — OPS01 integrated: the continuation worker's head 1f552fa0 merged (D-OPS01-1 handlers and views: engine.workbench.operations installs arch_c15_4/5/6 and arch_c16_5 through CommandRegistry.with_handler and serves the six reads under scope_for; the control command runs G5 on the scope's own session; Runtime.operations is None, so the shipped routes are a typed 503; review residual closed with engine.control.serves and ReleaseGate.bound_to). AC4 met (engineered and fixture); AC-UI met at the fixture layer with its staging leg in D-OPS01-1; D-OPS01-7 opened. Whole-ticket fresh review (a7b5f6b6..HEAD): 1 blocker, 4 major, 7 minor fixed or recorded (ADR-112 §9). Local full make test with Docker pg: Python 4161 passed, 0 skipped; review checker 356; frontend unit 186; Chromium 98; the new spec 5/5 three times; removal receipts 10/10. One flagged test change (ADR-112 §10). PR #62 filled before push and opened as draft; CI recorded below. Under B62 no independent review or audit is dispatched and no next ticket starts; projectStatus PAUSED. RESUME POINT: read PR #62 CI, then an independent review plus adversarial audit (security-critical current-control witness), repair if needed, readiness, then FUND05 (119). · harness: claude-code/claude-opus-5-5/coordinator
+
