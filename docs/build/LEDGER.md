@@ -18,11 +18,11 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   PAUSED             # B62 operator pause; resume at OPS01 PR #62 review
+projectStatus:   IN_PROGRESS        # B63 resume after the B62 pause
 nextTicket:      FUND05             # 119
 lastCompleted:   OPS01
 blockedOn:
-pauseRequested:  true
+pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_design_spec_v0.9.1.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-30T00:58:38Z
+updatedAt:       2026-11-30T03:41:23Z
 ```
 
 ## OPEN FINDINGS
@@ -250,6 +250,7 @@ updatedAt:       2026-11-30T00:58:38Z
 | 2026-11-29T21:42:19Z | BUILD | operator pause | B60 | "Please finish work currently in progress and pause safely/robustly. We will resume exactly where we left off in this session later." (Claude Code chat) | Recorder's reading: the OPS01 worker had already stopped on the 5-hour usage limit; record its on-disk state, dispatch nothing, projectStatus PAUSED and pauseRequested true until the operator resumes. | decision |
 | 2026-11-29T22:21:21Z | BUILD | operator resume | B61 | "resume" (Claude Code chat) | Recorder's reading: lifts B60; the OPS01 worker is resumed from its worktree (2a06abc3 + uncommitted work). | decision |
 | 2026-11-29T23:36:13Z | BUILD | operator pause | B62 | "Please finish work currently in progress (e.g., active sub-agents) and pause safely/robustly after completion. We will resume exactly where we left off in this session later." (Claude Code chat) | Recorder's reading: let the running OPS01 continuation worker finish; integrate and record its result (push, open the draft PR, read CI); dispatch no new worker, review or ticket; then projectStatus PAUSED until the operator resumes. | decision |
+| 2026-11-30T03:41:23Z | BUILD | operator resume | B63 | "resume" (Claude Code chat; the usage limit had reset) | Recorder's reading: lifts B62; continue from the recorded resume point: an independent review plus adversarial audit of OPS01 PR #62, repair if needed, readiness, then FUND05. | decision |
 
 ## RETURN PASS
 
@@ -945,4 +946,6 @@ updatedAt:       2026-11-30T00:58:38Z
 - 2026-11-30T00:42:41Z — pause — OPS01 integrated: the continuation worker's head 1f552fa0 merged (D-OPS01-1 handlers and views: engine.workbench.operations installs arch_c15_4/5/6 and arch_c16_5 through CommandRegistry.with_handler and serves the six reads under scope_for; the control command runs G5 on the scope's own session; Runtime.operations is None, so the shipped routes are a typed 503; review residual closed with engine.control.serves and ReleaseGate.bound_to). AC4 met (engineered and fixture); AC-UI met at the fixture layer with its staging leg in D-OPS01-1; D-OPS01-7 opened. Whole-ticket fresh review (a7b5f6b6..HEAD): 1 blocker, 4 major, 7 minor fixed or recorded (ADR-112 §9). Local full make test with Docker pg: Python 4161 passed, 0 skipped; review checker 356; frontend unit 186; Chromium 98; the new spec 5/5 three times; removal receipts 10/10. One flagged test change (ADR-112 §10). PR #62 filled before push and opened as draft; CI recorded below. Under B62 no independent review or audit is dispatched and no next ticket starts; projectStatus PAUSED. RESUME POINT: read PR #62 CI, then an independent review plus adversarial audit (security-critical current-control witness), repair if needed, readiness, then FUND05 (119). · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-30T00:58:38Z — pause — external-state: CI run 46330550207 success on OPS01 head ad78da53 (PR #62, draft): 4161 passed with pg on the hosted PostgreSQL 18 service; review checker 356; Chromium 98. Worktree /Users/stevenvitali/Enargeia-wt/ops01 removed; no harness containers remain. Build PAUSED under B62 with nothing running. RESUME POINT: an independent review plus adversarial audit of the whole OPS01 diff (merge-base with main..ad78da53; security-critical current-control witness, not yet run by the coordinator), repair if needed, sync the body and mark #62 ready, then FUND05 (119). · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-30T03:41:23Z — repair — B63 operator resume; B62 lifted. CI run 46332085825 success on PR #62 head cc457eff (the docs-only push after ad78da53). Dispatching two separate fresh passes on the whole OPS01 diff (security-critical current-control witness): a contract and packet review, and an adversarial audit. · harness: claude-code/claude-opus-5-5/coordinator
 
