@@ -144,12 +144,37 @@ def test_a_request_must_cover_exactly_the_inventory_and_name_one_manifest(
     mixed = replace(request, scopes=(other.scopes[0], *request.scopes[1:]))
     with pytest.raises(ControlRefusal, match="scope_request_mismatch"):
         DeploymentMutation(session, w.controller(), mixed, w.claim).deny()
+    # The deployment head names another manifest than the scopes it carries.
+    renamed = replace(request, deployment=other.deployment)
+    with pytest.raises(ControlRefusal, match="coverage_manifest_mismatch"):
+        DeploymentMutation(session, w.controller(), renamed, w.claim).deny()
     with pytest.raises(ControlRefusal, match="invalid_session"):  # a hold's own scopes only
         Mutation(session, w.controller(), w.context(c), w.claim,
                  hold=DeploymentMutation(session, w.controller(), other, w.claim))  # fmt: skip
     session.close()
     assert _deployment(w, control_conn)[1] is False  # nothing was written
     assert w.witness.writes == []
+
+
+def test_a_request_from_a_stale_deployment_head_is_refused_before_the_deny(
+    world: ControlWorld, control_conn: Connection
+) -> None:
+    """The global deny commits only over the deployment head the request was prepared from: a
+    request whose head moved on is refused with nothing written (no evidence, no denial)."""
+    w = world
+    stale = w.deployment_request()
+    session = w.exclusive(control_conn)
+    assert DeploymentMutation(session, w.controller(), w.deployment_request(), w.claim).run() == (
+        "completed"
+    )
+    late = DeploymentMutation(session, w.controller(), stale, w.claim)
+    writes = len(w.witness.writes)
+    with pytest.raises(ControlRefusal, match="revision_conflict"):
+        late.deny()
+    session.close()
+    assert _evidence(control_conn, w, late) == 0
+    assert _deployment(w, control_conn)[1] is False
+    assert len(w.witness.writes) == writes
 
 
 def test_another_mutations_deny_is_not_this_ones_hold(
@@ -330,6 +355,31 @@ def test_an_injected_failure_at_each_step_refuses_writes_nothing_further_and_sta
     head = w.witness.head(HeadKey.deployment(w.deployment))[1]
     d = request.deployment
     assert head != d.head("ready", d.intended.mutation_nonce) or name.endswith("before_finalize")
+
+
+def test_a_deployment_head_changed_during_a_scope_is_refused_at_its_finalize(
+    world: ControlWorld, control_conn: Connection, other_conn: Connection
+) -> None:
+    """A deployment head that changes while the last scope runs its own protocol is caught by
+    that scope's T3 (no later scope's pre-check would see it): the scope stays denied."""
+    w = world
+    last = w.scopes[-1]
+    controller = w.controller()
+
+    def forge() -> None:
+        head = w.witness.head(HeadKey.deployment(w.deployment))[1]
+        w.witness.put(replace(head, mutation_nonce="forged"))
+
+    dm = DeploymentMutation(w.exclusive(control_conn), controller, w.deployment_request(), w.claim)
+    assert [dm.step(), dm.step()] == ["denied", "deployment_pending"]
+    dm.controller = replace(controller, authority=_Fault(last, forge))
+    with pytest.raises(ControlRefusal, match="deployment_head_changed"):
+        dm.step()
+    dm.session.close()
+    assert dm.scope_mutations[last].state != "completed"
+    assert scope_state(other_conn, last)[0] is False  # its T3 never ran
+    assert _deployment(w, other_conn)[1] is True
+    assert not any(w.released(other_conn, s) for s in w.scopes)
 
 
 # --- RB7 reset and readmission -----------------------------------------------------------------
