@@ -51,7 +51,7 @@ controller, operations owner, worker or grant, so every consumer still answers t
   scopes keep their IDs and old data, so the deployment stays denied, the readmission evidence
   fences the new incarnation, and no scope is released (ADR-115 §5). G5's faithful
   retire-and-readmit (new scope IDs and baseline, explicit history/replay loss) is not in this
-  PR (D-OPS01-2, reopened). The intent frontier counts generations per incarnation (§7).
+  PR (D-OPS01-11; D-OPS01-2 reopened in part). The intent frontier counts generations per incarnation (§7).
 - **Operations** (`engine.workbench.operations`): `arch_c16_5` drives one control mutation through
   the whole protocol (a refusal before T1 is a typed Problem; after it the receipt says `blocked` or
   `outcome_unknown`, never success); `arch_c15_6` appends immutable rehearsal versions;
@@ -76,7 +76,7 @@ controller, operations owner, worker or grant, so every consumer still answers t
 | Deferral | What is missing |
 |---|---|
 | D-OPS01-1 | AC-UI staging-verified parity (PROOF04, H101); complete ARCH-C16 parity after RES04A impact; mounted-view (browser) coverage of revoke and reopen (ADR-115 §9: only RB7, in memory) |
-| D-OPS01-2 | Reopened: G5's faithful RB7, which retires the old scopes and readmits new scope IDs and a new baseline with explicit history/replay loss (sizes in the run ledger, repair round 2). RB7 today is in place and offline |
+| D-OPS01-11 | G5's faithful RB7 (D-OPS01-2 reopened in part), which retires the old scopes and readmits new scope IDs and a new baseline with explicit history/replay loss (sizes in the run ledger, repair round 2). RB7 today is in place and offline |
 | D-OPS01-10 | Staged rehearsal of the cross-scope deny and RB7 against the real witness service; the founder recovery owner's actual decisions |
 | D-OPS01-3 | Candidate cutover, restore manifest and readiness |
 | D-OPS01-4 | The real witness service, custody and transport (staging, live and human layers) |

@@ -74,7 +74,8 @@ reopened after lost context: only RB7 reset and readmission, or staying offline.
    This is G5's "or offline". It replaces ADR-114 §5's claim that RB7 readmits with "old data
    unavailable", which nothing enforced.
 
-   G5's faithful RB7 is owed under D-OPS01-2, which is reopened. It is: retire the old scopes,
+   G5's faithful RB7 is owed as the new DEFERRALS row D-OPS01-11 (D-OPS01-2 is reopened in
+   part; its status token stays DONE because the history validator refuses a same-day flip). It is: retire the old scopes,
    and readmit *new* scope IDs and a new baseline, with the history and replay loss recorded
    explicitly. It needs:
    - a create-if-absent witness write;
@@ -162,7 +163,7 @@ Every listed surviving mutant was re-run against the new suite (receipts:
 ## Consequences
 
 - The blocker and the major findings are closed at the engineered/fixture layer. RB7 can never
-  serve old data. It also cannot reopen service at all until the faithful RB7 lands (D-OPS01-2).
+  serve old data. It also cannot reopen service at all until the faithful RB7 lands (D-OPS01-11).
 - D-OPS01-10 keeps its staged, human and witness-service parts.
 - The shipped runtime is unchanged: every operations route is still a typed 503.
 
@@ -177,5 +178,5 @@ Every listed surviving mutant was re-run against the new suite (receipts:
 
 ## Revisit trigger
 
-The faithful RB7 (new scopes and baseline, retirement evidence; D-OPS01-2) lands, a G5/J1
+The faithful RB7 (new scopes and baseline, retirement evidence; D-OPS01-11) lands, a G5/J1
 deployment-intent or retirement record is adopted, or OPS04 stages RB1/RB7.

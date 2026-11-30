@@ -47,7 +47,7 @@ retired. So its finalize also records the readmission evidence (``record_readmis
 holds the new incarnation under the recovery fence, and leaves ``blocked`` true: the release
 gate denies every scope and no old data is served. G5's faithful RB7 (retire the old scopes and
 readmit new scopes and a new baseline, with explicit history/replay loss) is still owed under
-DEFERRALS D-OPS01-2 (reopened by repair round 2).
+DEFERRALS D-OPS01-11.
 
 A refusal or unknown outcome at any step writes nothing further and leaves the deployment
 denied. The deployment mutation's phase is not durable (only its evidence and the denial are):
