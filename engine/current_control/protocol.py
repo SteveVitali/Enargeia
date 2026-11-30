@@ -596,9 +596,12 @@ class Mutation:
         else:
             self._recheck_only("pending_unknown")
             ours = self._ours("pending")
-            if ours == "":
+            if ours == "" and self.admit is None:
                 return self.state  # the head cannot be read now: stay unknown
-            if ours is not None:
+            # An admission's head may not exist yet, so no read can show it: issue the same
+            # create-if-absent again (conditional: a landed earlier write answers 412 and is
+            # then read as ours below; nothing is inferred from a missing head).
+            if ours:
                 return self._pending_written(ours)
         assert self.pending_nonce is not None
         head = self.context.head("pending", self.pending_nonce)

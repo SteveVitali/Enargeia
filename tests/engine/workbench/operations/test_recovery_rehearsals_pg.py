@@ -117,9 +117,10 @@ def test_validation_needs_the_fence_and_records_the_decision(operations_world):
     ]
     assert "selective_recovery" not in inspected["document"]["missing_prerequisites"]
     barriers = operations_world.json("/v1/engine/barriers")["items"]
-    assert {b["reason"] for b in barriers} == {  # ADR-115 §1: the recovery fence's own label
-        "The deployment is under the recovery fence (lost context, or an in-place RB7"
-        " readmission that still holds the old data): every scope is denied."
+    # ADR-115 §1: the recovery fence's own label; ADR-116 drops its in-place RB7 clause.
+    assert {b["reason"] for b in barriers} == {
+        "The deployment is under the recovery fence (lost context): every scope is denied until"
+        " RB7 retires every scope and readmits new ones."
     }
     history = operations_world.json(f"/v1/engine/recovery/{rid}/history")["items"]
     assert [h["action"] for h in history] == [

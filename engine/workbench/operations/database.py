@@ -16,9 +16,12 @@ matches one coverage manifest (every scope of the manifest must be visible to th
 ``recovery_check`` reads the frontier of the still-held original under a deployment-exclusive
 session; it never installs the recovery fence, so an unfenced deployment answers
 ``recovery_fence_absent``. ``readmit`` is RB7: the live readmission request of a reviewed plan
-(``recover_incarnation`` into its new incarnation) on the same cross-scope path, only from
-exactly the recovery fence the decision read (ADR-114, ADR-115). Every other cross-scope request
-on a recovery-fenced incarnation is refused (``recovery_fenced``) before anything is written.
+(``recover_incarnation`` into its new incarnation: it retires exactly the plan's scopes and
+admits new scopes under their definitions, every one visible to the grant) on the same
+cross-scope path, only from exactly the recovery fence the decision read (ADR-114 to ADR-116).
+A retired scope is read as ``retired`` and the barrier list omits it. Every other cross-scope
+request on a recovery-fenced incarnation is refused (``recovery_fenced``) before anything is
+written.
 """
 
 from __future__ import annotations
@@ -45,6 +48,7 @@ from engine.current_control import (
     capture_frontier,
     fence_abandoned,
     fenced_sql,
+    retired_sql,
     selective_recovery,
 )
 
@@ -79,6 +83,7 @@ _REFUSALS: Final = {
     "deployment_absent": ("absent", 404),
     "context_invalid": ("stale_version", 412),
     "invalid_mutation": ("invalid_semantics", 422),
+    "scope_retired": ("conflict", 409),
     "invalid_claim": ("invalid_semantics", 422),
     "budget_root_absent": ("invalid_semantics", 422),
     "budget_root_scope": ("invalid_semantics", 422),
@@ -104,6 +109,9 @@ _DEPLOYMENT_REFUSALS: Final = {
     "recovery_fenced": ("conflict", 409),
     "fence_differs": ("conflict", 409),
     "incarnation_reused": ("conflict", 409),
+    # RB7 admits only new scope IDs whose definitions cite installed decisions (ADR-116).
+    "scope_reused": ("conflict", 409),
+    "citation_invalid": ("invalid_semantics", 422),
     # The deny's fresh direct read failed before anything was written.
     "witness_unavailable": ("current_authority_unknown", 503),
 }
@@ -181,7 +189,8 @@ class DatabaseControlState:
             " (SELECT d2.created_at FROM j1_contract.control_intent c2"
             "  JOIN j1_contract.document d2 ON d2.document_id = c2.evidence_id"
             "  WHERE c2.scope_id = s.scope_id ORDER BY c2.prepare_generation DESC LIMIT 1),"
-            f" {fenced_sql('d.deployment_id', 'd.active_incarnation')}"
+            f" {fenced_sql('d.deployment_id', 'd.active_incarnation')},"
+            f" {retired_sql('s.scope_id')}"
             " FROM g2_contract.control_scope s"
             " JOIN j1_contract.control_mirror m USING (scope_id)"
             " JOIN j1_contract.recovery_incarnation d ON d.deployment_id = m.deployment_id"
@@ -209,6 +218,7 @@ class DatabaseControlState:
                 floor=None if r[12] is None else Floor(r[12], int(r[13]), int(r[14]), r[15], r[16]),
                 installed_at=r[17],
                 recovery_fenced=r[18],
+                retired=r[19],
             )
             for r in rows
         )
@@ -355,7 +365,7 @@ class DatabaseControlState:
         recovery_fence: str | None = None,
     ) -> ControlOutcome:
         """One cross-scope mutation on the deployment-exclusive session (module docstring)."""
-        if not set(request.scope_ids) <= self._visible(grant):
+        if not {*request.scope_ids, *request.retired} <= self._visible(grant):
             raise CommandRefusal("absent", 404, "control_request_absent")  # never name a scope
         claim = self._requests.claim(ref)
         if claim is None:
@@ -399,8 +409,11 @@ class DatabaseControlState:
         body = mutation.request.deployment.mutation
 
         def outcome(state: str, refusal: str | None) -> ControlOutcome:
+            admitted = mutation.request.scope_ids if mutation.request.readmission else ()
             return ControlOutcome(state, DEPLOYMENT_SCOPE, body.mutation_id, None, refusal,
-                                  mutation.state, mutation.evidence_id)  # fmt: skip
+                                  mutation.state, mutation.evidence_id,
+                                  mutation.retirement_recorded,
+                                  admitted if state == "completed" else ())  # fmt: skip
 
         try:
             state = mutation.run()
@@ -431,7 +444,7 @@ class DatabaseControlState:
             or body.operation != READMISSION
             or (body.old_incarnation, body.next_incarnation)
             != (plan.old_incarnation, plan.new_incarnation)
-            or set(plan.scope_ids) != set(request.scope_ids)
+            or set(plan.scope_ids) != set(request.retired)  # RB7 retires exactly the plan's
         ):
             raise CommandRefusal("conflict", 409, "readmission_request_differs")
         return self._cross_scope(grant, ref, request, budget_root_id, fence_nonce)

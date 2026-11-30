@@ -689,6 +689,12 @@ class DeploymentMutation:
             return "retire_unknown"  # a lost commit acknowledgement: the next step reads again
         return "conflict"
 
+    @property
+    def retirement_recorded(self) -> tuple[str, ...]:
+        """The old scopes whose retirement evidence this mutation committed: retired for good,
+        whether or not their blocked head's write was answered."""
+        return tuple(s for s in self.request.retired if s in self._retiring)
+
     def _lock_retiring(self, conn: Connection, scope: str) -> None:
         conn.execute(
             b"SELECT 1 FROM g2_contract.control_scope WHERE scope_id=%s FOR UPDATE", (scope,)

@@ -186,11 +186,11 @@ def readmission_record(conn: Connection, deployment_id: str) -> Readmission | No
     new, evidence, digest, old = row
     retired = conn.execute(
         (
-            "SELECT DISTINCT r.body->>'scope_id' FROM j1_contract.document r"
+            "SELECT s FROM (SELECT DISTINCT r.body->>'scope_id' AS s FROM j1_contract.document r"
             " WHERE r.record_type = 'G5.WitnessEnvelope'"
             f" AND starts_with(r.document_id, '{RETIRED_KIND}:') AND r.body->>'phase' = 'blocked'"
-            " AND r.body->>'deployment_id' = %s AND r.body->>'incarnation' = %s"
-            ' ORDER BY 1 COLLATE "C"'
+            " AND r.body->>'deployment_id' = %s AND r.body->>'incarnation' = %s) x"
+            ' ORDER BY s COLLATE "C"'
         ).encode(),
         (deployment_id, old),
     ).fetchall()

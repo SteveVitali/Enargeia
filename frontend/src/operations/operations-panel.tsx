@@ -9,7 +9,8 @@
 // semantic owner is connected. A restore cutover is never offered; under a
 // reset-only recovery decision the server offers RB7 reset and readmission
 // (arch_c15_5), reviewed against exactly that decision before it is sent. RB7
-// readmits in place today, so the deployment stays denied afterwards (ADR-115).
+// retires every scope of the plan for good and readmits new scopes into the new
+// incarnation; the old history and replay are lost (ADR-116).
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { CommandContext, Ref } from "../wire.generated.ts";
 import {
@@ -467,6 +468,8 @@ function RecoveryDetail({
   const { state, document } = read.value as Inspected<Recovery>;
   const validate = state.actions.find((a) => a.operation_id === "arch_c15_4");
   const readmit = state.actions.find((a) => a.operation_id === "arch_c15_5");
+  // The scopes RB7 retires: exactly the plan's.
+  const retiring = planScopeIds(document.plan.scope_refs);
   // The reset-only decision the operator reviews: the latest validation readout.
   const decision =
     document.operation.operation_id && document.operation.result_refs.length
@@ -541,14 +544,15 @@ function RecoveryDetail({
       )}
       {readmit?.state === "available" && decision && (
         <fieldset>
-          <legend>Reset and readmit every scope (RB7)</legend>
-          <p>
-            The old incarnation of {document.plan.deployment_id} is retired and
-            every scope&apos;s control is readmitted into{" "}
-            {document.plan.new_incarnation} from current authority, in place:
-            the scopes still hold the old data, so the deployment stays denied
-            afterwards and no old data is served. Readmitting service from new
-            scopes is not available yet.
+          <legend>Retire every scope and readmit new scopes (RB7)</legend>
+          <p data-field="rb7-effect">
+            Every scope of {document.plan.deployment_id} (
+            {retiring.join(", ") || "none listed"}) is retired for good: its
+            data is never served again and its old history and replay are lost.
+            New scopes with a new baseline from current authority are readmitted
+            into {document.plan.new_incarnation}; the deployment reopens only
+            when every new scope matches one coverage manifest. The history
+            below names what was retired and readmitted.
           </p>
           <label>
             Budget root
@@ -591,6 +595,15 @@ function RecoveryDetail({
       )}
     </section>
   );
+}
+
+function planScopeIds(refs: unknown): string[] {
+  if (!Array.isArray(refs)) return [];
+  return refs.flatMap((r: unknown) => {
+    const id: unknown =
+      typeof r === "object" && r !== null ? (r as { id?: unknown }).id : null;
+    return typeof id === "string" ? [id] : [];
+  });
 }
 
 function PlanForm({
