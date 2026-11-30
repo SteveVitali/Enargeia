@@ -22,6 +22,7 @@ from typing import Any, Final, Protocol
 import psycopg
 
 from engine.current_control import (
+    Claim,
     Controller,
     ControlRefusal,
     ControlSession,
@@ -34,7 +35,6 @@ from engine.current_control import (
     fence_abandoned,
     selective_recovery,
 )
-from engine.execution import Claim
 
 from ..commands import CommandRefusal, Ref
 from ..registration import GrantScope

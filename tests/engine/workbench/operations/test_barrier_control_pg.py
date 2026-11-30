@@ -253,7 +253,11 @@ def test_barrier_documents_state_what_they_cannot_know(operations_world):
         b"SELECT to_char(d.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS')"
         b" FROM j1_contract.control_intent c JOIN j1_contract.document d"
         b" ON d.document_id = c.evidence_id WHERE c.scope_id=%s", (a,)).fetchone()[0]  # fmt: skip
-    operations_world.control.conn.rollback()
+    operations_world.control.conn.execute(  # a review time that is not the installation time
+        b"UPDATE g2_contract.control_scope SET review_at='2001-01-01T00:00:00Z' WHERE scope_id=%s",
+        (a,),
+    )
+    operations_world.control.conn.commit()
     page = operations_world.json(f"/v1/engine/barriers?filter_ref={a}")
     assert page["items"][0]["installed_at"].startswith(recorded)
     assert page["omission_codes"] == ["required_obligations_unavailable"]
