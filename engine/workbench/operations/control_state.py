@@ -47,6 +47,9 @@ class ScopeControl:
     open_phase: str | None
     review_at: datetime
     floor: Floor | None
+    # When the scope's latest control evidence (its T1) was recorded; ``None``: no control
+    # mutation is recorded, so the current barrier's installation time is unknown.
+    installed_at: datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)

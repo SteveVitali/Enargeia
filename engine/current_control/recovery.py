@@ -1,7 +1,9 @@
 """Abandoned-intent fencing, the recovery fence, the intent frontier and the cutover decision.
 
 * ``fence_abandoned``: a new lock owner of a scope (its own session, or the deployment-exclusive
-  recovery session on its already-held-exclusive path) whose intent has no live context never
+  recovery session on its already-held-exclusive path, always of the deployment that mirrors the
+  scope: another deployment's locks do not serialize with its mutators) whose intent has no
+  live context never
   finishes it. It compare-and-sets the latest direct head to ``blocked`` with a new nonce
   (rereading and retrying a bounded number of times when a 412 shows an earlier winner), and only
   then records the intent ``blocked`` with the mirror still pending and ``control_available``
@@ -81,6 +83,13 @@ def fence_abandoned(
     """Fence the scope's abandoned open intent (module docstring)."""
     _require_owner(session, scope_id)
     with session.transaction() as conn:
+        mirrored = _rows(
+            conn,
+            "SELECT deployment_id FROM j1_contract.control_mirror WHERE scope_id=%s",
+            scope_id,
+        )
+        if mirrored != [(session.deployment_id,)]:  # another deployment's lock never fences it
+            raise ControlRefusal("foreign_deployment", "the scope is not this deployment's")
         rows = _rows(
             conn,
             "SELECT mutation_id, fingerprint FROM j1_contract.control_intent WHERE scope_id=%s"

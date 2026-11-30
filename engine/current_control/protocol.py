@@ -19,8 +19,14 @@ its live ``RequestContext``:
    intent completes, the settled count advances once and ``control_available`` becomes the
    *intended* value (the semantic barrier ``barrier_installed`` is never touched).
 
-Every step first rechecks the pinned session, the live context, the current authority and the
-original root budget (``engine.execution.require_root_capacity``, the one budget ledger). An
+Every step first rechecks, inside its transaction and after the scope row lock: the pinned
+session, the live context (including that a ``restrict``/``revoke`` never intends availability),
+the current authority, the scope's ``policy_epoch`` (the baseline T1 reads under its row lock; a
+changed epoch is ``policy_epoch_changed``), the mirror the step expects (T1's prepared state
+before T2, the intended pending head after it), and the controller's own G4 claim of the original
+root job with its fence, lease, cancellation generation, attempt reservation and remaining root
+capacity (``engine.execution.require_root_claim``, the one kernel and budget ledger). The pending
+and ready heads carry the intended envelope's own fingerprinted ``mutation_nonce``. An
 unknown outcome is resumed only inside the same session and context, by inspecting the direct
 head and the database phase (``resume``), never by repeating T1, counting twice or reusing a
 stale ETag. A repeated finalization returns the prior result only after every current check and
@@ -34,7 +40,6 @@ acknowledgement was lost; the durable row then still says ``witness_pending`` or
 
 from __future__ import annotations
 
-import hashlib
 import secrets
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -42,7 +47,14 @@ from datetime import datetime, timedelta
 from typing import Any, Final, Literal, Protocol
 
 from engine.codec import encode
-from engine.execution import ExecutionRefusal, RecordAuthority, require_root_capacity, scoped_ref
+from engine.execution import (
+    Claim,
+    ExecutionRefusal,
+    RecordAuthority,
+    canonical_digest,
+    require_root_claim,
+    scoped_ref,
+)
 
 from .refusals import ControlRefusal
 from .request import ControlMutation, RequestContext
@@ -64,6 +76,7 @@ OPEN_PHASES: Final = frozenset(
 UNKNOWN_STATES: Final = frozenset(
     {"pending_unknown", "ready_unknown", "DB_apply_unknown", "DB_finalize"}
 )
+_APPLIED: Final = frozenset({"DB_applied_denied", "ready_unknown", "DB_finalize", "completed"})
 
 
 class MutationAuthority(Protocol):
@@ -149,8 +162,14 @@ class Mutation:
     """One control mutation on one pinned session with its live context (module docstring)."""
 
     def __init__(
-        self, session: ControlSession, controller: Controller, context: RequestContext
+        self,
+        session: ControlSession,
+        controller: Controller,
+        context: RequestContext,
+        claim: Claim,
     ) -> None:
+        if type(claim) is not Claim:
+            raise ControlRefusal("invalid_claim", "the mutation runs under the kernel's own claim")
         if session.exclusive or session.scope_id != context.mutation.scope_id:
             raise ControlRefusal("invalid_session", "the session is this scope's own session")
         if session.deployment_id != context.intended.deployment_id:
@@ -162,7 +181,11 @@ class Mutation:
         self.session = session
         self.controller = controller
         self.context = context
+        self.claim = claim
         self.state = "new"
+        self.policy_epoch: int | None = None  # read under T1's row lock; never changes after
+        self._prepared_mirror: tuple[Any, ...] = ()  # T1's mirror nonce, snapshot and coverage
+        self._committing = False  # T1's body ran to its commit (only the commit is unknown)
         self.pending_nonce: str | None = None
         self.pending_etag: str | None = None
         self.ready_etag: str | None = None
@@ -172,11 +195,17 @@ class Mutation:
     # --- guards ---------------------------------------------------------------------------
 
     @property
+    def applied(self) -> bool:
+        """Whether T2 has committed (the mirror holds the intended pending head)."""
+        return self.state in _APPLIED
+
+    @property
     def key(self) -> HeadKey:
         return HeadKey(self.context.intended.deployment_id, self.context.mutation.scope_id)
 
     def _guard(self, conn: Connection) -> datetime:
-        """The current checks before every step, inside the step's transaction."""
+        """The current checks before every step, inside the step's transaction, after the scope
+        row lock (G4 rows come last: J1 §3 lock order)."""
         now = self.controller.clock()
         problems = self.context.problems(now)
         if problems:
@@ -184,23 +213,57 @@ class Mutation:
         if not self.controller.authority_current(self.context.mutation, now):
             raise ControlRefusal("authority_not_current", "actor or approval is not current")
         try:
-            require_root_capacity(
-                conn, self.context.mutation.budget_ledger_id, self.controller.budget_scope_id
+            require_root_claim(
+                conn,
+                self.context.mutation.budget_ledger_id,
+                self.controller.budget_scope_id,
+                self.claim,
             )
         except ExecutionRefusal as refusal:
             raise ControlRefusal(refusal.code, refusal.detail) from refusal
         return now
 
     def _lock_scope(self, conn: Connection) -> tuple[Any, ...]:
+        """Lock the scope row; after T1, its policy epoch must still be T1's."""
         row = _one(
             conn,
-            "SELECT control_available, barrier_installed FROM g2_contract.control_scope"
-            " WHERE scope_id=%s FOR UPDATE",
+            "SELECT control_available, barrier_installed, policy_epoch"
+            " FROM g2_contract.control_scope WHERE scope_id=%s FOR UPDATE",
             self.context.mutation.scope_id,
         )
         if row is None:
             raise ControlRefusal("scope_absent", "no such control scope")
+        if self.policy_epoch is not None and row[2] != self.policy_epoch:
+            raise ControlRefusal("policy_epoch_changed", "the scope's policy epoch changed")
         return row
+
+    def _expect_mirror(self, conn: Connection) -> tuple[Any, ...]:
+        """The mirror this step expects: T1's prepared state until T2 applied, then exactly the
+        intended pending head (a changed current snapshot or head is ``mirror_mismatch``)."""
+        m, e = self.context.mutation, self.context.intended
+        mirror = self._mirror(conn)
+        expected: tuple[Any, ...]
+        if self.applied:
+            expected = (e.deployment_id, e.incarnation, e.revision, self.pending_nonce,
+                        e.snapshot_digest, e.coverage_manifest_digest)  # fmt: skip
+        else:
+            expected = (e.deployment_id, m.old_incarnation, m.expected_revision,
+                        *self._prepared_mirror)  # fmt: skip
+        if tuple(mirror[:6]) != expected or (mirror[6], mirror[7]) != (
+            True,
+            self.prepare_generation,
+        ):
+            raise ControlRefusal("mirror_mismatch", "the mirror is not the state this step expects")
+        return mirror
+
+    def _require_deployment_open(self, conn: Connection) -> None:
+        blocked = _one(
+            conn,
+            "SELECT blocked FROM j1_contract.recovery_incarnation WHERE deployment_id=%s",
+            self.key.deployment_id,
+        )
+        if blocked is None or blocked[0] is not False:
+            raise ControlRefusal("deployment_denied", "the deployment is globally denied")
 
     def _intent(self, conn: Connection, *, phase: str) -> None:
         m = self.context.mutation
@@ -235,6 +298,7 @@ class Mutation:
             with self.session.transaction() as conn:
                 self._lock_scope(conn)
                 self._intent(conn, phase=before)
+                self._expect_mirror(conn)
                 self._guard(conn)
                 _x(
                     conn,
@@ -258,17 +322,26 @@ class Mutation:
         """T1: durable denial and intent, committed before any external write."""
         if self.state != "new":
             raise ControlRefusal("invalid_step", f"T1 runs once, not from {self.state}")
+        self._committing = False
         try:
             return self._prepare()
         except ControlRefusal:
             raise
         except Exception as error:
+            if not self._committing:  # failed inside the transaction: it rolled back
+                raise ControlRefusal(
+                    "prepare_not_committed", f"T1 rolled back: {type(error).__name__}"
+                ) from error
             m = self.context.mutation
             with self.session.transaction() as conn:
                 row = _one(
                     conn,
-                    "SELECT fingerprint, prepare_generation, phase, evidence_id FROM"
-                    " j1_contract.control_intent WHERE scope_id=%s AND mutation_id=%s",
+                    "SELECT c.fingerprint, c.prepare_generation, c.phase, c.evidence_id,"
+                    " s.policy_epoch, m.mutation_nonce, m.snapshot_digest, m.coverage_digest"
+                    " FROM j1_contract.control_intent c"
+                    " JOIN g2_contract.control_scope s ON s.scope_id = c.scope_id"
+                    " JOIN j1_contract.control_mirror m ON m.scope_id = c.scope_id"
+                    " WHERE c.scope_id=%s AND c.mutation_id=%s",
                     m.scope_id,
                     m.mutation_id,
                 )
@@ -277,7 +350,10 @@ class Mutation:
                 "DB_prepare_denied",
                 evidence_id(m.scope_id, m.mutation_id),
             ):
-                raise ControlRefusal("outcome_unknown", "T1 did not commit") from error
+                raise ControlRefusal("outcome_unknown", "T1 may not have committed") from error
+            # T1 changed neither the epoch nor the mirror's nonce, snapshot or coverage.
+            self.policy_epoch = int(row[4])
+            self._prepared_mirror = (row[5], row[6], row[7])
             self.prepare_generation = int(row[1])
             self.state = "DB_prepare_denied"
             return self.state
@@ -285,7 +361,9 @@ class Mutation:
     def _prepare(self) -> str:
         m, c = self.context.mutation, self.controller
         with self.session.transaction() as conn:
-            self._lock_scope(conn)
+            row = self._lock_scope(conn)
+            epoch = int(row[2])
+            now = self._guard(conn)  # authenticate before any intent answer (G5 order)
             existing = _one(
                 conn,
                 "SELECT fingerprint FROM j1_contract.control_intent WHERE scope_id=%s"
@@ -305,7 +383,6 @@ class Mutation:
                 m.scope_id,
             ):
                 raise ControlRefusal("open_intent", "reconcile the open intent first")
-            now = self._guard(conn)
             mirror = self._mirror(conn)
             if (mirror[0], mirror[1], mirror[2]) != (
                 self.context.intended.deployment_id,
@@ -313,6 +390,8 @@ class Mutation:
                 m.expected_revision,
             ):
                 raise ControlRefusal("revision_conflict", "the mirror is not the expected head")
+            if self.context.intended.mutation_nonce == mirror[3]:
+                raise ControlRefusal("nonce_reused", "the intended nonce is the current head's")
             generation = int(mirror[7]) + 1
             document = evidence_id(m.scope_id, m.mutation_id)
             raw = encode(m.to_json())
@@ -332,7 +411,7 @@ class Mutation:
                 document,
                 uri[0],
                 raw.decode("utf-8"),
-                hashlib.sha256(raw).hexdigest(),
+                canonical_digest(m.to_json()),
                 c.records.policy_binding_id,
                 c.records.retention_disposition_id,
                 now,
@@ -360,6 +439,9 @@ class Mutation:
                 "UPDATE g2_contract.control_scope SET control_available=false WHERE scope_id=%s",
                 m.scope_id,
             )
+            self._committing = True  # the body ran: only the commit itself can now be unknown
+        self.policy_epoch = epoch
+        self._prepared_mirror = (mirror[3], mirror[4], mirror[5])
         self.prepare_generation = generation
         self.state = "DB_prepare_denied"
         return self.state
@@ -367,7 +449,7 @@ class Mutation:
     def write_pending(self) -> str:
         """The pending compare-and-set, after durably recording that it may be in flight."""
         if self.state == "DB_prepare_denied":
-            self.pending_nonce = self.controller.nonce()
+            self.pending_nonce = self.context.intended.mutation_nonce  # fingerprinted, unique
             self._mark("pending_unknown", before="DB_prepare_denied")
         elif self.state != "pending_unknown" or self.pending_nonce is None:
             raise ControlRefusal("invalid_step", f"no pending write from {self.state}")
@@ -413,6 +495,7 @@ class Mutation:
         with self.session.transaction() as conn:
             self._lock_scope(conn)
             self._intent(conn, phase=phase)
+            self._expect_mirror(conn)
             self._guard(conn)
 
     def apply(self) -> str:
@@ -427,10 +510,8 @@ class Mutation:
             with self.session.transaction() as conn:
                 self._lock_scope(conn)
                 self._intent(conn, phase="witness_pending")
+                self._expect_mirror(conn)
                 self._guard(conn)
-                mirror = self._mirror(conn)
-                if mirror[7] != self.prepare_generation or mirror[6] is not True:
-                    raise ControlRefusal("intent_changed", "another prepare reached the mirror")
                 _x(
                     conn,
                     "UPDATE j1_contract.control_mirror SET incarnation=%s, witness_revision=%s,"
@@ -531,23 +612,10 @@ class Mutation:
             with self.session.transaction() as conn:
                 self._lock_scope(conn)
                 self._intent(conn, phase="ready_unknown")
+                self._expect_mirror(conn)
                 self._guard(conn)
-                blocked = _one(
-                    conn,
-                    "SELECT blocked FROM j1_contract.recovery_incarnation WHERE deployment_id=%s",
-                    self.key.deployment_id,
-                )
-                if blocked is None or blocked[0] is not False:
-                    raise ControlRefusal("deployment_denied", "the deployment is globally denied")
+                self._require_deployment_open(conn)
                 self._require_direct_ready()
-                mirror = self._mirror(conn)
-                if (mirror[2], mirror[3], mirror[6], mirror[7]) != (
-                    self.context.intended.revision,
-                    self.pending_nonce,
-                    True,
-                    self.prepare_generation,
-                ):
-                    raise ControlRefusal("mirror_mismatch", "the mirror is not this pending head")
                 _x(
                     conn,
                     "UPDATE j1_contract.control_mirror SET pending=false,"
@@ -597,14 +665,18 @@ class Mutation:
             raise ControlRefusal("witness_not_ready", "the direct head is not this ready head")
 
     def _recheck_completed(self) -> str:
+        e = self.context.intended
         with self.session.transaction() as conn:
             self._lock_scope(conn)
             self._intent(conn, phase="completed")
-            self._guard(conn)
-            self._require_direct_ready()
             mirror = self._mirror(conn)
-            if (mirror[3], mirror[6]) != (self.pending_nonce, False):
+            if tuple(mirror[:7]) != (e.deployment_id, e.incarnation, e.revision,
+                                     self.pending_nonce, e.snapshot_digest,
+                                     e.coverage_manifest_digest, False):  # fmt: skip
                 raise ControlRefusal("mirror_mismatch", "the mirror moved after completion")
+            self._guard(conn)
+            self._require_deployment_open(conn)
+            self._require_direct_ready()
         return self.state
 
     def step(self) -> str:
