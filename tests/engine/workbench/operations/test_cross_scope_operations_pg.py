@@ -595,7 +595,11 @@ def test_a_refusal_after_the_last_retirement_is_finished_by_a_later_rb7(
     body = rehearsal_body(version="2", previous=head, deployment=w.control.deployment,
                           scopes=scopes)  # fmt: skip
     head2, receipt, inspected = _validated(w, body)
-    assert inspected["state"]["lifecycle"] == "validated_reset_only", inspected
+    # The rehearsal's lifecycle still shows the stopped run; the new version's validation
+    # decided reset_only and RB7 is offered again.
+    assert receipt["state"] == "succeeded", receipt
+    actions = {a["operation_id"]: a for a in inspected["state"]["actions"]}
+    assert actions["arch_c15_5"]["state"] == "available", actions["arch_c15_5"]
     w.requests.requests.clear()  # the operator prepares the new live request (D-OPS01-7)
     request = _rb7_request(w, retired=scopes)
     w.requests.put(request)
@@ -652,5 +656,5 @@ def test_a_retired_scopes_history_is_only_a_labelled_audit_read(operations_world
     assert retired["items"]  # the control audit (its abandoned intent) is still evidence
     assert (retired["completeness"], retired["omission_codes"]) == (
         "partial", ["scope_retired_history_and_replay_lost"])  # fmt: skip
-    live = w.json(f"/v1/engine/barriers/{request.scope_ids[0]}/history")
+    live = w.json(f"/v1/engine/barriers/{OPS_SCOPE}/history")  # a scope RB7 did not retire
     assert (live["completeness"], live["omission_codes"]) == ("complete_in_frame", [])
