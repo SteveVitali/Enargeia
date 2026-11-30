@@ -142,6 +142,15 @@ MUTANTS = [
      "            continue  # 412: a late create of the lost session landed; read it and fence it\n",
      "            return \"conflict\"\n",
      [f"{RS}::test_fencing_a_headless_scope_reads_a_create_that_landed_first"]),
+    # --- RB7-set mutants whose target text this round changed, ported ------------------------
+    ("port-remove-t1-citation", P,
+     "        if missing:\n            raise ControlRefusal(\n                \"citation_invalid\"",
+     "        if False:\n            raise ControlRefusal(\n                \"citation_invalid\"",
+     [f"{RB}::test_an_admission_t1_refuses_a_citation_no_registry_holds"]),
+    ("port-remove-deny-citation", D,
+     "            if missing:\n                raise ControlRefusal(\n                    \"citation_invalid\"",
+     "            if False:\n                raise ControlRefusal(\n                    \"citation_invalid\"",
+     [f"{RB}::test_a_decision_citation_no_registry_holds_is_refused", CITE]),
     # --- the review's surviving mutants (current text) ----------------------------------------
     ("review-admit-barrier-ignored", P,
      "            d.review_at,\n            d.barrier_installed,\n        )",
