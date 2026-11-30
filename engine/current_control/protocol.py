@@ -43,6 +43,14 @@ writes the mirror's current incarnation (``old_incarnation``), and only the depl
 switches every mirror and the active incarnation together (one transaction under the deferred
 foreign key).
 
+**Admission** (``admit``, a ``ScopeDefinition``; only on an RB7 hold): the scope is new. T1
+first inserts its ``control_scope`` row from the definition (denied, the definition's semantic
+barrier) and its mirror at revision 0 with no head (``ABSENT_HEAD`` / ``ABSENT_SNAPSHOT``),
+refusing an ID that exists or was retired (``scope_reused``) and a decision citation no installed
+registry holds (``citation_invalid``); the pending write is then the create-if-absent write of
+the scope's first head (``Controller.cas`` over ``ABSENT_HEAD``), and every later step is the
+ordinary protocol. A retired scope never runs T1 again (``scope_retired``; ADR-116).
+
 ``DB_apply_unknown`` and ``DB_finalize`` are the in-session names of a T2 or T3 commit whose
 acknowledgement was lost; the durable row then still says ``witness_pending`` or
 ``ready_unknown`` (or already the next phase), and ``resume`` reads which.
@@ -66,10 +74,12 @@ from engine.execution import (
     scoped_ref,
 )
 
+from .readmission import ABSENT_SNAPSHOT, ScopeDefinition, citation_problems, scope_retired
 from .refusals import ControlRefusal
 from .request import ControlMutation, RequestContext
 from .session import Connection, ControlSession
 from .witness import (
+    ABSENT_HEAD,
     CasResult,
     Envelope,
     HeadKey,
@@ -156,11 +166,18 @@ class Controller:
         return envelope, read.etag
 
     def cas(self, key: HeadKey, expected_etag: str, envelope: Envelope) -> CasResult:
+        """A conditional write over ``expected_etag``; over ``ABSENT_HEAD`` it is the
+        create-if-absent write of a key's first head (ADR-116 §3)."""
         try:
-            result = self.writer.compare_and_set(key, expected_etag, envelope)
+            if expected_etag == ABSENT_HEAD:
+                result = self.writer.create_if_absent(key, envelope)
+            else:
+                result = self.writer.compare_and_set(key, expected_etag, envelope)
         except Exception:
             return CasResult("unknown")
-        if type(result) is not CasResult or (result.state == "written" and not result.etag):
+        if type(result) is not CasResult or (
+            result.state == "written" and (not result.etag or result.etag == ABSENT_HEAD)
+        ):
             return CasResult("unknown")
         return result
 
@@ -237,10 +254,22 @@ class Mutation:
         claim: Claim,
         *,
         hold: DeploymentHold | None = None,
+        admit: ScopeDefinition | None = None,
     ) -> None:
         if type(claim) is not Claim:
             raise ControlRefusal("invalid_claim", "the mutation runs under the kernel's own claim")
         m = context.mutation
+        if admit is not None and (
+            hold is None
+            or type(admit) is not ScopeDefinition
+            or admit.scope_id != m.scope_id
+            or hold.incarnations[0] == hold.incarnations[1]
+        ):
+            raise ControlRefusal("invalid_mutation", "a new scope is admitted only by RB7")
+        if (m.expected_etag == ABSENT_HEAD) != (admit is not None) or (
+            admit is not None and m.expected_revision != 0
+        ):
+            raise ControlRefusal("invalid_mutation", "only an admission writes a first head")
         if hold is None:
             if session.exclusive or session.scope_id != m.scope_id:
                 raise ControlRefusal("invalid_session", "the session is this scope's own session")
@@ -262,6 +291,7 @@ class Mutation:
         if session.deployment_id != context.intended.deployment_id:
             raise ControlRefusal("invalid_session", "the session is this deployment's")
         self.hold = hold
+        self.admit = admit
         self.session = session
         self.controller = controller
         self.context = context
@@ -450,12 +480,16 @@ class Mutation:
     def _prepare(self) -> str:
         m, c = self.context.mutation, self.controller
         with self.session.transaction() as conn:
+            if self.admit is not None:
+                self._admit_rows(conn)  # the new scope's rows, before its row lock (J1 order)
             row = self._lock_scope(conn)
             epoch = int(row[2])
             now = self._guard(conn)  # authenticate before any intent answer (G5 order)
             # A denied deployment refuses here, before any witness write: its T3 could never
             # finalize, so a T1 would only leave an open intent and a ready head behind.
             self._require_deployment_open(conn)
+            if scope_retired(conn, m.scope_id):  # RB7 retired it: never mutated or served again
+                raise ControlRefusal("scope_retired", "the scope was retired by RB7")
             existing = _one(
                 conn,
                 "SELECT fingerprint FROM j1_contract.control_intent WHERE scope_id=%s"
@@ -516,6 +550,41 @@ class Mutation:
         self.prepare_generation = generation
         self.state = "DB_prepare_denied"
         return self.state
+
+    def _admit_rows(self, conn: Connection) -> None:
+        """An admission's T1 rows (module docstring): the new scope and its headless mirror."""
+        assert self.admit is not None
+        d, m, e = self.admit, self.context.mutation, self.context.intended
+        if _one(
+            conn, "SELECT 1 FROM g2_contract.control_scope WHERE scope_id=%s", m.scope_id
+        ) is not None or scope_retired(conn, m.scope_id):
+            raise ControlRefusal("scope_reused", "an admitted scope ID is new, never an old one")
+        missing = citation_problems(conn, d)
+        if missing:
+            raise ControlRefusal("citation_invalid", f"no registry holds {', '.join(missing)}")
+        _x(
+            conn,
+            "INSERT INTO g2_contract.control_scope (scope_id, policy_epoch, control_basis_ref,"
+            " review_at, control_available, barrier_installed) VALUES (%s, %s, %s, %s, false, %s)",
+            m.scope_id,
+            d.policy_epoch,
+            d.control_basis_ref,
+            d.review_at,
+            d.barrier_installed,
+        )
+        _x(
+            conn,
+            "INSERT INTO j1_contract.control_mirror (scope_id, deployment_id, incarnation,"
+            " witness_revision, mutation_nonce, snapshot_digest, coverage_digest, pending,"
+            " prepare_generation, settled_generation) VALUES (%s, %s, %s, 0, %s, %s, %s, true,"
+            " 0, 0)",
+            m.scope_id,
+            e.deployment_id,
+            m.old_incarnation,  # the mirror's incarnation moves only in the deployment finalize
+            ABSENT_HEAD,
+            ABSENT_SNAPSHOT,
+            e.coverage_manifest_digest,
+        )
 
     def write_pending(self) -> str:
         """The pending compare-and-set, after durably recording that it may be in flight."""

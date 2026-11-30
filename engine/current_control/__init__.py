@@ -13,9 +13,12 @@ Modules by responsibility:
   and the ``Controller`` capabilities;
 * ``deployment``: ``DeploymentMutation``, the cross-scope (deployment-exclusive) mutation: the
   global deny first, every scope in sorted order through the per-scope protocol, and the
-  deployment head reopened only when every scope matches one coverage manifest; RB7
-  readmission into a new incarnation is its ``recover_incarnation`` form (ADR-114), today in
-  place and so offline: the deployment stays denied (ADR-115 §5);
+  deployment head reopened only when every scope matches one coverage manifest; RB7 reset and
+  readmission into a new incarnation is its ``recover_incarnation`` form (ADR-114, ADR-116):
+  every old scope retired, new scopes admitted (create-if-absent first heads) and the old
+  history and replay recorded as lost;
+* ``readmission``: retired scopes (``retired_sql``), new scope definitions
+  (``ScopeDefinition``), the RB7 manifest and its record (``readmission_record``);
 * ``release``: ``ReleaseGate``, the real ``engine.control.CurrentControl`` witness, and
   ``release_chunks`` (the gate before every ≤ 64 KiB chunk);
 * ``recovery``: abandoned-intent fencing, the recovery fence, the intent frontier, the
@@ -42,6 +45,15 @@ from .deployment import (
     deployment_evidence_id,
 )
 from .protocol import OPEN_PHASES, Controller, Mutation, MutationAuthority, evidence_id
+from .readmission import (
+    HISTORY_LOSS,
+    Readmission,
+    ScopeDefinition,
+    readmission_manifest,
+    readmission_record,
+    retired_sql,
+    scope_retired,
+)
 from .recovery import (
     FENCE_ATTEMPTS,
     IntentFrontier,
@@ -70,6 +82,7 @@ from .request import (
 )
 from .session import ControlSession, lock_key
 from .witness import (
+    ABSENT_HEAD,
     DEPLOYMENT_SCOPE,
     FRESHNESS,
     MAX_CLOCK_UNCERTAINTY,
@@ -85,10 +98,12 @@ from .witness import (
 )
 
 __all__ = [
+    "ABSENT_HEAD",
     "CHUNK_BYTES",
     "DEPLOYMENT_SCOPE",
     "FENCE_ATTEMPTS",
     "FRESHNESS",
+    "HISTORY_LOSS",
     "MAX_CLOCK_UNCERTAINTY",
     "MAX_SNAPSHOT_BYTES",
     "OPEN_PHASES",
@@ -109,10 +124,12 @@ __all__ = [
     "Mutation",
     "MutationAuthority",
     "NonceBook",
+    "Readmission",
     "RecoveryDecision",
     "RecoveryRegistry",
     "ReleaseGate",
     "RequestContext",
+    "ScopeDefinition",
     "WitnessReader",
     "WitnessWriter",
     "capture_frontier",
@@ -128,9 +145,13 @@ __all__ = [
     "fenced_sql",
     "global_deny",
     "lock_key",
+    "readmission_manifest",
+    "readmission_record",
     "recovery_fenced",
     "release_chunks",
     "request_fingerprint",
+    "retired_sql",
+    "scope_retired",
     "selective_recovery",
     "snapshot_digest",
     "verify_fresh_read",

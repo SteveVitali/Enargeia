@@ -6,7 +6,8 @@ from inside the caller's own open transaction on ``conn`` (a release, claim, TX-
 1. take the deployment shared lock (transaction-scoped) and then lock the scope row for share,
    so a protocol transaction of the same scope serializes with this decision;
 2. require no global deny (``recovery_incarnation.blocked`` false) and no recovery fence on the
-   active incarnation (its fence evidence: the original is never reopened, ADR-115), the scope's
+   active incarnation (its fence evidence: the original is never reopened, ADR-115), the scope
+   not retired (RB7 retires it for good: its data is never served again, ADR-116), the scope's
    ``control_available`` true and its semantic barrier not installed, **no open
    ``control_intent``**, the mirror not pending and on the active incarnation, and the tenant
    active;
@@ -40,6 +41,7 @@ from typing import Final
 
 import psycopg
 
+from .readmission import retired_sql
 from .recovery import recovery_fenced
 from .refusals import ControlRefusal
 from .session import Connection, lock_key
@@ -136,7 +138,7 @@ class ReleaseGate:
             " m.incarnation, m.pending, m.witness_revision, m.mutation_nonce, m.snapshot_digest,"
             " m.coverage_digest, t.state,"
             " EXISTS (SELECT 1 FROM j1_contract.control_intent c WHERE c.scope_id = s.scope_id"
-            "  AND c.phase NOT IN ('completed','blocked'))"
+            f"  AND c.phase NOT IN ('completed','blocked')), {retired_sql('s.scope_id')}"
             " FROM g2_contract.control_scope s"
             " JOIN j1_contract.control_mirror m ON m.scope_id = s.scope_id"
             " JOIN j1_contract.recovery_incarnation i ON i.deployment_id = %s"
@@ -147,11 +149,12 @@ class ReleaseGate:
         if row is None:
             return False
         (available, blocked, active, d_revision, d_etag, m_deploy, m_incarnation, pending,
-         revision, nonce, snapshot, coverage, tenant_state, open_intent) = row  # fmt: skip
+         revision, nonce, snapshot, coverage, tenant_state, open_intent, retired) = row  # fmt: skip
         if (
             available is not True
             or blocked is not False
             or open_intent is not False
+            or retired is not False
             or pending is not False
             or m_deploy != self.deployment_id
             or m_incarnation != active

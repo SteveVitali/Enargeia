@@ -3,8 +3,9 @@
 ``InProcessWitness`` stands in for the independent witness store in isolated fixtures only (no
 production code has one). It keeps reader and writer custody apart (``reader()`` has no write
 method), gives every write a new ETag, honours compare-and-set exactly and can inject the G5
-faults: a write whose answer is lost (``lose_next``: applied, answer unknown), a write that times
-out without landing yet and lands later (``delay_next`` + ``land_delayed``), and a dropped write
+faults (to compare-and-set and create-if-absent writes alike): a write whose answer is lost
+(``lose_next``: applied, answer unknown), a write that times out without landing yet and lands
+later (``delay_next`` + ``land_delayed``), and a dropped write
 (``drop_next``: not applied, answer unknown). Reads are stamped with the world clock.
 
 ``ControlWorld`` seeds one deployment (its incarnation row, ready deployment head) and scopes
@@ -13,7 +14,8 @@ root ledger in the controller's own operations scope through ``engine.execution`
 root job (``claim``: the controller's own G4 claim, fence and attempt reservation every protocol
 step rechecks), and builds consistent ``RequestContext`` values (each with a fresh intended
 nonce), cross-scope ``DeploymentRequest`` values over the deployment's mirrored inventory
-(``deployment_request``: one coverage manifest; RB7 readmission with ``next_incarnation``) and
+(``deployment_request``: one coverage manifest; RB7 readmission with ``next_incarnation``
+retires the inventory and admits new scope IDs, ``admission_context``/``definition``) and
 controllers. ``released`` asks the real release gate inside a transaction.
 """
 
@@ -30,6 +32,8 @@ import psycopg
 from psycopg import sql
 
 from engine.current_control import (
+    ABSENT_HEAD,
+    READMISSION,
     CasResult,
     Controller,
     ControlMutation,
@@ -40,8 +44,11 @@ from engine.current_control import (
     HeadKey,
     ReleaseGate,
     RequestContext,
+    ScopeDefinition,
     coverage_manifest,
+    readmission_manifest,
     request_fingerprint,
+    retired_sql,
     snapshot_digest,
 )
 from engine.current_control.witness import DEPLOYMENT_SCOPE, Phase
@@ -120,7 +127,10 @@ class InProcessWitness:
 
     def _apply(self, key: HeadKey, expected: str, envelope: Envelope) -> CasResult:
         current = self.heads.get(key)
-        if current is None or current[0] != expected:
+        if expected == ABSENT_HEAD:  # create-if-absent: only while the key has no head
+            if current is not None:
+                return CasResult("precondition_failed")
+        elif current is None or current[0] != expected:
             return CasResult("precondition_failed")
         etag = secrets.token_hex(8)
         self.heads[key] = (etag, envelope)
@@ -166,7 +176,12 @@ class _Writer:
     store: InProcessWitness
 
     def compare_and_set(self, key: HeadKey, expected_etag: str, envelope: Envelope) -> CasResult:
+        if expected_etag == ABSENT_HEAD:  # no real ETag is the absent marker: never a create
+            return CasResult("precondition_failed")
         return self.store.cas(key, expected_etag, envelope)
+
+    def create_if_absent(self, key: HeadKey, envelope: Envelope) -> CasResult:
+        return self.store.cas(key, ABSENT_HEAD, envelope)
 
 
 class Authority:
@@ -277,14 +292,57 @@ class ControlWorld:
         )  # fmt: skip
 
     def inventory(self) -> tuple[str, ...]:
-        """The deployment's mirrored scope inventory, sorted (its complete coverage)."""
+        """The deployment's mirrored scope inventory, sorted (its complete coverage; retired
+        scopes are not inventory)."""
         rows = self.conn.execute(
-            b"SELECT scope_id FROM j1_contract.control_mirror WHERE deployment_id=%s"
-            b' ORDER BY scope_id COLLATE "C"',  # code-point order, the controller's one order
+            (
+                "SELECT scope_id FROM j1_contract.control_mirror m WHERE deployment_id=%s"
+                f" AND NOT {retired_sql('m.scope_id')}"
+                ' ORDER BY scope_id COLLATE "C"'  # code-point order, the controller's one order
+            ).encode(),
             (self.deployment,),
         ).fetchall()
         self.conn.rollback()
         return tuple(r[0] for r in rows)
+
+    def definition(
+        self, scope: str, *, refs: tuple[str, ...] = ("vr-policy", "vr-retention"),
+        barrier: bool = False, policy_epoch: int = 0,
+    ) -> ScopeDefinition:  # fmt: skip
+        """An operator-supplied new scope definition citing the fixture's F1/F6 records."""
+        return ScopeDefinition(scope, policy_epoch, f"snap:{scope}:1",
+                               self.clock() + timedelta(days=30), barrier, refs)  # fmt: skip
+
+    def admission_context(
+        self,
+        scope: str,
+        *,
+        coverage: str,
+        old_incarnation: str,
+        next_incarnation: str,
+        operation: str = READMISSION,
+        available: bool = True,
+        actor: str = "actor-1",
+        valid_for: timedelta = timedelta(days=1),
+    ) -> RequestContext:
+        """A new scope's admission context: no head yet (``ABSENT_HEAD``, revision 0)."""
+        data = f"complete permitted snapshot {scope} 1".encode()
+        until = self.clock() + valid_for
+        intended = Envelope(
+            self.deployment, scope, next_incarnation, 1, secrets.token_hex(8), "ready",
+            f"snap:{scope}:1", snapshot_digest(data), coverage, True, until, until, "permitted",
+            "0" * 64, 0, 0,
+        )  # fmt: skip
+        mutation = ControlMutation(
+            f"m-{secrets.token_hex(4)}", scope, actor, 0, operation,  # type: ignore[arg-type]
+            "0" * 64, 0, ABSENT_HEAD, old_incarnation, next_incarnation, "approval-1",
+            self.ledger,
+        )  # fmt: skip
+        fingerprint = request_fingerprint(mutation, intended, available)
+        return RequestContext(
+            replace(mutation, fingerprint=fingerprint),
+            replace(intended, request_fingerprint=fingerprint), data, available,
+        )  # fmt: skip
 
     def deployment_request(
         self,
@@ -297,16 +355,31 @@ class ControlWorld:
         actor: str = "actor-1",
         mutation_id: str | None = None,
         valid_for: timedelta = timedelta(days=1),
+        retired: tuple[str, ...] | None = None,
+        definitions: tuple[ScopeDefinition, ...] | None = None,
     ) -> DeploymentRequest:
         """One cross-scope request over ``scopes`` (default: the whole inventory) under one
         coverage manifest, each scope's context and the deployment head's built from the
-        current direct heads."""
-        ids = self.inventory() if scopes is None else scopes
+        current direct heads. An RB7 readmission (``recover_incarnation``) retires ``retired``
+        (default: the inventory) and admits ``scopes`` (default: one new ID per retired scope,
+        ``<old>.<new incarnation>``) under fixture definitions."""
         upcoming = next_incarnation or old_incarnation
-        manifest = coverage_manifest(self.deployment, upcoming, ids)
+        rb7 = operation == READMISSION
+        gone: tuple[str, ...] = ()
+        defs: tuple[ScopeDefinition, ...] = ()
+        if rb7:
+            gone = self.inventory() if retired is None else retired
+            ids = tuple(sorted(f"{s}.{upcoming}" for s in gone)) if scopes is None else scopes
+            defs = tuple(self.definition(s) for s in ids) if definitions is None else definitions
+            manifest = readmission_manifest(self.deployment, upcoming, ids,
+                                            old_incarnation=old_incarnation, retired=gone,
+                                            definitions=defs)  # fmt: skip
+        else:
+            ids = self.inventory() if scopes is None else scopes
+            manifest = coverage_manifest(self.deployment, upcoming, ids)
         digest = snapshot_digest(manifest)
         contexts = tuple(
-            self.context(
+            (self.admission_context if rb7 else self.context)(
                 s,
                 operation=operation,
                 available=available,
@@ -335,7 +408,7 @@ class ControlWorld:
             replace(mutation, fingerprint=fingerprint),
             replace(intended, request_fingerprint=fingerprint), manifest, available,
         )  # fmt: skip
-        return DeploymentRequest(deployment, contexts)
+        return DeploymentRequest(deployment, contexts, gone, defs)
 
     def exclusive(self, conn: Connection) -> ControlSession:
         return ControlSession(conn, self.deployment, exclusive=True).open()
