@@ -292,7 +292,9 @@ def test_after_rb7_the_frontier_counts_only_the_new_incarnations_intents(
                               recovery_fence=fence).run() == "completed"  # fmt: skip
     again = global_deny(recovery, controller)
     assert again is not None
-    current = replace(registry, original_incarnation="inc-2")
+    # ADR-116: RB7 retired the old scopes, so the registry names the readmitted ones (G5: a
+    # scope change updates the coverage and the registry); it named the same IDs in place.
+    current = replace(registry, original_incarnation="inc-2", scope_ids=frozenset(rb7.scope_ids))
     frontier = capture_frontier(recovery, controller, current, fence_nonce=again,
                                 request_nonce="new")  # fmt: skip
     assert frontier.prepare_generation == frontier.settled_generation == len(rb7.scopes)

@@ -215,6 +215,8 @@ class Readmission:
             "state": self.outcome.state,
             "refusal": self.outcome.refusal,
             "evidence_id": self.outcome.evidence_id,
+            "retired": [*self.outcome.retired],
+            "admitted": [*self.outcome.admitted],
         }
         digest = hashlib.sha256(encode(body)).hexdigest()
         return Ref(

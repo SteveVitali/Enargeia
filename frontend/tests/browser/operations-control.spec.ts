@@ -225,7 +225,11 @@ const draft = {
     expected_release_digest: DIGEST,
     old_incarnation: "inc-1",
     new_incarnation: "inc-2",
-    scope_refs: [],
+    // RB7 retires exactly the plan's scopes (ADR-116; the plan named none before).
+    scope_refs: [
+      ref("ControlScope", "scope-a"),
+      ref("ControlScope", "scope-b"),
+    ],
     network_isolation: true,
     witness_endpoint_ref: ref("Witness", "w1"),
     original_frontier_ref: ref("Frontier", "f1"),
@@ -313,7 +317,7 @@ test("the actual scoped permission and a recovery rehearsal from empty to its de
   expect(await axeViolations(page)).toEqual([]);
 });
 
-test("RB7 reset and readmission is offered only under a reset-only decision and reviewed before it is sent", async ({
+test("RB7 retirement and readmission is offered only under a reset-only decision, reviewed before it is sent, and says what it retired and readmitted", async ({
   owner,
   server,
 }) => {
@@ -334,7 +338,7 @@ test("RB7 reset and readmission is offered only under a reset-only decision and 
     .getByRole("button", { name: "Inspect rehearsal nightly plan" })
     .click();
   const readmit = view.getByRole("group", {
-    name: "Reset and readmit every scope (RB7)",
+    name: "Retire every scope and readmit new scopes (RB7)",
   });
   await expect(readmit).toHaveCount(0); // no decision yet
   await server.command({ op: "reset_only_recovery" });
@@ -354,6 +358,10 @@ test("RB7 reset and readmission is offered only under a reset-only decision and 
     "available",
   );
   await expect(readmit).toContainText("inc-2");
+  await expect(readmit.locator("[data-field='rb7-effect']")).toContainText(
+    "(scope-a, scope-b) is retired for good",
+  );
+  await expect(readmit).toContainText("old history and replay are lost");
   await readmit.getByLabel("Budget root").fill("operations-root");
   await readmit.getByLabel("Reason").fill("Readmit from current authority");
   await readmit.getByRole("button", { name: "Review the readmission" }).click();
@@ -375,7 +383,14 @@ test("RB7 reset and readmission is offered only under a reset-only decision and 
   const barriers = await (
     await direct(page, server.origin, "/v1/engine/barriers")
   ).json();
-  expect(barriers.items.length).toBe(2);
+  // RB7 retired the plan's scopes and readmitted new ones: only those are barriers now.
+  expect(barriers.items.map((i: { id: string }) => i.id)).toEqual([
+    "scope-a.inc-2",
+    "scope-b.inc-2",
+  ]);
+  await expect(view).toContainText(
+    "reset and readmit: completed; retired scope-a, scope-b; readmitted scope-a.inc-2, scope-b.inc-2; old history and replay lost",
+  );
   expect(await axeViolations(page)).toEqual([]);
 });
 

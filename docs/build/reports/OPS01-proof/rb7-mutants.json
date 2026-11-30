@@ -1,0 +1,2115 @@
+{
+  "ticket": "OPS01 RB7 continuation (D-OPS01-11, ADR-116)",
+  "runner": "docs/build/reports/OPS01-proof/rb7-mutate.py",
+  "passes": [
+    {
+      "name": "pass 1: all RB7 mutants",
+      "at": "2026-11-30T13:00:04Z",
+      "copy": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy",
+      "import_identity": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/__init__.py",
+      "mutants": [
+        {
+          "id": "remove-release-retired",
+          "file": "engine/current_control/release.py",
+          "edits": [
+            {
+              "replace": "            or retired is not False\n",
+              "with": ""
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_recovery_fence_pg.py::test_rb7_never_serves_the_old_scopes_and_reopens_only_the_new_ones"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/release.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "survived",
+          "failing": [],
+          "summary": "1 passed in 22.24s"
+        },
+        {
+          "id": "remove-t1-scope-retired",
+          "file": "engine/current_control/protocol.py",
+          "edits": [
+            {
+              "replace": "            if scope_retired(conn, m.scope_id):  # RB7 retired it",
+              "with": "            if False:  # RB7 retired it"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_cross_scope_pg.py::test_rb7_readmits_every_scope_into_a_new_incarnation_from_the_recovery_fence",
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_readmits_every_scope_into_the_new_incarnation"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/protocol.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_cross_scope_pg.py::test_rb7_readmits_every_scope_into_a_new_incarnation_from_the_recovery_fence",
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_readmits_every_scope_into_the_new_incarnation"
+          ],
+          "summary": "2 failed in 58.03s"
+        },
+        {
+          "id": "remove-inventory-excludes-retired",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "            f' AND NOT {retired_sql(\"m.scope_id\")} ORDER BY scope_id COLLATE \"C\"',",
+              "with": "            ' ORDER BY scope_id COLLATE \"C\"',"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_rb7_retires_every_old_scope_and_serves_only_the_new_scopes"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_rb7_retires_every_old_scope_and_serves_only_the_new_scopes"
+          ],
+          "summary": "1 failed in 18.89s"
+        },
+        {
+          "id": "remove-frontier-excludes-retired",
+          "file": "engine/current_control/recovery.py",
+          "edits": [
+            {
+              "replace": "            f\" USING (scope_id) WHERE NOT {retired_sql('s.scope_id')}\"",
+              "with": "            \" USING (scope_id)\""
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_recovery_pg.py::test_after_rb7_the_frontier_counts_only_the_new_incarnations_intents"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/recovery.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_recovery_pg.py::test_after_rb7_the_frontier_counts_only_the_new_incarnations_intents"
+          ],
+          "summary": "1 failed in 24.82s"
+        },
+        {
+          "id": "remove-t1-scope-reused",
+          "file": "engine/current_control/protocol.py",
+          "edits": [
+            {
+              "replace": "        ) is not None or scope_retired(conn, m.scope_id):\n            raise ControlRefusal(\"scope_reused\"",
+              "with": "        ) is None and False:\n            raise ControlRefusal(\"scope_reused\""
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_fault_at_each_rb7_step_refuses_writes_nothing_further_and_stays_denied[new_scope_id_taken_between_new_scopes]"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/protocol.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_fault_at_each_rb7_step_refuses_writes_nothing_further_and_stays_denied[new_scope_id_taken_between_new_scopes]"
+          ],
+          "summary": "1 failed in 29.35s"
+        },
+        {
+          "id": "remove-t1-citation",
+          "file": "engine/current_control/protocol.py",
+          "edits": [
+            {
+              "replace": "        if missing:\n            raise ControlRefusal(\"citation_invalid\"",
+              "with": "        if False:\n            raise ControlRefusal(\"citation_invalid\""
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_an_admission_t1_refuses_a_citation_no_registry_holds"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/protocol.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_an_admission_t1_refuses_a_citation_no_registry_holds"
+          ],
+          "summary": "1 failed in 29.04s"
+        },
+        {
+          "id": "remove-admit-requires-hold",
+          "file": "engine/current_control/protocol.py",
+          "edits": [
+            {
+              "replace": "            hold is None\n            or type(admit) is not ScopeDefinition",
+              "with": "            False\n            or type(admit) is not ScopeDefinition"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_admission_runs_only_on_an_rb7_hold_and_only_for_an_absent_head"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/protocol.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_admission_runs_only_on_an_rb7_hold_and_only_for_an_absent_head"
+          ],
+          "summary": "1 failed in 22.49s"
+        },
+        {
+          "id": "remove-absent-head-requires-admit",
+          "file": "engine/current_control/protocol.py",
+          "edits": [
+            {
+              "replace": "        if (m.expected_etag == ABSENT_HEAD) != (admit is not None) or (",
+              "with": "        if False or ("
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_admission_runs_only_on_an_rb7_hold_and_only_for_an_absent_head"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/protocol.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_admission_runs_only_on_an_rb7_hold_and_only_for_an_absent_head"
+          ],
+          "summary": "1 failed in 22.92s"
+        },
+        {
+          "id": "remove-cas-create-routing",
+          "file": "engine/current_control/protocol.py",
+          "edits": [
+            {
+              "replace": "            if expected_etag == ABSENT_HEAD:\n                result = self.writer.create_if_absent(key, envelope)",
+              "with": "            if False:\n                result = self.writer.create_if_absent(key, envelope)"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_rb7_retires_every_old_scope_and_serves_only_the_new_scopes"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/protocol.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_rb7_retires_every_old_scope_and_serves_only_the_new_scopes"
+          ],
+          "summary": "1 failed in 22.75s"
+        },
+        {
+          "id": "remove-cas-absent-etag-unknown",
+          "file": "engine/current_control/protocol.py",
+          "edits": [
+            {
+              "replace": "(not result.etag or result.etag == ABSENT_HEAD)",
+              "with": "(not result.etag)"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_written_answer_carrying_the_absent_marker_is_unknown"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/protocol.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_written_answer_carrying_the_absent_marker_is_unknown"
+          ],
+          "summary": "1 failed in 29.86s"
+        },
+        {
+          "id": "remove-admission-recreate-on-resume",
+          "file": "engine/current_control/protocol.py",
+          "edits": [
+            {
+              "replace": "            if ours == \"\" and self.admit is None:",
+              "with": "            if ours == \"\":"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_lost_create_answer_is_resumed_and_counted_once[drop]"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/protocol.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_lost_create_answer_is_resumed_and_counted_once[drop]"
+          ],
+          "summary": "1 failed in 26.55s"
+        },
+        {
+          "id": "revert-empty-etag-taken-as-ours",
+          "file": "engine/current_control/protocol.py",
+          "edits": [
+            {
+              "replace": "            if ours:\n                return self._pending_written(ours)",
+              "with": "            if ours is not None:\n                return self._pending_written(ours)"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_lost_create_answer_is_resumed_and_counted_once[drop]"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/protocol.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_lost_create_answer_is_resumed_and_counted_once[drop]"
+          ],
+          "summary": "1 failed in 18.74s"
+        },
+        {
+          "id": "remove-deny-scope-reused",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "            ) is not None or scope_retired(conn, scope):\n                raise ControlRefusal(\"scope_reused\"",
+              "with": "            ) is None and False:\n                raise ControlRefusal(\"scope_reused\""
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_an_rb7_that_reuses_an_old_scope_id_is_refused"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_an_rb7_that_reuses_an_old_scope_id_is_refused"
+          ],
+          "summary": "1 failed in 23.22s"
+        },
+        {
+          "id": "remove-deny-citation",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "            if missing:\n                raise ControlRefusal(\"citation_invalid\"",
+              "with": "            if False:\n                raise ControlRefusal(\"citation_invalid\""
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_decision_citation_no_registry_holds_is_refused"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_decision_citation_no_registry_holds_is_refused"
+          ],
+          "summary": "1 failed in 24.80s"
+        },
+        {
+          "id": "remove-deny-open-intents-of-retired",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "                    list(self._before),",
+              "with": "                    list(self.scope_ids),"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_cross_scope_pg.py::test_rb7_readmits_every_scope_into_a_new_incarnation_from_the_recovery_fence"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_cross_scope_pg.py::test_rb7_readmits_every_scope_into_a_new_incarnation_from_the_recovery_fence"
+          ],
+          "summary": "1 failed in 19.89s"
+        },
+        {
+          "id": "remove-problem-scope-reused",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "        elif set(retired) & set(ids):",
+              "with": "        elif False:"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_an_rb7_that_reuses_an_old_scope_id_is_refused"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_an_rb7_that_reuses_an_old_scope_id_is_refused"
+          ],
+          "summary": "1 failed in 19.54s"
+        },
+        {
+          "id": "remove-problem-retired-sorted",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "        if type(retired) is not tuple or not retired or list(retired) != sorted(set(retired)):",
+              "with": "        if type(retired) is not tuple or not retired:"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_an_inconsistent_rb7_request_is_refused_before_anything_is_written[retired_unsorted-retired_not_sorted_unique]"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_an_inconsistent_rb7_request_is_refused_before_anything_is_written[retired_unsorted-retired_not_sorted_unique]"
+          ],
+          "summary": "1 failed in 23.28s"
+        },
+        {
+          "id": "remove-problem-definitions-mismatch",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "            or tuple(d.scope_id if type(d) is ScopeDefinition else None for d in definitions) != ids",
+              "with": "            or len(definitions) != len(ids)"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_an_inconsistent_rb7_request_is_refused_before_anything_is_written[definitions_order-definitions_mismatch]"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_an_inconsistent_rb7_request_is_refused_before_anything_is_written[definitions_order-definitions_mismatch]"
+          ],
+          "summary": "1 failed in 23.17s"
+        },
+        {
+          "id": "remove-problem-not-an-admission",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "            if (sm.expected_etag, sm.expected_revision) != (ABSENT_HEAD, 0):",
+              "with": "            if False:"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_an_inconsistent_rb7_request_is_refused_before_anything_is_written[not_an_admission-not_an_admission]"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_an_inconsistent_rb7_request_is_refused_before_anything_is_written[not_an_admission-not_an_admission]"
+          ],
+          "summary": "1 failed in 20.60s"
+        },
+        {
+          "id": "remove-problem-definition-basis",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "            if definition.control_basis_ref != context.intended.snapshot_ref:",
+              "with": "            if False:"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_an_inconsistent_rb7_request_is_refused_before_anything_is_written[definition_basis-definition_mismatch]"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_an_inconsistent_rb7_request_is_refused_before_anything_is_written[definition_basis-definition_mismatch]"
+          ],
+          "summary": "1 failed in 20.85s"
+        },
+        {
+          "id": "remove-problem-retirement-outside-rb7",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "            self.retired\n            or self.definitions\n            or any(",
+              "with": "            False\n            or self.definitions\n            or any("
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_an_inconsistent_rb7_request_is_refused_before_anything_is_written[retirement_in_unblock-retirement_outside_readmission]"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_an_inconsistent_rb7_request_is_refused_before_anything_is_written[retirement_in_unblock-retirement_outside_readmission]"
+          ],
+          "summary": "1 failed in 20.04s"
+        },
+        {
+          "id": "remove-direct-pending-before-retire",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "            self.require_direct_pending(self._nonces)  # still this hold's pending head",
+              "with": "            pass"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_fault_at_each_rb7_step_refuses_writes_nothing_further_and_stays_denied[deployment_head_changed_between_retirements]"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_fault_at_each_rb7_step_refuses_writes_nothing_further_and_stays_denied[deployment_head_changed_between_retirements]"
+          ],
+          "summary": "1 failed in 21.37s"
+        },
+        {
+          "id": "remove-retire-guard",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "        self._guard(conn)\n        self.require_held(conn)\n        mirror = _one(",
+              "with": "        self.require_held(conn)\n        mirror = _one("
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_fault_at_each_rb7_step_refuses_writes_nothing_further_and_stays_denied[authority_lost_between_retirements]"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_fault_at_each_rb7_step_refuses_writes_nothing_further_and_stays_denied[authority_lost_between_retirements]"
+          ],
+          "summary": "1 failed in 22.55s"
+        },
+        {
+          "id": "remove-retire-held",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "        self._guard(conn)\n        self.require_held(conn)\n        mirror = _one(",
+              "with": "        self._guard(conn)\n        mirror = _one("
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_fault_at_each_rb7_step_refuses_writes_nothing_further_and_stays_denied[recorded_head_changed_between_retirements]"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_fault_at_each_rb7_step_refuses_writes_nothing_further_and_stays_denied[recorded_head_changed_between_retirements]"
+          ],
+          "summary": "1 failed in 19.72s"
+        },
+        {
+          "id": "remove-retire-resume-reads-ours",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "                if attempt is not None and head == attempt:  # our blocked head landed",
+              "with": "                if False:  # our blocked head landed"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_lost_retirement_write_is_resumed_in_the_session[lose]"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_lost_retirement_write_is_resumed_in_the_session[lose]"
+          ],
+          "summary": "1 failed in 21.93s"
+        },
+        {
+          "id": "remove-finalize-retirement-intact",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "                self._retirement_intact(conn)\n                self._require_direct_ready()",
+              "with": "                self._require_direct_ready()"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_fault_at_each_rb7_step_refuses_writes_nothing_further_and_stays_denied[retired_scope_reopened_before_finalize]"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_fault_at_each_rb7_step_refuses_writes_nothing_further_and_stays_denied[retired_scope_reopened_before_finalize]"
+          ],
+          "summary": "1 failed in 22.09s"
+        },
+        {
+          "id": "remove-finalize-retired-head",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "            if fresh[0] != self._retiring[retired]:",
+              "with": "            if False:"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_fault_at_each_rb7_step_refuses_writes_nothing_further_and_stays_denied[retired_head_changed_before_finalize]"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_a_fault_at_each_rb7_step_refuses_writes_nothing_further_and_stays_denied[retired_head_changed_before_finalize]"
+          ],
+          "summary": "1 failed in 26.33s"
+        },
+        {
+          "id": "revert-finalize-moves-manifest-mirrors-only",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "SET incarnation=%s\"\n                        b\" WHERE deployment_id=%s\",\n                        (m.next_incarnation, self.key.deployment_id),",
+              "with": "SET incarnation=%s\"\n                        b\" WHERE deployment_id=%s AND scope_id = ANY(%s)\",\n                        (m.next_incarnation, self.key.deployment_id, list(self.scope_ids)),"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_rb7_retires_every_old_scope_and_serves_only_the_new_scopes"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_rb7_retires_every_old_scope_and_serves_only_the_new_scopes"
+          ],
+          "summary": "1 failed in 19.50s"
+        },
+        {
+          "id": "revert-rb7-stays-denied",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "        return not self.request.deployment.intended_control_available",
+              "with": "        return self.request.readmission or not self.request.deployment.intended_control_available"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_rb7_retires_every_old_scope_and_serves_only_the_new_scopes"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_readmission_pg.py::test_rb7_retires_every_old_scope_and_serves_only_the_new_scopes"
+          ],
+          "summary": "1 failed in 24.91s"
+        },
+        {
+          "id": "remove-readmit-plan-is-retired",
+          "file": "engine/workbench/operations/database.py",
+          "edits": [
+            {
+              "replace": "            or set(plan.scope_ids) != set(request.retired)  # RB7 retires exactly the plan's",
+              "with": "            or False"
+            }
+          ],
+          "tests": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_is_refused_without_its_reviewed_decision_or_live_request"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/workbench/operations/database.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_is_refused_without_its_reviewed_decision_or_live_request"
+          ],
+          "summary": "1 failed in 39.07s"
+        },
+        {
+          "id": "remove-new-scopes-visible",
+          "file": "engine/workbench/operations/database.py",
+          "edits": [
+            {
+              "replace": "        if not {*request.scope_ids, *request.retired} <= self._visible(grant):",
+              "with": "        if not set(request.retired) <= self._visible(grant):"
+            }
+          ],
+          "tests": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_refusals_before_the_global_deny_write_nothing"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/workbench/operations/database.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_refusals_before_the_global_deny_write_nothing"
+          ],
+          "summary": "1 failed in 25.36s"
+        },
+        {
+          "id": "revert-outcome-names-fully-recorded-only",
+          "file": "engine/workbench/operations/database.py",
+          "edits": [
+            {
+              "replace": "                                  mutation.retirement_recorded,",
+              "with": "                                  tuple(mutation.retired_scopes),"
+            }
+          ],
+          "tests": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_an_rb7_that_stops_after_retiring_stays_denied_and_says_so"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/workbench/operations/database.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_an_rb7_that_stops_after_retiring_stays_denied_and_says_so"
+          ],
+          "summary": "1 failed in 28.43s"
+        },
+        {
+          "id": "remove-admitted-only-when-completed",
+          "file": "engine/workbench/operations/database.py",
+          "edits": [
+            {
+              "replace": "admitted if state == \"completed\" else ())",
+              "with": "admitted)"
+            }
+          ],
+          "tests": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_an_rb7_that_stops_after_retiring_stays_denied_and_says_so"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/workbench/operations/database.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_an_rb7_that_stops_after_retiring_stays_denied_and_says_so"
+          ],
+          "summary": "1 failed in 27.01s"
+        },
+        {
+          "id": "remove-barrier-list-omits-retired",
+          "file": "engine/workbench/operations/owner.py",
+          "edits": [
+            {
+              "replace": "                    and not scopes[i].retired\n",
+              "with": ""
+            }
+          ],
+          "tests": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_readmits_every_scope_into_the_new_incarnation"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/workbench/operations/owner.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_readmits_every_scope_into_the_new_incarnation"
+          ],
+          "summary": "1 failed in 32.83s"
+        },
+        {
+          "id": "remove-retired-lifecycle",
+          "file": "engine/workbench/operations/projection.py",
+          "edits": [
+            {
+              "replace": "    if scope.retired:\n        return \"retired\"\n",
+              "with": ""
+            }
+          ],
+          "tests": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_readmits_every_scope_into_the_new_incarnation"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/workbench/operations/projection.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_readmits_every_scope_into_the_new_incarnation"
+          ],
+          "summary": "1 failed in 32.30s"
+        },
+        {
+          "id": "remove-retired-action-reason",
+          "file": "engine/workbench/operations/projection.py",
+          "edits": [
+            {
+              "replace": "    if scope.retired:\n        return \"scope_retired\"\n",
+              "with": ""
+            }
+          ],
+          "tests": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_readmits_every_scope_into_the_new_incarnation"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/workbench/operations/projection.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_readmits_every_scope_into_the_new_incarnation"
+          ],
+          "summary": "1 failed in 37.24s"
+        },
+        {
+          "id": "remove-scope-retired-problem",
+          "file": "engine/workbench/operations/database.py",
+          "edits": [
+            {
+              "replace": "    \"scope_retired\": (\"conflict\", 409),\n",
+              "with": ""
+            }
+          ],
+          "tests": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_readmits_every_scope_into_the_new_incarnation"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/workbench/operations/database.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_readmits_every_scope_into_the_new_incarnation"
+          ],
+          "summary": "1 failed in 30.37s"
+        },
+        {
+          "id": "remove-scope-reused-problem",
+          "file": "engine/workbench/operations/database.py",
+          "edits": [
+            {
+              "replace": "    \"scope_reused\": (\"conflict\", 409),\n",
+              "with": ""
+            }
+          ],
+          "tests": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_refusals_before_the_global_deny_write_nothing"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/workbench/operations/database.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "survived",
+          "failing": [],
+          "summary": "1 passed in 33.41s"
+        },
+        {
+          "id": "remove-citation-problem",
+          "file": "engine/workbench/operations/database.py",
+          "edits": [
+            {
+              "replace": "    \"citation_invalid\": (\"invalid_semantics\", 422),\n",
+              "with": ""
+            }
+          ],
+          "tests": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_refusals_before_the_global_deny_write_nothing"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/workbench/operations/database.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_refusals_before_the_global_deny_write_nothing"
+          ],
+          "summary": "1 failed in 27.34s"
+        },
+        {
+          "id": "remove-history-states-the-loss",
+          "file": "engine/workbench/operations/projection.py",
+          "edits": [
+            {
+              "replace": "    named += f\" {_named('readmitted', outcome.admitted)}; {tail}\"",
+              "with": "    named += f\" {_named('readmitted', outcome.admitted)}\""
+            }
+          ],
+          "tests": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_readmits_every_scope_into_the_new_incarnation"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/workbench/operations/projection.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_readmits_every_scope_into_the_new_incarnation"
+          ],
+          "summary": "1 failed in 32.96s"
+        }
+      ]
+    },
+    {
+      "name": "pass 2: the two pass-1 survivors after strengthened tests, and the eight ported repair-round-2 mutants",
+      "at": "2026-11-30T13:08:48Z",
+      "copy": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy",
+      "import_identity": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/__init__.py",
+      "mutants": [
+        {
+          "id": "remove-release-retired",
+          "file": "engine/current_control/release.py",
+          "edits": [
+            {
+              "replace": "            or retired is not False\n",
+              "with": ""
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_recovery_fence_pg.py::test_rb7_never_serves_the_old_scopes_and_reopens_only_the_new_ones"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/release.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "survived",
+          "failing": [],
+          "summary": "1 passed in 23.68s"
+        },
+        {
+          "id": "remove-scope-reused-problem",
+          "file": "engine/workbench/operations/database.py",
+          "edits": [
+            {
+              "replace": "    \"scope_reused\": (\"conflict\", 409),\n",
+              "with": ""
+            }
+          ],
+          "tests": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_refusals_before_the_global_deny_write_nothing"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/workbench/operations/database.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_refusals_before_the_global_deny_write_nothing"
+          ],
+          "summary": "1 failed in 24.22s"
+        },
+        {
+          "id": "port-r2-fix-M4-collation",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "            f' AND NOT {retired_sql(\"m.scope_id\")} ORDER BY scope_id COLLATE \"C\"',",
+              "with": "            f' AND NOT {retired_sql(\"m.scope_id\")} ORDER BY scope_id',"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_recovery_fence_pg.py::test_mixed_case_and_punctuation_scopes_run_cross_scope_and_rb7"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_recovery_fence_pg.py::test_mixed_case_and_punctuation_scopes_run_cross_scope_and_rb7"
+          ],
+          "summary": "1 failed in 38.79s"
+        },
+        {
+          "id": "port-r2-review-M4-finalize-no-scope-settled",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "self._inventory(conn, self.scope_ids)\n                for context in self.request.scopes:\n                    self._scope_settled(conn, context)\n                self._retirement_intact(conn)\n                self._require_direct_ready()",
+              "with": "self._inventory(conn, self.scope_ids)\n                self._retirement_intact(conn)\n                self._require_direct_ready()"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_recovery_fence_pg.py::test_an_epoch_or_control_change_of_a_settled_scope_is_a_coverage_mismatch"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_recovery_fence_pg.py::test_an_epoch_or_control_change_of_a_settled_scope_is_a_coverage_mismatch"
+          ],
+          "summary": "1 failed in 23.05s"
+        },
+        {
+          "id": "port-r2-audit-M04-manifest-or-to-and",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "if d.snapshot != self.manifest or e.coverage_manifest_digest",
+              "with": "if d.snapshot != self.manifest and e.coverage_manifest_digest"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_recovery_fence_pg.py::test_the_request_shape_is_one_sorted_unique_nonempty_manifest"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_recovery_fence_pg.py::test_the_request_shape_is_one_sorted_unique_nonempty_manifest"
+          ],
+          "summary": "1 failed in 21.31s"
+        },
+        {
+          "id": "port-r2-audit-M11-deny-open-intent-misses-prepared",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "                    \" AND phase NOT IN ('completed','blocked')\",\n                    list(self._before),",
+              "with": "                    \" AND phase NOT IN ('completed','blocked','DB_prepare_denied','pending_unknown')\",\n                    list(self._before),"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_recovery_fence_pg.py::test_a_scope_with_a_merely_prepared_intent_blocks_the_deny"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_recovery_fence_pg.py::test_a_scope_with_a_merely_prepared_intent_blocks_the_deny"
+          ],
+          "summary": "1 failed in 22.46s"
+        },
+        {
+          "id": "port-r2-audit-M12-inventory-last-unchecked",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "if tuple(r[0] for r in found) != expected:",
+              "with": "if tuple(r[0] for r in found)[:-1] != expected[:-1]:"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_recovery_fence_pg.py::test_a_request_naming_another_last_scope_is_coverage_incomplete"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_recovery_fence_pg.py::test_a_request_naming_another_last_scope_is_coverage_incomplete"
+          ],
+          "summary": "1 failed in 17.22s"
+        },
+        {
+          "id": "port-r2-audit-M19-finalize-lock-order-reversed",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "for scope in sorted({*self.request.retired, *self.scope_ids}):",
+              "with": "for scope in reversed(sorted({*self.request.retired, *self.scope_ids})):"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_recovery_fence_pg.py::test_the_finalize_locks_scope_rows_in_code_point_order_then_the_deployment"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_recovery_fence_pg.py::test_the_finalize_locks_scope_rows_in_code_point_order_then_the_deployment"
+          ],
+          "summary": "1 failed in 20.90s"
+        },
+        {
+          "id": "port-r2-audit-M20-finalize-restrict-reopens",
+          "file": "engine/current_control/deployment.py",
+          "edits": [
+            {
+              "replace": "        return not self.request.deployment.intended_control_available",
+              "with": "        return (not self.request.deployment.intended_control_available) if self.request.deployment.mutation.operation == \"revoke\" else False"
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_recovery_fence_pg.py::test_a_cross_scope_restriction_keeps_the_deployment_denied"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/deployment.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_recovery_fence_pg.py::test_a_cross_scope_restriction_keeps_the_deployment_denied"
+          ],
+          "summary": "1 failed in 16.99s"
+        },
+        {
+          "id": "port-r2-audit-M25-readmit-plan-scope-subset",
+          "file": "engine/workbench/operations/database.py",
+          "edits": [
+            {
+              "replace": "or set(plan.scope_ids) != set(request.retired)",
+              "with": "or not set(plan.scope_ids) <= set(request.retired)"
+            }
+          ],
+          "tests": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_readmit_refuses_a_live_request_other_than_the_plan"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/workbench/operations/database.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_readmit_refuses_a_live_request_other_than_the_plan[scope_superset]"
+          ],
+          "summary": "1 failed, 1 passed in 45.06s"
+        }
+      ]
+    },
+    {
+      "name": "pass 3: remove-release-retired after its test kept the deployment open",
+      "at": "2026-11-30T13:09:49Z",
+      "copy": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy",
+      "import_identity": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/__init__.py",
+      "mutants": [
+        {
+          "id": "remove-release-retired",
+          "file": "engine/current_control/release.py",
+          "edits": [
+            {
+              "replace": "            or retired is not False\n",
+              "with": ""
+            }
+          ],
+          "tests": [
+            "tests/engine/current_control/test_recovery_fence_pg.py::test_rb7_never_serves_the_old_scopes_and_reopens_only_the_new_ones"
+          ],
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/rb7-copy/engine/current_control/release.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_recovery_fence_pg.py::test_rb7_never_serves_the_old_scopes_and_reopens_only_the_new_ones"
+          ],
+          "summary": "1 failed in 18.56s"
+        }
+      ]
+    }
+  ],
+  "final": {
+    "verdicts": {
+      "remove-release-retired": "killed",
+      "remove-t1-scope-retired": "killed",
+      "remove-inventory-excludes-retired": "killed",
+      "remove-frontier-excludes-retired": "killed",
+      "remove-t1-scope-reused": "killed",
+      "remove-t1-citation": "killed",
+      "remove-admit-requires-hold": "killed",
+      "remove-absent-head-requires-admit": "killed",
+      "remove-cas-create-routing": "killed",
+      "remove-cas-absent-etag-unknown": "killed",
+      "remove-admission-recreate-on-resume": "killed",
+      "revert-empty-etag-taken-as-ours": "killed",
+      "remove-deny-scope-reused": "killed",
+      "remove-deny-citation": "killed",
+      "remove-deny-open-intents-of-retired": "killed",
+      "remove-problem-scope-reused": "killed",
+      "remove-problem-retired-sorted": "killed",
+      "remove-problem-definitions-mismatch": "killed",
+      "remove-problem-not-an-admission": "killed",
+      "remove-problem-definition-basis": "killed",
+      "remove-problem-retirement-outside-rb7": "killed",
+      "remove-direct-pending-before-retire": "killed",
+      "remove-retire-guard": "killed",
+      "remove-retire-held": "killed",
+      "remove-retire-resume-reads-ours": "killed",
+      "remove-finalize-retirement-intact": "killed",
+      "remove-finalize-retired-head": "killed",
+      "revert-finalize-moves-manifest-mirrors-only": "killed",
+      "revert-rb7-stays-denied": "killed",
+      "remove-readmit-plan-is-retired": "killed",
+      "remove-new-scopes-visible": "killed",
+      "revert-outcome-names-fully-recorded-only": "killed",
+      "remove-admitted-only-when-completed": "killed",
+      "remove-barrier-list-omits-retired": "killed",
+      "remove-retired-lifecycle": "killed",
+      "remove-retired-action-reason": "killed",
+      "remove-scope-retired-problem": "killed",
+      "remove-scope-reused-problem": "killed",
+      "remove-citation-problem": "killed",
+      "remove-history-states-the-loss": "killed",
+      "port-r2-fix-M4-collation": "killed",
+      "port-r2-review-M4-finalize-no-scope-settled": "killed",
+      "port-r2-audit-M04-manifest-or-to-and": "killed",
+      "port-r2-audit-M11-deny-open-intent-misses-prepared": "killed",
+      "port-r2-audit-M12-inventory-last-unchecked": "killed",
+      "port-r2-audit-M19-finalize-lock-order-reversed": "killed",
+      "port-r2-audit-M20-finalize-restrict-reopens": "killed",
+      "port-r2-audit-M25-readmit-plan-scope-subset": "killed"
+    },
+    "killed": 48,
+    "survived": 0,
+    "total": 48
+  },
+  "repair_round_2_rerun": {
+    "runner": "docs/build/reports/OPS01-proof/repair-round-2-mutate.py (unchanged), run on this tree",
+    "at": "2026-11-30T13:01:30Z",
+    "copy": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy",
+    "import_identity": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/__init__.py",
+    "counts": {
+      "killed": 41,
+      "nomatch": 11,
+      "survived": 3
+    },
+    "survivors_are_the_recorded_equivalents": [
+      "audit-M02-sorted-first-unchecked",
+      "audit-M15-pending-unreadable-as-ours",
+      "audit-M16-ready-unreadable-as-ours"
+    ],
+    "nomatch_disposition": {
+      "ported_and_killed_in_pass_2": [
+        "port-r2-fix-M4-collation",
+        "port-r2-review-M4-finalize-no-scope-settled",
+        "port-r2-audit-M04-manifest-or-to-and",
+        "port-r2-audit-M11-deny-open-intent-misses-prepared",
+        "port-r2-audit-M12-inventory-last-unchecked",
+        "port-r2-audit-M19-finalize-lock-order-reversed",
+        "port-r2-audit-M20-finalize-restrict-reopens",
+        "port-r2-audit-M25-readmit-plan-scope-subset"
+      ],
+      "obsolete_in_place_rb7": {
+        "fix-M5-readmission-stays-denied": "revert-rb7-stays-denied",
+        "fix-M5-readmission-evidence": "(in-place readmission evidence no longer fences; the readmission record is asserted by the main test)",
+        "fix-M5-readmission-predicate": "(fenced_sql no longer matches readmission records by design, ADR-116 \u00a76)"
+      }
+    },
+    "mutants": [
+      {
+        "id": "fix-B1-plain-mutation-refused",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "            if fenced:\n                raise ControlRefusal(\n                    \"recovery_fenced\"",
+            "with": "            if False:\n                raise ControlRefusal(\n                    \"recovery_fenced\""
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_plain_cross_scope_mutation_never_lifts_the_recovery_fence",
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_an_aborted_rb7_is_never_undone_by_an_unblock_on_the_old_incarnation",
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_a_cross_scope_unblock_never_lifts_the_recovery_fence"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_plain_cross_scope_mutation_never_lifts_the_recovery_fence[unblock]",
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_plain_cross_scope_mutation_never_lifts_the_recovery_fence[restrict]",
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_an_aborted_rb7_is_never_undone_by_an_unblock_on_the_old_incarnation",
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_a_cross_scope_unblock_never_lifts_the_recovery_fence"
+        ],
+        "summary": "4 failed in 49.43s"
+      },
+      {
+        "id": "fix-B1-fence-evidence",
+        "file": "engine/current_control/recovery.py",
+        "edits": [
+          {
+            "replace": "        if fence is not None:\n            _record_fence_in(conn, controller, fence)",
+            "with": "        pass"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_global_deny_records_the_fence_evidence_before_its_head_write"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/recovery.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_global_deny_records_the_fence_evidence_before_its_head_write"
+        ],
+        "summary": "1 failed in 23.41s"
+      },
+      {
+        "id": "fix-B1-release-gate",
+        "file": "engine/current_control/release.py",
+        "edits": [
+          {
+            "replace": "            or recovery_fenced(conn, self.deployment_id, active)\n",
+            "with": ""
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_the_release_gate_denies_a_fenced_incarnation_whatever_blocked_says"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/release.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_the_release_gate_denies_a_fenced_incarnation_whatever_blocked_says"
+        ],
+        "summary": "1 failed in 18.89s"
+      },
+      {
+        "id": "fix-B1-label",
+        "file": "engine/workbench/operations/projection.py",
+        "edits": [
+          {
+            "replace": "        return scope.open_phase\n    if scope.recovery_fenced:\n        return \"recovery_fenced\"\n",
+            "with": "        return scope.open_phase\n"
+          }
+        ],
+        "tests": [
+          "tests/engine/workbench/operations/test_recovery_rehearsals_pg.py::test_validation_needs_the_fence_and_records_the_decision"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/workbench/operations/projection.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/workbench/operations/test_recovery_rehearsals_pg.py::test_validation_needs_the_fence_and_records_the_decision"
+        ],
+        "summary": "1 failed in 26.56s"
+      },
+      {
+        "id": "fix-B1-api-refusal",
+        "file": "engine/workbench/operations/database.py",
+        "edits": [
+          {
+            "replace": "    \"recovery_fenced\": (\"conflict\", 409),\n",
+            "with": ""
+          }
+        ],
+        "tests": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_a_cross_scope_unblock_never_lifts_the_recovery_fence"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/workbench/operations/database.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_a_cross_scope_unblock_never_lifts_the_recovery_fence"
+        ],
+        "summary": "1 failed in 36.42s"
+      },
+      {
+        "id": "fix-M2-recovery-fence-required",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "        if blocked is not True or not fenced:",
+            "with": "        if blocked is not True:"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_rb7_needs_the_recovery_fence_not_a_revoke_or_a_stopped_run"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_rb7_needs_the_recovery_fence_not_a_revoke_or_a_stopped_run"
+        ],
+        "summary": "1 failed in 29.50s"
+      },
+      {
+        "id": "fix-M2-fence-recorded",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "        if self.recovery_fence is None or not fence_recorded(\n            conn, deployment, m.old_incarnation, self.recovery_fence\n        ):",
+            "with": "        if False:"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_rb7_runs_only_from_the_current_fence_its_decision_read"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_rb7_runs_only_from_the_current_fence_its_decision_read"
+        ],
+        "summary": "1 failed in 24.05s"
+      },
+      {
+        "id": "fix-M2-direct-head-is-the-fence",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "        if d.mutation.operation == READMISSION and (head.phase, head.mutation_nonce) != (",
+            "with": "        if False and (head.phase, head.mutation_nonce) != ("
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_rb7_runs_only_from_the_current_fence_its_decision_read",
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_refuses_a_decision_whose_fence_is_no_longer_current"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_rb7_runs_only_from_the_current_fence_its_decision_read",
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_refuses_a_decision_whose_fence_is_no_longer_current"
+        ],
+        "summary": "2 failed in 49.38s"
+      },
+      {
+        "id": "fix-M2-incarnation-never-reused",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "        if recovery_fenced(conn, deployment, m.next_incarnation):",
+            "with": "        if False:"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_rb7_never_readmits_into_an_incarnation_fenced_before"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_rb7_never_readmits_into_an_incarnation_fenced_before"
+        ],
+        "summary": "1 failed in 33.71s"
+      },
+      {
+        "id": "fix-M3-owner-validated-version",
+        "file": "engine/workbench/operations/owner.py",
+        "edits": [
+          {
+            "replace": "        if latest.rehearsal_ref != record.head.ref:  # the decision is of an older plan version",
+            "with": "        if False:"
+          }
+        ],
+        "tests": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_never_runs_a_plan_version_its_decision_did_not_validate"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/workbench/operations/owner.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_never_runs_a_plan_version_its_decision_did_not_validate"
+        ],
+        "summary": "1 failed in 30.37s"
+      },
+      {
+        "id": "fix-M3-view-validated-version",
+        "file": "engine/workbench/operations/projection.py",
+        "edits": [
+          {
+            "replace": "        and record.validations[-1].rehearsal_ref == record.head.ref\n",
+            "with": ""
+          }
+        ],
+        "tests": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_never_runs_a_plan_version_its_decision_did_not_validate"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/workbench/operations/projection.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_never_runs_a_plan_version_its_decision_did_not_validate"
+        ],
+        "summary": "1 failed in 28.33s"
+      },
+      {
+        "id": "fix-M4-collation",
+        "file": "engine/current_control/deployment.py",
+        "verdict": "nomatch",
+        "counts": [
+          0
+        ]
+      },
+      {
+        "id": "fix-M5-readmission-stays-denied",
+        "file": "engine/current_control/deployment.py",
+        "verdict": "nomatch",
+        "counts": [
+          0
+        ]
+      },
+      {
+        "id": "fix-M5-readmission-evidence",
+        "file": "engine/current_control/deployment.py",
+        "verdict": "nomatch",
+        "counts": [
+          0
+        ]
+      },
+      {
+        "id": "fix-M5-readmission-predicate",
+        "file": "engine/current_control/recovery.py",
+        "verdict": "nomatch",
+        "counts": [
+          0
+        ]
+      },
+      {
+        "id": "fix-D10-frontier-per-incarnation",
+        "file": "engine/current_control/recovery.py",
+        "edits": [
+          {
+            "replace": "            \"  AND d.body->>'next_incarnation' = %s),\"",
+            "with": "            \"  AND %s IS NOT NULL),\""
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_pg.py::test_after_rb7_the_frontier_counts_only_the_new_incarnations_intents"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/recovery.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_pg.py::test_after_rb7_the_frontier_counts_only_the_new_incarnations_intents"
+        ],
+        "summary": "1 failed in 23.24s"
+      },
+      {
+        "id": "fix-minor-resume-rewrites",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "        if ours is None:\n            return self._write(phase, expected)\n        return ours or None",
+            "with": "        return ours or None"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_lost_deployment_write_that_never_landed_is_written_again"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_lost_deployment_write_that_never_landed_is_written_again[denied]",
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_lost_deployment_write_that_never_landed_is_written_again[scopes_settled]"
+        ],
+        "summary": "2 failed in 20.33s"
+      },
+      {
+        "id": "fix-minor-pending-candidate",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "                self._pending_candidate = ours  # either recorded head is still this hold\n",
+            "with": ""
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_lost_pending_record_commit_is_resolved_in_the_same_session"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_lost_pending_record_commit_is_resolved_in_the_same_session"
+        ],
+        "summary": "1 failed in 20.06s"
+      },
+      {
+        "id": "fix-minor-scope-baselines",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "                self._scope_baselines(conn)\n",
+            "with": ""
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_stale_scope_revision_refuses_before_the_global_deny",
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_reused_deployment_or_scope_nonce_is_refused_before_the_global_deny"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_stale_scope_revision_refuses_before_the_global_deny",
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_reused_deployment_or_scope_nonce_is_refused_before_the_global_deny"
+        ],
+        "summary": "2 failed in 25.70s"
+      },
+      {
+        "id": "fix-minor-direct-expected",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "                self._direct_expected()\n",
+            "with": ""
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_reused_deployment_or_scope_nonce_is_refused_before_the_global_deny",
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_recorded_etag_or_direct_head_other_than_expected_refuses_before_the_deny"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_reused_deployment_or_scope_nonce_is_refused_before_the_global_deny",
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_recorded_etag_or_direct_head_other_than_expected_refuses_before_the_deny"
+        ],
+        "summary": "2 failed in 21.26s"
+      },
+      {
+        "id": "fix-minor-t1-denied-deployment",
+        "file": "engine/current_control/protocol.py",
+        "edits": [
+          {
+            "replace": "            # finalize, so a T1 would only leave an open intent and a ready head behind.\n            self._require_deployment_open(conn)\n",
+            "with": "            # finalize, so a T1 would only leave an open intent and a ready head behind.\n"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_single_scope_mutation_on_a_denied_deployment_refuses_at_t1"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/protocol.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_single_scope_mutation_on_a_denied_deployment_refuses_at_t1"
+        ],
+        "summary": "1 failed in 21.50s"
+      },
+      {
+        "id": "remove-named-fence-only-for-readmission",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "                raise ControlRefusal(\"invalid_mutation\", \"only readmission names a fence\")",
+            "with": "                pass"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_rb7_runs_only_from_the_current_fence_its_decision_read"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_rb7_runs_only_from_the_current_fence_its_decision_read"
+        ],
+        "summary": "1 failed in 19.37s"
+      },
+      {
+        "id": "remove-scope-nonce-reuse",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "                raise ControlRefusal(\"nonce_reused\", f\"scope {sm.scope_id} reuses its nonce\")",
+            "with": "                pass"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_reused_deployment_or_scope_nonce_is_refused_before_the_global_deny"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_reused_deployment_or_scope_nonce_is_refused_before_the_global_deny"
+        ],
+        "summary": "1 failed in 18.81s"
+      },
+      {
+        "id": "remove-deployment-nonce-reuse",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "            raise ControlRefusal(\"nonce_reused\", \"the intended nonce is the current head's\")",
+            "with": "            pass"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_reused_deployment_or_scope_nonce_is_refused_before_the_global_deny"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_reused_deployment_or_scope_nonce_is_refused_before_the_global_deny"
+        ],
+        "summary": "1 failed in 20.14s"
+      },
+      {
+        "id": "remove-direct-etag",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "            raise ControlRefusal(\"revision_conflict\", \"the deployment head is not the expected one\")",
+            "with": "            pass"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_recorded_etag_or_direct_head_other_than_expected_refuses_before_the_deny"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_recorded_etag_or_direct_head_other_than_expected_refuses_before_the_deny"
+        ],
+        "summary": "1 failed in 21.25s"
+      },
+      {
+        "id": "remove-frontier-fence-evidence",
+        "file": "engine/current_control/recovery.py",
+        "edits": [
+          {
+            "replace": "        if incarnation != [(registry.original_incarnation, True)] or not fence_recorded(",
+            "with": "        if incarnation != [(registry.original_incarnation, True)] or False and not fence_recorded("
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_the_frontier_is_read_only_under_a_recorded_fence"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/recovery.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_the_frontier_is_read_only_under_a_recorded_fence"
+        ],
+        "summary": "1 failed in 19.24s"
+      },
+      {
+        "id": "review-M1-problems-actor-not-compared",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "        same = (e.deployment_id, self.manifest_digest, m.operation, m.actor_id,",
+            "with": "        same = (e.deployment_id, self.manifest_digest, m.operation, None,"
+          },
+          {
+            "replace": "            mine = (se.deployment_id, se.coverage_manifest_digest, sm.operation, sm.actor_id,",
+            "with": "            mine = (se.deployment_id, se.coverage_manifest_digest, sm.operation, None,"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_scope_context_of_another_actor_is_refused"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_scope_context_of_another_actor_is_refused"
+        ],
+        "summary": "1 failed in 20.03s"
+      },
+      {
+        "id": "review-M2-deployment-guard-no-claim",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "        try:\n            require_root_claim(\n                conn, m.budget_ledger_id, self.controller.budget_scope_id, self.claim\n            )\n        except ExecutionRefusal as refusal:\n            raise ControlRefusal(refusal.code, refusal.detail) from refusal\n        return now",
+            "with": "        return now"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_stale_claim_is_refused_before_the_deny"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_stale_claim_is_refused_before_the_deny"
+        ],
+        "summary": "1 failed in 21.13s"
+      },
+      {
+        "id": "review-M3-settled-epoch-not-compared",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "e.snapshot_digest, self.manifest_digest, False, mutation.policy_epoch,",
+            "with": "e.snapshot_digest, self.manifest_digest, False, (row[7] if row else None),"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_an_epoch_or_control_change_of_a_settled_scope_is_a_coverage_mismatch"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_an_epoch_or_control_change_of_a_settled_scope_is_a_coverage_mismatch"
+        ],
+        "summary": "1 failed in 26.20s"
+      },
+      {
+        "id": "review-M4-finalize-no-scope-settled",
+        "file": "engine/current_control/deployment.py",
+        "verdict": "nomatch",
+        "counts": [
+          0
+        ]
+      },
+      {
+        "id": "review-M5-resolve-finalize-assumes-commit",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "        if row is not None and tuple(row) == done:",
+            "with": "        if True:"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_finalize_that_never_committed_is_not_completed"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_finalize_that_never_committed_is_not_completed[unblock]",
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_finalize_that_never_committed_is_not_completed[revoke]"
+        ],
+        "summary": "2 failed in 20.56s"
+      },
+      {
+        "id": "review-M7-no-sorted-check",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "        if not ids or list(ids) != sorted(set(ids)):",
+            "with": "        if not ids:"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_the_request_shape_is_one_sorted_unique_nonempty_manifest"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_the_request_shape_is_one_sorted_unique_nonempty_manifest"
+        ],
+        "summary": "1 failed in 21.39s"
+      },
+      {
+        "id": "review-M8-pending-record-no-recheck",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "                self._guard(conn)\n                self._pending_candidate = ours  # either recorded head is still this hold\n                self.require_held(conn)\n",
+            "with": "                self._pending_candidate = ours  # either recorded head is still this hold\n"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_authority_lost_between_the_pending_write_and_its_record_is_refused"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_authority_lost_between_the_pending_write_and_its_record_is_refused"
+        ],
+        "summary": "1 failed in 32.32s"
+      },
+      {
+        "id": "review-M9-hold-incarnation-not-checked",
+        "file": "engine/current_control/protocol.py",
+        "edits": [
+          {
+            "replace": "            if (m.old_incarnation, m.next_incarnation) != hold.incarnations:\n                raise ControlRefusal(\"invalid_mutation\", \"the incarnation change is not the hold's\")\n",
+            "with": ""
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_scope_step_under_a_hold_takes_only_the_holds_incarnations"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/protocol.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_scope_step_under_a_hold_takes_only_the_holds_incarnations"
+        ],
+        "summary": "1 failed in 22.02s"
+      },
+      {
+        "id": "review-M10-settled-control-not-compared",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "                        context.intended_control_available, \"completed\")",
+            "with": "                        row[8] if row else None, \"completed\")"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_an_epoch_or_control_change_of_a_settled_scope_is_a_coverage_mismatch"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_an_epoch_or_control_change_of_a_settled_scope_is_a_coverage_mismatch"
+        ],
+        "summary": "1 failed in 18.99s"
+      },
+      {
+        "id": "audit-M01-sorted-allows-duplicates",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "list(ids) != sorted(set(ids))",
+            "with": "list(ids) != sorted(ids)"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_the_request_shape_is_one_sorted_unique_nonempty_manifest"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_the_request_shape_is_one_sorted_unique_nonempty_manifest"
+        ],
+        "summary": "1 failed in 20.93s"
+      },
+      {
+        "id": "audit-M02-sorted-first-unchecked",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "list(ids) != sorted(set(ids))",
+            "with": "list(ids)[1:] != sorted(set(ids))[1:]"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_the_request_shape_is_one_sorted_unique_nonempty_manifest"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "survived",
+        "failing": [],
+        "summary": "1 passed in 21.76s"
+      },
+      {
+        "id": "audit-M03-empty-scope-list-allowed",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "if not ids or list(ids)",
+            "with": "if list(ids)"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_the_request_shape_is_one_sorted_unique_nonempty_manifest"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_the_request_shape_is_one_sorted_unique_nonempty_manifest"
+        ],
+        "summary": "1 failed in 19.92s"
+      },
+      {
+        "id": "audit-M04-manifest-or-to-and",
+        "file": "engine/current_control/deployment.py",
+        "verdict": "nomatch",
+        "counts": [
+          0
+        ]
+      },
+      {
+        "id": "audit-M09-held-ignores-incarnation",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "            or (row[0], row[1], row[4]) != (m.old_incarnation, True, m.fingerprint)",
+            "with": "            or (row[1], row[4]) != (True, m.fingerprint)"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_the_hold_rechecks_its_incarnation"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_the_hold_rechecks_its_incarnation"
+        ],
+        "summary": "1 failed in 25.48s"
+      },
+      {
+        "id": "audit-M10-deny-ignores-expected-etag",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "                if (row[0], row[2], row[3]) != (\n                    m.old_incarnation,\n                    m.expected_revision,\n                    m.expected_etag,\n                ):",
+            "with": "                if (row[0], row[2]) != (\n                    m.old_incarnation,\n                    m.expected_revision,\n                ):"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_recorded_etag_or_direct_head_other_than_expected_refuses_before_the_deny"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_recorded_etag_or_direct_head_other_than_expected_refuses_before_the_deny"
+        ],
+        "summary": "1 failed in 23.02s"
+      },
+      {
+        "id": "audit-M11-deny-open-intent-misses-prepared",
+        "file": "engine/current_control/deployment.py",
+        "verdict": "nomatch",
+        "counts": [
+          0
+        ]
+      },
+      {
+        "id": "audit-M12-inventory-last-unchecked",
+        "file": "engine/current_control/deployment.py",
+        "verdict": "nomatch",
+        "counts": [
+          0
+        ]
+      },
+      {
+        "id": "audit-M15-pending-unreadable-as-ours",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "        if not ours:  # unreadable, or a lost write",
+            "with": "        if ours is None:  # unreadable, or a lost write"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_lost_deployment_write_that_never_landed_is_written_again"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "survived",
+        "failing": [],
+        "summary": "2 passed in 25.28s"
+      },
+      {
+        "id": "audit-M16-ready-unreadable-as-ours",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "        if not ours:\n            self.state = \"ready_unknown\"",
+            "with": "        if ours is None:\n            self.state = \"ready_unknown\""
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_lost_deployment_write_that_never_landed_is_written_again"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "survived",
+        "failing": [],
+        "summary": "2 passed in 23.12s"
+      },
+      {
+        "id": "audit-M17-settled-ignores-intent-phase",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "        if row is None or tuple(row) != expected:\n            raise ControlRefusal(\n                \"coverage_mismatch\"",
+            "with": "        if row is None or expected is None or tuple(row)[:-1] != expected[:-1]:\n            raise ControlRefusal(\n                \"coverage_mismatch\""
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_settled_scope_whose_intent_was_fenced_meanwhile_is_a_coverage_mismatch"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_settled_scope_whose_intent_was_fenced_meanwhile_is_a_coverage_mismatch"
+        ],
+        "summary": "1 failed in 22.39s"
+      },
+      {
+        "id": "audit-M18-settled-ignores-policy-epoch",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "        if row is None or tuple(row) != expected:\n            raise ControlRefusal(\n                \"coverage_mismatch\"",
+            "with": "        if row is None or expected is None or tuple(row)[:7] + tuple(row)[8:] != expected[:7] + expected[8:]:\n            raise ControlRefusal(\n                \"coverage_mismatch\""
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_an_epoch_or_control_change_of_a_settled_scope_is_a_coverage_mismatch"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_an_epoch_or_control_change_of_a_settled_scope_is_a_coverage_mismatch"
+        ],
+        "summary": "1 failed in 23.75s"
+      },
+      {
+        "id": "audit-M19-finalize-lock-order-reversed",
+        "file": "engine/current_control/deployment.py",
+        "verdict": "nomatch",
+        "counts": [
+          0
+        ]
+      },
+      {
+        "id": "audit-M20-finalize-restrict-reopens",
+        "file": "engine/current_control/deployment.py",
+        "verdict": "nomatch",
+        "counts": [
+          0
+        ]
+      },
+      {
+        "id": "audit-M22-resolve-finalize-ignores-etag",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "        if row is not None and tuple(row) == done:",
+            "with": "        if row is not None and tuple(row)[:3] == done[:3]:"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_finalize_that_never_committed_is_not_completed"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_a_finalize_that_never_committed_is_not_completed[revoke]"
+        ],
+        "summary": "1 failed, 1 passed in 24.88s"
+      },
+      {
+        "id": "audit-M23-direct-ready-first-scope-unchecked",
+        "file": "engine/current_control/deployment.py",
+        "edits": [
+          {
+            "replace": "        for context in self.request.scopes:\n            mutation = self.scope_mutations[context.mutation.scope_id]",
+            "with": "        for context in self.request.scopes[1:]:\n            mutation = self.scope_mutations[context.mutation.scope_id]"
+          }
+        ],
+        "tests": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_the_first_scopes_direct_head_is_checked_at_the_finalize"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/current_control/deployment.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/current_control/test_recovery_fence_pg.py::test_the_first_scopes_direct_head_is_checked_at_the_finalize"
+        ],
+        "summary": "1 failed in 23.70s"
+      },
+      {
+        "id": "audit-M25-readmit-plan-scope-subset",
+        "file": "engine/workbench/operations/database.py",
+        "verdict": "nomatch",
+        "counts": [
+          0
+        ]
+      },
+      {
+        "id": "audit-M26-readmit-ignores-old-incarnation",
+        "file": "engine/workbench/operations/database.py",
+        "edits": [
+          {
+            "replace": "or (body.old_incarnation, body.next_incarnation)\n            != (plan.old_incarnation, plan.new_incarnation)",
+            "with": "or body.next_incarnation != plan.new_incarnation"
+          }
+        ],
+        "tests": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_readmit_refuses_a_live_request_other_than_the_plan"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/workbench/operations/database.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_readmit_refuses_a_live_request_other_than_the_plan[old_incarnation]"
+        ],
+        "summary": "1 failed, 1 passed in 42.71s"
+      },
+      {
+        "id": "audit-M27-cutover-first-validation-mode",
+        "file": "engine/workbench/operations/owner.py",
+        "edits": [
+          {
+            "replace": "if not record.validations or record.validations[-1].check.mode != \"reset_only\":",
+            "with": "if not record.validations or record.validations[0].check.mode != \"reset_only\":"
+          }
+        ],
+        "tests": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_follows_the_latest_validation_not_an_earlier_reset_only"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/workbench/operations/owner.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_rb7_follows_the_latest_validation_not_an_earlier_reset_only"
+        ],
+        "summary": "1 failed in 31.77s"
+      },
+      {
+        "id": "audit-M29-drive-unknown-as-completed",
+        "file": "engine/workbench/operations/database.py",
+        "edits": [
+          {
+            "replace": "            state = \"outcome_unknown\"  # a lost write, or a scope that did not complete",
+            "with": "            state = \"completed\"  # a lost write, or a scope that did not complete"
+          }
+        ],
+        "tests": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_a_lost_cross_scope_write_is_outcome_unknown_never_success"
+        ],
+        "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r2-copy/engine/workbench/operations/database.py",
+        "replacement_in_loaded_source": true,
+        "verdict": "killed",
+        "failing": [
+          "tests/engine/workbench/operations/test_cross_scope_operations_pg.py::test_a_lost_cross_scope_write_is_outcome_unknown_never_success"
+        ],
+        "summary": "1 failed in 23.79s"
+      }
+    ]
+  }
+}

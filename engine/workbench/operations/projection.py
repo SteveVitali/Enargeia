@@ -20,7 +20,7 @@ from engine.codec import encode
 from ..capability_catalog import Catalog
 from ..commands import Ref
 from ..registration import GrantScope
-from .control_state import ControlEvent, ScopeControl
+from .control_state import ControlEvent, ControlOutcome, ScopeControl
 from .rehearsals import E201, Record
 
 SCOPE_SCHEMA: Final = "urn:enargeia:schema:G2:control_scope"
@@ -113,6 +113,8 @@ def scope_ref(scope_id: str) -> Ref:
 
 def lifecycle(scope: ScopeControl) -> str:
     """The scope's control phase: an open intent's phase, else its settled control."""
+    if scope.retired:
+        return "retired"
     if scope.open_phase is not None:
         return scope.open_phase
     if scope.recovery_fenced:
@@ -132,14 +134,20 @@ _REASONS: Final = {
         "The deployment is denied (a cross-scope control mutation or restriction); every scope is"
         " denied."
     ),
+    "retired": (
+        "RB7 retired this scope: its data is never served again and its old history and replay"
+        " are lost; new scopes were readmitted in its place."
+    ),
     "recovery_fenced": (
-        "The deployment is under the recovery fence (lost context, or an in-place RB7"
-        " readmission that still holds the old data): every scope is denied."
+        "The deployment is under the recovery fence (lost context): every scope is denied until"
+        " RB7 retires every scope and readmits new ones."
     ),
 }
 
 
 def _blocked(scope: ScopeControl) -> str | None:
+    if scope.retired:
+        return "scope_retired"
     if scope.recovery_fenced:
         return "recovery_fenced"
     if scope.deployment_blocked:
@@ -304,6 +312,28 @@ def _readmission_blocked(record: Record) -> str | None:
     return "restore_readiness_unavailable"
 
 
+def _named(verb: str, ids: tuple[str, ...]) -> str:
+    return f"{verb} {', '.join(ids)}" if ids else f"{verb} nothing"
+
+
+def readmission_action(state: str, outcome: ControlOutcome) -> str:
+    """One RB7 run as a history action (≤ 256 characters): which old scopes it retired, which
+    new scopes it readmitted and, once any scope is retired, that the old history and replay are
+    lost (ADR-116). Scope names give way to counts when they do not fit."""
+    head = f"reset and readmit: {state}"
+    if not outcome.retired and not outcome.admitted:
+        return head
+    tail = "old history and replay lost" + (
+        "" if outcome.admitted else "; the deployment stays denied"
+    )
+    named = f"{head}; {_named('retired', outcome.retired)};"
+    named += f" {_named('readmitted', outcome.admitted)}; {tail}"
+    if len(named) <= 256:
+        return named
+    return (f"{head}; retired {len(outcome.retired)} scopes; readmitted"
+            f" {len(outcome.admitted)} scopes; {tail}")[:256]  # fmt: skip
+
+
 def recovery_lifecycle(record: Record) -> str:
     if record.readmissions:
         state = record.readmissions[-1].outcome.state
@@ -382,7 +412,7 @@ def recovery_history(record: Record, receipt: Any) -> list[dict[str, Any]]:
             (
                 run.at,
                 {
-                    "action": f"reset and readmit: {state}",
+                    "action": readmission_action(state, run.outcome),
                     "actor_display": run.actor_id,
                     "before_ref": run.validation_ref.wire(),
                     "after_ref": run.ref.wire(),

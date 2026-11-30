@@ -34,6 +34,9 @@ from .values import text as _text
 FRESHNESS: Final = timedelta(seconds=2)
 MAX_CLOCK_UNCERTAINTY: Final = timedelta(seconds=2)
 DEPLOYMENT_SCOPE: Final = "@deployment"  # the scope_id of a deployment head; no G2 scope uses "@"
+# The expected ETag of a head that does not exist yet: a write against it is create-if-absent
+# (``WitnessWriter.create_if_absent``), never an unconditional put. A real ETag never equals it.
+ABSENT_HEAD: Final = "@absent"
 _PHASES: Final = frozenset({"blocked", "pending", "ready"})
 _PERMISSIONS: Final = frozenset({"permitted", "coarse_only"})
 
@@ -173,11 +176,15 @@ class WitnessReader(Protocol):
 
 
 class WitnessWriter(Protocol):
-    """The controller's separate write capability: conditional writes only."""
+    """The controller's separate write capability: conditional writes only. ``create_if_absent``
+    writes the first head of a key only while no head exists (412 otherwise): an RB7 admission's
+    new scope (ADR-116); there is no unconditional put and no delete."""
 
     def compare_and_set(
         self, key: HeadKey, expected_etag: str, envelope: Envelope
     ) -> CasResult: ...
+
+    def create_if_absent(self, key: HeadKey, envelope: Envelope) -> CasResult: ...
 
 
 class NonceBook:
@@ -256,6 +263,7 @@ def envelope_from_json(value: Mapping[str, Any]) -> Envelope:
 
 
 __all__ = [
+    "ABSENT_HEAD",
     "DEPLOYMENT_SCOPE",
     "FRESHNESS",
     "MAX_CLOCK_UNCERTAINTY",

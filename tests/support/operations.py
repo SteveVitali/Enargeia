@@ -295,6 +295,7 @@ class MemoryControlState:
         self.fenced = False
         self.reset_only = False  # the frontier is incomplete: RB7 is the only way back
         self.incarnation = "inc-1"
+        self.retired: tuple[str, ...] = ()
         self.at = datetime(2026, 11, 29, tzinfo=UTC)
 
     def lose_next(self) -> None:
@@ -323,6 +324,7 @@ class MemoryControlState:
                 review_at=self.at,
                 installed_at=self.at if s.events else None,
                 floor=None,
+                retired=i in self.retired,
             )
             for i, s in sorted(self.scopes_by_id.items())
         )
@@ -343,6 +345,8 @@ class MemoryControlState:
         if budget_root_id != BUDGET_ROOT:
             raise CommandRefusal("conflict", 409, "control_budget_root_differs")
         scope = self.scopes_by_id[scope_id]
+        if scope_id in self.retired:  # RB7 retired it: never mutated again (ADR-116)
+            raise CommandRefusal("conflict", 409, "control:scope_retired")
         if scope.open_phase is not None:
             raise CommandRefusal("conflict", 409, "control:open_intent")
         scope.prepare += 1
@@ -377,8 +381,9 @@ class MemoryControlState:
     def readmit(
         self, grant: GrantScope, plan: PlanBinding, budget_root_id: str, fence_nonce: str | None
     ) -> ControlOutcome:
-        """RB7 in memory: every scope readmitted in place into the plan's new incarnation at
-        once; the deployment stays denied (ADR-115 §5)."""
+        """RB7 in memory (ADR-116): every current scope retired (never listed again) and one new
+        scope per retired one (``<old>.<new incarnation>``) readmitted into the plan's new
+        incarnation; the deployment reopens."""
         from engine.workbench.commands import CommandRefusal
 
         if budget_root_id != BUDGET_ROOT:
@@ -387,13 +392,18 @@ class MemoryControlState:
             raise CommandRefusal("conflict", 409, "control:recovery_fence_absent")
         if fence_nonce != FENCE:
             raise CommandRefusal("conflict", 409, "control:fence_differs")
-        for scope in self.scopes_by_id.values():  # in place: every scope stays denied
-            scope.prepare += 1
-            scope.settled += 1
-            scope.open_phase = None
-        self.incarnation = plan.new_incarnation  # still fenced: the old data is retained
+        retired = tuple(sorted(s for s in self.scopes_by_id if s not in self.retired))
+        if set(plan.scope_ids) != set(retired):  # RB7 retires exactly the plan's scopes
+            raise CommandRefusal("conflict", 409, "readmission_request_differs")
+        admitted = tuple(sorted(f"{s}.{plan.new_incarnation}" for s in retired))
+        self.retired += retired
+        for scope in self.scopes_by_id.values():  # retired: denied for good, still readable
+            scope.available = False
+        self.scopes_by_id.update({s: _Scope(prepare=1, settled=1) for s in admitted})
+        self.incarnation = plan.new_incarnation
+        self.fenced = False  # the old scopes are retired: the new incarnation serves new ones
         return ControlOutcome("completed", "@deployment", "readmission-1", None, None,
-                              "completed", "ev-readmission-1")  # fmt: skip
+                              "completed", "ev-readmission-1", retired, admitted)  # fmt: skip
 
 
 __all__ = [

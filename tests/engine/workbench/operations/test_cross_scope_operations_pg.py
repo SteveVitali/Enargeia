@@ -2,7 +2,8 @@
 
 ``arch_c16_5`` naming a live cross-scope request runs it on the deployment-exclusive session
 over the deployment's whole inventory; ``arch_c15_5`` under a reviewed ``reset_only`` recovery
-decision readmits every scope into the plan's new incarnation (RB7). Both run over the real
+decision is RB7: it retires the plan's scopes and readmits new scopes into the plan's new
+incarnation, the old history and replay lost (ADR-116). Both run over the real
 controller and PostgreSQL; refusals before the global deny are Problems that write nothing, and
 any later stop is a receipt that leaves the deployment denied.
 """
@@ -227,25 +228,43 @@ def test_rb7_readmits_every_scope_into_the_new_incarnation(operations_world):
         "available",
         None,
     )
-    w.requests.put(
-        w.control.deployment_request(
-            actor=w.context.principal_id, next_incarnation=NEW, operation="recover_incarnation"
-        )
-    )
+    request = _rb7_request(w)
+    w.requests.put(request)
     response, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
     receipt = json.loads(response.content)
     assert (response.status_code, receipt["state"]) == (202, "succeeded"), receipt
     assert receipt["result_refs"][1] == validation
-    # ADR-115 §5: in place, the deployment stays denied and no scope (old data) is released.
-    assert _blocked(w) == (NEW, True)
+    # ADR-116: the old scopes are retired and new ones readmitted, so the deployment reopens on
+    # the new incarnation and serves only the new scopes (ADR-115 §5's in-place readmission
+    # stayed denied and released nothing).
+    assert _blocked(w) == (NEW, False)
     assert not any(w.control.released(w.control.conn, s) for s in scopes)
+    assert all(w.control.released(w.control.conn, s) for s in request.scope_ids)
+    page = w.json("/v1/engine/barriers")  # retired scopes are never listed again
+    assert {item["id"] for item in page["items"]} == set(request.scope_ids)
+    retired = w.json(f"/v1/engine/barriers/{scopes[0]}")  # still readable by ID, as retired
+    assert retired["state"]["lifecycle"] == "retired"
+    assert "old history and replay are lost" in retired["document"]["reason"]
+    actions = {a["operation_id"]: a for a in retired["state"]["actions"]}
+    assert actions["arch_c16_5"]["reason_code"] == "scope_retired"
+    # A single-scope control request on a retired scope is a 409 that writes nothing.
+    writes = len(w.control.witness.writes)
+    stale = _send(w, w.control.context(scopes[0], old_incarnation=NEW,
+                                       actor=w.context.principal_id))  # fmt: skip
+    assert (stale["status"], stale["code"]) == (409, "conflict"), stale
+    assert len(w.control.witness.writes) == writes
     inspected = w.json(f"/v1/engine/recovery/{head['id']}")
     assert inspected["state"]["lifecycle"] == "readmitted"
     assert inspected["document"]["operation"] == receipt
     actions = {a["operation_id"]: a for a in inspected["state"]["actions"]}
     assert actions["arch_c15_5"]["reason_code"] == "readmission_completed"
     history = w.json(f"/v1/engine/recovery/{head['id']}/history")["items"]
-    assert [h["action"] for h in history][-1] == "reset and readmit: completed"
+    # ADR-116: the history now states what was retired and readmitted and the loss (it was
+    # "reset and readmit: completed").
+    assert [h["action"] for h in history][-1] == (
+        f"reset and readmit: completed; retired {', '.join(scopes)};"
+        f" readmitted {', '.join(request.scope_ids)}; old history and replay lost"
+    )
     readmits = _spy(w.state, "readmit")
     again, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
     assert (again.status_code, json.loads(again.content)["code"]) == (409, "conflict")
@@ -262,12 +281,14 @@ def test_rb7_is_refused_without_its_reviewed_decision_or_live_request(operations
     assert _blocked(w) == (INCARNATION, True)  # the fence stays; nothing was readmitted
     inspected = w.json(f"/v1/engine/recovery/{head['id']}")
     assert inspected["state"]["lifecycle"] == "validated_reset_only"
-    # A live request whose scopes are not the reviewed plan's: refused before the deny.
+    # A live request whose retired scopes are not the reviewed plan's: refused before the deny
+    # (ADR-116: RB7 retires the plan's scopes; it named ``scopes=scopes[:-1]`` as the readmitted
+    # scopes before).
     partial = w.control.deployment_request(
         actor=w.context.principal_id,
         next_incarnation=NEW,
         operation="recover_incarnation",
-        scopes=scopes[:-1],
+        retired=scopes[:-1],
     )
     w.requests.put(partial)
     runs = _spy(w.state, "_cross_scope")
@@ -275,11 +296,7 @@ def test_rb7_is_refused_without_its_reviewed_decision_or_live_request(operations
     assert (response.status_code, runs) == (409, [])  # refused before the cross-scope path
     w.requests.requests.clear()
     # A live request whose actor is not the caller: refused before the global deny.
-    w.requests.put(
-        w.control.deployment_request(
-            actor="someone-else", next_incarnation=NEW, operation="recover_incarnation"
-        )
-    )
+    w.requests.put(_rb7_request(w, actor="someone-else"))
     response, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
     assert response.status_code == 403
     assert _blocked(w) == (INCARNATION, True)
@@ -331,10 +348,14 @@ def _actions(w, head) -> tuple[str, dict[str, tuple[str, str | None]]]:
     return state["lifecycle"], actions
 
 
-def _rb7_request(w, incarnation: str = NEW):
-    return w.control.deployment_request(
-        actor=w.context.principal_id, next_incarnation=incarnation, operation="recover_incarnation"
-    )
+def _rb7_request(w, incarnation: str = NEW, actor: str | None = None, **changes: Any):
+    """The live RB7 request: retire the inventory, readmit new scopes (visible to the grant)."""
+    request = w.control.deployment_request(
+        actor=actor or w.context.principal_id, next_incarnation=incarnation,
+        operation="recover_incarnation", **changes,
+    )  # fmt: skip
+    w.visible.update(request.scope_ids)
+    return request
 
 
 def test_a_cross_scope_unblock_never_lifts_the_recovery_fence(operations_world):
@@ -360,7 +381,7 @@ def test_a_cross_scope_unblock_never_lifts_the_recovery_fence(operations_world):
     w.requests.put(_rb7_request(w))
     response, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
     assert (response.status_code, json.loads(response.content)["state"]) == (202, "succeeded")
-    assert _blocked(w) == (NEW, True)  # in place: offline (ADR-115 §5)
+    assert _blocked(w) == (NEW, False)  # ADR-116: reopened on new scopes (was in place, offline)
 
 
 def test_rb7_refuses_a_decision_whose_fence_is_no_longer_current(operations_world):
@@ -448,3 +469,66 @@ def test_a_lost_cross_scope_write_is_outcome_unknown_never_success(operations_wo
     receipt = _send(w, w.control.deployment_request(actor=w.context.principal_id))
     assert (receipt["status"], receipt["state"]) == (202, "outcome_unknown"), receipt
     assert _blocked(w) == (INCARNATION, True)
+
+
+# --- ADR-116: RB7 retires the old scopes and readmits new ones -----------------------------------
+
+
+def test_rb7_refusals_before_the_global_deny_write_nothing(operations_world):
+    """An RB7 that reuses an old scope ID, admits a scope the grant cannot see or cites a
+    decision no registry holds is a Problem; nothing is written and the fence stays."""
+    w = operations_world
+    scopes = _inventory(w)
+    head, validation = _reset_only(w, scopes)
+    writes = len(w.control.witness.writes)
+    cases = []
+    reused = _rb7_request(w, scopes=(scopes[0], f"fresh-{w.control.uid}"))
+    cases.append((reused, 412))  # context_invalid: scope_reused
+    taken = f"taken-{w.control.uid}"  # a scope outside this deployment's inventory
+    w.control.conn.execute(b"INSERT INTO g2_contract.control_scope (scope_id, policy_epoch,"
+                           b" control_basis_ref, review_at) VALUES (%s, 0, 'basis', now())",
+                           (taken,))  # fmt: skip
+    w.control.conn.commit()
+    cases.append((_rb7_request(w, scopes=(taken,)), 409))  # an existing scope's ID: scope_reused
+    hidden = w.control.deployment_request(
+        actor=w.context.principal_id, next_incarnation=NEW, operation="recover_incarnation",
+        scopes=(f"hidden-{w.control.uid}",),
+    )  # fmt: skip
+    cases.append((hidden, 404))  # never name a scope the grant cannot see
+    ids = tuple(sorted(f"{s}.{NEW}" for s in scopes))
+    bad = tuple(w.control.definition(s, refs=("vr-missing",)) for s in ids)
+    cases.append((_rb7_request(w, definitions=bad), 422))  # citation_invalid
+    for request, status in cases:
+        w.requests.requests.clear()
+        w.requests.put(request)
+        response, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
+        assert response.status_code == status, response.content
+    assert len(w.control.witness.writes) == writes
+    assert _blocked(w) == (INCARNATION, True)
+    assert all(row(w.control.conn, "SELECT count(*) FROM j1_contract.document WHERE"
+                   " starts_with(document_id, 'retired-scope:') AND body->>'scope_id'=%s",
+                   s) == 0 for s in scopes)  # fmt: skip
+
+
+def test_an_rb7_that_stops_after_retiring_stays_denied_and_says_so(operations_world):
+    """A lost retirement answer ends the request outcome-unknown (its session ends with it): the
+    scope whose evidence committed stays retired, nothing is readmitted, the deployment stays
+    denied and the history says exactly that."""
+    w = operations_world
+    scopes = _inventory(w)
+    head, validation = _reset_only(w, scopes)
+    w.requests.put(_rb7_request(w))
+    w.control.witness.lose_next()  # the deployment pending write's answer
+    w.control.witness.lose_next()  # resumed by a read; then the first retirement loses its answer
+    response, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
+    receipt = json.loads(response.content)
+    assert (response.status_code, receipt["state"]) == (202, "outcome_unknown"), receipt
+    assert _blocked(w) == (INCARNATION, True)
+    assert not any(w.control.released(w.control.conn, s) for s in scopes)
+    assert {i["id"] for i in w.json("/v1/engine/barriers")["items"]} == set(scopes[1:])
+    history = w.json(f"/v1/engine/recovery/{head['id']}/history")["items"]
+    assert history[-1]["action"] == (
+        f"reset and readmit: outcome_unknown; retired {scopes[0]}; readmitted nothing;"
+        " old history and replay lost; the deployment stays denied"
+    )
+    assert _actions(w, head)[0] == "readmission_outcome_unknown"

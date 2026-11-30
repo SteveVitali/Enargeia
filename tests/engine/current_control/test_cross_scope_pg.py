@@ -413,12 +413,15 @@ def test_rb7_readmits_every_scope_into_a_new_incarnation_from_the_recovery_fence
                                      recovery_fence=nonce)  # fmt: skip
     assert readmission.run() == "completed"
     fence.close()
-    # ADR-115 §5: an in-place readmission keeps the deployment denied (the old data is not
-    # retired yet), so no scope is released; it was "every scope released" before.
-    assert _deployment(w, control_conn)[:2] == (NEW, True)
+    # ADR-116: RB7 retires every old scope and readmits new scope IDs, so the deployment reopens
+    # on the new incarnation and serves only the new scopes (ADR-115 §5's in-place readmission
+    # kept it denied; ADR-114 released every old scope). The retired mirrors move too (the J1
+    # foreign key) and stay retired.
+    assert _deployment(w, control_conn)[:2] == (NEW, False)
     assert {row(control_conn, "SELECT incarnation FROM j1_contract.control_mirror"
                 " WHERE scope_id=%s", s) for s in w.scopes} == {NEW}  # fmt: skip
     assert not any(w.released(other_conn, s) for s in w.scopes)
+    assert all(w.released(other_conn, s) for s in request.scope_ids)
     # The old incarnation never serves again: the abandoned controller's late ready write is
     # fenced by ETag, and a single-scope request prepared on the old incarnation is refused.
     key = HeadKey(w.deployment, a)
@@ -427,16 +430,16 @@ def test_rb7_readmits_every_scope_into_a_new_incarnation_from_the_recovery_fence
     )
     assert late.state == "precondition_failed"
     stale = Mutation(w.session(control_conn, a), w.controller(), w.context(a), w.claim)
-    # ADR-115 §§5-6: the deployment stays denied, so its T1 refuses on that first (it was the
-    # old incarnation's ``revision_conflict``, the next check).
-    with pytest.raises(ControlRefusal, match="deployment_denied"):
+    # ADR-116: the old scope is retired, so its T1 refuses ``scope_retired`` (it was
+    # ``deployment_denied`` while the in-place readmission kept the deployment denied).
+    with pytest.raises(ControlRefusal, match="scope_retired"):
         stale.prepare()
     stale.session.close()
-    # ADR-115 §§5-6: the readmitted deployment stays denied, so even a restriction on the new
-    # incarnation refuses at its T1 (it completed before).
+    # ADR-116: even a restriction of the retired scope on the new incarnation refuses at T1
+    # (``scope_retired``; it was ``deployment_denied``): a retired scope is never mutated again.
     current = Mutation(w.session(control_conn, a), w.controller(),
                        w.context(a, old_incarnation=NEW, available=False), w.claim)  # fmt: skip
-    with pytest.raises(ControlRefusal, match="deployment_denied"):
+    with pytest.raises(ControlRefusal, match="scope_retired"):
         current.run()
     current.session.close()
     assert not w.released(other_conn, a)

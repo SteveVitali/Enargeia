@@ -25,8 +25,8 @@
 * ``selective_recovery``: ``selective`` only when that frontier is fresh (≤ 2 s), names the exact
   fence and request nonces, covers exactly the registered scopes, has equal counts and no open
   intent, and the original session still holds its exclusive lock; otherwise ``reset_only``
-  (RB7: offline, then reset and readmission from current authority; ADR-115 §5 states what
-  readmission does and does not yet do with the old data).
+  (RB7: offline, then reset and readmission: every old scope retired, new scopes and a new
+  baseline readmitted from current authority, the old history and replay lost; ADR-116).
 * ``cutover_permitted``: the RB1 exit, an AND over a G5 ``RestoreReadiness``; unknown is not
   pass, and a completed restore may only return its prior diagnostic, never re-enable service.
 
@@ -44,6 +44,7 @@ from typing import Any, Final, Literal
 from engine.execution import scoped_ref
 
 from .protocol import Controller, record_document
+from .readmission import READMISSION_KIND, retired_sql
 from .refusals import ControlRefusal
 from .session import Connection, ControlSession
 from .witness import FRESHNESS, MAX_CLOCK_UNCERTAINTY, Envelope, HeadKey, NonceBook
@@ -53,31 +54,28 @@ FENCE_RECORD: Final = "G5.WitnessEnvelope"
 _FENCE_KIND: Final = "recovery-fence"
 
 
-_READMISSION_KIND: Final = "readmission"
-
-
 def fenced_sql(deployment: str = "%s", incarnation: str = "%s") -> str:
     """The one spelling of "the deployment's incarnation is under the recovery fence" as an SQL
     predicate over two fixed SQL expressions (placeholders or column references; never caller
-    text): some fence evidence names it (a blocked deployment head ``global_deny`` recorded), or
-    the evidence of an in-place RB7 readmission into it (its ready deployment head; the scopes
-    still carry the old data, ADR-115 §5). The release gate, the cross-scope protocol and the
-    barrier reads use it."""
+    text): some fence evidence names it (a blocked deployment head ``global_deny`` recorded).
+    The release gate, the cross-scope protocol and the barrier reads use it. An RB7 readmission
+    retires the old scopes and readmits new ones (ADR-116), so its record no longer fences the
+    new incarnation (ADR-115 §5's in-place interim is replaced)."""
     return (
         "EXISTS (SELECT 1 FROM j1_contract.document f"
         " WHERE f.record_type = 'G5.WitnessEnvelope' AND f.body->>'scope_id' = '@deployment'"
-        " AND ((starts_with(f.document_id, 'recovery-fence:') AND f.body->>'phase' = 'blocked')"
-        "  OR (starts_with(f.document_id, 'readmission:') AND f.body->>'phase' = 'ready'))"
+        " AND starts_with(f.document_id, 'recovery-fence:') AND f.body->>'phase' = 'blocked'"
         f" AND f.body->>'deployment_id' = {deployment} AND f.body->>'incarnation' = {incarnation})"
     )
 
 
 def record_readmission(conn: Connection, controller: Controller, head: Envelope) -> None:
-    """Record an in-place RB7 readmission's ready deployment head (fenced_sql)."""
+    """Record an RB7 readmission: its ready deployment head on the new incarnation, whose
+    snapshot is the readmission manifest (``readmission.readmission_record`` reads it)."""
     record_document(
         conn,
         controller,
-        scoped_ref(_READMISSION_KIND, head.deployment_id, head.incarnation),
+        scoped_ref(READMISSION_KIND, head.deployment_id, head.incarnation),
         FENCE_RECORD,
         head.to_json(),
         controller.clock(),
@@ -355,7 +353,9 @@ def capture_frontier(
             "  ON d.document_id = c.evidence_id WHERE c.scope_id = s.scope_id"
             "  AND d.body->>'next_incarnation' = %s AND c.phase = 'completed')"
             " FROM g2_contract.control_scope s LEFT JOIN j1_contract.control_mirror m"
-            ' USING (scope_id) ORDER BY s.scope_id COLLATE "C"',
+            # Retired scopes (RB7) are no longer registered: never listed or counted.
+            f" USING (scope_id) WHERE NOT {retired_sql('s.scope_id')}"
+            ' ORDER BY s.scope_id COLLATE "C"',
             registry.original_incarnation,
             registry.original_incarnation,
         )

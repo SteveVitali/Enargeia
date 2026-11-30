@@ -17,9 +17,10 @@ current-control witness, provider, grant scope and the exact operation permissio
 * ``arch_c15_6`` appends an immutable rehearsal proposal; ``arch_c15_4`` reads the recovery
   decision over the original's intent frontier and records it; ``arch_c15_5`` (cutover) under a
   ``reset_only`` decision of the plan's current version is RB7 reset and readmission
-  (``ControlState.readmit``: every scope into the plan's new incarnation from current authority,
-  only from exactly the recovery fence the decision read; ADR-114, ADR-115; what RB7 does and
-  does not yet do with old data is stated there), and
+  (``ControlState.readmit``: the plan's scopes retired for good, new scopes and a new baseline
+  readmitted into the plan's new incarnation from current authority, the old history and replay
+  lost; only from exactly the recovery fence the decision read; ADR-114 to ADR-116; the new
+  scopes' definitions travel in the live readmission request), and
   otherwise refuses with a typed 503 until restore readiness and the candidate cutover exist
   (D-OPS01-3).
 * ``arch_c16_4`` (barrier impact) is never installed: its semantic owner is RES04A.
@@ -282,10 +283,12 @@ class OperationsOwner:
         if operation_id.startswith("arch_c16"):
             scopes = {s.scope_id: s for s in _ask(self.state.scopes, grant)}
             if operation_id == "arch_c16_1":
-                ids = sorted(
+                ids = sorted(  # RB7 retired scopes are no longer barrier inventory (ADR-116)
                     i
                     for i in scopes
-                    if (only is None or i == only) and (cursor is None or i > cursor)
+                    if (only is None or i == only)
+                    and (cursor is None or i > cursor)
+                    and not scopes[i].retired
                 )
                 shown = ids[:limit]
                 items = [

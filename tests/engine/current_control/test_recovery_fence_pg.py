@@ -140,7 +140,9 @@ def test_an_aborted_rb7_is_never_undone_by_an_unblock_on_the_old_incarnation(
     nonce = global_deny(fence, w.controller())
     assert nonce is not None
     rb7 = w.deployment_request(next_incarnation=NEW, operation=RB7)
-    stopped = DeploymentMutation(fence, w.controller(authority=_FailsFor(w.scopes[1])), rb7,
+    # ADR-116: RB7 admits new scope IDs, so the authority fails for the second admitted scope
+    # (it failed for the second old scope, which RB7 now retires instead of mutating).
+    stopped = DeploymentMutation(fence, w.controller(authority=_FailsFor(rb7.scope_ids[1])), rb7,
                                  w.claim, recovery_fence=nonce)  # fmt: skip
     assert _refused(stopped) == "authority_not_current"
     back = DeploymentMutation(fence, w.controller(), w.deployment_request(), w.claim)
@@ -268,7 +270,8 @@ def test_rb7_runs_only_from_the_current_fence_its_decision_read(
     assert DeploymentMutation(session, w.controller(), rb7, w.claim,
                               recovery_fence=second).run() == "completed"  # fmt: skip
     session.close()
-    assert _deployment(w, other_conn)[:2] == (NEW, True)  # in place: offline (ADR-115 §5)
+    # ADR-116: a faithful RB7 reopens the new incarnation (it stayed denied in place, ADR-115 §5).
+    assert _deployment(w, other_conn)[:2] == (NEW, False)
 
 
 def test_rb7_never_readmits_into_an_incarnation_fenced_before(
@@ -305,7 +308,8 @@ def test_mixed_case_and_punctuation_scopes_run_cross_scope_and_rb7(
     assert DeploymentMutation(session, w.controller(), rb7, w.claim,
                               recovery_fence=nonce).run() == "completed"  # fmt: skip
     session.close()
-    assert _deployment(w, other_conn)[:2] == (NEW, True)  # in place: offline (ADR-115 §5)
+    # ADR-116: a faithful RB7 reopens the new incarnation (it stayed denied in place, ADR-115 §5).
+    assert _deployment(w, other_conn)[:2] == (NEW, False)
 
 
 class _Recording:
@@ -757,34 +761,40 @@ def test_a_late_ready_write_after_abandonment_stays_denied_until_rb7(
     session.close()
 
 
-# --- MAJOR 5 (interim, ADR-115 §5): an in-place readmission stays offline ---------------------
+# --- MAJOR 5: RB7 retires the old scopes and readmits new ones (ADR-116; was in place) ------
 
 
-def test_an_in_place_readmission_stays_offline_and_never_serves_old_data(
+def test_rb7_never_serves_the_old_scopes_and_reopens_only_the_new_ones(
     world: ControlWorld, control_conn: Connection, other_conn: Connection
 ) -> None:
-    """RB7 retires the old incarnation and readmits every scope's control head into the new one,
-    but on the same scope IDs, whose old data is not retired: the deployment stays denied, a
-    plain unblock on the new incarnation is refused, and the release gate denies every scope even
-    if ``blocked`` were cleared behind the protocol's back."""
+    """ADR-116 replaces ADR-115 §5's in-place readmission (which stayed offline): RB7 retires
+    every old scope and readmits new scope IDs, so the new incarnation is not fenced and serves
+    only the new scopes; a later plain cross-scope mutation on it runs. Defence in depth: an old
+    scope cleared to available behind the protocol's back is still never released."""
     w = world
     session = w.exclusive(control_conn)
     nonce = global_deny(session, w.controller())
     rb7 = w.deployment_request(next_incarnation=NEW, operation=RB7)
     assert DeploymentMutation(session, w.controller(), rb7, w.claim,
                               recovery_fence=nonce).run() == "completed"  # fmt: skip
-    assert _deployment(w, other_conn)[:2] == (NEW, True) and _fenced(w, other_conn, NEW)
-    plain = w.deployment_request(old_incarnation=NEW)
-    assert _refused(DeploymentMutation(session, w.controller(), plain, w.claim)) == (
-        "recovery_fenced"
-    )
     session.close()
-    control_conn.execute(b"UPDATE j1_contract.recovery_incarnation SET blocked=false"
-                         b" WHERE deployment_id=%s", (w.deployment,))  # fmt: skip
+    assert _deployment(w, other_conn)[:2] == (NEW, False) and not _fenced(w, other_conn, NEW)
+    assert all(w.released(other_conn, s) for s in rb7.scope_ids)
+    plain = w.deployment_request(old_incarnation=NEW)  # an unblock: the deployment stays open
+    assert plain.scope_ids == rb7.scope_ids  # the inventory is the new scopes only
+    session = w.exclusive(control_conn)
+    assert DeploymentMutation(session, w.controller(), plain, w.claim).run() == "completed"
+    session.close()
+    control_conn.execute(b"UPDATE g2_contract.control_scope SET control_available=true"
+                         b" WHERE scope_id = ANY(%s)", (list(w.scopes),))  # fmt: skip
+    control_conn.execute(b"UPDATE j1_contract.control_mirror SET pending=false"
+                         b" WHERE scope_id = ANY(%s)", (list(w.scopes),))  # fmt: skip
     control_conn.commit()
-    assert _head(w).phase == "ready" and _head(w).incarnation == NEW
-    assert [scope_state(other_conn, s)[:2] for s in w.scopes] == [(True, False)] * 3
-    assert not any(_released(w, other_conn))  # only the readmission evidence denies them now
+    for scope in w.scopes:  # and a ready head on the new incarnation that matches each mirror
+        key = HeadKey(w.deployment, scope)
+        w.witness.put(replace(w.witness.head(key)[1], phase="ready", incarnation=NEW))
+    assert all(w.released(other_conn, s) for s in plain.scope_ids)  # the deployment is open
+    assert not any(_released(w, other_conn))  # only the retirement evidence denies them now
 
 
 # --- the audit's held probes, kept as regression tests -----------------------------------------
