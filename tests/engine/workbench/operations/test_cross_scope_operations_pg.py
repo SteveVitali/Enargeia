@@ -484,6 +484,12 @@ def test_rb7_refusals_before_the_global_deny_write_nothing(operations_world):
     cases = []
     reused = _rb7_request(w, scopes=(scopes[0], f"fresh-{w.control.uid}"))
     cases.append((reused, 412))  # context_invalid: scope_reused
+    taken = f"taken-{w.control.uid}"  # a scope outside this deployment's inventory
+    w.control.conn.execute(b"INSERT INTO g2_contract.control_scope (scope_id, policy_epoch,"
+                           b" control_basis_ref, review_at) VALUES (%s, 0, 'basis', now())",
+                           (taken,))  # fmt: skip
+    w.control.conn.commit()
+    cases.append((_rb7_request(w, scopes=(taken,)), 409))  # an existing scope's ID: scope_reused
     hidden = w.control.deployment_request(
         actor=w.context.principal_id, next_incarnation=NEW, operation="recover_incarnation",
         scopes=(f"hidden-{w.control.uid}",),

@@ -780,7 +780,7 @@ def test_rb7_never_serves_the_old_scopes_and_reopens_only_the_new_ones(
     session.close()
     assert _deployment(w, other_conn)[:2] == (NEW, False) and not _fenced(w, other_conn, NEW)
     assert all(w.released(other_conn, s) for s in rb7.scope_ids)
-    plain = w.deployment_request(old_incarnation=NEW, operation="restrict", available=False)
+    plain = w.deployment_request(old_incarnation=NEW)  # an unblock: the deployment stays open
     assert plain.scope_ids == rb7.scope_ids  # the inventory is the new scopes only
     session = w.exclusive(control_conn)
     assert DeploymentMutation(session, w.controller(), plain, w.claim).run() == "completed"
@@ -790,6 +790,10 @@ def test_rb7_never_serves_the_old_scopes_and_reopens_only_the_new_ones(
     control_conn.execute(b"UPDATE j1_contract.control_mirror SET pending=false"
                          b" WHERE scope_id = ANY(%s)", (list(w.scopes),))  # fmt: skip
     control_conn.commit()
+    for scope in w.scopes:  # and a ready head on the new incarnation that matches each mirror
+        key = HeadKey(w.deployment, scope)
+        w.witness.put(replace(w.witness.head(key)[1], phase="ready", incarnation=NEW))
+    assert all(w.released(other_conn, s) for s in plain.scope_ids)  # the deployment is open
     assert not any(_released(w, other_conn))  # only the retirement evidence denies them now
 
 
