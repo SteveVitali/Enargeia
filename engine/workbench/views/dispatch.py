@@ -15,7 +15,7 @@ from django.urls import resolve
 
 from ..routes import ACCOUNT, BINDINGS
 from ..runtime import runtime
-from . import accounts, assets, commands, shell
+from . import accounts, assets, commands, operations, shell
 from .problems import problem
 
 View = Callable[[HttpRequest], HttpResponse]
@@ -37,6 +37,8 @@ def route_view(route: str) -> View:
         request.get_host()  # Django's configured host allowlist applies even to direct navigation.
         if request.META.get("wsgi.multiprocess", False):
             return problem("dependency_unavailable", 503)
+        if route in operations.ROUTES:
+            return operations.serve(request, runtime(), route)
         if route.startswith(commands.PREFIX):
             return commands.command(request, runtime(), route)
         if "HTTP_X_ENARGEIA_ENGINE_KEY" in request.META:

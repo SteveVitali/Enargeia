@@ -9,6 +9,7 @@ from engine.security import SafeFailure, SecurityContext
 
 from .. import account_forms
 from ..capability_catalog import catalog
+from ..operations import OPERATIONS_PURPOSE
 from ..registration import ReadFailure, read_registration
 from ..routes import MODULES
 from ..runtime import Runtime
@@ -74,6 +75,9 @@ def _module_page(
             # command provider is connected): the command panels build their targets from these.
             "tenant": context.tenant_id,
             "command_realm": rt.command_provider.realm if rt.command_provider else "",
+            # The fixed purpose of the recovery and barrier reads (empty while no owner is
+            # connected).
+            "operations_purpose": OPERATIONS_PURPOSE if rt.operations else "",
         },
     )
     return response

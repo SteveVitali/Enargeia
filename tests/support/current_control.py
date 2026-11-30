@@ -1,0 +1,327 @@
+"""Current-control test support: an isolated in-process witness, a settable clock and a world.
+
+``InProcessWitness`` stands in for the independent witness store in isolated fixtures only (no
+production code has one). It keeps reader and writer custody apart (``reader()`` has no write
+method), gives every write a new ETag, honours compare-and-set exactly and can inject the G5
+faults: a write whose answer is lost (``lose_next``: applied, answer unknown), a write that times
+out without landing yet and lands later (``delay_next`` + ``land_delayed``), and a dropped write
+(``drop_next``: not applied, answer unknown). Reads are stamped with the world clock.
+
+``ControlWorld`` seeds one deployment (its incarnation row, ready deployment head) and scopes
+(control-scope row, mirror, ready head) in a committed core-contract database, registers a G4
+root ledger in the controller's own operations scope through ``engine.execution``, and builds
+consistent ``RequestContext`` values and controllers.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import secrets
+from collections.abc import Callable
+from dataclasses import dataclass, field, replace
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+import psycopg
+from psycopg import sql
+
+from engine.current_control import (
+    CasResult,
+    Controller,
+    ControlMutation,
+    ControlSession,
+    Envelope,
+    FreshRead,
+    HeadKey,
+    ReleaseGate,
+    RequestContext,
+    request_fingerprint,
+    snapshot_digest,
+)
+from engine.current_control.witness import Phase
+from engine.execution import RecordAuthority, register_job
+
+from .database.contract_rows import CoreContractRows
+from .execution import AvailableWitness, context, plan
+from .postgres import PgCluster, RowSecurityDb
+
+Connection = psycopg.Connection[Any]
+IDENTITY = "controller:fixture"
+INCARNATION = "inc-1"
+COVERAGE = hashlib.sha256(b"synthetic complete coverage manifest").hexdigest()
+OPS_SCOPE = "ops"
+RECORDS = RecordAuthority("vr-policy", "vr-retention")
+
+
+class Clock:
+    """A settable wall clock (fixture instant: the real time at construction)."""
+
+    def __init__(self) -> None:
+        self.now = datetime.now(UTC)
+
+    def __call__(self) -> datetime:
+        return self.now
+
+    def advance(self, seconds: float) -> None:
+        self.now += timedelta(seconds=seconds)
+
+
+@dataclass
+class InProcessWitness:
+    clock: Clock
+    identity: str = IDENTITY
+    heads: dict[HeadKey, tuple[str, Envelope]] = field(default_factory=dict)
+    writes: list[tuple[HeadKey, str, Envelope]] = field(default_factory=list)
+    reads: int = 0
+    _lose: int = 0
+    _drop: int = 0
+    _delay: int = 0
+    _delayed: list[tuple[HeadKey, str, Envelope]] = field(default_factory=list)
+    read_age: timedelta = timedelta(0)
+    read_fault: Callable[[HeadKey, str], FreshRead | None] | None = None
+
+    def put(self, envelope: Envelope) -> str:
+        etag = secrets.token_hex(8)
+        self.heads[envelope.key] = (etag, envelope)
+        return etag
+
+    def head(self, key: HeadKey) -> tuple[str, Envelope]:
+        return self.heads[key]
+
+    # --- custody ------------------------------------------------------------------------
+
+    def reader(self) -> _Reader:
+        return _Reader(self)
+
+    def writer(self) -> _Writer:
+        return _Writer(self)
+
+    # --- faults -------------------------------------------------------------------------
+
+    def lose_next(self, n: int = 1) -> None:
+        self._lose += n
+
+    def drop_next(self, n: int = 1) -> None:
+        self._drop += n
+
+    def delay_next(self, n: int = 1) -> None:
+        self._delay += n
+
+    def land_delayed(self) -> None:
+        for key, expected, envelope in self._delayed:
+            self._apply(key, expected, envelope)
+        self._delayed.clear()
+
+    def _apply(self, key: HeadKey, expected: str, envelope: Envelope) -> CasResult:
+        current = self.heads.get(key)
+        if current is None or current[0] != expected:
+            return CasResult("precondition_failed")
+        etag = secrets.token_hex(8)
+        self.heads[key] = (etag, envelope)
+        self.writes.append((key, etag, envelope))
+        return CasResult("written", etag)
+
+    def cas(self, key: HeadKey, expected: str, envelope: Envelope) -> CasResult:
+        if self._drop:
+            self._drop -= 1
+            return CasResult("unknown")
+        if self._delay:
+            self._delay -= 1
+            self._delayed.append((key, expected, envelope))
+            return CasResult("unknown")
+        result = self._apply(key, expected, envelope)
+        if self._lose:
+            self._lose -= 1
+            return CasResult("unknown")
+        return result
+
+    def read(self, key: HeadKey, request_nonce: str) -> FreshRead | None:
+        self.reads += 1
+        if self.read_fault is not None:
+            return self.read_fault(key, request_nonce)
+        current = self.heads.get(key)
+        if current is None:
+            return None
+        at = self.clock() - self.read_age
+        return FreshRead(request_nonce, secrets.token_hex(8), True, True, self.identity, at, at,
+                         current[0], current[1])  # fmt: skip
+
+
+@dataclass(frozen=True)
+class _Reader:
+    store: InProcessWitness
+
+    def read(self, key: HeadKey, request_nonce: str) -> FreshRead | None:
+        return self.store.read(key, request_nonce)
+
+
+@dataclass(frozen=True)
+class _Writer:
+    store: InProcessWitness
+
+    def compare_and_set(self, key: HeadKey, expected_etag: str, envelope: Envelope) -> CasResult:
+        return self.store.cas(key, expected_etag, envelope)
+
+
+class Authority:
+    """The fixture's current-authority answer (actor/approval current), switchable."""
+
+    def __init__(self) -> None:
+        self.answer: object = True
+
+    def current(self, mutation: ControlMutation, now: datetime) -> bool:
+        if isinstance(self.answer, BaseException):
+            raise self.answer
+        return self.answer  # type: ignore[return-value]
+
+
+def _x(conn: Connection, query: str, *params: object) -> None:
+    conn.execute(query.encode(), params or None)
+
+
+class ControlWorld:
+    """One deployment and its scopes in a committed database (module docstring)."""
+
+    def __init__(self, conn: Connection, *scopes: str) -> None:
+        self.conn = conn
+        self.uid = secrets.token_hex(4)
+        self.deployment = f"dep-{self.uid}"
+        self.clock = Clock()
+        self.witness = InProcessWitness(self.clock)
+        self.authority = Authority()
+        self.scopes = tuple(f"{s}-{self.uid}" for s in scopes)
+        self.ledger = f"ledger-ctl-{self.uid}"
+        until = self.clock() + timedelta(days=30)
+        self.deployment_etag = self.witness.put(self._envelope(
+            HeadKey.deployment(self.deployment), 0, "ready", until))  # fmt: skip
+        _x(conn, "INSERT INTO j1_contract.recovery_incarnation VALUES (%s, %s, false, 0, %s)",
+           self.deployment, INCARNATION, self.deployment_etag)  # fmt: skip
+        for scope in self.scopes:
+            _x(conn, "INSERT INTO g2_contract.control_scope (scope_id, policy_epoch,"
+               " control_basis_ref, review_at, barrier_installed) VALUES (%s, 0, 'basis', now(),"
+               " false)", scope)  # fmt: skip
+            head = self._envelope(HeadKey(self.deployment, scope), 0, "ready", until)
+            self.witness.put(head)
+            _x(conn, "INSERT INTO j1_contract.control_mirror VALUES (%s, %s, %s, 0, %s, %s, %s,"
+               " false, 0, 0)", scope, self.deployment, INCARNATION, head.mutation_nonce,
+               head.snapshot_digest, COVERAGE)  # fmt: skip
+        root = plan(f"ctl-{self.uid}", scope_id=OPS_SCOPE, ledger_id=self.ledger,
+                    lease_key=f"lease-{self.uid}")  # fmt: skip
+        register_job(conn, root, RECORDS, context(OPS_SCOPE))
+        conn.commit()
+
+    @staticmethod
+    def _envelope(key: HeadKey, revision: int, phase: Phase, until: datetime) -> Envelope:
+        snapshot = f"snapshot {key.scope_id} {revision}".encode()
+        return Envelope(
+            key.deployment_id, key.scope_id, INCARNATION, revision, secrets.token_hex(8),
+            phase, f"snap:{key.scope_id}:{revision}", snapshot_digest(snapshot), COVERAGE, True,
+            until, until, "permitted", "0" * 64, 0, 0,
+        )  # fmt: skip
+
+    def controller(self, **changes: Any) -> Controller:
+        base = Controller(
+            writer=self.witness.writer(), reader=self.witness.reader(),
+            controller_identity=IDENTITY, authority=self.authority, records=RECORDS,
+            budget_scope_id=OPS_SCOPE, clock=self.clock, clock_uncertainty=timedelta(0),
+        )  # fmt: skip
+        return replace(base, **changes)
+
+    def context(
+        self,
+        scope: str,
+        *,
+        operation: str = "unblock",
+        available: bool = True,
+        mutation_id: str | None = None,
+        snapshot: bytes | None = None,
+        valid_for: timedelta = timedelta(days=1),
+        ledger: str | None = None,
+        actor: str = "actor-1",
+    ) -> RequestContext:
+        etag, head = self.witness.head(HeadKey(self.deployment, scope))
+        data = snapshot or f"complete permitted snapshot {scope} {head.revision + 1}".encode()
+        until = self.clock() + valid_for
+        intended = replace(
+            head, revision=head.revision + 1, phase="ready", mutation_nonce="intended",
+            snapshot_ref=f"snap:{scope}:{head.revision + 1}", snapshot_digest=snapshot_digest(data),
+            valid_until=until, retention_until=until,
+        )  # fmt: skip
+        mutation = ControlMutation(
+            mutation_id or f"m-{secrets.token_hex(4)}", scope, actor, 0, operation,  # type: ignore[arg-type]
+            "0" * 64, head.revision, etag, INCARNATION, INCARNATION, "approval-1",
+            ledger or self.ledger,
+        )  # fmt: skip
+        fingerprint = request_fingerprint(mutation, intended, available)
+        return RequestContext(
+            replace(mutation, fingerprint=fingerprint),
+            replace(intended, request_fingerprint=fingerprint), data, available,
+        )  # fmt: skip
+
+    def session(self, conn: Connection, scope: str) -> ControlSession:
+        return ControlSession(conn, self.deployment, scope_id=scope).open()
+
+    def gate(self, conn: Connection, scope: str, **changes: Any) -> ReleaseGate:
+        args: dict[str, Any] = {
+            "deployment_id": self.deployment, "scope_id": scope, "controller_identity": IDENTITY,
+            "clock": self.clock, "clock_uncertainty": timedelta(seconds=1),
+        }  # fmt: skip
+        args.update(changes)
+        return ReleaseGate(conn, self.witness.reader(), **args)
+
+
+def row(conn: Connection, query: str, *params: object) -> Any:
+    found = conn.execute(query.encode(), params or None).fetchone()
+    conn.rollback()
+    return None if found is None else (found[0] if len(found) == 1 else tuple(found))
+
+
+def scope_state(conn: Connection, scope: str) -> Any:
+    """(control_available, mirror pending, prepare, settled, open intent phase or None)."""
+    return row(
+        conn,
+        "SELECT s.control_available, m.pending, m.prepare_generation, m.settled_generation,"
+        " (SELECT phase FROM j1_contract.control_intent c WHERE c.scope_id=s.scope_id"
+        "  AND c.phase NOT IN ('completed','blocked'))"
+        " FROM g2_contract.control_scope s JOIN j1_contract.control_mirror m USING (scope_id)"
+        " WHERE s.scope_id=%s",
+        scope,
+    )
+
+
+def seed_control_database(pg_cluster: PgCluster, database: RowSecurityDb) -> RowSecurityDb:
+    """Fixture grants for the bound writer on a throwaway row-security database (production
+    grants stay with the operational owner, D-AMEND01-2), tenant t1 and the operations scope."""
+    writer = sql.Identifier(database.binding.role("validated_writer"))
+    with pg_cluster.role_conn(database.name, None) as admin:
+        admin.execute(
+            sql.SQL("GRANT USAGE ON SCHEMA g2_contract, j1_contract TO {}").format(writer)
+        )
+        admin.execute(
+            sql.SQL(
+                "GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA"
+                " g2_contract, j1_contract TO {}"
+            ).format(writer)
+        )
+        admin.commit()
+    with pg_cluster.role_conn(database.name, database.migrator) as conn:
+        rows = CoreContractRows(conn, integrated=True)
+        rows.scope(OPS_SCOPE)
+        conn.execute(
+            b"UPDATE g2_contract.control_scope SET control_available=true,"
+            b" barrier_installed=false WHERE scope_id=%s",
+            (OPS_SCOPE,),
+        )
+        conn.commit()
+    return database
+
+
+__all__ = [
+    "AvailableWitness",
+    "Clock",
+    "ControlWorld",
+    "InProcessWitness",
+    "row",
+    "scope_state",
+    "seed_control_database",
+]

@@ -337,6 +337,65 @@ def decode_envelope(plain: object, input_names: Sequence[str]) -> tuple[CommandC
     return context, raw
 
 
+@dataclass(frozen=True, slots=True)
+class ControlInput:
+    """An E201 ``ControlInput``: the exact target, its checkpoint and the basis references."""
+
+    target_ref: Ref
+    checkpoint_ref: Ref | None
+    basis_refs: tuple[Ref, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class ReviewInput:
+    """An E201 ``ReviewInput``: one reviewer decision over an exact candidate."""
+
+    candidate_ref: Ref
+    decision: str
+    rubric_ref: Ref
+    readout_refs: tuple[Ref, ...]
+    impact_ref: Ref
+    remaining_obligation_refs: tuple[Ref, ...]
+
+
+REVIEW_DECISIONS: Final = ("approve", "reject", "abstain", "request_changes")
+
+# The shared field reader an operation owner decodes its own closed input with.
+FieldReader = _Reader
+
+
+def decode_control_input(plain: object, pointer: str = "/input") -> ControlInput:
+    """The E201 ``ControlInput`` at ``pointer`` (400 with every field error otherwise)."""
+    reader = _Reader()
+    got = reader.members(plain, pointer, ("target_ref", "checkpoint_ref", "basis_refs"))
+    target = reader.ref(got.get("target_ref"), f"{pointer}/target_ref")
+    checkpoint = got.get("checkpoint_ref")
+    checked = None if checkpoint is None else reader.ref(checkpoint, f"{pointer}/checkpoint_ref")
+    basis = reader.refs(got.get("basis_refs"), f"{pointer}/basis_refs")
+    reader.done("control_input_shape")
+    return ControlInput(target, checked, basis)
+
+
+def decode_review_input(plain: object, pointer: str = "/input") -> ReviewInput:
+    """The E201 ``ReviewInput`` at ``pointer`` (400 with every field error otherwise)."""
+    reader = _Reader()
+    names = ("candidate_ref", "decision", "rubric_ref", "readout_refs", "impact_ref",
+             "remaining_obligation_refs")  # fmt: skip
+    got = reader.members(plain, pointer, names)
+    candidate = reader.ref(got.get("candidate_ref"), f"{pointer}/candidate_ref")
+    decision = got.get("decision")
+    if "decision" in got and decision not in REVIEW_DECISIONS:
+        reader.fail(f"{pointer}/decision", "enum")
+    rubric = reader.ref(got.get("rubric_ref"), f"{pointer}/rubric_ref")
+    readouts = reader.refs(got.get("readout_refs"), f"{pointer}/readout_refs")
+    impact = reader.ref(got.get("impact_ref"), f"{pointer}/impact_ref")
+    remaining = reader.refs(
+        got.get("remaining_obligation_refs"), f"{pointer}/remaining_obligation_refs"
+    )
+    reader.done("review_input_shape")
+    return ReviewInput(candidate, str(decision), rubric, readouts, impact, remaining)
+
+
 def header_text(value: str | None) -> str | None:
     """A single request header value within the E201 header bounds, else ``None``.
 

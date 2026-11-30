@@ -29,7 +29,12 @@ export type ServerCommand =
   | { op: "peer_closed" }
   | { op: "widen" }
   | { op: "advance_epoch" }
-  | { op: "connect_commands"; mailbox: string; password: string };
+  | { op: "connect_commands"; mailbox: string; password: string }
+  | { op: "connect_operations"; mailbox: string; password: string }
+  | { op: "prepare_control"; scope: string; action: string; available: boolean }
+  | { op: "lose_control_answer" }
+  | { op: "fence_deployment" }
+  | { op: "revoke_control" };
 
 /** Each command's reply line. */
 type Replies = {
@@ -46,6 +51,19 @@ type Replies = {
   widen: { ok: true };
   advance_epoch: { ok: true };
   connect_commands: { ok: true };
+  connect_operations: { ok: true };
+  prepare_control: {
+    ref: {
+      schema_uri: string;
+      kind: string;
+      id: string;
+      version: string;
+      digest: string;
+    };
+  };
+  lose_control_answer: { ok: true };
+  fence_deployment: { ok: true };
+  revoke_control: { ok: true };
 };
 
 export type ServerReply<C extends ServerCommand> = Replies[C["op"]];

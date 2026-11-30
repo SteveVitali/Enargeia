@@ -1,0 +1,293 @@
+"""``ControlState`` over PostgreSQL and the one current-control controller.
+
+Reads run in one read-only REPEATABLE READ transaction of a fresh connection and see only the
+scopes the grant covers (``visible``). ``control`` resolves the operator's live pinned request
+(``LiveRequests``: the intended snapshot is never durable), opens that scope's own
+``ControlSession`` and drives ``engine.current_control.Mutation`` through T1 → pending write →
+T2 → ready write → T3; an unknown outcome stays denied and is reported, never retried here.
+``recovery_check`` reads the frontier of the still-held original under a deployment-exclusive
+session; it never installs the recovery fence (that is the cross-scope deny flow, D-OPS01-2), so
+an unfenced deployment answers ``recovery_fence_absent``.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any, Final, Protocol
+
+import psycopg
+
+from engine.current_control import (
+    Controller,
+    ControlRefusal,
+    ControlSession,
+    HeadKey,
+    Mutation,
+    NonceBook,
+    RecoveryRegistry,
+    RequestContext,
+    capture_frontier,
+    selective_recovery,
+)
+
+from ..commands import CommandRefusal, Ref
+from ..registration import GrantScope
+from .control_state import (
+    ControlEvent,
+    ControlOutcome,
+    Floor,
+    PlanBinding,
+    RecoveryCheck,
+    ScopeControl,
+)
+
+CONTROL_REQUEST_KIND: Final = "G5.ControlMutation"
+_UNKNOWN: Final = frozenset({"pending_unknown", "ready_unknown", "DB_apply_unknown", "DB_finalize"})
+# Controller refusals that leave the outcome itself unknown (a lost answer, session or witness).
+_UNKNOWN_REFUSALS: Final = frozenset(
+    {"outcome_unknown", "session_lost", "witness_unavailable", "clock_unavailable"}
+)
+# A controller refusal before the durable denial (no effect yet) -> the closed Problem.
+_REFUSALS: Final = {
+    "authority_not_current": ("forbidden", 403),
+    "budget_exhausted": ("budget_exhausted", 429),
+    "open_intent": ("conflict", 409),
+    "intent_changed": ("conflict", 409),
+    "revision_conflict": ("conflict", 409),
+    "mirror_mismatch": ("conflict", 409),
+    "deployment_denied": ("conflict", 409),
+    "scope_absent": ("absent", 404),
+    "mirror_absent": ("absent", 404),
+    "deployment_absent": ("absent", 404),
+    "context_invalid": ("stale_version", 412),
+    "invalid_mutation": ("invalid_semantics", 422),
+    "budget_root_absent": ("invalid_semantics", 422),
+    "budget_root_scope": ("invalid_semantics", 422),
+}
+# A session lock that is not granted within this bound refuses instead of waiting.
+LOCK_TIMEOUT: Final = b"SET lock_timeout = '2s'"
+
+
+class LiveRequests(Protocol):
+    """The operator's live pinned control requests, held only in memory."""
+
+    def resolve(self, ref: Ref) -> RequestContext | None: ...
+
+
+Connection = Any
+
+
+class DatabaseControlState:
+    """The controller's state for the scopes ``visible`` grants (module docstring)."""
+
+    def __init__(
+        self,
+        connect: Callable[[], Connection],
+        controller: Controller,
+        deployment_id: str,
+        registry: RecoveryRegistry,
+        requests: LiveRequests,
+        visible: Callable[[GrantScope], frozenset[str]],
+    ) -> None:
+        self._connect = connect
+        self._controller = controller
+        self._deployment = deployment_id
+        self._registry = registry
+        self._requests = requests
+        self._visible = visible
+
+    # --- reads -----------------------------------------------------------------------------
+
+    def _read(self, query: str, *params: object) -> list[tuple[Any, ...]]:
+        """One read-only snapshot read; a database failure is unknown current state (503)."""
+        try:
+            conn = self._connect()
+        except psycopg.Error:
+            raise CommandRefusal("current_authority_unknown", 503, "control_database") from None
+        try:
+            conn.execute(b"SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            rows = conn.execute(query.encode(), params).fetchall()
+            conn.rollback()
+            return [tuple(row) for row in rows]
+        except psycopg.Error:
+            raise CommandRefusal("current_authority_unknown", 503, "control_database") from None
+        finally:
+            conn.close()
+
+    def _session_connection(self) -> Connection:
+        conn = self._connect()
+        conn.execute(LOCK_TIMEOUT)
+        conn.commit()
+        return conn
+
+    def scopes(self, grant: GrantScope) -> tuple[ScopeControl, ...]:
+        visible = sorted(self._visible(grant))
+        rows = self._read(
+            "SELECT s.scope_id, m.deployment_id, m.incarnation, d.blocked, s.control_available,"
+            " s.barrier_installed, m.pending, m.witness_revision, m.prepare_generation,"
+            " m.settled_generation, (SELECT phase FROM j1_contract.control_intent c"
+            "  WHERE c.scope_id = s.scope_id AND c.phase NOT IN ('completed','blocked')),"
+            " s.review_at, f.incarnation, f.knowledge_ceiling, f.publication_ceiling,"
+            " f.witness_id, w.body_sha256"
+            " FROM g2_contract.control_scope s"
+            " JOIN j1_contract.control_mirror m USING (scope_id)"
+            " JOIN j1_contract.recovery_incarnation d ON d.deployment_id = m.deployment_id"
+            " LEFT JOIN j1_contract.recovery_floor f"
+            "  ON f.scope_id = s.scope_id AND f.incarnation = m.incarnation"
+            " LEFT JOIN j1_contract.document w ON w.document_id = f.witness_id"
+            " WHERE m.deployment_id = %s AND s.scope_id = ANY(%s) ORDER BY s.scope_id",
+            self._deployment,
+            visible,
+        )
+        return tuple(
+            ScopeControl(
+                scope_id=r[0],
+                deployment_id=r[1],
+                incarnation=r[2],
+                deployment_blocked=r[3],
+                control_available=r[4],
+                barrier_installed=r[5],
+                mirror_pending=r[6],
+                witness_revision=int(r[7]),
+                prepare_generation=int(r[8]),
+                settled_generation=int(r[9]),
+                open_phase=r[10],
+                review_at=r[11],
+                floor=None if r[12] is None else Floor(r[12], int(r[13]), int(r[14]), r[15], r[16]),
+            )
+            for r in rows
+        )
+
+    def events(self, grant: GrantScope, scope_id: str) -> tuple[ControlEvent, ...] | None:
+        if scope_id not in self._visible(grant):
+            return None
+        rows = self._read(
+            "SELECT c.prepare_generation, c.mutation_id, c.phase, d.body->>'operation',"
+            " d.body->>'actor_id', d.created_at, c.evidence_id, d.body_sha256"
+            " FROM j1_contract.control_intent c"
+            " JOIN j1_contract.document d ON d.document_id = c.evidence_id"
+            " JOIN j1_contract.control_mirror m ON m.scope_id = c.scope_id"
+            " WHERE c.scope_id = %s AND m.deployment_id = %s ORDER BY c.prepare_generation",
+            scope_id,
+            self._deployment,
+        )
+        return tuple(
+            ControlEvent(int(r[0]), r[1], r[2], r[3], r[4], r[5], r[6], r[7]) for r in rows
+        )
+
+    # --- the control mutation --------------------------------------------------------------
+
+    def control(self, grant: GrantScope, request: Ref, budget_root_id: str) -> ControlOutcome:
+        context = self._requests.resolve(request)
+        if context is None or context.mutation.scope_id not in self._visible(grant):
+            raise CommandRefusal("absent", 404, "control_request_absent")
+        body = context.mutation
+        if (request.kind, request.id, request.version, request.digest) != (
+            CONTROL_REQUEST_KIND,
+            body.mutation_id,
+            str(body.expected_revision + 1),
+            body.fingerprint,
+        ):
+            raise CommandRefusal("conflict", 409, "control_request_differs")
+        # The caller is the request's actor, and the admitted budget root is the one the
+        # controller checks at every step: the receipt never names another (ADR-112 §2).
+        if body.actor_id != grant.principal_id:
+            raise CommandRefusal("forbidden", 403, "control_actor_differs")
+        if body.budget_ledger_id != budget_root_id:
+            raise CommandRefusal("conflict", 409, "control_budget_root_differs")
+        scope_id = body.scope_id
+        conn = self._session_connection()
+        try:
+            try:
+                session = ControlSession(conn, self._deployment, scope_id=scope_id).open()
+            except psycopg.errors.LockNotAvailable:  # not granted in time: nothing written
+                raise CommandRefusal("current_authority_unknown", 503, "control_lock") from None
+            try:
+                mutation = Mutation(session, self._controller, context)
+                try:
+                    state = mutation.run()
+                except ControlRefusal as refusal:
+                    known = _REFUSALS.get(refusal.code)
+                    if mutation.state == "new" and known is not None:
+                        # A listed refusal is made before T1 commits: nothing was written.
+                        raise CommandRefusal(*known, f"control:{refusal.code}") from None
+                    # T1 may have committed (or did): the scope stays durably denied. Never a
+                    # typed refusal, which would release the command and hide the denial.
+                    unknown = refusal.code in _UNKNOWN_REFUSALS or mutation.state == "new"
+                    return ControlOutcome(
+                        "outcome_unknown" if unknown else "blocked",
+                        scope_id,
+                        body.mutation_id,
+                        mutation.prepare_generation,
+                        refusal.code,
+                        mutation.state,
+                    )
+                if state not in ("completed", "conflict") and state not in _UNKNOWN:
+                    state = "outcome_unknown"
+                return ControlOutcome(
+                    state, scope_id, body.mutation_id, mutation.prepare_generation, None, state
+                )
+            finally:
+                session.close()
+        except ControlRefusal as refusal:  # the session could not be opened: nothing written
+            raise CommandRefusal(
+                "current_authority_unknown", 503, f"control:{refusal.code}"
+            ) from None
+        finally:
+            conn.close()
+
+    # --- the recovery decision -------------------------------------------------------------
+
+    def recovery_check(self, grant: GrantScope, plan: PlanBinding) -> RecoveryCheck:
+        registry = self._registry
+        reasons = [
+            reason
+            for ok, reason in (
+                (plan.deployment_id == self._deployment, "deployment_mismatch"),
+                (plan.old_incarnation == registry.original_incarnation, "incarnation_mismatch"),
+                (plan.new_incarnation != plan.old_incarnation, "incarnation_not_new"),
+                (set(plan.scope_ids) <= registry.scope_ids, "scope_not_registered"),
+                (set(plan.scope_ids) <= self._visible(grant), "scope_not_visible"),
+            )
+            if not ok
+        ]
+        if reasons:
+            return RecoveryCheck(None, tuple(reasons), None)
+        controller = self._controller
+        conn = self._session_connection()
+        try:
+            session = ControlSession(conn, self._deployment, exclusive=True).open()
+            try:
+                head = controller.fresh_head(HeadKey.deployment(self._deployment), NonceBook())
+                if head is None:
+                    return RecoveryCheck(None, ("witness_unavailable",), None)
+                if head[0].phase != "blocked":
+                    return RecoveryCheck(None, ("recovery_fence_absent",), None)
+                fence, request_nonce = head[0].mutation_nonce, controller.nonce()
+                try:
+                    frontier = capture_frontier(
+                        session,
+                        controller,
+                        registry,
+                        fence_nonce=fence,
+                        request_nonce=request_nonce,
+                    )
+                except ControlRefusal as refusal:
+                    return RecoveryCheck("reset_only", (refusal.code,), None)
+                decision = selective_recovery(
+                    frontier,
+                    registry,
+                    fence_nonce=fence,
+                    request_nonce=request_nonce,
+                    now=controller.clock(),
+                    session=session,
+                )
+                return RecoveryCheck(decision.mode, decision.reasons, frontier.frontier_id)
+            finally:
+                session.close()
+        except ControlRefusal as refusal:
+            return RecoveryCheck(None, (refusal.code,), None)
+        except psycopg.errors.LockNotAvailable:
+            return RecoveryCheck(None, ("recovery_session_busy",), None)
+        finally:
+            conn.close()

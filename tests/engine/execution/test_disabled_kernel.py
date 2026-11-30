@@ -105,24 +105,35 @@ def test_the_package_grants_no_privilege_and_installs_no_object() -> None:
             assert word not in text, f"{path.name} contains {word.strip()}"
 
 
-def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
-    """No other engine package imports ``engine.execution`` (no route, worker or command owner
-    yet), so no headless scheduler or admission exists outside tests."""
-    importers = []
+def _importers(prefix: str, skip: tuple[Path, ...]) -> list[Path]:
+    found = []
     for path in sorted((REPO_ROOT / "engine").rglob("*.py")):
-        if PACKAGE in path.parents:
+        if any(package in path.parents for package in skip):
             continue
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
-            if isinstance(node, ast.ImportFrom) and (node.module or "").startswith(
-                "engine.execution"
-            ):
-                importers.append(path)
-            if isinstance(node, ast.Import) and any(
-                a.name.startswith("engine.execution") for a in node.names
-            ):
-                importers.append(path)
-    assert importers == []
+            if isinstance(node, ast.ImportFrom) and (node.module or "").startswith(prefix):
+                found.append(path)
+            if isinstance(node, ast.Import) and any(a.name.startswith(prefix) for a in node.names):
+                found.append(path)
+    return found
+
+
+def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
+    """No engine package but the disabled current-control controller imports
+    ``engine.execution`` (its restrictive budget read and the G5/G4 integration, ADR-110 §4), and
+    no production module imports that controller but its one command owner, the recovery and
+    barrier operations (``engine.workbench.operations``), which the shipped runtime never
+    connects (``Runtime.operations`` is ``None``), so no headless scheduler or admission exists
+    outside tests. Intent kept from ADR-106; the permitted importers are flagged in ADR-110 and
+    ADR-112."""
+    controller = REPO_ROOT / "engine" / "current_control"
+    operations = REPO_ROOT / "engine" / "workbench" / "operations"
+    assert _importers("engine.execution", (PACKAGE, controller)) == []
+    assert _importers("engine.current_control", (controller, operations)) == []
+    from engine.workbench.runtime import Runtime
+
+    assert Runtime.__dataclass_fields__["operations"].default is None
 
 
 _IMPORT_PROBE = """

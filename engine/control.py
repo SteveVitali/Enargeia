@@ -2,9 +2,19 @@
 
 Every release and notice check (``engine.security``) and every source-use evaluation and gate
 (the use-policy evaluator) asks a ``CurrentControl`` witness before it allows anything. The
-independent current-control service will provide the real witness; until it is connected,
-``CONTROL_UNAVAILABLE`` is the only witness and it denies every tenant at every time, so every
-check fails closed with ``unavailable``.
+controller (``engine.current_control``) implements the real witness: its ``ReleaseGate`` answers
+from the caller's locked transaction and fresh direct reads of the independent witness. Until a
+deployment connects that service, ``CONTROL_UNAVAILABLE`` is the only shipped witness and it
+denies every tenant at every time, so every check fails closed with ``unavailable``.
+
+``is_available`` is the one way a consumer asks: only the exact answer ``True`` counts, and an
+exception, a timeout or any other value (a truthy string, ``1``, ``None``) is unavailable.
+
+A witness that answers from one caller's transaction (``ReleaseGate``) is connection-bound: it
+exposes ``bound_to(connection, scope_id)``. ``serves`` is how a consumer holding a connection
+asks whether the witness may answer for that connection and scope: a bound witness only for
+its own (exactly ``True``; an exception or any other answer refuses), an unbound witness (the
+unavailable sentinel, which denies anyway) always (ADR-112).
 
 This module depends on no engine package and on no framework, so every layer may use it.
 ``CONTROL_UNAVAILABLE`` is one object: callers and tests compare it by identity.
@@ -31,4 +41,25 @@ class _Unavailable:
 
 CONTROL_UNAVAILABLE: Final[CurrentControl] = _Unavailable()
 
-__all__ = ["CONTROL_UNAVAILABLE", "CurrentControl"]
+
+def is_available(control: CurrentControl, tenant_id: str, now: datetime) -> bool:
+    """Whether ``control`` answers exactly ``True`` for ``tenant_id`` at ``now``; fail closed."""
+    try:
+        answer = control.available(tenant_id, now)
+    except Exception:
+        return False
+    return answer is True
+
+
+def serves(control: CurrentControl, connection: object, scope_id: str) -> bool:
+    """Whether ``control`` may answer for ``scope_id`` inside ``connection``'s transaction."""
+    bound = getattr(control, "bound_to", None)
+    if bound is None:
+        return True
+    try:
+        return bound(connection, scope_id) is True
+    except Exception:
+        return False
+
+
+__all__ = ["CONTROL_UNAVAILABLE", "CurrentControl", "is_available", "serves"]

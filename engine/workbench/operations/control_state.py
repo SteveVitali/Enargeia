@@ -1,0 +1,109 @@
+"""What the operations views read from and ask of the current-control controller.
+
+``ControlState`` is the seam between the ARCH-C15/C16 handlers and the one controller
+(``engine.current_control``): per visible control scope its current control, barrier, open intent
+phase, generations and recovery floor (``ScopeControl``); the scope's control history
+(``ControlEvent``); one control mutation driven through the whole G5 protocol (``control``); and
+the recovery frontier decision (``recovery_check``). ``DatabaseControlState`` implements it over
+PostgreSQL and the controller. The shipped runtime connects none, so every operations route
+refuses with a typed 503. A timeout or lost connection is unknown current state.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Literal, Protocol
+
+from ..commands import Ref
+from ..registration import GrantScope
+
+
+@dataclass(frozen=True, slots=True)
+class Floor:
+    """The scope's recovery floor on its active incarnation (J1 ``recovery_floor``)."""
+
+    incarnation: str
+    knowledge_ceiling: int
+    publication_ceiling: int
+    witness_id: str
+    witness_digest: str
+
+
+@dataclass(frozen=True, slots=True)
+class ScopeControl:
+    """One control scope's current control as the controller's database records it."""
+
+    scope_id: str
+    deployment_id: str
+    incarnation: str
+    deployment_blocked: bool
+    control_available: bool
+    barrier_installed: bool
+    mirror_pending: bool
+    witness_revision: int
+    prepare_generation: int
+    settled_generation: int
+    open_phase: str | None
+    review_at: datetime
+    floor: Floor | None
+
+
+@dataclass(frozen=True, slots=True)
+class ControlEvent:
+    """One control intent of a scope and the immutable ``G5.ControlMutation`` evidence it cites."""
+
+    sequence: int
+    mutation_id: str
+    phase: str
+    operation: str
+    actor_id: str
+    recorded_at: datetime
+    evidence_id: str
+    evidence_digest: str
+
+
+@dataclass(frozen=True, slots=True)
+class ControlOutcome:
+    """Where one control mutation stopped: ``completed``, an unknown state (denied), or
+    ``blocked`` after a refusal that followed the durable denial (``refusal`` names it);
+    ``reached`` is the controller phase it stopped in."""
+
+    state: str
+    scope_id: str
+    mutation_id: str
+    prepare_generation: int | None
+    refusal: str | None = None
+    reached: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class RecoveryCheck:
+    """The recovery decision over the original's intent frontier, or the prerequisites it lacks
+    (``mode`` is ``None`` when no decision could be read)."""
+
+    mode: Literal["selective", "reset_only"] | None
+    reasons: tuple[str, ...]
+    frontier_id: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class PlanBinding:
+    """The parts of a recovery plan the controller checks: its deployment and incarnations."""
+
+    deployment_id: str
+    old_incarnation: str
+    new_incarnation: str
+    scope_ids: tuple[str, ...]
+
+
+class ControlState(Protocol):
+    """The controller's current state for one grant scope (module docstring)."""
+
+    def scopes(self, grant: GrantScope) -> tuple[ScopeControl, ...] | None: ...
+
+    def events(self, grant: GrantScope, scope_id: str) -> tuple[ControlEvent, ...] | None: ...
+
+    def control(self, grant: GrantScope, request: Ref, budget_root_id: str) -> ControlOutcome: ...
+
+    def recovery_check(self, grant: GrantScope, plan: PlanBinding) -> RecoveryCheck: ...

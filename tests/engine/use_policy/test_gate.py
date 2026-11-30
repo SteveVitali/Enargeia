@@ -17,6 +17,7 @@ from engine.use_policy import (
     Binding,
     Evaluation,
     GateFailure,
+    ReleaseAudience,
     SourceHold,
     artifact_ref,
     evaluate_use,
@@ -53,6 +54,13 @@ def _gate(policy_world: World, evaluation: Evaluation | None, **kw: Any) -> Bind
         "control": policy_world.control, "retention_ref": RETENTION, "retention_allowed": True,
         "evidence_locator": "fund04:evaluation", "now": T1,
     }  # fmt: skip
+    if evaluation is not None:  # the actual release is the evaluated one unless a test says not
+        scope = evaluation.record["request_scope"]
+        args["release"] = ReleaseAudience(
+            evaluation.tenant_id, frozenset(scope["recipients"]), frozenset(scope["channels"])
+        )
+    else:
+        args["release"] = ReleaseAudience(None, frozenset(), frozenset())
     args.update(kw)
     return gate(evaluation, **args)
 
@@ -240,3 +248,52 @@ def test_seal_covers_projection_tenant_and_registry(ready: World) -> None:
         )
     assert twin.registry.epoch == ready.registry.epoch
     _failure(_gate(twin, third), "evaluation_unavailable")
+
+
+# --- D-REPAIR01A-1: the gate binds only the actual release it was evaluated for (ADR-110 §6) ---
+
+
+@pytest.mark.parametrize(
+    ("tenant", "recipients", "channels"),
+    [
+        ("tenant-b", {"tenant-a"}, {"pull_api"}),  # another tenant
+        ("tenant-a", {"tenant-a", "tenant-c"}, {"pull_api"}),  # another recipient
+        ("tenant-a", {"tenant-c"}, {"pull_api"}),  # a different recipient set
+        ("tenant-a", {"tenant-a"}, {"pull_api", "email"}),  # another channel
+        ("tenant-a", {"tenant-a"}, {"email"}),  # a different channel set
+        (None, {"tenant-a"}, {"pull_api"}),  # a tenantless release
+    ],
+)
+def test_permit_presented_for_another_release_is_refused(
+    ready: World, tenant: str | None, recipients: set[str], channels: set[str]
+) -> None:
+    evaluation = _evaluate(ready)
+    assert isinstance(_gate(ready, evaluation), Binding)  # the evaluated release binds
+    other = ReleaseAudience(tenant, frozenset(recipients), frozenset(channels))
+    _failure(_gate(ready, evaluation, release=other), "evaluation_unavailable")
+
+
+def test_release_audience_must_be_the_typed_value(ready: World) -> None:
+    evaluation = _evaluate(ready)
+    scope = evaluation.record["request_scope"]
+    lookalike = dataclasses.make_dataclass("Lookalike", ["tenant_id", "recipients", "channels"])(
+        evaluation.tenant_id, frozenset(scope["recipients"]), frozenset(scope["channels"])
+    )
+    _failure(_gate(ready, evaluation, release=lookalike), "evaluation_unavailable")
+    with pytest.raises(TypeError):
+        ReleaseAudience("tenant-a", {"tenant-a"}, frozenset({"pull_api"}))  # type: ignore[arg-type]
+
+
+class _Answer:
+    def __init__(self, answer: object) -> None:
+        self.answer = answer
+
+    def available(self, tenant_id: str, now: object) -> object:
+        if isinstance(self.answer, BaseException):
+            raise self.answer
+        return self.answer
+
+
+@pytest.mark.parametrize("answer", ["yes", 1, None, TimeoutError("witness timed out")])
+def test_gate_fails_closed_on_any_answer_but_true(ready: World, answer: object) -> None:
+    _failure(_gate(ready, _evaluate(ready), control=_Answer(answer)), "current_epoch_unavailable")

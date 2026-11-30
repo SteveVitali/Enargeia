@@ -290,6 +290,8 @@ def test_notice_release_is_independent_and_exact() -> None:
     assert not relabelled.authenticated
     assert not evaluate_notice(relabelled, check, live, T0).allowed
     assert not evaluate_notice(worker, check, CONTROL_UNAVAILABLE, T0).allowed
+    for answer in ("yes", 1, None, TimeoutError("witness timed out")):  # ADR-110 §5
+        assert not evaluate_notice(worker, check, _Answer(answer), T0).allowed
     for change in (
         {"actual_payload_digest": "1" * 64},
         {"current_policy": "unknown"},
@@ -301,3 +303,23 @@ def test_notice_release_is_independent_and_exact() -> None:
     ):
         bad = dataclasses.replace(check, **change)  # type: ignore[arg-type]
         assert not evaluate_notice(worker, bad, live, T0).allowed
+
+
+class _Answer:
+    """A witness answering a fixed value (or raising it): only ``True`` may allow (ADR-110 §5)."""
+
+    def __init__(self, answer: object) -> None:
+        self.answer = answer
+
+    def available(self, tenant_id: str, now: object) -> object:
+        if isinstance(self.answer, BaseException):
+            raise self.answer
+        return self.answer
+
+
+@pytest.mark.parametrize("answer", ["yes", 1, None, object(), TimeoutError("witness timed out")])
+def test_release_check_fails_closed_on_any_witness_answer_but_true(answer: object) -> None:
+    plain = IdentityAuthority(DigestKey.generate(), origin=ORIGIN, control=_Answer(answer))
+    o = make_owner(plain)
+    d = plain.authorize(plain.authenticate_session(o.session, T0), "getUsage", ok_for(o), T0)
+    assert (d.allowed, d.code, d.status) == (False, "unavailable", 503)

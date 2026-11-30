@@ -60,6 +60,17 @@ ALLOWLIST: Mapping[str, ReviewedModule] = MappingProxyType(
                 ("sorted-dumps", "policy_digest"): 1,
             },
         ),
+        "engine/current_control/request.py": ReviewedModule(
+            "request_fingerprint is the G5 control_protocol.request_context fingerprint, whose "
+            "contract fixes its own preimage (sorted keys, compact separators, ASCII, no floats); "
+            "the engine codec spells integers differently, so it is not an engine digest profile "
+            "(ADR-110 §3). snapshot_digest hashes exact snapshot bytes; no JSON",
+            {
+                ("sorted-dumps", "_g5_canonical"): 1,
+                ("hashlib", "request_fingerprint"): 1,
+                ("hashlib", "snapshot_digest"): 1,
+            },
+        ),
         "engine/database/core_contract/installer.py": ReviewedModule(
             "InstallationEvidence.to_json is an unhashed evidence rendering; the module imports no "
             "hash module (the migration lock key hash lives in engine/database/migration.py, "
