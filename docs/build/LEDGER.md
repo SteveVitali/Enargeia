@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B59 resume after the B58 pause
-nextTicket:      OPS01              # 118
-lastCompleted:   REPAIR01A
+nextTicket:      FUND05             # 119
+lastCompleted:   OPS01
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-repair01a    # PR #61 → main (FUND06 #60 merged)
+chainTip:        stevenvitali/enargeia-v09-ops01    # PR #pending → main (REPAIR01A #61 merged)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-11-29T20:44:36Z
+updatedAt:       2026-11-30T00:14:42Z
 ```
 
 ## OPEN FINDINGS
@@ -928,3 +928,5 @@ updatedAt:       2026-11-29T20:44:36Z
 - 2026-11-29T20:52:54Z — repair — REPAIR01A test-only repair bc74d561 merged: killing tests for the review's surviving mutants (gap 1 a resolution counted from the original open; gap 2 a first pending version naming a resolution; gap 3a a surrogate inside a tuple; gap 3b cyclic and shared values terminate under time_limit and are refused). Receipts in docs/build/reports/REPAIR01A-proof/repair-round-mutants.json; the existing 322 use_policy tests passed under every mutant, so each was a real gap. D-REPAIR01A-5 opened (codec unescape passes ~2, trailing ~ and ~a through; pre-existing, outside F-042). The coordinator verified gap 1 on a scratch copy (engine.__file__ inside it): the new test passes unmutated and fails with setdefault replaced by an overwrite. engine/ is unchanged. Author: 1165 passed with pg, 0 failed. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-11-29T21:07:30Z — repair — external-state: REPAIR01A head b243ff1b CI success (run 46308996358): 4045 passed with pg; review checker 356; Chromium 93. PR #61 body synced and marked ready for operator review (carries the FUND06 post-merge removal-pass tests). OPEN FINDINGS: F-030 and F-042 resolved, F-028 routed to D-REPAIR01A-3 (OPS03). Next: OPS01 (118) on stevenvitali/enargeia-v09-ops01 from this tip. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-11-30 — OPS01 done — stevenvitali/enargeia-v09-ops01 · PR #pending · base main (REPAIR01A #61 merged; local a7b5f6b6) · the one current-control controller engine.current_control (G5 T1 → pending CAS → T2 → ready CAS → T3, release gate, independent-witness protocol, fencing, selective/reset recovery decision; ADR-110/111) and, in a continuation run, its ARCH-C15 recovery and ARCH-C16 barrier operations on the shared command protocol (engine.workbench.operations: arch_c15_4/5/6 and arch_c16_5 installed via with_handler, six reads, DatabaseControlState over the controller; arch_c16_4 unrouted until RES04A) with the mounted /workbench/operations view; connection-bound witness check engine.control.serves (review residual); shipped runtime connects nothing (every operations route a typed 503). **Verify:** lint 0; full make test with local PG at c9056fee: Python 4161 passed 0 skipped, review checker 356, frontend unit 186, Chromium 98; new spec 5/5 ×3 incl. wide-font reflow; removal 10/10 killed on an isolated copy; two fresh independent reviews (9 findings; then 1 blocker/4 major/7 minor) fixed or recorded (ADR-111, ADR-112 §9). **Deferrals:** opened D-OPS01-1…7 (D-OPS01-1 narrowed to the staging leg and RES04A impact); closed D-REPAIR01A-1; notes D-ADMIN01B-1, D-ADMIN01A1-1, D-FUND04-4, D-FUND03-1, D-FUND06-1/-2/-7. **Deviations:** ADR-110 (layer current_control → execution, control, codec; G5 fingerprint spelling allowlisted), ADR-111 and ADR-112 §10 (flagged test changes, intent kept), ADR-112 (workbench → current_control; process-local rehearsal book). · chainTip → stevenvitali/enargeia-v09-ops01 · next → FUND05 · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
