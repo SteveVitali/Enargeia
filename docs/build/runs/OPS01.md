@@ -377,3 +377,20 @@ The coordinator decides whether that is in OPS01.
 - build-memory history validator over 7f4f3ecf..HEAD: no violations. The first run flagged a
   same-day status flip of D-OPS01-2 (BM-DEFER-01 status-date). Its token is therefore kept and
   the owed part is the new row D-OPS01-11.
+- Mutants: `docs/build/reports/OPS01-proof/repair-round-2-mutants.json` (runner
+  `repair-round-2-mutate.py`). Each runs from an isolated rsync copy; `engine.__file__` is
+  `…/scratchpad/r2-copy/engine/__init__.py`, and each mutant's loaded module file and replacement
+  text were checked. There were 55 mutants:
+  - 21 `fix-*` reverts (the fail-before receipts) and 5 `remove-*` removals of new checks;
+  - the review's surviving mutants M1–M5 and M7–M10 (M6 was already killed);
+  - the audit's surviving mutants M01–M04, M09–M12, M15–M20, M22, M23, M25–M27 and M29.
+
+  Results:
+  - Pass 1: 51 killed, 3 survived, 1 nomatch (`fix-B1-label`'s target text occurred twice).
+  - Pass 2: `fix-B1-label` with a unique target was killed.
+  - Final: 52 killed; 3 equivalent with recorded arguments (audit-M02, M15, M16; ADR-115,
+    "Mutation evidence"); 0 surviving.
+  - M19, the reversed lock order, is killed by a lock-order assertion. M9, the hold incarnation,
+    is killed by a constructor test.
+  - The audit's mutants that were killed originally (M05–M08, M13, M14, M21, M24, M28, M30) were
+    not re-run.
