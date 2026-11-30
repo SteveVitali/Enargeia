@@ -10,21 +10,29 @@ manifest digest. ``DeploymentMutation`` drives it, one ``step`` at a time:
 
 1. **Global deny** (one transaction, the deployment row locked): authenticate the deployment and
    every scope context, the actor and the controller's G4 claim; require the recorded deployment
-   head to be the expected one, the deployment's mirrored inventory to be exactly the manifest
-   and no scope intent open (RB7 readmission also needs the deployment already denied: the
-   recovery fence); then commit the immutable ``G5.ControlMutation`` evidence of the deployment
-   mutation and ``recovery_incarnation.blocked = true``. Nothing external is written before this
-   commit, and from it on no scope of the deployment is released.
+   head to be the expected one, the deployment's mirrored inventory to be exactly the manifest,
+   every scope's mirror to be at its context's expected revision (a stale scope refuses here,
+   before anything is written), no intended nonce to be reused and no scope intent open; and a
+   fresh direct read of the deployment head to be the expected head with another nonce. A
+   deployment whose incarnation is under the **recovery fence** (``global_deny``'s evidence: lost
+   context) refuses every mutation but RB7 readmission (``recovery_fenced``), and RB7 runs only
+   from exactly the fence its reviewed decision read (``recovery_fence``: the direct head is that
+   blocked head and its evidence is recorded) into an incarnation never fenced. Then commit the
+   immutable ``G5.ControlMutation`` evidence of the deployment mutation and
+   ``recovery_incarnation.blocked = true``. Nothing external is written before this commit, and
+   from it on no scope of the deployment is released.
 2. **Deployment pending write**: compare-and-set the expected deployment head to ``pending``
    (the intended envelope's own fingerprinted nonce), then record its revision and ETag; the
-   deployment stays denied. A lost answer stays denied (resolved only by a fresh direct read).
+   deployment stays denied. A lost answer stays denied and is resumed in the same session: a
+   fresh direct read that shows our head records it, one that shows the old head writes again,
+   an unreadable head stays unknown; a lost record commit is resolved the same way.
 3. **Scopes, in sorted order**: each through the whole per-scope protocol (``Mutation`` with
    ``hold=self``: T1 → pending → T2 → ready → T3), every per-scope step rechecking that this
    global deny is still the current one. A scope that does not complete stops the run; scopes
    that completed stay unreleased because the deployment is still denied.
 4. **Coverage check and deployment ready write**: every scope settled to the manifest (mirror,
    completed intent, unchanged policy epoch); then compare-and-set only the matching pending
-   deployment head to ``ready``.
+   deployment head to ``ready`` (resumed after a lost answer like the pending write).
 5. **Deployment finalize** (one transaction, scope rows then the deployment row locked): the
    inventory is still exactly the manifest, every scope still matches it, and fresh direct
    reads show the ready deployment head and every scope's ready head; an RB7 readmission
@@ -32,10 +40,25 @@ manifest digest. ``DeploymentMutation`` drives it, one ``step`` at a time:
    ``blocked`` becomes the *intended* value (a restriction keeps the deployment denied). Only
    now can any scope of the deployment be released, and never a partial ready subset.
 
+**RB7 today is in place, so it stays offline** (ADR-115 §5). It retires the old incarnation
+(fenced for good; its late writes fenced by ETag) and readmits every scope's control head into
+the new incarnation from current authority, but on the *same* scope IDs, whose old data is not
+retired. So its finalize also records the readmission evidence (``record_readmission``), which
+holds the new incarnation under the recovery fence, and leaves ``blocked`` true: the release
+gate denies every scope and no old data is served. G5's faithful RB7 (retire the old scopes and
+readmit new scopes and a new baseline, with explicit history/replay loss) is still owed under
+DEFERRALS D-OPS01-11.
+
 A refusal or unknown outcome at any step writes nothing further and leaves the deployment
 denied. The deployment mutation's phase is not durable (only its evidence and the denial are):
-a lost session or context leaves the deployment denied, and only a new cross-scope mutation
-(after fencing abandoned scope intents) readmits it (``request_context.loss_or_expiry``).
+a lost session or context leaves the deployment denied. A new cross-scope mutation from the
+recorded head may follow (after fencing abandoned scope intents); when the direct head no longer
+matches the record (a late write of the lost session landed), every new request is a
+``revision_conflict`` and the exit is the recovery fence and RB7
+(``request_context.loss_or_expiry``; fail-closed, ADR-115).
+
+One order everywhere: scope IDs are sorted by code point (Python ``sorted``; SQL
+``COLLATE "C"``), for the manifest, the inventory and the finalize's row locks.
 """
 
 from __future__ import annotations
@@ -48,6 +71,7 @@ from engine.codec import encode
 from engine.execution import Claim, ExecutionRefusal, require_root_claim, scoped_ref
 
 from .protocol import Controller, Mutation, record_evidence
+from .recovery import fence_recorded, record_readmission, recovery_fenced
 from .refusals import ControlRefusal
 from .request import RequestContext, snapshot_digest
 from .session import Connection, ControlSession
@@ -138,6 +162,8 @@ class DeploymentMutation:
         controller: Controller,
         request: DeploymentRequest,
         claim: Claim,
+        *,
+        recovery_fence: str | None = None,
     ) -> None:
         if type(claim) is not Claim:
             raise ControlRefusal("invalid_claim", "the mutation runs under the kernel's own claim")
@@ -158,8 +184,12 @@ class DeploymentMutation:
         self.pending_etag: str | None = None
         self.ready_etag: str | None = None
         self.scope_mutations: dict[str, Mutation] = {}
+        self.recovery_fence = recovery_fence  # RB7 only: the fence nonce its decision read
         self._committing = False
         self._nonces = NonceBook()
+        # Our pending deployment head landed but the commit recording it is unknown: the
+        # recorded head may be either the expected one or this one (resolved by the next step).
+        self._pending_candidate: str | None = None
 
     # --- the hold its per-scope steps recheck ------------------------------------------------
 
@@ -201,10 +231,16 @@ class DeploymentMutation:
             self.evidence_id,
             self.key.deployment_id,
         )
-        recorded = (m.expected_revision, m.expected_etag)
+        recorded = {(m.expected_revision, m.expected_etag)}
         if self.pending_etag is not None:
-            recorded = (e.revision, self.pending_etag)
-        if row is None or tuple(row) != (m.old_incarnation, True, *recorded, m.fingerprint):
+            recorded = {(e.revision, self.pending_etag)}
+        elif self._pending_candidate is not None:
+            recorded.add((e.revision, self._pending_candidate))
+        if (
+            row is None
+            or (row[0], row[1], row[4]) != (m.old_incarnation, True, m.fingerprint)
+            or (row[2], row[3]) not in recorded
+        ):
             raise ControlRefusal("deployment_not_held", "the global deny is not this mutation's")
 
     def require_direct_pending(self, nonces: NonceBook) -> None:
@@ -243,13 +279,84 @@ class DeploymentMutation:
     def _inventory(self, conn: Connection) -> None:
         found = _rows(
             conn,
-            "SELECT scope_id FROM j1_contract.control_mirror WHERE deployment_id=%s ORDER BY 1",
+            # Code-point order (``COLLATE "C"``), the one order of ``scope_ids`` (Python
+            # ``sorted``), whatever the database collation.
+            "SELECT scope_id FROM j1_contract.control_mirror WHERE deployment_id=%s"
+            ' ORDER BY scope_id COLLATE "C"',
             self.key.deployment_id,
         )
         if tuple(r[0] for r in found) != self.scope_ids:
             raise ControlRefusal("coverage_incomplete", "the manifest is not the scope inventory")
 
     # --- the steps --------------------------------------------------------------------------
+
+    def _fence_rules(self, conn: Connection, blocked: object) -> None:
+        """The recovery fence (lost context) is lifted only by RB7 readmission, and RB7 runs only
+        from exactly the fence its reviewed decision read, into an incarnation never fenced."""
+        m = self.request.deployment.mutation
+        deployment = self.key.deployment_id
+        fenced = recovery_fenced(conn, deployment, m.old_incarnation)
+        if m.operation != READMISSION:
+            if self.recovery_fence is not None:
+                raise ControlRefusal("invalid_mutation", "only readmission names a fence")
+            if fenced:
+                raise ControlRefusal(
+                    "recovery_fenced", "only RB7 readmission lifts the recovery fence"
+                )
+            return
+        if blocked is not True or not fenced:
+            raise ControlRefusal(
+                "recovery_fence_absent", "readmission starts from the recovery fence"
+            )
+        if self.recovery_fence is None or not fence_recorded(
+            conn, deployment, m.old_incarnation, self.recovery_fence
+        ):
+            raise ControlRefusal("fence_differs", "not the fence the readmission decision read")
+        if recovery_fenced(conn, deployment, m.next_incarnation):
+            raise ControlRefusal("incarnation_reused", "the new incarnation was fenced before")
+
+    def _scope_baselines(self, conn: Connection) -> None:
+        """Every scope's expected head is its mirror's, and no intended nonce is reused."""
+        found = {
+            r[0]: tuple(r[1:])
+            for r in _rows(
+                conn,
+                "SELECT scope_id, deployment_id, incarnation, witness_revision, mutation_nonce"
+                " FROM j1_contract.control_mirror WHERE scope_id = ANY(%s)",
+                list(self.scope_ids),
+            )
+        }
+        for context in self.request.scopes:
+            sm = context.mutation
+            mirror = found.get(sm.scope_id)
+            if mirror is None or mirror[:3] != (
+                self.key.deployment_id,
+                sm.old_incarnation,
+                sm.expected_revision,
+            ):
+                raise ControlRefusal(
+                    "revision_conflict", f"scope {sm.scope_id} is not at its expected head"
+                )
+            if mirror[3] == context.intended.mutation_nonce:
+                raise ControlRefusal("nonce_reused", f"scope {sm.scope_id} reuses its nonce")
+
+    def _direct_expected(self) -> None:
+        """A fresh direct deployment head is the expected one (and, for RB7, the fence), and
+        the intended nonce is not the current head's."""
+        d = self.request.deployment
+        fresh = self.controller.fresh_head(self.key, self._nonces)
+        if fresh is None:
+            raise ControlRefusal("witness_unavailable", "no fresh direct deployment head")
+        head, etag = fresh
+        if etag != d.mutation.expected_etag:
+            raise ControlRefusal("revision_conflict", "the deployment head is not the expected one")
+        if head.mutation_nonce == d.intended.mutation_nonce:
+            raise ControlRefusal("nonce_reused", "the intended nonce is the current head's")
+        if d.mutation.operation == READMISSION and (head.phase, head.mutation_nonce) != (
+            "blocked",
+            self.recovery_fence,
+        ):
+            raise ControlRefusal("fence_differs", "the deployment head is not the fence")
 
     def deny(self) -> str:
         """The global deny: evidence and ``blocked`` committed before any external write."""
@@ -290,10 +397,7 @@ class DeploymentMutation:
                     raise ControlRefusal(
                         "revision_conflict", "the deployment is not the expected head"
                     )
-                if m.operation == READMISSION and row[1] is not True:
-                    raise ControlRefusal(
-                        "recovery_fence_absent", "readmission starts from a denied deployment"
-                    )
+                self._fence_rules(conn, row[1])
                 self._inventory(conn)
                 if _one(
                     conn,
@@ -302,6 +406,8 @@ class DeploymentMutation:
                     list(self.scope_ids),
                 ):
                     raise ControlRefusal("open_intent", "fence or reconcile the open intents first")
+                self._scope_baselines(conn)
+                self._direct_expected()
                 record_evidence(conn, self.controller, self.evidence_id, m, now)
                 conn.execute(
                     b"UPDATE j1_contract.recovery_incarnation SET blocked=true"
@@ -344,28 +450,59 @@ class DeploymentMutation:
                 for context in self.request.scopes:
                     self._scope_settled(conn, context)
 
+    def _write(
+        self, phase: Literal["pending", "ready"], expected: str
+    ) -> str | Literal["conflict"] | None:
+        """Compare-and-set this mutation's ``phase`` head over ``expected``: its ETag when it is
+        (now) the direct head, ``"conflict"`` when another head won, otherwise ``None``
+        (unknown: a lost or delayed write, or no fresh read)."""
+        d = self.request.deployment
+        result = self.controller.cas(self.key, expected, d.head(phase, d.intended.mutation_nonce))
+        if result.state == "written":
+            return result.etag
+        ours = self._ours(phase)
+        if ours is None:
+            return "conflict" if result.state == "precondition_failed" else None
+        return ours or None
+
+    def _resume(self, phase: Literal["pending", "ready"], expected: str) -> str | None:
+        """After an unknown write: the direct head when it is ours; otherwise, when it is
+        readable and not ours (our write never landed), the same write again (the per-scope
+        protocol's resume). Still unknown when the head cannot be read."""
+        ours = self._ours(phase)
+        if ours is None:
+            return self._write(phase, expected)
+        return ours or None
+
     def write_pending(self) -> str:
         """The deployment pending write, then its revision and ETag recorded (still denied)."""
         if self.state not in ("denied", "pending_unknown"):
             raise ControlRefusal("invalid_step", f"no deployment pending write from {self.state}")
         self._recheck()
-        d = self.request.deployment
-        if self.state == "denied":
-            head = d.head("pending", d.intended.mutation_nonce)
-            result = self.controller.cas(self.key, d.mutation.expected_etag, head)
-            ours = result.etag if result.state == "written" else self._ours("pending")
-            if ours is None and result.state == "precondition_failed":
-                self.state = "conflict"  # another head won: nothing of ours can land
-                return self.state
+        expected = self.request.deployment.mutation.expected_etag
+        if self._pending_candidate is not None:
+            ours: str | None = self._pending_candidate
+        elif self.state == "denied":
+            ours = self._write("pending", expected)
         else:
-            ours = self._ours("pending")
+            ours = self._resume("pending", expected)
+        if ours == "conflict":
+            self.state = "conflict"  # another head won: nothing of ours can land
+            return self.state
         if not ours:  # unreadable, or a lost write that may still land: denied either way
             self.state = "pending_unknown"
             return self.state
+        return self._record_pending(ours)
+
+    def _record_pending(self, ours: str) -> str:
+        """Record the landed pending head; a lost commit acknowledgement keeps it as the
+        candidate the next step resolves (never a wedge, never assumed)."""
+        d = self.request.deployment
         try:
             with self._session.transaction() as conn:
                 self._guard(conn)
-                self.require_held(conn)  # still the expected recorded head
+                self._pending_candidate = ours  # either recorded head is still this hold
+                self.require_held(conn)
                 conn.execute(
                     b"UPDATE j1_contract.recovery_incarnation SET revision=%s, witness_etag=%s"
                     b" WHERE deployment_id=%s",
@@ -377,6 +514,7 @@ class DeploymentMutation:
             if self._recorded() != (d.intended.revision, ours):
                 self.state = "pending_unknown"  # the record's commit is unknown: still denied
                 return self.state
+        self._pending_candidate = None
         self.pending_etag = ours
         self.state = "deployment_pending"
         return self.state
@@ -456,23 +594,27 @@ class DeploymentMutation:
         if self.state not in ("scopes_settled", "ready_unknown"):
             raise ControlRefusal("invalid_step", f"no deployment ready write from {self.state}")
         self._recheck(settled=True)
-        d = self.request.deployment
+        assert self.pending_etag is not None
         if self.state == "scopes_settled":
-            assert self.pending_etag is not None
-            head = d.head("ready", d.intended.mutation_nonce)
-            result = self.controller.cas(self.key, self.pending_etag, head)
-            ours = result.etag if result.state == "written" else self._ours("ready")
-            if ours is None and result.state == "precondition_failed":
-                self.state = "conflict"
-                return self.state
+            ours = self._write("ready", self.pending_etag)
         else:
-            ours = self._ours("ready")
+            ours = self._resume("ready", self.pending_etag)
+        if ours == "conflict":
+            self.state = "conflict"
+            return self.state
         if not ours:
             self.state = "ready_unknown"
             return self.state
         self.ready_etag = ours
         self.state = "deployment_ready"
         return self.state
+
+    @property
+    def blocked_after(self) -> bool:
+        """``recovery_incarnation.blocked`` after the finalize: the intended denial, and always
+        denied after an in-place RB7 readmission (its scopes still carry the old data)."""
+        d = self.request.deployment
+        return d.mutation.operation == READMISSION or not d.intended_control_available
 
     def finalize(self) -> str:
         """The deployment finalize (module docstring, step 5)."""
@@ -511,15 +653,12 @@ class DeploymentMutation:
                         b" WHERE deployment_id=%s AND scope_id = ANY(%s)",
                         (m.next_incarnation, self.key.deployment_id, list(self.scope_ids)),
                     )
+                if m.operation == READMISSION:  # in place: the old data is still there
+                    record_readmission(conn, self.controller, d.head("ready", e.mutation_nonce))
                 conn.execute(
                     b"UPDATE j1_contract.recovery_incarnation SET blocked=%s, revision=%s,"
                     b" witness_etag=%s WHERE deployment_id=%s",
-                    (
-                        not d.intended_control_available,
-                        e.revision,
-                        self.ready_etag,
-                        self.key.deployment_id,
-                    ),
+                    (self.blocked_after, e.revision, self.ready_etag, self.key.deployment_id),
                 )
         except ControlRefusal:
             raise
@@ -541,8 +680,8 @@ class DeploymentMutation:
                 )
         except Exception:
             return self.state  # unknown: still denied unless a later read shows the commit
-        done = (d.mutation.next_incarnation, not d.intended_control_available,
-                d.intended.revision, self.ready_etag)  # fmt: skip
+        done = (d.mutation.next_incarnation, self.blocked_after, d.intended.revision,
+                self.ready_etag)  # fmt: skip
         if row is not None and tuple(row) == done:
             self.state = "completed"
         return self.state

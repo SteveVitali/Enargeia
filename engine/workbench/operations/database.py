@@ -16,7 +16,9 @@ matches one coverage manifest (every scope of the manifest must be visible to th
 ``recovery_check`` reads the frontier of the still-held original under a deployment-exclusive
 session; it never installs the recovery fence, so an unfenced deployment answers
 ``recovery_fence_absent``. ``readmit`` is RB7: the live readmission request of a reviewed plan
-(``recover_incarnation`` into its new incarnation) on the same cross-scope path (ADR-114).
+(``recover_incarnation`` into its new incarnation) on the same cross-scope path, only from
+exactly the recovery fence the decision read (ADR-114, ADR-115). Every other cross-scope request
+on a recovery-fenced incarnation is refused (``recovery_fenced``) before anything is written.
 """
 
 from __future__ import annotations
@@ -42,6 +44,7 @@ from engine.current_control import (
     RequestContext,
     capture_frontier,
     fence_abandoned,
+    fenced_sql,
     selective_recovery,
 )
 
@@ -97,6 +100,12 @@ _DEPLOYMENT_REFUSALS: Final = {
     "already_prepared": ("conflict", 409),
     "fingerprint_conflict": ("conflict", 409),
     "invalid_session": ("invalid_semantics", 422),
+    # The recovery fence is lifted only by RB7, from exactly its decision's fence (ADR-115).
+    "recovery_fenced": ("conflict", 409),
+    "fence_differs": ("conflict", 409),
+    "incarnation_reused": ("conflict", 409),
+    # The deny's fresh direct read failed before anything was written.
+    "witness_unavailable": ("current_authority_unknown", 503),
 }
 # A session lock that is not granted within this bound refuses instead of waiting.
 LOCK_TIMEOUT: Final = b"SET lock_timeout = '2s'"
@@ -171,14 +180,15 @@ class DatabaseControlState:
             " f.witness_id, w.body_sha256,"
             " (SELECT d2.created_at FROM j1_contract.control_intent c2"
             "  JOIN j1_contract.document d2 ON d2.document_id = c2.evidence_id"
-            "  WHERE c2.scope_id = s.scope_id ORDER BY c2.prepare_generation DESC LIMIT 1)"
+            "  WHERE c2.scope_id = s.scope_id ORDER BY c2.prepare_generation DESC LIMIT 1),"
+            f" {fenced_sql('d.deployment_id', 'd.active_incarnation')}"
             " FROM g2_contract.control_scope s"
             " JOIN j1_contract.control_mirror m USING (scope_id)"
             " JOIN j1_contract.recovery_incarnation d ON d.deployment_id = m.deployment_id"
             " LEFT JOIN j1_contract.recovery_floor f"
             "  ON f.scope_id = s.scope_id AND f.incarnation = m.incarnation"
             " LEFT JOIN j1_contract.document w ON w.document_id = f.witness_id"
-            " WHERE m.deployment_id = %s AND s.scope_id = ANY(%s) ORDER BY s.scope_id",
+            ' WHERE m.deployment_id = %s AND s.scope_id = ANY(%s) ORDER BY s.scope_id COLLATE "C"',
             self._deployment,
             visible,
         )
@@ -198,6 +208,7 @@ class DatabaseControlState:
                 review_at=r[11],
                 floor=None if r[12] is None else Floor(r[12], int(r[13]), int(r[14]), r[15], r[16]),
                 installed_at=r[17],
+                recovery_fenced=r[18],
             )
             for r in rows
         )
@@ -336,7 +347,12 @@ class DatabaseControlState:
         )
 
     def _cross_scope(
-        self, grant: GrantScope, ref: Ref, request: DeploymentRequest, budget_root_id: str
+        self,
+        grant: GrantScope,
+        ref: Ref,
+        request: DeploymentRequest,
+        budget_root_id: str,
+        recovery_fence: str | None = None,
     ) -> ControlOutcome:
         """One cross-scope mutation on the deployment-exclusive session (module docstring)."""
         if not set(request.scope_ids) <= self._visible(grant):
@@ -363,7 +379,9 @@ class DatabaseControlState:
             except psycopg.errors.LockNotAvailable:  # a mutator still runs: nothing written
                 raise CommandRefusal("current_authority_unknown", 503, "control_lock") from None
             try:
-                mutation = DeploymentMutation(session, self._controller, request, claim)
+                mutation = DeploymentMutation(
+                    session, self._controller, request, claim, recovery_fence=recovery_fence
+                )
                 return self._drive(mutation)
             finally:
                 session.close()
@@ -396,8 +414,11 @@ class DatabaseControlState:
             state = "outcome_unknown"  # a lost write, or a scope that did not complete
         return outcome(state, None)
 
-    def readmit(self, grant: GrantScope, plan: PlanBinding, budget_root_id: str) -> ControlOutcome:
-        """RB7: the plan's live readmission request through the cross-scope path."""
+    def readmit(
+        self, grant: GrantScope, plan: PlanBinding, budget_root_id: str, fence_nonce: str | None
+    ) -> ControlOutcome:
+        """RB7: the plan's live readmission request through the cross-scope path, only from
+        exactly the recovery fence ``fence_nonce`` its decision read."""
         ref = self._requests.readmission(
             plan.deployment_id, plan.old_incarnation, plan.new_incarnation
         )
@@ -413,7 +434,7 @@ class DatabaseControlState:
             or set(plan.scope_ids) != set(request.scope_ids)
         ):
             raise CommandRefusal("conflict", 409, "readmission_request_differs")
-        return self._cross_scope(grant, ref, request, budget_root_id)
+        return self._cross_scope(grant, ref, request, budget_root_id, fence_nonce)
 
     # --- the recovery decision -------------------------------------------------------------
 
@@ -455,7 +476,8 @@ class DatabaseControlState:
                         request_nonce=request_nonce,
                     )
                 except ControlRefusal as refusal:
-                    return RecoveryCheck("reset_only", (refusal.code,), None)
+                    # The fence read before the lock; RB7 rechecks that it is still current.
+                    return RecoveryCheck("reset_only", (refusal.code,), None, fence)
                 decision = selective_recovery(
                     frontier,
                     registry,
@@ -464,7 +486,7 @@ class DatabaseControlState:
                     now=controller.clock(),
                     session=session,
                 )
-                return RecoveryCheck(decision.mode, decision.reasons, frontier.frontier_id)
+                return RecoveryCheck(decision.mode, decision.reasons, frontier.frontier_id, fence)
             finally:
                 session.close()
         except ControlRefusal as refusal:

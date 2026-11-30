@@ -216,6 +216,7 @@ def command_target(
 
 
 DIGEST = "c" * 64
+FENCE = "fence:fixture"  # the in-memory recovery fence's nonce
 
 
 def fixture_ref(kind: str, identifier: str) -> dict[str, str]:
@@ -311,6 +312,7 @@ class MemoryControlState:
                 deployment_id="dep",
                 incarnation=self.incarnation,
                 deployment_blocked=self.fenced,
+                recovery_fenced=self.fenced,
                 control_available=s.available,
                 barrier_installed=False,
                 mirror_pending=s.open_phase is not None,
@@ -369,23 +371,27 @@ class MemoryControlState:
         if not self.fenced:
             return RecoveryCheck(None, ("recovery_fence_absent",), None)
         if self.reset_only:
-            return RecoveryCheck("reset_only", ("open_intents",), "frontier:fixture")
-        return RecoveryCheck("selective", (), "frontier:fixture")
+            return RecoveryCheck("reset_only", ("open_intents",), "frontier:fixture", FENCE)
+        return RecoveryCheck("selective", (), "frontier:fixture", FENCE)
 
-    def readmit(self, grant: GrantScope, plan: PlanBinding, budget_root_id: str) -> ControlOutcome:
-        """RB7 in memory: every scope readmitted into the plan's new incarnation at once."""
+    def readmit(
+        self, grant: GrantScope, plan: PlanBinding, budget_root_id: str, fence_nonce: str | None
+    ) -> ControlOutcome:
+        """RB7 in memory: every scope readmitted in place into the plan's new incarnation at
+        once; the deployment stays denied (ADR-115 §5)."""
         from engine.workbench.commands import CommandRefusal
 
         if budget_root_id != BUDGET_ROOT:
             raise CommandRefusal("conflict", 409, "control_budget_root_differs")
         if not self.fenced:
             raise CommandRefusal("conflict", 409, "control:recovery_fence_absent")
-        for scope in self.scopes_by_id.values():
+        if fence_nonce != FENCE:
+            raise CommandRefusal("conflict", 409, "control:fence_differs")
+        for scope in self.scopes_by_id.values():  # in place: every scope stays denied
             scope.prepare += 1
             scope.settled += 1
-            scope.available = True
             scope.open_phase = None
-        self.fenced, self.incarnation = False, plan.new_incarnation
+        self.incarnation = plan.new_incarnation  # still fenced: the old data is retained
         return ControlOutcome("completed", "@deployment", "readmission-1", None, None,
                               "completed", "ev-readmission-1")  # fmt: skip
 

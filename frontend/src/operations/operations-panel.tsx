@@ -8,7 +8,8 @@
 // (each action's state and reason). Barrier impact stays unavailable until its
 // semantic owner is connected. A restore cutover is never offered; under a
 // reset-only recovery decision the server offers RB7 reset and readmission
-// (arch_c15_5), reviewed against exactly that decision before it is sent.
+// (arch_c15_5), reviewed against exactly that decision before it is sent. RB7
+// readmits in place today, so the deployment stays denied afterwards (ADR-115).
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { CommandContext, Ref } from "../wire.generated.ts";
 import {
@@ -542,10 +543,12 @@ function RecoveryDetail({
         <fieldset>
           <legend>Reset and readmit every scope (RB7)</legend>
           <p>
-            Every scope of {document.plan.deployment_id} is readmitted into{" "}
-            {document.plan.new_incarnation} from current authority. Old data
-            stays unavailable, and the deployment stays denied until every scope
-            matches one coverage manifest.
+            The old incarnation of {document.plan.deployment_id} is retired and
+            every scope&apos;s control is readmitted into{" "}
+            {document.plan.new_incarnation} from current authority, in place:
+            the scopes still hold the old data, so the deployment stays denied
+            afterwards and no old data is served. Readmitting service from new
+            scopes is not available yet.
           </p>
           <label>
             Budget root

@@ -6,9 +6,10 @@ phase, generations and recovery floor (``ScopeControl``); the scope's control hi
 (``ControlEvent``); one control mutation driven through the whole G5 protocol (``control``: one
 scope's, or a cross-scope mutation over the deployment's whole inventory); the recovery frontier
 decision (``recovery_check``); and RB7 reset and readmission of every scope into a new
-incarnation (``readmit``). ``DatabaseControlState`` implements it over
-PostgreSQL and the controller. The shipped runtime connects none, so every operations route
-refuses with a typed 503. A timeout or lost connection is unknown current state.
+incarnation from exactly the recovery fence the decision read (``readmit``).
+``DatabaseControlState`` implements it over PostgreSQL and the controller. The shipped runtime
+connects none, so every operations route refuses with a typed 503. A timeout or lost connection
+is unknown current state.
 """
 
 from __future__ import annotations
@@ -52,6 +53,10 @@ class ScopeControl:
     # When the scope's latest control evidence (its T1) was recorded; ``None``: no control
     # mutation is recorded, so the current barrier's installation time is unknown.
     installed_at: datetime | None = None
+    # The deployment's active incarnation is under the recovery fence (lost context, or an
+    # in-place RB7 readmission that still holds the old data; ADR-115), unlike an ordinary
+    # cross-scope denial: no cross-scope mutation but RB7 runs, and every scope stays denied.
+    recovery_fenced: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,6 +97,9 @@ class RecoveryCheck:
     mode: Literal["selective", "reset_only"] | None
     reasons: tuple[str, ...]
     frontier_id: str | None
+    # The recovery fence (its blocked deployment head's nonce) the frontier was read under; RB7
+    # runs only while exactly this fence is current (ADR-115).
+    fence_nonce: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -116,5 +124,5 @@ class ControlState(Protocol):
     def recovery_check(self, grant: GrantScope, plan: PlanBinding) -> RecoveryCheck: ...
 
     def readmit(
-        self, grant: GrantScope, plan: PlanBinding, budget_root_id: str
+        self, grant: GrantScope, plan: PlanBinding, budget_root_id: str, fence_nonce: str | None
     ) -> ControlOutcome: ...

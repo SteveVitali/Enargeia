@@ -254,3 +254,49 @@ def test_a_session_on_another_backend_is_not_alive(
     assert session.alive() is False
     other_conn.execute(b"SELECT pg_advisory_unlock_all()")
     other_conn.commit()
+
+
+def test_after_rb7_the_frontier_counts_only_the_new_incarnations_intents(
+    two_scopes: ControlWorld, control_conn: Connection
+) -> None:
+    """ADR-115 §7: generations are counted per incarnation. The intent fenced on the old one
+    (lost context, never settled) keeps the old incarnation reset-only, but RB7 starts a new
+    incarnation whose own frontier can be complete."""
+    from engine.current_control import DeploymentMutation
+
+    w = two_scopes
+    for scope in ("s1", "ops"):  # direct heads for the rest of the inventory
+        head = replace(w.witness.head(HeadKey(w.deployment, w.scopes[0]))[1], scope_id=scope,
+                       mutation_nonce=f"n-{scope}")  # fmt: skip
+        w.witness.put(head)
+        control_conn.execute(b"UPDATE j1_contract.control_mirror SET mutation_nonce=%s,"
+                             b" snapshot_digest=%s, coverage_digest=%s WHERE scope_id=%s",
+                             (head.mutation_nonce, head.snapshot_digest,
+                              head.coverage_manifest_digest, scope))  # fmt: skip
+    control_conn.commit()
+    _abandon(w, control_conn, w.scopes[0])
+    recovery = ControlSession(control_conn, w.deployment, exclusive=True).open()
+    controller = w.controller()
+    fence = global_deny(recovery, controller)
+    assert fence is not None
+    for scope in sorted(_inventory(control_conn)):
+        fence_abandoned(recovery, controller, scope)
+    registry = _registry(w, control_conn, _inventory(control_conn))
+    frontier = capture_frontier(recovery, controller, registry, fence_nonce=fence,
+                                request_nonce="old")  # fmt: skip
+    assert selective_recovery(
+        frontier, registry, fence_nonce=fence, request_nonce="old", now=w.clock(), session=recovery
+    ).reasons == ("unsettled_prepare",)
+    rb7 = w.deployment_request(next_incarnation="inc-2", operation="recover_incarnation")
+    assert DeploymentMutation(recovery, controller, rb7, w.claim,
+                              recovery_fence=fence).run() == "completed"  # fmt: skip
+    again = global_deny(recovery, controller)
+    assert again is not None
+    current = replace(registry, original_incarnation="inc-2")
+    frontier = capture_frontier(recovery, controller, current, fence_nonce=again,
+                                request_nonce="new")  # fmt: skip
+    assert frontier.prepare_generation == frontier.settled_generation == len(rb7.scopes)
+    decision = selective_recovery(frontier, current, fence_nonce=again, request_nonce="new",
+                                  now=w.clock(), session=recovery)  # fmt: skip
+    assert decision.mode == "selective", decision.reasons
+    recovery.close()

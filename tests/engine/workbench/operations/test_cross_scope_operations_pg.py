@@ -142,7 +142,11 @@ def test_a_tenant_revoke_over_every_scope_that_stops_midway_stays_denied(operati
     assert states[0][0] is False and states[1][2] == states[1][3]  # the second never prepared
     assert not any(w.control.released(w.control.conn, s) for s in scopes)
     reasons = {item["reason"] for item in w.json("/v1/engine/barriers")["items"]}
-    assert reasons == {"The deployment is denied (recovery fence); every scope is denied."}
+    # ADR-115 §1: an ordinary cross-scope denial, not the recovery fence (the old label said so).
+    assert reasons == {
+        "The deployment is denied (a cross-scope control mutation or restriction); every scope"
+        " is denied."
+    }
 
 
 def test_cross_scope_requests_refused_before_the_global_deny_write_nothing(operations_world):
@@ -232,8 +236,9 @@ def test_rb7_readmits_every_scope_into_the_new_incarnation(operations_world):
     receipt = json.loads(response.content)
     assert (response.status_code, receipt["state"]) == (202, "succeeded"), receipt
     assert receipt["result_refs"][1] == validation
-    assert _blocked(w) == (NEW, False)
-    _released(w, scopes)  # every scope reopens except where its semantic barrier stays
+    # ADR-115 §5: in place, the deployment stays denied and no scope (old data) is released.
+    assert _blocked(w) == (NEW, True)
+    assert not any(w.control.released(w.control.conn, s) for s in scopes)
     inspected = w.json(f"/v1/engine/recovery/{head['id']}")
     assert inspected["state"]["lifecycle"] == "readmitted"
     assert inspected["document"]["operation"] == receipt
@@ -315,3 +320,131 @@ def test_a_selective_decision_never_runs_rb7(operations_world):
     assert readmits == []
     assert _blocked(w) == (INCARNATION, True)
     assert w.control.witness.head(HeadKey.deployment(w.control.deployment))[1].phase == "blocked"
+
+
+# --- repair round 2 (ADR-115): the recovery fence, the decision's fence and plan version ------
+
+
+def _actions(w, head) -> tuple[str, dict[str, tuple[str, str | None]]]:
+    state = w.json(f"/v1/engine/recovery/{head['id']}")["state"]
+    actions = {a["operation_id"]: (a["state"], a["reason_code"]) for a in state["actions"]}
+    return state["lifecycle"], actions
+
+
+def _rb7_request(w, incarnation: str = NEW):
+    return w.control.deployment_request(
+        actor=w.context.principal_id, next_incarnation=incarnation, operation="recover_incarnation"
+    )
+
+
+def test_a_cross_scope_unblock_never_lifts_the_recovery_fence(operations_world):
+    """Under a reviewed ``reset_only`` decision an ``arch_c16_5`` unblock (or restriction) on
+    the old incarnation is a 409 that writes nothing; RB7 still runs afterwards."""
+    w = operations_world
+    scopes = _inventory(w)
+    head, validation = _reset_only(w, scopes)
+    writes = len(w.control.witness.writes)
+    for request in (
+        w.control.deployment_request(actor=w.context.principal_id),
+        w.control.deployment_request(
+            actor=w.context.principal_id, operation="restrict", available=False
+        ),
+    ):
+        refused = _send(w, request)
+        assert (refused["status"], refused["code"]) == (409, "conflict"), refused
+    assert len(w.control.witness.writes) == writes
+    assert _blocked(w) == (INCARNATION, True)
+    assert not any(w.control.released(w.control.conn, s) for s in scopes)
+    assert _actions(w, head) == ("validated_reset_only", {
+        "arch_c15_4": ("available", None), "arch_c15_5": ("available", None)})  # fmt: skip
+    w.requests.put(_rb7_request(w))
+    response, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
+    assert (response.status_code, json.loads(response.content)["state"]) == (202, "succeeded")
+    assert _blocked(w) == (NEW, True)  # in place: offline (ADR-115 §5)
+
+
+def test_rb7_refuses_a_decision_whose_fence_is_no_longer_current(operations_world):
+    w = operations_world
+    scopes = _inventory(w)
+    head, validation = _reset_only(w, scopes)
+    fence = w.control.exclusive(w.control.conn)
+    try:  # the recovery owner fences again: the reviewed decision read the earlier fence
+        assert global_deny(fence, w.control.controller()) is not None
+    finally:
+        fence.close()
+    w.requests.put(_rb7_request(w))
+    writes = len(w.control.witness.writes)
+    response, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
+    assert (response.status_code, json.loads(response.content)["code"]) == (409, "conflict")
+    assert len(w.control.witness.writes) == writes and _blocked(w) == (INCARNATION, True)
+
+
+def test_rb7_never_runs_a_plan_version_its_decision_did_not_validate(operations_world):
+    w = operations_world
+    scopes = _inventory(w)
+    head, validation = _reset_only(w, scopes)  # version 1 validated: inc-1 -> inc-2
+    body = rehearsal_body(version="2", previous=head, deployment=w.control.deployment,
+                          scopes=scopes)  # fmt: skip
+    body["plan"]["new_incarnation"] = "inc-9"
+    body["plan"]["version"] = "2"
+    appended, _, _ = w.command("arch_c15_6", body)
+    head2 = json.loads(appended.content)["target_ref"]
+    assert _actions(w, head2)[1]["arch_c15_5"] == ("blocked", "validation_stale")
+    w.requests.put(_rb7_request(w, "inc-9"))
+    readmits = _spy(w.state, "readmit")
+    response, _, _ = w.command("arch_c15_5", _review(head2, [validation]), head2["id"])
+    assert (response.status_code, json.loads(response.content)["code"]) == (409, "conflict")
+    assert readmits == [] and _blocked(w) == (INCARNATION, True)
+
+
+def test_rb7_follows_the_latest_validation_not_an_earlier_reset_only(operations_world):
+    w = operations_world
+    scopes = _inventory(w)
+    head, _ = _reset_only(w, scopes)
+    w.control.witness.read_fault = lambda key, nonce: None  # no fresh head: not decided
+    control = {"target_ref": head, "checkpoint_ref": None, "basis_refs": []}
+    undecided, _, _ = w.command("arch_c15_4", control, head["id"])
+    w.control.witness.read_fault = None
+    latest = json.loads(undecided.content)["result_refs"][0]
+    assert _actions(w, head) == ("validation_blocked", {
+        "arch_c15_4": ("available", None),
+        "arch_c15_5": ("blocked", "restore_readiness_unavailable")})  # fmt: skip
+    w.requests.put(_rb7_request(w))
+    readmits = _spy(w.state, "readmit")
+    response, _, _ = w.command("arch_c15_5", _review(head, [latest]), head["id"])
+    assert response.status_code == 503 and readmits == []
+    assert _blocked(w) == (INCARNATION, True)
+
+
+@pytest.mark.parametrize("mismatch", ["old_incarnation", "scope_superset"])
+def test_readmit_refuses_a_live_request_other_than_the_plan(operations_world, mismatch):
+    """The plan binding and the live readmission request must agree exactly (a request book
+    that answers with another request is refused before the cross-scope path)."""
+    from engine.workbench.commands import CommandRefusal
+    from engine.workbench.operations.control_state import PlanBinding
+
+    w = operations_world
+    scopes = _inventory(w)
+    old = "inc-0" if mismatch == "old_incarnation" else INCARNATION
+    request = w.control.deployment_request(
+        actor=w.context.principal_id, old_incarnation=old, next_incarnation=NEW,
+        operation="recover_incarnation",
+    )  # fmt: skip
+    ref = w.requests.put(request)
+    w.requests.readmission = lambda deployment, o, n: ref
+    plan_scopes = scopes if mismatch == "old_incarnation" else scopes[:-1]
+    plan = PlanBinding(w.control.deployment, INCARNATION, NEW, plan_scopes)
+    runs = _spy(w.state, "_cross_scope")
+    with pytest.raises(CommandRefusal) as refused:
+        w.state.readmit(None, plan, w.control.ledger, "fence")
+    assert (refused.value.status, refused.value.guard) == (409, "readmission_request_differs")
+    assert runs == []
+
+
+def test_a_lost_cross_scope_write_is_outcome_unknown_never_success(operations_world):
+    w = operations_world
+    _inventory(w)
+    w.control.witness.drop_next()  # the deployment pending write's answer is lost
+    receipt = _send(w, w.control.deployment_request(actor=w.context.principal_id))
+    assert (receipt["status"], receipt["state"]) == (202, "outcome_unknown"), receipt
+    assert _blocked(w) == (INCARNATION, True)

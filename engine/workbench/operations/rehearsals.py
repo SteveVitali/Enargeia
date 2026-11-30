@@ -182,6 +182,7 @@ class Validation:
             "sequence": self.sequence,
             "mode": self.check.mode,
             "reasons": list(self.check.reasons),
+            "fence_nonce": self.check.fence_nonce,
         }
         digest = hashlib.sha256(encode(body)).hexdigest()
         return Ref(
