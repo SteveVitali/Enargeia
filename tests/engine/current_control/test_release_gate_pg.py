@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import secrets
 from dataclasses import replace
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 import psycopg
 import pytest
@@ -270,6 +270,9 @@ def test_the_kernel_refuses_a_gate_bound_to_another_connection_or_scope(
         register_job(control_conn, job, RECORDS, CurrentContext(other_scope, opened, 0, "t1"))
     control_conn.rollback()
     own = w.gate(control_conn, opened)
+    # The kernel passes the database clock: keep the gate's clock within its 1 s uncertainty
+    # however long the fixtures above took on a loaded host.
+    w.clock.now = datetime.now(UTC)
     assert register_job(control_conn, job, RECORDS, CurrentContext(own, opened, 0, "t1")).job_id
 
 
