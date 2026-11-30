@@ -313,6 +313,72 @@ test("the actual scoped permission and a recovery rehearsal from empty to its de
   expect(await axeViolations(page)).toEqual([]);
 });
 
+test("RB7 reset and readmission is offered only under a reset-only decision and reviewed before it is sent", async ({
+  owner,
+  server,
+}) => {
+  const { page } = owner;
+  await connect(server, owner);
+  await page.goto(server.origin + "/workbench/operations");
+  const view = operations(page);
+  const plan = view.getByRole("group", {
+    name: "Propose a recovery rehearsal",
+  });
+  await plan.getByLabel("Rehearsal draft (JSON)").fill(JSON.stringify(draft));
+  await plan.getByLabel("Budget root").fill("operations-root");
+  await plan.getByLabel("Reason").fill("Rehearse the nightly recovery");
+  await plan.getByRole("button", { name: "Review the proposal" }).click();
+  await plan.getByRole("button", { name: "Send exactly this command" }).click();
+  await receiptId(page);
+  await view
+    .getByRole("button", { name: "Inspect rehearsal nightly plan" })
+    .click();
+  const readmit = view.getByRole("group", {
+    name: "Reset and readmit every scope (RB7)",
+  });
+  await expect(readmit).toHaveCount(0); // no decision yet
+  await server.command({ op: "reset_only_recovery" });
+  const validate = view.getByRole("group", {
+    name: "Validate the current version",
+  });
+  await validate.getByLabel("Budget root").fill("operations-root");
+  await validate.getByLabel("Reason").fill("Read the recovery decision");
+  await validate.getByRole("button", { name: "Review the validation" }).click();
+  await validate
+    .getByRole("button", { name: "Send exactly this command" })
+    .click();
+  await expect(view.locator("[data-field='recovery']")).toHaveText(
+    "validated reset only",
+  );
+  await expect(view.locator("[data-action='arch_c15_5']")).toContainText(
+    "available",
+  );
+  await expect(readmit).toContainText("inc-2");
+  await readmit.getByLabel("Budget root").fill("operations-root");
+  await readmit.getByLabel("Reason").fill("Readmit from current authority");
+  await readmit.getByRole("button", { name: "Review the readmission" }).click();
+  await readmit
+    .getByRole("button", { name: "Send exactly this command" })
+    .click();
+  await expect(view.locator("[data-field='recovery']")).toHaveText(
+    "readmitted",
+  );
+  await expect(view.locator("[data-action='arch_c15_5']")).toContainText(
+    "blocked (readmission completed)",
+  );
+  await expect(readmit).toHaveCount(0);
+  const inspected = await (
+    await direct(page, server.origin, "/v1/engine/recovery")
+  ).json();
+  expect(inspected.items[0].operation.operation_id).toBeTruthy();
+  expect(inspected.items[0].operation.state).toBe("succeeded");
+  const barriers = await (
+    await direct(page, server.origin, "/v1/engine/barriers")
+  ).json();
+  expect(barriers.items.length).toBe(2);
+  expect(await axeViolations(page)).toEqual([]);
+});
+
 test("the operations view reflows at 320 px with wide fonts and keeps 44 px targets", async ({
   owner,
   server,

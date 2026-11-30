@@ -17,7 +17,7 @@ from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from engine.current_control import RequestContext
+from engine.current_control import READMISSION, DeploymentRequest, RequestContext
 from engine.execution import Claim
 from engine.security import SecurityContext
 from engine.workbench.commands import (
@@ -94,30 +94,40 @@ def operations_grant(
     return replace(scope, **changes)
 
 
-def request_ref(context: RequestContext) -> Ref:
-    m = context.mutation
+def request_ref(context: RequestContext | DeploymentRequest) -> Ref:
+    m = context.deployment.mutation if isinstance(context, DeploymentRequest) else context.mutation
     return Ref(G5, CONTROL_REQUEST_KIND, m.mutation_id, str(m.expected_revision + 1), m.fingerprint)
 
 
 class LiveRequestBook:
-    """The live pinned control requests (``LiveRequests``) and the controller's one G4 claim
-    they run under, in memory only."""
+    """The live pinned control requests (``LiveRequests``: one scope's or a cross-scope
+    request) and the controller's one G4 claim they run under, in memory only."""
 
     def __init__(self, claim: Claim | None = None) -> None:
-        self.requests: dict[Ref, RequestContext] = {}
+        self.requests: dict[Ref, RequestContext | DeploymentRequest] = {}
         self.root_claim = claim
 
     def claim(self, ref: Ref) -> Claim | None:
         return self.root_claim if self.resolve(ref) is not None else None
 
-    def put(self, context: RequestContext) -> Ref:
+    def put(self, context: RequestContext | DeploymentRequest) -> Ref:
         ref = request_ref(context)
         self.requests[ref] = context
         return ref
 
-    def resolve(self, ref: Ref) -> RequestContext | None:
+    def resolve(self, ref: Ref) -> RequestContext | DeploymentRequest | None:
         found = [c for r, c in self.requests.items() if (r.kind, r.id) == (ref.kind, ref.id)]
         return found[0] if found else None
+
+    def readmission(self, deployment_id: str, old: str, new: str) -> Ref | None:
+        for ref, request in self.requests.items():
+            if isinstance(request, DeploymentRequest):
+                m = request.deployment.mutation
+                if (request.deployment.intended.deployment_id, m.operation,
+                        m.old_incarnation, m.next_incarnation) == (
+                        deployment_id, READMISSION, old, new):  # fmt: skip
+                    return ref
+        return None
 
 
 class OperationsProvider:
@@ -282,6 +292,8 @@ class MemoryControlState:
         self.requests: dict[str, tuple[str, str, bool, str]] = {}
         self._lose = 0
         self.fenced = False
+        self.reset_only = False  # the frontier is incomplete: RB7 is the only way back
+        self.incarnation = "inc-1"
         self.at = datetime(2026, 11, 29, tzinfo=UTC)
 
     def lose_next(self) -> None:
@@ -297,7 +309,7 @@ class MemoryControlState:
             ScopeControl(
                 scope_id=i,
                 deployment_id="dep",
-                incarnation="inc-1",
+                incarnation=self.incarnation,
                 deployment_blocked=self.fenced,
                 control_available=s.available,
                 barrier_installed=False,
@@ -356,7 +368,26 @@ class MemoryControlState:
     def recovery_check(self, grant: GrantScope, plan: PlanBinding) -> RecoveryCheck:
         if not self.fenced:
             return RecoveryCheck(None, ("recovery_fence_absent",), None)
+        if self.reset_only:
+            return RecoveryCheck("reset_only", ("open_intents",), "frontier:fixture")
         return RecoveryCheck("selective", (), "frontier:fixture")
+
+    def readmit(self, grant: GrantScope, plan: PlanBinding, budget_root_id: str) -> ControlOutcome:
+        """RB7 in memory: every scope readmitted into the plan's new incarnation at once."""
+        from engine.workbench.commands import CommandRefusal
+
+        if budget_root_id != BUDGET_ROOT:
+            raise CommandRefusal("conflict", 409, "control_budget_root_differs")
+        if not self.fenced:
+            raise CommandRefusal("conflict", 409, "control:recovery_fence_absent")
+        for scope in self.scopes_by_id.values():
+            scope.prepare += 1
+            scope.settled += 1
+            scope.available = True
+            scope.open_phase = None
+        self.fenced, self.incarnation = False, plan.new_incarnation
+        return ControlOutcome("completed", "@deployment", "readmission-1", None, None,
+                              "completed", "ev-readmission-1")  # fmt: skip
 
 
 __all__ = [

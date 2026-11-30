@@ -11,6 +11,10 @@ Modules by responsibility:
 * ``session``: the pinned ``ControlSession`` and its session advisory locks;
 * ``protocol``: ``Mutation`` (T1 → pending write → T2 → ready write → T3, same-session resume)
   and the ``Controller`` capabilities;
+* ``deployment``: ``DeploymentMutation``, the cross-scope (deployment-exclusive) mutation: the
+  global deny first, every scope in sorted order through the per-scope protocol, and the
+  deployment head reopened only when every scope matches one coverage manifest; RB7
+  readmission into a new incarnation is its ``recover_incarnation`` form (ADR-114);
 * ``release``: ``ReleaseGate``, the real ``engine.control.CurrentControl`` witness, and
   ``release_chunks`` (the gate before every ≤ 64 KiB chunk);
 * ``recovery``: abandoned-intent fencing, the recovery fence, the intent frontier, the
@@ -29,6 +33,13 @@ from __future__ import annotations
 
 from engine.execution import Claim  # the kernel's claim a Mutation runs under (ADR-113 §2)
 
+from .deployment import (
+    READMISSION,
+    DeploymentMutation,
+    DeploymentRequest,
+    coverage_manifest,
+    deployment_evidence_id,
+)
 from .protocol import OPEN_PHASES, Controller, Mutation, MutationAuthority, evidence_id
 from .recovery import (
     FENCE_ATTEMPTS,
@@ -77,12 +88,15 @@ __all__ = [
     "MAX_SNAPSHOT_BYTES",
     "OPEN_PHASES",
     "OPERATIONS",
+    "READMISSION",
     "CasResult",
     "Claim",
     "ControlMutation",
     "ControlRefusal",
     "ControlSession",
     "Controller",
+    "DeploymentMutation",
+    "DeploymentRequest",
     "Envelope",
     "FreshRead",
     "HeadKey",
@@ -97,8 +111,10 @@ __all__ = [
     "WitnessReader",
     "WitnessWriter",
     "capture_frontier",
+    "coverage_manifest",
     "cutover_permitted",
     "database_identity",
+    "deployment_evidence_id",
     "envelope_from_json",
     "evidence_id",
     "fence_abandoned",

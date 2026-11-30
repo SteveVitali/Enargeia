@@ -119,3 +119,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-111](ADR-111-ops01-flagged-test-changes-and-review-hardening.md) | OPS01 flagged test changes and review hardening of the current-control controller | OPS01 (118) | Accepted |
 | [ADR-112](ADR-112-recovery-and-barrier-operations-on-the-shared-command-protocol.md) | Recovery and barrier operations on the shared command protocol, and connection-bound witnesses | OPS01 (118), continuation (DEFERRALS D-OPS01-1) | Accepted |
 | [ADR-113](ADR-113-current-control-repair-round-rechecks-and-fail-closed-witnesses.md) | Current-control repair round: per-step rechecks, fail-closed witnesses and honest reads | OPS01 (118), repair round after the independent review and audit of PR #62 | Accepted |
+| [ADR-114](ADR-114-cross-scope-control-mutation-and-rb7-readmission.md) | The cross-scope control mutation and RB7 reset and readmission | OPS01 (118), continuation for DEFERRALS D-OPS01-2 | Accepted |

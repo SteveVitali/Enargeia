@@ -271,7 +271,19 @@ def recovery(record: Record, operation: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def readmission_eligible(record: Record) -> bool:
+    """RB7 may run: the latest validation decided ``reset_only`` and no readmission completed."""
+    return (
+        bool(record.validations)
+        and record.validations[-1].check.mode == "reset_only"
+        and not record.readmitted
+    )
+
+
 def recovery_lifecycle(record: Record) -> str:
+    if record.readmissions:
+        state = record.readmissions[-1].outcome.state
+        return "readmitted" if state == "completed" else f"readmission_{state}"
     if not record.validations:
         return "proposed"
     mode = record.validations[-1].check.mode
@@ -292,7 +304,18 @@ def recovery_state(
         "omissions": ["restore_manifest_unavailable", "restore_readiness_unavailable"],
         "actions": [
             action(catalog, grant, "arch_c15_4", None),
-            action(catalog, grant, "arch_c15_5", "restore_readiness_unavailable"),
+            action(
+                catalog,
+                grant,
+                "arch_c15_5",
+                None
+                if readmission_eligible(record)
+                else (
+                    "readmission_completed"
+                    if record.readmitted
+                    else "restore_readiness_unavailable"
+                ),
+            ),  # RB7 under a reset-only decision; a selective cutover needs restore readiness
         ],
         "links": [
             {"rel": "history", "operation_id": "arch_c15_3", "resource_id": record.rehearsal_id}
@@ -335,6 +358,21 @@ def recovery_history(record: Record, receipt: Any) -> list[dict[str, Any]]:
                     "after_ref": validation.ref.wire(),
                     "operation_id": receipt(validation.command_id) or validation.command_id,
                     "evidence_refs": [validation.ref.wire()],
+                },
+            )
+        )
+    for run in record.readmissions:
+        state = run.outcome.state + (f" ({run.outcome.refusal})" if run.outcome.refusal else "")
+        entries.append(
+            (
+                run.at,
+                {
+                    "action": f"reset and readmit: {state}",
+                    "actor_display": run.actor_id,
+                    "before_ref": run.validation_ref.wire(),
+                    "after_ref": run.ref.wire(),
+                    "operation_id": receipt(run.command_id) or run.command_id,
+                    "evidence_refs": [run.ref.wire()],
                 },
             )
         )

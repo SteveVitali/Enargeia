@@ -24,7 +24,7 @@ from typing import Any, Final
 from engine.codec import encode
 
 from ..commands import CommandRefusal, FieldReader, Ref
-from .control_state import PlanBinding, RecoveryCheck
+from .control_state import ControlOutcome, PlanBinding, RecoveryCheck
 
 E201: Final = "urn:enargeia:phase2:E201:contracts:1"
 REHEARSAL_KIND: Final = "RecoveryRehearsalDraft"
@@ -194,6 +194,38 @@ class Validation:
 
 
 @dataclass(frozen=True, slots=True)
+class Readmission:
+    """One RB7 reset-and-readmission run of a rehearsal under its ``reset_only`` decision."""
+
+    sequence: int
+    rehearsal_ref: Ref
+    validation_ref: Ref
+    outcome: ControlOutcome
+    at: datetime
+    actor_id: str
+    command_id: str
+
+    @property
+    def ref(self) -> Ref:
+        body: Any = {
+            "rehearsal": self.rehearsal_ref.wire(),
+            "validation": self.validation_ref.wire(),
+            "sequence": self.sequence,
+            "state": self.outcome.state,
+            "refusal": self.outcome.refusal,
+            "evidence_id": self.outcome.evidence_id,
+        }
+        digest = hashlib.sha256(encode(body)).hexdigest()
+        return Ref(
+            E201,
+            "RecoveryReadmission",
+            f"{self.rehearsal_ref.id}/r{self.sequence}",
+            str(self.sequence),
+            digest,
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class Version:
     """One immutable stored rehearsal version."""
 
@@ -212,15 +244,22 @@ class Record:
     rehearsal_id: str
     versions: list[Version] = field(default_factory=list)
     validations: list[Validation] = field(default_factory=list)
+    readmissions: list[Readmission] = field(default_factory=list)
 
     @property
     def head(self) -> Version:
         return self.versions[-1]
 
     @property
+    def readmitted(self) -> bool:
+        return any(r.outcome.state == "completed" for r in self.readmissions)
+
+    @property
     def etag(self) -> str:
         last = self.validations[-1].ref.digest if self.validations else ""
-        return hashlib.sha256(f"{self.head.ref.digest}:{last}".encode()).hexdigest()[:32]
+        run = self.readmissions[-1].ref.digest if self.readmissions else ""
+        preimage = f"{self.head.ref.digest}:{last}" + (f":{run}" if run else "")
+        return hashlib.sha256(preimage.encode()).hexdigest()[:32]
 
 
 def rehearsal_id_of(name: str) -> str:
@@ -289,6 +328,33 @@ class RehearsalBook:
             )
             record.validations.append(validation)
             return validation
+
+    def readmit(
+        self,
+        tenant_id: str,
+        realm: str,
+        rehearsal_id: str,
+        validation: Ref,
+        outcome: ControlOutcome,
+        actor_id: str,
+        command_id: str,
+        now: datetime,
+    ) -> Readmission:
+        with self._lock:
+            record = self._records.get((tenant_id, realm, rehearsal_id))
+            if record is None:
+                raise CommandRefusal("absent", 404, "rehearsal_absent")
+            readmission = Readmission(
+                len(record.readmissions) + 1,
+                record.head.ref,
+                validation,
+                outcome,
+                now,
+                actor_id,
+                command_id,
+            )
+            record.readmissions.append(readmission)
+            return readmission
 
     def record(self, tenant_id: str, realm: str, rehearsal_id: str) -> Record | None:
         with self._lock:

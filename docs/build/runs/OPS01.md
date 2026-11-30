@@ -213,3 +213,96 @@ owner of D-OPS01-2 is unchanged pending the coordinator and operator.
   PASS again.
 - build-memory history over origin/stevenvitali/enargeia-v09-ops01..HEAD: no violations; tree
   mode: no violations (18 warnings, none naming a file of this round).
+
+## Continuation 2 — D-OPS01-2 cross-scope control and RB7 readmission, 2026-11-30
+
+Harness: claude-code/claude-opus-5-5/subagent (bounded continuation worker; one context, no compaction)
+Base: 53de1be1 (OPS01 tip after repair round 1); work branch `ops01-g5`
+(worktree /Users/stevenvitali/Enargeia-wt/ops01-fix)
+Started: about 2026-11-30T06:26Z (first clock read) · Decision record: ADR-114 (ADR-110 to ADR-113 unchanged)
+
+D-OPS01-2 stays in OPS01 because the contract (line 27) makes this ticket the single owner of
+the T1/T2/T3 mutation and selective recovery/reset/readmission.
+
+### What landed
+
+| requirement | outcome | evidence |
+|---|---|---|
+| Cross-scope global deny under the deployment-exclusive lock, sorted scopes, reopen only on one coverage manifest | `engine.current_control.DeploymentMutation` and `DeploymentRequest`; `Mutation(..., hold=)` already-held-exclusive path (ADR-114 §§1-4) | tests/engine/current_control/test_cross_scope_pg.py |
+| Tenant revoke over all scopes, no partial ready subset | the global deny denies every scope before its own T1 and survives session loss; a single-scope mutation cannot reopen one scope; the revoke ends with the deployment still denied | `test_a_tenant_revoke_over_all_scopes_denies_every_scope_from_the_global_deny` |
+| Deployment head unblock only after all scopes match | scopes settled with their intended control while the deployment stays blocked and the head pending; the reopen happens only in the finalize | `test_the_deployment_reopens_only_after_every_scope_matches_one_coverage_manifest` |
+| Injected failure or changed state at each step | 13 scenarios between scopes, at the pending/ready writes and before the finalize; each refuses (or stays unknown), writes nothing further after the fault and stays denied | `test_an_injected_failure_at_each_step_...` (parametrized), `test_another_mutations_deny_is_not_this_ones_hold`, `test_a_request_must_cover_exactly_the_inventory_and_name_one_manifest` |
+| RB7 reset/readmission, success and refusal | `recover_incarnation` only from the recovery fence, abandoned intents fenced first, active incarnation and every mirror switched together; refused without the fence, without an incarnation change or with an unblock that changes it | `test_rb7_readmits_every_scope_...`, `test_rb7_readmission_is_refused_...` |
+| Operations handler (shared command protocol) | `arch_c16_5` with a live cross-scope request; `arch_c15_5` under a reviewed `reset_only` decision runs RB7 (`ControlState.readmit`), recorded on the rehearsal | tests/engine/workbench/operations/test_cross_scope_operations_pg.py |
+| Typed 503 in the shipped runtime | unchanged: no owner is connected | tests/engine/workbench/operations/test_operations_routes_fail_closed.py |
+| Mounted view and browser spec | "Reset and readmit every scope (RB7)" offered only while the server offers `arch_c15_5` | frontend/tests/browser/operations-control.spec.ts (new RB7 test) |
+
+Found and fixed while testing: a lost (unknown) deployment write whose direct head was not yet
+ours was first reported as `conflict`; it is now `pending_unknown`/`ready_unknown` (only a 412
+with a foreign head is `conflict`). The direct deployment head is now rechecked before each scope
+starts, so a changed head refuses before the next scope writes anything (previously that was
+caught only at that scope's T3).
+
+### Evidence log (continuation 2)
+
+- Existing controller tests on the refactored protocol (hold seam, shared evidence writer,
+  mirror incarnation from `old_incarnation`): tests/engine/current_control 124 passed, before the
+  new tests were added.
+- tests/engine/current_control/test_cross_scope_pg.py: 19 passed (local Docker PostgreSQL), on
+  the tree before `test_a_selective_decision_never_runs_rb7` was added (that test is in the
+  workbench file).
+- tests/engine/workbench/operations: the first full run was 36 passed and 2 failed. Both
+  failures were my assertion: the seeded inventory scope `s1` carries a semantic barrier, so the
+  gate correctly keeps it denied after control reopens. The tests now assert exactly that
+  (`_released`). The rerun hit a PostgreSQL `could not fsync … Input/output error` in the harness
+  container: the host disk had dropped to about 131 MB free (other sessions), and Docker Desktop
+  then stopped ("Docker Desktop is unable to start"). Per the standing rules I did not restart it.
+- `make lint` PASS (ruff, format, mypy strict incl. tests/support, tsc/eslint/prettier, wire check,
+  check_review inventory/map/live).
+- Architecture guards plus tests/engine/execution/test_disabled_kernel.py: 393 passed and 1
+  failed. The failure was the codec sole-owner guard, which flagged the literal codec name in a
+  `deployment.py` docstring; reworded, and the guard then passed.
+- `make test-browser`: 99 passed (98 before plus the RB7 spec).
+- The offline Python subset (`pytest -m "not pg"`) passed 3473 (782 deselected). Frontend unit
+  tests passed 186/186.
+- Docker Desktop came back on its own (server 29.1.3; about 20 GiB free) after the usage-limit
+  pause. Both cross-scope files were rerun: the engine file passed and the workbench file had 3
+  failures, all in my assertions. They looked for internal refusal reasons in the Problem body,
+  but those are diagnostics never sent to the client. The tests now prove which path ran by
+  spying on `readmit` and `_cross_scope` (9f25f7a9). The rerun was then 6/6, and with the three
+  tests added below the engine file was 21 tests (targeted reruns passed).
+- Removal mutants (docs/build/reports/OPS01-proof/cross-scope-mutants.json, runner
+  `cross-scope-mutate.py`). Each mutant removed one new check in an rsync copy in the
+  scratchpad, and the tests ran from inside that copy. Import identity:
+  `…/scratchpad/d2-removal/engine/__init__.py`, asserted once, then per mutant the module file
+  and that the replacement text was in its loaded source.
+  - Pass 1 at 9f25f7a9: 14 killed and 3 survived (`direct-pending-in-scope-t3`,
+    `deny-recorded-head`, `problem-manifest`). It aborted at mutant 18 because the formatter had
+    rewrapped that mutant's target line.
+  - New tests in b5df6b00: a stale deployment head refused before the deny, a manifest named by
+    the deployment head that differs from its scopes, and a deployment head changed during the
+    last scope's own protocol (caught at its T3).
+  - Pass 2 at b5df6b00 (the three survivors plus the eleven mutants not reached): 14/14 killed.
+  - Final: 28 mutants, 0 survivors.
+- build-memory history over 53de1be1..HEAD: no violations. Tree mode: one violation not caused
+  by this run (`ledger-budget`: an over-long PHASE LOG entry at LEDGER.md line 955; I did not
+  touch LEDGER.md) and 18 warnings, none naming a file of this continuation.
+- Full `make test` with local Docker PostgreSQL. The tree was 9f25f7a9 (before the three tests
+  of b5df6b00) under load average about 30. Python: 4252 passed, 3 failed, all load-sensitive
+  timing tests: the two known codec fold-budget timings
+  (`test_codec_sole_owner.py::test_a_fold_beyond_its_work_budget_fails_closed_and_fast[a chain
+  of methods on a name bound 64 times]` and `[a method over every combination of its arguments]`)
+  and `test_ref_memo_equivalence.py::test_a_deep_invalid_ir_chain_completes_quickly[128]`. At
+  load average about 10 all three passed standalone on HEAD (4 passed in 0.82 s, with the
+  remaining parameter cases). Because `make test` stops at the first failing step, the later
+  steps were run separately: review checker 356 passed, frontend unit 186/186 and
+  `make test-browser` 99 passed (frontend unchanged since that run). Both cross-scope files plus
+  `test_operations_routes_fail_closed.py` at HEAD: 33 passed.
+- `make lint` PASS at HEAD (it includes the committed mutant runner).
+- The original checkout is untouched: from /Users/stevenvitali/Enargeia (UV_PROJECT_ENVIRONMENT
+  unset) `engine.__file__` is /Users/stevenvitali/Enargeia/engine/__init__.py.
+
+### Not done in this continuation
+
+Nothing owed by D-OPS01-2 at the engineered/fixture layer. The staged and human layers are the
+new D-OPS01-10 (OPS04, founder recovery owner); D-OPS01-3/-4/-7/-8 are unchanged.

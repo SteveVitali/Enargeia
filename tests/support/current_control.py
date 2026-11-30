@@ -12,7 +12,9 @@ out without landing yet and lands later (``delay_next`` + ``land_delayed``), and
 root ledger in the controller's own operations scope through ``engine.execution`` and claims its
 root job (``claim``: the controller's own G4 claim, fence and attempt reservation every protocol
 step rechecks), and builds consistent ``RequestContext`` values (each with a fresh intended
-nonce) and controllers.
+nonce), cross-scope ``DeploymentRequest`` values over the deployment's mirrored inventory
+(``deployment_request``: one coverage manifest; RB7 readmission with ``next_incarnation``) and
+controllers. ``released`` asks the real release gate inside a transaction.
 """
 
 from __future__ import annotations
@@ -32,15 +34,17 @@ from engine.current_control import (
     Controller,
     ControlMutation,
     ControlSession,
+    DeploymentRequest,
     Envelope,
     FreshRead,
     HeadKey,
     ReleaseGate,
     RequestContext,
+    coverage_manifest,
     request_fingerprint,
     snapshot_digest,
 )
-from engine.current_control.witness import Phase
+from engine.current_control.witness import DEPLOYMENT_SCOPE, Phase
 from engine.execution import Claim, RecordAuthority, claim, register_job
 
 from .database.contract_rows import CoreContractRows
@@ -245,19 +249,25 @@ class ControlWorld:
         ledger: str | None = None,
         actor: str = "actor-1",
         nonce: str | None = None,
+        old_incarnation: str = INCARNATION,
+        next_incarnation: str | None = None,
+        coverage: str | None = None,
     ) -> RequestContext:
         etag, head = self.witness.head(HeadKey(self.deployment, scope))
         data = snapshot or f"complete permitted snapshot {scope} {head.revision + 1}".encode()
         until = self.clock() + valid_for
+        upcoming = next_incarnation or old_incarnation
         intended = replace(
             head, revision=head.revision + 1, phase="ready",
-            mutation_nonce=nonce or secrets.token_hex(8),
+            mutation_nonce=nonce or secrets.token_hex(8), incarnation=upcoming,
             snapshot_ref=f"snap:{scope}:{head.revision + 1}", snapshot_digest=snapshot_digest(data),
+            coverage_manifest_digest=coverage or head.coverage_manifest_digest,
+            coverage_complete=True, record_permission="permitted",
             valid_until=until, retention_until=until,
         )  # fmt: skip
         mutation = ControlMutation(
             mutation_id or f"m-{secrets.token_hex(4)}", scope, actor, 0, operation,  # type: ignore[arg-type]
-            "0" * 64, head.revision, etag, INCARNATION, INCARNATION, "approval-1",
+            "0" * 64, head.revision, etag, old_incarnation, upcoming, "approval-1",
             ledger or self.ledger,
         )  # fmt: skip
         fingerprint = request_fingerprint(mutation, intended, available)
@@ -265,6 +275,75 @@ class ControlWorld:
             replace(mutation, fingerprint=fingerprint),
             replace(intended, request_fingerprint=fingerprint), data, available,
         )  # fmt: skip
+
+    def inventory(self) -> tuple[str, ...]:
+        """The deployment's mirrored scope inventory, sorted (its complete coverage)."""
+        rows = self.conn.execute(
+            b"SELECT scope_id FROM j1_contract.control_mirror WHERE deployment_id=%s ORDER BY 1",
+            (self.deployment,),
+        ).fetchall()
+        self.conn.rollback()
+        return tuple(r[0] for r in rows)
+
+    def deployment_request(
+        self,
+        *,
+        operation: str = "unblock",
+        available: bool = True,
+        scopes: tuple[str, ...] | None = None,
+        old_incarnation: str = INCARNATION,
+        next_incarnation: str | None = None,
+        actor: str = "actor-1",
+        mutation_id: str | None = None,
+        valid_for: timedelta = timedelta(days=1),
+    ) -> DeploymentRequest:
+        """One cross-scope request over ``scopes`` (default: the whole inventory) under one
+        coverage manifest, each scope's context and the deployment head's built from the
+        current direct heads."""
+        ids = self.inventory() if scopes is None else scopes
+        upcoming = next_incarnation or old_incarnation
+        manifest = coverage_manifest(self.deployment, upcoming, ids)
+        digest = snapshot_digest(manifest)
+        contexts = tuple(
+            self.context(
+                s,
+                operation=operation,
+                available=available,
+                actor=actor,
+                old_incarnation=old_incarnation,
+                next_incarnation=upcoming,
+                coverage=digest,
+                valid_for=valid_for,
+            )
+            for s in ids
+        )
+        etag, head = self.witness.head(HeadKey.deployment(self.deployment))
+        until = self.clock() + valid_for
+        intended = replace(
+            head, revision=head.revision + 1, phase="ready", incarnation=upcoming,
+            mutation_nonce=secrets.token_hex(8), snapshot_ref=f"manifest:{digest}",
+            snapshot_digest=digest, coverage_manifest_digest=digest, coverage_complete=True,
+            record_permission="permitted", valid_until=until, retention_until=until,
+        )  # fmt: skip
+        mutation = ControlMutation(
+            mutation_id or f"dm-{secrets.token_hex(4)}", DEPLOYMENT_SCOPE, actor, 0, operation,  # type: ignore[arg-type]
+            "0" * 64, head.revision, etag, old_incarnation, upcoming, "approval-1", self.ledger,
+        )  # fmt: skip
+        fingerprint = request_fingerprint(mutation, intended, available)
+        deployment = RequestContext(
+            replace(mutation, fingerprint=fingerprint),
+            replace(intended, request_fingerprint=fingerprint), manifest, available,
+        )  # fmt: skip
+        return DeploymentRequest(deployment, contexts)
+
+    def exclusive(self, conn: Connection) -> ControlSession:
+        return ControlSession(conn, self.deployment, exclusive=True).open()
+
+    def released(self, conn: Connection, scope: str) -> bool:
+        """Whether the real release gate releases ``scope`` now (inside a transaction)."""
+        gate = self.gate(conn, scope)
+        with conn.transaction():
+            return gate.available("t1", self.clock())
 
     def session(self, conn: Connection, scope: str) -> ControlSession:
         return ControlSession(conn, self.deployment, scope_id=scope).open()

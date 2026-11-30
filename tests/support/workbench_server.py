@@ -275,6 +275,7 @@ class Op(StrEnum):
     PREPARE_CONTROL = "prepare_control"
     LOSE_CONTROL_ANSWER = "lose_control_answer"
     FENCE_DEPLOYMENT = "fence_deployment"
+    RESET_ONLY_RECOVERY = "reset_only_recovery"
     REVOKE_CONTROL = "revoke_control"
 
 
@@ -298,6 +299,7 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.PREPARE_CONTROL: frozenset({"scope", "action", "available"}),
     Op.LOSE_CONTROL_ANSWER: frozenset(),
     Op.FENCE_DEPLOYMENT: frozenset(),
+    Op.RESET_ONLY_RECOVERY: frozenset(),
     Op.REVOKE_CONTROL: frozenset(),
 }
 
@@ -498,14 +500,15 @@ def main() -> None:
                         req["scope"], req["action"], req["available"] is True, actor
                     )
                     reply = {"ref": ref.wire()}
-                elif op in (Op.LOSE_CONTROL_ANSWER, Op.FENCE_DEPLOYMENT):
+                elif op in (Op.LOSE_CONTROL_ANSWER, Op.FENCE_DEPLOYMENT, Op.RESET_ONLY_RECOVERY):
                     assert isinstance(rt.operations, OperationsOwner)
                     memory = rt.operations.state
                     assert isinstance(memory, MemoryControlState)
                     if op is Op.LOSE_CONTROL_ANSWER:
                         memory.lose_next()
-                    else:
+                    else:  # the recovery fence; reset-only: the frontier is incomplete (RB7)
                         memory.fenced = True
+                        memory.reset_only = op is Op.RESET_ONLY_RECOVERY
                     reply = {"ok": True}
                 elif op is Op.REVOKE_CONTROL:
                     assert isinstance(rt.command_provider, OperationsCommands)

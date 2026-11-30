@@ -9,9 +9,14 @@ session ends with the request, so an unknown outcome is not resumed by a later r
 same-session resume across requests is D-OPS01-8): a request naming a scope's *open* intent
 whose live context is gone runs the abandoned-intent fencing instead (``fence_abandoned``: the
 blocked head, the intent ``blocked``, the scope still denied; ADR-113 §5).
+A request naming a live *cross-scope* request (``DeploymentRequest``) runs
+``engine.current_control.DeploymentMutation`` on the deployment-exclusive session instead: the
+global deny first, every scope in sorted order, the deployment reopened only when every scope
+matches one coverage manifest (every scope of the manifest must be visible to the grant).
 ``recovery_check`` reads the frontier of the still-held original under a deployment-exclusive
-session; it never installs the recovery fence (that is the cross-scope deny flow, D-OPS01-2), so
-an unfenced deployment answers ``recovery_fence_absent``.
+session; it never installs the recovery fence, so an unfenced deployment answers
+``recovery_fence_absent``. ``readmit`` is RB7: the live readmission request of a reviewed plan
+(``recover_incarnation`` into its new incarnation) on the same cross-scope path (ADR-114).
 """
 
 from __future__ import annotations
@@ -22,10 +27,14 @@ from typing import Any, Final, Protocol
 import psycopg
 
 from engine.current_control import (
+    DEPLOYMENT_SCOPE,
+    READMISSION,
     Claim,
     Controller,
     ControlRefusal,
     ControlSession,
+    DeploymentMutation,
+    DeploymentRequest,
     HeadKey,
     Mutation,
     NonceBook,
@@ -80,17 +89,29 @@ _REFUSALS: Final = {
     # T1 failed inside its own transaction (e.g. its row lock timed out): it rolled back.
     "prepare_not_committed": ("current_authority_unknown", 503),
 }
+# A cross-scope refusal made before its global deny commits (nothing written) -> the Problem.
+_DEPLOYMENT_REFUSALS: Final = {
+    **_REFUSALS,
+    "coverage_incomplete": ("conflict", 409),
+    "recovery_fence_absent": ("conflict", 409),
+    "already_prepared": ("conflict", 409),
+    "fingerprint_conflict": ("conflict", 409),
+    "invalid_session": ("invalid_semantics", 422),
+}
 # A session lock that is not granted within this bound refuses instead of waiting.
 LOCK_TIMEOUT: Final = b"SET lock_timeout = '2s'"
 
 
 class LiveRequests(Protocol):
-    """The operator's live pinned control requests and the controller's G4 claim for each,
-    held only in memory."""
+    """The operator's live pinned control requests (one scope's, or a cross-scope request) and
+    the controller's G4 claim for each, held only in memory; ``readmission`` names the live RB7
+    request of a deployment's incarnation change."""
 
-    def resolve(self, ref: Ref) -> RequestContext | None: ...
+    def resolve(self, ref: Ref) -> RequestContext | DeploymentRequest | None: ...
 
     def claim(self, ref: Ref) -> Claim | None: ...
+
+    def readmission(self, deployment_id: str, old: str, new: str) -> Ref | None: ...
 
 
 Connection = Any
@@ -204,6 +225,10 @@ class DatabaseControlState:
         context = self._requests.resolve(request)
         if context is None:
             return self._fence(grant, request)
+        if isinstance(context, DeploymentRequest):
+            if context.deployment.mutation.operation == READMISSION:  # RB7: reviewed plans only
+                raise CommandRefusal("invalid_semantics", 422, "readmission_through_recovery")
+            return self._cross_scope(grant, request, context, budget_root_id)
         if context.mutation.scope_id not in self._visible(grant):
             raise CommandRefusal("absent", 404, "control_request_absent")
         claim = self._requests.claim(request)
@@ -309,6 +334,86 @@ class DatabaseControlState:
         return ControlOutcome(
             state, scope_id, request.id, generation, "abandoned_intent", "blocked"
         )
+
+    def _cross_scope(
+        self, grant: GrantScope, ref: Ref, request: DeploymentRequest, budget_root_id: str
+    ) -> ControlOutcome:
+        """One cross-scope mutation on the deployment-exclusive session (module docstring)."""
+        if not set(request.scope_ids) <= self._visible(grant):
+            raise CommandRefusal("absent", 404, "control_request_absent")  # never name a scope
+        claim = self._requests.claim(ref)
+        if claim is None:
+            raise CommandRefusal("absent", 404, "control_claim_absent")
+        body = request.deployment.mutation
+        if (ref.kind, ref.id, ref.version, ref.digest) != (
+            CONTROL_REQUEST_KIND,
+            body.mutation_id,
+            str(body.expected_revision + 1),
+            body.fingerprint,
+        ):
+            raise CommandRefusal("conflict", 409, "control_request_differs")
+        if body.actor_id != grant.principal_id:
+            raise CommandRefusal("forbidden", 403, "control_actor_differs")
+        if body.budget_ledger_id != budget_root_id:
+            raise CommandRefusal("conflict", 409, "control_budget_root_differs")
+        conn = self._session_connection()
+        try:
+            try:
+                session = ControlSession(conn, self._deployment, exclusive=True).open()
+            except psycopg.errors.LockNotAvailable:  # a mutator still runs: nothing written
+                raise CommandRefusal("current_authority_unknown", 503, "control_lock") from None
+            try:
+                mutation = DeploymentMutation(session, self._controller, request, claim)
+                return self._drive(mutation)
+            finally:
+                session.close()
+        except ControlRefusal as refusal:
+            raise CommandRefusal(
+                "current_authority_unknown", 503, f"control:{refusal.code}"
+            ) from None
+        finally:
+            conn.close()
+
+    @staticmethod
+    def _drive(mutation: DeploymentMutation) -> ControlOutcome:
+        """Run ``mutation``; once the global deny may have committed, every refusal is a receipt
+        (``blocked`` or ``outcome_unknown``) and the deployment stays denied."""
+        body = mutation.request.deployment.mutation
+
+        def outcome(state: str, refusal: str | None) -> ControlOutcome:
+            return ControlOutcome(state, DEPLOYMENT_SCOPE, body.mutation_id, None, refusal,
+                                  mutation.state, mutation.evidence_id)  # fmt: skip
+
+        try:
+            state = mutation.run()
+        except ControlRefusal as refusal:
+            known = _DEPLOYMENT_REFUSALS.get(refusal.code)
+            if mutation.state == "new" and known is not None:
+                raise CommandRefusal(*known, f"control:{refusal.code}") from None
+            unknown = refusal.code in _UNKNOWN_REFUSALS or mutation.state == "new"
+            return outcome("outcome_unknown" if unknown else "blocked", refusal.code)
+        if state not in ("completed", "conflict"):
+            state = "outcome_unknown"  # a lost write, or a scope that did not complete
+        return outcome(state, None)
+
+    def readmit(self, grant: GrantScope, plan: PlanBinding, budget_root_id: str) -> ControlOutcome:
+        """RB7: the plan's live readmission request through the cross-scope path."""
+        ref = self._requests.readmission(
+            plan.deployment_id, plan.old_incarnation, plan.new_incarnation
+        )
+        request = None if ref is None else self._requests.resolve(ref)
+        if ref is None or not isinstance(request, DeploymentRequest):
+            raise CommandRefusal("absent", 404, "readmission_request_absent")
+        body = request.deployment.mutation
+        if (
+            plan.deployment_id != self._deployment
+            or body.operation != READMISSION
+            or (body.old_incarnation, body.next_incarnation)
+            != (plan.old_incarnation, plan.new_incarnation)
+            or set(plan.scope_ids) != set(request.scope_ids)
+        ):
+            raise CommandRefusal("conflict", 409, "readmission_request_differs")
+        return self._cross_scope(grant, ref, request, budget_root_id)
 
     # --- the recovery decision -------------------------------------------------------------
 
