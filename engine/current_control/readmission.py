@@ -27,12 +27,20 @@ history/replay loss" (ADR-116).
     principal).
   Anything else, including a superseded, corrected, closed, revoked, denied, expired or foreign
   record, is ``citation_invalid``.
+* The controller's own budget scope is never retired (its G4 root budget runs every recovery; G5
+  forbids a fresh budget): RB7 **keeps** it and gives it a fresh baseline in the same run (its
+  ``kept`` scopes: T1 resets its control row from a ``ScopeDefinition`` citing current decisions,
+  then pending → T2 → ready → T3 on the new incarnation), so no scope of a readmitted incarnation
+  carries pre-loss control state (ADR-118 §1).
 * ``readmission_manifest`` is an RB7 deployment's coverage manifest: the new incarnation's complete
-  scope inventory plus the retired incarnation and scopes, the new definitions and the explicit
-  loss of the old history and replay (``HISTORY_LOSS``). It is the deployment head's snapshot, so
-  its digest is fingerprinted into the deployment mutation and named by every new head. Its bytes
-  live only in the live request (G5 keeps the intended snapshot out of the database); the durable
-  record is its digest plus the rows ``readmission_record`` reads (ADR-117 §6).
+  scope inventory (admitted and kept) plus the retired incarnation and scopes, the kept scopes, the
+  definitions and the explicit loss of the old history and replay (``HISTORY_LOSS``). It is the
+  deployment head's snapshot, so its digest is fingerprinted into the deployment mutation and
+  named by every new head. Its bytes live only in the live request (G5 keeps the intended snapshot
+  out of the database); the durable record is its digest plus the rows ``readmission_record``
+  reads: the finalize records each admitted and kept scope's ready head (``ADMITTED_KIND`` /
+  ``KEPT_KIND`` documents), so the record never drifts when a later mutation rewrites a mirror
+  (ADR-117 §6, ADR-118 §6).
 """
 
 from __future__ import annotations
@@ -57,6 +65,10 @@ Connection = psycopg.Connection[Any]
 
 RETIRED_KIND: Final = "retired-scope"
 READMISSION_KIND: Final = "readmission"
+# The ready head of a scope an RB7 admitted (a new ID) or kept and rebaselined, recorded by its
+# finalize (``readmission_record``): document ``scoped_ref(kind, deployment, incarnation, scope)``.
+ADMITTED_KIND: Final = "readmitted-scope"
+KEPT_KIND: Final = "rebaselined-scope"
 HISTORY_LOSS: Final = ("history", "replay")  # what an RB7 reset never carries over
 # The mirror of a head that does not exist yet (an admitted scope before its first write): no
 # snapshot. Its digest is that of no bytes; its nonce is ``witness.ABSENT_HEAD``.
@@ -179,6 +191,7 @@ def readmission_manifest(
     old_incarnation: str,
     retired: tuple[str, ...],
     definitions: tuple[ScopeDefinition, ...],
+    kept: tuple[str, ...] = (),
 ) -> bytes:
     """An RB7 deployment's coverage manifest (module docstring; engine codec bytes)."""
     body: JsonValue = {
@@ -188,6 +201,7 @@ def readmission_manifest(
         "readmission": {
             "old_incarnation": old_incarnation,
             "retired_scope_ids": [*retired],
+            "kept_scope_ids": [*kept],
             "lost": [*HISTORY_LOSS],
             "definitions": [d.to_json() for d in definitions],
         },
@@ -198,9 +212,10 @@ def readmission_manifest(
 @dataclass(frozen=True, slots=True)
 class Readmission:
     """What a completed RB7 recorded: the retired incarnation and the scopes *this* RB7 retired
-    (its own retirement records), the readmitted scopes, the manifest digest every new head
-    names and the loss the manifest states (``HISTORY_LOSS``: the constant every RB7 manifest
-    carries; the manifest bytes themselves are not stored, ADR-117 §6)."""
+    (its own retirement records), the scopes it admitted and kept (rebaselined), each from the
+    ready head its finalize recorded, the manifest digest every new head names and the loss the
+    manifest states (``HISTORY_LOSS``: the constant every RB7 manifest carries; the manifest
+    bytes themselves are not stored, ADR-117 §6)."""
 
     deployment_id: str
     old_incarnation: str
@@ -209,14 +224,21 @@ class Readmission:
     admitted: tuple[str, ...]
     manifest_digest: str
     evidence_id: str
+    kept: tuple[str, ...] = ()
     lost: tuple[str, ...] = HISTORY_LOSS
+
+
+def readmitted_scope_id(kind: str, deployment_id: str, incarnation: str, scope_id: str) -> str:
+    """The document of the ready head with which an RB7 admitted or kept ``scope_id``."""
+    return scoped_ref(kind, deployment_id, incarnation, scope_id)
 
 
 def readmission_record(conn: Connection, deployment_id: str) -> Readmission | None:
     """The RB7 that readmitted the deployment's active incarnation, or ``None``. ``retired`` are
     the scopes whose retirement records carry that RB7's own request fingerprint (an earlier,
-    aborted RB7's retirements are its own records, never this one's); ``admitted`` are the
-    non-retired scopes mirrored on the new incarnation under its manifest."""
+    aborted RB7's retirements are its own records, never this one's); ``admitted`` and ``kept``
+    are the scopes whose ready heads its finalize recorded on the new incarnation under its
+    manifest (immutable documents: a later mutation that rewrites a mirror changes neither)."""
     row = conn.execute(
         b"SELECT i.active_incarnation, d.document_id, d.body->>'snapshot_digest',"
         b" d.body->>'request_fingerprint',"
@@ -245,25 +267,33 @@ def readmission_record(conn: Connection, deployment_id: str) -> Readmission | No
         ).encode(),
         (deployment_id, fingerprint),
     ).fetchall()
-    admitted = conn.execute(
-        (
-            "SELECT m.scope_id FROM j1_contract.control_mirror m WHERE m.deployment_id = %s"
-            " AND m.incarnation = %s AND m.coverage_digest = %s"
-            f" AND NOT {retired_sql('m.scope_id')}"
-            ' ORDER BY m.scope_id COLLATE "C"'
-        ).encode(),
-        (deployment_id, new, digest),
-    ).fetchall()
+
+    def recorded(kind: str) -> tuple[str, ...]:
+        rows = conn.execute(
+            (
+                "SELECT r.body->>'scope_id' FROM j1_contract.document r"
+                " WHERE r.record_type = 'G5.WitnessEnvelope'"
+                f" AND starts_with(r.document_id, '{kind}:') AND r.body->>'phase' = 'ready'"
+                " AND r.body->>'deployment_id' = %s AND r.body->>'incarnation' = %s"
+                " AND r.body->>'coverage_manifest_digest' = %s"
+                " ORDER BY r.body->>'scope_id' COLLATE \"C\""
+            ).encode(),
+            (deployment_id, new, digest),
+        ).fetchall()
+        return tuple(r[0] for r in rows)
+
     return Readmission(
-        deployment_id, old, new, tuple(r[0] for r in retired), tuple(r[0] for r in admitted),
-        digest, evidence,
+        deployment_id, old, new, tuple(r[0] for r in retired), recorded(ADMITTED_KIND), digest,
+        evidence, recorded(KEPT_KIND),
     )  # fmt: skip
 
 
 __all__ = [
     "ABSENT_SNAPSHOT",
+    "ADMITTED_KIND",
     "CITED_TYPES",
     "HISTORY_LOSS",
+    "KEPT_KIND",
     "READMISSION_KIND",
     "RETIRED_KIND",
     "Readmission",
@@ -271,6 +301,7 @@ __all__ = [
     "citation_problems",
     "readmission_manifest",
     "readmission_record",
+    "readmitted_scope_id",
     "retired_sql",
     "retirement_document_id",
     "scope_retired",

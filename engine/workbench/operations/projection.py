@@ -318,8 +318,9 @@ def _named(verb: str, ids: tuple[str, ...]) -> str:
 
 def readmission_action(state: str, outcome: ControlOutcome) -> str:
     """One RB7 run as a history action (≤ 256 characters): which old scopes it retired, which
-    new scopes it readmitted and, once any scope is retired, that the old history and replay are
-    lost (ADR-116). Scope names give way to counts when they do not fit."""
+    new scopes it readmitted, which kept scope it rebaselined and, once any scope is retired,
+    that the old history and replay are lost (ADR-116, ADR-118). Scope names give way to counts
+    when they do not fit."""
     head = f"reset and readmit: {state}"
     if not outcome.retired and not outcome.admitted:
         return head
@@ -327,11 +328,15 @@ def readmission_action(state: str, outcome: ControlOutcome) -> str:
         "" if outcome.admitted else "; the deployment stays denied"
     )
     named = f"{head}; {_named('retired', outcome.retired)};"
-    named += f" {_named('readmitted', outcome.admitted)}; {tail}"
+    named += f" {_named('readmitted', outcome.admitted)};"
+    if outcome.kept:  # the controller's own scope: kept and rebaselined (ADR-118 §1)
+        named += f" {_named('rebaselined', outcome.kept)};"
+    named += f" {tail}"
     if len(named) <= 256:
         return named
+    rebaselined = f" rebaselined {len(outcome.kept)} scopes;" if outcome.kept else ""
     return (f"{head}; retired {len(outcome.retired)} scopes; readmitted"
-            f" {len(outcome.admitted)} scopes; {tail}")[:256]  # fmt: skip
+            f" {len(outcome.admitted)} scopes;{rebaselined} {tail}")[:256]  # fmt: skip
 
 
 def recovery_lifecycle(record: Record) -> str:

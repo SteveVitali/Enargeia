@@ -644,7 +644,8 @@ def test_rb7_never_retires_the_controllers_own_budget_scope(
     )  # fmt: skip
     control_conn.commit()
     assert OPS_SCOPE in w.inventory()
-    named = _rb7(w, connect_writer(), retired=tuple(sorted((*w.scopes, OPS_SCOPE))))
+    # ADR-118 §1 (flagged): a request retiring it keeps nothing (else it is ``scope_reused``).
+    named = _rb7(w, connect_writer(), retired=tuple(sorted((*w.scopes, OPS_SCOPE))), kept=())
     assert _code(named.deny) == "controller_scope"
     named.session.close()
     dm = _rb7(w, connect_writer())
@@ -658,3 +659,4 @@ def test_rb7_never_retires_the_controllers_own_budget_scope(
     record = readmission_record(other_conn, w.deployment)
     other_conn.rollback()
     assert record is not None and OPS_SCOPE not in (*record.retired, *record.admitted)
+    assert record.kept == (OPS_SCOPE,)  # ADR-118 §1: kept and rebaselined
