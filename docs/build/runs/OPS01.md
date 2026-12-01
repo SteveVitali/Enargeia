@@ -980,3 +980,53 @@ work, which the MAJOR 1 fix correctly refuses (ADR-120, flagged test changes).
 
 - `LEDGER.md` and `BUILD_INDEX` untouched (the coordinator owns them). Nothing pushed.
 - AM-02's tenantless writer path is unchanged (MINOR 4 is recorded, not fixed; D-OPS01-7).
+
+## Repair round 7 — review of ADR-120, 2026-12-01
+
+Harness: claude-code/claude-opus-5-5/subagent (fresh worker; one context, no compaction)
+Base: cc57f038 (OPS01 tip); work branch `ops01-fix7` (worktree /Users/stevenvitali/Enargeia-wt/ops01-fix)
+Started: about 2026-12-01T12:35Z · Decision record: ADR-121 (ADR-110 to ADR-120 unchanged)
+
+The independent review of round 6 found that ADR-120 exempted every job of the controller's root
+ledger, so a child the kernel admits under that ledger survived RB7 and was claimable (MAJOR); that
+a previous controller root wedges every later RB7 with no owner (m2); that the nested isolation
+refusal was pinned only at REPEATABLE READ (m3); that the ledger readability check typed only some
+columns (n4); and that the G5 evidence reads by exact ID were not tenant-pinned (n5). Probes
+ported, each attack kept and inverted:
+- `tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py`: the pre-loss child probe
+  (inverted), a child sharing the root's lease key, a child-executed effect binding, the root's
+  rows exempt only in its own scope (mutant A), the previous-controller-root wedge (pinned), one
+  readability case per ledger column and per ledger table;
+- `tests/engine/current_control/test_g5_evidence_ids_pg.py` (new): tenant squats at the fence,
+  deployment-evidence and retirement IDs, each with its tenantless control;
+- `test_rb7_kept_scope_concurrency_pg.py`: the savepoint refusal at REPEATABLE READ and
+  SERIALIZABLE (mutant F); `test_rb7_kept_scope_baseline_pg.py`: a `character(n)` column (mutant H).
+
+### Per-finding outcome
+
+| finding | change | proving test(s) |
+|---|---|---|
+| MAJOR: every job of the controller's ledger exempt | `LEDGER_ROWS` exempt only the root job (`root_budget.root_job_id` of `L`, in the row's own scope) and its own worker lease, lease scope and executed effect bindings (ADR-121 §1) | `test_a_pre_loss_child_of_the_controllers_root_job_stops_rb7` (probe inverted: `kept_scope_holds_data`, nothing written, still denied, epoch unchanged, the child's claim refused `control_unavailable` by the real gate), `test_a_child_sharing_the_root_jobs_lease_key_is_still_data`, `test_an_effect_witness_binding_executed_by_a_child_of_the_controllers_root_is_data`; positive: `test_the_controllers_own_root_ledger_does_not_stop_rb7`, `test_an_effect_witness_binding_is_data_unless_it_is_the_controllers_own[own]` (unchanged) |
+| m2: previous controller root wedges RB7 | no durable controller-bound record of former roots: recorded, fail-closed kept (ADR-121 §2); D-OPS01-7 and D-FUND06-1 notes | `test_a_previous_controller_root_left_in_the_kept_scope_keeps_rb7_refused` (typed refusal pinned) |
+| m3: nested refusal at SERIALIZABLE | — (test) | `test_a_protocol_savepoint_refuses_every_level_but_read_committed[REPEATABLE_READ, SERIALIZABLE]` |
+| n4: readability typed partly | `LEDGER_COLUMNS` (9 columns, by catalog OID) and `LEDGER_TABLES` (row security of `job`, `root_budget`) (ADR-121 §3) | `test_a_caller_that_cannot_read_a_ledger_column_cannot_prove_control_only[×9]`, `test_row_security_on_a_table_the_ledger_predicates_read_makes_them_unverifiable[job, root_budget]` |
+| n5: exact-ID G5 reads | `tenant_id IS NULL` in `fence_recorded`, `fence_evidence`, `require_held`, the deny's existing-evidence check, the retirement lookup, the two workbench intent joins; `fence_recorded_at`'s second read argued (ADR-121 §4) | `test_the_fence_readers_ignore_a_tenant_document_at_the_fence_id[None, t1]`, `test_a_document_squatting_the_deployment_evidence_id_is_never_this_mutations[None, t1]`, `test_a_tenant_document_squatting_a_retirement_id_is_no_retirement` |
+| mutant A | the root-job subquery keeps `j.scope_id = t.scope_id` | `test_the_root_jobs_rows_are_exempt_only_in_its_own_scope` |
+| mutant H | — (test) | `test_a_blank_padded_character_column_is_unverifiable` |
+
+### Flagged test changes
+
+Listed with their kept intent in ADR-121: `test_a_caller_that_cannot_read_the_ledger_columns_cannot_prove_control_only`
+(revoked only `job.root_ledger_id`, no longer read) is replaced by one case per column now read;
+the helper `_effect_binding` takes an optional `scope` (default unchanged). No existing assertion,
+fixture digest, pinned value or expected value changed.
+
+### Deferrals (repair round 7)
+
+- D-OPS01-11: status unchanged (DONE 2026-12-01); dated note qualifying the claim with the
+  root-job-only exemption.
+- D-OPS01-7: dated note (controller-root rotation that keeps RB7 possible; the ledger columns and
+  tables the controller role must read).
+- D-FUND06-1: dated note (child registration under the controller's root; the controller root's
+  lifecycle).
+- D-OPS01-1, -3, -4, -8, -10: unchanged.
