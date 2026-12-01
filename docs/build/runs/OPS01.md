@@ -733,3 +733,107 @@ scope's current epoch; `deployment_request` keeps the controller scope by defaul
 - `LEDGER.md` and `BUILD_INDEX` untouched (the coordinator owns them). Nothing pushed.
 - The two codec fold-budget timing tests still fail under this host's load (see above); they pass
   at low load (round 3).
+
+## Repair round 5 — review and audit of ADR-118, 2026-12-01
+
+Harness: claude-code/claude-opus-5-5/subagent (fresh worker; one context, no compaction)
+Base: c6d3ee4f (OPS01 tip); work branch `ops01-fix5` (worktree /Users/stevenvitali/Enargeia-wt/ops01-fix)
+Started: about 2026-12-01T03:30Z · Decision record: ADR-119 (ADR-110 to ADR-118 unchanged)
+
+The independent review and audit of 34ec0407..cba79fde found that the kept controller scope's
+rebaseline lifted an installed semantic barrier (MAJOR 1), that the kept scope's G2 data and
+high-water marks survived RB7 and were served afterwards (MAJOR 2), that a baseline epoch at the
+`bigint` maximum wedged every later RB7 (MINOR 3), that RB7 cited decisions recorded before the
+loss (MINOR 4), that mutant M21 survived (NIT 5) and that two comments were stale (NIT 6). The
+probes were ported as tests (each attack kept; the passing probes kept as regressions):
+- `tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py` (new; one database per test:
+  P1 inverted, P2, P3, P4 inverted, P5, P6 and the new control-only, headroom and citation tests);
+- `tests/engine/workbench/operations/test_cross_scope_operations_pg.py` (H1, the typed 409 and
+  the stopped-RB7 history assertion appended).
+
+### Per-finding outcome
+
+| finding | change | proving test(s) |
+|---|---|---|
+| MAJOR 1: rebaseline lifts an installed semantic barrier | T1's reset writes `barrier_installed = barrier_installed OR <definition>` (ADR-119 §1) | `test_the_rebaseline_never_lowers_an_installed_semantic_barrier` (P1 inverted), `test_the_rebaseline_installs_a_barrier_its_definition_names` |
+| MAJOR 2: kept scope's data served after RB7 | `kept_scope_data` / `require_control_only`: every installed column named `scope_id` or referencing `control_scope` (catalog read; only `CONTROL_PLANE_COLUMNS` skipped) and both high-water marks; refused at the deny, under the kept T1's row lock and under the finalize's row locks (`kept_scope_holds_data` 409, `kept_scope_unverifiable` 503); the deployment stays offline (ADR-119 §2) | `test_rb7_refuses_while_the_kept_scope_holds_data[9 kinds]`, `test_data_landing_mid_rb7_stops_it[before_kept_t1, before_finalize]`, `test_every_installed_scope_keyed_column_is_checked`; HTTP `test_rb7_over_http_refuses_while_the_kept_scope_holds_data` |
+| MINOR 3: epoch overflow wedges RB7 | `POLICY_EPOCH_LIMIT = 2**62` at construction; a baseline advances at most `POLICY_EPOCH_STEP = 2**32` (deny and T1); `policy_epoch_no_headroom` typed 409 (ADR-119 §3) | `test_a_baseline_epoch_without_headroom_is_refused` (P4 inverted), `test_the_kept_scopes_t1_rechecks_the_epoch_step_under_its_row_lock`, `test_scope_definition_bounds_are_typed` |
+| MINOR 4: citations recorded before the loss | each citation recorded (F1/F6 `validated_at`, G3 `created_at`) strictly after the fence's evidence (`fence_recorded_at`) plus the clock uncertainty; subject binding answered (ADR-119 §4) | `test_rb7_cites_only_decisions_recorded_after_its_fence` |
+| NIT 5: M21 survives | — (test) | `test_an_rb7_that_stops_after_admitting_a_scope_is_finished_over_http` (history of the stopped run names no rebaselined scope) |
+| NIT 6: stale comments | `prepare()` lost-commit path and `write_pending` resume path | — |
+| probes P2, P3, P5, P6, H1 (passed on cba79fde) | — (regressions) | `test_a_kept_scope_lost_mid_rebaseline_is_finished_by_a_later_rb7[5 stops]`, `test_a_conflict_at_the_kept_scopes_pending_write_is_finished_by_a_later_rb7`, `test_an_old_epoch_g4_context_is_refused_after_the_rebaseline`, `test_a_stopped_rb7_with_a_rebaselined_scope_is_not_reopened_by_ordinary_mutations`, HTTP `test_a_kept_scope_lost_after_its_t1_is_finished_over_http` |
+
+### Flagged test changes
+
+Listed with their kept intent in ADR-119: `ControlWorld.definition` cites the world's own fresh
+decisions (`ControlWorld.citations`, recorded 1 ms after the world clock's instant) instead of the
+seeded `CITED`; `seed_control_database` grants the writer `USAGE`/`SELECT` on every other installed
+schema; `test_only_current_decisions_of_the_right_family_may_be_cited` and
+`test_the_citation_rule_separates_closure_version_scope_and_membership_cases` take each case
+world's fence at the earlier world's instant (the cases are recorded after it);
+`test_a_citation_is_bound_by_currency_not_by_subject` and
+`test_an_admission_t1_refuses_a_citation_no_registry_holds` cite the world's fresh use evaluation /
+retention disposition instead of `CITED_USE` / `CITED_RETENTION`;
+`test_an_rb7_that_stops_after_admitting_a_scope_is_finished_over_http` gains the history assertion.
+`ops` held no data in the fixture (only its G4 root job's control-plane rows). No fixture digest or
+pinned value changed.
+
+### Evidence log (repair round 5)
+
+- `engine.__file__` resolved to `/Users/stevenvitali/Enargeia-wt/ops01-fix/engine/__init__.py` for
+  every run in the worktree (`UV_PROJECT_ENVIRONMENT` = the worktree `.venv`). Host load average
+  18-40 throughout.
+- First run of `tests/engine/current_control` and `tests/engine/workbench/operations` after the
+  library change: 341 passed, 4 failed, all four because their citations were recorded before the
+  RB7 fence (the new MINOR 4 rule): `test_only_current_decisions_of_the_right_family_may_be_cited`,
+  `test_the_citation_rule_separates_closure_version_scope_and_membership_cases`,
+  `test_a_citation_is_bound_by_currency_not_by_subject`,
+  `test_an_admission_t1_refuses_a_citation_no_registry_holds` (flagged changes above; 4 passed
+  after). New file `test_rb7_kept_scope_baseline_pg.py`: 26 passed. HTTP: H1, the typed 409, and the
+  stopped-RB7 history (its first expected text lacked the refusal code the action carries,
+  `blocked (authority_not_current)`; corrected) pass.
+- `make lint` PASS (ruff, format, strict mypy incl. tests/support and tools, wire check, tsc,
+  eslint, prettier, check_review inventory/map/live).
+- `make test` steps (local Docker PostgreSQL): `pytest` 4446 collected, 4443 passed, 3 failed in
+  65.6 min at load about 35-40; the three are the known load-sensitive codec fold-budget timings
+  (`test_codec_sole_owner.py::test_a_fold_beyond_its_work_budget_fails_closed_and_fast[a chain of
+  methods on a name bound 64 times]`, `[a method over every combination of its arguments]`,
+  `test_a_wide_fold_with_results_stays_fast_and_exact[a chain of replaces with results]`); rerun
+  standalone at load about 18: 4 passed in 0.9 s. `test_ref_memo_equivalence[128]` and
+  `test_release_gate_pg::test_the_g4_kernel_admits_work_only_through_the_real_gate` passed in the
+  full run. Review checker: 356 passed. Frontend unit: 186/186. `make test-browser` (Chromium): 99
+  passed.
+- Mutants (`docs/build/reports/OPS01-proof/repair-round-5-mutants.json`, runner
+  `repair-round-5-mutate.py`; each mutant in its own `git archive HEAD | tar -x` copy run with
+  `PYTHONPATH=<copy>` from inside it; per mutant the copy's `engine.__file__`, the loaded module
+  file and the replacement text are recorded and checked):
+  - pass 1 (at e2f9781c): 22 mutants: 7 `fix-*` fail-before receipts (one per fix: the barrier
+    from the definition, which is the inverse of the review's M13; the control-only check removed
+    at the deny, T1 and the finalize; no epoch limit; no recording time for records and for
+    documents), 11 `remove-*` (high-water marks, held rows, unreadable columns, FK discovery,
+    `scope_id` discovery, the control-plane exclusion, deny and T1 epoch step, clock uncertainty,
+    the typed 409, the unreadable-fence refusal), 3 barrier inversions and the review's M21: 21
+    killed, 1 survived (`remove-unreadable-fence-refusal`, argued equivalent in ADR-119);
+  - pass 2: the 2 round-4 receipts whose text this round changed, ported: 2 killed;
+  - final: 24 mutants, 23 killed, 1 equivalent, 0 surviving otherwise.
+- Round-4 receipt set re-run on this tree (`repair-round-4-mutate.py`, unchanged; receipts in the
+  same file): 41 mutants, 34 killed, 5 survived (exactly the recorded equivalents audit-L2, -L4,
+  -S2, -D1, -P1), 2 no longer match (ported and killed in pass 2). Nothing regressed.
+- Build-memory validator: tree mode PASS (0 violations, 18 pre-existing `reqindex` warnings);
+  range mode (`merge-base origin/main..HEAD`) PASS (0 violations, 0 warnings).
+
+### Deferrals (repair round 5)
+
+- D-OPS01-11: status unchanged (DONE 2026-12-01); dated note qualifying the DONE claim with the
+  kept scope's barrier and data (ADR-119).
+- D-OPS01-7: dated note (the controller budget scope must be control-only; the designating route
+  enforces it up front; the controller role's complete read of scope-keyed tables, with
+  D-AMEND01-2/OPS04).
+- D-OPS01-10: dated note (citations recorded after the fence; still no subject binding).
+- D-OPS01-1, -3, -4, -8: unchanged.
+
+### Not done in this round
+
+- `LEDGER.md` and `BUILD_INDEX` untouched (the coordinator owns them). Nothing pushed.
+- RB7's control-only check reads row-security tables as the controller's connection sees them
+  (ADR-119 §2 limits); a complete read is owed with the operational controller role (D-OPS01-7).
