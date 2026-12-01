@@ -26,7 +26,9 @@ history/replay loss" (ADR-116).
     current pointer of an ``active`` principal (or of an ``active`` membership of an ``active``
     principal).
   Anything else, including a superseded, corrected, closed, revoked, denied, expired or foreign
-  record, is ``citation_invalid``. A cited decision is also *new* (G5 RB7: "establish new ...
+  record, is ``citation_invalid``. A cited record is this deployment's: tenantless or of the
+  caller's tenant context (``app.tenant_id``), stated explicitly rather than left to row security
+  (ADR-119 §7). A cited decision is also *new* (G5 RB7: "establish new ...
   decisions from current authorized evidence"): recorded (an F1/F6 record's ``validated_at``, a
   G3 document's ``created_at``) strictly after the recovery fence the RB7 runs under, plus the
   controller's clock uncertainty; a decision recorded before the loss is ``citation_invalid``
@@ -137,10 +139,15 @@ CITED_TYPES: Final = {
     "F6": ("F6.RetentionDisposition",),
     "G3": ("G3.Membership", "G3.Principal"),
 }
+# A row is this deployment's: tenantless (shared) or of the caller's tenant context. Explicit,
+# so the citation rule never depends on whether row security filters the caller (a BYPASSRLS
+# controller sees every tenant's rows; ADR-119 §7).
+_OWN_TENANT: Final = "({} IS NULL OR {} = nullif(current_setting('app.tenant_id', true), ''))"
 # One cited reference is current and new (module docstring): parameters (ref, after, now, now,
 # now, ref, after).
 _CITED: Final = (
     "SELECT 1 FROM g2_contract.validated_record v WHERE v.storage_id = %s"
+    f" AND {_OWN_TENANT.format('v.tenant_id', 'v.tenant_id')}"
     " AND v.record_type IN ('F1.AdmissionDecision', 'F1.UseEvaluation',"
     "  'F6.RetentionDisposition') AND v.validated_at > %s"
     " AND EXISTS (SELECT 1 FROM g2_contract.semantic_head h WHERE h.scope_id = v.scope_id"
@@ -161,13 +168,14 @@ _CITED: Final = (
     "    OR (v.body->>'hard_expiry')::timestamptz > %s)"
     " END"
     " UNION ALL SELECT 1 FROM j1_contract.document d WHERE d.document_id = %s"
-    " AND d.created_at > %s AND CASE"
+    f" AND d.created_at > %s AND {_OWN_TENANT.format('d.tenant_id', 'd.tenant_id')} AND CASE"
     "  d.record_type"
     "  WHEN 'G3.Principal' THEN EXISTS (SELECT 1 FROM j1_contract.principal p"
     "   WHERE p.document_id = d.document_id AND p.state = 'active')"
     "  WHEN 'G3.Membership' THEN EXISTS (SELECT 1 FROM j1_contract.membership m"
     "   JOIN j1_contract.principal p USING (principal_id) WHERE m.document_id = d.document_id"
-    "   AND m.state = 'active' AND p.state = 'active')"
+    "   AND m.state = 'active' AND p.state = 'active'"
+    f"   AND {_OWN_TENANT.format('m.tenant_id', 'm.tenant_id')})"
     " END"
 )
 

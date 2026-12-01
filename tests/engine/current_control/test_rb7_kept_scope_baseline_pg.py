@@ -588,9 +588,11 @@ def test_the_kept_scopes_t1_rechecks_the_epoch_step_under_its_row_lock(
 # --- MINOR 4: citations are new decisions -------------------------------------------------------
 
 
-def _principal(admin: Connection, name: str, created_at: datetime) -> str:
-    """An active principal whose current G3.Principal document was recorded at ``created_at``;
-    returns that document's ID."""
+def _principal(
+    admin: Connection, name: str, created_at: datetime, *, tenant: str | None = None
+) -> str:
+    """An active principal whose current G3.Principal document (of ``tenant``, default
+    tenantless) was recorded at ``created_at``; returns that document's ID."""
     document = f"doc-{name}"
     for identifier, kind, body in (
         (f"mb-{name}", "J1.MailboxVerification",
@@ -601,25 +603,45 @@ def _principal(admin: Connection, name: str, created_at: datetime) -> str:
         admin.execute(
             b"INSERT INTO j1_contract.document (document_id, record_type, schema_uri, body,"
             b" body_sha256, tenant_id, policy_binding_id, retention_disposition_id, created_at)"
-            b" SELECT %s, record_type, schema_uri, %s::jsonb, repeat('a', 64), NULL,"
+            b" SELECT %s, record_type, schema_uri, %s::jsonb, repeat('a', 64), %s,"
             b" 'vr-policy', 'vr-retention', %s FROM j1_contract.schema_catalog"
             b" WHERE record_type = %s",
-            (identifier, json.dumps(body), created_at, kind),
-        )
+            (identifier, json.dumps(body), tenant if kind == "G3.Principal" else None,
+             created_at, kind),
+        )  # fmt: skip
     admin.execute(b"INSERT INTO j1_contract.principal VALUES (%s, %s, 0, 'active', %s)",
                   (name, document, f"mb-{name}"))  # fmt: skip
     return document
 
 
-def _use(admin: Connection, storage: str, validated_at: datetime) -> str:
+def _membership(admin: Connection, name: str, created_at: datetime, tenant: str) -> str:
+    """An active membership in ``tenant`` of an active principal; its current (tenantless)
+    G3.Membership document was recorded at ``created_at``; returns that document's ID."""
+    principal = f"p-{name}"
+    _principal(admin, principal, created_at)
+    document = f"doc-{name}"
+    admin.execute(
+        b"INSERT INTO j1_contract.document (document_id, record_type, schema_uri, body,"
+        b" body_sha256, tenant_id, policy_binding_id, retention_disposition_id, created_at)"
+        b" SELECT %s, record_type, schema_uri, '{\"state\": \"active\"}'::jsonb, repeat('a', 64),"
+        b" NULL, 'vr-policy', 'vr-retention', %s FROM j1_contract.schema_catalog"
+        b" WHERE record_type = 'G3.Membership'",
+        (document, created_at),
+    )
+    admin.execute(b"INSERT INTO j1_contract.membership VALUES (%s, %s, %s, 'tenant_owner',"
+                  b" 'active', 0, %s)", (f"m-{name}", principal, tenant, document))  # fmt: skip
+    return document
+
+
+def _use(admin: Connection, storage: str, validated_at: datetime, tenant: str = "t1") -> str:
     admin.execute(
         b"INSERT INTO g2_contract.validated_record (storage_id, record_type, object_id,"
         b" version_key, storage_revision, tenant_id, scope_id, knowledge_sequence, body,"
         b" body_sha256, validator_contract_sha256, validated_at, retention_disposition_ref)"
-        b" VALUES (%s, 'F1.UseEvaluation', %s, '', 0, 't1', 's1', 1, %s::jsonb,"
+        b" VALUES (%s, 'F1.UseEvaluation', %s, '', 0, %s, 's1', 1, %s::jsonb,"
         b" repeat('a', 64), repeat('b', 64), %s, 'retention')",
-        (storage, storage, json.dumps({"id": storage, "result": "permit", "valid_until": FAR}),
-         validated_at),
+        (storage, storage, tenant,
+         json.dumps({"id": storage, "result": "permit", "valid_until": FAR}), validated_at),
     )  # fmt: skip
     admin.execute(b"INSERT INTO g2_contract.semantic_head VALUES ('s1', 'F1.UseEvaluation', %s,"
                   b" '', %s)", (storage, storage))  # fmt: skip
@@ -634,7 +656,9 @@ def test_rb7_cites_only_decisions_recorded_after_its_fence(
     asks for *new* decisions from current authorized evidence. Each citation must be recorded
     strictly after the recovery fence plus the controller's clock uncertainty: an F1/F6 record by
     ``validated_at``, a G3 document by ``created_at``. The fixture's seeded ``CITED`` decisions
-    predate every fence."""
+    predate every fence. Follow-up (ADR-119 §7): a citation is this deployment's (tenantless or
+    the caller's tenant) by an explicit clause, so the BYPASSRLS controller, which sees every
+    tenant's rows, still refuses another tenant's record, document or membership."""
     w = ControlWorld(control_conn, "a")
     _mirror_ops(w, control_conn)
     session = w.exclusive(connect_writer())
@@ -645,8 +669,26 @@ def test_rb7_cites_only_decisions_recorded_after_its_fence(
     assert fenced_at is not None
     u, ms = w.uid, timedelta(milliseconds=1)
     with admin() as conn:
+        conn.execute(b"INSERT INTO g2_contract.tenant VALUES ('t2', 0, 0, 'active')")
         cases = {
             "seeded_before_the_loss": (CITED, False),
+            "use_of_another_tenant": ((_use(conn, f"t2u-{u}", fenced_at + ms, "t2"),), False),
+            "principal_of_another_tenant": (
+                (_principal(conn, f"t2p-{u}", fenced_at + ms, tenant="t2"),),
+                False,
+            ),
+            "principal_of_this_tenant": (
+                (_principal(conn, f"t1p-{u}", fenced_at + ms, tenant="t1"),),
+                True,
+            ),
+            "membership_of_another_tenant": (
+                (_membership(conn, f"t2m-{u}", fenced_at + ms, "t2"),),
+                False,
+            ),
+            "membership_of_this_tenant": (
+                (_membership(conn, f"t1m-{u}", fenced_at + ms, "t1"),),
+                True,
+            ),
             "use_at_the_fence": ((_use(conn, f"at-{u}", fenced_at),), False),
             "use_after_the_fence": ((_use(conn, f"after-{u}", fenced_at + ms),), True),
             "principal_before": ((_principal(conn, f"pb-{u}", fenced_at - ms),), False),
@@ -671,6 +713,11 @@ def test_rb7_cites_only_decisions_recorded_after_its_fence(
     session.close()
     assert outcomes == {
         "seeded_before_the_loss": "citation_invalid",
+        "use_of_another_tenant": "citation_invalid",
+        "principal_of_another_tenant": "citation_invalid",
+        "principal_of_this_tenant": "ok:denied",
+        "membership_of_another_tenant": "citation_invalid",
+        "membership_of_this_tenant": "ok:denied",
         "use_at_the_fence": "citation_invalid",
         "use_after_the_fence": "ok:denied",
         "principal_before": "citation_invalid",
