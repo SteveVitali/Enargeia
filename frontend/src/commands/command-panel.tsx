@@ -132,7 +132,7 @@ export function CommandIdentity({ command }: { command: PreparedCommand }) {
 }
 
 /** The pending command: sending, outcome unknown, or its settled answer. */
-function PendingView({
+export function PendingView({
   client,
   pending,
 }: {

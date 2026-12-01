@@ -37,6 +37,7 @@ from typing import Any, Literal
 import psycopg
 
 from engine.codec import encode
+from engine.control import serves
 
 from .budget import Limits, RootLedger, RootState, Usage
 from .context import CurrentContext
@@ -223,13 +224,15 @@ def _require_control(
     and the stored control scope are current."""
     if not context.acts_for(scope_id, tenant_id):
         raise ExecutionRefusal("control_unavailable", "the context names another scope or tenant")
-    context.require(now)
-    row = _one(
+    if not serves(context.control, conn, scope_id):
+        raise ExecutionRefusal("control_unavailable", "the witness answers for another connection")
+    row = _one(  # the row lock first: a witness locking it for share must not need an upgrade
         conn,
         "SELECT policy_epoch, control_available, barrier_installed FROM g2_contract.control_scope"
         " WHERE scope_id=%s " + ("FOR UPDATE" if exclusive else "FOR SHARE"),
         scope_id,
     )
+    context.require(now)
     if row is None or row[1] is not True or row[2] is not False:
         raise ExecutionRefusal("control_unavailable", "the control scope is not available")
     if row[0] != context.policy_epoch:
@@ -1172,6 +1175,106 @@ def reconcile(
         _store_ledger(conn, ledger, now)
         _set_state(conn, job, state, next_attempt_at=due)
         return state
+
+
+def require_root_capacity(conn: Connection, ledger_id: str, scope_id: str) -> None:
+    """The restrictive budget read of the current-control protocol (ADR-110 §4): inside the
+    caller's open transaction, after its control-scope row lock, lock the root ledger for share
+    and refuse unless it exists, its root job belongs to ``scope_id`` and the minimum next
+    reservation would be admitted now (``budget_root_absent``, ``budget_root_scope``,
+    ``budget_exhausted``).
+
+    It needs no current control (the controller calls it while the scope is denied) and changes
+    nothing: it is the same ledger every reservation uses, never a second budget authority.
+    """
+    _text("ledger_id", ledger_id)
+    _text("scope_id", scope_id)
+    if conn.info.transaction_status != psycopg.pq.TransactionStatus.INTRANS:
+        raise ExecutionRefusal("transaction_required", "the caller's transaction holds the locks")
+    row = _one(
+        conn,
+        "SELECT j.scope_id FROM j1_contract.root_budget b"
+        " JOIN j1_contract.job j ON j.job_id = b.root_job_id WHERE b.ledger_id=%s"
+        " FOR SHARE OF b",
+        ledger_id,
+    )
+    if row is None:
+        raise ExecutionRefusal("budget_root_absent", "no such root ledger")
+    if row[0] != scope_id:
+        raise ExecutionRefusal("budget_root_scope", "the root ledger belongs to another scope")
+    if _lock_ledger(conn, ledger_id, lock=False).state(_now(conn)) != "admitted":
+        raise ExecutionRefusal("budget_exhausted", "the root ledger has no remaining capacity")
+
+
+def require_root_claim(conn: Connection, ledger_id: str, scope_id: str, claim: Claim) -> None:
+    """The current-control protocol's job guard (ADR-113 §2): inside the caller's open
+    transaction, after its control-scope row lock, prove that ``claim`` is still the actual
+    current claim of the root ledger's own root job and that the root still has capacity.
+
+    It locks, for share and in the kernel's order (cancellation scope → lease scope → job →
+    root ledger), and refuses unless the ledger's root job is ``claim.job_id`` in ``scope_id``
+    (``budget_root_job``), the lease names that job with ``claim.fence``, is active, unexpired
+    and on an unchanged uncancelled generation (``stale_fence``, ``lease_expired``,
+    ``cancelled``), the job is ``running`` before its deadline (``stale_fence``, ``deadline``),
+    the claim's attempt reservation is still outstanding in the ledger (``reservation_absent``)
+    and the minimum next reservation would be admitted (``require_root_capacity``). It needs no
+    current control (the controller runs it while the scope is denied) and changes nothing.
+    """
+    if type(claim) is not Claim:
+        raise ExecutionRefusal("invalid_claim", "the guard takes the kernel's own claim")
+    _text("ledger_id", ledger_id)
+    _text("scope_id", scope_id)
+    if conn.info.transaction_status != psycopg.pq.TransactionStatus.INTRANS:
+        raise ExecutionRefusal("transaction_required", "the caller's transaction holds the locks")
+    peek = _one(
+        conn,
+        _JOB + " JOIN j1_contract.root_budget b ON b.root_job_id = j.job_id WHERE b.ledger_id=%s",
+        ledger_id,
+    )
+    if peek is None:
+        raise ExecutionRefusal("budget_root_absent", "no such root ledger")
+    job = _job_of(peek)
+    if job.scope_id != scope_id:
+        raise ExecutionRefusal("budget_root_scope", "the root ledger belongs to another scope")
+    if job.job_id != claim.job_id:
+        raise ExecutionRefusal("budget_root_job", "the claim is not the root ledger's root job")
+    now = _now(conn)
+    row = _one(
+        conn,
+        "SELECT generation, cancelled FROM j1_contract.cancellation_scope"
+        " WHERE cancellation_scope_id=%s FOR SHARE",
+        job.cancellation_scope_id,
+    )
+    if row is None:
+        raise ExecutionRefusal("cancellation_missing", "no such cancellation scope")
+    cancellation = CancellationScope(job.cancellation_scope_id, row[0], row[1])
+    row = _one(
+        conn,
+        "SELECT current_job_id, fence, lease_until, claim_state, cancellation_scope_id,"
+        " claimed_cancel_generation FROM j1_contract.lease_scope"
+        " WHERE scope_id=%s AND lease_key=%s FOR SHARE",
+        job.scope_id,
+        job.lease_key,
+    )
+    if row is None:
+        raise ExecutionRefusal("lease_missing", "no such lease scope")
+    LeaseScope(job.scope_id, job.lease_key, *row).require_current(
+        claim.job_id, claim.fence, now, cancellation
+    )
+    state = _one(
+        conn,
+        "SELECT j.state, w.deadline FROM j1_contract.job j JOIN g2_contract.worker_lease w"
+        " ON w.job_id = j.job_id WHERE j.job_id=%s FOR SHARE OF j, w",
+        claim.job_id,
+    )
+    if state is None or state[0] != "running":
+        raise ExecutionRefusal("stale_fence", "the root job is not running")
+    ledger = _lock_ledger(conn, ledger_id, lock=False)
+    if now >= state[1] or now >= ledger.limits.expires_at:
+        raise ExecutionRefusal("deadline", "the deadline or the approved limits expired")
+    if _reservation(job, claim.attempt_id) not in ledger.reservations:
+        raise ExecutionRefusal("reservation_absent", "the claim's reservation was released")
+    require_root_capacity(conn, ledger_id, scope_id)
 
 
 def root_budget_state(

@@ -12,7 +12,11 @@ import {
   StateNotice,
   type Observed,
 } from "../workbench-inspection.ts";
-import { AuthoringPanel, RecoveryPanel } from "../workbench-commands.ts";
+import {
+  AuthoringPanel,
+  OperationsPanel,
+  RecoveryPanel,
+} from "../workbench-commands.ts";
 import { CommandPalette } from "./command-palette.tsx";
 import type { WorkbenchModule } from "./modules.ts";
 import { OperationResults } from "./operation-results.tsx";
@@ -252,6 +256,14 @@ export function Shell({
               key={"authoring-" + mount.generation}
               client={commands}
               scope={commandScope}
+            />
+          )}
+          {commands && root.dataset.module === "operations" && (
+            <OperationsPanel
+              key={"operations-" + mount.generation}
+              client={commands}
+              scope={commandScope}
+              purpose={root.dataset.operationsPurpose ?? ""}
             />
           )}
           {commands && root.dataset.module === "operations" && (

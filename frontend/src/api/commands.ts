@@ -425,4 +425,22 @@ export class CommandClient {
     if ("kind" in sent) return sent;
     return { kind: "receipt", operation: sent.value as Operation };
   }
+
+  /** One owner read of a command target (the ARCH-C15/C16 inspections), over
+   * the same session, CSRF token and transport; `accepts` is the read's
+   * closed wire predicate, so any other shape is a transport refusal. */
+  async inspect<T>(
+    path: string,
+    accepts: (v: unknown) => v is T,
+  ): Promise<{ readonly kind: "current"; readonly value: T } | Refusal> {
+    const sent = await this.#send(path, "GET", accepts);
+    if ("kind" in sent) return sent;
+    if (sent.status !== 200)
+      return {
+        kind: "transport",
+        status: sent.status,
+        code: "unexpected_status",
+      };
+    return { kind: "current", value: sent.value as T };
+  }
 }

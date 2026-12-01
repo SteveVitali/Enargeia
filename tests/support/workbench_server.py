@@ -19,6 +19,7 @@ import socket
 import sys
 import threading
 from collections.abc import Callable, Iterable
+from dataclasses import replace
 from datetime import datetime
 from enum import StrEnum
 from typing import Any
@@ -45,7 +46,15 @@ from engine.workbench.commands import (
     ResultVisibility,
     TargetHead,
 )
+from engine.workbench.operations import OPERATIONS_PURPOSE, OperationsOwner
 from engine.workbench.runtime import runtime
+
+from .operations import (
+    BUDGET_ROOT,
+    MemoryControlState,
+    OperationsProvider,
+    operations_grant,
+)
 
 
 class Control:
@@ -221,6 +230,31 @@ class KindOwnerFixture:
         return None
 
 
+class OperationsCommands(OperationsProvider):
+    """The operations fixture provider: the signed-in principal's operations grant (without the
+    control permission once ``revoked``) over the in-memory control state's owner."""
+
+    def __init__(self, ids: dict[str, Any], owner: OperationsOwner) -> None:
+        self.ids = ids
+        self.owner = owner
+        self.generation = 0
+        self.root = "admitted"
+        self.root_id = BUDGET_ROOT
+        self.revoked = False
+
+    def current(
+        self, context: SecurityContext, realm: str, purpose: str, now: datetime
+    ) -> GrantScope | None:
+        if purpose != OPERATIONS_PURPOSE or context.principal_id != self.ids["principal_id"]:
+            return None
+        grant = operations_grant(
+            context.principal_id, context.tenant_id, context.principal_scope_ref, now
+        )
+        if self.revoked:
+            return replace(grant, permissions=grant.permissions - {"engine.operations.control"})
+        return grant
+
+
 class Op(StrEnum):
     """The test server's commands: the ``op`` member of each stdin line."""
 
@@ -237,6 +271,12 @@ class Op(StrEnum):
     WIDEN = "widen"
     ADVANCE_EPOCH = "advance_epoch"
     CONNECT_COMMANDS = "connect_commands"
+    CONNECT_OPERATIONS = "connect_operations"
+    PREPARE_CONTROL = "prepare_control"
+    LOSE_CONTROL_ANSWER = "lose_control_answer"
+    FENCE_DEPLOYMENT = "fence_deployment"
+    RESET_ONLY_RECOVERY = "reset_only_recovery"
+    REVOKE_CONTROL = "revoke_control"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -255,6 +295,12 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.WIDEN: frozenset(),
     Op.ADVANCE_EPOCH: frozenset(),
     Op.CONNECT_COMMANDS: frozenset({"mailbox", "password"}),
+    Op.CONNECT_OPERATIONS: frozenset({"mailbox", "password"}),
+    Op.PREPARE_CONTROL: frozenset({"scope", "action", "available"}),
+    Op.LOSE_CONTROL_ANSWER: frozenset(),
+    Op.FENCE_DEPLOYMENT: frozenset(),
+    Op.RESET_ONLY_RECOVERY: frozenset(),
+    Op.REVOKE_CONTROL: frozenset(),
 }
 
 # Statuses whose response has no body, so it declares no length (RFC 9110 §8.6).
@@ -433,6 +479,40 @@ def main() -> None:
                     rt.command_registry = CommandRegistry(catalog()).with_kind(
                         "KnowledgeDefinition", KindOwner(owner.author, owner.read), owner.kinds
                     )
+                    reply = {"ok": True}
+                elif op is Op.CONNECT_OPERATIONS:
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    rt.identity.control = Control()
+                    state = MemoryControlState(("scope-a", "scope-b"))
+                    operations = OperationsOwner(state, catalog())
+                    rt.command_provider = OperationsCommands(ctx.metadata, operations)
+                    rt.command_registry = operations.install(CommandRegistry(catalog()))
+                    rt.operations = operations
+                    reply = {"ok": True}
+                elif op is Op.PREPARE_CONTROL:
+                    assert isinstance(rt.operations, OperationsOwner)
+                    memory = rt.operations.state
+                    assert isinstance(memory, MemoryControlState)
+                    assert isinstance(rt.command_provider, OperationsCommands)
+                    actor = rt.command_provider.ids["principal_id"]
+                    ref = memory.request(
+                        req["scope"], req["action"], req["available"] is True, actor
+                    )
+                    reply = {"ref": ref.wire()}
+                elif op in (Op.LOSE_CONTROL_ANSWER, Op.FENCE_DEPLOYMENT, Op.RESET_ONLY_RECOVERY):
+                    assert isinstance(rt.operations, OperationsOwner)
+                    memory = rt.operations.state
+                    assert isinstance(memory, MemoryControlState)
+                    if op is Op.LOSE_CONTROL_ANSWER:
+                        memory.lose_next()
+                    else:  # the recovery fence; reset-only: the frontier is incomplete (RB7)
+                        memory.fenced = True
+                        memory.reset_only = op is Op.RESET_ONLY_RECOVERY
+                    reply = {"ok": True}
+                elif op is Op.REVOKE_CONTROL:
+                    assert isinstance(rt.command_provider, OperationsCommands)
+                    rt.command_provider.revoked = True
                     reply = {"ok": True}
                 elif op is Op.DISABLE:
                     rt.provider = None

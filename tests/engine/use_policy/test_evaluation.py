@@ -113,6 +113,36 @@ def test_shipped_witness_returns_policy_gate_failure(ready: World) -> None:
     }  # fmt: skip
 
 
+class _Answer:
+    """A witness answering ``answer`` (raising it when it is an exception)."""
+
+    def __init__(self, answer: object) -> None:
+        self.answer = answer
+
+    def available(self, tenant_id: str, now: object) -> object:
+        if isinstance(self.answer, BaseException):
+            raise self.answer
+        return self.answer
+
+
+class _Truthy(int):
+    def __bool__(self) -> bool:
+        return True
+
+
+@pytest.mark.parametrize("answer", ["yes", 1, None, _Truthy(1), TimeoutError("witness timed out")])
+def test_evaluation_fails_closed_on_any_witness_answer_but_true(
+    ready: World, answer: object
+) -> None:
+    """Only the exact answer ``True`` admits intake (``engine.control.is_available``); a truthy
+    string, ``1``, ``None``, a truthy subclass or a raising witness is a sealed gate failure,
+    never a permit and never an escaping exception (ADR-113 §1)."""
+    outcome = evaluate_use(ready.request(), ready.registry, _Answer(answer), T1)  # type: ignore[arg-type]
+    assert isinstance(outcome, GateFailure)
+    assert outcome.reason_code == "current_epoch_unavailable"
+    assert isinstance(evaluate_use(ready.request(), ready.registry, _Answer(True), T1), Evaluation)  # type: ignore[arg-type]
+
+
 def test_unreadable_policy_is_a_gate_failure_not_an_evaluation(ready: World) -> None:
     outcome = evaluate_use(ready.request(), UNAVAILABLE_POLICY, ready.control, T1)
     assert isinstance(outcome, GateFailure)

@@ -60,6 +60,8 @@ from .transactions import (
     register_job,
     renew,
     require_effect_authority,
+    require_root_capacity,
+    require_root_claim,
     root_budget_state,
 )
 from .vocabulary import (
@@ -140,6 +142,8 @@ __all__ = [
     "register_job",
     "renew",
     "require_effect_authority",
+    "require_root_capacity",
+    "require_root_claim",
     "require_transition",
     "resolve_effect",
     "retry_delay",

@@ -234,6 +234,15 @@ class CommandLedger:
                 return Tombstone(namespace, entry.fingerprint, settled + self.retention)
             return entry or self._tombstones.get(namespace)
 
+    def by_command(self, command_id: str, now: datetime) -> Entry | None:
+        """The retained settled entry of ``command_id`` (read-only), else ``None``."""
+        with self._lock:
+            for entry in self._entries.values():
+                settled = entry.settled_at
+                if entry.command_id == command_id and settled is not None:
+                    return entry if now - settled < self.retention else None
+            return None
+
     def by_operation(self, operation_id: str, now: datetime) -> Entry | None:
         """The settled entry whose receipt has ``operation_id`` (read-only)."""
         with self._lock:

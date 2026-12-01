@@ -20,7 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 
-from engine.control import CurrentControl
+from engine.control import CurrentControl, is_available
 
 from .refusals import ExecutionRefusal
 
@@ -49,9 +49,5 @@ class CurrentContext:
     def require(self, now: datetime) -> None:
         """Refuse unless the witness answers ``available`` for the context's tenant at
         ``now``."""
-        try:
-            available = self.control.available(self.tenant_id, now)
-        except Exception:
-            available = False
-        if available is not True:
+        if not is_available(self.control, self.tenant_id, now):
             raise ExecutionRefusal("control_unavailable", "current control is not available")

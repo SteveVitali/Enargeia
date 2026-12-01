@@ -7,9 +7,11 @@ maps each produced object to the exact content it was produced with, so a copy, 
 instance or a rewritten field is unsealed.
 
 ``gate`` is the F6 step 5-6 recheck at intake/commit/publication/serve/replay: only a sealed
-evaluation at the *current* epoch, for the same act, unexpired, can bind; anything else is the
-exact F3 failure. ``release_policy`` maps a gate result onto the security release check's
-``ReleaseRequest.current_policy``.
+evaluation at the *current* epoch, for the same act, unexpired, presented for exactly the
+release it was evaluated for (``ReleaseAudience``: the actual release's tenant, recipients and
+channels, which the composed handler takes from its authenticated security context), can bind;
+anything else is the exact F3 failure. ``release_policy`` maps a gate result onto the security
+release check's ``ReleaseRequest.current_policy``.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ from datetime import datetime
 from typing import Any, Final, Protocol
 
 from engine.codec import encode
-from engine.control import CurrentControl
+from engine.control import CurrentControl, is_available
 
 from .record_schemas import F2_URI, F3_URI, definition_uri, validate
 from .records import RecordVersion, aware, format_time, freeze, thaw
@@ -47,6 +49,39 @@ class _Unavailable:
 
 
 UNAVAILABLE_POLICY: Final[PolicySource] = _Unavailable()
+
+
+@dataclass(frozen=True, slots=True)
+class ReleaseAudience:
+    """Who the actual release is for: its tenant, recipients and channels.
+
+    The composed handler builds it from the authenticated security context and the release it is
+    about to make (never from the evaluation or the request body). ``gate`` binds only when it is
+    exactly the evaluation's request scope (ADR-110 §6, D-REPAIR01A-1).
+    """
+
+    tenant_id: str | None
+    recipients: frozenset[str]
+    channels: frozenset[str]
+
+    def __post_init__(self) -> None:
+        if self.tenant_id is not None and type(self.tenant_id) is not str:
+            raise TypeError("tenant_id must be a string or None")
+        for name in ("recipients", "channels"):
+            value = getattr(self, name)
+            if type(value) is not frozenset or any(type(item) is not str for item in value):
+                raise TypeError(f"{name} must be a frozenset of strings")
+
+
+def _same_audience(evaluation: Evaluation, release: object) -> bool:
+    if type(release) is not ReleaseAudience:
+        return False
+    scope = evaluation.record["request_scope"]
+    return (
+        release.tenant_id == evaluation.tenant_id
+        and release.recipients == frozenset(scope["recipients"])
+        and release.channels == frozenset(scope["channels"])
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -178,18 +213,21 @@ def gate(
     retention_ref: RecordVersion,
     retention_allowed: bool,
     evidence_locator: str,
+    release: ReleaseAudience,
     now: datetime,
 ) -> Binding | GateFailure:
     """Recheck at a gate. A prior check is history, not authority for a later epoch or act.
 
     The gate reads the current epoch itself from the policy source and rechecks the
-    current-control witness; nothing about current state is taken from the caller.
+    current-control witness; nothing about current state is taken from the caller. ``release``
+    is the actual release's audience: a binding presented for another tenant, recipient set or
+    channel set is ``evaluation_unavailable``.
     """
     now = aware(now)
     if stage not in STAGES:
         raise ValueError(f"unknown gate stage {stage!r}")
     tenant = "" if evaluation is None else evaluation.tenant_id or ""
-    if not control.available(tenant, now):
+    if not is_available(control, tenant, now):
         return gate_failure("current_epoch_unavailable", stage)
     snapshot = policy.snapshot()
     if snapshot is None:
@@ -202,6 +240,7 @@ def gate(
         or evaluation.authority_id != snapshot.authority_id
         or evaluation.act != act
         or (evaluation.result == "permit" and now >= evaluation.valid_until)
+        or not _same_audience(evaluation, release)
     ):
         return gate_failure("evaluation_unavailable", stage, evaluated=True)
     record = {
@@ -242,6 +281,7 @@ __all__ = [
     "GateFailure",
     "PolicySource",
     "Projection",
+    "ReleaseAudience",
     "gate",
     "gate_failure",
     "release_policy",

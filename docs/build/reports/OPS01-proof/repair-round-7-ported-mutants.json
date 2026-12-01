@@ -1,0 +1,222 @@
+{
+  "ticket": "OPS01 repair round 7 (ADR-121)",
+  "runner": "docs/build/reports/OPS01-proof/repair-round-7-mutate.py",
+  "recorded_at": "2026-12-01T18:18:10Z",
+  "source_commit": "635af0f6d9a4c5162ff72beff3c661ff6c3f537b",
+  "scratch": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r7m",
+  "mutants": [
+    {
+      "id": "ported-r6-remove-job-root-predicate (every job is data)",
+      "edits": [
+        {
+          "file": "engine/current_control/readmission.py",
+          "replace": "    (\"j1_contract\", \"job\", \"scope_id\"): f\"EXISTS ({_ROOT_JOB} AND j.job_id = t.job_id)\",\n",
+          "with": "    (\"j1_contract\", \"job\", \"scope_id\"): \"false\",\n"
+        }
+      ],
+      "tests": [
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_the_controllers_own_root_ledger_does_not_stop_rb7",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_an_effect_witness_binding_is_data_unless_it_is_the_controllers_own"
+      ],
+      "engine_file": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r7m/m31/engine/__init__.py",
+      "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r7m/m31/engine/current_control/readmission.py",
+      "replacement_in_loaded_source": true,
+      "verdict": "killed",
+      "failing": [
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_the_controllers_own_root_ledger_does_not_stop_rb7",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_an_effect_witness_binding_is_data_unless_it_is_the_controllers_own[own]"
+      ],
+      "summary": "2 failed, 1 passed in 26.19s"
+    },
+    {
+      "id": "ported-r6-invert-job-root-predicate (every job exempt)",
+      "edits": [
+        {
+          "file": "engine/current_control/readmission.py",
+          "replace": "    (\"j1_contract\", \"job\", \"scope_id\"): f\"EXISTS ({_ROOT_JOB} AND j.job_id = t.job_id)\",\n",
+          "with": "    (\"j1_contract\", \"job\", \"scope_id\"): \"true\",\n"
+        }
+      ],
+      "tests": [
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_pre_loss_child_of_the_controllers_root_job_stops_rb7",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_pre_loss_job_of_another_root_ledger_in_the_kept_scope_stops_rb7",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_previous_controller_root_left_in_the_kept_scope_keeps_rb7_refused"
+      ],
+      "engine_file": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r7m/m32/engine/__init__.py",
+      "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r7m/m32/engine/current_control/readmission.py",
+      "replacement_in_loaded_source": true,
+      "verdict": "killed",
+      "failing": [
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_pre_loss_child_of_the_controllers_root_job_stops_rb7",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_pre_loss_job_of_another_root_ledger_in_the_kept_scope_stops_rb7[t1]",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_pre_loss_job_of_another_root_ledger_in_the_kept_scope_stops_rb7[t2]",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_previous_controller_root_left_in_the_kept_scope_keeps_rb7_refused"
+      ],
+      "summary": "4 failed in 29.71s"
+    },
+    {
+      "id": "ported-r6-remove-worker-lease-root-predicate",
+      "edits": [
+        {
+          "file": "engine/current_control/readmission.py",
+          "replace": "    (\"g2_contract\", \"worker_lease\", \"scope_id\"): f\"EXISTS ({_ROOT_JOB} AND j.job_id = t.job_id)\",\n",
+          "with": "    (\"g2_contract\", \"worker_lease\", \"scope_id\"): \"false\",\n"
+        }
+      ],
+      "tests": [
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_the_controllers_own_root_ledger_does_not_stop_rb7",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_an_effect_witness_binding_is_data_unless_it_is_the_controllers_own"
+      ],
+      "engine_file": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r7m/m33/engine/__init__.py",
+      "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r7m/m33/engine/current_control/readmission.py",
+      "replacement_in_loaded_source": true,
+      "verdict": "killed",
+      "failing": [
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_the_controllers_own_root_ledger_does_not_stop_rb7",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_an_effect_witness_binding_is_data_unless_it_is_the_controllers_own[own]"
+      ],
+      "summary": "2 failed, 1 passed in 19.16s"
+    },
+    {
+      "id": "ported-r6-invert-worker-lease-root-predicate",
+      "edits": [
+        {
+          "file": "engine/current_control/readmission.py",
+          "replace": "    (\"g2_contract\", \"worker_lease\", \"scope_id\"): f\"EXISTS ({_ROOT_JOB} AND j.job_id = t.job_id)\",\n",
+          "with": "    (\"g2_contract\", \"worker_lease\", \"scope_id\"): \"true\",\n"
+        }
+      ],
+      "tests": [
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_pre_loss_child_of_the_controllers_root_job_stops_rb7",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_pre_loss_job_of_another_root_ledger_in_the_kept_scope_stops_rb7",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_previous_controller_root_left_in_the_kept_scope_keeps_rb7_refused"
+      ],
+      "engine_file": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r7m/m34/engine/__init__.py",
+      "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r7m/m34/engine/current_control/readmission.py",
+      "replacement_in_loaded_source": true,
+      "verdict": "killed",
+      "failing": [
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_pre_loss_child_of_the_controllers_root_job_stops_rb7",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_pre_loss_job_of_another_root_ledger_in_the_kept_scope_stops_rb7[t1]",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_pre_loss_job_of_another_root_ledger_in_the_kept_scope_stops_rb7[t2]",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_previous_controller_root_left_in_the_kept_scope_keeps_rb7_refused"
+      ],
+      "summary": "4 failed in 23.43s"
+    },
+    {
+      "id": "ported-r6-remove-lease-scope-root-predicate",
+      "edits": [
+        {
+          "file": "engine/current_control/readmission.py",
+          "replace": "    (\"j1_contract\", \"lease_scope\", \"scope_id\"): (\n        f\"EXISTS ({_ROOT_JOB} AND j.lease_key = t.lease_key)\"\n        f\" AND (t.current_job_id IS NULL OR EXISTS ({_ROOT_JOB}\"\n        \" AND j.job_id = t.current_job_id))\"\n    ),\n",
+          "with": "    (\"j1_contract\", \"lease_scope\", \"scope_id\"): (\n        \"false\"\n    ),\n"
+        }
+      ],
+      "tests": [
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_the_controllers_own_root_ledger_does_not_stop_rb7",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_an_effect_witness_binding_is_data_unless_it_is_the_controllers_own"
+      ],
+      "engine_file": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r7m/m35/engine/__init__.py",
+      "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r7m/m35/engine/current_control/readmission.py",
+      "replacement_in_loaded_source": true,
+      "verdict": "killed",
+      "failing": [
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_the_controllers_own_root_ledger_does_not_stop_rb7",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_an_effect_witness_binding_is_data_unless_it_is_the_controllers_own[own]"
+      ],
+      "summary": "2 failed, 1 passed in 25.08s"
+    },
+    {
+      "id": "ported-r6-invert-lease-scope-root-predicate",
+      "edits": [
+        {
+          "file": "engine/current_control/readmission.py",
+          "replace": "    (\"j1_contract\", \"lease_scope\", \"scope_id\"): (\n        f\"EXISTS ({_ROOT_JOB} AND j.lease_key = t.lease_key)\"\n        f\" AND (t.current_job_id IS NULL OR EXISTS ({_ROOT_JOB}\"\n        \" AND j.job_id = t.current_job_id))\"\n    ),\n",
+          "with": "    (\"j1_contract\", \"lease_scope\", \"scope_id\"): (\n        \"true\"\n    ),\n"
+        }
+      ],
+      "tests": [
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_pre_loss_child_of_the_controllers_root_job_stops_rb7",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_pre_loss_job_of_another_root_ledger_in_the_kept_scope_stops_rb7",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_previous_controller_root_left_in_the_kept_scope_keeps_rb7_refused"
+      ],
+      "engine_file": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r7m/m36/engine/__init__.py",
+      "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r7m/m36/engine/current_control/readmission.py",
+      "replacement_in_loaded_source": true,
+      "verdict": "killed",
+      "failing": [
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_pre_loss_child_of_the_controllers_root_job_stops_rb7",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_pre_loss_job_of_another_root_ledger_in_the_kept_scope_stops_rb7[t1]",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_pre_loss_job_of_another_root_ledger_in_the_kept_scope_stops_rb7[t2]",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_previous_controller_root_left_in_the_kept_scope_keeps_rb7_refused"
+      ],
+      "summary": "4 failed in 26.94s"
+    },
+    {
+      "id": "ported-r6-remove-effect-binding-root-predicate",
+      "edits": [
+        {
+          "file": "engine/current_control/readmission.py",
+          "replace": "    (\"j1_contract\", \"effect_witness_binding\", \"scope_id\"): (\n        f\"EXISTS ({_ROOT_JOB} AND j.job_id = t.executor_job_id)\"\n    ),\n",
+          "with": "    (\"j1_contract\", \"effect_witness_binding\", \"scope_id\"): (\n        \"false\"\n    ),\n"
+        }
+      ],
+      "tests": [
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_an_effect_witness_binding_is_data_unless_it_is_the_controllers_own"
+      ],
+      "engine_file": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r7m/m37/engine/__init__.py",
+      "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r7m/m37/engine/current_control/readmission.py",
+      "replacement_in_loaded_source": true,
+      "verdict": "killed",
+      "failing": [
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_an_effect_witness_binding_is_data_unless_it_is_the_controllers_own[own]"
+      ],
+      "summary": "1 failed, 1 passed in 15.83s"
+    },
+    {
+      "id": "ported-r6-invert-effect-binding-root-predicate",
+      "edits": [
+        {
+          "file": "engine/current_control/readmission.py",
+          "replace": "    (\"j1_contract\", \"effect_witness_binding\", \"scope_id\"): (\n        f\"EXISTS ({_ROOT_JOB} AND j.job_id = t.executor_job_id)\"\n    ),\n",
+          "with": "    (\"j1_contract\", \"effect_witness_binding\", \"scope_id\"): (\n        \"true\"\n    ),\n"
+        }
+      ],
+      "tests": [
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_an_effect_witness_binding_executed_by_a_child_of_the_controllers_root_is_data",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_an_effect_witness_binding_is_data_unless_it_is_the_controllers_own"
+      ],
+      "engine_file": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r7m/m38/engine/__init__.py",
+      "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r7m/m38/engine/current_control/readmission.py",
+      "replacement_in_loaded_source": true,
+      "verdict": "killed",
+      "failing": [
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_an_effect_witness_binding_executed_by_a_child_of_the_controllers_root_is_data",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_an_effect_witness_binding_is_data_unless_it_is_the_controllers_own[other]"
+      ],
+      "summary": "2 failed, 1 passed in 18.04s"
+    },
+    {
+      "id": "ported-r6-remove-null-guard (argued equivalent, ADR-120)",
+      "edits": [
+        {
+          "file": "engine/current_control/readmission.py",
+          "replace": "query += sql.SQL(\" AND NOT coalesce((\" + own + \"), false)\")",
+          "with": "query += sql.SQL(\" AND NOT (\" + own + \")\")"
+        }
+      ],
+      "tests": [
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_pre_loss_job_of_another_root_ledger_in_the_kept_scope_stops_rb7",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_the_controllers_own_root_ledger_does_not_stop_rb7",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_an_effect_witness_binding_is_data_unless_it_is_the_controllers_own",
+        "tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py::test_a_pre_loss_child_of_the_controllers_root_job_stops_rb7"
+      ],
+      "engine_file": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r7m/m39/engine/__init__.py",
+      "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r7m/m39/engine/current_control/readmission.py",
+      "replacement_in_loaded_source": true,
+      "verdict": "survived",
+      "failing": [],
+      "summary": "6 passed in 38.13s"
+    }
+  ]
+}
