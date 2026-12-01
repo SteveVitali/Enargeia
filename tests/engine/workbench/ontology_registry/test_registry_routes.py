@@ -296,3 +296,13 @@ def test_an_owner_failure_after_admission_is_outcome_unknown_and_looked_up(ontol
     assert (lookup.status_code, _body(lookup)["state"]) == (200, "unknown")
     again = session.post(MODULES, body, HTTP_IDEMPOTENCY_KEY=key, HTTP_IF_MATCH=if_match)
     assert (again.status_code, _body(again)["code"]) == (503, "outcome_unknown")
+
+
+def test_an_engine_key_and_a_repeated_query_parameter_are_refused(ontology_world):
+    """The engineering API key alternative is not issued (D-ADMIN01B-3): a key header is refused,
+    never used to choose an identity; a repeated query parameter is ambiguous and refused."""
+    session, _ = ontology_world.sessions["author"]
+    keyed = session.get(MODULES, HTTP_X_ENARGEIA_ENGINE_KEY="engine-key")
+    assert (keyed.status_code, _body(keyed)["code"]) == (400, "invalid_request")
+    repeated = session.get(MODULES + "?limit=1&limit=2")
+    assert (repeated.status_code, _body(repeated)["code"]) == (400, "invalid_request")

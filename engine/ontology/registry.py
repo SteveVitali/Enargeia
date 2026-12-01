@@ -177,6 +177,12 @@ class ModuleState:
     def active(self) -> VersionRecord | None:
         return next((v for v in self.versions if self.states[v.version.version] == ACTIVE), None)
 
+    @property
+    def serving(self) -> VersionRecord | None:
+        """The version consumers were last served: the active one, else a suspended one."""
+        found = [v for v in self.versions if self.states[v.version.version] in (ACTIVE, SUSPENDED)]
+        return found[-1] if found else None
+
     def record(self, ref: ContractRef) -> VersionRecord | None:
         """The registered version ``ref`` names exactly (kind, id, version and digest)."""
         return next((v for v in self.versions if v.ref == ref), None)
@@ -232,8 +238,9 @@ def impact(
     state: ModuleState, candidate: VersionRecord, action: str
 ) -> tuple[ContractRef, Compatibility]:
     """The exact impact a reviewer or operator sees before ``action`` on ``candidate``: its
-    compatibility with the version it would supersede (the active one), as a digest-bound ref."""
-    active = state.active
+    compatibility with the version it would supersede (the one consumers were last served: active
+    or suspended), as a digest-bound ref."""
+    active = state.serving
     base = None if active is None or active.ref == candidate.ref else active
     compatibility = classify(None if base is None else base.version, candidate.version)
     if base is None and active is not None:  # the candidate itself is active: no change
@@ -266,9 +273,11 @@ def review_blockers(state: ModuleState, actor_id: str) -> list[str]:
 
 
 def activation_target(state: ModuleState) -> VersionRecord:
-    """The version ``activate`` acts on: a suspended version, else the head."""
-    suspended = next((v for v in state.versions if state.state_of(v) == SUSPENDED), None)
-    return suspended or state.head
+    """The version ``activate`` acts on: the head once it is reviewed, else a suspended version
+    (its reactivation), else the head."""
+    if state.state_of(state.head) == REVIEWED:
+        return state.head
+    return state.serving or state.head
 
 
 def activation_blockers(
@@ -502,8 +511,8 @@ class OntologyRegistry:
             if approval is None or readouts != (approval.ref,):
                 raise RegistryRefusal("conflict", "review_differs")
             self._require_evidence(state, target, "activate", rubric, impact_ref)
-            previous = state.active
-            if previous is not None:
+            previous = state.serving
+            if previous is not None and previous.ref != target.ref:
                 module.states[previous.version.version] = SUPERSEDED
             module.states[target.version.version] = ACTIVE
             self._event(module, now, actor_id, "activate",

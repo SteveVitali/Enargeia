@@ -285,3 +285,37 @@ def test_realms_are_separate_registries():
     registered(registry, permits())
     assert registry.module("evaluation", "permits") is None
     assert registry.modules("evaluation") == ()
+
+
+def test_a_reviewed_revision_supersedes_a_suspended_version_against_it():
+    """With v1 suspended, a reviewed v2 is the activation target, compared with v1 (the version
+    consumers were last served): a breaking v2 needs its declaration, and activating it
+    supersedes v1 rather than leaving two serving versions."""
+    registry = OntologyRegistry()
+    first = activated(registry, permits())
+    current = state(registry, "permits")
+    registry.suspend(
+        REALM,
+        "permits",
+        current.active.ref,
+        OPERATOR,
+        (REVIEW_RUBRIC, impact(current, current.active, "suspend")[0]),
+        "s",
+        at(30),
+    )
+    silent = _revision(registry, "2", plan=ref("CompatibleAddition", "c"))
+    silent["type_signatures"][0] = type_row("permit", "permit_revision")
+    assert _refusal(registered, registry, silent) == ("invalid", "undeclared_breaking_change")
+    registered(registry, _compatible(registry, "2"), seconds=31)
+    approve(registry, "permits")
+    current = state(registry, "permits")
+    assert activation_target(current).version.version == "2"
+    _, compatibility = impact(current, current.head, "activate")
+    assert compatibility.classification == "compatible"
+    activate(registry, "permits")
+    final = state(registry, "permits")
+    assert final.state_of(first) == "superseded"
+    assert final.active.version.version == "2"
+    assert [
+        v.version.version for v in final.versions if final.state_of(v) in ("active", "suspended")
+    ] == ["2"]
