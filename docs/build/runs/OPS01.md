@@ -1106,3 +1106,11 @@ one pytest process at a time, `engine.__file__` in the worktree (or in each muta
   review checker 356 passed; frontend unit 186 passed, 0 failed; `make test-browser` (Chromium)
   99 passed (the earlier launch crash did not recur).
 - No orphaned `enargeia-test` container was left; every mutant copy was deleted after its run.
+- `make lint` PASS at the final tree; build-memory validator tree mode PASS (0 violations, 18
+  pre-existing `reqindex` warnings), range mode (`merge-base origin/main..HEAD`) PASS
+  (0 violations, 0 warnings).
+
+### Not done in this round (after the continuation)
+
+- The PostgreSQL proof the earlier "Not done" list owed is done (above). `LEDGER.md` and
+  `BUILD_INDEX` untouched (the coordinator owns them). Nothing pushed.
