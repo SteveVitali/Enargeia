@@ -168,3 +168,61 @@ D-OPS01-7 adds the route that designates the controller scope (enforce control-o
 operational controller role gets its grants (decide RLS-complete reads), F1/F6/G3 publish a
 subject binding for readmission decisions, or a schema adds a scope-keyed table that is
 control-plane state (extend `CONTROL_PLANE_COLUMNS` with an argued row).
+
+## Addendum (2026-12-01, before push): row security proves nothing (closes the §2 limit (a))
+
+The coordinator asked to close the row-security blind spot rather than defer it. §2's limit (a)
+is replaced by this section; §2's rule and §§1, 3-6 stand.
+
+7. **A column whose table's row security applies to the caller is unverifiable.** An `EXISTS`
+   over a table whose policies may hide rows from the caller is not proof of absence, so
+   `kept_scope_data` reports such a column as `unreadable` and RB7 refuses
+   `kept_scope_unverifiable` (typed 503). The predicate follows PostgreSQL's own rule
+   (`check_enable_rls`): row security applies to a query on a table unless the table has it
+   disabled (`pg_class.relrowsecurity` false); or the current role bypasses it (`rolbypassrls`,
+   which a superuser has implicitly: `rolsuper`); or the current role has the privileges of the
+   table's owner (`pg_has_role(current_user, relowner, 'USAGE')`, PostgreSQL's ownership check)
+   and the table does not force it (`relforcerowsecurity` false). A column is readable only when
+   the caller has `USAGE` on its schema, `SELECT` on the column, and one of those three holds. The
+   commit-point anchor argument of §2 is no longer relied on: `validated_record` (forced row
+   security) is unverifiable for a caller its policies filter, like every other filtered table.
+   (`row_security = off` would make such a query fail rather than filter; it does not prove
+   absence either, so it is not used.)
+   *Consequence:* the operational controller role must see every row of every scope-keyed table
+   (BYPASSRLS, or ownership of each table without forced row security) for RB7 ever to restore
+   service; owed with its grants (D-OPS01-7 dated note, D-AMEND01-2, OPS04). Until then RB7
+   refuses, fail-closed.
+8. **Citations are this deployment's by an explicit clause.** The §4 citation rule used to refuse
+   another tenant's record partly because row security hid it from the writer. A BYPASSRLS
+   controller sees every tenant's rows, so the rule now states it: a cited F1/F6 record, a cited
+   G3 document and a cited membership row are tenantless or of the caller's tenant context
+   (`tenant_id IS NULL OR tenant_id = nullif(current_setting('app.tenant_id', true), '')`, the
+   policy text plus the AM-02 writer's tenantless path). For the plain writer the result is
+   unchanged; for any caller it no longer depends on row security.
+9. **Tests.** `test_a_row_security_table_the_caller_cannot_fully_see_proves_nothing`: a kept-scope
+   `read_snapshot` row of another tenant is invisible to the plain validated writer, which gets
+   `kept_scope_unverifiable` (nothing written or released); the BYPASSRLS controller role sees it
+   and gets `kept_scope_holds_data`. `test_the_row_security_predicate_follows_postgresql`: on a
+   later table, the non-owner without BYPASSRLS is unverifiable, the owner sees every row until
+   the table forces row security, the BYPASSRLS role always does, and disabling row security
+   makes the plain role's read conclusive. `test_rb7_cites_only_decisions_recorded_after_its_fence`
+   gains another tenant's use evaluation, principal document and membership (refused) and this
+   tenant's principal document and membership (accepted), under the BYPASSRLS controller. Mutants
+   `remove-row-security-clause`, the three exemption variants and the three tenant-clause
+   removals (receipts in `repair-round-5-mutants.json`, pass 3).
+
+### Flagged test change (addendum)
+
+- The controller's test connections (`control_conn`, `other_conn`, `connect_writer` in
+  `tests/engine/current_control/conftest.py`; `operations_connect` in
+  `tests/engine/workbench/operations/conftest.py`) act as a dedicated test controller role
+  (`tests.support.current_control.controller_role`): created per seeded database through
+  `pg_cluster.role` (`NOLOGIN NOSUPERUSER BYPASSRLS`, dropped with the cluster's roles), a member
+  of the bound validated writer so it holds exactly the writer's fixture grants. It was the plain
+  validated writer, which row security filters, so with §7 every kept-scope RB7 would refuse.
+  Intent kept: the connections still never act as a superuser (`assert_not_superuser` runs on
+  each), still set tenant `t1`, and the tests that need a filtered caller open the plain writer
+  explicitly.
+- `test_rb7_citations_and_admission_pg.py::test_only_current_decisions_of_the_right_family_may_be_cited`
+  is unchanged by the follow-up; its `foreign` case (another tenant's use evaluation) is now
+  refused by §8's explicit clause instead of by row security, which the controller role bypasses.

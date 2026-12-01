@@ -45,6 +45,9 @@ FRESH = f"{KB}::test_rb7_cites_only_decisions_recorded_after_its_fence"
 CS_OPEN = (
     f"{CS}::test_an_open_controller_intent_refuses_rb7_and_the_scope_is_rebaselined_not_reopened"
 )
+CITE3 = "tests/engine/current_control/test_rb7_citations_and_admission_pg.py::test_only_current_decisions_of_the_right_family_may_be_cited"
+RLS_HIDDEN = f"{KB}::test_a_row_security_table_the_caller_cannot_fully_see_proves_nothing"
+RLS_PREDICATE = f"{KB}::test_the_row_security_predicate_follows_postgresql"
 W_ADMIT = f"{W}::test_an_rb7_that_stops_after_admitting_a_scope_is_finished_over_http"
 W_RETIRE = f"{W}::test_an_rb7_that_stops_after_retiring_stays_denied_and_says_so"
 W_HOLDS = f"{W}::test_rb7_over_http_refuses_while_the_kept_scope_holds_data"
@@ -98,8 +101,9 @@ MUTANTS = [
     (
         "fix-4-no-recording-time-for-documents",
         RM,
-        '" AND d.created_at > %s AND CASE"',
-        '" AND %s IS NOT NULL AND CASE"',
+        # (pass 1 ran on the text before the follow-up's tenant clause; pass 3 re-runs it here)
+        'f" AND d.created_at > %s AND {',
+        'f" AND %s IS NOT NULL AND {',
         [FRESH],
     ),
     # --- one removal per new check ------------------------------------------------------------
@@ -204,6 +208,59 @@ MUTANTS = [
         BARRIER,
         '" barrier_installed=false AND %s WHERE scope_id=%s",',
         [BARRIER_KEEP],
+    ),
+    # --- follow-up: row security that applies to the caller proves nothing (ADR-119 §7) ----------
+    (
+        "remove-row-security-clause",
+        RM,
+        '    " AND (NOT c.relrowsecurity"\n'
+        '    "  OR (SELECT r.rolsuper OR r.rolbypassrls FROM pg_catalog.pg_roles r"\n'
+        '    "      WHERE r.rolname = current_user) IS TRUE"\n'
+        "    \"  OR (pg_has_role(current_user, c.relowner, 'USAGE') AND NOT c.relforcerowsecurity))\"\n",
+        "",
+        [RLS_HIDDEN, RLS_PREDICATE],
+    ),
+    (
+        "rls-bypass-ignored",
+        RM,
+        '    "  OR (SELECT r.rolsuper OR r.rolbypassrls FROM pg_catalog.pg_roles r"\n',
+        '    "  OR (SELECT r.rolsuper AND r.rolbypassrls FROM pg_catalog.pg_roles r"\n',
+        [RLS_HIDDEN, RLS_PREDICATE],
+    ),
+    (
+        "rls-owner-ignores-force",
+        RM,
+        "c.relowner, 'USAGE') AND NOT c.relforcerowsecurity))\"",
+        "c.relowner, 'USAGE')))\"",
+        [RLS_PREDICATE],
+    ),
+    (
+        "rls-owner-not-exempt",
+        RM,
+        "  OR (pg_has_role(current_user, c.relowner, 'USAGE') AND NOT c.relforcerowsecurity))\"",
+        '  OR (false AND NOT c.relforcerowsecurity))"',
+        [RLS_PREDICATE],
+    ),
+    (
+        "tenant-clause-records",
+        RM,
+        "    f\" AND {_OWN_TENANT.format('v.tenant_id', 'v.tenant_id')}\"\n",
+        "",
+        [FRESH, CITE3],
+    ),
+    (
+        "tenant-clause-documents",
+        RM,
+        "AND {_OWN_TENANT.format('d.tenant_id', 'd.tenant_id')} AND CASE",
+        "AND CASE",
+        [FRESH],
+    ),
+    (
+        "tenant-clause-memberships",
+        RM,
+        "    f\"   AND {_OWN_TENANT.format('m.tenant_id', 'm.tenant_id')})\"",
+        '    "   )"',
+        [FRESH],
     ),
     # --- round-4 receipts whose text this round changed, ported to the current text ----------------
     (

@@ -837,3 +837,35 @@ pinned value changed.
 - `LEDGER.md` and `BUILD_INDEX` untouched (the coordinator owns them). Nothing pushed.
 - RB7's control-only check reads row-security tables as the controller's connection sees them
   (ADR-119 §2 limits); a complete read is owed with the operational controller role (D-OPS01-7).
+
+### Follow-up — row security proves nothing (coordinator request, 2026-12-01)
+
+The coordinator asked to close the row-security limit instead of deferring it (ADR-119 §§7-8,
+appended before push; ADR-113 to ADR-118 untouched):
+
+| change | proving test(s) |
+|---|---|
+| a scope-keyed column is readable only with `USAGE`/`SELECT` *and* one of: row security disabled on its table, the current role `rolsuper`/`rolbypassrls`, or the current role has the owner's privileges and the table does not force row security; otherwise it is unverifiable (`kept_scope_unverifiable`, 503) | `test_a_row_security_table_the_caller_cannot_fully_see_proves_nothing` (another tenant's `read_snapshot` row: the plain writer is refused unverifiable, nothing written or released; the BYPASSRLS controller role gets `kept_scope_holds_data`), `test_the_row_security_predicate_follows_postgresql` (non-owner, owner unforced/forced, BYPASSRLS, disabled) |
+| citations are tenantless or of the caller's tenant by an explicit clause (they relied on row security, which the controller role bypasses) | `test_rb7_cites_only_decisions_recorded_after_its_fence` (another tenant's use evaluation, principal document and membership refused; this tenant's accepted); `test_only_current_decisions_of_the_right_family_may_be_cited[foreign]` unchanged |
+
+Flagged fixture change (ADR-119 addendum): the controller's test connections act as a dedicated
+`NOLOGIN NOSUPERUSER BYPASSRLS` role created per seeded database through `pg_cluster.role`, a
+member of the bound validated writer (`tests.support.current_control.controller_role`).
+
+Evidence:
+- First run after the predicate change: `test_rb7_kept_scope_baseline_pg.py -k "row_security or
+  holds_data or every_installed"`: 12 passed. The broader run then failed
+  `test_only_current_decisions_of_the_right_family_may_be_cited` (`foreign` accepted): the
+  BYPASSRLS role exposed the citation rule's reliance on row security; fixed by the explicit
+  tenant clause (the file: 6 passed).
+- Mutants (pass 3, at 0411f382, same runner and isolation): `remove-row-security-clause`,
+  `rls-bypass-ignored`, `rls-owner-ignores-force`, `rls-owner-not-exempt`,
+  `tenant-clause-records`, `tenant-clause-documents`, `tenant-clause-memberships` and
+  `fix-4-no-recording-time-for-documents` re-run on its changed text: 8 killed. Round-5 total: 31
+  mutants, 30 killed, 1 argued equivalent.
+- D-OPS01-7: second dated note (the operational controller role owes BYPASSRLS-level visibility).
+- After the fixes: `tests/engine/current_control` + `tests/engine/workbench/operations`: 375
+  passed in 15.5 min (0 failed). Areas that import the controller (`tests/architecture`, the codec
+  allowlist, the disabled execution kernel): 400 passed. `make lint` PASS; build-memory validator
+  tree and range modes PASS. The 65-minute full run was not repeated (nothing outside these areas
+  changed).

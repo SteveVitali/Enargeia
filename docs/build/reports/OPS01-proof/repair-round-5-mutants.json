@@ -438,11 +438,160 @@
           "summary": "1 failed, 1 passed in 54.64s"
         }
       ]
+    },
+    {
+      "name": "pass 3 (follow-up, ADR-119 \u00a7\u00a77-8): the row-security clause removed and each of its three exemptions altered; the three explicit tenant clauses removed; fix-4-no-recording-time-for-documents re-run on the text the tenant clause changed",
+      "at": "2026-12-01T05:52:38Z",
+      "source_commit": "0411f38221f875e8d39482f00db0ecc6204e4123",
+      "mutants": [
+        {
+          "id": "fix-4-no-recording-time-for-documents",
+          "file": "engine/current_control/readmission.py",
+          "replace": "f\" AND d.created_at > %s AND {",
+          "with": "f\" AND %s IS NOT NULL AND {",
+          "tests": [
+            "tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py::test_rb7_cites_only_decisions_recorded_after_its_fence"
+          ],
+          "engine_file": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r5/mut/m06/engine/__init__.py",
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r5/mut/m06/engine/current_control/readmission.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py::test_rb7_cites_only_decisions_recorded_after_its_fence"
+          ],
+          "summary": "1 failed in 19.26s"
+        },
+        {
+          "id": "remove-row-security-clause",
+          "file": "engine/current_control/readmission.py",
+          "replace": "    \" AND (NOT c.relrowsecurity\"\n    \"  OR (SELECT r.rolsuper OR r.rolbypassrls FROM pg_catalog.pg_roles r\"\n    \"      WHERE r.rolname = current_user) IS TRUE\"\n    \"  OR (pg_has_role(current_user, c.relowner, 'USAGE') AND NOT c.relforcerowsecurity))\"\n",
+          "with": "",
+          "tests": [
+            "tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py::test_a_row_security_table_the_caller_cannot_fully_see_proves_nothing",
+            "tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py::test_the_row_security_predicate_follows_postgresql"
+          ],
+          "engine_file": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r5/mut/m21/engine/__init__.py",
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r5/mut/m21/engine/current_control/readmission.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py::test_a_row_security_table_the_caller_cannot_fully_see_proves_nothing",
+            "tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py::test_the_row_security_predicate_follows_postgresql"
+          ],
+          "summary": "2 failed in 28.96s"
+        },
+        {
+          "id": "rls-bypass-ignored",
+          "file": "engine/current_control/readmission.py",
+          "replace": "    \"  OR (SELECT r.rolsuper OR r.rolbypassrls FROM pg_catalog.pg_roles r\"\n",
+          "with": "    \"  OR (SELECT r.rolsuper AND r.rolbypassrls FROM pg_catalog.pg_roles r\"\n",
+          "tests": [
+            "tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py::test_a_row_security_table_the_caller_cannot_fully_see_proves_nothing",
+            "tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py::test_the_row_security_predicate_follows_postgresql"
+          ],
+          "engine_file": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r5/mut/m22/engine/__init__.py",
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r5/mut/m22/engine/current_control/readmission.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py::test_a_row_security_table_the_caller_cannot_fully_see_proves_nothing",
+            "tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py::test_the_row_security_predicate_follows_postgresql"
+          ],
+          "summary": "2 failed in 42.31s"
+        },
+        {
+          "id": "rls-owner-ignores-force",
+          "file": "engine/current_control/readmission.py",
+          "replace": "c.relowner, 'USAGE') AND NOT c.relforcerowsecurity))\"",
+          "with": "c.relowner, 'USAGE')))\"",
+          "tests": [
+            "tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py::test_the_row_security_predicate_follows_postgresql"
+          ],
+          "engine_file": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r5/mut/m23/engine/__init__.py",
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r5/mut/m23/engine/current_control/readmission.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py::test_the_row_security_predicate_follows_postgresql"
+          ],
+          "summary": "1 failed in 18.52s"
+        },
+        {
+          "id": "rls-owner-not-exempt",
+          "file": "engine/current_control/readmission.py",
+          "replace": "  OR (pg_has_role(current_user, c.relowner, 'USAGE') AND NOT c.relforcerowsecurity))\"",
+          "with": "  OR (false AND NOT c.relforcerowsecurity))\"",
+          "tests": [
+            "tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py::test_the_row_security_predicate_follows_postgresql"
+          ],
+          "engine_file": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r5/mut/m24/engine/__init__.py",
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r5/mut/m24/engine/current_control/readmission.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py::test_the_row_security_predicate_follows_postgresql"
+          ],
+          "summary": "1 failed in 21.29s"
+        },
+        {
+          "id": "tenant-clause-records",
+          "file": "engine/current_control/readmission.py",
+          "replace": "    f\" AND {_OWN_TENANT.format('v.tenant_id', 'v.tenant_id')}\"\n",
+          "with": "",
+          "tests": [
+            "tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py::test_rb7_cites_only_decisions_recorded_after_its_fence",
+            "tests/engine/current_control/test_rb7_citations_and_admission_pg.py::test_only_current_decisions_of_the_right_family_may_be_cited"
+          ],
+          "engine_file": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r5/mut/m25/engine/__init__.py",
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r5/mut/m25/engine/current_control/readmission.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py::test_rb7_cites_only_decisions_recorded_after_its_fence",
+            "tests/engine/current_control/test_rb7_citations_and_admission_pg.py::test_only_current_decisions_of_the_right_family_may_be_cited"
+          ],
+          "summary": "2 failed in 59.00s"
+        },
+        {
+          "id": "tenant-clause-documents",
+          "file": "engine/current_control/readmission.py",
+          "replace": "AND {_OWN_TENANT.format('d.tenant_id', 'd.tenant_id')} AND CASE",
+          "with": "AND CASE",
+          "tests": [
+            "tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py::test_rb7_cites_only_decisions_recorded_after_its_fence"
+          ],
+          "engine_file": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r5/mut/m26/engine/__init__.py",
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r5/mut/m26/engine/current_control/readmission.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py::test_rb7_cites_only_decisions_recorded_after_its_fence"
+          ],
+          "summary": "1 failed in 22.09s"
+        },
+        {
+          "id": "tenant-clause-memberships",
+          "file": "engine/current_control/readmission.py",
+          "replace": "    f\"   AND {_OWN_TENANT.format('m.tenant_id', 'm.tenant_id')})\"",
+          "with": "    \"   )\"",
+          "tests": [
+            "tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py::test_rb7_cites_only_decisions_recorded_after_its_fence"
+          ],
+          "engine_file": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r5/mut/m27/engine/__init__.py",
+          "loaded_from": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/r5/mut/m27/engine/current_control/readmission.py",
+          "replacement_in_loaded_source": true,
+          "verdict": "killed",
+          "failing": [
+            "tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py::test_rb7_cites_only_decisions_recorded_after_its_fence"
+          ],
+          "summary": "1 failed in 21.53s"
+        }
+      ]
     }
   ],
   "final": {
-    "mutants": 24,
-    "killed": 23,
+    "mutants": 31,
+    "killed": 30,
     "equivalent_argued": [
       "remove-unreadable-fence-refusal (argued equivalent): ADR-119, Equivalent mutants"
     ],
