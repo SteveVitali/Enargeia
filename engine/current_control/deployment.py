@@ -416,8 +416,9 @@ class DeploymentMutation:
     @property
     def _ledger(self) -> str:
         """The controller's own root budget ledger: the one ``_guard`` proves the controller's
-        claim runs under (``require_root_claim``), in the same transaction as every
-        control-only check (ADR-120 §1)."""
+        claim runs under (``require_root_claim``: its root job is the claim's), in the same
+        transaction as every control-only check, which exempts only that root job's rows
+        (ADR-121 §1)."""
         return self.request.deployment.mutation.budget_ledger_id
 
     def _guard(self, conn: Connection) -> datetime:

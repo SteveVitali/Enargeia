@@ -14,6 +14,7 @@ Isolated fixture layer over local PostgreSQL and the in-process test witness (D-
 
 from __future__ import annotations
 
+import secrets
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from typing import Any
@@ -26,6 +27,7 @@ from engine.current_control import (
     global_deny,
     kept_scope_data,
 )
+from engine.current_control.readmission import LEDGER_COLUMNS, LEDGER_TABLES
 from engine.execution import CurrentContext, ExecutionRefusal, claim, register_job
 from tests.support.current_control import (
     INCARNATION,
@@ -169,9 +171,11 @@ def test_the_controllers_own_root_ledger_does_not_stop_rb7(
     assert _blocked(w, other_conn) == (NEW, False)
 
 
-def _effect_binding(admin: Connection, w: ControlWorld, job: str, ledger: str) -> None:
-    """An effect-witness binding in the kept scope for ``job`` under ``ledger``: its outbox row
-    (in scope s1), outbox binding and ``G5.EffectWitness`` evidence."""
+def _effect_binding(
+    admin: Connection, w: ControlWorld, job: str, ledger: str, scope: str = OPS_SCOPE
+) -> None:
+    """An effect-witness binding in ``scope`` (the kept scope unless named) for ``job`` under
+    ``ledger``: its outbox row (in scope s1), outbox binding and ``G5.EffectWitness`` evidence."""
     u = w.uid
     admin.execute(
         b"INSERT INTO g2_contract.outbox (outbox_id, scope_id, tenant_id, kind, effect_key,"
@@ -192,7 +196,7 @@ def _effect_binding(admin: Connection, w: ControlWorld, job: str, ledger: str) -
     admin.execute(
         b"INSERT INTO j1_contract.effect_witness_binding VALUES (%s, 't1', 'delivery', %s, %s,"
         b" %s, %s, %s, repeat('f', 64))",
-        (OPS_SCOPE, f"ek-{u}-{job}", f"ob-{u}-{job}", job, ledger, f"ew-{u}-{job}"),
+        (scope, f"ek-{u}-{job}", f"ob-{u}-{job}", job, ledger, f"ew-{u}-{job}"),
     )
 
 
@@ -223,34 +227,194 @@ def test_an_effect_witness_binding_is_data_unless_it_is_the_controllers_own(
     assert (held, unreadable) == (expected, [])
 
 
-def test_a_caller_that_cannot_read_the_ledger_columns_cannot_prove_control_only(
-    pg_cluster: PgCluster, control_db: RowSecurityDb, admin: Callable[[], Any],
-    control_conn: Connection,
-) -> None:  # fmt: skip
-    """The ledger predicates read more than the scope column (the job's ledger and lease key,
-    the lease's job, the binding's ledger): a caller that may read the scope columns but not
-    those cannot tell the controller's rows from anyone else's, so the four G4 columns are
-    unverifiable (fail closed), never silently control-plane."""
+G4_COLUMNS = [
+    "g2_contract.worker_lease.scope_id", "j1_contract.effect_witness_binding.scope_id",
+    "j1_contract.job.scope_id", "j1_contract.lease_scope.scope_id",
+]  # fmt: skip
+
+
+def _child(w: ControlWorld, conn: Connection, epoch: int, *, lease_key: str | None = None) -> str:
+    """A child of the controller's root job, registered through the kernel by a tenant-t1
+    session with control over the controller's scope: same scope, tenant, root ledger and
+    cancellation scope (all the kernel asks of a child)."""
+    child = f"child-{w.uid}"
+    p = plan(child, scope_id=OPS_SCOPE, ledger_id=w.ledger, parent=w.root_job,
+             cancellation=f"cancel-{w.root_job}",
+             lease_key=lease_key or f"lease-child-{w.uid}")  # fmt: skip
+    register_job(conn, p, RECORDS, context(OPS_SCOPE, epoch))
+    conn.commit()
+    return child
+
+
+def test_a_pre_loss_child_of_the_controllers_root_job_stops_rb7(
+    control_conn: Connection, connect_writer: Callable[[], Connection], other_conn: Connection
+) -> None:
+    """Review round 7, MAJOR (the probe, inverted): ADR-120 exempted every job of the
+    controller's root ledger, but the kernel admits a *child* under that ledger from any session
+    acting for the scope and the root's tenant. Such a child registered before the loss passed
+    the control-only check, RB7 completed and the child could be claimed at the new epoch:
+    pre-loss work replayed. Now only the root job itself (``root_budget.root_job_id``) and its
+    own rows are control-plane: the child, its worker lease and its lease scope are data, RB7
+    refuses ``kept_scope_holds_data`` before writing anything, the deployment stays denied and
+    the real gate refuses the child's claim."""
     w = ControlWorld(control_conn, "a")
     mirror_controller_scope(w, control_conn)
-    probe = pg_cluster.role("ops01_ledger_probe", attributes="NOLOGIN NOSUPERUSER BYPASSRLS")
+    e0 = _epoch(other_conn)
+    child = _child(w, control_conn, e0)
+    assert row(other_conn, "SELECT tenant_id, root_ledger_id, parent_job_id FROM j1_contract.job"
+               " WHERE job_id=%s", child) == ("t1", w.ledger, w.root_job)  # fmt: skip
+    held, unreadable = kept_scope_data(other_conn, OPS_SCOPE, ledger_id=w.ledger)
+    other_conn.rollback()
+    assert (held, unreadable) == (
+        ["g2_contract.worker_lease.scope_id", "j1_contract.job.scope_id",
+         "j1_contract.lease_scope.scope_id"], [])  # fmt: skip
+    assert _rb7(w, connect_writer) == ("kept_scope_holds_data", "new", 0)
+    assert _blocked(w, other_conn) == (INCARNATION, True)  # still denied: offline
+    assert _epoch(other_conn) == e0  # never rebaselined
+    assert not w.released(other_conn, OPS_SCOPE)
+    with pytest.raises(ExecutionRefusal) as refused:
+        claim(control_conn, child, f"att-child-{w.uid}", attempt(),
+              CurrentContext(w.gate(control_conn, OPS_SCOPE), OPS_SCOPE, e0, "t1"))  # fmt: skip
+    control_conn.rollback()
+    assert refused.value.code == "control_unavailable"
+
+
+def test_a_child_sharing_the_root_jobs_lease_key_is_still_data(
+    control_conn: Connection, other_conn: Connection
+) -> None:
+    """A child that shares the root job's lease key shares its (exempt) lease scope, but the
+    child's own job and worker-lease rows are not the root job's: still data."""
+    w = ControlWorld(control_conn, "a")
+    mirror_controller_scope(w, control_conn)
+    _child(w, control_conn, _epoch(other_conn), lease_key=f"lease-{w.uid}")
+    held, unreadable = kept_scope_data(other_conn, OPS_SCOPE, ledger_id=w.ledger)
+    other_conn.rollback()
+    assert (held, unreadable) == (G4_ROWS, [])
+
+
+def test_an_effect_witness_binding_executed_by_a_child_of_the_controllers_root_is_data(
+    admin: Callable[[], Any], control_conn: Connection, other_conn: Connection
+) -> None:
+    """An effect-witness binding under the controller's own ledger whose executor is a child of
+    the root job (not the root job itself) is pre-loss work, hence data."""
+    w = ControlWorld(control_conn, "a")
+    mirror_controller_scope(w, control_conn)
+    child = _child(w, control_conn, _epoch(other_conn))
+    with admin() as a:
+        _effect_binding(a, w, child, w.ledger)
+        a.commit()
+    held, unreadable = kept_scope_data(other_conn, OPS_SCOPE, ledger_id=w.ledger)
+    other_conn.rollback()
+    assert (held, unreadable) == (G4_COLUMNS, [])
+
+
+def test_the_root_jobs_rows_are_exempt_only_in_its_own_scope(
+    admin: Callable[[], Any], control_conn: Connection, other_conn: Connection
+) -> None:
+    """The exemption names the controller's root job *in the row's own scope*: an effect-witness
+    binding in another scope that the root job executes (an effect binding's scope is its
+    effect's, not its executor's) is that scope's data, never control-plane state of it."""
+    w = ControlWorld(control_conn, "a")
+    mirror_controller_scope(w, control_conn)
+    other = w.scopes[0]
+    with admin() as a:
+        _effect_binding(a, w, w.root_job, w.ledger, scope=other)
+        a.commit()
+    held, unreadable = kept_scope_data(other_conn, other, ledger_id=w.ledger)
+    other_conn.rollback()
+    assert unreadable == []
+    assert "j1_contract.effect_witness_binding.scope_id" in held
+    # In its own (kept) scope the root job's rows stay exempt.
+    assert kept_scope_data(other_conn, OPS_SCOPE, ledger_id=w.ledger) == ([], [])
+    other_conn.rollback()
+
+
+def test_a_previous_controller_root_left_in_the_kept_scope_keeps_rb7_refused(
+    admin: Callable[[], Any], control_conn: Connection,
+    connect_writer: Callable[[], Connection], other_conn: Connection,
+) -> None:  # fmt: skip
+    """Review round 7, m2 (the probe, pinned): a previous controller root (ledger L0, run to
+    its end) stays in the controller scope after the controller moves to a new root ledger L.
+    No durable record names L0 as this controller's earlier root (``root_budget`` carries no
+    controller binding, and nothing records a rotation), so its rows are data to every later RB7:
+    refused ``kept_scope_holds_data``, typed, nothing written, the deployment stays denied. The
+    owner of controller-root rotation that keeps RB7 possible is recorded in ADR-121 §2
+    (D-OPS01-7, D-FUND06-1); this test pins the fail-closed behaviour until then."""
+    e0 = _epoch(other_conn)
+    previous = f"ctl-previous-{secrets.token_hex(4)}"
+    old = plan(previous, scope_id=OPS_SCOPE, ledger_id=f"ledger-{previous}",
+               lease_key=f"lease-{previous}")  # fmt: skip
+    register_job(control_conn, old, RECORDS, context(OPS_SCOPE, e0))
+    control_conn.commit()
+    with admin() as a:  # its terminal end state (what finish leaves); rows stay in the scope
+        a.execute(b"UPDATE j1_contract.job SET state='succeeded' WHERE job_id=%s", (previous,))
+        a.execute(b"UPDATE g2_contract.worker_lease SET state='done' WHERE job_id=%s",
+                  (previous,))  # fmt: skip
+        a.commit()
+    w = ControlWorld(control_conn, "a")  # the current controller root, ledger L
+    mirror_controller_scope(w, control_conn)
+    held, unreadable = kept_scope_data(other_conn, OPS_SCOPE, ledger_id=w.ledger)
+    other_conn.rollback()
+    assert (held, unreadable) == ([*G4_ROWS, "j1_contract.lease_scope.scope_id"], [])
+    assert _rb7(w, connect_writer) == ("kept_scope_holds_data", "new", 0)
+    assert _blocked(w, other_conn) == (INCARNATION, True)
+    assert _epoch(other_conn) == e0
+
+
+def _probe_writer(pg_cluster: PgCluster, control_db: RowSecurityDb, attributes: str) -> str:
+    probe = pg_cluster.role("ops01_ledger_probe", attributes=attributes)
+    writer = control_db.binding.role("validated_writer")
+    pg_cluster.admin_execute(f'GRANT "{writer}" TO "{probe}"')
+    return probe
+
+
+@pytest.mark.parametrize("column", [".".join(c) for c in LEDGER_COLUMNS])
+def test_a_caller_that_cannot_read_a_ledger_column_cannot_prove_control_only(
+    pg_cluster: PgCluster, control_db: RowSecurityDb, admin: Callable[[], Any],
+    control_conn: Connection, column: str,
+) -> None:  # fmt: skip
+    """Review round 7, n4 (replaces the round-6 test that revoked only ``job.root_ledger_id``):
+    the root-job predicates read more than the scope column. A caller that may read the scope
+    columns but not one of the other columns they read cannot tell the controller's root job's
+    rows from anyone else's, so the four G4 columns are unverifiable (typed, fail closed), never
+    an untyped error and never silently control-plane."""
+    w = ControlWorld(control_conn, "a")
+    mirror_controller_scope(w, control_conn)
+    schema, table, name = column.split(".")
+    probe = _probe_writer(pg_cluster, control_db, "NOLOGIN NOSUPERUSER BYPASSRLS")
     writer = control_db.binding.role("validated_writer")
     with admin() as a:
-        a.execute(f'GRANT "{writer}" TO "{probe}"'.encode())
-        a.execute(f'REVOKE SELECT ON j1_contract.job FROM "{writer}"'.encode())
-        a.execute(f'GRANT SELECT (job_id, scope_id, lease_key) ON j1_contract.job TO "{writer}"'
+        others = [r[0] for r in a.execute(
+            b"SELECT attname FROM pg_catalog.pg_attribute WHERE attrelid = %s::regclass"
+            b" AND attnum > 0 AND NOT attisdropped AND attname <> %s",
+            (f"{schema}.{table}", name)).fetchall()]  # fmt: skip
+        a.execute(f'REVOKE SELECT ON {schema}.{table} FROM "{writer}"'.encode())
+        a.execute(f'GRANT SELECT ({", ".join(others)}) ON {schema}.{table} TO "{writer}"'
                   .encode())  # fmt: skip
         a.commit()
-    try:
-        with pg_cluster.role_conn(control_db.name, probe) as conn:
-            held, unreadable = kept_scope_data(conn, OPS_SCOPE, ledger_id=w.ledger)
-        assert held == []
-        assert unreadable == [
-            "g2_contract.worker_lease.scope_id", "j1_contract.effect_witness_binding.scope_id",
-            "j1_contract.job.scope_id", "j1_contract.lease_scope.scope_id",
-        ]  # fmt: skip
-    finally:
-        with admin() as a:
-            a.execute(f'GRANT SELECT ON j1_contract.job TO "{writer}"'.encode())
-            a.execute(f'REVOKE "{writer}" FROM "{probe}"'.encode())
-            a.commit()
+    with pg_cluster.role_conn(control_db.name, probe) as conn:
+        held, unreadable = kept_scope_data(conn, OPS_SCOPE, ledger_id=w.ledger)
+    assert (held, unreadable) == ([], G4_COLUMNS)
+
+
+@pytest.mark.parametrize("table", [t for _, t in LEDGER_TABLES])
+def test_row_security_on_a_table_the_ledger_predicates_read_makes_them_unverifiable(
+    pg_cluster: PgCluster, control_db: RowSecurityDb, admin: Callable[[], Any],
+    control_conn: Connection, table: str,
+) -> None:  # fmt: skip
+    """The predicates read ``root_budget`` and ``job`` through subqueries: when row security
+    applies to the caller there, the root job may be hidden and its rows would read as data,
+    proving nothing. The four G4 columns are then unverifiable; without it (the control) they
+    are checked."""
+    w = ControlWorld(control_conn, "a")
+    mirror_controller_scope(w, control_conn)
+    probe = _probe_writer(pg_cluster, control_db, "NOLOGIN NOSUPERUSER NOBYPASSRLS")
+    with pg_cluster.role_conn(control_db.name, probe) as conn:
+        _, before = kept_scope_data(conn, OPS_SCOPE, ledger_id=w.ledger)
+    assert not set(G4_COLUMNS) & set(before)
+    with admin() as a:
+        a.execute(f"ALTER TABLE j1_contract.{table} ENABLE ROW LEVEL SECURITY".encode())
+        a.commit()
+    with pg_cluster.role_conn(control_db.name, probe) as conn:
+        _, after = kept_scope_data(conn, OPS_SCOPE, ledger_id=w.ledger)
+    assert set(G4_COLUMNS) <= set(after)
