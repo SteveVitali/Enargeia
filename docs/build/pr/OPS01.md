@@ -174,6 +174,9 @@ The commands and results are in `docs/build/runs/OPS01.md#evidence-log`. CI is r
 coordinator at push. Repair round 7 (local, after Docker returned): `tests/engine/current_control`
 + `tests/engine/workbench/operations` 421 passed; full `pytest` 4494 passed; review checker 356
 passed; frontend unit 186 passed; Chromium 99 passed; `make lint` PASS; build-memory validator
-PASS in tree and range modes.
+PASS in tree and range modes. CI run 46722638040 green on 60d14e74 (Python 4494, review checker
+356, Chromium 99). The independent review of repair round 7 found no blocker or major (421 control
+and operations tests passed in a source copy; 7 of 10 mutants killed, the 3 survivors NIT-level and
+verdict-neutral on shipped paths); its one minor needing an owner is a dated note on D-FUND06-1.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
