@@ -1066,3 +1066,43 @@ fixture digest, pinned value or expected value changed.
   `review-*` mutants), full `make test`, and `make test-browser`. The new tests were written
   against the schema and kernel but have not executed; a failure there may be a test mistake.
 - `LEDGER.md` and `BUILD_INDEX` untouched (the coordinator owns them). Nothing pushed.
+
+### Continuation after Docker returned (repair round 7, 2026-12-01)
+
+The operator restarted Docker Desktop (the coordinator reported `docker info` answering, 29.1.3,
+no `enargeia-test` containers); the owed PostgreSQL proof was run on `ops01-fix7` from 30b42dd1,
+one pytest process at a time, `engine.__file__` in the worktree (or in each mutant copy).
+
+- New round-7 PostgreSQL tests first (`-k` over the new cases): 21 passed, 5 deselected.
+- `tests/engine/current_control` + `tests/engine/workbench/operations`: 421 passed in 49 min
+  (host load 35-40 during most of it).
+- The first mutant run showed that the readability cases, parametrized from the code's own
+  `LEDGER_COLUMNS`/`LEDGER_TABLES`, lost the very case a removal mutant needed (pytest usage error
+  4, no verdict). Test mistake, fixed in the test (e53d5157: the cases are listed in the test as
+  `READ_COLUMNS`/`READ_TABLES`); the 11 cases passed on the real code; the run was stopped, its
+  partial receipts discarded and the copy deleted, and all mutants re-run from scratch. Flagged
+  in ADR-121.
+- Round-7 mutants (`repair-round-7-mutants.json`, runner `repair-round-7-mutate.py`, source
+  e53d5157; one isolated `git archive` copy at a time, each copy's `engine.__file__` and loaded
+  replacement recorded and checked): 31 mutants, 27 killed, 4 survived. Fail-before receipts:
+  `fix-1` (the round-6 "every job of the controller's ledger" predicate) killed by the child
+  tests; the five tested `fix-4` tenant pins (fence recorded, fence evidence, `require_held`,
+  the deny's existing-evidence check, the retirement lookup) killed by
+  `test_g5_evidence_ids_pg.py`; removals of each of the 9 ledger columns, each of the 2 ledger
+  tables and the row-security clause killed; `invert-root-job-identity` killed; review A, D1,
+  D2, F, H, O, Q and R killed. Survivors (all argued equivalent in ADR-121): the two workbench
+  pins (`fix-4-workbench-*`; 21 targeted workbench tests passed each), `remove-ledger-column-count`
+  and `remove-lease-scope-current-job-clause`.
+- Round-6 receipt set re-run unchanged (`repair-round-6-mutate.py`, source e53d5157; saved as
+  `repair-round-7-round-6-rerun.json`): 36 mutants, 25 killed, 1 survived (its recorded
+  equivalent `remove-null-guard`), 9 `nomatch` (the per-table ledger predicates this round
+  rewrote) and 1 `error:4` (`remove-ledger-column-readability`: its test was replaced by the
+  per-column cases, whose round-7 removal mutants are killed). No regression. The 9 rewritten
+  texts are ported (`ported-r6-*`, `repair-round-7-ported-mutants.json`, source 635af0f6):
+  9 mutants, 8 killed, `ported-r6-remove-null-guard` survived (still equivalent; ADR-121).
+- Full `make test` steps at 0adb1d40: `pytest` 4494 passed, 0 failed in 27.9 min (the
+  load-sensitive codec fold-budget timings, `test_ref_memo_equivalence[128]` and
+  `test_release_gate_pg::test_the_g4_kernel_admits_work_only_through_the_real_gate` all passed);
+  review checker 356 passed; frontend unit 186 passed, 0 failed; `make test-browser` (Chromium)
+  99 passed (the earlier launch crash did not recur).
+- No orphaned `enargeia-test` container was left; every mutant copy was deleted after its run.
