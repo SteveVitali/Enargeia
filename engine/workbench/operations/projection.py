@@ -11,17 +11,16 @@ readiness are never claimed (``null``): the candidate restore is not built (D-OP
 
 from __future__ import annotations
 
-import hashlib
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any, Final
 
-from engine.codec import encode
-
+from .. import resources
 from ..capability_catalog import Catalog
 from ..commands import Ref
 from ..registration import GrantScope
+from ..resources import digest_of, permitted, wire_time
 from .control_state import ControlEvent, ControlOutcome, ScopeControl
-from .rehearsals import E201, Record
+from .rehearsals import Record
 
 SCOPE_SCHEMA: Final = "urn:enargeia:schema:G2:control_scope"
 G5: Final = "urn:enargeia:schema:G5:1.0.0"
@@ -34,39 +33,11 @@ MISSING_RESTORE: Final = (
 )  # fmt: skip
 
 
-def wire_time(moment: datetime) -> str:
-    return moment.astimezone(UTC).isoformat().replace("+00:00", "Z")
-
-
-def digest_of(value: Any) -> str:
-    return hashlib.sha256(encode(value)).hexdigest()
-
-
-def permitted(catalog: Catalog, grant: GrantScope, operation_id: str) -> bool:
-    return (
-        operation_id in grant.operations
-        and catalog.operation(operation_id).permission in grant.permissions
-    )
-
-
 def action(
     catalog: Catalog, grant: GrantScope, operation_id: str, blocked: str | None
 ) -> dict[str, Any]:
     """One E201 ``ActionAvailability`` under the caller's exact scoped permission."""
-    if not permitted(catalog, grant, operation_id):
-        state, reason = "disabled", "permission_denied"
-    elif blocked is not None:
-        state, reason = "blocked", blocked
-    else:
-        state, reason = "available", None
-    return {
-        "operation_id": operation_id,
-        "state": state,
-        "reason_code": reason,
-        "prerequisite_refs": [],
-        "owner_role": OWNER_ROLE,
-        "precondition_operation_id": "e201_precondition_read",
-    }
+    return resources.action(catalog, grant, operation_id, blocked, OWNER_ROLE)
 
 
 IMPACT_ACTION: Final[dict[str, Any]] = {
@@ -77,31 +48,6 @@ IMPACT_ACTION: Final[dict[str, Any]] = {
     "owner_role": IMPACT_OWNER,
     "precondition_operation_id": None,
 }
-
-
-def page(
-    items: list[dict[str, Any]],
-    next_cursor: str | None,
-    omissions: list[str],
-    grant: GrantScope,
-    kind: str,
-) -> dict[str, Any]:
-    """The bounded E201 page around ``items``."""
-    snapshot = Ref(
-        E201,
-        kind,
-        f"{kind}:{digest_of(items)[:16]}",
-        grant.policy_epoch,
-        digest_of({"items": items, "next": next_cursor}),
-    )
-    return {
-        "items": items,
-        "next_cursor": next_cursor,
-        "snapshot_ref": snapshot.wire(),
-        "completeness": "partial" if omissions else "complete_in_frame",
-        "omission_codes": omissions,
-        "policy_epoch": grant.policy_epoch,
-    }
 
 
 # --- ARCH-C16 barriers ---------------------------------------------------------------------

@@ -733,3 +733,26 @@ provisional (B10, D-FUND04-6). `engine.use_policy.record_schemas` now refuses lo
 `SchemaError` (the "accepts lone-surrogate strings" sentence above no longer holds). The codec's
 `resolve_pointer` accepts only RFC 6901 ASCII array indexes and raises `PointerError` (or the
 caller's `error=` class) for every malformed or over-long one.
+
+## 2026-12-01T21:23:20Z — FUND05 engine.ontology and the ONT-REG/ARCH-C01 owners (ADR-122, ADR-123)
+
+`engine.ontology` (layer `ontology`, depends on the codec only) is the one ontology and type
+registry: `HORIZONS` (H1-H8, pinned to B201) and the separate `APPLICATIONS` map (D8 the
+cross-domain service), `decode_module_version` (the closed E201 `OntologyVersion`) and
+`signature_problems`, `version_digest` (`logical-artifact/1`), `OntologyRegistry` (in-process,
+per realm, tenantless; create/revise/review/activate/suspend/retire with independent review and
+activation, held H7/H8, active dependencies and declared breaking changes; D-FUND05-1 owes the
+durable store), `classify`/`check_consumer`/`frame_count`, `check_proposal`/`check_batch`
+(C202 proposals against their predicate) and `ProfileBindings` (forward-only codebook intervals).
+Consumers call these; never a second registry or signature check. The workbench owners are
+`engine.workbench.ontology_registry` (`ont_reg_4`-`9` via `with_handler`, reads `ont_reg_1`-`3`,
+purpose `ontology registry`) and `engine.workbench.inventory` (`arch_c01_1`-`5`, incl. the
+operational capability GET `/v1/engine/capabilities`, purpose `operations inventory`; components
+from a connected `ComponentSource`, D-FUND05-3). Owner routes share `views/owned_routes.serve_owned`
+and the read shapes in `engine/workbench/resources.py`; panels share
+`frontend/src/commands/owned-resource.tsx` (`useRead`, `prepare`, `CommandReview`, `History`).
+The shell serves `#workbench-ontology-families` (owner `engine.ontology`) and
+`data-meaning-purpose`. Tests: `tests/engine/ontology/`, `tests/engine/workbench/{ontology_registry,
+inventory}/`, support `tests/support/ontology.py`; the browser server adds `connect_ontology`,
+`lose_ontology_answer`, `revoke_meaning` and `advance_meaning_epoch` (mirrored in `ServerCommand`).
+Nothing is connected in the shipped runtime: every ONT-REG and ARCH-C01 route is a typed 503.

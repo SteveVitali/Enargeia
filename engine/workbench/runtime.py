@@ -10,7 +10,19 @@ from django.conf import settings
 from engine.security import Delivery, DigestKey, IdentityAuthority
 
 from .capability_catalog import catalog
-from .commands import CommandProvider, CommandRegistry, CommandService, CommandState
+from .commands import (
+    CommandProvider,
+    CommandRefusal,
+    CommandRegistry,
+    CommandService,
+    CommandState,
+)
+from .inventory import READS as INVENTORY_READS
+from .inventory import CapabilityInventory, ComponentSource
+from .ontology_registry import COMMANDS as ONTOLOGY_COMMANDS
+from .ontology_registry import READS as ONTOLOGY_READS
+from .ontology_registry import OntologyRegistryOwner
+from .operations import READS as OPERATIONS_READS
 from .operations import OperationsOwner
 from .registration import DiscoveryProvider
 from .terms import FIXTURE_TERMS
@@ -28,6 +40,9 @@ class Runtime:
     command_registry: CommandRegistry | None = None
     # No recovery/barrier owner until a current-control controller is connected (ADR-112).
     operations: OperationsOwner | None = None
+    # No ontology registry owner and no component source until their owners connect (ADR-123).
+    ontology: OntologyRegistryOwner | None = None
+    components: ComponentSource | None = None
     command_state: CommandState = field(
         default_factory=lambda: CommandState.started(DigestKey.generate(), datetime.now(UTC)),
         repr=False,
@@ -47,6 +62,44 @@ class Runtime:
             self.command_state,
             self.now,
         )
+
+    def inventory(self) -> CapabilityInventory:
+        """The ARCH-C01 reads over this runtime's catalog, installed owners and components."""
+        return CapabilityInventory(catalog(), self.installed, self.components)
+
+    def installed(self, operation_id: str) -> bool:
+        """Whether ``operation_id``'s owner is installed in this runtime now: a mutation's
+        handler (or, for authoring, any kind owner) on the command registry, a read's owner, the
+        command protocol's own reads once a provider is connected, the capability read itself."""
+        registry = self.command_registry or CommandRegistry(catalog())
+        if operation_id in ("e201_authoring_create", "e201_authoring_read"):
+            return any(self._kind_installed(registry, kind) for kind in registry.kinds)
+        if operation_id in ONTOLOGY_COMMANDS and self.ontology is None:
+            return False  # a handler without its connected owner serves nothing coherent
+        if operation_id in registry.mutations:
+            try:
+                registry.handler(operation_id)
+            except CommandRefusal:
+                return False
+            return True
+        connected = {
+            "e201_precondition_read": self.command_provider is not None,
+            "e201_ops_1": self.command_provider is not None,
+            "e201_ops_2": self.command_provider is not None,
+        }
+        connected |= dict.fromkeys(OPERATIONS_READS, self.operations is not None)
+        connected |= dict.fromkeys(ONTOLOGY_READS, self.ontology is not None)
+        connected |= dict.fromkeys(INVENTORY_READS, self.components is not None)
+        connected["arch_c01_4"] = True  # this read itself
+        return connected.get(operation_id, False)
+
+    @staticmethod
+    def _kind_installed(registry: CommandRegistry, kind: str) -> bool:
+        try:
+            registry.kind_owner(kind)
+        except CommandRefusal:
+            return False
+        return True
 
 
 _lock = Lock()

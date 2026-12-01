@@ -12,6 +12,9 @@ Its framework entry points are dotted names (architecture.md): ``python -m engin
   pinned account wire operations they adapt;
 * ``capability_catalog``: the versioned, read-only E201 capability catalog;
 * ``registration``: the current disclosure of designed capability metadata;
+* ``commands``, ``operations``, ``ontology_registry`` and ``inventory``: the shared HTTP command
+  protocol and the owners mounted on it (recovery and barriers, the ONT-REG module registry, the
+  ARCH-C01 capability and component inventory), over ``resources``, their shared read shapes;
 * ``runtime``, ``terms``, ``messages``, ``documents``: the process-local authorities, the fixture
   account terms, the user-visible copy and the pinned-document reader.
 

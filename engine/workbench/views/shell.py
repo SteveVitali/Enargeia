@@ -5,10 +5,12 @@ from __future__ import annotations
 from django.http import HttpRequest, HttpResponse, StreamingHttpResponse
 from django.shortcuts import redirect, render
 
+from engine.ontology import APPLICATIONS, HELD_HORIZONS, HORIZONS
 from engine.security import SafeFailure, SecurityContext
 
 from .. import account_forms
 from ..capability_catalog import catalog
+from ..ontology_registry import MEANING_PURPOSE
 from ..operations import OPERATIONS_PURPOSE
 from ..registration import ReadFailure, read_registration
 from ..routes import MODULES
@@ -16,6 +18,13 @@ from ..runtime import Runtime
 from .problems import problem
 
 REGISTRATION = "/workbench/registration"
+# Served as the JSON element ``#workbench-ontology-families``: the client declares no copy.
+ONTOLOGY_FAMILIES = {
+    "horizons": [[key, label, key in HELD_HORIZONS] for key, label in HORIZONS.items()],
+    "applications": [
+        [a.id, a.title, list(a.horizons), a.cross_domain_service] for a in APPLICATIONS.values()
+    ],
+}
 
 
 def page(request: HttpRequest, rt: Runtime, route: str) -> HttpResponse:
@@ -78,6 +87,10 @@ def _module_page(
             # The fixed purpose of the recovery and barrier reads (empty while no owner is
             # connected).
             "operations_purpose": OPERATIONS_PURPOSE if rt.operations else "",
+            # The ontology registry's purpose (empty while no registry owner is connected) and its
+            # one family table: the eight horizons and the separate application map.
+            "meaning_purpose": MEANING_PURPOSE if rt.ontology else "",
+            "ontology_families": ONTOLOGY_FAMILIES,
         },
     )
     return response

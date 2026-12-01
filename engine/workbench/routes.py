@@ -49,6 +49,29 @@ OPERATION_ROUTES = (
 )
 
 
+# The ONT-REG module registry routes: (route pattern, method, E201 operation).
+ONTOLOGY_ROUTES = (
+    ("/v1/engine/ontology/modules", "GET", "ont_reg_1"),
+    ("/v1/engine/ontology/modules", "POST", "ont_reg_4"),
+    ("/v1/engine/ontology/modules/{id}", "GET", "ont_reg_2"),
+    ("/v1/engine/ontology/modules/{id}/history", "GET", "ont_reg_3"),
+    ("/v1/engine/ontology/modules/{id}/revisions", "POST", "ont_reg_5"),
+    ("/v1/engine/ontology/modules/{id}/review", "POST", "ont_reg_6"),
+    ("/v1/engine/ontology/modules/{id}/activate", "POST", "ont_reg_7"),
+    ("/v1/engine/ontology/modules/{id}/suspend", "POST", "ont_reg_8"),
+    ("/v1/engine/ontology/modules/{id}/retire", "POST", "ont_reg_9"),
+)
+
+# The ARCH-C01 inventory routes (reads only): (route pattern, method, E201 operation).
+INVENTORY_ROUTES = (
+    ("/v1/engine/capabilities", "GET", "arch_c01_4"),
+    ("/v1/engine/components", "GET", "arch_c01_1"),
+    ("/v1/engine/components/{id}", "GET", "arch_c01_2"),
+    ("/v1/engine/components/{id}/history", "GET", "arch_c01_3"),
+    ("/v1/engine/components/{id}/health", "GET", "arch_c01_5"),
+)
+
+
 @dataclass(frozen=True, slots=True)
 class Binding:
     route: Route
@@ -81,11 +104,17 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         "/workbench/assets/workbench.css",
     ):
         add(path, "GET", RequestClass.HTML_GET)
-    # Normal bootstrap only. FUND05 mounts the operational endpoint when it lands.
+    # The designed-capability bootstrap of the shell; the operational capability read is
+    # ``GET /v1/engine/capabilities`` (``INVENTORY_ROUTES``).
     add("/workbench/registration", "GET", RequestClass.SAFE_JSON, ("arch_c01_4",))
     # The shared command protocol (E201 §3): its two read-only POSTs, the receipt read and the
     # closed authoring convention. Each is the same handler for the browser and API clients.
-    for path, method, operation in (*COMMAND_ROUTES, *OPERATION_ROUTES):
+    for path, method, operation in (
+        *COMMAND_ROUTES,
+        *OPERATION_ROUTES,
+        *ONTOLOGY_ROUTES,
+        *INVENTORY_ROUTES,
+    ):
         kind = RequestClass.UNSAFE_JSON if method == "POST" else RequestClass.SAFE_JSON
         add(path, method, kind, (operation,))
     return result
