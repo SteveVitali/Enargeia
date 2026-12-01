@@ -169,6 +169,12 @@ The four survivors, each argued equivalent:
 - **The two workbench pins** (`fix-4-workbench-fence-intent-reads-tenant-documents`,
   `fix-4-workbench-plan-scopes-reads-tenant-documents`; §4): equivalent as argued there.
 
+The round-6 mutants whose text this round replaced (each ledger predicate removed and inverted,
+the null guard) are ported to the root-job predicates (`ported-r6-*`, receipts
+`repair-round-7-ported-mutants.json`): 9 mutants, 8 killed; `ported-r6-remove-null-guard`
+survives and stays equivalent as ADR-120 argued: every root-job predicate is a conjunction of
+`EXISTS` and `IS NULL` tests (an `OR` of them in the lease-scope case), none of which is ever NULL.
+
 ## Flagged test changes (intent kept)
 
 - `test_a_caller_that_cannot_read_the_ledger_columns_cannot_prove_control_only`
