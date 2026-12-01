@@ -23,7 +23,7 @@ from engine.current_control import (
     fence_abandoned,
     global_deny,
 )
-from tests.support.current_control import INCARNATION, OPS_SCOPE, row, scope_state
+from tests.support.current_control import INCARNATION, OPS_SCOPE, ControlWorld, row, scope_state
 from tests.support.operations import rehearsal_body, request_ref
 
 pytestmark = pytest.mark.pg
@@ -274,9 +274,11 @@ def test_rb7_readmits_every_scope_into_the_new_incarnation(operations_world):
     history = w.json(f"/v1/engine/recovery/{head['id']}/history")["items"]
     # ADR-116: the history now states what was retired and readmitted and the loss (it was
     # "reset and readmit: completed").
+    # ADR-118 §1 (flagged): the controller's own scope is kept and rebaselined, not readmitted.
+    admitted = [s for s in request.scope_ids if s != OPS_SCOPE]
     assert [h["action"] for h in history][-1] == (
         f"reset and readmit: completed; retired {', '.join(scopes)};"
-        f" readmitted {', '.join(request.scope_ids)}; old history and replay lost"
+        f" readmitted {', '.join(admitted)}; rebaselined {OPS_SCOPE}; old history and replay lost"
     )
     readmits = _spy(w.state, "readmit")
     again, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
@@ -658,3 +660,138 @@ def test_a_retired_scopes_history_is_only_a_labelled_audit_read(operations_world
         "partial", ["scope_retired_history_and_replay_lost"])  # fmt: skip
     live = w.json(f"/v1/engine/barriers/{OPS_SCOPE}/history")  # a scope RB7 did not retire
     assert (live["completeness"], live["omission_codes"]) == ("complete_in_frame", [])
+
+
+# --- ADR-118: RB7 finishes over HTTP, keeps and rebaselines the controller scope -----------------
+
+
+def test_an_rb7_that_stops_after_admitting_a_scope_is_finished_over_http(
+    operations_world, monkeypatch
+):
+    """Audit A01 / F1: the first RB7 retires every old scope and admits its first new scope,
+    then a transient refusal stops it. That admitted scope is now inventory, so the later RB7
+    must retire it and its plan must name it: the validation accepts it as a scope an RB7 of
+    this deployment admitted (its durable admission evidence), never an arbitrary ID, and the
+    later RB7 completes over HTTP (it was 503 ``scope_not_registered`` or 409
+    ``coverage_incomplete`` either way)."""
+    from engine.workbench.operations.control_state import PlanBinding
+
+    w = operations_world
+    scopes = _retirable(_inventory(w))
+    head, validation = _reset_only(w, scopes)
+    original = Mutation.run
+
+    def run_then_lapse(self: Mutation, *a: Any, **k: Any) -> str:
+        state = original(self, *a, **k)
+        if self.admit is not None and not self.rebaseline and state == "completed":
+            w.control.authority.answer = False  # transient: restored after the request
+        return state
+
+    monkeypatch.setattr(Mutation, "run", run_then_lapse)
+    w.requests.put(_rb7_request(w))
+    response, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
+    monkeypatch.setattr(Mutation, "run", original)
+    w.control.authority.answer = True
+    first = json.loads(response.content)
+    assert (response.status_code, first["state"]) == (202, "blocked"), first
+    leftover = _retirable(w.control.inventory())
+    assert len(leftover) == 1 and leftover[0] not in scopes  # the admitted first new scope
+    assert _blocked(w) == (INCARNATION, True)
+    fence = w.control.exclusive(w.control.conn)
+    try:
+        assert global_deny(fence, w.control.controller()) is not None
+    finally:
+        fence.close()
+    names = tuple(sorted({*scopes, *leftover}))
+    w.visible.update(names)
+    ghost = PlanBinding(w.control.deployment, INCARNATION, NEW, (*names, f"ghost-{w.control.uid}"))
+    assert "scope_not_registered" in w.state.recovery_check(None, ghost).reasons
+    body = rehearsal_body(version="2", previous=head, deployment=w.control.deployment,
+                          scopes=names)  # fmt: skip
+    head2, receipt, inspected = _validated(w, body)
+    assert receipt["state"] == "succeeded", receipt
+    actions = {a["operation_id"]: a for a in inspected["state"]["actions"]}
+    assert actions["arch_c15_5"]["state"] == "available", actions["arch_c15_5"]
+    w.requests.requests.clear()
+    request = _rb7_request(w, retired=names, scopes=tuple(sorted(f"{s}.r2" for s in names)))
+    w.requests.put(request)
+    again, _, _ = w.command("arch_c15_5", _review(head2, [receipt["result_refs"][0]]),
+                            head2["id"])  # fmt: skip
+    finished = json.loads(again.content)
+    assert (again.status_code, finished["state"]) == (202, "succeeded"), finished
+    assert _blocked(w) == (NEW, False)
+    assert not any(w.control.released(w.control.conn, s) for s in names)
+    assert all(w.control.released(w.control.conn, s) for s in request.scope_ids)
+    # A scope another deployment's unfinished RB7 admitted is never registered for this one.
+    other = ControlWorld(w.control.conn, "z")
+    session = other.exclusive(other.conn)
+    try:
+        fence = global_deny(session, other.controller())
+        rb7 = other.deployment_request(next_incarnation=NEW, operation="recover_incarnation")
+        dm = DeploymentMutation(session, other.controller(), rb7, other.claim,
+                                recovery_fence=fence)  # fmt: skip
+        assert [dm.step(), dm.step(), dm._retire(rb7.retired[0])] == [
+            "denied", "deployment_pending", "retired"]  # fmt: skip
+        admission = Mutation(session, other.controller(), rb7.scopes[0], other.claim, hold=dm,
+                             admit=rb7.definitions[0])  # fmt: skip
+        assert admission.prepare() == "DB_prepare_denied"
+    finally:
+        session.close()
+    foreign = rb7.scope_ids[0]
+    w.visible.add(foreign)
+    plan = PlanBinding(w.control.deployment, INCARNATION, NEW, (*names, foreign))
+    assert "scope_not_registered" in w.state.recovery_check(None, plan).reasons
+
+
+def test_rb7_over_http_rebaselines_the_controller_scope_and_never_reopens_its_old_state(
+    operations_world,
+):
+    """Audit A02 / F2: after RB7 an ordinary unblock of the controller scope served the data
+    it held under the fenced incarnation. Now a live request that does not keep and rebaseline
+    the scope is refused before anything is written; RB7 serves it only from its fresh
+    baseline on the new incarnation; and an unblock naming the old incarnation is refused."""
+    w = operations_world
+    scopes = _retirable(_inventory(w))
+    head, validation = _reset_only(w, scopes)
+    key = HeadKey(w.control.deployment, OPS_SCOPE)
+    pre_loss = w.control.witness.head(key)[1]
+    writes = len(w.control.witness.writes)
+    w.requests.put(_rb7_request(w, kept=()))
+    response, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
+    assert (response.status_code, json.loads(response.content)["code"]) == (409, "conflict")
+    assert len(w.control.witness.writes) == writes and _blocked(w) == (INCARNATION, True)
+    w.requests.requests.clear()
+    request = _rb7_request(w)
+    assert request.kept == (OPS_SCOPE,)
+    w.requests.put(request)
+    response, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
+    assert (response.status_code, json.loads(response.content)["state"]) == (202, "succeeded")
+    assert _blocked(w) == (NEW, False)
+    context = next(c for c in request.scopes if c.mutation.scope_id == OPS_SCOPE)
+    rebaselined = w.control.witness.head(key)[1]
+    assert rebaselined == context.head("ready", context.intended.mutation_nonce)
+    assert (rebaselined.incarnation, pre_loss.incarnation) == (NEW, INCARNATION)
+    assert rebaselined.snapshot_digest != pre_loss.snapshot_digest
+    assert w.control.released(w.control.conn, OPS_SCOPE)  # served only from its new baseline
+    history = w.json(f"/v1/engine/recovery/{head['id']}/history")["items"]
+    assert f"rebaselined {OPS_SCOPE};" in history[-1]["action"]
+    writes = len(w.control.witness.writes)
+    stale = _send(w, w.control.context(OPS_SCOPE, actor=w.context.principal_id))
+    assert (stale["status"], stale["code"]) == (409, "conflict"), stale
+    assert len(w.control.witness.writes) == writes
+
+
+def test_a_plan_retiring_the_controller_scope_is_a_typed_conflict(operations_world):
+    """Audit A06 / F5: ``controller_scope`` is refused before the global deny, so it is a typed
+    409 Problem that writes nothing (it was a 202 ``outcome_unknown`` receipt)."""
+    w = operations_world
+    everything = _inventory(w)
+    assert OPS_SCOPE in everything
+    head, validation = _reset_only(w, everything)
+    writes = len(w.control.witness.writes)
+    w.requests.put(_rb7_request(w, retired=everything, kept=()))
+    response, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
+    body = json.loads(response.content)
+    assert (response.status_code, body["code"]) == (409, "conflict"), body
+    assert len(w.control.witness.writes) == writes
+    assert _blocked(w) == (INCARNATION, True)

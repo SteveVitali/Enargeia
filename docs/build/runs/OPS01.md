@@ -623,3 +623,113 @@ post-RB7 registry in `test_recovery_pg.py`, the RB7 tests in `test_cross_scope_o
   ID of a readmitted scope are therefore only tested through the barrier list. Not a finding of
   this round; the preparation route (D-OPS01-7) chooses real IDs.
 - The original checkout still imports `/Users/stevenvitali/Enargeia/engine/__init__.py`.
+
+## Repair round 4 — review and audit of ADR-117, 2026-12-01
+
+Harness: claude-code/claude-opus-5-5/subagent (fresh worker; one context, no compaction)
+Base: 34ec0407 (OPS01 tip); work branch `ops01-fix4` (worktree /Users/stevenvitali/Enargeia-wt/ops01-fix)
+Started: about 2026-12-01T00:49Z · Decision record: ADR-118 (ADR-110 to ADR-117 unchanged)
+
+The review (MAJOR 1, minors 2-5, nit) and the audit (F1-F5, K1-K5, R1, L3) of 8b0dee50..b6ba6860
+found that RB7 excluded the controller's own budget scope from everything: it completed with an
+open lost-context intent on that scope and left the scope's pre-loss control state releasable
+on the new incarnation; an RB7 stopped after an admission could not be finished over HTTP;
+citations were not rechecked after T1; and several clauses had surviving mutants. The probes
+were ported as real tests:
+- `tests/engine/current_control/test_rb7_controller_scope_pg.py` (new; one database per test);
+- `tests/engine/current_control/test_rb7_currency_and_binding_pg.py` (new);
+- `tests/engine/current_control/test_rb7_decision_binding.py` (hardened guard);
+- `tests/engine/workbench/operations/test_cross_scope_operations_pg.py` (A01, A02, A06 appended).
+
+### Per-finding outcome
+
+| finding | change | proving test(s) |
+|---|---|---|
+| MAJOR A (review MAJOR 1, audit F2): controller scope's open intent excluded; pre-loss state releasable after RB7 | RB7 keeps the controller scope (`DeploymentRequest.kept`, exactly the controller scope when mirrored) and rebaselines it in the same run (T1 resets its control row from a definition with an advanced epoch and current citations; then the ordinary writes into a ready head on the new incarnation); the deny's open-intent check covers retired and kept scopes (ADR-118 §1) | `test_an_open_controller_intent_refuses_rb7_and_the_scope_is_rebaselined_not_reopened`, `test_the_kept_scope_needs_an_advanced_epoch_at_the_deny`, `test_the_kept_scopes_t1_rechecks_its_epoch_and_citations_under_its_row_lock[epoch, citation]`, `test_only_the_rb7_hold_rebaselines_and_only_the_scope_it_keeps`; HTTP `test_rb7_over_http_rebaselines_the_controller_scope_and_never_reopens_its_old_state` |
+| MAJOR B (audit F1): a stopped RB7 cannot be finished over HTTP | `recovery_check` accepts a plan scope outside the registry only from an unfinished RB7's own admission evidence on this deployment and the registry's original incarnation (ADR-118 §2) | HTTP `test_an_rb7_that_stops_after_admitting_a_scope_is_finished_over_http` (also: an arbitrary ID and another deployment's admitted scope stay `scope_not_registered`) |
+| F3: citations checked only at deny and T1 | rechecked at the ready write and the finalize, fail closed | `test_a_citation_superseded_before_the_end_of_rb7_stops_it[never, before_ready_write, before_finalize]` |
+| F4: a citation need not concern the admitted scope | not enforced: no contract binds a readmission decision to a scope (ADR-118 §4); dated notes on D-OPS01-10 and D-OPS01-7 | `test_a_citation_is_bound_by_currency_not_by_subject` (pins the boundary) |
+| F5: `controller_scope` untyped (202 outcome_unknown) | typed 409 (and `policy_epoch_not_advanced`) | HTTP `test_a_plan_retiring_the_controller_scope_is_a_typed_conflict` |
+| review MINOR 2: marker binding (X02) | — (test) | `test_rb7_cannot_bind_a_marker_superseded_by_a_written_fence` |
+| review MINOR 3: record drifts | the finalize records each admitted/kept scope's ready head (`readmitted-scope:` / `rebaselined-scope:`); `readmission_record` reads them | `test_the_readmission_record_survives_a_later_cross_scope_mutation` |
+| review MINOR 4 / audit K1-K5 | — (test) | `test_the_citation_rule_separates_closure_version_scope_and_membership_cases` |
+| review MINOR 5 (X01, X03) / audit R1, L3 | — (tests) | `test_another_deployments_retired_scope_is_refused_as_an_extra_before_the_deny`, `test_a_marker_never_binds_a_head_recorded_after_it` |
+| NIT X04 | — (test) | `test_a_headless_scope_is_fenced_on_the_incarnation_its_mirror_is_on` |
+| NIT decision-binding guard | `recovery_fence` is a read-only property; the scan also refuses `**` calls, attribute assignment and literal `setattr` (limit stated, ADR-118 §9) | `test_rb7_decision_binding.py` (11 tests) |
+| review probe: RB7 lost after its ready write | — (test; already finished) | `test_an_rb7_lost_after_its_ready_write_is_finished_by_a_later_rb7` |
+| CI time limit | `timeout-minutes: 35` (ADR-118 §8) | — |
+
+### Flagged test changes
+
+Listed with their kept intent in ADR-118: the `kept=()` request and `record.kept` assertion in
+`test_rb7_resumption_pg.py::test_rb7_never_retires_the_controllers_own_budget_scope`, the history
+action in `test_cross_scope_operations_pg.py::test_rb7_readmits_every_scope_into_the_new_incarnation`
+(`rebaselined ops;`), and the support (`ControlWorld` registers its G4 root job at the operations
+scope's current epoch; `deployment_request` keeps the controller scope by default when mirrored;
+`definition(revision=)`, `kept_definition`). No fixture digest or pinned value changed.
+
+### Evidence log (repair round 4)
+
+- `engine.__file__` resolved to `/Users/stevenvitali/Enargeia-wt/ops01-fix/engine/__init__.py` for
+  every run in the worktree (`UV_PROJECT_ENVIRONMENT` = the worktree `.venv`). Host load average
+  30-50 throughout.
+- First runs after the library change: `tests/engine/current_control` 150 passed then 1 failed
+  (`test_rb7_never_retires_the_controllers_own_budget_scope`: the new `kept` default made its
+  retired-ops request `scope_reused`; flagged change). HTTP operations: 50 passed, 1 failed (the
+  history action, flagged change). The A01 port found that rebaselining advances the operations
+  scope's epoch, which broke a later `ControlWorld`'s G4 root job registration at epoch 0; the
+  support now reads the current epoch (flagged). After the fixes: RB7 library files 92 passed;
+  `test_cross_scope_operations_pg.py` 21 passed (A01 rerun alone after the support fix).
+- `make lint` PASS (ruff, format, strict mypy incl. tests/support and tools, wire check, tsc,
+  eslint, prettier, check_review inventory/map/live).
+- Full Python suite (`pytest`, the first step of `make test`, local Docker PostgreSQL): 4418
+  collected, 4413 passed, 5 failed in 82 min at load about 45-50. All five are load-sensitive
+  timing tests in files this round does not touch: the codec fold budgets
+  (`test_codec_sole_owner.py::test_a_fold_beyond_its_work_budget_fails_closed_and_fast[a chain of
+  methods on a name bound 64 times]`, `[a method over every combination of its arguments]`,
+  `test_a_wide_fold_with_results_stays_fast_and_exact[a chain of replaces with results]`),
+  `test_ref_memo_equivalence.py::test_a_deep_invalid_ir_chain_completes_quickly[128]` (5 s limit)
+  and `test_release_gate_pg.py::test_the_g4_kernel_admits_work_only_through_the_real_gate` (its
+  fixture clock is fixed at world construction while `register_job` takes the database's
+  `clock_timestamp()`, and the gate allows 1 s of difference; the round-4 reviewer's broad X03 run
+  hit the same failure). Standalone at load about 31-35: first run 4 failed / 3 passed, second run
+  2 failed / 5 passed (only the two known codec fold-budget timings failed); the whole
+  `test_release_gate_pg.py` module: 36 passed.
+- Review checker `pytest docs/engineering/review/test_check_review.py`: 356 passed. Frontend unit:
+  186/186. `make test-browser` (Chromium): 99 passed.
+- Mutants (`docs/build/reports/OPS01-proof/repair-round-4-mutants.json`, runner
+  `repair-round-4-mutate.py`; each in an rsync copy whose `engine.__file__` is
+  `…/scratchpad/r4/r4-copy/engine/__init__.py`, with the loaded module file and the replacement
+  text checked per mutant):
+  - pass 1: 36 mutants (9 `fix-*` fail-before receipts, 12 `remove-*`, the review's 6 and the
+    audit's 9 survivors on the current text): 31 killed, 5 survived, all argued equivalent in
+    ADR-118 (audit L2, L4, S2, D1, P1);
+  - pass 2: the 5 round-3 receipts whose text this round changed, ported: 5 killed;
+  - final: 41 mutants, 36 killed, 5 equivalent, 0 surviving otherwise.
+- Round-3 receipt set re-run on this tree (`repair-round-3-mutate.py`, unchanged; receipts in the
+  same file): 59 mutants, 50 killed, 2 survived (exactly the recorded equivalents audit-R01 and
+  audit-R02), 7 no longer match (5 ported and killed in pass 2, 2 superseded by pass-1 reverts:
+  `fix-record-admitted-any-mirror` → `fix-M3-record-from-mirrors`, `fix-controller-scope-inventory`
+  → `fix-A-controller-scope-not-kept`). Nothing regressed.
+- Waste check (CI over 20 minutes): the slowest tests are pre-existing (contract-case forgery,
+  deadline harness, ref-memo equivalence: 20-108 s each under load). The RB7 PostgreSQL tests
+  spend their time in fixture setup (about 20 s per database build under load, about 2 s
+  normally); the per-test databases of the HTTP operations tests, `test_recovery_pg.py` and the
+  new `test_rb7_controller_scope_pg.py` are required (one deployment's whole inventory per
+  database for the frontier; the controller's scope is mirrored by one deployment). No safe
+  reduction was found that keeps every test, so none was made; the CI limit is 35 minutes.
+
+### Deferrals (repair round 4)
+
+- D-OPS01-11: DONE 2026-12-01 (status cell flipped with the date and evidence; dated note).
+- D-OPS01-10: dated note (a citation is bound by currency, not subject: the recovery owner's
+  per-scope decisions remain staged/human evidence).
+- D-OPS01-7: dated note (the preparation route owes the kept scope's definition and a real subject
+  binding; the operator registry update after a scope change, with D-OPS01-4).
+- D-OPS01-1, -3, -4, -8: unchanged.
+
+### Not done in this round
+
+- `LEDGER.md` and `BUILD_INDEX` untouched (the coordinator owns them). Nothing pushed.
+- The two codec fold-budget timing tests still fail under this host's load (see above); they pass
+  at low load (round 3).

@@ -83,8 +83,9 @@ class ControlOutcome:
     ``blocked`` after a refusal that followed the durable denial (``refusal`` names it);
     ``reached`` is the controller phase it stopped in. A cross-scope mutation's ``scope_id`` is
     the deployment head's (``@deployment``) and ``evidence_id`` names its evidence. An RB7 run
-    names the old scopes it ``retired`` (retired for good even when it stopped) and the new
-    scopes it ``admitted`` (only when it completed)."""
+    names the old scopes it ``retired`` (retired for good even when it stopped), the new scopes
+    it ``admitted`` and the controller scope it ``kept`` and rebaselined (both only when it
+    completed)."""
 
     state: str
     scope_id: str
@@ -95,6 +96,7 @@ class ControlOutcome:
     evidence_id: str | None = None
     retired: tuple[str, ...] = ()
     admitted: tuple[str, ...] = ()
+    kept: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

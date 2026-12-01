@@ -3,7 +3,7 @@
 PR-Identity: OPS01
 Spec: docs/tickets/118_OPS01__whole-current-control-independent-witness-and-same-session-recovery.md
 Requirement ids: REQ-OPS-0001 (engineered and fixture layers only; staging, live and human layers unpassed)
-Decision records: ADR-110, ADR-111, ADR-112, ADR-113 (repair round), ADR-114 (cross-scope and RB7), ADR-115 (repair round 2), ADR-116 (faithful RB7)
+Decision records: ADR-110, ADR-111, ADR-112, ADR-113 (repair round), ADR-114 (cross-scope and RB7), ADR-115 (repair round 2), ADR-116 (faithful RB7), ADR-117 (repair round 3), ADR-118 (repair round 4)
 
 ## Summary
 
@@ -87,6 +87,19 @@ controller, operations owner, worker or grant, so every consumer still answers t
   contexts and definitions; admission T1 authenticates first; the readmission record and the
   receipt name exactly what that RB7 retired; a retired scope's history is a labelled audit read.
   The RB7 manifest bytes are not stored (ADR-117 §6 corrects ADR-116 §5).
+- **Repair round 4 (ADR-118)**: RB7 refuses while any scope it retires or keeps has an open
+  intent, and **keeps and rebaselines the controller's own budget scope in the same run** (its
+  request names it in `kept`; T1 resets its control row from a definition with an advanced
+  policy epoch and current citations, then the ordinary writes into a ready head on the new
+  incarnation), so no scope of a readmitted incarnation is served from pre-loss control state; a
+  request naming the old incarnation is then a conflict. An RB7 that stopped after admitting a
+  scope is finished over HTTP: a plan may name scopes an unfinished RB7 of this deployment
+  admitted (its durable admission evidence), nothing else. Citations are rechecked at the ready
+  write and the finalize. `controller_scope` and `policy_epoch_not_advanced` are typed 409s. The
+  readmission record reads the ready heads its finalize recorded (`readmitted-scope:` /
+  `rebaselined-scope:`), so it never drifts; receipts and history name the rebaselined scope.
+  The recovery fence is read-only after construction and its static guard is hardened. CI's job
+  limit is 35 minutes.
 - **Consumers fail closed** through `engine.control.is_available` (only exact `True`), now including
   `evaluate_use`; the use-policy gate compares the exact evaluated release audience, but its
   derivation from the minted security context is still owed (D-REPAIR01A-1 reopened).
@@ -96,8 +109,7 @@ controller, operations owner, worker or grant, so every consumer still answers t
 | Deferral | What is missing |
 |---|---|
 | D-OPS01-1 | AC-UI staging-verified parity (PROOF04, H101); complete ARCH-C16 parity after RES04A impact; mounted-view (browser) coverage of revoke and reopen (ADR-115 §9: only RB7, in memory) |
-| D-OPS01-11 | Met at the engineered/fixture layer in this PR (ADR-116); its status token stays OPEN only because the history validator refuses a same-day flip (dated note in DEFERRALS). Its staged and human layers are D-OPS01-10 |
-| D-OPS01-10 | Staged rehearsal of the cross-scope deny and RB7 against the real witness service; the founder recovery owner's actual decisions |
+| D-OPS01-10 | Staged rehearsal of the cross-scope deny and RB7 against the real witness service; the founder recovery owner's actual decisions (including which decisions concern each readmitted scope: RB7 checks currency only, ADR-118 §4) |
 | D-OPS01-3 | Candidate cutover, restore manifest and readiness |
 | D-OPS01-4 | The real witness service, custody and transport (staging, live and human layers) |
 | D-OPS01-5 | G5 schema validation |
@@ -116,6 +128,7 @@ controller, operations owner, worker or grant, so every consumer still answers t
 | AC3 | met-engineered(D-OPS01-3) | `test_recovery_pg.py`; `tests/engine/workbench/operations/test_recovery_rehearsals_pg.py` |
 | D-OPS01-2 (cross-scope deny, reopen, RB7) | met (engineered+fixture): deny, reopen, recovery fence; faithful RB7 below (D-OPS01-11) | `tests/engine/current_control/test_recovery_fence_pg.py` (repair round 2, ADR-115); `tests/engine/current_control/test_cross_scope_pg.py` (tenant revoke over all scopes, reopen after one manifest, 13 injected faults, RB7 and its refusals); `tests/engine/workbench/operations/test_cross_scope_operations_pg.py`; `operations-control.spec.ts` (RB7 in the mounted view) |
 | D-OPS01-11 (faithful RB7) | met (engineered+fixture; staged/human at D-OPS01-10) | `tests/engine/current_control/test_rb7_readmission_pg.py` (retire, admit, reopen; no release before the finalize; 14 injected faults between retirements, between retire and admit, between new scopes and before the finalize; lost/dropped/delayed retirement and create answers; replay; old-ID reuse, citation and request-shape refusals); `test_cross_scope_operations_pg.py` (HTTP success, refusals, a stopped RB7); `operations-control.spec.ts` (mounted view, in memory); receipts `docs/build/reports/OPS01-proof/rb7-mutants.json` |
+| Round-4 review/audit (ADR-118) | met (engineered+fixture) | `tests/engine/current_control/test_rb7_controller_scope_pg.py` (open controller intent refuses RB7; the kept scope's fresh baseline, epoch and citation rechecks; only the RB7 hold rebaselines), `test_rb7_currency_and_binding_pg.py` (citations superseded before the ready write/finalize, the separated citation cases, the exact record, a later RB7 after a lost ready write, foreign extras, marker binding, headless fence incarnation), `test_rb7_decision_binding.py`, HTTP A01/A02/A06 in `test_cross_scope_operations_pg.py`; receipts `docs/build/reports/OPS01-proof/repair-round-4-mutants.json`. D-OPS01-11 DONE 2026-12-01 |
 | Round-3 review/audit (ADR-117) | met (engineered+fixture) | `tests/engine/current_control/test_rb7_resumption_pg.py` (a later RB7 from six partial states, headless fencing, the lost-context marker, retirement rechecks, lock order), `test_rb7_citations_and_admission_pg.py` (25 citation cases, the sealed hold, the installed definition, authentication order), `test_rb7_decision_binding.py`, HTTP HR1/HR2/marker in `test_cross_scope_operations_pg.py`; receipts `docs/build/reports/OPS01-proof/repair-round-3-mutants.json` |
 | AC4 | met (engineered+fixture) | `tests/engine/workbench/operations/` (PostgreSQL, real controller) |
 | AC-UI | met-fixture(D-OPS01-1) | `frontend/tests/browser/operations-control.spec.ts` (mounted view and direct HTTP, one receipt) |

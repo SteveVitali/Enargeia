@@ -55,6 +55,14 @@ create-if-absent write of the scope's first head (``Controller.cas`` over ``ABSE
 every later step is the ordinary protocol. A retired scope never runs T1 again
 (``scope_retired``; ADR-116).
 
+**Rebaseline** (``admit`` on an existing scope; only the scope an RB7 hold keeps, the
+controller's own budget scope, with that hold's own definition): T1 first authenticates, then
+locks the scope row and, refusing an unadvanced policy epoch (``policy_epoch_not_advanced``) and a
+citation that is not current, resets its control row from the definition (policy epoch, control
+basis, review time, semantic barrier; denied); the rest of T1 is the ordinary one (a retired scope
+is refused and the reset rolls back), and every later step is the ordinary protocol over the
+scope's current head (ADR-118 §1).
+
 ``DB_apply_unknown`` and ``DB_finalize`` are the in-session names of a T2 or T3 commit whose
 acknowledgement was lost; the durable row then still says ``witness_pending`` or
 ``ready_unknown`` (or already the next phase), and ``resume`` reads which.
@@ -119,6 +127,8 @@ class DeploymentHold(Protocol):
     def scope_context(self, scope_id: str) -> RequestContext | None: ...
 
     def admission(self, scope_id: str) -> ScopeDefinition | None: ...
+
+    def rebaselines(self, scope_id: str) -> bool: ...
 
     def require_held(self, conn: Connection) -> None: ...
 
@@ -285,10 +295,13 @@ class Mutation:
             or hold.incarnations[0] == hold.incarnations[1]
         ):
             raise ControlRefusal("invalid_mutation", "a new scope is admitted only by RB7")
-        if (m.expected_etag == ABSENT_HEAD) != (admit is not None) or (
-            admit is not None and m.expected_revision != 0
+        rebaseline = admit is not None and m.expected_etag != ABSENT_HEAD
+        if (m.expected_etag == ABSENT_HEAD and admit is None) or (
+            admit is not None and not rebaseline and m.expected_revision != 0
         ):
             raise ControlRefusal("invalid_mutation", "only an admission writes a first head")
+        if rebaseline and (hold is None or not hold.rebaselines(m.scope_id)):
+            raise ControlRefusal("invalid_mutation", "only RB7 rebaselines the scope it keeps")
         if hold is None:
             if session.exclusive or session.scope_id != m.scope_id:
                 raise ControlRefusal("invalid_session", "the session is this scope's own session")
@@ -313,6 +326,7 @@ class Mutation:
             raise ControlRefusal("invalid_session", "the session is this deployment's")
         self.hold = hold
         self.admit = admit
+        self.rebaseline = rebaseline  # ``admit`` resets an existing (kept) scope's control row
         self.session = session
         self.controller = controller
         self.context = context
@@ -508,7 +522,10 @@ class Mutation:
         with self.session.transaction() as conn:
             if self.admit is not None:
                 self._authenticate(conn)  # authenticated before any admission answer (G5)
-                self._admit_rows(conn)  # the new scope's rows, before its row lock (J1 order)
+                if self.rebaseline:
+                    self._rebaseline_row(conn)  # the kept scope's fresh baseline (ADR-118 §1)
+                else:
+                    self._admit_rows(conn)  # the new scope's rows, before its row lock (J1)
             row = self._lock_scope(conn)
             epoch = int(row[2])
             now = self._guard(conn)  # authenticate before any intent answer (G5 order)
@@ -577,6 +594,37 @@ class Mutation:
         self.prepare_generation = generation
         self.state = "DB_prepare_denied"
         return self.state
+
+    def _rebaseline_row(self, conn: Connection) -> None:
+        """A kept scope's T1 reset (module docstring): its control row from the definition,
+        under its row lock; the rest of T1 (intent, mirror head, nonce) is the ordinary one."""
+        assert self.admit is not None
+        d, m = self.admit, self.context.mutation
+        row = _one(
+            conn,
+            "SELECT policy_epoch FROM g2_contract.control_scope WHERE scope_id=%s FOR UPDATE",
+            m.scope_id,
+        )
+        if row is None:
+            raise ControlRefusal("scope_absent", "no such control scope")
+        # A retired scope is refused by the ordinary T1 check below (the transaction rolls back).
+        if not d.policy_epoch > row[0]:
+            raise ControlRefusal("policy_epoch_not_advanced", "a new baseline advances the epoch")
+        missing = citation_problems(conn, d, self.controller.clock())
+        if missing:
+            raise ControlRefusal(
+                "citation_invalid", f"not a current decision: {', '.join(missing)}"
+            )
+        _x(
+            conn,
+            "UPDATE g2_contract.control_scope SET policy_epoch=%s, control_basis_ref=%s,"
+            " review_at=%s, control_available=false, barrier_installed=%s WHERE scope_id=%s",
+            d.policy_epoch,
+            d.control_basis_ref,
+            d.review_at,
+            d.barrier_installed,
+            m.scope_id,
+        )
 
     def _admit_rows(self, conn: Connection) -> None:
         """An admission's T1 rows (module docstring): the new scope and its headless mirror."""

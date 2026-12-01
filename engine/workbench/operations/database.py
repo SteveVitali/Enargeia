@@ -15,7 +15,10 @@ global deny first, every scope in sorted order, the deployment reopened only whe
 matches one coverage manifest (every scope of the manifest must be visible to the grant).
 ``recovery_check`` reads the frontier of the still-held original under a deployment-exclusive
 session; it never installs the recovery fence, so an unfenced deployment answers
-``recovery_fence_absent``. ``readmit`` is RB7: the live readmission request of a reviewed plan
+``recovery_fence_absent``. A plan may name the registry's scopes and the scopes an earlier RB7 of
+this deployment admitted from the registry's original incarnation (its durable admission
+evidence) and never finished, so a later RB7 can retire them (ADR-118 §2); nothing else.
+``readmit`` is RB7: the live readmission request of a reviewed plan
 (``recover_incarnation`` into its new incarnation: it retires exactly the plan's scopes and
 admits new scopes under their definitions, every one visible to the grant) on the same
 cross-scope path, only from exactly the recovery fence the decision read (ADR-114 to ADR-116).
@@ -32,6 +35,7 @@ from typing import Any, Final, Protocol
 import psycopg
 
 from engine.current_control import (
+    ABSENT_HEAD,
     DEPLOYMENT_SCOPE,
     READMISSION,
     Claim,
@@ -113,6 +117,10 @@ _DEPLOYMENT_REFUSALS: Final = {
     # RB7 admits only new scope IDs whose definitions cite installed decisions (ADR-116).
     "scope_reused": ("conflict", 409),
     "citation_invalid": ("invalid_semantics", 422),
+    # RB7 never retires the controller's own budget scope; it keeps and rebaselines it with an
+    # advanced policy epoch (ADR-117 §1, ADR-118 §1, §5).
+    "controller_scope": ("conflict", 409),
+    "policy_epoch_not_advanced": ("conflict", 409),
     # The deny's fresh direct read failed before anything was written.
     "witness_unavailable": ("current_authority_unknown", 503),
 }
@@ -410,11 +418,14 @@ class DatabaseControlState:
         body = mutation.request.deployment.mutation
 
         def outcome(state: str, refusal: str | None) -> ControlOutcome:
-            admitted = mutation.request.scope_ids if mutation.request.readmission else ()
+            request, done = mutation.request, state == "completed"
+            kept = request.kept if request.readmission and done else ()
+            admitted = tuple(s for s in request.scope_ids if s not in request.kept)
             return ControlOutcome(state, DEPLOYMENT_SCOPE, body.mutation_id, None, refusal,
                                   mutation.state, mutation.evidence_id,
                                   mutation.retirement_recorded,
-                                  admitted if state == "completed" else ())  # fmt: skip
+                                  admitted if request.readmission and done else (),
+                                  kept)  # fmt: skip
 
         try:
             state = mutation.run()
@@ -452,6 +463,32 @@ class DatabaseControlState:
 
     # --- the recovery decision -------------------------------------------------------------
 
+    def _registered(self, plan: PlanBinding) -> frozenset[str]:
+        """The scopes a plan may name: the registry's, and those an earlier RB7 of this
+        deployment admitted from the registry's original incarnation (a T1 admission's durable
+        ``G5.ControlMutation`` evidence: ``recover_incarnation`` over no head from that
+        incarnation, mirrored for this deployment) whose run never finished, so they are still
+        that incarnation's inventory or were retired on it. Read only when the plan names more
+        than the registry."""
+        registry = self._registry
+        if set(plan.scope_ids) <= registry.scope_ids:
+            return registry.scope_ids
+        rows = self._read(
+            "SELECT DISTINCT c.scope_id FROM j1_contract.control_intent c"
+            " JOIN j1_contract.document d ON d.document_id = c.evidence_id"
+            "  AND d.record_type = 'G5.ControlMutation'"
+            " JOIN j1_contract.control_mirror m ON m.scope_id = c.scope_id"
+            " WHERE m.deployment_id = %s AND m.incarnation = %s"
+            " AND d.body->>'scope_id' = c.scope_id AND d.body->>'operation' = %s"
+            " AND d.body->>'expected_etag' = %s AND d.body->>'old_incarnation' = %s",
+            self._deployment,
+            registry.original_incarnation,
+            READMISSION,
+            ABSENT_HEAD,
+            registry.original_incarnation,
+        )
+        return registry.scope_ids | frozenset(r[0] for r in rows)
+
     def recovery_check(self, grant: GrantScope, plan: PlanBinding) -> RecoveryCheck:
         registry = self._registry
         reasons = [
@@ -460,7 +497,7 @@ class DatabaseControlState:
                 (plan.deployment_id == self._deployment, "deployment_mismatch"),
                 (plan.old_incarnation == registry.original_incarnation, "incarnation_mismatch"),
                 (plan.new_incarnation != plan.old_incarnation, "incarnation_not_new"),
-                (set(plan.scope_ids) <= registry.scope_ids, "scope_not_registered"),
+                (set(plan.scope_ids) <= self._registered(plan), "scope_not_registered"),
                 (set(plan.scope_ids) <= self._visible(grant), "scope_not_visible"),
             )
             if not ok

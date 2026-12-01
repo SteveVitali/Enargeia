@@ -234,11 +234,15 @@ class ControlWorld:
                head.snapshot_digest, COVERAGE)  # fmt: skip
         root = plan(f"ctl-{self.uid}", scope_id=OPS_SCOPE, ledger_id=self.ledger,
                     lease_key=f"lease-{self.uid}")  # fmt: skip
-        register_job(conn, root, RECORDS, context(OPS_SCOPE))
+        # The operations scope's current epoch (an RB7 rebaseline advances it, ADR-118 §1).
+        found = conn.execute(
+            b"SELECT policy_epoch FROM g2_contract.control_scope WHERE scope_id=%s", (OPS_SCOPE,)
+        ).fetchone()
+        ops = context(OPS_SCOPE, 0 if found is None else int(found[0]))
+        register_job(conn, root, RECORDS, ops)
         conn.commit()
         self.root_job = root.job_id
-        self.claim: Claim = claim(conn, root.job_id, f"attempt-{self.uid}", attempt(),
-                                  context(OPS_SCOPE))  # fmt: skip
+        self.claim: Claim = claim(conn, root.job_id, f"attempt-{self.uid}", attempt(), ops)
         conn.commit()
 
     @staticmethod
@@ -313,12 +317,25 @@ class ControlWorld:
 
     def definition(
         self, scope: str, *, refs: tuple[str, ...] = CITED,
-        barrier: bool = False, policy_epoch: int = 0,
+        barrier: bool = False, policy_epoch: int = 0, revision: int = 1,
     ) -> ScopeDefinition:  # fmt: skip
-        """An operator-supplied new scope definition citing the fixture's current F1/F6
-        decisions (``CITED``)."""
-        return ScopeDefinition(scope, policy_epoch, f"snap:{scope}:1",
+        """An operator-supplied scope definition citing the fixture's current F1/F6 decisions
+        (``CITED``); its control basis is the snapshot of the scope's head at ``revision`` (a new
+        scope's first head, or a kept scope's next head)."""
+        return ScopeDefinition(scope, policy_epoch, f"snap:{scope}:{revision}",
                                self.clock() + timedelta(days=30), barrier, refs)  # fmt: skip
+
+    def kept_definition(self, scope: str, **changes: Any) -> ScopeDefinition:
+        """The fresh baseline of a scope RB7 keeps (the controller's own): its next head's
+        basis and a policy epoch one past the current one (ADR-118 §1)."""
+        epoch = self.conn.execute(
+            b"SELECT policy_epoch FROM g2_contract.control_scope WHERE scope_id=%s", (scope,)
+        ).fetchone()
+        self.conn.rollback()
+        assert epoch is not None
+        revision = self.witness.head(HeadKey(self.deployment, scope))[1].revision + 1
+        changes.setdefault("policy_epoch", int(epoch[0]) + 1)
+        return self.definition(scope, revision=revision, **changes)
 
     def admission_context(
         self,
@@ -364,32 +381,44 @@ class ControlWorld:
         valid_for: timedelta = timedelta(days=1),
         retired: tuple[str, ...] | None = None,
         definitions: tuple[ScopeDefinition, ...] | None = None,
+        kept: tuple[str, ...] | None = None,
     ) -> DeploymentRequest:
         """One cross-scope request over ``scopes`` (default: the whole inventory) under one
         coverage manifest, each scope's context and the deployment head's built from the
         current direct heads. An RB7 readmission (``recover_incarnation``) retires ``retired``
-        (default: the inventory without the controller's own scope, which RB7 never retires) and
+        (default: the inventory without the controller's own scope, which RB7 never retires),
         admits ``scopes`` (default: one new ID per retired scope, ``<old>.<new incarnation>``)
-        under fixture definitions."""
+        under fixture ``definitions`` and keeps and rebaselines ``kept`` (default: the
+        controller's own scope when the deployment mirrors it; ``kept_definition``), ADR-118 §1."""
         upcoming = next_incarnation or old_incarnation
         rb7 = operation == READMISSION
         gone: tuple[str, ...] = ()
         defs: tuple[ScopeDefinition, ...] = ()
+        keep: tuple[str, ...] = ()
         if rb7:
-            # Never the controller's own budget scope (ADR-117 §1).
+            # Never the controller's own budget scope (ADR-117 §1): it is kept (ADR-118 §1).
             inventory = tuple(s for s in self.inventory() if s != OPS_SCOPE)
+            keep = tuple(s for s in self.inventory() if s == OPS_SCOPE) if kept is None else kept
             gone = inventory if retired is None else retired
-            ids = tuple(sorted(f"{s}.{upcoming}" for s in gone)) if scopes is None else scopes
-            defs = tuple(self.definition(s) for s in ids) if definitions is None else definitions
+            new = tuple(sorted(f"{s}.{upcoming}" for s in gone)) if scopes is None else scopes
+            defs = tuple(self.definition(s) for s in new) if definitions is None else definitions
+            ids = new
+            if keep:  # the kept scopes join the new inventory, each with its fresh baseline;
+                # given ``definitions`` replace the defaults of the scopes they name
+                ids = tuple(sorted({*new, *keep}))
+                fresh = {s: self.definition(s) for s in new}
+                fresh.update({k: self.kept_definition(k) for k in keep})
+                fresh.update({d.scope_id: d for d in definitions or ()})
+                defs = tuple(fresh[s] for s in ids)
             manifest = readmission_manifest(self.deployment, upcoming, ids,
                                             old_incarnation=old_incarnation, retired=gone,
-                                            definitions=defs)  # fmt: skip
+                                            definitions=defs, kept=keep)  # fmt: skip
         else:
             ids = self.inventory() if scopes is None else scopes
             manifest = coverage_manifest(self.deployment, upcoming, ids)
         digest = snapshot_digest(manifest)
         contexts = tuple(
-            (self.admission_context if rb7 else self.context)(
+            (self.admission_context if rb7 and s not in keep else self.context)(
                 s,
                 operation=operation,
                 available=available,
@@ -418,7 +447,7 @@ class ControlWorld:
             replace(mutation, fingerprint=fingerprint),
             replace(intended, request_fingerprint=fingerprint), manifest, available,
         )  # fmt: skip
-        return DeploymentRequest(deployment, contexts, gone, defs)
+        return DeploymentRequest(deployment, contexts, gone, defs, keep)
 
     def exclusive(self, conn: Connection) -> ControlSession:
         return ControlSession(conn, self.deployment, exclusive=True).open()
