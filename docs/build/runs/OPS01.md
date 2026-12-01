@@ -1021,6 +1021,31 @@ Listed with their kept intent in ADR-121: `test_a_caller_that_cannot_read_the_le
 the helper `_effect_binding` takes an optional `scope` (default unchanged). No existing assertion,
 fixture digest, pinned value or expected value changed.
 
+### Evidence log (repair round 7)
+
+- `engine.__file__` resolved to `/Users/stevenvitali/Enargeia-wt/ops01-fix/engine/__init__.py`
+  (`UV_PROJECT_ENVIRONMENT` = the worktree `.venv`).
+- **Docker was down for the whole run.** The Docker Desktop daemon socket
+  (`~/.docker/run/docker.sock`) disappeared at about 2026-12-01T12:39Z (the directory's mtime),
+  just before this run started, after the host ran critically short of memory; only Docker's
+  `cagent` and `vmnetd` helpers were left running. The brief forbids restarting Docker, so it was
+  not started; `docker info` was polled every 15-20 s from 12:45Z to 13:30Z and never answered.
+  No `ENARGEIA_TEST_PG_DSN` exists and no other PostgreSQL is installed, so **no PostgreSQL test
+  ran in this round**: the new and changed `@pytest.mark.pg` tests, `tests/engine/current_control`,
+  `tests/engine/workbench/operations`, the fail-before receipts, the round-7 mutants
+  (`repair-round-7-mutate.py`, committed but not run; no `repair-round-7-mutants.json` yet) and
+  the round-6 receipt re-run are all owed.
+- Ran and passed at the round-7 tree: `make lint` PASS (ruff, format, strict mypy incl.
+  tests/support and tools, wire check, tsc, eslint, prettier, check_review inventory/map/live);
+  `pytest -m "not pg"` 3491 passed, 1003 deselected; review checker 356 passed; frontend unit
+  186 passed, 0 failed.
+- `make test-browser`: 7 passed, 92 failed, all at `browserType.launch` (Chromium headless shell
+  exits with SIGTRAP after "ThermalStateObserverMac unable to register to power notifications"),
+  three times: at very low free memory, after memory recovered, and outside the command sandbox.
+  A host fault in the same window as Docker's; this round changes no frontend file. Owed: rerun.
+- Build-memory validator: tree mode PASS (0 violations, 18 pre-existing `reqindex` warnings);
+  range mode (`merge-base origin/main..HEAD`) PASS (0 violations, 0 warnings).
+
 ### Deferrals (repair round 7)
 
 - D-OPS01-11: status unchanged (DONE 2026-12-01); dated note qualifying the claim with the
@@ -1030,3 +1055,14 @@ fixture digest, pinned value or expected value changed.
 - D-FUND06-1: dated note (child registration under the controller's root; the controller root's
   lifecycle).
 - D-OPS01-1, -3, -4, -8, -10: unchanged.
+
+### Not done in this round
+
+- Every PostgreSQL-backed proof (above): run, when Docker is back, `uv run pytest
+  tests/engine/current_control tests/engine/workbench/operations`, then
+  `python docs/build/reports/OPS01-proof/repair-round-7-mutate.py <scratch> docs/build/reports/OPS01-proof/repair-round-7-mutants.json`
+  (one copy at a time), the round-6 runner unchanged (expected `nomatch`: its texts for the ledger
+  predicates and readability, superseded by the round-7 `fix-1`, `remove-ledger-*` and
+  `review-*` mutants), full `make test`, and `make test-browser`. The new tests were written
+  against the schema and kernel but have not executed; a failure there may be a test mistake.
+- `LEDGER.md` and `BUILD_INDEX` untouched (the coordinator owns them). Nothing pushed.
