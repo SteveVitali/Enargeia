@@ -450,3 +450,19 @@ def test_a_module_an_active_module_depends_on_keeps_serving(action):
         at(9),
     ) == ("conflict", "dependents_active")
     assert state(registry, "organizations").lifecycle == "active"
+
+
+def test_activation_compares_with_the_served_version_not_only_the_parent():
+    """v2 breaks v1 (declared); v3 adds to v2 and declares itself compatible with its parent. With
+    v1 still served, activating v3 would silently break v1's consumers: refused until declared."""
+    registry = OntologyRegistry()
+    activated(registry, permits())
+    breaking = _revision(registry, "2", plan=ref("BreakingMigration", "grain", "1"))
+    breaking["type_signatures"][0] = type_row("permit", "permit_revision")
+    registered(registry, breaking)
+    third = _revision(registry, "3", plan=ref("CompatibleAddition", "c"))
+    third["type_signatures"][0] = type_row("permit", "permit_revision")
+    registered(registry, third)
+    approve(registry, "permits")
+    assert _refusal(activate, registry, "permits") == ("conflict", "undeclared_breaking_change")
+    assert state(registry, "permits").active.version.version == "1"

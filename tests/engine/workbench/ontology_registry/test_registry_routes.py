@@ -380,3 +380,21 @@ def test_version_and_history_pages_are_bounded_and_filtered(ontology_world):
     assert len(history["items"]) == 1 and history["next_cursor"] == "0"
     later = world.json(f"{MODULES}/beta/history?limit=1&cursor=0")
     assert [e["action"] for e in later["items"]] == ["review: approve"]
+
+
+def test_each_read_needs_its_own_operation_in_the_grant(ontology_world):
+    """A grant for the list read alone does not read a module or its history."""
+    from dataclasses import replace
+
+    world = ontology_world
+    world.command("ont_reg_4", permits())
+    original = world.provider.current
+
+    def list_only(context, realm, purpose, now):
+        scope = original(context, realm, purpose, now)
+        return replace(scope, operations=scope.operations - {"ont_reg_2", "ont_reg_3"})
+
+    world.provider.current = list_only
+    assert world.get(MODULES).status_code == 200
+    assert world.get(f"{MODULES}/permits").status_code == 403
+    assert world.get(f"{MODULES}/permits/history").status_code == 403

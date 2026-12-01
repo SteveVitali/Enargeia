@@ -358,3 +358,46 @@ def test_a_subject_typed_by_an_inactive_version_is_not_canonical(world):
     register(registry, permits("2", parent=head.ref.to_json(), plan=ref("CompatibleAddition", "c")))
     result = check(_status(subject=_entity("p", "permits/permit", "permit", version="2")))
     assert ("/subject/type", "subject_type_mismatch") in _problems(result)
+
+
+def test_the_library_closes_value_payloads_even_under_a_lax_structural_check():
+    """Defence in depth: with a caller's structural check that finds nothing, a member outside the
+    value payload is still refused (never canonical extension JSON)."""
+    registry = OntologyRegistry()
+    activated(registry, permits())
+    proposal = _status()
+    proposal["value"]["extension"] = {"anything": True}
+    result = check_proposal(
+        proposal,
+        lambda i, v: registry.resolve_predicate(REALM, i, v),
+        lambda i, v: registry.resolve_type(REALM, i, v),
+        lambda _: [],
+    )
+    assert (result.outcome, _problems(result)) == (
+        REFUSED,
+        {("/value/extension", "unvalidated_extension")},
+    )
+
+
+def test_a_subtype_declared_only_by_an_inactive_module_types_nothing(world):
+    """A draft module's subtype of an active type is not a canonical subject type: only active
+    versions type anything."""
+    from tests.engine.ontology.support import registered as register
+    from tests.support.ontology import module_document, ref, type_ref, type_row
+
+    registry, check = world
+    active = registry.module(REALM, "permits").active
+    parent = type_ref("permits", "permit", ("1", active.digest))
+    register(
+        registry,
+        module_document(
+            "extras",
+            "1",
+            ("H3",),
+            [type_row("special_permit", "permit", (parent,))],
+            [],
+            dependencies=(ref("OntologyVersion", "permits", "1", active.digest),),
+        ),
+    )
+    result = check(_status(subject=_entity("p", "extras/special_permit", "permit")))
+    assert ("/subject/type", "subject_type_mismatch") in _problems(result)
