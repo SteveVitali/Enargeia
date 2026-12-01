@@ -885,7 +885,7 @@ def test_rb7_over_http_refuses_while_the_kept_scope_holds_data(
             (OPS_SCOPE, f"cp-ops-{w.control.uid}", f"ek-ops-{w.control.uid}"),
         )
         admin.commit()
-    assert kept_scope_data(w.control.conn, OPS_SCOPE) == (
+    assert kept_scope_data(w.control.conn, OPS_SCOPE, ledger_id=w.control.ledger) == (
         ["g2_contract.commit_point.scope_id"], [])  # fmt: skip
     w.control.conn.rollback()
     writes = len(w.control.witness.writes)

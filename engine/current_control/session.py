@@ -11,6 +11,14 @@ across T1, the pending write, T2, the ready write and T3.
 a different backend or a missing lock ends the session's authority to proceed for good: the
 durable denial T1 committed survives, and only blocked-head fencing and supported recovery may
 follow (``request_context.loss_or_expiry``).
+
+Every protocol transaction runs at READ COMMITTED, set as its first statement whatever the
+connection's default (a savepoint inside a caller's transaction at another level is refused,
+``isolation_not_read_committed``). Each one takes its row locks and *then* checks what those locks
+serialize (the kept scope's control-only check, the intents, the mirrors, the citations); at READ
+COMMITTED every statement after a lock wait reads the rows committed during that wait, while at
+REPEATABLE READ or SERIALIZABLE the snapshot is the transaction's first statement's, so a row a
+blocking writer committed meanwhile would be invisible to the check (ADR-120 §2).
 """
 
 from __future__ import annotations
@@ -28,6 +36,7 @@ from .values import text
 
 Connection = psycopg.Connection[Any]
 _LOCK_PREFIX: Final = b"enargeia/current-control-lock/1\n"
+_READ_COMMITTED: Final = b"SET TRANSACTION ISOLATION LEVEL READ COMMITTED"
 
 
 def lock_key(kind: str, *ids: str) -> int:
@@ -137,9 +146,22 @@ class ControlSession:
 
     @contextmanager
     def transaction(self) -> Iterator[Connection]:
-        """One protocol transaction on the pinned connection, after a liveness check."""
+        """One protocol transaction on the pinned connection, after a liveness check, at READ
+        COMMITTED whatever the connection's default (module docstring)."""
         self.require_alive()
+        fresh = _idle(self.conn)
         with self.conn.transaction():
+            if fresh:  # the first statement of the transaction, so before any snapshot
+                self.conn.execute(_READ_COMMITTED)
+            else:  # a savepoint inside the caller's transaction: its level is already fixed
+                level = self.conn.execute(
+                    "SELECT current_setting('transaction_isolation')"
+                ).fetchone()
+                if level is None or level[0] != "read committed":
+                    raise ControlRefusal(
+                        "isolation_not_read_committed",
+                        "a protocol transaction runs at READ COMMITTED",
+                    )
             yield self.conn
 
     def close(self) -> None:

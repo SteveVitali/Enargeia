@@ -78,10 +78,12 @@ def fenced_sql(deployment: str = "%s", incarnation: str = "%s") -> str:
     text): some fence evidence names it (a blocked deployment head ``global_deny`` recorded).
     The release gate, the cross-scope protocol and the barrier reads use it. An RB7 readmission
     retires the old scopes and readmits new ones (ADR-116), so its record no longer fences the
-    new incarnation (ADR-115 §5's in-place interim is replaced)."""
+    new incarnation (ADR-115 §5's in-place interim is replaced). G5 evidence is tenantless: a
+    tenant's look-alike document never counts (ADR-120 §5)."""
     return (
         "EXISTS (SELECT 1 FROM j1_contract.document f"
-        " WHERE f.record_type = 'G5.WitnessEnvelope' AND f.body->>'scope_id' = '@deployment'"
+        " WHERE f.record_type = 'G5.WitnessEnvelope' AND f.tenant_id IS NULL"
+        " AND f.body->>'scope_id' = '@deployment'"
         " AND starts_with(f.document_id, 'recovery-fence:') AND f.body->>'phase' = 'blocked'"
         f" AND f.body->>'deployment_id' = {deployment} AND f.body->>'incarnation' = {incarnation})"
     )
@@ -168,6 +170,7 @@ def lost_context_fence(conn: Connection, deployment_id: str, direct_etag: str) -
             # The fence evidence ``fenced_sql`` matches, on the active incarnation.
             "SELECT f.body->>'mutation_nonce' FROM j1_contract.recovery_incarnation i"
             " JOIN j1_contract.document f ON f.record_type = 'G5.WitnessEnvelope'"
+            " AND f.tenant_id IS NULL"
             " AND f.body->>'scope_id' = '@deployment' AND f.body->>'phase' = 'blocked'"
             f" AND starts_with(f.document_id, '{_FENCE_KIND}:')"
             " AND f.body->>'deployment_id' = i.deployment_id"

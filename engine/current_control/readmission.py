@@ -35,8 +35,9 @@ history/replay loss" (ADR-116).
   (ADR-119 §4).
 * A policy epoch keeps headroom in its ``bigint`` column (ADR-119 §3): a definition's epoch is at
   most ``POLICY_EPOCH_LIMIT`` and a kept scope's baseline advances its epoch by at most
-  ``POLICY_EPOCH_STEP`` (``policy_epoch_no_headroom``), so no RB7 can leave an epoch that every
-  later RB7 would be unable to advance.
+  ``POLICY_EPOCH_STEP`` (``policy_epoch_no_headroom``): a kept epoch reaches the limit only after
+  more than ``2**30`` maximal RB7 steps from zero (or from an epoch seeded near it), and then RB7
+  refuses, typed, rather than overflowing the column (ADR-120 §6 corrects ADR-119 §3).
 * The controller's own budget scope is never retired (its G4 root budget runs every recovery; G5
   forbids a fresh budget): RB7 **keeps** it and gives it a fresh baseline in the same run (its
   ``kept`` scopes: T1 resets its control row from a ``ScopeDefinition`` citing current decisions,
@@ -44,7 +45,11 @@ history/replay loss" (ADR-116).
   carries pre-loss control state (ADR-118 §1). The rebaseline never lowers an installed semantic
   barrier (ADR-119 §1). A kept scope must be **control-only**: RB7 restores no old data for
   service, so it refuses (``kept_scope_holds_data``) while the kept scope holds any servable row
-  or a non-initial high-water mark (``kept_scope_data``; ADR-119 §2).
+  or a non-initial high-water mark (``kept_scope_data``; ADR-119 §2). The G4 kernel's rows in it
+  are control-plane only when they belong to the controller's own root budget ledger (the
+  ledger every RB7 step's ``require_root_claim`` proves the controller's claim runs under); any
+  other job, lease or effect-witness binding in the kept scope is pre-loss work, hence data
+  (ADR-120 §1).
 * ``readmission_manifest`` is an RB7 deployment's coverage manifest: the new incarnation's complete
   scope inventory (admitted and kept) plus the retired incarnation and scopes, the kept scopes, the
   definitions and the explicit loss of the old history and replay (``HISTORY_LOSS``). It is the
@@ -87,31 +92,68 @@ HISTORY_LOSS: Final = ("history", "replay")  # what an RB7 reset never carries o
 # Policy-epoch headroom (module docstring; ADR-119 §3): the column is a ``bigint``.
 POLICY_EPOCH_LIMIT: Final = 2**62
 POLICY_EPOCH_STEP: Final = 2**32
-# The scope-keyed columns whose rows are control-plane state, not tenant-servable data: the
+# The scope-keyed columns whose rows are all control-plane state, not tenant-servable data: the
 # control row itself (its high-water marks are checked separately), the G5 mirror and intents,
-# the controller-owned recovery floor and effect-witness reservations (D-OPS01-6), and the G4
-# kernel's job, lease and worker-lease rows of the controller's own root budget (ADR-117 §1).
-# Every other column named ``scope_id`` or referencing ``g2_contract.control_scope`` in any
-# installed schema is servable data (``kept_scope_data``; ADR-119 §2).
+# and the controller-owned recovery floor (one row per scope and incarnation; D-OPS01-6). Every
+# other column named ``scope_id`` or referencing ``g2_contract.control_scope`` in any installed
+# schema is servable data (``kept_scope_data``; ADR-119 §2), except the rows ``LEDGER_ROWS``
+# names.
 CONTROL_PLANE_COLUMNS: Final = frozenset(
     {
         ("g2_contract", "control_scope", "scope_id"),
-        ("g2_contract", "worker_lease", "scope_id"),
         ("j1_contract", "control_intent", "scope_id"),
         ("j1_contract", "control_mirror", "scope_id"),
-        ("j1_contract", "effect_witness_binding", "scope_id"),
-        ("j1_contract", "job", "scope_id"),
-        ("j1_contract", "lease_scope", "scope_id"),
         ("j1_contract", "recovery_floor", "scope_id"),
     }
 )
+# The G4 kernel's scope-keyed columns: a row of these is control-plane state only when it belongs
+# to the controller's own root budget ledger (``%(ledger)s``); every other row is pre-loss work,
+# hence data (ADR-120 §1). Each value is a predicate over the row ``t``, never NULL:
+# * a ``job`` of the ledger (``root_ledger_id``; every job of a root shares its ledger);
+# * a ``worker_lease`` of such a job in the same scope (``job.job_id`` references it);
+# * a ``lease_scope`` whose lease key one of the ledger's jobs in the scope holds, and whose
+#   current job, if any, is one of them;
+# * an ``effect_witness_binding`` reserved under the ledger (``root_ledger_id``; its executor job
+#   is then the ledger's: ``FOREIGN KEY (executor_job_id, root_ledger_id)`` to ``job``).
+_JOB_OF_LEDGER: Final = (
+    "SELECT 1 FROM j1_contract.job j"
+    " WHERE j.root_ledger_id = %(ledger)s AND j.scope_id = t.scope_id"
+)
+LEDGER_ROWS: Final = {
+    ("j1_contract", "job", "scope_id"): "t.root_ledger_id = %(ledger)s",
+    ("g2_contract", "worker_lease", "scope_id"): (
+        f"EXISTS ({_JOB_OF_LEDGER} AND j.job_id = t.job_id)"
+    ),
+    ("j1_contract", "lease_scope", "scope_id"): (
+        f"EXISTS ({_JOB_OF_LEDGER} AND j.lease_key = t.lease_key)"
+        f" AND (t.current_job_id IS NULL OR EXISTS ({_JOB_OF_LEDGER}"
+        " AND j.job_id = t.current_job_id))"
+    ),
+    ("j1_contract", "effect_witness_binding", "scope_id"): "t.root_ledger_id = %(ledger)s",
+}
+# The other columns the ``LEDGER_ROWS`` predicates read: unless the caller may read every one,
+# those four columns are unverifiable (fail closed; ``job.scope_id`` itself is a scope-keyed
+# column, so whether row security hides jobs is already part of its own verdict).
+_LEDGER_READABLE: Final = (
+    "SELECT has_schema_privilege('g2_contract', 'USAGE')"
+    " AND has_schema_privilege('j1_contract', 'USAGE')"
+    " AND has_column_privilege('j1_contract.job', 'job_id', 'SELECT')"
+    " AND has_column_privilege('j1_contract.job', 'root_ledger_id', 'SELECT')"
+    " AND has_column_privilege('j1_contract.job', 'lease_key', 'SELECT')"
+    " AND has_column_privilege('g2_contract.worker_lease', 'job_id', 'SELECT')"
+    " AND has_column_privilege('j1_contract.lease_scope', 'lease_key', 'SELECT')"
+    " AND has_column_privilege('j1_contract.lease_scope', 'current_job_id', 'SELECT')"
+    " AND has_column_privilege('j1_contract.effect_witness_binding', 'root_ledger_id', 'SELECT')"
+)
 # Every scope-keyed column of every installed (non-system) schema: named ``scope_id`` or a
 # foreign key to ``g2_contract.control_scope``; with whether the caller may read it *and* sees
-# every row of its table. PostgreSQL applies row security to a query unless the table has it
-# disabled (``relrowsecurity`` false), the current role bypasses it (superuser or BYPASSRLS), or
-# the current role has the privileges of the table's owner and the table does not force it
-# (``relforcerowsecurity`` false); otherwise rows the policies hide read as absent, which proves
-# nothing (ADR-119 §7).
+# every row of its table *and* can compare it to a scope ID. PostgreSQL applies row security to
+# a query unless the table has it disabled (``relrowsecurity`` false), the current role bypasses
+# it (superuser or BYPASSRLS), or the current role has the privileges of the table's owner and
+# the table does not force it (``relforcerowsecurity`` false); otherwise rows the policies hide
+# read as absent, which proves nothing (ADR-119 §7). A column whose type is not ``text`` or
+# ``varchar`` (through any domains) holds no scope ID the catalog can match, so its absence is
+# unproven too (ADR-120 §7).
 _SCOPE_COLUMNS: Final = (
     "SELECT n.nspname, c.relname, a.attname,"
     " has_schema_privilege(n.oid, 'USAGE') AND has_column_privilege(c.oid, a.attnum, 'SELECT')"
@@ -119,6 +161,12 @@ _SCOPE_COLUMNS: Final = (
     "  OR (SELECT r.rolsuper OR r.rolbypassrls FROM pg_catalog.pg_roles r"
     "      WHERE r.rolname = current_user) IS TRUE"
     "  OR (pg_has_role(current_user, c.relowner, 'USAGE') AND NOT c.relforcerowsecurity))"
+    " AND (WITH RECURSIVE base(oid, under) AS ("
+    "   SELECT y.oid, y.typbasetype FROM pg_catalog.pg_type y WHERE y.oid = a.atttypid"
+    "   UNION ALL SELECT y.oid, y.typbasetype FROM pg_catalog.pg_type y"
+    "   JOIN base ON y.oid = base.under)"
+    "  SELECT bool_or(base.oid IN ('pg_catalog.text'::regtype, 'pg_catalog.varchar'::regtype))"
+    "  FROM base) IS TRUE"
     " FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_class c ON c.oid = a.attrelid"
     " JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace"
     " WHERE c.relkind IN ('r', 'p') AND a.attnum > 0 AND NOT a.attisdropped"
@@ -187,10 +235,11 @@ def retirement_document_id(deployment_id: str, scope_id: str, nonce: str) -> str
 
 def retired_sql(scope: str = "%s") -> str:
     """The one spelling of "this scope is retired" as an SQL predicate over one fixed SQL
-    expression (a placeholder or a column reference; never caller text)."""
+    expression (a placeholder or a column reference; never caller text). G5 evidence is
+    tenantless: a tenant's look-alike document never counts (ADR-120 §5)."""
     return (
         "EXISTS (SELECT 1 FROM j1_contract.document r"
-        " WHERE r.record_type = 'G5.WitnessEnvelope'"
+        " WHERE r.record_type = 'G5.WitnessEnvelope' AND r.tenant_id IS NULL"
         f" AND starts_with(r.document_id, '{RETIRED_KIND}:')"
         f" AND r.body->>'phase' = 'blocked' AND r.body->>'scope_id' = {scope})"
     )
@@ -261,13 +310,18 @@ def citation_problems(
     ]
 
 
-def kept_scope_data(conn: Connection, scope_id: str) -> tuple[list[str], list[str]]:
+def kept_scope_data(
+    conn: Connection, scope_id: str, *, ledger_id: str
+) -> tuple[list[str], list[str]]:
     """What makes ``scope_id`` more than control-only (module docstring): ``(held, unreadable)``.
     ``held`` names each non-initial high-water mark (``knowledge_high_water``,
-    ``publication_high_water``) and each ``schema.table.column`` with a row for the scope;
-    ``unreadable`` each such column the caller may not read, or whose table's row security
-    applies to the caller (some rows may be hidden): absence unproven, fail closed. A missing
-    control row is unreadable (ADR-119 §§2, 7)."""
+    ``publication_high_water``) and each ``schema.table.column`` with a row for the scope that is
+    not control-plane state (``CONTROL_PLANE_COLUMNS``, or a ``LEDGER_ROWS`` row of the
+    controller's own root budget ledger ``ledger_id``); ``unreadable`` each such column the
+    caller may not read, whose table's row security applies to the caller (some rows may be
+    hidden) or whose type holds no scope ID: absence unproven, fail closed. A missing control row
+    is unreadable (ADR-119 §§2, 7; ADR-120 §§1, 7)."""
+    _text("ledger_id", ledger_id)
     marks = conn.execute(
         b"SELECT knowledge_high_water, publication_high_water FROM g2_contract.control_scope"
         b" WHERE scope_id=%s",
@@ -278,29 +332,36 @@ def kept_scope_data(conn: Connection, scope_id: str) -> tuple[list[str], list[st
     marks_named = zip(("knowledge_high_water", "publication_high_water"), marks, strict=True)
     held = [name for name, value in marks_named if value != 0]
     unreadable: list[str] = []
+    ledger_readable = conn.execute(_LEDGER_READABLE.encode()).fetchone()
     for schema, table, column, readable in conn.execute(_SCOPE_COLUMNS.encode()).fetchall():
-        if (schema, table, column) in CONTROL_PLANE_COLUMNS:
+        key = (schema, table, column)
+        if key in CONTROL_PLANE_COLUMNS:
             continue
         name = f"{schema}.{table}.{column}"
-        if readable is not True:
+        own = LEDGER_ROWS.get(key)
+        if readable is not True or (
+            own is not None and (ledger_readable is None or ledger_readable[0] is not True)
+        ):
             unreadable.append(name)
             continue
+        query = sql.SQL("SELECT EXISTS (SELECT 1 FROM {}.{} t WHERE t.{} = %(scope)s").format(
+            sql.Identifier(schema), sql.Identifier(table), sql.Identifier(column)
+        )
+        if own is not None:  # the controller's own root budget's rows are not data
+            query += sql.SQL(" AND NOT coalesce((" + own + "), false)")
         found = conn.execute(
-            sql.SQL("SELECT EXISTS (SELECT 1 FROM {}.{} WHERE {} = %s)").format(
-                sql.Identifier(schema), sql.Identifier(table), sql.Identifier(column)
-            ),
-            (scope_id,),
+            query + sql.SQL(")"), {"scope": scope_id, "ledger": ledger_id}
         ).fetchone()
         if found is None or found[0] is not False:
             held.append(name)
     return held, unreadable
 
 
-def require_control_only(conn: Connection, scope_id: str) -> None:
-    """Refuse unless the kept ``scope_id`` is control-only (``kept_scope_data``):
-    ``kept_scope_unverifiable`` when a scope-keyed column cannot be read, else
-    ``kept_scope_holds_data`` when it holds data."""
-    held, unreadable = kept_scope_data(conn, scope_id)
+def require_control_only(conn: Connection, scope_id: str, *, ledger_id: str) -> None:
+    """Refuse unless the kept ``scope_id`` is control-only (``kept_scope_data``, with the
+    controller's own root budget ledger ``ledger_id``): ``kept_scope_unverifiable`` when a
+    scope-keyed column cannot be read, else ``kept_scope_holds_data`` when it holds data."""
+    held, unreadable = kept_scope_data(conn, scope_id, ledger_id=ledger_id)
     if unreadable:
         raise ControlRefusal(
             "kept_scope_unverifiable",
@@ -367,16 +428,19 @@ def readmission_record(conn: Connection, deployment_id: str) -> Readmission | No
     the scopes whose retirement records carry that RB7's own request fingerprint (an earlier,
     aborted RB7's retirements are its own records, never this one's); ``admitted`` and ``kept``
     are the scopes whose ready heads its finalize recorded on the new incarnation under its
-    manifest (immutable documents: a later mutation that rewrites a mirror changes neither)."""
+    manifest (immutable documents: a later mutation that rewrites a mirror changes neither).
+    Only tenantless G5 evidence is read (ADR-120 §5)."""
     row = conn.execute(
         b"SELECT i.active_incarnation, d.document_id, d.body->>'snapshot_digest',"
         b" d.body->>'request_fingerprint',"
         b" (SELECT c.body->>'old_incarnation' FROM j1_contract.document c"
-        b"  WHERE c.record_type = 'G5.ControlMutation' AND c.body->>'scope_id' = %s"
+        b"  WHERE c.record_type = 'G5.ControlMutation' AND c.tenant_id IS NULL"
+        b"  AND c.body->>'scope_id' = %s"
         b"  AND c.body->>'operation' = 'recover_incarnation'"
         b"  AND c.body->>'fingerprint' = d.body->>'request_fingerprint')"
         b" FROM j1_contract.recovery_incarnation i JOIN j1_contract.document d"
-        b" ON d.record_type = 'G5.WitnessEnvelope' AND d.body->>'scope_id' = %s"
+        b" ON d.record_type = 'G5.WitnessEnvelope' AND d.tenant_id IS NULL"
+        b" AND d.body->>'scope_id' = %s"
         b" AND d.body->>'deployment_id' = i.deployment_id"
         b" AND d.body->>'incarnation' = i.active_incarnation AND d.body->>'phase' = 'ready'"
         b" AND starts_with(d.document_id, 'readmission:')"
@@ -389,7 +453,7 @@ def readmission_record(conn: Connection, deployment_id: str) -> Readmission | No
     retired = conn.execute(
         (
             "SELECT s FROM (SELECT DISTINCT r.body->>'scope_id' AS s FROM j1_contract.document r"
-            " WHERE r.record_type = 'G5.WitnessEnvelope'"
+            " WHERE r.record_type = 'G5.WitnessEnvelope' AND r.tenant_id IS NULL"
             f" AND starts_with(r.document_id, '{RETIRED_KIND}:') AND r.body->>'phase' = 'blocked'"
             " AND r.body->>'deployment_id' = %s AND r.body->>'request_fingerprint' = %s) x"
             ' ORDER BY s COLLATE "C"'
@@ -401,7 +465,7 @@ def readmission_record(conn: Connection, deployment_id: str) -> Readmission | No
         rows = conn.execute(
             (
                 "SELECT r.body->>'scope_id' FROM j1_contract.document r"
-                " WHERE r.record_type = 'G5.WitnessEnvelope'"
+                " WHERE r.record_type = 'G5.WitnessEnvelope' AND r.tenant_id IS NULL"
                 f" AND starts_with(r.document_id, '{kind}:') AND r.body->>'phase' = 'ready'"
                 " AND r.body->>'deployment_id' = %s AND r.body->>'incarnation' = %s"
                 " AND r.body->>'coverage_manifest_digest' = %s"
@@ -424,6 +488,7 @@ __all__ = [
     "CONTROL_PLANE_COLUMNS",
     "HISTORY_LOSS",
     "KEPT_KIND",
+    "LEDGER_ROWS",
     "POLICY_EPOCH_LIMIT",
     "POLICY_EPOCH_STEP",
     "READMISSION_KIND",

@@ -38,6 +38,7 @@ from engine.current_control import (
     CasResult,
     Controller,
     ControlMutation,
+    ControlRefusal,
     ControlSession,
     DeploymentRequest,
     Envelope,
@@ -592,6 +593,28 @@ def seed_control_database(pg_cluster: PgCluster, database: RowSecurityDb) -> Row
     return database
 
 
+def mirror_controller_scope(w: ControlWorld, conn: Connection) -> None:
+    """Make the controller's own scope part of ``w``'s inventory with a ready head (RB7 then
+    keeps and rebaselines it); one deployment per database mirrors it."""
+    head = w.witness.head(HeadKey(w.deployment, w.scopes[0]))[1]
+    w.witness.put(replace(head, scope_id=OPS_SCOPE, mutation_nonce="n-ops"))
+    conn.execute(
+        b"INSERT INTO j1_contract.control_mirror VALUES (%s, %s, %s, %s, 'n-ops', %s, %s, false,"
+        b" 0, 0)",
+        (OPS_SCOPE, w.deployment, INCARNATION, head.revision, head.snapshot_digest,
+         head.coverage_manifest_digest),
+    )  # fmt: skip
+    conn.commit()
+
+
+def refusal_code(run: Callable[[], object]) -> str:
+    """``ok:<result>`` or the controller's refusal code (anything else propagates)."""
+    try:
+        return f"ok:{run()}"
+    except ControlRefusal as refusal:
+        return refusal.code
+
+
 __all__ = [
     "CITED",
     "CITED_RETENTION",
@@ -601,6 +624,8 @@ __all__ = [
     "ControlWorld",
     "InProcessWitness",
     "controller_role",
+    "mirror_controller_scope",
+    "refusal_code",
     "row",
     "scope_state",
     "seed_control_database",

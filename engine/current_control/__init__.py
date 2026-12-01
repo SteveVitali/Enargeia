@@ -48,6 +48,7 @@ from .protocol import OPEN_PHASES, Controller, Mutation, MutationAuthority, evid
 from .readmission import (
     CONTROL_PLANE_COLUMNS,
     HISTORY_LOSS,
+    LEDGER_ROWS,
     POLICY_EPOCH_LIMIT,
     POLICY_EPOCH_STEP,
     Readmission,
@@ -113,6 +114,7 @@ __all__ = [
     "FENCE_ATTEMPTS",
     "FRESHNESS",
     "HISTORY_LOSS",
+    "LEDGER_ROWS",
     "MAX_CLOCK_UNCERTAINTY",
     "MAX_SNAPSHOT_BYTES",
     "OPEN_PHASES",
