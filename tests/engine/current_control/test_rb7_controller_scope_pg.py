@@ -78,6 +78,42 @@ def _control_row(conn: Connection, scope: str) -> Any:
                " FROM g2_contract.control_scope WHERE scope_id=%s", scope)  # fmt: skip
 
 
+def test_rb7_never_retires_the_controllers_own_budget_scope(
+    control_conn: Connection, connect_writer: Callable[[], Connection], other_conn: Connection
+) -> None:
+    """The controller's original root budget lives in its own scope and runs every later
+    recovery (G5: no fresh budget), so RB7 keeps it: it is not retired, and naming it refuses.
+    (Moved from ``test_rb7_resumption_pg.py``, whose module-wide database holds earlier tests'
+    root jobs in the controller scope under other ledgers: pre-loss work, ADR-120 §1.)"""
+    w = ControlWorld(control_conn, "a", "b", "c")
+    _mirror_ops(w, control_conn)
+    assert OPS_SCOPE in w.inventory()
+
+    def rb7(**changes: Any) -> DeploymentMutation:
+        session = w.exclusive(connect_writer())
+        fence = global_deny(session, w.controller())
+        assert fence is not None
+        request = w.deployment_request(operation=RB7, next_incarnation=NEW, **changes)
+        return DeploymentMutation(session, w.controller(), request, w.claim, recovery_fence=fence)
+
+    # ADR-118 §1 (flagged): a request retiring it keeps nothing (else it is ``scope_reused``).
+    named = rb7(retired=tuple(sorted((*w.scopes, OPS_SCOPE))), kept=())
+    assert _code(named.deny) == "controller_scope"
+    named.session.close()
+    dm = rb7()
+    assert OPS_SCOPE not in dm.request.retired
+    assert dm.run() == "completed"
+    dm.session.close()
+    assert not scope_retired(other_conn, OPS_SCOPE)
+    other_conn.rollback()
+    assert row(other_conn, "SELECT incarnation FROM j1_contract.control_mirror WHERE"
+               " scope_id=%s", OPS_SCOPE) == NEW  # fmt: skip
+    record = readmission_record(other_conn, w.deployment)
+    other_conn.rollback()
+    assert record is not None and OPS_SCOPE not in (*record.retired, *record.admitted)
+    assert record.kept == (OPS_SCOPE,)  # ADR-118 §1: kept and rebaselined
+
+
 def test_an_open_controller_intent_refuses_rb7_and_the_scope_is_rebaselined_not_reopened(
     control_conn: Connection, connect_writer: Callable[[], Connection], other_conn: Connection
 ) -> None:

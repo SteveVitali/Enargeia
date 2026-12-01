@@ -413,6 +413,13 @@ class DeploymentMutation:
 
     # --- guards -----------------------------------------------------------------------------
 
+    @property
+    def _ledger(self) -> str:
+        """The controller's own root budget ledger: the one ``_guard`` proves the controller's
+        claim runs under (``require_root_claim``), in the same transaction as every
+        control-only check (ADR-120 §1)."""
+        return self.request.deployment.mutation.budget_ledger_id
+
     def _guard(self, conn: Connection) -> datetime:
         now = self.controller.clock()
         problems = self.request.problems(now)
@@ -502,7 +509,8 @@ class DeploymentMutation:
                     raise ControlRefusal(
                         "policy_epoch_no_headroom", f"scope {scope}'s baseline step is unbounded"
                     )
-                require_control_only(conn, scope)  # RB7 restores no old data (ADR-119 §2)
+                # RB7 restores no old data (ADR-119 §2; ADR-120 §1)
+                require_control_only(conn, scope, ledger_id=self._ledger)
             elif _one(
                 conn, "SELECT 1 FROM g2_contract.control_scope WHERE scope_id=%s", scope
             ) is not None or scope_retired(conn, scope):
@@ -1046,7 +1054,7 @@ class DeploymentMutation:
                 for context in self.request.scopes:
                     self._scope_settled(conn, context)
                 for scope in self.request.kept:  # under its row lock (ADR-119 §2)
-                    require_control_only(conn, scope)
+                    require_control_only(conn, scope, ledger_id=self._ledger)
                 self._retirement_intact(conn)
                 self._citations_current(conn)
                 self._require_direct_ready()

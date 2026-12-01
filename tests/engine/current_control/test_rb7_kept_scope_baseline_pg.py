@@ -32,6 +32,7 @@ import pytest
 
 from engine.current_control import (
     CONTROL_PLANE_COLUMNS,
+    LEDGER_ROWS,
     POLICY_EPOCH_LIMIT,
     POLICY_EPOCH_STEP,
     ControlRefusal,
@@ -50,6 +51,7 @@ from tests.support.current_control import (
     INCARNATION,
     OPS_SCOPE,
     ControlWorld,
+    controller_role,
     row,
     scope_state,
 )
@@ -265,6 +267,47 @@ def _land(admin: Connection, w: ControlWorld, kind: str) -> str:
             b" now(), now() + interval '1 day')",
             (f"snap-{u}", OPS_SCOPE),
         )
+    elif kind == "platform_publication":  # the platform overlay's publication of the scope
+        commit_point()
+        admin.execute(
+            b"INSERT INTO g2_contract.staging_bundle (bundle_id, scope_id, job_id, fence,"
+            b" expected_policy_epoch, input_manifest_hash, proposal_object_ref, impact_complete,"
+            b" lineage_complete, state, effect_key) VALUES (%s, %s, %s, 1, 0, repeat('c', 64),"
+            b" 'proposal', false, false, 'staged', %s)",
+            (f"pbundle-{u}", OPS_SCOPE, w.root_job, f"ek-pbundle-{u}"),
+        )
+        admin.execute(
+            b"INSERT INTO g2_contract.outbox (outbox_id, scope_id, tenant_id, kind, effect_key,"
+            b" dependency_id, state, fence, max_attempts, deadline) VALUES (%s, 's1', 't1',"
+            b" 'publish', %s, 'dep', 'pending', 0, 1, now() + interval '1 day')",
+            (f"pob-{u}", f"ek-pob-{u}"),
+        )
+        admin.execute(b"INSERT INTO j1_contract.outbox_binding VALUES (%s, %s, repeat('e', 64))",
+                      (f"pob-{u}", w.root_job))  # fmt: skip
+        admin.execute(
+            b"INSERT INTO platform_contract.publication (publication_id, publication_version,"
+            b" scope_id, accepted_sequence, policy_generation, projection_generation,"
+            b" manifest_sha256, effect_key, state, visibility_evidence, bundle_id, outbox_id,"
+            b" executor_job_id) VALUES (%s, '1', %s, 1, 0, 0, repeat('e', 64), %s, 'prepared',"
+            b" 'unresolved', %s, %s, %s)",
+            (f"ppub-{u}", OPS_SCOPE, f"ek-ppub-{u}", f"pbundle-{u}", f"pob-{u}", w.root_job),
+        )
+        return "platform_contract.publication.scope_id"
+    elif kind == "artifact_version":  # an engine artifact stored in the scope
+        admin.execute(
+            b"INSERT INTO engine_p2.schema_revision VALUES (%s, '1', repeat('a', 64),"
+            b" repeat('b', 64), 'id') ON CONFLICT DO NOTHING",
+            (f"urn:test:{u}",),
+        )
+        admin.execute(
+            b"INSERT INTO engine_p2.artifact_version (scope_id, kind, artifact_id, version,"
+            b" schema_uri, schema_version, body, digest, digest_subject, digest_codec,"
+            b" producer_ref, retention_ref, recorded_at, producer) VALUES (%s, 'k', %s, '1', %s,"
+            b" '1', '{}'::jsonb, repeat('c', 64), 'subject', 'codec', '{}'::jsonb, 'retention',"
+            b" now(), 'producer')",
+            (OPS_SCOPE, f"art-{u}", f"urn:test:{u}"),
+        )
+        return "engine_p2.artifact_version.scope_id"
     else:
         raise AssertionError(kind)
     return f"g2_contract.{kind}.scope_id"
@@ -273,6 +316,7 @@ def _land(admin: Connection, w: ControlWorld, kind: str) -> str:
 DATA_KINDS = (
     "knowledge_high_water", "publication_high_water", "commit_point", "validated_record",
     "semantic_head", "staging_bundle", "publication", "outbox", "read_snapshot",
+    "platform_publication", "artifact_version",
 )  # fmt: skip
 
 
@@ -286,12 +330,15 @@ def test_rb7_refuses_while_the_kept_scope_holds_data(
     written: the deployment stays denied (offline), and no scope is released."""
     w = ControlWorld(control_conn, "a")
     _mirror_ops(w, control_conn)
-    assert kept_scope_data(other_conn, OPS_SCOPE) == ([], [])  # control-only so far
+    assert kept_scope_data(other_conn, OPS_SCOPE, ledger_id=w.ledger) == (
+        [],
+        [],
+    )  # control-only so far
     other_conn.rollback()
     with admin() as conn:
         name = _land(conn, w, kind)
         conn.commit()
-    held, unreadable = kept_scope_data(other_conn, OPS_SCOPE)
+    held, unreadable = kept_scope_data(other_conn, OPS_SCOPE, ledger_id=w.ledger)
     other_conn.rollback()
     assert name in held and unreadable == [], (held, unreadable)
     conn, dm, request = _start(w, connect_writer)
@@ -343,8 +390,8 @@ def test_every_installed_scope_keyed_column_is_checked(
     ``scope_id`` column, or a column under another name referencing ``control_scope``, is checked
     too. One the controller cannot read refuses (``kept_scope_unverifiable``); once readable, a
     row in it refuses (``kept_scope_holds_data``). Only the named control-plane columns (the
-    control row, mirror, intents, G4 job and leases, floor and effect-witness bindings) are
-    never data."""
+    control row, mirror, intents and floor) and the G4 job, lease and effect-witness rows of the
+    controller's own root ledger (``LEDGER_ROWS``, ADR-120 §1) are never data."""
     w = ControlWorld(control_conn, "a")
     _mirror_ops(w, control_conn)
     writer = control_conn.execute(b"SELECT current_user").fetchone()
@@ -356,7 +403,10 @@ def test_every_installed_scope_keyed_column_is_checked(
                      b" g2_contract.control_scope, note text)")  # fmt: skip
         conn.execute(b"INSERT INTO later_owner.thing VALUES (%s, 'x')", (OPS_SCOPE,))
         conn.commit()
-    assert kept_scope_data(other_conn, OPS_SCOPE) == ([], ["later_owner.thing.owner_scope"])
+    assert kept_scope_data(other_conn, OPS_SCOPE, ledger_id=w.ledger) == (
+        [],
+        ["later_owner.thing.owner_scope"],
+    )
     other_conn.rollback()
     conn, dm, _ = _start(w, connect_writer)
     assert (_code(dm.run), dm.state) == ("kept_scope_unverifiable", "new")
@@ -365,7 +415,10 @@ def test_every_installed_scope_keyed_column_is_checked(
         conn.execute(f'GRANT USAGE ON SCHEMA later_owner TO "{writer[0]}"'.encode())
         conn.execute(f'GRANT SELECT ON later_owner.thing TO "{writer[0]}"'.encode())
         conn.commit()
-    assert kept_scope_data(other_conn, OPS_SCOPE) == (["later_owner.thing.owner_scope"], [])
+    assert kept_scope_data(other_conn, OPS_SCOPE, ledger_id=w.ledger) == (
+        ["later_owner.thing.owner_scope"],
+        [],
+    )
     other_conn.rollback()
     conn, dm, _ = _start(w, connect_writer)
     assert (_code(dm.run), dm.state) == ("kept_scope_holds_data", "new")
@@ -375,14 +428,17 @@ def test_every_installed_scope_keyed_column_is_checked(
         conn.execute(b"CREATE TABLE later_owner.other (scope_id text)")
         conn.execute(b"INSERT INTO later_owner.other VALUES (%s)", (OPS_SCOPE,))
         conn.commit()
-    assert kept_scope_data(other_conn, OPS_SCOPE) == ([], ["later_owner.other.scope_id"])
+    assert kept_scope_data(other_conn, OPS_SCOPE, ledger_id=w.ledger) == (
+        [],
+        ["later_owner.other.scope_id"],
+    )
     other_conn.rollback()
     with admin() as conn:
         conn.execute(b"DROP SCHEMA later_owner CASCADE")
         conn.commit()
     # Control-plane rows (the controller's own G4 root job and leases, its mirror and control
     # row) are not data: the scope is control-only, and RB7 completes.
-    assert kept_scope_data(other_conn, OPS_SCOPE) == ([], [])
+    assert kept_scope_data(other_conn, OPS_SCOPE, ledger_id=w.ledger) == ([], [])
     other_conn.rollback()
     installed = {
         tuple(r)
@@ -392,10 +448,68 @@ def test_every_installed_scope_keyed_column_is_checked(
         ).fetchall()
     }
     other_conn.rollback()
-    assert installed >= CONTROL_PLANE_COLUMNS
+    assert installed >= CONTROL_PLANE_COLUMNS | set(LEDGER_ROWS)
     conn, dm, _ = _start(w, connect_writer)
     assert _code(dm.run) == "ok:completed"
     conn.close()
+
+
+def test_a_column_the_catalog_cannot_check_is_unverifiable(
+    admin: Callable[[], Any], control_conn: Connection,
+    connect_writer: Callable[[], Connection], other_conn: Connection,
+) -> None:  # fmt: skip
+    """Two ways a scope-keyed column can be unreadable besides its privileges: its schema may not
+    be used (review round 6, mutant M05: the table is granted but the schema is not), and its
+    type may hold no scope ID (review round 6, NIT 7: an ``integer`` ``scope_id`` made every RB7
+    refuse with the misleading ``prepare_not_committed``). Both are now
+    ``kept_scope_unverifiable``, typed, before anything is written. A ``varchar`` column or a
+    domain over ``text`` is checked like ``text``."""
+    w = ControlWorld(control_conn, "a")
+    _mirror_ops(w, control_conn)
+    writer = control_conn.execute(b"SELECT current_user").fetchone()
+    control_conn.rollback()
+    assert writer is not None
+    with admin() as conn:
+        conn.execute(b"CREATE SCHEMA later_kinds")
+        conn.execute(b"CREATE TABLE later_kinds.granted (scope_id text)")
+        conn.execute(f'GRANT SELECT ON later_kinds.granted TO "{writer[0]}"'.encode())
+        conn.commit()
+    assert kept_scope_data(other_conn, OPS_SCOPE, ledger_id=w.ledger) == (
+        [], ["later_kinds.granted.scope_id"])  # fmt: skip
+    other_conn.rollback()
+    with admin() as conn:
+        conn.execute(b"DROP TABLE later_kinds.granted")
+        conn.execute(f'GRANT USAGE ON SCHEMA later_kinds TO "{writer[0]}"'.encode())
+        conn.execute(b"CREATE TABLE later_kinds.numbered (scope_id integer)")
+        conn.execute(f'GRANT SELECT ON later_kinds.numbered TO "{writer[0]}"'.encode())
+        conn.commit()
+    assert kept_scope_data(other_conn, OPS_SCOPE, ledger_id=w.ledger) == (
+        [], ["later_kinds.numbered.scope_id"])  # fmt: skip
+    other_conn.rollback()
+    conn, dm, _ = _start(w, connect_writer)
+    writes = len(w.witness.writes)
+    assert (_code(dm.run), dm.state, len(w.witness.writes)) == (
+        "kept_scope_unverifiable", "new", writes)  # fmt: skip
+    conn.close()
+    with admin() as conn:
+        conn.execute(b"DROP TABLE later_kinds.numbered")
+        conn.execute(b"CREATE DOMAIN later_kinds.label AS text")
+        conn.execute(b"CREATE DOMAIN later_kinds.inner_label AS later_kinds.label")
+        conn.execute(
+            b"CREATE TABLE later_kinds.texts (scope_id varchar(64),"
+            b" owner_scope later_kinds.inner_label REFERENCES g2_contract.control_scope)"
+        )
+        conn.execute(b"INSERT INTO later_kinds.texts VALUES (%s, %s)", (OPS_SCOPE, OPS_SCOPE))
+        conn.execute(f'GRANT SELECT ON later_kinds.texts TO "{writer[0]}"'.encode())
+        conn.commit()
+    assert kept_scope_data(other_conn, OPS_SCOPE, ledger_id=w.ledger) == (
+        ["later_kinds.texts.owner_scope", "later_kinds.texts.scope_id"], [])  # fmt: skip
+    other_conn.rollback()
+    with admin() as conn:
+        conn.execute(b"DROP SCHEMA later_kinds CASCADE")
+        conn.commit()
+    assert kept_scope_data(other_conn, OPS_SCOPE, ledger_id=w.ledger) == ([], [])
+    other_conn.rollback()
 
 
 def test_a_row_security_table_the_caller_cannot_fully_see_proves_nothing(
@@ -427,7 +541,7 @@ def test_a_row_security_table_the_caller_cannot_fully_see_proves_nothing(
                                (OPS_SCOPE,)).fetchone()  # fmt: skip
         plain.rollback()
         assert hidden == (0,)  # row security hides it from this caller
-        held, unreadable = kept_scope_data(plain, OPS_SCOPE)
+        held, unreadable = kept_scope_data(plain, OPS_SCOPE, ledger_id=w.ledger)
         plain.rollback()
         assert held == []
         assert {"g2_contract.read_snapshot.scope_id", "g2_contract.serving_projection.scope_id",
@@ -445,7 +559,7 @@ def test_a_row_security_table_the_caller_cannot_fully_see_proves_nothing(
     assert _blocked(w, other_conn) == (INCARNATION, True)
     assert not any(w.released(other_conn, s) for s in (*w.inventory(), *request.scope_ids))
     # The controller role sees every row: the same row is data.
-    held, unreadable = kept_scope_data(other_conn, OPS_SCOPE)
+    held, unreadable = kept_scope_data(other_conn, OPS_SCOPE, ledger_id=w.ledger)
     other_conn.rollback()
     assert (held, unreadable) == (["g2_contract.read_snapshot.scope_id"], [])
     conn, dm, _ = _start(w, connect_writer)
@@ -482,7 +596,7 @@ def test_the_row_security_predicate_follows_postgresql(
     def verdict(role: str) -> str:
         with pg_cluster.role_conn(control_db.name, role) as conn:
             conn.execute(b"SELECT set_config('app.tenant_id', 't1', false)")
-            held, unreadable = kept_scope_data(conn, OPS_SCOPE)
+            held, unreadable = kept_scope_data(conn, OPS_SCOPE, ledger_id=w.ledger)
         if name in unreadable:
             return "unverifiable"
         return "held" if name in held else "absent"
@@ -493,13 +607,13 @@ def test_the_row_security_predicate_follows_postgresql(
     # Row security enabled, no policy: everyone but the owner and BYPASSRLS sees nothing.
     assert verdict(plain) == "unverifiable"
     assert verdict(owner) == "held"  # the owner, not forced
-    assert kept_scope_data(other_conn, OPS_SCOPE)[0] == [name]  # BYPASSRLS
+    assert kept_scope_data(other_conn, OPS_SCOPE, ledger_id=w.ledger)[0] == [name]  # BYPASSRLS
     other_conn.rollback()
     with admin() as conn:
         conn.execute(b"ALTER TABLE later_rls.thing FORCE ROW LEVEL SECURITY")
         conn.commit()
     assert verdict(owner) == "unverifiable"  # forced: the owner is filtered too
-    assert kept_scope_data(other_conn, OPS_SCOPE)[0] == [name]
+    assert kept_scope_data(other_conn, OPS_SCOPE, ledger_id=w.ledger)[0] == [name]
     other_conn.rollback()
     with admin() as conn:
         conn.execute(b"ALTER TABLE later_rls.thing DISABLE ROW LEVEL SECURITY")
@@ -633,7 +747,7 @@ def _membership(admin: Connection, name: str, created_at: datetime, tenant: str)
     return document
 
 
-def _use(admin: Connection, storage: str, validated_at: datetime, tenant: str = "t1") -> str:
+def _use(admin: Connection, storage: str, validated_at: datetime, tenant: str | None = "t1") -> str:
     admin.execute(
         b"INSERT INTO g2_contract.validated_record (storage_id, record_type, object_id,"
         b" version_key, storage_revision, tenant_id, scope_id, knowledge_sequence, body,"
@@ -692,6 +806,7 @@ def test_rb7_cites_only_decisions_recorded_after_its_fence(
             "use_at_the_fence": ((_use(conn, f"at-{u}", fenced_at),), False),
             "use_after_the_fence": ((_use(conn, f"after-{u}", fenced_at + ms),), True),
             "principal_before": ((_principal(conn, f"pb-{u}", fenced_at - ms),), False),
+            "principal_at_the_fence": ((_principal(conn, f"pat-{u}", fenced_at),), False),
             "principal_after": ((_principal(conn, f"pa-{u}", fenced_at + ms),), True),
             "uncertain_use": ((_use(conn, f"unc-{u}", fenced_at + 2 * ms),), "uncertain"),
         }
@@ -721,9 +836,107 @@ def test_rb7_cites_only_decisions_recorded_after_its_fence(
         "use_at_the_fence": "citation_invalid",
         "use_after_the_fence": "ok:denied",
         "principal_before": "citation_invalid",
+        "principal_at_the_fence": "citation_invalid",
         "principal_after": "ok:denied",
         "uncertain_use": "citation_invalid",  # within the 1 s clock uncertainty of the fence
     }
+
+
+@pytest.mark.parametrize("tenant_context", ["unset", "empty"])
+def test_without_a_tenant_context_only_tenantless_decisions_may_be_cited(
+    pg_cluster: PgCluster, control_db: RowSecurityDb, admin: Callable[[], Any],
+    control_conn: Connection, tenant_context: str,
+) -> None:  # fmt: skip
+    """The production controller sets no ``app.tenant_id`` (review round 6, mutant M04): with the
+    context unset or empty, the explicit tenant clause accepts only tenantless decisions; a
+    tenant's decision is refused, never accepted because no tenant is named (ADR-120 §3)."""
+    w = ControlWorld(control_conn, "a")
+    _mirror_ops(w, control_conn)
+    conn = pg_cluster.connect(control_db.name, role=controller_role(control_db))
+    if tenant_context == "empty":
+        conn.execute(b"SELECT set_config('app.tenant_id', '', false)")
+    conn.commit()
+    try:
+        session = w.exclusive(conn)
+        fence = global_deny(session, w.controller())
+        assert fence is not None
+        fenced_at = fence_recorded_at(conn, w.deployment, INCARNATION, fence)
+        conn.rollback()
+        assert fenced_at is not None
+        u, ms = w.uid, timedelta(milliseconds=1)
+        with admin() as a:
+            cases = {
+                "tenant_decision": (_use(a, f"t1u-{u}", fenced_at + ms, "t1"), "citation_invalid"),
+                "tenantless_decision": (_use(a, f"shu-{u}", fenced_at + ms, None), "ok:denied"),
+            }
+            a.commit()
+        outcomes = {}
+        for name, (ref, _) in cases.items():
+            definitions = tuple(
+                w.kept_definition(s, refs=(ref,)) if s == OPS_SCOPE
+                else w.definition(s, refs=(ref,))
+                for s in sorted({f"{w.scopes[0]}.{NEW}", OPS_SCOPE})
+            )  # fmt: skip
+            request = w.deployment_request(next_incarnation=NEW, operation=RB7,
+                                           definitions=definitions)  # fmt: skip
+            dm = DeploymentMutation(session, w.controller(), request, w.claim,
+                                    recovery_fence=fence)  # fmt: skip
+            outcomes[name] = _code(dm.deny)
+        session.close()
+        assert outcomes == {name: expected for name, (_, expected) in cases.items()}
+    finally:
+        conn.close()
+
+
+def test_a_decision_recorded_before_the_current_fence_is_refused_after_an_earlier_one(
+    admin: Callable[[], Any], control_conn: Connection,
+    connect_writer: Callable[[], Connection], other_conn: Connection,
+) -> None:  # fmt: skip
+    """The fence time is the current fence's own (review round 6, mutant M14): after one RB7
+    completed, a later loss fences the deployment again a minute later. A decision recorded
+    between the earlier fence and the current one predates the current loss and is refused; one
+    recorded after the current fence is accepted."""
+    w = ControlWorld(control_conn, "a")
+    _mirror_ops(w, control_conn)
+    conn = connect_writer()
+    session = w.exclusive(conn)
+    first = global_deny(session, w.controller())
+    assert first is not None
+    request = w.deployment_request(next_incarnation=NEW, operation=RB7)
+    dm = DeploymentMutation(session, w.controller(), request, w.claim, recovery_fence=first)
+    assert _code(dm.run) == "ok:completed"
+    conn.close()
+    first_at = fence_recorded_at(other_conn, w.deployment, INCARNATION, first)
+    other_conn.rollback()
+    assert first_at is not None
+    w.clock.advance(60)
+    later = w.exclusive(connect_writer())
+    again = global_deny(later, w.controller())
+    assert again is not None
+    again_at = fence_recorded_at(other_conn, w.deployment, NEW, again)
+    other_conn.rollback()
+    assert again_at is not None and again_at - first_at >= timedelta(seconds=60)
+    u = w.uid
+    with admin() as a:
+        between = _use(a, f"between-{u}", first_at + timedelta(seconds=30))
+        after = _use(a, f"after-{u}", again_at + timedelta(milliseconds=1))
+        a.commit()
+    retired = tuple(sorted(set(w.inventory()) - {OPS_SCOPE}))
+    fresh = tuple(f"{s}.x" for s in retired)
+    outcomes = {}
+    for name, ref in (("between_the_fences", between), ("after_the_current_fence", after)):
+        definitions = tuple(
+            w.kept_definition(s, refs=(ref,)) if s == OPS_SCOPE else w.definition(s, refs=(ref,))
+            for s in sorted({*fresh, OPS_SCOPE})
+        )
+        req = w.deployment_request(next_incarnation="inc-3", old_incarnation=NEW, operation=RB7,
+                                   retired=retired, scopes=fresh,
+                                   definitions=definitions)  # fmt: skip
+        dm2 = DeploymentMutation(later, w.controller(), req, w.claim, recovery_fence=again)
+        outcomes[name] = _code(dm2.deny)
+    later.close()
+    assert outcomes == {"between_the_fences": "citation_invalid",
+                        "after_the_current_fence": "ok:denied"}  # fmt: skip
 
 
 # --- the kept scope's partial runs are always finished -----------------------------------------
