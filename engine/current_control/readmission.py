@@ -104,10 +104,19 @@ CONTROL_PLANE_COLUMNS: Final = frozenset(
     }
 )
 # Every scope-keyed column of every installed (non-system) schema: named ``scope_id`` or a
-# foreign key to ``g2_contract.control_scope``; with whether the caller may read it.
+# foreign key to ``g2_contract.control_scope``; with whether the caller may read it *and* sees
+# every row of its table. PostgreSQL applies row security to a query unless the table has it
+# disabled (``relrowsecurity`` false), the current role bypasses it (superuser or BYPASSRLS), or
+# the current role has the privileges of the table's owner and the table does not force it
+# (``relforcerowsecurity`` false); otherwise rows the policies hide read as absent, which proves
+# nothing (ADR-119 §7).
 _SCOPE_COLUMNS: Final = (
     "SELECT n.nspname, c.relname, a.attname,"
     " has_schema_privilege(n.oid, 'USAGE') AND has_column_privilege(c.oid, a.attnum, 'SELECT')"
+    " AND (NOT c.relrowsecurity"
+    "  OR (SELECT r.rolsuper OR r.rolbypassrls FROM pg_catalog.pg_roles r"
+    "      WHERE r.rolname = current_user) IS TRUE"
+    "  OR (pg_has_role(current_user, c.relowner, 'USAGE') AND NOT c.relforcerowsecurity))"
     " FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_class c ON c.oid = a.attrelid"
     " JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace"
     " WHERE c.relkind IN ('r', 'p') AND a.attnum > 0 AND NOT a.attisdropped"
@@ -248,9 +257,9 @@ def kept_scope_data(conn: Connection, scope_id: str) -> tuple[list[str], list[st
     """What makes ``scope_id`` more than control-only (module docstring): ``(held, unreadable)``.
     ``held`` names each non-initial high-water mark (``knowledge_high_water``,
     ``publication_high_water``) and each ``schema.table.column`` with a row for the scope;
-    ``unreadable`` each such column the caller may not read (absence unproven: fail closed). A
-    missing control row is unreadable. Rows are read as the caller sees them (row security
-    applies); ADR-119 §2 states what that proves."""
+    ``unreadable`` each such column the caller may not read, or whose table's row security
+    applies to the caller (some rows may be hidden): absence unproven, fail closed. A missing
+    control row is unreadable (ADR-119 §§2, 7)."""
     marks = conn.execute(
         b"SELECT knowledge_high_water, publication_high_water FROM g2_contract.control_scope"
         b" WHERE scope_id=%s",

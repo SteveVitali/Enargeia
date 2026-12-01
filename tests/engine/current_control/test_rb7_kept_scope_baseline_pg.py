@@ -398,6 +398,119 @@ def test_every_installed_scope_keyed_column_is_checked(
     conn.close()
 
 
+def test_a_row_security_table_the_caller_cannot_fully_see_proves_nothing(
+    pg_cluster: PgCluster, control_db: RowSecurityDb, admin: Callable[[], Any],
+    control_conn: Connection, connect_writer: Callable[[], Connection], other_conn: Connection,
+) -> None:  # fmt: skip
+    """Round-5 follow-up (ADR-119 §7): a kept-scope row in a forced row-security table, owned by
+    another tenant, is invisible to the plain validated writer, so its ``EXISTS`` is false and
+    proves nothing. As that caller every row-security column is unverifiable and RB7 refuses
+    ``kept_scope_unverifiable`` (nothing written or released). The test controller role
+    (BYPASSRLS, never a superuser) sees the row: RB7 refuses ``kept_scope_holds_data``."""
+    w = ControlWorld(control_conn, "a")
+    _mirror_ops(w, control_conn)
+    with admin() as conn:
+        conn.execute(b"INSERT INTO g2_contract.tenant VALUES ('t2', 0, 0, 'active')")
+        conn.execute(
+            b"INSERT INTO g2_contract.read_snapshot (snapshot_id, tenant_id, scope_id,"
+            b" publication_high_water, selection_manifest_ref, selection_digest, selected_count,"
+            b" created_at, expires_at) VALUES (%s, 't2', %s, 0, 'manifest', repeat('d', 64), 0,"
+            b" now(), now() + interval '1 day')",
+            (f"hidden-{w.uid}", OPS_SCOPE),
+        )
+        conn.commit()
+    writer = control_db.binding.role("validated_writer")
+    with pg_cluster.role_conn(control_db.name, writer) as plain:
+        plain.execute(b"SELECT set_config('app.tenant_id', 't1', false)")
+        plain.commit()
+        hidden = plain.execute(b"SELECT count(*) FROM g2_contract.read_snapshot WHERE scope_id=%s",
+                               (OPS_SCOPE,)).fetchone()  # fmt: skip
+        plain.rollback()
+        assert hidden == (0,)  # row security hides it from this caller
+        held, unreadable = kept_scope_data(plain, OPS_SCOPE)
+        plain.rollback()
+        assert held == []
+        assert {"g2_contract.read_snapshot.scope_id", "g2_contract.serving_projection.scope_id",
+                "g2_contract.cursor_session.scope_id",
+                "g2_contract.validated_record.scope_id"} <= set(unreadable), unreadable  # fmt: skip
+        session = w.exclusive(plain)
+        fence = global_deny(session, w.controller())
+        assert fence is not None
+        request = w.deployment_request(next_incarnation=NEW, operation=RB7)
+        dm = DeploymentMutation(session, w.controller(), request, w.claim, recovery_fence=fence)
+        writes = len(w.witness.writes)
+        assert (_code(dm.run), dm.state, len(w.witness.writes)) == (
+            "kept_scope_unverifiable", "new", writes)  # fmt: skip
+        session.close()
+    assert _blocked(w, other_conn) == (INCARNATION, True)
+    assert not any(w.released(other_conn, s) for s in (*w.inventory(), *request.scope_ids))
+    # The controller role sees every row: the same row is data.
+    held, unreadable = kept_scope_data(other_conn, OPS_SCOPE)
+    other_conn.rollback()
+    assert (held, unreadable) == (["g2_contract.read_snapshot.scope_id"], [])
+    conn, dm, _ = _start(w, connect_writer)
+    assert (_code(dm.run), dm.state) == ("kept_scope_holds_data", "new")
+    conn.close()
+    assert _blocked(w, other_conn) == (INCARNATION, True)
+    assert not w.released(other_conn, OPS_SCOPE)
+
+
+def test_the_row_security_predicate_follows_postgresql(
+    pg_cluster: PgCluster, control_db: RowSecurityDb, admin: Callable[[], Any],
+    control_conn: Connection, other_conn: Connection,
+) -> None:  # fmt: skip
+    """The three ways a caller sees every row, on a later table with row security: the table's
+    owner sees every row while it does not force row security and is unverifiable once it
+    does; a role without BYPASSRLS that is not the owner is unverifiable; disabling row security
+    makes it readable again."""
+    w = ControlWorld(control_conn, "a")
+    _mirror_ops(w, control_conn)
+    owner = pg_cluster.role("ops01_owner", attributes="NOLOGIN NOSUPERUSER NOBYPASSRLS")
+    plain = control_db.binding.role("validated_writer")
+    name = "later_rls.thing.scope_id"
+    with admin() as conn:
+        conn.execute(b"CREATE SCHEMA later_rls")
+        conn.execute(b"CREATE TABLE later_rls.thing (scope_id text)")
+        conn.execute(b"ALTER TABLE later_rls.thing ENABLE ROW LEVEL SECURITY")
+        for role in (owner, plain):
+            conn.execute(f'GRANT USAGE ON SCHEMA later_rls TO "{role}"'.encode())
+        conn.execute(f'ALTER TABLE later_rls.thing OWNER TO "{owner}"'.encode())
+        conn.execute(f'GRANT SELECT ON later_rls.thing TO "{plain}"'.encode())
+        conn.execute(f'GRANT "{plain}" TO "{owner}"'.encode())  # the writer's grants too
+        conn.commit()
+
+    def verdict(role: str) -> str:
+        with pg_cluster.role_conn(control_db.name, role) as conn:
+            conn.execute(b"SELECT set_config('app.tenant_id', 't1', false)")
+            held, unreadable = kept_scope_data(conn, OPS_SCOPE)
+        if name in unreadable:
+            return "unverifiable"
+        return "held" if name in held else "absent"
+
+    with admin() as conn:
+        conn.execute(b"INSERT INTO later_rls.thing VALUES (%s)", (OPS_SCOPE,))
+        conn.commit()
+    # Row security enabled, no policy: everyone but the owner and BYPASSRLS sees nothing.
+    assert verdict(plain) == "unverifiable"
+    assert verdict(owner) == "held"  # the owner, not forced
+    assert kept_scope_data(other_conn, OPS_SCOPE)[0] == [name]  # BYPASSRLS
+    other_conn.rollback()
+    with admin() as conn:
+        conn.execute(b"ALTER TABLE later_rls.thing FORCE ROW LEVEL SECURITY")
+        conn.commit()
+    assert verdict(owner) == "unverifiable"  # forced: the owner is filtered too
+    assert kept_scope_data(other_conn, OPS_SCOPE)[0] == [name]
+    other_conn.rollback()
+    with admin() as conn:
+        conn.execute(b"ALTER TABLE later_rls.thing DISABLE ROW LEVEL SECURITY")
+        conn.commit()
+    assert verdict(plain) == "held"
+    with admin() as conn:
+        conn.execute(b"DROP SCHEMA later_rls CASCADE")
+        conn.execute(f'REVOKE "{plain}" FROM "{owner}"'.encode())
+        conn.commit()
+
+
 # --- MINOR 3: epoch headroom --------------------------------------------------------------------
 
 

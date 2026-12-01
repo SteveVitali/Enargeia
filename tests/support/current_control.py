@@ -522,10 +522,26 @@ def scope_state(conn: Connection, scope: str) -> Any:
     )
 
 
+# The test controller role of each seeded database (``controller_role``).
+_CONTROLLER_ROLES: dict[str, str] = {}
+
+
+def controller_role(database: RowSecurityDb) -> str:
+    """The role the controller's connections act as on a database ``seed_control_database``
+    seeded: a member of the bound writer (its fixture grants) with BYPASSRLS and never a
+    superuser, so RB7's control-only check sees every row of every row-security table and can
+    prove the kept scope control-only (ADR-119 §7; the operational role's grant is D-OPS01-7)."""
+    return _CONTROLLER_ROLES[database.name]
+
+
 def seed_control_database(pg_cluster: PgCluster, database: RowSecurityDb) -> RowSecurityDb:
     """Fixture grants for the bound writer on a throwaway row-security database (production
-    grants stay with the operational owner, D-AMEND01-2), tenant t1 and the operations scope."""
+    grants stay with the operational owner, D-AMEND01-2), tenant t1, the operations scope and
+    the test controller role (``controller_role``)."""
     writer = sql.Identifier(database.binding.role("validated_writer"))
+    controller = pg_cluster.role("ops01_controller", attributes="NOLOGIN NOSUPERUSER BYPASSRLS")
+    pg_cluster.admin_execute(sql.SQL("GRANT {} TO {}").format(writer, sql.Identifier(controller)))
+    _CONTROLLER_ROLES[database.name] = controller
     with pg_cluster.role_conn(database.name, None) as admin:
         admin.execute(
             sql.SQL("GRANT USAGE ON SCHEMA g2_contract, j1_contract TO {}").format(writer)
@@ -584,6 +600,7 @@ __all__ = [
     "Clock",
     "ControlWorld",
     "InProcessWitness",
+    "controller_role",
     "row",
     "scope_state",
     "seed_control_database",
