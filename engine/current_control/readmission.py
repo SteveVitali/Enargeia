@@ -26,12 +26,23 @@ history/replay loss" (ADR-116).
     current pointer of an ``active`` principal (or of an ``active`` membership of an ``active``
     principal).
   Anything else, including a superseded, corrected, closed, revoked, denied, expired or foreign
-  record, is ``citation_invalid``.
+  record, is ``citation_invalid``. A cited decision is also *new* (G5 RB7: "establish new ...
+  decisions from current authorized evidence"): recorded (an F1/F6 record's ``validated_at``, a
+  G3 document's ``created_at``) strictly after the recovery fence the RB7 runs under, plus the
+  controller's clock uncertainty; a decision recorded before the loss is ``citation_invalid``
+  (ADR-119 §4).
+* A policy epoch keeps headroom in its ``bigint`` column (ADR-119 §3): a definition's epoch is at
+  most ``POLICY_EPOCH_LIMIT`` and a kept scope's baseline advances its epoch by at most
+  ``POLICY_EPOCH_STEP`` (``policy_epoch_no_headroom``), so no RB7 can leave an epoch that every
+  later RB7 would be unable to advance.
 * The controller's own budget scope is never retired (its G4 root budget runs every recovery; G5
   forbids a fresh budget): RB7 **keeps** it and gives it a fresh baseline in the same run (its
   ``kept`` scopes: T1 resets its control row from a ``ScopeDefinition`` citing current decisions,
   then pending → T2 → ready → T3 on the new incarnation), so no scope of a readmitted incarnation
-  carries pre-loss control state (ADR-118 §1).
+  carries pre-loss control state (ADR-118 §1). The rebaseline never lowers an installed semantic
+  barrier (ADR-119 §1). A kept scope must be **control-only**: RB7 restores no old data for
+  service, so it refuses (``kept_scope_holds_data``) while the kept scope holds any servable row
+  or a non-initial high-water mark (``kept_scope_data``; ADR-119 §2).
 * ``readmission_manifest`` is an RB7 deployment's coverage manifest: the new incarnation's complete
   scope inventory (admitted and kept) plus the retired incarnation and scopes, the kept scopes, the
   definitions and the explicit loss of the old history and replay (``HISTORY_LOSS``). It is the
@@ -51,6 +62,7 @@ from datetime import datetime
 from typing import Any, Final
 
 import psycopg
+from psycopg import sql
 
 from engine.codec import JsonValue, encode
 from engine.execution import scoped_ref
@@ -70,6 +82,43 @@ READMISSION_KIND: Final = "readmission"
 ADMITTED_KIND: Final = "readmitted-scope"
 KEPT_KIND: Final = "rebaselined-scope"
 HISTORY_LOSS: Final = ("history", "replay")  # what an RB7 reset never carries over
+# Policy-epoch headroom (module docstring; ADR-119 §3): the column is a ``bigint``.
+POLICY_EPOCH_LIMIT: Final = 2**62
+POLICY_EPOCH_STEP: Final = 2**32
+# The scope-keyed columns whose rows are control-plane state, not tenant-servable data: the
+# control row itself (its high-water marks are checked separately), the G5 mirror and intents,
+# the controller-owned recovery floor and effect-witness reservations (D-OPS01-6), and the G4
+# kernel's job, lease and worker-lease rows of the controller's own root budget (ADR-117 §1).
+# Every other column named ``scope_id`` or referencing ``g2_contract.control_scope`` in any
+# installed schema is servable data (``kept_scope_data``; ADR-119 §2).
+CONTROL_PLANE_COLUMNS: Final = frozenset(
+    {
+        ("g2_contract", "control_scope", "scope_id"),
+        ("g2_contract", "worker_lease", "scope_id"),
+        ("j1_contract", "control_intent", "scope_id"),
+        ("j1_contract", "control_mirror", "scope_id"),
+        ("j1_contract", "effect_witness_binding", "scope_id"),
+        ("j1_contract", "job", "scope_id"),
+        ("j1_contract", "lease_scope", "scope_id"),
+        ("j1_contract", "recovery_floor", "scope_id"),
+    }
+)
+# Every scope-keyed column of every installed (non-system) schema: named ``scope_id`` or a
+# foreign key to ``g2_contract.control_scope``; with whether the caller may read it.
+_SCOPE_COLUMNS: Final = (
+    "SELECT n.nspname, c.relname, a.attname,"
+    " has_schema_privilege(n.oid, 'USAGE') AND has_column_privilege(c.oid, a.attnum, 'SELECT')"
+    " FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_class c ON c.oid = a.attrelid"
+    " JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace"
+    " WHERE c.relkind IN ('r', 'p') AND a.attnum > 0 AND NOT a.attisdropped"
+    " AND n.nspname <> 'information_schema' AND n.nspname NOT LIKE 'pg\\_%'"
+    " AND (a.attname = 'scope_id' OR EXISTS (SELECT 1 FROM pg_catalog.pg_constraint k"
+    "  JOIN pg_catalog.pg_class r ON r.oid = k.confrelid"
+    "  JOIN pg_catalog.pg_namespace rn ON rn.oid = r.relnamespace"
+    "  WHERE k.conrelid = c.oid AND k.contype = 'f' AND a.attnum = ANY(k.conkey)"
+    "  AND rn.nspname = 'g2_contract' AND r.relname = 'control_scope'))"
+    ' ORDER BY n.nspname COLLATE "C", c.relname COLLATE "C", a.attname COLLATE "C"'
+)
 # The mirror of a head that does not exist yet (an admitted scope before its first write): no
 # snapshot. Its digest is that of no bytes; its nonce is ``witness.ABSENT_HEAD``.
 ABSENT_SNAPSHOT: Final = hashlib.sha256(b"").hexdigest()
@@ -79,11 +128,12 @@ CITED_TYPES: Final = {
     "F6": ("F6.RetentionDisposition",),
     "G3": ("G3.Membership", "G3.Principal"),
 }
-# One cited reference is current (module docstring): parameters (ref, now, now, now, ref).
+# One cited reference is current and new (module docstring): parameters (ref, after, now, now,
+# now, ref, after).
 _CITED: Final = (
     "SELECT 1 FROM g2_contract.validated_record v WHERE v.storage_id = %s"
     " AND v.record_type IN ('F1.AdmissionDecision', 'F1.UseEvaluation',"
-    "  'F6.RetentionDisposition')"
+    "  'F6.RetentionDisposition') AND v.validated_at > %s"
     " AND EXISTS (SELECT 1 FROM g2_contract.semantic_head h WHERE h.scope_id = v.scope_id"
     "  AND h.record_type = v.record_type AND h.object_id = v.object_id"
     "  AND h.storage_id = v.storage_id)"
@@ -101,7 +151,8 @@ _CITED: Final = (
     "   AND (jsonb_typeof(v.body->'hard_expiry') = 'null'"
     "    OR (v.body->>'hard_expiry')::timestamptz > %s)"
     " END"
-    " UNION ALL SELECT 1 FROM j1_contract.document d WHERE d.document_id = %s AND CASE"
+    " UNION ALL SELECT 1 FROM j1_contract.document d WHERE d.document_id = %s"
+    " AND d.created_at > %s AND CASE"
     "  d.record_type"
     "  WHEN 'G3.Principal' THEN EXISTS (SELECT 1 FROM j1_contract.principal p"
     "   WHERE p.document_id = d.document_id AND p.state = 'active')"
@@ -149,6 +200,10 @@ class ScopeDefinition:
         if self.scope_id.startswith("@"):
             raise ControlRefusal("invalid_scope", "scope identifiers never start with @")
         _count("policy_epoch", self.policy_epoch)
+        if self.policy_epoch > POLICY_EPOCH_LIMIT:
+            raise ControlRefusal(
+                "policy_epoch_no_headroom", "a baseline epoch leaves room for later baselines"
+            )
         _text("control_basis_ref", self.control_basis_ref)
         _aware("review_at", self.review_at)
         if type(self.barrier_installed) is not bool:
@@ -172,15 +227,72 @@ class ScopeDefinition:
         }
 
 
-def citation_problems(conn: Connection, definition: ScopeDefinition, now: datetime) -> list[str]:
-    """The decisions ``definition`` cites that are not current decisions at ``now`` (module
-    docstring; empty: every one is)."""
+def citation_problems(
+    conn: Connection, definition: ScopeDefinition, now: datetime, *, recorded_after: datetime
+) -> list[str]:
+    """The decisions ``definition`` cites that are not current decisions at ``now`` recorded
+    strictly after ``recorded_after`` (module docstring; empty: every one is)."""
     _aware("now", now)
+    _aware("recorded_after", recorded_after)
     return [
         ref
         for ref in definition.decision_refs
-        if conn.execute(_CITED.encode(), (ref, now, now, now, ref)).fetchone() is None
+        if conn.execute(
+            _CITED.encode(), (ref, recorded_after, now, now, now, ref, recorded_after)
+        ).fetchone()
+        is None
     ]
+
+
+def kept_scope_data(conn: Connection, scope_id: str) -> tuple[list[str], list[str]]:
+    """What makes ``scope_id`` more than control-only (module docstring): ``(held, unreadable)``.
+    ``held`` names each non-initial high-water mark (``knowledge_high_water``,
+    ``publication_high_water``) and each ``schema.table.column`` with a row for the scope;
+    ``unreadable`` each such column the caller may not read (absence unproven: fail closed). A
+    missing control row is unreadable. Rows are read as the caller sees them (row security
+    applies); ADR-119 §2 states what that proves."""
+    marks = conn.execute(
+        b"SELECT knowledge_high_water, publication_high_water FROM g2_contract.control_scope"
+        b" WHERE scope_id=%s",
+        (scope_id,),
+    ).fetchone()
+    if marks is None:
+        return [], ["g2_contract.control_scope.scope_id"]
+    marks_named = zip(("knowledge_high_water", "publication_high_water"), marks, strict=True)
+    held = [name for name, value in marks_named if value != 0]
+    unreadable: list[str] = []
+    for schema, table, column, readable in conn.execute(_SCOPE_COLUMNS.encode()).fetchall():
+        if (schema, table, column) in CONTROL_PLANE_COLUMNS:
+            continue
+        name = f"{schema}.{table}.{column}"
+        if readable is not True:
+            unreadable.append(name)
+            continue
+        found = conn.execute(
+            sql.SQL("SELECT EXISTS (SELECT 1 FROM {}.{} WHERE {} = %s)").format(
+                sql.Identifier(schema), sql.Identifier(table), sql.Identifier(column)
+            ),
+            (scope_id,),
+        ).fetchone()
+        if found is None or found[0] is not False:
+            held.append(name)
+    return held, unreadable
+
+
+def require_control_only(conn: Connection, scope_id: str) -> None:
+    """Refuse unless the kept ``scope_id`` is control-only (``kept_scope_data``):
+    ``kept_scope_unverifiable`` when a scope-keyed column cannot be read, else
+    ``kept_scope_holds_data`` when it holds data."""
+    held, unreadable = kept_scope_data(conn, scope_id)
+    if unreadable:
+        raise ControlRefusal(
+            "kept_scope_unverifiable",
+            f"scope {scope_id}: cannot prove control-only: {', '.join(unreadable)}",
+        )
+    if held:
+        raise ControlRefusal(
+            "kept_scope_holds_data", f"scope {scope_id} holds data: {', '.join(held)}"
+        )
 
 
 def readmission_manifest(
@@ -292,16 +404,21 @@ __all__ = [
     "ABSENT_SNAPSHOT",
     "ADMITTED_KIND",
     "CITED_TYPES",
+    "CONTROL_PLANE_COLUMNS",
     "HISTORY_LOSS",
     "KEPT_KIND",
+    "POLICY_EPOCH_LIMIT",
+    "POLICY_EPOCH_STEP",
     "READMISSION_KIND",
     "RETIRED_KIND",
     "Readmission",
     "ScopeDefinition",
     "citation_problems",
+    "kept_scope_data",
     "readmission_manifest",
     "readmission_record",
     "readmitted_scope_id",
+    "require_control_only",
     "retired_sql",
     "retirement_document_id",
     "scope_retired",

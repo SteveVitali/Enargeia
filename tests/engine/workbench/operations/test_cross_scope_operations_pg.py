@@ -22,6 +22,7 @@ from engine.current_control import (
     Mutation,
     fence_abandoned,
     global_deny,
+    kept_scope_data,
 )
 from tests.support.current_control import INCARNATION, OPS_SCOPE, ControlWorld, row, scope_state
 from tests.support.operations import rehearsal_body, request_ref
@@ -694,6 +695,13 @@ def test_an_rb7_that_stops_after_admitting_a_scope_is_finished_over_http(
     w.control.authority.answer = True
     first = json.loads(response.content)
     assert (response.status_code, first["state"]) == (202, "blocked"), first
+    # A stopped RB7 rebaselined nothing it can claim: its outcome keeps no scope (ADR-119 §5).
+    history = w.json(f"/v1/engine/recovery/{head['id']}/history")["items"]
+    assert history[-1]["action"] == (
+        f"reset and readmit: blocked (authority_not_current); retired {', '.join(scopes)};"
+        " readmitted nothing;"
+        " old history and replay lost; the deployment stays denied"
+    )
     leftover = _retirable(w.control.inventory())
     assert len(leftover) == 1 and leftover[0] not in scopes  # the admitted first new scope
     assert _blocked(w) == (INCARNATION, True)
@@ -795,3 +803,104 @@ def test_a_plan_retiring_the_controller_scope_is_a_typed_conflict(operations_wor
     assert (response.status_code, body["code"]) == (409, "conflict"), body
     assert len(w.control.witness.writes) == writes
     assert _blocked(w) == (INCARNATION, True)
+
+
+# --- ADR-119: the kept scope's baseline over HTTP ----------------------------------------------
+
+
+def test_a_kept_scope_lost_after_its_t1_is_finished_over_http(operations_world, monkeypatch):
+    """Review round 5, H1 (passed; kept as a regression): RB7 over HTTP stops right after the
+    kept (controller) scope's T1 committed, leaving an open intent on it. Over HTTP the intent is
+    fenced (``arch_c16_5`` naming its lost context), the custodian re-fences, a new plan is
+    validated and a later RB7 completes; the controller scope is never served in between and
+    afterwards only from the later RB7's baseline."""
+    w = operations_world
+    scopes = _retirable(_inventory(w))
+    head, validation = _reset_only(w, scopes)
+    original = Mutation.run
+
+    def stop_after_kept_t1(self: Mutation, *a: Any, **k: Any) -> str:
+        if self.rebaseline:
+            self.prepare()
+            return self.state  # the session is then lost with the intent open
+        return original(self, *a, **k)
+
+    monkeypatch.setattr(Mutation, "run", stop_after_kept_t1)
+    first_request = _rb7_request(w)
+    w.requests.put(first_request)
+    response, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
+    monkeypatch.setattr(Mutation, "run", original)
+    first = json.loads(response.content)
+    assert response.status_code == 202, first
+    assert scope_state(w.control.conn, OPS_SCOPE)[4] is not None  # open intent on OPS
+    assert not w.control.released(w.control.conn, OPS_SCOPE)
+    # Fence the kept scope's abandoned intent over HTTP: its live context is gone.
+    kept_ctx = next(c for c in first_request.scopes if c.mutation.scope_id == OPS_SCOPE)
+    w.requests.requests.clear()
+    body = {"target_ref": request_ref(kept_ctx).wire(), "checkpoint_ref": None, "basis_refs": []}
+    fenced, _, _ = w.command("arch_c16_5", body)
+    assert fenced.status_code == 202, fenced.content
+    assert scope_state(w.control.conn, OPS_SCOPE)[4] is None, "kept intent open after the fence"
+    assert not w.control.released(w.control.conn, OPS_SCOPE)
+    fence = w.control.exclusive(w.control.conn)
+    try:
+        assert global_deny(fence, w.control.controller()) is not None
+    finally:
+        fence.close()
+    leftover = _retirable(w.control.inventory())
+    names = tuple(sorted({*scopes, *leftover}))
+    w.visible.update(names)
+    body = rehearsal_body(version="2", previous=head, deployment=w.control.deployment,
+                          scopes=names)  # fmt: skip
+    head2, receipt, _ = _validated(w, body)
+    assert receipt["state"] == "succeeded", receipt
+    request = _rb7_request(w, retired=names, scopes=tuple(sorted(f"{s}.r2" for s in names)))
+    w.requests.put(request)
+    again, _, _ = w.command("arch_c15_5", _review(head2, [receipt["result_refs"][0]]),
+                            head2["id"])  # fmt: skip
+    finished = json.loads(again.content)
+    assert (again.status_code, finished["state"]) == (202, "succeeded"), finished
+    ctx = next(c for c in request.scopes if c.mutation.scope_id == OPS_SCOPE)
+    assert w.control.witness.head(HeadKey(w.control.deployment, OPS_SCOPE))[1] == ctx.head(
+        "ready", ctx.intended.mutation_nonce
+    )
+    assert w.control.released(w.control.conn, OPS_SCOPE)
+
+
+def test_rb7_over_http_refuses_while_the_kept_scope_holds_data(
+    operations_world, pg_cluster, operations_db
+):
+    """Review round 5, MAJOR 2 over HTTP: while the kept controller scope holds servable data
+    RB7 is a typed 409 refused before the global deny (nothing written, the deployment stays
+    denied and nothing is released); once the scope is control-only the same plan completes."""
+    w = operations_world
+    scopes = _retirable(_inventory(w))
+    head, validation = _reset_only(w, scopes)
+    with pg_cluster.role_conn(operations_db.name, None) as admin:
+        admin.execute(
+            b"INSERT INTO g2_contract.commit_point (scope_id, sequence, commit_id, committed_at,"
+            b" clock_basis, visibility_evidence, acknowledgement_state, effect_key) VALUES"
+            b" (%s, 1, %s, now(), 'measured_acceptance_point_inside_successful_transaction',"
+            b" 'unresolved', 'unknown', %s)",
+            (OPS_SCOPE, f"cp-ops-{w.control.uid}", f"ek-ops-{w.control.uid}"),
+        )
+        admin.commit()
+    assert kept_scope_data(w.control.conn, OPS_SCOPE) == (
+        ["g2_contract.commit_point.scope_id"], [])  # fmt: skip
+    w.control.conn.rollback()
+    writes = len(w.control.witness.writes)
+    w.requests.put(_rb7_request(w))
+    response, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
+    body = json.loads(response.content)
+    assert (response.status_code, body["code"]) == (409, "conflict"), body
+    assert len(w.control.witness.writes) == writes
+    assert _blocked(w) == (INCARNATION, True)
+    assert not any(w.control.released(w.control.conn, s) for s in (*scopes, OPS_SCOPE))
+    with pg_cluster.role_conn(operations_db.name, None) as admin:
+        admin.execute(b"DELETE FROM g2_contract.commit_point WHERE scope_id=%s", (OPS_SCOPE,))
+        admin.commit()
+    w.requests.requests.clear()
+    w.requests.put(_rb7_request(w))
+    response, _, _ = w.command("arch_c15_5", _review(head, [validation]), head["id"])
+    assert (response.status_code, json.loads(response.content)["state"]) == (202, "succeeded")
+    assert _blocked(w) == (NEW, False)

@@ -186,6 +186,9 @@ def test_only_current_decisions_of_the_right_family_may_be_cited(
     outcomes: dict[str, str] = {}
     for name, (ref, _) in cases.items():
         w = ControlWorld(connect_writer(), "x")
+        # ADR-119 §4 (flagged): RB7 cites only decisions recorded after its fence, so each
+        # world's fence is taken at ``world``'s instant, before the cases were recorded.
+        w.clock.now = world.clock()
         ids = (f"{w.scopes[0]}.{NEW}",)
         dm = _rb7(w, connect_writer(), scopes=ids,
                   definitions=tuple(w.definition(i, refs=(ref,)) for i in ids))  # fmt: skip
