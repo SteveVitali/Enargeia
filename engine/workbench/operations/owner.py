@@ -53,6 +53,7 @@ from ..commands import (
     decode_review_input,
 )
 from ..registration import GrantScope
+from ..resources import history_page, page, query_parameters
 from . import projection
 from .control_state import ControlOutcome, ControlState
 from .rehearsals import E201, RehearsalBook, decode_rehearsal
@@ -62,9 +63,6 @@ READS: Final = ("arch_c15_1", "arch_c15_2", "arch_c15_3", "arch_c16_1", "arch_c1
 COMMANDS: Final = ("arch_c15_4", "arch_c15_5", "arch_c15_6", "arch_c16_5")
 # The omission code of a retired scope's history page: the control audit only (ADR-117 §7).
 RETIRED_HISTORY_LOST: Final = "scope_retired_history_and_replay_lost"
-LIMIT_DEFAULT: Final = 50
-LIMIT_MAX: Final = 200
-_QUERY: Final = frozenset({"cursor", "limit", "filter_ref"})
 _DEPENDENCY_ERRORS: Final = (TimeoutError, ConnectionError)
 # The G5 step each controller phase has reached (T1, pending write, T2, ready write, T3).
 _STEP: Final = {
@@ -281,7 +279,7 @@ class OperationsOwner:
         now: datetime,
     ) -> dict[str, Any]:
         """One of the six reads for ``grant`` (already checked for ``operation_id``)."""
-        cursor, limit, only = _query(query)
+        cursor, limit, only = query_parameters(query)
         if operation_id.startswith("arch_c16"):
             scopes = {s.scope_id: s for s in _ask(self.state.scopes, grant)}
             if operation_id == "arch_c16_1":
@@ -299,7 +297,7 @@ class OperationsOwner:
                 ]
                 more = shown[-1] if len(ids) > limit else None
                 omitted = projection.barrier_omissions([scopes[i] for i in shown])
-                return projection.page(items, more, omitted, grant, "BarrierPage")
+                return page(items, more, omitted, grant, "BarrierPage")
             scope = scopes.get(identifier)
             if scope is None:
                 raise CommandRefusal("absent", 404, "barrier_absent")
@@ -320,7 +318,7 @@ class OperationsOwner:
             # evidence apart from payload), labelled partial: its data history and replay are
             # lost (RB7; ADR-117 §7).
             lost = [RETIRED_HISTORY_LOST] if scope.retired else []
-            return _paged(entries, cursor, limit, only, grant, "BarrierHistory", lost)
+            return history_page(entries, cursor, limit, only, grant, "BarrierHistory", lost)
         tenant, realm = grant.tenant_id, grant.realm
         visible = self._visible_ids(grant)
         if operation_id == "arch_c15_1":
@@ -340,7 +338,7 @@ class OperationsOwner:
                     continue
                 items.append(projection.recovery(listed, latest))
             more = records[limit - 1].rehearsal_id if len(records) > limit else None
-            return projection.page(items, more, sorted(set(omissions)), grant, "RecoveryPage")
+            return page(items, more, sorted(set(omissions)), grant, "RecoveryPage")
         record = self.book.record(tenant, realm, identifier)
         if record is None or not _shown(record, visible):
             raise CommandRefusal("absent", 404, "rehearsal_absent")
@@ -353,7 +351,7 @@ class OperationsOwner:
                 "document": projection.recovery(record, operation),
             }
         entries = projection.recovery_history(record, self._receipts(receipt))
-        return _paged(entries, cursor, limit, only, grant, "RecoveryHistory")
+        return history_page(entries, cursor, limit, only, grant, "RecoveryHistory")
 
     def _visible_ids(self, grant: GrantScope) -> frozenset[str]:
         return frozenset(s.scope_id for s in _ask(self.state.scopes, grant))
@@ -386,43 +384,6 @@ class OperationsOwner:
 def _shown(record: Any, visible: frozenset[str]) -> bool:
     """A rehearsal is shown only when every version names only scopes the grant can see."""
     return all(set(v.rehearsal.plan.scope_ids) <= visible for v in record.versions)
-
-
-def _query(query: Mapping[str, str]) -> tuple[str | None, int, str | None]:
-    if set(query) - _QUERY:
-        raise CommandRefusal("invalid_request", 400, "query_parameters")
-    for name in ("cursor", "filter_ref"):
-        value = query.get(name)
-        if value is not None and not 1 <= len(value) <= 256:
-            raise CommandRefusal("invalid_request", 400, f"{name}_parameter")
-    raw = query.get("limit", str(LIMIT_DEFAULT))
-    if not raw.isdecimal() or not 1 <= int(raw) <= LIMIT_MAX:
-        raise CommandRefusal("invalid_request", 400, "limit_parameter")
-    return query.get("cursor"), int(raw), query.get("filter_ref")
-
-
-def _paged(
-    entries: list[dict[str, Any]],
-    cursor: str | None,
-    limit: int,
-    only: str | None,
-    grant: GrantScope,
-    kind: str,
-    omissions: list[str] | None = None,
-) -> dict[str, Any]:
-    """History pages by sequence: ``cursor`` is the last shown sequence; ``filter_ref`` keeps
-    entries whose evidence or after-ref names that ID; ``omissions`` mark a partial page."""
-    if cursor is not None and not cursor.isdecimal():
-        raise CommandRefusal("invalid_request", 400, "cursor_parameter")
-    kept = [
-        e
-        for e in entries
-        if (cursor is None or e["sequence"] > int(cursor))
-        and (only is None or only in {r["id"] for r in [*e["evidence_refs"], e["after_ref"]] if r})
-    ]
-    shown = kept[:limit]
-    more = str(shown[-1]["sequence"]) if len(kept) > limit else None
-    return projection.page(shown, more, [*(omissions or [])], grant, kind)
 
 
 def read_operations(
