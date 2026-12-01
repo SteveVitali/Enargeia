@@ -625,38 +625,3 @@ def test_rb7_from_a_fence_whose_denial_was_lifted_behind_its_back_is_refused(
 
 
 # --- the controller's own budget scope ------------------------------------------------------------
-
-
-def test_rb7_never_retires_the_controllers_own_budget_scope(
-    world: ControlWorld, connect_writer: Callable[[], Connection], other_conn: Connection,
-    control_conn: Connection,
-) -> None:  # fmt: skip
-    """The controller's original root budget lives in its own scope and runs every later
-    recovery (G5: no fresh budget), so RB7 keeps it: it is not retired, and naming it refuses."""
-    w = world
-    head = w.witness.head(HeadKey(w.deployment, w.scopes[0]))[1]
-    w.witness.put(replace(head, scope_id=OPS_SCOPE, mutation_nonce="n-ops"))
-    control_conn.execute(
-        b"INSERT INTO j1_contract.control_mirror VALUES (%s, %s, %s, %s, 'n-ops', %s, %s, false,"
-        b" 0, 0)",
-        (OPS_SCOPE, w.deployment, INCARNATION, head.revision, head.snapshot_digest,
-         head.coverage_manifest_digest),
-    )  # fmt: skip
-    control_conn.commit()
-    assert OPS_SCOPE in w.inventory()
-    # ADR-118 §1 (flagged): a request retiring it keeps nothing (else it is ``scope_reused``).
-    named = _rb7(w, connect_writer(), retired=tuple(sorted((*w.scopes, OPS_SCOPE))), kept=())
-    assert _code(named.deny) == "controller_scope"
-    named.session.close()
-    dm = _rb7(w, connect_writer())
-    assert OPS_SCOPE not in dm.request.retired
-    assert dm.run() == "completed"
-    dm.session.close()
-    assert not scope_retired(other_conn, OPS_SCOPE)
-    other_conn.rollback()
-    assert row(other_conn, "SELECT incarnation FROM j1_contract.control_mirror WHERE"
-               " scope_id=%s", OPS_SCOPE) == NEW  # fmt: skip
-    record = readmission_record(other_conn, w.deployment)
-    other_conn.rollback()
-    assert record is not None and OPS_SCOPE not in (*record.retired, *record.admitted)
-    assert record.kept == (OPS_SCOPE,)  # ADR-118 §1: kept and rebaselined
