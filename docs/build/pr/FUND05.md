@@ -29,29 +29,32 @@ typed 503.
   `logical-artifact/1` digest of its document as submitted.
 - **Guarded lifecycle (ONT-C01).** create → draft; revise (whose parent must be exactly the head);
   review (only by someone other than the author, citing the published rubric and the exact
-  computed impact); activate (only by someone other than the author, citing exactly the approving
-  review in force, with every dependency active, no held family and any breaking change
-  declared; it supersedes the version last served); suspend; retire (final). Every refusal happens
-  before any change.
+  computed impact); activate (only by someone who is neither the author nor the approving
+  reviewer, citing exactly the approval in force and the impact it approved, with every dependency
+  active, no held family and any breaking change declared; it supersedes the version last served);
+  suspend and retire (refused while an active module depends on the module); retire is final.
+  Every refusal happens before any change.
 - **Compatibility (AC4).** Additions are compatible. Any changed or removed meaning is breaking
   and needs an exact declaration, checked against the parent at registration and against the
   served version at activation. Consumers get a fit (exact, or through a compatible bridge) or a
   typed incompatibility. Counts are pinned to exact versions, predicates and one grain, so adding
   a module never changes an earlier count (B201 §4.1).
 - **Conformance (AC2, AC3).** `check_proposal` checks a C202 `AssertionProposalV2`, parsed exactly
-  by the codec, against its predicate: endpoints at their grain, the literal type (decimals stay
+  by the codec and checked structurally by the caller (the C202 schema through the one schema
+  validator, so nested extension JSON is refused at any depth), against its predicate: endpoints at their grain, the literal type (decimals stay
   exact strings; a number is never cast), the temporal mode and exact codec refs (native and
   logical stay distinct). Source-record subjects and inherited native values stay native evidence.
   Members outside the closed shape are `unvalidated_extension`. Under a `one` predicate, a single
   extraction cannot assert two values for the same subject.
-- **Codebook intervals (AC4).** Bindings move forward only: no binding may start before an
-  earlier one or before the moment it is recorded. An observation is read under the interval in
+- **Codebook intervals (AC4).** Per resource, epoch and field, bindings move forward only: no
+  binding may start before an earlier one or before the moment it is recorded. An observation is read under the interval in
   force at its time, and an unknown code is `unmapped`.
 - **ONT-REG on the shared protocol (AC-UI).** `ont_reg_4`-`9` are installed with `with_handler`
   and `ont_reg_1`-`3` are served under the `ontology registry` purpose. The module's transport
   head feeds admission, so a stale preview is refused with 412. Each lifecycle action publishes
-  its exact prerequisites (target version, rubric, impact, approval); clients echo them and never
-  compute them.
+  its exact prerequisites (target version, rubric, impact, approval), and the head's impact
+  (classification, base version, each change) is served as links; clients echo them and never
+  compute them. History shows another principal only by a stable pseudonym.
 - **ARCH-C01.** `GET /v1/engine/capabilities` lists each permitted operation as `available` only
   when its owner is installed in this runtime; `feature_state` is supported, disabled or
   future_unimplemented. Component reads serve a connected source's components (validated against

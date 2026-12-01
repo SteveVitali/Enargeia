@@ -1,0 +1,407 @@
+{
+ "commit": "e9f2024367a9c1b10eb0e577bdf4f5d2cf965694",
+ "engine_file": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/fund05-copy/engine/__init__.py",
+ "baseline_exit": 0,
+ "mutants": [
+  {
+   "id": "review-independence",
+   "file": "engine/ontology/registry.py",
+   "tests": [
+    "tests/engine/ontology/test_registry_lifecycle.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "activation-independence",
+   "file": "engine/ontology/registry.py",
+   "tests": [
+    "tests/engine/ontology/test_registry_lifecycle.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "held-horizon",
+   "file": "engine/ontology/registry.py",
+   "tests": [
+    "tests/engine/ontology/test_horizon_families.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "dependency-active",
+   "file": "engine/ontology/registry.py",
+   "tests": [
+    "tests/engine/ontology/test_registry_lifecycle.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "activation-breaking-declared",
+   "file": "engine/ontology/registry.py",
+   "tests": [
+    "tests/engine/ontology/test_registry_lifecycle.py",
+    "tests/engine/ontology/test_compatibility.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "registration-breaking-declared",
+   "file": "engine/ontology/compatibility.py",
+   "tests": [
+    "tests/engine/ontology/test_registry_lifecycle.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "review-required",
+   "file": "engine/ontology/registry.py",
+   "tests": [
+    "tests/engine/ontology/test_registry_lifecycle.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "approval-cited-exactly",
+   "file": "engine/ontology/registry.py",
+   "tests": [
+    "tests/engine/ontology/test_registry_lifecycle.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "rubric-cited",
+   "file": "engine/ontology/registry.py",
+   "tests": [
+    "tests/engine/ontology/test_registry_lifecycle.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "impact-cited",
+   "file": "engine/ontology/registry.py",
+   "tests": [
+    "tests/engine/ontology/test_registry_lifecycle.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "revision-names-head",
+   "file": "engine/ontology/registry.py",
+   "tests": [
+    "tests/engine/ontology/test_registry_lifecycle.py",
+    "tests/engine/workbench/ontology_registry/test_registry_routes.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "retired-is-final",
+   "file": "engine/ontology/registry.py",
+   "tests": [
+    "tests/engine/ontology/test_registry_lifecycle.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "decoder-closed-members",
+   "file": "engine/ontology/signatures.py",
+   "tests": [
+    "tests/engine/ontology/test_module_versions.py",
+    "tests/engine/workbench/ontology_registry/test_registry_routes.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "own-type-unversioned",
+   "file": "engine/ontology/signatures.py",
+   "tests": [
+    "tests/engine/ontology/test_module_versions.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "dependency-type-exact",
+   "file": "engine/ontology/signatures.py",
+   "tests": [
+    "tests/engine/ontology/test_module_versions.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "literal-type-closed",
+   "file": "engine/ontology/signatures.py",
+   "tests": [
+    "tests/engine/ontology/test_module_versions.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "subject-grain",
+   "file": "engine/ontology/conformance.py",
+   "tests": [
+    "tests/engine/ontology/test_assertion_conformance.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "output-grain",
+   "file": "engine/ontology/conformance.py",
+   "tests": [
+    "tests/engine/ontology/test_assertion_conformance.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "decimal-never-cast",
+   "file": "engine/ontology/conformance.py",
+   "tests": [
+    "tests/engine/ontology/test_assertion_conformance.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "no-extension-json",
+   "file": "engine/ontology/conformance.py",
+   "tests": [
+    "tests/engine/ontology/test_assertion_conformance.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "native-never-upgraded",
+   "file": "engine/ontology/conformance.py",
+   "tests": [
+    "tests/engine/ontology/test_assertion_conformance.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "inactive-module-not-canonical",
+   "file": "engine/ontology/conformance.py",
+   "tests": [
+    "tests/engine/ontology/test_assertion_conformance.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "clock-signature",
+   "file": "engine/ontology/conformance.py",
+   "tests": [
+    "tests/engine/ontology/test_assertion_conformance.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "one-cardinality",
+   "file": "engine/ontology/conformance.py",
+   "tests": [
+    "tests/engine/ontology/test_assertion_conformance.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "codebook-forward-only",
+   "file": "engine/ontology/profiles.py",
+   "tests": [
+    "tests/engine/ontology/test_source_profiles.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "codebook-coded-predicate",
+   "file": "engine/ontology/profiles.py",
+   "tests": [
+    "tests/engine/ontology/test_source_profiles.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "count-frame-grain",
+   "file": "engine/ontology/compatibility.py",
+   "tests": [
+    "tests/engine/ontology/test_compatibility.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "consumer-breaking",
+   "file": "engine/ontology/compatibility.py",
+   "tests": [
+    "tests/engine/ontology/test_compatibility.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "component-schema-validated",
+   "file": "engine/workbench/inventory/owner.py",
+   "tests": [
+    "tests/engine/workbench/inventory/test_capability_inventory.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "capability-installed",
+   "file": "engine/workbench/inventory/owner.py",
+   "tests": [
+    "tests/engine/workbench/inventory/test_capability_inventory.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "ontology-read-current-scope",
+   "file": "engine/workbench/ontology_registry/owner.py",
+   "tests": [
+    "tests/engine/workbench/ontology_registry/test_registry_routes.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "ontology-transport-head",
+   "file": "engine/workbench/ontology_registry/owner.py",
+   "tests": [
+    "tests/engine/workbench/ontology_registry/test_registry_routes.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "owner-route-engine-key",
+   "file": "engine/workbench/views/owned_routes.py",
+   "tests": [
+    "tests/engine/workbench/ontology_registry/test_registry_routes.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "approval-independence",
+   "file": "engine/ontology/registry.py",
+   "tests": [
+    "tests/engine/ontology/test_registry_lifecycle.py",
+    "tests/engine/workbench/ontology_registry/test_registry_routes.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "approval-impact-bound",
+   "file": "engine/ontology/registry.py",
+   "tests": [
+    "tests/engine/ontology/test_registry_lifecycle.py"
+   ],
+   "exit": 0,
+   "killed": false
+  },
+  {
+   "id": "dependents-keep-serving",
+   "file": "engine/ontology/registry.py",
+   "tests": [
+    "tests/engine/ontology/test_registry_lifecycle.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "type-active-only",
+   "file": "engine/ontology/registry.py",
+   "tests": [
+    "tests/engine/ontology/test_assertion_conformance.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "structure-check",
+   "file": "engine/ontology/conformance.py",
+   "tests": [
+    "tests/engine/ontology/test_assertion_conformance.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "payload-closed",
+   "file": "engine/ontology/conformance.py",
+   "tests": [
+    "tests/engine/ontology/test_assertion_conformance.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "codebook-first-not-past",
+   "file": "engine/ontology/profiles.py",
+   "tests": [
+    "tests/engine/ontology/test_source_profiles.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "health-typed",
+   "file": "engine/workbench/inventory/owner.py",
+   "tests": [
+    "tests/engine/workbench/inventory/test_capability_inventory.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "installed-needs-owner",
+   "file": "engine/workbench/runtime.py",
+   "tests": [
+    "tests/engine/workbench/inventory/test_capability_inventory.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "impact-served",
+   "file": "engine/workbench/ontology_registry/projection.py",
+   "tests": [
+    "tests/engine/workbench/ontology_registry/test_registry_routes.py"
+   ],
+   "exit": 1,
+   "killed": true
+  },
+  {
+   "id": "history-pseudonym",
+   "file": "engine/workbench/ontology_registry/projection.py",
+   "tests": [
+    "tests/engine/workbench/ontology_registry/test_registry_routes.py"
+   ],
+   "exit": 1,
+   "killed": true
+  }
+ ]
+}
