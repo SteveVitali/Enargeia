@@ -127,36 +127,17 @@ class OntologyWorld:
     def review_input(
         self, module_id: str, operation_id: str, who: str, decision: str = "approve"
     ) -> dict[str, Any]:
-        """A ``ReviewInput`` citing exactly the published prerequisites, as a client builds it."""
-        state = self.state(module_id, who)
+        """A ``ReviewInput`` citing exactly the published prerequisites, as a client builds it:
+        the target version, the rubric, the impact, then any readouts."""
         cited = self.cited(module_id, operation_id, who)
-        target = state["ref"]
-        if operation_id == "ont_reg_7":
-            version = next(
-                link["resource_id"] for link in state["links"] if link["rel"] == "activation_target"
-            )
-            target = self._version_ref(module_id, version)
-        elif operation_id == "ont_reg_8":
-            version = next(
-                link["resource_id"] for link in state["links"] if link["rel"] == "active_version"
-            )
-            target = self._version_ref(module_id, version)
         return {
-            "candidate_ref": target,
+            "candidate_ref": cited[0],
             "decision": decision,
-            "rubric_ref": cited[0],
-            "readout_refs": cited[2:],
-            "impact_ref": cited[1],
+            "rubric_ref": cited[1],
+            "readout_refs": cited[3:],
+            "impact_ref": cited[2],
             "remaining_obligation_refs": [],
         }
-
-    def _version_ref(self, module_id: str, version: str) -> dict[str, Any]:
-        page = self.json(f"/v1/engine/ontology/modules?filter_ref={module_id}")
-        record = self.registry.module(REALM, module_id)
-        assert record is not None
-        found = next(v for v in record.versions if v.version.version == version)
-        assert found.version.document() in page["items"]
-        return found.ref.to_json()
 
     def command(
         self,

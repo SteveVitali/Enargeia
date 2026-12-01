@@ -5,8 +5,10 @@ A module's state repeats the caller's exact scoped permission on every lifecycle
 an action is blocked (the registry's own blockers: independent review or activation, held
 family, inactive dependency, undeclared breaking change, ...). Each review, activation,
 suspension and retirement action names, as its prerequisites, exactly the references the command
-must cite: the published review rubric, the digest-bound impact of that action on that version
-and, for activation, the approving review in force. A client echoes them; it never computes them.
+must cite, in order: the exact version it acts on, the published review rubric, the digest-bound
+impact of that action on that version and, for activation, the approving review in force
+(``ReviewInput``: ``candidate_ref``, ``rubric_ref``, ``impact_ref``, ``readout_refs``); a revision
+names the exact head it extends. A client echoes them; it never computes them.
 """
 
 from __future__ import annotations
@@ -80,19 +82,24 @@ def module_state(
     target_impact, _ = impact(state, target, "activate")
     approval = state.approval(target)
     active = state.active
+    rubric = wire(REVIEW_RUBRIC)
     suspend_prerequisites: list[Ref] = []
     if active is not None:
-        suspend_prerequisites = [wire(REVIEW_RUBRIC), wire(impact(state, active, "suspend")[0])]
+        suspend_prerequisites = [
+            wire(active.ref),
+            rubric,
+            wire(impact(state, active, "suspend")[0]),
+        ]
     actions = [
-        action(catalog, grant, "ont_reg_5", _first(retired), OWNER_ROLE),
+        action(catalog, grant, "ont_reg_5", _first(retired), OWNER_ROLE, [wire(head.ref)]),
         action(
             catalog, grant, "ont_reg_6", _first(review_blockers(state, actor)), OWNER_ROLE,
-            [wire(REVIEW_RUBRIC), wire(review_impact)],
+            [wire(head.ref), rubric, wire(review_impact)],
         ),
         action(
             catalog, grant, "ont_reg_7",
             _first(activation_blockers(state, target, actor, dependency_active)), OWNER_ROLE,
-            [wire(REVIEW_RUBRIC), wire(target_impact)]
+            [wire(target.ref), rubric, wire(target_impact)]
             + ([] if approval is None else [wire(approval.ref)]),
         ),
         action(
@@ -102,7 +109,7 @@ def module_state(
         ),
         action(
             catalog, grant, "ont_reg_9", _first(retired), OWNER_ROLE,
-            [wire(REVIEW_RUBRIC), wire(impact(state, head, "retire")[0])],
+            [wire(head.ref), rubric, wire(impact(state, head, "retire")[0])],
         ),
     ]  # fmt: skip
     links = [{"rel": "history", "operation_id": "ont_reg_3", "resource_id": state.module_id}]

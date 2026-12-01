@@ -14,6 +14,8 @@ import {
 } from "../workbench-inspection.ts";
 import {
   AuthoringPanel,
+  InventoryPanel,
+  OntologyPanel,
   OperationsPanel,
   RecoveryPanel,
 } from "../workbench-commands.ts";
@@ -256,6 +258,20 @@ export function Shell({
               key={"authoring-" + mount.generation}
               client={commands}
               scope={commandScope}
+            />
+          )}
+          {commands && root.dataset.module === "meaning" && (
+            <OntologyPanel
+              key={"ontology-" + mount.generation}
+              client={commands}
+              scope={commandScope}
+              purpose={root.dataset.meaningPurpose ?? ""}
+            />
+          )}
+          {commands && root.dataset.module === "operations" && (
+            <InventoryPanel
+              key={"inventory-" + mount.generation}
+              client={commands}
             />
           )}
           {commands && root.dataset.module === "operations" && (

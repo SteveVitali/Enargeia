@@ -46,9 +46,11 @@ from engine.workbench.commands import (
     ResultVisibility,
     TargetHead,
 )
+from engine.workbench.ontology_registry import OntologyRegistryOwner
 from engine.workbench.operations import OPERATIONS_PURPOSE, OperationsOwner
 from engine.workbench.runtime import runtime
 
+from .ontology import FixtureComponents, LosingRegistry, MeaningProvider, component
 from .operations import (
     BUDGET_ROOT,
     MemoryControlState,
@@ -75,11 +77,13 @@ class Provider:
         # ``widen``: every catalog capability and operation is granted (paging and graph bounds).
         self.wide = False
         self.epoch = 0
+        # ``connect_ontology``: a second signed-in principal (an independent reviewer).
+        self.also: set[tuple[str, str]] = set()
 
     def current(self, context: SecurityContext, realm: str, now: datetime) -> GrantScope | None:
-        if (
-            context.principal_id != self.ids["principal_id"]
-            or context.tenant_id != self.ids["tenant_id"]
+        principal = (context.principal_id, context.tenant_id)
+        if principal != (self.ids["principal_id"], self.ids["tenant_id"]) and (
+            principal not in self.also
         ):
             return None
         return GrantScope(
@@ -277,6 +281,10 @@ class Op(StrEnum):
     FENCE_DEPLOYMENT = "fence_deployment"
     RESET_ONLY_RECOVERY = "reset_only_recovery"
     REVOKE_CONTROL = "revoke_control"
+    CONNECT_ONTOLOGY = "connect_ontology"
+    LOSE_ONTOLOGY_ANSWER = "lose_ontology_answer"
+    REVOKE_MEANING = "revoke_meaning"
+    ADVANCE_MEANING_EPOCH = "advance_meaning_epoch"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -301,6 +309,10 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.FENCE_DEPLOYMENT: frozenset(),
     Op.RESET_ONLY_RECOVERY: frozenset(),
     Op.REVOKE_CONTROL: frozenset(),
+    Op.CONNECT_ONTOLOGY: frozenset({"mailbox", "password"}),
+    Op.LOSE_ONTOLOGY_ANSWER: frozenset(),
+    Op.REVOKE_MEANING: frozenset({"permission"}),
+    Op.ADVANCE_MEANING_EPOCH: frozenset(),
 }
 
 # Statuses whose response has no body, so it declares no length (RFC 9110 §8.6).
@@ -513,6 +525,40 @@ def main() -> None:
                 elif op is Op.REVOKE_CONTROL:
                     assert isinstance(rt.command_provider, OperationsCommands)
                     rt.command_provider.revoked = True
+                    reply = {"ok": True}
+                elif op is Op.CONNECT_ONTOLOGY:
+                    # Every signed-in principal's registry and inventory grant over one in-process
+                    # registry (the author and an independent reviewer are separate accounts),
+                    # plus two synthetic storage components; the reviewer named here also passes
+                    # the registration read.
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    assert isinstance(rt.provider, Provider)
+                    rt.provider.also.add((ctx.metadata["principal_id"], ctx.metadata["tenant_id"]))
+                    rt.identity.control = Control()
+                    meaning = OntologyRegistryOwner(LosingRegistry(), catalog())
+                    rt.command_provider = MeaningProvider(meaning)
+                    rt.command_registry = meaning.install(CommandRegistry(catalog()))
+                    rt.ontology = meaning
+                    rt.components = FixtureComponents(
+                        rt.now(),
+                        {"serving": component("serving"),
+                         "lineage": component("lineage", "lineage_index")},
+                    )  # fmt: skip
+                    reply = {"ok": True}
+                elif op is Op.LOSE_ONTOLOGY_ANSWER:
+                    assert isinstance(rt.ontology, OntologyRegistryOwner)
+                    assert isinstance(rt.ontology.registry, LosingRegistry)
+                    rt.ontology.registry.lose_next()
+                    reply = {"ok": True}
+                elif op is Op.REVOKE_MEANING:
+                    assert isinstance(rt.command_provider, MeaningProvider)
+                    provider = rt.command_provider
+                    provider.removed = provider.removed | {str(req["permission"])}
+                    reply = {"ok": True}
+                elif op is Op.ADVANCE_MEANING_EPOCH:
+                    assert isinstance(rt.command_provider, MeaningProvider)
+                    rt.command_provider.epoch = str(int(rt.command_provider.epoch) + 1)
                     reply = {"ok": True}
                 elif op is Op.DISABLE:
                     rt.provider = None

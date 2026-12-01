@@ -35,7 +35,11 @@ export type ServerCommand =
   | { op: "lose_control_answer" }
   | { op: "fence_deployment" }
   | { op: "reset_only_recovery" }
-  | { op: "revoke_control" };
+  | { op: "revoke_control" }
+  | { op: "connect_ontology"; mailbox: string; password: string }
+  | { op: "lose_ontology_answer" }
+  | { op: "revoke_meaning"; permission: string }
+  | { op: "advance_meaning_epoch" };
 
 /** Each command's reply line. */
 type Replies = {
@@ -53,6 +57,10 @@ type Replies = {
   advance_epoch: { ok: true };
   connect_commands: { ok: true };
   connect_operations: { ok: true };
+  connect_ontology: { ok: true };
+  lose_ontology_answer: { ok: true };
+  revoke_meaning: { ok: true };
+  advance_meaning_epoch: { ok: true };
   prepare_control: {
     ref: {
       schema_uri: string;

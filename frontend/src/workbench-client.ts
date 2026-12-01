@@ -38,3 +38,21 @@ export {
   type Recovery,
   type ResourceState,
 } from "./api/operations.ts";
+export {
+  HORIZON_IDS,
+  inventoryRoutes,
+  isCapabilityPage,
+  isComponentInspection,
+  isComponentPage,
+  isHealthInspection,
+  isOntologyHistory,
+  isOntologyInspection,
+  isOntologyPage,
+  isOntologyVersion,
+  ontologyRoutes,
+  type Component,
+  type MetricObservation,
+  type OntologyVersion,
+  type PredicateSignature,
+  type TypeSignature,
+} from "./api/ontology.ts";

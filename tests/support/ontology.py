@@ -17,7 +17,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Any
 
-from engine.ontology import ContractRef
+from engine.ontology import ContractRef, OntologyRegistry
 from engine.security import SecurityContext
 from engine.workbench.commands import (
     Absence,
@@ -224,6 +224,7 @@ class MeaningProvider:
     root: BudgetRootState = "admitted"
     epoch: str = "5"
     denied: dict[str, frozenset[str]] = field(default_factory=dict)  # principal -> removed perms
+    removed: frozenset[str] = frozenset()  # permissions removed from every principal
 
     @property
     def complete_readiness(self) -> object | None:
@@ -242,7 +243,7 @@ class MeaningProvider:
             purpose,
             policy_epoch=self.epoch,
         )
-        removed = self.denied.get(context.principal_id, frozenset())
+        removed = self.denied.get(context.principal_id, frozenset()) | self.removed
         return replace(scope, permissions=scope.permissions - removed)
 
     def control_generation(self, tenant_id: str, now: datetime) -> int:
@@ -336,3 +337,39 @@ class FixtureComponents:
 
     def health(self, grant: GrantScope, component_id: str) -> dict[str, Any] | None:
         return metric(component_id)
+
+
+class LosingRegistry(OntologyRegistry):
+    """An ``OntologyRegistry`` whose next command, once armed, applies its effect and then loses
+    the answer (a connection reset): the shared protocol must report the outcome unknown."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.armed = False
+
+    def lose_next(self) -> None:
+        self.armed = True
+
+    def _answer(self, result: Any) -> Any:
+        if self.armed:
+            self.armed = False
+            raise ConnectionResetError("the registry's answer was lost after its effect")
+        return result
+
+    def create(self, *args: Any, **kwargs: Any) -> Any:
+        return self._answer(super().create(*args, **kwargs))
+
+    def revise(self, *args: Any, **kwargs: Any) -> Any:
+        return self._answer(super().revise(*args, **kwargs))
+
+    def review(self, *args: Any, **kwargs: Any) -> Any:
+        return self._answer(super().review(*args, **kwargs))
+
+    def activate(self, *args: Any, **kwargs: Any) -> Any:
+        return self._answer(super().activate(*args, **kwargs))
+
+    def suspend(self, *args: Any, **kwargs: Any) -> Any:
+        return self._answer(super().suspend(*args, **kwargs))
+
+    def retire(self, *args: Any, **kwargs: Any) -> Any:
+        return self._answer(super().retire(*args, **kwargs))
