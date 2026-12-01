@@ -869,3 +869,114 @@ Evidence:
   allowlist, the disabled execution kernel): 400 passed. `make lint` PASS; build-memory validator
   tree and range modes PASS. The 65-minute full run was not repeated (nothing outside these areas
   changed).
+
+## Repair round 6 — review and audit of ADR-119, 2026-12-01
+
+Harness: claude-code/claude-opus-5-5/subagent (fresh worker; one context, no compaction)
+Base: f38982ef (OPS01 tip); work branch `ops01-fix6` (worktree /Users/stevenvitali/Enargeia-wt/ops01-fix)
+Started: about 2026-12-01T08:55Z · Decision record: ADR-120 (ADR-110 to ADR-119 unchanged)
+
+The independent review and audit of round 5 (c6d3ee4f..4a2c8126) found that every G4 job,
+lease-scope, worker-lease and effect-witness row of the kept controller scope was exempt from the
+control-only check, so another root ledger's pre-loss job there survived RB7 and was claimable
+afterwards (MAJOR 1); that the kept T1's and the finalize's in-lock rechecks were race-free only
+at an unpinned READ COMMITTED (MAJOR 2); surviving mutants M02/M04/M05/M06/M07/M08/M10/M14/M17
+(minors); tenantless citations writable from any tenant (MINOR 4, recorded); G5 evidence reads not
+pinned to tenantless rows (MINOR 5); a false headroom claim (NIT 6); and an untyped refusal for a
+non-text `scope_id` column (NIT 7). The probes were ported as tests, each attack kept and inverted:
+- `tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py` (new): the pre-loss tenant job
+  probe for t1 and t2, the controller's own ledger, effect bindings, ledger-column visibility;
+- `tests/engine/current_control/test_rb7_kept_scope_concurrency_pg.py` (new): the finalize race
+  probe at both isolation levels, the same race at the kept T1, the level pin;
+- `tests/engine/current_control/test_g5_evidence_tenantless_pg.py` (new): tenant look-alikes;
+- `tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py`: two data kinds, uncheckable
+  columns, no tenant context, an at-fence G3 document, an earlier fence.
+
+### Per-finding outcome
+
+| finding | change | proving test(s) |
+|---|---|---|
+| MAJOR 1: every G4 row of the kept scope exempt | `CONTROL_PLANE_COLUMNS` keeps the control row, mirror, intents and floor; the G4 columns move to `LEDGER_ROWS`, exempt only for the controller's own root ledger (`ledger_id`, the ledger `require_root_claim` binds); unreadable ledger columns are unverifiable (ADR-120 §1) | `test_a_pre_loss_job_of_another_root_ledger_in_the_kept_scope_stops_rb7[t1, t2]` (probe inverted: `kept_scope_holds_data`, nothing written, still denied, epoch unchanged, the job's claim refused `control_unavailable` by the real gate), `test_the_controllers_own_root_ledger_does_not_stop_rb7`, `test_an_effect_witness_binding_is_data_unless_it_is_the_controllers_own[own, other]`, `test_a_caller_that_cannot_read_the_ledger_columns_cannot_prove_control_only` |
+| MAJOR 2: rechecks need READ COMMITTED | `ControlSession.transaction` sets READ COMMITTED first; a savepoint at another level is `isolation_not_read_committed` (ADR-120 §2) | `test_a_row_committed_while_the_finalize_waits_for_its_lock_stops_rb7[read committed, repeatable read]` (probe: both now refuse), `test_a_row_committed_while_the_kept_t1_waits_for_its_lock_stops_it[both]`, `test_every_protocol_transaction_runs_at_read_committed` |
+| M04 unset tenant context | — (pinned) | `test_without_a_tenant_context_only_tenantless_decisions_may_be_cited[unset, empty]` |
+| M02/M02b G3 at the fence | — (test) | `test_rb7_cites_only_decisions_recorded_after_its_fence` (`principal_at_the_fence`) |
+| M14/M14b earliest fence | — (test) | `test_a_decision_recorded_before_the_current_fence_is_refused_after_an_earlier_one` |
+| M05 schema USAGE | — (test) | `test_a_column_the_catalog_cannot_check_is_unverifiable` |
+| M06/M07/M17 data kinds | — (test) | `test_rb7_refuses_while_the_kept_scope_holds_data[platform_publication, artifact_version]` |
+| M08 / M10 | — (MAJOR 2 tests) | the kept-T1 and finalize race tests |
+| MINOR 4: tenantless citations, connection tenant | recorded (ADR-120 §4); AM-02 unchanged | D-OPS01-7 and D-OPS01-10 dated notes |
+| MINOR 5: G5 reads not tenantless | `tenant_id IS NULL` in `retired_sql`, `fenced_sql`, `lost_context_fence`, every `readmission_record` read (ADR-120 §5) | `test_a_tenant_retirement_look_alike_does_not_retire_a_scope`, `test_a_tenant_fence_look_alike_fences_nothing`, `test_a_tenant_readmission_look_alike_is_not_read[head, mutation, retired, admitted]` |
+| NIT 6: headroom claim | claim corrected, code unchanged (ADR-120 §6) | — |
+| NIT 7: non-text column | non-`text`/`varchar` (through domains) is unverifiable, typed 503; limits recorded (ADR-120 §7) | `test_a_column_the_catalog_cannot_check_is_unverifiable` |
+
+### Flagged test changes
+
+Listed with their kept intent in ADR-120: every `kept_scope_data` call passes the world's own
+ledger; `test_every_installed_scope_keyed_column_is_checked` checks `CONTROL_PLANE_COLUMNS |
+set(LEDGER_ROWS)`; two data kinds and one citation case added; `_use` accepts a tenantless
+record. No fixture digest, pinned value or expected value changed.
+Also: `test_rb7_never_retires_the_controllers_own_budget_scope` moved unchanged from
+`test_rb7_resumption_pg.py` (one database per module) to `test_rb7_controller_scope_pg.py` (one
+database per test): earlier worlds' root jobs in the shared database are another ledger's pre-loss
+work, which the MAJOR 1 fix correctly refuses (ADR-120, flagged test changes).
+
+### Evidence log (repair round 6)
+
+- `engine.__file__` resolved to `/Users/stevenvitali/Enargeia-wt/ops01-fix/engine/__init__.py` for
+  every run in the worktree (`UV_PROJECT_ENVIRONMENT` = the worktree `.venv`). Host load average
+  about 30-38 throughout.
+- After the library change, before the new tests: `test_rb7_kept_scope_baseline_pg.py` and
+  `test_rb7_controller_scope_pg.py`: 33 passed. New files first run: 14 passed, 3 failed (two
+  fixture mistakes in the new tests: a job registered in an unavailable scope, and release
+  assertions on never-unblocked scopes; corrected, 8 passed); the concurrency tests passed at
+  both levels on the fixed code. The `platform_publication` data kind needed the overlay's later
+  columns (bundle, outbox binding); corrected, passed.
+- `tests/engine/current_control` + `tests/engine/workbench/operations` at f8bad727: 397 passed,
+  1 failed (`test_rb7_never_retires_the_controllers_own_budget_scope`, the shared-database case
+  above: `kept_scope_holds_data` naming the earlier worlds' worker lease, job and lease scope);
+  moved at ab7b2e10, passed standalone and in the full run below.
+- `make lint` PASS at f8bad727 and again at the final tree (ruff, format, strict mypy incl.
+  tests/support and tools, wire check, tsc, eslint, prettier, check_review inventory/map/live).
+- `make test` steps at ab7b2e10 (local Docker PostgreSQL), run as separate steps: `pytest` 4471
+  collected, 4468 passed, 3 failed in 60.5 min at load about 35-38; the three are the known
+  load-sensitive codec fold-budget timings
+  (`test_codec_sole_owner.py::test_a_fold_beyond_its_work_budget_fails_closed_and_fast[a chain of
+  methods on a name bound 64 times]`, `[a method over every combination of its arguments]`,
+  `test_a_wide_fold_with_results_stays_fast_and_exact[a chain of replaces with results]`); rerun
+  standalone: first at load about 30 while the Chromium suite ran, 2 passed and 2 failed (`[a
+  method over every combination ...]` and one other timing case); again immediately after, 4
+  passed in 1.4 s. `test_ref_memo_equivalence[128]` and
+  `test_release_gate_pg::test_the_g4_kernel_admits_work_only_through_the_real_gate` passed in the
+  full run. Review checker: 356 passed. Frontend unit: 186 passed, 0 failed. `make test-browser`
+  (Chromium): 99 passed.
+- Mutants (`docs/build/reports/OPS01-proof/repair-round-6-mutants.json`, runner
+  `repair-round-6-mutate.py`; each mutant in its own `git archive HEAD | tar -x` copy run with
+  `PYTHONPATH=<copy>` from inside it; per mutant the copy's `engine.__file__`, the loaded module
+  file and the first replacement are recorded and checked): 36 mutants at f8bad727: 10 `fix-*`
+  fail-before receipts (controller-ledger exemption, READ COMMITTED pin, the seven tenantless
+  pins, the type check), 12 removals/inversions of the new checks (each ledger predicate removed
+  and inverted, the ledger-column readability, the null guard, the current-job clause, the
+  nested-isolation refusal), the review's M02, M04, M05, M06, M07, M08, M10, M14, M17 and 5
+  ported round-5 receipts: 34 killed, 2 survived, both argued equivalent in ADR-120
+  (`remove-lease-scope-current-job-clause`, `remove-null-guard`).
+- Round-5 receipt set re-run (`repair-round-5-mutate.py`, unchanged): 31 mutants, 25 killed,
+  1 survived (its recorded equivalent `remove-unreadable-fence-refusal`), 5 no longer match (the
+  texts round 6 changed; each ported as `ported-r5-*` and killed). No regression.
+- Build-memory validator: tree mode PASS (0 violations, 18 pre-existing `reqindex` warnings);
+  range mode (`merge-base origin/main..HEAD`) PASS (0 violations, 0 warnings).
+
+### Deferrals (repair round 6)
+
+- D-OPS01-11: status unchanged (DONE 2026-12-01); dated note qualifying the DONE claim with the
+  controller-ledger exemption and the READ COMMITTED pin (ADR-120).
+- D-OPS01-7: two dated notes (citations bound to the operator grant's tenant are owed by the
+  preparation route; the catalog rule's limits and the ledger-column grants the controller role
+  owes).
+- D-OPS01-10: dated note (the staged decisions must show each citation is of the authorizing
+  grant's tenant).
+- D-OPS01-1, -3, -4, -8: unchanged.
+
+### Not done in this round
+
+- `LEDGER.md` and `BUILD_INDEX` untouched (the coordinator owns them). Nothing pushed.
+- AM-02's tenantless writer path is unchanged (MINOR 4 is recorded, not fixed; D-OPS01-7).
