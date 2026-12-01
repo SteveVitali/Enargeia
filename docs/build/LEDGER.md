@@ -18,9 +18,9 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   IN_PROGRESS        # B63 resume after the B62 pause
-nextTicket:      FUND05             # 119
-lastCompleted:   OPS01
+projectStatus:   PAUSED             # B64 operator pause (FUND05 integrated, draft PR #63)
+nextTicket:      OPS02              # 120; FUND05 review and audit first on resume
+lastCompleted:   FUND05
 blockedOn:
 pauseRequested:  true
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-ops01    # PR #62 → main (REPAIR01A #61 merged)
+chainTip:        stevenvitali/enargeia-v09-fund05   # PR #63 → main (OPS01 #62 merged)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-01T21:26:04Z
+updatedAt:       2026-12-01T23:46:50Z
 ```
 
 ## OPEN FINDINGS
@@ -988,3 +988,5 @@ updatedAt:       2026-12-01T21:26:04Z
 - 2026-12-01T20:41:34Z — dispatch — FUND05 (119) dispatched after OPS01 was marked ready (PR #62, 244254aa). Branch stevenvitali/enargeia-v09-fund05 forks from the OPS01 tip with a dated dispatch note in the ticket contract (PR-Identity: FUND05; current package layout; interfaces to consume; capability GET ownership; preflight about 152 KB of packet inputs, profile estimate 89,488, admitted for one fresh worker). One fresh claude-opus-5-5 worker runs the full implement-spec in worktree /Users/stevenvitali/Enargeia-wt/fund05 (branch fund05-work), one pytest process at a time after the 2026-12-01 memory exhaustion; the coordinator integrates, pushes and opens the draft PR through ticket-pr.py. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-01T21:26:04Z — pause requested — Operator pause B64 (GATE DECISIONS, verbatim). The FUND05 worker (worktree /Users/stevenvitali/Enargeia-wt/fund05, branch fund05-work, base bc754747) is allowed to finish its run; the coordinator then integrates and records it (mutation check, merge, push, draft PR via ticket-pr.py, CI) and dispatches nothing else. PR #62 (OPS01) stays ready for the operator's merge. projectStatus becomes PAUSED once the worker's result is recorded. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-01T23:46:50Z — paused — FUND05 worker handed back (f39235c8; ADR-122, ADR-123): new layer engine/ontology (codec only), ONT-REG and ARCH-C01 handlers on the shared command protocol, mounted registry and inventory views, the operational capability GET; nothing connected, every route a typed 503; no table write or grant. AC1-AC4 met engineered+fixture; AC-UI engineered+fixture, staging owed (D-FUND05-2). D-FUND02-1 DONE; D-FUND05-1..7 opened. Self-review: 1 blocker, 4 majors fixed. Mutants 43 of 44 killed, 1 argued equivalent. Worker: lint pass; Python 4639 passed, 4 failed (codec fold-budget x2, ref-memo [128], a random token matching the ticket-ID pattern on an untouched page; all load or chance, pass standalone); checker 356; unit 191; Chromium 103 of 104, the failure a race in its own new spec, fixed and passing 10 of 10 (suite not re-run). Coordinator scratch mutants: dropping the reviewer-cannot-activate check fails 1 test; dropping the H7/H8 activation hold fails 1. OPS01 #62 merged to main (68d025e6) during the run, so FUND05 targets main: merged at 994021e5, pushed, draft PR #63 opened via ticket-pr.py; BUILD_INDEX row added. Per B64 nothing else is dispatched; projectStatus PAUSED, CI on #63 recorded at resume. Next on resume: independent review and adversarial audit of FUND05. · harness: claude-code/claude-opus-5-5/coordinator
