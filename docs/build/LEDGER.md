@@ -22,7 +22,7 @@ projectStatus:   IN_PROGRESS        # B63 resume after the B62 pause
 nextTicket:      FUND05             # 119
 lastCompleted:   OPS01
 blockedOn:
-pauseRequested:  false
+pauseRequested:  true
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_design_spec_v0.9.1.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-01T20:41:34Z
+updatedAt:       2026-12-01T21:26:04Z
 ```
 
 ## OPEN FINDINGS
@@ -251,6 +251,7 @@ updatedAt:       2026-12-01T20:41:34Z
 | 2026-11-29T22:21:21Z | BUILD | operator resume | B61 | "resume" (Claude Code chat) | Recorder's reading: lifts B60; the OPS01 worker is resumed from its worktree (2a06abc3 + uncommitted work). | decision |
 | 2026-11-29T23:36:13Z | BUILD | operator pause | B62 | "Please finish work currently in progress (e.g., active sub-agents) and pause safely/robustly after completion. We will resume exactly where we left off in this session later." (Claude Code chat) | Recorder's reading: let the running OPS01 continuation worker finish; integrate and record its result (push, open the draft PR, read CI); dispatch no new worker, review or ticket; then projectStatus PAUSED until the operator resumes. | decision |
 | 2026-11-30T03:41:23Z | BUILD | operator resume | B63 | "resume" (Claude Code chat; the usage limit had reset) | Recorder's reading: lifts B62; continue from the recorded resume point: an independent review plus adversarial audit of OPS01 PR #62, repair if needed, readiness, then FUND05. | decision |
+| 2026-12-01T21:26:04Z | BUILD | operator pause | B64 | "wrap up current in-progress work (sub-agents, etc.) and come to a safe pause point. we will resume later." (Claude Code chat) | Recorder's reading: let the running FUND05 worker finish its run; integrate and record its result (coordinator mutation check, merge into stevenvitali/enargeia-v09-fund05, push, open the draft PR through ticket-pr.py, read CI); dispatch no new worker, review, repair or ticket; PR #62 stays ready for the operator; then projectStatus PAUSED until the operator resumes. | decision |
 
 ## RETURN PASS
 
@@ -985,3 +986,5 @@ updatedAt:       2026-12-01T20:41:34Z
 - 2026-12-01T20:39:14Z — ready — CI run 46722638040 success on 60d14e74 (Python 4494, checker 356, Chromium 99; 22 min). Independent review of round 7 (cc57f038..502f0fd6): ready, no blocker or major. With the installed schema and shipped code no row that is not the controller's can be exempt (root_budget ledger is the primary key, root_job_id unique and never updated; a child holding the root's lease scope leaves a job row that is data); the tenantless pins miss no legitimate evidence (the only G5 writer hard-codes a NULL tenant); the four argued equivalents and the flagged test change hold. Minors, unreachable on shipped paths: an effect binding of another tenant executed by the root is exempt (no shipped writer; dated note on D-FUND06-1); the child-registration wedge (already on D-FUND06-1). NITs: ADR-121 §1 misstates the kept T1 check order (no impact: the scope is denied during RB7 and the finalize rechecks after the guard); 3 of 10 mutants survive, verdict-neutral. PR body synced; PR #62 marked ready for the operator's merge. Next: FUND05 (119) from the OPS01 tip. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-01T20:41:34Z — dispatch — FUND05 (119) dispatched after OPS01 was marked ready (PR #62, 244254aa). Branch stevenvitali/enargeia-v09-fund05 forks from the OPS01 tip with a dated dispatch note in the ticket contract (PR-Identity: FUND05; current package layout; interfaces to consume; capability GET ownership; preflight about 152 KB of packet inputs, profile estimate 89,488, admitted for one fresh worker). One fresh claude-opus-5-5 worker runs the full implement-spec in worktree /Users/stevenvitali/Enargeia-wt/fund05 (branch fund05-work), one pytest process at a time after the 2026-12-01 memory exhaustion; the coordinator integrates, pushes and opens the draft PR through ticket-pr.py. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-01T21:26:04Z — pause requested — Operator pause B64 (GATE DECISIONS, verbatim). The FUND05 worker (worktree /Users/stevenvitali/Enargeia-wt/fund05, branch fund05-work, base bc754747) is allowed to finish its run; the coordinator then integrates and records it (mutation check, merge, push, draft PR via ticket-pr.py, CI) and dispatches nothing else. PR #62 (OPS01) stays ready for the operator's merge. projectStatus becomes PAUSED once the worker's result is recorded. · harness: claude-code/claude-opus-5-5/coordinator
