@@ -7,7 +7,7 @@ Config: full implement-spec, autonomous. Live stage offline-only; production mut
 Harness: claude-code/claude-opus-5-5/subagent
 Skills: a135161
 Started: 2026-12-01T20:44:52Z (mtime of the worktree environment `make setup` created, .venv/pyvenv.cfg; the run's first recorded action)
-Closed: PENDING
+Closed: 2026-12-01T23:42:40Z
 ci: pending (the coordinator reads CI at push)
 
 ## Deferrals read
@@ -150,8 +150,16 @@ free memory), which stretched the PostgreSQL suite to 64 minutes.
   fold timings failed again standalone under the same load (see the final note below).
 - `pytest docs/engineering/review/test_check_review.py`: 356 passed.
 - `npm run test:unit`: 191 tests, 191 pass, 0 fail.
-- Browser (Chromium): full suite 104 passed at bb6294f6 (8.8 min); after the review fixes the
-  ontology spec 5 passed; final full run below.
+- Browser (Chromium): full suite 104 passed at bb6294f6 (8.8 min). Final full run at bcbdc165:
+  103 passed, 1 failed (18.2 min under load): the new spec's stale-epoch step advanced the epoch
+  before the command's precondition read had completed, so the command was prepared at the new
+  epoch (a race in the test, not the product). Fixed by waiting for the reviewed command before
+  advancing the epoch; the ontology spec then passed 10 of 10 (`--repeat-each=2`).
+- Codec fold timing (`test_a_fold_beyond_its_work_budget_fails_closed_and_fast`, synthetic
+  shapes, no FUND05 code): under the same load it fails intermittently both here (3 standalone
+  runs: fail, fail, pass) and in a scratch copy of the base bc754747 (pass, 1 of 2 failed, 1 of 2
+  failed): load-sensitive, not a regression.
+- `make lint` at the final head: exit 0.
 - build-memory validator: tree `✓ no violations (18 warnings, pre-existing reqindex notes)`;
   history `--range 244254aa..HEAD` `✓ no violations`.
 - Mutation receipts: docs/build/reports/FUND05-proof/mutants.json (commit e9f20243, the copy's

@@ -279,6 +279,10 @@ test("a held family, revoked rights and a changed policy epoch are refused visib
 
     // A command prepared before the policy epoch changes is refused as stale.
     const retire = await lifecycle(other.page, "Retirement");
+    // The command is fixed (its precondition read) before the epoch moves.
+    await expect(
+      retire.getByRole("region", { name: "Review the command" }),
+    ).toContainText("admit-");
     await server.command({ op: "advance_meaning_epoch" });
     await reviewAndSend(other.page, retire);
     await expect(
