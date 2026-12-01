@@ -22,6 +22,7 @@ controllers. ``released`` asks the real release gate inside a transaction.
 from __future__ import annotations
 
 import hashlib
+import json
 import secrets
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
@@ -64,9 +65,11 @@ INCARNATION = "inc-1"
 COVERAGE = hashlib.sha256(b"synthetic complete coverage manifest").hexdigest()
 OPS_SCOPE = "ops"
 RECORDS = RecordAuthority("vr-policy", "vr-retention")
-# Current decision records an RB7 scope definition cites (ADR-117 §4): an F1 use evaluation that
-# permits and is still valid, and an F6 retention disposition that retains, each the semantic
-# head of its object in scope s1 (``seed_control_database``).
+# Current decision records (ADR-117 §4): an F1 use evaluation that permits and is still valid,
+# and an F6 retention disposition that retains, each the semantic head of its object in scope s1
+# (``seed_control_database``). They are recorded when the database is seeded, before any world's
+# recovery fence, so an RB7 may not cite them (ADR-119 §4: a citation is recorded after the
+# fence); a world's definitions cite its own fresh decisions (``ControlWorld.citations``).
 CITED_USE = "decision-use"
 CITED_RETENTION = "decision-retention"
 CITED = (CITED_RETENTION, CITED_USE)
@@ -218,6 +221,7 @@ class ControlWorld:
         self.authority = Authority()
         self.scopes = tuple(f"{s}-{self.uid}" for s in scopes)
         self.ledger = f"ledger-ctl-{self.uid}"
+        self._citations: dict[datetime, tuple[str, ...]] = {}
         until = self.clock() + timedelta(days=30)
         self.deployment_etag = self.witness.put(self._envelope(
             HeadKey.deployment(self.deployment), 0, "ready", until))  # fmt: skip
@@ -315,15 +319,44 @@ class ControlWorld:
         self.conn.rollback()
         return tuple(r[0] for r in rows)
 
+    def citations(self) -> tuple[str, ...]:
+        """This world's fresh current F1/F6 decisions (a permitting use evaluation and a
+        retaining disposition, each its object's semantic head in scope s1), recorded one
+        millisecond after the world clock's current instant, so after a recovery fence taken at
+        that instant (ADR-119 §4). Seeded once per clock instant; sorted refs."""
+        now = self.clock()
+        if now not in self._citations:
+            at = now + timedelta(milliseconds=1)
+            n = len(self._citations)
+            use, keep = f"use-{self.uid}-{n}", f"retain-{self.uid}-{n}"
+            far = "2999-01-01T00:00:00Z"
+            for storage, kind, body in (
+                (use, "F1.UseEvaluation", {"id": use, "result": "permit", "valid_until": far}),
+                (keep, "F6.RetentionDisposition", {"kind": "RetentionDisposition",
+                                                   "decision": "retain", "hard_expiry": None}),
+            ):  # fmt: skip
+                _x(self.conn, "INSERT INTO g2_contract.validated_record (storage_id, record_type,"
+                   " object_id, version_key, storage_revision, tenant_id, scope_id,"
+                   " knowledge_sequence, body, body_sha256, validator_contract_sha256,"
+                   " validated_at, retention_disposition_ref) VALUES (%s, %s, %s, '', 0, 't1',"
+                   " 's1', 1, %s::jsonb, repeat('a', 64), repeat('b', 64), %s, 'retention')",
+                   storage, kind, storage, json.dumps(body), at)  # fmt: skip
+                _x(self.conn, "INSERT INTO g2_contract.semantic_head VALUES ('s1', %s, %s, '',"
+                   " %s)", kind, storage, storage)  # fmt: skip
+            self.conn.commit()
+            self._citations[now] = tuple(sorted((use, keep)))
+        return self._citations[now]
+
     def definition(
-        self, scope: str, *, refs: tuple[str, ...] = CITED,
+        self, scope: str, *, refs: tuple[str, ...] | None = None,
         barrier: bool = False, policy_epoch: int = 0, revision: int = 1,
     ) -> ScopeDefinition:  # fmt: skip
-        """An operator-supplied scope definition citing the fixture's current F1/F6 decisions
-        (``CITED``); its control basis is the snapshot of the scope's head at ``revision`` (a new
-        scope's first head, or a kept scope's next head)."""
+        """An operator-supplied scope definition citing ``refs`` (default: this world's fresh
+        current F1/F6 decisions, ``citations``); its control basis is the snapshot of the
+        scope's head at ``revision`` (a new scope's first head, or a kept scope's next head)."""
+        cited = self.citations() if refs is None else refs
         return ScopeDefinition(scope, policy_epoch, f"snap:{scope}:{revision}",
-                               self.clock() + timedelta(days=30), barrier, refs)  # fmt: skip
+                               self.clock() + timedelta(days=30), barrier, cited)  # fmt: skip
 
     def kept_definition(self, scope: str, **changes: Any) -> ScopeDefinition:
         """The fresh baseline of a scope RB7 keeps (the controller's own): its next head's
@@ -489,10 +522,26 @@ def scope_state(conn: Connection, scope: str) -> Any:
     )
 
 
+# The test controller role of each seeded database (``controller_role``).
+_CONTROLLER_ROLES: dict[str, str] = {}
+
+
+def controller_role(database: RowSecurityDb) -> str:
+    """The role the controller's connections act as on a database ``seed_control_database``
+    seeded: a member of the bound writer (its fixture grants) with BYPASSRLS and never a
+    superuser, so RB7's control-only check sees every row of every row-security table and can
+    prove the kept scope control-only (ADR-119 §7; the operational role's grant is D-OPS01-7)."""
+    return _CONTROLLER_ROLES[database.name]
+
+
 def seed_control_database(pg_cluster: PgCluster, database: RowSecurityDb) -> RowSecurityDb:
     """Fixture grants for the bound writer on a throwaway row-security database (production
-    grants stay with the operational owner, D-AMEND01-2), tenant t1 and the operations scope."""
+    grants stay with the operational owner, D-AMEND01-2), tenant t1, the operations scope and
+    the test controller role (``controller_role``)."""
     writer = sql.Identifier(database.binding.role("validated_writer"))
+    controller = pg_cluster.role("ops01_controller", attributes="NOLOGIN NOSUPERUSER BYPASSRLS")
+    pg_cluster.admin_execute(sql.SQL("GRANT {} TO {}").format(writer, sql.Identifier(controller)))
+    _CONTROLLER_ROLES[database.name] = controller
     with pg_cluster.role_conn(database.name, None) as admin:
         admin.execute(
             sql.SQL("GRANT USAGE ON SCHEMA g2_contract, j1_contract TO {}").format(writer)
@@ -503,6 +552,19 @@ def seed_control_database(pg_cluster: PgCluster, database: RowSecurityDb) -> Row
                 " g2_contract, j1_contract TO {}"
             ).format(writer)
         )
+        # Read-only on every other installed schema: RB7 proves the kept scope control-only
+        # over every scope-keyed column it can read (ADR-119 §2; an unreadable one refuses).
+        others = admin.execute(
+            b"SELECT nspname FROM pg_namespace WHERE nspname <> 'information_schema'"
+            b" AND nspname NOT LIKE 'pg\\_%' AND nspname NOT IN ('g2_contract', 'j1_contract')"
+            b" ORDER BY nspname"
+        ).fetchall()
+        for (schema,) in others:
+            name = sql.Identifier(schema)
+            admin.execute(sql.SQL("GRANT USAGE ON SCHEMA {} TO {}").format(name, writer))
+            admin.execute(
+                sql.SQL("GRANT SELECT ON ALL TABLES IN SCHEMA {} TO {}").format(name, writer)
+            )
         admin.commit()
     with pg_cluster.role_conn(database.name, database.migrator) as conn:
         rows = CoreContractRows(conn, integrated=True)
@@ -538,6 +600,7 @@ __all__ = [
     "Clock",
     "ControlWorld",
     "InProcessWitness",
+    "controller_role",
     "row",
     "scope_state",
     "seed_control_database",

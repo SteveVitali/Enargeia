@@ -145,6 +145,20 @@ def fence_evidence(
     return fence if found == expected else None
 
 
+def fence_recorded_at(
+    conn: Connection, deployment_id: str, incarnation: str, nonce: str
+) -> datetime | None:
+    """When exactly this fence's evidence was recorded (its document's ``created_at``), or
+    ``None`` when it has none (an RB7's citations are recorded after it, ADR-119 §4)."""
+    if fence_evidence(conn, deployment_id, incarnation, nonce) is None:
+        return None
+    row = conn.execute(
+        b"SELECT created_at FROM j1_contract.document WHERE document_id=%s",
+        (fence_document_id(deployment_id, incarnation, nonce),),
+    ).fetchone()
+    return None if row is None else row[0]
+
+
 def lost_context_fence(conn: Connection, deployment_id: str, direct_etag: str) -> str | None:
     """The nonce of a lost-context marker that binds the deployment's current recorded head, when
     the direct head is still that recorded head (``direct_etag``): one revision above it on the
@@ -600,6 +614,7 @@ __all__ = [
     "fence_document_id",
     "fence_evidence",
     "fence_recorded",
+    "fence_recorded_at",
     "fenced_sql",
     "global_deny",
     "lost_context_fence",

@@ -37,7 +37,7 @@ from engine.current_control import (
     lost_context_fence,
     readmission_record,
 )
-from tests.support.current_control import CITED_USE, INCARNATION, OPS_SCOPE, ControlWorld
+from tests.support.current_control import INCARNATION, OPS_SCOPE, ControlWorld
 from tests.support.postgres import PgCluster, RowSecurityDb
 
 pytestmark = pytest.mark.pg
@@ -236,6 +236,9 @@ def test_the_citation_rule_separates_closure_version_scope_and_membership_cases(
     outcomes: dict[str, str] = {}
     for name, (ref, _) in cases.items():
         w = ControlWorld(connect_writer(), "x")
+        # ADR-119 §4 (flagged): RB7 cites only decisions recorded after its fence, so each
+        # world's fence is taken at ``first``'s instant, before the cases were recorded.
+        w.clock.now = first.clock()
         ids = (f"{w.scopes[0]}.{NEW}",)
         dm = _rb7(w, connect_writer(), scopes=ids,
                   definitions=tuple(w.definition(i, refs=(ref,)) for i in ids))  # fmt: skip
@@ -253,8 +256,11 @@ def test_a_citation_is_bound_by_currency_not_by_subject(
     admits every new scope. The founder recovery owner's actual decisions are D-OPS01-10."""
     w = ControlWorld(connect_writer(), "x", "z")
     ids = tuple(f"{s}.{NEW}" for s in w.scopes)
+    # ADR-119 §4 (flagged): the one cited use evaluation is the world's fresh one (recorded
+    # after its fence), not the seeded ``CITED_USE``, which predates every fence.
+    use = next(r for r in w.citations() if r.startswith("use-"))
     dm = _rb7(w, connect_writer(), scopes=ids,
-              definitions=tuple(w.definition(i, refs=(CITED_USE,)) for i in ids))  # fmt: skip
+              definitions=tuple(w.definition(i, refs=(use,)) for i in ids))  # fmt: skip
     assert dm.run() == "completed"
     dm.session.close()
 

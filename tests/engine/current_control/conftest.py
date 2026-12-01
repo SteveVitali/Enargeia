@@ -6,7 +6,12 @@ from collections.abc import Callable, Iterator
 
 import pytest
 
-from tests.support.current_control import Connection, ControlWorld, seed_control_database
+from tests.support.current_control import (
+    Connection,
+    ControlWorld,
+    controller_role,
+    seed_control_database,
+)
 from tests.support.postgres import PgCluster, RowSecurityDb, RowSecurityFactory
 
 
@@ -28,7 +33,7 @@ def control_db(control_db_factory: Callable[[], RowSecurityDb]) -> RowSecurityDb
 
 @pytest.fixture
 def control_conn(pg_cluster: PgCluster, control_db: RowSecurityDb) -> Iterator[Connection]:
-    with pg_cluster.role_conn(control_db.name, control_db.binding.role("validated_writer")) as conn:
+    with pg_cluster.role_conn(control_db.name, controller_role(control_db)) as conn:
         conn.execute(b"SELECT set_config('app.tenant_id', 't1', false)")
         conn.commit()
         yield conn
@@ -36,7 +41,7 @@ def control_conn(pg_cluster: PgCluster, control_db: RowSecurityDb) -> Iterator[C
 
 @pytest.fixture
 def other_conn(pg_cluster: PgCluster, control_db: RowSecurityDb) -> Iterator[Connection]:
-    with pg_cluster.role_conn(control_db.name, control_db.binding.role("validated_writer")) as conn:
+    with pg_cluster.role_conn(control_db.name, controller_role(control_db)) as conn:
         conn.execute(b"SELECT set_config('app.tenant_id', 't1', false)")
         conn.commit()
         yield conn
@@ -51,12 +56,13 @@ def control_world(control_conn: Connection) -> ControlWorld:
 def connect_writer(
     pg_cluster: PgCluster, control_db: RowSecurityDb
 ) -> Iterator[Callable[[], Connection]]:
-    """``connect()``: a fresh validated-writer connection for tenant t1 (all closed at the end;
-    closing one loses the session it holds)."""
+    """``connect()``: a fresh connection as the test controller role (a member of the validated
+    writer with BYPASSRLS, ADR-119 §7) for tenant t1 (all closed at the end; closing one loses
+    the session it holds)."""
     opened: list[Connection] = []
 
     def connect() -> Connection:
-        conn = pg_cluster.connect(control_db.name, role=control_db.binding.role("validated_writer"))
+        conn = pg_cluster.connect(control_db.name, role=controller_role(control_db))
         conn.execute(b"SELECT set_config('app.tenant_id', 't1', false)")
         conn.commit()
         opened.append(conn)

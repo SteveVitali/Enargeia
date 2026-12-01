@@ -32,7 +32,7 @@ from engine.current_control import (
     global_deny,
     readmission_record,
 )
-from tests.support.current_control import CITED_RETENTION, INCARNATION, ControlWorld, row
+from tests.support.current_control import INCARNATION, ControlWorld, row
 
 pytestmark = pytest.mark.pg
 
@@ -307,7 +307,10 @@ def test_an_admission_t1_refuses_a_citation_no_registry_holds(
                           b" 'F1.UseEvaluation', %s, '', %s)", (storage, storage))  # fmt: skip
         admin.commit()
     ids = tuple(sorted(f"{s}.{NEW}" for s in w.scopes))
-    defs = tuple(w.definition(i, refs=tuple(sorted((CITED_RETENTION, use)))) for i in ids)
+    # ADR-119 §4 (flagged): the retention citation is the world's fresh one, not the seeded
+    # ``CITED_RETENTION``, which predates every fence.
+    retain = next(r for r in w.citations() if r.startswith("retain-"))
+    defs = tuple(w.definition(i, refs=tuple(sorted((retain, use)))) for i in ids)
     dm = _fenced_rb7(w, control_conn, definitions=defs)
     assert [dm.step(), dm.step()] == ["denied", "deployment_pending"]
     with pg_cluster.role_conn(control_db.name, None) as admin:

@@ -121,6 +121,11 @@ _DEPLOYMENT_REFUSALS: Final = {
     # advanced policy epoch (ADR-117 §1, ADR-118 §1, §5).
     "controller_scope": ("conflict", 409),
     "policy_epoch_not_advanced": ("conflict", 409),
+    # The kept scope is control-only and its baseline keeps epoch headroom (ADR-119 §§2, 3):
+    # otherwise RB7 refuses before the deny and the deployment stays offline.
+    "kept_scope_holds_data": ("conflict", 409),
+    "kept_scope_unverifiable": ("current_authority_unknown", 503),
+    "policy_epoch_no_headroom": ("conflict", 409),
     # The deny's fresh direct read failed before anything was written.
     "witness_unavailable": ("current_authority_unknown", 503),
 }

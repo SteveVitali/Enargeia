@@ -55,8 +55,13 @@ aborted one started, whatever it retired or admitted (ADR-117 §1). The controll
 when the deployment mirrors it, is **kept**: RB7 refuses while it has an open intent and gives it
 a fresh baseline in the same run (a ``ScopeDefinition`` citing current decisions, its policy
 epoch advanced; ADR-118 §1), so the new incarnation never serves its pre-loss control state.
-Every citation is current again at the ready write and the finalize (ADR-118 §3). After the
-deployment pending write (step 2):
+Every citation is current again at the ready write and the finalize (ADR-118 §3), and recorded
+after the recovery fence this RB7 runs under (ADR-119 §4). The kept scope must be
+**control-only** (ADR-119 §2): RB7 restores no old data for service, so the deny, the kept scope's
+T1 (under its row lock) and the finalize (under the scope row locks) refuse
+(``kept_scope_holds_data``) while it holds any servable row or a non-initial high-water mark; the
+deployment then stays denied (offline), which G5 allows. After the deployment pending write
+(step 2):
 
 * **Retire**, in sorted order: commit the retirement evidence of the blocked head it is about to
   write (the scope is then retired for good: never released, mutated or counted again), then
@@ -98,10 +103,12 @@ from .protocol import Controller, Mutation, record_document, record_evidence
 from .readmission import (
     ADMITTED_KIND,
     KEPT_KIND,
+    POLICY_EPOCH_STEP,
     ScopeDefinition,
     citation_problems,
     readmission_manifest,
     readmitted_scope_id,
+    require_control_only,
     retired_sql,
     retirement_document_id,
     scope_retired,
@@ -110,6 +117,7 @@ from .recovery import (
     FENCE_ATTEMPTS,
     fence_evidence,
     fence_recorded,
+    fence_recorded_at,
     record_readmission,
     recovery_fenced,
 )
@@ -346,6 +354,21 @@ class DeploymentMutation:
         """RB7: whether ``scope_id`` is a kept scope this mutation rebaselines."""
         return self.request.readmission and scope_id in self.request.kept
 
+    def citation_problems(self, conn: Connection, definition: ScopeDefinition) -> list[str]:
+        """RB7: the decisions ``definition`` cites that are not current now or were not recorded
+        after this RB7's recovery fence (plus the clock uncertainty); every one when the fence's
+        recording time cannot be read (fail closed; ADR-119 §4)."""
+        m = self.request.deployment.mutation
+        fenced_at = None
+        if self.recovery_fence is not None:
+            fenced_at = fence_recorded_at(
+                conn, self.key.deployment_id, m.old_incarnation, self.recovery_fence
+            )
+        if fenced_at is None:
+            return [*definition.decision_refs]
+        after = fenced_at + self.controller.clock_uncertainty
+        return citation_problems(conn, definition, self.controller.clock(), recorded_after=after)
+
     def require_held(self, conn: Connection) -> None:
         """The deployment is still denied by exactly this mutation: blocked, on the old
         incarnation, its recorded head the one this mutation last wrote (or expected), and its
@@ -461,8 +484,8 @@ class DeploymentMutation:
 
     def _admissions_new(self, conn: Connection) -> None:
         """RB7: every admitted scope ID is new (never an existing or retired scope), every kept
-        scope is at its expected head with its policy epoch advanced by its definition, and every
-        decision a definition cites is current."""
+        scope is at its expected head, control-only, with its policy epoch advanced (by a bounded
+        step) by its definition, and every decision a definition cites is current and new."""
         kept = set(self.request.kept)
         for definition in self.request.definitions:
             scope = definition.scope_id
@@ -475,6 +498,11 @@ class DeploymentMutation:
                     raise ControlRefusal(
                         "policy_epoch_not_advanced", f"scope {scope}'s new baseline epoch"
                     )
+                if definition.policy_epoch - epoch[0] > POLICY_EPOCH_STEP:
+                    raise ControlRefusal(
+                        "policy_epoch_no_headroom", f"scope {scope}'s baseline step is unbounded"
+                    )
+                require_control_only(conn, scope)  # RB7 restores no old data (ADR-119 §2)
             elif _one(
                 conn, "SELECT 1 FROM g2_contract.control_scope WHERE scope_id=%s", scope
             ) is not None or scope_retired(conn, scope):
@@ -484,11 +512,11 @@ class DeploymentMutation:
                                           if c.mutation.scope_id in kept))  # fmt: skip
 
     def _citations_current(self, conn: Connection) -> None:
-        """RB7: every decision every definition cites is current now (the deny, each admission
-        T1, the ready write and the finalize: a citation superseded meanwhile stops the run)."""
-        now = self.controller.clock()
+        """RB7: every decision every definition cites is current now and new (the deny, each
+        admission T1, the ready write and the finalize: a citation superseded meanwhile stops the
+        run)."""
         for definition in self.request.definitions:
-            missing = citation_problems(conn, definition, now)
+            missing = self.citation_problems(conn, definition)
             if missing:
                 raise ControlRefusal(
                     "citation_invalid", f"not a current decision: {', '.join(missing)}"
@@ -1017,6 +1045,8 @@ class DeploymentMutation:
                 self._inventory(conn, self.scope_ids)
                 for context in self.request.scopes:
                     self._scope_settled(conn, context)
+                for scope in self.request.kept:  # under its row lock (ADR-119 §2)
+                    require_control_only(conn, scope)
                 self._retirement_intact(conn)
                 self._citations_current(conn)
                 self._require_direct_ready()

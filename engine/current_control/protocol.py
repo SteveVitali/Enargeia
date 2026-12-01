@@ -57,11 +57,14 @@ every later step is the ordinary protocol. A retired scope never runs T1 again
 
 **Rebaseline** (``admit`` on an existing scope; only the scope an RB7 hold keeps, the
 controller's own budget scope, with that hold's own definition): T1 first authenticates, then
-locks the scope row and, refusing an unadvanced policy epoch (``policy_epoch_not_advanced``) and a
-citation that is not current, resets its control row from the definition (policy epoch, control
-basis, review time, semantic barrier; denied); the rest of T1 is the ordinary one (a retired scope
-is refused and the reset rolls back), and every later step is the ordinary protocol over the
-scope's current head (ADR-118 §1).
+locks the scope row and, refusing an unadvanced policy epoch (``policy_epoch_not_advanced``), an
+advance without headroom (``policy_epoch_no_headroom``), a scope that is not control-only
+(``kept_scope_holds_data``/``kept_scope_unverifiable``: under the row lock, so no FK-bound row
+lands meanwhile) and a citation that is not current and new, resets its control row from the
+definition (policy epoch, control basis, review time; denied). The semantic barrier is raised
+when the definition installs one and never lowered: an installed barrier stays (ADR-119 §1). The
+rest of T1 is the ordinary one (a retired scope is refused and the reset rolls back), and every
+later step is the ordinary protocol over the scope's current head (ADR-118 §1).
 
 ``DB_apply_unknown`` and ``DB_finalize`` are the in-session names of a T2 or T3 commit whose
 acknowledgement was lost; the durable row then still says ``witness_pending`` or
@@ -86,7 +89,13 @@ from engine.execution import (
     scoped_ref,
 )
 
-from .readmission import ABSENT_SNAPSHOT, ScopeDefinition, citation_problems, scope_retired
+from .readmission import (
+    ABSENT_SNAPSHOT,
+    POLICY_EPOCH_STEP,
+    ScopeDefinition,
+    require_control_only,
+    scope_retired,
+)
 from .refusals import ControlRefusal
 from .request import ControlMutation, RequestContext
 from .session import Connection, ControlSession
@@ -129,6 +138,8 @@ class DeploymentHold(Protocol):
     def admission(self, scope_id: str) -> ScopeDefinition | None: ...
 
     def rebaselines(self, scope_id: str) -> bool: ...
+
+    def citation_problems(self, conn: Connection, definition: ScopeDefinition) -> list[str]: ...
 
     def require_held(self, conn: Connection) -> None: ...
 
@@ -510,7 +521,9 @@ class Mutation:
                 evidence_id(m.scope_id, m.mutation_id),
             ):
                 raise ControlRefusal("outcome_unknown", "T1 may not have committed") from error
-            # T1 changed neither the epoch nor the mirror's nonce, snapshot or coverage.
+            # T1 never changed the mirror's nonce, snapshot or coverage. An ordinary T1 left the
+            # epoch as it read it; a rebaseline T1 set it to its definition's, which is then the
+            # epoch every later step must still find (the durable row is read either way).
             self.policy_epoch = int(row[4])
             self._prepared_mirror = (row[5], row[6], row[7])
             self.prepare_generation = int(row[1])
@@ -610,15 +623,21 @@ class Mutation:
         # A retired scope is refused by the ordinary T1 check below (the transaction rolls back).
         if not d.policy_epoch > row[0]:
             raise ControlRefusal("policy_epoch_not_advanced", "a new baseline advances the epoch")
-        missing = citation_problems(conn, d, self.controller.clock())
+        if d.policy_epoch - row[0] > POLICY_EPOCH_STEP:
+            raise ControlRefusal("policy_epoch_no_headroom", "a baseline advances a bounded step")
+        require_control_only(conn, m.scope_id)  # RB7 restores no old data (ADR-119 §2)
+        assert self.hold is not None  # an admission always runs on its RB7 hold
+        missing = self.hold.citation_problems(conn, d)
         if missing:
             raise ControlRefusal(
                 "citation_invalid", f"not a current decision: {', '.join(missing)}"
             )
         _x(
             conn,
+            # The semantic barrier is never lowered here (module docstring; ADR-119 §1).
             "UPDATE g2_contract.control_scope SET policy_epoch=%s, control_basis_ref=%s,"
-            " review_at=%s, control_available=false, barrier_installed=%s WHERE scope_id=%s",
+            " review_at=%s, control_available=false,"
+            " barrier_installed=barrier_installed OR %s WHERE scope_id=%s",
             d.policy_epoch,
             d.control_basis_ref,
             d.review_at,
@@ -634,7 +653,8 @@ class Mutation:
             conn, "SELECT 1 FROM g2_contract.control_scope WHERE scope_id=%s", m.scope_id
         ) is not None or scope_retired(conn, m.scope_id):
             raise ControlRefusal("scope_reused", "an admitted scope ID is new, never an old one")
-        missing = citation_problems(conn, d, self.controller.clock())
+        assert self.hold is not None  # an admission always runs on its RB7 hold
+        missing = self.hold.citation_problems(conn, d)
         if missing:
             raise ControlRefusal(
                 "citation_invalid", f"not a current decision: {', '.join(missing)}"
@@ -675,9 +695,12 @@ class Mutation:
             ours = self._ours("pending")
             if ours == "" and self.admit is None:
                 return self.state  # the head cannot be read now: stay unknown
-            # An admission's head may not exist yet, so no read can show it: issue the same
-            # create-if-absent again (conditional: a landed earlier write answers 412 and is
-            # then read as ours below; nothing is inferred from a missing head).
+            # With ``admit`` (an admission or a rebaseline) an unreadable head does not stop the
+            # resume: an admission's head may not exist yet, so no read can show it, and a
+            # rebaseline's is read the same way. Either issues the same conditional write again
+            # (create-if-absent, or compare-and-set over the scope's expected head): a landed
+            # earlier write answers 412 and is then read as ours below, a still-unreadable head
+            # stays unknown, and nothing is inferred from a missing or unread head.
             if ours:
                 return self._pending_written(ours)
         assert self.pending_nonce is not None

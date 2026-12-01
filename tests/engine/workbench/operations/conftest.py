@@ -9,7 +9,7 @@ from collections.abc import Callable, Iterator
 import pytest
 
 from tests.engine.workbench.operations.support import OperationsWorld, signed_in_session
-from tests.support.current_control import Connection, seed_control_database
+from tests.support.current_control import Connection, controller_role, seed_control_database
 from tests.support.postgres import PgCluster, RowSecurityDb, RowSecurityFactory
 
 
@@ -30,13 +30,12 @@ def operations_db(pg_cluster: PgCluster, row_security_factory: RowSecurityFactor
 def operations_connect(
     pg_cluster: PgCluster, operations_db: RowSecurityDb
 ) -> Iterator[Callable[[], Connection]]:
-    """``connect()``: a fresh validated-writer connection for tenant t1; all closed at the end."""
+    """``connect()``: a fresh connection as the test controller role (the validated writer's
+    grants plus BYPASSRLS, ADR-119 §7) for tenant t1; all closed at the end."""
     opened: list[Connection] = []
 
     def connect() -> Connection:
-        conn = pg_cluster.connect(
-            operations_db.name, role=operations_db.binding.role("validated_writer")
-        )
+        conn = pg_cluster.connect(operations_db.name, role=controller_role(operations_db))
         conn.execute(b"SELECT set_config('app.tenant_id', 't1', false)")
         conn.commit()
         opened.append(conn)
