@@ -19,6 +19,7 @@ from .commands import (
 )
 from .inventory import READS as INVENTORY_READS
 from .inventory import CapabilityInventory, ComponentSource
+from .ontology_registry import COMMANDS as ONTOLOGY_COMMANDS
 from .ontology_registry import READS as ONTOLOGY_READS
 from .ontology_registry import OntologyRegistryOwner
 from .operations import READS as OPERATIONS_READS
@@ -73,6 +74,8 @@ class Runtime:
         registry = self.command_registry or CommandRegistry(catalog())
         if operation_id in ("e201_authoring_create", "e201_authoring_read"):
             return any(self._kind_installed(registry, kind) for kind in registry.kinds)
+        if operation_id in ONTOLOGY_COMMANDS and self.ontology is None:
+            return False  # a handler without its connected owner serves nothing coherent
         if operation_id in registry.mutations:
             try:
                 registry.handler(operation_id)
@@ -80,7 +83,6 @@ class Runtime:
                 return False
             return True
         connected = {
-            "arch_c01_4": True,
             "e201_precondition_read": self.command_provider is not None,
             "e201_ops_1": self.command_provider is not None,
             "e201_ops_2": self.command_provider is not None,
@@ -88,7 +90,7 @@ class Runtime:
         connected |= dict.fromkeys(OPERATIONS_READS, self.operations is not None)
         connected |= dict.fromkeys(ONTOLOGY_READS, self.ontology is not None)
         connected |= dict.fromkeys(INVENTORY_READS, self.components is not None)
-        connected["arch_c01_4"] = True
+        connected["arch_c01_4"] = True  # this read itself
         return connected.get(operation_id, False)
 
     @staticmethod

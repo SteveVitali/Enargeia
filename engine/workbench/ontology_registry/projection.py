@@ -13,6 +13,7 @@ names the exact head it extends. A client echoes them; it never computes them.
 
 from __future__ import annotations
 
+import hashlib
 from datetime import datetime
 from typing import Any, Final
 
@@ -72,14 +73,19 @@ def module_state(
     catalog: Catalog,
     now: datetime,
     dependency_active: Any,
+    dependents: tuple[str, ...],
 ) -> dict[str, Any]:
-    """The E201 ``ResourceState`` of one module for the caller."""
+    """The E201 ``ResourceState`` of one module for the caller. ``dependents`` are the modules
+    whose active version depends on this one (it is neither suspended nor retired while any
+    exists). The head's activation impact (the one its reviewer approves) is served as links:
+    its classification, the version it compares with and each change."""
     actor = grant.principal_id
     head = state.head
     retired = ["module_retired"] if state.retired else []
-    review_impact, _ = impact(state, head, "activate")
+    review_impact, compatibility = impact(state, head, "activate")
     target = activation_target(state)
     target_impact, _ = impact(state, target, "activate")
+    held = "dependents_active" if dependents else None
     approval = state.approval(target)
     active = state.active
     rubric = wire(REVIEW_RUBRIC)
@@ -104,11 +110,11 @@ def module_state(
         ),
         action(
             catalog, grant, "ont_reg_8",
-            _first(retired) or (None if active is not None else "no_active_version"), OWNER_ROLE,
-            suspend_prerequisites,
+            _first(retired) or (None if active is not None else "no_active_version") or held,
+            OWNER_ROLE, suspend_prerequisites,
         ),
         action(
-            catalog, grant, "ont_reg_9", _first(retired), OWNER_ROLE,
+            catalog, grant, "ont_reg_9", _first(retired) or held, OWNER_ROLE,
             [wire(head.ref), rubric, wire(impact(state, head, "retire")[0])],
         ),
     ]  # fmt: skip
@@ -128,6 +134,12 @@ def module_state(
                 "resource_id": active.version.version,
             }
         )
+    served = state.serving
+    links.append(_link("impact_classification", compatibility.classification))
+    if served is not None and served.ref != head.ref:
+        links.append(_link("impact_base", served.version.version))
+    links += [_link("impact_change", f"{c.subject} {c.change}") for c in compatibility.changes]
+    links += [_link("dependent", module_id, "ont_reg_2") for module_id in dependents]
     missing = omissions(state, dependency_active)
     return {
         "ref": wire(head.ref).wire(),
@@ -142,22 +154,34 @@ def module_state(
     }
 
 
-def history(state: ModuleState, receipt: Any) -> list[dict[str, Any]]:
+def _link(rel: str, resource_id: str, operation_id: str = "ont_reg_7") -> dict[str, str]:
+    return {"rel": rel, "operation_id": operation_id, "resource_id": resource_id[:256]}
+
+
+def actor_display(actor_id: str, reader_id: str) -> str:
+    """The reader's own actions say so; another principal is a stable pseudonym (the registry is
+    read across tenants, so a principal identifier is never disclosed)."""
+    if actor_id == reader_id:
+        return "you"
+    return "principal " + hashlib.sha256(actor_id.encode()).hexdigest()[:12]
+
+
+def history(state: ModuleState, receipt: Any, reader_id: str) -> list[dict[str, Any]]:
     """The module's lifecycle events as E201 ``HistoryEntry`` values, in order;
     ``receipt(command_id)`` names each one's receipt operation ID when the caller retains it."""
     reviews = {r.command_id: r for r in state.reviews}
     out = []
     for event in state.events:
-        out.append(_entry(event, receipt, reviews.get(event.command_id)))
+        out.append(_entry(event, receipt, reviews.get(event.command_id), reader_id))
     return out
 
 
-def _entry(event: Event, receipt: Any, review: Any) -> dict[str, Any]:
+def _entry(event: Event, receipt: Any, review: Any, reader_id: str) -> dict[str, Any]:
     remaining = [] if review is None else [wire(r).wire() for r in review.remaining_obligation_refs]
     return {
         "sequence": event.sequence,
         "at": wire_time(event.at),
-        "actor_display": event.actor_id,
+        "actor_display": actor_display(event.actor_id, reader_id),
         "action": event.action,
         "before_ref": None if event.before is None else wire(event.before).wire(),
         "after_ref": None if event.after is None else wire(event.after).wire(),

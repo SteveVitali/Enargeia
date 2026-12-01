@@ -52,12 +52,17 @@ the registry may write. These are the readings this ticket owns.
    → `draft`; `revise` appends a version whose parent is exactly the head (`draft`; the active
    version keeps serving); `review` by a principal who is not the head's author, citing the
    published rubric and the exact computed impact (`approve` → `reviewed`, `reject` and
-   `request_changes` → `draft`, `abstain` records only); `activate` the reviewed head (or a
-   suspended version) by a principal who is not its author, citing exactly its approving review in
-   force and the exact impact, with every dependency active, no held family and a breaking change
-   declared, superseding the previous active version; `suspend` the exact active version; `retire`
-   the module (final). Every refusal is made before any change. The impact is a digest-bound
-   `OntologyImpact` ref of the candidate's compatibility with the version it would supersede.
+   `request_changes` → `draft`, `abstain` records only); `activate` the reviewed head (else a
+   suspended version: its reactivation) by a principal who is neither its author nor the reviewer
+   whose approval is in force (author, evaluator and approver are independent, E201
+   `x-semantic-guards`), citing exactly that approval, the impact it approved (a reactivation cites
+   the current, unchanged impact under the approval in force), every dependency active, no held
+   family and any breaking change declared, superseding the version consumers were last served
+   (active or suspended); `suspend` the exact active version and `retire` the module (final), both
+   refused while another module's active version depends on it (`dependents_active`). Every
+   refusal is made before any change. The impact is a digest-bound `OntologyImpact` ref of the
+   candidate's compatibility with the version consumers were last served. Review ids count per
+   module. Only an active version types anything (`resolve_type`).
 5. **Compatibility.** Additions (types, predicates, families) are compatible; a removed type or
    predicate or any changed meaning (definition, grain, parents, endpoints, literal type,
    cardinality, temporal policy, evidence requirement), a removed family or a changed dependency
@@ -67,7 +72,9 @@ the registry may write. These are the readings this ticket owns.
    or a typed `Incompatibility`. Counts are taken in a `Frame` of exact versions, predicates and
    one grain, so module addition never changes an earlier frame's count (B201 §4.1 row 3).
 6. **Conformance.** `check_proposal` checks a C202 `AssertionProposalV2`, parsed by the codec from
-   original bytes, against its predicate (`predicate.id` = `<module_id>/<predicate_id>`, `version`
+   original bytes and first checked by the caller's `structure` function (the C202 schema through
+   the one schema validator, so every nested member is closed and typed at any depth), against its
+   predicate (`predicate.id` = `<module_id>/<predicate_id>`, `version`
    = module version): `canonical` only for an active version and an exact match of endpoints at
    their grain (`identity_scope`, `output_grain`), literal type (decimal as an exact string; a JSON
    number is `inexact_number`), temporal mode and exact codec refs; `native_evidence` for a
@@ -77,8 +84,9 @@ the registry may write. These are the readings this ticket owns.
    may contradict and coexist, charter §3).
 7. **Source-profile intervals.** A `ProfileBinding` binds an exact producer profile, resource,
    epoch, field and codebook version to a `concept` predicate of an active version, from
-   `valid_from` until the next binding of that field. A later binding must start after every
-   earlier start and no earlier than it is recorded; `interpret` answers from the interval in
+   `valid_from` until the next binding of that resource, epoch and field. Every binding starts no
+   earlier than it is recorded and after every earlier start (a historical reading is a
+   correction, not an interval change); `interpret` answers from the interval in
    force at the observation time; an unknown code is `unmapped`. The registry produces no profile.
 8. **Store.** In-process (`OntologyRegistry`, one lock), like the policy registry and the
    rehearsal book. A restart-safe store behind the same interface is D-FUND05-1. FUND05 writes no
@@ -90,7 +98,12 @@ the registry may write. These are the readings this ticket owns.
   operational surface stays denied (nothing is connected in the shipped runtime).
 - Consumers (DATA02-06, DISC01, SEM01, RES01) call `check_proposal`, `check_consumer`,
   `frame_count` and `ProfileBindings` instead of re-deriving meaning; they keep their writers.
-- The reference conventions and the D1-D7 → H mapping are readings of this ticket, open to REC.2.
+- The reference conventions, the D1-D7 → H mapping, the compatibility rule, the independence
+  rule and the reactivation reading are readings of this ticket, open to REC.2 (D-FUND05-6). A
+  `BreakingMigration` declaration is checked for exactness, not for which change it migrates.
+- The registry carries each predicate's evidence requirement and compares it for compatibility;
+  enforcing it against a proposal's support, and quarantining inference that depends on a changed
+  codebook, are their owners' (D-FUND05-7).
 - Process-local state is lost on restart (D-FUND05-1).
 
 ## Alternatives considered

@@ -9,7 +9,6 @@
 import { useState } from "react";
 import type { Ref } from "../wire.generated.ts";
 import {
-  HORIZON_IDS,
   type CommandClient,
   type CommandJson,
   type OntologyVersion,
@@ -189,8 +188,7 @@ export function VersionEditor({
       </label>
       <fieldset>
         <legend>Ontology families</legend>
-        {HORIZON_IDS.map((h) => {
-          const known = families.horizons.find(([id]) => id === h);
+        {families.horizons.map(([h, label, held]) => {
           return (
             <label key={h}>
               <input
@@ -204,8 +202,8 @@ export function VersionEditor({
                   )
                 }
               />
-              {h} {known ? known[1] : ""}
-              {known?.[2] ? " (held: design only, never activated)" : ""}
+              {h} {label}
+              {held ? " (held: design only, never activated)" : ""}
             </label>
           );
         })}

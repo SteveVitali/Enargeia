@@ -8,13 +8,17 @@ original bytes (exact numbers, every member) and answers, without changing it:
   and object of the declared endpoint types (or declared descendants), each at the type's grain
   (``identity_scope`` and ``output_grain`` equal the type's identity policy: no silent grain
   upgrade); a value of the declared literal type (a decimal stays an exact decimal string; a JSON
-  number is never cast); an extent of the predicate's temporal mode with consistent bounds; typed
-  references that parse as the exact codec types (native and logical refs stay distinct);
+  number is never cast); an extent of the predicate's temporal mode whose bound states agree
+  with its bounds; typed references that parse as the exact codec types (native and logical
+  refs stay distinct);
 * ``native_evidence``: the proposal carries only native meaning: a source-record subject for an
   entity predicate, or an ``inherited_native`` value for a literal predicate. It may remain
   permitted native evidence; it is never upgraded to a canonical assertion;
-* ``refused``: anything else, with every problem located. A member outside the closed proposal
-  is ``unvalidated_extension``: no canonical extension JSON.
+* ``refused``: anything else, with every problem located. A member outside the closed proposal,
+  its value payload, extent or extent bounds is ``unvalidated_extension``, and the caller's
+  ``structure`` check (the one schema validator over the C202 ``AssertionProposalV2``: every nested
+  member closed and typed, evidence locators of their exact native kinds) must pass: no canonical
+  extension JSON at any depth.
 
 ``check_batch`` adds the cardinality signature: under a ``one`` predicate, one extraction never
 asserts two different values for one subject (different extractions may contradict and coexist).
@@ -66,8 +70,21 @@ _LITERAL_MEMBERS: Final = {
     "identifier": ("kind", "literal", "issuer", "namespace", "program", "epoch"),
 }
 _EXTENT_MEMBERS: Final = (
-    "shape", "lower", "upper", "lower_state", "upper_state", "bounds", "uncertainty_reason",
-)  # fmt: skip
+    "shape",
+    "lower",
+    "upper",
+    "lower_state",
+    "upper_state",
+    "bounds",
+    "uncertainty_reason",
+)
+_POINT_MEMBERS: Final = ("domain", "literal", "precision", "timezone_basis")
+_BOUNDS: Final = ("[)", "[]", "(]", "()", "closed_point", "unknown")
+_PAYLOAD_MEMBERS: Final = {
+    "inherited_native": ("kind", "value"),
+    "literal": ("kind", "literal"),
+    "geometry": ("kind", "geometry"),
+}  # fmt: skip
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +100,9 @@ class ResolvedPredicate:
 # (module_id, version) of a type, from a D201 TypeRef {id: "<module>/<type>", version}.
 TypeResolver = Callable[[str, str], TypeSignature | None]
 PredicateResolver = Callable[[str, str], ResolvedPredicate | None]
+# The caller's structural check of the whole proposal (the C202 ``AssertionProposalV2`` schema
+# through the one schema validator): every problem it finds, empty when the shape is exact.
+StructureCheck = Callable[[Json], Sequence[Problem]]
 
 
 @dataclass(frozen=True, slots=True)
@@ -188,6 +208,10 @@ def _extent(value: Json, pointer: str, mode: str, out: list[Problem]) -> None:
             out.append(Problem(f"{pointer}/{end}_state", "enum"))
         elif (state == "known") == (got.get(end) is None):
             out.append(Problem(f"{pointer}/{end}", "extent_bounds"))
+        elif got.get(end) is not None:
+            _members(got.get(end), f"{pointer}/{end}", _POINT_MEMBERS, out)
+    if "bounds" in got and got.get("bounds") not in _BOUNDS:
+        out.append(Problem(f"{pointer}/bounds", "enum"))
 
 
 def _refs(got: Mapping[str, Json], out: list[Problem]) -> None:
@@ -224,14 +248,17 @@ def identity_of(proposal: Json) -> str:
 
 
 def check_proposal(
-    proposal: Json, predicates: PredicateResolver, types: TypeResolver
+    proposal: Json,
+    predicates: PredicateResolver,
+    types: TypeResolver,
+    structure: StructureCheck,
 ) -> ProposalCheck:
     """Check one proposal against its registered predicate signature (module docstring)."""
     try:
         identity = identity_of(proposal)
     except CodecError:
         return ProposalCheck(REFUSED, (Problem("/", "not_codec_json"),), None, "")
-    out: list[Problem] = []
+    out: list[Problem] = list(structure(proposal))
     got = _members(proposal, "", PROPOSAL_MEMBERS, out)
     key = _type_key(got.get("predicate"))
     resolved = None if key is None else predicates(*key)
@@ -264,7 +291,8 @@ def check_proposal(
     else:
         if obj is not None:
             out.append(Problem("/object", "object_on_literal"))
-        payload = _members(value, "/value", ("kind", "literal", "value", "geometry"), [])
+        kind = value.get("kind") if isinstance(value, dict) else None
+        payload = _members(value, "/value", _PAYLOAD_MEMBERS.get(str(kind), ("kind",)), out)
         if payload.get("kind") == "inherited_native":
             native = True  # unknown native evidence: retained, never a canonical literal
         elif payload.get("kind") == "literal":
@@ -278,10 +306,13 @@ def check_proposal(
 
 
 def check_batch(
-    proposals: Sequence[Json], predicates: PredicateResolver, types: TypeResolver
+    proposals: Sequence[Json],
+    predicates: PredicateResolver,
+    types: TypeResolver,
+    structure: StructureCheck,
 ) -> list[ProposalCheck]:
     """``check_proposal`` for each, then the ``one`` cardinality across the batch."""
-    checks = [check_proposal(p, predicates, types) for p in proposals]
+    checks = [check_proposal(p, predicates, types, structure) for p in proposals]
     seen: dict[tuple[Any, ...], bytes] = {}
     for index, (proposal, check) in enumerate(zip(proposals, checks, strict=True)):
         if check.outcome != CANONICAL or not isinstance(proposal, dict):

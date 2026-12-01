@@ -44,6 +44,7 @@ test("a missing, unparsable or malformed table is reported as no table (null)", 
       applications,
     }),
     JSON.stringify({ horizons }),
+    JSON.stringify({ horizons, applications, extra: [] }),
   ])
     assert.equal(servedFamilies(page(text)), null, String(text));
 });

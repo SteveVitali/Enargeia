@@ -26,7 +26,7 @@ from engine.ontology import (
 )
 from engine.schemas import C202, json_instance, schema_validator
 from tests.engine.ontology.support import REALM, activated, registered
-from tests.support.ontology import organizations, permits
+from tests.support.ontology import c202_structure, organizations, permits
 from tests.support.paths import REPO_ROOT
 
 JOURNEY_PROPOSAL = "/x_review_journey/expected_emission/proposals/0"
@@ -118,6 +118,7 @@ def world():
             proposal,
             lambda i, v: registry.resolve_predicate(REALM, i, v),
             lambda i, v: registry.resolve_type(REALM, i, v),
+            c202_structure,
         )
 
     return registry, check
@@ -228,10 +229,8 @@ def test_a_decimal_stays_an_exact_decimal_string_and_a_number_is_never_cast(worl
     assert check(_cost("1.20")).identity != check(_cost("1.2")).identity
     number = parse(b"1.20")
     refused = check(_cost(number))
-    assert (refused.outcome, _problems(refused)) == (
-        REFUSED,
-        {("/value/literal/value", "inexact_number")},
-    )
+    assert refused.outcome == REFUSED
+    assert ("/value/literal/value", "inexact_number") in _problems(refused)
     assert check(_cost("1e3")).outcome == REFUSED
 
 
@@ -261,6 +260,7 @@ def test_a_native_occurrence_subject_is_canonical_only_for_a_native_grain_predic
         proposal,
         lambda i, v: registry.resolve_predicate(REALM, i, v),
         lambda i, v: registry.resolve_type(REALM, i, v),
+        c202_structure,
     )
     assert (result.outcome, result.problems) == (CANONICAL, ())
 
@@ -272,11 +272,10 @@ def test_an_inactive_module_version_never_yields_a_canonical_assertion():
         _status(),
         lambda i, v: registry.resolve_predicate(REALM, i, v),
         lambda i, v: registry.resolve_type(REALM, i, v),
+        c202_structure,
     )
-    assert (result.outcome, _problems(result)) == (
-        REFUSED,
-        {("/predicate/version", "module_not_active")},
-    )
+    assert result.outcome == REFUSED
+    assert ("/predicate/version", "module_not_active") in _problems(result)
 
 
 def test_one_extraction_never_asserts_two_values_under_a_one_predicate(world):
@@ -303,6 +302,59 @@ def test_one_extraction_never_asserts_two_values_under_a_one_predicate(world):
         [issued, closed, other_source],
         lambda i, v: registry.resolve_predicate(REALM, i, v),
         lambda i, v: registry.resolve_type(REALM, i, v),
+        c202_structure,
     )
     assert [c.outcome for c in checks] == [CANONICAL, REFUSED, CANONICAL]
     assert ("", "cardinality_exceeded") in _problems(checks[1])
+
+
+def _with(proposal, pointer, member, value):
+    node = proposal
+    for part in pointer.strip("/").split("/"):
+        node = node[int(part)] if isinstance(node, list) else node[part]
+    node[member] = value
+    return proposal
+
+
+@pytest.mark.parametrize(
+    ("pointer", "member"),
+    [
+        pytest.param("/value", "extension", id="value-payload"),
+        pytest.param("/value/literal", "extension", id="literal"),
+        pytest.param("/valid_extent/lower", "extension", id="extent-bound"),
+        pytest.param("/subject", "extension", id="subject"),
+        pytest.param("/support/0", "extension", id="evidence-locator"),
+    ],
+)
+def test_nested_extension_json_is_refused_at_any_depth(world, pointer, member):
+    """No member outside the closed C202/D201 shapes reaches a canonical assertion, however
+    deep (the structural check is the one schema validator)."""
+    _, check = world
+    result = check(_with(_status(), pointer, member, {"anything": True}))
+    assert result.outcome == REFUSED
+    assert any(p.pointer.startswith(pointer) for p in result.problems), result.problems
+
+
+def test_a_ref_that_is_neither_native_nor_logical_is_refused(world):
+    """An evidence locator's refs are exactly a native ref or an exact version ref: a native kind
+    carrying a version (a half-converted ref) matches neither and is refused."""
+    _, check = world
+    proposal = _status()
+    proposal["support"][0]["observation_ref"] = {
+        "kind": "C201.NativeObservationV2",
+        "id": "native-v2-1",
+        "version": "1",
+    }
+    assert check(proposal).outcome == REFUSED
+
+
+def test_a_subject_typed_by_an_inactive_version_is_not_canonical(world):
+    """Only active versions type anything: a subject naming the draft v2 of its type is refused."""
+    registry, check = world
+    from tests.engine.ontology.support import registered as register
+    from tests.support.ontology import ref
+
+    head = registry.module(REALM, "permits").head
+    register(registry, permits("2", parent=head.ref.to_json(), plan=ref("CompatibleAddition", "c")))
+    result = check(_status(subject=_entity("p", "permits/permit", "permit", version="2")))
+    assert ("/subject/type", "subject_type_mismatch") in _problems(result)

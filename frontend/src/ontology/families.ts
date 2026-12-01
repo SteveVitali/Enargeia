@@ -28,7 +28,13 @@ export function servedFamilies(doc: Document): Families | null {
   } catch {
     return null;
   }
-  if (typeof value !== "object" || value === null) return null;
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    Array.isArray(value) ||
+    Object.keys(value).sort().join() !== "applications,horizons"
+  )
+    return null;
   const { horizons, applications } = value as Record<string, unknown>;
   const horizonOk =
     Array.isArray(horizons) &&

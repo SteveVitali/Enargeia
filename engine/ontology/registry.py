@@ -294,11 +294,11 @@ def activation_blockers(
     current = state.state_of(candidate)
     if current not in (REVIEWED, SUSPENDED) or state.approval(candidate) is None:
         out.append("review_required")
-    active = state.active
-    if current == SUSPENDED and active is not None:
-        out.append("another_version_active")
     if candidate.author_id == actor_id:
         out.append("independent_activation_required")
+    approval = state.approval(candidate)
+    if approval is not None and approval.reviewer_id == actor_id:
+        out.append("independent_approval_required")
     if HELD_HORIZONS & set(candidate.version.horizon_ids):
         out.append("horizon_held")
     if any(not dependency_active(dep) for dep in candidate.version.dependency_refs):
@@ -318,7 +318,6 @@ class OntologyRegistry:
     def __init__(self) -> None:
         self._lock = Lock()
         self._realms: dict[str, dict[str, _Module]] = {}
-        self._reviews = 0
 
     # --- reads ----------------------------------------------------------------------------
 
@@ -340,9 +339,13 @@ class OntologyRegistry:
         return None if record is None else record.version
 
     def resolve_type(self, realm: str, type_ref_id: str, version: str) -> TypeSignature | None:
-        """The type a D201 ``TypeRef`` names (``<module_id>/<type_id>`` at a module version)."""
+        """The type a D201 ``TypeRef`` names (``<module_id>/<type_id>`` at a module version), only
+        while that exact version is active (a draft, superseded or retired version types nothing
+        canonical)."""
         found = self._by_version(realm, type_ref_id, version)
-        return None if found is None else found[1].version.type(found[2])
+        if found is None or found[0].state_of(found[1]) != ACTIVE:
+            return None
+        return found[1].version.type(found[2])
 
     def resolve_predicate(
         self, realm: str, predicate_ref_id: str, version: str
@@ -401,14 +404,14 @@ class OntologyRegistry:
     ) -> VersionRecord:
         """Register a new module's first version (``draft``)."""
         with self._lock:
-            modules = self._realms.setdefault(realm, {})
-            if version.module_id in modules:
+            if version.module_id in self._realms.get(realm, {}):
                 raise RegistryRefusal("conflict", "module_exists")
             if version.parent_ref is not None:
                 raise RegistryRefusal(
                     "invalid", "parent_not_allowed", [Problem("/parent_ref", "parent_not_allowed")]
                 )
             self._check(realm, None, version)
+            modules = self._realms.setdefault(realm, {})
             module = _Module(version.module_id)
             record = self._append(module, version, author_id, command_id, now, "created")
             modules[version.module_id] = module
@@ -466,10 +469,9 @@ class OntologyRegistry:
             if blockers:
                 raise RegistryRefusal("conflict", blockers[0])
             self._require_evidence(state, state.head, "activate", rubric, impact_ref)
-            self._reviews += 1
             review = ReviewRecord(
-                f"review-{self._reviews}", candidate, decision, reviewer_id, rubric, impact_ref,
-                readouts, remaining, command_id, now,
+                f"review-{len(module.reviews) + 1}", candidate, decision, reviewer_id, rubric,
+                impact_ref, readouts, remaining, command_id, now,
             )  # fmt: skip
             module.reviews.append(review)
             before = module.states[state.head.version.version]
@@ -503,13 +505,23 @@ class OntologyRegistry:
             blockers = activation_blockers(
                 state, target, actor_id, lambda ref: self._active_locked(realm, ref)
             )
-            if "independent_activation_required" in blockers:
-                raise RegistryRefusal("forbidden", "independent_activation_required")
+            for independence in (
+                "independent_activation_required",
+                "independent_approval_required",
+            ):
+                if independence in blockers:
+                    raise RegistryRefusal("forbidden", independence)
             if blockers:
                 raise RegistryRefusal("conflict", blockers[0])
             approval = state.approval(target)
             if approval is None or readouts != (approval.ref,):
                 raise RegistryRefusal("conflict", "review_differs")
+            # A first activation cites the very impact its reviewer approved; a suspended
+            # version's reactivation restores what consumers were served (its impact is
+            # "unchanged") under the approval in force.
+            first = state.state_of(target) == REVIEWED
+            if first and approval.impact_ref != impact_ref:
+                raise RegistryRefusal("conflict", "impact_differs")
             self._require_evidence(state, target, "activate", rubric, impact_ref)
             previous = state.serving
             if previous is not None and previous.ref != target.ref:
@@ -541,6 +553,8 @@ class OntologyRegistry:
                 raise RegistryRefusal("conflict", "no_active_version")
             if candidate != active.ref:
                 raise RegistryRefusal("conflict", "candidate_differs")
+            if self._dependents_locked(realm, module_id):
+                raise RegistryRefusal("conflict", "dependents_active")
             self._require_evidence(state, active, "suspend", *evidence)
             module.states[active.version.version] = SUSPENDED
             self._event(module, now, actor_id, "suspend", active.ref, active.ref, command_id,
@@ -565,6 +579,8 @@ class OntologyRegistry:
                 raise RegistryRefusal("conflict", "module_retired")
             if candidate != state.head.ref:
                 raise RegistryRefusal("conflict", "head_differs")
+            if self._dependents_locked(realm, module_id):
+                raise RegistryRefusal("conflict", "dependents_active")
             self._require_evidence(state, state.head, "retire", *evidence)
             for name in module.states:
                 module.states[name] = RETIRED
@@ -572,7 +588,25 @@ class OntologyRegistry:
                         (evidence[1],))  # fmt: skip
             return state.head
 
+    def dependents(self, realm: str, module_id: str) -> tuple[str, ...]:
+        """The modules whose active version depends on ``module_id`` (they keep it serving:
+        it is neither suspended nor retired while any exists)."""
+        with self._lock:
+            return self._dependents_locked(realm, module_id)
+
     # --- internals ------------------------------------------------------------------------
+
+    def _dependents_locked(self, realm: str, module_id: str) -> tuple[str, ...]:
+        found = []
+        for other in self._realms.get(realm, {}).values():
+            active = next(
+                (v for v in other.versions if other.states[v.version.version] == ACTIVE), None
+            )
+            if active is not None and any(
+                d.id == module_id for d in active.version.dependency_refs
+            ):
+                found.append(other.module_id)
+        return tuple(sorted(found))
 
     def _module(self, realm: str, module_id: str) -> _Module:
         module = self._realms.get(realm, {}).get(module_id)

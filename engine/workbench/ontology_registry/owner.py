@@ -266,10 +266,11 @@ class OntologyRegistryOwner:
                 "state": projection.module_state(
                     state, grant, self.catalog, now,
                     lambda ref: self.registry.is_active(realm, ref),
+                    self.registry.dependents(realm, identifier),
                 ),
                 "document": projection.document(state.head),
             }  # fmt: skip
-        entries = projection.history(state, receipt)
+        entries = projection.history(state, receipt, grant.principal_id)
         return history_page(entries, cursor, limit, only, grant, "OntologyHistory")
 
 

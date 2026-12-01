@@ -1,10 +1,10 @@
 """Source-profile codebook intervals move forward only and never remap prior meaning.
 
 A binding ties a source field's exact codebook to a coded predicate of an active module version
-for an interval. The same literal under two codebooks answers differently with its provenance; a
-later codebook can only start after every earlier one and no earlier than it is recorded, so an
-observation interpreted under the old interval keeps its meaning; an unknown code is unmapped,
-never forced. REQ-P2-ONT-0002 (AC4); B201 §4.1 row 2; ADR-122 §6.
+for an interval per resource, epoch and field. The same literal under two codebooks answers
+differently with its provenance; every interval starts no earlier than it is recorded and after
+every earlier one, so an observation interpreted before keeps its meaning (or its absence of one);
+an unknown code is unmapped, never forced. REQ-P2-ONT-0002 (AC4); B201 §4.1 row 2; ADR-122 §6.
 """
 
 from __future__ import annotations
@@ -65,7 +65,7 @@ def bound():
     registry = OntologyRegistry()
     module = activated(registry, permits()).ref
     bindings = _bindings(registry)
-    bindings.bind(_binding(module, "1", {"P": ISSUED}, T0 - timedelta(days=30)), T0)
+    bindings.bind(_binding(module, "1", {"P": ISSUED}, T0), T0)
     return registry, module, bindings
 
 
@@ -73,8 +73,10 @@ def test_the_same_literal_under_two_codebooks_answers_by_its_interval(bound):
     _, module, bindings = bound
     change = T0 + timedelta(days=1)
     bindings.bind(_binding(module, "2", {"P": OPEN_WORK}, change), T0)
-    before = bindings.interpret("permits-resource", "status", "P", change - timedelta(seconds=1))
-    after = bindings.interpret("permits-resource", "status", "P", change)
+    before = bindings.interpret(
+        "permits-resource", "2026", "status", "P", change - timedelta(seconds=1)
+    )
+    after = bindings.interpret("permits-resource", "2026", "status", "P", change)
     assert before is not None and after is not None
     assert (before.meaning, before.binding.codebook_ref.version) == (ISSUED, "1")
     assert (after.meaning, after.binding.codebook_ref.version) == (OPEN_WORK, "2")
@@ -88,18 +90,22 @@ def test_a_codebook_change_cannot_start_in_the_past(bound):
         bindings.bind(_binding(module, "2", {"P": OPEN_WORK}, T0 - timedelta(days=1)), T0)
     assert refused.value.code == "retroactive_remap"
     with pytest.raises(ProfileRefusal):
-        bindings.bind(_binding(module, "2", {"P": OPEN_WORK}, T0 - timedelta(days=30)), T0)
-    observed = T0 - timedelta(days=2)
-    assert bindings.interpret("permits-resource", "status", "P", observed).meaning == ISSUED
-    assert len(bindings.intervals("permits-resource", "status")) == 1
+        bindings.bind(_binding(module, "2", {"P": OPEN_WORK}, T0), T0 + timedelta(days=1))
+    observed = T0 + timedelta(hours=2)
+    assert bindings.interpret("permits-resource", "2026", "status", "P", observed).meaning == ISSUED
+    assert len(bindings.intervals("permits-resource", "2026", "status")) == 1
 
 
 def test_an_unknown_code_is_unmapped_and_no_interval_means_no_answer(bound):
     _, _, bindings = bound
-    unknown = bindings.interpret("permits-resource", "status", "Z", T0)
+    unknown = bindings.interpret("permits-resource", "2026", "status", "Z", T0)
     assert unknown.meaning == CodeMeaning("unmapped", None)
-    assert bindings.interpret("permits-resource", "status", "P", T0 - timedelta(days=31)) is None
-    assert bindings.interpret("other-resource", "status", "P", T0) is None
+    assert (
+        bindings.interpret("permits-resource", "2026", "status", "P", T0 - timedelta(days=1))
+        is None
+    )
+    assert bindings.interpret("permits-resource", "2027", "status", "P", T0) is None
+    assert bindings.interpret("other-resource", "2026", "status", "P", T0) is None
 
 
 @pytest.mark.parametrize(
@@ -143,3 +149,13 @@ def test_a_binding_needs_an_active_module_version():
     with pytest.raises(ProfileRefusal) as refused:
         _bindings(registry).bind(_binding(module, "1", {"P": ISSUED}, T0), T0)
     assert refused.value.code == "module_not_active"
+
+
+def test_a_first_interval_cannot_assign_meaning_to_the_past():
+    """No interval of a new field may start before it is recorded: observations interpreted before
+    (with no profile in force) keep that answer."""
+    registry = OntologyRegistry()
+    module = activated(registry, permits()).ref
+    with pytest.raises(ProfileRefusal) as refused:
+        _bindings(registry).bind(_binding(module, "1", {"P": ISSUED}, T0 - timedelta(days=1)), T0)
+    assert refused.value.code == "retroactive_remap"

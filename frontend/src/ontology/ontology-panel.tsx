@@ -3,8 +3,8 @@
 // same HTTP handlers an engineering API client uses. It shows the eight ontology
 // families and the separate research-application map, every registered module
 // version, a module's lifecycle, types (with their grain), predicates
-// (endpoints, value, cardinality, temporal mode), dependencies, compatibility
-// with the active version and history, and the caller's actual scoped
+// (endpoints, value, cardinality, temporal mode), dependencies, the head's
+// compatibility as the server computed it, history, and the caller's actual scoped
 // permission on each action with the reason it is blocked. Review, activation,
 // suspension and retirement cite exactly the references the server publishes
 // for that action (the target version, the rubric, the impact, the approving
@@ -330,9 +330,18 @@ function ModuleDetail({
   const link = (rel: string) =>
     state.links.find((l) => l.rel === rel)?.resource_id;
   const activeVersion = link("active_version");
-  const active =
+  // The head's activation impact as the server computed it: never derived here.
+  const classification = link("impact_classification") ?? "unknown";
+  const baseVersion = link("impact_base");
+  const changes = state.links
+    .filter((l) => l.rel === "impact_change")
+    .map((l) => l.resource_id);
+  const dependents = state.links
+    .filter((l) => l.rel === "dependent")
+    .map((l) => l.resource_id);
+  const base =
     versions?.kind === "current"
-      ? versions.value.items.find((v) => v.version === activeVersion)
+      ? versions.value.items.find((v) => v.version === baseVersion)
       : undefined;
   const action = (op: string) =>
     state.actions.find((a) => a.operation_id === op);
@@ -405,21 +414,38 @@ function ModuleDetail({
       <Actions actions={state.actions} />
       <Signatures doc={document} />
       <section aria-label="Compatibility">
-        <h4>Compatibility with the active version</h4>
-        {active && active.version !== document.version ? (
+        <h4>Compatibility of the head version</h4>
+        <p data-field="classification">
+          {classification === "initial"
+            ? "Initial: no version has been served; activation would be the first."
+            : classification === "unchanged"
+              ? "Unchanged: the head is the version consumers are served."
+              : `${classification} against version ${baseVersion ?? "unknown"}` +
+                (classification === "breaking"
+                  ? " (needs an exact breaking-migration declaration)"
+                  : "")}
+        </p>
+        {changes.length > 0 && (
+          <ul aria-label="Changes">
+            {changes.map((c) => (
+              <li key={c}>{c.replaceAll("_", " ")}</li>
+            ))}
+          </ul>
+        )}
+        {dependents.length > 0 && (
+          <p data-field="dependents">
+            Active modules that depend on it (it keeps serving them):{" "}
+            {dependents.join(", ")}
+          </p>
+        )}
+        {base && base.version !== document.version && (
           <VersionDiff
-            before={{ label: `active ${active.version}`, values: flat(active) }}
+            before={{ label: `served ${base.version}`, values: flat(base) }}
             after={{
               label: `head ${document.version}`,
               values: flat(document),
             }}
           />
-        ) : (
-          <p>
-            {active
-              ? "The head version is the active version."
-              : "No version is active: activation would be the first."}
-          </p>
         )}
       </section>
       <History read={history} />

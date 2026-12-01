@@ -145,3 +145,19 @@ def test_inventory_reads_use_their_own_purpose_grant(ontology_world, components)
     world.provider.current = narrowed
     assert world.get("/v1/engine/components").status_code == 403
     assert world.get(CAPABILITIES).status_code == 403
+
+
+def test_installed_handlers_without_their_owner_are_not_available(ontology_world):
+    """Handlers on the command registry with no connected registry owner serve nothing coherent:
+    the capability read reports them unsupported."""
+    ontology_world.mount.ontology = None
+    rows = {r["capability_id"]: r for r in _capabilities(ontology_world)["items"]}
+    assert {o["state"] for o in rows["ONT-REG"]["operations"]} == {"unsupported"}
+
+
+def test_a_mistyped_health_observation_is_unknown_never_served(ontology_world, components):
+    from tests.support.ontology import metric
+
+    components.health = lambda grant, component_id: {**metric(component_id), "eligible": "10"}
+    response = ontology_world.get("/v1/engine/components/serving/health")
+    assert (response.status_code, _body(response)["code"]) == (503, "current_authority_unknown")

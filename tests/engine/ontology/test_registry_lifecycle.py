@@ -319,3 +319,134 @@ def test_a_reviewed_revision_supersedes_a_suspended_version_against_it():
     assert [
         v.version.version for v in final.versions if final.state_of(v) in ("active", "suspended")
     ] == ["2"]
+
+
+def test_a_review_names_the_exact_head_and_each_decision_moves_it():
+    registry = OntologyRegistry()
+    first = registered(registry, permits())
+    current = state(registry, "permits")
+    impact_ref, _ = impact(current, current.head, "activate")
+    stale = ContractRef(first.ref.schema_uri, first.ref.kind, "permits", "1", "0" * 64)
+    assert _refusal(
+        registry.review,
+        REALM,
+        "permits",
+        stale,
+        "approve",
+        REVIEWER,
+        (REVIEW_RUBRIC, impact_ref, (), ()),
+        "r",
+        at(1),
+    ) == ("conflict", "head_differs")
+    assert (
+        _refusal(
+            registry.review,
+            REALM,
+            "permits",
+            first.ref,
+            "endorse",
+            REVIEWER,
+            (REVIEW_RUBRIC, impact_ref, (), ()),
+            "r",
+            at(1),
+        )[1]
+        == "decision"
+    )
+    for decision, lifecycle in (
+        ("approve", "reviewed"),
+        ("abstain", "reviewed"),
+        ("reject", "draft"),
+        ("approve", "reviewed"),
+        ("request_changes", "draft"),
+    ):
+        approve(registry, "permits", decision=decision)
+        assert state(registry, "permits").lifecycle == lifecycle, decision
+    assert len(state(registry, "permits").reviews) == 5
+
+
+def test_the_approver_cannot_also_activate():
+    """Author, evaluator (reviewer) and approver (activator) are independent principals."""
+    registry = OntologyRegistry()
+    registered(registry, permits())
+    approve(registry, "permits")
+    assert _refusal(activate, registry, "permits", REVIEWER) == (
+        "forbidden",
+        "independent_approval_required",
+    )
+    assert state(registry, "permits").active is None
+
+
+@pytest.mark.parametrize("cited", ["rubric", "impact", "candidate"])
+def test_activation_cites_the_exact_target_rubric_and_impact(cited):
+    registry = OntologyRegistry()
+    registered(registry, permits())
+    approve(registry, "permits")
+    current = state(registry, "permits")
+    target = activation_target(current)
+    impact_ref, _ = impact(current, target, "activate")
+    other = ContractRef(REVIEW_RUBRIC.schema_uri, "OntologyImpact", "other", "1", "1" * 64)
+    rubric = other if cited == "rubric" else REVIEW_RUBRIC
+    cited_impact = other if cited == "impact" else impact_ref
+    candidate = other if cited == "candidate" else target.ref
+    readouts = (current.approval(target).ref,)
+    expected = "candidate_differs" if cited == "candidate" else f"{cited}_differs"
+    assert _refusal(
+        registry.activate,
+        REALM,
+        "permits",
+        candidate,
+        OPERATOR,
+        (rubric, cited_impact, readouts),
+        "a",
+        at(5),
+    ) == ("conflict", expected)
+    assert state(registry, "permits").active is None
+
+
+@pytest.mark.parametrize("action", ["suspend", "retire"])
+@pytest.mark.parametrize("cited", ["rubric", "impact", "candidate"])
+def test_suspension_and_retirement_cite_the_exact_target_rubric_and_impact(action, cited):
+    registry = OntologyRegistry()
+    activated(registry, permits())
+    current = state(registry, "permits")
+    target = current.active if action == "suspend" else current.head
+    impact_ref, _ = impact(current, target, action)
+    other = ContractRef(REVIEW_RUBRIC.schema_uri, "OntologyImpact", "other", "1", "1" * 64)
+    rubric = other if cited == "rubric" else REVIEW_RUBRIC
+    cited_impact = other if cited == "impact" else impact_ref
+    candidate = other if cited == "candidate" else target.ref
+    expected = {"candidate": "candidate_differs" if action == "suspend" else "head_differs"}.get(
+        cited, f"{cited}_differs"
+    )
+    act = registry.suspend if action == "suspend" else registry.retire
+    assert _refusal(
+        act, REALM, "permits", candidate, OPERATOR, (rubric, cited_impact), "x", at(9)
+    ) == ("conflict", expected)
+    assert state(registry, "permits").lifecycle == "active"
+
+
+@pytest.mark.parametrize("action", ["suspend", "retire"])
+def test_a_module_an_active_module_depends_on_keeps_serving(action):
+    registry = OntologyRegistry()
+    orgs = activated(registry, organizations())
+    party = type_ref("organizations", "party", ("1", orgs.digest))
+    document = permits(dependencies=(orgs.ref.to_json(),))
+    document["predicate_signatures"].append(
+        predicate_row("applicant", type_ref("permits", "permit"), object_type=party)
+    )
+    activated(registry, document)
+    assert registry.dependents(REALM, "organizations") == ("permits",)
+    current = state(registry, "organizations")
+    target = current.active if action == "suspend" else current.head
+    act = registry.suspend if action == "suspend" else registry.retire
+    assert _refusal(
+        act,
+        REALM,
+        "organizations",
+        target.ref,
+        OPERATOR,
+        (REVIEW_RUBRIC, impact(current, target, action)[0]),
+        "x",
+        at(9),
+    ) == ("conflict", "dependents_active")
+    assert state(registry, "organizations").lifecycle == "active"

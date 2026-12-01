@@ -22,7 +22,7 @@ from tests.engine.workbench.ontology_registry.support import (
     command_target,
     context_body,
 )
-from tests.support.ontology import filings, permits, ref
+from tests.support.ontology import filings, module_document, permits, ref
 
 MODULES = "/v1/engine/ontology/modules"
 
@@ -106,11 +106,18 @@ def test_empty_first_use_then_the_whole_lifecycle_through_http(ontology_world):
         "ont_reg_7", world.review_input("permits", "ont_reg_7", "author"), "permits"
     )[0]
     assert (own.status_code, _body(own)["code"]) == (403, "forbidden")
-    activated, _, _ = world.command(
+    approver = world.command(
         "ont_reg_7",
         world.review_input("permits", "ont_reg_7", "reviewer"),
         "permits",
         who="reviewer",
+    )[0]
+    assert (approver.status_code, _body(approver)["code"]) == (403, "forbidden")
+    activated, _, _ = world.command(
+        "ont_reg_7",
+        world.review_input("permits", "ont_reg_7", "operator"),
+        "permits",
+        who="operator",
     )
     assert activated.status_code == 202, activated.content
     assert world.state("permits")["lifecycle"] == "active"
@@ -139,6 +146,9 @@ def test_empty_first_use_then_the_whole_lifecycle_through_http(ontology_world):
     own_receipt = history["items"][0]["operation_id"]
     assert own_receipt == receipt["operation_id"]  # the author's own retained receipt
     assert history["items"][1]["operation_id"].startswith("cmd")  # another's: the command id
+    assert history["items"][0]["actor_display"] == "you"
+    assert history["items"][1]["actor_display"].startswith("principal ")
+    assert world.principal("reviewer") not in json.dumps(history)
 
 
 def test_a_revision_names_the_exact_head_and_a_stale_admission_is_412(ontology_world):
@@ -248,14 +258,14 @@ def test_a_held_family_is_blocked_with_its_reason(ontology_world):
     )
     actions = {
         a["operation_id"]: (a["state"], a["reason_code"])
-        for a in world.state("filings", "reviewer")["actions"]
+        for a in world.state("filings", "operator")["actions"]
     }
     assert actions["ont_reg_7"] == ("blocked", "horizon_held")
     refused = world.command(
         "ont_reg_7",
-        world.review_input("filings", "ont_reg_7", "reviewer"),
+        world.review_input("filings", "ont_reg_7", "operator"),
         "filings",
-        who="reviewer",
+        who="operator",
     )[0]
     assert (refused.status_code, _body(refused)["code"]) == (409, "conflict")
 
@@ -306,3 +316,67 @@ def test_an_engine_key_and_a_repeated_query_parameter_are_refused(ontology_world
     assert (keyed.status_code, _body(keyed)["code"]) == (400, "invalid_request")
     repeated = session.get(MODULES + "?limit=1&limit=2")
     assert (repeated.status_code, _body(repeated)["code"]) == (400, "invalid_request")
+
+
+def test_activation_and_lifecycle_commands_need_an_approve_decision(ontology_world):
+    world = ontology_world
+    world.command("ont_reg_4", permits())
+    world.command(
+        "ont_reg_6",
+        world.review_input("permits", "ont_reg_6", "reviewer"),
+        "permits",
+        who="reviewer",
+    )
+    body = world.review_input("permits", "ont_reg_7", "operator", decision="abstain")
+    refused = world.command("ont_reg_7", body, "permits", who="operator")[0]
+    assert (refused.status_code, _body(refused)["code"]) == (422, "invalid_semantics")
+    assert world.state("permits")["lifecycle"] == "reviewed"
+
+
+def test_the_activation_impact_is_served_with_its_changes(ontology_world):
+    """The impact the reviewer approves is served: its classification, the version it compares
+    with and each change (a client never computes it)."""
+    world = ontology_world
+    world.command("ont_reg_4", permits())
+    world.command(
+        "ont_reg_6",
+        world.review_input("permits", "ont_reg_6", "reviewer"),
+        "permits",
+        who="reviewer",
+    )
+    world.command(
+        "ont_reg_7",
+        world.review_input("permits", "ont_reg_7", "operator"),
+        "permits",
+        who="operator",
+    )
+    head = world.state("permits")["ref"]
+    revision = permits("2", parent=head, plan=ref("BreakingMigration", "grain", "1"))
+    revision["type_signatures"][0]["identity_policy_ref"] = ref("IdentityPolicy", "revision")
+    world.command("ont_reg_5", revision, "permits")
+    links = {(link["rel"], link["resource_id"]) for link in world.state("permits")["links"]}
+    assert ("impact_classification", "breaking") in links
+    assert ("impact_base", "1") in links
+    assert ("impact_change", "type permit grain_changed") in links
+
+
+def test_version_and_history_pages_are_bounded_and_filtered(ontology_world):
+    world = ontology_world
+    for module_id in ("alpha", "beta", "gamma"):
+        world.command("ont_reg_4", module_document(module_id, "1", ("H3",), [], []))
+    first = world.json(f"{MODULES}?limit=2")
+    assert [v["module_id"] for v in first["items"]] == ["alpha", "beta"]
+    assert first["next_cursor"] is not None
+    rest = world.json(f"{MODULES}?limit=2&cursor={first['next_cursor']}")
+    assert [v["module_id"] for v in rest["items"]] == ["gamma"]
+    assert rest["next_cursor"] is None
+    only = world.json(f"{MODULES}?filter_ref=beta")
+    assert [v["module_id"] for v in only["items"]] == ["beta"]
+    assert world.get(f"{MODULES}?cursor={'0' * 64}").status_code == 400
+    world.command(
+        "ont_reg_6", world.review_input("beta", "ont_reg_6", "reviewer"), "beta", who="reviewer"
+    )
+    history = world.json(f"{MODULES}/beta/history?limit=1")
+    assert len(history["items"]) == 1 and history["next_cursor"] == "0"
+    later = world.json(f"{MODULES}/beta/history?limit=1&cursor=0")
+    assert [e["action"] for e in later["items"]] == ["review: approve"]

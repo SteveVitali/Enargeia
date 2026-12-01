@@ -106,8 +106,24 @@ def _component(record: ComponentRecord) -> dict[str, Any]:
     return document
 
 
+def _count(value: object) -> bool:
+    return type(value) is int and value >= 0
+
+
 def _metric(value: Mapping[str, Any]) -> dict[str, Any]:
-    if set(value) != _METRIC_MEMBERS or value.get("status") not in _METRIC_STATUS:
+    """The closed G5 ``MetricObservation``: exact members, types and status."""
+    texts = ("metric", "window_start", "window_end", "unit", "clock_basis", "scope")
+    counts = ("eligible", "success", "failed", "unknown", "excluded_invalid")
+    if (
+        set(value) != _METRIC_MEMBERS
+        or value.get("status") not in _METRIC_STATUS
+        or not all(type(value[k]) is str and value[k] for k in texts)
+        or not all(_count(value[k]) for k in counts)
+        or not all(
+            value[k] is None or (type(value[k]) in (int, float) and value[k] >= 0)
+            for k in ("p50", "p95")
+        )
+    ):
         raise CommandRefusal("current_authority_unknown", 503, "health_document")
     return dict(value)
 

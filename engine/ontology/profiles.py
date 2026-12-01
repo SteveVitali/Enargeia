@@ -5,14 +5,14 @@ A binding names an exact source profile (produced by its semantic owner; the reg
 produces one), a resource, its epoch and field, the exact codebook version and, for each code, its
 mapping relation (``exact|broader|narrower|related|unmapped``) to a concept, bound to a predicate of
 an active module version whose literal type is ``concept``. Its interval starts at ``valid_from``
-and lasts until the next binding of the same resource and field starts.
+and lasts until the next binding of the same resource, epoch and field starts.
 
-Intervals only move forward: the first binding of a field may start at any time, but a later one
-must start after every earlier binding's start and no earlier than the moment it is recorded, so a
-codebook change can never remap the meaning of an observation already interpreted under the
-previous interval. ``interpret`` answers a code at an observation time from the interval in force
-then, with the binding that gave the answer; a code missing from that codebook is unmapped, never
-forced to an equivalent.
+Intervals only move forward: every binding starts no earlier than the moment it is recorded and
+after every earlier binding's start for that resource, epoch and field, so a codebook change can
+never remap (or first assign) the meaning of an observation already interpreted. A historical
+reading is a correction, owned by its correction owner, not an interval change. ``interpret``
+answers a code at an observation time from the interval in force then, with the binding that gave
+the answer; a code missing from that codebook is unmapped, never forced to an equivalent.
 """
 
 from __future__ import annotations
@@ -81,7 +81,7 @@ class ProfileBindings:
 
     predicates: PredicateLookup
     _lock: Lock = field(default_factory=Lock, repr=False)
-    _fields: dict[tuple[str, str], list[_Recorded]] = field(default_factory=dict, repr=False)
+    _fields: dict[tuple[str, str, str], list[_Recorded]] = field(default_factory=dict, repr=False)
 
     def bind(self, binding: ProfileBinding, now: datetime) -> ProfileBinding:
         """Record ``binding``'s interval (``ProfileRefusal`` before any change otherwise)."""
@@ -104,7 +104,7 @@ class ProfileBindings:
                 raise ProfileRefusal("mapping_relation")
             if (meaning.relation == UNMAPPED) != (meaning.concept is None):
                 raise ProfileRefusal("mapping_concept")
-        key = (binding.resource_id, binding.field_name)
+        key = (binding.resource_id, binding.epoch, binding.field_name)
         frozen = ProfileBinding(
             binding.profile_ref, binding.resource_id, binding.epoch, binding.field_name,
             binding.module_ref, binding.predicate_id, binding.codebook_ref,
@@ -112,25 +112,27 @@ class ProfileBindings:
         )  # fmt: skip
         with self._lock:
             earlier = self._fields.get(key, [])
-            if earlier and (
-                binding.valid_from <= max(r.binding.valid_from for r in earlier)
-                or binding.valid_from < now
+            if binding.valid_from < now or (
+                earlier and binding.valid_from <= max(r.binding.valid_from for r in earlier)
             ):
                 raise ProfileRefusal("retroactive_remap")
             self._fields.setdefault(key, []).append(_Recorded(frozen, now))
         return frozen
 
-    def intervals(self, resource_id: str, field_name: str) -> tuple[ProfileBinding, ...]:
+    def intervals(
+        self, resource_id: str, epoch: str, field_name: str
+    ) -> tuple[ProfileBinding, ...]:
         with self._lock:
-            return tuple(r.binding for r in self._fields.get((resource_id, field_name), []))
+            found = self._fields.get((resource_id, epoch, field_name), [])
+            return tuple(r.binding for r in found)
 
     def interpret(
-        self, resource_id: str, field_name: str, code: str, observed_at: datetime
+        self, resource_id: str, epoch: str, field_name: str, code: str, observed_at: datetime
     ) -> Interpretation | None:
         """The meaning of ``code`` observed at ``observed_at`` (``None``: no interval was in
         force then)."""
         in_force = None
-        for binding in self.intervals(resource_id, field_name):
+        for binding in self.intervals(resource_id, epoch, field_name):
             if binding.valid_from <= observed_at:
                 in_force = binding
         if in_force is None:

@@ -1,7 +1,8 @@
 """Builders of the ONT-REG route tests: two signed-in principals over one mounted registry.
 
-``OntologyWorld`` signs in the author (the workbench owner account) and an independent reviewer
-(a second account, its own tenant: the registry is tenantless within its realm), installs the
+``OntologyWorld`` signs in the author (the workbench owner account), an independent reviewer and an
+independent operator who activates (separate accounts, each its own tenant: the registry is
+tenantless within its realm), installs the
 registry owner's handlers on the mounted runtime's command registry, connects the fixture
 ``MeaningProvider`` and a permitting identity witness. ``command`` runs one command exactly as a
 client does: the precondition read, then the POST with its key and If-Match.
@@ -33,6 +34,7 @@ from tests.engine.workbench.support import (
 from tests.support.ontology import BUDGET_ROOT, REALM, MeaningProvider
 
 REVIEWER_MAILBOX = "reviewer@example.invalid"
+OPERATOR_MAILBOX = "operator@example.invalid"
 ROUTES = {
     "ont_reg_4": "/v1/engine/ontology/modules",
     "ont_reg_5": "/v1/engine/ontology/modules/{id}/revisions",
@@ -74,14 +76,14 @@ def command_target(tenant_id: str, operation_id: str, identifier: str | None) ->
     }
 
 
-def _second_session(mount: Any) -> tuple[Session, Any]:
+def _second_session(mount: Any, mailbox: str) -> tuple[Session, Any]:
     client = Client(
         enforce_csrf_checks=True, HTTP_HOST="localhost:8000", **{"wsgi.multiprocess": False}
     )
-    proof = mount.identity.begin_signup(REVIEWER_MAILBOX, T0, "local")
+    proof = mount.identity.begin_signup(mailbox, T0, "local")
     mount.identity.verify_mailbox(proof.code, PASSWORD, "restricted", T0)
     data = form(client, "/signin")
-    signed = post(client, "/signin", {**data, "email": REVIEWER_MAILBOX, "password": PASSWORD})
+    signed = post(client, "/signin", {**data, "email": mailbox, "password": PASSWORD})
     assert signed.status_code == 200
     token = Fields(client.get("/workbench").content).csrf
     context = mount.identity.authenticate_session(client.session["workbench_credential"], T0)
@@ -96,7 +98,9 @@ class OntologyWorld:
         mount.identity.control = ControlWitness()
         self.mount = mount
         self.sessions = {"author": (Session(client, token, ORIGIN), context)}
-        self.sessions["reviewer"] = _second_session(mount)
+        # Author, evaluator (reviewer) and approver (operator) are independent principals.
+        self.sessions["reviewer"] = _second_session(mount, REVIEWER_MAILBOX)
+        self.sessions["operator"] = _second_session(mount, OPERATOR_MAILBOX)
         self.registry = OntologyRegistry()
         self.owner = OntologyRegistryOwner(self.registry, catalog())
         self.provider = MeaningProvider(self.owner)

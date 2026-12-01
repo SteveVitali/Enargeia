@@ -40,11 +40,16 @@ reports, and what the component reads read.
 3. **Prerequisites are served, never computed by a client.** Each lifecycle action of a module's
    `ResourceState` names, as `prerequisite_refs` in order, the exact version it acts on, the review
    rubric, the digest-bound impact and (activation) the approving review; a revision names the
-   head. The view and the API client echo them into `ReviewInput`/`parent_ref`.
+   head. The view and the API client echo them into `ReviewInput`/`parent_ref`. The head's
+   activation impact as the server computed it is served as links (`impact_classification`,
+   `impact_base`, one `impact_change` per change) with the active modules that depend on it
+   (`dependent`); the view renders them and never derives them. History names the reader's own
+   actions "you" and another principal by a stable pseudonym (the registry is read across
+   tenants, so a principal identifier is never disclosed).
 4. **The operational capability GET** (`GET /v1/engine/capabilities`, `arch_c01_4`) lists each
    capability with at least one operation the caller's grant permits; each permitted operation is
    `available` only when its owner is installed in this runtime now (a mutation's handler on the
-   registry, a read's owner connected, the protocol's own reads once a provider is connected),
+   registry, and for ONT-REG also its connected registry owner; a read's owner connected, the protocol's own reads once a provider is connected),
    else `unsupported`/`handler_unavailable`; `feature_state` is `supported` (every operation
    installed), `disabled` (some) or `future_unimplemented` (none). `/workbench/registration` stays
    the designed-capability bootstrap.

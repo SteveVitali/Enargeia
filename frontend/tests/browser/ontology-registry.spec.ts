@@ -12,8 +12,8 @@ declare global {
 }
 
 // The mounted `/workbench/meaning` ONT-REG view and the `/workbench/operations`
-// ARCH-C01 inventory, driven by the signed-in author and an independent
-// reviewer (a second account) against the browser server's in-process
+// ARCH-C01 inventory, driven by the signed-in author, an independent reviewer
+// and an independent operator who activates (separate accounts) against the browser server's in-process
 // ontology registry (injected fixture current control and grants: engineered
 // evidence only, never runtime, witness or human evidence). Each step's direct
 // HTTP read with the same session shows the view and the API use one handler,
@@ -187,7 +187,7 @@ test("without the registry owner the view is blocked, the families shown, every 
   }
 });
 
-test("an author registers and an independent reviewer reviews and activates, with view and API parity", async ({
+test("an author registers, a reviewer approves and an operator activates, with view and API parity", async ({
   owner,
   server,
   browser,
@@ -195,6 +195,7 @@ test("an author registers and an independent reviewer reviews and activates, wit
 }) => {
   const { page } = owner;
   const other = await reviewer(browser, server, accountFlows);
+  const third = await reviewer(browser, server, accountFlows);
   try {
     await page.goto(server.origin + "/workbench/meaning");
     await expect(registry(page)).toContainText(
@@ -204,6 +205,9 @@ test("an author registers and an independent reviewer reviews and activates, wit
     await inspect(page, server.origin, "permits");
     const draft = await sameAsApi(page, server.origin, "permits");
     expect(draft.lifecycle).toBe("draft");
+    await expect(
+      registry(page).locator('[data-field="classification"]'),
+    ).toContainText("Initial");
     // The author may not review their own version: blocked, with its reason.
     await expect(
       registry(page).locator('[data-action="ont_reg_6"]'),
@@ -220,8 +224,13 @@ test("an author registers and an independent reviewer reviews and activates, wit
     expect(
       (await sameAsApi(other.page, server.origin, "permits")).lifecycle,
     ).toBe("reviewed");
-    const activation = await lifecycle(other.page, "Activation");
-    await reviewAndSend(other.page, activation);
+    // The reviewer who approved may not also activate.
+    await expect(
+      registry(other.page).locator('[data-action="ont_reg_7"]'),
+    ).toContainText("blocked (independent approval required)");
+    await inspect(third.page, server.origin, "permits");
+    const activation = await lifecycle(third.page, "Activation");
+    await reviewAndSend(third.page, activation);
     await inspect(other.page, server.origin, "permits");
     expect(
       (await sameAsApi(other.page, server.origin, "permits")).lifecycle,
@@ -240,6 +249,7 @@ test("an author registers and an independent reviewer reviews and activates, wit
     expect(await axeViolations(other.page)).toEqual([]);
   } finally {
     await other.context.close();
+    await third.context.close();
   }
 });
 
@@ -251,19 +261,21 @@ test("a held family, revoked rights and a changed policy epoch are refused visib
 }) => {
   const { page } = owner;
   const other = await reviewer(browser, server, accountFlows);
+  const third = await reviewer(browser, server, accountFlows);
   try {
     await page.goto(server.origin + "/workbench/meaning");
     await register(page, "filings", "H8");
     await inspect(other.page, server.origin, "filings");
     const review = await lifecycle(other.page, "Review");
     await reviewAndSend(other.page, review);
-    await inspect(other.page, server.origin, "filings");
+    await inspect(third.page, server.origin, "filings");
     await expect(
-      registry(other.page).locator('[data-action="ont_reg_7"]'),
+      registry(third.page).locator('[data-action="ont_reg_7"]'),
     ).toContainText("blocked (horizon held)");
-    await expect(registry(other.page)).toContainText(
+    await expect(registry(third.page)).toContainText(
       "Activation: blocked (horizon held).",
     );
+    await inspect(other.page, server.origin, "filings");
 
     // A command prepared before the policy epoch changes is refused as stale.
     const retire = await lifecycle(other.page, "Retirement");
@@ -284,6 +296,7 @@ test("a held family, revoked rights and a changed policy epoch are refused visib
     ).toContainText("disabled (permission denied)");
   } finally {
     await other.context.close();
+    await third.context.close();
   }
 });
 

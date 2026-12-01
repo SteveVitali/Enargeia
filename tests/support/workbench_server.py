@@ -530,12 +530,15 @@ def main() -> None:
                     # Every signed-in principal's registry and inventory grant over one in-process
                     # registry (the author and an independent reviewer are separate accounts),
                     # plus two synthetic storage components; the reviewer named here also passes
-                    # the registration read.
+                    # the registration read. A later call adds a further principal only.
                     ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
                     rt.identity.logout(ctx.secret, rt.now())
                     assert isinstance(rt.provider, Provider)
                     rt.provider.also.add((ctx.metadata["principal_id"], ctx.metadata["tenant_id"]))
                     rt.identity.control = Control()
+                    if rt.ontology is not None:  # a further principal joins the same registry
+                        print(json.dumps({"ok": True}), flush=True)
+                        continue
                     meaning = OntologyRegistryOwner(LosingRegistry(), catalog())
                     rt.command_provider = MeaningProvider(meaning)
                     rt.command_registry = meaning.install(CommandRegistry(catalog()))

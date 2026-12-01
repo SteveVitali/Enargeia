@@ -17,7 +17,9 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Any
 
-from engine.ontology import ContractRef, OntologyRegistry
+from engine.codec import Json
+from engine.ontology import ContractRef, OntologyRegistry, Problem
+from engine.schemas import C202, InstanceError, json_instance, schema_validator
 from engine.security import SecurityContext
 from engine.workbench.commands import (
     Absence,
@@ -373,3 +375,17 @@ class LosingRegistry(OntologyRegistry):
 
     def retire(self, *args: Any, **kwargs: Any) -> Any:
         return self._answer(super().retire(*args, **kwargs))
+
+
+def c202_structure(proposal: Json) -> list[Problem]:
+    """The structural check a consumer supplies to ``check_proposal``: the C202
+    ``AssertionProposalV2`` schema through the one schema validator (every nested member closed and
+    typed), each issue at its instance pointer."""
+    try:
+        plain = json_instance(proposal)
+    except InstanceError:
+        return [Problem("/", "schema_instance")]
+    result = schema_validator().validate(
+        plain, C202.uri, "/$defs/AssertionProposalV2", version=C202.version, digest=C202.sha256
+    )
+    return [Problem(i.instance_path or "/", f"schema_{i.keyword}") for i in result.issues]

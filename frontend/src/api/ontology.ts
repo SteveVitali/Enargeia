@@ -211,7 +211,7 @@ const segment = encodeURIComponent;
 export const ontologyRoutes = {
   modules: "/v1/engine/ontology/modules",
   versions: (moduleId: string) =>
-    "/v1/engine/ontology/modules?filter_ref=" + segment(moduleId),
+    "/v1/engine/ontology/modules?limit=200&filter_ref=" + segment(moduleId),
   module: (id: string) => "/v1/engine/ontology/modules/" + segment(id),
   history: (id: string) =>
     "/v1/engine/ontology/modules/" + segment(id) + "/history",

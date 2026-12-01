@@ -42,6 +42,7 @@ from .conformance import (
     REFUSED,
     ProposalCheck,
     ResolvedPredicate,
+    StructureCheck,
     check_batch,
     check_proposal,
 )
@@ -132,6 +133,7 @@ __all__ = [
     "ResolvedPredicate",
     "ReviewRecord",
     "ShapeError",
+    "StructureCheck",
     "TypeSignature",
     "VersionRecord",
     "activation_blockers",
