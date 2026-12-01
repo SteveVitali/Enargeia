@@ -145,14 +145,20 @@ The independent review of round 6 (cc57f038; probes ported in this round) found:
 ## Mutants
 
 Receipts: `docs/build/reports/OPS01-proof/repair-round-7-mutants.json` (runner
-`repair-round-7-mutate.py`); results and the round-6 re-run are in `docs/build/runs/OPS01.md`
-(repair round 7). Arguments for the mutants expected to survive:
+`repair-round-7-mutate.py`, source e53d5157): 31 mutants, 27 killed, 4 survived. Killed: the
+inverse of §1 (every job of the controller's ledger exempt), the five §4 pins with tests, each of
+the nine `LEDGER_COLUMNS` removals, each `LEDGER_TABLES` removal and the row-security clause, an
+"any job of the scope" inversion, and the review's A, D1, D2, F, H, O, Q and R. The round-6
+receipt set re-run is in `docs/build/runs/OPS01.md` (repair round 7).
 
-- **Review A** (the root-job subquery without `j.scope_id = t.scope_id`): killed by
-  `test_the_root_jobs_rows_are_exempt_only_in_its_own_scope` (a binding in another scope executed
-  by the root job). Under ADR-120's ledger predicate it was equivalent at RB7's call sites only
-  because the kept scope is always the controller's budget scope; `kept_scope_data` is public and
-  its contract names the scope.
+Review A (the root-job subquery without `j.scope_id = t.scope_id`) is killed by
+`test_the_root_jobs_rows_are_exempt_only_in_its_own_scope` (a binding in another scope executed by
+the root job). Under ADR-120's ledger predicate it was equivalent at RB7's call sites only because
+the kept scope is always the controller's budget scope; `kept_scope_data` is public and its
+contract names the scope.
+
+The four survivors, each argued equivalent:
+
 - **`remove-ledger-column-count`** (`count(*) = N` dropped from the column check): equivalent on
   every installed schema (all listed columns exist); it guards a later migration that drops or
   renames one.
@@ -160,17 +166,21 @@ Receipts: `docs/build/reports/OPS01-proof/repair-round-7-mutants.json` (runner
   predicate): a lease scope of `S` whose current job is not the root job names a job in `S`
   (`FOREIGN KEY (current_job_id, scope_id)`), which is itself data, so RB7's verdict never
   changes; only the reported column list does.
-- **The two workbench pins** (§4): equivalent as argued there.
+- **The two workbench pins** (`fix-4-workbench-fence-intent-reads-tenant-documents`,
+  `fix-4-workbench-plan-scopes-reads-tenant-documents`; §4): equivalent as argued there.
 
 ## Flagged test changes (intent kept)
 
 - `test_a_caller_that_cannot_read_the_ledger_columns_cannot_prove_control_only`
   (`test_rb7_kept_scope_jobs_pg.py`) is replaced by
   `test_a_caller_that_cannot_read_a_ledger_column_cannot_prove_control_only[<column>]`, one case
-  per `LEDGER_COLUMNS` entry. The old test revoked only `job.root_ledger_id`, which the root-job
-  predicates no longer read; its intent (a caller that cannot read what the predicates read
-  cannot prove control-only, so the four G4 columns are unverifiable) is kept for every column
-  now read, with the same expected value.
+  per column the predicates read. The old test revoked only `job.root_ledger_id`, which the
+  root-job predicates no longer read; its intent (a caller that cannot read what the predicates
+  read cannot prove control-only, so the four G4 columns are unverifiable) is kept for every
+  column now read, with the same expected value. The cases (and the row-security cases per
+  table) are listed in the test (`READ_COLUMNS`, `READ_TABLES`), not taken from
+  `LEDGER_COLUMNS`/`LEDGER_TABLES`: first parametrized from the code's lists, a removal mutant
+  made its own case vanish (pytest usage error 4, no verdict); corrected before the receipts.
 - The test helper `_effect_binding` takes an optional `scope` (default the kept scope, so existing
   calls are unchanged).
 - No existing assertion, fixture digest, pinned value or expected value changed.

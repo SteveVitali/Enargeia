@@ -60,6 +60,21 @@ ROOT_JOB = (
 )
 
 
+JOB_PRED = '    ("j1_contract", "job", "scope_id"): f"EXISTS ({_ROOT_JOB} AND j.job_id = t.job_id)",\n'
+WL_PRED = '    ("g2_contract", "worker_lease", "scope_id"): f"EXISTS ({_ROOT_JOB} AND j.job_id = t.job_id)",\n'
+LS_PRED = (
+    '    ("j1_contract", "lease_scope", "scope_id"): (\n'
+    '        f"EXISTS ({_ROOT_JOB} AND j.lease_key = t.lease_key)"\n'
+    '        f" AND (t.current_job_id IS NULL OR EXISTS ({_ROOT_JOB}"\n'
+    '        " AND j.job_id = t.current_job_id))"\n'
+    "    ),\n"
+)
+EWB_PRED = (
+    '    ("j1_contract", "effect_witness_binding", "scope_id"): (\n'
+    '        f"EXISTS ({_ROOT_JOB} AND j.job_id = t.executor_job_id)"\n'
+    "    ),\n"
+)
+
 WB_TESTS = ["tests/engine/workbench/operations", "-k", "fence or abandon or readmission or rb7 or plan"]
 
 
@@ -175,6 +190,37 @@ MUTANTS = [
         "                self.conn.execute(b\"SELECT 1\")\n"
         "                self.conn.execute(_READ_COMMITTED)\n")],
       [LEVEL, OWN_LEDGER]),
+    # --- round-6 receipts whose text this round changed (the per-table ledger predicates),
+    # ported to the root-job predicates: each removed (every row of the table is data) and
+    # inverted (every row of the table exempt) -------------------------------------------------
+    m("ported-r6-remove-job-root-predicate (every job is data)",
+      [(RM, JOB_PRED, JOB_PRED.replace('f"EXISTS ({_ROOT_JOB} AND j.job_id = t.job_id)"', '"false"'))],
+      [OWN_LEDGER, EWB]),
+    m("ported-r6-invert-job-root-predicate (every job exempt)",
+      [(RM, JOB_PRED, JOB_PRED.replace('f"EXISTS ({_ROOT_JOB} AND j.job_id = t.job_id)"', '"true"'))],
+      [CHILD, TENANT_JOB, PREVIOUS]),
+    m("ported-r6-remove-worker-lease-root-predicate",
+      [(RM, WL_PRED, WL_PRED.replace('f"EXISTS ({_ROOT_JOB} AND j.job_id = t.job_id)"', '"false"'))],
+      [OWN_LEDGER, EWB]),
+    m("ported-r6-invert-worker-lease-root-predicate",
+      [(RM, WL_PRED, WL_PRED.replace('f"EXISTS ({_ROOT_JOB} AND j.job_id = t.job_id)"', '"true"'))],
+      [CHILD, TENANT_JOB, PREVIOUS]),
+    m("ported-r6-remove-lease-scope-root-predicate",
+      [(RM, LS_PRED, '    ("j1_contract", "lease_scope", "scope_id"): (\n        "false"\n    ),\n')],
+      [OWN_LEDGER, EWB]),
+    m("ported-r6-invert-lease-scope-root-predicate",
+      [(RM, LS_PRED, '    ("j1_contract", "lease_scope", "scope_id"): (\n        "true"\n    ),\n')],
+      [CHILD, TENANT_JOB, PREVIOUS]),
+    m("ported-r6-remove-effect-binding-root-predicate",
+      [(RM, EWB_PRED, '    ("j1_contract", "effect_witness_binding", "scope_id"): (\n        "false"\n    ),\n')],
+      [EWB]),
+    m("ported-r6-invert-effect-binding-root-predicate",
+      [(RM, EWB_PRED, '    ("j1_contract", "effect_witness_binding", "scope_id"): (\n        "true"\n    ),\n')],
+      [CHILD_EWB, EWB]),
+    m("ported-r6-remove-null-guard (argued equivalent, ADR-120)",
+      [(RM, 'query += sql.SQL(" AND NOT coalesce((" + own + "), false)")',
+        'query += sql.SQL(" AND NOT (" + own + ")")')],
+      [TENANT_JOB, OWN_LEDGER, EWB, CHILD]),
 ]
 
 
