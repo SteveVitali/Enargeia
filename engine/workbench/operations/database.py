@@ -332,6 +332,7 @@ class DatabaseControlState:
         rows = self._read(
             "SELECT c.scope_id, c.prepare_generation FROM j1_contract.control_intent c"
             " JOIN j1_contract.document d ON d.document_id = c.evidence_id"
+            "  AND d.tenant_id IS NULL"
             " JOIN j1_contract.control_mirror m ON m.scope_id = c.scope_id"
             " WHERE c.mutation_id = %s AND c.fingerprint = %s AND %s = 'G5.ControlMutation'"
             " AND (d.body->>'expected_revision')::bigint + 1 = %s::bigint"
@@ -481,7 +482,7 @@ class DatabaseControlState:
         rows = self._read(
             "SELECT DISTINCT c.scope_id FROM j1_contract.control_intent c"
             " JOIN j1_contract.document d ON d.document_id = c.evidence_id"
-            "  AND d.record_type = 'G5.ControlMutation'"
+            "  AND d.record_type = 'G5.ControlMutation' AND d.tenant_id IS NULL"
             " JOIN j1_contract.control_mirror m ON m.scope_id = c.scope_id"
             " WHERE m.deployment_id = %s AND m.incarnation = %s"
             " AND d.body->>'scope_id' = c.scope_id AND d.body->>'operation' = %s"
