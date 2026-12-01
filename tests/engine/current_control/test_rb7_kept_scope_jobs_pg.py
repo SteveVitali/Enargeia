@@ -27,7 +27,6 @@ from engine.current_control import (
     global_deny,
     kept_scope_data,
 )
-from engine.current_control.readmission import LEDGER_COLUMNS, LEDGER_TABLES
 from engine.execution import CurrentContext, ExecutionRefusal, claim, register_job
 from tests.support.current_control import (
     INCARNATION,
@@ -368,7 +367,19 @@ def _probe_writer(pg_cluster: PgCluster, control_db: RowSecurityDb, attributes: 
     return probe
 
 
-@pytest.mark.parametrize("column", [".".join(c) for c in LEDGER_COLUMNS])
+# What the root-job predicates read besides each table's own scope column (ADR-121 §§1, 3),
+# listed here rather than taken from ``LEDGER_COLUMNS`` / ``LEDGER_TABLES``, so a column or table
+# dropped from the check still has its case (and then fails, untyped or unproven).
+READ_COLUMNS = [
+    "g2_contract.worker_lease.job_id", "j1_contract.effect_witness_binding.executor_job_id",
+    "j1_contract.job.job_id", "j1_contract.job.lease_key", "j1_contract.job.scope_id",
+    "j1_contract.lease_scope.current_job_id", "j1_contract.lease_scope.lease_key",
+    "j1_contract.root_budget.ledger_id", "j1_contract.root_budget.root_job_id",
+]  # fmt: skip
+READ_TABLES = ["job", "root_budget"]
+
+
+@pytest.mark.parametrize("column", READ_COLUMNS)
 def test_a_caller_that_cannot_read_a_ledger_column_cannot_prove_control_only(
     pg_cluster: PgCluster, control_db: RowSecurityDb, admin: Callable[[], Any],
     control_conn: Connection, column: str,
@@ -397,7 +408,7 @@ def test_a_caller_that_cannot_read_a_ledger_column_cannot_prove_control_only(
     assert (held, unreadable) == ([], G4_COLUMNS)
 
 
-@pytest.mark.parametrize("table", [t for _, t in LEDGER_TABLES])
+@pytest.mark.parametrize("table", READ_TABLES)
 def test_row_security_on_a_table_the_ledger_predicates_read_makes_them_unverifiable(
     pg_cluster: PgCluster, control_db: RowSecurityDb, admin: Callable[[], Any],
     control_conn: Connection, table: str,
