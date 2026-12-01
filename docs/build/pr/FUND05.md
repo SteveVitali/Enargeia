@@ -4,7 +4,7 @@ PR-Identity: FUND05
 Spec: docs/tickets/119_FUND05__operational-ontology-and-type-registry.md (incl. the 2026-12-01T20:41:34Z dispatch note)
 Requirement ids: REQ-P2-ONT-0001, REQ-P2-ONT-0002 (engineered and fixture layers only; staging, runtime, native, autonomy, evaluation and human layers unpassed)
 Decision records: ADR-122, ADR-123
-Base: bc754747 (OPS01 tip 244254aa + dispatch); stacks on stevenvitali/enargeia-v09-ops01 while #62 is open
+Base: bc754747 (OPS01 tip 244254aa + dispatch); OPS01 (#62) merged into main (68d025e6) during the run, so this PR targets main
 
 ## Summary
 
