@@ -119,7 +119,7 @@ def fence_recorded(conn: Connection, deployment_id: str, incarnation: str, nonce
     row = conn.execute(
         b"SELECT body->>'phase', body->>'deployment_id', body->>'incarnation',"
         b" body->>'mutation_nonce' FROM j1_contract.document WHERE document_id=%s"
-        b" AND record_type='G5.WitnessEnvelope'",
+        b" AND record_type='G5.WitnessEnvelope' AND tenant_id IS NULL",
         (fence_document_id(deployment_id, incarnation, nonce),),
     ).fetchone()
     return row is not None and tuple(row) == ("blocked", deployment_id, incarnation, nonce)
@@ -135,7 +135,7 @@ def fence_evidence(
     """The recorded fence (written fence evidence or lost-context marker) with ``nonce``."""
     row = conn.execute(
         b"SELECT body FROM j1_contract.document WHERE document_id=%s"
-        b" AND record_type='G5.WitnessEnvelope'",
+        b" AND record_type='G5.WitnessEnvelope' AND tenant_id IS NULL",
         (fence_document_id(deployment_id, incarnation, nonce),),
     ).fetchone()
     if row is None:

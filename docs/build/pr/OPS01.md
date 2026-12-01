@@ -3,7 +3,7 @@
 PR-Identity: OPS01
 Spec: docs/tickets/118_OPS01__whole-current-control-independent-witness-and-same-session-recovery.md
 Requirement ids: REQ-OPS-0001 (engineered and fixture layers only; staging, live and human layers unpassed)
-Decision records: ADR-110, ADR-111, ADR-112, ADR-113 (repair round), ADR-114 (cross-scope and RB7), ADR-115 (repair round 2), ADR-116 (faithful RB7), ADR-117 (repair round 3), ADR-118 (repair round 4), ADR-119 (repair round 5), ADR-120 (repair round 6)
+Decision records: ADR-110, ADR-111, ADR-112, ADR-113 (repair round), ADR-114 (cross-scope and RB7), ADR-115 (repair round 2), ADR-116 (faithful RB7), ADR-117 (repair round 3), ADR-118 (repair round 4), ADR-119 (repair round 5), ADR-120 (repair round 6), ADR-121 (repair round 7)
 
 ## Summary
 
@@ -120,6 +120,15 @@ controller, operations owner, worker or grant, so every consumer still answers t
   rechecks see rows committed during their lock waits. G5 evidence reads pin `tenant_id IS NULL`;
   a scope-keyed column of a non-text type is `kept_scope_unverifiable`. ADR-119 §3's headroom
   claim is corrected (a wedge needs more than `2**30` maximal RB7s, and is typed).
+- **Repair round 7 (ADR-121)**: in the kept scope only the controller's **root job** (its
+  ledger's `root_budget.root_job_id`, the job `require_root_claim` proves is the controller's
+  claim) and that root job's own worker lease, lease scope and effect-witness bindings are
+  control-plane; a child the kernel admits under the controller's ledger is pre-loss work, so RB7
+  refuses and the child cannot be claimed. A previous controller root left in the scope keeps RB7
+  refused (no durable record names it; rotation is owed by D-OPS01-7/D-FUND06-1). Every column
+  and table the predicates read is part of readability (`kept_scope_unverifiable`). G5 evidence
+  read by exact ID (fence, deployment evidence, retirement lookup, workbench intent joins) pins
+  `tenant_id IS NULL`.
 - **Consumers fail closed** through `engine.control.is_available` (only exact `True`), now including
   `evaluate_use`; the use-policy gate compares the exact evaluated release audience, but its
   derivation from the minted security context is still owed (D-REPAIR01A-1 reopened).
@@ -134,7 +143,7 @@ controller, operations owner, worker or grant, so every consumer still answers t
 | D-OPS01-4 | The real witness service, custody and transport (staging, live and human layers) |
 | D-OPS01-5 | G5 schema validation |
 | D-OPS01-6 | Effect-witness and ceiling reservations |
-| D-OPS01-7 | Durable recovery-proposal store; the operator flow that prepares live control requests (including RB7's new scope definitions); designating a control-only controller scope up front and the controller role's grants: `SELECT` on every scope-keyed column and BYPASSRLS-level visibility (ADR-119 §§2, 7); binding RB7 citations to the operator grant's tenant (ADR-120 §4); scope-keyed storage outside the catalog rule (ADR-120 §7) |
+| D-OPS01-7 | Durable recovery-proposal store; the operator flow that prepares live control requests (including RB7's new scope definitions); designating a control-only controller scope up front and the controller role's grants: `SELECT` on every scope-keyed column and BYPASSRLS-level visibility (ADR-119 §§2, 7); binding RB7 citations to the operator grant's tenant (ADR-120 §4); scope-keyed storage outside the catalog rule (ADR-120 §7); controller-root rotation that keeps RB7 possible (ADR-121 §2) |
 | D-OPS01-8 | Same-session resume across HTTP requests (the controller service) |
 | D-OPS01-9 | Durable barrier installation time; required obligations (RES04A) |
 | D-REPAIR01A-1 | Release audience built from the minted security context by the first composed handler |
@@ -148,6 +157,7 @@ controller, operations owner, worker or grant, so every consumer still answers t
 | AC3 | met-engineered(D-OPS01-3) | `test_recovery_pg.py`; `tests/engine/workbench/operations/test_recovery_rehearsals_pg.py` |
 | D-OPS01-2 (cross-scope deny, reopen, RB7) | met (engineered+fixture): deny, reopen, recovery fence; faithful RB7 below (D-OPS01-11) | `tests/engine/current_control/test_recovery_fence_pg.py` (repair round 2, ADR-115); `tests/engine/current_control/test_cross_scope_pg.py` (tenant revoke over all scopes, reopen after one manifest, 13 injected faults, RB7 and its refusals); `tests/engine/workbench/operations/test_cross_scope_operations_pg.py`; `operations-control.spec.ts` (RB7 in the mounted view) |
 | D-OPS01-11 (faithful RB7) | met (engineered+fixture; staged/human at D-OPS01-10) | `tests/engine/current_control/test_rb7_readmission_pg.py` (retire, admit, reopen; no release before the finalize; 14 injected faults between retirements, between retire and admit, between new scopes and before the finalize; lost/dropped/delayed retirement and create answers; replay; old-ID reuse, citation and request-shape refusals); `test_cross_scope_operations_pg.py` (HTTP success, refusals, a stopped RB7); `operations-control.spec.ts` (mounted view, in memory); receipts `docs/build/reports/OPS01-proof/rb7-mutants.json` |
+| Round-7 review (ADR-121) | met (engineered+fixture) | `tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py` (a pre-loss child of the controller's root stops RB7 and its claim is refused by the real gate; a child sharing the root's lease key and a child-executed effect binding are data; the root's rows are exempt only in its own scope; a previous controller root keeps RB7 refused; every ledger column and table), `test_g5_evidence_ids_pg.py` (tenant squats at the fence, deployment-evidence and retirement IDs), the SERIALIZABLE savepoint case in `test_rb7_kept_scope_concurrency_pg.py`, the `character(n)` case in `test_rb7_kept_scope_baseline_pg.py`; receipts `docs/build/reports/OPS01-proof/repair-round-7-mutants.json` (31 mutants: 27 killed, 4 argued equivalent), `repair-round-7-ported-mutants.json` (9: 8 killed, 1 equivalent), round-6 re-run `repair-round-7-round-6-rerun.json` (no regression) |
 | Round-6 review/audit (ADR-120) | met (engineered+fixture) | `tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py` (another ledger's pre-loss job in the kept scope stops RB7 for t1 and t2 and cannot be claimed; the controller's own ledger does not; effect bindings; ledger-column visibility), `test_rb7_kept_scope_concurrency_pg.py` (finalize and kept-T1 races at READ COMMITTED and REPEATABLE READ; the level pin), `test_g5_evidence_tenantless_pg.py`, new cases in `test_rb7_kept_scope_baseline_pg.py` (platform/engine data kinds, schema USAGE, non-text columns, no tenant context, at-fence G3, an earlier fence); receipts `docs/build/reports/OPS01-proof/repair-round-6-mutants.json` |
 | Round-5 review/audit (ADR-119) | met (engineered+fixture) | `tests/engine/current_control/test_rb7_kept_scope_baseline_pg.py` (barrier kept and raised; RB7 refused for 9 data kinds and for a row landing before the kept T1 or the finalize; catalog-driven columns incl. a later table; epoch headroom at construction, deny and T1; citations recorded after the fence; row security that hides rows is unverifiable, the bypass role sees the row; the ported P2/P3/P5/P6 regressions), HTTP H1, the typed 409 and the stopped-RB7 history in `test_cross_scope_operations_pg.py`; receipts `docs/build/reports/OPS01-proof/repair-round-5-mutants.json` |
 | Round-4 review/audit (ADR-118) | met (engineered+fixture) | `tests/engine/current_control/test_rb7_controller_scope_pg.py` (open controller intent refuses RB7; the kept scope's fresh baseline, epoch and citation rechecks; only the RB7 hold rebaselines), `test_rb7_currency_and_binding_pg.py` (citations superseded before the ready write/finalize, the separated citation cases, the exact record, a later RB7 after a lost ready write, foreign extras, marker binding, headless fence incarnation), `test_rb7_decision_binding.py`, HTTP A01/A02/A06 in `test_cross_scope_operations_pg.py`; receipts `docs/build/reports/OPS01-proof/repair-round-4-mutants.json`. D-OPS01-11 DONE 2026-12-01 |
@@ -161,6 +171,9 @@ controller, operations owner, worker or grant, so every consumer still answers t
 ## Verification
 
 The commands and results are in `docs/build/runs/OPS01.md#evidence-log`. CI is recorded by the
-coordinator at push.
+coordinator at push. Repair round 7 (local, after Docker returned): `tests/engine/current_control`
++ `tests/engine/workbench/operations` 421 passed; full `pytest` 4494 passed; review checker 356
+passed; frontend unit 186 passed; Chromium 99 passed; `make lint` PASS; build-memory validator
+PASS in tree and range modes.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

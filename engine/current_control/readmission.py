@@ -46,10 +46,12 @@ history/replay loss" (ADR-116).
   barrier (ADR-119 §1). A kept scope must be **control-only**: RB7 restores no old data for
   service, so it refuses (``kept_scope_holds_data``) while the kept scope holds any servable row
   or a non-initial high-water mark (``kept_scope_data``; ADR-119 §2). The G4 kernel's rows in it
-  are control-plane only when they belong to the controller's own root budget ledger (the
-  ledger every RB7 step's ``require_root_claim`` proves the controller's claim runs under); any
-  other job, lease or effect-witness binding in the kept scope is pre-loss work, hence data
-  (ADR-120 §1).
+  are control-plane only when they are the controller's own root job (the root job of the
+  ledger every RB7 step's ``require_root_claim`` proves is the controller's claim) or that root
+  job's own worker lease, lease scope and effect-witness bindings; any other job, lease or
+  binding in the kept scope, a child of that root job included, is pre-loss work, hence data
+  (ADR-121 §1). A previous controller root left in the scope is data too: no durable record
+  names it as the controller's, so RB7 refuses rather than guess (ADR-121 §2, D-OPS01-7).
 * ``readmission_manifest`` is an RB7 deployment's coverage manifest: the new incarnation's complete
   scope inventory (admitted and kept) plus the retired incarnation and scopes, the kept scopes, the
   definitions and the explicit loss of the old history and replay (``HISTORY_LOSS``). It is the
@@ -106,45 +108,76 @@ CONTROL_PLANE_COLUMNS: Final = frozenset(
         ("j1_contract", "recovery_floor", "scope_id"),
     }
 )
-# The G4 kernel's scope-keyed columns: a row of these is control-plane state only when it belongs
-# to the controller's own root budget ledger (``%(ledger)s``); every other row is pre-loss work,
-# hence data (ADR-120 §1). Each value is a predicate over the row ``t``, never NULL:
-# * a ``job`` of the ledger (``root_ledger_id``; every job of a root shares its ledger);
-# * a ``worker_lease`` of such a job in the same scope (``job.job_id`` references it);
-# * a ``lease_scope`` whose lease key one of the ledger's jobs in the scope holds, and whose
-#   current job, if any, is one of them;
-# * an ``effect_witness_binding`` reserved under the ledger (``root_ledger_id``; its executor job
-#   is then the ledger's: ``FOREIGN KEY (executor_job_id, root_ledger_id)`` to ``job``).
-_JOB_OF_LEDGER: Final = (
-    "SELECT 1 FROM j1_contract.job j"
-    " WHERE j.root_ledger_id = %(ledger)s AND j.scope_id = t.scope_id"
+# The G4 kernel's scope-keyed columns: a row of these is control-plane state only when it is the
+# controller's own root job of its root budget ledger ``%(ledger)s`` or one of that root job's own
+# rows; every other row, including every other job of that ledger (a child the kernel admits
+# under the root), is pre-loss work, hence data (ADR-121 §1, correcting ADR-120 §1). The root job
+# is the ledger's ``root_budget.root_job_id``, the job ``require_root_claim`` proves is the
+# controller's claim, read in the same transaction and, like it, only in the row's own scope
+# (``_ROOT_JOB``). Each value is a predicate over the row ``t``, never NULL:
+# * a ``job`` that is that root job;
+# * a ``worker_lease`` of that root job (``job_id``);
+# * a ``lease_scope`` whose lease key is the root job's, and whose current job, if any, is it;
+# * an ``effect_witness_binding`` the root job executes (``executor_job_id``; its
+#   ``FOREIGN KEY (executor_job_id, root_ledger_id)`` to ``job`` then makes its ledger ``L``).
+_ROOT_JOB: Final = (
+    "SELECT 1 FROM j1_contract.root_budget b JOIN j1_contract.job j ON j.job_id = b.root_job_id"
+    " WHERE b.ledger_id = %(ledger)s AND j.scope_id = t.scope_id"
 )
 LEDGER_ROWS: Final = {
-    ("j1_contract", "job", "scope_id"): "t.root_ledger_id = %(ledger)s",
-    ("g2_contract", "worker_lease", "scope_id"): (
-        f"EXISTS ({_JOB_OF_LEDGER} AND j.job_id = t.job_id)"
-    ),
+    ("j1_contract", "job", "scope_id"): f"EXISTS ({_ROOT_JOB} AND j.job_id = t.job_id)",
+    ("g2_contract", "worker_lease", "scope_id"): f"EXISTS ({_ROOT_JOB} AND j.job_id = t.job_id)",
     ("j1_contract", "lease_scope", "scope_id"): (
-        f"EXISTS ({_JOB_OF_LEDGER} AND j.lease_key = t.lease_key)"
-        f" AND (t.current_job_id IS NULL OR EXISTS ({_JOB_OF_LEDGER}"
+        f"EXISTS ({_ROOT_JOB} AND j.lease_key = t.lease_key)"
+        f" AND (t.current_job_id IS NULL OR EXISTS ({_ROOT_JOB}"
         " AND j.job_id = t.current_job_id))"
     ),
-    ("j1_contract", "effect_witness_binding", "scope_id"): "t.root_ledger_id = %(ledger)s",
+    ("j1_contract", "effect_witness_binding", "scope_id"): (
+        f"EXISTS ({_ROOT_JOB} AND j.job_id = t.executor_job_id)"
+    ),
 }
-# The other columns the ``LEDGER_ROWS`` predicates read: unless the caller may read every one,
-# those four columns are unverifiable (fail closed; ``job.scope_id`` itself is a scope-keyed
-# column, so whether row security hides jobs is already part of its own verdict).
+# Every other column the ``LEDGER_ROWS`` predicates read (each table's own ``scope_id`` is a
+# scope-keyed column with its own verdict), and the tables they read through a subquery: unless
+# the caller may read every one of these columns and sees every row of those tables (row security
+# as in ``_SCOPE_COLUMNS``), the four G4 columns are unverifiable (fail closed; ADR-121 §3).
+LEDGER_COLUMNS: Final = (
+    ("g2_contract", "worker_lease", "job_id"),
+    ("j1_contract", "effect_witness_binding", "executor_job_id"),
+    ("j1_contract", "job", "job_id"),
+    ("j1_contract", "job", "lease_key"),
+    ("j1_contract", "job", "scope_id"),
+    ("j1_contract", "lease_scope", "current_job_id"),
+    ("j1_contract", "lease_scope", "lease_key"),
+    ("j1_contract", "root_budget", "ledger_id"),
+    ("j1_contract", "root_budget", "root_job_id"),
+)
+LEDGER_TABLES: Final = (("j1_contract", "job"), ("j1_contract", "root_budget"))
 _LEDGER_READABLE: Final = (
     "SELECT has_schema_privilege('g2_contract', 'USAGE')"
     " AND has_schema_privilege('j1_contract', 'USAGE')"
-    " AND has_column_privilege('j1_contract.job', 'job_id', 'SELECT')"
-    " AND has_column_privilege('j1_contract.job', 'root_ledger_id', 'SELECT')"
-    " AND has_column_privilege('j1_contract.job', 'lease_key', 'SELECT')"
-    " AND has_column_privilege('g2_contract.worker_lease', 'job_id', 'SELECT')"
-    " AND has_column_privilege('j1_contract.lease_scope', 'lease_key', 'SELECT')"
-    " AND has_column_privilege('j1_contract.lease_scope', 'current_job_id', 'SELECT')"
-    " AND has_column_privilege('j1_contract.effect_witness_binding', 'root_ledger_id', 'SELECT')"
+    " AND (SELECT count(*) = %(columns)s AND bool_and(has_column_privilege(c.oid, a.attnum,"
+    "  'SELECT')) FROM unnest(%(schemas)s::text[], %(tables)s::text[], %(names)s::text[])"
+    "  v(s, t, col) JOIN pg_catalog.pg_namespace n ON n.nspname = v.s"
+    "  JOIN pg_catalog.pg_class c ON c.relnamespace = n.oid AND c.relname = v.t"
+    "  JOIN pg_catalog.pg_attribute a ON a.attrelid = c.oid AND a.attname = v.col"
+    "  AND NOT a.attisdropped) IS TRUE"
+    " AND (SELECT count(*) = %(table_count)s AND bool_and(NOT c.relrowsecurity"
+    "  OR (SELECT r.rolsuper OR r.rolbypassrls FROM pg_catalog.pg_roles r"
+    "      WHERE r.rolname = current_user) IS TRUE"
+    "  OR (pg_has_role(current_user, c.relowner, 'USAGE') AND NOT c.relforcerowsecurity))"
+    "  FROM unnest(%(table_schemas)s::text[], %(table_names)s::text[]) v(s, t)"
+    "  JOIN pg_catalog.pg_namespace n ON n.nspname = v.s"
+    "  JOIN pg_catalog.pg_class c ON c.relnamespace = n.oid AND c.relname = v.t) IS TRUE"
 )
+_LEDGER_READABLE_PARAMS: Final = {
+    "columns": len(LEDGER_COLUMNS),
+    "schemas": [s for s, _, _ in LEDGER_COLUMNS],
+    "tables": [t for _, t, _ in LEDGER_COLUMNS],
+    "names": [c for _, _, c in LEDGER_COLUMNS],
+    "table_count": len(LEDGER_TABLES),
+    "table_schemas": [s for s, _ in LEDGER_TABLES],
+    "table_names": [t for _, t in LEDGER_TABLES],
+}
 # Every scope-keyed column of every installed (non-system) schema: named ``scope_id`` or a
 # foreign key to ``g2_contract.control_scope``; with whether the caller may read it *and* sees
 # every row of its table *and* can compare it to a scope ID. PostgreSQL applies row security to
@@ -316,11 +349,13 @@ def kept_scope_data(
     """What makes ``scope_id`` more than control-only (module docstring): ``(held, unreadable)``.
     ``held`` names each non-initial high-water mark (``knowledge_high_water``,
     ``publication_high_water``) and each ``schema.table.column`` with a row for the scope that is
-    not control-plane state (``CONTROL_PLANE_COLUMNS``, or a ``LEDGER_ROWS`` row of the
-    controller's own root budget ledger ``ledger_id``); ``unreadable`` each such column the
-    caller may not read, whose table's row security applies to the caller (some rows may be
-    hidden) or whose type holds no scope ID: absence unproven, fail closed. A missing control row
-    is unreadable (ADR-119 §§2, 7; ADR-120 §§1, 7)."""
+    not control-plane state (``CONTROL_PLANE_COLUMNS``, or a ``LEDGER_ROWS`` row of the root job
+    of the controller's own root budget ledger ``ledger_id``); ``unreadable`` each such column
+    the caller may not read, whose table's row security applies to the caller (some rows may be
+    hidden) or whose type holds no scope ID, and the four G4 columns when the caller may not read
+    every ``LEDGER_COLUMNS`` column or row security applies to a ``LEDGER_TABLES`` table:
+    absence unproven, fail closed. A missing control row is unreadable (ADR-119 §§2, 7;
+    ADR-120 §§1, 7; ADR-121 §§1, 3)."""
     _text("ledger_id", ledger_id)
     marks = conn.execute(
         b"SELECT knowledge_high_water, publication_high_water FROM g2_contract.control_scope"
@@ -332,7 +367,7 @@ def kept_scope_data(
     marks_named = zip(("knowledge_high_water", "publication_high_water"), marks, strict=True)
     held = [name for name, value in marks_named if value != 0]
     unreadable: list[str] = []
-    ledger_readable = conn.execute(_LEDGER_READABLE.encode()).fetchone()
+    ledger_readable = conn.execute(_LEDGER_READABLE.encode(), _LEDGER_READABLE_PARAMS).fetchone()
     for schema, table, column, readable in conn.execute(_SCOPE_COLUMNS.encode()).fetchall():
         key = (schema, table, column)
         if key in CONTROL_PLANE_COLUMNS:
@@ -347,7 +382,7 @@ def kept_scope_data(
         query = sql.SQL("SELECT EXISTS (SELECT 1 FROM {}.{} t WHERE t.{} = %(scope)s").format(
             sql.Identifier(schema), sql.Identifier(table), sql.Identifier(column)
         )
-        if own is not None:  # the controller's own root budget's rows are not data
+        if own is not None:  # the controller's own root job's rows are not data
             query += sql.SQL(" AND NOT coalesce((" + own + "), false)")
         found = conn.execute(
             query + sql.SQL(")"), {"scope": scope_id, "ledger": ledger_id}

@@ -380,7 +380,7 @@ class DeploymentMutation:
             " d.body->>'fingerprint'"
             " FROM j1_contract.recovery_incarnation i LEFT JOIN j1_contract.document d"
             " ON d.document_id = %s AND d.record_type = 'G5.ControlMutation'"
-            " WHERE i.deployment_id = %s",
+            " AND d.tenant_id IS NULL WHERE i.deployment_id = %s",
             self.evidence_id,
             self.key.deployment_id,
         )
@@ -416,8 +416,9 @@ class DeploymentMutation:
     @property
     def _ledger(self) -> str:
         """The controller's own root budget ledger: the one ``_guard`` proves the controller's
-        claim runs under (``require_root_claim``), in the same transaction as every
-        control-only check (ADR-120 §1)."""
+        claim runs under (``require_root_claim``: its root job is the claim's), in the same
+        transaction as every control-only check, which exempts only that root job's rows
+        (ADR-121 §1)."""
         return self.request.deployment.mutation.budget_ledger_id
 
     def _guard(self, conn: Connection) -> datetime:
@@ -624,9 +625,10 @@ class DeploymentMutation:
                 if row is None:
                     raise ControlRefusal("deployment_absent", "no such deployment")
                 now = self._guard(conn)
-                existing = _one(
+                existing = _one(  # a tenant's document at this ID is never this evidence
                     conn,
-                    "SELECT body->>'fingerprint' FROM j1_contract.document WHERE document_id=%s",
+                    "SELECT CASE WHEN tenant_id IS NULL THEN body->>'fingerprint' END"
+                    " FROM j1_contract.document WHERE document_id=%s",
                     self.evidence_id,
                 )
                 if existing is not None:
@@ -866,7 +868,8 @@ class DeploymentMutation:
                 with self._session.transaction() as conn:
                     found = _one(
                         conn,
-                        "SELECT 1 FROM j1_contract.document WHERE document_id=%s",
+                        "SELECT 1 FROM j1_contract.document WHERE document_id=%s"
+                        " AND record_type = 'G5.WitnessEnvelope' AND tenant_id IS NULL",
                         retirement_document_id(
                             self.key.deployment_id, scope, blocked.mutation_nonce
                         ),

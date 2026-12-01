@@ -213,3 +213,30 @@ def test_every_protocol_transaction_runs_at_read_committed(
     conn.rollback()
     conn.isolation_level = None
     session.close()
+
+
+@pytest.mark.parametrize(
+    "level", [psycopg.IsolationLevel.REPEATABLE_READ, psycopg.IsolationLevel.SERIALIZABLE]
+)
+def test_a_protocol_savepoint_refuses_every_level_but_read_committed(
+    control_conn: Connection, connect_writer: Callable[[], Connection],
+    level: psycopg.IsolationLevel,
+) -> None:  # fmt: skip
+    """Review round 7, m3: the nested refusal was pinned only for REPEATABLE READ, so a check
+    that also accepted SERIALIZABLE survived. Inside a caller's transaction at either level a
+    protocol transaction refuses (``isolation_not_read_committed``) and leaves the session
+    usable: the next fresh protocol transaction runs at READ COMMITTED."""
+    w = ControlWorld(control_conn, "a")
+    conn = connect_writer()
+    session = w.exclusive(conn)
+    conn.isolation_level = level
+    conn.execute(b"SELECT 1")  # the caller's transaction starts at ``level``
+    with pytest.raises(ControlRefusal) as refused, session.transaction():
+        pass
+    assert refused.value.code == "isolation_not_read_committed"
+    conn.rollback()
+    with session.transaction() as c:
+        found = c.execute(b"SELECT current_setting('transaction_isolation')").fetchone()
+    assert found == ("read committed",)
+    conn.isolation_level = None
+    session.close()

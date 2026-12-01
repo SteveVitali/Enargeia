@@ -512,6 +512,30 @@ def test_a_column_the_catalog_cannot_check_is_unverifiable(
     other_conn.rollback()
 
 
+def test_a_blank_padded_character_column_is_unverifiable(
+    admin: Callable[[], Any], control_conn: Connection, other_conn: Connection
+) -> None:
+    """Review round 7 (mutant H, run in round 7): a ``character(n)`` scope column compares with
+    a scope ID only after its trailing blanks are stripped, so a scope ID ending in a blank
+    (``nonempty`` allows one) is never found there: its absence is unproven. It is unverifiable,
+    like any other type that is not ``text`` or ``varchar``, whatever rows it holds."""
+    w = ControlWorld(control_conn, "a")
+    _mirror_ops(w, control_conn)
+    writer = control_conn.execute(b"SELECT current_user").fetchone()
+    control_conn.rollback()
+    assert writer is not None
+    with admin() as conn:
+        conn.execute(b"CREATE SCHEMA later_kinds")
+        conn.execute(f'GRANT USAGE ON SCHEMA later_kinds TO "{writer[0]}"'.encode())
+        conn.execute(b"CREATE TABLE later_kinds.padded (scope_id character(64))")
+        conn.execute(b"INSERT INTO later_kinds.padded VALUES (%s)", (f"{OPS_SCOPE} ",))
+        conn.execute(f'GRANT SELECT ON later_kinds.padded TO "{writer[0]}"'.encode())
+        conn.commit()
+    assert kept_scope_data(other_conn, OPS_SCOPE, ledger_id=w.ledger) == (
+        [], ["later_kinds.padded.scope_id"])  # fmt: skip
+    other_conn.rollback()
+
+
 def test_a_row_security_table_the_caller_cannot_fully_see_proves_nothing(
     pg_cluster: PgCluster, control_db: RowSecurityDb, admin: Callable[[], Any],
     control_conn: Connection, connect_writer: Callable[[], Connection], other_conn: Connection,

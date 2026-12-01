@@ -625,8 +625,8 @@ class Mutation:
             raise ControlRefusal("policy_epoch_not_advanced", "a new baseline advances the epoch")
         if d.policy_epoch - row[0] > POLICY_EPOCH_STEP:
             raise ControlRefusal("policy_epoch_no_headroom", "a baseline advances a bounded step")
-        # RB7 restores no old data (ADR-119 §2); the controller's own root budget's G4 rows are
-        # not data (ADR-120 §1).
+        # RB7 restores no old data (ADR-119 §2); the controller's own root job's G4 rows are not
+        # data (ADR-121 §1).
         require_control_only(conn, m.scope_id, ledger_id=m.budget_ledger_id)
         assert self.hold is not None  # an admission always runs on its RB7 hold
         missing = self.hold.citation_problems(conn, d)

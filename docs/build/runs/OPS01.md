@@ -980,3 +980,137 @@ work, which the MAJOR 1 fix correctly refuses (ADR-120, flagged test changes).
 
 - `LEDGER.md` and `BUILD_INDEX` untouched (the coordinator owns them). Nothing pushed.
 - AM-02's tenantless writer path is unchanged (MINOR 4 is recorded, not fixed; D-OPS01-7).
+
+## Repair round 7 — review of ADR-120, 2026-12-01
+
+Harness: claude-code/claude-opus-5-5/subagent (fresh worker; one context, no compaction)
+Base: cc57f038 (OPS01 tip); work branch `ops01-fix7` (worktree /Users/stevenvitali/Enargeia-wt/ops01-fix)
+Started: about 2026-12-01T12:35Z · Decision record: ADR-121 (ADR-110 to ADR-120 unchanged)
+
+The independent review of round 6 found that ADR-120 exempted every job of the controller's root
+ledger, so a child the kernel admits under that ledger survived RB7 and was claimable (MAJOR); that
+a previous controller root wedges every later RB7 with no owner (m2); that the nested isolation
+refusal was pinned only at REPEATABLE READ (m3); that the ledger readability check typed only some
+columns (n4); and that the G5 evidence reads by exact ID were not tenant-pinned (n5). Probes
+ported, each attack kept and inverted:
+- `tests/engine/current_control/test_rb7_kept_scope_jobs_pg.py`: the pre-loss child probe
+  (inverted), a child sharing the root's lease key, a child-executed effect binding, the root's
+  rows exempt only in its own scope (mutant A), the previous-controller-root wedge (pinned), one
+  readability case per ledger column and per ledger table;
+- `tests/engine/current_control/test_g5_evidence_ids_pg.py` (new): tenant squats at the fence,
+  deployment-evidence and retirement IDs, each with its tenantless control;
+- `test_rb7_kept_scope_concurrency_pg.py`: the savepoint refusal at REPEATABLE READ and
+  SERIALIZABLE (mutant F); `test_rb7_kept_scope_baseline_pg.py`: a `character(n)` column (mutant H).
+
+### Per-finding outcome
+
+| finding | change | proving test(s) |
+|---|---|---|
+| MAJOR: every job of the controller's ledger exempt | `LEDGER_ROWS` exempt only the root job (`root_budget.root_job_id` of `L`, in the row's own scope) and its own worker lease, lease scope and executed effect bindings (ADR-121 §1) | `test_a_pre_loss_child_of_the_controllers_root_job_stops_rb7` (probe inverted: `kept_scope_holds_data`, nothing written, still denied, epoch unchanged, the child's claim refused `control_unavailable` by the real gate), `test_a_child_sharing_the_root_jobs_lease_key_is_still_data`, `test_an_effect_witness_binding_executed_by_a_child_of_the_controllers_root_is_data`; positive: `test_the_controllers_own_root_ledger_does_not_stop_rb7`, `test_an_effect_witness_binding_is_data_unless_it_is_the_controllers_own[own]` (unchanged) |
+| m2: previous controller root wedges RB7 | no durable controller-bound record of former roots: recorded, fail-closed kept (ADR-121 §2); D-OPS01-7 and D-FUND06-1 notes | `test_a_previous_controller_root_left_in_the_kept_scope_keeps_rb7_refused` (typed refusal pinned) |
+| m3: nested refusal at SERIALIZABLE | — (test) | `test_a_protocol_savepoint_refuses_every_level_but_read_committed[REPEATABLE_READ, SERIALIZABLE]` |
+| n4: readability typed partly | `LEDGER_COLUMNS` (9 columns, by catalog OID) and `LEDGER_TABLES` (row security of `job`, `root_budget`) (ADR-121 §3) | `test_a_caller_that_cannot_read_a_ledger_column_cannot_prove_control_only[×9]`, `test_row_security_on_a_table_the_ledger_predicates_read_makes_them_unverifiable[job, root_budget]` |
+| n5: exact-ID G5 reads | `tenant_id IS NULL` in `fence_recorded`, `fence_evidence`, `require_held`, the deny's existing-evidence check, the retirement lookup, the two workbench intent joins; `fence_recorded_at`'s second read argued (ADR-121 §4) | `test_the_fence_readers_ignore_a_tenant_document_at_the_fence_id[None, t1]`, `test_a_document_squatting_the_deployment_evidence_id_is_never_this_mutations[None, t1]`, `test_a_tenant_document_squatting_a_retirement_id_is_no_retirement` |
+| mutant A | the root-job subquery keeps `j.scope_id = t.scope_id` | `test_the_root_jobs_rows_are_exempt_only_in_its_own_scope` |
+| mutant H | — (test) | `test_a_blank_padded_character_column_is_unverifiable` |
+
+### Flagged test changes
+
+Listed with their kept intent in ADR-121: `test_a_caller_that_cannot_read_the_ledger_columns_cannot_prove_control_only`
+(revoked only `job.root_ledger_id`, no longer read) is replaced by one case per column now read;
+the helper `_effect_binding` takes an optional `scope` (default unchanged). No existing assertion,
+fixture digest, pinned value or expected value changed.
+
+### Evidence log (repair round 7)
+
+- `engine.__file__` resolved to `/Users/stevenvitali/Enargeia-wt/ops01-fix/engine/__init__.py`
+  (`UV_PROJECT_ENVIRONMENT` = the worktree `.venv`).
+- **Docker was down for the whole run.** The Docker Desktop daemon socket
+  (`~/.docker/run/docker.sock`) disappeared at about 2026-12-01T12:39Z (the directory's mtime),
+  just before this run started, after the host ran critically short of memory; only Docker's
+  `cagent` and `vmnetd` helpers were left running. The brief forbids restarting Docker, so it was
+  not started; `docker info` was polled every 15-20 s from 12:45Z to 13:30Z and never answered.
+  No `ENARGEIA_TEST_PG_DSN` exists and no other PostgreSQL is installed, so **no PostgreSQL test
+  ran in this round**: the new and changed `@pytest.mark.pg` tests, `tests/engine/current_control`,
+  `tests/engine/workbench/operations`, the fail-before receipts, the round-7 mutants
+  (`repair-round-7-mutate.py`, committed but not run; no `repair-round-7-mutants.json` yet) and
+  the round-6 receipt re-run are all owed.
+- Ran and passed at the round-7 tree: `make lint` PASS (ruff, format, strict mypy incl.
+  tests/support and tools, wire check, tsc, eslint, prettier, check_review inventory/map/live);
+  `pytest -m "not pg"` 3491 passed, 1003 deselected; review checker 356 passed; frontend unit
+  186 passed, 0 failed.
+- `make test-browser`: 7 passed, 92 failed, all at `browserType.launch` (Chromium headless shell
+  exits with SIGTRAP after "ThermalStateObserverMac unable to register to power notifications"),
+  three times: at very low free memory, after memory recovered, and outside the command sandbox.
+  A host fault in the same window as Docker's; this round changes no frontend file. Owed: rerun.
+- Build-memory validator: tree mode PASS (0 violations, 18 pre-existing `reqindex` warnings);
+  range mode (`merge-base origin/main..HEAD`) PASS (0 violations, 0 warnings).
+
+### Deferrals (repair round 7)
+
+- D-OPS01-11: status unchanged (DONE 2026-12-01); dated note qualifying the claim with the
+  root-job-only exemption.
+- D-OPS01-7: dated note (controller-root rotation that keeps RB7 possible; the ledger columns and
+  tables the controller role must read).
+- D-FUND06-1: dated note (child registration under the controller's root; the controller root's
+  lifecycle).
+- D-OPS01-1, -3, -4, -8, -10: unchanged.
+
+### Not done in this round
+
+- Every PostgreSQL-backed proof (above): run, when Docker is back, `uv run pytest
+  tests/engine/current_control tests/engine/workbench/operations`, then
+  `python docs/build/reports/OPS01-proof/repair-round-7-mutate.py <scratch> docs/build/reports/OPS01-proof/repair-round-7-mutants.json`
+  (one copy at a time), the round-6 runner unchanged (expected `nomatch`: its texts for the ledger
+  predicates and readability, superseded by the round-7 `fix-1`, `remove-ledger-*` and
+  `review-*` mutants), full `make test`, and `make test-browser`. The new tests were written
+  against the schema and kernel but have not executed; a failure there may be a test mistake.
+- `LEDGER.md` and `BUILD_INDEX` untouched (the coordinator owns them). Nothing pushed.
+
+### Continuation after Docker returned (repair round 7, 2026-12-01)
+
+The operator restarted Docker Desktop (the coordinator reported `docker info` answering, 29.1.3,
+no `enargeia-test` containers); the owed PostgreSQL proof was run on `ops01-fix7` from 30b42dd1,
+one pytest process at a time, `engine.__file__` in the worktree (or in each mutant copy).
+
+- New round-7 PostgreSQL tests first (`-k` over the new cases): 21 passed, 5 deselected.
+- `tests/engine/current_control` + `tests/engine/workbench/operations`: 421 passed in 49 min
+  (host load 35-40 during most of it).
+- The first mutant run showed that the readability cases, parametrized from the code's own
+  `LEDGER_COLUMNS`/`LEDGER_TABLES`, lost the very case a removal mutant needed (pytest usage error
+  4, no verdict). Test mistake, fixed in the test (e53d5157: the cases are listed in the test as
+  `READ_COLUMNS`/`READ_TABLES`); the 11 cases passed on the real code; the run was stopped, its
+  partial receipts discarded and the copy deleted, and all mutants re-run from scratch. Flagged
+  in ADR-121.
+- Round-7 mutants (`repair-round-7-mutants.json`, runner `repair-round-7-mutate.py`, source
+  e53d5157; one isolated `git archive` copy at a time, each copy's `engine.__file__` and loaded
+  replacement recorded and checked): 31 mutants, 27 killed, 4 survived. Fail-before receipts:
+  `fix-1` (the round-6 "every job of the controller's ledger" predicate) killed by the child
+  tests; the five tested `fix-4` tenant pins (fence recorded, fence evidence, `require_held`,
+  the deny's existing-evidence check, the retirement lookup) killed by
+  `test_g5_evidence_ids_pg.py`; removals of each of the 9 ledger columns, each of the 2 ledger
+  tables and the row-security clause killed; `invert-root-job-identity` killed; review A, D1,
+  D2, F, H, O, Q and R killed. Survivors (all argued equivalent in ADR-121): the two workbench
+  pins (`fix-4-workbench-*`; 21 targeted workbench tests passed each), `remove-ledger-column-count`
+  and `remove-lease-scope-current-job-clause`.
+- Round-6 receipt set re-run unchanged (`repair-round-6-mutate.py`, source e53d5157; saved as
+  `repair-round-7-round-6-rerun.json`): 36 mutants, 25 killed, 1 survived (its recorded
+  equivalent `remove-null-guard`), 9 `nomatch` (the per-table ledger predicates this round
+  rewrote) and 1 `error:4` (`remove-ledger-column-readability`: its test was replaced by the
+  per-column cases, whose round-7 removal mutants are killed). No regression. The 9 rewritten
+  texts are ported (`ported-r6-*`, `repair-round-7-ported-mutants.json`, source 635af0f6):
+  9 mutants, 8 killed, `ported-r6-remove-null-guard` survived (still equivalent; ADR-121).
+- Full `make test` steps at 0adb1d40: `pytest` 4494 passed, 0 failed in 27.9 min (the
+  load-sensitive codec fold-budget timings, `test_ref_memo_equivalence[128]` and
+  `test_release_gate_pg::test_the_g4_kernel_admits_work_only_through_the_real_gate` all passed);
+  review checker 356 passed; frontend unit 186 passed, 0 failed; `make test-browser` (Chromium)
+  99 passed (the earlier launch crash did not recur).
+- No orphaned `enargeia-test` container was left; every mutant copy was deleted after its run.
+- `make lint` PASS at the final tree; build-memory validator tree mode PASS (0 violations, 18
+  pre-existing `reqindex` warnings), range mode (`merge-base origin/main..HEAD`) PASS
+  (0 violations, 0 warnings).
+
+### Not done in this round (after the continuation)
+
+- The PostgreSQL proof the earlier "Not done" list owed is done (above). `LEDGER.md` and
+  `BUILD_INDEX` untouched (the coordinator owns them). Nothing pushed.
