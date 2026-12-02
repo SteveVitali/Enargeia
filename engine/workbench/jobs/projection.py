@@ -35,6 +35,8 @@ JournalEntry = JournalEntry
 # The job journal's actor when no command of the caller caused the entry.
 SYSTEM_ACTOR: Final = "job worker"
 OTHER_ACTOR: Final = "another principal"
+# A budget decision's recorded authority, unnamed (a principal ID is never disclosed).
+BUDGET_AUTHORITY: Final = "the decision's recorded authority"
 
 
 def job_ref(view: JobView) -> Ref:
@@ -175,8 +177,87 @@ def progress(view: JobView) -> dict[str, Any]:
     }
 
 
+def _problem(
+    view: JobView, code: str, status: int, detail: str, following: Sequence[str] = ()
+) -> dict[str, Any]:
+    return {
+        "type": "urn:enargeia:engine:error",
+        "status": status,
+        "code": code,
+        "detail": detail,
+        "request_id": view.job_id,
+        "operation_id": "arch_c11_2",
+        "retryable": False,
+        "next_operation_ids": list(following),
+        "field_errors": [],
+    }
+
+
+def job_failure(
+    view: JobView, attempts: Sequence[dict[str, Any]], ledger: LedgerView, now: datetime
+) -> dict[str, Any] | None:
+    """The closed Problem of a job that stopped without success, waits on a pending duty or
+    cannot be dispatched any more; ``None`` while nothing is owed. It never names the
+    authority, payload or result of the job and never offers a retry of an unknown effect."""
+    root = ledger.ledger
+    spent_attempts = view.attempts >= view.max_attempts
+    exhausted = spent_attempts or root.state(now) == "exhausted"
+    used = f"{view.attempts} of {view.max_attempts} attempts used"
+    if view.state == "reconciliation_hold":
+        if root.remaining().counts["requests"] < 1:
+            return _problem(
+                view, "budget_exhausted", 429,
+                f"The effect is unknown ({used}) and the original root has no request left for a"
+                " reconciliation lookup: an owned hold, the reservation kept.",
+                ("arch_c12_2",),
+            )  # fmt: skip
+        return _problem(
+            view, "outcome_unknown", 503,
+            f"The effect is unknown ({used}); a reconciliation is pending and the reservation"
+            " is kept.",
+            ("arch_c11_8",),
+        )  # fmt: skip
+    failure = attempts[-1].get("failure_class") if attempts else None
+    last = f"last failure: {failure or 'none recorded'}; {used}"
+    if view.state == "dead_letter":
+        if failure == "deadline" or view.deadline <= now:
+            code, status = "expired", 410
+        elif exhausted or failure == "budget":
+            code, status = "budget_exhausted", 429
+        else:
+            code, status = "conflict", 409
+        return _problem(
+            view, code, status,
+            f"Dead letter: stopped without success ({last}). Its required duty stays pending.",
+            ("arch_c11_3",),
+        )  # fmt: skip
+    if view.state == "quarantined":
+        return _problem(
+            view, "invalid_semantics", 422, f"Quarantined for review ({last}).", ("arch_c11_3",)
+        )
+    if view.state == "suspended":
+        return _problem(
+            view, "forbidden", 403, f"Suspended by access or policy ({last}).", ("arch_c11_3",)
+        )
+    if view.state == "blocked_dependency":
+        return _problem(
+            view, "dependency_unavailable", 503, "A required dependency failed.", ("arch_c11_3",)
+        )
+    if view.state in ("waiting", "ready", "retry_wait") and exhausted:
+        return _problem(
+            view, "budget_exhausted", 429,
+            f"Pending without dispatch: the attempts or the original root are exhausted ({used}).",
+            ("arch_c12_2",),
+        )  # fmt: skip
+    return None
+
+
 def job_operation(
-    view: JobView, attempts: Sequence[dict[str, Any]], actions: list[dict[str, Any]]
+    view: JobView,
+    attempts: Sequence[dict[str, Any]],
+    actions: list[dict[str, Any]],
+    ledger: LedgerView,
+    now: datetime,
 ) -> dict[str, Any]:
     """The ``Operation`` presentation of a job (not a command receipt): the job's own
     identity, its exact G4 state as ``producer_state``, attempt progress, its original root,
@@ -196,7 +277,7 @@ def job_operation(
         "progress": progress(view),
         "budget_root_id": view.root_ledger_id,
         "result_refs": results,
-        "failure": None,
+        "failure": job_failure(view, attempts, ledger, now),
         "next_actions": actions,
         "status_url": f"/v1/engine/jobs/{view.job_id}",
         "audit_ref": Ref(G4, "G4.JobSpec", view.spec_document_id).wire(),
@@ -222,7 +303,7 @@ def job_inspection(
         "attempts": bodies[-1000:],
         "budget": budget_ledger(ledger),
         "effects": effects(view, bodies, documents),
-        "operation": job_operation(view, bodies, actions),
+        "operation": job_operation(view, bodies, actions, ledger, now),
     }
 
 
@@ -275,21 +356,16 @@ def ledger_links(view: LedgerView) -> list[dict[str, str]]:
 Actor = Callable[[str], tuple[str, str] | None]
 
 
-def _attempt_action(entry: JournalEntry) -> tuple[str, list[Ref]]:
+def _attempt_action(entry: JournalEntry) -> str:
     body = entry.body
     ordinal = body["ordinal"]
-    reservation = reservation_ref(str(body["budget_reservation_ref"]))
     if entry.revision == "claim":
-        return f"attempt {ordinal} claimed at fence {body['fence']}", [reservation]
+        return f"attempt {ordinal} claimed at fence {body['fence']}"
     if entry.revision == "reclaimed":
-        return f"attempt {ordinal} reclaimed: outcome unknown, reservation kept", [reservation]
+        return f"attempt {ordinal} reclaimed: outcome unknown, reservation kept"
     failure = body.get("failure_class")
     effect = str(body["effect_state"]).replace("_", " ")
-    outstanding = [reservation] if body["effect_state"] == "handoff_unknown" else []
-    return (
-        f"attempt {ordinal} finished: {effect}" + (f" ({failure})" if failure else ""),
-        outstanding,
-    )
+    return f"attempt {ordinal} finished: {effect}" + (f" ({failure})" if failure else "")
 
 
 def _cancellation_action(entry: JournalEntry) -> str:
@@ -299,18 +375,26 @@ def _cancellation_action(entry: JournalEntry) -> str:
     return f"cancellation scope cancelled (generation {generation})"
 
 
-def history(entries: Sequence[JournalEntry], actor: Actor) -> list[dict[str, Any]]:
+def history(
+    entries: Sequence[JournalEntry], actor: Actor, reader: GrantScope, root: LedgerView
+) -> list[dict[str, Any]]:
     """The HistoryEntry list of a job or ledger journal, in write order.
 
     ``actor(authority_ref)`` answers ``(actor_display, operation_id)`` for a cancellation
     caused by the reader's own retained command (else ``None``: another principal's or an
-    unretained command, shown without naming it)."""
+    unretained command, shown without naming it). A budget decision names no command (none
+    recorded it): its actor is its recorded authority, ``you`` for the reader's own principal
+    and otherwise unnamed. An attempt's reservation is an outstanding obligation only while
+    ``root`` still holds it."""
     rows: list[dict[str, Any]] = []
     for sequence, entry in enumerate(entries, start=1):
         outstanding: list[Ref] = []
         display, operation = SYSTEM_ACTOR, "job_worker"
         if entry.record_type == "G4.Attempt":
-            action, outstanding = _attempt_action(entry)
+            action = _attempt_action(entry)
+            reservation = str(entry.body["budget_reservation_ref"])
+            if reservation in root.ledger.reservations:
+                outstanding = [reservation_ref(reservation)]
         elif entry.record_type == "G4.CancellationScope":
             action = _cancellation_action(entry)
             if entry.body["cancelled"]:
@@ -327,7 +411,9 @@ def history(entries: Sequence[JournalEntry], actor: Actor) -> list[dict[str, Any
             display, operation = "admitting owner", "job_admission"
         else:
             action = f"{entry.record_type} revision {entry.body.get('revision')} recorded"
-            display, operation = "budget owner", "arch_c12_5"
+            own_decision = entry.body.get("authority_ref") == reader.principal_id
+            display = "you" if own_decision else BUDGET_AUTHORITY
+            operation = "budget_decision_record"
         rows.append(
             {
                 "sequence": sequence,

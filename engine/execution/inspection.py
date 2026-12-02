@@ -137,11 +137,12 @@ def list_jobs(
     ledger_id: str | None = None,
     cancellation_scope_id: str | None = None,
 ) -> list[JobView]:
-    """The caller's jobs ordered by identifier, at most ``limit`` after ``after``, optionally
+    """The caller's jobs ordered by identifier, at most ``limit`` after ``after`` (compared in
+    the same ``"C"`` collation as the order, so no page skips or repeats a job), optionally
     only those of one root ledger or one cancellation scope."""
     rows = _rows(
         conn,
-        _VIEW + " AND (%s::text IS NULL OR j.job_id > %s)"
+        _VIEW + ' AND (%s::text IS NULL OR j.job_id COLLATE "C" > %s)'
         " AND (%s::text IS NULL OR j.root_ledger_id = %s)"
         " AND (%s::text IS NULL OR j.cancellation_scope_id = %s)"
         ' ORDER BY j.job_id COLLATE "C" LIMIT %s',
@@ -231,7 +232,7 @@ def list_ledgers(
     """The caller's root ledgers (by their root job's scope and tenant), ordered by identifier."""
     rows = _rows(
         conn,
-        _LEDGER + " AND (%s::text IS NULL OR b.ledger_id > %s)"
+        _LEDGER + ' AND (%s::text IS NULL OR b.ledger_id COLLATE "C" > %s)'
         " AND (%s::text IS NULL OR b.ledger_id = %s)"
         ' ORDER BY b.ledger_id COLLATE "C" LIMIT %s',
         list(scope_ids),

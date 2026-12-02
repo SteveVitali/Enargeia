@@ -45,6 +45,7 @@ from engine.execution import (
     CASH_DIMENSION,
     CLAIMABLE_STATES,
     TERMINAL_STATES,
+    CurrentContext,
     ExecutionRefusal,
     JobView,
     LedgerView,
@@ -53,6 +54,7 @@ from engine.execution import (
     cancel,
     list_jobs,
     list_ledgers,
+    lock_jobs,
     read_attempts,
     read_job,
     read_journal,
@@ -110,6 +112,13 @@ COMMANDS: Final = (
 # Owned operations not implemented yet (D-OPS02-3): not installed, always a typed 503.
 UNAVAILABLE: Final = ("c201_ui10_1", "c201_ui10_3", "c201_ui10_4", "c201_ui16_7")
 OWNED: Final = (*READS, *COMMANDS, "c201_ui10_3", "c201_ui10_4", "c201_ui16_7")
+# The reads whose ``filter_ref`` selects something (a root ledger, a ledger, a history entry's
+# evidence, a work item) and the reads that page by a cursor; any other read refuses both
+# (400): an ignored filter or cursor would claim a page it did not select.
+FILTERED: Final = frozenset(
+    {"arch_c11_1", "arch_c11_3", "arch_c12_1", "c201_ui16_1", "arch_c12_3", "c201_ui16_3"}
+)
+CURSORED: Final = FILTERED | {"arch_c11_9", "arch_c11_10"}
 JOB_COMMANDS: Final = ("arch_c11_4", "arch_c11_5", "arch_c11_6", "arch_c11_7", "arch_c11_8")
 BUDGET_COMMANDS: Final = ("arch_c12_5", "c201_ui16_6")
 # Each read's omission when its producer is not connected (the frame is unknown, not empty).
@@ -159,6 +168,18 @@ _REFUSALS: Final[Mapping[str, tuple[str, int]]] = {
 def _refused(refusal: ExecutionRefusal) -> CommandRefusal:
     code, status = _REFUSALS.get(refusal.code, ("conflict", 409))
     return CommandRefusal(code, status, refusal.code)
+
+
+def require_root(conn: Any, ledger_id: str, context: CurrentContext) -> None:
+    """Refuse unless current control holds and the original root is admitted, answered by the
+    kernel inside the caller's transaction (its control-scope lock is kept until the commit)."""
+    state = root_budget_state(conn, ledger_id, context)
+    if state is None:
+        raise CommandRefusal("current_authority_unknown", 503, "control_unavailable")
+    if state == "exhausted":
+        raise CommandRefusal("budget_exhausted", 429, "budget_exhausted")
+    if state != "admitted":
+        raise CommandRefusal("conflict", 409, "budget_root_differs")
 
 
 def _parameter(invocation: Invocation) -> str:
@@ -315,6 +336,20 @@ class JobsOwner:
             audit_ref=audit or Ref(E201, "AuditRecord", invocation.command_id),
         )
 
+    def _hold(
+        self, conn: Any, invocation: Invocation, view: JobView, context: CurrentContext
+    ) -> JobView:
+        """The job re-read under the kernel's own locks inside the act's transaction, still at
+        the head the caller named (409 otherwise): nothing can change it before the commit."""
+        lock_jobs(conn, (view.job_id,), context)
+        grant = invocation.scope
+        held = read_job(conn, view.job_id, self.store.visible(grant), grant.tenant_id)
+        if held is None:
+            raise CommandRefusal("absent", 404, "job_absent")
+        if projection.job_ref(held) != projection.job_ref(view):
+            raise CommandRefusal("conflict", 409, "job_head_differs")
+        return held
+
     def _after(self, conn: Any, invocation: Invocation, view: JobView) -> JobView:
         """The job as the act's own transaction left it (no read after the commit)."""
         grant = invocation.scope
@@ -341,6 +376,7 @@ class JobsOwner:
 
         def act(conn: Any) -> Any:
             context = self.store.context(conn, view.scope_id, tenant)
+            self._hold(conn, invocation, view, context)
             done = cancel(conn, view.cancellation_scope_id, invocation.command_id, context)
             return done, self._after(conn, invocation, view)
 
@@ -366,24 +402,40 @@ class JobsOwner:
         )
 
     def retry(self, invocation: Invocation) -> OwnerResult:
-        """``arch_c11_7``: ask the scheduler to dispatch a due queued job now."""
+        """``arch_c11_7``: ask the scheduler to dispatch a due queued job now.
+
+        Current control, the original root and its adoption are checked under the locks that
+        hold the job's head, then the scheduler is woken; its claim checks all of it again."""
         view, request = self._resolve(invocation)
         if view.state == "reconciliation_hold":
             raise CommandRefusal("conflict", 409, "reconcile_first")
         if view.state not in CLAIMABLE_STATES:
             raise CommandRefusal("conflict", 409, "not_retryable")
-        due = view.next_attempt_at
-        if due is not None and due > self.store.snapshot(invocation.scope.tenant_id, _database_now):
-            raise CommandRefusal("conflict", 409, "not_due")
         if self.wake is None:
             raise CommandRefusal("dependency_unavailable", 503, "worker_unavailable")
+        tenant = invocation.scope.tenant_id
+
+        def act(conn: Any) -> JobView:
+            context = self.store.context(conn, view.scope_id, tenant)
+            held = self._hold(conn, invocation, view, context)
+            due = held.next_attempt_at
+            if due is not None and due > _database_now(conn):
+                raise CommandRefusal("conflict", 409, "not_due")
+            require_root(conn, held.root_ledger_id, context)
+            require_adopted(conn, held.root_ledger_id, self.budget_owners)
+            return held
+
+        try:
+            held = self.store.act(tenant, act)
+        except ExecutionRefusal as refusal:
+            raise _refused(refusal) from None
         self.wake()
         return self._result(
             invocation,
-            view,
-            view.state,
-            projection_progress(view),
-            (projection.job_ref(view), *request.basis_refs),
+            held,
+            held.state,
+            projection_progress(held),
+            (projection.job_ref(held), *request.basis_refs),
         )
 
     def reconcile(self, invocation: Invocation) -> OwnerResult:
@@ -403,6 +455,7 @@ class JobsOwner:
 
         def reserve(conn: Any) -> tuple[str, int]:
             context = self.store.context(conn, view.scope_id, tenant)
+            self._hold(conn, invocation, view, context)
             held = reserve_lookup(
                 conn,
                 view.job_id,
@@ -517,6 +570,10 @@ class JobsOwner:
     ) -> dict[str, Any]:
         """One read for ``grant`` (already checked for ``operation_id``)."""
         cursor, limit, only = query_parameters(query)
+        if cursor is not None and operation_id not in CURSORED:
+            raise CommandRefusal("invalid_request", 400, "cursor_parameter")
+        if only is not None and operation_id not in FILTERED:
+            raise CommandRefusal("invalid_request", 400, "filter_ref_parameter")
         if operation_id == "c201_ui10_1":
             raise CommandRefusal("dependency_unavailable", 503, "origin_rate_state_unavailable")
         if operation_id in FRAME_OMISSIONS:
@@ -584,12 +641,16 @@ class JobsOwner:
             for operation in BUDGET_COMMANDS
         ]
 
-    def _inspection(
-        self, conn: Any, grant: GrantScope, view: JobView, now: datetime
-    ) -> dict[str, Any]:
+    def _root(self, conn: Any, grant: GrantScope, view: JobView) -> LedgerView:
         ledger = read_ledger(conn, view.root_ledger_id, self.store.visible(grant), grant.tenant_id)
         if ledger is None:  # a job's root is in its own scope and tenant; never hidden alone
             raise CommandRefusal("current_authority_unknown", 503, "job_root_unreadable")
+        return ledger
+
+    def _inspection(
+        self, conn: Any, grant: GrantScope, view: JobView, now: datetime
+    ) -> dict[str, Any]:
+        ledger = self._root(conn, grant, view)
         documents = read_attempts(conn, view)
         return projection.job_inspection(
             view, documents, ledger, self.job_actions(grant, view, now), now
@@ -633,7 +694,9 @@ class JobsOwner:
                 "document": self._inspection(conn, grant, view, now),
             }
         if operation_id == "arch_c11_3":
-            entries = projection.history(read_journal(conn, view), _actor(receipt))
+            entries = projection.history(
+                read_journal(conn, view), _actor(receipt), grant, self._root(conn, grant, view)
+            )
             return history_page(entries, cursor, limit, only, grant, "JobHistory")
         if operation_id == "arch_c11_9":
             bodies = projection.latest_attempts(read_attempts(conn, view))
@@ -696,7 +759,9 @@ class JobsOwner:
                 "document": projection.budget_ledger(view),
             }
         if operation_id in ("arch_c12_3", "c201_ui16_3"):
-            entries = projection.history(read_ledger_journal(conn, view), _actor(receipt))
+            entries = projection.history(
+                read_ledger_journal(conn, view), _actor(receipt), grant, view
+            )
             return history_page(
                 entries, cursor, limit, only, grant, "BudgetHistory", [LOOKUPS_UNJOURNALED]
             )

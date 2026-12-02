@@ -29,7 +29,7 @@ in the one schema registry (``engine.schemas``), whose inventory this kernel doe
 from __future__ import annotations
 
 import random
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Literal
@@ -521,6 +521,37 @@ def _claimed_attempt(conn: Connection, job: _Job) -> tuple[str, int, int, dateti
         body["fence"],
         datetime.fromisoformat(body["started_at"]),
     )
+
+
+def lock_jobs(conn: Connection, job_ids: Collection[str], context: CurrentContext) -> None:
+    """Hold jobs of the caller's scope and tenant exactly as every operation on them does, so
+    a head the caller reads afterwards stays current until its transaction ends.
+
+    Locks in the one order: the control scope (share), then every named job's cancellation
+    scope, lease scope, job and worker lease. Changes nothing and needs no current control.
+    Refused outside an open transaction (``transaction_required``); a missing, hidden or other
+    tenant's job is ``job_missing``.
+    """
+    if conn.info.transaction_status != psycopg.pq.TransactionStatus.INTRANS:
+        raise ExecutionRefusal("transaction_required", "the caller's transaction holds the locks")
+    jobs = [_peek_job(conn, job_id, context) for job_id in sorted(set(job_ids))]
+    _lock_scope(conn, context.scope_id)
+    for scope in sorted({job.cancellation_scope_id for job in jobs}):
+        _lock_cancellation(conn, scope)
+    for (lease_key,) in _rows(
+        conn,
+        "SELECT lease_key FROM j1_contract.lease_scope WHERE scope_id=%s AND lease_key=ANY(%s)"
+        " ORDER BY scope_id, lease_key",
+        context.scope_id,
+        [job.lease_key for job in jobs],
+    ):
+        _lock_lease(conn, context.scope_id, lease_key)
+    for (job_id,) in _rows(
+        conn,
+        "SELECT job_id FROM j1_contract.job WHERE job_id=ANY(%s) ORDER BY job_id",
+        [job.job_id for job in jobs],
+    ):
+        _lock_job(conn, job_id)
 
 
 # --- admission ---------------------------------------------------------------------------------
