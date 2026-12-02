@@ -1106,6 +1106,7 @@ def reconcile(
     actual: Usage | None,
     context: CurrentContext,
     uniform: Uniform = random.uniform,
+    expected_attempt_id: str | None = None,
 ) -> JobState:
     """Settle a held job from an authorized lookup of the same effect key.
 
@@ -1115,7 +1116,9 @@ def reconcile(
     ``lookup_id`` is a new lookup and is charged again (never free). ``unknown`` keeps the hold,
     ``completed`` returns the prior effect as success (also in a cancelled scope: accepted truth
     is never rewritten), ``absent`` is ``cancelled`` in a cancelled scope and otherwise retries
-    only when attempts, time and budget remain, else stops as a dead letter.
+    only when attempts, time and budget remain, else stops as a dead letter. A lookup reserved
+    by ``reserve_lookup`` is settled, not charged twice; ``expected_attempt_id`` refuses
+    (``attempt_changed``) a finding about an attempt that is no longer the held one.
     """
     _text("lookup_id", lookup_id)
     if finding not in FINDINGS:
@@ -1132,11 +1135,17 @@ def reconcile(
         ledger = _lock_ledger(conn, job.root_ledger_id)
         if job.state != "reconciliation_hold":
             raise ExecutionRefusal("invalid_transition", "the job is not held for reconciliation")
-        reserved = _reservation(job, _claimed_attempt(conn, job)[0])
+        held = _claimed_attempt(conn, job)[0]
+        if expected_attempt_id is not None and held != expected_attempt_id:
+            raise ExecutionRefusal("attempt_changed", "the finding is about another attempt")
+        reserved = _reservation(job, held)
         if reserved not in ledger.unknown:
             raise ExecutionRefusal("reservation_missing", "the held attempt is not unresolved")
         try:
-            ledger = ledger.charge(scoped_ref("lookup", job.job_id, lookup_id), lookup, now)
+            charge = scoped_ref("lookup", job.job_id, lookup_id)
+            if charge not in ledger.reservations:
+                ledger = ledger.reserve(charge, lookup, now)
+            ledger = ledger.settle(charge, "committed", ledger.reservations[charge], now)
         except ExecutionRefusal as refusal:
             raise ExecutionRefusal("reconciliation_exhausted", refusal.detail) from None
         state: JobState
@@ -1163,6 +1172,33 @@ def reconcile(
         _store_ledger(conn, ledger, now)
         _set_state(conn, job, state, next_attempt_at=due)
         return state
+
+
+def reserve_lookup(
+    conn: Connection, job_id: str, *, lookup_id: str, lookup: Usage, context: CurrentContext
+) -> str:
+    """Reserve one reconciliation lookup of a held job in its root ledger, durably and before the
+    external lookup; returns the held attempt. An unanswered lookup keeps its reservation, so
+    lookups are finite (G4-JOB-27); ``reconcile`` with the same ``lookup_id`` settles it."""
+    _text("lookup_id", lookup_id)
+    if not isinstance(lookup, Usage) or lookup.counts["requests"] < 1:
+        raise ExecutionRefusal("invalid_budget", "a lookup charges at least one request")
+    with conn.transaction():
+        now = _now(conn)
+        peek = _peek_job(conn, job_id, context)
+        _require_control(conn, context, peek.scope_id, peek.tenant_id, now)
+        _lock_cancellation(conn, peek.cancellation_scope_id)
+        _lock_lease(conn, peek.scope_id, peek.lease_key)
+        job, _ = _lock_job(conn, job_id)
+        ledger = _lock_ledger(conn, job.root_ledger_id)
+        if job.state != "reconciliation_hold":
+            raise ExecutionRefusal("invalid_transition", "the job is not held for reconciliation")
+        try:
+            ledger = ledger.reserve(scoped_ref("lookup", job.job_id, lookup_id), lookup, now)
+        except ExecutionRefusal as refusal:
+            raise ExecutionRefusal("reconciliation_exhausted", refusal.detail) from None
+        _store_ledger(conn, ledger, now)
+        return _claimed_attempt(conn, job)[0]
 
 
 def require_root_capacity(conn: Connection, ledger_id: str, scope_id: str) -> None:

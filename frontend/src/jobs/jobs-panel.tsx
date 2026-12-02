@@ -141,7 +141,8 @@ function JobCommand({
   onChanged: () => void;
 }) {
   const [reason, setReason] = useState("");
-  const [root, setRoot] = useState(job.spec.budget_ledger_id);
+  // The command runs under the job's own original root, never another one.
+  const root = job.spec.budget_ledger_id;
   const action = state.actions.find((a) => a.operation_id === operation);
   if (action?.state !== "available") return null;
   const id = job.spec.job_id;
@@ -153,14 +154,11 @@ function JobCommand({
         Reason
         <input value={reason} onChange={(e) => setReason(e.target.value)} />
       </label>
-      <label>
-        Budget root
-        <input value={root} onChange={(e) => setRoot(e.target.value)} />
-      </label>
+      <p>Original root: {root}</p>
       <CommandReview
         client={client}
         label={"Review: " + label}
-        disabled={!reason || !root}
+        disabled={!reason}
         build={() =>
           prepare(
             client,

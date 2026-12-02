@@ -273,6 +273,7 @@ class JobsWorld:
         *,
         authority: str = BUDGET_OWNER,
         expires: str = "1 day",
+        expires_at: str | None = None,
         limits_ref: str | None = None,
         revision: int = 0,
     ) -> str:
@@ -285,14 +286,14 @@ class JobsWorld:
                 f"SELECT (clock_timestamp() + interval '{expires}')::text"
             ).fetchone()
             assert found is not None
-            expires_at = found[0]
+            when = expires_at or found[0]
             body = {
                 "root_budget_id": ledger_id,
                 "current_root_budget_id": ledger_id,
                 "revision": revision,
                 "authority_ref": authority,
                 "scope_ref": self.scope_id,
-                "expires_at": expires_at,
+                "expires_at": when,
                 "source_gate_ref": "source-gate:fixture",
                 "limits_ref": limits_ref or f"limits:{ledger_id}",
                 "cash_currency": "USD",

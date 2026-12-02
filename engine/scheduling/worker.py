@@ -43,11 +43,13 @@ from engine.execution import (
     CurrentContext,
     ExecutionRefusal,
     JobView,
+    abandoned_cancellations,
     claim,
     complete_cancellation,
     due_jobs,
     expired_claims,
     finish,
+    read_attempts,
     read_job,
     reclaim,
     renew,
@@ -60,6 +62,10 @@ from .handlers import JobHandler
 Connection = Any
 LEASE_SECONDS: Final = 60
 BATCH: Final = 10
+# The kernel rechecks under its row locks assume READ COMMITTED (ADR-120).
+_READ_COMMITTED: Final = (
+    b"SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL READ COMMITTED"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -116,7 +122,10 @@ class JobWorker:
     def run(self, stop: threading.Event, *, idle_seconds: float = 1.0) -> None:
         """Tick until ``stop`` is set; an idle tick waits ``idle_seconds`` or for a wake-up."""
         while not stop.is_set():
-            tick = self.run_once()
+            try:
+                tick = self.run_once()
+            except psycopg.Error:  # reconnect on the next tick
+                tick = Tick((), (), ())
             if not (tick.reclaimed or tick.dispatched):
                 self._wakeup.wait(idle_seconds)
             self._wakeup.clear()
@@ -135,8 +144,9 @@ class JobWorker:
             # The worker's tenant for every transaction of this connection (the J1 document
             # policies read it); it acts for exactly this scope and tenant.
             conn.execute(b"SELECT set_config('app.tenant_id', %s, false)", (self.tenant_id,))
+            conn.execute(_READ_COMMITTED)
             conn.commit()
-            reclaimed = self._reclaim(conn)
+            reclaimed = [*self._reclaim(conn), *self._settle_abandoned(conn)]
             dispatched, skipped = self._dispatch(conn)
             return Tick(tuple(reclaimed), tuple(dispatched), tuple(skipped))
         finally:
@@ -159,12 +169,36 @@ class JobWorker:
                 conn.rollback()
         return done
 
+    def _settle_abandoned(self, conn: Connection) -> list[str]:
+        """Record the stopped attempt of every cancelled job whose holder is gone as unknown."""
+        done: list[str] = []
+        found = abandoned_cancellations(conn, self.scope_id, self.tenant_id)
+        conn.rollback()
+        for job_id in found:
+            context = self._context(conn)
+            view = read_job(conn, job_id, (self.scope_id,), self.tenant_id)
+            claims = [] if view is None else read_attempts(conn, view)
+            if context is None or not claims:
+                conn.rollback()
+                continue
+            last = claims[-1].body
+            unknown = AttemptOutcome(last["attempt_id"], "handoff_unknown", "unknown_effect", None)
+            try:
+                complete_cancellation(conn, job_id, last["fence"], unknown, context)
+                conn.commit()
+                done.append(job_id)
+            except ExecutionRefusal:
+                conn.rollback()
+        return done
+
     def _dispatch(self, conn: Connection) -> tuple[list[Dispatch], list[tuple[str, str]]]:
         dispatched: list[Dispatch] = []
         skipped: list[tuple[str, str]] = []
-        due = due_jobs(conn, self.scope_id, self.tenant_id, self.handlers, limit=BATCH)
+        due = due_jobs(conn, self.scope_id, self.tenant_id, self.handlers)
         conn.rollback()
         for job_id in due:
+            if len(dispatched) == BATCH:
+                break
             context = self._context(conn)
             view = read_job(conn, job_id, (self.scope_id,), self.tenant_id)
             if context is None or view is None:
@@ -175,7 +209,6 @@ class JobWorker:
             attempt_id = self._new_attempt_id()
             try:
                 with conn.transaction():
-                    require_adopted(conn, view.root_ledger_id, self.budget_owners)
                     claimed = claim(
                         conn,
                         job_id,
@@ -184,10 +217,18 @@ class JobWorker:
                         context,
                         lease_seconds=self.lease_seconds,
                     )
+                    # Under the claim's locks: a decision committed while waiting counts.
+                    require_adopted(conn, view.root_ledger_id, self.budget_owners)
                 conn.commit()
             except ExecutionRefusal as refusal:
                 conn.rollback()
                 skipped.append((job_id, refusal.code))
+                continue
+            except psycopg.Error:
+                raise  # the tick ends; the next one reconnects
+            except Exception:  # one kind's faulty handler never stops the other jobs
+                conn.rollback()
+                skipped.append((job_id, "handler_failed"))
                 continue
             state = self._attempt(conn, handler, view, claimed, context)
             dispatched.append(Dispatch(job_id, attempt_id, claimed.fence, state))
@@ -214,6 +255,8 @@ class JobWorker:
 
         try:
             outcome = handler.run(view, claimed, heartbeat)
+            if not isinstance(outcome, AttemptOutcome):
+                raise TypeError("a handler returns an AttemptOutcome")
         except Exception:
             # A lost claim (a reclaim, a cancellation's revocation), a database failure or a
             # handler failure: the effect is unknown, never a guessed no-effect. A cancelled
@@ -231,12 +274,11 @@ class JobWorker:
         context: CurrentContext,
     ) -> str | None:
         try:
-            current = read_job(conn, view.job_id, (self.scope_id,), self.tenant_id)
-            conn.rollback()
-            if current is not None and current.state == "cancel_requested":
-                state = complete_cancellation(conn, view.job_id, claimed.fence, outcome, context)
-            else:
+            try:
                 state = finish(conn, view.job_id, claimed.fence, outcome, context)
+            except ExecutionRefusal:  # a cancellation revoked the claim, at any moment
+                conn.rollback()
+                state = complete_cancellation(conn, view.job_id, claimed.fence, outcome, context)
             conn.commit()
             return state
         except (ExecutionRefusal, psycopg.Error):

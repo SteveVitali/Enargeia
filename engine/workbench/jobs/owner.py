@@ -13,10 +13,12 @@ Commands (each resolves the job or ledger the caller may see, else 404, and comp
 
 * ``arch_c11_6`` cancel: the kernel's ``cancel`` of the job's whole cancellation scope (the job
   and every job sharing it); unstarted jobs are cancelled, a running one is asked to stop at a
-  safe checkpoint, committed effects and spend stay. Never needs current control.
-* ``arch_c11_8`` reconcile: the job's kind reconciler looks up the same effect key once (charged
-  one ``requests`` unit to the original root by the kernel's ``reconcile``, which needs current
-  control and an adopted budget); the finding comes from the effect owner, never the request.
+  safe checkpoint, committed effects and spend stay. The kernel needs no current control for it;
+  the shared protocol does, and it refuses an exhausted root (D-OPS02-8).
+* ``arch_c11_8`` reconcile: one ``requests`` unit is reserved in the original root (current
+  control, adopted budget) before the job kind's reconciler looks up the same effect key; its
+  finding settles only the attempt it was asked about, and comes from the effect owner, never
+  the request. An unanswered lookup is charged and the job stays held.
 * ``arch_c11_7`` retry: asks the one scheduler to dispatch a due queued job now; it never makes a
   job due early, resets attempts or budget, or resubmits an unreconciled effect.
 * ``arch_c11_4`` pause and ``arch_c11_5`` resume: refused (422 ``g4_transition_unapproved``)
@@ -58,6 +60,7 @@ from engine.execution import (
     read_ledger_journal,
     reconcile,
     require_adopted,
+    reserve_lookup,
     root_budget_state,
 )
 from engine.security import SecurityContext
@@ -80,7 +83,7 @@ from ..commands import (
 from ..registration import GrantScope
 from ..resources import E201, action, history_page, page, query_parameters
 from . import projection
-from .store import JobStore
+from .store import JobStore, OutcomeUnknown
 
 JOBS_PURPOSE: Final = "operations execution"
 JOB_READS: Final = ("arch_c11_1", "arch_c11_2", "arch_c11_3", "arch_c11_9", "arch_c11_10")
@@ -290,6 +293,8 @@ class JobsOwner:
             raise CommandRefusal("absent", 404, "job_absent")
         if request.target_ref != projection.job_ref(view):
             raise CommandRefusal("conflict", 409, "job_head_differs")
+        if invocation.context.guard.budget_root_id != view.root_ledger_id:
+            raise CommandRefusal("conflict", 409, "budget_root_differs")
         return view, request
 
     def _result(
@@ -309,6 +314,11 @@ class JobsOwner:
             result_refs=refs,
             audit_ref=audit or Ref(E201, "AuditRecord", invocation.command_id),
         )
+
+    def _after(self, conn: Any, invocation: Invocation, view: JobView) -> JobView:
+        """The job as the act's own transaction left it (no read after the commit)."""
+        grant = invocation.scope
+        return read_job(conn, view.job_id, self.store.visible(grant), grant.tenant_id) or view
 
     def pause(self, invocation: Invocation) -> OwnerResult:
         """``arch_c11_4``: no operator pause transition is approved in G4 (module docstring)."""
@@ -331,13 +341,13 @@ class JobsOwner:
 
         def act(conn: Any) -> Any:
             context = self.store.context(conn, view.scope_id, tenant)
-            return cancel(conn, view.cancellation_scope_id, invocation.command_id, context)
+            done = cancel(conn, view.cancellation_scope_id, invocation.command_id, context)
+            return done, self._after(conn, invocation, view)
 
         try:
-            done = self.store.act(tenant, act)
+            done, after = self.store.act(tenant, act)
         except ExecutionRefusal as refusal:
             raise _refused(refusal) from None
-        after = self._job(invocation.scope, view.job_id) or view
         jobs = (*done.cancelled, *done.cancel_requested)
         return self._result(
             invocation,
@@ -391,24 +401,30 @@ class JobsOwner:
         if not adoption.adopted:
             raise CommandRefusal("conflict", 409, "budget_unadopted")
 
-        def admitted(conn: Any) -> Any:
+        def reserve(conn: Any) -> tuple[str, int]:
             context = self.store.context(conn, view.scope_id, tenant)
-            return root_budget_state(conn, view.root_ledger_id, context)
+            held = reserve_lookup(
+                conn,
+                view.job_id,
+                lookup_id=invocation.command_id,
+                lookup=LOOKUP_CHARGE,
+                context=context,
+            )
+            require_adopted(conn, view.root_ledger_id, self.budget_owners)
+            return held, context.policy_epoch
 
-        state = self.store.act(tenant, admitted)
-        if state is None:
-            raise CommandRefusal("current_authority_unknown", 503, "control_unavailable")
-        if state != "admitted":
-            raise CommandRefusal("budget_exhausted", 429, "reconciliation_exhausted")
+        try:
+            held, epoch = self.store.act(tenant, reserve)  # durable before the lookup
+        except ExecutionRefusal as refusal:
+            raise _refused(refusal) from None
         try:
             found = reconciler.lookup(view)
         except (TimeoutError, ConnectionError):
-            raise CommandRefusal("dependency_unavailable", 503, "reconciler_unanswered") from None
+            found = Lookup("unknown", None)  # charged and still held: never a free repeat
 
         def act(conn: Any) -> Any:
-            require_adopted(conn, view.root_ledger_id, self.budget_owners)
-            context = self.store.context(conn, view.scope_id, tenant)
-            return reconcile(
+            context = self.store.context(conn, view.scope_id, tenant, epoch)
+            settled = reconcile(
                 conn,
                 view.job_id,
                 found.finding,
@@ -416,13 +432,17 @@ class JobsOwner:
                 lookup=LOOKUP_CHARGE,
                 actual=found.actual,
                 context=context,
+                expected_attempt_id=held,
             )
+            require_adopted(conn, view.root_ledger_id, self.budget_owners)
+            return settled, self._after(conn, invocation, view)
 
+        # The lookup's reservation is committed, so a refusal here is not pre-effect: the
+        # command's outcome stays unknown instead of its key being released.
         try:
-            settled = self.store.act(tenant, act)
-        except ExecutionRefusal as refusal:
-            raise _refused(refusal) from None
-        after = self._job(invocation.scope, view.job_id) or view
+            settled, after = self.store.act(tenant, act)
+        except (ExecutionRefusal, CommandRefusal) as refusal:
+            raise OutcomeUnknown(f"the lookup ran, its settlement failed: {refusal}") from refusal
         return self._result(
             invocation,
             after,
@@ -651,9 +671,10 @@ class JobsOwner:
     ) -> dict[str, Any]:
         visible = self.store.visible(grant)
         if operation_id in ("arch_c12_1", "c201_ui16_1"):
-            views = list_ledgers(conn, visible, grant.tenant_id, after=cursor, limit=limit + 1)
-            kept = [v for v in views if only is None or v.ledger.ledger_id == only]
-            shown = kept[:limit]
+            views = list_ledgers(
+                conn, visible, grant.tenant_id, after=cursor, limit=limit + 1, ledger_id=only
+            )
+            shown = views[:limit]
             more = shown[-1].ledger.ledger_id if len(views) > limit else None
             items = [projection.budget_ledger(v) for v in shown]
             return page(items, more, [], grant, "BudgetPage")

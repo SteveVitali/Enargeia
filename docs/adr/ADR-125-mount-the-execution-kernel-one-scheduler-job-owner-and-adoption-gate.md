@@ -35,11 +35,13 @@ transition.
    new database object, grant, role or policy.
 2. **The worker.** One tick reclaims expired claims (`reclaim`: fence + 1, reservation kept
    unknown, reconciliation hold), then dispatches due jobs of installed kinds whose root ledger
-   is adopted (`require_adopted` and `claim` in one transaction), runs the handler with a
+   is adopted (`claim`, then `require_adopted` under its locks, one transaction; every due
+   candidate is tried, a refused or faulty one never hides a later one), runs the handler with a
    compare-and-set heartbeat, and records with `finish` or, for a cancelled job,
    `complete_cancellation`. A handler that stops without an observed outcome (a failure, or a
    heartbeat refused after a cancellation or reclaim) records an unknown effect, never a guessed
-   no-effect; after a reclaim the kernel refuses the stale fence and nothing is recorded. Wake-ups
+   no-effect; a cancelled job whose holder's lease ran out with no outcome is recorded the same
+   way, so it is never wedged; after a reclaim the kernel refuses the stale fence and nothing is recorded. Wake-ups
    coalesce in one event and none is lost (each tick reads due jobs from the database). The
    worker binds its witness to its own connection and scope and sets its tenant as the session's
    `app.tenant_id`. No production entry point starts it and no job kind has a handler yet.
@@ -58,10 +60,15 @@ transition.
    `CommandRegistry.with_handler` under the one purpose `operations execution` (ADR-124 §3) and
    serves 15 reads. Each act opens a fresh connection at READ COMMITTED with a 2 s lock timeout and
    the grant's tenant as transaction-local `app.tenant_id`, builds a `CurrentContext` from the
-   witness bound to that connection and the scope's stored policy epoch, and calls the kernel.
+   witness bound to that connection and the scope's stored policy epoch, and calls the kernel. A
+   job command runs only under its own original root (409 `budget_root_differs`), and its receipt
+   view is read inside the act's transaction, so nothing after the commit can look like a refusal.
    Cancel is the kernel's `cancel` of the job's whole cancellation scope (authority: the command's
-   identity). Reconcile asks the kind's reconciler (the effect owner, never the request) after the
-   root is adopted and admitted, then the kernel charges one `requests` unit. Retry wakes the
+   identity). Reconcile first reserves one `requests` unit (new kernel `reserve_lookup`), then asks
+   the kind's reconciler (the effect owner, never the request); `reconcile` settles that
+   reservation and refuses (`attempt_changed`) a finding about another attempt
+   (`expected_attempt_id`). An unanswered lookup is charged and the job stays held; a settlement
+   that fails after the lookup leaves the command's outcome unknown. Retry wakes the
    scheduler for a due queued job only. Pause and resume resolve the job, then refuse 422
    `g4_transition_unapproved`. `c201_ui10_1`/`_3`/`_4` and `c201_ui16_7` (origins, rate policies,
    circuits, work assignment) are not implemented in this run and not installed (reads 503,
@@ -96,11 +103,11 @@ any importer of `engine.scheduling`, and asserts `Runtime.jobs` defaults to `Non
 
 - REQ-JOB-0001's engineered and fixture-verified legs run on the actual mounted code: the worker in
   process and as a SIGKILLed separate process, concurrent workers on one root, stale holders,
-  heartbeats, cancellation while running, the real release gate, the 26 routes and the mounted view
-  over a real PostgreSQL installation. Staging (actual roles, transport, environment) and live
+  heartbeats, cancellation while running, the real release gate, the implemented routes and the
+  mounted view over a real PostgreSQL installation. Staging (actual roles, transport, environment) and live
   layers stay owed (D-OPS02-6, D-OPS02-7).
-- A reconciliation lookup happens before the kernel's charge: if the charge is then refused, one
-  lookup ran uncharged (bounded by the pre-check of an admitted root).
+- Open: the shared protocol refuses every command under an exhausted root, so a job whose root
+  is out of attempts can be neither cancelled nor reconciled over HTTP (D-OPS02-8).
 - The shipped runtime connects nothing: every one of the 26 routes is a typed 503.
 
 ## Alternatives considered

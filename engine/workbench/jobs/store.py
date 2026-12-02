@@ -17,6 +17,7 @@ keeps the command's outcome unknown instead of releasing its key (ADR-104 §10).
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Callable
 from typing import Any, Final
 
@@ -90,7 +91,8 @@ class JobStore:
                 conn.rollback()
                 raise
             except psycopg.Error:
-                conn.rollback()
+                with contextlib.suppress(psycopg.Error):
+                    conn.rollback()
                 raise CommandRefusal("current_authority_unknown", 503, "jobs_database") from None
             try:
                 conn.commit()
@@ -100,9 +102,12 @@ class JobStore:
         finally:
             conn.close()
 
-    def context(self, conn: Connection, scope_id: str, tenant_id: str) -> CurrentContext:
-        """The caller's context for one scope: its bound witness and the stored policy epoch."""
-        epoch = stored_policy_epoch(conn, scope_id)
+    def context(
+        self, conn: Connection, scope_id: str, tenant_id: str, epoch: int | None = None
+    ) -> CurrentContext:
+        """The caller's context for one scope: its bound witness and the stored policy epoch
+        (or the ``epoch`` an earlier step of the same command acted under)."""
+        epoch = stored_policy_epoch(conn, scope_id) if epoch is None else epoch
         if epoch is None:
             raise CommandRefusal("current_authority_unknown", 503, "control_scope_absent")
         return CurrentContext(self._witness(conn, scope_id), scope_id, epoch, tenant_id)

@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from collections.abc import Collection
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Final, Literal
 
 from .refusals import ExecutionRefusal
@@ -69,17 +70,16 @@ def budget_adoption(conn: Connection, ledger_id: str, authorities: Collection[st
     decisions = _rows(
         conn,
         "SELECT r.revision, r.document_id, d.record_type, d.body,"
-        " (d.body->>'expires_at')::timestamptz > clock_timestamp()"
-        " FROM j1_contract.budget_decision r JOIN j1_contract.document d"
+        " clock_timestamp() FROM j1_contract.budget_decision r LEFT JOIN j1_contract.document d"
         " ON d.document_id = r.document_id WHERE r.root_ledger_id = %s ORDER BY r.revision DESC",
         ledger_id,
     )
     if not decisions:
         return Adoption("decision_absent", None, None)
-    revision, document_id, record_type, body, current = decisions[0]
+    revision, document_id, record_type, body, now = decisions[0]
     found = Adoption("adopted", document_id, revision)
     if (
-        record_type != DECISION_RECORD
+        record_type != DECISION_RECORD  # also a latest document row security hides
         or body.get("root_budget_id") != ledger_id
         or body.get("current_root_budget_id") != ledger_id
         or body.get("revision") != revision
@@ -89,11 +89,22 @@ def budget_adoption(conn: Connection, ledger_id: str, authorities: Collection[st
         return Adoption("limits_differ", document_id, revision)
     if body.get("authority_ref") not in authorities:
         return Adoption("authority_unappointed", document_id, revision)
-    if current is not True:
+    expires = _instant(body.get("expires_at"))
+    if expires is None:
+        return Adoption("decision_invalid", document_id, revision)
+    if expires <= now:
         return Adoption("decision_expired", document_id, revision)
     if adoption_ref not in {row[1] for row in decisions}:
         return Adoption("adoption_unrecorded", document_id, revision)
     return found
+
+
+def _instant(value: object) -> datetime | None:
+    try:
+        found = datetime.fromisoformat(value) if type(value) is str else None
+    except ValueError:
+        return None
+    return None if found is None or found.tzinfo is None else found
 
 
 def require_adopted(conn: Connection, ledger_id: str, authorities: Collection[str]) -> Adoption:

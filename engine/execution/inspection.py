@@ -226,16 +226,20 @@ def list_ledgers(
     *,
     after: str | None = None,
     limit: int = 50,
+    ledger_id: str | None = None,
 ) -> list[LedgerView]:
     """The caller's root ledgers (by their root job's scope and tenant), ordered by identifier."""
     rows = _rows(
         conn,
         _LEDGER + " AND (%s::text IS NULL OR b.ledger_id > %s)"
+        " AND (%s::text IS NULL OR b.ledger_id = %s)"
         ' ORDER BY b.ledger_id COLLATE "C" LIMIT %s',
         list(scope_ids),
         tenant_id,
         after,
         after,
+        ledger_id,
+        ledger_id,
         limit,
     )
     return _ledger_views(conn, rows)
@@ -274,29 +278,38 @@ def read_ledger_journal(conn: Connection, view: LedgerView) -> list[JournalEntry
     )
 
 
-def due_jobs(
-    conn: Connection,
-    scope_id: str,
-    tenant_id: str,
-    kinds: Collection[str],
-    *,
-    limit: int = 10,
-) -> list[str]:
-    """Claim candidates of one scope and tenant: claimable jobs of ``kinds`` whose due time has
-    come (database clock), earliest first. The kernel's ``claim`` re-checks everything."""
+def due_jobs(conn: Connection, scope_id: str, tenant_id: str, kinds: Collection[str]) -> list[str]:
+    """Claim candidates of one scope and tenant: claimable jobs of ``kinds`` that are due, before
+    their deadline and with an attempt left (database clock), earliest first. Every candidate is
+    returned, so a refused one never hides a later one; ``claim`` re-checks everything."""
     rows = _rows(
         conn,
         "SELECT j.job_id FROM j1_contract.job j JOIN g2_contract.worker_lease w USING (job_id)"
         " JOIN j1_contract.document d ON d.document_id = j.job_document_id"
         " WHERE j.scope_id = %s AND j.tenant_id = %s AND j.state = ANY(%s)"
-        " AND d.body->>'kind' = ANY(%s)"
+        " AND d.body->>'kind' = ANY(%s) AND w.deadline > clock_timestamp()"
+        " AND w.attempts < w.max_attempts"
         " AND (w.next_attempt_at IS NULL OR w.next_attempt_at <= clock_timestamp())"
-        ' ORDER BY w.next_attempt_at NULLS FIRST, j.job_id COLLATE "C" LIMIT %s',
+        ' ORDER BY w.next_attempt_at NULLS FIRST, j.job_id COLLATE "C"',
         scope_id,
         tenant_id,
         sorted(CLAIMABLE_STATES),
         sorted(kinds),
-        limit,
+    )
+    return [r[0] for r in rows]
+
+
+def abandoned_cancellations(conn: Connection, scope_id: str, tenant_id: str) -> list[str]:
+    """Jobs asked to stop whose last claim's lease (kept in the G2 projection) has run out with
+    no outcome recorded (database clock): their holder is gone, so ``complete_cancellation``
+    records the stopped attempt's effect as unknown."""
+    rows = _rows(
+        conn,
+        "SELECT j.job_id FROM j1_contract.job j JOIN g2_contract.worker_lease w USING (job_id)"
+        " WHERE j.scope_id = %s AND j.tenant_id = %s AND j.state = 'cancel_requested'"
+        ' AND w.lease_until <= clock_timestamp() ORDER BY j.job_id COLLATE "C"',
+        scope_id,
+        tenant_id,
     )
     return [r[0] for r in rows]
 

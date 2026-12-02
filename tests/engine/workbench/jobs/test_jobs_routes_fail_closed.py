@@ -1,9 +1,8 @@
 """The job, budget, capacity and work routes are the catalog's exact bindings and fail closed.
 
 Shipped runtime (no provider, no owner): every one of the 26 owned routes is a typed 503 and no
-handler is installed. The owner declares one purpose for every owned operation, so a command,
-precondition or read under another purpose is refused before any grant or handler is consulted
-(ADR-124 §3). No database is needed: nothing reaches the store.
+handler is installed. The owner declares one purpose for every owned operation (checked here); the
+shared registry refuses another purpose (ADR-124 §3). No database is needed: nothing reaches the store.
 """
 
 from __future__ import annotations

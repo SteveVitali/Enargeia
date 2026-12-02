@@ -49,6 +49,7 @@ from .inspection import (
     JobView,
     JournalEntry,
     LedgerView,
+    abandoned_cancellations,
     due_jobs,
     expired_claims,
     list_jobs,
@@ -83,6 +84,7 @@ from .transactions import (
     require_effect_authority,
     require_root_capacity,
     require_root_claim,
+    reserve_lookup,
     root_budget_state,
 )
 from .vocabulary import (
@@ -154,6 +156,7 @@ __all__ = [
     "RootLedger",
     "RootState",
     "Usage",
+    "abandoned_cancellations",
     "budget_adoption",
     "cancel",
     "canonical_digest",
@@ -182,6 +185,7 @@ __all__ = [
     "require_root_capacity",
     "require_root_claim",
     "require_transition",
+    "reserve_lookup",
     "resolve_effect",
     "retry_delay",
     "root_budget_state",
