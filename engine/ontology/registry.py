@@ -134,9 +134,9 @@ class ReviewRecord:
 
     @property
     def ref(self) -> ContractRef:
-        # The reviewer is bound through the review's own command (a server identifier served to
-        # nobody else), never its principal ID: a served digest must not confirm a guessed
-        # reviewer (ADR-124 §6).
+        # The reviewer is bound through the review's own command (a server identifier served only
+        # in the reviewer's own receipt), never its principal ID: a served digest must not confirm
+        # a guessed reviewer (ADR-124 §6).
         body: JsonValue = {
             "review_id": self.review_id,
             "candidate": self.candidate.to_json(),

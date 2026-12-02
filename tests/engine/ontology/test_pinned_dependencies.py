@@ -241,7 +241,7 @@ def test_a_superseded_version_answers_nothing_outside_its_pinning_dependents():
 
 def test_a_changed_dependency_set_is_a_breaking_change():
     """Moving a dependent to another exact dependency version changes its meaning: it needs a
-    ``BreakingMigration`` declaration (audit mutant ``dependency-set-breaking``)."""
+    ``BreakingMigration`` declaration."""
     reg = OntologyRegistry()
     activated(reg, organizations())
     sites = activated(reg, _dependent(reg))
@@ -281,3 +281,23 @@ def test_a_retired_version_cannot_be_depended_on():
     with pytest.raises(RegistryRefusal) as refused:
         registered(reg, _inspections(a1.ref.to_json()))
     assert refused.value.code == "dependency_unregistered"
+
+
+def test_a_dependency_added_with_no_other_change_is_breaking():
+    """Only the dependency set changes (no type or predicate moves): still a meaning change that
+    needs a ``BreakingMigration`` (kills the ``dependency-set-breaking`` mutant; the moved
+    dependency above is refused through its changed endpoint too, so it cannot tell)."""
+    reg = OntologyRegistry()
+    p1 = activated(reg, permits())
+    o1 = activated(reg, organizations())
+    added = organizations(
+        "2",
+        parent=o1.ref.to_json(),
+        dependencies=(p1.ref.to_json(),),
+        plan=ref("CompatibleAddition", "org-2"),
+    )
+    with pytest.raises(RegistryRefusal) as refused:
+        registered(reg, added, seconds=40)
+    assert refused.value.code == "undeclared_breaking_change"
+    added["compatibility_plan_ref"] = ref("BreakingMigration", "org-2", "1")
+    assert registered(reg, added, seconds=40).version.version == "2"
