@@ -12,6 +12,7 @@ import json
 import pytest
 
 from engine.control import CONTROL_UNAVAILABLE
+from engine.workbench.commands import CommandRefusal
 from engine.workbench.jobs import work_assignment
 from tests.engine.workbench.jobs.support import problem, refusal_of
 from tests.support.jobs import build_world
@@ -371,6 +372,21 @@ def test_the_owner_must_be_an_active_member_of_the_tenant(work, case):
             )
     assert work.refused(owner_id=name) == (422, "work_owner_ineligible")
     assert work.documents() == 1
+
+
+def test_another_tenants_member_is_never_an_owner_here(work, pg_cluster, jobs_db):
+    """An active member of another tenant gets the one answer; read by a superuser, so the
+    statement's own tenant condition decides and not row security."""
+    other = build_world(pg_cluster, jobs_db, tenant_id=f"t-m-{work.world.uid}")
+    theirs = WorkRows(other).principal(f"theirs-{work.world.uid}")
+    assert work.refused(owner_id=theirs) == (422, "work_owner_ineligible")
+    conn = pg_cluster.connect(jobs_db.name)
+    try:
+        work_assignment._require_owner(conn, theirs, other.tenant_id)
+        with pytest.raises(CommandRefusal, match="work_owner_ineligible"):
+            work_assignment._require_owner(conn, theirs, work.world.tenant_id)
+    finally:
+        conn.close()
 
 
 def test_a_past_due_time_another_root_and_lost_control_change_nothing(work):

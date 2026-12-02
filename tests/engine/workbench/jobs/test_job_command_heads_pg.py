@@ -196,6 +196,23 @@ def test_retry_needs_an_adopted_original_root(jobs_http):
     assert not world.worker._wakeup.is_set()
 
 
+def test_retry_needs_a_root_not_exhausted_since_its_admission(jobs_http, monkeypatch):
+    """The root's last attempt goes to its other job between admission and the act: the
+    unchanged head is refused 429 by the owner itself and nothing is woken."""
+    world = jobs_http.world
+    world.admit("job-rx", attempts=1)
+    world.admit("job-ry", parent="job-rx", attempts=1)
+    world.adopt("ledger-job-rx")
+    after_resolution(monkeypatch, world.owner, world.worker.run_once)
+    taken = refusal_of(
+        jobs_http, "arch_c11_7", jobs_http.target("job-ry"), "job-ry", budget_root="ledger-job-rx"
+    )
+    assert jobs_http.job("job-rx")["document"]["spec"]["state"] == "succeeded"
+    assert jobs_http.job("job-ry")["document"]["spec"]["state"] == "ready"
+    assert taken == (429, "budget_exhausted")
+    assert not world.worker._wakeup.is_set()
+
+
 def test_lock_jobs_holds_only_the_callers_jobs_inside_a_transaction(jobs_http):
     """The kernel's job hold needs an open transaction, blocks another writer of the job until
     it ends, and answers another tenant's or scope's job as missing."""

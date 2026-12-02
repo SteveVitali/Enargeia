@@ -1,7 +1,8 @@
 """Another tenant's jobs, roots, work and origins through every route family: reads and commands.
 
-Both tenants' control scopes are made visible to the caller's grant, so only the tenant filter
-separates them (job, root, work and origin rows carry no row security). Every read and command
+Both tenants' control scopes are made visible to the caller's grant and the owner reads as a
+superuser, so neither the scope filter nor the documents' row security separates them: only each
+statement's own tenant condition does. Every read and command
 answers another tenant's identifier exactly as a missing one, and no list, page, filter or
 omission says it exists. The second tenant's rows are unchanged afterwards.
 """
@@ -55,6 +56,7 @@ class Tenants:
         owner = self.own.owner
         both = frozenset({self.own.scope_id, self.other.scope_id})
         owner.store._visible = lambda grant: both
+        owner.store._connect = lambda: cluster.connect(db.name)
         owner.allocation_policy = POLICY
         owner.budget_owners = frozenset({http.context.principal_id})
         owner.decision_evidence = FixtureEvidence()

@@ -225,8 +225,17 @@ def test_another_tenants_or_a_hidden_scopes_work_is_never_shown(jobs_http, pg_cl
     page = jobs_http.json(READ)
     assert [i["work"]["work_id"] for i in page["items"]] == ["work-mine"]
     assert "theirs" not in str(page) and "work_items_restricted" not in page["omission_codes"]
+    both = frozenset({world.scope_id, other.scope_id})
+    conn = world.cluster.connect(world.db.name)  # a superuser: row security decides nothing
+    try:
+        heads = work_items.list_heads(conn, world.tenant_id, both, limit=9)
+        assert [head.work_id for head in heads] == ["work-mine"]
+        assert work_items.list_ids(conn, world.tenant_id, both) == ["work-mine"]
+    finally:
+        conn.close()
     world.owner.store._visible = lambda grant: frozenset({other.scope_id})
-    assert jobs_http.json(READ)["items"] == []
+    hidden = jobs_http.json(READ)
+    assert (hidden["items"], hidden["omission_codes"]) == ([], [])
 
 
 @pytest.mark.parametrize("place", ["trigger", "effect", "activity"])
