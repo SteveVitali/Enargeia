@@ -18,10 +18,10 @@ from typing import Any
 import pytest
 
 from engine.control import CONTROL_UNAVAILABLE
-from engine.execution import BUDGET_DIMENSIONS, budget_adoption, canonical_digest
+from engine.execution import BUDGET_DIMENSIONS, Limits, budget_adoption, canonical_digest
 from engine.workbench.commands import CommandRefusal, Ref, submit
 from engine.workbench.jobs import budget_decisions
-from tests.engine.workbench.jobs.support import refusal_of
+from tests.engine.workbench.jobs.support import hide_latest_decision, refusal_of
 from tests.engine.workbench.support import T0
 from tests.support.database.contract_rows import CoreContractRows
 from tests.support.jobs import BUDGET_OWNER, FixtureEvidence, context_body
@@ -336,6 +336,21 @@ def test_an_adoption_identity_already_used_is_not_overwritten(decider):
             retention=decider.world.authority.retention_disposition_id,
         )
     assert decider.refused() == (409, "decision_identity_used")
+
+
+def test_no_decision_follows_one_the_caller_cannot_read(decider):
+    """The latest decision is hidden by row security: its revision is still the one to name (an
+    older one is stale, 412), and even that is refused 503 with nothing recorded or overwritten."""
+    decider.record()
+    approved = Limits.from_json(decider.state()["document"]["approved_limits"])
+    hide_latest_decision(decider.world, decider.root, approved)
+    assert decider.action()["reason_code"] == "decision_unreadable"
+    assert decider.action()["prerequisite_refs"] == []
+    for stale in ("none", "0"):
+        assert decider.refused(expected_revision=stale) == (412, "budget_revision_differs")
+    assert decider.refused(expected_revision="1") == (503, "decision_unreadable")
+    adoption = decider.adoption()
+    assert (adoption.reason, adoption.revision) == ("decision_invalid", 1)
 
 
 def test_a_decision_the_gate_would_not_accept_is_not_kept(decider):

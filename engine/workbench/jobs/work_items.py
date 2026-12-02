@@ -269,19 +269,37 @@ def check_wait_outcome(body: object) -> None:
 # --- rows ------------------------------------------------------------------------------------
 
 
-_HEAD: Final = (
-    "SELECT w.work_item_id, w.current_document_id, w.observation_revision, w.trigger_origin_id,"
-    " w.manual_duty_id, w.action, w.first_detected_at, w.owner_id, w.owner_missing_reason,"
-    " d.body, d.body_sha256, d.policy_binding_id, d.retention_disposition_id"
+_HEAD_FROM: Final = (
     " FROM j1_contract.work_item w JOIN j1_contract.document d"
     " ON d.document_id = w.current_document_id AND d.record_type = 'J1.WorkItem'"
     " WHERE d.tenant_id = %s AND d.body->>'scope_ref' = ANY(%s)"
+)
+_HEAD: Final = (
+    "SELECT w.work_item_id, w.current_document_id, w.observation_revision, w.trigger_origin_id,"
+    " w.manual_duty_id, w.action, w.first_detected_at, w.owner_id, w.owner_missing_reason,"
+    " d.body, d.body_sha256, d.policy_binding_id, d.retention_disposition_id" + _HEAD_FROM
 )
 
 
 def _rows(conn: Connection, query: str, *params: object) -> list[tuple[Any, ...]]:
     rows: list[tuple[Any, ...]] = conn.execute(query.encode(), params or None).fetchall()
     return rows
+
+
+def list_ids(
+    conn: Connection, tenant_id: str, visible: Collection[str], *, only: str | None = None
+) -> list[str]:
+    """Every identifier ``list_heads`` pages through for the same selection, in its order."""
+    rows = _rows(
+        conn,
+        "SELECT w.work_item_id" + _HEAD_FROM + " AND (%s::text IS NULL OR w.work_item_id = %s)"
+        ' ORDER BY w.work_item_id COLLATE "C"',
+        tenant_id,
+        sorted(visible),
+        only,
+        only,
+    )
+    return [row[0] for row in rows]
 
 
 def list_heads(

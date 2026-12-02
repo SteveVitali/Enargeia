@@ -72,6 +72,87 @@ def test_one_faulty_job_and_many_refused_ones_never_hide_a_due_job(scheduling_wo
     assert dict(tick.skipped) == {"job-a1": "handler_failed", "job-a2": "budget_unadopted"}
 
 
+def test_adoption_is_decided_under_the_claims_locks(scheduling_world):
+    """The decision expires after the tick selected the job and before its claim: the claim is
+    undone with nothing reserved."""
+    world = scheduling_world
+    world.admit("job-exp")
+    world.adopt("ledger-job-exp")
+    reserve = world.handler.reservation
+
+    def expired_meanwhile(job):
+        world.adopt("ledger-job-exp", revision=1, expires="-1 second")
+        return reserve(job)
+
+    world.handler.reservation = expired_meanwhile
+    tick = world.worker.run_once()
+    assert (tick.dispatched, tick.skipped) == ((), (("job-exp", "budget_unadopted"),))
+    assert world.value(
+        "SELECT j.state, w.attempts, b.outstanding_reserved FROM j1_contract.job j"
+        " JOIN g2_contract.worker_lease w USING (job_id)"
+        " JOIN j1_contract.root_budget b ON b.ledger_id=j.root_ledger_id"
+        " WHERE j.job_id='job-exp'"
+    ) == ("ready", 0, {})
+
+
+def test_a_worker_connection_lost_under_its_handler_ends_the_attempt_without_a_guess(
+    scheduling_world,
+):
+    """The worker's own connection dies while its handler runs: recording and rolling back on it
+    both fail, the tick still ends with nothing recorded, and once the lease has run out the
+    next tick (a fresh connection) holds the job."""
+    world = scheduling_world
+    world.admit("job-conn")
+    world.adopt("ledger-job-conn")
+    connect, opened = world.worker._connect, []
+
+    def capture():
+        opened.append(connect())
+        return opened[-1]
+
+    world.worker._connect = capture
+    complete = world.handler.run
+
+    def lost(job, held, heartbeat):
+        outcome = complete(job, held, heartbeat)
+        opened[-1].close()
+        return outcome
+
+    world.handler.run = lost
+    (dispatch,) = world.worker.run_once().dispatched
+    assert (dispatch.job_id, dispatch.state) == ("job-conn", None)
+    time.sleep(2.2)
+    assert world.worker.run_once().reclaimed == ("job-conn",)
+    assert _state(world, "job-conn") == "reconciliation_hold"
+
+
+def test_the_worker_runs_at_read_committed_whatever_its_connections_default(scheduling_world):
+    """Its claim's transaction is READ COMMITTED on a connection that defaults to another level:
+    the kernel's rechecks after its locks need it (ADR-120)."""
+    world = scheduling_world
+    world.admit("job-iso")
+    world.adopt("ledger-job-iso")
+    connect, opened, levels = world.worker._connect, [], []
+
+    def serializable():
+        conn = connect()
+        conn.execute("SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL SERIALIZABLE")
+        conn.commit()
+        opened.append(conn)
+        return conn
+
+    reserve = world.handler.reservation
+
+    def seen(job):
+        levels.append(opened[-1].execute("SHOW transaction_isolation").fetchone()[0])
+        return reserve(job)
+
+    world.worker._connect = serializable
+    world.handler.reservation = seen
+    assert [d.state for d in world.worker.run_once().dispatched] == ["succeeded"]
+    assert levels == ["read committed"]
+
+
 def test_a_handler_returning_no_outcome_leaves_the_effect_unknown(scheduling_world):
     world = scheduling_world
     world.admit("job-none")

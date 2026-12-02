@@ -12,9 +12,10 @@ from typing import Any
 
 import pytest
 
-from engine.execution import budget_adoption
+from engine.execution import ExecutionRefusal, budget_adoption, require_adopted
+from tests.engine.workbench.jobs.support import hide_latest_decision
 from tests.support.database.contract_rows import CoreContractRows
-from tests.support.jobs import BUDGET_OWNER, decision_body, decision_id
+from tests.support.jobs import BUDGET_OWNER, FixtureEvidence, decision_body, decision_id
 
 pytestmark = pytest.mark.pg
 
@@ -69,6 +70,41 @@ def test_a_cash_cap_in_another_currency_adopts_no_cash_limits(jobs_http):
     usd = {f"cash_{part}": cash(0) for part in ("spent", "reserved", "next")}
     world.adopt(f"ledger-{job}", cash_currency="USD", cash_limit=cash(500), **usd)
     assert adoption(world, f"ledger-{job}") == "limits_differ"
+
+
+def test_a_latest_decision_hidden_by_row_security_never_adopts(jobs_http):
+    """Revision 0 adopts the root. A later decision the reader's tenant cannot read supersedes
+    it: the answer names the hidden revision without a digest and never falls back to the older
+    one, so the worker claims nothing, reconciliation's gate refuses and the read offers no
+    decision under an unreadable one."""
+    world = jobs_http.world
+    job = f"job-hid-{world.uid}"
+    root = f"ledger-{job}"
+    approved = world.admit(job, cash_minor_units=500, cash_currency="USD").limits
+    world.adopt(root)
+    assert adoption(world, root) == "adopted"
+    hide_latest_decision(world, root, approved)
+    with world.admin() as conn:
+        assert conn.execute(
+            "SELECT count(*) FROM j1_contract.document WHERE document_id=%s",
+            (decision_id(root, 1),),
+        ).fetchone() == (0,), "row security hides the document"
+        found = budget_adoption(conn, root, (BUDGET_OWNER,))
+        with pytest.raises(ExecutionRefusal, match=r"^budget_unadopted"):
+            require_adopted(conn, root, (BUDGET_OWNER,))
+    assert (found.reason, found.revision, found.body_sha256) == ("decision_invalid", 1, None)
+    tick = world.worker.run_once()
+    assert tick.dispatched == () and tick.skipped == ((job, "budget_unadopted"),)
+    assert jobs_http.job(job)["document"]["spec"]["state"] == "ready"
+    world.owner.budget_owners = frozenset({jobs_http.context.principal_id})
+    world.owner.decision_evidence = FixtureEvidence()
+    actions = {a["operation_id"]: a for a in jobs_http.json("arch_c12_2", root)["state"]["actions"]}
+    for op in ("arch_c12_5", "c201_ui16_6"):
+        assert (actions[op]["state"], actions[op]["reason_code"]) == (
+            "blocked",
+            "decision_unreadable",
+        )
+        assert actions[op]["prerequisite_refs"] == []
 
 
 def test_a_decision_of_another_tenant_adopts_nothing(jobs_http):

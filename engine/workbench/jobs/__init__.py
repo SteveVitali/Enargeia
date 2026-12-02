@@ -6,6 +6,7 @@ Modules by responsibility:
   witness bound to each act's connection and scope;
 * ``projection``: the E201 ``JobInspection``, G4 ``BudgetLedger``, ``Lease``, effect and
   ``HistoryEntry`` documents and the job and ledger heads;
+* ``list_pages``: the bounded list and history pages, their signed cursors and query manifests;
 * ``work_items``: the E201 ``WorkInspection`` of each J1 work item, re-resolved at its actual
   origin and effect owners; ``work_assignment``: the work assignment command's act;
 * ``budget_decisions``: an appointed budget owner's restatement of a root's approved limits, the

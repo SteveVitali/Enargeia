@@ -11,7 +11,8 @@ import pytest
 
 from engine.control import CONTROL_UNAVAILABLE
 from engine.execution import CurrentContext, ExecutionRefusal, cancel, lock_jobs
-from tests.engine.workbench.jobs.support import refusal_of
+from engine.workbench.commands import CommandRefusal
+from tests.engine.workbench.jobs.support import problem, refusal_of
 from tests.support.execution import AvailableWitness
 
 pytestmark = pytest.mark.pg
@@ -95,6 +96,95 @@ def test_retry_needs_current_control_at_its_own_act(jobs_http, monkeypatch):
     after_resolution(monkeypatch, world.owner, lost)
     assert _send(jobs_http, "arch_c11_7", "job-rc") == (503, "control_unavailable")
     assert not world.worker._wakeup.is_set()
+
+
+def test_a_lookup_refused_by_current_control_in_the_act_is_never_run_or_charged(
+    jobs_http, monkeypatch
+):
+    """Control lost between admission and the reservation: the owner's own act refuses 503 and
+    neither the effect owner nor the original root sees the lookup."""
+    world = jobs_http.world
+    world.admit("job-lc")
+    world.adopt("ledger-job-lc")
+    world.handler.script["job-lc"] = ["unknown"]
+    world.worker.run_once()
+
+    def lost() -> None:
+        world.owner.store._witness = lambda conn, scope: CONTROL_UNAVAILABLE
+
+    after_resolution(monkeypatch, world.owner, lost)
+    assert _send(jobs_http, "arch_c11_8", "job-lc") == (503, "control_unavailable")
+    assert world.reconciler.lookups == []
+    spent, reserved = world.value(
+        "SELECT cumulative_spent, outstanding_reserved FROM j1_contract.root_budget"
+        " WHERE ledger_id='ledger-job-lc'"
+    )
+    assert spent["requests"] == 0 and len(reserved) == 1
+
+
+@pytest.mark.parametrize("moved", ["control", "epoch"])
+def test_a_finding_that_current_control_refuses_leaves_an_unknown_outcome(jobs_http, moved):
+    """Control lost, or the scope's policy epoch moved, while the effect owner was asked: the
+    charged lookup's finding settles nothing under the new authority and the command's outcome
+    stays unknown (the lookup keeps the epoch it was reserved under)."""
+    world = jobs_http.world
+    job = f"job-fc-{moved}"
+    root = f"ledger-{job}"
+    world.admit(job)
+    world.adopt(root)
+    world.handler.script[job] = ["unknown"]
+    world.worker.run_once()
+    lookup = world.reconciler.lookup
+    witness = world.owner.store._witness
+
+    def changed(view):
+        if moved == "control":
+            world.owner.store._witness = lambda conn, scope: CONTROL_UNAVAILABLE
+        else:
+            with world.admin() as conn:
+                conn.execute(
+                    "UPDATE g2_contract.control_scope SET policy_epoch=policy_epoch+1"
+                    " WHERE scope_id=%s",
+                    (world.scope_id,),
+                )
+        return lookup(view)
+
+    world.reconciler.lookup = changed
+    response, _, _ = jobs_http.command("arch_c11_8", jobs_http.target(job), job, budget_root=root)
+    assert problem(response) == (503, "outcome_unknown")
+    world.owner.store._witness = witness
+    assert jobs_http.job(job)["document"]["spec"]["state"] == "reconciliation_hold"
+    ledger = jobs_http.json("arch_c12_2", root)["document"]
+    assert ledger["reserved"]["requests"] == 2  # the held attempt's and the asked lookup's
+    assert ledger["spent"]["requests"] == 0
+
+
+@pytest.mark.parametrize("op", ["arch_c11_6", "arch_c11_7", "arch_c11_8"])
+def test_a_database_lost_after_the_commit_is_not_shown_as_a_refusal(jobs_http, monkeypatch, op):
+    """Once an act has committed nothing is read for its receipt, so a database lost then never
+    turns a done cancellation, retry or reconciliation into a refusal."""
+    world, store = jobs_http.world, jobs_http.world.owner.store
+    job = f"job-pc-{op[-1]}"
+    world.admit(job)
+    world.adopt(f"ledger-{job}")
+    if op == "arch_c11_8":
+        world.handler.script[job] = ["unknown"]
+        world.worker.run_once()
+    act = store.act
+
+    def lost(tenant_id, read):
+        raise CommandRefusal("current_authority_unknown", 503, "jobs_database")
+
+    def committed(tenant_id, change):
+        done = act(tenant_id, change)
+        monkeypatch.setattr(store, "snapshot", lost)
+        return done
+
+    after_resolution(monkeypatch, world.owner, lambda: monkeypatch.setattr(store, "act", committed))
+    response, _, _ = jobs_http.command(op, jobs_http.target(job), job, budget_root=f"ledger-{job}")
+    assert response.status_code == 202, response.content
+    with pytest.raises(CommandRefusal):
+        store.snapshot(world.tenant_id, lambda conn: None)
 
 
 def test_retry_needs_an_adopted_original_root(jobs_http):

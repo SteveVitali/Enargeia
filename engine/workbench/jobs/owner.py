@@ -40,7 +40,7 @@ without it they answer a typed 503 or an unknown frame, never a fabricated row. 
 
 from __future__ import annotations
 
-from collections.abc import Callable, Collection, Mapping
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Final, Literal, Protocol
@@ -55,7 +55,9 @@ from engine.execution import (
     Usage,
     budget_adoption,
     cancel,
+    list_job_ids,
     list_jobs,
+    list_ledger_ids,
     list_ledgers,
     lock_jobs,
     read_attempts,
@@ -85,9 +87,10 @@ from ..commands import (
     decode_control_input,
 )
 from ..registration import GrantScope
-from ..resources import E201, action, history_page, page, query_parameters
+from ..resources import E201, action, page, query_parameters
 from . import budget_decisions, cost_readouts, origins, projection, work_items
 from .budget_decisions import DecisionEvidence
+from .list_pages import Frame, ListQuery, PageCursors, serve
 from .origins import OriginSource
 from .rate_policies import RatePolicyProposals, RateReferences, propose
 from .store import JobStore, OutcomeUnknown, database_now, refused, require_root
@@ -123,7 +126,7 @@ OWNED: Final = (*READS, *COMMANDS, *ORIGIN_COMMANDS)
 # The reads whose ``filter_ref`` selects something (a root ledger, a ledger, a history entry's
 # evidence, a work item; a frame's only with its producer, then an origin or a root ledger) and the
 # reads that page by a cursor; any other read refuses both (400): an ignored filter or cursor
-# would claim a page it did not select.
+# would claim a page it did not select. Cursors are ``list_pages``.
 FILTERED: Final = frozenset(
     {
         "arch_c11_1",
@@ -200,6 +203,7 @@ class JobsOwner:
         self.rate_references = rate_references
         self.allocation_policy = allocation_policy
         self.rate_proposals = RatePolicyProposals()
+        self.cursors = PageCursors()  # keyed by a process-local secret
 
     def provides(self, operation_id: str) -> bool:
         """Whether this mount can ever serve ``operation_id``: false for an operation without
@@ -529,46 +533,81 @@ class JobsOwner:
         self,
         conn: Any,
         source: OriginSource,
-        grant: GrantScope,
-        cursor: str | None,
-        limit: int,
-        only: str | None,
+        query: ListQuery,
     ) -> dict[str, Any]:
         """``c201_ui10_2``: the caller's origins and their stage capacity."""
-        found = [
-            r
-            for r in origins.list_origins(source, grant, self.store.visible(grant))
-            if (cursor is None or r.origin_ref.id > cursor) and only in (None, r.origin_ref.id)
-        ]
-        shown = found[:limit]
-        more = shown[-1].origin_ref.id if len(found) > limit else None
-        items = [origins.rate_inspection(conn, record) for record in shown]
-        return page(items, more, [], grant, "RatePage")
+        grant = query.grant
+        found = {
+            record.origin_ref.id: record
+            for record in origins.list_origins(source, grant, self.store.visible(grant))
+            if query.filter_ref in (None, record.origin_ref.id)
+        }
+        frame = self.cursors.frame(query, list(found))
+        rows = [origins.rate_inspection(conn, found[i]) for i in frame.window]
+        return serve(frame, rows, (), "RatePage")
 
-    def _cost_read(
-        self,
-        conn: Any,
-        policy: Ref,
-        grant: GrantScope,
-        cursor: str | None,
-        limit: int,
-        only: str | None,
-    ) -> dict[str, Any]:
+    def _cost_read(self, conn: Any, policy: Ref, query: ListQuery) -> dict[str, Any]:
         """``c201_ui16_4``: one cost readout per root ledger the caller may see."""
-        tenant, visible = grant.tenant_id, self.store.visible(grant)
-        views = list_ledgers(conn, visible, tenant, after=cursor, limit=limit + 1, ledger_id=only)
-        shown = views[:limit]
-        more = shown[-1].ledger.ledger_id if len(views) > limit else None
-        items: list[dict[str, Any]] = []
+        tenant, visible = query.grant.tenant_id, self.store.visible(query.grant)
+        frame, views = self._ledgers(conn, query)
+        rows: list[dict[str, Any] | None] = []
         omissions: set[str] = set()
-        for view in shown:
+        for view in views:
             document, qualified = cost_readouts.readout(
                 conn, view, tenant, visible, policy, database_now(conn)
             )
             omissions |= qualified | {LOOKUPS_UNJOURNALED}
-            if document is not None:
-                items.append(document)
-        return page(items, more, sorted(omissions), grant, "CostPage")
+            rows.append(document)
+        return serve(frame, rows, sorted(omissions), "CostPage")
+
+    def _ledgers(self, conn: Any, query: ListQuery) -> tuple[Frame, list[LedgerView]]:
+        """The caller's root ledgers (``filter_ref``: one exact ledger) and one page of them."""
+        tenant, visible = query.grant.tenant_id, self.store.visible(query.grant)
+        ids = list_ledger_ids(conn, visible, tenant, ledger_id=query.filter_ref)
+        frame = self.cursors.frame(query, ids)
+        views = list_ledgers(
+            conn, visible, tenant, after=frame.after, limit=len(frame.window),
+            ledger_id=query.filter_ref,
+        )  # fmt: skip
+        return frame, views
+
+    def _jobs(
+        self,
+        conn: Any,
+        query: ListQuery,
+        now: datetime,
+        kind: str,
+        *,
+        ledger_id: str | None = None,
+        cancellation_scope_id: str | None = None,
+    ) -> dict[str, Any]:
+        """One page of the caller's jobs of the selection, each inspected."""
+        tenant, visible = query.grant.tenant_id, self.store.visible(query.grant)
+        ids = list_job_ids(
+            conn, visible, tenant, ledger_id=ledger_id, cancellation_scope_id=cancellation_scope_id
+        )
+        frame = self.cursors.frame(query, ids)
+        views = list_jobs(
+            conn, visible, tenant, after=frame.after, limit=len(frame.window),
+            ledger_id=ledger_id, cancellation_scope_id=cancellation_scope_id,
+        )  # fmt: skip
+        found = [self._inspection(conn, query.grant, view, now) for view in views]
+        omissions = {code for _, codes in found for code in codes}
+        return serve(frame, [document for document, _ in found], sorted(omissions), kind)
+
+    def _history(
+        self, query: ListQuery, entries: list[dict[str, Any]], kind: str, omissions: Sequence[str]
+    ) -> dict[str, Any]:
+        """One page of a journal; ``filter_ref`` keeps the entries whose evidence or after-ref
+        names that identifier. The journal only grows, so the first page's frame is kept."""
+        only = query.filter_ref
+        kept = {
+            entry["after_ref"]["id"]: entry
+            for entry in entries
+            if only in (None, *(r["id"] for r in (*entry["evidence_refs"], entry["after_ref"])))
+        }
+        frame = self.cursors.frame(query, list(kept), append_only=True)
+        return serve(frame, [kept[i] for i in frame.window], omissions, kind)
 
     # --- work -------------------------------------------------------------------------------
 
@@ -576,25 +615,23 @@ class JobsOwner:
         """``c201_ui16_7``: append one coordination observation to a work item."""
         return assign(self.store, invocation)
 
-    def _work_read(
-        self, conn: Any, grant: GrantScope, cursor: str | None, limit: int, only: str | None
-    ) -> dict[str, Any]:
+    def _work_read(self, conn: Any, query: ListQuery) -> dict[str, Any]:
         """``c201_ui16_5``: the caller's work items, each re-resolved at its actual owners."""
-        tenant, visible = grant.tenant_id, self.store.visible(grant)
+        tenant, visible = query.grant.tenant_id, self.store.visible(query.grant)
+        only = query.filter_ref
+        frame = self.cursors.frame(query, work_items.list_ids(conn, tenant, visible, only=only))
         heads = work_items.list_heads(
-            conn, tenant, visible, after=cursor, only=only, limit=limit + 1
+            conn, tenant, visible, after=frame.after, only=only, limit=len(frame.window)
         )
-        shown = heads[:limit]
-        more = shown[-1].work_id if len(heads) > limit else None
-        found = work_items.inspect(conn, shown, tenant, visible, database_now(conn))
+        found = work_items.inspect(conn, heads, tenant, visible, database_now(conn))
         omissions: set[str] = set()
         for item in found:
             if isinstance(item, work_items.Withheld):
                 omissions.add(item.omission)
             else:
                 omissions |= item.omissions
-        items = [i.wire for i in found if isinstance(i, work_items.Inspection)]
-        return page(items, more, sorted(omissions), grant, "WorkPage")
+        rows = [i.wire if isinstance(i, work_items.Inspection) else None for i in found]
+        return serve(frame, rows, sorted(omissions), "WorkPage")
 
     # --- reads ------------------------------------------------------------------------------
 
@@ -614,6 +651,7 @@ class JobsOwner:
             raise CommandRefusal("invalid_request", 400, "cursor_parameter")
         if only is not None and operation_id not in FILTERED and not produced:
             raise CommandRefusal("invalid_request", 400, "filter_ref_parameter")
+        listing = ListQuery(operation_id, grant, identifier, only, cursor, limit)
         source, policy = self.origin_source, self.allocation_policy
         if operation_id == "c201_ui10_1":
             if source is None:
@@ -624,34 +662,19 @@ class JobsOwner:
         if operation_id == "c201_ui10_2" and source is not None:
             return self.store.snapshot(
                 grant.tenant_id,
-                lambda c: self._capacity_read(c, source, grant, cursor, limit, only),
+                lambda c: self._capacity_read(c, source, listing),
             )
         if operation_id == "c201_ui16_4" and policy is not None:
             return self.store.snapshot(
-                grant.tenant_id, lambda c: self._cost_read(c, policy, grant, cursor, limit, only)
+                grant.tenant_id, lambda c: self._cost_read(c, policy, listing)
             )
         if operation_id in FRAME_OMISSIONS:
             frame = page([], None, [FRAME_OMISSIONS[operation_id]], grant, operation_id)
             return frame | {"completeness": "unknown"}
         if operation_id in WORK_READS:
-            return self.store.snapshot(
-                grant.tenant_id, lambda c: self._work_read(c, grant, cursor, limit, only)
-            )
-        if operation_id in JOB_READS:
-
-            def job_read(conn: Any) -> dict[str, Any]:
-                return self._job_read(
-                    conn, operation_id, grant, identifier, cursor, limit, only, receipt, now
-                )
-
-            return self.store.snapshot(grant.tenant_id, job_read)
-
-        def budget_read(conn: Any) -> dict[str, Any]:
-            return self._budget_read(
-                conn, operation_id, grant, identifier, cursor, limit, only, receipt, now
-            )
-
-        return self.store.snapshot(grant.tenant_id, budget_read)
+            return self.store.snapshot(grant.tenant_id, lambda c: self._work_read(c, listing))
+        read = self._job_read if operation_id in JOB_READS else self._budget_read
+        return self.store.snapshot(grant.tenant_id, lambda c: read(c, listing, receipt, now))
 
     def job_actions(self, grant: GrantScope, view: JobView, now: datetime) -> list[dict[str, Any]]:
         """Each job command's availability under the caller's exact scoped permission."""
@@ -718,38 +741,30 @@ class JobsOwner:
 
     def _inspection(
         self, conn: Any, grant: GrantScope, view: JobView, now: datetime
-    ) -> dict[str, Any]:
+    ) -> tuple[dict[str, Any], list[str]]:
+        """The job's inspection and what it leaves out."""
         ledger = self._root(conn, grant, view)
         documents = read_attempts(conn, view)
         return projection.job_inspection(
             view, documents, ledger, self.job_actions(grant, view, now), now
-        )
+        ), projection.inspection_omissions(documents)
 
     def _job_read(
         self,
         conn: Any,
-        operation_id: str,
-        grant: GrantScope,
-        identifier: str,
-        cursor: str | None,
-        limit: int,
-        only: str | None,
+        query: ListQuery,
         receipt: Callable[[str], dict[str, Any] | None],
         now: datetime,
     ) -> dict[str, Any]:
-        visible = self.store.visible(grant)
+        operation_id, grant = query.operation_id, query.grant
         if operation_id == "arch_c11_1":
-            views = list_jobs(
-                conn, visible, grant.tenant_id, after=cursor, limit=limit + 1, ledger_id=only
-            )
-            shown = views[:limit]
-            more = shown[-1].job_id if len(views) > limit else None
-            items = [self._inspection(conn, grant, v, now) for v in shown]
-            return page(items, more, [], grant, "JobPage")
-        view = read_job(conn, identifier, visible, grant.tenant_id)
+            return self._jobs(conn, query, now, "JobPage", ledger_id=query.filter_ref)
+        visible = self.store.visible(grant)
+        view = read_job(conn, query.resource_id, visible, grant.tenant_id)
         if view is None:
             raise CommandRefusal("absent", 404, "job_absent")
         if operation_id == "arch_c11_2":
+            document, omissions = self._inspection(conn, grant, view, now)
             return {
                 "state": projection.resource_state(
                     projection.job_ref(view),
@@ -759,58 +774,40 @@ class JobsOwner:
                     now,
                     self.job_actions(grant, view, now),
                     projection.job_links(view),
+                    omissions,
                 ),
-                "document": self._inspection(conn, grant, view, now),
+                "document": document,
             }
         if operation_id == "arch_c11_3":
             entries = projection.history(
                 read_journal(conn, view), _actor(receipt), grant, self._root(conn, grant, view)
             )
-            return history_page(entries, cursor, limit, only, grant, "JobHistory")
+            return self._history(query, entries, "JobHistory", ())
         if operation_id == "arch_c11_9":
-            bodies = projection.latest_attempts(read_attempts(conn, view))
-            if cursor is not None and not cursor.isdecimal():
-                raise CommandRefusal("invalid_request", 400, "cursor_parameter")
-            kept = [b for b in bodies if cursor is None or int(b["ordinal"]) > int(cursor)]
-            shown_bodies = kept[:limit]
-            more = str(shown_bodies[-1]["ordinal"]) if len(kept) > limit else None
-            return page(shown_bodies, more, [], grant, "AttemptPage")
+            # Attempts are only appended (an outcome supersedes its claim in place).
+            bodies = {
+                str(body["attempt_id"]): body
+                for body in projection.latest_attempts(read_attempts(conn, view))
+            }
+            frame = self.cursors.frame(query, list(bodies), append_only=True)
+            return serve(frame, [bodies[i] for i in frame.window], (), "AttemptPage")
         # arch_c11_10: every job sharing the job's cancellation scope, with its effect.
-        views = list_jobs(
-            conn,
-            visible,
-            grant.tenant_id,
-            after=cursor,
-            limit=limit + 1,
-            cancellation_scope_id=view.cancellation_scope_id,
+        return self._jobs(
+            conn, query, now, "EffectPage", cancellation_scope_id=view.cancellation_scope_id
         )
-        shown = views[:limit]
-        more = shown[-1].job_id if len(views) > limit else None
-        items = [self._inspection(conn, grant, v, now) for v in shown]
-        return page(items, more, [], grant, "EffectPage")
 
     def _budget_read(
         self,
         conn: Any,
-        operation_id: str,
-        grant: GrantScope,
-        identifier: str,
-        cursor: str | None,
-        limit: int,
-        only: str | None,
+        query: ListQuery,
         receipt: Callable[[str], dict[str, Any] | None],
         now: datetime,
     ) -> dict[str, Any]:
-        visible = self.store.visible(grant)
+        operation_id, grant = query.operation_id, query.grant
         if operation_id in ("arch_c12_1", "c201_ui16_1"):
-            views = list_ledgers(
-                conn, visible, grant.tenant_id, after=cursor, limit=limit + 1, ledger_id=only
-            )
-            shown = views[:limit]
-            more = shown[-1].ledger.ledger_id if len(views) > limit else None
-            items = [projection.budget_ledger(v) for v in shown]
-            return page(items, more, [], grant, "BudgetPage")
-        view = read_ledger(conn, identifier, visible, grant.tenant_id)
+            frame, views = self._ledgers(conn, query)
+            return serve(frame, [projection.budget_ledger(v) for v in views], (), "BudgetPage")
+        view = read_ledger(conn, query.resource_id, self.store.visible(grant), grant.tenant_id)
         if view is None:
             raise CommandRefusal("absent", 404, "budget_root_absent")
         if operation_id in ("arch_c12_2", "c201_ui16_2"):
@@ -831,9 +828,7 @@ class JobsOwner:
             entries = projection.history(
                 read_ledger_journal(conn, view), _actor(receipt), grant, view
             )
-            return history_page(
-                entries, cursor, limit, only, grant, "BudgetHistory", [LOOKUPS_UNJOURNALED]
-            )
+            return self._history(query, entries, "BudgetHistory", (LOOKUPS_UNJOURNALED,))
         # arch_c12_4: the current ledger; earlier snapshots are not retained (the row is
         # updated in place and its history is the journal, arch_c12_3).
         return page([projection.budget_ledger(view)], None, [SNAPSHOTS_UNRETAINED], grant,

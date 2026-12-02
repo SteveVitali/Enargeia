@@ -84,6 +84,23 @@ def reservation_ref(reservation_id: str) -> Ref:
     return Ref(G4, "G4.BudgetReservation", reservation_id)
 
 
+# The most attempts and receipt references one inspection shows (E201 ``JobInspection``).
+SHOWN_MAX: Final = 1000
+ATTEMPTS_TRUNCATED: Final = "attempts_truncated"
+RECEIPTS_TRUNCATED: Final = "effect_receipts_truncated"
+
+
+def inspection_omissions(documents: Sequence[JournalEntry]) -> list[str]:
+    """What a job's inspection leaves out: only its latest ``SHOWN_MAX`` attempts and attempt
+    documents are shown (the attempts route pages them all)."""
+    found = []
+    if len(latest_attempts(documents)) > SHOWN_MAX:
+        found.append(ATTEMPTS_TRUNCATED)
+    if len(documents) > SHOWN_MAX:
+        found.append(RECEIPTS_TRUNCATED)
+    return found
+
+
 def budget_ledger(view: LedgerView) -> dict[str, Any]:
     """The G4 ``BudgetLedger`` of a root ledger (``authority_to_increase`` is always false)."""
     ledger = view.ledger
@@ -163,7 +180,7 @@ def effects(
             "effect_key": view.effect_key,
             "fingerprint": view.logical_fingerprint,
             "state": effect_state(view, attempts),
-            "receipt_refs": [document_ref(e).wire() for e in documents][:1000],
+            "receipt_refs": [document_ref(e).wire() for e in documents[-SHOWN_MAX:]],
         }
     ]
 
@@ -300,7 +317,7 @@ def job_inspection(
     return {
         "spec": {**view.spec, "state": view.state},
         "lease": lease(view, bodies, now),
-        "attempts": bodies[-1000:],
+        "attempts": bodies[-SHOWN_MAX:],
         "budget": budget_ledger(ledger),
         "effects": effects(view, bodies, documents),
         "operation": job_operation(view, bodies, actions, ledger, now),

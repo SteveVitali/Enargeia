@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import secrets
 import threading
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
@@ -343,9 +343,17 @@ class JobsWorld:
         finally:
             conn.close()
 
-    def admit(self, job_id: str, *, parent: str | None = None, **counts: Any) -> JobPlan:
+    def admit(
+        self,
+        job_id: str,
+        *,
+        parent: str | None = None,
+        changes: Mapping[str, Any] | None = None,
+        **counts: Any,
+    ) -> JobPlan:
         """Register a job through the kernel, as its producer owner would (committed). A root's
-        limits name its revision-0 budget decision as their adoption evidence (``adopt``)."""
+        limits name its revision-0 budget decision as their adoption evidence (``adopt``);
+        ``changes`` replace fields of the plan."""
         ledger = f"ledger-{parent or job_id}"
         approved = replace(limits(**counts), adoption_ref=decision_id(ledger, 0))
         job = plan(
@@ -358,6 +366,7 @@ class JobsWorld:
             approved=approved,
             cancellation=f"cancel-{parent or job_id}",
         )
+        job = replace(job, **(changes or {}))
         with self.admin() as conn:
             register_job(conn, job, self.authority, self.context(conn))
         return job

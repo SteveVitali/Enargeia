@@ -7,9 +7,10 @@ import json
 import psycopg
 import pytest
 
+from engine.execution import Usage, reconcile
 from engine.workbench.commands import CommandRefusal
-from engine.workbench.jobs import JobStore, OutcomeUnknown
-from tests.engine.workbench.jobs.support import refusal_of
+from engine.workbench.jobs import JobStore, Lookup, OutcomeUnknown
+from tests.engine.workbench.jobs.support import problem, refusal_of
 
 pytestmark = pytest.mark.pg
 
@@ -44,6 +45,75 @@ def test_no_lookup_runs_without_a_request_left(jobs_http):
         jobs_http, "arch_c11_8", jobs_http.target("job-poor"), "job-poor", budget_root=root
     ) == (429, "reconciliation_exhausted")
     assert jobs_http.world.reconciler.lookups == []
+
+
+def test_a_slow_finding_never_settles_a_later_attempt(jobs_http):
+    """While the effect owner is asked about the first attempt, that hold is settled and a second
+    attempt is lost: the first lookup's finding settles neither, the job stays held for the second
+    attempt and the command's outcome is unknown."""
+    root = _held(jobs_http, "job-shift")
+    world = jobs_http.world
+
+    def shifted(job):
+        with world.admin() as conn:
+            reconcile(
+                conn, "job-shift", "absent", lookup_id="other", lookup=Usage.of(requests=1),
+                actual=Usage.of(attempts=1), context=world.context(conn),
+            )  # fmt: skip
+            conn.execute(
+                "UPDATE g2_contract.worker_lease SET next_attempt_at=NULL WHERE job_id='job-shift'"
+            )
+        world.worker.run_once()
+        return Lookup("completed", Usage.of(attempts=1))
+
+    world.reconciler.lookup = shifted
+    response, _, _ = jobs_http.command(
+        "arch_c11_8", jobs_http.target("job-shift"), "job-shift", budget_root=root
+    )
+    assert problem(response) == (503, "outcome_unknown")
+    document = jobs_http.job("job-shift")["document"]
+    assert document["spec"]["state"] == "reconciliation_hold"
+    assert [a["ordinal"] for a in document["attempts"]] == [1, 2]
+    assert document["operation"]["result_refs"] == []
+
+
+@pytest.mark.parametrize("moment", ["reserve", "settle"])
+def test_adoption_is_decided_under_the_locks_of_each_act(jobs_http, monkeypatch, moment):
+    """The root's decision expires after the command's own first answer: before the reservation
+    nothing is charged or asked (409); while the lookup runs its finding settles nothing and the
+    outcome is unknown."""
+    job = f"job-un-{moment}"
+    root = _held(jobs_http, job)
+    world = jobs_http.world
+
+    def expire():
+        world.adopt(root, revision=1, expires="-1 second")
+
+    if moment == "reserve":
+        hold = world.owner._hold
+
+        def expiring(*args):
+            expire()
+            return hold(*args)
+
+        monkeypatch.setattr(world.owner, "_hold", expiring)
+        assert refusal_of(
+            jobs_http, "arch_c11_8", jobs_http.target(job), job, budget_root=root
+        ) == (409, "budget_unadopted")
+        assert world.reconciler.lookups == []
+        held = jobs_http.json("arch_c12_2", root)["document"]["reserved"]["requests"]
+        assert held == 1  # the held attempt's own, no lookup's
+        return
+    lookup = world.reconciler.lookup
+
+    def slow(view):
+        expire()
+        return lookup(view)
+
+    world.reconciler.lookup = slow
+    response, _, _ = jobs_http.command("arch_c11_8", jobs_http.target(job), job, budget_root=root)
+    assert problem(response) == (503, "outcome_unknown")
+    assert jobs_http.job(job)["document"]["spec"]["state"] == "reconciliation_hold"
 
 
 def test_a_job_command_runs_only_under_its_own_original_root(jobs_http):
@@ -86,6 +156,24 @@ class Lost:
 
     def close(self):
         pass
+
+
+def test_an_act_runs_at_read_committed_whatever_the_connections_default(jobs_http):
+    """The kernel rechecks rows after its locks, which needs READ COMMITTED (ADR-120)."""
+    world = jobs_http.world
+
+    def serializable():
+        conn = world.connect()
+        conn.execute("SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL SERIALIZABLE")
+        conn.commit()
+        return conn
+
+    def level(conn):
+        return conn.execute("SHOW transaction_isolation").fetchone()[0]
+
+    store = JobStore(serializable, world.owner.store._witness, world.owner.store._visible)
+    assert store.act(world.tenant_id, level) == "read committed"
+    assert store.snapshot(world.tenant_id, level) == "repeatable read"
 
 
 def test_only_a_lost_commit_acknowledgement_is_an_unknown_outcome():

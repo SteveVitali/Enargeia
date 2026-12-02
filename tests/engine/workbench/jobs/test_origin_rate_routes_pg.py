@@ -142,7 +142,7 @@ def test_another_tenants_or_hidden_scopes_origin_is_absent(origins):
 
 def test_capacity_pages_and_filters_by_origin(origins):
     first = origins.http.json(CAPACITY, query="limit=1")
-    assert first["next_cursor"] == origins.name
+    assert first["next_cursor"] is not None
     second = origins.http.json(CAPACITY, query=f"limit=1&cursor={first['next_cursor']}")
     assert [i["origin_ref"]["id"] for i in second["items"]] == [f"origin-b-{origins.world.uid}"]
     assert second["next_cursor"] is None
