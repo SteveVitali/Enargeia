@@ -642,7 +642,6 @@ class JobsOwner:
         identifier: str,
         query: Mapping[str, str],
         receipt: Callable[[str], dict[str, Any] | None],
-        now: datetime,
     ) -> dict[str, Any]:
         """One read for ``grant`` (already checked for ``operation_id``)."""
         cursor, limit, only = query_parameters(query)
@@ -657,7 +656,8 @@ class JobsOwner:
             if source is None:
                 raise CommandRefusal("dependency_unavailable", 503, "origin_rate_state_unavailable")
             return self.store.snapshot(
-                grant.tenant_id, lambda c: self._rate_read(c, source, grant, identifier, now)
+                grant.tenant_id,
+                lambda c: self._rate_read(c, source, grant, identifier, database_now(c)),
             )
         if operation_id == "c201_ui10_2" and source is not None:
             return self.store.snapshot(
@@ -674,7 +674,10 @@ class JobsOwner:
         if operation_id in WORK_READS:
             return self.store.snapshot(grant.tenant_id, lambda c: self._work_read(c, listing))
         read = self._job_read if operation_id in JOB_READS else self._budget_read
-        return self.store.snapshot(grant.tenant_id, lambda c: read(c, listing, receipt, now))
+        # The rows' deadlines, leases and due times are the database clock's: so is this read's.
+        return self.store.snapshot(
+            grant.tenant_id, lambda c: read(c, listing, receipt, database_now(c))
+        )
 
     def job_actions(self, grant: GrantScope, view: JobView, now: datetime) -> list[dict[str, Any]]:
         """Each job command's availability under the caller's exact scoped permission."""
@@ -881,4 +884,4 @@ def read_jobs(
             return None
         return entry.operation.wire()
 
-    return owner.read(operation_id, grant, identifier, query, receipt, now)
+    return owner.read(operation_id, grant, identifier, query, receipt)

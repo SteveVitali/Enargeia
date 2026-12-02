@@ -41,7 +41,9 @@ export type ServerCommand =
   | { op: "revoke_meaning"; permission: string }
   | { op: "advance_meaning_epoch" }
   | { op: "connect_jobs"; mailbox: string; password: string }
-  | { op: "revoke_jobs"; permission: string };
+  | { op: "revoke_jobs"; permission: string }
+  | { op: "connect_job_producers" }
+  | { op: "admit_jobs"; count: number };
 
 /** Each command's reply line. */
 type Replies = {
@@ -65,6 +67,8 @@ type Replies = {
   advance_meaning_epoch: { ok: true };
   connect_jobs: { ok: true };
   revoke_jobs: { ok: true };
+  connect_job_producers: { ok: true };
+  admit_jobs: { ok: true };
   prepare_control: {
     ref: {
       schema_uri: string;
