@@ -52,8 +52,8 @@ def test_an_outcome_reported_after_a_cancellation_is_held(scheduling_world):
 
 
 def test_one_faulty_job_and_many_refused_ones_never_hide_a_due_job(scheduling_world, monkeypatch):
-    """A handler that fails before its claim is skipped, and refused candidates (more than one
-    batch of them) never starve a later due job."""
+    """A handler that fails before its claim is reported and skipped, and refused candidates
+    (more than one batch of them) never starve a later due job."""
     world = scheduling_world
     monkeypatch.setattr(worker_module, "BATCH", 1)
     for name in ("job-a1", "job-a2", "job-z"):
@@ -67,8 +67,10 @@ def test_one_faulty_job_and_many_refused_ones_never_hide_a_due_job(scheduling_wo
         return reserve(job)
 
     world.handler.reservation = faulty
+    faults: list[str] = []
+    world.worker._on_fault = lambda fault: faults.append(str(fault))
     tick = world.worker.run_once()
-    assert [d.job_id for d in tick.dispatched] == ["job-z"]
+    assert [d.job_id for d in tick.dispatched] == ["job-z"] and faults == ["fixture"]
     assert dict(tick.skipped) == {"job-a1": "handler_failed", "job-a2": "budget_unadopted"}
 
 

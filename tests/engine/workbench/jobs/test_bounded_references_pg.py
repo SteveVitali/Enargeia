@@ -84,14 +84,15 @@ def test_every_read_of_a_long_named_job_and_root_is_bounded(jobs_http):
 
 
 def test_the_status_link_is_an_encoded_path_or_its_pattern(jobs_http):
-    """An identifier with reserved characters is percent-encoded; one too long for the field is
-    left to the route's pattern beside the operation's own ``job_id``."""
+    """An identifier with reserved characters is percent-encoded; one too long for the field or
+    with a slash is left to the route's pattern beside the operation's own ``job_id``."""
     world = jobs_http.world
     for job, link in (
         (f"job a?b#{world.uid}", f"/v1/engine/jobs/job%20a%3Fb%23{world.uid}"),
+        (f"a/b{world.uid}", "/v1/engine/jobs/{id}"),  # no path segment routes a slash
         (_long(world, "j"), "/v1/engine/jobs/{id}"),
     ):
-        _admit(world, job, f"ledger-{len(link)}-{world.uid}")
+        _admit(world, job, f"ledger-{len(job)}-{world.uid}")
         page = jobs_http.json("arch_c11_1")
         (operation,) = [i["operation"] for i in page["items"] if i["spec"]["job_id"] == job]
         assert (operation["status_url"], operation["job_id"]) == (link, job)

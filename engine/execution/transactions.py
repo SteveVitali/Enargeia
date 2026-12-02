@@ -142,8 +142,9 @@ class Cancellation:
 
 @dataclass(frozen=True, slots=True)
 class ChargedLookup:
-    """One reconciliation lookup that ran and was charged to its root (``charge_lookup``): what
-    ``reconcile`` takes instead of charging it again."""
+    """One reconciliation lookup that ran and was charged to its root: what ``reconcile`` takes
+    instead of charging it again. Only ``charge_lookup`` makes one; like the ``Usage`` a caller
+    passes, it is the kernel caller's word (the charge is the ledger's, no row names it)."""
 
     job_id: str
     lookup_id: str
@@ -1038,6 +1039,23 @@ def cancel(
             "changed_at": now.isoformat(),
             "authority_ref": authority_ref,
         }
+        # Every row the act changes is locked before the document, whose foreign keys share-lock the
+        # records it cites: an act holding those rows and waiting for the records cannot deadlock.
+        active = _rows(
+            conn,
+            "SELECT scope_id, lease_key FROM j1_contract.lease_scope"
+            " WHERE cancellation_scope_id=%s AND claim_state='active'"
+            " ORDER BY scope_id, lease_key FOR UPDATE",
+            cancellation_scope_id,
+        )
+        leases = [_lock_lease(conn, scope_id, lease_key) for scope_id, lease_key in active]
+        members = _rows(
+            conn,
+            "SELECT job_id FROM j1_contract.job WHERE cancellation_scope_id=%s ORDER BY job_id",
+            cancellation_scope_id,
+        )
+        for (job_id,) in members:
+            _lock_job(conn, job_id)
         document = _document(
             conn,
             document_identity("cancellation", cancellation_scope_id, str(cancelled.generation)),
@@ -1051,21 +1069,11 @@ def cancel(
             document,
             cancellation_scope_id,
         )
-        for scope_id, lease_key in _rows(
-            conn,
-            "SELECT scope_id, lease_key FROM j1_contract.lease_scope"
-            " WHERE cancellation_scope_id=%s AND claim_state='active'"
-            " ORDER BY scope_id, lease_key FOR UPDATE",
-            cancellation_scope_id,
-        ):
-            _store_lease(conn, _lock_lease(conn, scope_id, lease_key).revoke())
+        for lease in leases:
+            _store_lease(conn, lease.revoke())
         done: list[str] = []
         stopping: list[str] = []
-        for (job_id,) in _rows(
-            conn,
-            "SELECT job_id FROM j1_contract.job WHERE cancellation_scope_id=%s ORDER BY job_id",
-            cancellation_scope_id,
-        ):
+        for (job_id,) in members:
             job, _ = _lock_job(conn, job_id)
             if job.state in ("waiting", "ready", "retry_wait"):
                 _set_state(conn, job, "cancelled")

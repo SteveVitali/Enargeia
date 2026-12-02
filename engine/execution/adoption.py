@@ -100,7 +100,8 @@ def budget_adoption(conn: Connection, ledger_id: str, authorities: Collection[st
         record_type != DECISION_RECORD  # also a latest document row security hides
         or body.get("root_budget_id") != ledger_id
         or body.get("current_root_budget_id") != ledger_id
-        or body.get("revision") != revision
+        or type(body.get("revision")) is not int  # JSON true and 1.0 equal 1
+        or body["revision"] != revision
         or body.get("scope_ref") != scope_id
     ):
         return answer("decision_invalid")

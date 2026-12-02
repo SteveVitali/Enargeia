@@ -243,7 +243,8 @@ class JobWorker:
                 continue
             except psycopg.Error:
                 raise  # the tick ends; the next one reconnects
-            except Exception:  # one kind's faulty handler never stops the other jobs
+            except Exception as fault:  # a faulty handler or witness never stops the other jobs
+                self._report(fault)
                 conn.rollback()
                 skipped.append((job_id, "handler_failed"))
                 continue

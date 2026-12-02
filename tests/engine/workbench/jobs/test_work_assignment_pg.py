@@ -174,15 +174,19 @@ def _receipts(work, case):
     other = f"job-other-{work.world.uid}"
     work.world.admit(other)
     work.world.adopt(f"ledger-{other}")
+    if case == "other-failed":
+        work.world.handler.script[other] = ["transient"]
     work.world.worker.run_once()
     refs = work.http.job(other)["document"]["effects"][0]["receipt_refs"]
     return [good, next(ref for ref in refs if ref["id"].endswith("#outcome"))]
 
 
-@pytest.mark.parametrize("case", ["none", "claim", "unknown", "versioned", "kind", "other-job"])
+@pytest.mark.parametrize("case", ["none", "claim", "unknown", "versioned", "kind", "other-job",
+                                  "other-failed"])  # fmt: skip
 def test_a_completion_without_its_exact_receipts_keeps_the_work_waiting(work, case):
     """No receipt, a claim, an unknown or re-versioned one, another kind, or another job's
-    outcome: the settled effect alone does not resolve the work."""
+    outcome (a success or a failure, beside the good one): the settled effect alone does not resolve
+    the work."""
     receipt = work.send(
         disposition="completed_with_evidence", effect_receipt_refs=_receipts(work, case)
     )

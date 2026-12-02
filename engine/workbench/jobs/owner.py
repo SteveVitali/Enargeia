@@ -47,6 +47,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any, Final, Literal, Protocol
 
+from engine.control import CONTROL_UNAVAILABLE
 from engine.execution import (
     CLAIMABLE_STATES,
     TERMINAL_STATES,
@@ -476,7 +477,8 @@ class JobsOwner:
         found = _looked_up(reconciler, view)
 
         def charge(conn: Any) -> ChargedLookup:
-            context = self.store.context(conn, view.scope_id, tenant)
+            # Recording what ran needs no current control, so it asks for no witness.
+            context = CurrentContext(CONTROL_UNAVAILABLE, view.scope_id, epoch, tenant)
             return charge_lookup(conn, view.job_id, invocation.command_id, context)
 
         def settle(conn: Any, charged: ChargedLookup) -> OwnerResult:
@@ -506,7 +508,10 @@ class JobsOwner:
         # own act: a finding that settles nothing any more is charged all the same, and a charge
         # that cannot be written leaves the reservation listed as unknown.
         try:
-            charged = self.store.act(tenant, charge)
+            try:
+                charged = self.store.act(tenant, charge)
+            except CommandRefusal:  # nothing was written (a lock wait): once more
+                charged = self.store.act(tenant, charge)
             return self.store.act(tenant, lambda conn: settle(conn, charged))
         except (ExecutionRefusal, CommandRefusal) as refusal:
             raise OutcomeUnknown(f"the lookup ran, its settlement failed: {refusal}") from refusal

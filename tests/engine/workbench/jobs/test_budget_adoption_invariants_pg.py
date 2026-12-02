@@ -134,3 +134,36 @@ def test_a_decision_of_another_tenant_adopts_nothing(jobs_http):
         conn.rollback()
         conn.close()
     assert (found.reason, found.body_sha256) == ("decision_invalid", None)
+
+
+@pytest.mark.parametrize("stated", [True, 1.0], ids=["true", "fraction"])
+def test_a_decision_states_its_revision_as_an_integer(jobs_http, stated):
+    """JSON ``true`` and ``1.0`` equal 1 but are no revision: the decision adopts nothing."""
+    world = jobs_http.world
+    job = f"job-rev-{world.uid}"
+    root = f"ledger-{job}"
+    world.admit(job)
+    world.adopt(root)
+    assert adoption(world, root) == "adopted"
+    world.adopt(root, revision=1)
+    assert adoption(world, root) == "adopted"
+    with world.admin() as conn:
+        record = conn.execute(
+            "SELECT d.body, d.policy_binding_id, d.retention_disposition_id"
+            " FROM j1_contract.document d WHERE d.document_id = %s",
+            (decision_id(root, 1),),
+        ).fetchone()
+        CoreContractRows(conn, integrated=True, seed=False).document(
+            decision_id(root, 2),
+            "J1.BudgetDecision",
+            {**record[0], "revision": stated},
+            tenant_id=world.tenant_id,
+            policy=record[1],
+            retention=record[2],
+        )
+        conn.execute(
+            "UPDATE j1_contract.budget_decision SET document_id = %s WHERE root_ledger_id = %s"
+            " AND revision = 1",
+            (decision_id(root, 2), root),
+        )
+    assert adoption(world, root) == "decision_invalid"

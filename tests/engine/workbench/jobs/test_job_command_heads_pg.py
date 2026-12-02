@@ -7,6 +7,9 @@ own locks, sees the changed head and refuses (409 ``job_head_differs``) before a
 
 from __future__ import annotations
 
+import threading
+import time
+
 import pytest
 
 from engine.control import CONTROL_UNAVAILABLE
@@ -246,3 +249,77 @@ def test_lock_jobs_holds_only_the_callers_jobs_inside_a_transaction(jobs_http):
     finally:
         conn.close()
         other.close()
+
+
+def _raising(conn, scope):
+    raise RuntimeError("fixture witness fault")
+
+
+def test_a_witness_that_cannot_be_built_is_unavailable_control(jobs_http, monkeypatch):
+    """The act's own witness raises: a retry is refused 503 with its key released and nothing
+    woken, and a cancellation, which needs no current control, still happens."""
+    world = jobs_http.world
+    for job in ("job-wr", "job-wc"):
+        world.admit(job)
+        world.adopt(f"ledger-{job}")
+    working = world.owner.store._witness
+
+    def lost() -> None:
+        world.owner.store._witness = _raising
+
+    after_resolution(monkeypatch, world.owner, lost)
+    assert _send(jobs_http, "arch_c11_7", "job-wr") == (503, "control_unavailable")
+    assert not world.worker._wakeup.is_set()
+    world.owner.store._witness = working
+    after_resolution(monkeypatch, world.owner, lost)
+    response, _, _ = jobs_http.command(
+        "arch_c11_6", jobs_http.target("job-wc"), "job-wc", budget_root="ledger-job-wc"
+    )
+    assert response.status_code == 202
+    world.owner.store._witness = working
+    assert jobs_http.job("job-wc")["document"]["spec"]["state"] == "cancelled"
+
+
+def test_a_waiting_cancellation_holds_no_record_lock(jobs_http):
+    """A cancellation waiting for a lease row has not yet share-locked the records its document
+    cites, so an act that holds the lease and locks those records never deadlocks with it."""
+    world = jobs_http.world
+    world.admit("job-dl")
+    holder, probe = world.connect(), world.cluster.connect(world.db.name)  # sees every wait
+    failures = []
+
+    def cancelling() -> None:
+        try:
+            with world.admin() as conn:
+                cancel(conn, "cancel-job-dl", "deadlock-probe", world.context(conn))
+        except Exception as error:
+            failures.append(error)
+
+    thread = threading.Thread(target=cancelling)
+    try:
+        holder.execute("SELECT 1 FROM j1_contract.job WHERE job_id='job-dl' FOR UPDATE")
+        thread.start()
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            row = probe.execute(
+                "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'"
+                " AND datname = current_database()"
+            ).fetchone()
+            probe.rollback()
+            if row[0]:
+                break
+            time.sleep(0.02)
+        assert row[0] == 1
+        records = probe.execute(
+            "SELECT storage_id FROM g2_contract.validated_record WHERE storage_id IN (SELECT"
+            " d.policy_binding_id FROM j1_contract.document d JOIN j1_contract.cancellation_scope c"
+            " ON c.authority_id = d.document_id WHERE c.cancellation_scope_id='cancel-job-dl')"
+            " FOR UPDATE SKIP LOCKED"
+        ).fetchall()
+        assert len(records) == 1
+    finally:
+        probe.close()
+        holder.close()
+        thread.join(timeout=30)
+    assert not thread.is_alive() and failures == []
+    assert jobs_http.job("job-dl")["document"]["spec"]["state"] == "cancelled"

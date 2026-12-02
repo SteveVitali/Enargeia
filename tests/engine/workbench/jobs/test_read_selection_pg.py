@@ -71,3 +71,9 @@ def test_pages_of_one_show_every_job_and_ledger_once_under_a_natural_collation(j
             if cursor is None:
                 break
         assert seen == sorted(f"{prefix}{n}-{world.uid}" for n in names)
+
+
+def test_text_no_row_can_hold_is_the_requests_fault(jobs_http):
+    """A NUL never names a row: 400, not an unknown authority."""
+    refused = jobs_http.get("arch_c11_1", "", "filter_ref=a%00b")
+    assert problem(refused) == (400, "invalid_request")

@@ -326,7 +326,7 @@ def _observe(
         status, reason = _STATUS[request.disposition]
         return _Observation("reopened" if reopens else status, reason)
     proved = set() if jobs is None else _evidenced(conn, tenant_id, request.effect_receipt_refs)
-    covered = bool(effects) and {("job", job) for job in proved} == effects
+    covered = known and bool(effects) and {("job", job) for job in proved} == effects
     if not all(effect.settled for effect in item.effects):
         withheld = "EFFECT_UNRESOLVED"
     elif item.children_open or request.remaining_children:

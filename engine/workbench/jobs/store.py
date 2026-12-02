@@ -26,7 +26,7 @@ from typing import Any, Final
 
 import psycopg
 
-from engine.control import CurrentControl
+from engine.control import CONTROL_UNAVAILABLE, CurrentControl
 from engine.execution import (
     CurrentContext,
     ExecutionRefusal,
@@ -136,6 +136,14 @@ def _represented[T](result: T) -> T:
     return result
 
 
+def _database_refusal(error: psycopg.Error) -> CommandRefusal:
+    """A typed refusal of a database error before the commit. One the client raised for a value no
+    text column can hold (a NUL) is the request's fault; everything else is an unknown authority."""
+    if isinstance(error, psycopg.DataError) and error.sqlstate is None:
+        return CommandRefusal("invalid_request", 400, "text_unrepresentable")
+    return CommandRefusal("current_authority_unknown", 503, "jobs_database")
+
+
 class OutcomeUnknown(RuntimeError):
     """The act's commit was sent and its acknowledgement lost: the effect may have happened."""
 
@@ -167,8 +175,8 @@ class JobStore:
             result = read(conn)
             conn.rollback()
             return result
-        except psycopg.Error:
-            raise CommandRefusal("current_authority_unknown", 503, "jobs_database") from None
+        except psycopg.Error as error:
+            raise _database_refusal(error) from None
         finally:
             conn.close()
 
@@ -188,10 +196,10 @@ class JobStore:
                 with contextlib.suppress(psycopg.Error):  # the refusal stands on a dead connection
                     conn.rollback()
                 raise
-            except psycopg.Error:
+            except psycopg.Error as error:
                 with contextlib.suppress(psycopg.Error):
                     conn.rollback()
-                raise CommandRefusal("current_authority_unknown", 503, "jobs_database") from None
+                raise _database_refusal(error) from None
             try:
                 conn.commit()
             except psycopg.Error as lost:
@@ -204,11 +212,18 @@ class JobStore:
         self, conn: Connection, scope_id: str, tenant_id: str, epoch: int | None = None
     ) -> CurrentContext:
         """The caller's context for one scope: its bound witness and the stored policy epoch
-        (or the ``epoch`` an earlier step of the same command acted under)."""
+        (or the ``epoch`` an earlier step of the same command acted under). A witness that cannot
+        be built is unavailable control, as the worker reads it: only acts that need none go on."""
         epoch = stored_policy_epoch(conn, scope_id) if epoch is None else epoch
         if epoch is None:
             raise CommandRefusal("current_authority_unknown", 503, "control_scope_absent")
-        return CurrentContext(self._witness(conn, scope_id), scope_id, epoch, tenant_id)
+        try:
+            control = self._witness(conn, scope_id)
+        except psycopg.Error:
+            raise  # the act's transaction is unusable
+        except Exception:
+            control = CONTROL_UNAVAILABLE
+        return CurrentContext(control, scope_id, epoch, tenant_id)
 
 
 def database_now(conn: Connection) -> datetime:
