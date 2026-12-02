@@ -26,9 +26,9 @@ Commands (each resolves the job or ledger the caller may see, else 404, and comp
   appointed budget owner and a source gate exist (403 ``budget_owner_unappointed``, else 503
   ``source_gate_unavailable``).
 
-``c201_ui10_3``/``_4`` (rate policies, circuits) and ``c201_ui16_7`` (work assignment) are never
-installed (their origin, circuit and work producers do not exist), so the shared protocol answers
-them with its typed 503; their reads answer an honest unavailable or unknown frame.
+``c201_ui10_3``/``_4`` (rate policies, circuits) and ``c201_ui16_7`` (work assignment) are not
+implemented or installed yet (D-OPS02-3), so the shared protocol answers them with its typed 503;
+the origin, capacity, cost and work reads answer 503 or an unknown frame.
 """
 
 from __future__ import annotations
@@ -104,7 +104,7 @@ COMMANDS: Final = (
     "arch_c12_5",
     "c201_ui16_6",
 )
-# Owned operations whose producer does not exist: never installed, always a typed 503.
+# Owned operations not implemented yet (D-OPS02-3): not installed, always a typed 503.
 UNAVAILABLE: Final = ("c201_ui10_1", "c201_ui10_3", "c201_ui10_4", "c201_ui16_7")
 OWNED: Final = (*READS, *COMMANDS, "c201_ui10_3", "c201_ui10_4", "c201_ui16_7")
 JOB_COMMANDS: Final = ("arch_c11_4", "arch_c11_5", "arch_c11_6", "arch_c11_7", "arch_c11_8")

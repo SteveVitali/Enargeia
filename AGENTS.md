@@ -756,3 +756,25 @@ The shell serves `#workbench-ontology-families` (owner `engine.ontology`) and
 inventory}/`, support `tests/support/ontology.py`; the browser server adds `connect_ontology`,
 `lose_ontology_answer`, `revoke_meaning` and `advance_meaning_epoch` (mirrored in `ServerCommand`).
 Nothing is connected in the shipped runtime: every ONT-REG and ARCH-C01 route is a typed 503.
+
+## 2026-12-02T09:29:25Z — OPS02 the mounted execution kernel (ADR-125)
+
+The one durable-execution kernel is mounted, never duplicated. `engine.execution` adds read-only
+snapshots (`read_job`, `list_jobs`, `read_attempts`, `read_journal`, `read_ledger`,
+`list_ledgers`, `read_ledger_journal`, `due_jobs`, `expired_claims`, `stored_policy_epoch`) and
+budget adoption (`budget_adoption`, `require_adopted`: a root is adopted only by an appointed
+budget owner's current `J1.BudgetDecision` of exactly its limits; the appointed set is passed in,
+never inferred, and is empty in the shipped runtime). `engine.scheduling.JobWorker` is the one
+scheduler (layer `scheduling → execution, control`): reclaim expired claims, claim adopted due jobs
+of installed kinds, heartbeat, record the outcome (a stop without an observed outcome is an unknown
+effect). A job kind's owner supplies a `JobHandler` (and a `Reconciler` for the job owner); none is
+installed yet. `engine.workbench.jobs.JobsOwner` (edge `workbench → execution`) owns the 26
+ARCH-C11/C12 and C201-UI10/UI16 operations under the purpose `operations execution`
+(`routes.JOB_ROUTES`, view `views/jobs.py`, panel `frontend/src/jobs/jobs-panel.tsx`); `Runtime.jobs`
+is `None` in the shipped runtime, so every route is a typed 503. Pause/resume are refused
+(`g4_transition_unapproved`); budget decisions never change limits and are refused until a budget
+owner and a source gate exist. No grant is added: runtime grants wait for the operator's F-018
+decision (D-OPS02-1). Tests: `tests/engine/workbench/jobs/` (fixtures `jobs_db`, `jobs_session`,
+`jobs_world`, `jobs_http`), `tests/engine/scheduling/` (`scheduling_db`, `scheduling_world`),
+builders `tests/support/jobs.py`; the browser server's `connect_jobs` starts a throwaway PostgreSQL
+installation (Docker or `ENARGEIA_TEST_PG_DSN`) and mounts the real owner.

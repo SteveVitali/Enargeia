@@ -6,7 +6,7 @@
 ``ReleaseGate`` a test passes), the fixture command provider and the one ``JobWorker`` with a
 scripted handler and reconciler. Jobs are admitted through the kernel's ``register_job`` as a
 producer owner would; ``adopt`` records a ``J1.BudgetDecision`` standing in for the appointed
-budget owner's act (synthetic: ``capture_kind: stand-in``; no human decision is claimed).
+budget owner's act (synthetic; no human decision is claimed).
 Every value is synthetic; nothing here is runtime, staging or human evidence.
 """
 
@@ -277,7 +277,7 @@ class JobsWorld:
         revision: int = 0,
     ) -> str:
         """Record a ``J1.BudgetDecision`` for ``ledger_id`` (a synthetic stand-in for the
-        appointed budget owner's decision; ``capture_kind: stand-in``)."""
+        appointed budget owner's decision)."""
         document_id = decision_id(ledger_id, revision)
         with self.admin() as conn:
             rows = CoreContractRows(conn, integrated=True, seed=False)

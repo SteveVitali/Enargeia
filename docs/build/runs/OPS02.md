@@ -12,11 +12,12 @@ ci: pending (the coordinator reads CI at push)
 
 ## Deferrals read
 
-Read: the row index of every OPEN row and in full every row and dated section this ticket touches
-(D-FUND06-1..8, D-ADMIN01B-1..5, D-ADMIN01A1-1/-2, D-AMEND01-2/-3, D-FUND03-2/-4, D-OPS01-1..11,
-D-FUND05-1..7, D-FUND04-*). LEDGER: F-018 (six J1 tenant tables without RLS, `job` and `outbox`
-among them) is still OPEN and has not been raised with the operator: this run grants no runtime
-access to those tables (operator gate; a pause, recorded, not a block).
+Read in full: lines 1-120 except cells past 1,500 characters, and lines 277 to the end. NOT read in
+full: lines 160-276 (grepped for OPS02 and job only) and the truncated long cells. Packet: contracts.json
+decoded and prose.md/requirements-owner.json read in full; recipe.json's 70 KB of provenance lists was
+sampled, not read in full. ADRs 104, 106, 107 read (112's decision, 110 and 113-121 only through DEFERRALS
+notes and code); ACTIVE_WORK/EXECUTION_PROTOCOL selections not read. LEDGER F-018 is still OPEN and has not
+been raised with the operator: this run grants no runtime access (D-OPS02-1).
 
 ## Requirements
 
