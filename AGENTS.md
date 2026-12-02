@@ -778,3 +778,27 @@ decision (D-OPS02-1). Tests: `tests/engine/workbench/jobs/` (fixtures `jobs_db`,
 `jobs_world`, `jobs_http`), `tests/engine/scheduling/` (`scheduling_db`, `scheduling_world`),
 builders `tests/support/jobs.py`; the browser server's `connect_jobs` starts a throwaway PostgreSQL
 installation (Docker or `ENARGEIA_TEST_PG_DSN`) and mounts the real owner.
+
+## 2026-12-02T23:44:36Z — OPS02 continuation: work, decisions, origins, rates, costs, signed cursors (ADR-126)
+
+All 26 job operations are mounted. `engine.workbench.jobs` adds `work_items` (`c201_ui16_5`),
+`work_assignment` (`c201_ui16_7`), `budget_decisions` (`arch_c12_5`, `c201_ui16_6`), `origins`
+(`c201_ui10_1/2`, the circuit `c201_ui10_4` refused 422 `circuit_transition_undeclared`),
+`rate_policies` (`c201_ui10_3`, in-process proposals, no read route), `cost_readouts`
+(`c201_ui16_4`) and `list_pages`. `JobsOwner` seams, all absent in the shipped runtime (every route
+a typed 503): `decision_evidence` (`DecisionEvidence`), `origin_source` (`OriginSource`),
+`rate_references` (`RateReferences`), `allocation_policy` (an exact versioned Ref), with
+`budget_owners`, `reconcilers` and `wake`; `JobsOwner.provides(op)` decides `Runtime.installed`
+and the capability GET. List cursors are opaque, HMAC-signed per process and bound to caller and
+query: never build or parse one; an unverifiable cursor is 400, a changed manifest or epoch is 410
+`expired` (start the list again); pages stop below 1 MiB. Kernel additions (`engine.execution`):
+`lock_jobs`, `lock_root`, `record_decision`, `HeldRoot`, `charge_lookup`, `ChargedLookup` (the
+caller's word, like `Usage`), `document_identity`, `read_attempts_of`, `lane_load`,
+`list_job_ids`, `list_ledger_ids`, `CASH_UNIT`, `DECISION_CURRENCIES`; adoption enforces the G6
+decision invariant and needs a JSON integer `revision`; `JobWorker(on_fault=)` reports faults. A
+reconciliation lookup is charged in its own act; a witness factory that raises is unavailable
+control. Text a column cannot hold (a NUL) is 400 `invalid_request`. `require_owner_result` is
+public in `engine.workbench.commands`. Fixtures in `tests/support/jobs.py`: `FixtureEvidence`,
+`FixtureOrigins`, `FixtureReferences`, `origin_record`, `decision_body`, `JobsWorld.admit(changes=)`;
+work rows `tests/support/work_items.py`; the browser server adds `connect_job_producers` and
+`admit_jobs`. Holds stay: D-OPS02-1 (no grant), -2 (pause/resume 422), -8 (`_require_budget_root`).

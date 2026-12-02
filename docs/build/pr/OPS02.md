@@ -1,42 +1,75 @@
 PR-Identity: OPS02
 
-# OPS02 (120): mount the execution kernel (partial)
+# OPS02 (120): mount the execution kernel: jobs, root budgets, capacity, costs and work
 
-**Status: not complete.** The job, budget-read, scheduler and reconciliation parts are done at the
-fixture layer. Nine of the 26 operations are not implemented or are always refused; see the table.
+**Status:** all 26 operations are mounted at the engineered and fixture-verified layer. 23 serve
+their behaviour (8 of them only behind a producer seam that has no producer yet); pause, resume
+and the circuit action are typed refusals. Operator holds and owed layers are listed below.
 Spec: docs/tickets/120_OPS02__durable-jobs-original-root-budgets-capacity-and-effect-fences.md.
 Requirement stamped: REQ-JOB-0001 (engineered and fixture-verified legs only).
+ADRs: ADR-125 (first run), ADR-126 (continuation; corrects ADR-125, which stays as written).
 
 ## What changed
 
-- `engine.execution`: read-only snapshots, the budget-adoption check, `reserve_lookup`, and
-  `reconcile(expected_attempt_id=)`.
-- `engine.scheduling` (new layer, on execution and control): `JobWorker`, the one scheduler.
-- `engine.workbench.jobs` (new edge workbench to execution): routes, reads and commands on the shared
-  protocol under purpose `operations execution`; mounted jobs and budgets view.
-- `engine/workbench/commands/status.py`: four more G4 states have a presentation (ADR-125 §5).
-- No grant, role, table, policy or second kernel. The shipped runtime connects nothing (typed 503).
+- `engine.execution`: read-only snapshots, budget adoption with the G6 decision invariant (an
+  integer revision, one currency and unit, spent+reserved+next<=limit), `reserve_lookup`,
+  `charge_lookup`/`ChargedLookup`, `reconcile(expected_attempt_id=, lookup=)`, `lock_jobs`,
+  `decision_records` (`lock_root`, `record_decision`), `document_identity`, id listings for paging.
+- `engine.scheduling` (new layer): `JobWorker`, the one scheduler (reclaim, adopted dispatch,
+  heartbeat, outcome; faults reported through `on_fault`, never ending the loop).
+- `engine.workbench.jobs`: the 26 ARCH-C11/C12 and C201-UI10/UI16 operations on the shared command
+  protocol under purpose `operations execution`: job reads and commands, budget reads and recorded
+  decisions, origin rate state and capacity, rate-policy proposals, cost readouts, work items and
+  work assignment; signed list cursors with a 410 reset and 1 MiB pages.
+- Frontend: the mounted `/workbench/operations` view (`src/jobs/`, `src/api/{jobs,work-items,
+  origins,cost-readouts,resources}.ts`) with paging, filters, identifier entry, drafts bound to
+  their base, stale and conflict states.
+- Shared code of other owners (all stricter or output-identical for them; ADR-126 §15):
+  `CommandRefusal(detail=)`, public `require_owner_result`, `digest_of` on floats, `useRead`,
+  `CommandReview` (Send disabled with Review), `PagedTable` record view, the receipt's "No job".
+- No grant, role, table, policy, catalog row, G4 transition or second kernel. The shipped runtime
+  connects nothing: every route is a typed 503.
 
 ## Acceptance criteria
 
 | AC | required | reached | status |
 |---|---|---|---|
-| AC1 job reads, cancel, retry, reconcile; budget reads | engineered, fixture | fixture-verified | met, except under an exhausted root (D-OPS02-8) |
-| AC1 pause, resume | engineered, fixture | refusal only | missed: G4 has no approved transition (D-OPS02-2) |
-| AC1 budget decision and revision | engineered, fixture | validated, always refused | missed (D-OPS02-3, D-FUND06-5) |
-| AC1 rate state, capacity, rate policy, circuits, costs, work items, assignment | engineered, fixture | none | missed, not implemented (D-OPS02-3) |
-| AC2 | engineered, fixture | fixture-verified | met-engineered (D-OPS02-5: lookups unjournaled) |
-| AC3 | engineered, fixture | fixture-verified | met (SIGKILLed worker process, concurrent workers, real release gate, browser) |
-| AC-UI | staging-verified | fixture-verified | missed in part (D-OPS02-3, -9); rest owed at staging (D-OPS02-6) |
-| AC-LAYERS | agentic | recorded | met (D-OPS02-1, -6, -7) |
+| AC1 job reads and commands | engineered, fixture | fixture-verified | met, except cancel and reconcile under an exhausted root (D-OPS02-8, held) |
+| AC1 pause, resume | engineered, fixture | refusal only | missed: no approved G4 transition (D-OPS02-2, operator) |
+| AC1 circuit action | engineered, fixture | refusal only | missed: contract gap (D-OPS02-14, operator) |
+| AC1 budget decisions, origins, capacity, rate proposals, costs | engineered, fixture | fixture-verified behind seams | met with fixture producers; real producers owed (D-OPS02-13, D-FUND06-5); proposals in-process (D-OPS02-12) |
+| AC1 work items, work assignment, budget reads | engineered, fixture | fixture-verified | met |
+| AC2 | engineered, fixture | fixture-verified | met-engineered (D-OPS02-5 lookups unjournaled; D-OPS02-11 unknown reservation after a process kill) |
+| AC3 | engineered, fixture | fixture-verified | met (SIGKILLed worker process, overlapping ticks, real release gate, browser) |
+| AC-UI | staging-verified | fixture-verified | owed at staging (D-OPS02-6) |
+| AC-LAYERS | agentic | recorded | met (D-OPS02-1, -6, -7, -10 to -16) |
 
-## Verification (49af6784)
+## Not done, and why
 
-`make lint` pass; `make test` pass: Python with PostgreSQL 4805, review checker 356, frontend unit 196,
-Chromium 108. Mutants 17 of 17 killed (docs/build/reports/OPS02-proof/mutants.json). One fresh reviewer:
-14 findings, 9 major; repairs and the two left open (D-OPS02-8, -9) are in docs/build/runs/OPS02.md.
-No staging, live or human evidence. Runtime grants wait for the operator's F-018 decision (D-OPS02-1).
+- Operator holds: runtime grants (F-018, D-OPS02-1); pause, resume and a queued-deadline sweep
+  (D-OPS02-2); cancel and reconcile under an exhausted root (`_require_budget_root` unchanged,
+  D-OPS02-8); the circuit contract (D-OPS02-14); the GET `ETag` header (D-ADMIN01B-5); the
+  presentation readings (D-OPS02-4).
+- Seams without producers: decision evidence (source gate, reviews), budget owners, rate
+  references, origins, the cost allocation policy, reconcilers (D-OPS02-13).
+- Transport residual: no durable stable snapshot; per-process cursor key (D-OPS02-10).
+- Recorded review residuals and nits: D-OPS02-15, D-OPS02-16.
+- No staging, live, human or assistive-technology evidence (D-OPS02-6, D-OPS02-7, D-ADMIN01A1-2).
 
-ADR: ADR-125. Deferrals: D-FUND06-1 PARTIAL; D-OPS02-1 to -9 opened.
+## Verification
+
+- Continuation slices: slice C 1756 passed, 0 failed; slice D Chromium 128 passed, frontend unit
+  214, jobs Python with the server 269; slice E 1803 passed (workbench, scheduling, execution,
+  architecture), Chromium 43 affected specs, unit 214; coordinator at 8f2664df: jobs, scheduling and
+  execution 582 passed, make lint 0, build-memory tree check 0. Wall-clock flakes and a Docker
+  restart are disclosed in docs/build/runs/OPS02.md.
+- Mutants: earlier removal runs A+C 124/124, B 52/52, D 33/33 killed; this continuation's run:
+  <<MUTANTS>>
+- Reviews: two fresh reviews (M1-M4, m1-m14; N1-N5) repaired with regressions (ADR-126 §§12-13);
+  third review: <<REVIEW-3>>
+- Final: <<FINAL-VERIFICATION>>
+
+Deferrals: D-OPS02-10 to D-OPS02-16 opened; D-OPS02-3 and D-OPS02-9 done in substance, their flips
+wait for the next dated pass; D-FUND06-1 PARTIAL. Run ledger: docs/build/runs/OPS02.md.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
