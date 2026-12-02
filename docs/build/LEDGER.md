@@ -18,11 +18,11 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   PAUSED             # B64 operator pause (FUND05 integrated, draft PR #63)
+projectStatus:   IN_PROGRESS        # B65 resume after the B64 pause
 nextTicket:      OPS02              # 120; FUND05 review and audit first on resume
 lastCompleted:   FUND05
 blockedOn:
-pauseRequested:  true
+pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_design_spec_v0.9.1.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-01T23:46:50Z
+updatedAt:       2026-12-02T06:40:09Z
 ```
 
 ## OPEN FINDINGS
@@ -252,6 +252,7 @@ updatedAt:       2026-12-01T23:46:50Z
 | 2026-11-29T23:36:13Z | BUILD | operator pause | B62 | "Please finish work currently in progress (e.g., active sub-agents) and pause safely/robustly after completion. We will resume exactly where we left off in this session later." (Claude Code chat) | Recorder's reading: let the running OPS01 continuation worker finish; integrate and record its result (push, open the draft PR, read CI); dispatch no new worker, review or ticket; then projectStatus PAUSED until the operator resumes. | decision |
 | 2026-11-30T03:41:23Z | BUILD | operator resume | B63 | "resume" (Claude Code chat; the usage limit had reset) | Recorder's reading: lifts B62; continue from the recorded resume point: an independent review plus adversarial audit of OPS01 PR #62, repair if needed, readiness, then FUND05. | decision |
 | 2026-12-01T21:26:04Z | BUILD | operator pause | B64 | "wrap up current in-progress work (sub-agents, etc.) and come to a safe pause point. we will resume later." (Claude Code chat) | Recorder's reading: let the running FUND05 worker finish its run; integrate and record its result (coordinator mutation check, merge into stevenvitali/enargeia-v09-fund05, push, open the draft PR through ticket-pr.py, read CI); dispatch no new worker, review, repair or ticket; PR #62 stays ready for the operator; then projectStatus PAUSED until the operator resumes. | decision |
+| 2026-12-02T06:40:09Z | BUILD | operator resume | B65 | "resume" (Claude Code chat) | Recorder's reading: lifts B64; continue from the recorded resume point: record CI on FUND05 draft PR #63, then an independent review plus adversarial audit of FUND05, repair if needed, readiness, then OPS02 (120). | decision |
 
 ## RETURN PASS
 
@@ -990,3 +991,5 @@ updatedAt:       2026-12-01T23:46:50Z
 - 2026-12-01T21:26:04Z — pause requested — Operator pause B64 (GATE DECISIONS, verbatim). The FUND05 worker (worktree /Users/stevenvitali/Enargeia-wt/fund05, branch fund05-work, base bc754747) is allowed to finish its run; the coordinator then integrates and records it (mutation check, merge, push, draft PR via ticket-pr.py, CI) and dispatches nothing else. PR #62 (OPS01) stays ready for the operator's merge. projectStatus becomes PAUSED once the worker's result is recorded. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-01T23:46:50Z — paused — FUND05 worker handed back (f39235c8; ADR-122, ADR-123): new layer engine/ontology (codec only), ONT-REG and ARCH-C01 handlers on the shared command protocol, mounted registry and inventory views, the operational capability GET; nothing connected, every route a typed 503; no table write or grant. AC1-AC4 met engineered+fixture; AC-UI engineered+fixture, staging owed (D-FUND05-2). D-FUND02-1 DONE; D-FUND05-1..7 opened. Self-review: 1 blocker, 4 majors fixed. Mutants 43 of 44 killed, 1 argued equivalent. Worker: lint pass; Python 4639 passed, 4 failed (codec fold-budget x2, ref-memo [128], a random token matching the ticket-ID pattern on an untouched page; all load or chance, pass standalone); checker 356; unit 191; Chromium 103 of 104, the failure a race in its own new spec, fixed and passing 10 of 10 (suite not re-run). Coordinator scratch mutants: dropping the reviewer-cannot-activate check fails 1 test; dropping the H7/H8 activation hold fails 1. OPS01 #62 merged to main (68d025e6) during the run, so FUND05 targets main: merged at 994021e5, pushed, draft PR #63 opened via ticket-pr.py; BUILD_INDEX row added. Per B64 nothing else is dispatched; projectStatus PAUSED, CI on #63 recorded at resume. Next on resume: independent review and adversarial audit of FUND05. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-02T06:40:09Z — resume — Operator resume B65 (GATE DECISIONS, verbatim). CI run 46773474555 success on FUND05 draft PR #63 head f3e59f56 (Python 4643, review checker 356, Chromium 104 including the worker's fixed spec; 21 min). Next: an independent review and an adversarial audit of FUND05 (bc754747..f39235c8), dispatched in parallel. · harness: claude-code/claude-opus-5-5/coordinator
