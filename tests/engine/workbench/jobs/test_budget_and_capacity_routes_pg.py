@@ -1,11 +1,11 @@
-"""The root-budget, capacity, cost and work routes over the mounted kernel.
+"""The root-budget, capacity and cost routes over the mounted kernel.
 
 The original root ledger is read, never reset: its approved limits, spent, reserved and
 unresolved reservations, its immutable journal and its current snapshot, through the ARCH-C12
 and C201-UI16 routes alike. Budget decisions are validated and then refused before any effect:
 no G4 transition revises approved limits, no budget owner is appointed by a fixture, and no
-source-gate owner exists (D-FUND06-5). Capacity, cost and work frames whose producers do not
-exist answer an unknown frame, never an empty or fabricated one.
+source-gate owner exists (D-FUND06-5). Capacity and cost frames whose producers do not exist
+answer an unknown frame, never an empty or fabricated one.
 """
 
 from __future__ import annotations
@@ -168,11 +168,10 @@ def test_a_malformed_budget_decision_is_refused_with_its_field_errors(jobs_http)
     [
         pytest.param("c201_ui10_2", "origin_rate_state_unavailable", id="stage-capacity"),
         pytest.param("c201_ui16_4", "allocation_policy_unavailable", id="cost-readouts"),
-        pytest.param("c201_ui16_5", "work_projection_owner_unavailable", id="work-items"),
     ],
 )
 def test_frames_without_their_producer_are_unknown_not_empty(jobs_http, operation_id, omission):
-    """Capacity, cost and work reads answer no fabricated rows: an unknown frame naming the
+    """Capacity and cost reads answer no fabricated rows: an unknown frame naming the
     missing producer (zero shown rows never establishes zero real records)."""
     page = jobs_http.json(operation_id)
     assert page["items"] == [] and page["completeness"] == "unknown"
@@ -180,11 +179,11 @@ def test_frames_without_their_producer_are_unknown_not_empty(jobs_http, operatio
 
 
 def test_origin_rate_state_and_uninstalled_commands_are_unavailable(jobs_http):
-    """An origin's rate state is 503 (no origin registry), and the rate-policy, circuit and
-    work-assignment commands are never installed: the shared protocol answers 503."""
+    """An origin's rate state is 503 (no origin registry), and the rate-policy and circuit
+    commands are never installed: the shared protocol answers 503."""
     world = jobs_http.world
     world.admit("job-z")
     assert problem(jobs_http.get("c201_ui10_1", "origin-1")) == (503, "dependency_unavailable")
-    for operation_id in ("c201_ui10_3", "c201_ui10_4", "c201_ui16_7"):
+    for operation_id in ("c201_ui10_3", "c201_ui10_4"):
         response = jobs_http.precondition(operation_id)
         assert response.status_code == 503, (operation_id, response.content)

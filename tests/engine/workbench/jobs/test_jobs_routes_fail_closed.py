@@ -45,7 +45,7 @@ def test_the_owner_installs_only_its_handlers_under_its_one_purpose():
     for operation_id in COMMANDS:
         assert registry.declared_purpose(operation_id) == JOBS_PURPOSE
         registry.handler(operation_id)
-    for operation_id in ("c201_ui10_3", "c201_ui10_4", "c201_ui16_7"):
+    for operation_id in ("c201_ui10_3", "c201_ui10_4"):
         assert registry.declared_purpose(operation_id) is None
 
 

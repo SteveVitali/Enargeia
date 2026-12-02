@@ -18,13 +18,19 @@ keeps the command's outcome unknown instead of releasing its key (ADR-104 §10).
 from __future__ import annotations
 
 import contextlib
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from datetime import datetime
 from typing import Any, Final
 
 import psycopg
 
 from engine.control import CurrentControl
-from engine.execution import CurrentContext, ExecutionRefusal, stored_policy_epoch
+from engine.execution import (
+    CurrentContext,
+    ExecutionRefusal,
+    root_budget_state,
+    stored_policy_epoch,
+)
 
 from ..commands import CommandRefusal
 from ..registration import GrantScope
@@ -38,6 +44,47 @@ _ACT: Final = b"SET TRANSACTION ISOLATION LEVEL READ COMMITTED"
 # A row lock that is not granted within this bound refuses instead of waiting.
 _LOCK_TIMEOUT: Final = b"SET lock_timeout = '2s'"
 _TENANT: Final = b"SELECT set_config('app.tenant_id', %s, true)"
+
+
+# Kernel refusal -> the closed Problem (code, status) of a command.
+_REFUSALS: Final[Mapping[str, tuple[str, int]]] = {
+    "control_unavailable": ("current_authority_unknown", 503),
+    "policy_epoch_changed": ("stale_version", 412),
+    "job_missing": ("absent", 404),
+    "cancellation_missing": ("absent", 404),
+    "invalid_transition": ("conflict", 409),
+    "reservation_missing": ("conflict", 409),
+    "reconciliation_exhausted": ("budget_exhausted", 429),
+    "budget_exhausted": ("budget_exhausted", 429),
+    "budget_expired": ("budget_exhausted", 429),
+    "budget_unadopted": ("conflict", 409),
+    "clock_unavailable": ("current_authority_unknown", 503),
+}
+
+
+def refused(refusal: ExecutionRefusal) -> CommandRefusal:
+    """The closed Problem of a kernel refusal."""
+    code, status = _REFUSALS.get(refusal.code, ("conflict", 409))
+    return CommandRefusal(code, status, refusal.code)
+
+
+def require_root(conn: Any, ledger_id: str, context: CurrentContext) -> None:
+    """Refuse unless current control holds and the original root is admitted, answered by the
+    kernel inside the caller's transaction (its control-scope lock is kept until the commit)."""
+    state = root_budget_state(conn, ledger_id, context)
+    if state is None:
+        raise CommandRefusal("current_authority_unknown", 503, "control_unavailable")
+    if state == "exhausted":
+        raise CommandRefusal("budget_exhausted", 429, "budget_exhausted")
+    if state != "admitted":
+        raise CommandRefusal("conflict", 409, "budget_root_differs")
+
+
+def require_control(conn: Any, ledger_id: str, context: CurrentContext) -> None:
+    """Refuse unless the kernel answers under current control of the context's scope (any other
+    answer about ``ledger_id`` will do: a root of another scope is simply not this scope's)."""
+    if root_budget_state(conn, ledger_id, context) is None:
+        raise CommandRefusal("current_authority_unknown", 503, "control_unavailable")
 
 
 class OutcomeUnknown(RuntimeError):
@@ -111,3 +158,10 @@ class JobStore:
         if epoch is None:
             raise CommandRefusal("current_authority_unknown", 503, "control_scope_absent")
         return CurrentContext(self._witness(conn, scope_id), scope_id, epoch, tenant_id)
+
+
+def database_now(conn: Connection) -> datetime:
+    """The database clock, the one clock of job and work rows."""
+    row = conn.execute(b"SELECT clock_timestamp()").fetchone()
+    value: datetime = row[0]
+    return value

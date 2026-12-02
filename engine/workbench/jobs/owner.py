@@ -6,10 +6,11 @@ each declared to run under ``JOBS_PURPOSE``, so every command passes the shared 
 idempotency, purpose, scope, policy-epoch, control-generation and budget-root checks first, and
 the browser and API clients reach the same handler. ``read_jobs`` serves the reads after the same
 current-scope check (identity, current-control witness, provider, grant scope and the exact
-operation permission).
+operation permission). A read refuses (400) a filter or cursor it cannot honour.
 
 Commands (each resolves the job or ledger the caller may see, else 404, and compares the input's
-``target_ref``/``root_ref`` with its current head, else 409):
+``target_ref``/``root_ref`` with its current head, else 409; a job act compares it again in its
+own transaction under the kernel's locks, ``lock_jobs``, before any effect):
 
 * ``arch_c11_6`` cancel: the kernel's ``cancel`` of the job's whole cancellation scope (the job
   and every job sharing it); unstarted jobs are cancelled, a running one is asked to stop at a
@@ -19,8 +20,9 @@ Commands (each resolves the job or ledger the caller may see, else 404, and comp
   control, adopted budget) before the job kind's reconciler looks up the same effect key; its
   finding settles only the attempt it was asked about, and comes from the effect owner, never
   the request. An unanswered lookup is charged and the job stays held.
-* ``arch_c11_7`` retry: asks the one scheduler to dispatch a due queued job now; it never makes a
-  job due early, resets attempts or budget, or resubmits an unreconciled effect.
+* ``arch_c11_7`` retry: asks the one scheduler to dispatch a due queued job now, under current
+  control and the job's own adopted original root; it never makes a job due early, resets
+  attempts or budget, or resubmits an unreconciled effect.
 * ``arch_c11_4`` pause and ``arch_c11_5`` resume: refused (422 ``g4_transition_unapproved``)
   after resolution: the approved G4 table has no operator pause or resume transition.
 * ``arch_c12_5`` and ``c201_ui16_6`` budget decisions: validated against the ledger; a decision
@@ -28,9 +30,12 @@ Commands (each resolves the job or ledger the caller may see, else 404, and comp
   appointed budget owner and a source gate exist (403 ``budget_owner_unappointed``, else 503
   ``source_gate_unavailable``).
 
-``c201_ui10_3``/``_4`` (rate policies, circuits) and ``c201_ui16_7`` (work assignment) are not
-implemented or installed yet (D-OPS02-3), so the shared protocol answers them with its typed 503;
-the origin, capacity, cost and work reads answer 503 or an unknown frame.
+* ``c201_ui16_7`` work assignment (``work_assignment``): one more immutable observation of a work
+  item at its exact head; it coordinates only and settles no effect.
+
+``c201_ui10_3``/``_4`` (rate policies, circuits) are not implemented or installed yet
+(D-OPS02-3), so the shared protocol answers them with its typed 503; the origin, capacity and
+cost reads answer 503 or an unknown frame. The work read is ``work_items``.
 """
 
 from __future__ import annotations
@@ -84,8 +89,9 @@ from ..commands import (
 )
 from ..registration import GrantScope
 from ..resources import E201, action, history_page, page, query_parameters
-from . import projection
-from .store import JobStore, OutcomeUnknown
+from . import projection, work_items
+from .store import JobStore, OutcomeUnknown, database_now, refused, require_root
+from .work_assignment import assign
 
 JOBS_PURPOSE: Final = "operations execution"
 JOB_READS: Final = ("arch_c11_1", "arch_c11_2", "arch_c11_3", "arch_c11_9", "arch_c11_10")
@@ -98,8 +104,9 @@ BUDGET_READS: Final = (
     "c201_ui16_2",
     "c201_ui16_3",
 )
-FRAME_READS: Final = ("c201_ui10_2", "c201_ui16_4", "c201_ui16_5")
-READS: Final = (*JOB_READS, *BUDGET_READS, "c201_ui10_1", *FRAME_READS)
+FRAME_READS: Final = ("c201_ui10_2", "c201_ui16_4")
+WORK_READS: Final = ("c201_ui16_5",)
+READS: Final = (*JOB_READS, *BUDGET_READS, "c201_ui10_1", *FRAME_READS, *WORK_READS)
 COMMANDS: Final = (
     "arch_c11_4",
     "arch_c11_5",
@@ -108,15 +115,24 @@ COMMANDS: Final = (
     "arch_c11_8",
     "arch_c12_5",
     "c201_ui16_6",
+    "c201_ui16_7",
 )
 # Owned operations not implemented yet (D-OPS02-3): not installed, always a typed 503.
-UNAVAILABLE: Final = ("c201_ui10_1", "c201_ui10_3", "c201_ui10_4", "c201_ui16_7")
-OWNED: Final = (*READS, *COMMANDS, "c201_ui10_3", "c201_ui10_4", "c201_ui16_7")
+UNAVAILABLE: Final = ("c201_ui10_1", "c201_ui10_3", "c201_ui10_4")
+OWNED: Final = (*READS, *COMMANDS, "c201_ui10_3", "c201_ui10_4")
 # The reads whose ``filter_ref`` selects something (a root ledger, a ledger, a history entry's
 # evidence, a work item) and the reads that page by a cursor; any other read refuses both
 # (400): an ignored filter or cursor would claim a page it did not select.
 FILTERED: Final = frozenset(
-    {"arch_c11_1", "arch_c11_3", "arch_c12_1", "c201_ui16_1", "arch_c12_3", "c201_ui16_3"}
+    {
+        "arch_c11_1",
+        "arch_c11_3",
+        "arch_c12_1",
+        "c201_ui16_1",
+        "arch_c12_3",
+        "c201_ui16_3",
+        "c201_ui16_5",
+    }
 )
 CURSORED: Final = FILTERED | {"arch_c11_9", "arch_c11_10"}
 JOB_COMMANDS: Final = ("arch_c11_4", "arch_c11_5", "arch_c11_6", "arch_c11_7", "arch_c11_8")
@@ -125,7 +141,6 @@ BUDGET_COMMANDS: Final = ("arch_c12_5", "c201_ui16_6")
 FRAME_OMISSIONS: Final = {
     "c201_ui10_2": "origin_rate_state_unavailable",
     "c201_ui16_4": "allocation_policy_unavailable",
-    "c201_ui16_5": "work_projection_owner_unavailable",
 }
 # The ledger history never shows reconciliation lookups: the kernel charges them to the ledger
 # without a journal document (D-OPS02-5).
@@ -147,39 +162,6 @@ class Reconciler(Protocol):
     """A job kind's effect owner: looks up the same effect key (read-only, external)."""
 
     def lookup(self, job: JobView) -> Lookup: ...
-
-
-# Kernel refusal -> the closed Problem (code, status) of a command.
-_REFUSALS: Final[Mapping[str, tuple[str, int]]] = {
-    "control_unavailable": ("current_authority_unknown", 503),
-    "policy_epoch_changed": ("stale_version", 412),
-    "job_missing": ("absent", 404),
-    "cancellation_missing": ("absent", 404),
-    "invalid_transition": ("conflict", 409),
-    "reservation_missing": ("conflict", 409),
-    "reconciliation_exhausted": ("budget_exhausted", 429),
-    "budget_exhausted": ("budget_exhausted", 429),
-    "budget_expired": ("budget_exhausted", 429),
-    "budget_unadopted": ("conflict", 409),
-    "clock_unavailable": ("current_authority_unknown", 503),
-}
-
-
-def _refused(refusal: ExecutionRefusal) -> CommandRefusal:
-    code, status = _REFUSALS.get(refusal.code, ("conflict", 409))
-    return CommandRefusal(code, status, refusal.code)
-
-
-def require_root(conn: Any, ledger_id: str, context: CurrentContext) -> None:
-    """Refuse unless current control holds and the original root is admitted, answered by the
-    kernel inside the caller's transaction (its control-scope lock is kept until the commit)."""
-    state = root_budget_state(conn, ledger_id, context)
-    if state is None:
-        raise CommandRefusal("current_authority_unknown", 503, "control_unavailable")
-    if state == "exhausted":
-        raise CommandRefusal("budget_exhausted", 429, "budget_exhausted")
-    if state != "admitted":
-        raise CommandRefusal("conflict", 409, "budget_root_differs")
 
 
 def _parameter(invocation: Invocation) -> str:
@@ -251,7 +233,7 @@ class JobsOwner:
 
     def install(self, registry: CommandRegistry) -> CommandRegistry:
         """``registry`` with this owner's handlers installed under the jobs purpose only
-        (ADR-124 §3); the three operations without a producer stay uninstalled."""
+        (ADR-124 §3); the two operations without a producer stay uninstalled."""
         handlers = {
             "arch_c11_4": self.pause,
             "arch_c11_5": self.resume,
@@ -260,6 +242,7 @@ class JobsOwner:
             "arch_c11_8": self.reconcile,
             "arch_c12_5": self.budget_decision,
             "c201_ui16_6": self.budget_decision,
+            "c201_ui16_7": self.assign_work,
         }
         for operation_id in COMMANDS:
             registry = registry.with_handler(
@@ -383,7 +366,7 @@ class JobsOwner:
         try:
             done, after = self.store.act(tenant, act)
         except ExecutionRefusal as refusal:
-            raise _refused(refusal) from None
+            raise refused(refusal) from None
         jobs = (*done.cancelled, *done.cancel_requested)
         return self._result(
             invocation,
@@ -419,7 +402,7 @@ class JobsOwner:
             context = self.store.context(conn, view.scope_id, tenant)
             held = self._hold(conn, invocation, view, context)
             due = held.next_attempt_at
-            if due is not None and due > _database_now(conn):
+            if due is not None and due > database_now(conn):
                 raise CommandRefusal("conflict", 409, "not_due")
             require_root(conn, held.root_ledger_id, context)
             require_adopted(conn, held.root_ledger_id, self.budget_owners)
@@ -428,7 +411,7 @@ class JobsOwner:
         try:
             held = self.store.act(tenant, act)
         except ExecutionRefusal as refusal:
-            raise _refused(refusal) from None
+            raise refused(refusal) from None
         self.wake()
         return self._result(
             invocation,
@@ -469,7 +452,7 @@ class JobsOwner:
         try:
             held, epoch = self.store.act(tenant, reserve)  # durable before the lookup
         except ExecutionRefusal as refusal:
-            raise _refused(refusal) from None
+            raise refused(refusal) from None
         try:
             found = reconciler.lookup(view)
         except (TimeoutError, ConnectionError):
@@ -557,6 +540,32 @@ class JobsOwner:
         )
         return "none" if adoption.revision is None else str(adoption.revision)
 
+    # --- work -------------------------------------------------------------------------------
+
+    def assign_work(self, invocation: Invocation) -> OwnerResult:
+        """``c201_ui16_7``: append one coordination observation to a work item."""
+        return assign(self.store, invocation)
+
+    def _work_read(
+        self, conn: Any, grant: GrantScope, cursor: str | None, limit: int, only: str | None
+    ) -> dict[str, Any]:
+        """``c201_ui16_5``: the caller's work items, each re-resolved at its actual owners."""
+        tenant, visible = grant.tenant_id, self.store.visible(grant)
+        heads = work_items.list_heads(
+            conn, tenant, visible, after=cursor, only=only, limit=limit + 1
+        )
+        shown = heads[:limit]
+        more = shown[-1].work_id if len(heads) > limit else None
+        found = work_items.inspect(conn, shown, tenant, visible, database_now(conn))
+        omissions: set[str] = set()
+        for item in found:
+            if isinstance(item, work_items.Withheld):
+                omissions.add(item.omission)
+            else:
+                omissions |= item.omissions
+        items = [i.wire for i in found if isinstance(i, work_items.Inspection)]
+        return page(items, more, sorted(omissions), grant, "WorkPage")
+
     # --- reads ------------------------------------------------------------------------------
 
     def read(
@@ -579,6 +588,10 @@ class JobsOwner:
         if operation_id in FRAME_OMISSIONS:
             frame = page([], None, [FRAME_OMISSIONS[operation_id]], grant, operation_id)
             return frame | {"completeness": "unknown"}
+        if operation_id in WORK_READS:
+            return self.store.snapshot(
+                grant.tenant_id, lambda c: self._work_read(c, grant, cursor, limit, only)
+            )
         if operation_id in JOB_READS:
 
             def job_read(conn: Any) -> dict[str, Any]:
@@ -773,12 +786,6 @@ class JobsOwner:
 
 def projection_progress(view: JobView) -> Progress:
     return Progress(view.attempts, view.max_attempts, "attempt", None)
-
-
-def _database_now(conn: Any) -> datetime:
-    row = conn.execute(b"SELECT clock_timestamp()").fetchone()
-    value: datetime = row[0]
-    return value
 
 
 def _actor(
