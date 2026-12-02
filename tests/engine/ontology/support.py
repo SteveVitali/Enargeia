@@ -9,6 +9,7 @@ exactly the references the registry publishes.
 
 from __future__ import annotations
 
+import copy
 import json
 from datetime import UTC, datetime, timedelta
 from functools import cache
@@ -116,3 +117,50 @@ def activated(registry: OntologyRegistry, document: dict[str, Any]) -> VersionRe
     record = registered(registry, document)
     approve(registry, record.version.module_id)
     return activate(registry, record.version.module_id)
+
+
+# --- assertion proposals over the pinned C202 journey proposal --------------------------------
+
+POINT_EXTENT = {
+    "shape": "point",
+    "lower": {
+        "domain": "date",
+        "literal": "2026-01-02",
+        "precision": "day",
+        "timezone_basis": None,
+    },
+    "upper": None,
+    "lower_state": "known",
+    "upper_state": "unknown",
+    "bounds": "closed_point",
+    "uncertainty_reason": None,
+}
+
+
+def entity(identifier: str, type_id: str, grain: str, version: str = "1") -> dict[str, Any]:
+    """A D201 entity reference typed ``{id: type_id, version}`` at ``grain``."""
+    return {
+        "kind": "entity",
+        "id": identifier,
+        "type": {"id": type_id, "version": version},
+        "identity_scope": grain,
+    }
+
+
+def relation_proposal(
+    subject: dict[str, Any], predicate: tuple[str, str], obj: dict[str, Any], output_grain: str
+) -> dict[str, Any]:
+    """A relation proposal (object, no value, point extent) over the pinned C202 journey
+    proposal: every other member exactly the journey's."""
+    from engine.schemas import C202
+
+    document = load_pinned_json((REPO_ROOT / C202.path).read_bytes(), C202.sha256, C202.path)
+    base = copy.deepcopy(document["x_review_journey"]["expected_emission"]["proposals"][0])
+    return base | {
+        "subject": subject,
+        "predicate": {"id": predicate[0], "version": predicate[1]},
+        "value": None,
+        "object": obj,
+        "valid_extent": copy.deepcopy(POINT_EXTENT),
+        "output_grain": output_grain,
+    }

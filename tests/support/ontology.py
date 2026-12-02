@@ -5,8 +5,10 @@ fixture component source.
 predicate rows, using the registry's reference conventions (ADR-122 §2). ``PERMITS`` (H3, the
 permit and permit-revision grains), ``ORGANIZATIONS`` (H1) and ``FILINGS`` (H8, a held family) are
 the synthetic modules the tests register; none is a source profile or an activation of anything.
-``MeaningProvider`` is the injected ``CommandProvider``: a grant for any signed-in principal for
-the registry and inventory purposes (a test narrows it), the registry owner's own target heads and
+``MeaningProvider`` is the injected ``CommandProvider``: per purpose, a grant for any signed-in
+principal of that purpose's own operations only (the registry purpose the ONT-REG operations, the
+inventory purpose the ARCH-C01 reads; the protocol's own reads under both; no operation under any
+other purpose; a test narrows or widens it, ADR-124 §4), the registry owner's own target heads and
 an admitted fixture budget root. ``FixtureComponents`` is a ``ComponentSource`` over synthetic D201
 components. Fixture providers are engineered stand-ins, never current-control evidence.
 """
@@ -43,15 +45,9 @@ E201 = "urn:enargeia:phase2:E201:contracts:1"
 REALM = "synthetic"
 BUDGET_ROOT = "ontology-root"
 DIGEST = "c" * 64
-ONTOLOGY_OPERATIONS = frozenset(
-    {
-        "e201_precondition_read",
-        "e201_ops_1",
-        "e201_ops_2",
-        *(f"ont_reg_{i}" for i in range(1, 10)),
-    }
-)
-INVENTORY_OPERATIONS = frozenset(f"arch_c01_{i}" for i in range(1, 6))
+PROTOCOL_OPERATIONS = frozenset({"e201_precondition_read", "e201_ops_1", "e201_ops_2"})
+ONTOLOGY_OPERATIONS = PROTOCOL_OPERATIONS | frozenset(f"ont_reg_{i}" for i in range(1, 10))
+INVENTORY_OPERATIONS = PROTOCOL_OPERATIONS | frozenset(f"arch_c01_{i}" for i in range(1, 6))
 PERMISSIONS = frozenset(
     {
         "engine.commands.inspect",
@@ -192,13 +188,12 @@ def wire_ref(contract: ContractRef | Doc) -> Doc:
 def grant(
     principal_id: str, tenant_id: str, scope_ref: str, now: datetime, purpose: str, **changes: Any
 ) -> GrantScope:
-    # The inventory purpose sees every capability the principal may use; the registry purpose
-    # its own operations only.
-    operations = (
-        ONTOLOGY_OPERATIONS
-        if purpose == MEANING_PURPOSE
-        else ONTOLOGY_OPERATIONS | INVENTORY_OPERATIONS
-    )
+    # Each purpose's grant names that purpose's own operations only (ADR-124 §4): the capability
+    # read must decide each operation under its own purpose, never under the inventory grant.
+    operations = {
+        MEANING_PURPOSE: ONTOLOGY_OPERATIONS,
+        INVENTORY_PURPOSE: INVENTORY_OPERATIONS,
+    }.get(purpose, frozenset())
     scope = GrantScope(
         principal_id=principal_id,
         tenant_id=tenant_id,
@@ -235,8 +230,6 @@ class MeaningProvider:
     def current(
         self, context: SecurityContext, realm: str, purpose: str, now: datetime
     ) -> GrantScope | None:
-        if purpose not in (MEANING_PURPOSE, INVENTORY_PURPOSE):
-            return None
         scope = grant(
             context.principal_id,
             context.tenant_id,

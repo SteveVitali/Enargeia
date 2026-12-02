@@ -6,15 +6,19 @@ history. The registry is tenantless within its realm: an ontology module is shar
 meaning, not tenant data (an arbitrary customer ontology editor is excluded, charter §3.3); who
 may read or change it is decided by the caller's current grant before the registry is reached.
 
-Lifecycle (ADR-122 §3): ``create`` registers a new module's first version (``draft``);
-``revise`` appends a version whose parent is exactly the current head (``draft``; the previous
-active version keeps serving); ``review`` records a reviewer's decision on the exact head: only a
-reviewer who is not its author, against the published rubric and the exact computed impact
-(``approve`` → ``reviewed``; ``reject``/``request_changes`` → ``draft``; ``abstain`` records
-only); ``activate`` makes the exact reviewed head (or a suspended version) active, superseding
-the previous active version, only for an activator who is not its author, citing exactly its
-approving review and impact, with every dependency active, no held family and a breaking change
-declared; ``suspend`` and ``retire`` act on the exact active version or head. Retirement is
+Lifecycle (ADR-122 §4, corrected by ADR-124 §§1-2): ``create`` registers a new module's first
+version (``draft``); ``revise`` appends a version whose parent is exactly the current head
+(``draft``; the previous active version keeps serving); ``review`` records a reviewer's decision
+on the exact head: only a reviewer who is not its author, against the published rubric and the
+exact computed impact (``approve`` → ``reviewed``; ``reject``/``request_changes`` → ``draft``;
+``abstain`` records only); ``activate`` makes the exact reviewed head (or a suspended version)
+active, superseding the previous active version, only for an activator who is neither its author
+nor any principal who evaluated it (approved, rejected or requested changes), citing exactly its
+approving review and impact, with every dependency active, no held family, a breaking change
+declared, and no breaking change to a version another active module pins (``dependents_active``);
+``suspend`` and ``retire`` act on the exact active version or head. A superseded version that an
+active dependent pins exactly keeps serving that dependent: its types resolve through the
+dependent's predicates (``ResolvedPredicate.pinned_types``), never on their own. Retirement is
 final. Each refusal is a ``RegistryRefusal`` made before any change; nothing here activates a
 source, profile, schedule or entitlement.
 
@@ -87,6 +91,9 @@ REVIEW_RUBRIC: Final = ContractRef(
     E201_CONTRACTS, RUBRIC_KIND, "ont-c01-module-review", "1", _digest({"rubric": RUBRIC_TEXT})
 )
 ACTIONS: Final = ("activate", "suspend", "retire")
+# The review decisions that evaluate a version (E201 x-semantic-guards: independent author,
+# evaluator and approver): none of their reviewers may activate it (ADR-124 §2).
+EVALUATING_DECISIONS: Final = ("approve", "reject", "request_changes")
 
 
 class RegistryRefusal(OntologyError):
@@ -127,11 +134,14 @@ class ReviewRecord:
 
     @property
     def ref(self) -> ContractRef:
+        # The reviewer is bound through the review's own command (a server identifier served only
+        # in the reviewer's own receipt), never its principal ID: a served digest must not confirm
+        # a guessed reviewer (ADR-124 §6).
         body: JsonValue = {
             "review_id": self.review_id,
             "candidate": self.candidate.to_json(),
             "decision": self.decision,
-            "reviewer_id": self.reviewer_id,
+            "command_id": self.command_id,
             "impact": self.impact_ref.to_json(),
         }
         return ContractRef(E201_CONTRACTS, REVIEW_KIND, self.review_id, "1", _digest(body))
@@ -189,6 +199,15 @@ class ModuleState:
 
     def state_of(self, record: VersionRecord) -> str:
         return self.states[record.version.version]
+
+    def evaluators(self, record: VersionRecord) -> frozenset[str]:
+        """Every principal who evaluated ``record``: recorded an approval, a rejection or a
+        request for changes of that exact version (an abstention evaluates nothing)."""
+        return frozenset(
+            r.reviewer_id
+            for r in self.reviews
+            if r.candidate == record.ref and r.decision in EVALUATING_DECISIONS
+        )
 
     def approval(self, record: VersionRecord) -> ReviewRecord | None:
         """The approving review in force for ``record``: its latest approve with no later
@@ -285,9 +304,12 @@ def activation_blockers(
     candidate: VersionRecord,
     actor_id: str,
     dependency_active: Callable[[ContractRef], bool],
+    pinned: Callable[[ContractRef], bool],
 ) -> list[str]:
     """Why ``actor_id`` may not activate ``candidate`` now (empty: it may);
-    ``dependency_active`` answers whether a dependency's exact version is active."""
+    ``dependency_active`` answers whether a dependency's exact version is active, ``pinned``
+    whether another module's active version depends on that exact version (directly or through
+    the versions it pins)."""
     if state.retired:
         return ["module_retired"]
     out = []
@@ -296,8 +318,7 @@ def activation_blockers(
         out.append("review_required")
     if candidate.author_id == actor_id:
         out.append("independent_activation_required")
-    approval = state.approval(candidate)
-    if approval is not None and approval.reviewer_id == actor_id:
+    if actor_id in state.evaluators(candidate):
         out.append("independent_approval_required")
     if HELD_HORIZONS & set(candidate.version.horizon_ids):
         out.append("horizon_held")
@@ -309,6 +330,16 @@ def activation_blockers(
         and candidate.version.compatibility_plan_ref.kind != BREAKING_MIGRATION
     ):
         out.append("undeclared_breaking_change")
+    superseded = state.serving
+    if (
+        compatibility.classification == BREAKING
+        and superseded is not None
+        and superseded.ref != candidate.ref
+        and pinned(superseded.ref)
+    ):
+        # A breaking successor would change the meaning an active dependent pins: refused while
+        # any pins it (a compatible one leaves the pinned version serving them, ADR-124 §1).
+        out.append("dependents_active")
     return out
 
 
@@ -341,7 +372,8 @@ class OntologyRegistry:
     def resolve_type(self, realm: str, type_ref_id: str, version: str) -> TypeSignature | None:
         """The type a D201 ``TypeRef`` names (``<module_id>/<type_id>`` at a module version), only
         while that exact version is active (a draft, superseded or retired version types nothing
-        canonical)."""
+        canonical on its own; a superseded version an active dependent pins types only through
+        that dependent's predicates: ``ResolvedPredicate.pinned_types``)."""
         found = self._by_version(realm, type_ref_id, version)
         if found is None or found[0].state_of(found[1]) != ACTIVE:
             return None
@@ -359,8 +391,10 @@ class OntologyRegistry:
         predicate = record.version.predicate(name)
         if predicate is None:
             return None
+        with self._lock:
+            pins = self._pinned_types_locked(realm, record.version)
         return ResolvedPredicate(
-            record.version, record.ref, predicate, state.state_of(record) == ACTIVE
+            record.version, record.ref, predicate, state.state_of(record) == ACTIVE, pins
         )
 
     def _by_version(
@@ -379,6 +413,19 @@ class OntologyRegistry:
         state = self.module(realm, ref.id)
         record = None if state is None else state.record(ref)
         return record is not None and state is not None and state.state_of(record) == ACTIVE
+
+    def is_pinned(self, realm: str, ref: ContractRef) -> bool:
+        """Whether another module's active version depends on exactly ``ref`` (directly or
+        through the exact versions it pins)."""
+        with self._lock:
+            return ref in self._pinned_locked(realm)
+
+    def is_served(self, realm: str, ref: ContractRef) -> bool:
+        """Whether exactly ``ref`` serves answers now: active, or superseded and pinned by an
+        active dependent (a compatible successor leaves the dependent's answers intact)."""
+        with self._lock:
+            state = self._state_locked(realm, ref)
+            return state == ACTIVE or (state == SUPERSEDED and ref in self._pinned_locked(realm))
 
     def consumer(
         self, realm: str, requirement: ConsumerRequirement
@@ -502,8 +549,13 @@ class OntologyRegistry:
             target = activation_target(state)
             if candidate != target.ref:
                 raise RegistryRefusal("conflict", "candidate_differs")
+            pinned = self._pinned_locked(realm)
             blockers = activation_blockers(
-                state, target, actor_id, lambda ref: self._active_locked(realm, ref)
+                state,
+                target,
+                actor_id,
+                lambda ref: self._active_locked(realm, ref),
+                lambda ref: ref in pinned,
             )
             for independence in (
                 "independent_activation_required",
@@ -614,16 +666,61 @@ class OntologyRegistry:
             raise RegistryRefusal("absent", "module_absent")
         return module
 
-    def _active_locked(self, realm: str, ref: ContractRef) -> bool:
+    def _state_locked(self, realm: str, ref: ContractRef) -> str | None:
         module = self._realms.get(realm, {}).get(ref.id)
         record = (
             None if module is None else next((v for v in module.versions if v.ref == ref), None)
         )
-        return (
-            module is not None
-            and record is not None
-            and (module.states[record.version.version] == ACTIVE)
-        )
+        return None if module is None or record is None else module.states[record.version.version]
+
+    def _active_locked(self, realm: str, ref: ContractRef) -> bool:
+        return self._state_locked(realm, ref) == ACTIVE
+
+    def _record_locked(self, realm: str, ref: ContractRef) -> VersionRecord | None:
+        module = self._realms.get(realm, {}).get(ref.id)
+        return None if module is None else next((v for v in module.versions if v.ref == ref), None)
+
+    def _closure_locked(self, realm: str, roots: Sequence[ContractRef]) -> list[VersionRecord]:
+        """The registered, unretired exact versions ``roots`` name and, transitively, the exact
+        versions those pin, in first-reached order."""
+        found: list[VersionRecord] = []
+        seen: set[ContractRef] = set()
+        queue = list(roots)
+        while queue:
+            ref = queue.pop(0)
+            if ref in seen:
+                continue
+            seen.add(ref)
+            record = self._record_locked(realm, ref)
+            if record is None or self._state_locked(realm, ref) == RETIRED:
+                continue
+            found.append(record)
+            queue.extend(record.version.dependency_refs)
+        return found
+
+    def _pinned_locked(self, realm: str) -> frozenset[ContractRef]:
+        """Every exact version an active module version pins, directly or transitively."""
+        roots = [
+            dep
+            for module in self._realms.get(realm, {}).values()
+            for version in module.versions
+            if module.states[version.version.version] == ACTIVE
+            for dep in version.version.dependency_refs
+        ]
+        return frozenset(r.ref for r in self._closure_locked(realm, roots))
+
+    def _pinned_types_locked(
+        self, realm: str, version: ModuleVersion
+    ) -> MappingProxyType[tuple[str, str], TypeSignature]:
+        """The types of the exact versions ``version`` pins (transitively), by D201 ``TypeRef``
+        ``(id, version)``: what its predicates' endpoints resolve through, whatever the pinned
+        version's later supersession."""
+        types: dict[tuple[str, str], TypeSignature] = {}
+        for record in self._closure_locked(realm, version.dependency_refs):
+            for signature in record.version.type_signatures:
+                key = (f"{record.version.module_id}/{signature.type_id}", record.version.version)
+                types.setdefault(key, signature)
+        return MappingProxyType(types)
 
     def _resolve_locked(self, realm: str, ref: ContractRef) -> ModuleVersion | None:
         module = self._realms.get(realm, {}).get(ref.id)

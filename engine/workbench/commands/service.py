@@ -168,6 +168,7 @@ class CommandService:
         """``POST /v1/engine/command-preconditions``: the current admission of one command."""
         target = decode_target(read_body(data).plain)
         self.registry.require_mutation(target.operation_id)
+        self.registry.require_purpose(target.operation_id, target.purpose)
         now = self.clock()
         scope = self.scope_for(
             context,
@@ -223,6 +224,7 @@ class CommandService:
             return LookupOutcome(status, body)
 
         try:
+            self.registry.require_purpose(target.operation_id, target.purpose)
             scope = self.scope_for(
                 context, target.purpose, "e201_ops_2", now, self._target_subject(context, target)
             )

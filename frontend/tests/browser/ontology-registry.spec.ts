@@ -231,6 +231,9 @@ test("an author registers, a reviewer approves and an operator activates, with v
     await inspect(third.page, server.origin, "permits");
     const activation = await lifecycle(third.page, "Activation");
     await reviewAndSend(third.page, activation);
+    await expect(
+      registry(third.page).getByRole("region", { name: "Command receipt" }),
+    ).toBeVisible();
     await inspect(other.page, server.origin, "permits");
     expect(
       (await sameAsApi(other.page, server.origin, "permits")).lifecycle,
@@ -268,6 +271,9 @@ test("a held family, revoked rights and a changed policy epoch are refused visib
     await inspect(other.page, server.origin, "filings");
     const review = await lifecycle(other.page, "Review");
     await reviewAndSend(other.page, review);
+    await expect(
+      registry(other.page).getByRole("region", { name: "Command receipt" }),
+    ).toBeVisible();
     await inspect(third.page, server.origin, "filings");
     await expect(
       registry(third.page).locator('[data-action="ont_reg_7"]'),

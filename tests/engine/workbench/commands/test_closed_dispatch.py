@@ -137,3 +137,29 @@ def test_every_mutation_names_its_own_canonical_route_and_the_one_bootstrap():
         assert route not in seen, (op, seen.get(route))
         seen[route] = op
     assert len(seen) == len(REGISTRY.mutations)
+
+
+def test_an_owner_may_declare_the_one_purpose_its_operation_runs_under():
+    """``with_handler(..., purpose=...)`` (ADR-124 §3): another purpose is refused 403
+    ``purpose_differs``; without a declaration any purpose stays the protocol's reading; the
+    declaration survives later installations, including a kind owner's."""
+    plain = REGISTRY.with_handler("e201_filters_create", _handler)
+    assert plain.declared_purpose("e201_filters_create") is None
+    plain.require_purpose("e201_filters_create", "anything")  # no declaration: unchanged
+    bound = REGISTRY.with_handler("e201_filters_create", _handler, purpose="filters")
+    assert bound.declared_purpose("e201_filters_create") == "filters"
+    bound.require_purpose("e201_filters_create", "filters")
+    with pytest.raises(CommandRefusal) as refusal:
+        bound.require_purpose("e201_filters_create", "other")
+    assert (refusal.value.status, refusal.value.code, refusal.value.guard) == (
+        403,
+        "forbidden",
+        "purpose_differs",
+    )
+    kind = next(iter(catalog().kind_permissions()))
+    later = bound.with_kind(kind, KindOwner(_handler, lambda *a: None), lambda *a: None)
+    later = later.with_handler("arch_c02_6", _handler)
+    assert later.declared_purpose("e201_filters_create") == "filters"
+    for bad in ("", 7):
+        with pytest.raises(ValueError):
+            REGISTRY.with_handler("e201_filters_create", _handler, purpose=bad)  # type: ignore[arg-type]

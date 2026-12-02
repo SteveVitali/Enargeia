@@ -6,7 +6,12 @@ exactly the catalog's admitted mutations (every operation with an ``x-preconditi
 its authoring-kind domain is exactly the closed E201 authoring kind table. Nothing else can be
 installed or dispatched: no arbitrary operation, JSON kind, schema URI, private server rendering
 or command-line bypass. Each owner installs its own handler (``with_handler``,
-``with_kind``); the registry is immutable, so an installation is a new registry. Every
+``with_kind``); the registry is immutable, so an installation is a new registry. An owner may
+declare the one purpose its operation runs under (``with_handler(..., purpose=...)``): a
+precondition, command or outcome lookup naming another purpose is then refused (403
+``purpose_differs``) before any grant scope or permission is consulted, so a grant under another
+purpose never reaches the handler (ADR-124 §3). An operation installed without a declared
+purpose keeps the protocol's original reading (any purpose the caller's grant names). Every
 operation or kind without an installed owner refuses with a typed 503 ``dependency_unavailable``
 (the honest disabled state), at every dispatch, including a same-key replay of a completed
 command: no generic, legacy or idempotent shortcut bypasses an uninstalled owner.
@@ -104,7 +109,15 @@ def _phases(catalog: Catalog) -> Mapping[str, tuple[str, ...]]:
 class CommandRegistry:
     """The immutable closed registry of installed owner handlers."""
 
-    __slots__ = ("_catalog", "_handlers", "_kinds", "_mutations", "_phases", "_stored_kinds")
+    __slots__ = (
+        "_catalog",
+        "_handlers",
+        "_kinds",
+        "_mutations",
+        "_phases",
+        "_purposes",
+        "_stored_kinds",
+    )
 
     def __init__(
         self,
@@ -112,6 +125,7 @@ class CommandRegistry:
         handlers: Mapping[str, CommandHandler] | None = None,
         kinds: Mapping[str, KindOwner] | None = None,
         stored_kinds: AuthoredKinds | None = None,
+        purposes: Mapping[str, str] | None = None,
     ) -> None:
         self._catalog = catalog
         self._mutations = frozenset(
@@ -123,6 +137,7 @@ class CommandRegistry:
         self._handlers = MappingProxyType(dict(handlers or {}))
         self._kinds = MappingProxyType(dict(kinds or {}))
         self._stored_kinds = stored_kinds
+        self._purposes = MappingProxyType(dict(purposes or {}))
 
     @property
     def catalog(self) -> Catalog:
@@ -136,19 +151,28 @@ class CommandRegistry:
     def kinds(self) -> tuple[str, ...]:
         return tuple(self._catalog.kind_permissions())
 
-    def with_handler(self, operation_id: str, handler: CommandHandler) -> CommandRegistry:
-        """A registry with ``handler`` installed as the owner of ``operation_id``."""
+    def with_handler(
+        self, operation_id: str, handler: CommandHandler, *, purpose: str | None = None
+    ) -> CommandRegistry:
+        """A registry with ``handler`` installed as the owner of ``operation_id`` (and, when
+        given, ``purpose`` the only purpose it runs under)."""
+        if purpose is not None and (type(purpose) is not str or not purpose):
+            raise ValueError("a declared purpose is a non-empty string")
         if operation_id not in self._mutations:
             raise ValueError(f"{operation_id!r} is not an admitted catalog mutation")
         if operation_id == "e201_authoring_create":
             raise ValueError("authoring kinds install through with_kind")
         if operation_id in self._handlers:
             raise ValueError(f"{operation_id!r} already has an owner")
+        purposes = dict(self._purposes)
+        if purpose is not None:
+            purposes[operation_id] = purpose
         return CommandRegistry(
             self._catalog,
             {**self._handlers, operation_id: handler},
             self._kinds,
             self._stored_kinds,
+            purposes,
         )
 
     def with_kind(
@@ -161,14 +185,24 @@ class CommandRegistry:
             raise ValueError(f"{kind!r} already has an owner")
         if self._stored_kinds is not None and stored_kinds is not self._stored_kinds:
             raise ValueError("one authored-artifact store owns every stored kind")
-        return CommandRegistry(
-            self._catalog, self._handlers, {**self._kinds, kind: owner}, stored_kinds
-        )
+        kinds = {**self._kinds, kind: owner}
+        return CommandRegistry(self._catalog, self._handlers, kinds, stored_kinds, self._purposes)
 
     def require_mutation(self, operation_id: str) -> None:
         """Refuse (404) an operation that is not an admitted catalog mutation."""
         if operation_id not in self._mutations:
             raise CommandRefusal("absent", 404, "unknown_operation")
+
+    def declared_purpose(self, operation_id: str) -> str | None:
+        """The one purpose ``operation_id``'s installed owner runs it under (``None``: none
+        declared)."""
+        return self._purposes.get(operation_id)
+
+    def require_purpose(self, operation_id: str, purpose: str) -> None:
+        """Refuse (403) a purpose other than the one ``operation_id``'s owner declared."""
+        declared = self._purposes.get(operation_id)
+        if declared is not None and purpose != declared:
+            raise CommandRefusal("forbidden", 403, "purpose_differs")
 
     def handler(self, operation_id: str) -> CommandHandler:
         """The installed owner of ``operation_id``, else the typed unavailable refusal."""

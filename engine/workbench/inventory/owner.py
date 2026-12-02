@@ -6,16 +6,24 @@ current-control witness, provider, grant scope for the inventory purpose and the
 operation permission):
 
 * ``arch_c01_4`` (``GET /v1/engine/capabilities``): one E201 ``CapabilityDescriptor`` per adopted
-  capability the caller's grant may use: each permitted operation's availability is ``available``
-  only when its owner is installed in this runtime (else ``unsupported``/``handler_unavailable``),
-  and the capability's ``feature_state`` is ``supported`` (every operation installed),
-  ``disabled`` (some) or ``future_unimplemented`` (none). Nothing is inferred from the design
-  catalog alone; the registration bootstrap (``/workbench/registration``) stays the designed list.
+  capability the caller may use. Each operation's permission is decided under the caller's
+  current grant for that operation's own purpose (the purpose its owner declares; the inventory
+  grant only for an operation no owner declares a purpose for), so a grant under one purpose never
+  shows another purpose's operations; a purpose whose grant is unknown omits its operations and
+  marks the page partial (``purpose_grant_unknown``). Each permitted operation's availability is
+  ``available`` only when its owner is installed in this runtime (else
+  ``unsupported``/``handler_unavailable``), and the capability's ``feature_state`` is computed
+  over the permitted operations only (their installation alone; an unpermitted operation's
+  installation is never disclosed): ``supported`` (every one installed), ``disabled`` (some) or
+  ``future_unimplemented`` (none). Nothing is inferred from the design catalog alone; the
+  registration bootstrap (``/workbench/registration``) stays the designed list.
 * ``arch_c01_1``/``2``/``3``/``5``: the D201 storage ``Component`` inventory, one component's
   state and document, its history and its latest G5 ``MetricObservation``, from the connected
   ``ComponentSource`` (the storage and release owners). Every component document is validated
   against the registered D201 ``Component`` schema by the one schema validator before it is
-  served; a health observation must be the closed G5 shape. A missing source is a typed 503
+  served; a health observation must be the closed G5 shape (finite measures only). A history
+  entry names its actor by the tenant-scoped pseudonym (``resources.actor_display``), never the
+  source's principal ID. A missing source is a typed 503
   (``components_unavailable``); an invalid or unanswered one is unknown current state (503),
   never a placeholder.
 
@@ -24,6 +32,7 @@ Django-free: the view adapter is ``engine.workbench.views.inventory``.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -31,12 +40,21 @@ from typing import Any, Final, Protocol
 
 from engine.codec import D201_CONTRACTS_SHA256, D201_SCHEMA_ID
 from engine.schemas import InstanceError, schema_validator
-from engine.security import SecurityContext
+from engine.security import DigestKey, SecurityContext
 
 from ..capability_catalog import Catalog
 from ..commands import CommandRefusal, CommandService, Ref, schema_digest
 from ..registration import GrantScope
-from ..resources import E201, digest_of, history_page, page, permitted, query_parameters, wire_time
+from ..resources import (
+    E201,
+    actor_display,
+    digest_of,
+    history_page,
+    page,
+    permitted,
+    query_parameters,
+    wire_time,
+)
 
 INVENTORY_PURPOSE: Final = "operations inventory"
 READS: Final = ("arch_c01_1", "arch_c01_2", "arch_c01_3", "arch_c01_4", "arch_c01_5")
@@ -50,6 +68,10 @@ _METRIC_MEMBERS: Final = frozenset(
      "excluded_invalid", "p50", "p95", "unit", "clock_basis", "scope", "status"}
 )  # fmt: skip
 _METRIC_STATUS: Final = ("measured", "synthetic", "unknown")
+GRANT_UNKNOWN: Final = "purpose_grant_unknown"
+# Whether the caller may use an operation under its own purpose's current grant (``None``: that
+# grant is unknown now).
+Permits = Callable[[str], bool | None]
 
 
 @dataclass(frozen=True, slots=True)
@@ -120,7 +142,8 @@ def _metric(value: Mapping[str, Any]) -> dict[str, Any]:
         or not all(type(value[k]) is str and value[k] for k in texts)
         or not all(_count(value[k]) for k in counts)
         or not all(
-            value[k] is None or (type(value[k]) in (int, float) and value[k] >= 0)
+            value[k] is None
+            or (type(value[k]) in (int, float) and math.isfinite(value[k]) and value[k] >= 0)
             for k in ("p50", "p95")
         )
     ):
@@ -140,22 +163,37 @@ class CapabilityInventory:
         catalog: Catalog,
         installed: Callable[[str], bool],
         components: ComponentSource | None,
+        purpose_of: Callable[[str], str | None] = lambda operation_id: None,
+        pseudonyms: DigestKey | None = None,
     ) -> None:
         self.catalog = catalog
         self.installed = installed
         self.components = components
+        self.purpose_of = purpose_of
+        self.pseudonyms = pseudonyms or DigestKey.generate()
 
     # --- arch_c01_4 -------------------------------------------------------------------------
 
-    def descriptors(self, grant: GrantScope) -> list[dict[str, Any]]:
-        """Every capability the grant may use, in catalog order, with its live availability."""
+    def descriptors(
+        self, grant: GrantScope, permits: Permits | None = None
+    ) -> tuple[list[dict[str, Any]], list[str]]:
+        """Every capability the caller may use, in catalog order, with its live availability,
+        and the page omissions. ``permits`` decides an operation under its own purpose's grant
+        (default: ``grant`` alone)."""
+        decide = permits or (lambda op: permitted(self.catalog, grant, op))
         out = []
+        unknown = False
         for row in self.catalog.manifest()["capabilities"]:
-            ops = [op for op in row["operation_ids"] if permitted(self.catalog, grant, op)]
+            ops = []
+            for op in row["operation_ids"]:
+                allowed = decide(op)
+                unknown = unknown or allowed is None
+                if allowed is True:
+                    ops.append(op)
             if not ops:
                 continue
-            installed = [op for op in row["operation_ids"] if self.installed(op)]
-            if len(installed) == len(row["operation_ids"]):
+            installed = [op for op in ops if self.installed(op)]
+            if len(installed) == len(ops):
                 feature = "supported"
             else:
                 feature = "disabled" if installed else "future_unimplemented"
@@ -173,7 +211,7 @@ class CapabilityInventory:
                     "feature_state": feature,
                 }
             )
-        return out
+        return out, [GRANT_UNKNOWN] if unknown else []
 
     def _availability(self, operation_id: str) -> dict[str, Any]:
         available = self.installed(operation_id)
@@ -198,20 +236,21 @@ class CapabilityInventory:
         identifier: str,
         query: Mapping[str, str],
         now: datetime,
+        permits: Permits | None = None,
     ) -> dict[str, Any]:
-        """One of the five reads for ``grant`` (already checked for ``operation_id``)."""
+        """One of the five reads for ``grant`` (already checked for ``operation_id``);
+        ``permits`` decides each operation of the capability read under its own purpose."""
         if operation_id == "arch_c01_4":
             cursor, limit, only = query_parameters(query)
-            rows = [
-                d for d in self.descriptors(grant) if only is None or d["capability_id"] == only
-            ]
+            descriptors, omissions = self.descriptors(grant, permits)
+            rows = [d for d in descriptors if only is None or d["capability_id"] == only]
             names = [str(d["capability_id"]) for d in rows]
             if cursor is not None and cursor not in names:
                 raise CommandRefusal("invalid_request", 400, "cursor_parameter")
             start = 0 if cursor is None else names.index(cursor) + 1
             listed = rows[start : start + limit]
             after = names[start + limit - 1] if start + limit < len(rows) else None
-            return page(listed, after, [], grant, "CapabilityPage")
+            return page(listed, after, omissions, grant, "CapabilityPage")
         if self.components is None:
             raise CommandRefusal("dependency_unavailable", 503, "components_unavailable")
         source = self.components
@@ -237,7 +276,7 @@ class CapabilityInventory:
             {
                 "sequence": index,
                 "at": wire_time(event.at),
-                "actor_display": event.actor_id,
+                "actor_display": actor_display(event.actor_id, grant, self.pseudonyms),
                 "action": event.action,
                 "before_ref": None,
                 "after_ref": component_ref(identifier).wire(),
@@ -290,4 +329,20 @@ def read_inventory(
     grant = service.scope_for(context, INVENTORY_PURPOSE, operation_id, now)
     if inventory is None:
         raise CommandRefusal("dependency_unavailable", 503, "inventory_unavailable")
-    return inventory.read(operation_id, grant, identifier, query, now)
+    catalog = inventory.catalog
+
+    def permits(op: str) -> bool | None:
+        purpose = inventory.purpose_of(op)
+        if purpose is None or purpose == INVENTORY_PURPOSE:
+            return permitted(catalog, grant, op)
+        try:
+            service.scope_for(context, purpose, op, now)
+        except CommandRefusal as refusal:
+            if refusal.status in (403, 404):
+                return False  # no current grant of that purpose permits it
+            if refusal.status == 503:
+                return None  # that purpose's grant is unknown now: omitted, page partial
+            raise
+        return True
+
+    return inventory.read(operation_id, grant, identifier, query, now, permits)

@@ -274,3 +274,15 @@ def test_unused_module_document_builder_is_exact():
     assert set(module_document("m", "1", ("H1",), [], [])) == set(
         _definition("OntologyVersion")["properties"]
     )
+
+
+@pytest.mark.parametrize("bad", [["H1"], {"H": 1}, ["H3"], 7, None])
+def test_P03_every_malformed_horizon_is_a_shape_error(bad):
+    """Audit P03 / review p1: a list or object horizon id escaped the decoder as a TypeError (a
+    503 ``outcome_unknown`` and a burnt idempotency key over HTTP). Every malformed shape is a
+    ``ShapeError`` at its pointer, like a hashable wrong value."""
+    document = permits()
+    document["horizon_ids"] = [bad]
+    with pytest.raises(ShapeError) as refused:
+        decode_module_version(document)
+    assert ("/horizon_ids/0", "enum") in {(p.pointer, p.code) for p in refused.value.problems}

@@ -161,3 +161,94 @@ def test_a_mistyped_health_observation_is_unknown_never_served(ontology_world, c
     components.health = lambda grant, component_id: {**metric(component_id), "eligible": "10"}
     response = ontology_world.get("/v1/engine/components/serving/health")
     assert (response.status_code, _body(response)["code"]) == (503, "current_authority_unknown")
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        pytest.param({"p95": float("inf")}, id="infinite"),
+        pytest.param({"p50": float("nan")}, id="nan"),
+        pytest.param({"extra": 1}, id="extra-member"),
+    ],
+)
+def test_a_non_finite_or_open_health_observation_is_unknown(ontology_world, components, change):
+    """G5 ``MetricObservation`` is closed and its measures are finite: an infinite or NaN
+    percentile, or any member outside the closed set, is unknown current state."""
+    from tests.support.ontology import metric
+
+    components.health = lambda grant, component_id: {**metric(component_id), **change}
+    response = ontology_world.get("/v1/engine/components/serving/health")
+    assert (response.status_code, _body(response)["code"]) == (503, "current_authority_unknown")
+    components.health = lambda grant, component_id: {**metric(component_id), "p95": 12.5}
+    assert ontology_world.get("/v1/engine/components/serving/health").status_code == 200
+
+
+def test_component_history_names_another_actor_by_a_pseudonym(ontology_world, components):
+    history = ontology_world.json("/v1/engine/components/serving/history")
+    shown = history["items"][0]["actor_display"]
+    assert shown.startswith("principal ") and "release-worker" not in json.dumps(history)
+
+
+def test_R06_each_operation_is_permitted_under_its_own_purpose_grant(ontology_world):
+    """Audit R06 / review p5: the capability read computed every operation's permission under the
+    inventory grant. A registry-purpose grant without the meaning permissions now hides those
+    operations even when the inventory grant (a real provider may overlap) names them."""
+    world = ontology_world
+    from tests.support.ontology import ONTOLOGY_OPERATIONS
+
+    base = world.provider.current
+
+    def overlapping(context, realm, purpose, now):
+        scope = base(context, realm, purpose, now)
+        if purpose == INVENTORY_PURPOSE:
+            return replace(scope, operations=scope.operations | ONTOLOGY_OPERATIONS)
+        return scope
+
+    world.provider.current = overlapping
+    world.provider.removed = frozenset(
+        {"engine.meaning.create", "engine.meaning.revisions", "engine.meaning.review",
+         "engine.meaning.activate", "engine.meaning.suspend", "engine.meaning.retire"}
+    )  # fmt: skip
+    rows = {r["capability_id"]: r for r in _capabilities(world)["items"]}
+    assert [o["operation_id"] for o in rows["ONT-REG"]["operations"]] == [
+        "ont_reg_1", "ont_reg_2", "ont_reg_3"
+    ]  # fmt: skip
+    # The meaning-purpose grant itself decides: removing its read permission hides the rest,
+    # whatever the inventory grant says.
+    world.provider.removed |= {"engine.meaning.read"}
+    assert "ONT-REG" not in {r["capability_id"] for r in _capabilities(world)["items"]}
+
+
+def test_R06_feature_state_never_discloses_unpermitted_installation(ontology_world):
+    """The feature state is computed over the permitted operations only: an unpermitted
+    operation's (un)installation never shows."""
+    world = ontology_world
+    from engine.workbench.capability_catalog import catalog
+    from engine.workbench.commands import CommandRegistry
+
+    world.provider.removed = frozenset({"engine.meaning.retire"})
+    registry = CommandRegistry(catalog())
+    for op in ("ont_reg_4", "ont_reg_5", "ont_reg_6", "ont_reg_7", "ont_reg_8"):
+        registry = registry.with_handler(op, world.owner.create, purpose="ontology registry")
+    world.mount.command_registry = registry  # ont_reg_9 (unpermitted) is not installed
+    ont = next(r for r in _capabilities(world)["items"] if r["capability_id"] == "ONT-REG")
+    assert "ont_reg_9" not in {o["operation_id"] for o in ont["operations"]}
+    assert ont["feature_state"] == "supported"
+    world.provider.removed = frozenset()
+    ont = next(r for r in _capabilities(world)["items"] if r["capability_id"] == "ONT-REG")
+    assert ont["feature_state"] == "disabled"  # once permitted, its absence shows
+
+
+def test_a_purpose_whose_grant_is_unknown_marks_the_page_partial(ontology_world):
+    world = ontology_world
+    base = world.provider.current
+
+    def unknown(context, realm, purpose, now):
+        return None if purpose == "ontology registry" else base(context, realm, purpose, now)
+
+    world.provider.current = unknown
+    page = _capabilities(world)
+    assert "ONT-REG" not in {r["capability_id"] for r in page["items"]}
+    assert (page["completeness"], page["omission_codes"]) == ("partial", ["purpose_grant_unknown"])
+    world.provider.current = base
+    assert _capabilities(world)["completeness"] == "complete_in_frame"
