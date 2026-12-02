@@ -3,8 +3,12 @@
 ``Operation.state`` is a presentation projection of the owning producer's state, not a new G4
 enum: a producer state already in the closed ``OPERATION_STATES`` is shown as itself, and the
 three G4 states E201 names are mapped (``suspended`` -> ``paused``, ``reconciliation_hold`` ->
-``outcome_unknown``, ``blocked_dependency`` -> ``blocked``). Any other producer state has no
-presentation and is refused, so a receipt never claims a state its owner did not report.
+``outcome_unknown``, ``blocked_dependency`` -> ``blocked``). The job owner's reading adds the
+other four G4 job states, so every job state has one presentation (ADR-125 §5): ``ready`` and
+``retry_wait`` -> ``waiting`` (queued, not running), ``dead_letter`` -> ``failed`` (stopped
+without success) and ``quarantined`` -> ``blocked`` (held for review); the receipt keeps the
+exact G4 state in ``producer_state``. Any other producer state has no presentation and is
+refused, so a receipt never claims a state its owner did not report.
 ``pause_requested`` and ``cancel_requested`` stay requests until the owner reports the observed
 state; cancelling never rolls back committed effects.
 """
@@ -36,6 +40,10 @@ G4_PRESENTATION: Final = MappingProxyType(
         "suspended": "paused",
         "reconciliation_hold": "outcome_unknown",
         "blocked_dependency": "blocked",
+        "ready": "waiting",
+        "retry_wait": "waiting",
+        "dead_letter": "failed",
+        "quarantined": "blocked",
     }
 )
 

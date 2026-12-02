@@ -19,6 +19,7 @@ import socket
 import sys
 import threading
 from collections.abc import Callable, Iterable
+from contextlib import ExitStack, contextmanager
 from dataclasses import replace
 from datetime import datetime
 from enum import StrEnum
@@ -46,10 +47,13 @@ from engine.workbench.commands import (
     ResultVisibility,
     TargetHead,
 )
+from engine.workbench.jobs import JOBS_PURPOSE
 from engine.workbench.ontology_registry import OntologyRegistryOwner
 from engine.workbench.operations import OPERATIONS_PURPOSE, OperationsOwner
 from engine.workbench.runtime import runtime
 
+from .database.contract_rows import CoreContractRows
+from .jobs import JobsProvider, JobsWorld, build_world, install, jobs_grant
 from .ontology import FixtureComponents, LosingRegistry, MeaningProvider, component
 from .operations import (
     BUDGET_ROOT,
@@ -57,6 +61,7 @@ from .operations import (
     OperationsProvider,
     operations_grant,
 )
+from .postgres import build_core_contract_database, open_cluster, session_server
 
 
 class Control:
@@ -259,6 +264,48 @@ class OperationsCommands(OperationsProvider):
         return grant
 
 
+class JobsCommands(JobsProvider):
+    """The job fixture provider: the signed-in principal's job grant (without the permissions a
+    test ``revoke_jobs`` removed) over the real job owner and kernel."""
+
+    def __init__(self, ids: dict[str, Any], world: JobsWorld) -> None:
+        super().__init__(
+            jobs_grant(ids["principal_id"], ids["tenant_id"], "", datetime.now()), world.owner
+        )
+        self.ids = ids
+        self.removed: frozenset[str] = frozenset()
+
+    def current(
+        self, context: SecurityContext, realm: str, purpose: str, now: datetime
+    ) -> GrantScope | None:
+        if purpose != JOBS_PURPOSE or context.principal_id != self.ids["principal_id"]:
+            return None
+        grant = jobs_grant(
+            context.principal_id, context.tenant_id, context.principal_scope_ref, now
+        )
+        return replace(grant, permissions=grant.permissions - self.removed)
+
+
+def jobs_world(stack: ExitStack, tenant_id: str) -> JobsWorld:
+    """A throwaway PostgreSQL installation (Docker, or ``ENARGEIA_TEST_PG_DSN``) with the job
+    owner over it and three fixture jobs: ``job-held`` (an unknown hand-off, held for
+    reconciliation), ``job-ready`` (an unadopted root, queued) and its child ``job-child``."""
+    dsn = stack.enter_context(contextmanager(session_server)())
+    cluster = stack.enter_context(contextmanager(open_cluster)(dsn))
+    database = build_core_contract_database(cluster)
+    with cluster.role_conn(database.name, database.migrator) as conn:
+        CoreContractRows(conn, integrated=True)
+        conn.commit()
+    world = build_world(cluster, database, tenant_id=tenant_id)
+    world.admit("job-held")
+    world.adopt("ledger-job-held")
+    world.handler.script["job-held"] = ["unknown"]
+    world.worker.run_once()
+    world.admit("job-ready")
+    world.admit("job-child", parent="job-ready")
+    return world
+
+
 class Op(StrEnum):
     """The test server's commands: the ``op`` member of each stdin line."""
 
@@ -285,6 +332,8 @@ class Op(StrEnum):
     LOSE_ONTOLOGY_ANSWER = "lose_ontology_answer"
     REVOKE_MEANING = "revoke_meaning"
     ADVANCE_MEANING_EPOCH = "advance_meaning_epoch"
+    CONNECT_JOBS = "connect_jobs"
+    REVOKE_JOBS = "revoke_jobs"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -313,6 +362,8 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.LOSE_ONTOLOGY_ANSWER: frozenset(),
     Op.REVOKE_MEANING: frozenset({"permission"}),
     Op.ADVANCE_MEANING_EPOCH: frozenset(),
+    Op.CONNECT_JOBS: frozenset({"mailbox", "password"}),
+    Op.REVOKE_JOBS: frozenset({"permission"}),
 }
 
 # Statuses whose response has no body, so it declares no length (RFC 9110 §8.6).
@@ -417,6 +468,7 @@ def main() -> None:
         worker = threading.Thread(target=http.serve_forever, daemon=True)
         worker.start()
         print(json.dumps({"origin": f"http://localhost:{http.server_port}"}), flush=True)
+        stack = ExitStack()  # the jobs PostgreSQL server, removed when the pipe closes
         try:
             for line in sys.stdin:
                 req = json.loads(line)
@@ -563,6 +615,21 @@ def main() -> None:
                     assert isinstance(rt.command_provider, MeaningProvider)
                     rt.command_provider.epoch = str(int(rt.command_provider.epoch) + 1)
                     reply = {"ok": True}
+                elif op is Op.CONNECT_JOBS:
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    rt.identity.control = Control()
+                    world = jobs_world(stack, ctx.metadata["tenant_id"])
+                    jobs = JobsCommands(ctx.metadata, world)
+                    rt.command_provider = jobs
+                    rt.command_registry = install(world.owner)
+                    rt.jobs = world.owner
+                    reply = {"ok": True}
+                elif op is Op.REVOKE_JOBS:
+                    commands = rt.command_provider
+                    assert isinstance(commands, JobsCommands)
+                    commands.removed = commands.removed | {str(req["permission"])}
+                    reply = {"ok": True}
                 elif op is Op.DISABLE:
                     rt.provider = None
                     reply = {"ok": True}
@@ -573,6 +640,7 @@ def main() -> None:
             stall.release.set()
             http.shutdown()
             worker.join()
+            stack.close()
 
 
 if __name__ == "__main__":

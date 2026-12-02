@@ -15,18 +15,24 @@ Modules by responsibility:
 * ``retry``: the next state after an attempt (bounded full-jitter retry, holds, dead letters);
 * ``plans``: the immutable ``JobPlan`` and its logical fingerprint;
 * ``context``: ``CurrentContext``, the current-control gate of every positive operation;
-* ``transactions``: the atomic transactions over the installed rows, in one lock order.
+* ``transactions``: the atomic transactions over the installed rows, in one lock order;
+* ``inspection``: read-only snapshots of the jobs, ledgers and immutable journal of one caller's
+  scopes and tenant (``read_*``), and the scheduler's due-job and expired-claim candidates;
+* ``adoption``: whether a root ledger's limits are adopted by an appointed budget owner's
+  ``J1.BudgetDecision``.
 
-Disabled foundation: library and test entry points only. Nothing here dispatches, schedules,
-mounts a route or grants a database privilege; with the shipped witness
-``engine.control.CONTROL_UNAVAILABLE`` every positive operation is refused. The operational job
-owner mounts this same kernel (no second scheduler, budget ledger or effect writer) with current
-control, API and workbench controls. Fixture results are not runtime evidence. See ADR-106 and
-ADR-107 (repair round: operator decision B57 on the G4 transition table).
+Library only: nothing here dispatches, schedules, mounts a route or grants a database privilege
+(the one scheduler is ``engine.scheduling`` and the routes are the workbench's, ADR-125); with
+the shipped witness ``engine.control.CONTROL_UNAVAILABLE`` every positive operation is refused.
+The operational job owner mounts this same kernel (no second scheduler, budget ledger or effect
+writer) with current control, API and workbench controls. Fixture results are not runtime
+evidence. See ADR-106 and ADR-107 (repair round: operator decision B57 on the G4 transition
+table).
 """
 
 from __future__ import annotations
 
+from .adoption import Adoption, AdoptionReason, budget_adoption, require_adopted
 from .budget import (
     AUTHORITY_TO_INCREASE,
     MIN_NEXT_RESERVATION,
@@ -39,6 +45,22 @@ from .budget import (
 from .context import CurrentContext
 from .dependencies import Dependency, DependencyResult, Readiness, readiness, validate_plan
 from .effects import EffectRecord, next_recovery_revision, resolve_effect
+from .inspection import (
+    JobView,
+    JournalEntry,
+    LedgerView,
+    abandoned_cancellations,
+    due_jobs,
+    expired_claims,
+    list_jobs,
+    list_ledgers,
+    read_attempts,
+    read_job,
+    read_journal,
+    read_ledger,
+    read_ledger_journal,
+    stored_policy_epoch,
+)
 from .leases import CancellationScope, LeaseScope
 from .plans import JobPlan, canonical_digest, scoped_ref
 from .refusals import ExecutionRefusal
@@ -62,6 +84,7 @@ from .transactions import (
     require_effect_authority,
     require_root_capacity,
     require_root_claim,
+    reserve_lookup,
     root_budget_state,
 )
 from .vocabulary import (
@@ -107,6 +130,8 @@ __all__ = [
     "TRANSITIONS",
     "WORKER_LEASE_PROJECTION",
     "ZERO",
+    "Adoption",
+    "AdoptionReason",
     "AttemptOutcome",
     "Cancellation",
     "CancellationScope",
@@ -119,7 +144,10 @@ __all__ = [
     "ExecutionRefusal",
     "JobPlan",
     "JobState",
+    "JobView",
+    "JournalEntry",
     "LeaseScope",
+    "LedgerView",
     "Limits",
     "Next",
     "Readiness",
@@ -128,26 +156,40 @@ __all__ = [
     "RootLedger",
     "RootState",
     "Usage",
+    "abandoned_cancellations",
+    "budget_adoption",
     "cancel",
     "canonical_digest",
     "claim",
     "complete_cancellation",
     "decide",
+    "due_jobs",
+    "expired_claims",
     "finish",
+    "list_jobs",
+    "list_ledgers",
     "next_recovery_revision",
     "promote",
+    "read_attempts",
+    "read_job",
+    "read_journal",
+    "read_ledger",
+    "read_ledger_journal",
     "readiness",
     "reclaim",
     "reconcile",
     "register_job",
     "renew",
+    "require_adopted",
     "require_effect_authority",
     "require_root_capacity",
     "require_root_claim",
     "require_transition",
+    "reserve_lookup",
     "resolve_effect",
     "retry_delay",
     "root_budget_state",
     "scoped_ref",
+    "stored_policy_epoch",
     "validate_plan",
 ]

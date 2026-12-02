@@ -22,5 +22,6 @@ export {
   type Read,
 } from "./commands/owned-resource.tsx";
 export { InventoryPanel } from "./inventory/inventory-panel.tsx";
+export { JobsPanel } from "./jobs/jobs-panel.tsx";
 export { OntologyPanel } from "./ontology/ontology-panel.tsx";
 export { OperationsPanel } from "./operations/operations-panel.tsx";

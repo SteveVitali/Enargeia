@@ -28,7 +28,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from types import MappingProxyType
-from typing import Final, Literal
+from typing import Any, Final, Literal
 
 from .refusals import ExecutionRefusal
 from .vocabulary import (
@@ -151,6 +151,18 @@ class Limits:
         if type(self.adoption_ref) is not str or not 1 <= len(self.adoption_ref) <= 256:
             raise ExecutionRefusal("invalid_budget", "limits need an adoption reference")
         _aware("expires_at", self.expires_at)
+
+    @classmethod
+    def from_json(cls, value: Mapping[str, Any]) -> Limits:
+        """The approved limits of a stored ``G4.Limits`` document body (``to_json``'s inverse)."""
+        return cls(
+            {name: value[name] for name in BUDGET_DIMENSIONS},
+            value[CASH_DIMENSION],
+            value["cash_currency"],
+            value["wall_seconds"],
+            value["adoption_ref"],
+            datetime.fromisoformat(value["expires_at"]),
+        )
 
     def to_json(self) -> dict[str, object]:
         return {

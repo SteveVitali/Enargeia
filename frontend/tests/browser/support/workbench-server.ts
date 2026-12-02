@@ -39,7 +39,9 @@ export type ServerCommand =
   | { op: "connect_ontology"; mailbox: string; password: string }
   | { op: "lose_ontology_answer" }
   | { op: "revoke_meaning"; permission: string }
-  | { op: "advance_meaning_epoch" };
+  | { op: "advance_meaning_epoch" }
+  | { op: "connect_jobs"; mailbox: string; password: string }
+  | { op: "revoke_jobs"; permission: string };
 
 /** Each command's reply line. */
 type Replies = {
@@ -61,6 +63,8 @@ type Replies = {
   lose_ontology_answer: { ok: true };
   revoke_meaning: { ok: true };
   advance_meaning_epoch: { ok: true };
+  connect_jobs: { ok: true };
+  revoke_jobs: { ok: true };
   prepare_control: {
     ref: {
       schema_uri: string;
