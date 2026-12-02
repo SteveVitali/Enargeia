@@ -232,3 +232,21 @@ baseline 289 passed): 32 rows, 30 killed, 2 argued equivalent (`subject-own-grai
 replaced their anchors (`subject-grain`, `approval-independence`, `history-pseudonym`; their
 successors are killed rows above); `approval-impact-bound` survives as before (argued
 equivalent). No regression.
+
+Verification (repair round 1; code at ff549037, records at f7b4b8dd; host load average up to 41
+from other work):
+- `make lint` at f7b4b8dd: exit 0 (ruff, format, mypy strict, wire check, tsc/eslint, prettier,
+  review checker inventory/map/live).
+- `uv run pytest` (Python with PostgreSQL, throwaway postgis/postgis:18-3.6 containers): 4751
+  passed, 2 failed in 42:52. The two are the brief's known load-sensitive timings
+  (`tests/architecture/test_codec_sole_owner.py::test_a_wide_fold_with_results_stays_fast_and_exact[a chain of replaces with results]`,
+  `tests/engine/schemas/test_ref_memo_equivalence.py::test_a_valid_128_level_ir_chain_stays_fast`);
+  rerun standalone: 3 passed (the fold test's parameters plus the IR chain). No container left.
+- `pytest docs/engineering/review/test_check_review.py`: 356 passed.
+- `npm run test:unit`: 191 tests, 191 pass, 0 fail.
+- `make test-browser` (Chromium): 104 passed (3.8 min).
+- build-memory validator: tree `✓ no violations (18 warnings)` (pre-existing reqindex notes);
+  history `--range 244254aa..HEAD` `✓ no violations`.
+- Mutants: above (30 of 32 killed, 2 argued equivalent; original set no regression).
+
+Closed: 2026-12-02T08:19:18Z (repair round 1; not pushed: the coordinator pushes and reads CI)

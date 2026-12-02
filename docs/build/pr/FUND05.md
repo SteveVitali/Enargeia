@@ -84,6 +84,31 @@ typed 503.
 
 (final counts in docs/build/runs/FUND05.md#evidence-log)
 
+Repair round 1 (ADR-124; review and audit of bc754747..f39235c8): `make lint` exit 0; Python with
+PostgreSQL 4751 passed, 2 failed (the known load-sensitive timing tests, 3 passed standalone);
+review checker 356 passed; frontend unit 191 passed; Chromium 104 passed; validator tree and
+history clean. Mutants: docs/build/reports/FUND05-proof/repair-round-1-mutants.json, 30 of 32
+killed, 2 argued equivalent; the original set re-run with no regression
+(repair-round-1-original-rerun.json).
+
+## Repair round 1 (ADR-124)
+
+- Pinned dependents: a compatible successor leaves the superseded version serving the active
+  modules that pin it (through their predicates only); a breaking successor is refused while any
+  active module pins the version it would supersede.
+- Every principal who evaluated a version (approve, reject, request changes) is barred from
+  activating it; the view does not offer it to them.
+- Owners declare their purpose at install (`with_handler(..., purpose=)`): ONT-REG and OPS01's
+  operations owner refuse another purpose 403 before any grant (a correction of OPS01's owner).
+- A subject is identified at its own type's grain, which must be the endpoint's; the cardinality
+  slot is the subject's identity.
+- Malformed horizons are 400 shape errors; profile observations must be past; the store clock is
+  monotonic; naive times refused.
+- History pseudonyms are keyed and tenant-scoped; other principals' command ids are withheld; the
+  review ref no longer confirms a reviewer id; ARCH-C01 history pseudonymised.
+- The capability GET decides each operation under its own purpose's grant; `feature_state` over
+  permitted operations only; non-finite G5 measures refused.
+
 ## Acceptance criteria → evidence
 
 | AC | required | achieved | status | evidence |
