@@ -7,7 +7,7 @@ Config: full implement-spec, autonomous. Live stage offline-only; production mut
 Harness: claude-code/claude-opus-5-5/subagent
 Skills: a135161
 Started: 2026-12-02T08:52:34Z (date -u at `make setup` in the worktree, the run's first recorded action)
-Closed: (open)
+Closed: 2026-12-02T16:50:29Z (partial: ticket not complete, see gap table)
 ci: pending (the coordinator reads CI at push)
 
 ## Deferrals read
@@ -81,7 +81,10 @@ locally in bd8f8434, not pushed; the required `--range` check from origin/main p
 
 ## Evidence log
 
-(below, after the final runs)
+On 49af6784 (later commits change only docs/build): `make lint` exit 0; `make test` exit 0: Python with
+PostgreSQL 4805 passed, review checker 356, frontend unit 196, Chromium 108 (no rerun, no flake).
+Before the review repairs (bd8f8434): lint 0, Python 4793 passed. Mutants:
+docs/build/reports/OPS02-proof/mutants.json, 17 of 17 killed on f4cf200a, baseline 48 passed.
 
 ## Evidence report
 
