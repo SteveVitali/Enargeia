@@ -58,6 +58,8 @@ _REFUSALS: Final[Mapping[str, tuple[str, int]]] = {
     "budget_exhausted": ("budget_exhausted", 429),
     "budget_expired": ("budget_exhausted", 429),
     "budget_unadopted": ("conflict", 409),
+    "budget_root_absent": ("absent", 404),
+    "cash_unset": ("invalid_semantics", 422),
     "clock_unavailable": ("current_authority_unknown", 503),
 }
 
@@ -85,6 +87,22 @@ def require_control(conn: Any, ledger_id: str, context: CurrentContext) -> None:
     answer about ``ledger_id`` will do: a root of another scope is simply not this scope's)."""
     if root_budget_state(conn, ledger_id, context) is None:
         raise CommandRefusal("current_authority_unknown", 503, "control_unavailable")
+
+
+def require_current_records(conn: Any, storage_ids: tuple[str, ...], guard: str) -> None:
+    """Refuse (409 ``guard``) unless the use evaluation and retention disposition a new document
+    cites are still the latest revision of their record (held until the commit)."""
+    for storage_id in storage_ids:
+        row = conn.execute(
+            b"SELECT NOT EXISTS (SELECT 1 FROM g2_contract.validated_record l"
+            b"  WHERE l.record_type = v.record_type"
+            b"  AND l.tenant_id IS NOT DISTINCT FROM v.tenant_id AND l.object_id = v.object_id"
+            b"  AND l.version_key = v.version_key AND l.storage_revision > v.storage_revision)"
+            b" FROM g2_contract.validated_record v WHERE v.storage_id = %s FOR SHARE OF v",
+            (storage_id,),
+        ).fetchone()
+        if row is None or row[0] is not True:
+            raise CommandRefusal("conflict", 409, guard)
 
 
 class OutcomeUnknown(RuntimeError):

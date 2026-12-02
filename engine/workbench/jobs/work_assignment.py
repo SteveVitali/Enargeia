@@ -41,7 +41,14 @@ from engine.execution import ExecutionRefusal, canonical_digest, lock_jobs, scop
 from ..commands import CommandRefusal, FieldReader, Invocation, OwnerResult, Progress, Ref
 from ..resources import wire_time
 from .projection import G4, J1
-from .store import JobStore, database_now, refused, require_control, require_root
+from .store import (
+    JobStore,
+    database_now,
+    refused,
+    require_control,
+    require_current_records,
+    require_root,
+)
 from .work_items import (
     UNMAPPED,
     Inspection,
@@ -139,7 +146,10 @@ def _assign(
     if request.next_due_at <= now:
         raise CommandRefusal("invalid_semantics", 422, "next_due_at_past")
     _require_owner(conn, request.owner_id, tenant)
-    _require_current_records(conn, item.head)
+    head = item.head
+    require_current_records(
+        conn, (head.policy_binding_id, head.retention_disposition_id), "work_policy_superseded"
+    )
     _require_children(conn, store, invocation, request, item.head)
     observation = _observe(conn, tenant, request, item)
     head = _append(conn, tenant, request, item.head, observation, now)
@@ -237,22 +247,6 @@ def _require_owner(conn: Connection, owner_id: str, tenant_id: str) -> None:
     ).fetchone()
     if row is None:
         raise CommandRefusal("invalid_semantics", 422, "work_owner_ineligible")
-
-
-def _require_current_records(conn: Connection, head: WorkHead) -> None:
-    """The use evaluation and retention disposition the observation cites are still the latest
-    revision of their record (the next observation cites the same ones)."""
-    for storage_id in (head.policy_binding_id, head.retention_disposition_id):
-        row = conn.execute(
-            b"SELECT NOT EXISTS (SELECT 1 FROM g2_contract.validated_record l"
-            b"  WHERE l.record_type = v.record_type"
-            b"  AND l.tenant_id IS NOT DISTINCT FROM v.tenant_id AND l.object_id = v.object_id"
-            b"  AND l.version_key = v.version_key AND l.storage_revision > v.storage_revision)"
-            b" FROM g2_contract.validated_record v WHERE v.storage_id = %s FOR SHARE OF v",
-            (storage_id,),
-        ).fetchone()
-        if row is None or row[0] is not True:
-            raise CommandRefusal("conflict", 409, "work_policy_superseded")
 
 
 def _require_children(

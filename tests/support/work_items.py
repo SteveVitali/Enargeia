@@ -151,10 +151,13 @@ class WorkRows:
         ref: dict[str, Any],
         *,
         row_active: int | None = 20,
+        root: str | None = None,
+        evidence: str | None = None,
         **changes: Any,
     ) -> dict[str, Any]:
         """An activity of ``item_id`` with its entry; ``row_active`` is the row's active time and
-        ``changes`` the document's, so the two may disagree."""
+        ``changes`` the document's, so the two may disagree. ``root`` is the root ledger the row
+        names; ``evidence`` an entry document already written (one interval, another row)."""
         body = {
             "work_id": item_id,
             "actor_id": "maintenance_operator",
@@ -177,16 +180,58 @@ class WorkRows:
             **changes,
         }
         origin_id = self.origin(ref)
-        activity = f"activity:{item_id}:{sha(repr(body))[:8]}"
+        activity = f"activity:{item_id}:{sha(repr((body, root, evidence)))[:8]}"
         with self.world.admin() as conn:
-            self._document(conn, activity, "J1.WorkEntry", body)
+            if evidence is None:
+                self._document(conn, activity, "J1.WorkEntry", body)
             conn.execute(
                 "INSERT INTO j1_contract.work_activity (activity_id, work_item_id,"
-                " authoritative_effect_ref, evidence_id, started_at, ended_at, active_seconds,"
-                " wait_seconds) VALUES (%s, %s, %s, %s, %s, %s, %s, 1080)",
-                (activity, item_id, origin_id, activity, body["start"], body["end"], row_active),
+                " authoritative_effect_ref, root_ledger_id, evidence_id, started_at, ended_at,"
+                " active_seconds, wait_seconds) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 1080)",
+                (activity, item_id, origin_id, root, evidence or activity, body["start"],
+                 body["end"], row_active),
+            )  # fmt: skip
+        return body | {"document_id": evidence or activity}
+
+    def cash(
+        self, entry_id: str, root: str | None, *, row: dict[str, Any] | None = None, **changes: Any
+    ) -> dict[str, Any]:
+        """A cash entry of the tenant whose budget is ``root``; ``row`` overrides row columns, so
+        the row may disagree with its document."""
+        body = {
+            "entry_id": entry_id,
+            "realm_id": None,
+            "invoice_key": None,
+            "line_id": f"line-{entry_id}",
+            "payment_event_id": f"payment-{entry_id}",
+            "direction": "outflow",
+            "category": "source_fees",
+            "amount_minor": 1234,
+            "currency": "USD",
+            "tax_status": "unknown",
+            "service_start": "2026-11-01T00:00:00Z",
+            "service_end": "2026-12-01T00:00:00Z",
+            "paid_at": "2026-11-12T12:00:00Z",
+            "status": "paid",
+            "source_ref": None,
+            "product_ref": None,
+            "budget_ref": root,
+            "allocation": [],
+            "evidence_ref": "invoice:fixture",
+            "refund_of": None,
+            **changes,
+        }
+        names = ("entry_id", "realm_id", "invoice_key", "line_id", "payment_event_id",
+                 "currency", "amount_minor", "paid_at", "status", "refund_of")  # fmt: skip
+        values = {name: body[name] for name in names} | (row or {})
+        columns, marks = ", ".join(values), ", ".join(["%s"] * len(values))
+        with self.world.admin() as conn:
+            self._document(conn, entry_id, "J1.CashEntry", body)
+            conn.execute(
+                f"INSERT INTO j1_contract.cash_entry ({columns}) VALUES ({marks})".encode(),
+                tuple(values.values()),
             )
-        return body | {"document_id": activity}
+        return body
 
     def wait(self, work_id: str, number: int = 1, **changes: Any) -> dict[str, Any]:
         body = {

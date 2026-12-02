@@ -331,6 +331,31 @@ def expired_claims(conn: Connection, scope_id: str, tenant_id: str) -> list[str]
     return [r[0] for r in rows]
 
 
+def lane_load(
+    conn: Connection, scope_id: str, tenant_id: str, lease_keys: Collection[str]
+) -> tuple[int, int]:
+    """``(queued, active)`` of the lease keys' jobs of one scope and tenant: its claimable jobs,
+    and its unexpired claims (database clock). A lease key is the exact source or resource scope
+    the jobs compete for (G4 section 3)."""
+    rows = _rows(
+        conn,
+        "SELECT (SELECT count(*) FROM j1_contract.job j WHERE j.scope_id = %s"
+        " AND j.tenant_id = %s AND j.lease_key = ANY(%s) AND j.state = ANY(%s)),"
+        " (SELECT count(*) FROM j1_contract.lease_scope l JOIN j1_contract.job j"
+        "  ON j.job_id = l.current_job_id WHERE l.scope_id = %s AND j.scope_id = l.scope_id"
+        "  AND j.tenant_id = %s AND l.lease_key = ANY(%s) AND l.claim_state = 'active'"
+        "  AND l.lease_until > clock_timestamp())",
+        scope_id,
+        tenant_id,
+        sorted(lease_keys),
+        sorted(CLAIMABLE_STATES),
+        scope_id,
+        tenant_id,
+        sorted(lease_keys),
+    )
+    return int(rows[0][0]), int(rows[0][1])
+
+
 def stored_policy_epoch(conn: Connection, scope_id: str) -> int | None:
     """The control scope's stored policy epoch (``None``: no such scope). A caller builds its
     ``CurrentContext`` with it; the kernel re-checks it under the row lock."""

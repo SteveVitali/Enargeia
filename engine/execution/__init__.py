@@ -19,7 +19,8 @@ Modules by responsibility:
 * ``inspection``: read-only snapshots of the jobs, ledgers and immutable journal of one caller's
   scopes and tenant (``read_*``), and the scheduler's due-job and expired-claim candidates;
 * ``adoption``: whether a root ledger's limits are adopted by an appointed budget owner's
-  ``J1.BudgetDecision``.
+  ``J1.BudgetDecision``; ``decision_records``: recording the next decision revision of a held
+  root (a restatement of its approved limits only).
 
 Library only: nothing here dispatches, schedules, mounts a route or grants a database privilege
 (the one scheduler is ``engine.scheduling`` and the routes are the workbench's, ADR-125); with
@@ -32,7 +33,14 @@ table).
 
 from __future__ import annotations
 
-from .adoption import Adoption, AdoptionReason, budget_adoption, require_adopted
+from .adoption import (
+    CASH_UNIT,
+    DECISION_CURRENCIES,
+    Adoption,
+    AdoptionReason,
+    budget_adoption,
+    require_adopted,
+)
 from .budget import (
     AUTHORITY_TO_INCREASE,
     MIN_NEXT_RESERVATION,
@@ -43,6 +51,7 @@ from .budget import (
     Usage,
 )
 from .context import CurrentContext
+from .decision_records import HeldRoot, lock_root, record_decision
 from .dependencies import Dependency, DependencyResult, Readiness, readiness, validate_plan
 from .effects import EffectRecord, next_recovery_revision, resolve_effect
 from .inspection import (
@@ -52,6 +61,7 @@ from .inspection import (
     abandoned_cancellations,
     due_jobs,
     expired_claims,
+    lane_load,
     list_jobs,
     list_ledgers,
     read_attempts,
@@ -115,7 +125,9 @@ __all__ = [
     "B57_AMENDMENT",
     "BUDGET_DIMENSIONS",
     "CASH_DIMENSION",
+    "CASH_UNIT",
     "CLAIMABLE_STATES",
+    "DECISION_CURRENCIES",
     "DEPENDENCY_PREDICATES",
     "EFFECT_STATES",
     "FAILURE_CLASSES",
@@ -143,6 +155,7 @@ __all__ = [
     "EffectAuthority",
     "EffectRecord",
     "ExecutionRefusal",
+    "HeldRoot",
     "JobPlan",
     "JobState",
     "JobView",
@@ -167,9 +180,11 @@ __all__ = [
     "due_jobs",
     "expired_claims",
     "finish",
+    "lane_load",
     "list_jobs",
     "list_ledgers",
     "lock_jobs",
+    "lock_root",
     "next_recovery_revision",
     "promote",
     "read_attempts",
@@ -180,6 +195,7 @@ __all__ = [
     "readiness",
     "reclaim",
     "reconcile",
+    "record_decision",
     "register_job",
     "renew",
     "require_adopted",

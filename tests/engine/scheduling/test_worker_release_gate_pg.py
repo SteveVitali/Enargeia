@@ -26,7 +26,7 @@ from tests.support.current_control import (
 )
 from tests.support.database.contract_rows import CoreContractRows
 from tests.support.execution import context, limits, plan
-from tests.support.jobs import BUDGET_OWNER, ScriptedHandler, decision_id
+from tests.support.jobs import BUDGET_OWNER, ScriptedHandler, decision_body, decision_id
 from tests.support.postgres import PgCluster, RowSecurityDb, RowSecurityFactory
 
 pytestmark = pytest.mark.pg
@@ -62,12 +62,12 @@ def _admit(world: ControlWorld, conn: Connection, scope: str, job_id: str) -> No
                approved=approved, cancellation=f"cancel-{job_id}")  # fmt: skip
     register_job(conn, job, RECORDS, replace(context(scope), control=world.gate(conn, scope)))
     rows = CoreContractRows(conn, integrated=True, seed=False)
-    rows.document(decision_id(ledger, 0), "J1.BudgetDecision", {
-        "root_budget_id": ledger, "current_root_budget_id": ledger, "revision": 0,
-        "authority_ref": BUDGET_OWNER, "scope_ref": scope,
-        "expires_at": "2999-01-01T00:00:00+00:00", "source_gate_ref": "source-gate:fixture",
-        "limits_ref": f"limits:{ledger}",
-    }, tenant_id="t1")  # fmt: skip
+    rows.document(
+        decision_id(ledger, 0),
+        "J1.BudgetDecision",
+        decision_body(ledger, approved, scope),
+        tenant_id="t1",
+    )
     conn.execute(
         b"INSERT INTO j1_contract.budget_decision VALUES (%s, 0, %s)",
         (ledger, decision_id(ledger, 0)),

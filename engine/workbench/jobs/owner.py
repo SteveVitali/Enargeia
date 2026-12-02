@@ -25,17 +25,17 @@ own transaction under the kernel's locks, ``lock_jobs``, before any effect):
   attempts or budget, or resubmits an unreconciled effect.
 * ``arch_c11_4`` pause and ``arch_c11_5`` resume: refused (422 ``g4_transition_unapproved``)
   after resolution: the approved G4 table has no operator pause or resume transition.
-* ``arch_c12_5`` and ``c201_ui16_6`` budget decisions: validated against the ledger; a decision
-  only restates the approved limits (no increase or reset exists); recorded by no one until an
-  appointed budget owner and a source gate exist (403 ``budget_owner_unappointed``, else 503
-  ``source_gate_unavailable``).
-
+* ``arch_c12_5`` and ``c201_ui16_6`` budget decisions (``budget_decisions``): an appointed budget
+  owner's exact restatement of the approved limits, recorded under a source gate (403 unappointed,
+  503 without the gate); no increase or reset exists.
 * ``c201_ui16_7`` work assignment (``work_assignment``): one more immutable observation of a work
   item at its exact head; it coordinates only and settles no effect.
+* ``c201_ui10_3`` rate-policy proposal (``rate_policies``) and ``c201_ui10_4`` circuit action
+  (``origins``: always refused, no transition is declared): installed only with their seam.
 
-``c201_ui10_3``/``_4`` (rate policies, circuits) are not implemented or installed yet
-(D-OPS02-3), so the shared protocol answers them with its typed 503; the origin, capacity and
-cost reads answer 503 or an unknown frame. The work read is ``work_items``.
+The origin, capacity and cost reads (``origins``, ``cost_readouts``) need a connected producer:
+without it they answer a typed 503 or an unknown frame, never a fabricated row. The work read is
+``work_items``. ``provides`` says which operations this mount can serve at all.
 """
 
 from __future__ import annotations
@@ -46,8 +46,6 @@ from datetime import datetime
 from typing import Any, Final, Literal, Protocol
 
 from engine.execution import (
-    BUDGET_DIMENSIONS,
-    CASH_DIMENSION,
     CLAIMABLE_STATES,
     TERMINAL_STATES,
     CurrentContext,
@@ -78,7 +76,6 @@ from ..commands import (
     CommandRefusal,
     CommandRegistry,
     CommandService,
-    FieldReader,
     Invocation,
     OwnerResult,
     PathParameter,
@@ -89,7 +86,10 @@ from ..commands import (
 )
 from ..registration import GrantScope
 from ..resources import E201, action, history_page, page, query_parameters
-from . import projection, work_items
+from . import budget_decisions, cost_readouts, origins, projection, work_items
+from .budget_decisions import DecisionEvidence
+from .origins import OriginSource
+from .rate_policies import RatePolicyProposals, RateReferences, propose
 from .store import JobStore, OutcomeUnknown, database_now, refused, require_root
 from .work_assignment import assign
 
@@ -117,12 +117,13 @@ COMMANDS: Final = (
     "c201_ui16_6",
     "c201_ui16_7",
 )
-# Owned operations not implemented yet (D-OPS02-3): not installed, always a typed 503.
-UNAVAILABLE: Final = ("c201_ui10_1", "c201_ui10_3", "c201_ui10_4")
-OWNED: Final = (*READS, *COMMANDS, "c201_ui10_3", "c201_ui10_4")
+# Commands installed only when their seam is connected (else the protocol's typed 503).
+ORIGIN_COMMANDS: Final = ("c201_ui10_3", "c201_ui10_4")
+OWNED: Final = (*READS, *COMMANDS, *ORIGIN_COMMANDS)
 # The reads whose ``filter_ref`` selects something (a root ledger, a ledger, a history entry's
-# evidence, a work item) and the reads that page by a cursor; any other read refuses both
-# (400): an ignored filter or cursor would claim a page it did not select.
+# evidence, a work item; a frame's only with its producer, then an origin or a root ledger) and the
+# reads that page by a cursor; any other read refuses both (400): an ignored filter or cursor
+# would claim a page it did not select.
 FILTERED: Final = frozenset(
     {
         "arch_c11_1",
@@ -168,50 +169,6 @@ def _parameter(invocation: Invocation) -> str:
     return next(p.value for p in invocation.path_parameters if p.name == "id")
 
 
-@dataclass(frozen=True, slots=True)
-class BudgetDecisionRequest:
-    """An E201 ``BudgetRevisionRequest`` (closed decoding)."""
-
-    root_ref: Ref
-    expected_revision: str
-    limits: tuple[tuple[str, object, str, object], ...]
-    expires_at: str
-    review_refs: tuple[Ref, ...]
-
-
-def decode_budget_request(plain: object, pointer: str = "/input") -> BudgetDecisionRequest:
-    reader = FieldReader()
-    names = ("root_ref", "expected_revision", "limits", "expires_at", "review_refs",
-             "preserve_spent_and_reserved")  # fmt: skip
-    got = reader.members(plain, pointer, names)
-    root = reader.ref(got.get("root_ref"), f"{pointer}/root_ref")
-    revision = reader.text(got.get("expected_revision"), f"{pointer}/expected_revision")
-    rows: list[tuple[str, object, str, object]] = []
-    for index, item in enumerate(reader.items(got.get("limits"), f"{pointer}/limits")):
-        at = f"{pointer}/limits/{index}"
-        row = reader.members(item, at, ("dimension", "new_limit", "unit", "currency"))
-        limit = row.get("new_limit")
-        if type(limit) not in (int, float) or limit < 0:  # type: ignore[operator]
-            reader.fail(f"{at}/new_limit", "type")
-        currency = row.get("currency")
-        if currency is not None:
-            reader.text(currency, f"{at}/currency")
-        rows.append(
-            (
-                reader.text(row.get("dimension"), f"{at}/dimension"),
-                limit,
-                reader.text(row.get("unit"), f"{at}/unit"),
-                currency,
-            )
-        )
-    expires = reader.text(got.get("expires_at"), f"{pointer}/expires_at")
-    reviews = reader.refs(got.get("review_refs"), f"{pointer}/review_refs")
-    if "preserve_spent_and_reserved" in got and got["preserve_spent_and_reserved"] is not True:
-        reader.fail(f"{pointer}/preserve_spent_and_reserved", "const")
-    reader.done("budget_revision_shape")
-    return BudgetDecisionRequest(root, revision, tuple(rows), expires, reviews)
-
-
 class JobsOwner:
     """The owner of the ARCH-C11/C12 and C201-UI10/UI16 handlers and reads (module docstring)."""
 
@@ -223,17 +180,47 @@ class JobsOwner:
         reconcilers: Mapping[str, Reconciler] | None = None,
         budget_owners: Collection[str] = (),
         wake: Callable[[], None] | None = None,
+        decision_evidence: DecisionEvidence | None = None,
+        origin_source: OriginSource | None = None,
+        rate_references: RateReferences | None = None,
+        allocation_policy: Ref | None = None,
     ) -> None:
+        if allocation_policy is not None and allocation_policy.version is None:
+            raise ValueError("a cost allocation policy is an exact versioned reference")
         self.store = store
         self.catalog = catalog
         self.reconcilers = dict(reconcilers or {})
         # The appointed budget owners' principal IDs: a human appointment, never inferred.
         self.budget_owners = frozenset(budget_owners)
         self.wake = wake
+        # Other owners' seams, absent in the shipped runtime: the source gate and reviews, the
+        # origins, the rate-policy references and the exact cost allocation policy.
+        self.decision_evidence = decision_evidence
+        self.origin_source = origin_source
+        self.rate_references = rate_references
+        self.allocation_policy = allocation_policy
+        self.rate_proposals = RatePolicyProposals()
+
+    def provides(self, operation_id: str) -> bool:
+        """Whether this mount can ever serve ``operation_id``: false for an operation without
+        its producer or always refused (no pause, resume or circuit transition is declared)."""
+        if operation_id in ("arch_c11_4", "arch_c11_5", "c201_ui10_4"):
+            return False
+        needed: dict[str, object] = {
+            "arch_c11_7": self.wake is not None,
+            "arch_c11_8": self.reconcilers,
+            "c201_ui10_1": self.origin_source is not None,
+            "c201_ui10_2": self.origin_source is not None,
+            "c201_ui10_3": self.rate_references is not None,
+            "c201_ui16_4": self.allocation_policy is not None,
+        }
+        decides = bool(self.budget_owners) and self.decision_evidence is not None
+        needed |= dict.fromkeys(BUDGET_COMMANDS, decides)
+        return operation_id in OWNED and bool(needed.get(operation_id, True))
 
     def install(self, registry: CommandRegistry) -> CommandRegistry:
         """``registry`` with this owner's handlers installed under the jobs purpose only
-        (ADR-124 §3); the two operations without a producer stay uninstalled."""
+        (ADR-124 §3); an origin command stays uninstalled without its seam."""
         handlers = {
             "arch_c11_4": self.pause,
             "arch_c11_5": self.resume,
@@ -244,7 +231,14 @@ class JobsOwner:
             "c201_ui16_6": self.budget_decision,
             "c201_ui16_7": self.assign_work,
         }
-        for operation_id in COMMANDS:
+        installed = list(COMMANDS)
+        if self.rate_references is not None:
+            handlers["c201_ui10_3"] = self.propose_rate_policy
+            installed.append("c201_ui10_3")
+        if self.origin_source is not None:
+            handlers["c201_ui10_4"] = self.circuit_action
+            installed.append("c201_ui10_4")
+        for operation_id in installed:
             registry = registry.with_handler(
                 operation_id, handlers[operation_id], purpose=JOBS_PURPOSE
             )
@@ -487,58 +481,94 @@ class JobsOwner:
             (projection.job_ref(after), *request.basis_refs),
         )
 
-    # --- budget decisions -------------------------------------------------------------------
+    # --- budget decisions and origins ---------------------------------------------------------
 
     def budget_decision(self, invocation: Invocation) -> OwnerResult:
-        """``arch_c12_5`` / ``c201_ui16_6``: validated, then refused before any effect until
-        an appointed budget owner and a source gate exist (module docstring)."""
-        request = decode_budget_request(invocation.input)
-        grant = invocation.scope
-        view = self.store.snapshot(
-            grant.tenant_id,
-            lambda c: read_ledger(
-                c, request.root_ref.id, self.store.visible(grant), grant.tenant_id
-            ),
+        """``arch_c12_5`` / ``c201_ui16_6``: record an appointed owner's budget decision."""
+        return budget_decisions.decide(
+            self.store, invocation, self.budget_owners, self.decision_evidence
         )
-        if view is None:
-            raise CommandRefusal("absent", 404, "budget_root_absent")
-        if request.root_ref != projection.ledger_ref(view):
-            raise CommandRefusal("conflict", 409, "budget_head_differs")
-        if request.expected_revision != self._revision(view, grant.tenant_id):
-            raise CommandRefusal("stale_version", 412, "budget_revision_differs")
-        approved = view.ledger.limits
-        for dimension, limit, _unit, currency in request.limits:
-            if dimension in BUDGET_DIMENSIONS:
-                same = limit == approved.counts[dimension] and currency is None
-            elif dimension == CASH_DIMENSION:
-                same = (limit, currency) == (approved.cash_minor_units, approved.cash_currency)
-            else:
-                raise CommandRefusal("invalid_semantics", 422, "unknown_dimension")
-            if not same or type(limit) is not int:
-                # No G4 transition revises approved limits; authority_to_increase is false.
-                raise CommandRefusal("invalid_semantics", 422, "limit_change_unsupported")
-        try:
-            expires = datetime.fromisoformat(request.expires_at)
-        except ValueError:
-            raise CommandRefusal("invalid_request", 400, "expires_at_format") from None
-        if expires.tzinfo is None:
-            raise CommandRefusal("invalid_request", 400, "expires_at_format")
-        if expires <= invocation.now:
-            raise CommandRefusal("invalid_semantics", 422, "decision_expired")
-        if expires > approved.expires_at:
-            raise CommandRefusal("invalid_semantics", 422, "limit_change_unsupported")
-        if invocation.principal_id not in self.budget_owners:
-            raise CommandRefusal("forbidden", 403, "budget_owner_unappointed")
-        # A J1.BudgetDecision cites its source gate and fully known cash; no source-gate
-        # owner is connected, so no decision is recorded (D-FUND06-5).
-        raise CommandRefusal("dependency_unavailable", 503, "source_gate_unavailable")
 
-    def _revision(self, view: LedgerView, tenant_id: str) -> str:
-        """The ledger's latest recorded budget-decision revision (``none`` before any)."""
-        adoption = self.store.snapshot(
-            tenant_id, lambda c: budget_adoption(c, view.ledger.ledger_id, self.budget_owners)
+    def propose_rate_policy(self, invocation: Invocation) -> OwnerResult:
+        """``c201_ui10_3``: append one immutable rate-policy proposal."""
+        if self.rate_references is None:
+            raise CommandRefusal("dependency_unavailable", 503, "rate_references_unavailable")
+        return propose(self.rate_proposals, self.rate_references, invocation)
+
+    def circuit_action(self, invocation: Invocation) -> OwnerResult:
+        """``c201_ui10_4``: no circuit verb or transition is contracted (``origins``)."""
+        request = decode_control_input(invocation.input)
+        if self.origin_source is None:
+            raise CommandRefusal("dependency_unavailable", 503, "origin_source_unavailable")
+        grant = invocation.scope
+        raise origins.refuse_circuit_action(
+            self.origin_source, grant, self.store.visible(grant), request
         )
-        return "none" if adoption.revision is None else str(adoption.revision)
+
+    def _rate_read(
+        self, conn: Any, source: OriginSource, grant: GrantScope, identifier: str, now: datetime
+    ) -> dict[str, Any]:
+        """``c201_ui10_1``: one origin's rate state; its proposal action names the latest one."""
+        record = origins.read_origin(source, grant, self.store.visible(grant), identifier)
+        latest = self.rate_proposals.latest(grant, record.origin_ref)
+        proposal = action(
+            self.catalog,
+            grant,
+            "c201_ui10_3",
+            None if self.rate_references is not None else "rate_references_unavailable",
+            "origin owner",
+            [] if latest is None else [latest.ref],
+        )
+        circuit = self._unsupported(
+            grant, "c201_ui10_4", "circuit_transition_undeclared", "origin owner"
+        )
+        document = origins.rate_inspection(conn, record)
+        return origins.rate_state(record, document, grant, now, [proposal, circuit])
+
+    def _capacity_read(
+        self,
+        conn: Any,
+        source: OriginSource,
+        grant: GrantScope,
+        cursor: str | None,
+        limit: int,
+        only: str | None,
+    ) -> dict[str, Any]:
+        """``c201_ui10_2``: the caller's origins and their stage capacity."""
+        found = [
+            r
+            for r in origins.list_origins(source, grant, self.store.visible(grant))
+            if (cursor is None or r.origin_ref.id > cursor) and only in (None, r.origin_ref.id)
+        ]
+        shown = found[:limit]
+        more = shown[-1].origin_ref.id if len(found) > limit else None
+        items = [origins.rate_inspection(conn, record) for record in shown]
+        return page(items, more, [], grant, "RatePage")
+
+    def _cost_read(
+        self,
+        conn: Any,
+        policy: Ref,
+        grant: GrantScope,
+        cursor: str | None,
+        limit: int,
+        only: str | None,
+    ) -> dict[str, Any]:
+        """``c201_ui16_4``: one cost readout per root ledger the caller may see."""
+        tenant, visible = grant.tenant_id, self.store.visible(grant)
+        views = list_ledgers(conn, visible, tenant, after=cursor, limit=limit + 1, ledger_id=only)
+        shown = views[:limit]
+        more = shown[-1].ledger.ledger_id if len(views) > limit else None
+        items: list[dict[str, Any]] = []
+        omissions: set[str] = set()
+        for view in shown:
+            document, qualified = cost_readouts.readout(
+                conn, view, tenant, visible, policy, database_now(conn)
+            )
+            omissions |= qualified | {LOOKUPS_UNJOURNALED}
+            if document is not None:
+                items.append(document)
+        return page(items, more, sorted(omissions), grant, "CostPage")
 
     # --- work -------------------------------------------------------------------------------
 
@@ -579,12 +609,27 @@ class JobsOwner:
     ) -> dict[str, Any]:
         """One read for ``grant`` (already checked for ``operation_id``)."""
         cursor, limit, only = query_parameters(query)
-        if cursor is not None and operation_id not in CURSORED:
+        produced = operation_id in FRAME_READS and self.provides(operation_id)
+        if cursor is not None and operation_id not in CURSORED and not produced:
             raise CommandRefusal("invalid_request", 400, "cursor_parameter")
-        if only is not None and operation_id not in FILTERED:
+        if only is not None and operation_id not in FILTERED and not produced:
             raise CommandRefusal("invalid_request", 400, "filter_ref_parameter")
+        source, policy = self.origin_source, self.allocation_policy
         if operation_id == "c201_ui10_1":
-            raise CommandRefusal("dependency_unavailable", 503, "origin_rate_state_unavailable")
+            if source is None:
+                raise CommandRefusal("dependency_unavailable", 503, "origin_rate_state_unavailable")
+            return self.store.snapshot(
+                grant.tenant_id, lambda c: self._rate_read(c, source, grant, identifier, now)
+            )
+        if operation_id == "c201_ui10_2" and source is not None:
+            return self.store.snapshot(
+                grant.tenant_id,
+                lambda c: self._capacity_read(c, source, grant, cursor, limit, only),
+            )
+        if operation_id == "c201_ui16_4" and policy is not None:
+            return self.store.snapshot(
+                grant.tenant_id, lambda c: self._cost_read(c, policy, grant, cursor, limit, only)
+            )
         if operation_id in FRAME_OMISSIONS:
             frame = page([], None, [FRAME_OMISSIONS[operation_id]], grant, operation_id)
             return frame | {"completeness": "unknown"}
@@ -637,22 +682,33 @@ class JobsOwner:
             action(self.catalog, grant, "arch_c11_8", reconcile_block, owner),
         ]
         for unsupported in ("arch_c11_4", "arch_c11_5"):
-            shown = action(self.catalog, grant, unsupported, None, owner)
-            if shown["state"] == "available":
-                shown |= {"state": "unsupported", "reason_code": "g4_transition_unapproved"}
-            actions.append(shown)
+            actions.append(self._unsupported(grant, unsupported, "g4_transition_unapproved", owner))
         return sorted(actions, key=lambda a: str(a["operation_id"]))
 
-    def budget_actions(self, grant: GrantScope) -> list[dict[str, Any]]:
-        block = (
-            "budget_owner_unappointed"
-            if grant.principal_id not in self.budget_owners
-            else "source_gate_unavailable"
+    def _unsupported(
+        self, grant: GrantScope, operation_id: str, reason: str, owner: str
+    ) -> dict[str, Any]:
+        shown = action(self.catalog, grant, operation_id, None, owner)
+        if shown["state"] == "available":
+            shown |= {"state": "unsupported", "reason_code": reason}
+        return shown
+
+    def budget_actions(
+        self, conn: Any, grant: GrantScope, view: LedgerView, now: datetime
+    ) -> list[dict[str, Any]]:
+        """Each decision command's availability; its prerequisite is the latest decision, whose
+        version is the ``expected_revision`` to name (no prerequisite: ``none``)."""
+        ledger_id = view.ledger.ledger_id
+        adoption = budget_adoption(conn, ledger_id, self.budget_owners)
+        block = budget_decisions.blocked(
+            grant, view, adoption, self.budget_owners, self.decision_evidence, now
         )
+        latest = budget_decisions.decision_ref(ledger_id, adoption)
         return [
-            action(self.catalog, grant, operation, block, "budget owner")
+            action(self.catalog, grant, operation, block, "budget owner",
+                   [] if latest is None else [latest])
             for operation in BUDGET_COMMANDS
-        ]
+        ]  # fmt: skip
 
     def _root(self, conn: Any, grant: GrantScope, view: JobView) -> LedgerView:
         ledger = read_ledger(conn, view.root_ledger_id, self.store.visible(grant), grant.tenant_id)
@@ -766,7 +822,7 @@ class JobsOwner:
                     view.ledger.certainty,
                     grant,
                     now,
-                    self.budget_actions(grant),
+                    self.budget_actions(conn, grant, view, now),
                     projection.ledger_links(view),
                 ),
                 "document": projection.budget_ledger(view),

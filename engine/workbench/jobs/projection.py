@@ -382,8 +382,8 @@ def history(
 
     ``actor(authority_ref)`` answers ``(actor_display, operation_id)`` for a cancellation
     caused by the reader's own retained command (else ``None``: another principal's or an
-    unretained command, shown without naming it). A budget decision names no command (none
-    recorded it): its actor is its recorded authority, ``you`` for the reader's own principal
+    unretained command, shown without naming it). A budget decision's document names no
+    command: its actor is its recorded authority, ``you`` for the reader's own principal
     and otherwise unnamed. An attempt's reservation is an outstanding obligation only while
     ``root`` still holds it."""
     rows: list[dict[str, Any]] = []

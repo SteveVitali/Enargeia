@@ -373,7 +373,9 @@ def _origin(row: Sequence[Any]) -> Origin:
 
 
 @dataclass(frozen=True, slots=True)
-class _Activity:
+class Activity:
+    """One recorded activity row with its ``J1.WorkEntry`` body (``None``: not the tenant's)."""
+
     work_id: str
     origin_id: str
     document_id: str
@@ -400,7 +402,7 @@ def inspect(
         ids,
     ):
         effects[work_id].append(origin_id)
-    activities: dict[str, list[_Activity]] = {work_id: [] for work_id in ids}
+    activities: dict[str, list[Activity]] = {work_id: [] for work_id in ids}
     for row in _rows(
         conn,
         "SELECT a.work_item_id, a.authoritative_effect_ref, a.evidence_id, a.started_at,"
@@ -412,7 +414,7 @@ def inspect(
         tenant_id,
         ids,
     ):
-        activities[row[0]].append(_Activity(*row))
+        activities[row[0]].append(Activity(*row))
     waits: dict[str, tuple[str, Mapping[str, Any]]] = {
         row[0]: (row[1], row[2])  # the latest written observation wins
         for row in _rows(
@@ -461,7 +463,7 @@ def _inspect(
     head: WorkHead,
     origins: Mapping[str, Origin],
     effects: list[Origin],
-    activities: list[_Activity],
+    activities: list[Activity],
     wait: tuple[str, Mapping[str, Any]] | None,
     children_open: bool,
     tenant_id: str,
@@ -476,7 +478,7 @@ def _inspect(
     if handler is None:
         return Withheld(UNMAPPED)
     _require_row(head, trigger, effects)
-    entries = [_entry(head, activity) for activity in activities]
+    entries = [entry(activity) for activity in activities]
     omissions = {CASH_UNLINKED}
     if len(entries) > ENTRIES_MAX:
         omissions.add(ENTRIES_TRUNCATED)
@@ -548,14 +550,14 @@ def _require_row(head: WorkHead, trigger: Origin, effects: Sequence[Origin]) -> 
         raise mismatch()
 
 
-def _entry(head: WorkHead, activity: _Activity) -> dict[str, Any]:
+def entry(activity: Activity) -> dict[str, Any]:
     """An activity's ``J1.WorkEntry``: unknown active time stays null and waiting is never
-    active time."""
+    active time; 503 when the row and its document disagree."""
     body = activity.body
     check_work_entry(body)
     start, end = moment(body["start"]), moment(body["end"])
     if (
-        body["work_id"] != head.work_id
+        body["work_id"] != activity.work_id
         or body["active_seconds"] != activity.active_seconds
         or (start is not None and start != activity.started_at)
         or (end is not None and end != activity.ended_at)
