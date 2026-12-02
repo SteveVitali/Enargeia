@@ -21,7 +21,10 @@ One tick (``run_once``), each step on the worker's own connection and in its own
 cuts that wait short. Wake-ups coalesce (one pending wake-up is one tick) and none is lost: a
 tick reads the due jobs from the database every time. Positive operations need the witness the
 worker binds to its connection and scope; with the shipped ``CONTROL_UNAVAILABLE`` nothing is
-claimed. Nothing here grants, creates or alters a database object (ADR-125).
+claimed. A witness that cannot be built or that fails is unavailable control, never a stopped
+worker: nothing is claimed and no success is recorded under it, while expired claims are still
+taken back (that needs no current control). ``run`` outlives any failed tick and reports it
+through ``on_fault``. Nothing here grants, creates or alters a database object (ADR-125).
 """
 
 from __future__ import annotations
@@ -36,7 +39,7 @@ from typing import Any, Final
 
 import psycopg
 
-from engine.control import CurrentControl
+from engine.control import CONTROL_UNAVAILABLE, CurrentControl
 from engine.execution import (
     AttemptOutcome,
     Claim,
@@ -103,6 +106,7 @@ class JobWorker:
         budget_owners: Collection[str] = (),
         lease_seconds: int = LEASE_SECONDS,
         new_attempt_id: Callable[[], str] = lambda: f"attempt-{secrets.token_hex(8)}",
+        on_fault: Callable[[Exception], None] = lambda fault: None,
     ) -> None:
         self._connect = connect
         self._witness = witness
@@ -113,6 +117,8 @@ class JobWorker:
         self.budget_owners = frozenset(budget_owners)
         self.lease_seconds = lease_seconds
         self._new_attempt_id = new_attempt_id
+        # Told of each failed tick and unusable witness (the deployment's own reporting).
+        self._on_fault = on_fault
         self._wakeup = threading.Event()
 
     def wake(self) -> None:
@@ -124,17 +130,28 @@ class JobWorker:
         while not stop.is_set():
             try:
                 tick = self.run_once()
-            except psycopg.Error:  # reconnect on the next tick
+            except Exception as fault:  # a lost connection or any other fault: a fresh tick
+                self._report(fault)
                 tick = Tick((), (), ())
             if not (tick.reclaimed or tick.dispatched):
                 self._wakeup.wait(idle_seconds)
             self._wakeup.clear()
 
+    def _report(self, fault: Exception) -> None:
+        with contextlib.suppress(Exception):  # reporting never stops the worker either
+            self._on_fault(fault)
+
     def _context(self, conn: Connection) -> CurrentContext | None:
         epoch = stored_policy_epoch(conn, self.scope_id)
         if epoch is None:
             return None
-        control = self._witness(conn, self.scope_id)
+        try:
+            control = self._witness(conn, self.scope_id)
+        except psycopg.Error:
+            raise  # the connection or its transaction is unusable: the tick ends
+        except Exception as fault:
+            self._report(fault)
+            control = CONTROL_UNAVAILABLE
         return CurrentContext(control, self.scope_id, epoch, self.tenant_id)
 
     def run_once(self) -> Tick:
@@ -282,6 +299,10 @@ class JobWorker:
             conn.commit()
             return state
         except (ExecutionRefusal, psycopg.Error):
+            _rollback(conn)
+            return None
+        except Exception as fault:  # nothing recorded: the expired claim is held as unknown
+            self._report(fault)
             _rollback(conn)
             return None
 

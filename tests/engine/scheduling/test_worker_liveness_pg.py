@@ -213,3 +213,94 @@ def test_a_wake_up_cuts_the_idle_wait_short(scheduling_world):
         world.worker.wake()
         loop.join(timeout=30)
     assert not loop.is_alive()
+
+
+class _FaultyWitness:
+    """A witness service that fails in every call the kernel makes of it."""
+
+    def available(self, tenant_id, now):
+        raise RuntimeError("fixture witness fault")
+
+    def bound_to(self, connection, scope_id):
+        raise RuntimeError("fixture witness fault")
+
+
+def _unbuildable(conn, scope_id):
+    raise RuntimeError("fixture witness fault")
+
+
+@pytest.mark.parametrize("faulty", [_unbuildable, lambda conn, scope_id: _FaultyWitness()],
+                         ids=["cannot-be-built", "fails-when-asked"])  # fmt: skip
+def test_a_faulty_witness_claims_nothing_and_never_stops_the_worker(scheduling_world, faulty):
+    """Fail closed and stay up: under a faulty witness nothing is claimed, an expired claim is
+    still held for reconciliation, and once the witness answers the same loop dispatches."""
+    world = scheduling_world
+    due, lost = f"job-due-{world.uid}", f"job-lost-{world.uid}"
+    world.admit(due)
+    world.adopt(f"ledger-{due}")
+    world.admit(lost)
+    with world.admin() as conn:
+        claim(conn, lost, "a1", Usage.of(attempts=1), world.context(conn), lease_seconds=1)
+    time.sleep(1.2)
+    working, world.worker._witness = world.worker._witness, faulty
+    stop = threading.Event()
+    loop = threading.Thread(target=world.worker.run, args=(stop,), kwargs={"idle_seconds": 0.05})
+    loop.start()
+    try:
+        deadline = time.monotonic() + 20
+        while _state(world, lost) == "running" and time.monotonic() < deadline:
+            time.sleep(0.05)
+        assert _state(world, lost) == "reconciliation_hold"
+        assert (_state(world, due), world.handler.runs) == ("ready", [])
+        assert loop.is_alive()
+        world.worker._witness = working
+        while _state(world, due) != "succeeded" and time.monotonic() < deadline + 20:
+            time.sleep(0.05)
+        assert _state(world, due) == "succeeded"
+    finally:
+        stop.set()
+        world.worker.wake()
+        loop.join(timeout=30)
+    assert not loop.is_alive()
+
+
+def test_a_failed_tick_is_reported_and_followed_by_another(scheduling_world):
+    """Whatever a tick raises, the loop reports it, a failing report included, and goes on."""
+    world = scheduling_world
+    connect, seen, stop = world.worker._connect, [], threading.Event()
+
+    def failing():
+        if len(seen) < 3:
+            raise RuntimeError(f"fixture fault {len(seen)}")
+        stop.set()
+        return connect()
+
+    def report(fault):
+        seen.append(str(fault))
+        raise ValueError("fixture report fault")
+
+    world.worker._connect = failing
+    world.worker._on_fault = report
+    loop = threading.Thread(target=world.worker.run, args=(stop,), kwargs={"idle_seconds": 0.01})
+    loop.start()
+    loop.join(timeout=20)
+    assert not loop.is_alive() and seen == [f"fixture fault {n}" for n in range(3)]
+
+
+def test_a_witness_lost_at_the_recording_leaves_the_claim_to_expire(scheduling_world, monkeypatch):
+    """Recording the outcome fails in an unforeseen way (declared fault-injection seam:
+    ``worker.finish``): the tick goes on with nothing recorded and nothing guessed, and the
+    expired claim is held for reconciliation."""
+    world = scheduling_world
+    world.admit("job-rec")
+    world.adopt("ledger-job-rec")
+
+    def fault(*args):
+        raise RuntimeError("fixture recording fault")
+
+    monkeypatch.setattr(worker_module, "finish", fault)
+    (dispatch,) = world.worker.run_once().dispatched
+    assert (dispatch.job_id, dispatch.state) == ("job-rec", None)
+    assert _state(world, "job-rec") == "running"
+    time.sleep(2.2)
+    assert world.worker.run_once().reclaimed == ("job-rec",)
