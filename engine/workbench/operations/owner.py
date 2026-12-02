@@ -125,7 +125,8 @@ class OperationsOwner:
         self._control_commands: dict[tuple[str, str], str] = {}
 
     def install(self, registry: CommandRegistry) -> CommandRegistry:
-        """``registry`` with this owner's four handlers installed (impact stays uninstalled)."""
+        """``registry`` with this owner's four handlers installed (impact stays uninstalled),
+        each declared to run under the operations purpose only (ADR-124 §3)."""
         handlers = {
             "arch_c15_4": self.validate,
             "arch_c15_5": self.cutover,
@@ -133,7 +134,9 @@ class OperationsOwner:
             "arch_c16_5": self.control,
         }
         for operation_id in COMMANDS:
-            registry = registry.with_handler(operation_id, handlers[operation_id])
+            registry = registry.with_handler(
+                operation_id, handlers[operation_id], purpose=OPERATIONS_PURPOSE
+            )
         return registry
 
     def target_head(

@@ -1,7 +1,8 @@
 """Command submission: one shared admission path for every mutating operation (E201 §3).
 
 ``submit`` runs, in order: the body's exact parse (400), the installed owner and its trusted
-phase (503 while uninstalled), the current grant scope for the guard's purpose and the exact
+phase (503 while uninstalled), the owner's declared purpose (403 for another), the current grant
+scope for the guard's purpose and the exact
 operation (and authoring kind) permission, the ``Idempotency-Key`` namespace (same fingerprint:
 the original receipt, after every current check above; different: 409), then for a new command
 the admission ``If-Match`` (428/412), the expected policy epoch and control generation (412) and
@@ -144,6 +145,7 @@ def submit(
     target = CommandTarget(
         operation_id, path_parameters, scope_ref.realm, scope_ref.tenant_id, scope_ref.purpose
     )
+    registry.require_purpose(operation_id, target.purpose)
     scope = service.scope_for(context, target.purpose, operation_id, now, subject)
     if (scope_ref.tenant_id, scope_ref.realm) != (context.tenant_id, service.realm):
         raise CommandRefusal("forbidden", 403, "guard_scope_differs")
