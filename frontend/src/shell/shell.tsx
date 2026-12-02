@@ -15,6 +15,7 @@ import {
 import {
   AuthoringPanel,
   InventoryPanel,
+  JobsPanel,
   OntologyPanel,
   OperationsPanel,
   RecoveryPanel,
@@ -280,6 +281,14 @@ export function Shell({
               client={commands}
               scope={commandScope}
               purpose={root.dataset.operationsPurpose ?? ""}
+            />
+          )}
+          {commands && root.dataset.module === "operations" && (
+            <JobsPanel
+              key={"jobs-" + mount.generation}
+              client={commands}
+              scope={commandScope}
+              purpose={root.dataset.jobsPurpose ?? ""}
             />
           )}
           {commands && root.dataset.module === "operations" && (

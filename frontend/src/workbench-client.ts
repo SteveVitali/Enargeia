@@ -39,6 +39,20 @@ export {
   type ResourceState,
 } from "./api/operations.ts";
 export {
+  BUDGET_DIMENSIONS,
+  isBudget,
+  isBudgetPage,
+  isJob,
+  isJobHistoryPage,
+  isJobInspection,
+  isJobPage,
+  isUnavailableFrame,
+  jobRoutes,
+  type Attempt,
+  type BudgetLedger,
+  type JobInspection,
+} from "./api/jobs.ts";
+export {
   HORIZON_IDS,
   inventoryRoutes,
   isCapabilityPage,
