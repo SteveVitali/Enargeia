@@ -196,6 +196,33 @@ test("a completion needs the recorded receipt and a closed child; without them t
   expect(after.work.first_detected_at).toBe("2026-11-12T12:01:00Z");
 });
 
+test("without the assignment permission the command is refused and the work unchanged", async ({
+  owner,
+  server,
+}) => {
+  const { page } = owner;
+  const view = await openJobs(server, owner, { producers: true });
+  await server.command({
+    op: "revoke_jobs",
+    permission: "engine.operations.assign",
+  });
+  await showMore(page);
+  await view
+    .getByRole("button", { name: "Inspect work item work-ready" })
+    .click();
+  const assign = view.getByRole("group", { name: "Assign this work item" });
+  await assign.getByLabel("Owner principal ID").fill("principal-work-owner");
+  await assign.getByLabel("Next due (date and time with zone)").fill(DUE);
+  await assign.getByLabel("Reason").fill("Give it an owner");
+  await assign.getByRole("button", { name: "Review the assignment" }).click();
+  await expect(assign.getByRole("alert")).toContainText("(403 forbidden)");
+  await expect(
+    assign.getByRole("button", { name: "Send exactly this command" }),
+  ).toHaveCount(0);
+  const after = await item(page, server.origin, "work-ready");
+  expect(after.evidence_refs[0].version).toBe("0");
+});
+
 test("a cost readout shows every line once, its subtotals per currency and what is unknown", async ({
   owner,
   server,
@@ -240,11 +267,13 @@ test("a cost readout shows every line once, its subtotals per currency and what 
   await expect(lines.getByRole("row", { name: /^cash-done / })).toContainText(
     "12.34 USD",
   );
-  await expect(
-    lines.getByRole("row", {
-      name: new RegExp("^" + readout.lines[0].line_id),
-    }),
-  ).toContainText("unknown");
+  // An attempt's cash and times are unknown, never zero.
+  const attempt = lines
+    .getByRole("row", { name: new RegExp("^" + readout.lines[0].line_id) })
+    .getByRole("cell");
+  await expect(attempt.nth(2)).toHaveText("unknown"); // cash
+  await expect(attempt.nth(3)).toHaveText("unknown"); // active seconds
+  await expect(attempt.nth(4)).toHaveText("unknown"); // waiting seconds
   await expect(detail).toContainText(readout.allocation_policy_ref.id);
   expect(await axeViolations(page)).toEqual([]);
   expect(await overflowAt320(page)).toBeLessThanOrEqual(0);

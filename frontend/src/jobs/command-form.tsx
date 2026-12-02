@@ -207,7 +207,8 @@ export function CommandForm({
         <p>Original root: {root}</p>
       )}
       <CommandReview
-        key={base ? refWords(base) : ""}
+        // What is shown is what is sent: any edit, or another head, discards it.
+        key={JSON.stringify([base, reason, under, input()])}
         client={session.client}
         label={reviewLabel}
         disabled={!reason || !under || !fresh || !usable || changed}

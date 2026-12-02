@@ -129,6 +129,14 @@ test("pause and resume are sent through the shared handler and show its typed re
   const view = await openJobs(server, owner);
   await inspect(page, "job-ready").click();
   const before = await directJSON(page, server.origin, job("job-ready"));
+  // An edit discards a prepared review: what is shown is what is sent.
+  const edited = form(page, "Pause");
+  await edited.getByLabel("Reason").fill("First words");
+  await edited.getByRole("button", { name: "Review: Pause" }).click();
+  const prepared = edited.getByRole("region", { name: "Review the command" });
+  await expect(prepared).toContainText("First words");
+  await edited.getByLabel("Reason").fill("Other words");
+  await expect(prepared).toHaveCount(0);
   for (const [label, operation, verb] of [
     ["Pause", "arch_c11_4", "pause"],
     ["Resume", "arch_c11_5", "resume"],

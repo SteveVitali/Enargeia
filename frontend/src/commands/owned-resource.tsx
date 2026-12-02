@@ -35,7 +35,10 @@ export function useRead<T>(
   // answer arrives, that path is loading, never shown with this one's record.
   const [answer, setAnswer] = useState<{ path: string; read: Read<T> }>();
   useEffect(() => {
-    if (path === null) return;
+    if (path === null) {
+      setAnswer(undefined);
+      return;
+    }
     let live = true;
     setAnswer({ path, read: LOADING });
     void client.inspect(path, accepts).then((read) => {

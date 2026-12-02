@@ -200,3 +200,28 @@ test("without an owner's rows the lists are empty in their frame", async ({
     await expect(frame.locator("[data-state='empty']")).toHaveCount(0);
   }
 });
+
+test("a response departing from its closed shape shows no row", async ({
+  owner,
+  server,
+}) => {
+  const { page } = owner;
+  const view = await openJobs(server, owner);
+  const list = view.getByRole("region", {
+    name: "Jobs you can inspect",
+    exact: true,
+  });
+  const rows = list.getByRole("button", { name: /^Inspect job / });
+  await expect(rows).toHaveCount(3);
+  const body = await directJSON(page, server.origin, JOBS);
+  body.items[0].spec.priority = "high"; // a member the contract does not have
+  await page.route(server.origin + JOBS, (route) =>
+    route.fulfill({ json: body }),
+  );
+  await view
+    .getByRole("button", { name: "Read jobs and budgets again" })
+    .click();
+  await expect(list.locator("[data-state='no_safe_answer']")).toBeVisible();
+  await expect(rows).toHaveCount(0);
+  await expect(list.locator("[data-state='empty']")).toHaveCount(0);
+});
