@@ -182,3 +182,53 @@ D-FUND02-1 closed; D-FUND05-1..7 opened. Mutants 43 of 44 killed, 1 argued equiv
 (`approval-impact-bound`: after a review the head is the activation target and the version it is
 compared with cannot change without another activation or a retirement, so the binding check is
 defensive). CI: read by the coordinator at push.
+
+## Repair round 1 (after the independent review and adversarial audit of bc754747..f39235c8)
+
+Harness: claude-code/claude-opus-5-5/subagent (fresh Opus build worker)
+Worktree: /Users/stevenvitali/Enargeia-wt/fund05-fix, branch fund05-fix1 from a6729464
+Started: 2026-12-02T06:55:00Z (mtime of the worktree environment `make setup` created, .venv/pyvenv.cfg)
+Decision record: ADR-124 (amends ADR-122 §§4, 6, 7, ADR-123 §§3, 4 and ADR-104 §§2, 5 by
+statement; OPS01's operations owner corrected)
+
+Recovery read: AGENTS.md, SETUP.md, worker-context.md, DEFERRALS (FUND05/OPS01 sections and rows in
+full), LEDGER head and last PHASE LOG entries, the ticket and its dispatch note, the packet
+(prose ONT-C01 and charter §4.1, contracts `OntologyVersion`/`ReviewInput`, E201
+`x-semantic-guards`), ADR-104/122/123, this run ledger and the PR body. The probe files of the
+review and the audit were ported (attack kept, assertion inverted).
+
+| finding | change | proving tests (fail before: receipt row) |
+|---|---|---|
+| MAJOR A pinned dependents | `ResolvedPredicate.pinned_types` (types of the exact versions the predicate's module pins); `check_proposal` resolves endpoints through them; `activation_blockers(..., pinned)` refuses a breaking successor of a pinned version (`dependents_active`); `is_pinned`/`is_served`; omissions use `is_served` | test_pinned_dependencies.py: `test_P01_*[False/True]`, `test_p2_*`, `test_p6_*`, superseded version answers nothing outside its dependents (rows `pinned-resolution`, `dependents-check-on-supersession`) |
+| MAJOR B independent evaluators | `ModuleState.evaluators`; every approver, rejecter or changes-requester of the version is barred (view and handler) | test_independent_activation.py (`test_P02_*`, `test_P02b_*`, `test_p3_*`); test_registry_command_refusals.py `test_R02_*` (rows `evaluator-independence`, `-removed`) |
+| MAJOR C purpose | `CommandRegistry.with_handler(..., purpose=)`, `require_purpose` at precondition, submission and lookup before any scope; ONT-REG and OPS01 owners declare theirs | test_registry_command_refusals.py `test_R03_*`, every-command test; operations/test_operations_purpose_binding.py (OPS01 regression); commands/test_closed_dispatch.py (rows `purpose-check`, `-submission`, `-precondition`, `-lookup`) |
+| MAJOR D grain | a subject/object at its own type's grain, which must equal the endpoint's | test_assertion_conformance.py subtype tests (row `subtype-grain-equal`; `subject-own-grain` argued equivalent) |
+| horizon TypeError | `type(h) is not str` before the mapping lookup | test_module_versions.py `test_P03_*`; `test_R01_*` (400, key reusable) (row `horizon-shape`) |
+| cardinality slot | slot keys on subject kind and id | `test_one_subject_named_by_two_type_refs_keeps_one_value` (row `cardinality-subject-identity`) |
+| profiles | `interpret(..., now)` refuses an observation not strictly past; monotonic store clock; naive times refused | test_source_profiles.py `test_P06_*`, `test_P06b_*`, clock test (rows `observation-not-past`, `clock-monotonic`, `naive-time`) |
+| disclosure | keyed, tenant-scoped pseudonyms (`resources.actor_display`, `DigestKey`); others' command ids withheld; review ref binds the command id; ARCH-C01 history pseudonymised | test_history_disclosure.py (`test_P07_*`, `test_R05_*`, review-ref oracle); inventory history test (rows `pseudonym-keyed`, `pseudonym-tenant-scoped`, `command-id-withheld`, `review-ref-no-reviewer`, `inventory-history-pseudonym`) |
+| capability GET | each operation under its own purpose's grant (`Runtime.purpose_of`), `feature_state` over permitted ops, unknown grant → partial page; fixture per purpose | inventory `test_R06_*` (two), unknown-grant test (rows `capability-own-purpose`, `feature-state-permitted-only`, `purpose-grant-unknown-omission`) |
+| `_metric` inf | finite percentiles only | non-finite/extra-member test (rows `metric-finite`, `metric-closed-members`) |
+| `BreakingMigration` form-only | kept: the packet gives `compatibility_plan_ref` as a bare `Ref`; dated note on D-FUND05-6 | n/a |
+| test gaps | value_on_relation, object_required, retired dependency, dependency set alone, extra G5 member, cancelled approval | rows `value-on-relation`, `object-required`, `retired-not-dependable`, `dependency-set-breaking`, `metric-closed-members`, `approval-cancelled-by-reject`, `reject-clears-approval` all killed |
+| browser awaits | the spec awaits each "Command receipt" region before the next step | frontend/tests/browser/ontology-registry.spec.ts |
+
+Not ported: the review's `test_probe_wire.py` (validates through `jsonschema` directly, which
+AGENTS.md forbids outside the one validator; E201 is not in the schema registry). The audit's OPS01
+transport differential is shipped as tests/engine/workbench/operations/test_owned_route_transport.py
+(60 cases, unchanged).
+
+Flagged test changes: ADR-124 "Flagged test changes" (per-purpose fixture grants; `interpret`
+gains `now`; another principal's history `operation_id` is `withheld`; adapted probe assertions).
+
+DEFERRALS: dated notes (no status change) on D-FUND05-6, D-FUND05-1, D-FUND05-7, D-FUND05-2 and
+D-OPS01-1. No row opened or closed.
+
+Mutants: docs/build/reports/FUND05-proof/repair-round-1-mutants.json (runner
+repair-round-1-mutants.py; isolated copy of ff549037, the copy's `engine/__init__.py` imported,
+baseline 289 passed): 32 rows, 30 killed, 2 argued equivalent (`subject-own-grain`,
+`etag-counts-reviews`; ADR-124). The original set re-run at ff549037
+(repair-round-1-original-rerun.json): 44 rows, 40 killed; 3 not applied because this round
+replaced their anchors (`subject-grain`, `approval-independence`, `history-pseudonym`; their
+successors are killed rows above); `approval-impact-bound` survives as before (argued
+equivalent). No regression.

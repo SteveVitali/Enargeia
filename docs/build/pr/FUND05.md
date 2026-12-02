@@ -3,7 +3,7 @@
 PR-Identity: FUND05
 Spec: docs/tickets/119_FUND05__operational-ontology-and-type-registry.md (incl. the 2026-12-01T20:41:34Z dispatch note)
 Requirement ids: REQ-P2-ONT-0001, REQ-P2-ONT-0002 (engineered and fixture layers only; staging, runtime, native, autonomy, evaluation and human layers unpassed)
-Decision records: ADR-122, ADR-123
+Decision records: ADR-122, ADR-123, ADR-124 (repair round 1)
 Base: bc754747 (OPS01 tip 244254aa + dispatch); OPS01 (#62) merged into main (68d025e6) during the run, so this PR targets main
 
 ## Summary
@@ -29,10 +29,13 @@ typed 503.
   `logical-artifact/1` digest of its document as submitted.
 - **Guarded lifecycle (ONT-C01).** create → draft; revise (whose parent must be exactly the head);
   review (only by someone other than the author, citing the published rubric and the exact
-  computed impact); activate (only by someone who is neither the author nor the approving
-  reviewer, citing exactly the approval in force and the impact it approved, with every dependency
-  active, no held family and any breaking change declared; it supersedes the version last served);
-  suspend and retire (refused while an active module depends on the module); retire is final.
+  computed impact); activate (only by someone who is neither the author nor any principal who
+  approved, rejected or requested changes of that version, citing exactly the approval in force and
+  the impact it approved, with every dependency active, no held family and any breaking change
+  declared; it supersedes the version last served); suspend and retire (refused while an active
+  module depends on the module); retire is final. A compatible successor leaves a superseded
+  version serving the active modules that pin it exactly (through their predicates only); a
+  breaking successor is refused while any active module pins the version it would supersede.
   Every refusal happens before any change.
 - **Compatibility (AC4).** Additions are compatible. Any changed or removed meaning is breaking
   and needs an exact declaration, checked against the parent at registration and against the
@@ -41,23 +44,31 @@ typed 503.
   a module never changes an earlier count (B201 §4.1).
 - **Conformance (AC2, AC3).** `check_proposal` checks a C202 `AssertionProposalV2`, parsed exactly
   by the codec and checked structurally by the caller (the C202 schema through the one schema
-  validator, so nested extension JSON is refused at any depth), against its predicate: endpoints at their grain, the literal type (decimals stay
+  validator, so nested extension JSON is refused at any depth), against its predicate: endpoints
+  at their own type's grain, which must be the endpoint's (a subtype of another grain is never
+  canonical), the literal type (decimals stay
   exact strings; a number is never cast), the temporal mode and exact codec refs (native and
   logical stay distinct). Source-record subjects and inherited native values stay native evidence.
   Members outside the closed shape are `unvalidated_extension`. Under a `one` predicate, a single
-  extraction cannot assert two values for the same subject.
+  extraction cannot assert two values for the same subject (its kind and identifier, whatever
+  type it names).
 - **Codebook intervals (AC4).** Per resource, epoch and field, bindings move forward only: no
-  binding may start before an earlier one or before the moment it is recorded. An observation is read under the interval in
-  force at its time, and an unknown code is `unmapped`.
-- **ONT-REG on the shared protocol (AC-UI).** `ont_reg_4`-`9` are installed with `with_handler`
-  and `ont_reg_1`-`3` are served under the `ontology registry` purpose. The module's transport
+  binding may start before an earlier one or before the moment it is recorded. An observation is
+  read under the interval in force at its time, only once it is strictly in the past; the store's
+  clock never runs backwards and naive times are refused. An unknown code is `unmapped`.
+- **ONT-REG on the shared protocol (AC-UI).** `ont_reg_4`-`9` are installed with `with_handler`,
+  declared to run under the `ontology registry` purpose only (another purpose is refused 403
+  before any grant is consulted; OPS01's operations owner now declares its purpose the same way),
+  and `ont_reg_1`-`3` are served under that purpose. The module's transport
   head feeds admission, so a stale preview is refused with 412. Each lifecycle action publishes
   its exact prerequisites (target version, rubric, impact, approval), and the head's impact
   (classification, base version, each change) is served as links; clients echo them and never
-  compute them. History shows another principal only by a stable pseudonym.
-- **ARCH-C01.** `GET /v1/engine/capabilities` lists each permitted operation as `available` only
-  when its owner is installed in this runtime; `feature_state` is supported, disabled or
-  future_unimplemented. Component reads serve a connected source's components (validated against
+  compute them. History shows another principal only by a pseudonym keyed with a process-local
+  secret and scoped to the reader's tenant, and withholds other principals' command identifiers.
+- **ARCH-C01.** `GET /v1/engine/capabilities` decides each operation under the caller's grant for
+  that operation's own purpose and lists each permitted operation as `available` only when its
+  owner is installed in this runtime; `feature_state` (supported, disabled or
+  future_unimplemented) is computed over the permitted operations only. Component reads serve a connected source's components (validated against
   the registered D201 `Component` schema) and closed G5 observations; with no source they are a
   typed 503.
 - **Views.** The ontology panel shows the family and application tables, the modules, a typed
@@ -93,7 +104,8 @@ typed 503.
 | D-FUND05-3 | A real ARCH-C01 component source (storage/release owners) |
 | D-FUND05-4 | Lifting the H7/H8 activation hold (operator) |
 | D-FUND05-5 | REQ-P2-ONT-0001/0002 runtime, native, autonomy, evaluation and human legs |
-| D-FUND05-6 | Operator confirmation of the registry readings (REC.2) |
+| D-FUND05-6 | Operator confirmation of the registry readings (REC.2), including ADR-124's |
+| D-FUND05-7 | Evidence-requirement enforcement and codebook-change quarantine (evidence and semantic owners) |
 
 Closed: D-FUND02-1 (registry-level B2014.1 and unsupported-consumer/type/grain/codebook cases; mounted ONT-REG parity/history/negative tests).
 
