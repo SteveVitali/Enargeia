@@ -9,11 +9,13 @@ One tick (``run_once``), each step on the worker's own connection and in its own
    job's root ledger is adopted by an appointed budget owner (``require_adopted``), then
    ``claim`` (fence + 1 and the attempt's worst-case usage reserved in the original root ledger,
    durably, before any external work) and commit; run the handler, which renews the claim through
-   its ``heartbeat`` (compare-and-set, never past the deadline); then record the outcome with
-   ``finish``, or ``complete_cancellation`` when the scope was cancelled meanwhile. A handler that
-   raises leaves the effect unknown (``handoff_unknown``): never a guessed no-effect. When the
-   claim was lost meanwhile (reclaimed, revoked by a cancellation, a newer fence), the kernel
-   refuses the outcome and nothing is recorded: the reclaim already holds the job.
+   its ``heartbeat`` (compare-and-set, never past the deadline; it raises once the claim is lost);
+   then record the outcome with ``finish``, or ``complete_cancellation`` when the scope was
+   cancelled meanwhile. A handler that raises (a failure, or a heartbeat refused after a
+   cancellation or reclaim) leaves the effect unknown (``handoff_unknown``): never a guessed
+   no-effect. A cancelled job records it as its stopped attempt (a reconciliation hold); after a
+   reclaim the kernel refuses the stale fence and nothing is recorded: the reclaim already holds
+   the job.
 
 ``run`` repeats ticks until ``stop`` is set, waiting ``idle_seconds`` between idle ticks; ``wake``
 cuts that wait short. Wake-ups coalesce (one pending wake-up is one tick) and none is lost: a
@@ -24,6 +26,7 @@ claimed. Nothing here grants, creates or alters a database object (ADR-125).
 
 from __future__ import annotations
 
+import contextlib
 import secrets
 import threading
 from collections.abc import Callable, Collection, Mapping
@@ -211,11 +214,11 @@ class JobWorker:
 
         try:
             outcome = handler.run(view, claimed, heartbeat)
-        except (ExecutionRefusal, psycopg.Error):
-            conn.rollback()
-            return None  # the claim was lost or the database went away: nothing recordable
-        except Exception:  # a handler failure: the effect is unknown, never a guessed no-effect
-            conn.rollback()
+        except Exception:
+            # A lost claim (a reclaim, a cancellation's revocation), a database failure or a
+            # handler failure: the effect is unknown, never a guessed no-effect. A cancelled
+            # scope records it as the stopped attempt; a reclaimed claim refuses it.
+            _rollback(conn)
             outcome = AttemptOutcome(claimed.attempt_id, "handoff_unknown", "unknown_effect", None)
         return self._record(conn, view, claimed, outcome, context)
 
@@ -227,15 +230,21 @@ class JobWorker:
         outcome: AttemptOutcome,
         context: CurrentContext,
     ) -> str | None:
-        current = read_job(conn, view.job_id, (self.scope_id,), self.tenant_id)
-        conn.rollback()
         try:
+            current = read_job(conn, view.job_id, (self.scope_id,), self.tenant_id)
+            conn.rollback()
             if current is not None and current.state == "cancel_requested":
                 state = complete_cancellation(conn, view.job_id, claimed.fence, outcome, context)
             else:
                 state = finish(conn, view.job_id, claimed.fence, outcome, context)
             conn.commit()
             return state
-        except ExecutionRefusal:
-            conn.rollback()
+        except (ExecutionRefusal, psycopg.Error):
+            _rollback(conn)
             return None
+
+
+def _rollback(conn: Connection) -> None:
+    """Roll back, tolerating a connection the failure already closed."""
+    with contextlib.suppress(psycopg.Error):
+        conn.rollback()
