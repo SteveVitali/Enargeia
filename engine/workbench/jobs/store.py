@@ -1,0 +1,108 @@
+"""The job owner's database seam: consistent snapshot reads and kernel acts.
+
+``JobStore`` opens a fresh connection for each read or act (``connect``), so a request never
+reuses another request's transaction. A read runs in one ``REPEATABLE READ, READ ONLY``
+transaction and is rolled back; an act runs at ``READ COMMITTED`` (the kernel's rechecks under
+its row locks assume it, ADR-120) and commits. Every positive kernel operation gets a
+``CurrentContext`` whose witness is bound to the act's own connection and the job's control
+scope (``witness(conn, scope_id)``, for example OPS01's ``ReleaseGate``) and whose policy epoch
+is the scope's stored epoch at the start of the act; the kernel rechecks both under its locks.
+Each transaction carries the caller's server-derived tenant (from the authenticated grant, never
+the request body) as the transaction-local ``app.tenant_id`` the J1 document policies read.
+
+Failures: a database error before the commit is a typed 503 (nothing was written); a failed
+commit acknowledgement is ``OutcomeUnknown`` (not a ``CommandRefusal``), so the shared protocol
+keeps the command's outcome unknown instead of releasing its key (ADR-104 §10).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any, Final
+
+import psycopg
+
+from engine.control import CurrentControl
+from engine.execution import CurrentContext, ExecutionRefusal, stored_policy_epoch
+
+from ..commands import CommandRefusal
+from ..registration import GrantScope
+
+Connection = Any
+Connect = Callable[[], Connection]
+Witness = Callable[[Connection, str], CurrentControl]
+Visible = Callable[[GrantScope], frozenset[str]]
+_SNAPSHOT: Final = b"SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"
+_ACT: Final = b"SET TRANSACTION ISOLATION LEVEL READ COMMITTED"
+# A row lock that is not granted within this bound refuses instead of waiting.
+_LOCK_TIMEOUT: Final = b"SET lock_timeout = '2s'"
+_TENANT: Final = b"SELECT set_config('app.tenant_id', %s, true)"
+
+
+class OutcomeUnknown(RuntimeError):
+    """The act's commit was sent and its acknowledgement lost: the effect may have happened."""
+
+
+class JobStore:
+    """Fresh-connection reads and acts over the installed job rows (module docstring)."""
+
+    def __init__(self, connect: Connect, witness: Witness, visible: Visible) -> None:
+        self._connect = connect
+        self._witness = witness
+        self._visible = visible
+
+    def visible(self, grant: GrantScope) -> frozenset[str]:
+        """The control scopes whose jobs and ledgers ``grant`` may see."""
+        return self._visible(grant)
+
+    def _open(self) -> Connection:
+        try:
+            return self._connect()
+        except psycopg.Error:
+            raise CommandRefusal("current_authority_unknown", 503, "jobs_database") from None
+
+    def snapshot[T](self, tenant_id: str, read: Callable[[Connection], T]) -> T:
+        """``read(conn)`` in one read-only snapshot transaction of ``tenant_id`` (rolled back)."""
+        conn = self._open()
+        try:
+            conn.execute(_SNAPSHOT)
+            conn.execute(_TENANT, (tenant_id,))
+            result = read(conn)
+            conn.rollback()
+            return result
+        except psycopg.Error:
+            raise CommandRefusal("current_authority_unknown", 503, "jobs_database") from None
+        finally:
+            conn.close()
+
+    def act[T](self, tenant_id: str, act: Callable[[Connection], T]) -> T:
+        """``act(conn)`` in one READ COMMITTED transaction of ``tenant_id``, committed on
+        success; a refusal or database error before the commit rolls back (nothing written)."""
+        conn = self._open()
+        try:
+            try:
+                conn.execute(_LOCK_TIMEOUT)
+                conn.commit()
+                conn.execute(_ACT)
+                conn.execute(_TENANT, (tenant_id,))
+                result = act(conn)
+            except (ExecutionRefusal, CommandRefusal):
+                conn.rollback()
+                raise
+            except psycopg.Error:
+                conn.rollback()
+                raise CommandRefusal("current_authority_unknown", 503, "jobs_database") from None
+            try:
+                conn.commit()
+            except psycopg.Error as lost:
+                raise OutcomeUnknown("the commit acknowledgement was lost") from lost
+            return result
+        finally:
+            conn.close()
+
+    def context(self, conn: Connection, scope_id: str, tenant_id: str) -> CurrentContext:
+        """The caller's context for one scope: its bound witness and the stored policy epoch."""
+        epoch = stored_policy_epoch(conn, scope_id)
+        if epoch is None:
+            raise CommandRefusal("current_authority_unknown", 503, "control_scope_absent")
+        return CurrentContext(self._witness(conn, scope_id), scope_id, epoch, tenant_id)

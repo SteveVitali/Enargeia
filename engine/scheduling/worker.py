@@ -1,0 +1,241 @@
+"""``JobWorker``: the one scheduler, dispatching one scope's and tenant's due jobs via the kernel.
+
+One tick (``run_once``), each step on the worker's own connection and in its own transaction:
+
+1. **Reclaim** every expired running claim of the scope and tenant (``reclaim``: the fence
+   increments first, the attempt's reservation stays whole as unknown and the job holds for
+   reconciliation; a crashed or stalled holder is never assumed to have done nothing).
+2. **Dispatch** due jobs whose kind has an installed handler, earliest first: refuse unless the
+   job's root ledger is adopted by an appointed budget owner (``require_adopted``), then
+   ``claim`` (fence + 1 and the attempt's worst-case usage reserved in the original root ledger,
+   durably, before any external work) and commit; run the handler, which renews the claim through
+   its ``heartbeat`` (compare-and-set, never past the deadline); then record the outcome with
+   ``finish``, or ``complete_cancellation`` when the scope was cancelled meanwhile. A handler that
+   raises leaves the effect unknown (``handoff_unknown``): never a guessed no-effect. When the
+   claim was lost meanwhile (reclaimed, revoked by a cancellation, a newer fence), the kernel
+   refuses the outcome and nothing is recorded: the reclaim already holds the job.
+
+``run`` repeats ticks until ``stop`` is set, waiting ``idle_seconds`` between idle ticks; ``wake``
+cuts that wait short. Wake-ups coalesce (one pending wake-up is one tick) and none is lost: a
+tick reads the due jobs from the database every time. Positive operations need the witness the
+worker binds to its connection and scope; with the shipped ``CONTROL_UNAVAILABLE`` nothing is
+claimed. Nothing here grants, creates or alters a database object (ADR-125).
+"""
+
+from __future__ import annotations
+
+import secrets
+import threading
+from collections.abc import Callable, Collection, Mapping
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any, Final
+
+import psycopg
+
+from engine.control import CurrentControl
+from engine.execution import (
+    AttemptOutcome,
+    Claim,
+    CurrentContext,
+    ExecutionRefusal,
+    JobView,
+    claim,
+    complete_cancellation,
+    due_jobs,
+    expired_claims,
+    finish,
+    read_job,
+    reclaim,
+    renew,
+    require_adopted,
+    stored_policy_epoch,
+)
+
+from .handlers import JobHandler
+
+Connection = Any
+LEASE_SECONDS: Final = 60
+BATCH: Final = 10
+
+
+@dataclass(frozen=True, slots=True)
+class Dispatch:
+    """One dispatched attempt: its job, attempt, fence and the state the kernel recorded
+    (``None`` when the claim was lost before the outcome could be recorded)."""
+
+    job_id: str
+    attempt_id: str
+    fence: int
+    state: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class Tick:
+    """What one tick did: jobs reclaimed, attempts dispatched and candidates skipped (with the
+    kernel's or the adoption check's refusal code)."""
+
+    reclaimed: tuple[str, ...]
+    dispatched: tuple[Dispatch, ...]
+    skipped: tuple[tuple[str, str], ...]
+
+
+class JobWorker:
+    """The one scheduler for one scope and tenant (module docstring)."""
+
+    def __init__(
+        self,
+        connect: Callable[[], Connection],
+        witness: Callable[[Connection, str], CurrentControl],
+        scope_id: str,
+        tenant_id: str,
+        handlers: Mapping[str, JobHandler],
+        *,
+        budget_owners: Collection[str] = (),
+        lease_seconds: int = LEASE_SECONDS,
+        new_attempt_id: Callable[[], str] = lambda: f"attempt-{secrets.token_hex(8)}",
+    ) -> None:
+        self._connect = connect
+        self._witness = witness
+        self.scope_id = scope_id
+        self.tenant_id = tenant_id
+        self.handlers = dict(handlers)
+        # The appointed budget owners' principal IDs: a human appointment, never inferred.
+        self.budget_owners = frozenset(budget_owners)
+        self.lease_seconds = lease_seconds
+        self._new_attempt_id = new_attempt_id
+        self._wakeup = threading.Event()
+
+    def wake(self) -> None:
+        """Ask for a tick now (coalesced with any wake-up not yet consumed)."""
+        self._wakeup.set()
+
+    def run(self, stop: threading.Event, *, idle_seconds: float = 1.0) -> None:
+        """Tick until ``stop`` is set; an idle tick waits ``idle_seconds`` or for a wake-up."""
+        while not stop.is_set():
+            tick = self.run_once()
+            if not (tick.reclaimed or tick.dispatched):
+                self._wakeup.wait(idle_seconds)
+            self._wakeup.clear()
+
+    def _context(self, conn: Connection) -> CurrentContext | None:
+        epoch = stored_policy_epoch(conn, self.scope_id)
+        if epoch is None:
+            return None
+        control = self._witness(conn, self.scope_id)
+        return CurrentContext(control, self.scope_id, epoch, self.tenant_id)
+
+    def run_once(self) -> Tick:
+        """One tick (module docstring)."""
+        conn = self._connect()
+        try:
+            # The worker's tenant for every transaction of this connection (the J1 document
+            # policies read it); it acts for exactly this scope and tenant.
+            conn.execute(b"SELECT set_config('app.tenant_id', %s, false)", (self.tenant_id,))
+            conn.commit()
+            reclaimed = self._reclaim(conn)
+            dispatched, skipped = self._dispatch(conn)
+            return Tick(tuple(reclaimed), tuple(dispatched), tuple(skipped))
+        finally:
+            conn.close()
+
+    def _reclaim(self, conn: Connection) -> list[str]:
+        done: list[str] = []
+        expired = expired_claims(conn, self.scope_id, self.tenant_id)
+        conn.rollback()
+        for job_id in expired:
+            context = self._context(conn)
+            if context is None:
+                conn.rollback()
+                break
+            try:
+                reclaim(conn, job_id, context)
+                conn.commit()
+                done.append(job_id)
+            except ExecutionRefusal:
+                conn.rollback()
+        return done
+
+    def _dispatch(self, conn: Connection) -> tuple[list[Dispatch], list[tuple[str, str]]]:
+        dispatched: list[Dispatch] = []
+        skipped: list[tuple[str, str]] = []
+        due = due_jobs(conn, self.scope_id, self.tenant_id, self.handlers, limit=BATCH)
+        conn.rollback()
+        for job_id in due:
+            context = self._context(conn)
+            view = read_job(conn, job_id, (self.scope_id,), self.tenant_id)
+            if context is None or view is None:
+                conn.rollback()
+                skipped.append((job_id, "job_unreadable"))
+                continue
+            handler = self.handlers[view.kind]
+            attempt_id = self._new_attempt_id()
+            try:
+                with conn.transaction():
+                    require_adopted(conn, view.root_ledger_id, self.budget_owners)
+                    claimed = claim(
+                        conn,
+                        job_id,
+                        attempt_id,
+                        handler.reservation(view),
+                        context,
+                        lease_seconds=self.lease_seconds,
+                    )
+                conn.commit()
+            except ExecutionRefusal as refusal:
+                conn.rollback()
+                skipped.append((job_id, refusal.code))
+                continue
+            state = self._attempt(conn, handler, view, claimed, context)
+            dispatched.append(Dispatch(job_id, attempt_id, claimed.fence, state))
+        return dispatched, skipped
+
+    def _attempt(
+        self,
+        conn: Connection,
+        handler: JobHandler,
+        view: JobView,
+        claimed: Claim,
+        context: CurrentContext,
+    ) -> str | None:
+        def heartbeat() -> datetime:
+            try:
+                until = renew(
+                    conn, claimed.job_id, claimed.fence, context, lease_seconds=self.lease_seconds
+                )
+                conn.commit()
+                return until
+            except ExecutionRefusal:
+                conn.rollback()
+                raise
+
+        try:
+            outcome = handler.run(view, claimed, heartbeat)
+        except (ExecutionRefusal, psycopg.Error):
+            conn.rollback()
+            return None  # the claim was lost or the database went away: nothing recordable
+        except Exception:  # a handler failure: the effect is unknown, never a guessed no-effect
+            conn.rollback()
+            outcome = AttemptOutcome(claimed.attempt_id, "handoff_unknown", "unknown_effect", None)
+        return self._record(conn, view, claimed, outcome, context)
+
+    def _record(
+        self,
+        conn: Connection,
+        view: JobView,
+        claimed: Claim,
+        outcome: AttemptOutcome,
+        context: CurrentContext,
+    ) -> str | None:
+        current = read_job(conn, view.job_id, (self.scope_id,), self.tenant_id)
+        conn.rollback()
+        try:
+            if current is not None and current.state == "cancel_requested":
+                state = complete_cancellation(conn, view.job_id, claimed.fence, outcome, context)
+            else:
+                state = finish(conn, view.job_id, claimed.fence, outcome, context)
+            conn.commit()
+            return state
+        except ExecutionRefusal:
+            conn.rollback()
+            return None

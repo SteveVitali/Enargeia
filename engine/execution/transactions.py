@@ -47,7 +47,6 @@ from .plans import JobPlan, canonical_digest, scoped_ref
 from .refusals import ExecutionRefusal
 from .retry import decide, require_consistent, require_retry_after
 from .vocabulary import (
-    BUDGET_DIMENSIONS,
     CLAIMABLE_STATES,
     CLOCK_BASES,
     EFFECT_STATES,
@@ -344,17 +343,6 @@ def _lock_job(conn: Connection, job_id: str) -> tuple[_Job, tuple[Any, ...]]:
     return _job_of(row), lease
 
 
-def _limits(value: Mapping[str, Any]) -> Limits:
-    return Limits(
-        {name: value[name] for name in BUDGET_DIMENSIONS},
-        value["cash_minor_units"],
-        value["cash_currency"],
-        value["wall_seconds"],
-        value["adoption_ref"],
-        datetime.fromisoformat(value["expires_at"]),
-    )
-
-
 def _lock_ledger(conn: Connection, ledger_id: str, *, lock: bool = True) -> RootLedger:
     """The root ledger, locked for update unless ``lock`` is false (a read-only answer)."""
     row = _one(
@@ -371,7 +359,7 @@ def _lock_ledger(conn: Connection, ledger_id: str, *, lock: bool = True) -> Root
     return RootLedger(
         ledger_id,
         root_job_id,
-        _limits(limits),
+        Limits.from_json(limits),
         Usage.from_json(spent),
         {k: Usage.from_json(v) for k, v in reserved.items()},
         frozenset(unknown),

@@ -1,0 +1,740 @@
+"""The job, root-budget, capacity and work owner: its command handlers and its reads.
+
+``JobsOwner`` mounts the one durable-execution kernel (``engine.execution``) on the shared
+command protocol. ``install`` adds its handlers through ``CommandRegistry.with_handler`` only,
+each declared to run under ``JOBS_PURPOSE``, so every command passes the shared admission,
+idempotency, purpose, scope, policy-epoch, control-generation and budget-root checks first, and
+the browser and API clients reach the same handler. ``read_jobs`` serves the reads after the same
+current-scope check (identity, current-control witness, provider, grant scope and the exact
+operation permission).
+
+Commands (each resolves the job or ledger the caller may see, else 404, and compares the input's
+``target_ref``/``root_ref`` with its current head, else 409):
+
+* ``arch_c11_6`` cancel: the kernel's ``cancel`` of the job's whole cancellation scope (the job
+  and every job sharing it); unstarted jobs are cancelled, a running one is asked to stop at a
+  safe checkpoint, committed effects and spend stay. Never needs current control.
+* ``arch_c11_8`` reconcile: the job's kind reconciler looks up the same effect key once (charged
+  one ``requests`` unit to the original root by the kernel's ``reconcile``, which needs current
+  control and an adopted budget); the finding comes from the effect owner, never the request.
+* ``arch_c11_7`` retry: asks the one scheduler to dispatch a due queued job now; it never makes a
+  job due early, resets attempts or budget, or resubmits an unreconciled effect.
+* ``arch_c11_4`` pause and ``arch_c11_5`` resume: refused (422 ``g4_transition_unapproved``)
+  after resolution: the approved G4 table has no operator pause or resume transition.
+* ``arch_c12_5`` and ``c201_ui16_6`` budget decisions: validated against the ledger; a decision
+  only restates the approved limits (no increase or reset exists); recorded by no one until an
+  appointed budget owner and a source gate exist (403 ``budget_owner_unappointed``, else 503
+  ``source_gate_unavailable``).
+
+``c201_ui10_3``/``_4`` (rate policies, circuits) and ``c201_ui16_7`` (work assignment) are never
+installed (their origin, circuit and work producers do not exist), so the shared protocol answers
+them with its typed 503; their reads answer an honest unavailable or unknown frame.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Collection, Mapping
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any, Final, Literal, Protocol
+
+from engine.execution import (
+    BUDGET_DIMENSIONS,
+    CASH_DIMENSION,
+    CLAIMABLE_STATES,
+    TERMINAL_STATES,
+    ExecutionRefusal,
+    JobView,
+    LedgerView,
+    Usage,
+    budget_adoption,
+    cancel,
+    list_jobs,
+    list_ledgers,
+    read_attempts,
+    read_job,
+    read_journal,
+    read_ledger,
+    read_ledger_journal,
+    reconcile,
+    require_adopted,
+    root_budget_state,
+)
+from engine.security import SecurityContext
+
+from ..capability_catalog import Catalog
+from ..commands import (
+    BudgetRootState,
+    CommandRefusal,
+    CommandRegistry,
+    CommandService,
+    FieldReader,
+    Invocation,
+    OwnerResult,
+    PathParameter,
+    Progress,
+    Ref,
+    TargetHead,
+    decode_control_input,
+)
+from ..registration import GrantScope
+from ..resources import E201, action, history_page, page, query_parameters
+from . import projection
+from .store import JobStore
+
+JOBS_PURPOSE: Final = "operations execution"
+JOB_READS: Final = ("arch_c11_1", "arch_c11_2", "arch_c11_3", "arch_c11_9", "arch_c11_10")
+BUDGET_READS: Final = (
+    "arch_c12_1",
+    "arch_c12_2",
+    "arch_c12_3",
+    "arch_c12_4",
+    "c201_ui16_1",
+    "c201_ui16_2",
+    "c201_ui16_3",
+)
+FRAME_READS: Final = ("c201_ui10_2", "c201_ui16_4", "c201_ui16_5")
+READS: Final = (*JOB_READS, *BUDGET_READS, "c201_ui10_1", *FRAME_READS)
+COMMANDS: Final = (
+    "arch_c11_4",
+    "arch_c11_5",
+    "arch_c11_6",
+    "arch_c11_7",
+    "arch_c11_8",
+    "arch_c12_5",
+    "c201_ui16_6",
+)
+# Owned operations whose producer does not exist: never installed, always a typed 503.
+UNAVAILABLE: Final = ("c201_ui10_1", "c201_ui10_3", "c201_ui10_4", "c201_ui16_7")
+OWNED: Final = (*READS, *COMMANDS, "c201_ui10_3", "c201_ui10_4", "c201_ui16_7")
+JOB_COMMANDS: Final = ("arch_c11_4", "arch_c11_5", "arch_c11_6", "arch_c11_7", "arch_c11_8")
+BUDGET_COMMANDS: Final = ("arch_c12_5", "c201_ui16_6")
+# Each read's omission when its producer is not connected (the frame is unknown, not empty).
+FRAME_OMISSIONS: Final = {
+    "c201_ui10_2": "origin_rate_state_unavailable",
+    "c201_ui16_4": "allocation_policy_unavailable",
+    "c201_ui16_5": "work_projection_owner_unavailable",
+}
+# The ledger history never shows reconciliation lookups: the kernel charges them to the ledger
+# without a journal document (D-OPS02-5).
+LOOKUPS_UNJOURNALED: Final = "reconciliation_lookups_not_journaled"
+SNAPSHOTS_UNRETAINED: Final = "ledger_snapshots_not_retained"
+LOOKUP_CHARGE: Final = Usage.of(requests=1)
+Finding = Literal["absent", "completed", "unknown"]
+
+
+@dataclass(frozen=True, slots=True)
+class Lookup:
+    """An effect owner's authorized lookup of one effect key: what it found and used."""
+
+    finding: Finding
+    actual: Usage | None
+
+
+class Reconciler(Protocol):
+    """A job kind's effect owner: looks up the same effect key (read-only, external)."""
+
+    def lookup(self, job: JobView) -> Lookup: ...
+
+
+# Kernel refusal -> the closed Problem (code, status) of a command.
+_REFUSALS: Final[Mapping[str, tuple[str, int]]] = {
+    "control_unavailable": ("current_authority_unknown", 503),
+    "policy_epoch_changed": ("stale_version", 412),
+    "job_missing": ("absent", 404),
+    "cancellation_missing": ("absent", 404),
+    "invalid_transition": ("conflict", 409),
+    "reservation_missing": ("conflict", 409),
+    "reconciliation_exhausted": ("budget_exhausted", 429),
+    "budget_exhausted": ("budget_exhausted", 429),
+    "budget_expired": ("budget_exhausted", 429),
+    "budget_unadopted": ("conflict", 409),
+    "clock_unavailable": ("current_authority_unknown", 503),
+}
+
+
+def _refused(refusal: ExecutionRefusal) -> CommandRefusal:
+    code, status = _REFUSALS.get(refusal.code, ("conflict", 409))
+    return CommandRefusal(code, status, refusal.code)
+
+
+def _parameter(invocation: Invocation) -> str:
+    return next(p.value for p in invocation.path_parameters if p.name == "id")
+
+
+@dataclass(frozen=True, slots=True)
+class BudgetDecisionRequest:
+    """An E201 ``BudgetRevisionRequest`` (closed decoding)."""
+
+    root_ref: Ref
+    expected_revision: str
+    limits: tuple[tuple[str, object, str, object], ...]
+    expires_at: str
+    review_refs: tuple[Ref, ...]
+
+
+def decode_budget_request(plain: object, pointer: str = "/input") -> BudgetDecisionRequest:
+    reader = FieldReader()
+    names = ("root_ref", "expected_revision", "limits", "expires_at", "review_refs",
+             "preserve_spent_and_reserved")  # fmt: skip
+    got = reader.members(plain, pointer, names)
+    root = reader.ref(got.get("root_ref"), f"{pointer}/root_ref")
+    revision = reader.text(got.get("expected_revision"), f"{pointer}/expected_revision")
+    rows: list[tuple[str, object, str, object]] = []
+    for index, item in enumerate(reader.items(got.get("limits"), f"{pointer}/limits")):
+        at = f"{pointer}/limits/{index}"
+        row = reader.members(item, at, ("dimension", "new_limit", "unit", "currency"))
+        limit = row.get("new_limit")
+        if type(limit) not in (int, float) or limit < 0:  # type: ignore[operator]
+            reader.fail(f"{at}/new_limit", "type")
+        currency = row.get("currency")
+        if currency is not None:
+            reader.text(currency, f"{at}/currency")
+        rows.append(
+            (
+                reader.text(row.get("dimension"), f"{at}/dimension"),
+                limit,
+                reader.text(row.get("unit"), f"{at}/unit"),
+                currency,
+            )
+        )
+    expires = reader.text(got.get("expires_at"), f"{pointer}/expires_at")
+    reviews = reader.refs(got.get("review_refs"), f"{pointer}/review_refs")
+    if "preserve_spent_and_reserved" in got and got["preserve_spent_and_reserved"] is not True:
+        reader.fail(f"{pointer}/preserve_spent_and_reserved", "const")
+    reader.done("budget_revision_shape")
+    return BudgetDecisionRequest(root, revision, tuple(rows), expires, reviews)
+
+
+class JobsOwner:
+    """The owner of the ARCH-C11/C12 and C201-UI10/UI16 handlers and reads (module docstring)."""
+
+    def __init__(
+        self,
+        store: JobStore,
+        catalog: Catalog,
+        *,
+        reconcilers: Mapping[str, Reconciler] | None = None,
+        budget_owners: Collection[str] = (),
+        wake: Callable[[], None] | None = None,
+    ) -> None:
+        self.store = store
+        self.catalog = catalog
+        self.reconcilers = dict(reconcilers or {})
+        # The appointed budget owners' principal IDs: a human appointment, never inferred.
+        self.budget_owners = frozenset(budget_owners)
+        self.wake = wake
+
+    def install(self, registry: CommandRegistry) -> CommandRegistry:
+        """``registry`` with this owner's handlers installed under the jobs purpose only
+        (ADR-124 §3); the three operations without a producer stay uninstalled."""
+        handlers = {
+            "arch_c11_4": self.pause,
+            "arch_c11_5": self.resume,
+            "arch_c11_6": self.cancel,
+            "arch_c11_7": self.retry,
+            "arch_c11_8": self.reconcile,
+            "arch_c12_5": self.budget_decision,
+            "c201_ui16_6": self.budget_decision,
+        }
+        for operation_id in COMMANDS:
+            registry = registry.with_handler(
+                operation_id, handlers[operation_id], purpose=JOBS_PURPOSE
+            )
+        return registry
+
+    # --- provider seams ---------------------------------------------------------------------
+
+    def target_head(
+        self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope
+    ) -> TargetHead | None:
+        """The current head of a job command's target (``None``: absent or hidden)."""
+        if operation_id not in JOB_COMMANDS:
+            return None
+        names = {p.name: p.value for p in path_parameters}
+        view = self._job(scope, names.get("id", ""))
+        if view is None:
+            return None
+        return TargetHead(projection.job_etag(view), (projection.job_ref(view),))
+
+    def budget_root(self, scope: GrantScope, budget_root_id: str) -> BudgetRootState | None:
+        """The kernel's answer for a command's original root: ``admitted``, ``exhausted``,
+        ``absent`` (missing or hidden) or ``None`` (current control unavailable)."""
+        view = self.store.snapshot(
+            scope.tenant_id,
+            lambda c: read_ledger(c, budget_root_id, self.store.visible(scope), scope.tenant_id),
+        )
+        if view is None:
+            return "absent"
+        return self.store.act(
+            scope.tenant_id,
+            lambda c: root_budget_state(
+                c, budget_root_id, self.store.context(c, view.scope_id, scope.tenant_id)
+            ),
+        )
+
+    # --- job commands -----------------------------------------------------------------------
+
+    def _job(self, grant: GrantScope, job_id: str) -> JobView | None:
+        return self.store.snapshot(
+            grant.tenant_id,
+            lambda c: read_job(c, job_id, self.store.visible(grant), grant.tenant_id),
+        )
+
+    def _resolve(self, invocation: Invocation) -> tuple[JobView, Any]:
+        request = decode_control_input(invocation.input)
+        if request.checkpoint_ref is not None:
+            raise CommandRefusal("invalid_semantics", 422, "checkpoint_unsupported")
+        view = self._job(invocation.scope, _parameter(invocation))
+        if view is None:
+            raise CommandRefusal("absent", 404, "job_absent")
+        if request.target_ref != projection.job_ref(view):
+            raise CommandRefusal("conflict", 409, "job_head_differs")
+        return view, request
+
+    def _result(
+        self,
+        invocation: Invocation,
+        after: JobView,
+        producer_state: str,
+        progress: Progress,
+        refs: tuple[Ref, ...],
+        audit: Ref | None = None,
+    ) -> OwnerResult:
+        return OwnerResult(
+            target_ref=projection.job_ref(after),
+            job_id=after.job_id,
+            producer_state=producer_state,
+            progress=progress,
+            result_refs=refs,
+            audit_ref=audit or Ref(E201, "AuditRecord", invocation.command_id),
+        )
+
+    def pause(self, invocation: Invocation) -> OwnerResult:
+        """``arch_c11_4``: no operator pause transition is approved in G4 (module docstring)."""
+        self._resolve(invocation)
+        raise CommandRefusal("invalid_semantics", 422, "g4_transition_unapproved")
+
+    def resume(self, invocation: Invocation) -> OwnerResult:
+        """``arch_c11_5``: G4 has no transition out of ``suspended`` (module docstring)."""
+        self._resolve(invocation)
+        raise CommandRefusal("invalid_semantics", 422, "g4_transition_unapproved")
+
+    def cancel(self, invocation: Invocation) -> OwnerResult:
+        """``arch_c11_6``: cancel the job's whole cancellation scope through the kernel."""
+        view, request = self._resolve(invocation)
+        if view.state in TERMINAL_STATES:
+            raise CommandRefusal("conflict", 409, "job_terminal")
+        if view.cancellation.cancelled:
+            raise CommandRefusal("conflict", 409, "already_cancelled")
+        tenant = invocation.scope.tenant_id
+
+        def act(conn: Any) -> Any:
+            context = self.store.context(conn, view.scope_id, tenant)
+            return cancel(conn, view.cancellation_scope_id, invocation.command_id, context)
+
+        try:
+            done = self.store.act(tenant, act)
+        except ExecutionRefusal as refusal:
+            raise _refused(refusal) from None
+        after = self._job(invocation.scope, view.job_id) or view
+        jobs = (*done.cancelled, *done.cancel_requested)
+        return self._result(
+            invocation,
+            after,
+            after.state,
+            Progress(len(done.cancelled), len(jobs), "job in the cancellation scope", None),
+            (
+                *(Ref(projection.G4, "G4.JobSpec", job) for job in jobs),
+                *request.basis_refs,
+            ),
+            Ref(
+                projection.G4,
+                "G4.CancellationScope",
+                f"cancellation:{view.cancellation_scope_id}:{done.generation}",
+            ),
+        )
+
+    def retry(self, invocation: Invocation) -> OwnerResult:
+        """``arch_c11_7``: ask the scheduler to dispatch a due queued job now."""
+        view, request = self._resolve(invocation)
+        if view.state == "reconciliation_hold":
+            raise CommandRefusal("conflict", 409, "reconcile_first")
+        if view.state not in CLAIMABLE_STATES:
+            raise CommandRefusal("conflict", 409, "not_retryable")
+        due = view.next_attempt_at
+        if due is not None and due > self.store.snapshot(invocation.scope.tenant_id, _database_now):
+            raise CommandRefusal("conflict", 409, "not_due")
+        if self.wake is None:
+            raise CommandRefusal("dependency_unavailable", 503, "worker_unavailable")
+        self.wake()
+        return self._result(
+            invocation,
+            view,
+            view.state,
+            projection_progress(view),
+            (projection.job_ref(view), *request.basis_refs),
+        )
+
+    def reconcile(self, invocation: Invocation) -> OwnerResult:
+        """``arch_c11_8``: settle a held job from its effect owner's lookup of the same key."""
+        view, request = self._resolve(invocation)
+        if view.state != "reconciliation_hold":
+            raise CommandRefusal("conflict", 409, "not_held")
+        reconciler = self.reconcilers.get(view.kind)
+        if reconciler is None:
+            raise CommandRefusal("dependency_unavailable", 503, "reconciler_unavailable")
+        tenant = invocation.scope.tenant_id
+        adoption = self.store.snapshot(
+            tenant, lambda c: budget_adoption(c, view.root_ledger_id, self.budget_owners)
+        )
+        if not adoption.adopted:
+            raise CommandRefusal("conflict", 409, "budget_unadopted")
+
+        def admitted(conn: Any) -> Any:
+            context = self.store.context(conn, view.scope_id, tenant)
+            return root_budget_state(conn, view.root_ledger_id, context)
+
+        state = self.store.act(tenant, admitted)
+        if state is None:
+            raise CommandRefusal("current_authority_unknown", 503, "control_unavailable")
+        if state != "admitted":
+            raise CommandRefusal("budget_exhausted", 429, "reconciliation_exhausted")
+        try:
+            found = reconciler.lookup(view)
+        except (TimeoutError, ConnectionError):
+            raise CommandRefusal("dependency_unavailable", 503, "reconciler_unanswered") from None
+
+        def act(conn: Any) -> Any:
+            require_adopted(conn, view.root_ledger_id, self.budget_owners)
+            context = self.store.context(conn, view.scope_id, tenant)
+            return reconcile(
+                conn,
+                view.job_id,
+                found.finding,
+                lookup_id=invocation.command_id,
+                lookup=LOOKUP_CHARGE,
+                actual=found.actual,
+                context=context,
+            )
+
+        try:
+            settled = self.store.act(tenant, act)
+        except ExecutionRefusal as refusal:
+            raise _refused(refusal) from None
+        after = self._job(invocation.scope, view.job_id) or view
+        return self._result(
+            invocation,
+            after,
+            settled,
+            Progress(1, 1, "reconciliation lookup", None),
+            (projection.job_ref(after), *request.basis_refs),
+        )
+
+    # --- budget decisions -------------------------------------------------------------------
+
+    def budget_decision(self, invocation: Invocation) -> OwnerResult:
+        """``arch_c12_5`` / ``c201_ui16_6``: validated, then refused before any effect until
+        an appointed budget owner and a source gate exist (module docstring)."""
+        request = decode_budget_request(invocation.input)
+        grant = invocation.scope
+        view = self.store.snapshot(
+            grant.tenant_id,
+            lambda c: read_ledger(
+                c, request.root_ref.id, self.store.visible(grant), grant.tenant_id
+            ),
+        )
+        if view is None:
+            raise CommandRefusal("absent", 404, "budget_root_absent")
+        if request.root_ref != projection.ledger_ref(view):
+            raise CommandRefusal("conflict", 409, "budget_head_differs")
+        if request.expected_revision != self._revision(view, grant.tenant_id):
+            raise CommandRefusal("stale_version", 412, "budget_revision_differs")
+        approved = view.ledger.limits
+        for dimension, limit, _unit, currency in request.limits:
+            if dimension in BUDGET_DIMENSIONS:
+                same = limit == approved.counts[dimension] and currency is None
+            elif dimension == CASH_DIMENSION:
+                same = (limit, currency) == (approved.cash_minor_units, approved.cash_currency)
+            else:
+                raise CommandRefusal("invalid_semantics", 422, "unknown_dimension")
+            if not same or type(limit) is not int:
+                # No G4 transition revises approved limits; authority_to_increase is false.
+                raise CommandRefusal("invalid_semantics", 422, "limit_change_unsupported")
+        try:
+            expires = datetime.fromisoformat(request.expires_at)
+        except ValueError:
+            raise CommandRefusal("invalid_request", 400, "expires_at_format") from None
+        if expires.tzinfo is None:
+            raise CommandRefusal("invalid_request", 400, "expires_at_format")
+        if expires <= invocation.now:
+            raise CommandRefusal("invalid_semantics", 422, "decision_expired")
+        if expires > approved.expires_at:
+            raise CommandRefusal("invalid_semantics", 422, "limit_change_unsupported")
+        if invocation.principal_id not in self.budget_owners:
+            raise CommandRefusal("forbidden", 403, "budget_owner_unappointed")
+        # A J1.BudgetDecision cites its source gate and fully known cash; no source-gate
+        # owner is connected, so no decision is recorded (D-FUND06-5).
+        raise CommandRefusal("dependency_unavailable", 503, "source_gate_unavailable")
+
+    def _revision(self, view: LedgerView, tenant_id: str) -> str:
+        """The ledger's latest recorded budget-decision revision (``none`` before any)."""
+        adoption = self.store.snapshot(
+            tenant_id, lambda c: budget_adoption(c, view.ledger.ledger_id, self.budget_owners)
+        )
+        return "none" if adoption.revision is None else str(adoption.revision)
+
+    # --- reads ------------------------------------------------------------------------------
+
+    def read(
+        self,
+        operation_id: str,
+        grant: GrantScope,
+        identifier: str,
+        query: Mapping[str, str],
+        receipt: Callable[[str], dict[str, Any] | None],
+        now: datetime,
+    ) -> dict[str, Any]:
+        """One read for ``grant`` (already checked for ``operation_id``)."""
+        cursor, limit, only = query_parameters(query)
+        if operation_id == "c201_ui10_1":
+            raise CommandRefusal("dependency_unavailable", 503, "origin_rate_state_unavailable")
+        if operation_id in FRAME_OMISSIONS:
+            frame = page([], None, [FRAME_OMISSIONS[operation_id]], grant, operation_id)
+            return frame | {"completeness": "unknown"}
+        if operation_id in JOB_READS:
+
+            def job_read(conn: Any) -> dict[str, Any]:
+                return self._job_read(
+                    conn, operation_id, grant, identifier, cursor, limit, only, receipt, now
+                )
+
+            return self.store.snapshot(grant.tenant_id, job_read)
+
+        def budget_read(conn: Any) -> dict[str, Any]:
+            return self._budget_read(
+                conn, operation_id, grant, identifier, cursor, limit, only, receipt, now
+            )
+
+        return self.store.snapshot(grant.tenant_id, budget_read)
+
+    def job_actions(self, grant: GrantScope, view: JobView, now: datetime) -> list[dict[str, Any]]:
+        """Each job command's availability under the caller's exact scoped permission."""
+        owner = "job owner"
+        held = view.state == "reconciliation_hold"
+        terminal = view.state in TERMINAL_STATES
+        due = view.next_attempt_at is None or view.next_attempt_at <= now
+        retry = (
+            "reconcile_first" if held
+            else "not_retryable" if view.state not in CLAIMABLE_STATES
+            else "not_due" if not due
+            else "worker_unavailable" if self.wake is None
+            else None
+        )  # fmt: skip
+        reconcile_block = (
+            "not_held" if not held
+            else "reconciler_unavailable" if view.kind not in self.reconcilers
+            else None
+        )  # fmt: skip
+        cancel_block = (
+            "job_terminal" if terminal
+            else "already_cancelled" if view.cancellation.cancelled
+            else None
+        )  # fmt: skip
+        actions = [
+            action(self.catalog, grant, "arch_c11_6", cancel_block, owner),
+            action(self.catalog, grant, "arch_c11_7", retry, owner),
+            action(self.catalog, grant, "arch_c11_8", reconcile_block, owner),
+        ]
+        for unsupported in ("arch_c11_4", "arch_c11_5"):
+            shown = action(self.catalog, grant, unsupported, None, owner)
+            if shown["state"] == "available":
+                shown |= {"state": "unsupported", "reason_code": "g4_transition_unapproved"}
+            actions.append(shown)
+        return sorted(actions, key=lambda a: str(a["operation_id"]))
+
+    def budget_actions(self, grant: GrantScope) -> list[dict[str, Any]]:
+        block = (
+            "budget_owner_unappointed"
+            if grant.principal_id not in self.budget_owners
+            else "source_gate_unavailable"
+        )
+        return [
+            action(self.catalog, grant, operation, block, "budget owner")
+            for operation in BUDGET_COMMANDS
+        ]
+
+    def _inspection(
+        self, conn: Any, grant: GrantScope, view: JobView, now: datetime
+    ) -> dict[str, Any]:
+        ledger = read_ledger(conn, view.root_ledger_id, self.store.visible(grant), grant.tenant_id)
+        if ledger is None:  # a job's root is in its own scope and tenant; never hidden alone
+            raise CommandRefusal("current_authority_unknown", 503, "job_root_unreadable")
+        documents = read_attempts(conn, view)
+        return projection.job_inspection(
+            view, documents, ledger, self.job_actions(grant, view, now), now
+        )
+
+    def _job_read(
+        self,
+        conn: Any,
+        operation_id: str,
+        grant: GrantScope,
+        identifier: str,
+        cursor: str | None,
+        limit: int,
+        only: str | None,
+        receipt: Callable[[str], dict[str, Any] | None],
+        now: datetime,
+    ) -> dict[str, Any]:
+        visible = self.store.visible(grant)
+        if operation_id == "arch_c11_1":
+            views = list_jobs(
+                conn, visible, grant.tenant_id, after=cursor, limit=limit + 1, ledger_id=only
+            )
+            shown = views[:limit]
+            more = shown[-1].job_id if len(views) > limit else None
+            items = [self._inspection(conn, grant, v, now) for v in shown]
+            return page(items, more, [], grant, "JobPage")
+        view = read_job(conn, identifier, visible, grant.tenant_id)
+        if view is None:
+            raise CommandRefusal("absent", 404, "job_absent")
+        if operation_id == "arch_c11_2":
+            return {
+                "state": projection.resource_state(
+                    projection.job_ref(view),
+                    projection.job_etag(view),
+                    view.state,
+                    grant,
+                    now,
+                    self.job_actions(grant, view, now),
+                    projection.job_links(view),
+                ),
+                "document": self._inspection(conn, grant, view, now),
+            }
+        if operation_id == "arch_c11_3":
+            entries = projection.history(read_journal(conn, view), _actor(receipt))
+            return history_page(entries, cursor, limit, only, grant, "JobHistory")
+        if operation_id == "arch_c11_9":
+            bodies = projection.latest_attempts(read_attempts(conn, view))
+            if cursor is not None and not cursor.isdecimal():
+                raise CommandRefusal("invalid_request", 400, "cursor_parameter")
+            kept = [b for b in bodies if cursor is None or int(b["ordinal"]) > int(cursor)]
+            shown_bodies = kept[:limit]
+            more = str(shown_bodies[-1]["ordinal"]) if len(kept) > limit else None
+            return page(shown_bodies, more, [], grant, "AttemptPage")
+        # arch_c11_10: every job sharing the job's cancellation scope, with its effect.
+        views = list_jobs(
+            conn,
+            visible,
+            grant.tenant_id,
+            after=cursor,
+            limit=limit + 1,
+            cancellation_scope_id=view.cancellation_scope_id,
+        )
+        shown = views[:limit]
+        more = shown[-1].job_id if len(views) > limit else None
+        items = [self._inspection(conn, grant, v, now) for v in shown]
+        return page(items, more, [], grant, "EffectPage")
+
+    def _budget_read(
+        self,
+        conn: Any,
+        operation_id: str,
+        grant: GrantScope,
+        identifier: str,
+        cursor: str | None,
+        limit: int,
+        only: str | None,
+        receipt: Callable[[str], dict[str, Any] | None],
+        now: datetime,
+    ) -> dict[str, Any]:
+        visible = self.store.visible(grant)
+        if operation_id in ("arch_c12_1", "c201_ui16_1"):
+            views = list_ledgers(conn, visible, grant.tenant_id, after=cursor, limit=limit + 1)
+            kept = [v for v in views if only is None or v.ledger.ledger_id == only]
+            shown = kept[:limit]
+            more = shown[-1].ledger.ledger_id if len(views) > limit else None
+            items = [projection.budget_ledger(v) for v in shown]
+            return page(items, more, [], grant, "BudgetPage")
+        view = read_ledger(conn, identifier, visible, grant.tenant_id)
+        if view is None:
+            raise CommandRefusal("absent", 404, "budget_root_absent")
+        if operation_id in ("arch_c12_2", "c201_ui16_2"):
+            ref = projection.ledger_ref(view)
+            return {
+                "state": projection.resource_state(
+                    ref,
+                    ref.digest or "",
+                    view.ledger.certainty,
+                    grant,
+                    now,
+                    self.budget_actions(grant),
+                    projection.ledger_links(view),
+                ),
+                "document": projection.budget_ledger(view),
+            }
+        if operation_id in ("arch_c12_3", "c201_ui16_3"):
+            entries = projection.history(read_ledger_journal(conn, view), _actor(receipt))
+            return history_page(
+                entries, cursor, limit, only, grant, "BudgetHistory", [LOOKUPS_UNJOURNALED]
+            )
+        # arch_c12_4: the current ledger; earlier snapshots are not retained (the row is
+        # updated in place and its history is the journal, arch_c12_3).
+        return page([projection.budget_ledger(view)], None, [SNAPSHOTS_UNRETAINED], grant,
+                    "LedgerPage")  # fmt: skip
+
+
+def projection_progress(view: JobView) -> Progress:
+    return Progress(view.attempts, view.max_attempts, "attempt", None)
+
+
+def _database_now(conn: Any) -> datetime:
+    row = conn.execute(b"SELECT clock_timestamp()").fetchone()
+    value: datetime = row[0]
+    return value
+
+
+def _actor(
+    receipt: Callable[[str], dict[str, Any] | None],
+) -> Callable[[str], tuple[str, str] | None]:
+    """A cancellation's actor: ``you`` and the receipt's operation when the authority is the
+    reader's own retained command; otherwise unnamed."""
+
+    def own(command_id: str) -> tuple[str, str] | None:
+        found = receipt(command_id)
+        return None if found is None else ("you", str(found["operation_id"]))
+
+    return own
+
+
+def read_jobs(
+    service: CommandService,
+    owner: JobsOwner | None,
+    context: SecurityContext,
+    operation_id: str,
+    identifier: str,
+    query: Mapping[str, str],
+) -> dict[str, Any]:
+    """Serve one job, budget, capacity or work read for the signed-in principal under current
+    authority (the same path for the browser and an API client)."""
+    if operation_id not in READS:
+        raise CommandRefusal("absent", 404, "unknown_operation")
+    now = service.clock()
+    grant = service.scope_for(context, JOBS_PURPOSE, operation_id, now)
+    if owner is None:
+        raise CommandRefusal("dependency_unavailable", 503, "jobs_owner_unavailable")
+    ledger = service.state.ledger
+
+    def receipt(command_id: str) -> dict[str, Any] | None:
+        entry = ledger.by_command(command_id, now)
+        if (
+            entry is None
+            or entry.operation is None
+            or (entry.namespace.principal_id, entry.namespace.tenant_id, entry.namespace.realm)
+            != (grant.principal_id, grant.tenant_id, grant.realm)
+        ):
+            return None
+        return entry.operation.wire()
+
+    return owner.read(operation_id, grant, identifier, query, receipt, now)

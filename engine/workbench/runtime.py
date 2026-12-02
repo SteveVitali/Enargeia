@@ -21,6 +21,11 @@ from .commands import (
 )
 from .inventory import INVENTORY_PURPOSE, CapabilityInventory, ComponentSource
 from .inventory import READS as INVENTORY_READS
+from .jobs import COMMANDS as JOBS_COMMANDS
+from .jobs import JOBS_PURPOSE, JobsOwner
+from .jobs import OWNED as JOBS_OWNED
+from .jobs import READS as JOBS_READS
+from .jobs import UNAVAILABLE as JOBS_UNAVAILABLE
 from .ontology_registry import COMMANDS as ONTOLOGY_COMMANDS
 from .ontology_registry import MEANING_PURPOSE, OntologyRegistryOwner
 from .ontology_registry import READS as ONTOLOGY_READS
@@ -36,6 +41,7 @@ OWNED_PURPOSES: Final = MappingProxyType(
         **dict.fromkeys((*ONTOLOGY_READS, *ONTOLOGY_COMMANDS), MEANING_PURPOSE),
         **dict.fromkeys((*OPERATIONS_READS, *OPERATIONS_COMMANDS), OPERATIONS_PURPOSE),
         **dict.fromkeys(INVENTORY_READS, INVENTORY_PURPOSE),
+        **dict.fromkeys(JOBS_OWNED, JOBS_PURPOSE),
     }
 )
 
@@ -52,6 +58,9 @@ class Runtime:
     command_registry: CommandRegistry | None = None
     # No recovery/barrier owner until a current-control controller is connected (ADR-112).
     operations: OperationsOwner | None = None
+    # No job, budget, capacity or work owner until the execution kernel is connected to a
+    # database, a current-control witness and a command provider (ADR-125).
+    jobs: JobsOwner | None = None
     # No ontology registry owner and no component source until their owners connect (ADR-123).
     ontology: OntologyRegistryOwner | None = None
     components: ComponentSource | None = None
@@ -98,6 +107,8 @@ class Runtime:
         if operation_id in ("e201_authoring_create", "e201_authoring_read"):
             return any(self._kind_installed(registry, kind) for kind in registry.kinds)
         if operation_id in ONTOLOGY_COMMANDS and self.ontology is None:
+            return False
+        if operation_id in JOBS_COMMANDS and self.jobs is None:
             return False  # a handler without its connected owner serves nothing coherent
         if operation_id in registry.mutations:
             try:
@@ -112,6 +123,8 @@ class Runtime:
         }
         connected |= dict.fromkeys(OPERATIONS_READS, self.operations is not None)
         connected |= dict.fromkeys(ONTOLOGY_READS, self.ontology is not None)
+        connected |= dict.fromkeys(JOBS_READS, self.jobs is not None)
+        connected |= dict.fromkeys(JOBS_UNAVAILABLE, False)
         connected |= dict.fromkeys(INVENTORY_READS, self.components is not None)
         connected["arch_c01_4"] = True  # this read itself
         return connected.get(operation_id, False)

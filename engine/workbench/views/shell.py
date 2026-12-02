@@ -10,6 +10,7 @@ from engine.security import SafeFailure, SecurityContext
 
 from .. import account_forms
 from ..capability_catalog import catalog
+from ..jobs import JOBS_PURPOSE
 from ..ontology_registry import MEANING_PURPOSE
 from ..operations import OPERATIONS_PURPOSE
 from ..registration import ReadFailure, read_registration
@@ -87,6 +88,9 @@ def _module_page(
             # The fixed purpose of the recovery and barrier reads (empty while no owner is
             # connected).
             "operations_purpose": OPERATIONS_PURPOSE if rt.operations else "",
+            # The fixed purpose of the job and budget reads and commands (empty while no job
+            # owner is connected).
+            "jobs_purpose": JOBS_PURPOSE if rt.jobs else "",
             # The ontology registry's purpose (empty while no registry owner is connected) and its
             # one family table: the eight horizons and the separate application map.
             "meaning_purpose": MEANING_PURPOSE if rt.ontology else "",
