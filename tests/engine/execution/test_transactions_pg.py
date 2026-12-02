@@ -998,3 +998,44 @@ def test_a_lookup_settles_only_a_hold_whose_reservation_is_unresolved(
         )  # fmt: skip
     assert ledger_columns(execution_conn, "ledger-job-a") == before
     assert job_rows(execution_conn, "job-a").state == "reconciliation_hold"
+
+
+def _held_with_a_lookup(conn: Connection) -> None:
+    register(conn)
+    got = ex.claim(conn, "job-a", "a1", attempt(), context())
+    ex.finish(conn, "job-a", got.fence, AttemptOutcome("a1", "handoff_unknown", None, None),
+              context())  # fmt: skip
+    ex.reserve_lookup(conn, "job-a", lookup_id="r1", lookup=Usage.of(requests=1), context=context())
+
+
+def test_a_reserved_lookup_is_unknown_until_it_is_charged(execution_conn: Connection) -> None:
+    """From its reservation a lookup is listed as unknown; its charge, which needs no current
+    control, spends it once, and the finding then settles the job without charging again."""
+    _held_with_a_lookup(execution_conn)
+    _, reserved, unknown, certainty = ledger_columns(execution_conn, "ledger-job-a")
+    assert len(reserved) == len(unknown) == 2 and certainty == "unresolved"
+    charged = ex.charge_lookup(execution_conn, "job-a", "r1", context(available=False))
+    spent, reserved, unknown, _ = ledger_columns(execution_conn, "ledger-job-a")
+    assert (spent["requests"], list(reserved), unknown) == (1, [A1], [A1])
+    with refused("reservation_missing"):
+        ex.charge_lookup(execution_conn, "job-a", "r1", context())
+    state = ex.reconcile(
+        execution_conn, "job-a", "completed", lookup_id="r1", lookup=charged,
+        actual=attempt(), context=context(),
+    )  # fmt: skip
+    spent, reserved, unknown, certainty = ledger_columns(execution_conn, "ledger-job-a")
+    assert (state, spent["requests"], reserved, unknown) == ("succeeded", 1, {}, [])
+    assert certainty == "known"
+
+
+def test_a_charge_names_exactly_the_lookup_it_was_made_for(execution_conn: Connection) -> None:
+    """Another lookup's or another job's charge does not let a finding skip its own."""
+    _held_with_a_lookup(execution_conn)
+    for other in (ex.ChargedLookup("job-a", "r2"), ex.ChargedLookup("job-b", "r1")):
+        with refused("invalid_budget"):
+            ex.reconcile(
+                execution_conn, "job-a", "completed", lookup_id="r1", lookup=other,
+                actual=attempt(), context=context(),
+            )  # fmt: skip
+    with refused("job_missing"):
+        ex.charge_lookup(execution_conn, "job-a", "r1", context(tenant_id="t2"))

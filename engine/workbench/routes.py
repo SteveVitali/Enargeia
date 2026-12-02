@@ -50,9 +50,10 @@ OPERATION_ROUTES = (
 
 
 # The job, original-root budget, capacity and work routes (ARCH-C11, ARCH-C12, C201-UI10,
-# C201-UI16): (route pattern, method, E201 operation). Every one is mounted; the operations whose
-# producer does not exist (origin rate state, rate policies, circuits, work assignment) answer a
-# typed 503 from their owner or the shared protocol (ADR-125).
+# C201-UI16): (route pattern, method, E201 operation). Every one is mounted. An operation whose
+# producer is not connected (rate state, rate policies, decision evidence, reconcilers) answers a
+# typed 503 or an unknown frame from its owner or the shared protocol; pause, resume and circuit
+# actions are refused (no transition is declared), and work assignment is the owner's (ADR-125).
 JOB_ROUTES = (
     ("/v1/engine/jobs", "GET", "arch_c11_1"),
     ("/v1/engine/jobs/{id}", "GET", "arch_c11_2"),

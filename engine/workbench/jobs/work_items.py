@@ -11,7 +11,8 @@ scopes (its ``scope_ref``), filtered explicitly: these rows carry no row securit
 whose origins is another tenant's or a hidden scope's is withheld (``work_items_restricted``), as
 is one whose trigger kind has no contracted handler operation (``work_handler_unmapped``; only a
 job's is contracted: ``arch_c11_10``). A row that disagrees with its documents is never shown:
-the read refuses (503).
+nothing of it, only the page's omission (``work_items_inconsistent``), so one broken row never
+hides the caller's other work; a command that names it is refused (503).
 
 Readings where the contract is silent, each the most restrictive:
 
@@ -20,7 +21,8 @@ Readings where the contract is silent, each the most restrictive:
   or failed effect waives nothing, and a record has no settlement state, so it never settles;
 * an origin is ``available`` only under an available, unbarriered control scope, else
   ``unknown``; a missing one is ``unavailable``, never resolved;
-* required work with no recorded effect cannot be closed (nothing evidences it);
+* work can be closed only when it has a recorded effect and every effect is settled, required or
+  not (nothing else evidences it; the unresolved *required* effects are a narrower list);
 * with no recorded ``J1.WaitOutcome`` the outcome shown is the schema's own ``unknown`` at the
   original first detection (``wait_outcome_unrecorded``); no installed row links cash to work, so
   no cash is shown (``cash_entries_unlinked``);
@@ -46,6 +48,7 @@ Connection = Any
 HANDLERS: Final[Mapping[str, str]] = MappingProxyType({"job": "arch_c11_10"})
 RESTRICTED: Final = "work_items_restricted"
 UNMAPPED: Final = "work_handler_unmapped"
+INCONSISTENT: Final = "work_items_inconsistent"
 WAIT_UNRECORDED: Final = "wait_outcome_unrecorded"
 CASH_UNLINKED: Final = "cash_entries_unlinked"
 ENTRIES_TRUNCATED: Final = "work_entries_truncated"
@@ -69,9 +72,11 @@ _SETTLED: Final[Mapping[str, str]] = MappingProxyType(
 OriginState = Literal["available", "unavailable", "unknown"]
 
 
-def mismatch(guard: str = "work_row_mismatch") -> CommandRefusal:
-    """A stored work row that disagrees with its documents: unknown, never shown."""
-    return CommandRefusal("current_authority_unknown", 503, guard)
+class RowMismatch(CommandRefusal):
+    """A stored row that disagrees with its documents: unknown, never shown."""
+
+    def __init__(self, guard: str = "work_row_mismatch") -> None:
+        super().__init__("current_authority_unknown", 503, guard)
 
 
 @dataclass(frozen=True, slots=True)
@@ -187,7 +192,7 @@ class _Body:
 
     def done(self) -> None:
         if self.reader.errors:
-            raise mismatch("work_document_shape")
+            raise RowMismatch("work_document_shape")
 
 
 _WORK_ITEM: Final = (
@@ -329,6 +334,20 @@ def list_heads(
     return [WorkHead(*row) for row in rows]
 
 
+def read_heads(
+    conn: Connection, work_ids: Collection[str], tenant_id: str, visible: Collection[str]
+) -> list[WorkHead]:
+    """The caller's work items among ``work_ids``, by identifier (``"C"``), in one statement."""
+    rows = _rows(
+        conn,
+        _HEAD + ' AND w.work_item_id = ANY(%s) ORDER BY w.work_item_id COLLATE "C"',
+        tenant_id,
+        sorted(visible),
+        sorted(work_ids),
+    )
+    return [WorkHead(*row) for row in rows]
+
+
 def read_head(
     conn: Connection, work_id: str, tenant_id: str, visible: Collection[str]
 ) -> WorkHead | None:
@@ -400,7 +419,7 @@ class Activity:
     started_at: datetime
     ended_at: datetime | None
     active_seconds: int | None
-    body: Mapping[str, Any]
+    body: Mapping[str, Any] | None
 
 
 def inspect(
@@ -410,7 +429,8 @@ def inspect(
     visible: Collection[str],
     checked_at: datetime,
 ) -> list[Inspection | Withheld]:
-    """Each head as its E201 ``WorkInspection``, re-resolved now, or withheld."""
+    """Each head as its E201 ``WorkInspection``, re-resolved now, or withheld (hidden, unmapped or
+    in disagreement with its documents)."""
     ids = [head.work_id for head in heads]
     effects: dict[str, list[str]] = {work_id: [] for work_id in ids}
     for work_id, origin_id in _rows(
@@ -461,20 +481,24 @@ def inspect(
     wanted |= {origin_id for found in effects.values() for origin_id in found}
     wanted |= {a.origin_id for found in activities.values() for a in found}
     origins = {row[0]: _origin(row) for row in _rows(conn, _ORIGINS, sorted(wanted))}
-    return [
-        _inspect(
-            head,
-            origins,
-            [origins[o] for o in effects[head.work_id]],
-            activities[head.work_id],
-            waits.get(head.work_id),
-            head.work_id in open_parents,
-            tenant_id,
-            visible,
-            checked_at,
-        )
-        for head in heads
-    ]
+    found: list[Inspection | Withheld] = []
+    for head in heads:
+        try:
+            item = _inspect(
+                head,
+                origins,
+                [origins[o] for o in effects[head.work_id]],
+                activities[head.work_id],
+                waits.get(head.work_id),
+                head.work_id in open_parents,
+                tenant_id,
+                visible,
+                checked_at,
+            )
+        except RowMismatch:
+            item = Withheld(INCONSISTENT)
+        found.append(item)
+    return found
 
 
 def _inspect(
@@ -491,6 +515,8 @@ def _inspect(
     trigger = origins[head.trigger_origin_id]
     every = (trigger, *effects, *(origins[a.origin_id] for a in activities))
     if not all(origin.permitted(tenant_id, visible) for origin in every):
+        return Withheld(RESTRICTED)
+    if any(activity.body is None for activity in activities):  # another tenant's entry
         return Withheld(RESTRICTED)
     handler = HANDLERS.get(trigger.kind)
     if handler is None:
@@ -510,15 +536,15 @@ def _inspect(
         outcome = dict(wait[1])
         check_wait_outcome(outcome)
         if moment(outcome["first_detection"]) != head.first_detected_at:
-            raise mismatch()
+            raise RowMismatch
         evidence.append(Ref(J1, "J1.WaitOutcome", wait[0]))
     required = head.body["required"] is True
     unresolved = tuple(e for e in effects if not e.settled) if required else ()
     close_allowed = (
         trigger.state == "available"
-        and not unresolved
+        and bool(effects)
+        and all(e.settled for e in effects)
         and not children_open
-        and not (required and not effects)
     )
     wire = {
         "work": dict(head.body),
@@ -565,14 +591,16 @@ def _require_row(head: WorkHead, trigger: Origin, effects: Sequence[Origin]) -> 
         or any(ref not in current for ref in body["effect_refs"])
         or canonical_digest(dict(body)) != head.body_sha256
     ):
-        raise mismatch()
+        raise RowMismatch
 
 
 def entry(activity: Activity) -> dict[str, Any]:
     """An activity's ``J1.WorkEntry``: unknown active time stays null and waiting is never
-    active time; 503 when the row and its document disagree."""
+    active time; ``RowMismatch`` when the row and its document disagree."""
     body = activity.body
     check_work_entry(body)
+    if body is None:  # refused above
+        raise RowMismatch
     start, end = moment(body["start"]), moment(body["end"])
     if (
         body["work_id"] != activity.work_id
@@ -580,7 +608,7 @@ def entry(activity: Activity) -> dict[str, Any]:
         or (start is not None and start != activity.started_at)
         or (end is not None and end != activity.ended_at)
     ):
-        raise mismatch()
+        raise RowMismatch
     return dict(body)
 
 

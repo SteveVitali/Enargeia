@@ -40,7 +40,7 @@ from .provider import (
 )
 from .service import CommandService, LookupOutcome
 from .status import G4_PRESENTATION, OPERATION_STATES, Operation, Progress, presentation_state
-from .submission import submit
+from .submission import require_owner_result, submit
 from .wire import (
     CommandContext,
     CommandRefusal,
@@ -107,6 +107,7 @@ __all__ = [
     "decode_target",
     "presentation_state",
     "read_body",
+    "require_owner_result",
     "schema_digest",
     "submit",
 ]

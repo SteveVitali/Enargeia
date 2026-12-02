@@ -7,6 +7,7 @@ the page stays an unknown frame (its other tests).
 
 from __future__ import annotations
 
+from functools import partial
 from typing import Any
 
 import pytest
@@ -15,7 +16,7 @@ from engine.codec import parse
 from engine.schemas import json_instance
 from engine.workbench.commands import Ref
 from engine.workbench.jobs import JobsOwner, cost_readouts
-from tests.engine.workbench.jobs.support import problem
+from tests.engine.workbench.jobs.support import count_statements
 from tests.support.paths import REPO_ROOT
 from tests.support.work_items import WorkRows, job_ref
 
@@ -48,6 +49,17 @@ class Costs:
     def readout(self):
         (found,) = self.page()["items"]
         return found
+
+    def only_other_roots_are_shown(self, *also: str) -> None:
+        """The inconsistent root (and ``also``) is withheld whole and said so; another is shown."""
+        sound = f"job-sound-{self.world.uid}"
+        self.world.admit(sound)
+        page = self.http.json(COSTS)
+        roots = [item["root_refs"][0]["id"] for item in page["items"]]
+        assert roots == [f"ledger-{sound}"]
+        assert "cost_readout_inconsistent" in page["omission_codes"]
+        assert page["completeness"] == "partial"
+        assert not any(root in str(page["items"]) for root in (self.root, *also))
 
     def lines(self, stage: str):
         return [line for line in self.readout()["lines"] if line["stage"] == stage]
@@ -172,16 +184,16 @@ def test_a_work_entry_of_a_hidden_item_is_withheld_and_said_so(costs):
 )
 def test_a_work_row_that_disagrees_with_its_entry_is_never_shown(costs, disagreement):
     costs.entry(**disagreement)
-    assert problem(costs.http.get(COSTS)) == (503, "current_authority_unknown")
+    costs.only_other_roots_are_shown()
 
 
 def test_one_interval_charged_to_two_roots_is_never_shown(costs):
-    """The same entry document under two roots would be counted twice: the read refuses."""
+    """The same entry document under two roots would be counted twice: both are withheld."""
     other = f"job-two-{costs.world.uid}"
     costs.world.admit(other)
     first = costs.entry(budget_ref=None)
     costs.entry(evidence=first, root=f"ledger-{other}", budget_ref=None)
-    assert problem(costs.http.get(COSTS)) == (503, "current_authority_unknown")
+    costs.only_other_roots_are_shown(f"ledger-{other}")
 
 
 @pytest.mark.parametrize(
@@ -194,7 +206,7 @@ def test_one_interval_charged_to_two_roots_is_never_shown(costs):
 )
 def test_a_cash_row_that_disagrees_with_its_entry_is_never_shown(costs, row):
     costs.rows.cash(f"cash-{costs.world.uid}", costs.root, row=row)
-    assert problem(costs.http.get(COSTS)) == (503, "current_authority_unknown")
+    costs.only_other_roots_are_shown()
 
 
 def test_the_period_is_the_roots_life_and_contains_every_line(costs):
@@ -220,6 +232,42 @@ def test_cost_readouts_page_by_root_ledger(costs):
     second = costs.http.json(COSTS, query=f"limit=1&cursor={first['next_cursor']}")
     roots = [page["items"][0]["root_refs"][0]["id"] for page in (first, second)]
     assert roots == sorted([costs.root, f"ledger-{other}"]) and second["next_cursor"] is None
+
+
+def test_a_cost_page_holds_few_roots_and_continues(costs, monkeypatch):
+    """However many are asked for, one page reads at most ``PAGE_MAX`` roots; its cursor reads
+    the next ones."""
+    monkeypatch.setattr(cost_readouts, "PAGE_MAX", 2)
+    for number in range(4):
+        costs.world.admit(f"job-cap{number}-{costs.world.uid}")
+    pages, query = [], "limit=200"
+    while True:
+        pages.append(costs.http.json(COSTS, query=query))
+        if pages[-1]["next_cursor"] is None:
+            break
+        query = f"limit=200&cursor={pages[-1]['next_cursor']}"
+    assert [len(page["items"]) for page in pages] == [2, 2, 1]
+
+
+def test_a_readout_reads_its_root_together_however_many_jobs_it_has(costs):
+    """The attempts and the work items of a root are each read in one statement: a root with
+    three more jobs, attempts and work entries costs no statement more."""
+    world, counts = costs.world, []
+    for size in (1, 4):
+        root = f"job-size{size}-{world.uid}"
+        for number in range(size):
+            job = root if number == 0 else f"{root}-{number}"
+            world.admit(job, parent=None if number == 0 else root)
+            costs.rows.item(f"work-{job}", job)
+            costs.rows.entry(f"work-{job}", job_ref(world, job), root=f"ledger-{root}",
+                             budget_ref=f"ledger-{root}")  # fmt: skip
+        world.adopt(f"ledger-{root}")
+        world.worker.run_once()
+        page = partial(costs.http.json, COSTS, query=f"filter_ref=ledger-{root}")
+        statements, shown = count_statements(costs.http, page)
+        assert len(shown["items"][0]["lines"]) == 2 * size
+        counts.append(statements)
+    assert counts[0] == counts[1]
 
 
 def test_the_allocation_policy_is_an_exact_reference():

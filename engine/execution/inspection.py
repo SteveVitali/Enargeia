@@ -204,16 +204,25 @@ _JOURNAL = (
 
 def read_attempts(conn: Connection, view: JobView) -> list[JournalEntry]:
     """Every attempt document of the job, by ordinal then revision order (claim first)."""
-    return _entries(
-        _rows(
-            conn,
-            _JOURNAL + " WHERE record_type = 'G4.Attempt' AND body->>'job_id' = %s"
-            " AND tenant_id IS NOT DISTINCT FROM %s"
-            " ORDER BY (body->>'ordinal')::int, created_at, document_id COLLATE \"C\"",
-            view.job_id,
-            view.tenant_id,
-        )
+    return read_attempts_of(conn, [view])[view.job_id]
+
+
+def read_attempts_of(conn: Connection, views: Sequence[JobView]) -> dict[str, list[JournalEntry]]:
+    """``read_attempts`` of every job of ``views`` (one tenant's), in one statement."""
+    found: dict[str, list[JournalEntry]] = {view.job_id: [] for view in views}
+    if not views:
+        return found
+    rows = _rows(
+        conn,
+        _JOURNAL + " WHERE record_type = 'G4.Attempt' AND body->>'job_id' = ANY(%s)"
+        " AND tenant_id IS NOT DISTINCT FROM %s"
+        " ORDER BY (body->>'ordinal')::int, created_at, document_id COLLATE \"C\"",
+        list(found),
+        views[0].tenant_id,
     )
+    for entry in _entries(rows):
+        found[str(entry.body["job_id"])].append(entry)
+    return found
 
 
 def read_journal(conn: Connection, view: JobView) -> list[JournalEntry]:

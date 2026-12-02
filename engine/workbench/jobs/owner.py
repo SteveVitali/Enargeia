@@ -19,10 +19,12 @@ own transaction under the kernel's locks, ``lock_jobs``, before any effect):
 * ``arch_c11_8`` reconcile: one ``requests`` unit is reserved in the original root (current
   control, adopted budget) before the job kind's reconciler looks up the same effect key; its
   finding settles only the attempt it was asked about, and comes from the effect owner, never
-  the request. An unanswered lookup is charged and the job stays held.
+  the request. The lookup is charged in its own act as soon as it returned or raised, whatever it
+  found and whatever happens to its finding; one without an answer leaves the job held.
 * ``arch_c11_7`` retry: asks the one scheduler to dispatch a due queued job now, under current
   control and the job's own adopted original root; it never makes a job due early, resets
-  attempts or budget, or resubmits an unreconciled effect.
+  attempts or budget, or resubmits an unreconciled effect, and refuses (409) a job past its
+  deadline or without an attempt left, which nothing would ever dispatch.
 * ``arch_c11_4`` pause and ``arch_c11_5`` resume: refused (422 ``g4_transition_unapproved``)
   after resolution: the approved G4 table has no operator pause or resume transition.
 * ``arch_c12_5`` and ``c201_ui16_6`` budget decisions (``budget_decisions``): an appointed budget
@@ -41,26 +43,32 @@ without it they answer a typed 503 or an unknown frame, never a fabricated row. 
 from __future__ import annotations
 
 from collections.abc import Callable, Collection, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any, Final, Literal, Protocol
 
 from engine.execution import (
     CLAIMABLE_STATES,
     TERMINAL_STATES,
+    Adoption,
+    ChargedLookup,
     CurrentContext,
     ExecutionRefusal,
     JobView,
+    JournalEntry,
     LedgerView,
     Usage,
     budget_adoption,
     cancel,
+    charge_lookup,
+    document_identity,
     list_job_ids,
     list_jobs,
     list_ledger_ids,
     list_ledgers,
     lock_jobs,
     read_attempts,
+    read_attempts_of,
     read_job,
     read_journal,
     read_ledger,
@@ -139,6 +147,9 @@ FILTERED: Final = frozenset(
     }
 )
 CURSORED: Final = FILTERED | {"arch_c11_9", "arch_c11_10"}
+JOB_OWNER: Final = "job owner"
+# The reasons only the original root's budget owner can remove.
+ROOT_BLOCKS: Final = ("budget_exhausted", "budget_unadopted")
 JOB_COMMANDS: Final = ("arch_c11_4", "arch_c11_5", "arch_c11_6", "arch_c11_7", "arch_c11_8")
 BUDGET_COMMANDS: Final = ("arch_c12_5", "c201_ui16_6")
 # Each read's omission when its producer is not connected (the frame is unknown, not empty).
@@ -151,6 +162,7 @@ FRAME_OMISSIONS: Final = {
 LOOKUPS_UNJOURNALED: Final = "reconciliation_lookups_not_journaled"
 SNAPSHOTS_UNRETAINED: Final = "ledger_snapshots_not_retained"
 LOOKUP_CHARGE: Final = Usage.of(requests=1)
+FINDINGS: Final = ("absent", "completed", "unknown")
 Finding = Literal["absent", "completed", "unknown"]
 
 
@@ -166,6 +178,14 @@ class Reconciler(Protocol):
     """A job kind's effect owner: looks up the same effect key (read-only, external)."""
 
     def lookup(self, job: JobView) -> Lookup: ...
+
+
+@dataclass(frozen=True, slots=True)
+class _Root:
+    """A job's original root as one read saw it, and whether its limits are adopted."""
+
+    view: LedgerView
+    adoption: Adoption
 
 
 def _parameter(invocation: Invocation) -> str:
@@ -355,32 +375,34 @@ class JobsOwner:
             raise CommandRefusal("conflict", 409, "already_cancelled")
         tenant = invocation.scope.tenant_id
 
-        def act(conn: Any) -> Any:
+        def act(conn: Any) -> OwnerResult:
             context = self.store.context(conn, view.scope_id, tenant)
             self._hold(conn, invocation, view, context)
             done = cancel(conn, view.cancellation_scope_id, invocation.command_id, context)
-            return done, self._after(conn, invocation, view)
+            after = self._after(conn, invocation, view)
+            jobs = (*done.cancelled, *done.cancel_requested)
+            return self._result(
+                invocation,
+                after,
+                after.state,
+                Progress(len(done.cancelled), len(jobs), "job in the cancellation scope", None),
+                (
+                    *(Ref(projection.G4, "G4.JobSpec", job) for job in jobs),
+                    *request.basis_refs,
+                ),
+                Ref(
+                    projection.G4,
+                    "G4.CancellationScope",
+                    document_identity(
+                        "cancellation", view.cancellation_scope_id, str(done.generation)
+                    ),
+                ),
+            )
 
         try:
-            done, after = self.store.act(tenant, act)
+            return self.store.act(tenant, act)
         except ExecutionRefusal as refusal:
             raise refused(refusal) from None
-        jobs = (*done.cancelled, *done.cancel_requested)
-        return self._result(
-            invocation,
-            after,
-            after.state,
-            Progress(len(done.cancelled), len(jobs), "job in the cancellation scope", None),
-            (
-                *(Ref(projection.G4, "G4.JobSpec", job) for job in jobs),
-                *request.basis_refs,
-            ),
-            Ref(
-                projection.G4,
-                "G4.CancellationScope",
-                f"cancellation:{view.cancellation_scope_id}:{done.generation}",
-            ),
-        )
 
     def retry(self, invocation: Invocation) -> OwnerResult:
         """``arch_c11_7``: ask the scheduler to dispatch a due queued job now.
@@ -396,28 +418,28 @@ class JobsOwner:
             raise CommandRefusal("dependency_unavailable", 503, "worker_unavailable")
         tenant = invocation.scope.tenant_id
 
-        def act(conn: Any) -> JobView:
+        def act(conn: Any) -> OwnerResult:
             context = self.store.context(conn, view.scope_id, tenant)
             held = self._hold(conn, invocation, view, context)
-            due = held.next_attempt_at
-            if due is not None and due > database_now(conn):
-                raise CommandRefusal("conflict", 409, "not_due")
+            blocked = undispatchable(held, database_now(conn))
+            if blocked is not None:
+                raise CommandRefusal("conflict", 409, blocked)
             require_root(conn, held.root_ledger_id, context)
             require_adopted(conn, held.root_ledger_id, self.budget_owners)
-            return held
+            return self._result(
+                invocation,
+                held,
+                held.state,
+                projection_progress(held),
+                (projection.job_ref(held), *request.basis_refs),
+            )
 
         try:
-            held = self.store.act(tenant, act)
+            result = self.store.act(tenant, act)
         except ExecutionRefusal as refusal:
             raise refused(refusal) from None
         self.wake()
-        return self._result(
-            invocation,
-            held,
-            held.state,
-            projection_progress(held),
-            (projection.job_ref(held), *request.basis_refs),
-        )
+        return result
 
     def reconcile(self, invocation: Invocation) -> OwnerResult:
         """``arch_c11_8``: settle a held job from its effect owner's lookup of the same key."""
@@ -451,39 +473,43 @@ class JobsOwner:
             held, epoch = self.store.act(tenant, reserve)  # durable before the lookup
         except ExecutionRefusal as refusal:
             raise refused(refusal) from None
-        try:
-            found = reconciler.lookup(view)
-        except (TimeoutError, ConnectionError):
-            found = Lookup("unknown", None)  # charged and still held: never a free repeat
+        found = _looked_up(reconciler, view)
 
-        def act(conn: Any) -> Any:
+        def charge(conn: Any) -> ChargedLookup:
+            context = self.store.context(conn, view.scope_id, tenant)
+            return charge_lookup(conn, view.job_id, invocation.command_id, context)
+
+        def settle(conn: Any, charged: ChargedLookup) -> OwnerResult:
             context = self.store.context(conn, view.scope_id, tenant, epoch)
             settled = reconcile(
                 conn,
                 view.job_id,
                 found.finding,
                 lookup_id=invocation.command_id,
-                lookup=LOOKUP_CHARGE,
+                lookup=charged,
                 actual=found.actual,
                 context=context,
                 expected_attempt_id=held,
             )
             require_adopted(conn, view.root_ledger_id, self.budget_owners)
-            return settled, self._after(conn, invocation, view)
+            after = self._after(conn, invocation, view)
+            return self._result(
+                invocation,
+                after,
+                settled,
+                Progress(1, 1, "reconciliation lookup", None),
+                (projection.job_ref(after), *request.basis_refs),
+            )
 
         # The lookup's reservation is committed, so a refusal here is not pre-effect: the
-        # command's outcome stays unknown instead of its key being released.
+        # command's outcome stays unknown instead of its key being released. The charge is its
+        # own act: a finding that settles nothing any more is charged all the same, and a charge
+        # that cannot be written leaves the reservation listed as unknown.
         try:
-            settled, after = self.store.act(tenant, act)
+            charged = self.store.act(tenant, charge)
+            return self.store.act(tenant, lambda conn: settle(conn, charged))
         except (ExecutionRefusal, CommandRefusal) as refusal:
             raise OutcomeUnknown(f"the lookup ran, its settlement failed: {refusal}") from refusal
-        return self._result(
-            invocation,
-            after,
-            settled,
-            Progress(1, 1, "reconciliation lookup", None),
-            (projection.job_ref(after), *request.basis_refs),
-        )
 
     # --- budget decisions and origins ---------------------------------------------------------
 
@@ -549,6 +575,7 @@ class JobsOwner:
     def _cost_read(self, conn: Any, policy: Ref, query: ListQuery) -> dict[str, Any]:
         """``c201_ui16_4``: one cost readout per root ledger the caller may see."""
         tenant, visible = query.grant.tenant_id, self.store.visible(query.grant)
+        query = replace(query, limit=min(query.limit, cost_readouts.PAGE_MAX))
         frame, views = self._ledgers(conn, query)
         rows: list[dict[str, Any] | None] = []
         omissions: set[str] = set()
@@ -591,7 +618,14 @@ class JobsOwner:
             conn, visible, tenant, after=frame.after, limit=len(frame.window),
             ledger_id=ledger_id, cancellation_scope_id=cancellation_scope_id,
         )  # fmt: skip
-        found = [self._inspection(conn, query.grant, view, now) for view in views]
+        attempts = read_attempts_of(conn, views)
+        roots: dict[str, _Root] = {}
+        found = []
+        for view in views:
+            if view.root_ledger_id not in roots:
+                roots[view.root_ledger_id] = self._root(conn, query.grant, view)
+            root = roots[view.root_ledger_id]
+            found.append(self._inspection(query.grant, view, root, attempts[view.job_id], now))
         omissions = {code for _, codes in found for code in codes}
         return serve(frame, [document for document, _ in found], sorted(omissions), kind)
 
@@ -679,36 +713,45 @@ class JobsOwner:
             grant.tenant_id, lambda c: read(c, listing, receipt, database_now(c))
         )
 
-    def job_actions(self, grant: GrantScope, view: JobView, now: datetime) -> list[dict[str, Any]]:
-        """Each job command's availability under the caller's exact scoped permission."""
-        owner = "job owner"
+    def job_actions(
+        self, grant: GrantScope, view: JobView, root: _Root, now: datetime
+    ) -> list[dict[str, Any]]:
+        """Each job command's availability under the caller's exact scoped permission, the job's
+        own state first and then what its original root would refuse: every command under an
+        exhausted root, a dispatch or lookup under an unadopted one, a lookup without a request."""
+        ledger = root.view.ledger
         held = view.state == "reconciliation_hold"
-        terminal = view.state in TERMINAL_STATES
-        due = view.next_attempt_at is None or view.next_attempt_at <= now
+        exhausted = "budget_exhausted" if ledger.state(now) == "exhausted" else None
+        unadopted = None if root.adoption.adopted else "budget_unadopted"
+        lookups = None if ledger.remaining().counts["requests"] >= 1 else "budget_exhausted"
         retry = (
             "reconcile_first" if held
             else "not_retryable" if view.state not in CLAIMABLE_STATES
-            else "not_due" if not due
-            else "worker_unavailable" if self.wake is None
-            else None
+            else undispatchable(view, now)
+            or ("worker_unavailable" if self.wake is None else exhausted or unadopted)
         )  # fmt: skip
         reconcile_block = (
             "not_held" if not held
             else "reconciler_unavailable" if view.kind not in self.reconcilers
-            else None
+            else exhausted or unadopted or lookups
         )  # fmt: skip
         cancel_block = (
-            "job_terminal" if terminal
+            "job_terminal" if view.state in TERMINAL_STATES
             else "already_cancelled" if view.cancellation.cancelled
-            else None
+            else exhausted
         )  # fmt: skip
-        actions = [
-            action(self.catalog, grant, "arch_c11_6", cancel_block, owner),
-            action(self.catalog, grant, "arch_c11_7", retry, owner),
-            action(self.catalog, grant, "arch_c11_8", reconcile_block, owner),
-        ]
-        for unsupported in ("arch_c11_4", "arch_c11_5"):
-            actions.append(self._unsupported(grant, unsupported, "g4_transition_unapproved", owner))
+        actions = []
+        for operation_id, block in (
+            ("arch_c11_6", cancel_block),
+            ("arch_c11_7", retry),
+            ("arch_c11_8", reconcile_block),
+        ):
+            owner = "budget owner" if block in ROOT_BLOCKS else JOB_OWNER
+            actions.append(action(self.catalog, grant, operation_id, block, owner))
+        for refused_always in ("arch_c11_4", "arch_c11_5"):
+            actions.append(
+                self._unsupported(grant, refused_always, "g4_transition_unapproved", JOB_OWNER)
+            )
         return sorted(actions, key=lambda a: str(a["operation_id"]))
 
     def _unsupported(
@@ -736,20 +779,23 @@ class JobsOwner:
             for operation in BUDGET_COMMANDS
         ]  # fmt: skip
 
-    def _root(self, conn: Any, grant: GrantScope, view: JobView) -> LedgerView:
+    def _root(self, conn: Any, grant: GrantScope, view: JobView) -> _Root:
         ledger = read_ledger(conn, view.root_ledger_id, self.store.visible(grant), grant.tenant_id)
         if ledger is None:  # a job's root is in its own scope and tenant; never hidden alone
             raise CommandRefusal("current_authority_unknown", 503, "job_root_unreadable")
-        return ledger
+        return _Root(ledger, budget_adoption(conn, view.root_ledger_id, self.budget_owners))
 
     def _inspection(
-        self, conn: Any, grant: GrantScope, view: JobView, now: datetime
+        self,
+        grant: GrantScope,
+        view: JobView,
+        root: _Root,
+        documents: Sequence[JournalEntry],
+        now: datetime,
     ) -> tuple[dict[str, Any], list[str]]:
         """The job's inspection and what it leaves out."""
-        ledger = self._root(conn, grant, view)
-        documents = read_attempts(conn, view)
         return projection.job_inspection(
-            view, documents, ledger, self.job_actions(grant, view, now), now
+            view, documents, root.view, self.job_actions(grant, view, root, now), now
         ), projection.inspection_omissions(documents)
 
     def _job_read(
@@ -767,7 +813,9 @@ class JobsOwner:
         if view is None:
             raise CommandRefusal("absent", 404, "job_absent")
         if operation_id == "arch_c11_2":
-            document, omissions = self._inspection(conn, grant, view, now)
+            root = self._root(conn, grant, view)
+            documents = read_attempts(conn, view)
+            document, omissions = self._inspection(grant, view, root, documents, now)
             return {
                 "state": projection.resource_state(
                     projection.job_ref(view),
@@ -775,16 +823,15 @@ class JobsOwner:
                     view.state,
                     grant,
                     now,
-                    self.job_actions(grant, view, now),
+                    self.job_actions(grant, view, root, now),
                     projection.job_links(view),
                     omissions,
                 ),
                 "document": document,
             }
         if operation_id == "arch_c11_3":
-            entries = projection.history(
-                read_journal(conn, view), _actor(receipt), grant, self._root(conn, grant, view)
-            )
+            ledger = self._root(conn, grant, view).view
+            entries = projection.history(read_journal(conn, view), _actor(receipt), grant, ledger)
             return self._history(query, entries, "JobHistory", ())
         if operation_id == "arch_c11_9":
             # Attempts are only appended (an outcome supersedes its claim in place).
@@ -836,6 +883,29 @@ class JobsOwner:
         # updated in place and its history is the journal, arch_c12_3).
         return page([projection.budget_ledger(view)], None, [SNAPSHOTS_UNRETAINED], grant,
                     "LedgerPage")  # fmt: skip
+
+
+def undispatchable(view: JobView, now: datetime) -> str | None:
+    """Why the scheduler would not claim the queued job at ``now`` (``None``: its own row lets
+    it): the deadline has passed, no attempt is left, or it is not due yet."""
+    if view.deadline <= now:
+        return "deadline_passed"
+    if view.attempts >= view.max_attempts:
+        return "attempts_exhausted"
+    due = view.next_attempt_at
+    return None if due is None or due <= now else "not_due"
+
+
+def _looked_up(reconciler: Reconciler, view: JobView) -> Lookup:
+    """The effect owner's answer; a lookup that failed in any way, or answered anything but a
+    closed finding, has no answer: charged and still held, never a free repeat."""
+    try:
+        found = reconciler.lookup(view)
+    except Exception:
+        return Lookup("unknown", None)
+    if type(found) is not Lookup or found.finding not in FINDINGS:
+        return Lookup("unknown", None)
+    return found
 
 
 def projection_progress(view: JobView) -> Progress:

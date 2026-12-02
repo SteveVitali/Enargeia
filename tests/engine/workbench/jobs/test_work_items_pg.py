@@ -2,7 +2,7 @@
 
 The rows carry no row security of their own, so the tenant and scope filter is the read's; an
 origin is resolved at its owner on every read; what is unknown, unrecorded or unmapped is said so
-and never filled in; a row that disagrees with its documents is never shown.
+and never filled in; a row that disagrees with its documents is withheld and never shown.
 """
 
 from __future__ import annotations
@@ -300,8 +300,8 @@ def test_work_of_an_origin_kind_without_a_contracted_handler_is_withheld(jobs_ht
     ],
 )
 def test_a_row_that_disagrees_with_its_documents_is_never_shown(jobs_http, changes):
-    """Each disagreement between the row, its registered origins and its observation refuses the
-    whole read (503) and shows nothing."""
+    """Each disagreement between the row, its registered origins and its observation withholds
+    that item whole: the page says only that one was inconsistent and still shows the others."""
     world = jobs_http.world
     rows = WorkRows(world)
     job, spare = f"job-d{world.uid}", f"job-e{world.uid}"
@@ -313,9 +313,18 @@ def test_a_row_that_disagrees_with_its_documents_is_never_shown(jobs_http, chang
     if changes.pop("effect_refs", None):
         changes |= {"effects": [], "effect_refs": [job_ref(world, spare)]}
     rows.item("w" + world.uid, job, **changes)
-    response = jobs_http.get(READ)
-    assert problem(response) == (503, "current_authority_unknown")
-    assert job not in response.content.decode()
+    _only_the_other_item_is_shown(jobs_http, rows, "w" + world.uid)
+
+
+def _only_the_other_item_is_shown(http, rows, broken):
+    """``broken`` is withheld with its own omission; a sound item of the page is still shown."""
+    sound = f"sound-{http.world.uid}"
+    http.world.admit(f"job-{sound}")
+    rows.item(sound, f"job-{sound}", manual_duty_id="M09")
+    page = http.json(READ)
+    assert [i["work"]["work_id"] for i in page["items"]] == [sound]
+    assert "work_items_inconsistent" in page["omission_codes"]
+    assert page["completeness"] == "partial" and broken not in str(page)
 
 
 @pytest.mark.parametrize(
@@ -327,24 +336,56 @@ def test_a_row_that_disagrees_with_its_documents_is_never_shown(jobs_http, chang
     ],
 )
 def test_an_entry_that_disagrees_with_its_activity_row_is_never_shown(jobs_http, changes):
-    """A work entry whose recorded time, work or shape differs from its row is a 503."""
+    """A work entry whose recorded time, work or shape differs from its row withholds its item."""
     world = jobs_http.world
     rows = WorkRows(world)
     job = f"job-n{world.uid}"
     world.admit(job)
     rows.item(f"work-n{world.uid}", job)
     rows.entry(f"work-n{world.uid}", job_ref(world, job), **changes)
-    assert problem(jobs_http.get(READ)) == (503, "current_authority_unknown")
+    _only_the_other_item_is_shown(jobs_http, rows, f"work-n{world.uid}")
 
 
 def test_a_wait_at_another_first_detection_is_never_shown(jobs_http):
-    """The wait's first detection is the item's original one, else the read refuses."""
+    """The wait's first detection is the item's original one, else the item is withheld."""
     world = jobs_http.world
     rows = WorkRows(world)
     world.admit("job-fd")
     rows.item("work-fd", "job-fd")
     rows.wait("work-fd", first_detection="2026-11-13T00:00:00Z")
-    assert problem(jobs_http.get(READ)) == (503, "current_authority_unknown")
+    _only_the_other_item_is_shown(jobs_http, rows, "work-fd")
+
+
+def test_an_entry_of_another_tenant_restricts_its_item(jobs_http, monkeypatch):
+    """An activity citing a document the tenant cannot read withholds its item as restricted, and
+    every other item of the page is still shown."""
+    world = jobs_http.world
+    rows = WorkRows(world)
+    for name in ("theirs", "mine"):
+        world.admit(f"job-{name}-{world.uid}")
+        rows.item(f"work-{name}-{world.uid}", f"job-{name}-{world.uid}")
+    with monkeypatch.context() as written:  # a superuser: another tenant's document is written
+        written.setattr(world, "connect", lambda: world.cluster.connect(world.db.name))
+        written.setattr(world, "tenant_id", "entry-tenant")
+        with world.admin() as conn:
+            conn.execute("INSERT INTO g2_contract.tenant VALUES ('entry-tenant', 0, 0, 'active')")
+        rows.entry(f"work-theirs-{world.uid}", job_ref(world, f"job-theirs-{world.uid}"))
+    page = jobs_http.json(READ)
+    assert [i["work"]["work_id"] for i in page["items"]] == [f"work-mine-{world.uid}"]
+    assert "work_items_restricted" in page["omission_codes"]
+
+
+@pytest.mark.parametrize("effects", ["unsettled", "none"])
+def test_optional_work_is_not_closable_without_a_settled_effect(jobs_http, effects):
+    """Closing needs every effect settled, required or not: an optional item whose job has not
+    succeeded, or with no effect at all, is not offered as closable."""
+    world = jobs_http.world
+    job = f"job-opt-{world.uid}"
+    world.admit(job)
+    chosen = {"effects": []} if effects == "none" else {}
+    WorkRows(world).item(f"work-opt-{world.uid}", job, required=False, **chosen)
+    (item,) = jobs_http.json(READ)["items"]
+    assert item["close_allowed"] is False and item["unresolved_required_effects"] == []
 
 
 def test_pages_filter_and_omissions_follow_the_shown_window(jobs_http):

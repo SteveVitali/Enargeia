@@ -12,7 +12,7 @@ authority); the lease ``holder_id`` is the claiming attempt (the kernel records 
 identity); journal documents are referenced by their unversioned document identity (they carry
 no native version, and none is fabricated); a job's ``effects`` lists its one logical effect
 (effect key, logical request fingerprint, its state from the job and its latest attempt, and the
-attempt documents as receipts).
+finished attempt documents as receipts: a claim records that an attempt began, not an outcome).
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
 from typing import Any, Final
+from urllib.parse import quote
 
 from engine.execution import JobState, JobView, JournalEntry, LedgerView
 
@@ -29,9 +30,6 @@ from ..resources import digest_of, wire_time
 
 G4: Final = "urn:enargeia:schema:G4:1.0.0"
 J1: Final = "urn:enargeia:schema:J1:1.0.0"
-JobView = JobView
-LedgerView = LedgerView
-JournalEntry = JournalEntry
 # The job journal's actor when no command of the caller caused the entry.
 SYSTEM_ACTOR: Final = "job worker"
 OTHER_ACTOR: Final = "another principal"
@@ -91,12 +89,12 @@ RECEIPTS_TRUNCATED: Final = "effect_receipts_truncated"
 
 
 def inspection_omissions(documents: Sequence[JournalEntry]) -> list[str]:
-    """What a job's inspection leaves out: only its latest ``SHOWN_MAX`` attempts and attempt
-    documents are shown (the attempts route pages them all)."""
+    """What a job's inspection leaves out: only its latest ``SHOWN_MAX`` attempts and receipts
+    are shown (the attempts route pages them all)."""
     found = []
     if len(latest_attempts(documents)) > SHOWN_MAX:
         found.append(ATTEMPTS_TRUNCATED)
-    if len(documents) > SHOWN_MAX:
+    if len(_receipts(documents)) > SHOWN_MAX:
         found.append(RECEIPTS_TRUNCATED)
     return found
 
@@ -172,6 +170,11 @@ def effect_state(view: JobView, attempts: Sequence[dict[str, Any]]) -> str:
     return "absent" if view.state in queued else "failed"
 
 
+def _receipts(documents: Sequence[JournalEntry]) -> list[JournalEntry]:
+    """The recorded outcomes among a job's attempt documents (a claim is not one)."""
+    return [entry for entry in documents if entry.body.get("finished_at") is not None]
+
+
 def effects(
     view: JobView, attempts: Sequence[dict[str, Any]], documents: Sequence[JournalEntry]
 ) -> list[dict[str, Any]]:
@@ -180,7 +183,7 @@ def effects(
             "effect_key": view.effect_key,
             "fingerprint": view.logical_fingerprint,
             "state": effect_state(view, attempts),
-            "receipt_refs": [document_ref(e).wire() for e in documents[-SHOWN_MAX:]],
+            "receipt_refs": [document_ref(e).wire() for e in _receipts(documents)[-SHOWN_MAX:]],
         }
     ]
 
@@ -218,14 +221,16 @@ def job_failure(
     authority, payload or result of the job and never offers a retry of an unknown effect."""
     root = ledger.ledger
     spent_attempts = view.attempts >= view.max_attempts
-    exhausted = spent_attempts or root.state(now) == "exhausted"
+    root_exhausted = root.state(now) == "exhausted"
+    exhausted = spent_attempts or root_exhausted
     used = f"{view.attempts} of {view.max_attempts} attempts used"
     if view.state == "reconciliation_hold":
-        if root.remaining().counts["requests"] < 1:
+        # No command runs under an exhausted root, and a lookup charges one request.
+        if root_exhausted or root.remaining().counts["requests"] < 1:
             return _problem(
                 view, "budget_exhausted", 429,
-                f"The effect is unknown ({used}) and the original root has no request left for a"
-                " reconciliation lookup: an owned hold, the reservation kept.",
+                f"The effect is unknown ({used}) and the original root admits no reconciliation"
+                " lookup: an owned hold, the reservation kept.",
                 ("arch_c12_2",),
             )  # fmt: skip
         return _problem(
@@ -260,6 +265,12 @@ def job_failure(
         return _problem(
             view, "dependency_unavailable", 503, "A required dependency failed.", ("arch_c11_3",)
         )
+    if view.state in ("waiting", "ready", "retry_wait") and view.deadline <= now:
+        return _problem(
+            view, "expired", 410,
+            f"Pending without dispatch: the job's deadline has passed ({used}).",
+            ("arch_c11_3",),
+        )  # fmt: skip
     if view.state in ("waiting", "ready", "retry_wait") and exhausted:
         return _problem(
             view, "budget_exhausted", 429,
@@ -267,6 +278,13 @@ def job_failure(
             ("arch_c12_2",),
         )  # fmt: skip
     return None
+
+
+def status_url(job_id: str) -> str:
+    """The job's own read; the route's pattern when an identifier is too long for the field (the
+    Operation's ``job_id`` is what fills it)."""
+    url = f"/v1/engine/jobs/{quote(job_id, safe='')}"
+    return url if len(url) <= 256 else "/v1/engine/jobs/{id}"
 
 
 def job_operation(
@@ -296,7 +314,7 @@ def job_operation(
         "result_refs": results,
         "failure": job_failure(view, attempts, ledger, now),
         "next_actions": actions,
-        "status_url": f"/v1/engine/jobs/{view.job_id}",
+        "status_url": status_url(view.job_id),
         "audit_ref": Ref(G4, "G4.JobSpec", view.spec_document_id).wire(),
         "etag": job_etag(view),
     }

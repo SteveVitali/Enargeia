@@ -299,7 +299,8 @@ def test_truncated_attempts_and_receipts_are_named(jobs_http, monkeypatch):
     whole = jobs_http.job("job-tr")
     assert whole["state"]["omissions"] == [] and whole["state"]["availability"] == "available"
     receipts = whole["document"]["effects"][0]["receipt_refs"]
-    assert (len(whole["document"]["attempts"]), len(receipts)) == (2, 4)
+    assert (len(whole["document"]["attempts"]), len(receipts)) == (2, 2)  # claims are none
+    assert all(ref["id"].endswith("#outcome") for ref in receipts)
     monkeypatch.setattr(projection, "SHOWN_MAX", 1)
     codes = ["attempts_truncated", "effect_receipts_truncated"]
     item = jobs_http.job("job-tr")

@@ -21,30 +21,44 @@ its evaluation owner's, so it and the cost per result are null. The root's ledge
 
 Period reading (the route has none): the original root's life so far, from its opening to this
 observation, widened to contain every line. Rows are filtered by tenant and visible scope; an entry
-whose work item is hidden is withheld (``cost_lines_restricted``), a row that disagrees with its
-document refuses the read (503) and a root with more lines than one readout may hold is withheld
-whole (``cost_readout_too_large``): a partial subtotal would be wrong.
+whose work item is hidden is withheld (``cost_lines_restricted``). A root with a row that disagrees
+with its document (``cost_readout_inconsistent``) or with more lines than one readout may hold
+(``cost_readout_too_large``) is withheld whole, since a partial subtotal would be wrong; the other
+roots of the page are still served. A page holds at most ``PAGE_MAX`` readouts, each a whole root.
 """
 
 from __future__ import annotations
 
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 from typing import Any, Final
 
-from engine.execution import JobView, LedgerView, list_jobs, read_attempts
+from engine.execution import JobView, JournalEntry, LedgerView, list_jobs, read_attempts_of
 
-from ..commands import CommandRefusal, Ref
+from ..commands import Ref
 from ..resources import wire_time
 from .projection import G4, J1, ledger_ref
-from .work_items import Activity, Inspection, entry, inspect, mismatch, moment, read_head
+from .work_items import (
+    INCONSISTENT,
+    Activity,
+    Inspection,
+    RowMismatch,
+    Withheld,
+    entry,
+    inspect,
+    moment,
+    read_heads,
+)
 
 Connection = Any
 RESTRICTED: Final = "cost_lines_restricted"
 TOO_LARGE: Final = "cost_readout_too_large"
+INCONSISTENT_ROOT: Final = "cost_readout_inconsistent"
 LINES_MAX: Final = 1000
+# The most readouts of one page (the cursor continues with the next root).
+PAGE_MAX: Final = 20
 # ISO 4217 minor units of the currencies a J1 ``CashEntry`` may carry.
 _EXPONENT: Final = 2
 _PAID: Final = ("paid", "reconciled")
@@ -71,11 +85,26 @@ def readout(
     now: datetime,
 ) -> tuple[dict[str, Any] | None, set[str]]:
     """One root's ``CostReadout`` (``None``: withheld) and the omissions that qualify it."""
+    try:
+        return _readout(conn, view, tenant_id, visible, policy, now)
+    except RowMismatch:
+        return None, {INCONSISTENT_ROOT}
+
+
+def _readout(
+    conn: Connection,
+    view: LedgerView,
+    tenant_id: str,
+    visible: Collection[str],
+    policy: Ref,
+    now: datetime,
+) -> tuple[dict[str, Any] | None, set[str]]:
     ledger_id = view.ledger.ledger_id
     jobs = list_jobs(conn, visible, tenant_id, limit=LINES_MAX + 1, ledger_id=ledger_id)
     if len(jobs) > LINES_MAX:
         return None, {TOO_LARGE}
-    lines = [line for job in jobs for line in _attempt_lines(conn, job)]
+    attempts = read_attempts_of(conn, jobs)
+    lines = [line for job in jobs for line in _attempt_lines(job, attempts[job.job_id])]
     work, restricted = _work_lines(conn, ledger_id, tenant_id, visible, now)
     lines += [*work, *_cash_lines(conn, ledger_id, tenant_id)]
     if len(lines) > LINES_MAX:
@@ -115,8 +144,8 @@ def _line(line_id: str, stage: str, basis: str, **known: Any) -> dict[str, Any]:
     return empty | {"line_id": line_id, "stage": stage, "basis": basis} | known
 
 
-def _attempt_lines(conn: Connection, job: JobView) -> list[_Line]:
-    latest = {str(e.body["attempt_id"]): e for e in read_attempts(conn, job)}
+def _attempt_lines(job: JobView, documents: Sequence[JournalEntry]) -> list[_Line]:
+    latest = {str(e.body["attempt_id"]): e for e in documents}
     lines = []
     for attempt_id, found in latest.items():
         finished = found.body["finished_at"]
@@ -149,8 +178,10 @@ def _work_lines(
         b' WHERE a.root_ledger_id = %s ORDER BY a.evidence_id, a.activity_id COLLATE "C"',
         (tenant_id, ledger_id),
     ).fetchall()
-    heads = [read_head(conn, w, tenant_id, visible) for w in sorted({row[0] for row in rows})]
-    found = inspect(conn, [h for h in heads if h is not None], tenant_id, visible, now)
+    heads = read_heads(conn, {row[0] for row in rows}, tenant_id, visible)
+    found = inspect(conn, heads, tenant_id, visible, now)
+    if any(isinstance(item, Withheld) and item.omission == INCONSISTENT for item in found):
+        raise RowMismatch("cost_row_mismatch")
     shown = {item.head.work_id for item in found if isinstance(item, Inspection)}
     lines, restricted = [], False
     for row in rows:
@@ -160,7 +191,7 @@ def _work_lines(
             continue
         body = entry(activity)
         if roots != 1 or body["budget_ref"] not in (None, ledger_id):
-            raise mismatch("cost_row_mismatch")
+            raise RowMismatch("cost_row_mismatch")
         known = activity.active_seconds is not None or wait is not None
         wire = _line(
             activity.document_id,
@@ -209,7 +240,7 @@ def _cash_lines(conn: Connection, ledger_id: str, tenant_id: str) -> list[_Line]
 def _require_cash(
     stored: Mapping[str, Any], paid_at: datetime | None, body: Mapping[str, Any]
 ) -> None:
-    """The row and its ``J1.CashEntry`` say the same thing, or 503."""
+    """The row and its ``J1.CashEntry`` say the same thing, or ``RowMismatch``."""
     category = body.get("category")
     paid = body.get("paid_at")
     if (
@@ -221,7 +252,7 @@ def _require_cash(
         or not 1 <= len(category) <= 256
         or (stored["status"] in _PAID and (stored["amount_minor"] is None or paid_at is None))
     ):
-        raise mismatch("cost_row_mismatch")
+        raise RowMismatch("cost_row_mismatch")
 
 
 def _moments(*values: object) -> tuple[datetime, ...]:
@@ -229,11 +260,11 @@ def _moments(*values: object) -> tuple[datetime, ...]:
 
 
 def _major(minor: int) -> int | float:
-    """The exact major-unit JSON number of a minor-unit amount (503 if none is exact)."""
+    """The exact major-unit JSON number of a minor-unit amount (``RowMismatch`` if none is)."""
     exact = Decimal(minor).scaleb(-_EXPONENT)
     if exact == exact.to_integral_value():
         return int(exact)
     value = float(exact)
     if Decimal(repr(value)) != exact:
-        raise CommandRefusal("current_authority_unknown", 503, "amount_unrepresentable")
+        raise RowMismatch("amount_unrepresentable")
     return value

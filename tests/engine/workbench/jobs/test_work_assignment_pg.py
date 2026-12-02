@@ -9,12 +9,15 @@ from __future__ import annotations
 
 import json
 
+import psycopg
 import pytest
 
 from engine.control import CONTROL_UNAVAILABLE
-from engine.workbench.commands import CommandRefusal
+from engine.execution import Usage, claim
+from engine.workbench.commands import CommandRefusal, Ref
 from engine.workbench.jobs import work_assignment
 from tests.engine.workbench.jobs.support import problem, refusal_of
+from tests.support.database.contract_rows import CoreContractRows
 from tests.support.jobs import build_world
 from tests.support.work_items import FIRST_DETECTED, WorkRows, job_ref
 
@@ -186,6 +189,98 @@ def test_a_completion_without_its_exact_receipts_keeps_the_work_waiting(work, ca
     assert receipt["state"] == "partial"
     found = work.item()["work"]
     assert (found["status"], found["reason_code"]) == ("waiting", "RECEIPT_UNRESOLVED")
+
+
+def _outcomes(work):
+    """The recorded outcomes of the item's job, in attempt order, as its effects read shows them."""
+    return work.http.job(work.job)["document"]["effects"][0]["receipt_refs"]
+
+
+def _complete(work, *receipts):
+    """The state and reason the work has after a completion naming exactly ``receipts``."""
+    work.send(disposition="completed_with_evidence", effect_receipt_refs=list(receipts))
+    found = work.item()["work"]
+    return found["status"], found["reason_code"]
+
+
+def test_only_the_attempt_that_succeeded_evidences_the_effect(open_work):
+    """The first attempt failed with no effect and the second committed it: the failed outcome
+    evidences nothing, alone or beside the good one; the committed one resolves the work."""
+    work = open_work
+    work.world.adopt(work.root)
+    work.world.handler.script[work.job] = ["transient", "complete"]
+    work.world.worker.run_once()
+    with work.world.admin() as conn:
+        conn.execute("UPDATE g2_contract.worker_lease SET next_attempt_at=NULL WHERE job_id=%s",
+                     (work.job,))  # fmt: skip
+    work.world.worker.run_once()
+    failed, committed = _outcomes(work)
+    assert _complete(work, failed) == ("waiting", "RECEIPT_UNRESOLVED")
+    assert _complete(work, failed, committed) == ("waiting", "RECEIPT_UNRESOLVED")
+    assert _complete(work, committed) == ("resolved", "EFFECTS_EVIDENCED")
+
+
+@pytest.mark.parametrize("ended", ["unknown", "reclaimed"])
+def test_a_reconciled_success_is_evidenced_by_the_attempt_it_settled(open_work, ended):
+    """The attempt's effect was unknown (reported so, or its lease ran out) until the effect
+    owner's lookup found it: that attempt's document is the success evidence, and an earlier
+    attempt the lookup found absent is not."""
+    work = open_work
+    work.world.adopt(work.root)
+    work.world.handler.script[work.job] = ["unknown"]
+    for finding in ("absent", "completed"):
+        if finding == "completed" and ended == "reclaimed":
+            with work.world.admin() as conn:
+                claim(conn, work.job, "lost", Usage.of(attempts=1, requests=1),
+                      work.world.context(conn))  # fmt: skip
+                conn.execute("UPDATE j1_contract.lease_scope SET lease_until = clock_timestamp()"
+                             " WHERE current_job_id=%s", (work.job,))  # fmt: skip
+        work.world.worker.run_once()
+        work.world.reconciler.findings[work.job] = finding
+        response, _, _ = work.http.command(
+            "arch_c11_8", work.http.target(work.job), work.job, budget_root=work.root
+        )
+        assert response.status_code == 202, response.content
+        with work.world.admin() as conn:
+            conn.execute("UPDATE g2_contract.worker_lease SET next_attempt_at=NULL"
+                         " WHERE job_id=%s", (work.job,))  # fmt: skip
+    absent, completed = _outcomes(work)
+    assert completed["id"].endswith("#reclaimed" if ended == "reclaimed" else "#outcome")
+    assert _complete(work, absent) == ("waiting", "RECEIPT_UNRESOLVED")
+    assert _complete(work, completed) == ("resolved", "EFFECTS_EVIDENCED")
+
+
+@pytest.mark.parametrize("state", ["retry_wait", "succeeded"])
+def test_optional_work_completes_only_with_its_effect_settled(open_work, state):
+    """Work nobody requires is still not completed by an effect that did not happen: while its
+    job waits to retry, naming its failed outcome keeps the work waiting, the receipt partial and
+    the job named as owed; the succeeded job's outcome resolves it."""
+    work, optional = open_work, f"optional-{open_work.world.uid}"
+    work.world.adopt(work.root)
+    work.world.handler.script[work.job] = ["transient" if state == "retry_wait" else "complete"]
+    work.world.worker.run_once()
+    work.rows.item(optional, work.job, manual_duty_id="M07", required=False)
+    assert work.http.job(work.job)["document"]["spec"]["state"] == state
+    body = work.body(obligation_ref=work.ref(optional), disposition="completed_with_evidence",
+                     effect_receipt_refs=_outcomes(work))  # fmt: skip
+    response, _, _ = work.http.command(ASSIGN, body, budget_root=work.root)
+    receipt = json.loads(response.content)
+    (item,) = work.http.json(READ, query=f"filter_ref={optional}")["items"]
+    found = (receipt["state"], item["work"]["status"], item["work"]["reason_code"])
+    if state == "succeeded":
+        assert found == ("succeeded", "resolved", "EFFECTS_EVIDENCED")
+        return
+    assert found == ("partial", "waiting", "EFFECT_UNRESOLVED")
+    assert work.job in {ref["id"] for ref in receipt["result_refs"]}
+    assert receipt["progress"]["completed"] == 0
+
+
+def test_an_inconsistent_item_is_refused_not_absent(work):
+    """A row that disagrees with its observation cannot be assigned: unknown (503), not missing."""
+    broken = f"broken-{work.world.uid}"
+    work.rows.item(broken, work.job, manual_duty_id="M08", row={"action": "another action"})
+    ref = {**work.ref(), "id": broken, "version": "0"}
+    assert work.refused(obligation_ref=ref) == (503, "work_row_mismatch")
 
 
 def test_an_unresolvable_receipt_outside_a_completion_is_refused(work):
@@ -427,6 +522,113 @@ def test_superseded_use_policy_or_retention_is_not_reused(work):
             (work.world.authority.retention_disposition_id,),
         )
     assert work.refused() == (409, "work_policy_superseded")
+
+
+@pytest.mark.parametrize("means", ["supersedes", "corrects", "closure", "head"])
+def test_a_policy_superseded_by_another_record_is_not_reused(work, means):
+    """The cited use evaluation or retention record is superseded without a revision of its own:
+    by an edge from another record, a knowledge closure or another head of its object (409)."""
+    authority = work.world.authority
+    cited = authority.policy_binding_id
+    if means == "head":  # a use evaluation's object has one version only
+        cited = authority.retention_disposition_id
+    successor = _another_record(work, cited)
+    with work.world.admin() as conn:
+        _supersede(conn, work.world.scope_id, cited, successor, means)
+    assert work.refused() == (409, "work_policy_superseded")
+    assert work.documents() == 1
+
+
+def _another_record(work, cited):
+    """A later record like ``cited`` under its own identity; its storage identifier."""
+    successor = f"{cited}-successor"
+    with work.world.admin() as conn:
+        conn.execute(
+            "INSERT INTO g2_contract.validated_record (storage_id, record_type, object_id,"
+            " version_key, storage_revision, tenant_id, scope_id, knowledge_sequence, body,"
+            " body_sha256, validator_contract_sha256, validated_at, retention_disposition_ref)"
+            " SELECT %s, record_type, %s, version_key, 0, tenant_id, scope_id,"
+            " knowledge_sequence, jsonb_build_object('id', %s::text), body_sha256,"
+            " validator_contract_sha256, validated_at, retention_disposition_ref"
+            " FROM g2_contract.validated_record WHERE storage_id=%s",
+            (successor, successor, successor, cited),
+        )
+    return successor
+
+
+def _supersede(conn, scope_id, cited, successor, means):
+    if means in ("supersedes", "corrects"):
+        conn.execute(
+            "INSERT INTO g2_contract.record_edge VALUES (%s, %s, %s)", (successor, cited, means)
+        )
+    elif means == "closure":
+        CoreContractRows(conn, integrated=True, seed=False).commit_point(scope_id, 2)
+        conn.execute(
+            "INSERT INTO g2_contract.knowledge_closure VALUES (%s, %s, 1, 2, %s)",
+            (cited, scope_id, successor),
+        )
+    else:
+        # A head of the cited record's own object that is another stored row of it.
+        conn.execute(
+            "INSERT INTO g2_contract.validated_record SELECT %s, record_type, object_id, 'later',"
+            " 0, tenant_id, scope_id, knowledge_sequence, body, body_sha256,"
+            " validator_contract_sha256, validated_at, retention_disposition_ref"
+            " FROM g2_contract.validated_record WHERE storage_id=%s",
+            (f"{cited}-head", cited),
+        )
+        conn.execute(
+            "INSERT INTO g2_contract.semantic_head SELECT scope_id, record_type, object_id,"
+            " version_key, storage_id FROM g2_contract.validated_record WHERE storage_id=%s",
+            (f"{cited}-head",),
+        )
+
+
+def test_the_cited_records_cannot_be_superseded_before_the_commit(work, monkeypatch):
+    """While the act decides, an edge superseding the record it cites waits for the commit."""
+    cited = work.world.authority.policy_binding_id
+    successor = _another_record(work, cited)
+    held = []
+
+    def supersede():
+        conn = work.world.connect()
+        try:
+            conn.execute("SET lock_timeout = '300ms'")
+            with pytest.raises(psycopg.errors.LockNotAvailable):
+                _supersede(conn, work.world.scope_id, cited, successor, "supersedes")
+            held.append(cited)
+        finally:
+            conn.rollback()
+            conn.close()
+
+    _during_act(monkeypatch, "_observe", supersede)
+    work.send()
+    assert held == [cited]
+
+
+@pytest.mark.parametrize(
+    ("effect_state", "later", "proved"),
+    [
+        pytest.param("committed", False, True, id="committed"),
+        pytest.param("observed_complete", False, True, id="observed"),
+        pytest.param("handoff_unknown", False, True, id="reconciled"),
+        pytest.param("known_no_effect", False, False, id="no-effect"),
+        pytest.param("committed", True, False, id="an-earlier-attempt"),
+    ],
+)
+def test_the_evidence_of_a_succeeded_job_is_its_latest_successful_attempt(
+    work, effect_state, later, proved
+):
+    """Stated over the recorded documents alone: the effect state decides, and any later attempt
+    of the job (even one only claimed) takes the evidence away."""
+    job = f"job-ev-{work.world.uid}"
+    with work.world.admin() as conn:
+        for ordinal, state in enumerate([effect_state, "not_started"][: 1 + later], start=1):
+            body = {"job_id": job, "ordinal": ordinal, "effect_state": state}
+            work.rows._document(conn, f"{job}:{ordinal}", "G4.Attempt", body)
+    receipt = Ref("urn:enargeia:schema:G4:1.0.0", "G4.Attempt", f"{job}:1")
+    with work.world.admin() as conn:
+        found = work_assignment._evidenced(conn, work.world.tenant_id, (receipt,))
+    assert found == ({job} if proved else set())
 
 
 def test_a_malformed_disposition_is_refused_with_its_field_errors(work):

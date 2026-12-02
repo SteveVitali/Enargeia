@@ -10,9 +10,11 @@ is the scope's stored epoch at the start of the act; the kernel rechecks both un
 Each transaction carries the caller's server-derived tenant (from the authenticated grant, never
 the request body) as the transaction-local ``app.tenant_id`` the J1 document policies read.
 
-Failures: a database error before the commit is a typed 503 (nothing was written); a failed
-commit acknowledgement is ``OutcomeUnknown`` (not a ``CommandRefusal``), so the shared protocol
-keeps the command's outcome unknown instead of releasing its key (ADR-104 §10).
+Failures: a database error before the commit is a typed 503 (nothing was written); a receipt the
+shared protocol could not represent is refused before the commit (422 ``receipt_unrepresentable``,
+nothing was written); a failed commit acknowledgement is ``OutcomeUnknown`` (not a
+``CommandRefusal``), so the shared protocol keeps the command's outcome unknown instead of
+releasing its key (ADR-104 §10).
 """
 
 from __future__ import annotations
@@ -32,7 +34,7 @@ from engine.execution import (
     stored_policy_epoch,
 )
 
-from ..commands import CommandRefusal
+from ..commands import CommandRefusal, OwnerResult, require_owner_result
 from ..registration import GrantScope
 
 Connection = Any
@@ -91,18 +93,47 @@ def require_control(conn: Any, ledger_id: str, context: CurrentContext) -> None:
 
 def require_current_records(conn: Any, storage_ids: tuple[str, ...], guard: str) -> None:
     """Refuse (409 ``guard``) unless the use evaluation and retention disposition a new document
-    cites are still the latest revision of their record (held until the commit)."""
+    cites are still current: no later revision of the record, no ``supersedes`` or ``corrects``
+    edge onto it, no knowledge closure of it and no other head of its object.
+
+    Each cited row is locked (in the caller's order, the one its document's foreign keys take)
+    and then read again, so a closure or an edge naming it, whose foreign key needs that row,
+    waits for the commit. A later revision of the record or another head of its object has no row
+    of this one to wait on: only its writer's own control-scope lock keeps it out. An evaluation
+    made under another identity without an edge names nothing here and is not found."""
     for storage_id in storage_ids:
+        conn.execute(
+            b"SELECT 1 FROM g2_contract.validated_record WHERE storage_id = %s FOR UPDATE",
+            (storage_id,),
+        )
         row = conn.execute(
             b"SELECT NOT EXISTS (SELECT 1 FROM g2_contract.validated_record l"
             b"  WHERE l.record_type = v.record_type"
             b"  AND l.tenant_id IS NOT DISTINCT FROM v.tenant_id AND l.object_id = v.object_id"
             b"  AND l.version_key = v.version_key AND l.storage_revision > v.storage_revision)"
-            b" FROM g2_contract.validated_record v WHERE v.storage_id = %s FOR SHARE OF v",
+            b" AND NOT EXISTS (SELECT 1 FROM g2_contract.record_edge e"
+            b"  WHERE e.parent_storage_id = v.storage_id AND e.role IN ('supersedes', 'corrects'))"
+            b" AND NOT EXISTS (SELECT 1 FROM g2_contract.knowledge_closure k"
+            b"  WHERE k.prior_storage_id = v.storage_id)"
+            b" AND NOT EXISTS (SELECT 1 FROM g2_contract.semantic_head h"
+            b"  WHERE h.scope_id = v.scope_id AND h.record_type = v.record_type"
+            b"  AND h.object_id = v.object_id AND h.storage_id <> v.storage_id)"
+            b" FROM g2_contract.validated_record v WHERE v.storage_id = %s",
             (storage_id,),
         ).fetchone()
         if row is None or row[0] is not True:
             raise CommandRefusal("conflict", 409, guard)
+
+
+def _represented[T](result: T) -> T:
+    """A receipt, once the shared protocol can represent every field of it: checked before the
+    commit, so an act it could not show is refused and not merely unknown."""
+    if isinstance(result, OwnerResult):
+        try:
+            require_owner_result(result)
+        except CommandRefusal:
+            raise CommandRefusal("invalid_semantics", 422, "receipt_unrepresentable") from None
+    return result
 
 
 class OutcomeUnknown(RuntimeError):
@@ -143,7 +174,8 @@ class JobStore:
 
     def act[T](self, tenant_id: str, act: Callable[[Connection], T]) -> T:
         """``act(conn)`` in one READ COMMITTED transaction of ``tenant_id``, committed on
-        success; a refusal or database error before the commit rolls back (nothing written)."""
+        success; a refusal (an unrepresentable receipt's too) or a database error before the
+        commit rolls back (nothing written)."""
         conn = self._open()
         try:
             try:
@@ -151,9 +183,10 @@ class JobStore:
                 conn.commit()
                 conn.execute(_ACT)
                 conn.execute(_TENANT, (tenant_id,))
-                result = act(conn)
+                result = _represented(act(conn))
             except (ExecutionRefusal, CommandRefusal):
-                conn.rollback()
+                with contextlib.suppress(psycopg.Error):  # the refusal stands on a dead connection
+                    conn.rollback()
                 raise
             except psycopg.Error:
                 with contextlib.suppress(psycopg.Error):

@@ -155,8 +155,8 @@ def test_a_finding_that_current_control_refuses_leaves_an_unknown_outcome(jobs_h
     world.owner.store._witness = witness
     assert jobs_http.job(job)["document"]["spec"]["state"] == "reconciliation_hold"
     ledger = jobs_http.json("arch_c12_2", root)["document"]
-    assert ledger["reserved"]["requests"] == 2  # the held attempt's and the asked lookup's
-    assert ledger["spent"]["requests"] == 0
+    assert ledger["reserved"]["requests"] == 1  # the held attempt's own
+    assert ledger["spent"]["requests"] == 1  # the asked lookup's
 
 
 @pytest.mark.parametrize("op", ["arch_c11_6", "arch_c11_7", "arch_c11_8"])

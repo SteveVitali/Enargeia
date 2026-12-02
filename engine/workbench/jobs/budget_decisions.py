@@ -14,10 +14,13 @@ refuses anything but an exact restatement: no G4 transition revises approved lim
 * every counted dimension and the cash cap is restated exactly once (422 ``limits_incomplete``).
 
 The act holds the root under current control (``lock_root``), compares the head and revision
-again, checks that the records the document cites are current, asks for the source gate and the
-reviews, and appends the decision (``record_decision``), which the adoption gate must then accept.
-No limit, spend or reservation changes. The shipped runtime connects neither an owner nor the
-evidence, so it always refuses (ADR-125 §3).
+again, asks for the source gate and the reviews (so their answers are current while the root cannot
+change), checks that the records the document cites are current, and appends the decision
+(``record_decision``), which the adoption gate must then accept. Each question may keep the held
+rows for ``EVIDENCE_SECONDS`` at most: after that the server ends the idle transaction (its locks
+go, nothing is written) and the answer, whenever it comes, is refused (503). No limit, spend or
+reservation changes. The shipped runtime connects neither an owner nor the evidence, so it always
+refuses (ADR-125 §3).
 
 Readings where the contract is silent, each the most restrictive: ``expected_revision`` is the
 latest recorded revision in decimal, ``none`` before any; the source gate is the server's answer
@@ -27,7 +30,8 @@ nothing); a count's ``unit`` is not contracted, cash's is ``minor_currency``.
 
 from __future__ import annotations
 
-from collections.abc import Collection
+import time
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Final, Protocol
@@ -54,6 +58,11 @@ from .store import JobStore, database_now, refused, require_current_records
 
 Connection = Any
 NO_REVISION: Final = "none"
+# How long one evidence question may keep the act's locks.
+EVIDENCE_SECONDS: Final = 2
+_EVIDENCE_TIMEOUT: Final = (
+    f"SET LOCAL idle_in_transaction_session_timeout = '{EVIDENCE_SECONDS}s'".encode()
+)
 _DEPENDENCY_ERRORS: Final = (TimeoutError, ConnectionError)
 
 
@@ -182,7 +191,7 @@ def decide(
         raise CommandRefusal("invalid_semantics", 422, "limits_incomplete")
     root = view
 
-    def act(conn: Connection) -> Adoption:
+    def act(conn: Connection) -> OwnerResult:
         context = store.context(conn, root.scope_id, grant.tenant_id)
         held = lock_root(conn, ledger_id, owners, context)
         current = read_ledger(conn, ledger_id, store.visible(grant), grant.tenant_id)
@@ -193,11 +202,11 @@ def decide(
             raise CommandRefusal("current_authority_unknown", 503, "decision_unreadable")
         if expires <= database_now(conn):
             raise CommandRefusal("invalid_semantics", 422, "decision_expired")
+        gate = _source_gate(conn, evidence, grant, current)
+        _require_reviews(conn, evidence, grant, current, request.review_refs)
         cited = (held.records.policy_binding_id, held.records.retention_disposition_id)
         require_current_records(conn, cited, "decision_policy_superseded")
-        gate = _source_gate(evidence, grant, current)
-        _require_reviews(evidence, grant, current, request.review_refs)
-        return record_decision(
+        recorded = record_decision(
             conn,
             held,
             authority_ref=invocation.principal_id,
@@ -205,20 +214,20 @@ def decide(
             expires_at=expires,
             authorities=owners,
         )
+        ref = decision_ref(ledger_id, recorded)
+        return OwnerResult(
+            target_ref=ledger_ref(root),
+            job_id=None,
+            producer_state="succeeded",
+            progress=Progress(1, 1, "budget decision", None),
+            result_refs=(*((ref,) if ref else ()), *request.review_refs),
+            audit_ref=Ref(J1, "J1.BudgetDecision", str(recorded.decision_document_id)),
+        )
 
     try:
-        recorded = store.act(grant.tenant_id, act)
+        return store.act(grant.tenant_id, act)
     except ExecutionRefusal as refusal:
         raise refused(refusal) from None
-    ref = decision_ref(ledger_id, recorded)
-    return OwnerResult(
-        target_ref=ledger_ref(root),
-        job_id=None,
-        producer_state="succeeded",
-        progress=Progress(1, 1, "budget decision", None),
-        result_refs=(*((ref,) if ref else ()), *request.review_refs),
-        audit_ref=Ref(J1, "J1.BudgetDecision", str(recorded.decision_document_id)),
-    )
 
 
 def _require_head(request: BudgetDecisionRequest, view: LedgerView, adoption: Adoption) -> None:
@@ -259,23 +268,35 @@ def _cash_known(limits: Limits) -> bool:
     return limits.cash_minor_units is not None and limits.cash_currency in DECISION_CURRENCIES
 
 
-def _source_gate(evidence: DecisionEvidence, grant: GrantScope, root: LedgerView) -> str:
+def _ask[T](conn: Connection, question: Callable[[], T]) -> T | None:
+    """The evidence owner's answer, bounded: ``None`` (unknown) when it is lost, or comes after
+    the server may already have ended the transaction that held the root."""
+    conn.execute(_EVIDENCE_TIMEOUT)  # also starts this question's own idle interval
+    asked = time.monotonic()
     try:
-        gate = evidence.source_gate(grant, root)
+        answer = question()
     except _DEPENDENCY_ERRORS:
-        gate = None
+        return None
+    return answer if time.monotonic() - asked < EVIDENCE_SECONDS else None
+
+
+def _source_gate(
+    conn: Connection, evidence: DecisionEvidence, grant: GrantScope, root: LedgerView
+) -> str:
+    gate = _ask(conn, lambda: evidence.source_gate(grant, root))
     if type(gate) is not str or not 1 <= len(gate) <= 256:
         raise CommandRefusal("dependency_unavailable", 503, "source_gate_unavailable")
     return gate
 
 
 def _require_reviews(
-    evidence: DecisionEvidence, grant: GrantScope, root: LedgerView, refs: tuple[Ref, ...]
+    conn: Connection,
+    evidence: DecisionEvidence,
+    grant: GrantScope,
+    root: LedgerView,
+    refs: tuple[Ref, ...],
 ) -> None:
-    try:
-        held = evidence.reviews(grant, root, refs)
-    except _DEPENDENCY_ERRORS:
-        held = None
+    held = _ask(conn, lambda: evidence.reviews(grant, root, refs))
     if type(held) is not bool:
         raise CommandRefusal("dependency_unavailable", 503, "decision_reviews_unanswered")
     if not held:

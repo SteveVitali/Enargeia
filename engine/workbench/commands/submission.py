@@ -75,8 +75,9 @@ def _progress(value: object) -> bool:
     )
 
 
-def _owner_result(result: object) -> OwnerResult:
-    """The owner's receipt fields, every one checked before anything is settled."""
+def require_owner_result(result: object) -> OwnerResult:
+    """The owner's receipt fields, every one checked before anything is settled. An owner whose
+    effect is one transaction may run it there too, before it commits."""
     if (
         type(result) is not OwnerResult
         or type(result.producer_state) is not str
@@ -217,7 +218,7 @@ def submit(
         now=now,
     )
     try:
-        result = _owner_result(handler(invocation))
+        result = require_owner_result(handler(invocation))
     except CommandRefusal as refusal:
         if refusal.guard == "owner_result_invalid":
             ledger.mark_unknown(namespace)

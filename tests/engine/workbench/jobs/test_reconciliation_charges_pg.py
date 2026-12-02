@@ -10,6 +10,7 @@ import pytest
 from engine.execution import Usage, reconcile
 from engine.workbench.commands import CommandRefusal
 from engine.workbench.jobs import JobStore, Lookup, OutcomeUnknown
+from engine.workbench.jobs import owner as owner_module
 from tests.engine.workbench.jobs.support import problem, refusal_of
 
 pytestmark = pytest.mark.pg
@@ -37,6 +38,83 @@ def test_an_unanswered_lookup_is_charged_and_the_job_stays_held(jobs_http):
     assert json.loads(response.content)["state"] == "outcome_unknown"
     ledger = jobs_http.json("arch_c12_2", root)["document"]
     assert ledger["spent"]["requests"] == 1 and len(ledger["unknown_reservations"]) == 1
+
+
+def _raises(job):
+    raise ValueError("fixture effect owner fault")
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        pytest.param(_raises, id="failed"),
+        pytest.param(lambda job: None, id="no-answer"),
+        pytest.param(lambda job: Lookup("maybe", None), id="open-finding"),
+    ],
+)
+def test_a_lookup_without_an_answer_is_charged_whatever_went_wrong(jobs_http, answer):
+    """Any failure of the effect owner's lookup is an unanswered one: charged, the job still held
+    and only the attempt's own reservation left; the next lookup settles the job and the root is
+    certain again."""
+    job = f"job-fault-{jobs_http.world.uid}"
+    root = _held(jobs_http, job)
+    world, good = jobs_http.world, jobs_http.world.reconciler.lookup
+    world.reconciler.lookup = answer
+    response, _, _ = jobs_http.command("arch_c11_8", jobs_http.target(job), job, budget_root=root)
+    assert json.loads(response.content)["state"] == "outcome_unknown"
+    ledger = jobs_http.json("arch_c12_2", root)["document"]
+    assert (ledger["spent"]["requests"], ledger["reserved"]["requests"]) == (1, 1)
+    assert len(ledger["unknown_reservations"]) == 1
+    world.reconciler.lookup = good
+    world.reconciler.findings[job] = "completed"
+    jobs_http.command("arch_c11_8", jobs_http.target(job), job, budget_root=root)
+    ledger = jobs_http.json("arch_c12_2", root)["document"]
+    assert (ledger["spent"]["requests"], ledger["reserved"]["requests"]) == (3, 0)
+    assert (ledger["unknown_reservations"], ledger["effect_certainty"]) == ([], "known")
+
+
+def test_a_lookup_that_lost_the_race_to_settle_is_charged(jobs_http):
+    """Two reconciliations of one hold overlap: the second settles the job while the first waits
+    for its answer. The first's finding settles nothing (its outcome stays unknown), both lookups
+    are charged and no reservation is left behind."""
+    root = _held(jobs_http, "job-race")
+    world, lookup = jobs_http.world, jobs_http.world.reconciler.lookup
+    world.reconciler.findings["job-race"] = "completed"
+    body = jobs_http.target("job-race")
+    inner = []
+
+    def overtaken(job):
+        world.reconciler.lookup = lookup
+        response, _, _ = jobs_http.command("arch_c11_8", body, "job-race", budget_root=root)
+        inner.append(json.loads(response.content)["state"])
+        return lookup(job)
+
+    world.reconciler.lookup = overtaken
+    response, _, _ = jobs_http.command("arch_c11_8", body, "job-race", budget_root=root)
+    assert problem(response) == (503, "outcome_unknown") and inner == ["succeeded"]
+    ledger = jobs_http.json("arch_c12_2", root)["document"]
+    assert (ledger["spent"]["requests"], ledger["reserved"]["requests"]) == (3, 0)
+    assert (ledger["unknown_reservations"], ledger["effect_certainty"]) == ([], "known")
+
+
+def test_a_charge_that_cannot_be_written_stays_listed_as_unknown(jobs_http, monkeypatch):
+    """The database is lost between the lookup and its charge (declared fault-injection seam:
+    ``owner.charge_lookup``): the outcome is unknown and the lookup's reservation is served as
+    unknown, never as a known one."""
+    root = _held(jobs_http, "job-lost")
+
+    def lost(*args):
+        raise psycopg.OperationalError("lost")
+
+    monkeypatch.setattr(owner_module, "charge_lookup", lost)
+    response, _, _ = jobs_http.command(
+        "arch_c11_8", jobs_http.target("job-lost"), "job-lost", budget_root=root
+    )
+    assert problem(response) == (503, "outcome_unknown")
+    ledger = jobs_http.json("arch_c12_2", root)["document"]
+    assert ledger["reserved"]["requests"] == 2 and ledger["spent"]["requests"] == 0
+    assert len(ledger["unknown_reservations"]) == 2
+    assert ledger["effect_certainty"] == "unresolved"
 
 
 def test_no_lookup_runs_without_a_request_left(jobs_http):

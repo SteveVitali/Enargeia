@@ -212,16 +212,35 @@ def test_a_proposal_changes_no_limit_and_no_rate_state(origins):
     assert origins.http.json("arch_c12_2", origins.root)["document"] == ledger
 
 
-def test_proposals_are_kept_apart_by_tenant_realm_and_exact_origin(origins):
-    """One tenant's proposals are not another's previous ones."""
+def test_proposals_are_kept_apart_by_tenant_realm_and_origin(origins):
+    """One tenant's proposals are not another's previous ones, nor one origin's another's."""
     origins.propose()
     proposals = origins.world.owner.rate_proposals
     grant = origins.http.grant
     assert proposals.latest(grant, origins.origin) is not None
     assert proposals.latest(replace(grant, tenant_id="other-tenant"), origins.origin) is None
     assert proposals.latest(replace(grant, realm="production"), origins.origin) is None
-    other = replace(origins.origin, digest="e" * 64)
-    assert proposals.latest(grant, other) is None
+    for change in ({"id": "origin-else"}, {"kind": "Else"}, {"schema_uri": "urn:test:else"}):
+        assert proposals.latest(grant, replace(origins.origin, **change)) is None
+
+
+def test_a_new_version_of_an_origin_continues_its_proposals(origins):
+    """The origin's version moves: the latest proposal is still served and still the one the next
+    must follow (409 for a restart), and each draft keeps the version it was resolved at."""
+    origins.propose()
+    (first,) = origins.latest()
+    moved = replace(origins.origin, version="2", digest="e" * 64)
+    records = origins.source.records
+    origins.source.records = (records[0], replace(records[1], origin_ref=moved), *records[2:])
+    origins.references.known.add(("origin", moved))
+    assert origins.latest() == [first]
+    again = {"origin_ref": moved.wire()}
+    assert origins.refused(**again) == (409, "rate_policy_head_differs")
+    assert origins.propose(**again, expected_previous=first).status_code == 202
+    (second,) = origins.latest()
+    assert second["version"] == "2"
+    kept = origins.world.owner.rate_proposals.latest(origins.http.grant, origins.origin)
+    assert kept.draft.origin_ref == moved
 
 
 @pytest.mark.parametrize(

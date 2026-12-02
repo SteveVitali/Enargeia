@@ -9,6 +9,7 @@ the precondition, then POSTs with its key and ``If-Match``.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from datetime import timedelta
 from typing import Any
 
@@ -121,6 +122,32 @@ def hide_latest_decision(world: JobsWorld, root: str, approved: Limits) -> None:
         conn.commit()
     finally:
         conn.close()
+
+
+class _Counted:
+    """A connection that records each statement the job store runs on it."""
+
+    def __init__(self, conn: Any, seen: list[Any]) -> None:
+        self._conn, self._seen = conn, seen
+
+    def execute(self, query: Any, *args: Any) -> Any:
+        self._seen.append(query)
+        return self._conn.execute(query, *args)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._conn, name)
+
+
+def count_statements(http: JobsHttp, call: Callable[[], Any]) -> tuple[int, Any]:
+    """``(statements the job store ran, answer)`` of ``call``."""
+    store, seen = http.world.owner.store, []
+    connect = store._connect
+    store._connect = lambda: _Counted(connect(), seen)
+    try:
+        answer = call()
+        return len(seen), answer
+    finally:
+        store._connect = connect
 
 
 def problem(response) -> tuple[int, str]:

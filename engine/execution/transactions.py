@@ -140,6 +140,15 @@ class Cancellation:
     cancel_requested: tuple[str, ...]
 
 
+@dataclass(frozen=True, slots=True)
+class ChargedLookup:
+    """One reconciliation lookup that ran and was charged to its root (``charge_lookup``): what
+    ``reconcile`` takes instead of charging it again."""
+
+    job_id: str
+    lookup_id: str
+
+
 # --- statements --------------------------------------------------------------------------------
 
 
@@ -173,6 +182,14 @@ def _now(conn: Connection) -> datetime:
 
 def _json(value: object) -> str:
     return encode(value).decode("utf-8")  # type: ignore[arg-type]
+
+
+def document_identity(kind: str, *parts: str) -> str:
+    """``<kind>:<part>:…``, or an injective digest reference when that would pass the 256
+    characters of a G4 reference field. The two forms never meet: a readable one starts
+    ``<kind>:``, a digest one ``<kind>-sha256:``."""
+    readable = ":".join((kind, *parts))
+    return readable if len(readable) <= 256 else scoped_ref(f"{kind}-sha256", *parts)
 
 
 def _document(
@@ -631,8 +648,8 @@ def register_job(
             plan.not_before,
         )
         spec = _document(
-            conn, f"jobspec:{plan.job_id}", "G4.JobSpec", plan.spec(state), plan.tenant_id,
-            authority, now,
+            conn, document_identity("jobspec", plan.job_id), "G4.JobSpec", plan.spec(state),
+            plan.tenant_id, authority, now,
         )  # fmt: skip
         _x(
             conn,
@@ -682,8 +699,8 @@ def _admit_cancellation(
             "authority_ref": plan.authority_ref,
         }
         document = _document(
-            conn, f"cancellation:{plan.cancellation_scope_id}:0", "G4.CancellationScope", body,
-            plan.tenant_id, authority, now,
+            conn, document_identity("cancellation", plan.cancellation_scope_id, "0"),
+            "G4.CancellationScope", body, plan.tenant_id, authority, now,
         )  # fmt: skip
         _x(
             conn,
@@ -756,8 +773,8 @@ def _open_root_ledger(
     ):
         raise ExecutionRefusal("ledger_exists", "a root ledger belongs to one root job")
     limits = _document(
-        conn, f"limits:{plan.budget_ledger_id}", "G4.Limits", plan.limits.to_json(),
-        plan.tenant_id, authority, now,
+        conn, document_identity("limits", plan.budget_ledger_id), "G4.Limits",
+        plan.limits.to_json(), plan.tenant_id, authority, now,
     )  # fmt: skip
     ledger = RootLedger(plan.budget_ledger_id, plan.job_id, plan.limits, opened_at=now)
     stored = ledger.to_json()
@@ -1022,7 +1039,8 @@ def cancel(
             "authority_ref": authority_ref,
         }
         document = _document(
-            conn, f"cancellation:{cancellation_scope_id}:{cancelled.generation}",
+            conn,
+            document_identity("cancellation", cancellation_scope_id, str(cancelled.generation)),
             "G4.CancellationScope", body, auth[0], RecordAuthority(auth[1], auth[2]), now,
         )  # fmt: skip
         _x(
@@ -1133,7 +1151,7 @@ def reconcile(
     finding: Finding,
     *,
     lookup_id: str,
-    lookup: Usage,
+    lookup: Usage | ChargedLookup,
     actual: Usage | None,
     context: CurrentContext,
     uniform: Uniform = random.uniform,
@@ -1148,13 +1166,17 @@ def reconcile(
     ``completed`` returns the prior effect as success (also in a cancelled scope: accepted truth
     is never rewritten), ``absent`` is ``cancelled`` in a cancelled scope and otherwise retries
     only when attempts, time and budget remain, else stops as a dead letter. A lookup reserved
-    by ``reserve_lookup`` is settled, not charged twice; ``expected_attempt_id`` refuses
+    by ``reserve_lookup`` is settled, not charged twice, and one ``charge_lookup`` already charged
+    (``ChargedLookup``) is not charged again; ``expected_attempt_id`` refuses
     (``attempt_changed``) a finding about an attempt that is no longer the held one.
     """
     _text("lookup_id", lookup_id)
     if finding not in FINDINGS:
         raise ExecutionRefusal("invalid_outcome", f"unknown finding {finding!r}")
-    if not isinstance(lookup, Usage) or lookup.counts["requests"] < 1:
+    if isinstance(lookup, ChargedLookup):
+        if lookup != ChargedLookup(job_id, lookup_id):
+            raise ExecutionRefusal("invalid_budget", "another lookup was charged")
+    elif not isinstance(lookup, Usage) or lookup.counts["requests"] < 1:
         raise ExecutionRefusal("invalid_budget", "a lookup charges at least one request")
     with conn.transaction():
         now = _now(conn)
@@ -1172,13 +1194,14 @@ def reconcile(
         reserved = _reservation(job, held)
         if reserved not in ledger.unknown:
             raise ExecutionRefusal("reservation_missing", "the held attempt is not unresolved")
-        try:
-            charge = scoped_ref("lookup", job.job_id, lookup_id)
-            if charge not in ledger.reservations:
-                ledger = ledger.reserve(charge, lookup, now)
-            ledger = ledger.settle(charge, "committed", ledger.reservations[charge], now)
-        except ExecutionRefusal as refusal:
-            raise ExecutionRefusal("reconciliation_exhausted", refusal.detail) from None
+        if isinstance(lookup, Usage):
+            try:
+                charge = scoped_ref("lookup", job.job_id, lookup_id)
+                if charge not in ledger.reservations:
+                    ledger = ledger.reserve(charge, lookup, now)
+                ledger = ledger.settle(charge, "committed", ledger.reservations[charge], now)
+            except ExecutionRefusal as refusal:
+                raise ExecutionRefusal("reconciliation_exhausted", refusal.detail) from None
         state: JobState
         due = None
         if finding == "unknown":
@@ -1209,8 +1232,10 @@ def reserve_lookup(
     conn: Connection, job_id: str, *, lookup_id: str, lookup: Usage, context: CurrentContext
 ) -> str:
     """Reserve one reconciliation lookup of a held job in its root ledger, durably and before the
-    external lookup; returns the held attempt. An unanswered lookup keeps its reservation, so
-    lookups are finite (G4-JOB-27); ``reconcile`` with the same ``lookup_id`` settles it."""
+    external lookup; returns the held attempt. The reservation is listed as unknown from the start
+    (nothing shows whether the lookup ran until it is charged), so one its caller never charges is
+    never a silent reservation and lookups are finite (G4-JOB-27); ``charge_lookup`` with the same
+    ``lookup_id`` charges it, whatever the lookup answered."""
     _text("lookup_id", lookup_id)
     if not isinstance(lookup, Usage) or lookup.counts["requests"] < 1:
         raise ExecutionRefusal("invalid_budget", "a lookup charges at least one request")
@@ -1224,12 +1249,35 @@ def reserve_lookup(
         ledger = _lock_ledger(conn, job.root_ledger_id)
         if job.state != "reconciliation_hold":
             raise ExecutionRefusal("invalid_transition", "the job is not held for reconciliation")
+        charge = scoped_ref("lookup", job.job_id, lookup_id)
         try:
-            ledger = ledger.reserve(scoped_ref("lookup", job.job_id, lookup_id), lookup, now)
+            ledger = ledger.reserve(charge, lookup, now)
         except ExecutionRefusal as refusal:
             raise ExecutionRefusal("reconciliation_exhausted", refusal.detail) from None
-        _store_ledger(conn, ledger, now)
+        _store_ledger(conn, ledger.settle(charge, "handoff_unknown", None, now), now)
         return _claimed_attempt(conn, job)[0]
+
+
+def charge_lookup(
+    conn: Connection, job_id: str, lookup_id: str, context: CurrentContext
+) -> ChargedLookup:
+    """Charge the lookup ``reserve_lookup`` reserved, once it ran: the whole reservation is spent
+    whatever it found, in whatever state the job is now, so a finding that can no longer settle
+    anything leaves no reservation behind. Recording what happened never needs current control
+    (as a failed attempt's outcome); it acts only on the caller's scope and tenant and refuses
+    (``reservation_missing``) a lookup that is not reserved."""
+    _text("lookup_id", lookup_id)
+    with conn.transaction():
+        now = _now(conn)
+        job = _peek_job(conn, job_id, context)
+        _lock_scope(conn, job.scope_id)
+        ledger = _lock_ledger(conn, job.root_ledger_id)
+        charge = scoped_ref("lookup", job.job_id, lookup_id)
+        if charge not in ledger.reservations:
+            raise ExecutionRefusal("reservation_missing", "the lookup is not reserved")
+        ledger = ledger.settle(charge, "committed", ledger.reservations[charge], now)
+        _store_ledger(conn, ledger, now)
+        return ChargedLookup(job.job_id, lookup_id)
 
 
 def require_root_capacity(conn: Connection, ledger_id: str, scope_id: str) -> None:

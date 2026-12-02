@@ -20,10 +20,15 @@ code or next action), each the most restrictive:
 * ``completed_with_evidence`` → ``resolved`` only when the fresh resolution allows closing, no
   remaining child is named and every receipt resolves and together they cover every effect;
   otherwise the item waits (a resolved one reopens) at its original age, the reason code says why
-  and the receipt is ``partial``, never success;
+  and the receipt is ``partial``, never success. Every effect must be settled by its own owner,
+  of optional work too: an effect that did not happen is not completed with evidence;
 * a receipt is a recorded attempt outcome (``G4.Attempt``) of one of the item's job effects: no
-  other receipt kind is contracted, so an item with another effect kind never completes here;
-  outside a completion an unresolvable receipt is refused (422);
+  other receipt kind is contracted, so an item with another effect kind never completes here.
+  It evidences the effect only as the job's own success: the finished document of its latest
+  attempt, committed or observed complete, or unknown until the reconciliation that settled the
+  job found the effect (the kernel settles only the latest attempt). An earlier attempt's failed
+  or unknown outcome evidences nothing. Outside a completion a receipt is named as a recorded
+  outcome only, and an unresolvable one is refused (422);
 * ``next_action`` is carried over; a delegation is dropped when the owner changes; the reason text
   of the command stays in its receipt;
 * the owner is an active principal with an active membership in the tenant (422 otherwise).
@@ -40,7 +45,7 @@ from engine.execution import ExecutionRefusal, canonical_digest, lock_jobs, scop
 
 from ..commands import CommandRefusal, FieldReader, Invocation, OwnerResult, Progress, Ref
 from ..resources import wire_time
-from .projection import G4, J1
+from .projection import COMPLETED, G4, J1
 from .store import (
     JobStore,
     database_now,
@@ -50,9 +55,11 @@ from .store import (
     require_root,
 )
 from .work_items import (
+    INCONSISTENT,
     UNMAPPED,
     Inspection,
     Origin,
+    RowMismatch,
     Withheld,
     WorkHead,
     inspect,
@@ -154,7 +161,7 @@ def _assign(
     observation = _observe(conn, tenant, request, item)
     head = _append(conn, tenant, request, item.head, observation, now)
     settled = sum(1 for effect in item.effects if effect.settled)
-    owed = (effect for effect in item.unresolved if effect.kind == "job")
+    owed = (e for e in item.effects if not e.settled and e.kind == "job")
     return OwnerResult(
         target_ref=head.ref(),
         job_id=None,
@@ -179,6 +186,8 @@ def _resolve(
         raise CommandRefusal("absent", 404, "work_absent")
     found = inspect(conn, [head], tenant, visible, database_now(conn))[0]
     if isinstance(found, Withheld):
+        if found.omission == INCONSISTENT:
+            raise RowMismatch
         if found.omission == UNMAPPED:
             raise CommandRefusal("dependency_unavailable", 503, UNMAPPED)
         raise CommandRefusal("absent", 404, "work_absent")
@@ -266,6 +275,11 @@ def _require_children(
             raise CommandRefusal("conflict", 409, "child_head_differs")
 
 
+# The effect states of a successful latest attempt: its own success, or unknown until the
+# reconciliation that settled its job (module docstring).
+_EVIDENCE: Final = (*COMPLETED, "handoff_unknown")
+
+
 def _receipted(conn: Connection, tenant_id: str, receipts: tuple[Ref, ...]) -> set[str] | None:
     """The jobs whose recorded attempt outcomes the receipts name (``None``: one names no
     recorded outcome of the tenant)."""
@@ -283,6 +297,21 @@ def _receipted(conn: Connection, tenant_id: str, receipts: tuple[Ref, ...]) -> s
     return jobs
 
 
+def _evidenced(conn: Connection, tenant_id: str, receipts: tuple[Ref, ...]) -> set[str]:
+    """The jobs whose success every named receipt of theirs evidences, once each has succeeded
+    (``_observe`` requires that first): the finished document of the latest attempt."""
+    rows = conn.execute(
+        b"SELECT d.body->>'job_id', bool_and(d.body->>'effect_state' = ANY(%s) AND NOT EXISTS"
+        b"  (SELECT 1 FROM j1_contract.document l WHERE l.record_type = 'G4.Attempt'"
+        b"   AND l.tenant_id = d.tenant_id AND l.body->>'job_id' = d.body->>'job_id'"
+        b"   AND (l.body->>'ordinal')::int > (d.body->>'ordinal')::int))"
+        b" FROM j1_contract.document d WHERE d.document_id = ANY(%s)"
+        b" AND d.record_type = 'G4.Attempt' AND d.tenant_id = %s GROUP BY 1",
+        (list(_EVIDENCE), [ref.id for ref in receipts], tenant_id),
+    ).fetchall()
+    return {job for job, evidence in rows if evidence}
+
+
 def _observe(
     conn: Connection, tenant_id: str, request: WorkDisposition, item: Inspection
 ) -> _Observation:
@@ -296,8 +325,9 @@ def _observe(
             raise CommandRefusal("invalid_semantics", 422, "effect_receipt_unresolved")
         status, reason = _STATUS[request.disposition]
         return _Observation("reopened" if reopens else status, reason)
-    covered = bool(effects) and {("job", job) for job in jobs or ()} == effects
-    if item.unresolved:
+    proved = set() if jobs is None else _evidenced(conn, tenant_id, request.effect_receipt_refs)
+    covered = bool(effects) and {("job", job) for job in proved} == effects
+    if not all(effect.settled for effect in item.effects):
         withheld = "EFFECT_UNRESOLVED"
     elif item.children_open or request.remaining_children:
         withheld = "CHILD_UNRESOLVED"

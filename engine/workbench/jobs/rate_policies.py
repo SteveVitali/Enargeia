@@ -4,7 +4,9 @@ The command decodes an E201 ``RatePolicyDraft`` (closed bounds; ``respect_retry_
 resolves its origin (404), source-limit evidence and canary plan (422) exactly under the caller's
 current scope through the connected ``RateReferences``, then appends the proposal with a
 compare-and-set on ``expected_previous``: ``None`` only for the origin's first proposal, else
-exactly its latest one (409). A proposal grants nothing: no limit, policy, dispatch or budget reads
+exactly its latest one (409). The origin is its stable identity (schema, kind and id): a new
+version of it continues the same proposals, and each draft keeps the exact version it was resolved
+at. A proposal grants nothing: no limit, policy, dispatch or budget reads
 it, and an admitted tighter limit always wins.
 
 Without ``RateReferences`` the command is not installed (a typed 503 before any append; the shipped
@@ -114,20 +116,24 @@ class Proposal:
 
 
 class RatePolicyProposals:
-    """The append-only proposals of each tenant, realm and exact origin (one lock)."""
+    """The append-only proposals of each tenant, realm and origin identity (one lock)."""
 
     def __init__(self) -> None:
         self._lock = Lock()
-        self._proposals: dict[tuple[str, str, Ref], tuple[Proposal, ...]] = {}
+        self._proposals: dict[tuple[str, ...], tuple[Proposal, ...]] = {}
+
+    @staticmethod
+    def _key(grant: GrantScope, origin: Ref) -> tuple[str, ...]:
+        return (grant.tenant_id, grant.realm, origin.schema_uri, origin.kind, origin.id)
 
     def latest(self, grant: GrantScope, origin: Ref) -> Proposal | None:
         with self._lock:
-            found = self._proposals.get((grant.tenant_id, grant.realm, origin), ())
+            found = self._proposals.get(self._key(grant, origin), ())
         return found[-1] if found else None
 
     def append(self, grant: GrantScope, draft: RatePolicyDraft, command_id: str) -> Proposal:
         """Append ``draft`` after exactly ``expected_previous`` (409 otherwise, nothing kept)."""
-        key = (grant.tenant_id, grant.realm, draft.origin_ref)
+        key = self._key(grant, draft.origin_ref)
         with self._lock:
             found = self._proposals.get(key, ())
             latest = found[-1].ref if found else None

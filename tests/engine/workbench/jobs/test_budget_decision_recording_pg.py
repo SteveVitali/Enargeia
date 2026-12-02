@@ -323,6 +323,30 @@ def test_records_that_are_no_longer_current_are_not_cited(decider):
     assert decider.refused() == (409, "decision_policy_superseded")
 
 
+def test_a_slow_gate_holds_the_root_only_for_its_bound(decider):
+    """The evidence owner answers late: the root it was asked about is free again before it does
+    (the server ended the idle act), so no claim waits for it, and its late answer records
+    nothing."""
+    freed = []
+
+    def until_the_root_is_free() -> None:
+        with decider.world.cluster.role_conn(decider.world.db.name, None) as watcher:
+            watcher.autocommit = True
+            end = time.monotonic() + 15
+            while time.monotonic() < end and not freed:
+                row = watcher.execute(
+                    "SELECT 1 FROM j1_contract.root_budget WHERE ledger_id = %s"
+                    " FOR UPDATE SKIP LOCKED",
+                    (decider.root,),
+                ).fetchone()
+                freed.extend([] if row is None else [decider.root])
+                time.sleep(0.05)
+
+    decider.evidence.asked = until_the_root_is_free
+    assert decider.refused() == (503, "source_gate_unavailable")
+    assert freed == [decider.root]
+
+
 def test_an_adoption_identity_already_used_is_not_overwritten(decider):
     """The limits' adoption reference names another document: no decision is recorded."""
     reference = decider.state()["document"]["approved_limits"]["adoption_ref"]
