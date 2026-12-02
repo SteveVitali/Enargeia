@@ -91,6 +91,12 @@ history clean. Mutants: docs/build/reports/FUND05-proof/repair-round-1-mutants.j
 killed, 2 argued equivalent; the original set re-run with no regression
 (repair-round-1-original-rerun.json).
 
+The independent review of repair round 1 (a6729464..a2062ad5) found it ready: no blocker or major;
+ontology and workbench suites incl. PostgreSQL 1021 passed in a source copy. Its minors are dated notes
+on D-FUND05-6 (two-step breaking change past a pinned version with answers intact; transitive vs
+direct pins; the view-side blocker test) and D-OPS01-1 (OPS01's history serves raw principal ids).
+CI run 46840525841 green on a3bcc827 (Python 4753, review checker 356, Chromium 104).
+
 ## Repair round 1 (ADR-124)
 
 - Pinned dependents: a compatible successor leaves the superseded version serving the active
