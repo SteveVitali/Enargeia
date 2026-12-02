@@ -171,6 +171,7 @@ export function CommandReview({
 }: {
   client: CommandClient;
   label: string;
+  /** Neither a review nor the sending of one already prepared is permitted now. */
   disabled: boolean;
   /** Whether the draft is complete; the form shows its own error summary. */
   check?: () => boolean;
@@ -225,7 +226,7 @@ export function CommandReview({
           <CommandIdentity command={shown} />
           <button
             type="button"
-            disabled={busy}
+            disabled={disabled || busy}
             onClick={() => void send(shown)}
           >
             Send exactly this command

@@ -89,12 +89,17 @@ export function restated(limits: BudgetLedger["approved_limits"]): CommandJson {
       ];
 }
 
+/** The latest decision the read serves, if any. */
+function latestDecision(state: ResourceState, operation: string) {
+  return actionOf(state, operation)?.prerequisite_refs[0];
+}
+
 /** The decision revision the read serves; `none` before the first decision. */
 export function servedRevision(
   state: ResourceState,
   operation: string,
 ): string {
-  const latest = actionOf(state, operation)?.prerequisite_refs[0];
+  const latest = latestDecision(state, operation);
   return latest && "version" in latest ? latest.version : "none";
 }
 
@@ -116,6 +121,7 @@ function Decision({
   const [expires, setExpires] = useState(limits.expires_at);
   const [reviews, setReviews] = useState("[]");
   const revision = servedRevision(state, operation);
+  const latest = latestDecision(state, operation);
   return (
     <CommandForm
       session={session}
@@ -127,6 +133,8 @@ function Decision({
       explain="It restates the approved limits exactly; no increase or reset exists. It is recorded only by an appointed budget owner under a current source gate."
       action={actionOf(state, operation)}
       base={state.ref}
+      // The ledger's head does not move with a decision: its revision does.
+      bound={latest ? refWords(latest) : "no decision"}
       root={ledger.ledger_id}
       fresh={fresh}
       dirty={expires !== limits.expires_at || reviews !== "[]"}
@@ -149,7 +157,10 @@ function Decision({
         review_refs: parseRefs(reviews) ?? [],
         preserve_spent_and_reserved: true,
       })}
-      onAdmitted={() => setReviews("[]")}
+      onAdmitted={() => {
+        setExpires(limits.expires_at);
+        setReviews("[]");
+      }}
     >
       <p data-field="revision">Expected decision revision: {revision}</p>
       <p>

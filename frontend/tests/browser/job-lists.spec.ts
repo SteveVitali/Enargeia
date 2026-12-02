@@ -162,6 +162,23 @@ test("a filter and an identifier are exact, reach beyond the first page and work
   expect(
     api.items.map((i: { spec: { job_id: string } }) => i.spec.job_id),
   ).toEqual(["job-child", "job-ready"]);
+  // Asking for the filter already shown moves nothing, so a later refresh does
+  // not take the focus.
+  await list.getByLabel("original root of jobs").press("Enter");
+  const refresh = view.getByRole("button", {
+    name: "Read jobs and budgets again",
+  });
+  await refresh.focus();
+  const again = page.waitForResponse((r) =>
+    r.url().endsWith(JOBS + "?filter_ref=ledger-job-ready"),
+  );
+  await page.keyboard.press("Enter");
+  await again;
+  await expect(list.getByRole("button", { name: /^Inspect job / })).toHaveCount(
+    2,
+  );
+  await expect(list.locator("[data-state='loading']")).toHaveCount(0);
+  await expect(refresh).toBeFocused();
   // A filter that names nothing is an empty frame, not an error.
   await list.getByLabel("original root of jobs").fill("ledger-none");
   await page.keyboard.press("Enter");

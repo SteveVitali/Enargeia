@@ -85,10 +85,13 @@ export const nextReadout = ({ work }: WorkInspection) =>
 
 export function closeControl(item: WorkInspection): string {
   const owed = item.unresolved_required_effects.length;
+  const why = owed
+    ? `${owed} unresolved required effects`
+    : "no required effect is unresolved; its origin, a child or another effect prevents it";
   return (
     (item.close_allowed
       ? "closing is allowed"
-      : `closing is not allowed (${owed} unresolved required effects)`) +
+      : `closing is not allowed (${why})`) +
     "; it never closes the original effect"
   );
 }

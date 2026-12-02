@@ -28,7 +28,7 @@ import {
 } from "./list-paging.ts";
 
 /** A one-field form: an identifier typed exactly, submitted by Enter. */
-function ExactForm({
+export function ExactForm({
   label,
   button,
   onSubmit,
@@ -145,18 +145,19 @@ export function RecordList<T>({
     moved.current = false;
     line.current?.focus();
   }, [settled, paging, filter]);
-  const go = (next: typeof paging) => {
-    moved.current = true;
+  // Focus follows a move: asking for the page already shown is none, so it
+  // leaves nothing for a later refresh to take the focus with.
+  const go = (next: typeof paging, only = filter) => {
+    moved.current = next !== paging || only !== filter;
     setPaging(next);
+    setFilter(only);
   };
   const restart = () => {
     go(FIRST_PAGE);
+    moved.current = true;
     setAgain((n) => n + 1);
   };
-  const narrow = (value: string) => {
-    go(FIRST_PAGE);
-    setFilter(value);
-  };
+  const narrow = (value: string) => go(FIRST_PAGE, value);
   const page = held?.value;
   const reset =
     !!read &&

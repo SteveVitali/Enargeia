@@ -65,7 +65,8 @@ test("a requested pause or cancel is shown as a request, beside the producer sta
   const mapped = html(c.ReceiptPanel, { operation: operation("paused") });
   assert.match(mapped, /<dd>paused<\/dd>.*<dd>suspended<\/dd>/);
   assert.doesNotMatch(mapped, /requested/);
-  assert.match(mapped, /No job: the job service is not connected/);
+  assert.match(mapped, /<dt>Job<\/dt><dd>No job<\/dd>/);
+  assert.doesNotMatch(mapped, /job service/);
   assert.match(mapped, /the total is not disclosed/);
   assert.ok(!mapped.includes("<img") && mapped.includes("&lt;img"));
 });

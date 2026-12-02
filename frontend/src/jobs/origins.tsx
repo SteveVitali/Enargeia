@@ -155,7 +155,8 @@ function Proposal({
       reviewLabel="Review the rate policy proposal"
       explain="Appends one immutable proposal after exactly the latest one. It changes no limit, policy or dispatch; an admitted tighter limit always wins, and Retry-After is always respected."
       action={action}
-      base={previous ?? state.ref}
+      base={state.ref}
+      bound={previous ? refWords(previous) : "no proposal"}
       root={null}
       fresh={fresh}
       dirty={numbers !== EMPTY || evidence !== "[]" || canary !== ""}

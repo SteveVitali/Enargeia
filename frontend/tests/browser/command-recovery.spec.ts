@@ -112,9 +112,8 @@ test("authoring through the panel and direct HTTP read the same receipt", async 
   await preview.getByRole("button", { name: "Submit this command" }).click();
   const receipt = panel.getByRole("region", { name: "Command receipt" });
   await expect(receipt).toContainText("succeeded");
-  await expect(receipt).toContainText(
-    "No job: the job service is not connected.",
-  );
+  await expect(receipt).toContainText("No job");
+  await expect(receipt).not.toContainText("job service");
   await expect(receipt).toContainText("fixture-root");
   const heading = (await receipt.getByRole("heading").textContent())!;
   const operationId = heading.replace("Receipt ", "");

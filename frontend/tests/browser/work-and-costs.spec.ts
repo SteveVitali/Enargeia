@@ -2,6 +2,7 @@ import { expect, test } from "./support/fixtures.ts";
 import {
   JOBS_TIMEOUT,
   axeViolations,
+  directCommand,
   directJSON,
   latest,
   openJobs,
@@ -161,9 +162,21 @@ test("a completion needs the recorded receipt and a closed child; without them t
   await expect(detail.locator("[data-field='work-status']")).toHaveText(
     "waiting (RECEIPT_UNRESOLVED)",
   );
-  // A child is named at its own current observation, found by its identifier.
+  // The next draft does not start from the last one's disposition.
+  await expect(assign.getByLabel("Disposition")).toHaveValue("assigned");
+  // A child is named at its own current observation, found by its identifier
+  // once that is submitted, not while it is typed.
   await complete("A child remains");
-  await assign.getByLabel("Remaining child work item ID").fill("work-ready");
+  const looked: string[] = [];
+  page.on("request", (r) => {
+    const only = new URL(r.url()).searchParams.get("filter_ref");
+    if (only?.startsWith("work-r")) looked.push(only);
+  });
+  const child_id = assign.getByLabel("Remaining child work item ID");
+  await child_id.pressSequentially("work-ready");
+  await expect(child_id).toHaveValue("work-ready");
+  expect(looked).toEqual([]);
+  await child_id.press("Enter");
   const [child] = (await item(page, server.origin, "work-ready")).evidence_refs;
   await assign
     .getByRole("button", {
@@ -183,6 +196,8 @@ test("a completion needs the recorded receipt and a closed child; without them t
   const receipts = assign.getByRole("group", {
     name: "Receipts of job job-done",
   });
+  // Only the recorded outcome is a receipt; the attempt's claim is not offered.
+  await expect(receipts.getByRole("checkbox")).toHaveCount(1);
   await receipts.getByRole("checkbox", { name: /#outcome/ }).check();
   await reviewAndSend(page, assign, "Review the assignment");
   await expect(detail.locator("[data-field='work-status']")).toHaveText(
@@ -194,6 +209,45 @@ test("a completion needs the recorded receipt and a closed child; without them t
   expect(await overflowAt320(page)).toBeLessThanOrEqual(0);
   expect(await smallTargets(page)).toEqual([]);
   expect(after.work.first_detected_at).toBe("2026-11-12T12:01:00Z");
+});
+
+test("a chosen disposition alone is a draft that another observation leaves in conflict", async ({
+  owner,
+  server,
+}) => {
+  const { page } = owner;
+  const view = await openJobs(server, owner, { producers: true });
+  await showMore(page);
+  await view
+    .getByRole("button", { name: "Inspect work item work-ready" })
+    .click();
+  const assign = view.getByRole("group", { name: "Assign this work item" });
+  await assign.getByLabel("Disposition").selectOption("failed");
+  const [head] = (await item(page, server.origin, "work-ready")).evidence_refs;
+  const elsewhere = await directCommand(page, server.origin, {
+    operation: "c201_ui16_7",
+    path: "/v1/engine/work-assignments",
+    input: {
+      obligation_ref: head,
+      owner_id: "principal-work-owner",
+      next_due_at: DUE,
+      disposition: "assigned",
+      effect_receipt_refs: [],
+      remaining_children: [],
+    },
+    root: "ledger-job-ready",
+  });
+  expect(elsewhere.status()).toBe(202);
+  await view
+    .getByRole("button", { name: "Read jobs and budgets again" })
+    .click();
+  await expect(assign.locator("[data-state='conflict']")).toContainText(
+    "J1.WorkItem work-ready version 1",
+  );
+  await expect(assign.getByLabel("Disposition")).toHaveValue("failed");
+  await expect(
+    assign.getByRole("button", { name: "Review the assignment" }),
+  ).toBeDisabled();
 });
 
 test("without the assignment permission the command is refused and the work unchanged", async ({

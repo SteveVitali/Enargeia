@@ -20,6 +20,7 @@ import {
   type FieldProblem,
 } from "./command-form.tsx";
 import { refWords, useHeld, words } from "./facts.tsx";
+import { ExactForm } from "./record-list.tsx";
 
 const DISPOSITIONS = [
   "assigned",
@@ -120,7 +121,9 @@ export function WorkAssignment({
   const [disposition, setDisposition] = useState<string>(DISPOSITIONS[0]);
   const [receipts, setReceipts] = useState<readonly Ref[]>([]);
   const [children, setChildren] = useState<readonly Ref[]>([]);
+  // The child looked for, once asked for: never while its identifier is typed.
   const [child, setChild] = useState("");
+  const [admitted, setAdmitted] = useState(0);
   const trigger = work.trigger_ref;
   const job = trigger.kind === "job" ? trigger.job_id : null;
   // The command runs under the original root of the item's own job.
@@ -173,7 +176,12 @@ export function WorkAssignment({
         base={head}
         root={root}
         fresh={fresh && !!root}
-        dirty={!!owner || !!due || receipts.length + children.length > 0}
+        dirty={
+          !!owner ||
+          !!due ||
+          disposition !== DISPOSITIONS[0] ||
+          receipts.length + children.length > 0
+        }
         problems={problems}
         input={() => ({
           obligation_ref: head,
@@ -186,9 +194,11 @@ export function WorkAssignment({
         onAdmitted={() => {
           setOwner("");
           setDue("");
+          setDisposition(DISPOSITIONS[0]);
           setReceipts([]);
           setChildren([]);
           setChild("");
+          setAdmitted((n) => n + 1);
         }}
       >
         <Field
@@ -237,10 +247,11 @@ export function WorkAssignment({
             Name no remaining child
           </button>
         )}
-        <Field
+        <ExactForm
+          key={`${admitted} ${children.length}`} // emptied once its answer is used
           label="Remaining child work item ID"
-          value={child}
-          onChange={setChild}
+          button="Find the remaining child"
+          onSubmit={setChild}
         />
         {child && (
           <Child

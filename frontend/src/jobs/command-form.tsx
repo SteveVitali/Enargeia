@@ -1,8 +1,9 @@
 // One command form of the job views: its reason, original root and fields, the
 // exact head it acts on, and the shared review and send. A draft is bound to
-// the head it was begun on; when that head changes the draft is kept, shown
-// with the intervening head, and nothing can be reviewed until the current
-// head is taken as the new base. A command whose action the server lists as
+// the head it was begun on, and to any other version its command names (a
+// decision's revision); when either changes the draft is kept, shown with the
+// intervening base, and nothing can be reviewed or sent until the current base
+// is taken as the new one. A command whose action the server lists as
 // unsupported can still be sent: the server's typed refusal is the answer.
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
@@ -99,6 +100,7 @@ export function CommandForm({
   explain,
   action,
   base,
+  bound = "",
   root,
   fresh,
   dirty = false,
@@ -118,6 +120,8 @@ export function CommandForm({
   action?: ActionAvailability;
   /** The exact head the command acts on, or `null` (nothing is bound yet). */
   base: Ref | null;
+  /** What else the draft is bound to, in words that change exactly with it. */
+  bound?: string;
   /** The original root the command must run under; `null`: the caller names it. */
   root: string | null;
   fresh: boolean;
@@ -130,16 +134,17 @@ export function CommandForm({
 }) {
   const [reason, setReason] = useState("");
   const [named, setNamed] = useState("");
-  const [begun, setBegun] = useState<Ref | null>(null);
+  const [begun, setBegun] = useState<string | null>(null);
   const [wrong, setWrong] = useState<readonly FieldProblem[]>([]);
   const summary = useRef<HTMLDivElement>(null);
   const drafted = dirty || reason !== "";
-  // The head this draft was begun on.
-  const from = drafted ? (begun ?? base) : null;
+  const now = base && refWords(base) + (bound && `, ${bound}`);
+  // The base this draft was begun on.
+  const from = drafted ? (begun ?? now) : null;
   useEffect(() => {
     if (!drafted) setBegun(null);
-    else setBegun((held) => held ?? base);
-  }, [drafted, base]);
+    else setBegun((held) => held ?? now);
+  }, [drafted, now]);
   useEffect(() => {
     if (wrong.length) summary.current?.focus();
   }, [wrong]);
@@ -155,7 +160,7 @@ export function CommandForm({
         }}
       />
     ) : null;
-  const changed = !!from && !!base && refWords(from) !== refWords(base);
+  const changed = !!from && !!now && from !== now;
   const under = root ?? named;
   return (
     <fieldset data-command={operation}>
@@ -178,11 +183,11 @@ export function CommandForm({
           <StateNotice
             state={{
               kind: "conflict",
-              base: refWords(from),
-              intervening: refWords(base),
+              base: from,
+              intervening: now,
             }}
           />
-          <button type="button" onClick={() => setBegun(base)}>
+          <button type="button" onClick={() => setBegun(now)}>
             Use the current head as the base of this draft
           </button>
         </>
@@ -208,7 +213,7 @@ export function CommandForm({
       )}
       <CommandReview
         // What is shown is what is sent: any edit, or another head, discards it.
-        key={JSON.stringify([base, reason, under, input()])}
+        key={JSON.stringify([base, bound, reason, under, input()])}
         client={session.client}
         label={reviewLabel}
         disabled={!reason || !under || !fresh || !usable || changed}

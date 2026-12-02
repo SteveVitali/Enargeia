@@ -166,12 +166,27 @@ test("pause and resume are sent through the shared handler and show its typed re
   }
   const after = await directJSON(page, server.origin, job("job-ready"));
   expect(after.state.ref).toEqual(before.state.ref);
-  // An unadopted root: the dispatch is refused and the draft stays.
-  const retry = form(page, "Dispatch now (retry)");
-  await retry.getByLabel("Reason").fill("Dispatch it");
-  await reviewAndSend(page, retry, "Review: Dispatch now (retry)");
-  await expect(latest(page)).toContainText("(409 conflict)");
-  await expect(retry.getByLabel("Reason")).toHaveValue("Dispatch it");
+  // An unadopted root: the dispatch is shown blocked by its budget owner, as the
+  // same command is refused over HTTP.
+  await expect(view.locator("[data-action='arch_c11_7']")).toContainText(
+    "blocked (budget unadopted); safe owner: budget owner",
+  );
+  await expect(form(page, "Dispatch now (retry)")).toHaveCount(0);
+  const retried = await directCommand(page, server.origin, {
+    operation: "arch_c11_7",
+    path: job("job-ready") + "/retry",
+    identifier: "job-ready",
+    input: {
+      target_ref: before.state.ref,
+      checkpoint_ref: null,
+      basis_refs: [],
+    },
+    root: "ledger-job-ready",
+  });
+  expect([retried.status(), (await retried.json()).code]).toEqual([
+    409,
+    "conflict",
+  ]);
   await expect(view.locator("[data-field='attempts']")).toHaveText("0 of 5");
 });
 
@@ -332,13 +347,21 @@ test("a record read too long ago is stale and submits nothing until it is read a
     name: "Review: Cancel the cancellation scope",
   });
   await expect(review).toBeEnabled();
+  // A command prepared while the record was current is not sent from a stale one.
+  await review.click();
+  const send = cancel.getByRole("button", {
+    name: "Send exactly this command",
+  });
+  await expect(send).toBeEnabled();
   await page.clock.fastForward(91_000);
   await expect(detail.locator("[data-state='stale']")).toContainText(
     "G4.JobSpec job-ready",
   );
   await expect(review).toBeDisabled();
+  await expect(send).toBeDisabled();
   await detail.getByRole("button", { name: "Read the current state" }).click();
   await expect(detail.locator("[data-state='stale']")).toHaveCount(0);
   await expect(review).toBeEnabled();
+  await expect(send).toBeEnabled();
   await expect(cancel.getByLabel("Reason")).toHaveValue("Stop this work");
 });

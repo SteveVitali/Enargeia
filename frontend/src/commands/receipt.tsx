@@ -40,9 +40,7 @@ export function ReceiptPanel({ operation }: { operation: Operation }) {
         <dt>Target</dt>
         <dd>{refText(operation.target_ref)}</dd>
         <dt>Job</dt>
-        <dd>
-          {operation.job_id ?? "No job: the job service is not connected."}
-        </dd>
+        <dd>{operation.job_id ?? "No job"}</dd>
         <dt>Budget root</dt>
         <dd>{operation.budget_root_id}</dd>
         <dt>Audit receipt</dt>

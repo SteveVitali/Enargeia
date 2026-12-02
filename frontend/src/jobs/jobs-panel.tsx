@@ -10,8 +10,8 @@
 // asks the effect owner; retry never makes a job due early. Pause, resume and
 // the circuit action have no approved transition: their commands show the
 // server's refusal. A budget is never raised or reset here: a decision only
-// restates the approved limits, and the server refuses it until a budget owner
-// and a source gate exist.
+// restates the approved limits, and is recorded only for an appointed budget
+// owner under a current source gate and the reviews it requires.
 import { useRef, useState, useSyncExternalStore } from "react";
 import {
   isJobPage,

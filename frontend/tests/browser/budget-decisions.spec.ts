@@ -157,10 +157,11 @@ test("a decision made elsewhere makes the draft stale, and unset cash blocks any
   const decide = detail.getByRole("group", {
     name: "Record a budget decision",
   });
+  const review = decide.getByRole("button", {
+    name: "Review the budget decision",
+  });
   await decide.getByLabel("Reason").fill("Restate the approved limits");
-  await decide
-    .getByRole("button", { name: "Review the budget decision" })
-    .click();
+  await review.click();
   await expect(
     decide.getByRole("region", { name: "Review the command" }),
   ).toContainText("admit-");
@@ -203,9 +204,34 @@ test("a decision made elsewhere makes the draft stale, and unset cash blocks any
   await expect(decide.getByLabel("Reason")).toHaveValue(
     "Restate the approved limits",
   );
+  // The other decision did not move the ledger's head, but the draft was begun
+  // before it: nothing supersedes it until it is explicitly taken as the base.
   await expect(decide.locator("[data-field='revision']")).toHaveText(
     "Expected decision revision: 0",
   );
+  const conflict = decide.locator("[data-state='conflict']");
+  await expect(conflict).toContainText("no decision");
+  await expect(conflict).toContainText(
+    "J1.BudgetDecision ledger-job-cash version 0",
+  );
+  await expect(review).toBeDisabled();
+  await expect(
+    decide.getByRole("button", { name: "Send exactly this command" }),
+  ).toHaveCount(0);
+  await decide
+    .getByRole("button", { name: "Use the current head as the base" })
+    .click();
+  await expect(conflict).toHaveCount(0);
+  const expiry = decide.getByLabel("Decision expires");
+  await expiry.fill(
+    new Date(Date.parse(limits.expires_at) - 3_600_000).toISOString(),
+  );
+  await reviewAndSend(page, decide, "Review the budget decision");
+  await expect(decide.locator("[data-field='revision']")).toHaveText(
+    "Expected decision revision: 1",
+  );
+  // An admitted decision's expiry is not the next draft's default.
+  await expect(expiry).toHaveValue(limits.expires_at);
   // A root with no approved cash cannot be decided: the block names its owner.
   await jobsView(page)
     .getByRole("button", { name: "Inspect root budget ledger-job-ready" })

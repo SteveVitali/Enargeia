@@ -112,4 +112,8 @@ test("the close control says what is owed and never closes the effect", () => {
     closeControl(changed((i) => (i.close_allowed = true))),
     /^closing is allowed; it never closes/,
   );
+  assert.match(
+    closeControl(changed((i) => (i.unresolved_required_effects = []))),
+    /^closing is not allowed \(no required effect is unresolved; its origin, a child/,
+  );
 });
