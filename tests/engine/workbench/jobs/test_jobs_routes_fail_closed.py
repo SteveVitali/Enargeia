@@ -2,7 +2,7 @@
 
 Shipped runtime (no provider, no owner): every one of the 26 owned routes is a typed 503 and no
 handler is installed. The owner declares one purpose for every owned operation (checked here); the
-shared registry refuses another purpose (ADR-124 §3). No database is needed: nothing reaches the store.
+shared registry refuses another purpose (ADR-124 §3). No database is needed.
 """
 
 from __future__ import annotations

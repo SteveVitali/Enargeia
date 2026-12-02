@@ -35,14 +35,54 @@ authorization), AC-UI (required layer staging-verified), AC-LAYERS, the universa
 
 ## Plan
 
-(written below as the run proceeds)
+1. Kernel read model, adoption check, `reserve_lookup` and `expected_attempt_id` (`engine.execution`).
+2. `engine.scheduling`: the one worker. 3. `engine.workbench.jobs`: routes, reads, commands on the
+shared protocol under purpose `operations execution`. 4. Mounted view, browser spec over a real
+PostgreSQL kernel. 5. ADR-125, architecture, deferrals.
 
 ## Test matrix
 
+| AC | tests |
+|---|---|
+| AC1 | tests/engine/workbench/jobs/ (routes, refusals, fail closed), tests/engine/scheduling/test_worker_release_gate_pg.py (OPS01's real gate) |
+| AC2 | test_job_routes_pg.py, test_budget_and_capacity_routes_pg.py, test_reconciliation_charges_pg.py |
+| AC3 | tests/engine/scheduling/ (SIGKILLed process, two workers on one root, stale holder, heartbeat, cancellation, liveness) and the browser spec |
+| AC-UI | frontend/tests/browser/jobs-budgets.spec.ts, frontend/tests/unit/api/jobs.test.ts |
+
 ## Progress
+
+Interrupted once by a usage limit (resumed 2026-12-02T15:31:06Z). Self-review: one fresh read-only
+reviewer on 539318af..bd8f8434, 14 findings (9 major). Fixed with regressions: abandoned and late
+cancellations wedged, uncharged/unbounded lookups, a finding settling another attempt, a post-commit
+read looking like a refusal, one faulty job stopping the worker, head-of-line starvation, adoption
+checked before the locks and an inner join hiding the latest decision, the command's root not bound
+to its job, a budget-filter IndexError, the epoch not carried across the lookup, rollback on a dead
+connection, the worker's isolation level. Not fixed: D-OPS02-8 (shared protocol root check) and
+D-OPS02-9 (view paging; a hidden-latest-decision test, a second-tenant test, a deterministic overlap).
+Process note: f4cf200a was committed although the `--staged` history check reported 27 violations
+(a chained command ignored its exit): they are edits to ADR-125 and one deferral row committed only
+locally in bd8f8434, not pushed; the required `--range` check from origin/main passes.
 
 ## Gap table
 
+| item | required layer | achieved layer | status | evidence | if not met |
+|---|---|---|---|---|---|
+| AC1 jobs: list, inspect, history, attempts, effects, cancel, retry, reconcile | engineered, fixture | fixture-verified | met-engineered(D-OPS02-8) | tests/engine/workbench/jobs/ | cancel/reconcile under an exhausted root |
+| AC1 pause, resume | engineered, fixture | engineered (refusal) | missed (D-OPS02-2) | 422 tested | operator G4 amendment |
+| AC1 budget reads (both families) | engineered, fixture | fixture-verified | met | test_budget_and_capacity_routes_pg.py | |
+| AC1 budget decision/revision | engineered, fixture | engineered (validated, refused) | missed (D-OPS02-3, D-FUND06-5) | refusals tested | no decision is ever recorded |
+| AC1 origins, capacity, rate policy, circuits, costs, work items, assignment | engineered, fixture | none | missed (D-OPS02-3) | unknown frames/503 tested | not implemented in this run |
+| AC2 | engineered, fixture | fixture-verified | met-engineered(D-OPS02-5) | lookups charged, history partial | lookups unjournaled |
+| AC3 | engineered, fixture | fixture-verified | met | tests/engine/scheduling/, browser spec | worker run by tests only |
+| AC-UI | staging-verified | fixture-verified | missed in part (D-OPS02-3, D-OPS02-9), rest met-engineered(D-OPS02-6) | jobs-budgets.spec.ts | 9 operations, paging |
+| AC-LAYERS | agentic | recorded | met | D-OPS02-1, -6, -7 | |
+| Operating clauses (clock, CI, layers, gates, production, tests, harness, history, deferrals, digest, read boundary, context) | - | - | met, except: deferrals/ACTIVE_WORK reads partial (above); CI read by the coordinator; f4cf200a process note | this ledger | |
+| Layout conventions (architecture.md, conventions.md) | - | - | met | tests/architecture green | |
+
 ## Evidence log
 
+(below, after the final runs)
+
 ## Evidence report
+
+See docs/build/pr/OPS02.md.
