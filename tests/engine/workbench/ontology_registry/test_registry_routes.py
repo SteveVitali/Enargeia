@@ -145,7 +145,9 @@ def test_empty_first_use_then_the_whole_lifecycle_through_http(ontology_world):
     ]
     own_receipt = history["items"][0]["operation_id"]
     assert own_receipt == receipt["operation_id"]  # the author's own retained receipt
-    assert history["items"][1]["operation_id"].startswith("cmd")  # another's: the command id
+    # Another principal's command identifier is withheld (ADR-124 §6; was: its ``cmd`` id).
+    assert history["items"][1]["operation_id"] == "withheld"
+    assert "cmd" not in json.dumps([e["operation_id"] for e in history["items"][1:]])
     assert history["items"][0]["actor_display"] == "you"
     assert history["items"][1]["actor_display"].startswith("principal ")
     assert world.principal("reviewer") not in json.dumps(history)

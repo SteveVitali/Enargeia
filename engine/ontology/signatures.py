@@ -239,7 +239,9 @@ def decode_module_version(plain: object) -> ModuleVersion:
     if "horizon_ids" in got and not horizons:
         r.fail("/horizon_ids", "min_items")
     for i, h in enumerate(horizons):
-        if h not in HORIZONS:
+        # A non-string (a list or object is not even hashable) is a shape problem, never a
+        # TypeError that would leave a command's outcome unknown.
+        if type(h) is not str or h not in HORIZONS:
             r.fail(f"/horizon_ids/{i}", "enum")
     types = []
     for i, row in enumerate(r.items(got.get("type_signatures"), "/type_signatures")):

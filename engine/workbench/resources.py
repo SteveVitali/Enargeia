@@ -5,7 +5,10 @@ document, the bounded E201 page (``items``, ``next_cursor``, ``snapshot_ref``, `
 ``omission_codes``, ``policy_epoch``), the closed ``cursor``/``limit``/``filter_ref`` query of a
 list or history read, a history page by sequence, and one ``ActionAvailability`` under the
 caller's exact scoped permission (``disabled``/``permission_denied`` when the grant lacks the
-operation or its permission). Django-free.
+operation or its permission), and the history pseudonym of another principal (``actor_display``:
+keyed by a process-local secret and scoped to the reader's tenant and realm, so it neither
+discloses nor confirms a principal ID and never links one across tenants, ADR-124 §6).
+Django-free.
 """
 
 from __future__ import annotations
@@ -16,6 +19,7 @@ from datetime import UTC, datetime
 from typing import Any, Final
 
 from engine.codec import encode
+from engine.security import DigestKey
 
 from .capability_catalog import Catalog
 from .commands import CommandRefusal, Ref
@@ -58,6 +62,20 @@ def page(
         "omission_codes": omissions,
         "policy_epoch": grant.policy_epoch,
     }
+
+
+PSEUDONYM_PURPOSE: Final = "workbench history pseudonym"
+
+
+def actor_display(actor_id: str, reader: GrantScope, key: DigestKey) -> str:
+    """The reader's own actions say ``you``; another principal is a pseudonym under ``key`` (a
+    process-local secret, never a committed or derivable value), scoped to the reader's tenant
+    and realm: stable for that reader's tenant while the process lives, unlinkable across
+    tenants, and no confirmation oracle for a guessed principal ID."""
+    if actor_id == reader.principal_id:
+        return "you"
+    scoped = encode([reader.tenant_id, reader.realm, actor_id]).decode()
+    return "principal " + key.digest(PSEUDONYM_PURPOSE, scoped)[:12]
 
 
 def query_parameters(query: Mapping[str, str]) -> tuple[str | None, int, str | None]:

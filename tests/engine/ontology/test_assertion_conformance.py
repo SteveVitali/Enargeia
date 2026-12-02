@@ -401,3 +401,118 @@ def test_a_subtype_declared_only_by_an_inactive_module_types_nothing(world):
     )
     result = check(_status(subject=_entity("p", "extras/special_permit", "permit")))
     assert ("/subject/type", "subject_type_mismatch") in _problems(result)
+
+
+# --- grain of a subtype subject, the cardinality slot and relation payloads (ADR-124 §§4, 7) ---
+
+
+def _with_subtype(grain):
+    """Permits plus ``sub_permit``, a declared subtype of ``permit`` at ``grain``."""
+    from tests.support.ontology import type_ref, type_row
+
+    document = permits()
+    document["type_signatures"].append(
+        type_row("sub_permit", grain, parents=(type_ref("permits", "permit"),))
+    )
+    return document
+
+
+def _checker(registry):
+    def check(proposal):
+        return check_proposal(
+            proposal,
+            lambda i, v: registry.resolve_predicate(REALM, i, v),
+            lambda i, v: registry.resolve_type(REALM, i, v),
+            c202_structure,
+        )
+
+    return check
+
+
+def test_a_subtype_of_another_grain_is_never_canonical_at_either_grain():
+    """Audit P04 / review p4: a subject typed by a descendant whose grain differs from the
+    endpoint's was canonical when it claimed the ancestor's grain. Its own grain is what it is
+    identified at, and a different grain under the ancestor's predicate is a grain change: both
+    claims are refused (AC2: no silent grain change)."""
+    registry = OntologyRegistry()
+    activated(registry, _with_subtype("permit_revision"))
+    check = _checker(registry)
+    assert check(_status()).outcome == CANONICAL  # the baseline still conforms
+    for claimed in ("permit", "permit_revision"):
+        result = check(_status(subject=_entity("permit-0007", "permits/sub_permit", claimed)))
+        assert result.outcome == REFUSED, claimed
+        assert ("/subject/identity_scope", "grain_mismatch") in _problems(result)
+
+
+def test_a_same_grain_subtype_is_canonical_only_at_its_own_grain():
+    registry = OntologyRegistry()
+    activated(registry, _with_subtype("permit"))
+    check = _checker(registry)
+    proposal = _status(subject=_entity("permit-0007", "permits/sub_permit", "permit"))
+    assert check(proposal).outcome == CANONICAL
+    wrong = _status(subject=_entity("permit-0007", "permits/sub_permit", "permit_revision"))
+    assert ("/subject/identity_scope", "grain_mismatch") in _problems(check(wrong))
+
+
+@pytest.mark.parametrize("grain", ["permit_revision", "permit"])
+def test_one_subject_named_by_two_type_refs_keeps_one_value(grain):
+    """Audit P05: varying the subject's type ref (same subject id, same extraction, same ``one``
+    predicate) carried two values. The cardinality slot is the subject's identity, whatever type
+    it names: the second value is refused (by its grain too when the subtype's grain differs)."""
+    registry = OntologyRegistry()
+    activated(registry, _with_subtype(grain))
+    first = _status()
+    second = _status(subject=_entity("permit-0007", "permits/sub_permit", "permit"))
+    second["value"] = {
+        "kind": "literal",
+        "literal": {"kind": "concept", "id": "status/closed", "version": "1"},
+    }
+    checks = check_batch(
+        [first, second],
+        lambda i, v: registry.resolve_predicate(REALM, i, v),
+        lambda i, v: registry.resolve_type(REALM, i, v),
+        c202_structure,
+    )
+    assert first["subject"]["id"] == second["subject"]["id"]
+    assert first["extraction_ref"] == second["extraction_ref"]
+    assert [c.outcome for c in checks] == [CANONICAL, REFUSED]
+    if grain == "permit":
+        assert ("", "cardinality_exceeded") in _problems(checks[1])
+
+
+def test_the_probe_subtype_proposals_are_schema_valid():
+    """Audit P09: the subtype proposals above pass the one schema validator, so their refusals
+    are the registry's signature checks, not schema artefacts."""
+    proposal = _status(subject=_entity("permit-0007", "permits/sub_permit", "permit"))
+    result = schema_validator().validate(
+        json_instance(copy.deepcopy(proposal)),
+        C202.uri,
+        "/$defs/AssertionProposalV2",
+        version=C202.version,
+        digest=C202.sha256,
+    )
+    assert result.valid
+
+
+def _relation(**changes):
+    fields = {
+        "subject": _entity("revision-1", "permits/permit_revision", "permit_revision"),
+        "predicate": {"id": "permits/revision_of", "version": "1"},
+        "value": None,
+        "object": _entity("permit-0007", "permits/permit", "permit"),
+        "valid_extent": _cost("1.00")["valid_extent"],
+        "output_grain": "permit_revision",
+    }
+    return _status(**(fields | changes))
+
+
+def test_a_relation_carries_an_object_and_no_value(world):
+    _, check = world
+    assert check(_relation()).outcome == CANONICAL
+    literal = {"kind": "literal", "literal": {"kind": "text", "value": "x"}}
+    with_value = check(_relation(value=literal))
+    assert with_value.outcome == REFUSED
+    assert ("/value", "value_on_relation") in _problems(with_value)
+    without_object = check(_relation(object=None))
+    assert without_object.outcome == REFUSED
+    assert ("/object", "object_required") in _problems(without_object)

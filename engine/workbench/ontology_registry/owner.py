@@ -3,7 +3,9 @@
 ``OntologyRegistryOwner`` installs the handlers of ``ont_reg_4`` (create a module), ``ont_reg_5``
 (append a revision), ``ont_reg_6`` (review), ``ont_reg_7`` (activate), ``ont_reg_8`` (suspend)
 and ``ont_reg_9`` (retire) on the shared command registry (``CommandRegistry.with_handler`` only),
-so each runs after the shared protocol's admission, idempotency, scope, policy-epoch,
+each declared to run under the ``ontology registry`` purpose only (a precondition, command or
+lookup naming another purpose is refused before any grant is consulted, ADR-124 §3), so each runs
+after the shared protocol's admission, idempotency, scope, policy-epoch,
 control-generation and budget-root checks and the browser and API clients reach the same handler.
 ``read_ontology`` serves ``ont_reg_1`` (every registered version, paged), ``ont_reg_2`` (a module's
 state and head document) and ``ont_reg_3`` (its history) after the same current-scope check.
@@ -32,7 +34,7 @@ from engine.ontology import (
     ShapeError,
     decode_module_version,
 )
-from engine.security import SecurityContext
+from engine.security import DigestKey, SecurityContext
 
 from ..capability_catalog import Catalog
 from ..commands import (
@@ -92,12 +94,17 @@ def _audit(invocation: Invocation) -> Ref:
 class OntologyRegistryOwner:
     """The owner of the ONT-REG handlers and reads (module docstring)."""
 
-    def __init__(self, registry: OntologyRegistry, catalog: Catalog) -> None:
+    def __init__(
+        self, registry: OntologyRegistry, catalog: Catalog, pseudonyms: DigestKey | None = None
+    ) -> None:
         self.registry = registry
         self.catalog = catalog
+        # The history pseudonym key: process-local, like the registry it describes (ADR-124 §6).
+        self.pseudonyms = pseudonyms or DigestKey.generate()
 
     def install(self, registry: CommandRegistry) -> CommandRegistry:
-        """``registry`` with this owner's six command handlers installed."""
+        """``registry`` with this owner's six command handlers installed, each declared to run
+        under the registry's purpose only (another purpose is refused before any grant)."""
         handlers = {
             "ont_reg_4": self.create,
             "ont_reg_5": self.revise,
@@ -107,7 +114,9 @@ class OntologyRegistryOwner:
             "ont_reg_9": self.retire,
         }
         for operation_id in COMMANDS:
-            registry = registry.with_handler(operation_id, handlers[operation_id])
+            registry = registry.with_handler(
+                operation_id, handlers[operation_id], purpose=MEANING_PURPOSE
+            )
         return registry
 
     def target_head(
@@ -267,10 +276,12 @@ class OntologyRegistryOwner:
                     state, grant, self.catalog, now,
                     lambda ref: self.registry.is_active(realm, ref),
                     self.registry.dependents(realm, identifier),
+                    lambda ref: self.registry.is_pinned(realm, ref),
+                    lambda ref: self.registry.is_served(realm, ref),
                 ),
                 "document": projection.document(state.head),
             }  # fmt: skip
-        entries = projection.history(state, receipt, grant.principal_id)
+        entries = projection.history(state, receipt, grant, self.pseudonyms)
         return history_page(entries, cursor, limit, only, grant, "OntologyHistory")
 
 

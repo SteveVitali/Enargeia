@@ -13,7 +13,6 @@ names the exact head it extends. A client echoes them; it never computes them.
 
 from __future__ import annotations
 
-import hashlib
 from datetime import datetime
 from typing import Any, Final
 
@@ -28,13 +27,17 @@ from engine.ontology import (
     impact,
     review_blockers,
 )
+from engine.security import DigestKey
 
 from ..capability_catalog import Catalog
 from ..commands import Ref
 from ..registration import GrantScope
-from ..resources import action, wire_time
+from ..resources import action, actor_display, wire_time
 
 OWNER_ROLE: Final = "ontology registry"
+# The history ``operation_id`` of another principal's action: its command identifier is never
+# served (ADR-124 §6); the reader's own retained receipt is.
+WITHHELD_OPERATION: Final = "withheld"
 
 
 def wire(ref: ContractRef) -> Ref:
@@ -74,11 +77,17 @@ def module_state(
     now: datetime,
     dependency_active: Any,
     dependents: tuple[str, ...],
+    pinned: Any,
+    served: Any,
 ) -> dict[str, Any]:
     """The E201 ``ResourceState`` of one module for the caller. ``dependents`` are the modules
     whose active version depends on this one (it is neither suspended nor retired while any
     exists). The head's activation impact (the one its reviewer approves) is served as links:
-    its classification, the version it compares with and each change."""
+    its classification, the version it compares with and each change. ``dependency_active``
+    answers whether a dependency's exact version is active (the registry's activation guard),
+    ``pinned`` whether another active module pins an exact version, and ``served`` whether an
+    exact version serves answers (active, or superseded and pinned by an active dependent), for
+    the omissions."""
     actor = grant.principal_id
     head = state.head
     retired = ["module_retired"] if state.retired else []
@@ -104,7 +113,8 @@ def module_state(
         ),
         action(
             catalog, grant, "ont_reg_7",
-            _first(activation_blockers(state, target, actor, dependency_active)), OWNER_ROLE,
+            _first(activation_blockers(state, target, actor, dependency_active, pinned)),
+            OWNER_ROLE,
             [wire(target.ref), rubric, wire(target_impact)]
             + ([] if approval is None else [wire(approval.ref)]),
         ),
@@ -140,7 +150,7 @@ def module_state(
         links.append(_link("impact_base", served.version.version))
     links += [_link("impact_change", f"{c.subject} {c.change}") for c in compatibility.changes]
     links += [_link("dependent", module_id, "ont_reg_2") for module_id in dependents]
-    missing = omissions(state, dependency_active)
+    missing = omissions(state, served)
     return {
         "ref": wire(head.ref).wire(),
         "etag": state.etag,
@@ -158,34 +168,33 @@ def _link(rel: str, resource_id: str, operation_id: str = "ont_reg_7") -> dict[s
     return {"rel": rel, "operation_id": operation_id, "resource_id": resource_id[:256]}
 
 
-def actor_display(actor_id: str, reader_id: str) -> str:
-    """The reader's own actions say so; another principal is a stable pseudonym (the registry is
-    read across tenants, so a principal identifier is never disclosed)."""
-    if actor_id == reader_id:
-        return "you"
-    return "principal " + hashlib.sha256(actor_id.encode()).hexdigest()[:12]
-
-
-def history(state: ModuleState, receipt: Any, reader_id: str) -> list[dict[str, Any]]:
-    """The module's lifecycle events as E201 ``HistoryEntry`` values, in order;
-    ``receipt(command_id)`` names each one's receipt operation ID when the caller retains it."""
+def history(
+    state: ModuleState, receipt: Any, reader: GrantScope, key: DigestKey
+) -> list[dict[str, Any]]:
+    """The module's lifecycle events as E201 ``HistoryEntry`` values, in order. The reader's own
+    actions say ``you``; another principal is a tenant-scoped pseudonym under ``key`` (the
+    registry is read across tenants: a principal identifier is never disclosed or confirmable).
+    ``receipt(command_id)`` names an entry's receipt operation ID when the caller retains it;
+    any other command identifier is withheld."""
     reviews = {r.command_id: r for r in state.reviews}
     out = []
     for event in state.events:
-        out.append(_entry(event, receipt, reviews.get(event.command_id), reader_id))
+        out.append(_entry(event, receipt, reviews.get(event.command_id), reader, key))
     return out
 
 
-def _entry(event: Event, receipt: Any, review: Any, reader_id: str) -> dict[str, Any]:
+def _entry(
+    event: Event, receipt: Any, review: Any, reader: GrantScope, key: DigestKey
+) -> dict[str, Any]:
     remaining = [] if review is None else [wire(r).wire() for r in review.remaining_obligation_refs]
     return {
         "sequence": event.sequence,
         "at": wire_time(event.at),
-        "actor_display": actor_display(event.actor_id, reader_id),
+        "actor_display": actor_display(event.actor_id, reader, key),
         "action": event.action,
         "before_ref": None if event.before is None else wire(event.before).wire(),
         "after_ref": None if event.after is None else wire(event.after).wire(),
-        "operation_id": receipt(event.command_id) or event.command_id,
+        "operation_id": receipt(event.command_id) or WITHHELD_OPERATION,
         "evidence_refs": [wire(r).wire() for r in event.evidence],
         "outstanding_obligation_refs": remaining,
     }

@@ -4,13 +4,16 @@
 original bytes (exact numbers, every member) and answers, without changing it:
 
 * ``canonical``: the proposal matches its predicate's registered signature exactly: the active
-  module version named by ``predicate {id: "<module_id>/<predicate_id>", version}``; a subject
-  and object of the declared endpoint types (or declared descendants), each at the type's grain
-  (``identity_scope`` and ``output_grain`` equal the type's identity policy: no silent grain
-  upgrade); a value of the declared literal type (a decimal stays an exact decimal string; a JSON
-  number is never cast); an extent of the predicate's temporal mode whose bound states agree
-  with its bounds; typed references that parse as the exact codec types (native and logical
-  refs stay distinct);
+  module version named by ``predicate {id: "<module_id>/<predicate_id>", version}``; a subject and
+  object of the declared endpoint types (or declared descendants of the same grain), each at its own
+  type's grain (``identity_scope`` is the named type's identity policy, which must be the endpoint
+  type's, and ``output_grain`` the subject endpoint's: no silent grain change through a subtype);
+  endpoint types resolve through the active registry or, for an exact dependency the predicate's
+  module pins, through that pinned version (a compatible successor of the dependency leaves the
+  dependent's answers intact); a value of the declared literal type (a decimal stays an exact
+  decimal string; a JSON number is never cast); an extent of the predicate's temporal mode whose
+  bound states agree with its bounds; typed references that parse as the exact codec types (native
+  and logical refs stay distinct);
 * ``native_evidence``: the proposal carries only native meaning: a source-record subject for an
   entity predicate, or an ``inherited_native`` value for a literal predicate. It may remain
   permitted native evidence; it is never upgraded to a canonical assertion;
@@ -21,14 +24,16 @@ original bytes (exact numbers, every member) and answers, without changing it:
   extension JSON at any depth.
 
 ``check_batch`` adds the cardinality signature: under a ``one`` predicate, one extraction never
-asserts two different values for one subject (different extractions may contradict and coexist).
+asserts two different values for one subject, identified by its kind and identifier whatever
+type it names (different extractions may contradict and coexist).
 """
 
 from __future__ import annotations
 
 import hashlib
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from types import MappingProxyType
 from typing import Any, Final
 
 from engine.codec import (
@@ -89,12 +94,17 @@ _PAYLOAD_MEMBERS: Final = {
 
 @dataclass(frozen=True, slots=True)
 class ResolvedPredicate:
-    """A predicate's registered signature and the exact active module version declaring it."""
+    """A predicate's registered signature, the exact module version declaring it, whether that
+    version is active, and the types of the exact versions it pins (by D201 ``TypeRef``
+    ``(id, version)``): its endpoints resolve through them whatever their later supersession."""
 
     module: ModuleVersion
     module_ref: ContractRef
     predicate: PredicateSignature
     active: bool
+    pinned_types: Mapping[tuple[str, str], TypeSignature] = field(
+        default_factory=lambda: MappingProxyType({})
+    )
 
 
 # (module_id, version) of a type, from a D201 TypeRef {id: "<module>/<type>", version}.
@@ -172,8 +182,15 @@ def _entity(
     if key is None or not _descends(key, expected, types):
         out.append(Problem(f"{pointer}/type", code))
         return
-    declared = types(*expected)
-    if declared is None or got.get("identity_scope") != declared.grain.id:
+    declared, own = types(*expected), types(*key)
+    # The entity is at its own type's grain, and that grain is the endpoint's: a descendant of
+    # another grain is a grain change, never silently counted at the ancestor's grain (AC2).
+    if (
+        declared is None
+        or own is None
+        or own.grain != declared.grain
+        or got.get("identity_scope") != own.grain.id
+    ):
         out.append(Problem(f"{pointer}/identity_scope", "grain_mismatch"))
 
 
@@ -247,6 +264,25 @@ def identity_of(proposal: Json) -> str:
     return hashlib.sha256(encode(proposal)).hexdigest()
 
 
+def _through_pins(
+    types: TypeResolver, pinned: Mapping[tuple[str, str], TypeSignature]
+) -> TypeResolver:
+    """``types``, else the predicate module's exact pinned dependency types."""
+
+    def resolve(type_id: str, version: str) -> TypeSignature | None:
+        return types(type_id, version) or pinned.get((type_id, version))
+
+    return resolve
+
+
+def _subject_identity(subject: Json) -> bytes:
+    """A subject's identity for the cardinality slot: its kind and identifier, never the type it
+    names (two type refs of one subject are one subject)."""
+    if isinstance(subject, dict):
+        return encode({"kind": subject.get("kind"), "id": subject.get("id")})
+    return encode(subject)
+
+
 def check_proposal(
     proposal: Json,
     predicates: PredicateResolver,
@@ -268,6 +304,7 @@ def check_proposal(
     if not resolved.active:
         out.append(Problem("/predicate/version", "module_not_active"))
     signature, module = resolved.predicate, resolved.module
+    types = _through_pins(types, resolved.pinned_types)
     subject_type = _endpoint_key(module, signature.subject_type_ref)
     declared = types(*subject_type)
     native = False
@@ -323,7 +360,11 @@ def check_batch(
             continue
         if proposal.get("polarity") != "asserts" or proposal.get("operation") != "assert":
             continue
-        slot = (key, encode(proposal.get("subject")), encode(proposal.get("extraction_ref")))
+        slot = (
+            key,
+            _subject_identity(proposal.get("subject")),
+            encode(proposal.get("extraction_ref")),
+        )
         held = encode({"value": proposal.get("value"), "object": proposal.get("object")})
         if seen.setdefault(slot, held) != held:
             checks[index] = ProposalCheck(
