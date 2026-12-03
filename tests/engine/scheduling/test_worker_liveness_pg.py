@@ -6,6 +6,7 @@ from __future__ import annotations
 import threading
 import time
 
+import psycopg
 import pytest
 
 from engine.execution import ExecutionRefusal, Usage, cancel, claim, reconcile
@@ -72,6 +73,54 @@ def test_one_faulty_job_and_many_refused_ones_never_hide_a_due_job(scheduling_wo
     tick = world.worker.run_once()
     assert [d.job_id for d in tick.dispatched] == ["job-z"] and faults == ["fixture"]
     assert dict(tick.skipped) == {"job-a1": "handler_failed", "job-a2": "budget_unadopted"}
+
+
+def test_a_failed_rollback_closes_the_connection_before_the_fault_is_reported(scheduling_world):
+    """A handler fails before its claim and the rollback after it fails too (declared seam:
+    the first connection's ``rollback``): the connection is closed before the report, so nothing
+    it held waits on the reporter; the tick ends with the rollback's error and a later tick
+    dispatches the due job."""
+    world = scheduling_world
+    failing, due = f"job-a1-{world.uid}", f"job-z-{world.uid}"
+    for name in (failing, due):
+        world.admit(name)
+    world.adopt(f"ledger-{due}")
+    reserve, connect = world.handler.reservation, world.worker._connect
+    opened: list = []
+    armed: list = []
+    faults: list = []
+
+    def tracked():
+        conn = connect()
+        if not opened:  # the first tick's connection: its rollback after the fault fails once
+            rollback = conn.rollback
+
+            def failing_rollback():
+                if armed:
+                    armed.clear()
+                    raise psycopg.OperationalError("fixture rollback fault")
+                rollback()
+
+            conn.rollback = failing_rollback
+        opened.append(conn)
+        return conn
+
+    def faulty(job):
+        if job.job_id == failing:
+            if len(opened) == 1:
+                armed.append(True)
+            raise ValueError("fixture")
+        return reserve(job)
+
+    world.handler.reservation = faulty
+    world.worker._connect = tracked
+    world.worker._on_fault = lambda fault: faults.append((str(fault), opened[-1].closed))
+    with pytest.raises(psycopg.OperationalError, match="fixture rollback fault"):
+        world.worker.run_once()
+    assert faults == [("fixture", True)] and not armed
+    world.worker.run_once()
+    assert faults[1:] == [("fixture", False)]  # the same fault, its rollback working
+    assert _state(world, due) == "succeeded"
 
 
 def test_adoption_is_decided_under_the_claims_locks(scheduling_world):

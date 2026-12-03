@@ -83,10 +83,16 @@ def test_text_no_row_can_hold_is_the_requests_fault(jobs_http):
     assert problem(refused) == (400, "invalid_request")
 
 
-def test_an_identifier_no_row_can_hold_is_refused_before_any_statement(jobs_http):
-    """A NUL in the path identifier (the transport may already refuse one) is 400 in the read."""
+def test_an_identifier_no_row_can_hold_is_refused_before_any_statement(jobs_http, monkeypatch):
+    """A NUL in the path identifier (the transport may already refuse one) is 400 in the read,
+    before any connection is opened (declared seam: the store's ``connect``)."""
     world = jobs_http.world
     grant = jobs_grant("principal-nul", world.tenant_id, world.scope_id, datetime.now(UTC))
-    with pytest.raises(CommandRefusal) as refused:
-        world.owner.read("arch_c11_2", grant, "job\x00x", {}, lambda ref: None)
-    assert (refused.value.status, refused.value.guard) == (400, "text_unrepresentable")
+    opened: list[str] = []
+    monkeypatch.setattr(world.owner.store, "_connect", lambda: opened.append("connect"))
+    cases = (("arch_c11_2", "job\x00x", {}), ("arch_c11_1", "", {"filter_ref": "a\x00b"}))
+    for operation_id, identifier, query in cases:
+        with pytest.raises(CommandRefusal) as refused:
+            world.owner.read(operation_id, grant, identifier, query, lambda ref: None)
+        assert (refused.value.status, refused.value.guard) == (400, "text_unrepresentable")
+    assert opened == []

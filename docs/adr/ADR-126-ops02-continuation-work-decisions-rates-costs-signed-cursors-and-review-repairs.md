@@ -439,12 +439,26 @@ a finding still names its own charged lookup once that lookup is charged (the re
 open-reservation check had masked "E charge names its lookup"); the worker reports a fault even
 when its rollback fails. Recorded, not repaired: D-OPS02-16 (j)-(o).
 
-Mutant reruns without cached bytecode (`PYTHONDONTWRITEBYTECODE=1`, `python -B`) of every Python
-mutant that had run in under two seconds changed no result except "C bind principal" (now
-killed). "E charge names its lookup", killed on 8f2664df, survived on edb244d0 because the new
-open-reservation check refused first; the strengthened test kills it again. A
-filtered work list is now asserted to be exactly its one item, which kills the live mutant of the
-`list_ids` filter (receipts `docs/build/reports/OPS02-proof/continuation-mutants-{g,h,h2}.json`).
+Mutant reruns without cached bytecode (`PYTHONDONTWRITEBYTECODE=1`, `python -B`) on edb244d0 of
+the Python mutants that had run in under two seconds on 8f2664df (a different tree, so a changed
+result is not put down to bytecode alone): "C bind principal" is now killed; "E charge names its
+lookup", killed on 8f2664df, survived because the new open-reservation check refused first, and the
+strengthened test kills it again on 526c3e3a; "F8" was not applicable (edb244d0 removed its code;
+G3 is its successor); "E charged once" ended in a fixture ERROR (0.24 s), which the receipt
+recorded as a kill: it is inconclusive there, and its rerun is below. A filtered work list is now
+asserted to be exactly its one item, which kills the live mutant of the `list_ids` filter (receipts
+`docs/build/reports/OPS02-proof/continuation-mutants-{g,h,h2}.json`).
+
+A fifth fresh reviewer read 526c3e3a..44c24c7f (read-only) and found no fail-open path, no new lock
+and no weakened assertion. Repaired: when the worker's rollback after a pre-claim fault fails, the
+connection is now closed before the report (the server ends the transaction, so nothing the
+witness locked waits on the reporter) and the tick ends with the rollback's error
+(`test_a_failed_rollback_closes_the_connection_before_the_fault_is_reported`); the NUL test proves
+no connection is opened, for the identifier and a query value; the default-limit filtered work read
+is asserted again beside the `limit=1` one; the "E charged once" receipt is corrected and the
+mutant, rerun in a copy, is killed by a FAILED assertion; the records above are reworded. The worker's report order after a
+successful rollback still has no test (D-OPS02-16 (j)). Receipt of this round's mutants:
+`docs/build/reports/OPS02-proof/continuation-mutants-r5.json`.
 
 ### 14. Hard holds that stay
 

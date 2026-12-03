@@ -63,13 +63,24 @@ ADRs: ADR-125 (first run), ADR-126 (continuation; corrects ADR-125, which stays 
   architecture), Chromium 43 affected specs, unit 214; coordinator at 8f2664df: jobs, scheduling and
   execution 582 passed, make lint 0, build-memory tree check 0. Wall-clock flakes and a Docker
   restart are disclosed in docs/build/runs/OPS02.md.
-- Mutants: earlier removal runs A+C 124/124, B 52/52, D 33/33 killed; this continuation's run:
-  <<MUTANTS>>
+- Mutants: earlier removal runs A+C 124/124, B 52/52, D 33 (32 killed in slice D's own log, the 33rd in the copy below); this continuation's run:
+  312 definitions on a copy of 8f2664df (nested agent):
+  292 killed, 4 survived, 16 not run; reruns without cached bytecode on copies of edb244d0 and
+  526c3e3a (coordinator) settle three survivors (a cached-bytecode false survivor and two new
+  test cases) and kill the two later ones; one survivor remains, "A covered exact (re)", argued
+  equivalent (ADR-126 §13a). The worker's report order was never mutated (no test observes it,
+  D-OPS02-16 (j)). Slice D's own log shows 32 of 33 (its survivor died in the 8f2664df copy); the
+  B and D working-tree runs left no mutant text in any commit (85 definitions,
+  working-tree-mutants-not-committed.json). Receipts: docs/build/reports/OPS02-proof/.
 - Reviews: two fresh reviews (M1-M4, m1-m14; N1-N5) repaired with regressions (ADR-126 §§12-13);
-  third review: <<REVIEW-3>>
+  then reviews 3-5 (fresh, read-only, 361f84b7..44c24c7f): no fail-open path in any; review 3's
+  incomplete N2 and over-broad NUL repair fixed in edb244d0, review 4's weakened assertion and
+  untested identifier check in 526c3e3a, review 5's three minor (a failed rollback now closes the
+  connection before the report; a fixture ERROR counted as a mutant kill, corrected; an overstated
+  rerun sentence) and four nits in the final commit (ADR-126 §13a).
 - Final: <<FINAL-VERIFICATION>>
 
-Deferrals: D-OPS02-10 to D-OPS02-16 opened; D-OPS02-3 and D-OPS02-9 done in substance, their flips
-wait for the next dated pass; D-FUND06-1 PARTIAL. Run ledger: docs/build/runs/OPS02.md.
+Deferrals: D-OPS02-10 to D-OPS02-16 opened; D-OPS02-3 and D-OPS02-9 DONE 2026-12-03 (dated pass);
+D-OPS02-16 extended with (j)-(o); D-FUND06-1 PARTIAL. Run ledger: docs/build/runs/OPS02.md.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

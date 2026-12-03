@@ -547,3 +547,7 @@ The rows below carry 2026-12-02 already and this pass is dated 2026-12-02, so no
 - D-OPS02-9 → DONE 2026-12-03 (row above). The paged view, the hidden-decision, second-tenant and overlapping-tick tests are the evidence named in the previous section's note.
 - D-OPS02-16 → status unchanged (OPEN). Added residuals of the third and fourth fresh reviews (ADR-126 §13a), not repaired: (j) the worker's report-after-rollback order has no test; (k) `cancel` pre-locks the outbox effects of every member job, a superset of those it changes, so it can also wait (and hit the 2 s lock timeout, 503) on an effect of a job it does not change; (l) `JobStore`'s `on_fault` runs inside the act under its locks (the mount's report must not block); (m) `reconcile` takes a `ChargedLookup` for a lookup id never reserved, or reused after its charge, as the caller's word (only an open reservation is detected); (n) a command naming a NUL answers 503 (fail closed), only reads answer 400; (o) the `..` job id of the status-link test carries no world uid (one module-scoped database).
 
+
+## 2026-12-03T07:58:14Z — OPS02 continuation: fifth review (no status change)
+
+- D-OPS02-16 → status unchanged (OPEN). (j) narrowed: when the worker's rollback after a pre-claim fault fails, the connection is now closed before the report and the tick ends with the rollback's error (tested by tests/engine/scheduling/test_worker_liveness_pg.py::test_a_failed_rollback_closes_the_connection_before_the_fault_is_reported); the report order after a successful rollback still has no test. ADR-126 §13a.

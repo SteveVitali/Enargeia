@@ -244,8 +244,15 @@ class JobWorker:
             except psycopg.Error:
                 raise  # the tick ends; the next one reconnects
             except Exception as fault:  # a faulty handler or witness never stops the other jobs
+                # Before the report, no lock the witness took may still be held: roll back, and
+                # if the rollback fails, close the connection (the server ends its transaction)
+                # and end the tick with the rollback's own error after reporting.
                 try:
-                    conn.rollback()  # before the report: no lock the witness took waits on it
+                    conn.rollback()
+                except BaseException:
+                    with contextlib.suppress(Exception):
+                        conn.close()
+                    raise
                 finally:
                     self._report(fault)
                 skipped.append((job_id, "handler_failed"))

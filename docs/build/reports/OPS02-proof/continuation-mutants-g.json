@@ -274,11 +274,12 @@
    "replacement": "        if True:\n            lookup = Usage.of(requests=1)\n            try:",
    "selection": "tests/engine/execution/test_transactions_pg.py -k until_it_is_charged",
    "seconds": 0.6,
-   "result": "killed",
+   "result": "inconclusive",
    "first_failure": [
     "ERROR tests/engine/execution/test_transactions_pg.py::test_a_reserved_lookup_is_unknown_until_it_is_charged"
    ],
-   "summary": "62 deselected, 1 error in 0.24s"
+   "summary": "62 deselected, 1 error in 0.24s",
+   "correction": "2026-12-03, fifth review: first recorded as killed, but the evidence is a pytest ERROR (a fixture failed in 0.24 s, before the test ran), not a FAILED assertion; inconclusive. Rerun in continuation-mutants-r5.json."
   },
   {
    "mutant": "rerun e: E charge names its lookup",

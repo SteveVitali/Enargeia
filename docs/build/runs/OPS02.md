@@ -185,6 +185,10 @@ Shipped runtime: no owner, seam or worker is connected; every one of the 26 rout
   untouched by OPS02.
 - Slice B's 52 removal mutants and slice D's 33 ran in the working tree (each restored), not in a
   copy; slice C's 124 ran in a `git archive` copy of a2225322.
+- The copy run on 8f2664df recorded `tests.__path__` holding the copy and also the worktree's
+  tests/ (the editable install's path entry); the copy came first, so the copy's modules were
+  loaded, but no module-by-module proof was taken there. The review-5 copy run records each
+  loaded `engine.*`/`tests.*` module's file (continuation-mutants-r5.json).
 
 ### Reviews
 
@@ -198,7 +202,22 @@ Shipped runtime: no owner, seam or worker is connected; every one of the 26 rout
   8f2664df; of the nits, the integer decision revision (fail-open) is fixed, NUL in a parameter is
   now 400, a raising witness factory is unavailable control, a job id with `/` links the route
   pattern; the rest are recorded (D-OPS02-15, D-OPS02-16). Details: ADR-126 §13.
-- Review 3: <<REVIEW-3>>
+- Review 3: (fresh, read-only, 361f84b7..8f2664df): no fail-open path; N2 was incomplete (the
+  members' outbox effects) and the first NUL repair too broad; repaired in edb244d0 with
+  regressions (outbox pre-lock, NUL refused by the read, uncharged `ChargedLookup` refused, witness
+  fault reported, dot-segment links). ADR-126 §13a.
+- Review 4 (fresh, read-only, 8f2664df..edb244d0): no fail-open path, no new deadlock; it found a
+  weakened assertion (the witness-charge cases asserted the status only) and an untested identifier
+  NUL check, and confirmed the "A covered exact (re)" equivalence; repaired in 526c3e3a.
+- Review 5 (fresh, read-only, 526c3e3a..44c24c7f, 2026-12-03): no fail-open path, no new lock, no
+  weakened assertion; 3 minor, 4 nits. Repaired in the commit after 44c24c7f: a failed rollback now
+  closes the connection before the fault is reported (new test); the NUL test proves no connection
+  opens; the default-limit filtered work read is asserted again; receipt G's "E charged once" was a
+  fixture ERROR counted as a kill (now inconclusive, rerun in continuation-mutants-r5.json); the
+  ADR's rerun sentence overstated "no result changed" (reworded); D-OPS02-16 (j) narrowed; the
+  8f2664df copy's `tests.__path__` also held the worktree (disclosed below; the review-5 copy run
+  proves every loaded `engine.*`/`tests.*` module came from the copy). No other receipt counts an
+  ERROR as a kill (all receipts scanned).
 
 ### Verification
 
@@ -225,7 +244,39 @@ Shipped runtime: no owner, seam or worker is connected; every one of the 26 rout
   control, not by an assertion).
 - Slice E: 62 new definitions plus 10 replacements, applied-checked (each text once at its head),
   not run by slice E.
-- Mutant run of this continuation: <<MUTANTS>>
+- Mutant run of this continuation: a nested agent ran sets b-f and proof in a `git archive`
+  copy of 8f2664df (`engine.__file__` and tests/support/postgres.py proven inside the copy; every
+  mutated file restored and all 5195 blobs compared byte-exactly): 312 defined, 292 killed, 4
+  survived, 16 not run (text superseded by a slice E re-definition, or a placeholder; reason per
+  row). The four survivors: "C bind principal" was a false survivor of cached bytecode (killed on
+  rerun); "A covered exact (re)" is equivalent in production (ADR-126 §13a, confirmed by review 4);
+  "A receipts finished" is killed by the new claim-receipt case; "F3" by the new database-error
+  witness case. The coordinator reran without cached bytecode (`PYTHONDONTWRITEBYTECODE=1`,
+  `python -B`) in copies: set G on edb244d0, 39 defined, 35 killed, 2 survived ("E charge names its
+  lookup", masked by the new open-reservation check; "A covered exact (re)"), 2 not run (F8, whose
+  code edb244d0 removed; W4, text absent there); set H on 526c3e3a, 6 defined, 5 killed, W4
+  survived; H2 (526c3e3a plus the strengthened test_work_items_pg.py), W4 killed. "E charge names
+  its lookup" is killed again in H. Remaining survivor: "A covered exact (re)", argued equivalent.
+  Not defined as a mutant: the worker's report-after-rollback order, which no test observes
+  (D-OPS02-16 (j)). Receipts: docs/build/reports/OPS02-proof/continuation-*.json.
+- Review-5 round (2026-12-03, coordinator, copy of 44c24c7f plus the repairs, no cached bytecode,
+  every loaded `engine.*`/`tests.*` module proven inside the copy): "R5-1 a failed rollback closes
+  before the report", "R5-2 a NUL is refused before any connection" and the inconclusive "E charged
+  once" of set G, each killed by a FAILED assertion with its baseline passing
+  (continuation-mutants-r5.json).
+- Correction (2026-12-03): slice D's only log (its scratch `mutants.log`) records 32 killed and
+  "cost unknown" SURVIVED (the `-g "cost readout"` selection passed); no slice D rerun was logged, so
+  "33 killed" above is not supported by slice D's own receipt. The same definition was killed in
+  the copy of 8f2664df (continuation-mutants-d.json: work-and-costs.spec.ts:280 failed).
+- Working-tree mutants did not reach a commit (2026-12-03, coordinator): for each of slice B's 52
+  and slice D's 33 definitions, the mutated text (the replacement with up to 80 characters of the
+  slice-era original on each side) occurs in no commit of 539318af..ebd6827c (25 commits) and not
+  in the working tree; a seeded control finds each window in its mutated slice-era file and not in
+  the unmutated one (85/85). The original text is byte-present at ebd6827c for 81 of 85; the other
+  four (B "proposal tenant", D "reset reads from the start", "conflict", "edit discards the review")
+  were rewritten by later repairs and their replacement texts occur nowhere under engine/ or
+  frontend/src at ebd6827c. Receipt:
+  docs/build/reports/OPS02-proof/working-tree-mutants-not-committed.json (definitions included).
 
 ### Gap table (continuation)
 

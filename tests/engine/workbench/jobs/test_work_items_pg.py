@@ -405,6 +405,8 @@ def test_pages_filter_and_omissions_follow_the_shown_window(jobs_http):
             break
         query = f"limit=1&cursor={cursor}"
     assert seen == ["work-B", "work-a", "work-c"]
+    only = jobs_http.json(READ, query="filter_ref=work-a")
+    assert [i["work"]["work_id"] for i in only["items"]] == ["work-a"]
     only = jobs_http.json(READ, query="filter_ref=work-a&limit=1")
     assert [i["work"]["work_id"] for i in only["items"]] == ["work-a"]
     assert only["next_cursor"] is None  # the filtered list is that one item, not a longer frame
