@@ -430,6 +430,22 @@ The mutant run on 8f2664df left four survivors:
   statement fails aborts any act that asks it; the charge must not ask. Killed by the new `db`
   case of `test_a_charge_needs_no_witness_and_is_tried_again`.
 
+A fourth fresh reviewer read 8f2664df..edb244d0 and found no fail-open path and no new
+deadlock (it checked the new outbox lock against every path that locks outbox rows, jobs, leases,
+cancellation scopes or the cited records, and confirmed the equivalence argument above). Repaired
+in 526c3e3a: the witness-charge cases assert the exact `outcome_unknown` again (the parametrized
+version had weakened it to the status); the identifier half of the NUL refusal has its own test;
+a finding still names its own charged lookup once that lookup is charged (the rerun showed the
+open-reservation check had masked "E charge names its lookup"); the worker reports a fault even
+when its rollback fails. Recorded, not repaired: D-OPS02-16 (j)-(o).
+
+Mutant reruns without cached bytecode (`PYTHONDONTWRITEBYTECODE=1`, `python -B`) of every Python
+mutant that had run in under two seconds changed no result except "C bind principal" (now
+killed). "E charge names its lookup", killed on 8f2664df, survived on edb244d0 because the new
+open-reservation check refused first; the strengthened test kills it again. A
+filtered work list is now asserted to be exactly its one item, which kills the live mutant of the
+`list_ids` filter (receipts `docs/build/reports/OPS02-proof/continuation-mutants-{g,h,h2}.json`).
+
 ### 14. Hard holds that stay
 
 - D-OPS02-8: `engine/workbench/commands/submission.py` `_require_budget_root` is byte-unchanged;
