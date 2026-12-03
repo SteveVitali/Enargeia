@@ -18,11 +18,11 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   IN_PROGRESS        # B65 resume after the B64 pause
-nextTicket:      OPS02              # 120; FUND05 review and audit first on resume
+projectStatus:   PAUSED             # B66 operator pause
+nextTicket:      OPS02              # 120; continuation c0630eb8 unmerged, verification first on resume
 lastCompleted:   FUND05
 blockedOn:
-pauseRequested:  false
+pauseRequested:  true
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_design_spec_v0.9.1.md
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-fund05   # PR #63 → main (OPS01 #62 merged)
+chainTip:        stevenvitali/enargeia-v09-fund05   # PR #63 merged to main f65c4c04 (2026-12-03T07:57:50Z)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-02T16:54:22Z
+updatedAt:       2026-12-03T08:23:34Z
 ```
 
 ## OPEN FINDINGS
@@ -253,6 +253,7 @@ updatedAt:       2026-12-02T16:54:22Z
 | 2026-11-30T03:41:23Z | BUILD | operator resume | B63 | "resume" (Claude Code chat; the usage limit had reset) | Recorder's reading: lifts B62; continue from the recorded resume point: an independent review plus adversarial audit of OPS01 PR #62, repair if needed, readiness, then FUND05. | decision |
 | 2026-12-01T21:26:04Z | BUILD | operator pause | B64 | "wrap up current in-progress work (sub-agents, etc.) and come to a safe pause point. we will resume later." (Claude Code chat) | Recorder's reading: let the running FUND05 worker finish its run; integrate and record its result (coordinator mutation check, merge into stevenvitali/enargeia-v09-fund05, push, open the draft PR through ticket-pr.py, read CI); dispatch no new worker, review, repair or ticket; PR #62 stays ready for the operator; then projectStatus PAUSED until the operator resumes. | decision |
 | 2026-12-02T06:40:09Z | BUILD | operator resume | B65 | "resume" (Claude Code chat) | Recorder's reading: lifts B64; continue from the recorded resume point: record CI on FUND05 draft PR #63, then an independent review plus adversarial audit of FUND05, repair if needed, readiness, then OPS02 (120). | decision |
+| 2026-12-03T08:23:34Z | BUILD | operator pause | B66 | "wrap up current in-progress work (sub-agents, etc.) and come to a safe pause point. we will resume later." (Claude Code chat) | Recorder's reading: the OPS02 continuation worker stops at a safe point (c0630eb8 on ops02-work2, committed, unverified by the coordinator, not merged); no new worker, review, repair or ticket; projectStatus PAUSED until the operator resumes. | decision |
 
 ## RETURN PASS
 
@@ -1003,3 +1004,5 @@ updatedAt:       2026-12-02T16:54:22Z
 - 2026-12-02T08:45:20Z — dispatch — OPS02 (120) dispatched after FUND05 was marked ready (PR #63, 1fe7117a). Branch stevenvitali/enargeia-v09-ops02 forks from the FUND05 tip with a dated dispatch note in the ticket contract (PR-Identity: OPS02; mount the one engine.execution kernel and close or note D-FUND06-1..8; D-ADMIN01B-1/-2 and D-AMEND01-2 likely owned; interfaces to consume; preflight about 216 KB of packet inputs, profile estimate 106,906 admitted under B43). One fresh claude-opus-5-5 worker runs the full implement-spec in worktree /Users/stevenvitali/Enargeia-wt/ops02 (branch ops02-work), one pytest process at a time; the coordinator integrates, pushes and opens the draft PR through ticket-pr.py. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-02T16:54:22Z — partial — OPS02 first run (3254416a, ADR-125 Proposed) merged at 9b4b53ad; stopped once on the weekly usage limit and resumed in the same context. Landed at the fixture layer: engine/scheduling (the one scheduler over the FUND06 kernel), engine/execution inspection and adoption, engine/workbench/jobs (purpose operations execution) and the mounted jobs view; no grant, no role, writes only through the kernel in tests. NOT done: nine of 26 operations (c201_ui10_1-4, c201_ui16_4/5/7 unimplemented; arch_c12_5, c201_ui16_6 always refused, D-OPS02-3); pause and resume refuse 422 (no approved G4 transition, D-OPS02-2, operator); residuals D-OPS02-9. nextTicket stays OPS02; no BUILD_INDEX row. Worker: lint and make test on 49af6784 clean (Python 4805, checker 356, unit 196, Chromium 108); 17 of 17 mutants killed; one self-review, 14 findings, 9 major, majors fixed, repairs not re-reviewed. Worker disclosed incomplete mandatory reads (DEFERRALS lines 160-276 only searched, recipe.json sampled, some ADRs partial) and a commit made over a failing staged validator (f4cf200a); tree and range modes are clean at the tip. Coordinator scratch mutants: dropping the reconcile attempt binding fails 1 test; dropping the appointed-authority check fails 1. Held for the operator: F-018 (D-OPS02-1), D-OPS02-2, D-OPS02-8 (the contract is silent; the budget-root check is not relaxed). · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-03T08:23:34Z — paused — Operator pause B66 (GATE DECISIONS, verbatim). FUND05 PR #63 merged to main by the operator at 2026-12-03T07:57:50Z (f65c4c04). OPS02 continuation (worktree /Users/stevenvitali/Enargeia-wt/ops02, branch ops02-work2, base b8eed384) stopped at c0630eb8, clean: D-OPS02-3/-9 work (work items, rates, costs, budget views), ADR-126, five fresh review rounds repaired; mutants on copies 292 of 312 killed then survivors settled (one stale-bytecode false survivor, one argued equivalent in ADR-126 13a); B/D working-tree mutants proven absent from all commits. Not done: full make test (one run invalid when the host disk filled 2026-12-03T01:3xZ; one stopped at 16% for this pause), validators in both modes, FINAL-VERIFICATION placeholders. An agent ran a broad pkill -f on 2026-12-02T22:39:28Z (recorded in runs/OPS02.md). Draft PR #64 has had no CI run (none was created for b8eed384); its base is still the merged FUND05 branch, to be retargeted to main. On resume: worker finishes verification; coordinator mutation check, merge, push, confirm CI, review and audit of 539318af..tip, BUILD_INDEX, ready. Operator holds: F-018/D-OPS02-1, D-OPS02-8, D-OPS02-2, D-FUND05-4/-6. · harness: claude-code/claude-opus-5-5/coordinator
