@@ -1029,8 +1029,10 @@ def test_a_reserved_lookup_is_unknown_until_it_is_charged(execution_conn: Connec
 
 
 def test_a_charge_names_exactly_the_lookup_it_was_made_for(execution_conn: Connection) -> None:
-    """Another lookup's or another job's charge does not let a finding skip its own."""
+    """Another lookup's or another job's charge does not let a finding skip its own, also once
+    its own lookup is charged (no open reservation is left to tell them apart)."""
     _held_with_a_lookup(execution_conn)
+    ex.charge_lookup(execution_conn, "job-a", "r1", context(available=False))
     for other in (ex.ChargedLookup("job-a", "r2"), ex.ChargedLookup("job-b", "r1")):
         with refused("invalid_budget"):
             ex.reconcile(

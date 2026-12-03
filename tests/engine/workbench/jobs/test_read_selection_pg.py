@@ -6,9 +6,13 @@ that calls itself complete; a page cursor is compared in the order the page is s
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 import pytest
 
+from engine.workbench.commands import CommandRefusal
 from tests.engine.workbench.jobs.support import problem
+from tests.support.jobs import jobs_grant
 
 pytestmark = pytest.mark.pg
 
@@ -77,3 +81,12 @@ def test_text_no_row_can_hold_is_the_requests_fault(jobs_http):
     """A NUL never names a row: 400, not an unknown authority."""
     refused = jobs_http.get("arch_c11_1", "", "filter_ref=a%00b")
     assert problem(refused) == (400, "invalid_request")
+
+
+def test_an_identifier_no_row_can_hold_is_refused_before_any_statement(jobs_http):
+    """A NUL in the path identifier (the transport may already refuse one) is 400 in the read."""
+    world = jobs_http.world
+    grant = jobs_grant("principal-nul", world.tenant_id, world.scope_id, datetime.now(UTC))
+    with pytest.raises(CommandRefusal) as refused:
+        world.owner.read("arch_c11_2", grant, "job\x00x", {}, lambda ref: None)
+    assert (refused.value.status, refused.value.guard) == (400, "text_unrepresentable")

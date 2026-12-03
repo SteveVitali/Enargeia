@@ -150,8 +150,8 @@ class JobStore:
         visible: Visible,
         on_fault: Callable[[Exception], None] | None = None,
     ) -> None:
-        # Told of a witness that could not be built (read as unavailable control); a mount
-        # connects its own report, the default drops it.
+        # Told of a witness that could not be built (read as unavailable control), inside the act
+        # and under its locks: a mount connects a report that never blocks; the default drops it.
         self._on_fault = on_fault or (lambda fault: None)
         self._connect = connect
         self._witness = witness

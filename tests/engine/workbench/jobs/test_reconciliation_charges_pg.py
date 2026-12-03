@@ -153,7 +153,7 @@ def test_a_charge_needs_no_witness_and_is_tried_again(jobs_http, monkeypatch, fa
     monkeypatch.setattr(owner_module, "charge_lookup", flaky)
     response, _, _ = jobs_http.command("arch_c11_8", jobs_http.target(job), job, budget_root=root)
     world.owner.store._witness = working
-    assert response.status_code == 503 and len(charged) == 2
+    assert problem(response) == (503, "outcome_unknown") and len(charged) == 2
     ledger = jobs_http.json("arch_c12_2", root)["document"]
     assert (ledger["spent"]["requests"], ledger["reserved"]["requests"]) == (1, 1)
     assert len(ledger["unknown_reservations"]) == 1

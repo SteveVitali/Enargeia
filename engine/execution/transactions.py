@@ -1058,7 +1058,7 @@ def cancel(
         )
         for (job_id,) in members:
             _lock_job(conn, job_id)
-        _rows(  # the members' outbox effects, as _set_state locks them below
+        _rows(  # every member's outbox effects: those _set_state locks below, and a few more
             conn,
             "SELECT o.outbox_id FROM j1_contract.outbox_binding b JOIN g2_contract.outbox o"
             " ON o.outbox_id = b.outbox_id WHERE b.executor_job_id = ANY(%s) ORDER BY o.outbox_id"
