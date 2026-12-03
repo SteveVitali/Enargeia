@@ -136,14 +136,6 @@ def _represented[T](result: T) -> T:
     return result
 
 
-def _database_refusal(error: psycopg.Error) -> CommandRefusal:
-    """A typed refusal of a database error before the commit. One the client raised for a value no
-    text column can hold (a NUL) is the request's fault; everything else is an unknown authority."""
-    if isinstance(error, psycopg.DataError) and error.sqlstate is None:
-        return CommandRefusal("invalid_request", 400, "text_unrepresentable")
-    return CommandRefusal("current_authority_unknown", 503, "jobs_database")
-
-
 class OutcomeUnknown(RuntimeError):
     """The act's commit was sent and its acknowledgement lost: the effect may have happened."""
 
@@ -151,7 +143,16 @@ class OutcomeUnknown(RuntimeError):
 class JobStore:
     """Fresh-connection reads and acts over the installed job rows (module docstring)."""
 
-    def __init__(self, connect: Connect, witness: Witness, visible: Visible) -> None:
+    def __init__(
+        self,
+        connect: Connect,
+        witness: Witness,
+        visible: Visible,
+        on_fault: Callable[[Exception], None] | None = None,
+    ) -> None:
+        # Told of a witness that could not be built (read as unavailable control); a mount
+        # connects its own report, the default drops it.
+        self._on_fault = on_fault or (lambda fault: None)
         self._connect = connect
         self._witness = witness
         self._visible = visible
@@ -175,8 +176,8 @@ class JobStore:
             result = read(conn)
             conn.rollback()
             return result
-        except psycopg.Error as error:
-            raise _database_refusal(error) from None
+        except psycopg.Error:
+            raise CommandRefusal("current_authority_unknown", 503, "jobs_database") from None
         finally:
             conn.close()
 
@@ -196,10 +197,10 @@ class JobStore:
                 with contextlib.suppress(psycopg.Error):  # the refusal stands on a dead connection
                     conn.rollback()
                 raise
-            except psycopg.Error as error:
+            except psycopg.Error:
                 with contextlib.suppress(psycopg.Error):
                     conn.rollback()
-                raise _database_refusal(error) from None
+                raise CommandRefusal("current_authority_unknown", 503, "jobs_database") from None
             try:
                 conn.commit()
             except psycopg.Error as lost:
@@ -221,7 +222,9 @@ class JobStore:
             control = self._witness(conn, scope_id)
         except psycopg.Error:
             raise  # the act's transaction is unusable
-        except Exception:
+        except Exception as fault:
+            with contextlib.suppress(Exception):
+                self._on_fault(fault)
             control = CONTROL_UNAVAILABLE
         return CurrentContext(control, scope_id, epoch, tenant_id)
 

@@ -1039,3 +1039,14 @@ def test_a_charge_names_exactly_the_lookup_it_was_made_for(execution_conn: Conne
             )  # fmt: skip
     with refused("job_missing"):
         ex.charge_lookup(execution_conn, "job-a", "r1", context(tenant_id="t2"))
+
+
+def test_a_lookup_still_reserved_was_never_charged(execution_conn: Connection) -> None:
+    """A ``ChargedLookup`` for a lookup whose reservation is still open settles nothing: the
+    finding would otherwise go free."""
+    _held_with_a_lookup(execution_conn)
+    with refused("invalid_budget"):
+        ex.reconcile(
+            execution_conn, "job-a", "completed", lookup_id="r1",
+            lookup=ex.ChargedLookup("job-a", "r1"), actual=attempt(), context=context(),
+        )  # fmt: skip

@@ -282,9 +282,11 @@ def job_failure(
 
 def status_url(job_id: str) -> str:
     """The job's own read; the route's pattern when an identifier is too long for the field or
-    holds a slash, which no path segment routes (the Operation's ``job_id`` is what fills it)."""
+    holds a slash or is a dot segment, which no path segment routes (the Operation's ``job_id``
+    is what fills it)."""
     url = f"/v1/engine/jobs/{quote(job_id, safe='')}"
-    return url if len(url) <= 256 and "/" not in job_id else "/v1/engine/jobs/{id}"
+    routable = "/" not in job_id and job_id not in (".", "..")  # a client resolves dot segments
+    return url if len(url) <= 256 and routable else "/v1/engine/jobs/{id}"
 
 
 def job_operation(

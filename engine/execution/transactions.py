@@ -144,7 +144,8 @@ class Cancellation:
 class ChargedLookup:
     """One reconciliation lookup that ran and was charged to its root: what ``reconcile`` takes
     instead of charging it again. Only ``charge_lookup`` makes one; like the ``Usage`` a caller
-    passes, it is the kernel caller's word (the charge is the ledger's, no row names it)."""
+    passes, it is the kernel caller's word, checked only so far as ``reconcile`` refuses one whose
+    lookup is still reserved (no settled charge is named by any row)."""
 
     job_id: str
     lookup_id: str
@@ -1039,8 +1040,9 @@ def cancel(
             "changed_at": now.isoformat(),
             "authority_ref": authority_ref,
         }
-        # Every row the act changes is locked before the document, whose foreign keys share-lock the
-        # records it cites: an act holding those rows and waiting for the records cannot deadlock.
+        # Every row the act changes (leases, jobs, their outbox effects) is locked before the
+        # document, whose foreign keys share-lock the records it cites: an act holding those rows
+        # and waiting for the records cannot deadlock with it.
         active = _rows(
             conn,
             "SELECT scope_id, lease_key FROM j1_contract.lease_scope"
@@ -1056,6 +1058,13 @@ def cancel(
         )
         for (job_id,) in members:
             _lock_job(conn, job_id)
+        _rows(  # the members' outbox effects, as _set_state locks them below
+            conn,
+            "SELECT o.outbox_id FROM j1_contract.outbox_binding b JOIN g2_contract.outbox o"
+            " ON o.outbox_id = b.outbox_id WHERE b.executor_job_id = ANY(%s) ORDER BY o.outbox_id"
+            " FOR UPDATE OF o",
+            [job_id for (job_id,) in members],
+        )
         document = _document(
             conn,
             document_identity("cancellation", cancellation_scope_id, str(cancelled.generation)),
@@ -1202,6 +1211,11 @@ def reconcile(
         reserved = _reservation(job, held)
         if reserved not in ledger.unknown:
             raise ExecutionRefusal("reservation_missing", "the held attempt is not unresolved")
+        if (
+            isinstance(lookup, ChargedLookup)
+            and scoped_ref("lookup", job.job_id, lookup_id) in ledger.reservations
+        ):  # reserved and still open: charge_lookup never charged it
+            raise ExecutionRefusal("invalid_budget", "the lookup is not charged")
         if isinstance(lookup, Usage):
             try:
                 charge = scoped_ref("lookup", job.job_id, lookup_id)

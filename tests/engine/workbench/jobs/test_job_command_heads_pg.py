@@ -256,8 +256,9 @@ def _raising(conn, scope):
 
 
 def test_a_witness_that_cannot_be_built_is_unavailable_control(jobs_http, monkeypatch):
-    """The act's own witness raises: a retry is refused 503 with its key released and nothing
-    woken, and a cancellation, which needs no current control, still happens."""
+    """The act's own witness raises (and is reported): a retry is refused 503 with its key
+    released and nothing woken, and a cancellation, which needs no current control, still
+    happens."""
     world = jobs_http.world
     for job in ("job-wr", "job-wc"):
         world.admit(job)
@@ -267,8 +268,11 @@ def test_a_witness_that_cannot_be_built_is_unavailable_control(jobs_http, monkey
     def lost() -> None:
         world.owner.store._witness = _raising
 
+    faults: list[str] = []
+    monkeypatch.setattr(world.owner.store, "_on_fault", lambda fault: faults.append(str(fault)))
     after_resolution(monkeypatch, world.owner, lost)
     assert _send(jobs_http, "arch_c11_7", "job-wr") == (503, "control_unavailable")
+    assert faults == ["fixture witness fault"]
     assert not world.worker._wakeup.is_set()
     world.owner.store._witness = working
     after_resolution(monkeypatch, world.owner, lost)

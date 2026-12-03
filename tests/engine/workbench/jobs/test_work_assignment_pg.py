@@ -287,9 +287,11 @@ def test_an_inconsistent_item_is_refused_not_absent(work):
     assert work.refused(obligation_ref=ref) == (503, "work_row_mismatch")
 
 
-def test_an_unresolvable_receipt_outside_a_completion_is_refused(work):
-    """A disposition that completes nothing may not carry an unresolved receipt."""
-    assert work.refused(effect_receipt_refs=_receipts(work, "unknown")) == (
+@pytest.mark.parametrize("case", ["unknown", "claim"])
+def test_an_unresolvable_receipt_outside_a_completion_is_refused(work, case):
+    """A disposition that completes nothing may not carry an unresolved receipt: an unknown
+    document, or a claim (it records that an attempt began, not an outcome)."""
+    assert work.refused(effect_receipt_refs=_receipts(work, case)) == (
         422,
         "effect_receipt_unresolved",
     )

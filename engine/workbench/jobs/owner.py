@@ -683,6 +683,8 @@ class JobsOwner:
         receipt: Callable[[str], dict[str, Any] | None],
     ) -> dict[str, Any]:
         """One read for ``grant`` (already checked for ``operation_id``)."""
+        if "\x00" in identifier or any("\x00" in value for value in query.values()):
+            raise CommandRefusal("invalid_request", 400, "text_unrepresentable")  # no row holds it
         cursor, limit, only = query_parameters(query)
         produced = operation_id in FRAME_READS and self.provides(operation_id)
         if cursor is not None and operation_id not in CURSORED and not produced:

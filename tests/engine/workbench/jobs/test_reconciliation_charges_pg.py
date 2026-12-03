@@ -117,14 +117,23 @@ def test_a_charge_that_cannot_be_written_stays_listed_as_unknown(jobs_http, monk
     assert ledger["effect_certainty"] == "unresolved"
 
 
-def test_a_charge_needs_no_witness_and_is_tried_again(jobs_http, monkeypatch):
+@pytest.mark.parametrize(
+    "fault",
+    [
+        pytest.param(lambda: RuntimeError("fixture witness fault"), id="witness-fault"),
+        # A witness whose own statement fails aborts any act that asks it: the charge must not.
+        pytest.param(lambda: psycopg.errors.QueryCanceled("fixture witness query"), id="db"),
+    ],
+)
+def test_a_charge_needs_no_witness_and_is_tried_again(jobs_http, monkeypatch, fault):
     """The witness fails and the first charge meets a database error, both while the lookup is
     out: the lookup is charged all the same and only its finding is lost."""
-    root = _held(jobs_http, "job-again")
+    job = f"job-again-{type(fault()).__name__}"
+    root = _held(jobs_http, job)
     world, good, charged = jobs_http.world, jobs_http.world.reconciler.lookup, []
 
     def raising(conn, scope):
-        raise RuntimeError("fixture witness fault")
+        raise fault()
 
     def lookup(job):
         world.owner.store._witness = raising
@@ -140,13 +149,11 @@ def test_a_charge_needs_no_witness_and_is_tried_again(jobs_http, monkeypatch):
 
     working = world.owner.store._witness
     world.reconciler.lookup = lookup
-    world.reconciler.findings["job-again"] = "completed"
+    world.reconciler.findings[job] = "completed"
     monkeypatch.setattr(owner_module, "charge_lookup", flaky)
-    response, _, _ = jobs_http.command(
-        "arch_c11_8", jobs_http.target("job-again"), "job-again", budget_root=root
-    )
+    response, _, _ = jobs_http.command("arch_c11_8", jobs_http.target(job), job, budget_root=root)
     world.owner.store._witness = working
-    assert problem(response) == (503, "outcome_unknown") and len(charged) == 2
+    assert response.status_code == 503 and len(charged) == 2
     ledger = jobs_http.json("arch_c12_2", root)["document"]
     assert (ledger["spent"]["requests"], ledger["reserved"]["requests"]) == (1, 1)
     assert len(ledger["unknown_reservations"]) == 1

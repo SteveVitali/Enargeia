@@ -356,26 +356,35 @@ this record and its companions.
   (`known and bool(effects) and proved == effects`).
 - **N2.** The cited records' `FOR UPDATE` could deadlock with the kernel's `cancel`, which inserted
   its `CancellationScope` document (foreign-key share locks on the same records) before locking
-  leases and jobs. Fixed in the kernel: `cancel` locks its active leases and its jobs before the
-  document. The lock order of every other path is unchanged.
+  leases and jobs. Fixed in the kernel: `cancel` locks its active leases, its jobs and (after the
+  third review) its jobs' outbox effects before the document. The lock order of every other path
+  is unchanged.
 - **N3.** The lookup charge needed a witness and had one attempt. Fixed: the charge context is
   built with `CONTROL_UNAVAILABLE` (recording what ran needs no current control), and a charge
   refused before its commit (a lock wait) is tried once more. Residual: a process killed between
   the reservation and the charge leaves an unknown reservation no route settles (D-OPS02-11).
 - **N4.** `ChargedLookup` is a plain value: only `charge_lookup` makes one, and, like the `Usage` a
   caller passes, it is the kernel caller's word (no row names the charge). Stated in its docstring;
-  not sealed.
+  not sealed. After the third review `reconcile` refuses (`invalid_budget`) a `ChargedLookup` whose
+  lookup is still reserved, i.e. was never charged.
 - **N5.** A witness that raised inside a claim was skipped silently. Fixed: the worker reports it
-  through `on_fault`; the skip code stays `handler_failed`.
+  through `on_fault` (after rolling back, so no lock the witness took waits on the report); the
+  skip code stays `handler_failed`.
 - **Nits, judged for fail-open:**
   - A decision `revision` of JSON `true` or `1.0` equalled 1 and was adopted: **fail-open**
     (narrow; no writer produces it). Fixed: it must be an `int` (§4).
   - N1: **fail-open**, fixed (above).
   - A NUL in a filter or job id: **not fail-open** (psycopg `DataError` answered 503, fail closed).
-    Now 400 `invalid_request` (`text_unrepresentable`), for reads and acts alike.
+    Now a read refuses a NUL in its identifier or query 400 `invalid_request`
+    (`text_unrepresentable`) before any statement. Every database error stays 503: the first
+    repair mapped psycopg's client-side `DataError` to 400, but psycopg also raises it for stored
+    values it cannot load (an infinite timestamp), which is no fault of the request (third
+    review). A command naming a NUL still answers 503 (fail closed; D-OPS02-16).
   - A witness factory that raises in `JobStore.context`: **not fail-open** (the key was held as
-    `outcome_unknown`). Now unavailable control: positive acts are refused, cancel still works.
-  - A job id holding `/`: the link is now the route pattern (no path segment routes it).
+    `outcome_unknown`). Now unavailable control: positive acts are refused, cancel still works;
+    the fault is reported through `JobStore(on_fault=...)` (default: dropped).
+  - A job id holding `/` or a dot segment (`.`, `..`): the link is now the route pattern (no path
+    segment routes it; a client resolves dot segments).
 - **Nits recorded, not repaired** (each a row in DEFERRALS): a child inserted after the hold (a
   parent can resolve beside it; no child writer exists); a 2 s lock timeout or deadlock reported
   as `current_authority_unknown`; `reserve_lookup` maps every ledger refusal to one code and does
@@ -387,6 +396,39 @@ this record and its companions.
   revision or head, excluded only by its writer's control-scope lock); m10's missing statement
   timeout (statements still grow with distinct roots; `body->>'job_id'` unindexed); the rate
   proposal's `bound` has no test of its own.
+
+### 13a. Third review (361f84b7..8f2664df) and the mutant survivors
+
+A fresh reviewer read 361f84b7..8f2664df (read-only) and found no fail-open path. Repaired: the
+members' outbox effects are locked before the cancellation document (N2 was incomplete: an act
+holding an outbox effect `FOR SHARE` and locking the cited records could still deadlock with a
+cancellation waiting on that effect); a NUL is refused by the read itself and every database
+error stays 503 (psycopg's client-side `DataError` also covers stored values it cannot load);
+`reconcile` refuses an uncharged `ChargedLookup`; the witness fault is reported; the worker rolls
+back before reporting; dot-segment job ids link the route pattern. Each has a regression test
+except the worker's report order (no test observes it; recorded in D-OPS02-16).
+
+The mutant run on 8f2664df left four survivors:
+
+- **"C bind principal"** (`list_pages.py`, the principal dropped from the cursor MAC): not a
+  real survivor. It ran 0.4 s after "C bind operation", which removes a line of the same length
+  in the same file within the same second, so Python reused that mutant's cached bytecode (a
+  `.pyc` is keyed by source size and whole-second mtime). Run directly, the principal case of
+  `test_a_cursor_is_one_callers` (two principals, same tenant and scope) is accepted under the
+  mutant and fails; rerun without bytecode caching it is killed (run ledger).
+- **"A covered exact (re)"** (`== effects` → `>= effects` in `_observe`): behaviourally
+  equivalent in production. `covered` is evaluated only with `known`, which requires every job a
+  receipt names to be one of the item's job effects, and `proved` (from `_evidenced`) is a subset
+  of those jobs; so `{("job", j) for j in proved}` is always a subset of `effects`, and "superset
+  of `effects`" is then exactly "equal to `effects`". No layer of the test world masks it: the
+  subset relation is the production code's own.
+- **"A receipts finished"** (a claim document accepted as a known receipt): masked in
+  completions by `_evidenced` (a claim has no effect state), but not outside them. Killed by
+  `test_an_unresolvable_receipt_outside_a_completion_is_refused[claim]`.
+- **"F3"** (the charge built with the witness): survived because the test witness raised a
+  non-database error, which `JobStore.context` maps to unavailable control. A witness whose own
+  statement fails aborts any act that asks it; the charge must not ask. Killed by the new `db`
+  case of `test_a_charge_needs_no_witness_and_is_tried_again`.
 
 ### 14. Hard holds that stay
 

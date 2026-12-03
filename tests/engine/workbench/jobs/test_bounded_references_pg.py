@@ -90,6 +90,7 @@ def test_the_status_link_is_an_encoded_path_or_its_pattern(jobs_http):
     for job, link in (
         (f"job a?b#{world.uid}", f"/v1/engine/jobs/job%20a%3Fb%23{world.uid}"),
         (f"a/b{world.uid}", "/v1/engine/jobs/{id}"),  # no path segment routes a slash
+        ("..", "/v1/engine/jobs/{id}"),  # a client resolves a dot segment
         (_long(world, "j"), "/v1/engine/jobs/{id}"),
     ):
         _admit(world, job, f"ledger-{len(job)}-{world.uid}")
