@@ -1,0 +1,304 @@
+{
+ "commit": "ff549037dcba86d915ea2c70410b5f8b1256149a",
+ "engine_file": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/fund05-r1-copy/engine/__init__.py",
+ "suites": [
+  "tests/engine/ontology",
+  "tests/engine/workbench/ontology_registry",
+  "tests/engine/workbench/inventory",
+  "tests/engine/workbench/operations/test_operations_purpose_binding.py",
+  "tests/engine/workbench/operations/test_owned_route_transport.py",
+  "tests/engine/workbench/commands/test_closed_dispatch.py"
+ ],
+ "baseline_exit": 0,
+ "baseline": "289 passed in 12.44s",
+ "rows": [
+  {
+   "id": "pinned-resolution",
+   "kind": "revert",
+   "finding": "MAJOR A",
+   "file": "engine/ontology/conformance.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/ontology/test_pinned_dependencies.py::test_P01_a_dependency_successor_never_strands_an_active_dependent[False]"
+  },
+  {
+   "id": "dependents-check-on-supersession",
+   "kind": "revert",
+   "finding": "MAJOR A",
+   "file": "engine/ontology/registry.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/ontology/test_pinned_dependencies.py::test_P01_a_dependency_successor_never_strands_an_active_dependent[True]"
+  },
+  {
+   "id": "evaluator-independence",
+   "kind": "revert",
+   "finding": "MAJOR B",
+   "file": "engine/ontology/registry.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/ontology/test_independent_activation.py::test_P02_the_first_reviewer_may_not_activate_after_a_second_approval"
+  },
+  {
+   "id": "evaluator-independence-removed",
+   "kind": "removal",
+   "finding": "MAJOR B",
+   "file": "engine/ontology/registry.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/ontology/test_independent_activation.py::test_P02_the_first_reviewer_may_not_activate_after_a_second_approval"
+  },
+  {
+   "id": "purpose-check",
+   "kind": "removal",
+   "finding": "MAJOR C",
+   "file": "engine/workbench/commands/dispatcher.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/workbench/ontology_registry/test_registry_command_refusals.py::test_R03_a_grant_under_another_purpose_never_reaches_an_ontology_handler"
+  },
+  {
+   "id": "purpose-check-submission",
+   "kind": "removal",
+   "finding": "MAJOR C",
+   "file": "engine/workbench/commands/submission.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/workbench/ontology_registry/test_registry_command_refusals.py::test_R03_a_grant_under_another_purpose_never_reaches_an_ontology_handler"
+  },
+  {
+   "id": "purpose-check-precondition",
+   "kind": "removal",
+   "finding": "MAJOR C",
+   "file": "engine/workbench/commands/service.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/workbench/ontology_registry/test_registry_command_refusals.py::test_R03_a_grant_under_another_purpose_never_reaches_an_ontology_handler"
+  },
+  {
+   "id": "purpose-check-lookup",
+   "kind": "removal",
+   "finding": "MAJOR C",
+   "file": "engine/workbench/commands/service.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/workbench/ontology_registry/test_registry_command_refusals.py::test_R03_a_grant_under_another_purpose_never_reaches_an_ontology_handler"
+  },
+  {
+   "id": "subject-own-grain",
+   "kind": "revert",
+   "finding": "MAJOR D",
+   "file": "engine/ontology/conformance.py",
+   "exit": 0,
+   "killed": false,
+   "first_failure": "289 passed in 11.13s"
+  },
+  {
+   "id": "subtype-grain-equal",
+   "kind": "removal",
+   "finding": "MAJOR D",
+   "file": "engine/ontology/conformance.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/ontology/test_assertion_conformance.py::test_a_subtype_of_another_grain_is_never_canonical_at_either_grain"
+  },
+  {
+   "id": "horizon-shape",
+   "kind": "revert",
+   "finding": "minor signatures",
+   "file": "engine/ontology/signatures.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/ontology/test_module_versions.py::test_P03_every_malformed_horizon_is_a_shape_error[bad0]"
+  },
+  {
+   "id": "cardinality-subject-identity",
+   "kind": "revert",
+   "finding": "minor conformance",
+   "file": "engine/ontology/conformance.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/ontology/test_assertion_conformance.py::test_one_subject_named_by_two_type_refs_keeps_one_value[permit]"
+  },
+  {
+   "id": "observation-not-past",
+   "kind": "removal",
+   "finding": "minor profiles",
+   "file": "engine/ontology/profiles.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/ontology/test_source_profiles.py::test_P06_a_future_observation_is_refused_so_a_later_binding_never_remaps_an_answer"
+  },
+  {
+   "id": "clock-monotonic",
+   "kind": "removal",
+   "finding": "minor profiles",
+   "file": "engine/ontology/profiles.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/ontology/test_source_profiles.py::test_P06_a_future_observation_is_refused_so_a_later_binding_never_remaps_an_answer"
+  },
+  {
+   "id": "naive-time",
+   "kind": "removal",
+   "finding": "minor profiles",
+   "file": "engine/ontology/profiles.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/ontology/test_source_profiles.py::test_P06b_a_naive_time_is_a_profile_refusal_not_a_type_error"
+  },
+  {
+   "id": "pseudonym-keyed",
+   "kind": "revert",
+   "finding": "minor disclosure",
+   "file": "engine/workbench/resources.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/workbench/ontology_registry/test_history_disclosure.py::test_P07_a_pseudonym_is_keyed_tenant_scoped_and_no_confirmation_oracle"
+  },
+  {
+   "id": "pseudonym-tenant-scoped",
+   "kind": "removal",
+   "finding": "minor disclosure",
+   "file": "engine/workbench/resources.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/workbench/ontology_registry/test_history_disclosure.py::test_P07_a_pseudonym_is_keyed_tenant_scoped_and_no_confirmation_oracle"
+  },
+  {
+   "id": "command-id-withheld",
+   "kind": "revert",
+   "finding": "minor disclosure",
+   "file": "engine/workbench/ontology_registry/projection.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/workbench/ontology_registry/test_history_disclosure.py::test_R05_history_withholds_other_principals_ids_and_command_ids"
+  },
+  {
+   "id": "review-ref-no-reviewer",
+   "kind": "revert",
+   "finding": "minor disclosure",
+   "file": "engine/ontology/registry.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/workbench/ontology_registry/test_history_disclosure.py::test_a_served_review_ref_does_not_confirm_a_guessed_reviewer"
+  },
+  {
+   "id": "inventory-history-pseudonym",
+   "kind": "revert",
+   "finding": "minor disclosure",
+   "file": "engine/workbench/inventory/owner.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/workbench/inventory/test_capability_inventory.py::test_component_history_names_another_actor_by_a_pseudonym"
+  },
+  {
+   "id": "capability-own-purpose",
+   "kind": "revert",
+   "finding": "minor capability GET",
+   "file": "engine/workbench/inventory/owner.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/workbench/inventory/test_capability_inventory.py::test_installed_owners_and_grants_decide_each_capability"
+  },
+  {
+   "id": "feature-state-permitted-only",
+   "kind": "revert",
+   "finding": "minor capability GET",
+   "file": "engine/workbench/inventory/owner.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/workbench/inventory/test_capability_inventory.py::test_R06_feature_state_never_discloses_unpermitted_installation"
+  },
+  {
+   "id": "purpose-grant-unknown-omission",
+   "kind": "removal",
+   "finding": "minor capability GET",
+   "file": "engine/workbench/inventory/owner.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/workbench/inventory/test_capability_inventory.py::test_a_purpose_whose_grant_is_unknown_marks_the_page_partial"
+  },
+  {
+   "id": "metric-finite",
+   "kind": "removal",
+   "finding": "minor _metric",
+   "file": "engine/workbench/inventory/owner.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/workbench/inventory/test_capability_inventory.py::test_a_non_finite_or_open_health_observation_is_unknown[infinite]"
+  },
+  {
+   "id": "value-on-relation",
+   "kind": "survivor",
+   "finding": "test gap",
+   "file": "engine/ontology/conformance.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/ontology/test_assertion_conformance.py::test_a_relation_carries_an_object_and_no_value"
+  },
+  {
+   "id": "object-required",
+   "kind": "survivor",
+   "finding": "test gap",
+   "file": "engine/ontology/conformance.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/ontology/test_assertion_conformance.py::test_a_relation_carries_an_object_and_no_value"
+  },
+  {
+   "id": "retired-not-dependable",
+   "kind": "survivor",
+   "finding": "test gap",
+   "file": "engine/ontology/registry.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/ontology/test_pinned_dependencies.py::test_a_retired_version_cannot_be_depended_on"
+  },
+  {
+   "id": "metric-closed-members",
+   "kind": "survivor",
+   "finding": "test gap",
+   "file": "engine/workbench/inventory/owner.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/workbench/inventory/test_capability_inventory.py::test_a_non_finite_or_open_health_observation_is_unknown[extra-member]"
+  },
+  {
+   "id": "dependency-set-breaking",
+   "kind": "survivor",
+   "finding": "test gap",
+   "file": "engine/ontology/compatibility.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/ontology/test_pinned_dependencies.py::test_a_dependency_added_with_no_other_change_is_breaking"
+  },
+  {
+   "id": "approval-cancelled-by-reject",
+   "kind": "survivor",
+   "finding": "argued equivalent before MAJOR B",
+   "file": "engine/ontology/registry.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/ontology/test_independent_activation.py::test_a_cancelled_approval_is_not_in_force_or_cited[reject]"
+  },
+  {
+   "id": "reject-clears-approval",
+   "kind": "survivor",
+   "finding": "argued equivalent before MAJOR B",
+   "file": "engine/ontology/registry.py",
+   "exit": 1,
+   "killed": true,
+   "first_failure": "FAILED tests/engine/ontology/test_independent_activation.py::test_a_cancelled_approval_is_not_in_force_or_cited[request_changes]"
+  },
+  {
+   "id": "etag-counts-reviews",
+   "kind": "survivor",
+   "finding": "argued equivalent (every review appends an event)",
+   "file": "engine/ontology/registry.py",
+   "exit": 0,
+   "killed": false,
+   "first_failure": "289 passed in 8.63s"
+  }
+ ]
+}

@@ -44,6 +44,7 @@
   "engine.workbench": "workbench",
   "engine.execution": "execution",
   "engine.current_control": "current_control",
+  "engine.ontology": "ontology",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -79,7 +80,8 @@
    "control",
    "codec",
    "checkout",
-   "current_control"
+   "current_control",
+   "ontology"
   ],
   "execution": [
    "control",
@@ -88,6 +90,9 @@
   "current_control": [
    "execution",
    "control",
+   "codec"
+  ],
+  "ontology": [
    "codec"
   ],
   "test_support": [
@@ -101,7 +106,8 @@
    "synthetic",
    "workbench",
    "execution",
-   "current_control"
+   "current_control",
+   "ontology"
   ]
  },
  "removed_edges": [

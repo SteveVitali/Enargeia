@@ -4,16 +4,40 @@ from collections import deque
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from threading import Lock
+from types import MappingProxyType
+from typing import Final
 
 from django.conf import settings
 
 from engine.security import Delivery, DigestKey, IdentityAuthority
 
 from .capability_catalog import catalog
-from .commands import CommandProvider, CommandRegistry, CommandService, CommandState
-from .operations import OperationsOwner
+from .commands import (
+    CommandProvider,
+    CommandRefusal,
+    CommandRegistry,
+    CommandService,
+    CommandState,
+)
+from .inventory import INVENTORY_PURPOSE, CapabilityInventory, ComponentSource
+from .inventory import READS as INVENTORY_READS
+from .ontology_registry import COMMANDS as ONTOLOGY_COMMANDS
+from .ontology_registry import MEANING_PURPOSE, OntologyRegistryOwner
+from .ontology_registry import READS as ONTOLOGY_READS
+from .operations import COMMANDS as OPERATIONS_COMMANDS
+from .operations import OPERATIONS_PURPOSE, OperationsOwner
+from .operations import READS as OPERATIONS_READS
 from .registration import DiscoveryProvider
 from .terms import FIXTURE_TERMS
+
+# The one purpose each workbench owner runs its operations under (ADR-123 §2, ADR-124 §3).
+OWNED_PURPOSES: Final = MappingProxyType(
+    {
+        **dict.fromkeys((*ONTOLOGY_READS, *ONTOLOGY_COMMANDS), MEANING_PURPOSE),
+        **dict.fromkeys((*OPERATIONS_READS, *OPERATIONS_COMMANDS), OPERATIONS_PURPOSE),
+        **dict.fromkeys(INVENTORY_READS, INVENTORY_PURPOSE),
+    }
+)
 
 
 @dataclass
@@ -28,10 +52,15 @@ class Runtime:
     command_registry: CommandRegistry | None = None
     # No recovery/barrier owner until a current-control controller is connected (ADR-112).
     operations: OperationsOwner | None = None
+    # No ontology registry owner and no component source until their owners connect (ADR-123).
+    ontology: OntologyRegistryOwner | None = None
+    components: ComponentSource | None = None
     command_state: CommandState = field(
         default_factory=lambda: CommandState.started(DigestKey.generate(), datetime.now(UTC)),
         repr=False,
     )
+    # The process-local key of the inventory history's pseudonyms (ADR-124 §6).
+    pseudonyms: DigestKey = field(default_factory=DigestKey.generate, repr=False)
 
     def now(self) -> datetime:
         return datetime.now(UTC)
@@ -47,6 +76,53 @@ class Runtime:
             self.command_state,
             self.now,
         )
+
+    def inventory(self) -> CapabilityInventory:
+        """The ARCH-C01 reads over this runtime's catalog, installed owners and components."""
+        return CapabilityInventory(
+            catalog(), self.installed, self.components, self.purpose_of, self.pseudonyms
+        )
+
+    def purpose_of(self, operation_id: str) -> str | None:
+        """The one purpose ``operation_id`` runs under: its installed handler's declared purpose,
+        else its workbench owner's (``None``: no owner declares one)."""
+        registry = self.command_registry
+        declared = None if registry is None else registry.declared_purpose(operation_id)
+        return declared or OWNED_PURPOSES.get(operation_id)
+
+    def installed(self, operation_id: str) -> bool:
+        """Whether ``operation_id``'s owner is installed in this runtime now: a mutation's
+        handler (or, for authoring, any kind owner) on the command registry, a read's owner, the
+        command protocol's own reads once a provider is connected, the capability read itself."""
+        registry = self.command_registry or CommandRegistry(catalog())
+        if operation_id in ("e201_authoring_create", "e201_authoring_read"):
+            return any(self._kind_installed(registry, kind) for kind in registry.kinds)
+        if operation_id in ONTOLOGY_COMMANDS and self.ontology is None:
+            return False  # a handler without its connected owner serves nothing coherent
+        if operation_id in registry.mutations:
+            try:
+                registry.handler(operation_id)
+            except CommandRefusal:
+                return False
+            return True
+        connected = {
+            "e201_precondition_read": self.command_provider is not None,
+            "e201_ops_1": self.command_provider is not None,
+            "e201_ops_2": self.command_provider is not None,
+        }
+        connected |= dict.fromkeys(OPERATIONS_READS, self.operations is not None)
+        connected |= dict.fromkeys(ONTOLOGY_READS, self.ontology is not None)
+        connected |= dict.fromkeys(INVENTORY_READS, self.components is not None)
+        connected["arch_c01_4"] = True  # this read itself
+        return connected.get(operation_id, False)
+
+    @staticmethod
+    def _kind_installed(registry: CommandRegistry, kind: str) -> bool:
+        try:
+            registry.kind_owner(kind)
+        except CommandRefusal:
+            return False
+        return True
 
 
 _lock = Lock()

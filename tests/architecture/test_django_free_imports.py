@@ -30,7 +30,9 @@ from tests.support.paths import REPO_ROOT
 # ``engine/database/`` without Django, ADR-071 §4), the checkout locator, the schema registry
 # and validator, and the workbench package root with its capability catalog and registration
 # read (domain logic builds no HTTP response; the views do, conventions rule 20, ADR-094), and
-# the durable-execution kernel (ADR-106) and the current-control controller (ADR-110).
+# the durable-execution kernel (ADR-106) and the current-control controller (ADR-110), the
+# ontology registry and the workbench's ONT-REG and ARCH-C01 owners over the shared read shapes
+# (ADR-122, ADR-123).
 DJANGO_FREE_MODULES = (
     "engine.database",
     "engine.database.core_contract",
@@ -50,6 +52,10 @@ DJANGO_FREE_MODULES = (
     "engine.workbench.registration",
     "engine.execution",
     "engine.current_control",
+    "engine.ontology",
+    "engine.workbench.resources",
+    "engine.workbench.ontology_registry",
+    "engine.workbench.inventory",
 )
 
 _CHILD = """

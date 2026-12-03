@@ -206,6 +206,20 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `retry`, `plans`, `context`, `refusals`, `transactions`), disabled: library and test entry
 > points only, no grant, no dispatcher. New layer edge `execution → control, codec`. Tests
 > `tests/engine/execution/`, support `tests/support/execution.py`.
+> **Update (FUND05, ADR-122, ADR-123):** new package `engine/ontology/` (layer `ontology`, depends on
+> the codec only): the operational ontology and type registry (`vocabulary`, `signatures`,
+> `compatibility`, `registry`, `conformance`, `profiles`), library only. New edge
+> `workbench → ontology`. The workbench gains `ontology_registry/` (the ONT-REG handlers and reads)
+> and `inventory/` (the ARCH-C01 reads, incl. the operational capability GET), their adapters
+> `views/ontology_registry.py` and `views/inventory.py` over the shared `views/owned_routes.py`
+> (OPS01's `views/operations.py` uses it too), and `resources.py` (the E201 read shapes the
+> owners share, moved from `operations/projection.py`). Frontend: `src/api/resources.ts` (shared
+> read predicates, moved from `api/operations.ts`), `src/api/ontology.ts`,
+> `src/commands/owned-resource.tsx` (shared reads and command review, moved from the operations
+> panel), `src/ontology/` (`ontology-panel`, `version-editor`, `families`) and
+> `src/inventory/inventory-panel.tsx`. Tests `tests/engine/ontology/`,
+> `tests/engine/workbench/{ontology_registry,inventory}/`, support `tests/support/ontology.py`,
+> browser spec `ontology-registry.spec.ts`. The shipped runtime connects nothing (typed 503).
 > Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
@@ -271,6 +285,9 @@ engine/
                        budget (root ledger), dependencies, leases (fences, cancellation scopes),
                        effects (effect identity), retry, plans, context (current-control gate),
                        transactions (atomic writes over the installed J1/G2 job rows)
+  ontology/            the operational ontology and type registry (library): vocabulary (H1-H8,
+                       D1-D8 application map, lifecycle), signatures (E201 OntologyVersion,
+                       identity), compatibility, registry, conformance (C202 proposals), profiles
   workbench/           Django engineering workbench: __main__, settings, urls (table only),
                        views/ (dispatch, accounts, shell, assets, problems), routes, messages,
                        account_forms, account_operations, capability_catalog, registration,
@@ -303,6 +320,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.schemas` | pinned schema documents, the registry, the validator | `schema_registry()`, `schema_validator()`, `json_instance` | checkout-only (reads `docs/design`) |
 | `engine.synthetic` | synthetic-fixture realm loaders and conformance | `review_journey.load_journey`, `contract_cases.check_contract_cases`, `corpus.build_corpus`, `corpus.prepare_generation_inputs` | checkout-only |
 | `engine.workbench` | the workbench Django app | `python -m engine.workbench`, `engine.workbench.settings`, `engine.workbench.urls`; the Django-free package root: `catalog`, `Catalog`, `read_registration`, `RegistrationRead`, `ReadFailure`, `DiscoveryProvider`, `GrantScope`, `Subject`, `Evidence` | checkout-only (`docs/` contracts, `frontend/dist`) |
+| `engine.ontology` | the operational ontology and type registry: the eight families and the separate application map, closed module versions and their identity, the guarded lifecycle, compatibility and consumer incompatibility, count frames, proposal conformance and codebook intervals (in-process store) | `OntologyRegistry`, `decode_module_version`, `check_proposal`, `check_consumer`, `frame_count`, `ProfileBindings` (all from `engine.ontology`) | wheel-owned by construction (reads no checkout file; library only) |
 | `engine.execution` | the one durable-execution kernel: job states and transitions, root budget ledgers, dependencies, lease scopes and fences, cancellation scopes, effect identity, retry decisions and the atomic transactions over the installed J1/G2 job rows (disabled: nothing mounted or granted) | `register_job`, `claim`, `renew`, `finish`, `cancel`, `reclaim`, `reconcile`, `promote`, `require_effect_authority`, `root_budget_state`, `RootLedger`, `LeaseScope`, `CurrentContext` (all from `engine.execution`) | wheel-owned by construction (reads no checkout file; library only, no entry point; not yet measured by a wheel build) |
 
 The support modes were measured, not assumed: the wheel was built at `df428f29`, installed outside the
@@ -321,15 +339,18 @@ codec      control     checkout          (depend on no engine package)
    +-- schemas -> codec, checkout    |
         ^                            |
    synthetic -> schemas, codec, checkout
-   workbench -> security, schemas, control, codec, checkout, current_control
+   workbench -> security, schemas, control, codec, checkout, current_control, ontology
    execution -> control, codec
+   ontology -> codec
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
   `use_policy → control, codec`; `schemas → codec, checkout`;
-  `synthetic → schemas, codec, checkout`; `workbench → security, schemas, control, codec, checkout, current_control` (ADR-112: the
-  recovery and barrier owner `engine.workbench.operations` drives the controller);
-  `execution → control, codec` (ADR-106: its transactions take a caller-owned connection).
+  `synthetic → schemas, codec, checkout`; `workbench → security, schemas, control, codec, checkout, current_control, ontology` (ADR-112: the
+  recovery and barrier owner `engine.workbench.operations` drives the controller; ADR-123: the
+  ONT-REG owner `engine.workbench.ontology_registry` drives the registry);
+  `execution → control, codec` (ADR-106: its transactions take a caller-owned connection);
+  `ontology → codec` (ADR-122: the version identity and proposal refs are the codec's).
 - Forbidden examples: `security → database` (until CODEORG04 `fund03.isolation` imported the installers),
   `use_policy → security` (until CODEORG06 the evaluator imported `fund03.authorization`; it now
   imports `engine.control`), any production
@@ -415,7 +436,8 @@ codec      control     checkout          (depend on no engine package)
 | `engine/schemas/` (CODEORG09) | JSON Schema: `documents`, `selections` (`SELECTIONS`, `SELECTION_INVENTORY`), `registry` (`schema_registry()`, `register`, `inventory_diff`, the oracles), `shape`, `validator` (`schema_validator()`), `singleton` (`BuiltOnce`); checkout-only; tests `tests/engine/schemas/`, provenance slices `tests/support/schemas.py`, grouped by invariant with `support.py` (CODEORG11A) | unchanged |
 | `engine/checkout.py` (CODEORG09) | `repository_root()`: the directory holding `engine/` whose `pyproject.toml` declares `enargeia-engine`; the only checkout locator, used by `engine.schemas`, `engine.synthetic` (CODEORG10A, CODEORG10B) and `engine.workbench` (CODEORG12A) | unchanged |
 | `engine/synthetic/` (CODEORG10A, CODEORG10B) | synthetic-fixture realm: `REALM`; `review_journey/` (`source`, `records`, `integrity`; `load_journey`), `contract_cases/` (`conformance`, `assignments`, `member_order`; `check_contract_cases`), `corpus/` (`specs`, `factory`, `references`, `sources`, `generation_inputs`; `build_corpus`, `prepare_generation_inputs`); checkout-only; tests `tests/engine/synthetic/` | unchanged; tests regrouped CODEORG11B |
-| `engine/workbench/` (CODEORG12A, ADMIN01B) | workbench: `urls` (table only), `views/` (`dispatch`, `accounts`, `shell`, `assets`, `problems`, `commands`), `commands/` (the shared HTTP command protocol, ADR-104), `messages`, `account_forms`, `account_operations`, `capability_catalog`, `registration`, `documents`, `routes`, `runtime`, `terms`, `settings`, `__main__`; `templates/` (`account.html` layout, `account/` pages, password partials, `workbench.html`); checkout-only; tests `tests/engine/workbench/` | unchanged; tests regrouped CODEORG12B |
+| `engine/ontology/` (FUND05) | the ontology and type registry: `vocabulary`, `signatures`, `compatibility`, `registry`, `conformance`, `profiles`; tests `tests/engine/ontology/` | unchanged |
+| `engine/workbench/` (CODEORG12A, ADMIN01B, OPS01, FUND05) | workbench: `urls` (table only), `views/` (`dispatch`, `accounts`, `shell`, `assets`, `problems`, `commands`, `operations`, `ontology_registry`, `inventory`, `owned_routes`), `commands/` (the shared HTTP command protocol, ADR-104), `operations/`, `ontology_registry/`, `inventory/`, `resources`, `messages`, `account_forms`, `account_operations`, `capability_catalog`, `registration`, `documents`, `routes`, `runtime`, `terms`, `settings`, `__main__`; `templates/` (`account.html` layout, `account/` pages, password partials, `workbench.html`); checkout-only; tests `tests/engine/workbench/` | unchanged; tests regrouped CODEORG12B |
 | `frontend/src/` (CODEORG13A) | workbench client and shell: `api/` (`errors`, `json`, `registration`, `client`), `polling/` (`schedule`, `visibility`, `pool`, `poll`), `shell/` (components, status copy), `workbench-client.ts` (the one public module), entry points `index.tsx`, `account.ts`; tests `frontend/tests/{unit,browser,browser/support}/`, unit tests by behaviour in `tests/unit/{api,polling}/` with `tests/unit/client-fakes.ts` (CODEORG13B), browser specs by feature over `browser/support/fixtures.ts` (CODEORG14) | unchanged |
 | `tests/engine/<area>/<ticket>/` | tests | `tests/engine/<package>/` with the package |
 | `tests/support/` (CODEORG02) | importable test support: `use_policy` (the policy `World` builder and `Available` control fake, CODEORG08), `single_objects` (the engine-module seal scan, CODEORG08), `paths` (`REPO_ROOT`, packet and design locations), `postgres` (harness types, server, builders; `PgCluster.role_conn`/`admin_execute`/`adopt_roles`, `CommittedStateGuard`, CODEORG05B), `database/base_fragment.py` (the test-only base applier, CODEORG04), `database/contract_rows.py` (the one core-contract row builder, CODEORG05B), `database/seams.py`, `contract_cases.py` (`case_row`, `case_assignment`, CODEORG11B), `schemas.py` (the provenance slices and `c202_entry`, CODEORG11A, CODEORG11B), `workbench_server.py` (the browser suite's workbench server, run as a module, CODEORG12A), `pytest_session.py` (separate sessions for wiring tests), `django` (the one test configuration), `codec_guard`, `imports` (the AST import scan the module-name guards share, CODEORG10A), `ticket_ids` (the one ticket-ID token the module-name rule and the copy check share, CODEORG12A), `deadlines` (the portable `time_limit` and `output_after_ready`, CODEORG11A) | unchanged |
