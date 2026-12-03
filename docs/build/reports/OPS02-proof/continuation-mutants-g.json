@@ -1,0 +1,620 @@
+{
+ "copy_of": "edb244d0",
+ "engine_file": [
+  "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/ops02/slice-g/copy/engine/__init__.py",
+  "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/ops02/slice-g/copy/tests/support/postgres.py",
+  "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/ops02/slice-g/copy/engine/workbench/jobs/owner.py"
+ ],
+ "bytecode": "PYTHONDONTWRITEBYTECODE=1 and python -B (no cached bytecode)",
+ "mutants": [
+  {
+   "mutant": "rerun b: provides",
+   "file": "engine/workbench/jobs/owner.py",
+   "removed": "return operation_id in OWNED and bool(needed.get(operation_id, True))",
+   "replacement": "return operation_id in OWNED",
+   "selection": "tests/engine/workbench/jobs/test_provided_operations_pg.py -k without_a_producer",
+   "seconds": 9.6,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_provided_operations_pg.py::test_operations_without_a_producer_are_not_installed"
+   ],
+   "summary": "1 failed, 2 deselected in 8.69s"
+  },
+  {
+   "mutant": "rerun b: provides refused",
+   "file": "engine/workbench/jobs/owner.py",
+   "removed": "if operation_id in (\"arch_c11_4\", \"arch_c11_5\", \"c201_ui10_4\"):",
+   "replacement": "if False:",
+   "selection": "tests/engine/workbench/jobs/test_provided_operations_pg.py -k each_connected",
+   "seconds": 14.5,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_provided_operations_pg.py::test_each_connected_producer_installs_its_operations"
+   ],
+   "summary": "1 failed, 2 deselected in 13.17s"
+  },
+  {
+   "mutant": "rerun b: runtime asks owner",
+   "file": "engine/workbench/runtime.py",
+   "removed": "self.jobs is None or not self.jobs.provides(operation_id)",
+   "replacement": "self.jobs is None",
+   "selection": "tests/engine/workbench/jobs/test_provided_operations_pg.py -k capability_read",
+   "seconds": 18.0,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_provided_operations_pg.py::test_the_capability_read_shows_them_unsupported"
+   ],
+   "summary": "1 failed, 2 deselected in 15.16s"
+  },
+  {
+   "mutant": "rerun b: exact policy",
+   "file": "engine/workbench/jobs/owner.py",
+   "removed": "if allocation_policy is not None and allocation_policy.version is None:",
+   "replacement": "if False:",
+   "selection": "tests/engine/workbench/jobs/test_cost_readouts_pg.py -k exact_reference",
+   "seconds": 1.2,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_cost_readouts_pg.py::test_the_allocation_policy_is_an_exact_reference"
+   ],
+   "summary": "1 failed, 17 deselected in 0.06s"
+  },
+  {
+   "mutant": "rerun c: A receipts finished",
+   "file": "engine/workbench/jobs/work_assignment.py",
+   "removed": " AND body->>'finished_at' IS NOT\"\n            b\" NULL\"",
+   "replacement": "\"",
+   "selection": "tests/engine/workbench/jobs/test_work_assignment_pg.py -k outside_a_completion",
+   "seconds": 24.7,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_work_assignment_pg.py::test_an_unresolvable_receipt_outside_a_completion_is_refused[claim]"
+   ],
+   "summary": "1 failed, 1 passed, 49 deselected in 23.17s"
+  },
+  {
+   "mutant": "rerun c: C mac",
+   "file": "engine/workbench/jobs/list_pages.py",
+   "removed": "        if not digests_equal(mac, self._mac(query, f\"{start}.{framed}.{epoch}.{manifest}\")):",
+   "replacement": "        if False:",
+   "selection": "tests/engine/workbench/jobs/test_list_pages_pg.py -k cursor",
+   "seconds": 1.4,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_list_pages_pg.py::test_a_cursor_is_one_callers[principal]"
+   ],
+   "summary": "1 failed, 12 deselected in 0.06s"
+  },
+  {
+   "mutant": "rerun c: C bind operation",
+   "file": "engine/workbench/jobs/list_pages.py",
+   "removed": "                query.operation_id,\n                grant.principal_id",
+   "replacement": "                grant.principal_id",
+   "selection": "tests/engine/workbench/jobs/test_list_pages_pg.py -k one_querys or another_list",
+   "seconds": 1.2,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_list_pages_pg.py::test_a_cursor_is_one_querys[operation]"
+   ],
+   "summary": "1 failed, 23 deselected in 0.07s"
+  },
+  {
+   "mutant": "rerun c: C bind principal",
+   "file": "engine/workbench/jobs/list_pages.py",
+   "removed": "                grant.principal_id,\n",
+   "replacement": "",
+   "selection": "tests/engine/workbench/jobs/test_list_pages_pg.py -k one_callers",
+   "seconds": 2.4,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_list_pages_pg.py::test_a_cursor_is_one_callers[principal]"
+   ],
+   "summary": "1 failed, 23 deselected in 0.18s"
+  },
+  {
+   "mutant": "rerun c: C bind tenant",
+   "file": "engine/workbench/jobs/list_pages.py",
+   "removed": "                grant.tenant_id,\n",
+   "replacement": "",
+   "selection": "tests/engine/workbench/jobs/test_list_pages_pg.py -k one_callers",
+   "seconds": 1.7,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_list_pages_pg.py::test_a_cursor_is_one_callers[tenant]"
+   ],
+   "summary": "1 failed, 1 passed, 23 deselected in 0.08s"
+  },
+  {
+   "mutant": "rerun c: C bind realm",
+   "file": "engine/workbench/jobs/list_pages.py",
+   "removed": "                grant.realm,\n",
+   "replacement": "",
+   "selection": "tests/engine/workbench/jobs/test_list_pages_pg.py -k one_callers",
+   "seconds": 1.4,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_list_pages_pg.py::test_a_cursor_is_one_callers[realm]"
+   ],
+   "summary": "1 failed, 2 passed, 23 deselected in 0.12s"
+  },
+  {
+   "mutant": "rerun c: C bind purpose",
+   "file": "engine/workbench/jobs/list_pages.py",
+   "removed": "                grant.purpose,\n",
+   "replacement": "",
+   "selection": "tests/engine/workbench/jobs/test_list_pages_pg.py -k one_callers",
+   "seconds": 1.0,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_list_pages_pg.py::test_a_cursor_is_one_callers[purpose]"
+   ],
+   "summary": "1 failed, 3 passed, 23 deselected in 0.08s"
+  },
+  {
+   "mutant": "rerun c: C bind resource",
+   "file": "engine/workbench/jobs/list_pages.py",
+   "removed": "                query.resource_id,\n",
+   "replacement": "",
+   "selection": "tests/engine/workbench/jobs/test_list_pages_pg.py -k one_querys",
+   "seconds": 1.1,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_list_pages_pg.py::test_a_cursor_is_one_querys[resource]"
+   ],
+   "summary": "1 failed, 1 passed, 24 deselected in 0.09s"
+  },
+  {
+   "mutant": "rerun c: C bind filter",
+   "file": "engine/workbench/jobs/list_pages.py",
+   "removed": "                query.filter_ref,\n",
+   "replacement": "",
+   "selection": "tests/engine/workbench/jobs/test_list_pages_pg.py -k one_querys",
+   "seconds": 1.1,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_list_pages_pg.py::test_a_cursor_is_one_querys[filter]"
+   ],
+   "summary": "1 failed, 2 passed, 24 deselected in 0.13s"
+  },
+  {
+   "mutant": "rerun c: C page bound",
+   "file": "engine/workbench/jobs/list_pages.py",
+   "removed": "        elif size > left:\n            break\n",
+   "replacement": "",
+   "selection": "tests/engine/workbench/jobs/test_list_pages_pg.py -k mebibyte or the_one_sent",
+   "seconds": 1.0,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_list_pages_pg.py::test_a_full_page_never_exceeds_one_mebibyte"
+   ],
+   "summary": "1 failed, 25 deselected in 0.12s"
+  },
+  {
+   "mutant": "rerun c: C oversize item",
+   "file": "engine/workbench/jobs/list_pages.py",
+   "removed": "            codes.add(ITEM_WITHHELD)\n",
+   "replacement": "            pass\n",
+   "selection": "tests/engine/workbench/jobs/test_list_pages_pg.py -k too_large",
+   "seconds": 0.9,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_list_pages_pg.py::test_an_item_too_large_for_any_page_is_withheld_and_said_so"
+   ],
+   "summary": "1 failed, 26 deselected in 0.07s"
+  },
+  {
+   "mutant": "rerun c: C store isolation",
+   "file": "engine/workbench/jobs/store.py",
+   "removed": "                conn.execute(_ACT)\n",
+   "replacement": "",
+   "selection": "tests/engine/workbench/jobs/test_reconciliation_charges_pg.py -k read_committed",
+   "seconds": 12.3,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_reconciliation_charges_pg.py::test_an_act_runs_at_read_committed_whatever_the_connections_default"
+   ],
+   "summary": "1 failed, 15 deselected in 11.39s"
+  },
+  {
+   "mutant": "rerun c: C presentation ready",
+   "file": "engine/workbench/commands/status.py",
+   "removed": "\"ready\": \"waiting\"",
+   "replacement": "\"ready\": \"running\"",
+   "selection": "tests/engine/workbench/commands/test_closed_dispatch.py -k job_state or added_state",
+   "seconds": 1.3,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/commands/test_closed_dispatch.py::test_every_job_state_has_exactly_its_contracted_presentation"
+   ],
+   "summary": "1 failed, 35 deselected in 0.41s"
+  },
+  {
+   "mutant": "rerun c: C presentation retry",
+   "file": "engine/workbench/commands/status.py",
+   "removed": "\"retry_wait\": \"waiting\"",
+   "replacement": "\"retry_wait\": \"succeeded\"",
+   "selection": "tests/engine/workbench/commands/test_closed_dispatch.py -k job_state or added_state",
+   "seconds": 1.3,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/commands/test_closed_dispatch.py::test_every_job_state_has_exactly_its_contracted_presentation"
+   ],
+   "summary": "1 failed, 35 deselected in 0.42s"
+  },
+  {
+   "mutant": "rerun c: C presentation dead",
+   "file": "engine/workbench/commands/status.py",
+   "removed": "\"dead_letter\": \"failed\"",
+   "replacement": "\"dead_letter\": \"cancelled\"",
+   "selection": "tests/engine/workbench/commands/test_closed_dispatch.py -k job_state or added_state",
+   "seconds": 1.4,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/commands/test_closed_dispatch.py::test_every_job_state_has_exactly_its_contracted_presentation"
+   ],
+   "summary": "1 failed, 35 deselected in 0.56s"
+  },
+  {
+   "mutant": "rerun c: C presentation quarantined",
+   "file": "engine/workbench/commands/status.py",
+   "removed": "\"quarantined\": \"blocked\"",
+   "replacement": "\"quarantined\": \"waiting\"",
+   "selection": "tests/engine/workbench/commands/test_closed_dispatch.py -k job_state or added_state",
+   "seconds": 1.3,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/commands/test_closed_dispatch.py::test_every_job_state_has_exactly_its_contracted_presentation"
+   ],
+   "summary": "1 failed, 35 deselected in 0.44s"
+  },
+  {
+   "mutant": "rerun e: E charged once",
+   "file": "engine/execution/transactions.py",
+   "removed": "        if isinstance(lookup, Usage):\n            try:",
+   "replacement": "        if True:\n            lookup = Usage.of(requests=1)\n            try:",
+   "selection": "tests/engine/execution/test_transactions_pg.py -k until_it_is_charged",
+   "seconds": 0.6,
+   "result": "killed",
+   "first_failure": [
+    "ERROR tests/engine/execution/test_transactions_pg.py::test_a_reserved_lookup_is_unknown_until_it_is_charged"
+   ],
+   "summary": "62 deselected, 1 error in 0.24s"
+  },
+  {
+   "mutant": "rerun e: E charge names its lookup",
+   "file": "engine/execution/transactions.py",
+   "removed": "        if lookup != ChargedLookup(job_id, lookup_id):\n            raise ExecutionRefusal(\"invalid_budget\", \"another lookup was charged\")\n",
+   "replacement": "        pass\n",
+   "selection": "tests/engine/execution/test_transactions_pg.py -k charge_names",
+   "seconds": 26.3,
+   "result": "survived",
+   "first_failure": [],
+   "summary": "1 passed, 62 deselected in 25.74s"
+  },
+  {
+   "mutant": "rerun e: E charge needs a reservation",
+   "file": "engine/execution/transactions.py",
+   "removed": "        if charge not in ledger.reservations:\n            raise ExecutionRefusal(\"reservation_missing\", \"the lookup is not reserved\")\n        ledger = ledger.settle(charge, \"committed\", ledger.reservations[charge], now)\n        _store_ledger(conn, ledger, now)\n        return ChargedLookup",
+   "replacement": "        if charge in ledger.reservations:\n            ledger = ledger.settle(charge, \"committed\", ledger.reservations[charge], now)\n        _store_ledger(conn, ledger, now)\n        return ChargedLookup",
+   "selection": "tests/engine/execution/test_transactions_pg.py -k until_it_is_charged",
+   "seconds": 12.2,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/execution/test_transactions_pg.py::test_a_reserved_lookup_is_unknown_until_it_is_charged"
+   ],
+   "summary": "1 failed, 62 deselected in 11.56s"
+  },
+  {
+   "mutant": "rerun e: E identity namespaces",
+   "file": "engine/execution/transactions.py",
+   "removed": "scoped_ref(f\"{kind}-sha256\", *parts)",
+   "replacement": "scoped_ref(kind, *parts)",
+   "selection": "tests/engine/workbench/jobs/test_bounded_references_pg.py -k identities",
+   "seconds": 1.5,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_bounded_references_pg.py::test_document_identities_are_bounded_and_never_meet"
+   ],
+   "summary": "1 failed, 4 deselected in 0.07s"
+  },
+  {
+   "mutant": "rerun e: E retry unadopted",
+   "file": "engine/workbench/jobs/owner.py",
+   "removed": "if self.wake is None else exhausted or unadopted)",
+   "replacement": "if self.wake is None else exhausted)",
+   "selection": "tests/engine/workbench/jobs/test_job_actions_pg.py -k unadopted_root and arch_c11_7",
+   "seconds": 10.5,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_job_actions_pg.py::test_under_an_unadopted_root_neither_dispatch_nor_lookup_is_offered[arch_c11_7]"
+   ],
+   "summary": "1 failed, 6 deselected in 9.78s"
+  },
+  {
+   "mutant": "rerun e: E tick survives",
+   "file": "engine/scheduling/worker.py",
+   "removed": "            except Exception as fault:  # a lost connection or any other fault: a fresh tick\n",
+   "replacement": "            except psycopg.Error as fault:\n",
+   "selection": "tests/engine/scheduling/test_worker_liveness_pg.py -k failed_tick",
+   "seconds": 6.9,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/scheduling/test_worker_liveness_pg.py::test_a_failed_tick_is_reported_and_followed_by_another"
+   ],
+   "summary": "1 failed, 13 deselected, 1 warning in 6.45s"
+  },
+  {
+   "mutant": "rerun e: E report survives",
+   "file": "engine/scheduling/worker.py",
+   "removed": "        with contextlib.suppress(Exception):  # reporting never stops the worker either\n",
+   "replacement": "        with contextlib.nullcontext():\n",
+   "selection": "tests/engine/scheduling/test_worker_liveness_pg.py -k failed_tick",
+   "seconds": 6.5,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/scheduling/test_worker_liveness_pg.py::test_a_failed_tick_is_reported_and_followed_by_another"
+   ],
+   "summary": "1 failed, 13 deselected, 1 warning in 6.09s"
+  },
+  {
+   "mutant": "rerun e: A covered exact (re)",
+   "file": "engine/workbench/jobs/work_assignment.py",
+   "removed": "for job in proved} == effects",
+   "replacement": "for job in proved} >= effects",
+   "selection": "tests/engine/workbench/jobs/test_work_assignment_pg.py -k exact_receipts and other-job",
+   "seconds": 9.7,
+   "result": "survived",
+   "first_failure": [],
+   "summary": "1 passed, 50 deselected in 9.11s"
+  },
+  {
+   "mutant": "rerun f: F3 charge needs no witness",
+   "file": "engine/workbench/jobs/owner.py",
+   "removed": "context = CurrentContext(CONTROL_UNAVAILABLE, view.scope_id, epoch, tenant)",
+   "replacement": "context = self.store.context(conn, view.scope_id, tenant)",
+   "selection": "tests/engine/workbench/jobs/test_reconciliation_charges_pg.py -k needs_no_witness",
+   "seconds": 12.0,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_reconciliation_charges_pg.py::test_a_charge_needs_no_witness_and_is_tried_again[db]"
+   ],
+   "summary": "1 failed, 1 passed, 14 deselected in 11.23s"
+  },
+  {
+   "mutant": "rerun f: F8 NUL in a read parameter is 400",
+   "file": "engine/workbench/jobs/store.py",
+   "removed": "if isinstance(error, psycopg.DataError) and error.sqlstate is None:",
+   "replacement": "if False:",
+   "selection": "tests/engine/workbench/jobs/test_read_selection_pg.py -k text_no_row",
+   "result": "not_run",
+   "reason": "text occurs 0 times at edb244d0"
+  },
+  {
+   "mutant": "G1 outbox locked before the document",
+   "file": "engine/execution/transactions.py",
+   "removed": "        _rows(  # the members' outbox effects, as _set_state locks them below\n",
+   "replacement": "        (lambda *a: None)(  # mutant\n",
+   "selection": "tests/engine/execution/test_races_and_recovery_pg.py -k outbox_effect",
+   "seconds": 11.9,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/execution/test_races_and_recovery_pg.py::test_a_cancellation_waiting_for_an_outbox_effect_holds_no_record_lock"
+   ],
+   "summary": "1 failed, 21 deselected in 11.38s"
+  },
+  {
+   "mutant": "G2 an uncharged ChargedLookup",
+   "file": "engine/execution/transactions.py",
+   "removed": "            and scoped_ref(\"lookup\", job.job_id, lookup_id) in ledger.reservations\n",
+   "replacement": "            and False\n",
+   "selection": "tests/engine/execution/test_transactions_pg.py -k still_reserved",
+   "seconds": 8.2,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/execution/test_transactions_pg.py::test_a_lookup_still_reserved_was_never_charged"
+   ],
+   "summary": "1 failed, 62 deselected in 7.56s"
+  },
+  {
+   "mutant": "G3 NUL refused by the read",
+   "file": "engine/workbench/jobs/owner.py",
+   "removed": "        if \"\\x00\" in identifier or any(\"\\x00\" in value for value in query.values()):\n",
+   "replacement": "        if False:\n",
+   "selection": "tests/engine/workbench/jobs/test_read_selection_pg.py -k text_no_row",
+   "seconds": 9.5,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_read_selection_pg.py::test_text_no_row_can_hold_is_the_requests_fault"
+   ],
+   "summary": "1 failed, 11 deselected in 8.48s"
+  },
+  {
+   "mutant": "G4 witness fault reported",
+   "file": "engine/workbench/jobs/store.py",
+   "removed": "                self._on_fault(fault)\n",
+   "replacement": "                pass\n",
+   "selection": "tests/engine/workbench/jobs/test_job_command_heads_pg.py -k cannot_be_built",
+   "seconds": 10.8,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_job_command_heads_pg.py::test_a_witness_that_cannot_be_built_is_unavailable_control"
+   ],
+   "summary": "1 failed, 14 deselected in 10.09s"
+  },
+  {
+   "mutant": "G6 dot segments",
+   "file": "engine/workbench/jobs/projection.py",
+   "removed": " and job_id not in (\".\", \"..\")",
+   "replacement": "",
+   "selection": "tests/engine/workbench/jobs/test_bounded_references_pg.py -k status_link",
+   "seconds": 13.3,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_bounded_references_pg.py::test_the_status_link_is_an_encoded_path_or_its_pattern"
+   ],
+   "summary": "1 failed, 4 deselected in 12.11s"
+  },
+  {
+   "mutant": "W1 latest written wait (live 'A wait latest')",
+   "file": "engine/workbench/jobs/work_items.py",
+   "removed": "            ' ORDER BY created_at, document_id COLLATE \"C\"',\n",
+   "replacement": "            ' ORDER BY created_at DESC, document_id COLLATE \"C\"',\n",
+   "selection": "tests/engine/workbench/jobs/test_work_items_pg.py -k latest_written",
+   "seconds": 15.7,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_work_items_pg.py::test_the_latest_written_wait_outcome_is_shown"
+   ],
+   "summary": "1 failed, 34 deselected in 14.48s"
+  },
+  {
+   "mutant": "W2 work rows by tenant (live 'C work ids tenant')",
+   "file": "engine/workbench/jobs/work_items.py",
+   "removed": "    \" WHERE d.tenant_id = %s AND d.body->>'scope_ref' = ANY(%s)\"\n",
+   "replacement": "    \" WHERE (d.tenant_id = %s OR true) AND d.body->>'scope_ref' = ANY(%s)\"\n",
+   "selection": "tests/engine/workbench/jobs/test_tenant_separation_pg.py",
+   "seconds": 28.0,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_tenant_separation_pg.py::test_no_list_shows_filters_or_counts_another_tenants_rows"
+   ],
+   "summary": "1 failed, 1 passed in 24.62s"
+  },
+  {
+   "mutant": "W3 work page filter (live 'A filter')",
+   "file": "engine/workbench/jobs/work_items.py",
+   "removed": "        \" AND (%s::text IS NULL OR w.work_item_id = %s)\"\n        ' ORDER BY w.work_item_id COLLATE \"C\" LIMIT %s',",
+   "replacement": "        \" AND (%s::text IS NULL OR true OR w.work_item_id = %s)\"\n        ' ORDER BY w.work_item_id COLLATE \"C\" LIMIT %s',",
+   "selection": "tests/engine/workbench/jobs/test_work_items_pg.py -k pages_filter",
+   "seconds": 14.1,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_work_items_pg.py::test_pages_filter_and_omissions_follow_the_shown_window"
+   ],
+   "summary": "1 failed, 34 deselected in 12.90s"
+  },
+  {
+   "mutant": "W4 work id list filter (live 'A filter')",
+   "file": "engine/workbench/jobs/work_items.py",
+   "removed": "        \" AND (%s::text IS NULL OR w.work_item_id = %s)\"\n        ' ORDER BY w.work_item_id COLLATE \"C\"',",
+   "replacement": "        \" AND (%s::text IS NULL OR true OR w.work_item_id = %s)\"\n        ' ORDER BY w.work_item_id COLLATE \"C\"',",
+   "selection": "tests/engine/workbench/jobs/test_work_items_pg.py -k pages_filter",
+   "result": "not_run",
+   "reason": "text occurs 0 times at edb244d0"
+  }
+ ],
+ "baseline": {
+  "tests/engine/execution/test_races_and_recovery_pg.py -k outbox_effect": [
+   0,
+   "1 passed, 21 deselected in 9.61s"
+  ],
+  "tests/engine/execution/test_transactions_pg.py -k charge_names": [
+   0,
+   "1 passed, 62 deselected in 7.78s"
+  ],
+  "tests/engine/execution/test_transactions_pg.py -k still_reserved": [
+   0,
+   "1 passed, 62 deselected in 11.32s"
+  ],
+  "tests/engine/execution/test_transactions_pg.py -k until_it_is_charged": [
+   0,
+   "1 passed, 62 deselected in 11.13s"
+  ],
+  "tests/engine/scheduling/test_worker_liveness_pg.py -k failed_tick": [
+   0,
+   "1 passed, 13 deselected in 11.04s"
+  ],
+  "tests/engine/workbench/commands/test_closed_dispatch.py -k job_state or added_state": [
+   0,
+   "5 passed, 35 deselected in 0.32s"
+  ],
+  "tests/engine/workbench/jobs/test_bounded_references_pg.py -k identities": [
+   0,
+   "1 passed, 4 deselected in 0.02s"
+  ],
+  "tests/engine/workbench/jobs/test_bounded_references_pg.py -k status_link": [
+   0,
+   "1 passed, 4 deselected in 13.07s"
+  ],
+  "tests/engine/workbench/jobs/test_cost_readouts_pg.py -k exact_reference": [
+   0,
+   "1 passed, 17 deselected in 0.02s"
+  ],
+  "tests/engine/workbench/jobs/test_job_actions_pg.py -k unadopted_root and arch_c11_7": [
+   0,
+   "1 passed, 6 deselected in 13.91s"
+  ],
+  "tests/engine/workbench/jobs/test_job_command_heads_pg.py -k cannot_be_built": [
+   0,
+   "1 passed, 14 deselected in 15.54s"
+  ],
+  "tests/engine/workbench/jobs/test_list_pages_pg.py -k cursor": [
+   0,
+   "15 passed, 12 deselected in 14.89s"
+  ],
+  "tests/engine/workbench/jobs/test_list_pages_pg.py -k mebibyte or the_one_sent": [
+   0,
+   "2 passed, 25 deselected in 12.90s"
+  ],
+  "tests/engine/workbench/jobs/test_list_pages_pg.py -k one_callers": [
+   0,
+   "4 passed, 23 deselected in 0.04s"
+  ],
+  "tests/engine/workbench/jobs/test_list_pages_pg.py -k one_querys": [
+   0,
+   "3 passed, 24 deselected in 0.16s"
+  ],
+  "tests/engine/workbench/jobs/test_list_pages_pg.py -k one_querys or another_list": [
+   0,
+   "4 passed, 23 deselected in 15.09s"
+  ],
+  "tests/engine/workbench/jobs/test_list_pages_pg.py -k too_large": [
+   0,
+   "1 passed, 26 deselected in 0.03s"
+  ],
+  "tests/engine/workbench/jobs/test_provided_operations_pg.py -k capability_read": [
+   0,
+   "1 passed, 2 deselected in 10.12s"
+  ],
+  "tests/engine/workbench/jobs/test_provided_operations_pg.py -k each_connected": [
+   0,
+   "1 passed, 2 deselected in 10.84s"
+  ],
+  "tests/engine/workbench/jobs/test_provided_operations_pg.py -k without_a_producer": [
+   0,
+   "1 passed, 2 deselected in 11.74s"
+  ],
+  "tests/engine/workbench/jobs/test_read_selection_pg.py -k text_no_row": [
+   0,
+   "1 passed, 11 deselected in 10.44s"
+  ],
+  "tests/engine/workbench/jobs/test_reconciliation_charges_pg.py -k needs_no_witness": [
+   0,
+   "2 passed, 14 deselected in 14.85s"
+  ],
+  "tests/engine/workbench/jobs/test_reconciliation_charges_pg.py -k read_committed": [
+   0,
+   "1 passed, 15 deselected in 10.01s"
+  ],
+  "tests/engine/workbench/jobs/test_tenant_separation_pg.py": [
+   0,
+   "4 passed in 33.75s"
+  ],
+  "tests/engine/workbench/jobs/test_work_assignment_pg.py -k exact_receipts and other-job": [
+   0,
+   "1 passed, 50 deselected in 10.83s"
+  ],
+  "tests/engine/workbench/jobs/test_work_assignment_pg.py -k outside_a_completion": [
+   0,
+   "2 passed, 49 deselected in 13.75s"
+  ],
+  "tests/engine/workbench/jobs/test_work_items_pg.py -k latest_written": [
+   0,
+   "1 passed, 34 deselected in 11.56s"
+  ],
+  "tests/engine/workbench/jobs/test_work_items_pg.py -k pages_filter": [
+   0,
+   "1 passed, 34 deselected in 11.83s"
+  ]
+ }
+}

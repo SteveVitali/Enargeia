@@ -1,0 +1,9 @@
+/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/ops02/slice-f/copy/engine/__init__.py
+None
+/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/ops02/slice-f/copy/engine/workbench/jobs/owner.py
+tests.__path__ ['/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/ops02/slice-f/copy/tests', '/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/ops02/slice-f/copy/tests', '/Users/stevenvitali/Enargeia-wt/ops02/tests']
+/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/ops02/slice-f/copy/tests/support/postgres.py
+/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/ops02/slice-f/copy/tests/support/workbench_server.py
+playwright server pid 21860
+21860 /Users/stevenvitali/Enargeia-wt/ops02/.venv/bin/python -u -m tests.support.workbench_server
+python3.1 21860 stevenvitali  cwd    DIR   1,16      512 1443137415 /private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/ops02/slice-f/copy
