@@ -35,7 +35,7 @@ def command_problem(refusal: CommandRefusal, operation_id: str | None) -> JsonRe
         "type": "urn:enargeia:engine:error",
         "status": refusal.status,
         "code": refusal.code,
-        "detail": COMMAND_DETAIL[refusal.code],
+        "detail": refusal.detail or COMMAND_DETAIL[refusal.code],
         "request_id": new_identifier("req"),
         "operation_id": refusal.operation_id or operation_id,
         "retryable": refusal.retryable,

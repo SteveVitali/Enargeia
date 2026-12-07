@@ -29,7 +29,7 @@ in the one schema registry (``engine.schemas``), whose inventory this kernel doe
 from __future__ import annotations
 
 import random
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Literal
@@ -140,6 +140,17 @@ class Cancellation:
     cancel_requested: tuple[str, ...]
 
 
+@dataclass(frozen=True, slots=True)
+class ChargedLookup:
+    """One reconciliation lookup that ran and was charged to its root: what ``reconcile`` takes
+    instead of charging it again. Only ``charge_lookup`` makes one; like the ``Usage`` a caller
+    passes, it is the kernel caller's word, checked only so far as ``reconcile`` refuses one whose
+    lookup is still reserved (no settled charge is named by any row)."""
+
+    job_id: str
+    lookup_id: str
+
+
 # --- statements --------------------------------------------------------------------------------
 
 
@@ -173,6 +184,14 @@ def _now(conn: Connection) -> datetime:
 
 def _json(value: object) -> str:
     return encode(value).decode("utf-8")  # type: ignore[arg-type]
+
+
+def document_identity(kind: str, *parts: str) -> str:
+    """``<kind>:<part>:…``, or an injective digest reference when that would pass the 256
+    characters of a G4 reference field. The two forms never meet: a readable one starts
+    ``<kind>:``, a digest one ``<kind>-sha256:``."""
+    readable = ":".join((kind, *parts))
+    return readable if len(readable) <= 256 else scoped_ref(f"{kind}-sha256", *parts)
 
 
 def _document(
@@ -523,6 +542,37 @@ def _claimed_attempt(conn: Connection, job: _Job) -> tuple[str, int, int, dateti
     )
 
 
+def lock_jobs(conn: Connection, job_ids: Collection[str], context: CurrentContext) -> None:
+    """Hold jobs of the caller's scope and tenant exactly as every operation on them does, so
+    a head the caller reads afterwards stays current until its transaction ends.
+
+    Locks in the one order: the control scope (share), then every named job's cancellation
+    scope, lease scope, job and worker lease. Changes nothing and needs no current control.
+    Refused outside an open transaction (``transaction_required``); a missing, hidden or other
+    tenant's job is ``job_missing``.
+    """
+    if conn.info.transaction_status != psycopg.pq.TransactionStatus.INTRANS:
+        raise ExecutionRefusal("transaction_required", "the caller's transaction holds the locks")
+    jobs = [_peek_job(conn, job_id, context) for job_id in sorted(set(job_ids))]
+    _lock_scope(conn, context.scope_id)
+    for scope in sorted({job.cancellation_scope_id for job in jobs}):
+        _lock_cancellation(conn, scope)
+    for (lease_key,) in _rows(
+        conn,
+        "SELECT lease_key FROM j1_contract.lease_scope WHERE scope_id=%s AND lease_key=ANY(%s)"
+        " ORDER BY scope_id, lease_key",
+        context.scope_id,
+        [job.lease_key for job in jobs],
+    ):
+        _lock_lease(conn, context.scope_id, lease_key)
+    for (job_id,) in _rows(
+        conn,
+        "SELECT job_id FROM j1_contract.job WHERE job_id=ANY(%s) ORDER BY job_id",
+        [job.job_id for job in jobs],
+    ):
+        _lock_job(conn, job_id)
+
+
 # --- admission ---------------------------------------------------------------------------------
 
 
@@ -600,8 +650,8 @@ def register_job(
             plan.not_before,
         )
         spec = _document(
-            conn, f"jobspec:{plan.job_id}", "G4.JobSpec", plan.spec(state), plan.tenant_id,
-            authority, now,
+            conn, document_identity("jobspec", plan.job_id), "G4.JobSpec", plan.spec(state),
+            plan.tenant_id, authority, now,
         )  # fmt: skip
         _x(
             conn,
@@ -651,8 +701,8 @@ def _admit_cancellation(
             "authority_ref": plan.authority_ref,
         }
         document = _document(
-            conn, f"cancellation:{plan.cancellation_scope_id}:0", "G4.CancellationScope", body,
-            plan.tenant_id, authority, now,
+            conn, document_identity("cancellation", plan.cancellation_scope_id, "0"),
+            "G4.CancellationScope", body, plan.tenant_id, authority, now,
         )  # fmt: skip
         _x(
             conn,
@@ -725,8 +775,8 @@ def _open_root_ledger(
     ):
         raise ExecutionRefusal("ledger_exists", "a root ledger belongs to one root job")
     limits = _document(
-        conn, f"limits:{plan.budget_ledger_id}", "G4.Limits", plan.limits.to_json(),
-        plan.tenant_id, authority, now,
+        conn, document_identity("limits", plan.budget_ledger_id), "G4.Limits",
+        plan.limits.to_json(), plan.tenant_id, authority, now,
     )  # fmt: skip
     ledger = RootLedger(plan.budget_ledger_id, plan.job_id, plan.limits, opened_at=now)
     stored = ledger.to_json()
@@ -990,8 +1040,34 @@ def cancel(
             "changed_at": now.isoformat(),
             "authority_ref": authority_ref,
         }
+        # Every row the act changes (leases, jobs, their outbox effects) is locked before the
+        # document, whose foreign keys share-lock the records it cites: an act holding those rows
+        # and waiting for the records cannot deadlock with it.
+        active = _rows(
+            conn,
+            "SELECT scope_id, lease_key FROM j1_contract.lease_scope"
+            " WHERE cancellation_scope_id=%s AND claim_state='active'"
+            " ORDER BY scope_id, lease_key FOR UPDATE",
+            cancellation_scope_id,
+        )
+        leases = [_lock_lease(conn, scope_id, lease_key) for scope_id, lease_key in active]
+        members = _rows(
+            conn,
+            "SELECT job_id FROM j1_contract.job WHERE cancellation_scope_id=%s ORDER BY job_id",
+            cancellation_scope_id,
+        )
+        for (job_id,) in members:
+            _lock_job(conn, job_id)
+        _rows(  # every member's outbox effects: those _set_state locks below, and a few more
+            conn,
+            "SELECT o.outbox_id FROM j1_contract.outbox_binding b JOIN g2_contract.outbox o"
+            " ON o.outbox_id = b.outbox_id WHERE b.executor_job_id = ANY(%s) ORDER BY o.outbox_id"
+            " FOR UPDATE OF o",
+            [job_id for (job_id,) in members],
+        )
         document = _document(
-            conn, f"cancellation:{cancellation_scope_id}:{cancelled.generation}",
+            conn,
+            document_identity("cancellation", cancellation_scope_id, str(cancelled.generation)),
             "G4.CancellationScope", body, auth[0], RecordAuthority(auth[1], auth[2]), now,
         )  # fmt: skip
         _x(
@@ -1002,21 +1078,11 @@ def cancel(
             document,
             cancellation_scope_id,
         )
-        for scope_id, lease_key in _rows(
-            conn,
-            "SELECT scope_id, lease_key FROM j1_contract.lease_scope"
-            " WHERE cancellation_scope_id=%s AND claim_state='active'"
-            " ORDER BY scope_id, lease_key FOR UPDATE",
-            cancellation_scope_id,
-        ):
-            _store_lease(conn, _lock_lease(conn, scope_id, lease_key).revoke())
+        for lease in leases:
+            _store_lease(conn, lease.revoke())
         done: list[str] = []
         stopping: list[str] = []
-        for (job_id,) in _rows(
-            conn,
-            "SELECT job_id FROM j1_contract.job WHERE cancellation_scope_id=%s ORDER BY job_id",
-            cancellation_scope_id,
-        ):
+        for (job_id,) in members:
             job, _ = _lock_job(conn, job_id)
             if job.state in ("waiting", "ready", "retry_wait"):
                 _set_state(conn, job, "cancelled")
@@ -1102,7 +1168,7 @@ def reconcile(
     finding: Finding,
     *,
     lookup_id: str,
-    lookup: Usage,
+    lookup: Usage | ChargedLookup,
     actual: Usage | None,
     context: CurrentContext,
     uniform: Uniform = random.uniform,
@@ -1117,13 +1183,17 @@ def reconcile(
     ``completed`` returns the prior effect as success (also in a cancelled scope: accepted truth
     is never rewritten), ``absent`` is ``cancelled`` in a cancelled scope and otherwise retries
     only when attempts, time and budget remain, else stops as a dead letter. A lookup reserved
-    by ``reserve_lookup`` is settled, not charged twice; ``expected_attempt_id`` refuses
+    by ``reserve_lookup`` is settled, not charged twice, and one ``charge_lookup`` already charged
+    (``ChargedLookup``) is not charged again; ``expected_attempt_id`` refuses
     (``attempt_changed``) a finding about an attempt that is no longer the held one.
     """
     _text("lookup_id", lookup_id)
     if finding not in FINDINGS:
         raise ExecutionRefusal("invalid_outcome", f"unknown finding {finding!r}")
-    if not isinstance(lookup, Usage) or lookup.counts["requests"] < 1:
+    if isinstance(lookup, ChargedLookup):
+        if lookup != ChargedLookup(job_id, lookup_id):
+            raise ExecutionRefusal("invalid_budget", "another lookup was charged")
+    elif not isinstance(lookup, Usage) or lookup.counts["requests"] < 1:
         raise ExecutionRefusal("invalid_budget", "a lookup charges at least one request")
     with conn.transaction():
         now = _now(conn)
@@ -1141,13 +1211,19 @@ def reconcile(
         reserved = _reservation(job, held)
         if reserved not in ledger.unknown:
             raise ExecutionRefusal("reservation_missing", "the held attempt is not unresolved")
-        try:
-            charge = scoped_ref("lookup", job.job_id, lookup_id)
-            if charge not in ledger.reservations:
-                ledger = ledger.reserve(charge, lookup, now)
-            ledger = ledger.settle(charge, "committed", ledger.reservations[charge], now)
-        except ExecutionRefusal as refusal:
-            raise ExecutionRefusal("reconciliation_exhausted", refusal.detail) from None
+        if (
+            isinstance(lookup, ChargedLookup)
+            and scoped_ref("lookup", job.job_id, lookup_id) in ledger.reservations
+        ):  # reserved and still open: charge_lookup never charged it
+            raise ExecutionRefusal("invalid_budget", "the lookup is not charged")
+        if isinstance(lookup, Usage):
+            try:
+                charge = scoped_ref("lookup", job.job_id, lookup_id)
+                if charge not in ledger.reservations:
+                    ledger = ledger.reserve(charge, lookup, now)
+                ledger = ledger.settle(charge, "committed", ledger.reservations[charge], now)
+            except ExecutionRefusal as refusal:
+                raise ExecutionRefusal("reconciliation_exhausted", refusal.detail) from None
         state: JobState
         due = None
         if finding == "unknown":
@@ -1178,8 +1254,10 @@ def reserve_lookup(
     conn: Connection, job_id: str, *, lookup_id: str, lookup: Usage, context: CurrentContext
 ) -> str:
     """Reserve one reconciliation lookup of a held job in its root ledger, durably and before the
-    external lookup; returns the held attempt. An unanswered lookup keeps its reservation, so
-    lookups are finite (G4-JOB-27); ``reconcile`` with the same ``lookup_id`` settles it."""
+    external lookup; returns the held attempt. The reservation is listed as unknown from the start
+    (nothing shows whether the lookup ran until it is charged), so one its caller never charges is
+    never a silent reservation and lookups are finite (G4-JOB-27); ``charge_lookup`` with the same
+    ``lookup_id`` charges it, whatever the lookup answered."""
     _text("lookup_id", lookup_id)
     if not isinstance(lookup, Usage) or lookup.counts["requests"] < 1:
         raise ExecutionRefusal("invalid_budget", "a lookup charges at least one request")
@@ -1193,12 +1271,35 @@ def reserve_lookup(
         ledger = _lock_ledger(conn, job.root_ledger_id)
         if job.state != "reconciliation_hold":
             raise ExecutionRefusal("invalid_transition", "the job is not held for reconciliation")
+        charge = scoped_ref("lookup", job.job_id, lookup_id)
         try:
-            ledger = ledger.reserve(scoped_ref("lookup", job.job_id, lookup_id), lookup, now)
+            ledger = ledger.reserve(charge, lookup, now)
         except ExecutionRefusal as refusal:
             raise ExecutionRefusal("reconciliation_exhausted", refusal.detail) from None
-        _store_ledger(conn, ledger, now)
+        _store_ledger(conn, ledger.settle(charge, "handoff_unknown", None, now), now)
         return _claimed_attempt(conn, job)[0]
+
+
+def charge_lookup(
+    conn: Connection, job_id: str, lookup_id: str, context: CurrentContext
+) -> ChargedLookup:
+    """Charge the lookup ``reserve_lookup`` reserved, once it ran: the whole reservation is spent
+    whatever it found, in whatever state the job is now, so a finding that can no longer settle
+    anything leaves no reservation behind. Recording what happened never needs current control
+    (as a failed attempt's outcome); it acts only on the caller's scope and tenant and refuses
+    (``reservation_missing``) a lookup that is not reserved."""
+    _text("lookup_id", lookup_id)
+    with conn.transaction():
+        now = _now(conn)
+        job = _peek_job(conn, job_id, context)
+        _lock_scope(conn, job.scope_id)
+        ledger = _lock_ledger(conn, job.root_ledger_id)
+        charge = scoped_ref("lookup", job.job_id, lookup_id)
+        if charge not in ledger.reservations:
+            raise ExecutionRefusal("reservation_missing", "the lookup is not reserved")
+        ledger = ledger.settle(charge, "committed", ledger.reservations[charge], now)
+        _store_ledger(conn, ledger, now)
+        return ChargedLookup(job.job_id, lookup_id)
 
 
 def require_root_capacity(conn: Connection, ledger_id: str, scope_id: str) -> None:

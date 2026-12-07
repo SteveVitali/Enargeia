@@ -88,18 +88,20 @@ class LedgerView:
     updated_at: datetime
 
 
-_VIEW = (
-    "SELECT j.job_id, j.scope_id, j.tenant_id, j.root_ledger_id, j.cancellation_scope_id,"
-    " j.lease_key, j.parent_job_id, j.state, j.logical_fingerprint, d.body, d.policy_binding_id,"
-    " d.retention_disposition_id, d.document_id, d.body_sha256, w.attempts, w.max_attempts,"
-    " w.deadline, w.next_attempt_at, l.current_job_id, l.fence, l.lease_until, l.claim_state,"
-    " l.cancellation_scope_id, l.claimed_cancel_generation, c.generation, c.cancelled"
+_FROM = (
     " FROM j1_contract.job j JOIN j1_contract.document d ON d.document_id = j.job_document_id"
     " JOIN g2_contract.worker_lease w ON w.job_id = j.job_id"
     " JOIN j1_contract.lease_scope l ON l.scope_id = j.scope_id AND l.lease_key = j.lease_key"
     " JOIN j1_contract.cancellation_scope c"
     "  ON c.cancellation_scope_id = j.cancellation_scope_id"
     " WHERE j.scope_id = ANY(%s) AND j.tenant_id = %s"
+)
+_VIEW = (
+    "SELECT j.job_id, j.scope_id, j.tenant_id, j.root_ledger_id, j.cancellation_scope_id,"
+    " j.lease_key, j.parent_job_id, j.state, j.logical_fingerprint, d.body, d.policy_binding_id,"
+    " d.retention_disposition_id, d.document_id, d.body_sha256, w.attempts, w.max_attempts,"
+    " w.deadline, w.next_attempt_at, l.current_job_id, l.fence, l.lease_until, l.claim_state,"
+    " l.cancellation_scope_id, l.claimed_cancel_generation, c.generation, c.cancelled" + _FROM
 )
 
 
@@ -137,11 +139,12 @@ def list_jobs(
     ledger_id: str | None = None,
     cancellation_scope_id: str | None = None,
 ) -> list[JobView]:
-    """The caller's jobs ordered by identifier, at most ``limit`` after ``after``, optionally
+    """The caller's jobs ordered by identifier, at most ``limit`` after ``after`` (compared in
+    the same ``"C"`` collation as the order, so no page skips or repeats a job), optionally
     only those of one root ledger or one cancellation scope."""
     rows = _rows(
         conn,
-        _VIEW + " AND (%s::text IS NULL OR j.job_id > %s)"
+        _VIEW + ' AND (%s::text IS NULL OR j.job_id COLLATE "C" > %s)'
         " AND (%s::text IS NULL OR j.root_ledger_id = %s)"
         " AND (%s::text IS NULL OR j.cancellation_scope_id = %s)"
         ' ORDER BY j.job_id COLLATE "C" LIMIT %s',
@@ -156,6 +159,30 @@ def list_jobs(
         limit,
     )
     return [_view(r) for r in rows]
+
+
+def list_job_ids(
+    conn: Connection,
+    scope_ids: Collection[str],
+    tenant_id: str,
+    *,
+    ledger_id: str | None = None,
+    cancellation_scope_id: str | None = None,
+) -> list[str]:
+    """Every identifier ``list_jobs`` pages through for the same selection, in its order."""
+    rows = _rows(
+        conn,
+        "SELECT j.job_id" + _FROM + " AND (%s::text IS NULL OR j.root_ledger_id = %s)"
+        " AND (%s::text IS NULL OR j.cancellation_scope_id = %s)"
+        ' ORDER BY j.job_id COLLATE "C"',
+        list(scope_ids),
+        tenant_id,
+        ledger_id,
+        ledger_id,
+        cancellation_scope_id,
+        cancellation_scope_id,
+    )
+    return [row[0] for row in rows]
 
 
 def read_job(
@@ -177,16 +204,25 @@ _JOURNAL = (
 
 def read_attempts(conn: Connection, view: JobView) -> list[JournalEntry]:
     """Every attempt document of the job, by ordinal then revision order (claim first)."""
-    return _entries(
-        _rows(
-            conn,
-            _JOURNAL + " WHERE record_type = 'G4.Attempt' AND body->>'job_id' = %s"
-            " AND tenant_id IS NOT DISTINCT FROM %s"
-            " ORDER BY (body->>'ordinal')::int, created_at, document_id COLLATE \"C\"",
-            view.job_id,
-            view.tenant_id,
-        )
+    return read_attempts_of(conn, [view])[view.job_id]
+
+
+def read_attempts_of(conn: Connection, views: Sequence[JobView]) -> dict[str, list[JournalEntry]]:
+    """``read_attempts`` of every job of ``views`` (one tenant's), in one statement."""
+    found: dict[str, list[JournalEntry]] = {view.job_id: [] for view in views}
+    if not views:
+        return found
+    rows = _rows(
+        conn,
+        _JOURNAL + " WHERE record_type = 'G4.Attempt' AND body->>'job_id' = ANY(%s)"
+        " AND tenant_id IS NOT DISTINCT FROM %s"
+        " ORDER BY (body->>'ordinal')::int, created_at, document_id COLLATE \"C\"",
+        list(found),
+        views[0].tenant_id,
     )
+    for entry in _entries(rows):
+        found[str(entry.body["job_id"])].append(entry)
+    return found
 
 
 def read_journal(conn: Connection, view: JobView) -> list[JournalEntry]:
@@ -208,10 +244,12 @@ def read_journal(conn: Connection, view: JobView) -> list[JournalEntry]:
     )
 
 
-_LEDGER = (
-    "SELECT b.ledger_id, b.approved_limits_id, j.scope_id, j.tenant_id, b.updated_at"
+_LEDGER_FROM = (
     " FROM j1_contract.root_budget b JOIN j1_contract.job j ON j.job_id = b.root_job_id"
     " WHERE j.scope_id = ANY(%s) AND j.tenant_id = %s"
+)
+_LEDGER = (
+    "SELECT b.ledger_id, b.approved_limits_id, j.scope_id, j.tenant_id, b.updated_at" + _LEDGER_FROM
 )
 
 
@@ -231,7 +269,7 @@ def list_ledgers(
     """The caller's root ledgers (by their root job's scope and tenant), ordered by identifier."""
     rows = _rows(
         conn,
-        _LEDGER + " AND (%s::text IS NULL OR b.ledger_id > %s)"
+        _LEDGER + ' AND (%s::text IS NULL OR b.ledger_id COLLATE "C" > %s)'
         " AND (%s::text IS NULL OR b.ledger_id = %s)"
         ' ORDER BY b.ledger_id COLLATE "C" LIMIT %s',
         list(scope_ids),
@@ -243,6 +281,22 @@ def list_ledgers(
         limit,
     )
     return _ledger_views(conn, rows)
+
+
+def list_ledger_ids(
+    conn: Connection, scope_ids: Collection[str], tenant_id: str, *, ledger_id: str | None = None
+) -> list[str]:
+    """Every identifier ``list_ledgers`` pages through for the same selection, in its order."""
+    rows = _rows(
+        conn,
+        "SELECT b.ledger_id" + _LEDGER_FROM + " AND (%s::text IS NULL OR b.ledger_id = %s)"
+        ' ORDER BY b.ledger_id COLLATE "C"',
+        list(scope_ids),
+        tenant_id,
+        ledger_id,
+        ledger_id,
+    )
+    return [row[0] for row in rows]
 
 
 def read_ledger(
@@ -328,6 +382,31 @@ def expired_claims(conn: Connection, scope_id: str, tenant_id: str) -> list[str]
         tenant_id,
     )
     return [r[0] for r in rows]
+
+
+def lane_load(
+    conn: Connection, scope_id: str, tenant_id: str, lease_keys: Collection[str]
+) -> tuple[int, int]:
+    """``(queued, active)`` of the lease keys' jobs of one scope and tenant: its claimable jobs,
+    and its unexpired claims (database clock). A lease key is the exact source or resource scope
+    the jobs compete for (G4 section 3)."""
+    rows = _rows(
+        conn,
+        "SELECT (SELECT count(*) FROM j1_contract.job j WHERE j.scope_id = %s"
+        " AND j.tenant_id = %s AND j.lease_key = ANY(%s) AND j.state = ANY(%s)),"
+        " (SELECT count(*) FROM j1_contract.lease_scope l JOIN j1_contract.job j"
+        "  ON j.job_id = l.current_job_id WHERE l.scope_id = %s AND j.scope_id = l.scope_id"
+        "  AND j.tenant_id = %s AND l.lease_key = ANY(%s) AND l.claim_state = 'active'"
+        "  AND l.lease_until > clock_timestamp())",
+        scope_id,
+        tenant_id,
+        sorted(lease_keys),
+        sorted(CLAIMABLE_STATES),
+        scope_id,
+        tenant_id,
+        sorted(lease_keys),
+    )
+    return int(rows[0][0]), int(rows[0][1])
 
 
 def stored_policy_epoch(conn: Connection, scope_id: str) -> int | None:

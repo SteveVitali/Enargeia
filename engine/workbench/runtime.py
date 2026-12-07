@@ -21,11 +21,9 @@ from .commands import (
 )
 from .inventory import INVENTORY_PURPOSE, CapabilityInventory, ComponentSource
 from .inventory import READS as INVENTORY_READS
-from .jobs import COMMANDS as JOBS_COMMANDS
 from .jobs import JOBS_PURPOSE, JobsOwner
 from .jobs import OWNED as JOBS_OWNED
 from .jobs import READS as JOBS_READS
-from .jobs import UNAVAILABLE as JOBS_UNAVAILABLE
 from .ontology_registry import COMMANDS as ONTOLOGY_COMMANDS
 from .ontology_registry import MEANING_PURPOSE, OntologyRegistryOwner
 from .ontology_registry import READS as ONTOLOGY_READS
@@ -108,8 +106,10 @@ class Runtime:
             return any(self._kind_installed(registry, kind) for kind in registry.kinds)
         if operation_id in ONTOLOGY_COMMANDS and self.ontology is None:
             return False
-        if operation_id in JOBS_COMMANDS and self.jobs is None:
-            return False  # a handler without its connected owner serves nothing coherent
+        if operation_id in JOBS_OWNED and (
+            self.jobs is None or not self.jobs.provides(operation_id)
+        ):
+            return False  # a handler without its owner or producer serves nothing coherent
         if operation_id in registry.mutations:
             try:
                 registry.handler(operation_id)
@@ -123,8 +123,7 @@ class Runtime:
         }
         connected |= dict.fromkeys(OPERATIONS_READS, self.operations is not None)
         connected |= dict.fromkeys(ONTOLOGY_READS, self.ontology is not None)
-        connected |= dict.fromkeys(JOBS_READS, self.jobs is not None)
-        connected |= dict.fromkeys(JOBS_UNAVAILABLE, False)
+        connected |= dict.fromkeys(JOBS_READS, True)  # the owner provides it (above)
         connected |= dict.fromkeys(INVENTORY_READS, self.components is not None)
         connected["arch_c01_4"] = True  # this read itself
         return connected.get(operation_id, False)

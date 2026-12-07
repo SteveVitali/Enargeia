@@ -9,16 +9,21 @@ the precondition, then POSTs with its key and ``If-Match``.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from datetime import timedelta
 from typing import Any
 
+from engine.execution import Limits
 from engine.workbench.routes import JOB_ROUTES
 from tests.engine.workbench.support import T0
+from tests.support.database.contract_rows import CoreContractRows
 from tests.support.jobs import (
     JobsProvider,
     JobsWorld,
     command_target,
     context_body,
+    decision_body,
+    decision_id,
     install,
     jobs_grant,
 )
@@ -92,6 +97,57 @@ class JobsHttp:
         sent = {"context": context_body(self.tenant, budget_root), "input": body}
         response = self.session.post(path, sent, HTTP_IDEMPOTENCY_KEY=key, HTTP_IF_MATCH=if_match)
         return response, if_match, key
+
+
+def hide_latest_decision(world: JobsWorld, root: str, approved: Limits) -> None:
+    """Record revision 1 of ``root``'s decisions under a document of another tenant (a superuser
+    insert): row security hides it from every reader of the root's own tenant."""
+    conn = world.cluster.connect(world.db.name)
+    try:
+        conn.execute(
+            "INSERT INTO g2_contract.tenant VALUES (%s, 0, 0, 'active')", (f"hidden-{root}",)
+        )
+        CoreContractRows(conn, integrated=True, seed=False).document(
+            decision_id(root, 1),
+            "J1.BudgetDecision",
+            decision_body(root, approved, world.scope_id, 1),
+            tenant_id=f"hidden-{root}",
+            policy=world.authority.policy_binding_id,
+            retention=world.authority.retention_disposition_id,
+        )
+        conn.execute(
+            "INSERT INTO j1_contract.budget_decision VALUES (%s, 1, %s)",
+            (root, decision_id(root, 1)),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+class _Counted:
+    """A connection that records each statement the job store runs on it."""
+
+    def __init__(self, conn: Any, seen: list[Any]) -> None:
+        self._conn, self._seen = conn, seen
+
+    def execute(self, query: Any, *args: Any) -> Any:
+        self._seen.append(query)
+        return self._conn.execute(query, *args)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._conn, name)
+
+
+def count_statements(http: JobsHttp, call: Callable[[], Any]) -> tuple[int, Any]:
+    """``(statements the job store ran, answer)`` of ``call``."""
+    store, seen = http.world.owner.store, []
+    connect = store._connect
+    store._connect = lambda: _Counted(connect(), seen)
+    try:
+        answer = call()
+        return len(seen), answer
+    finally:
+        store._connect = connect
 
 
 def problem(response) -> tuple[int, str]:

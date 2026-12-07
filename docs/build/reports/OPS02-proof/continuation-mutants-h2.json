@@ -1,0 +1,30 @@
+{
+ "copy_of": "526c3e3a + the strengthened test_work_items_pg.py",
+ "engine_file": [
+  "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/ops02/slice-g/copy/engine/__init__.py",
+  "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/ops02/slice-g/copy/tests/support/postgres.py",
+  "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/ops02/slice-g/copy/engine/workbench/jobs/owner.py"
+ ],
+ "bytecode": "PYTHONDONTWRITEBYTECODE=1 and python -B (no cached bytecode)",
+ "mutants": [
+  {
+   "mutant": "W4 work id list filter (live 'A filter')",
+   "file": "engine/workbench/jobs/work_items.py",
+   "removed": "_HEAD_FROM + \" AND (%s::text IS NULL OR w.work_item_id = %s)\"",
+   "replacement": "_HEAD_FROM + \" AND (%s::text IS NULL OR true OR w.work_item_id = %s)\"",
+   "selection": "tests/engine/workbench/jobs/test_work_items_pg.py -k pages_filter",
+   "seconds": 7.3,
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_work_items_pg.py::test_pages_filter_and_omissions_follow_the_shown_window"
+   ],
+   "summary": "1 failed, 34 deselected in 6.74s"
+  }
+ ],
+ "baseline": {
+  "tests/engine/workbench/jobs/test_work_items_pg.py -k pages_filter": [
+   0,
+   "1 passed, 34 deselected in 6.91s"
+  ]
+ }
+}

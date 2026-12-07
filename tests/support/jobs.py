@@ -14,10 +14,10 @@ from __future__ import annotations
 
 import secrets
 import threading
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from engine.control import CurrentControl
@@ -26,6 +26,8 @@ from engine.execution import (
     Claim,
     JobPlan,
     JobView,
+    LedgerView,
+    Limits,
     RecordAuthority,
     Usage,
     register_job,
@@ -43,7 +45,7 @@ from engine.workbench.commands import (
     ResultVisibility,
     TargetHead,
 )
-from engine.workbench.jobs import JOBS_PURPOSE, JobsOwner, JobStore, Lookup
+from engine.workbench.jobs import JOBS_PURPOSE, JobsOwner, JobStore, Lookup, OriginRecord
 
 from .database.contract_rows import CoreContractRows
 from .execution import AvailableWitness, limits, plan
@@ -208,12 +210,108 @@ class ScriptedReconciler:
         return Lookup(finding, actual)  # type: ignore[arg-type]
 
 
+@dataclass
+class FixtureEvidence:
+    """A fixture source-gate owner: ``gate`` is the root's current source gate (``None``: none)
+    and ``required`` the current independent reviews a decision needs. ``asked`` runs while the
+    act holds the root, before the gate is answered."""
+
+    gate: str | None = "source-gate:fixture"
+    required: tuple[Ref, ...] = ()
+    asked: Callable[[], None] | None = None
+
+    def source_gate(self, grant: GrantScope, root: LedgerView) -> str | None:
+        if self.asked is not None:
+            self.asked()
+        return self.gate
+
+    def reviews(self, grant: GrantScope, root: LedgerView, refs: tuple[Ref, ...]) -> bool | None:
+        return refs == self.required
+
+
+@dataclass
+class FixtureOrigins:
+    """A fixture acquisition owner's origins (``None``: unanswered)."""
+
+    records: tuple[OriginRecord, ...] | None = ()
+
+    def origins(self, grant: GrantScope) -> tuple[OriginRecord, ...] | None:
+        return self.records
+
+
+@dataclass
+class FixtureReferences:
+    """A fixture resolver: exactly the ``(role, ref)`` pairs of ``known`` exist (``None``:
+    unanswered)."""
+
+    known: set[tuple[str, Ref]] | None = field(default_factory=set)
+
+    def resolve(self, grant: GrantScope, role: str, ref: Ref) -> bool | None:
+        return None if self.known is None else (role, ref) in self.known
+
+
+def origin_record(world_scope: str, tenant_id: str, name: str, **changes: Any) -> OriginRecord:
+    """A complete synthetic origin of ``world_scope`` named ``name``."""
+    record = OriginRecord(
+        origin_ref=Ref("urn:test:origins", "Origin", name, "1", "a" * 64),
+        policy_ref=Ref("urn:test:origins", "RatePolicy", f"policy-{name}", "3", "b" * 64),
+        tenant_id=tenant_id,
+        scope_id=world_scope,
+        lease_keys=(f"lease-{name}",),
+        lifecycle="active",
+        observed_at=datetime(2026, 11, 12, 12, 0, tzinfo=UTC),
+        requests_in_window=4,
+        window_seconds=60,
+        remaining_requests=None,
+        retry_after=None,
+        capacity=None,
+        unknown_codes=("remaining_requests_unknown",),
+    )
+    return replace(record, **changes)
+
+
 Witness = Callable[[Connection, str], CurrentControl]
 
 
 def decision_id(ledger_id: str, revision: int) -> str:
     """The fixture budget decision's document identity (a synthetic stand-in)."""
     return f"fixture-budget-decision:{ledger_id}:{revision}"
+
+
+def decision_body(
+    ledger_id: str, approved: Limits, scope_id: str, revision: int = 0, **changes: Any
+) -> dict[str, Any]:
+    """A complete fixture ``J1.BudgetDecision`` body restating the root's approved limits (a root
+    with no approved cash is restated as a zero USD cap: no paid use)."""
+    currency = approved.cash_currency or "USD"
+    cash = {"limit": approved.cash_minor_units or 0, "spent": 0, "reserved": 0, "next": 0}
+    counts = (("request", "requests", 1), ("review_seconds", "review_seconds", 0))
+    return {
+        "root_budget_id": ledger_id,
+        "current_root_budget_id": ledger_id,
+        "revision": revision,
+        "authority_ref": BUDGET_OWNER,
+        "scope_ref": scope_id,
+        "expires_at": "2999-01-01T00:00:00+00:00",
+        "source_gate_ref": "source-gate:fixture",
+        "limits_ref": f"limits:{ledger_id}",
+        "cash_currency": currency,
+        **{
+            f"cash_{part}": {"value": value, "currency": currency, "unit": "minor_currency"}
+            for part, value in cash.items()
+        },
+        **{
+            f"{name}_{part}": value
+            for name, dimension, following in counts
+            for part, value in (
+                ("limit", approved.counts[dimension]),
+                ("spent", 0),
+                ("reserved", 0),
+                ("next", following),
+            )
+        },
+        **changes,
+    }
 
 
 @dataclass
@@ -245,9 +343,17 @@ class JobsWorld:
         finally:
             conn.close()
 
-    def admit(self, job_id: str, *, parent: str | None = None, **counts: Any) -> JobPlan:
+    def admit(
+        self,
+        job_id: str,
+        *,
+        parent: str | None = None,
+        changes: Mapping[str, Any] | None = None,
+        **counts: Any,
+    ) -> JobPlan:
         """Register a job through the kernel, as its producer owner would (committed). A root's
-        limits name its revision-0 budget decision as their adoption evidence (``adopt``)."""
+        limits name its revision-0 budget decision as their adoption evidence (``adopt``);
+        ``changes`` replace fields of the plan."""
         ledger = f"ledger-{parent or job_id}"
         approved = replace(limits(**counts), adoption_ref=decision_id(ledger, 0))
         job = plan(
@@ -260,6 +366,7 @@ class JobsWorld:
             approved=approved,
             cancellation=f"cancel-{parent or job_id}",
         )
+        job = replace(job, **(changes or {}))
         with self.admin() as conn:
             register_job(conn, job, self.authority, self.context(conn))
         return job
@@ -276,40 +383,32 @@ class JobsWorld:
         expires_at: str | None = None,
         limits_ref: str | None = None,
         revision: int = 0,
+        **changes: Any,
     ) -> str:
-        """Record a ``J1.BudgetDecision`` for ``ledger_id`` (a synthetic stand-in for the
-        appointed budget owner's decision)."""
+        """Record a ``J1.BudgetDecision`` for ``ledger_id`` restating its approved limits (a
+        synthetic stand-in for the appointed budget owner's decision); ``changes`` replace
+        members of its body."""
         document_id = decision_id(ledger_id, revision)
         with self.admin() as conn:
             rows = CoreContractRows(conn, integrated=True, seed=False)
             found = conn.execute(
                 f"SELECT (clock_timestamp() + interval '{expires}')::text"
             ).fetchone()
-            assert found is not None
-            when = expires_at or found[0]
-            body = {
-                "root_budget_id": ledger_id,
-                "current_root_budget_id": ledger_id,
-                "revision": revision,
-                "authority_ref": authority,
-                "scope_ref": self.scope_id,
-                "expires_at": when,
-                "source_gate_ref": "source-gate:fixture",
-                "limits_ref": limits_ref or f"limits:{ledger_id}",
-                "cash_currency": "USD",
-                **{
-                    f"cash_{part}": {"value": 0, "currency": "USD", "unit": "minor_currency"}
-                    for part in ("limit", "spent", "reserved", "next")
-                },
-                "request_limit": 10,
-                "request_spent": 0,
-                "request_reserved": 0,
-                "request_next": 1,
-                "review_seconds_limit": 10,
-                "review_seconds_spent": 0,
-                "review_seconds_reserved": 0,
-                "review_seconds_next": 0,
-            }
+            stored = conn.execute(
+                "SELECT body FROM j1_contract.document WHERE document_id = %s",
+                (f"limits:{ledger_id}",),
+            ).fetchone()
+            assert found is not None and stored is not None
+            body = decision_body(
+                ledger_id,
+                Limits.from_json(stored[0]),
+                self.scope_id,
+                revision,
+                authority_ref=authority,
+                expires_at=expires_at or found[0],
+                limits_ref=limits_ref or f"limits:{ledger_id}",
+                **changes,
+            )
             rows.document(
                 document_id,
                 "J1.BudgetDecision",
@@ -441,6 +540,9 @@ __all__ = [
     "JOB_OPERATIONS",
     "JOB_PERMISSIONS",
     "REALM",
+    "FixtureEvidence",
+    "FixtureOrigins",
+    "FixtureReferences",
     "JobsProvider",
     "JobsWorld",
     "ScriptedHandler",
@@ -448,8 +550,10 @@ __all__ = [
     "build_world",
     "command_target",
     "context_body",
+    "decision_body",
     "decision_id",
     "install",
     "jobs_grant",
     "limits",
+    "origin_record",
 ]

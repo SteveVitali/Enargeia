@@ -1,0 +1,39 @@
+{
+ "python": "432 passed in 373.04s (tests/engine/scheduling tests/engine/workbench/jobs tests/engine/execution/test_transactions_pg.py tests/engine/workbench/commands/test_closed_dispatch.py; per file in baseline-py-counts.json)",
+ "python_per_file": {
+  "tests.engine.execution.test_transactions_pg": 62,
+  "tests.engine.scheduling.test_worker_liveness_pg": 14,
+  "tests.engine.scheduling.test_worker_pg": 8,
+  "tests.engine.scheduling.test_worker_release_gate_pg": 1,
+  "tests.engine.workbench.commands.test_closed_dispatch": 40,
+  "tests.engine.workbench.jobs.test_bounded_references_pg": 5,
+  "tests.engine.workbench.jobs.test_budget_adoption_invariants_pg": 20,
+  "tests.engine.workbench.jobs.test_budget_and_capacity_routes_pg": 8,
+  "tests.engine.workbench.jobs.test_budget_decision_recording_pg": 24,
+  "tests.engine.workbench.jobs.test_contract_cases_pg": 10,
+  "tests.engine.workbench.jobs.test_cost_readouts_pg": 18,
+  "tests.engine.workbench.jobs.test_history_and_failure_pg": 6,
+  "tests.engine.workbench.jobs.test_job_actions_pg": 7,
+  "tests.engine.workbench.jobs.test_job_command_heads_pg": 15,
+  "tests.engine.workbench.jobs.test_job_routes_pg": 16,
+  "tests.engine.workbench.jobs.test_jobs_routes_fail_closed": 5,
+  "tests.engine.workbench.jobs.test_list_pages_pg": 27,
+  "tests.engine.workbench.jobs.test_origin_rate_routes_pg": 27,
+  "tests.engine.workbench.jobs.test_provided_operations_pg": 3,
+  "tests.engine.workbench.jobs.test_read_selection_pg": 12,
+  "tests.engine.workbench.jobs.test_reconciliation_charges_pg": 15,
+  "tests.engine.workbench.jobs.test_tenant_separation_pg": 4,
+  "tests.engine.workbench.jobs.test_work_assignment_pg": 50,
+  "tests.engine.workbench.jobs.test_work_items_pg": 35
+ },
+ "node": [
+  "tests/unit/api/cost-readouts.test.ts rc=0 \u2139 tests 1 \u2139 pass 1 \u2139 fail 0",
+  "tests/unit/api/jobs.test.ts rc=0 \u2139 tests 6 \u2139 pass 6 \u2139 fail 0",
+  "tests/unit/api/resources.test.ts rc=0 \u2139 tests 1 \u2139 pass 1 \u2139 fail 0",
+  "tests/unit/api/work-items.test.ts rc=0 \u2139 tests 4 \u2139 pass 4 \u2139 fail 0",
+  "tests/unit/commands/rendering.test.ts rc=0 \u2139 tests 5 \u2139 pass 5 \u2139 fail 0",
+  "tests/unit/jobs/work-words.test.ts rc=0 \u2139 tests 7 \u2139 pass 7 \u2139 fail 0"
+ ],
+ "playwright": "21 passed (2.6m): budget-decisions, job-lists, job-operations, origin-rates, work-and-costs specs",
+ "selections": "every mutant selection collects >= 1 test unmutated (baseline-selections.json)"
+}

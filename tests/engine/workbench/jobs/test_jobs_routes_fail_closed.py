@@ -13,7 +13,7 @@ import pytest
 
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.commands import CommandRegistry
-from engine.workbench.jobs import COMMANDS, JOBS_PURPOSE, OWNED, READS, UNAVAILABLE, JobsOwner
+from engine.workbench.jobs import COMMANDS, JOBS_PURPOSE, ORIGIN_COMMANDS, OWNED, READS, JobsOwner
 from engine.workbench.routes import BINDINGS, JOB_ROUTES
 from engine.workbench.runtime import OWNED_PURPOSES, Runtime
 from tests.engine.workbench.jobs.support import problem
@@ -34,7 +34,7 @@ def test_the_routes_are_exactly_the_assigned_operations_catalog_bindings():
         http = catalog().operation(operation_id).http()
         assert (http["path"], http["method"].upper()) == (path, method)
         assert BINDINGS[path, method].operations == (operation_id,)
-    assert set(READS) | set(COMMANDS) | set(UNAVAILABLE) == set(OWNED)
+    assert set(READS) | set(COMMANDS) | set(ORIGIN_COMMANDS) == set(OWNED)
     assert all(OWNED_PURPOSES[op] == JOBS_PURPOSE for op in OWNED)
 
 
@@ -45,7 +45,7 @@ def test_the_owner_installs_only_its_handlers_under_its_one_purpose():
     for operation_id in COMMANDS:
         assert registry.declared_purpose(operation_id) == JOBS_PURPOSE
         registry.handler(operation_id)
-    for operation_id in ("c201_ui10_3", "c201_ui10_4", "c201_ui16_7"):
+    for operation_id in ("c201_ui10_3", "c201_ui10_4"):
         assert registry.declared_purpose(operation_id) is None
 
 

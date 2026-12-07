@@ -100,7 +100,12 @@ export function PagedTable<T>({
                   <dd>{c.cell(row)}</dd>
                 </div>
               ))}
-              {onSelect && <dd>{action(row)}</dd>}
+              {onSelect && (
+                <div>
+                  <dt>Action</dt>
+                  <dd>{action(row)}</dd>
+                </div>
+              )}
             </dl>
           ))}
         </section>

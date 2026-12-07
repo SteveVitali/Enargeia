@@ -7,9 +7,10 @@ import {
   BUDGET_DIMENSIONS,
   isBudgetLedger,
   isJobInspection,
-  isUnavailableFrame,
   jobRoutes,
 } from "../../../src/api/jobs.ts";
+import { isCostPage } from "../../../src/api/cost-readouts.ts";
+import { isRatePage } from "../../../src/api/origins.ts";
 
 const G4 = "urn:enargeia:schema:G4:1.0.0";
 const SHA = "a".repeat(64);
@@ -127,6 +128,36 @@ test("a widened or narrowed job inspection is refused", () => {
   assert.equal(isJobInspection(badEffect), false);
 });
 
+test("a job's specification, lease and attempts keep their closed values", () => {
+  const change = (edit: (j: ReturnType<typeof job>) => void) => {
+    const changed = job();
+    edit(changed);
+    return isJobInspection(changed);
+  };
+  const dependency = {
+    job_id: "job-b",
+    required: true,
+    predicate: "published",
+    expected_result_digest: null,
+  };
+  const spec = (edit: object) => change((j) => Object.assign(j.spec, edit));
+  assert.equal(spec({ dependencies: [dependency] }), true);
+  assert.equal(
+    spec({ dependencies: [{ ...dependency, predicate: "done" }] }),
+    false,
+  );
+  assert.equal(spec({ dependencies: [{ ...dependency, extra: 1 }] }), false);
+  assert.equal(spec({ kind: "other" }), false);
+  assert.equal(spec({ contract_refs: [] }), false);
+  assert.equal(spec({ deadline_at: "tomorrow" }), false);
+  const attempt = (edit: object) =>
+    change((j) => Object.assign(j.attempts[0]!, edit));
+  assert.equal(attempt({ fence: 0 }), false);
+  assert.equal(attempt({ effect_state: "done" }), false);
+  assert.equal(attempt({ failure_class: "other" }), false);
+  assert.equal(attempt({ observed_clock_basis: "guess" }), false);
+});
+
 test("a budget that claims authority to increase is refused", () => {
   assert.equal(isBudgetLedger(ledger()), true);
   assert.equal(
@@ -142,7 +173,7 @@ test("a budget that claims authority to increase is refused", () => {
   assert.equal(isBudgetLedger(unknownCash), false);
 });
 
-test("an unavailable frame accepts only an empty page", () => {
+test("a frame without its producer is an empty page, and any departing row is refused", () => {
   const page = {
     items: [],
     next_cursor: null,
@@ -151,8 +182,10 @@ test("an unavailable frame accepts only an empty page", () => {
     omission_codes: ["origin_rate_state_unavailable"],
     policy_epoch: "7",
   };
-  assert.equal(isUnavailableFrame(page), true);
-  assert.equal(isUnavailableFrame({ ...page, items: [{}] }), false);
+  for (const accepts of [isRatePage, isCostPage]) {
+    assert.equal(accepts(page), true);
+    assert.equal(accepts({ ...page, items: [{}] }), false);
+  }
 });
 
 test("job routes escape their identifiers", () => {

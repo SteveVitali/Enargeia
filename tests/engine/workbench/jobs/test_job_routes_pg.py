@@ -13,6 +13,7 @@ import json
 
 import pytest
 
+from engine.execution import Usage, claim
 from tests.engine.workbench.jobs.support import problem, refusal_of
 
 pytestmark = pytest.mark.pg
@@ -277,3 +278,29 @@ def test_without_current_control_no_reconciliation_is_admitted(jobs_http):
         "arch_c11_8", jobs_http.target("job-w"), "job-w", budget_root="ledger-job-w"
     )
     assert problem(response) == (503, "dependency_unavailable")
+
+
+def test_a_read_compares_due_times_and_leases_with_the_database_clock(jobs_http):
+    """The due time and the lease end were set by the database, so a service clock a minute
+    behind neither hides a due retry nor shows an ended lease as active."""
+    world = jobs_http.world
+    world.admit("job-due")
+    world.adopt("ledger-job-due")
+    world.handler.script["job-due"] = ["transient"]
+    world.worker.run_once()
+    world.admit("job-ended")
+    world.adopt("ledger-job-ended")
+    with world.admin() as conn:
+        claim(conn, "job-ended", "attempt-ended", Usage.of(attempts=1), world.context(conn))
+        conn.execute(
+            "UPDATE g2_contract.worker_lease SET next_attempt_at ="
+            " clock_timestamp() - interval '30 seconds' WHERE job_id = 'job-due'"
+        )
+        conn.execute(
+            "UPDATE j1_contract.lease_scope SET lease_until ="
+            " clock_timestamp() - interval '30 seconds' WHERE current_job_id = 'job-ended'"
+        )
+    actions = jobs_http.job("job-due")["state"]["actions"]
+    assert jobs_http.mount.now() < world.value("SELECT clock_timestamp() - interval '30 seconds'")
+    assert next(a["state"] for a in actions if a["operation_id"] == "arch_c11_7") == "available"
+    assert jobs_http.job("job-ended")["document"]["lease"]["status"] == "expired"

@@ -10,23 +10,31 @@ is the scope's stored epoch at the start of the act; the kernel rechecks both un
 Each transaction carries the caller's server-derived tenant (from the authenticated grant, never
 the request body) as the transaction-local ``app.tenant_id`` the J1 document policies read.
 
-Failures: a database error before the commit is a typed 503 (nothing was written); a failed
-commit acknowledgement is ``OutcomeUnknown`` (not a ``CommandRefusal``), so the shared protocol
-keeps the command's outcome unknown instead of releasing its key (ADR-104 §10).
+Failures: a database error before the commit is a typed 503 (nothing was written); a receipt the
+shared protocol could not represent is refused before the commit (422 ``receipt_unrepresentable``,
+nothing was written); a failed commit acknowledgement is ``OutcomeUnknown`` (not a
+``CommandRefusal``), so the shared protocol keeps the command's outcome unknown instead of
+releasing its key (ADR-104 §10).
 """
 
 from __future__ import annotations
 
 import contextlib
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from datetime import datetime
 from typing import Any, Final
 
 import psycopg
 
-from engine.control import CurrentControl
-from engine.execution import CurrentContext, ExecutionRefusal, stored_policy_epoch
+from engine.control import CONTROL_UNAVAILABLE, CurrentControl
+from engine.execution import (
+    CurrentContext,
+    ExecutionRefusal,
+    root_budget_state,
+    stored_policy_epoch,
+)
 
-from ..commands import CommandRefusal
+from ..commands import CommandRefusal, OwnerResult, require_owner_result
 from ..registration import GrantScope
 
 Connection = Any
@@ -40,6 +48,94 @@ _LOCK_TIMEOUT: Final = b"SET lock_timeout = '2s'"
 _TENANT: Final = b"SELECT set_config('app.tenant_id', %s, true)"
 
 
+# Kernel refusal -> the closed Problem (code, status) of a command.
+_REFUSALS: Final[Mapping[str, tuple[str, int]]] = {
+    "control_unavailable": ("current_authority_unknown", 503),
+    "policy_epoch_changed": ("stale_version", 412),
+    "job_missing": ("absent", 404),
+    "cancellation_missing": ("absent", 404),
+    "invalid_transition": ("conflict", 409),
+    "reservation_missing": ("conflict", 409),
+    "reconciliation_exhausted": ("budget_exhausted", 429),
+    "budget_exhausted": ("budget_exhausted", 429),
+    "budget_expired": ("budget_exhausted", 429),
+    "budget_unadopted": ("conflict", 409),
+    "budget_root_absent": ("absent", 404),
+    "cash_unset": ("invalid_semantics", 422),
+    "clock_unavailable": ("current_authority_unknown", 503),
+}
+
+
+def refused(refusal: ExecutionRefusal) -> CommandRefusal:
+    """The closed Problem of a kernel refusal."""
+    code, status = _REFUSALS.get(refusal.code, ("conflict", 409))
+    return CommandRefusal(code, status, refusal.code)
+
+
+def require_root(conn: Any, ledger_id: str, context: CurrentContext) -> None:
+    """Refuse unless current control holds and the original root is admitted, answered by the
+    kernel inside the caller's transaction (its control-scope lock is kept until the commit)."""
+    state = root_budget_state(conn, ledger_id, context)
+    if state is None:
+        raise CommandRefusal("current_authority_unknown", 503, "control_unavailable")
+    if state == "exhausted":
+        raise CommandRefusal("budget_exhausted", 429, "budget_exhausted")
+    if state != "admitted":
+        raise CommandRefusal("conflict", 409, "budget_root_differs")
+
+
+def require_control(conn: Any, ledger_id: str, context: CurrentContext) -> None:
+    """Refuse unless the kernel answers under current control of the context's scope (any other
+    answer about ``ledger_id`` will do: a root of another scope is simply not this scope's)."""
+    if root_budget_state(conn, ledger_id, context) is None:
+        raise CommandRefusal("current_authority_unknown", 503, "control_unavailable")
+
+
+def require_current_records(conn: Any, storage_ids: tuple[str, ...], guard: str) -> None:
+    """Refuse (409 ``guard``) unless the use evaluation and retention disposition a new document
+    cites are still current: no later revision of the record, no ``supersedes`` or ``corrects``
+    edge onto it, no knowledge closure of it and no other head of its object.
+
+    Each cited row is locked (in the caller's order, the one its document's foreign keys take)
+    and then read again, so a closure or an edge naming it, whose foreign key needs that row,
+    waits for the commit. A later revision of the record or another head of its object has no row
+    of this one to wait on: only its writer's own control-scope lock keeps it out. An evaluation
+    made under another identity without an edge names nothing here and is not found."""
+    for storage_id in storage_ids:
+        conn.execute(
+            b"SELECT 1 FROM g2_contract.validated_record WHERE storage_id = %s FOR UPDATE",
+            (storage_id,),
+        )
+        row = conn.execute(
+            b"SELECT NOT EXISTS (SELECT 1 FROM g2_contract.validated_record l"
+            b"  WHERE l.record_type = v.record_type"
+            b"  AND l.tenant_id IS NOT DISTINCT FROM v.tenant_id AND l.object_id = v.object_id"
+            b"  AND l.version_key = v.version_key AND l.storage_revision > v.storage_revision)"
+            b" AND NOT EXISTS (SELECT 1 FROM g2_contract.record_edge e"
+            b"  WHERE e.parent_storage_id = v.storage_id AND e.role IN ('supersedes', 'corrects'))"
+            b" AND NOT EXISTS (SELECT 1 FROM g2_contract.knowledge_closure k"
+            b"  WHERE k.prior_storage_id = v.storage_id)"
+            b" AND NOT EXISTS (SELECT 1 FROM g2_contract.semantic_head h"
+            b"  WHERE h.scope_id = v.scope_id AND h.record_type = v.record_type"
+            b"  AND h.object_id = v.object_id AND h.storage_id <> v.storage_id)"
+            b" FROM g2_contract.validated_record v WHERE v.storage_id = %s",
+            (storage_id,),
+        ).fetchone()
+        if row is None or row[0] is not True:
+            raise CommandRefusal("conflict", 409, guard)
+
+
+def _represented[T](result: T) -> T:
+    """A receipt, once the shared protocol can represent every field of it: checked before the
+    commit, so an act it could not show is refused and not merely unknown."""
+    if isinstance(result, OwnerResult):
+        try:
+            require_owner_result(result)
+        except CommandRefusal:
+            raise CommandRefusal("invalid_semantics", 422, "receipt_unrepresentable") from None
+    return result
+
+
 class OutcomeUnknown(RuntimeError):
     """The act's commit was sent and its acknowledgement lost: the effect may have happened."""
 
@@ -47,7 +143,16 @@ class OutcomeUnknown(RuntimeError):
 class JobStore:
     """Fresh-connection reads and acts over the installed job rows (module docstring)."""
 
-    def __init__(self, connect: Connect, witness: Witness, visible: Visible) -> None:
+    def __init__(
+        self,
+        connect: Connect,
+        witness: Witness,
+        visible: Visible,
+        on_fault: Callable[[Exception], None] | None = None,
+    ) -> None:
+        # Told of a witness that could not be built (read as unavailable control), inside the act
+        # and under its locks: a mount connects a report that never blocks; the default drops it.
+        self._on_fault = on_fault or (lambda fault: None)
         self._connect = connect
         self._witness = witness
         self._visible = visible
@@ -78,7 +183,8 @@ class JobStore:
 
     def act[T](self, tenant_id: str, act: Callable[[Connection], T]) -> T:
         """``act(conn)`` in one READ COMMITTED transaction of ``tenant_id``, committed on
-        success; a refusal or database error before the commit rolls back (nothing written)."""
+        success; a refusal (an unrepresentable receipt's too) or a database error before the
+        commit rolls back (nothing written)."""
         conn = self._open()
         try:
             try:
@@ -86,9 +192,10 @@ class JobStore:
                 conn.commit()
                 conn.execute(_ACT)
                 conn.execute(_TENANT, (tenant_id,))
-                result = act(conn)
+                result = _represented(act(conn))
             except (ExecutionRefusal, CommandRefusal):
-                conn.rollback()
+                with contextlib.suppress(psycopg.Error):  # the refusal stands on a dead connection
+                    conn.rollback()
                 raise
             except psycopg.Error:
                 with contextlib.suppress(psycopg.Error):
@@ -106,8 +213,24 @@ class JobStore:
         self, conn: Connection, scope_id: str, tenant_id: str, epoch: int | None = None
     ) -> CurrentContext:
         """The caller's context for one scope: its bound witness and the stored policy epoch
-        (or the ``epoch`` an earlier step of the same command acted under)."""
+        (or the ``epoch`` an earlier step of the same command acted under). A witness that cannot
+        be built is unavailable control, as the worker reads it: only acts that need none go on."""
         epoch = stored_policy_epoch(conn, scope_id) if epoch is None else epoch
         if epoch is None:
             raise CommandRefusal("current_authority_unknown", 503, "control_scope_absent")
-        return CurrentContext(self._witness(conn, scope_id), scope_id, epoch, tenant_id)
+        try:
+            control = self._witness(conn, scope_id)
+        except psycopg.Error:
+            raise  # the act's transaction is unusable
+        except Exception as fault:
+            with contextlib.suppress(Exception):
+                self._on_fault(fault)
+            control = CONTROL_UNAVAILABLE
+        return CurrentContext(control, scope_id, epoch, tenant_id)
+
+
+def database_now(conn: Connection) -> datetime:
+    """The database clock, the one clock of job and work rows."""
+    row = conn.execute(b"SELECT clock_timestamp()").fetchone()
+    value: datetime = row[0]
+    return value

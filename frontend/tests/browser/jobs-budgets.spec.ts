@@ -191,11 +191,15 @@ test("a revoked permission disables its action; budgets are read-only and frames
   await view
     .getByRole("button", { name: "Show capacity, costs and work" })
     .click();
-  for (const frame of ["Stage capacity", "Cost readouts", "Work items"]) {
+  for (const frame of ["Stage capacity", "Cost readouts"]) {
     await expect(view.getByRole("region", { name: frame })).toContainText(
       "unavailable",
     );
   }
+  // The work read is served: no item exists, so its declared frame is empty.
+  await expect(view.getByRole("region", { name: "Work items" })).toContainText(
+    "No records in the work items you can inspect",
+  );
   expect(await axeViolations(page)).toEqual([]);
   await page.setViewportSize({ width: 320, height: 800 });
   const overflow = await page.evaluate(

@@ -1,5 +1,6 @@
 // The closed wire of the job and original-root budget reads (E201
-// `Wire_arch_c11_*`, `Wire_arch_c12_*`, `Wire_c201_ui16_1`…`_3`): the
+// `Wire_arch_c11_*`, `Wire_arch_c12_*`, `Wire_c201_ui16_1`…`_3`) and the routes
+// of every operation of the job owner: the
 // `JobInspection` with its G4 `JobSpec`, `Lease`, `Attempt` documents,
 // `BudgetLedger`, effects and `Operation`. Each predicate accepts exactly the
 // members the definition requires, so a changed response is refused (a
@@ -13,12 +14,19 @@ import {
 } from "../wire.generated.ts";
 import {
   all,
+  closed,
   count,
   exact,
+  flag,
+  instant,
   isHistoryEntry,
   isInspected,
   isObject,
   isPage,
+  nullable,
+  oneOf,
+  positive,
+  sha256,
   text,
   texts,
 } from "./resources.ts";
@@ -42,10 +50,8 @@ export type Dimension = (typeof BUDGET_DIMENSIONS)[number];
 export type Usage = Record<Dimension, number> & {
   cash_minor_units: number | null;
 };
-const nullableCount = (v: unknown): v is number | null =>
-  v === null || count(v);
-const nullableText = (v: unknown): v is string | null => v === null || text(v);
-const SHA256 = /^[a-f0-9]{64}$/;
+const nullableCount = nullable(count);
+const nullableText = nullable((v: unknown): v is string => text(v));
 
 function isUsage(v: unknown): v is Usage {
   return (
@@ -70,9 +76,9 @@ function isLimits(v: unknown): v is Limits {
     (cash_currency === null ||
       (typeof cash_currency === "string" &&
         /^[A-Z]{3}$/.test(cash_currency))) &&
-    count(wall_seconds) &&
+    positive(wall_seconds) &&
     text(adoption_ref) &&
-    text(expires_at)
+    instant(expires_at)
   );
 }
 
@@ -107,7 +113,7 @@ export function isBudgetLedger(v: unknown): v is BudgetLedger {
     isUsage(v.reserved) &&
     texts(v.unknown_reservations) &&
     (v.unknown_reservations as string[]).length <= 100 &&
-    text(v.last_updated_at) &&
+    instant(v.last_updated_at) &&
     (v.effect_certainty === "known" || v.effect_certainty === "unresolved") &&
     v.authority_to_increase === false
   );
@@ -128,68 +134,77 @@ const JOB_STATES = [
   "reconciliation_hold",
 ] as const;
 export type JobState = (typeof JOB_STATES)[number];
+export type JobDependency = {
+  job_id: string;
+  required: boolean;
+  predicate: string;
+  expected_result_digest: string | null;
+};
+const isDependency = closed<JobDependency>({
+  job_id: text,
+  required: flag,
+  predicate: oneOf([
+    "captured",
+    "accepted_observation",
+    "accepted_comparable",
+    "published",
+    "reconciled",
+  ]),
+  expected_result_digest: nullable(sha256),
+});
 export type JobSpec = {
   job_id: string;
   kind: string;
   scope_id: string;
   tenant_id: string | null;
   effect_key: string;
+  payload_ref: string;
+  payload_digest: string;
+  contract_refs: string[];
+  dependencies: JobDependency[];
+  authority_ref: string;
   budget_ledger_id: string;
+  limits: Limits;
+  created_at: string;
+  not_before: string;
+  deadline_at: string;
+  lease_key: string;
   parent_job_id: string | null;
   state: JobState;
-  deadline_at: string;
-  not_before: string;
   cancellation_scope_id: string;
-  [k: string]: unknown;
 };
-const SPEC_KEYS = [
-  "job_id",
-  "kind",
-  "scope_id",
-  "tenant_id",
-  "effect_key",
-  "payload_ref",
-  "payload_digest",
-  "contract_refs",
-  "dependencies",
-  "authority_ref",
-  "budget_ledger_id",
-  "limits",
-  "created_at",
-  "not_before",
-  "deadline_at",
-  "lease_key",
-  "parent_job_id",
-  "state",
-  "cancellation_scope_id",
-];
-function isJobSpec(v: unknown): v is JobSpec {
-  return (
-    exact(v, SPEC_KEYS) &&
-    [
-      "job_id",
-      "kind",
-      "scope_id",
-      "effect_key",
-      "payload_ref",
-      "authority_ref",
-      "budget_ledger_id",
-      "created_at",
-      "not_before",
-      "deadline_at",
-      "lease_key",
-      "cancellation_scope_id",
-    ].every((k) => text(v[k])) && // prettier-ignore
-    nullableText(v.tenant_id) &&
-    nullableText(v.parent_job_id) &&
-    typeof v.payload_digest === "string" &&
-    SHA256.test(v.payload_digest) &&
-    texts(v.contract_refs) &&
-    Array.isArray(v.dependencies) &&
-    isLimits(v.limits) &&
-    JOB_STATES.includes(v.state as JobState)
-  );
-}
+const isJobSpec = closed<JobSpec>({
+  job_id: text,
+  kind: oneOf([
+    "acquire",
+    "parse",
+    "normalize",
+    "accept",
+    "publish",
+    "export",
+    "provider_reconcile",
+    "notice",
+    "policy_propagate",
+    "repair_replay",
+  ]),
+  scope_id: text,
+  tenant_id: nullableText,
+  effect_key: text,
+  payload_ref: text,
+  payload_digest: sha256,
+  contract_refs: (v) => texts(v) && v.length >= 1 && v.length <= 16,
+  dependencies: (v) => all(v, isDependency, 100),
+  authority_ref: text,
+  budget_ledger_id: text,
+  limits: isLimits,
+  created_at: instant,
+  not_before: instant,
+  deadline_at: instant,
+  lease_key: text,
+  parent_job_id: nullableText,
+  state: oneOf(JOB_STATES),
+  cancellation_scope_id: text,
+});
 
 export type Lease = {
   lease_key: string;
@@ -201,28 +216,16 @@ export type Lease = {
   cancel_generation: number;
   status: "active" | "expired" | "revoked";
 };
-function isLease(v: unknown): v is Lease {
-  return (
-    exact(v, [
-      "lease_key",
-      "job_id",
-      "holder_id",
-      "fence",
-      "claimed_at",
-      "expires_at",
-      "cancel_generation",
-      "status",
-    ]) &&
-    text(v.lease_key) &&
-    text(v.job_id) &&
-    text(v.holder_id) &&
-    count(v.fence) &&
-    text(v.claimed_at) &&
-    text(v.expires_at) &&
-    count(v.cancel_generation) &&
-    ["active", "expired", "revoked"].includes(v.status as string)
-  );
-}
+const isLease = closed<Lease>({
+  lease_key: text,
+  job_id: text,
+  holder_id: text,
+  fence: positive,
+  claimed_at: instant,
+  expires_at: instant,
+  cancel_generation: count,
+  status: oneOf(["active", "expired", "revoked"]),
+});
 
 export type Attempt = {
   attempt_id: string;
@@ -239,39 +242,49 @@ export type Attempt = {
   result_ref: string | null;
   observed_clock_basis: string;
 };
-export function isAttempt(v: unknown): v is Attempt {
-  return (
-    exact(v, [
-      "attempt_id",
-      "job_id",
-      "ordinal",
-      "fence",
-      "effect_key",
-      "request_digest",
-      "budget_reservation_ref",
-      "started_at",
-      "finished_at",
-      "effect_state",
-      "failure_class",
-      "result_ref",
-      "observed_clock_basis",
-    ]) &&
-    text(v.attempt_id) &&
-    text(v.job_id) &&
-    count(v.ordinal) &&
-    count(v.fence) &&
-    text(v.effect_key) &&
-    typeof v.request_digest === "string" &&
-    SHA256.test(v.request_digest) &&
-    text(v.budget_reservation_ref) &&
-    text(v.started_at) &&
-    nullableText(v.finished_at) &&
-    text(v.effect_state) &&
-    nullableText(v.failure_class) &&
-    nullableText(v.result_ref) &&
-    text(v.observed_clock_basis)
-  );
-}
+export const isAttempt = closed<Attempt>({
+  attempt_id: text,
+  job_id: text,
+  ordinal: positive,
+  fence: positive,
+  effect_key: text,
+  request_digest: sha256,
+  budget_reservation_ref: text,
+  started_at: instant,
+  finished_at: nullable(instant),
+  effect_state: oneOf([
+    "not_started",
+    "known_no_effect",
+    "committed",
+    "handoff_unknown",
+    "observed_complete",
+  ]),
+  failure_class: nullable(
+    oneOf([
+      "transient",
+      "access",
+      "payload",
+      "representation_drift",
+      "semantic_drift",
+      "incomplete",
+      "policy",
+      "stale_fence",
+      "stale_head",
+      "budget",
+      "deadline",
+      "cancelled",
+      "unknown_effect",
+    ]),
+  ),
+  result_ref: nullableText,
+  observed_clock_basis: oneOf([
+    "worker_interval",
+    "db_ack",
+    "fresh_read",
+    "provider_receipt",
+    "unknown",
+  ]),
+});
 
 export type Effect = {
   effect_key: string;
@@ -279,18 +292,12 @@ export type Effect = {
   state: "absent" | "reserved" | "committed" | "failed" | "unknown";
   receipt_refs: Ref[];
 };
-function isEffect(v: unknown): v is Effect {
-  return (
-    exact(v, ["effect_key", "fingerprint", "state", "receipt_refs"]) &&
-    text(v.effect_key) &&
-    typeof v.fingerprint === "string" &&
-    SHA256.test(v.fingerprint) &&
-    ["absent", "reserved", "committed", "failed", "unknown"].includes(
-      v.state as string,
-    ) &&
-    all(v.receipt_refs, isRef)
-  );
-}
+const isEffect = closed<Effect>({
+  effect_key: text,
+  fingerprint: sha256,
+  state: oneOf(["absent", "reserved", "committed", "failed", "unknown"]),
+  receipt_refs: (v) => all(v, isRef),
+});
 
 export type JobInspection = {
   spec: JobSpec;
@@ -300,17 +307,14 @@ export type JobInspection = {
   effects: Effect[];
   operation: Operation;
 };
-export function isJobInspection(v: unknown): v is JobInspection {
-  return (
-    exact(v, ["spec", "lease", "attempts", "budget", "effects", "operation"]) &&
-    isJobSpec(v.spec) &&
-    (v.lease === null || isLease(v.lease)) &&
-    all(v.attempts, isAttempt) &&
-    isBudgetLedger(v.budget) &&
-    all(v.effects, isEffect) &&
-    isOperation(v.operation)
-  );
-}
+export const isJobInspection = closed<JobInspection>({
+  spec: isJobSpec,
+  lease: nullable(isLease),
+  attempts: (v) => all(v, isAttempt),
+  budget: isBudgetLedger,
+  effects: (v) => all(v, isEffect),
+  operation: isOperation,
+});
 
 export const isJobPage = isPage(isJobInspection);
 export const isJob = isInspected(isJobInspection);
@@ -320,7 +324,7 @@ export const isBudget = isInspected(isBudgetLedger);
 export const isJobHistoryPage = isPage(isHistoryEntry);
 
 const segment = encodeURIComponent;
-/** The fixed E201 routes of the job and budget reads and commands. */
+/** The fixed E201 routes of the job, budget, capacity, cost and work operations. */
 export const jobRoutes = {
   jobs: "/v1/engine/jobs",
   job: (id: string) => "/v1/engine/jobs/" + segment(id),
@@ -333,15 +337,19 @@ export const jobRoutes = {
   budget: (id: string) => "/v1/engine/budgets/" + segment(id),
   budgetHistory: (id: string) =>
     "/v1/engine/budgets/" + segment(id) + "/history",
+  ledger: (id: string) => "/v1/engine/budgets/" + segment(id) + "/ledger",
   budgetDecisions: "/v1/engine/budget-decisions",
+  budgetRoots: "/v1/engine/budget-roots",
+  budgetRoot: (id: string) => "/v1/engine/budget-roots/" + segment(id),
+  budgetRootHistory: (id: string) =>
+    "/v1/engine/budget-roots/" + segment(id) + "/history",
+  budgetRevisions: "/v1/engine/budget-revisions",
   capacity: "/v1/engine/stage-capacity",
+  rateState: (id: string) =>
+    "/v1/engine/origins/" + segment(id) + "/rate-state",
+  rateProposals: "/v1/engine/rate-policy-proposals",
+  circuitActions: "/v1/engine/circuit-actions",
   costs: "/v1/engine/cost-readouts",
   work: "/v1/engine/work-items",
+  workAssignments: "/v1/engine/work-assignments",
 } as const;
-
-/** A frame whose producer is not connected: the server answers no rows (an unknown frame),
- * so any row is refused until its owner exists. */
-function isNoRow(row: unknown): row is never {
-  return row === undefined && false;
-}
-export const isUnavailableFrame = isPage(isNoRow);

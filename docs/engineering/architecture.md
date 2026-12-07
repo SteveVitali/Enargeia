@@ -231,6 +231,24 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `src/jobs/jobs-panel.tsx`. Tests `tests/engine/workbench/jobs/`, `tests/engine/scheduling/`,
 > support `tests/support/jobs.py`, `tests/support/job_worker_process.py`, browser spec
 > `jobs-budgets.spec.ts`. The shipped runtime connects no owner and starts no worker (typed 503).
+> **Update (OPS02 continuation, ADR-126; 2026-12-02):** `engine/execution/` gains
+> `decision_records` (`lock_root`, `record_decision`, `HeldRoot`: the next budget-decision
+> revision of a held root, a restatement of its approved limits only); `transactions` gains
+> `lock_jobs`, `charge_lookup`, `ChargedLookup`, `document_identity`; `inspection` gains
+> `read_attempts_of`, `lane_load`, `list_job_ids`, `list_ledger_ids`; `adoption` enforces the
+> decision invariants (`CASH_UNIT`, `DECISION_CURRENCIES`). `engine/workbench/jobs/` gains
+> `list_pages` (signed list cursors, query manifests, 1 MiB pages), `work_items` (`c201_ui16_5`),
+> `work_assignment` (`c201_ui16_7`), `budget_decisions` (`arch_c12_5`, `c201_ui16_6`, behind the
+> `DecisionEvidence` seam), `origins` (`c201_ui10_1/2/4`, behind `OriginSource`), `rate_policies`
+> (`c201_ui10_3`, behind `RateReferences`; in-process proposals) and `cost_readouts`
+> (`c201_ui16_4`, behind an exact allocation policy). Frontend: `src/api/{work-items,origins,
+> cost-readouts}.ts` (closed predicates; `src/api/resources.ts` gains the shared ones), and
+> `src/jobs/{budget-detail,command-form,cost-readouts,facts,job-detail,list-paging,origins,
+> record-list,records,work-assignment,work-items,work-words}` beside `jobs-panel.tsx`. Tests
+> `tests/engine/workbench/jobs/` (by behaviour), support `tests/support/work_items.py`; browser
+> specs `job-lists`, `job-operations`, `budget-decisions`, `origin-rates`, `work-and-costs`.
+> The module-table rows above keep their wording; this note lists the additions. Every seam is
+> absent in the shipped runtime (typed 503 on every route).
 > Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
