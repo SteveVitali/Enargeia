@@ -115,4 +115,19 @@ surviving after 5978aee1. Not run: the full `make test`. Details: docs/build/run
 Deferrals: D-OPS02-10 to D-OPS02-17 opened; D-OPS02-3 and D-OPS02-9 DONE 2026-12-03 (dated pass);
 D-OPS02-16 extended with (j)-(o); D-FUND06-1 PARTIAL. Run ledger: docs/build/runs/OPS02.md.
 
+## Coordinator verification
+
+- Coordinator scratch mutants (copies, `engine.__file__` inside the copy): on 7be872cc, dropping the
+  latest-attempt clause of work evidence and dropping the reserved-lookup refusal in `reconcile` each
+  fail a test; on 494d3f3f, matching appointments by principal only and `can_settle` without the
+  overspend check each fail two.
+- Independent review (READY WITH MINORS) and adversarial audit (no unsafe path) of
+  1fe7117a..35306930, repaired in round 1; a fresh focused re-review of 47f6af78..494d3f3f: READY WITH
+  MINORS, no double, unrun or wrong-root charge, no released reservation, no cross-tenant adoption.
+  Its minor (a stranded lookup is recovered only in its own process; a multi-process mount must run
+  `charge_stranded_lookups()` on a timer) is a dated note on D-OPS02-11; its nits are D-OPS02-16
+  (p)-(t), to be repaired with the D-OPS02-8 round.
+- CI on 03871b6e (run 47783489539): Python 5153 passed, review checker 356, Chromium 129 (24 min).
+- Readiness is held by the operator's answer on D-OPS02-8 (cancel and reconcile under an exhausted root).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

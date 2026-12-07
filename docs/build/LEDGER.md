@@ -18,9 +18,9 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   IN_PROGRESS        # B67 resume after the B66 pause
-nextTicket:      OPS02              # 120; continuation c0630eb8 unmerged, verification first on resume
-lastCompleted:   FUND05
+projectStatus:   PAUSED             # B68 operator pause at the OPS02 boundary
+nextTicket:      OPS03              # 121; OPS02 #64 readiness held by D-OPS02-8
+lastCompleted:   OPS02
 blockedOn:
 pauseRequested:  true
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-fund05   # PR #63 merged to main f65c4c04 (2026-12-03T07:57:50Z)
+chainTip:        stevenvitali/enargeia-v09-ops02    # PR #64 → main, draft; FUND05 #63 merged f65c4c04
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-07T08:45:39Z
+updatedAt:       2026-12-07T09:11:44Z
 ```
 
 ## OPEN FINDINGS
@@ -1018,3 +1018,5 @@ updatedAt:       2026-12-07T08:45:39Z
 - 2026-12-07T07:08:11Z — review — OPS02 independent review and adversarial audit of 1fe7117a..35306930 (read-only worktrees review-ops02, audit-ops02; probes in scratch copies). Review: READY WITH MINORS; no blocker or major; minors confirmed by probe: a reconciliation_hold job's read lists the stopped worker's result_refs (contradicts B57); a reconciler answer the kernel cannot settle (completed/absent without valid usage) is charged on every reconcile and the job stays held. Nits: unmapped kernel refusals answer 409; cancelled-after-no-effect shows failed; missing origin withheld as restricted (ADR-126 says unavailable); one route test accepts two states. ADR-126 13a equivalence argument judged correct. Audit: no unsafe path (no overspend, double charge, tenant or hidden-scope crossing, cursor forgery or replay, stale-fence write, or positive act without control). Minors: F1 lock contention (not only a killed process) strands a lookup reservation permanently (confirmed); F2 = the review's settlement minor (confirmed); F3 budget-owner appointment is one flat set, not bound to tenant or root (reasoned; no producer yet). Nits: F4 hidden-scope child shows through its parent (ADR-126 1.6 choice; for F-018); F5 untyped seam errors (500; wedged decision key). Repair round 1 (ADR-127) dispatched for all of these. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-07T08:45:39Z — merged — OPS02 repair round 1 (ops02-fix1, base 47f6af78, tip 494d3f3f; ADR-127) merged at a684ffd1. R1 a held job lists no result until succeeded (B57); R2 a finding the kernel cannot settle (settles_held, RootLedger.can_settle) is an unanswered lookup, 202, charged once; R3 lock contention: charge retries up to 15 s, an unwritten charge kept as a StrandedLookup and charged by the next reconcile (process-local; D-OPS02-11 dated note names contention, killed process still open); R4 budget owners are Appointment(tenant_id, principal_id), adoption needs the root's tenant and an active membership (authority_not_member), the decision command answers 403; R5 seam errors typed 503 releasing the key; R6 explicit refusal statuses (unlisted 503), cancelled-without-effect shows absent, ADR-126 1.5 wording corrected in ADR-127, a route test pinned; R7 D-OPS02-17 opened for F-018. Worker: fail-before on 47f6af78 26 failed + 2 import errors; mutants 36: 34 killed, 1 killed by hang, 1 not run (no deadlock test), 0 surviving; area suites 1859 passed; lint, jobs browser specs 25, validators both modes exit 0; full make test not run. Disclosed a git fetch --dry-run. Coordinator scratch mutants on 494d3f3f: appointments matched by principal only fails 2 tests (adopted instead of authority_unappointed); can_settle without the overspend check fails 2 (beyond-reserved). Next: CI, focused re-review of the repairs. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-07T09:11:44Z — paused — OPS02 wrapped up per B68. CI run 47783489539 success on 03871b6e (repair round 1): Python 5153, review checker 356, Chromium 129; 24 min. Focused re-review of 47f6af78..494d3f3f: READY WITH MINORS; no double, unrun or wrong-root charge, no released reservation, no cross-tenant adoption; minor m1 (a stranded lookup is recovered only in its own process; multi-process mounts must call charge_stranded_lookups() on a timer) recorded as a dated note on D-OPS02-11; nits recorded as D-OPS02-16 (p)-(t), to be repaired with the D-OPS02-8 round. BUILD_INDEX row 120 added (fixture-only); lastCompleted OPS02, nextTicket OPS03 (121), not dispatched. PR #64 stays draft: readiness held by D-OPS02-8. Review and audit worktrees removed; Enargeia-wt/ops02 kept (ops02-fix1 at 494d3f3f) for the D-OPS02-8 round. Operator holds: D-OPS02-8 (blocks #64 readiness), F-018/D-OPS02-1 (now also covers principal and membership reads; D-OPS02-17), D-OPS02-2, D-OPS02-14, D-FUND05-4/-6. On resume: record the operator's resume and any answers; if D-OPS02-8 is answered, one OPS02 round for it plus D-OPS02-16 (p)-(t), then CI and gh pr ready 64; then OPS03. · harness: claude-code/claude-opus-5-5/coordinator
