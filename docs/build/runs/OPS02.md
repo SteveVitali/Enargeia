@@ -185,6 +185,9 @@ Shipped runtime: no owner, seam or worker is connected; every one of the 26 rout
   untouched by OPS02.
 - Slice B's 52 removal mutants and slice D's 33 ran in the working tree (each restored), not in a
   copy; slice C's 124 ran in a `git archive` copy of a2225322.
+- The run's scratch directory (slice runners, their logs, slice D's `mutants.log`, the copies)
+  was gone by 2026-12-07; the committed receipts under docs/build/reports/OPS02-proof/ are the
+  record (working-tree-mutants-not-committed.json carries every B and D definition).
 - The copy run on 8f2664df recorded `tests.__path__` holding the copy and also the worktree's
   tests/ (the editable install's path entry); the copy came first, so the copy's modules were
   loaded, but no module-by-module proof was taken there. The review-5 copy run records each
@@ -233,7 +236,19 @@ Shipped runtime: no owner, seam or worker is connected; every one of the 26 rout
 - Coordinator (8f2664df): jobs, scheduling and execution tests 582 passed, rc 0; make lint 0;
   build-memory tree check 0.
 - Records commit: make lint and the build-memory check, exit codes in the PR body.
-- Final: <<FINAL-VERIFICATION>>
+- Final: 2026-12-07 (coordinator, on c0630eb8; Docker 29.1.3, host load about 10-11).
+  `make test` exit 2: Python 5100 passed, 0 failed, 0 skipped (36:49; the codec wall-clock file
+  passed); review checker 356 passed; frontend unit 214 passed, 0 failed; headless Chromium 7
+  passed and 122 failed at launch: the Playwright cache held build 1234, not the
+  `chromium_headless_shell-1248` that the locked @playwright/test 1.64.1 needs (no test ran its
+  code). After the setup recipe's own browser step (`npx --no-install playwright install
+  --only-shell chromium`, exit 0; Playwright also removed the cached 1234 builds and ffmpeg-1011),
+  `make test-browser` alone exit 0: 129 passed, none flaky (8.9 min). `make test-pg-teardown` exit
+  0 (container and volume confirmed absent). `make lint` exit 0. Build-memory validator (pinned
+  a135161) tree exit 0 (the existing reqindex warnings) and history `--range 1fe7117a..c0630eb8`
+  exit 0 (no violations, 0 warnings). The 2026-12-03 `make test` (stopped at 16% by the operator's
+  pause, exit 143) is not evidence. Not run: a single `make test` invocation with every stage
+  green (Chromium passed in its own invocation); staging, live and human layers (D-OPS02-6, -7).
 
 ### Mutants
 

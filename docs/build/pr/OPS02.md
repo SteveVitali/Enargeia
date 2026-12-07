@@ -78,7 +78,12 @@ ADRs: ADR-125 (first run), ADR-126 (continuation; corrects ADR-125, which stays 
   untested identifier check in 526c3e3a, review 5's three minor (a failed rollback now closes the
   connection before the report; a fixture ERROR counted as a mutant kill, corrected; an overstated
   rerun sentence) and four nits in the final commit (ADR-126 §13a).
-- Final: <<FINAL-VERIFICATION>>
+- Final: 2026-12-07 on c0630eb8: Python 5100 passed, 0 failed (36:49); review checker 356; frontend
+  unit 214; headless Chromium 129 passed in `make test-browser` (exit 0) after the first `make test`
+  (exit 2) failed all but 7 browser tests at launch because the pinned headless shell 1248 was
+  missing from the cache (reinstalled by the setup recipe's own step); `make test-pg-teardown` 0;
+  `make lint` 0; build-memory validator tree 0 and `--range 1fe7117a..c0630eb8` 0. Details:
+  docs/build/runs/OPS02.md.
 
 Deferrals: D-OPS02-10 to D-OPS02-16 opened; D-OPS02-3 and D-OPS02-9 DONE 2026-12-03 (dated pass);
 D-OPS02-16 extended with (j)-(o); D-FUND06-1 PARTIAL. Run ledger: docs/build/runs/OPS02.md.
