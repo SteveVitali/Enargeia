@@ -27,7 +27,6 @@ from ..registration import GrantScope
 from ..resources import E201, digest_of
 
 KIND: Final = "RatePolicyDraft"
-_DEPENDENCY_ERRORS: Final = (TimeoutError, ConnectionError)
 # Field -> its E201 bounds (``None``: unbounded above).
 _BOUNDS: Final = (
     ("max_concurrency", 1, 32),
@@ -38,7 +37,7 @@ _BOUNDS: Final = (
 
 
 class RateReferences(Protocol):
-    """Whether an exact reference exists for the caller now (``None`` or a timeout: unknown)."""
+    """Whether an exact reference exists for the caller now (``None`` or any exception: unknown)."""
 
     def resolve(self, grant: GrantScope, role: str, ref: Ref) -> bool | None:
         """``role`` is ``origin``, ``source_limit_evidence`` or ``canary_plan``."""
@@ -174,7 +173,7 @@ def propose(
 def _resolved(references: RateReferences, grant: GrantScope, role: str, ref: Ref) -> bool:
     try:
         held = references.resolve(grant, role, ref)
-    except _DEPENDENCY_ERRORS:
+    except Exception:  # any fault of the resolver is no answer: 503 before anything is appended
         held = None
     if type(held) is not bool:
         raise CommandRefusal("dependency_unavailable", 503, "rate_references_unanswered")

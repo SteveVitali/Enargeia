@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import threading
+import time
 
 import psycopg
 import pytest
@@ -307,3 +309,150 @@ def test_only_a_lost_commit_acknowledgement_is_an_unknown_outcome():
     assert early.value.status == 503
     with pytest.raises(OutcomeUnknown):
         store(2).act("t", lambda conn: None)
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        pytest.param(Lookup("completed", None), id="completed-without-its-use"),
+        pytest.param(Lookup("absent", None), id="absent-without-its-use"),
+        pytest.param(Lookup("completed", Usage.of(attempts=1, requests=5)), id="beyond-reserved"),
+        pytest.param(Lookup("absent", Usage.of(None, attempts=1)), id="unknown-cash"),
+        pytest.param(Lookup("completed", {"requests": 1}), id="not-a-usage"),  # type: ignore[arg-type]
+    ],
+)
+def test_a_finding_the_kernel_cannot_settle_is_an_unanswered_lookup(jobs_http, answer):
+    """A settling finding without the attempt's actual use within its reservation settles
+    nothing: each command answers 202 with the job still held (outcome unknown), charges its own
+    lookup once and leaves only the attempt's reservation unknown; a later usable answer settles
+    the job and the root is certain again (ADR-127 §2)."""
+    world = jobs_http.world
+    job = f"job-unusable-{world.uid}"
+    root = _held(jobs_http, job)
+    good = world.reconciler.lookup
+    world.reconciler.lookup = lambda view: answer
+    for charged in (1, 2):
+        response, _, _ = jobs_http.command(
+            "arch_c11_8", jobs_http.target(job), job, budget_root=root
+        )
+        assert response.status_code == 202, response.content
+        receipt = json.loads(response.content)
+        assert (receipt["state"], receipt["producer_state"]) == (
+            "outcome_unknown",
+            "reconciliation_hold",
+        )
+        ledger = jobs_http.json("arch_c12_2", root)["document"]
+        assert (ledger["spent"]["requests"], ledger["reserved"]["requests"]) == (charged, 1)
+        assert len(ledger["unknown_reservations"]) == 1
+    world.reconciler.lookup = good
+    world.reconciler.findings[job] = "completed"
+    response, _, _ = jobs_http.command("arch_c11_8", jobs_http.target(job), job, budget_root=root)
+    assert json.loads(response.content)["producer_state"] == "succeeded", response.content
+    ledger = jobs_http.json("arch_c12_2", root)["document"]
+    assert (ledger["spent"]["requests"], ledger["reserved"]["requests"]) == (4, 0)
+    assert (ledger["unknown_reservations"], ledger["effect_certainty"]) == ([], "known")
+
+
+def test_a_charge_waits_out_ordinary_contention_on_the_root(jobs_http):
+    """Another act holds the root ledger row for longer than two lock waits while the lookup
+    returns (ordinary contention, no process dies): the charge waits it out, the finding settles
+    the job and no lookup reservation is left unknown (ADR-127 §3)."""
+    world = jobs_http.world
+    job = f"job-contended-{world.uid}"
+    root = _held(jobs_http, job)
+    locked, holding = threading.Event(), 5.0  # beyond two 2 s lock waits, within the patience
+
+    def hold_the_root() -> None:
+        conn = world.cluster.connect(world.db.name)
+        try:
+            conn.execute(
+                "SELECT 1 FROM j1_contract.root_budget WHERE ledger_id=%s FOR UPDATE", (root,)
+            )
+            locked.set()
+            time.sleep(holding)
+            conn.rollback()
+        finally:
+            conn.close()
+
+    holder = threading.Thread(target=hold_the_root)
+    good = world.reconciler.lookup
+    world.reconciler.findings[job] = "completed"
+
+    def contended(view):
+        holder.start()
+        assert locked.wait(10)
+        return good(view)
+
+    world.reconciler.lookup = contended
+    started = time.monotonic()
+    try:
+        response, _, _ = jobs_http.command(
+            "arch_c11_8", jobs_http.target(job), job, budget_root=root
+        )
+    finally:
+        holder.join(timeout=30)
+    assert time.monotonic() - started >= holding - 0.5, "the charge did wait for the root"
+    assert response.status_code == 202, response.content
+    assert json.loads(response.content)["producer_state"] == "succeeded"
+    ledger = jobs_http.json("arch_c12_2", root)["document"]
+    assert (ledger["spent"]["requests"], ledger["reserved"]["requests"]) == (2, 0)
+    assert (ledger["unknown_reservations"], ledger["effect_certainty"]) == ([], "known")
+    assert world.owner.stranded_lookups() == ()
+
+
+def _contended(*args):
+    raise psycopg.errors.LockNotAvailable("fixture lock wait")
+
+
+def test_a_stranded_charge_is_spent_by_the_next_reconciliation(jobs_http, monkeypatch):
+    """Contention outlasts the charge's patience (declared fault-injection seam:
+    ``owner.charge_lookup``): the outcome is unknown and the lookup is kept as stranded with its
+    reservation unknown. The next reconciliation first charges it, then runs its own lookup: the
+    root is certain again, every lookup charged exactly once (ADR-127 §3)."""
+    world = jobs_http.world
+    job = f"job-stranded-{world.uid}"
+    root = _held(jobs_http, job)
+    world.owner.charge_patience = 0.5
+    kernel = owner_module.charge_lookup
+    monkeypatch.setattr(owner_module, "charge_lookup", _contended)
+    response, _, _ = jobs_http.command("arch_c11_8", jobs_http.target(job), job, budget_root=root)
+    assert problem(response) == (503, "outcome_unknown")
+    ledger = jobs_http.json("arch_c12_2", root)["document"]
+    assert (ledger["spent"]["requests"], ledger["reserved"]["requests"]) == (0, 2)
+    assert len(ledger["unknown_reservations"]) == 2
+    (stranded,) = world.owner.stranded_lookups()
+    # While the contention lasts a stranded charge stays stranded: nothing shows it was charged.
+    assert world.owner.charge_stranded_lookups() == 0
+    assert world.owner.stranded_lookups() == (stranded,)
+    monkeypatch.setattr(owner_module, "charge_lookup", kernel)
+    world.reconciler.findings[job] = "completed"
+    response, _, _ = jobs_http.command("arch_c11_8", jobs_http.target(job), job, budget_root=root)
+    assert json.loads(response.content)["producer_state"] == "succeeded", response.content
+    ledger = jobs_http.json("arch_c12_2", root)["document"]
+    assert (ledger["spent"]["requests"], ledger["reserved"]["requests"]) == (3, 0)
+    assert (ledger["unknown_reservations"], ledger["effect_certainty"]) == ([], "known")
+    assert world.owner.stranded_lookups() == ()
+
+
+def test_a_stranded_lookup_already_charged_is_never_charged_twice(jobs_http, monkeypatch):
+    """The stranded lookup's charge did commit (its acknowledgement was what failed): the next
+    charge finds no reservation, drops it and spends nothing more."""
+    world = jobs_http.world
+    job = f"job-stranded-twice-{world.uid}"
+    root = _held(jobs_http, job)
+    world.owner.charge_patience = 0.2
+    kernel = owner_module.charge_lookup
+    monkeypatch.setattr(owner_module, "charge_lookup", _contended)
+    response, _, _ = jobs_http.command("arch_c11_8", jobs_http.target(job), job, budget_root=root)
+    assert problem(response) == (503, "outcome_unknown")
+    monkeypatch.setattr(owner_module, "charge_lookup", kernel)
+    (stranded,) = world.owner.stranded_lookups()
+    with world.admin() as conn:  # what the lost acknowledgement hid: the charge committed
+        kernel(conn, stranded.job_id, stranded.lookup_id, world.context(conn))
+    spent = jobs_http.json("arch_c12_2", root)["document"]["spent"]["requests"]
+    assert spent == 1
+    assert world.owner.charge_stranded_lookups(world.tenant_id) == 1
+    assert world.owner.stranded_lookups() == ()
+    ledger = jobs_http.json("arch_c12_2", root)["document"]
+    assert (ledger["spent"]["requests"], ledger["reserved"]["requests"]) == (1, 1)
+    assert len(ledger["unknown_reservations"]) == 1  # the held attempt's own

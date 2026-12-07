@@ -38,7 +38,10 @@ from .adoption import (
     DECISION_CURRENCIES,
     Adoption,
     AdoptionReason,
+    Appointment,
+    appointments,
     budget_adoption,
+    is_member,
     require_adopted,
 )
 from .budget import (
@@ -103,6 +106,7 @@ from .transactions import (
     require_root_claim,
     reserve_lookup,
     root_budget_state,
+    settles_held,
 )
 from .vocabulary import (
     B57_AMENDMENT,
@@ -151,6 +155,7 @@ __all__ = [
     "ZERO",
     "Adoption",
     "AdoptionReason",
+    "Appointment",
     "AttemptOutcome",
     "Cancellation",
     "CancellationScope",
@@ -178,6 +183,7 @@ __all__ = [
     "RootState",
     "Usage",
     "abandoned_cancellations",
+    "appointments",
     "budget_adoption",
     "cancel",
     "canonical_digest",
@@ -189,6 +195,7 @@ __all__ = [
     "due_jobs",
     "expired_claims",
     "finish",
+    "is_member",
     "lane_load",
     "list_job_ids",
     "list_jobs",
@@ -220,6 +227,7 @@ __all__ = [
     "retry_delay",
     "root_budget_state",
     "scoped_ref",
+    "settles_held",
     "stored_policy_epoch",
     "validate_plan",
 ]

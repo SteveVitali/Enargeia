@@ -13,7 +13,7 @@ import threading
 
 import psycopg
 
-from engine.execution import AttemptOutcome, Claim, JobView, Usage
+from engine.execution import Appointment, AttemptOutcome, Claim, JobView, Usage
 from engine.scheduling import Heartbeat, JobWorker
 
 from .execution import AvailableWitness
@@ -37,7 +37,7 @@ def main() -> None:
         scope,
         tenant,
         {"acquire": Blocking()},
-        budget_owners=(owner,),
+        budget_owners=(Appointment(tenant, owner),),
         lease_seconds=int(lease),
     )
     print("ready", flush=True)

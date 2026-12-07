@@ -347,7 +347,7 @@ def connect_producers(world: JobsWorld, principal_id: str) -> None:
     )
     owner.allocation_policy = ALLOCATION_POLICY
     owner.decision_evidence = FixtureEvidence()
-    owner.budget_owners = frozenset({principal_id, BUDGET_OWNER})
+    owner.budget_owners = world.appointed(world.member(principal_id), BUDGET_OWNER)
     world.admit("job-cash", cash_minor_units=500, cash_currency="USD")
     world.admit("job-done")
     world.adopt("ledger-job-done")

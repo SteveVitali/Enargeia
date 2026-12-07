@@ -13,19 +13,23 @@ creates one. The evidence is a ``J1.BudgetDecision`` recorded for the ledger
 * that decision adopts exactly the ledger's approved limits (``limits_ref`` is the ledger's
   ``G4.Limits`` document) and its own caps are no tighter than them: the kernel enforces the
   approved limits, so a tighter adopted cap would not hold (G4 ``spent+reserved<=adopted cap``),
-* its ``authority_ref`` is one of the appointed budget-owner authorities the caller passes,
+* its ``authority_ref`` is appointed budget owner for the root's own tenant (an ``Appointment``
+  of exactly that tenant and principal among those the caller passes): an appointment for one
+  tenant never adopts another tenant's root,
+* that authority is an active principal with an active membership in the root's tenant
+  (``j1_contract.principal`` and ``j1_contract.membership``),
 * it has not expired (database clock), and
 * the limits' ``adoption_ref`` names one of the ledger's recorded decisions.
 
-The appointed authorities are a human appointment (H104) passed in by the mount, never inferred
-from a role label or a stored record; with none appointed nothing is adopted. A later revision
-supersedes the earlier ones, so an expired or re-pointed latest decision un-adopts the ledger.
-Read-only: it locks nothing and needs no current control.
+The appointments are a human act (H104) passed in by the mount, never inferred from a role label
+or a stored record; with none appointed nothing is adopted. A later revision supersedes the
+earlier ones, so an expired or re-pointed latest decision un-adopts the ledger. Read-only: it
+locks nothing and needs no current control.
 """
 
 from __future__ import annotations
 
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Final, Literal
@@ -41,6 +45,7 @@ AdoptionReason = Literal[
     "decision_invalid",
     "limits_differ",
     "authority_unappointed",
+    "authority_not_member",
     "decision_expired",
     "adoption_unrecorded",
 ]
@@ -49,6 +54,45 @@ DECISION_RECORD: Final = "J1.BudgetDecision"
 DECISION_CURRENCIES: Final = ("USD", "CAD", "GBP")
 CASH_UNIT: Final = "minor_currency"
 _PARTS: Final = ("limit", "spent", "reserved", "next")
+
+
+@dataclass(frozen=True, slots=True)
+class Appointment:
+    """One human appointment (H104) of a budget owner: ``principal_id`` decides the budgets of
+    ``tenant_id``'s root ledgers only."""
+
+    tenant_id: str
+    principal_id: str
+
+
+def appointments(values: Iterable[object]) -> frozenset[Appointment]:
+    """The appointments a mount passes, each an exact ``Appointment`` of two 1-256 character
+    identifiers; anything else (a bare principal set above all) is refused (``TypeError``)."""
+    found: set[Appointment] = set()
+    for value in values:
+        if type(value) is not Appointment or not all(
+            type(part) is str and 1 <= len(part) <= 256
+            for part in (value.tenant_id, value.principal_id)
+        ):
+            raise TypeError("a budget owner is appointed for one tenant: pass Appointment values")
+        found.add(value)
+    return frozenset(found)
+
+
+def is_member(conn: Connection, principal_id: object, tenant_id: str) -> bool:
+    """Whether ``principal_id`` is an active principal with an active membership in
+    ``tenant_id`` (read-only; locks nothing)."""
+    if type(principal_id) is not str:
+        return False
+    row = _one(
+        conn,
+        "SELECT 1 FROM j1_contract.principal p JOIN j1_contract.membership m"
+        " ON m.principal_id = p.principal_id WHERE p.principal_id = %s AND p.state = 'active'"
+        " AND m.tenant_id = %s AND m.state = 'active'",
+        principal_id,
+        tenant_id,
+    )
+    return row is not None
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,7 +110,9 @@ class Adoption:
         return self.reason == "adopted"
 
 
-def budget_adoption(conn: Connection, ledger_id: str, authorities: Collection[str]) -> Adoption:
+def budget_adoption(
+    conn: Connection, ledger_id: str, appointed: Collection[Appointment]
+) -> Adoption:
     """Whether ``ledger_id``'s approved limits are adopted (module docstring)."""
     root = _one(
         conn,
@@ -110,8 +156,11 @@ def budget_adoption(conn: Connection, ledger_id: str, authorities: Collection[st
         return answer("decision_invalid")
     if body.get("limits_ref") != limits_id or _tighter(amounts, str(body["cash_currency"]), limits):
         return answer("limits_differ")
-    if body.get("authority_ref") not in authorities:
+    authority = body.get("authority_ref")
+    if type(authority) is not str or Appointment(tenant_id, authority) not in appointed:
         return answer("authority_unappointed")
+    if not is_member(conn, authority, tenant_id):
+        return answer("authority_not_member")
     expires = _instant(body.get("expires_at"))
     if expires is None:
         return answer("decision_invalid")
@@ -176,9 +225,11 @@ def _instant(value: object) -> datetime | None:
     return None if found is None or found.tzinfo is None else found
 
 
-def require_adopted(conn: Connection, ledger_id: str, authorities: Collection[str]) -> Adoption:
+def require_adopted(
+    conn: Connection, ledger_id: str, appointed: Collection[Appointment]
+) -> Adoption:
     """``budget_adoption``, refusing ``budget_unadopted`` (with the reason) unless adopted."""
-    adoption = budget_adoption(conn, ledger_id, authorities)
+    adoption = budget_adoption(conn, ledger_id, appointed)
     if not adoption.adopted:
         raise ExecutionRefusal("budget_unadopted", adoption.reason)
     return adoption

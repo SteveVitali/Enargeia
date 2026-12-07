@@ -41,12 +41,14 @@ import psycopg
 
 from engine.control import CONTROL_UNAVAILABLE, CurrentControl
 from engine.execution import (
+    Appointment,
     AttemptOutcome,
     Claim,
     CurrentContext,
     ExecutionRefusal,
     JobView,
     abandoned_cancellations,
+    appointments,
     claim,
     complete_cancellation,
     due_jobs,
@@ -103,7 +105,7 @@ class JobWorker:
         tenant_id: str,
         handlers: Mapping[str, JobHandler],
         *,
-        budget_owners: Collection[str] = (),
+        budget_owners: Collection[Appointment] = (),
         lease_seconds: int = LEASE_SECONDS,
         new_attempt_id: Callable[[], str] = lambda: f"attempt-{secrets.token_hex(8)}",
         on_fault: Callable[[Exception], None] = lambda fault: None,
@@ -113,13 +115,22 @@ class JobWorker:
         self.scope_id = scope_id
         self.tenant_id = tenant_id
         self.handlers = dict(handlers)
-        # The appointed budget owners' principal IDs: a human appointment, never inferred.
-        self.budget_owners = frozenset(budget_owners)
+        self.budget_owners = budget_owners
         self.lease_seconds = lease_seconds
         self._new_attempt_id = new_attempt_id
         # Told of each failed tick and unusable witness (the deployment's own reporting).
         self._on_fault = on_fault
         self._wakeup = threading.Event()
+
+    @property
+    def budget_owners(self) -> frozenset[Appointment]:
+        """The appointed budget owners, each for one tenant: a human appointment (H104), never
+        inferred."""
+        return self._budget_owners
+
+    @budget_owners.setter
+    def budget_owners(self, owners: Collection[Appointment]) -> None:
+        self._budget_owners = appointments(owners)  # a bare principal set is refused
 
     def wake(self) -> None:
         """Ask for a tick now (coalesced with any wake-up not yet consumed)."""

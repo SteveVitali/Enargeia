@@ -301,3 +301,30 @@ def test_without_its_resolver_a_proposal_is_never_installed(origins):
     actions = origins.http.json(RATE, origins.name)["state"]["actions"]
     proposal = next(a for a in actions if a["operation_id"] == PROPOSE)
     assert proposal["reason_code"] == "rate_references_unavailable"
+
+
+def _faults(*_args: object) -> None:
+    raise ValueError("fixture owner fault")
+
+
+def test_a_faulty_origin_source_is_a_typed_refusal(origins):
+    """The acquisition owner's seam raises something other than a timeout: both reads answer
+    the typed 503 of an unanswered source, never an untyped server error (ADR-127 §5)."""
+    origins.source.origins = _faults
+    for response in (origins.http.get(RATE, origins.name), origins.http.get(CAPACITY)):
+        assert problem(response) == (503, "current_authority_unknown")
+
+
+def test_a_faulty_resolver_is_a_typed_refusal_that_releases_the_key(origins):
+    """The rate-reference resolver raises: a typed 503 before anything is appended, and the
+    same key is admitted again rather than held as an unknown outcome (ADR-127 §5)."""
+    origins.references.resolve = _faults
+    kept = origins.world.owner.rate_proposals.latest(origins.http.grant, origins.origin)
+    draft = origins.draft()
+    response, if_match, key = origins.http.command(PROPOSE, draft, budget_root=origins.root)
+    assert problem(response) == (503, "dependency_unavailable")
+    again, _, _ = origins.http.command(
+        PROPOSE, draft, budget_root=origins.root, key=key, if_match=if_match
+    )
+    assert problem(again) == (503, "dependency_unavailable"), "released, not outcome_unknown"
+    assert origins.world.owner.rate_proposals.latest(origins.http.grant, origins.origin) == kept

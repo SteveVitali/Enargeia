@@ -15,7 +15,7 @@ from dataclasses import replace
 import pytest
 
 from engine.current_control import Mutation
-from engine.execution import register_job
+from engine.execution import Appointment, register_job
 from engine.scheduling import JobWorker
 from tests.support.current_control import (
     RECORDS,
@@ -26,7 +26,13 @@ from tests.support.current_control import (
 )
 from tests.support.database.contract_rows import CoreContractRows
 from tests.support.execution import context, limits, plan
-from tests.support.jobs import BUDGET_OWNER, ScriptedHandler, decision_body, decision_id
+from tests.support.jobs import (
+    BUDGET_OWNER,
+    ScriptedHandler,
+    budget_member,
+    decision_body,
+    decision_id,
+)
 from tests.support.postgres import PgCluster, RowSecurityDb, RowSecurityFactory
 
 pytestmark = pytest.mark.pg
@@ -83,6 +89,9 @@ def test_the_worker_dispatches_only_while_the_real_release_gate_allows(
     world = ControlWorld(gate_conn, "jobs")
     scope = world.scopes[0]
     _control(world, gate_conn, scope, available=True)
+    with pg_cluster.role_conn(gate_db.name, None) as admin:  # the budget owner's membership
+        budget_member(admin, BUDGET_OWNER, "t1", RECORDS)
+        admin.commit()
     uid = world.uid
     _admit(world, gate_conn, scope, f"job-open-{uid}")
     _admit(world, gate_conn, scope, f"job-later-{uid}")
@@ -95,7 +104,7 @@ def test_the_worker_dispatches_only_while_the_real_release_gate_allows(
 
     handler = ScriptedHandler()
     worker = JobWorker(connect, world.gate, scope, "t1", {"acquire": handler},
-                       budget_owners=(BUDGET_OWNER,))  # fmt: skip
+                       budget_owners=(Appointment("t1", BUDGET_OWNER),))  # fmt: skip
     first = worker.run_once()
     assert sorted((d.job_id, d.state) for d in first.dispatched) == sorted(
         [(f"job-open-{uid}", "succeeded"), (f"job-later-{uid}", "succeeded")]

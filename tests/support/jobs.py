@@ -22,6 +22,7 @@ from typing import Any
 
 from engine.control import CurrentControl
 from engine.execution import (
+    Appointment,
     AttemptOutcome,
     Claim,
     JobPlan,
@@ -314,6 +315,65 @@ def decision_body(
     }
 
 
+def budget_member(
+    conn: Connection,
+    principal_id: str,
+    tenant_id: str,
+    authority: RecordAuthority,
+    *,
+    state: str = "active",
+) -> None:
+    """``principal_id`` as an active principal with a ``state`` membership in ``tenant_id``
+    (synthetic G3 rows written on ``conn``, which must see the tenant's rows; idempotent:
+    principals are shared by the worlds of one database). No commit."""
+    found = conn.execute(
+        "SELECT 1 FROM j1_contract.membership WHERE principal_id=%s AND tenant_id=%s",
+        (principal_id, tenant_id),
+    ).fetchone()
+    if found is not None:
+        conn.execute(
+            "UPDATE j1_contract.membership SET state=%s WHERE principal_id=%s AND tenant_id=%s",
+            (state, principal_id, tenant_id),
+        )
+        return
+    rows = CoreContractRows(conn, integrated=True, seed=False)
+
+    def document(document_id: str, record_type: str, body: dict[str, Any]) -> str:
+        return rows.document(
+            document_id,
+            record_type,
+            body,
+            tenant_id=tenant_id,
+            policy=authority.policy_binding_id,
+            retention=authority.retention_disposition_id,
+        )
+
+    known = conn.execute(
+        "SELECT 1 FROM j1_contract.principal WHERE principal_id=%s", (principal_id,)
+    ).fetchone()
+    if known is None:
+        mailbox = f"budget-mailbox-{principal_id}"
+        body = {"principal_id": principal_id, "security_generation": 0, "state": "active",
+                "verified_email_ref": mailbox}  # fmt: skip
+        principal = document(f"budget-principal-{principal_id}", "G3.Principal", body)
+        proof = document(
+            f"budget-mailbox-{principal_id}",
+            "J1.MailboxVerification",
+            {"principal_id": principal_id, "mailbox_ref": mailbox,
+             "method": "single_use_mailbox_challenge"},
+        )  # fmt: skip
+        conn.execute(
+            "INSERT INTO j1_contract.principal VALUES (%s, %s, 0, 'active', %s)",
+            (principal_id, principal, proof),
+        )
+    membership = f"budget-membership-{principal_id}-{tenant_id}"
+    conn.execute(
+        "INSERT INTO j1_contract.membership VALUES (%s, %s, %s, 'tenant_owner', %s, 0, %s)",
+        (membership, principal_id, tenant_id, state,
+         document(f"{membership}-doc", "G3.Membership", {"id": membership})),
+    )  # fmt: skip
+
+
 @dataclass
 class JobsWorld:
     """One job owner and worker over a fresh control scope of a committed database."""
@@ -374,6 +434,17 @@ class JobsWorld:
     def context(self, conn: Connection) -> Any:
         return kernel_context(self.scope_id, tenant_id=self.tenant_id)
 
+    def appointed(self, *principals: str) -> frozenset[Appointment]:
+        """Synthetic appointments of ``principals`` as budget owners of this world's tenant."""
+        return frozenset(Appointment(self.tenant_id, p) for p in principals)
+
+    def member(self, principal_id: str, *, state: str = "active") -> str:
+        """``principal_id`` as an active principal with a ``state`` membership in this world's
+        tenant (``budget_member``). A budget owner's decisions adopt only as such a member."""
+        with self.admin() as conn:
+            budget_member(conn, principal_id, self.tenant_id, self.authority, state=state)
+        return principal_id
+
     def adopt(
         self,
         ledger_id: str,
@@ -386,9 +457,10 @@ class JobsWorld:
         **changes: Any,
     ) -> str:
         """Record a ``J1.BudgetDecision`` for ``ledger_id`` restating its approved limits (a
-        synthetic stand-in for the appointed budget owner's decision); ``changes`` replace
-        members of its body."""
+        synthetic stand-in for the appointed budget owner's decision; its authority is made an
+        active member of the tenant first); ``changes`` replace members of its body."""
         document_id = decision_id(ledger_id, revision)
+        self.member(authority)
         with self.admin() as conn:
             rows = CoreContractRows(conn, integrated=True, seed=False)
             found = conn.execute(
@@ -482,7 +554,7 @@ def build_world(
         scope_id,
         tenant_id,
         {"acquire": handler},
-        budget_owners=(BUDGET_OWNER,),
+        budget_owners=(Appointment(tenant_id, BUDGET_OWNER),),
         lease_seconds=lease_seconds,
     )
     store = JobStore(connect, bound, lambda grant: frozenset({scope_id}))
@@ -490,7 +562,7 @@ def build_world(
         store,
         catalog(),
         reconcilers={"acquire": reconciler},
-        budget_owners=(BUDGET_OWNER,),
+        budget_owners=(Appointment(tenant_id, BUDGET_OWNER),),
         wake=worker.wake if wake else None,
     )
     return JobsWorld(
@@ -547,6 +619,7 @@ __all__ = [
     "JobsWorld",
     "ScriptedHandler",
     "ScriptedReconciler",
+    "budget_member",
     "build_world",
     "command_target",
     "context_body",

@@ -25,7 +25,14 @@ from typing import Final
 
 import psycopg
 
-from .adoption import CASH_UNIT, DECISION_CURRENCIES, DECISION_RECORD, Adoption, budget_adoption
+from .adoption import (
+    CASH_UNIT,
+    DECISION_CURRENCIES,
+    DECISION_RECORD,
+    Adoption,
+    Appointment,
+    budget_adoption,
+)
 from .budget import RootLedger
 from .context import CurrentContext
 from .plans import scoped_ref
@@ -59,7 +66,10 @@ class HeldRoot:
 
 
 def lock_root(
-    conn: Connection, ledger_id: str, authorities: Collection[str], context: CurrentContext
+    conn: Connection,
+    ledger_id: str,
+    authorities: Collection[Appointment],
+    context: CurrentContext,
 ) -> HeldRoot:
     """Hold the root ledger of the caller's scope and tenant until its transaction ends, under
     current control (``control_unavailable``); ``budget_root_absent`` for a missing, hidden or
@@ -91,7 +101,7 @@ def record_decision(
     authority_ref: str,
     source_gate_ref: str,
     expires_at: datetime,
-    authorities: Collection[str],
+    authorities: Collection[Appointment],
 ) -> Adoption:
     """Append the next decision revision of the held root and return its adoption.
 

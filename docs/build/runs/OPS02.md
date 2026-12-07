@@ -308,3 +308,92 @@ Shipped runtime: no owner, seam or worker is connected; every one of the 26 rout
 | AC-UI | staging-verified | fixture-verified | met-engineered(D-OPS02-6) | browser specs above | staging |
 | AC-LAYERS | agentic | recorded | met | DEFERRALS 2026-12-02T23:43:25Z section | |
 | Layout conventions | - | - | met | make lint (check_review.py live), tests/architecture | |
+
+## Repair round 1 (claude-code/claude-opus-5-5/subagent)
+
+Recorded: 2026-12-07T08:37:41Z (date -u). The sections above stay as written.
+Branch: ops02-fix1 from 47f6af78 (worktree /Users/stevenvitali/Enargeia-wt/ops02); not pushed.
+Harness: claude-code/claude-opus-5-5/subagent (one repair worker; no nested agent).
+Commits: 8cd89ba7 (repairs, tests, ADR-127, DEFERRALS, AGENTS.md, PR body), 5978aee1 (tests that
+kill three mutant survivors), then this records commit.
+Scope: the coordinator's repair brief for the independent review (m1, m2, n1-n4) and the
+adversarial audit (F1-F5) of 1fe7117a..35306930. Layer: engineered and fixture-verified only.
+Holds unchanged: no runtime grant, role or policy (D-OPS02-1); `_require_budget_root` byte-unchanged
+(D-OPS02-8); pause and resume 422 (D-OPS02-2); nothing connected in the shipped runtime.
+
+### Findings and repairs (ADR-127)
+
+| finding | repair | proving test(s) | fail on 47f6af78 |
+|---|---|---|---|
+| R1 review m1: held job lists the stopped holder's result | results only for `succeeded` (projection.job_operation) | test_held_and_cancelled_presentation_pg.py::test_a_held_job_lists_no_result_until_it_is_reconciled | FAILED (`result_refs` listed the result) |
+| R2 review m2 / audit F2: unusable reconciler answer charged then refused | `settles_held` / `RootLedger.can_settle`; an unusable finding is `Lookup("unknown")`: 202 hold, charged once; `Lookup` contract documented; no reuse of a charged lookup (ADR-127 §2) | test_reconciliation_charges_pg.py::test_a_finding_the_kernel_cannot_settle_is_an_unanswered_lookup (5 cases); test_root_ledger.py::test_only_a_known_use_within_the_reservation_settles_a_held_attempt (8 cases, added after the mutant run) | 5 FAILED (503 != 202); the kernel test cannot import `settles_held` there |
+| R3 audit F1: contention strands lookup reservations | `LOCK_WAIT` guard; charge waits out contention for `charge_patience` (15 s); unwritten charge kept as `StrandedLookup`, charged by the next reconcile of the tenant or `charge_stranded_lookups()`; never twice, never released. Killed process stays D-OPS02-11 (dated note) | ::test_a_charge_waits_out_ordinary_contention_on_the_root, ::test_a_stranded_charge_is_spent_by_the_next_reconciliation, ::test_a_stranded_lookup_already_charged_is_never_charged_twice | 3 FAILED (503 outcome_unknown; `stranded_lookups` missing) |
+| R4 audit F3: appointments a flat principal set | `Appointment(tenant_id, principal_id)`, `appointments()` validation on both owners' setters; adoption needs the root tenant's appointment and active membership (`is_member`, `authority_not_member`); decision command and served actions 403 `budget_owner_unappointed` / `budget_owner_not_member` | test_budget_owner_appointments.py (offline); test_budget_adoption_invariants_pg.py::test_only_an_appointment_for_the_roots_tenant_adopts, ::test_a_decision_by_an_owner_who_is_no_member_adopts_nothing (3 cases); test_budget_decision_recording_pg.py::test_an_appointment_for_another_tenant_decides_nothing_here, ::test_an_appointed_owner_who_is_no_member_decides_nothing | ImportError (no `Appointment` at 47f6af78, 2 modules); behaviour probe with the old flat set: a non-member's decision adopts (`'adopted' == 'authority_not_member'` FAILED) |
+| R5 audit F5: non-timeout seam faults untyped | `_ask`, `list_origins`, `_resolved` read any exception as no answer: typed 503, key released | test_budget_decision_recording_pg.py::test_a_faulty_evidence_seam_is_a_typed_refusal_that_releases_the_key (2), test_origin_rate_routes_pg.py::test_a_faulty_origin_source_is_a_typed_refusal, ::test_a_faulty_resolver_is_a_typed_refusal_that_releases_the_key | 4 FAILED (outcome_unknown; an untyped 500 for the origin read) |
+| R6a review n1: refusal statuses | explicit `_REFUSALS` row for every kernel code; unlisted 503 | test_refusal_statuses.py | 12 FAILED (unmapped codes; 409 defaults) |
+| R6b review n2: cancelled effect `failed` | `cancelled` is no effect: `absent` | test_held_and_cancelled_presentation_pg.py::test_a_job_cancelled_after_an_attempt_without_effect_has_no_effect | FAILED (`'failed' == 'absent'`) |
+| R6c review n3: missing job origin restricted vs ADR-126 §1.5 | code right (a job origin names no tenant); ADR-126 §1.5 wording corrected in ADR-127 §6c; no code change | existing test_work_items_pg.py | n/a |
+| R6d review n4: loose assertion | `== "retry_wait"` | test_job_routes_pg.py::test_an_unknown_outcome_holds_until_its_effect_owner_reconciles | passes there too (a pin of the existing value, not a fix) |
+| R7 audit F4: hidden-scope child via visible parent | recorded only: DEFERRALS D-OPS02-17 (F-018) | none (no code change) | n/a |
+
+Fail-before: a `git archive` of 47f6af78 in scratch, the new and changed test files copied in,
+`PYTHONDONTWRITEBYTECODE=1`, `engine.__file__` and `tests.support.jobs` proven inside the copy.
+Run: 26 failed, 23 passed, 2 collection errors (exit 1); the passes are the old tests of the
+appended files, the refusal-status cases already right there, and the R6d pin. R4 probe: 1 failed
+(exit 1).
+
+### Existing tests changed
+
+Listed and justified in ADR-127 "Flagged existing-test changes": the appointment shape of §4
+(flat sets → `Appointment` values; fixture authorities seeded as members) and the R6d pin. No
+assertion weakened; no fixture, digest, pinned SQL or expected value edited to pass.
+
+### Mutants
+
+Copy: `git archive` of 8cd89ba7 in scratch, `PYTHONDONTWRITEBYTECODE=1`, `python -B`,
+`-p no:cacheprovider`, `engine.__file__`, `tests.support.jobs` and `tests.support.postgres`
+proven inside the copy; each file restored and compared byte-exactly after its mutant; baseline of
+the selected files 132 passed. 36 defined: 31 killed by a FAILED assertion; 1 killed only by a hang
+("R3 patience bound": the charge then waits forever under the test's endless contention; the runner's
+1500 s timeout ended it and its orphaned container was removed by id); 2 survived ("R3 stranded kept
+on failure", "R4 member tenant": row security on `membership` masked the missing tenant filter in
+the test's connection); 1 inconclusive (malformed: "R2 settles_held finding" left an indentation
+error); 1 not run ("R3 deadlock is contention": no test raises a deadlock). 5978aee1 adds the
+missing assertions; a second copy (5978aee1, baseline 89 passed) kills all three ("R2 settles_held
+finding" only by the new kernel test: at the owner level the kernel keeps an `unknown` hold anyway).
+Final: 34 of 36 killed by a FAILED assertion (the malformed definition counted by its corrected
+rerun), 1 by a hang, 0 survived, 1 not run.
+
+### Verification
+
+- Targeted (worktree, before 8cd89ba7): the six repaired jobs test files 121 passed, exit 0; the
+  offline new tests 25 passed; ruff check, ruff format --check, mypy on engine and tests/support
+  clean.
+- `make lint` exit 0 (tree of 8cd89ba7 minus the last two adoption-test cases, which ruff checked
+  after).
+- Area suites (tree of 8cd89ba7 except the two later adoption-test cases): tests/engine/execution
+  tests/engine/scheduling tests/engine/workbench tests/architecture 1859 passed, 0 failed, exit 0
+  (21:27). After it: test_budget_adoption_invariants_pg.py 24 passed (the `principal-suspended`
+  case first failed on the principal evidence trigger, a fixture error, fixed by writing the
+  matching G3 document); on 5978aee1's tree test_budget_adoption_invariants_pg.py plus
+  test_reconciliation_charges_pg.py 48 passed and test_root_ledger.py 41 passed.
+- Browser: `make workbench-build` exit 0; Chromium specs that use the jobs test server
+  (jobs-budgets, job-operations, budget-decisions, job-lists, origin-rates, work-and-costs) 25
+  passed, exit 0 (6.4 min). The frontend source is unchanged; the test server's
+  `connect_producers` appointment changed.
+- Build-memory validator (~/.claude/skills/build-memory/scripts/check-build-memory.sh): tree exit 0 (no violations,
+  the 18 existing reqindex warnings) and `--range 1fe7117a..8cd89ba7` exit 0 (no violations, 0
+  warnings); both rerun on the records commit (exit codes in the hand-back).
+- Not run: the full `make test` (Python outside the touched areas, frontend unit, the other
+  browser specs, `make test-pg-teardown`); staging, live and human layers.
+
+### Disclosures
+
+- A `git fetch --dry-run` (output discarded) was run once before the range check: a read-only
+  contact with the remote, outside the brief's no-network rule; nothing was fetched or changed.
+- The hung "R3 patience bound" mutant left one test container (started 07:59:21Z, exactly that
+  mutant's start); removed by id with `docker rm --force --volumes`. No other container or process
+  of this run remains.
+- The stranded-lookup registry is process-local; the audit's killed-process case stays open
+  (D-OPS02-11). The decision command and the adoption gate now read `j1_contract.principal` and
+  `membership`, so no real appointment can adopt anything before D-FUND03-2.

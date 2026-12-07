@@ -13,6 +13,8 @@ from engine.execution import (
     ExecutionRefusal,
     RootLedger,
     Usage,
+    scoped_ref,
+    settles_held,
 )
 from tests.support.execution import T0, attempt, limits
 
@@ -266,3 +268,35 @@ def test_a_reservation_identifier_is_bounded(bad: object) -> None:
     """A reservation identifier is 1-256 characters (the G4 reference bound)."""
     with refused("invalid_budget"):
         ledger().reserve(bad, attempt(), NOW)  # type: ignore[arg-type]
+
+
+class _UsageLike(Usage):
+    """A ``Usage`` subclass: never vouches for an actual use."""
+
+
+@pytest.mark.parametrize(
+    ("finding", "actual", "settles"),
+    [
+        pytest.param("completed", attempt(requests=2), True, id="completed-within"),
+        pytest.param("absent", attempt(requests=1), True, id="absent-within"),
+        pytest.param("unknown", attempt(requests=1), False, id="unknown-finding"),
+        pytest.param("lost", attempt(requests=1), False, id="other-finding"),
+        pytest.param("completed", attempt(requests=3), False, id="beyond-reserved"),
+        pytest.param("completed", Usage.of(None, attempts=1), False, id="unknown-cash"),
+        pytest.param("completed", None, False, id="no-use"),
+        pytest.param(
+            "completed", _UsageLike(attempt(requests=1).counts), False, id="usage-subclass"
+        ),
+    ],
+)
+def test_only_a_known_use_within_the_reservation_settles_a_held_attempt(
+    finding: str, actual: object, settles: bool
+) -> None:
+    """``settles_held`` (ADR-127 §2): a settling finding needs an exact ``Usage`` of known cash
+    within the held attempt's reservation; any other finding settles nothing. Pure checks."""
+    reservation = scoped_ref("attempt", "job-1", "attempt-1")
+    book = ledger().reserve(reservation, attempt(requests=2), NOW)
+    assert settles_held(book, "job-1", "attempt-1", finding, actual) is settles
+    assert settles_held(book, "job-1", "attempt-2", "completed", attempt()) is False
+    assert book.can_settle("no-such-reservation", attempt()) is False
+    assert book.reservations == {reservation: attempt(requests=2)}, "changes nothing"

@@ -802,3 +802,19 @@ public in `engine.workbench.commands`. Fixtures in `tests/support/jobs.py`: `Fix
 `FixtureOrigins`, `FixtureReferences`, `origin_record`, `decision_body`, `JobsWorld.admit(changes=)`;
 work rows `tests/support/work_items.py`; the browser server adds `connect_job_producers` and
 `admit_jobs`. Holds stay: D-OPS02-1 (no grant), -2 (pause/resume 422), -8 (`_require_budget_root`).
+
+## 2026-12-07T07:34:42Z — OPS02 repair round 1 (ADR-127)
+
+Budget owners are appointed per tenant: `JobsOwner(budget_owners=...)` and `JobWorker(budget_owners=...)`
+take `engine.execution.Appointment(tenant_id, principal_id)` values (validated by `appointments`; a bare
+principal set raises `TypeError`, on construction and on assignment). Adoption (`budget_adoption`,
+`require_adopted`) needs the decision's authority appointed for the root's own tenant and an active
+principal with an active membership there (`is_member`; reason `authority_not_member`). Test worlds
+appoint with `world.appointed(...)` and seed a member with `world.member(...)` (`adopt` seeds its
+authority; `budget_member` for other connections). A reconciler's `Lookup` settles only with an exact
+`Usage` within the held attempt's reservation (kernel `settles_held`, `RootLedger.can_settle`), else
+it is an unanswered lookup (202 hold). A lookup charge waits out lock contention
+(`JobStore` guard `LOCK_WAIT`, `JobsOwner.charge_patience`) and one still unwritten is kept stranded
+and charged by the next reconcile of the tenant or `JobsOwner.charge_stranded_lookups()`. Every kernel
+refusal code has an explicit Problem status in `engine/workbench/jobs/store.py` (an unlisted one is 503):
+add a row there with any new kernel code.
