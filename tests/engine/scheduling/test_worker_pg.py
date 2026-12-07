@@ -122,7 +122,8 @@ def test_concurrent_workers_never_spend_beyond_one_original_root(scheduling_worl
     world.adopt("ledger-job-cr")
     second = type(world.worker)(
         world.connect, lambda conn, scope: world.worker._witness(conn, scope), world.scope_id,
-        world.tenant_id, {"acquire": world.handler}, budget_owners=(BUDGET_OWNER,),
+        world.tenant_id, {"acquire": world.handler},
+        budget_owners=world.appointed(BUDGET_OWNER),
     )  # fmt: skip
     ticks: list[Any] = []
     barrier = threading.Barrier(2)
@@ -178,7 +179,7 @@ class Meeting:
         return type(self.world.worker)(
             self.world.connect, lambda conn, scope: self.world.worker._witness(conn, scope),
             self.world.scope_id, self.world.tenant_id, {"acquire": Waiting()},
-            budget_owners=(BUDGET_OWNER,),
+            budget_owners=self.world.appointed(BUDGET_OWNER),
         )  # fmt: skip
 
     def run(self, *workers: Any) -> list[Any]:
@@ -249,7 +250,7 @@ def test_a_stale_holder_never_records_after_its_claim_is_reclaimed(scheduling_wo
     assert world.handler.started.wait(30)
     other = type(world.worker)(
         world.connect, lambda conn, scope: world.worker._witness(conn, scope), world.scope_id,
-        world.tenant_id, {}, budget_owners=(BUDGET_OWNER,),
+        world.tenant_id, {}, budget_owners=world.appointed(BUDGET_OWNER),
     )  # fmt: skip
     reclaimed: list[str] = []
     _until(lambda: reclaimed.extend(other.run_once().reclaimed) or bool(reclaimed))
@@ -273,7 +274,7 @@ def test_heartbeats_keep_a_long_attempt_current(scheduling_world):
     assert world.handler.started.wait(30)
     other = type(world.worker)(
         world.connect, lambda conn, scope: world.worker._witness(conn, scope), world.scope_id,
-        world.tenant_id, {}, budget_owners=(BUDGET_OWNER,),
+        world.tenant_id, {}, budget_owners=world.appointed(BUDGET_OWNER),
     )  # fmt: skip
     started = time.monotonic()
     while time.monotonic() - started < 3.0:  # beyond the two-second lease

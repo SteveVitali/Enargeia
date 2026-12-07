@@ -160,14 +160,16 @@ _EFFECT_BY_STATE: Final[Mapping[str, str]] = {
 
 def effect_state(view: JobView, attempts: Sequence[dict[str, Any]]) -> str:
     """``absent`` before any attempt; ``committed`` once succeeded; ``reserved`` while an
-    attempt holds the reservation; ``unknown`` in a reconciliation hold; otherwise the latest
-    attempt's known no-effect outcome is ``failed`` (a stopped job) or ``absent`` (queued)."""
+    attempt holds the reservation; ``unknown`` in a reconciliation hold; ``absent`` for a
+    cancelled job (it ends only with no effect: a committed or unknown one is succeeded or held)
+    and a queued one; otherwise the latest attempt's known no-effect outcome is ``failed`` (a
+    stopped job that owes its failure)."""
     if view.state in _EFFECT_BY_STATE:
         return _EFFECT_BY_STATE[view.state]
     if not attempts:
         return "absent"
-    queued: tuple[JobState, ...] = ("ready", "retry_wait", "waiting")
-    return "absent" if view.state in queued else "failed"
+    no_effect: tuple[JobState, ...] = ("ready", "retry_wait", "waiting", "cancelled")
+    return "absent" if view.state in no_effect else "failed"
 
 
 def _receipts(documents: Sequence[JournalEntry]) -> list[JournalEntry]:
@@ -298,11 +300,17 @@ def job_operation(
 ) -> dict[str, Any]:
     """The ``Operation`` presentation of a job (not a command receipt): the job's own
     identity, its exact G4 state as ``producer_state``, attempt progress, its original root,
-    its successful result (if any) and the next permitted operations."""
+    its successful result (if any) and the next permitted operations.
+
+    A result is listed only once the job has succeeded. A held job (``outcome_unknown``) lists
+    none, even when its stopped holder reported a committed effect: that word is not success
+    (operator decision B57); its effect is shown as ``unknown`` with the reconcile action."""
     results = [
         Ref(G4, "G4.AttemptResult", str(a["result_ref"])).wire()
         for a in attempts
-        if a.get("result_ref") is not None and a.get("effect_state") in COMPLETED
+        if view.state == "succeeded"
+        and a.get("result_ref") is not None
+        and a.get("effect_state") in COMPLETED
     ]
     return {
         "operation_id": "arch_c11_2",

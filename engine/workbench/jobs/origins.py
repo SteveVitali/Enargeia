@@ -30,7 +30,6 @@ from .projection import resource_state
 
 Connection = Any
 CODES_MAX: Final = 1000
-_DEPENDENCY_ERRORS: Final = (TimeoutError, ConnectionError)
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,7 +52,7 @@ class OriginRecord:
 
 
 class OriginSource(Protocol):
-    """The acquisition owner's current origins; ``None`` or a timeout is unknown."""
+    """The acquisition owner's current origins; ``None`` or any exception is unknown."""
 
     def origins(self, grant: GrantScope) -> tuple[OriginRecord, ...] | None: ...
 
@@ -64,7 +63,7 @@ def list_origins(
     """The caller's origins by identifier; 503 for an unanswered or incoherent source."""
     try:
         answer = source.origins(grant)
-    except _DEPENDENCY_ERRORS:
+    except Exception:  # any fault of the acquisition owner's seam is no answer (typed 503)
         answer = None
     if type(answer) is not tuple or not all(_coherent(record) for record in answer):
         raise CommandRefusal("current_authority_unknown", 503, "origin_source_unanswered")

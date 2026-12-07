@@ -42,6 +42,8 @@ without it they answer a typed 503 or an unknown frame, never a fabricated row. 
 
 from __future__ import annotations
 
+import threading
+import time
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime
@@ -52,17 +54,21 @@ from engine.execution import (
     CLAIMABLE_STATES,
     TERMINAL_STATES,
     Adoption,
+    Appointment,
     ChargedLookup,
     CurrentContext,
     ExecutionRefusal,
     JobView,
     JournalEntry,
     LedgerView,
+    RootLedger,
     Usage,
+    appointments,
     budget_adoption,
     cancel,
     charge_lookup,
     document_identity,
+    is_member,
     list_job_ids,
     list_jobs,
     list_ledger_ids,
@@ -78,6 +84,7 @@ from engine.execution import (
     require_adopted,
     reserve_lookup,
     root_budget_state,
+    settles_held,
 )
 from engine.security import SecurityContext
 
@@ -102,7 +109,7 @@ from .budget_decisions import DecisionEvidence
 from .list_pages import Frame, ListQuery, PageCursors, serve
 from .origins import OriginSource
 from .rate_policies import RatePolicyProposals, RateReferences, propose
-from .store import JobStore, OutcomeUnknown, database_now, refused, require_root
+from .store import LOCK_WAIT, JobStore, OutcomeUnknown, database_now, refused, require_root
 from .work_assignment import assign
 
 JOBS_PURPOSE: Final = "operations execution"
@@ -163,22 +170,45 @@ FRAME_OMISSIONS: Final = {
 LOOKUPS_UNJOURNALED: Final = "reconciliation_lookups_not_journaled"
 SNAPSHOTS_UNRETAINED: Final = "ledger_snapshots_not_retained"
 LOOKUP_CHARGE: Final = Usage.of(requests=1)
+# Ordinary contention on the root (a budget decision may hold it across two bounded evidence
+# questions and its own lock waits) is waited out this long before a lookup's charge is stranded.
+CHARGE_PATIENCE_SECONDS: Final = 15.0
+CHARGE_PAUSE_SECONDS: Final = 0.1
 FINDINGS: Final = ("absent", "completed", "unknown")
 Finding = Literal["absent", "completed", "unknown"]
 
 
 @dataclass(frozen=True, slots=True)
 class Lookup:
-    """An effect owner's authorized lookup of one effect key: what it found and used."""
+    """An effect owner's authorized lookup of one effect key: what it found and used.
+
+    What settles a held job: ``completed`` (the effect happened) or ``absent`` (it did not), each
+    with ``actual``, the attempt's actual use as an exact ``Usage`` of known cash that is never
+    more than the held attempt's reservation in any dimension. ``unknown`` (``actual`` is then
+    ignored) keeps the hold. Any other answer, including a settling finding without such an
+    ``actual``, is read as ``unknown``: the lookup is charged and the job stays held."""
 
     finding: Finding
     actual: Usage | None
 
 
 class Reconciler(Protocol):
-    """A job kind's effect owner: looks up the same effect key (read-only, external)."""
+    """A job kind's effect owner: looks up the same effect key (read-only, external) and
+    answers a ``Lookup`` (its docstring says what settles a job)."""
 
     def lookup(self, job: JobView) -> Lookup: ...
+
+
+@dataclass(frozen=True, slots=True)
+class StrandedLookup:
+    """A lookup that ran and whose charge could not be written in this process: its reservation
+    stays listed as unknown until a later charge (``charge_stranded_lookups``) spends it."""
+
+    tenant_id: str
+    scope_id: str
+    job_id: str
+    lookup_id: str
+    policy_epoch: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -202,20 +232,20 @@ class JobsOwner:
         catalog: Catalog,
         *,
         reconcilers: Mapping[str, Reconciler] | None = None,
-        budget_owners: Collection[str] = (),
+        budget_owners: Collection[Appointment] = (),
         wake: Callable[[], None] | None = None,
         decision_evidence: DecisionEvidence | None = None,
         origin_source: OriginSource | None = None,
         rate_references: RateReferences | None = None,
         allocation_policy: Ref | None = None,
+        charge_patience: float = CHARGE_PATIENCE_SECONDS,
     ) -> None:
         if allocation_policy is not None and allocation_policy.version is None:
             raise ValueError("a cost allocation policy is an exact versioned reference")
         self.store = store
         self.catalog = catalog
         self.reconcilers = dict(reconcilers or {})
-        # The appointed budget owners' principal IDs: a human appointment, never inferred.
-        self.budget_owners = frozenset(budget_owners)
+        self.budget_owners = budget_owners
         self.wake = wake
         # Other owners' seams, absent in the shipped runtime: the source gate and reviews, the
         # origins, the rate-policy references and the exact cost allocation policy.
@@ -225,6 +255,22 @@ class JobsOwner:
         self.allocation_policy = allocation_policy
         self.rate_proposals = RatePolicyProposals()
         self.cursors = PageCursors()  # keyed by a process-local secret
+        # How long a lookup's charge waits out ordinary lock contention before it is stranded.
+        self.charge_patience = charge_patience
+        # Lookups that ran and whose charge failed, by lookup reservation (process-local: a
+        # killed process loses them, D-OPS02-11).
+        self._stranded: dict[tuple[str, str], StrandedLookup] = {}
+        self._stranded_lock = threading.Lock()
+
+    @property
+    def budget_owners(self) -> frozenset[Appointment]:
+        """The appointed budget owners, each for one tenant: a human appointment (H104), never
+        inferred; empty in the shipped runtime."""
+        return self._budget_owners
+
+    @budget_owners.setter
+    def budget_owners(self, owners: Collection[Appointment]) -> None:
+        self._budget_owners = appointments(owners)  # a bare principal set is refused
 
     def provides(self, operation_id: str) -> bool:
         """Whether this mount can ever serve ``operation_id``: false for an operation without
@@ -443,21 +489,25 @@ class JobsOwner:
         return result
 
     def reconcile(self, invocation: Invocation) -> OwnerResult:
-        """``arch_c11_8``: settle a held job from its effect owner's lookup of the same key."""
+        """``arch_c11_8``: settle a held job from its effect owner's lookup of the same key.
+
+        Any reconcile first charges the caller's tenant's stranded lookups (earlier lookups whose
+        charge could not be written), whatever it then answers itself."""
+        tenant = invocation.scope.tenant_id
+        self.charge_stranded_lookups(tenant)
         view, request = self._resolve(invocation)
         if view.state != "reconciliation_hold":
             raise CommandRefusal("conflict", 409, "not_held")
         reconciler = self.reconcilers.get(view.kind)
         if reconciler is None:
             raise CommandRefusal("dependency_unavailable", 503, "reconciler_unavailable")
-        tenant = invocation.scope.tenant_id
         adoption = self.store.snapshot(
             tenant, lambda c: budget_adoption(c, view.root_ledger_id, self.budget_owners)
         )
         if not adoption.adopted:
             raise CommandRefusal("conflict", 409, "budget_unadopted")
 
-        def reserve(conn: Any) -> tuple[str, int]:
+        def reserve(conn: Any) -> tuple[str, int, RootLedger]:
             context = self.store.context(conn, view.scope_id, tenant)
             self._hold(conn, invocation, view, context)
             held = reserve_lookup(
@@ -468,18 +518,22 @@ class JobsOwner:
                 context=context,
             )
             require_adopted(conn, view.root_ledger_id, self.budget_owners)
-            return held, context.policy_epoch
+            grant = invocation.scope
+            root = read_ledger(conn, view.root_ledger_id, self.store.visible(grant), tenant)
+            if root is None:  # the job's own root, just reserved under its locks
+                raise CommandRefusal("current_authority_unknown", 503, "job_root_unreadable")
+            return held, context.policy_epoch, root.ledger
 
         try:
-            held, epoch = self.store.act(tenant, reserve)  # durable before the lookup
+            held, epoch, ledger = self.store.act(tenant, reserve)  # durable before the lookup
         except ExecutionRefusal as refusal:
             raise refused(refusal) from None
         found = _looked_up(reconciler, view)
-
-        def charge(conn: Any) -> ChargedLookup:
-            # Recording what ran needs no current control, so it asks for no witness.
-            context = CurrentContext(CONTROL_UNAVAILABLE, view.scope_id, epoch, tenant)
-            return charge_lookup(conn, view.job_id, invocation.command_id, context)
+        if not settles_held(ledger, view.job_id, held, found.finding, found.actual):
+            # Nothing the kernel could settle the held attempt with: an unanswered lookup
+            # (charged, still held: 202), not a settlement refused after the charge.
+            found = Lookup("unknown", None)
+        stranded = StrandedLookup(tenant, view.scope_id, view.job_id, invocation.command_id, epoch)
 
         def settle(conn: Any, charged: ChargedLookup) -> OwnerResult:
             context = self.store.context(conn, view.scope_id, tenant, epoch)
@@ -505,16 +559,81 @@ class JobsOwner:
 
         # The lookup's reservation is committed, so a refusal here is not pre-effect: the
         # command's outcome stays unknown instead of its key being released. The charge is its
-        # own act: a finding that settles nothing any more is charged all the same, and a charge
-        # that cannot be written leaves the reservation listed as unknown.
+        # own act: a finding that settles nothing any more is charged all the same; a charge
+        # that cannot be written is kept as stranded and its reservation listed as unknown until
+        # a later charge spends it.
         try:
-            try:
-                charged = self.store.act(tenant, charge)
-            except CommandRefusal:  # nothing was written (a lock wait): once more
-                charged = self.store.act(tenant, charge)
+            charged = self._charge(stranded)
             return self.store.act(tenant, lambda conn: settle(conn, charged))
         except (ExecutionRefusal, CommandRefusal) as refusal:
             raise OutcomeUnknown(f"the lookup ran, its settlement failed: {refusal}") from refusal
+
+    def _charge(self, lookup: StrandedLookup) -> ChargedLookup:
+        """Charge a lookup that ran. Ordinary lock contention is waited out for
+        ``charge_patience`` seconds; any other failure to write is tried once more. A charge
+        still not written (or whose commit was not acknowledged) is kept as stranded and raised."""
+
+        def charge(conn: Any) -> ChargedLookup:
+            # Recording what ran needs no current control, so it asks for no witness.
+            context = CurrentContext(
+                CONTROL_UNAVAILABLE, lookup.scope_id, lookup.policy_epoch, lookup.tenant_id
+            )
+            return charge_lookup(conn, lookup.job_id, lookup.lookup_id, context)
+
+        patience = time.monotonic() + self.charge_patience
+        retried = False
+        try:
+            while True:
+                try:
+                    return self.store.act(lookup.tenant_id, charge)
+                except CommandRefusal as refusal:  # nothing was written
+                    if refusal.guard == LOCK_WAIT and time.monotonic() < patience:
+                        time.sleep(CHARGE_PAUSE_SECONDS)
+                    elif refusal.guard != LOCK_WAIT and not retried:
+                        retried = True
+                    else:
+                        raise
+        except (CommandRefusal, OutcomeUnknown):
+            with self._stranded_lock:
+                self._stranded[(lookup.job_id, lookup.lookup_id)] = lookup
+            raise
+
+    def charge_stranded_lookups(self, tenant_id: str | None = None) -> int:
+        """Charge every stranded lookup (of ``tenant_id`` only, when given), each in its own act;
+        returns how many are no longer stranded. A lookup whose reservation is already gone was
+        charged (a lost acknowledgement): it is dropped, never charged twice. One that still
+        cannot be charged stays stranded. Never releases a reservation: a lookup that ran is
+        spent whatever it found."""
+        with self._stranded_lock:
+            pending = [
+                lookup for lookup in self._stranded.values()
+                if tenant_id is None or lookup.tenant_id == tenant_id
+            ]  # fmt: skip
+        done = 0
+        for lookup in pending:
+
+            def charge(conn: Any, lookup: StrandedLookup = lookup) -> ChargedLookup:
+                context = CurrentContext(
+                    CONTROL_UNAVAILABLE, lookup.scope_id, lookup.policy_epoch, lookup.tenant_id
+                )
+                return charge_lookup(conn, lookup.job_id, lookup.lookup_id, context)
+
+            try:
+                self.store.act(lookup.tenant_id, charge)
+            except ExecutionRefusal as refusal:
+                if refusal.code != "reservation_missing":
+                    continue  # kept: nothing shows the lookup was charged
+            except (CommandRefusal, OutcomeUnknown):
+                continue  # kept; a lost acknowledgement is resolved by the next try
+            with self._stranded_lock:
+                self._stranded.pop((lookup.job_id, lookup.lookup_id), None)
+            done += 1
+        return done
+
+    def stranded_lookups(self) -> tuple[StrandedLookup, ...]:
+        """The lookups that ran and are not yet charged (process-local)."""
+        with self._stranded_lock:
+            return tuple(self._stranded.values())
 
     # --- budget decisions and origins ---------------------------------------------------------
 
@@ -776,8 +895,9 @@ class JobsOwner:
         version is the ``expected_revision`` to name (no prerequisite: ``none``)."""
         ledger_id = view.ledger.ledger_id
         adoption = budget_adoption(conn, ledger_id, self.budget_owners)
+        member = is_member(conn, grant.principal_id, grant.tenant_id)
         block = budget_decisions.blocked(
-            grant, view, adoption, self.budget_owners, self.decision_evidence, now
+            grant, view, adoption, self.budget_owners, self.decision_evidence, now, member=member
         )
         latest = budget_decisions.decision_ref(ledger_id, adoption)
         return [

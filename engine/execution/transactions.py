@@ -475,7 +475,11 @@ def _set_state(
 
 def _reservation(job: _Job, attempt_id: str) -> str:
     """The root-ledger reservation of one attempt: injective over (job, attempt)."""
-    return scoped_ref("attempt", job.job_id, attempt_id)
+    return _attempt_reservation(job.job_id, attempt_id)
+
+
+def _attempt_reservation(job_id: str, attempt_id: str) -> str:
+    return scoped_ref("attempt", job_id, attempt_id)
 
 
 def _attempt_document_id(job: _Job, attempt_id: str, revision: str) -> str:
@@ -1248,6 +1252,19 @@ def reconcile(
         _store_ledger(conn, ledger, now)
         _set_state(conn, job, state, next_attempt_at=due)
         return state
+
+
+def settles_held(
+    ledger: RootLedger, job_id: str, attempt_id: str, finding: str, actual: object
+) -> bool:
+    """Whether ``reconcile`` can settle the held attempt ``attempt_id`` of ``job_id`` from this
+    finding in ``ledger``: ``completed`` and ``absent`` need the effect owner's actual use as an
+    exact ``Usage`` of known cash within the attempt's outstanding reservation; ``unknown``, or
+    anything else, settles nothing (the hold stays). A pure check: changes nothing and proves
+    nothing about the finding itself, which is the effect owner's word."""
+    if finding not in ("absent", "completed"):
+        return False
+    return ledger.can_settle(_attempt_reservation(job_id, attempt_id), actual)
 
 
 def reserve_lookup(

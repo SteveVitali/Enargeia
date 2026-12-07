@@ -58,7 +58,7 @@ class Tenants:
         owner.store._visible = lambda grant: both
         owner.store._connect = lambda: cluster.connect(db.name)
         owner.allocation_policy = POLICY
-        owner.budget_owners = frozenset({http.context.principal_id})
+        owner.budget_owners = self.own.appointed(http.context.principal_id)
         owner.decision_evidence = FixtureEvidence()
         owner.origin_source = FixtureOrigins(
             (

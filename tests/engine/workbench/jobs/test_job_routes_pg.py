@@ -151,7 +151,9 @@ def test_an_unknown_outcome_holds_until_its_effect_owner_reconciles(jobs_http):
         "arch_c11_8", jobs_http.target("job-u"), "job-u", budget_root="ledger-job-u"
     )
     assert response.status_code == 202, response.content
-    assert json.loads(response.content)["producer_state"] in ("ready", "retry_wait")
+    # ``absent`` with attempts, time and budget left is a transient no-effect: the kernel's
+    # bounded full-jitter retry decides ``retry_wait`` (never ``ready``), the deadline a day away.
+    assert json.loads(response.content)["producer_state"] == "retry_wait"
     assert world.reconciler.lookups == ["job-u"]
     ledger = jobs_http.json("arch_c12_2", "ledger-job-u")["document"]
     assert ledger["unknown_reservations"] == [] and ledger["effect_certainty"] == "known"

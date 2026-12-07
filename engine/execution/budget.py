@@ -276,6 +276,19 @@ class RootLedger:
             reservation_id, "committed", amount, now
         )
 
+    def can_settle(self, reservation_id: str, actual: object) -> bool:
+        """Whether ``settle`` accepts ``actual`` as the known use of the outstanding reservation
+        ``reservation_id``: an exact ``Usage`` (never a subclass) of known cash, never more than
+        reserved in any dimension. Changes nothing."""
+        reserved = self.reservations.get(reservation_id)
+        if reserved is None or type(actual) is not Usage or actual.cash_minor_units is None:
+            return False
+        try:
+            _sub(reserved, actual)
+        except ExecutionRefusal:
+            return False
+        return True
+
     def settle(
         self, reservation_id: str, effect: EffectState, actual: Usage | None, now: datetime
     ) -> RootLedger:

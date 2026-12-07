@@ -6,7 +6,8 @@ missing or hidden; 409 another head or another root), compares the decision revi
 refuses anything but an exact restatement: no G4 transition revises approved limits and
 ``authority_to_increase`` is false (422). Recording then needs all of:
 
-* the caller is an appointed budget owner (a human appointment passed in by the mount, 403);
+* the caller is appointed budget owner for its own tenant, the root's (an ``Appointment`` passed
+  in by the mount: a human appointment), and is an active member of that tenant (403 each);
 * ``DecisionEvidence`` is connected (the source-gate owner's seam): it answers the exact current
   source gate of the root, and whether the request's review references are exactly the current
   independent reviews the decision requires (503 without it or without an answer, 422 otherwise);
@@ -42,10 +43,12 @@ from engine.execution import (
     CASH_UNIT,
     DECISION_CURRENCIES,
     Adoption,
+    Appointment,
     ExecutionRefusal,
     LedgerView,
     Limits,
     budget_adoption,
+    is_member,
     lock_root,
     read_ledger,
     record_decision,
@@ -63,11 +66,10 @@ EVIDENCE_SECONDS: Final = 2
 _EVIDENCE_TIMEOUT: Final = (
     f"SET LOCAL idle_in_transaction_session_timeout = '{EVIDENCE_SECONDS}s'".encode()
 )
-_DEPENDENCY_ERRORS: Final = (TimeoutError, ConnectionError)
 
 
 class DecisionEvidence(Protocol):
-    """The source-gate owner's answers about one root; ``None`` or a timeout is unknown."""
+    """The source-gate owner's answers about one root; ``None`` or any exception is unknown."""
 
     def source_gate(self, grant: GrantScope, root: LedgerView) -> str | None:
         """The exact reference of the root's current source gate."""
@@ -139,13 +141,18 @@ def blocked(
     grant: GrantScope,
     view: LedgerView,
     adoption: Adoption,
-    owners: Collection[str],
+    owners: Collection[Appointment],
     evidence: DecisionEvidence | None,
     now: datetime,
+    *,
+    member: bool,
 ) -> str | None:
-    """Why no decision can be recorded on the ledger by the caller now (``None``: it can be)."""
-    if grant.principal_id not in owners:
+    """Why no decision can be recorded on the ledger by the caller now (``None``: it can be);
+    ``member``: the caller is an active member of its tenant (``is_member``)."""
+    if Appointment(grant.tenant_id, grant.principal_id) not in owners:
         return "budget_owner_unappointed"
+    if not member:
+        return "budget_owner_not_member"
     if evidence is None:
         return "source_gate_unavailable"
     if not _cash_known(view.ledger.limits):
@@ -160,7 +167,7 @@ def blocked(
 def decide(
     store: JobStore,
     invocation: Invocation,
-    owners: Collection[str],
+    owners: Collection[Appointment],
     evidence: DecisionEvidence | None,
 ) -> OwnerResult:
     """Record one budget decision, or refuse before any effect (module docstring)."""
@@ -168,11 +175,12 @@ def decide(
     grant = invocation.scope
     ledger_id = request.root_ref.id
 
-    def read(conn: Connection) -> tuple[LedgerView | None, Adoption]:
+    def read(conn: Connection) -> tuple[LedgerView | None, Adoption, bool]:
         view = read_ledger(conn, ledger_id, store.visible(grant), grant.tenant_id)
-        return view, budget_adoption(conn, ledger_id, owners)
+        member = is_member(conn, invocation.principal_id, grant.tenant_id)
+        return view, budget_adoption(conn, ledger_id, owners), member
 
-    view, adoption = store.snapshot(grant.tenant_id, read)
+    view, adoption, member = store.snapshot(grant.tenant_id, read)
     if view is None:
         raise CommandRefusal("absent", 404, "budget_root_absent")
     _require_head(request, view, adoption)
@@ -180,8 +188,12 @@ def decide(
         raise CommandRefusal("conflict", 409, "budget_root_differs")
     limits = view.ledger.limits
     expires = _restated(request, limits, invocation.now)
-    if invocation.principal_id not in owners:
+    # The root is the caller's own tenant's (``read_ledger`` above): an appointment for any
+    # other tenant decides nothing here, and nor does an appointed principal who is not a member.
+    if Appointment(grant.tenant_id, invocation.principal_id) not in owners:
         raise CommandRefusal("forbidden", 403, "budget_owner_unappointed")
+    if not member:
+        raise CommandRefusal("forbidden", 403, "budget_owner_not_member")
     if evidence is None:
         raise CommandRefusal("dependency_unavailable", 503, "source_gate_unavailable")
     if not _cash_known(limits):
@@ -269,13 +281,15 @@ def _cash_known(limits: Limits) -> bool:
 
 
 def _ask[T](conn: Connection, question: Callable[[], T]) -> T | None:
-    """The evidence owner's answer, bounded: ``None`` (unknown) when it is lost, or comes after
-    the server may already have ended the transaction that held the root."""
+    """The evidence owner's answer, bounded: ``None`` (unknown) when it is lost, fails in any
+    way, or comes after the server may already have ended the transaction that held the root.
+    A fault of the seam is therefore a typed refusal before anything is written (the act rolls
+    back), never an unknown outcome of the command."""
     conn.execute(_EVIDENCE_TIMEOUT)  # also starts this question's own idle interval
     asked = time.monotonic()
     try:
         answer = question()
-    except _DEPENDENCY_ERRORS:
+    except Exception:
         return None
     return answer if time.monotonic() - asked < EVIDENCE_SECONDS else None
 

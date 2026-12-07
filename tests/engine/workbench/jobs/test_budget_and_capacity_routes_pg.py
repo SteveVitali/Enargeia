@@ -141,7 +141,7 @@ def test_no_budget_decision_is_recorded_without_an_owner_and_a_source_gate(jobs_
         403,
         "budget_owner_unappointed",
     )
-    world.owner.budget_owners = frozenset({jobs_http.context.principal_id})
+    world.owner.budget_owners = world.appointed(world.member(jobs_http.context.principal_id))
     assert refusal_of(jobs_http, "c201_ui16_6", body, budget_root=root) == (
         503,
         "source_gate_unavailable",

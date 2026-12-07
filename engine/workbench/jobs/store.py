@@ -46,29 +46,97 @@ _ACT: Final = b"SET TRANSACTION ISOLATION LEVEL READ COMMITTED"
 # A row lock that is not granted within this bound refuses instead of waiting.
 _LOCK_TIMEOUT: Final = b"SET lock_timeout = '2s'"
 _TENANT: Final = b"SELECT set_config('app.tenant_id', %s, true)"
+# The guard of an act refused because a row lock was not granted in time or the server broke a
+# deadlock: ordinary contention, nothing was written and the same act may succeed later.
+LOCK_WAIT: Final = "jobs_lock_wait"
+_CONTENTION: Final = (
+    psycopg.errors.LockNotAvailable,
+    psycopg.errors.DeadlockDetected,
+    psycopg.errors.SerializationFailure,
+)
 
 
-# Kernel refusal -> the closed Problem (code, status) of a command.
+# Kernel refusal -> the closed Problem (code, status) of a command (prose section 4): a state the
+# caller can see and resolve is 409, a contract the act cannot meet 422, a bounded budget 429, a
+# missing or hidden row 404, a changed policy epoch 412 and a request value 400. A refusal that
+# says the stored rows or the kernel caller (this owner) are not what the kernel needs is not the
+# client's to resolve: 503, current authority unknown. Every code the kernel raises is listed
+# (tests/engine/workbench/jobs/test_refusal_statuses.py); an unlisted one is 503 too.
+_UNKNOWN: Final = ("current_authority_unknown", 503)
+_CONFLICT: Final = ("conflict", 409)
+_SEMANTICS: Final = ("invalid_semantics", 422)
+_BUDGET: Final = ("budget_exhausted", 429)
+_ABSENT: Final = ("absent", 404)
 _REFUSALS: Final[Mapping[str, tuple[str, int]]] = {
-    "control_unavailable": ("current_authority_unknown", 503),
+    # current control, clock and policy epoch
+    "control_unavailable": _UNKNOWN,
+    "clock_unavailable": _UNKNOWN,
     "policy_epoch_changed": ("stale_version", 412),
-    "job_missing": ("absent", 404),
-    "cancellation_missing": ("absent", 404),
-    "invalid_transition": ("conflict", 409),
-    "reservation_missing": ("conflict", 409),
-    "reconciliation_exhausted": ("budget_exhausted", 429),
-    "budget_exhausted": ("budget_exhausted", 429),
-    "budget_expired": ("budget_exhausted", 429),
-    "budget_unadopted": ("conflict", 409),
-    "budget_root_absent": ("absent", 404),
-    "cash_unset": ("invalid_semantics", 422),
-    "clock_unavailable": ("current_authority_unknown", 503),
+    # missing or hidden rows (another scope's or tenant's are answered as missing)
+    "job_missing": _ABSENT,
+    "cancellation_missing": _ABSENT,
+    "budget_root_absent": _ABSENT,
+    "budget_root_scope": _ABSENT,
+    # the job's, lease's or root's current state refuses the act
+    "invalid_transition": _CONFLICT,
+    "not_claimable": _CONFLICT,
+    "not_claimed": _CONFLICT,
+    "not_due": _CONFLICT,
+    "deadline": _CONFLICT,
+    "stale_fence": _CONFLICT,
+    "attempt_changed": _CONFLICT,
+    "attempt_exists": _CONFLICT,
+    "reservation_missing": _CONFLICT,
+    "reservation_absent": _CONFLICT,
+    "reservation_exists": _CONFLICT,
+    "lease_held": _CONFLICT,
+    "lease_expired": _CONFLICT,
+    "lease_unexpired": _CONFLICT,
+    "cancelled": _CONFLICT,
+    "cancellation_exists": _CONFLICT,
+    "cancellation_mismatch": _CONFLICT,
+    "ledger_exists": _CONFLICT,
+    "effect_conflict": _CONFLICT,
+    "effect_mismatch": _CONFLICT,
+    "accepted_never_rebound": _CONFLICT,
+    "revalidation_required": _CONFLICT,
+    "decision_identity_used": _CONFLICT,
+    "budget_unadopted": _CONFLICT,
+    # the root's bounded budget
+    "budget_exhausted": _BUDGET,
+    "budget_expired": _BUDGET,
+    "reconciliation_exhausted": _BUDGET,
+    # a contract the act cannot meet (no paid use is authorized; a plan the kernel refuses)
+    "cash_unset": _SEMANTICS,
+    "cash_unbounded": _SEMANTICS,
+    "cash_cap_unset": _SEMANTICS,
+    "tenant_required": _SEMANTICS,
+    "plan_rejected": _SEMANTICS,
+    "child_mismatch": _SEMANTICS,
+    # a request value out of bounds
+    "invalid_identifier": ("invalid_request", 400),
+    # what the owner passed or what the rows hold is not what the kernel needs
+    "invalid_budget": _UNKNOWN,
+    "invalid_outcome": _UNKNOWN,
+    "invalid_time": _UNKNOWN,
+    "invalid_job": _UNKNOWN,
+    "invalid_lease": _UNKNOWN,
+    "invalid_attempt": _UNKNOWN,
+    "invalid_claim": _UNKNOWN,
+    "invalid_context": _UNKNOWN,
+    "budget_inconsistent": _UNKNOWN,
+    "budget_root_job": _UNKNOWN,
+    "uncatalogued": _UNKNOWN,
+    "transaction_required": _UNKNOWN,
+    "attempt_missing": _UNKNOWN,
+    "lease_missing": _UNKNOWN,
+    "projection_missing": _UNKNOWN,
 }
 
 
 def refused(refusal: ExecutionRefusal) -> CommandRefusal:
-    """The closed Problem of a kernel refusal."""
-    code, status = _REFUSALS.get(refusal.code, ("conflict", 409))
+    """The closed Problem of a kernel refusal (an unlisted code: 503, never a guessed 409)."""
+    code, status = _REFUSALS.get(refusal.code, _UNKNOWN)
     return CommandRefusal(code, status, refusal.code)
 
 
@@ -197,10 +265,11 @@ class JobStore:
                 with contextlib.suppress(psycopg.Error):  # the refusal stands on a dead connection
                     conn.rollback()
                 raise
-            except psycopg.Error:
+            except psycopg.Error as error:
                 with contextlib.suppress(psycopg.Error):
                     conn.rollback()
-                raise CommandRefusal("current_authority_unknown", 503, "jobs_database") from None
+                guard = LOCK_WAIT if isinstance(error, _CONTENTION) else "jobs_database"
+                raise CommandRefusal("current_authority_unknown", 503, guard) from None
             try:
                 conn.commit()
             except psycopg.Error as lost:

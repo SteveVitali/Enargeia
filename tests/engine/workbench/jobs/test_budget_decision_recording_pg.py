@@ -18,10 +18,16 @@ from typing import Any
 import pytest
 
 from engine.control import CONTROL_UNAVAILABLE
-from engine.execution import BUDGET_DIMENSIONS, Limits, budget_adoption, canonical_digest
+from engine.execution import (
+    BUDGET_DIMENSIONS,
+    Appointment,
+    Limits,
+    budget_adoption,
+    canonical_digest,
+)
 from engine.workbench.commands import CommandRefusal, Ref, submit
 from engine.workbench.jobs import budget_decisions
-from tests.engine.workbench.jobs.support import hide_latest_decision, refusal_of
+from tests.engine.workbench.jobs.support import hide_latest_decision, problem, refusal_of
 from tests.engine.workbench.support import T0
 from tests.support.database.contract_rows import CoreContractRows
 from tests.support.jobs import BUDGET_OWNER, FixtureEvidence, context_body
@@ -48,8 +54,11 @@ class Decider:
         self.appoint(self.principal, BUDGET_OWNER)
 
     def appoint(self, *principals: str) -> None:
-        self.world.owner.budget_owners = frozenset(principals)
-        self.world.worker.budget_owners = frozenset(principals)
+        """Appoint ``principals`` budget owners of the world's tenant, each an active member."""
+        for principal in principals:
+            self.world.member(principal)
+        self.world.owner.budget_owners = self.world.appointed(*principals)
+        self.world.worker.budget_owners = self.world.appointed(*principals)
 
     def state(self):
         return self.http.json("arch_c12_2", self.root)
@@ -433,3 +442,41 @@ def test_two_concurrent_decisions_record_exactly_one(decider):
     assert waiting.is_set()  # they really overlapped
     assert decider.recorded() == 2  # one row and its one document
     assert decider.adoption().revision == 0
+
+
+def test_an_appointment_for_another_tenant_decides_nothing_here(decider):
+    """The caller is appointed budget owner of another tenant only: its own tenant's root is not
+    its to decide (403), and the read says so."""
+    owners = frozenset({Appointment("other-tenant", decider.principal)})
+    decider.world.owner.budget_owners = owners
+    assert decider.refused() == (403, "budget_owner_unappointed")
+    assert decider.action()["reason_code"] == "budget_owner_unappointed"
+
+
+def test_an_appointed_owner_who_is_no_member_decides_nothing(decider):
+    """An appointed caller whose membership in the root's tenant is revoked: 403, nothing
+    recorded, and the read says so."""
+    decider.world.member(decider.principal, state="revoked")
+    assert decider.refused() == (403, "budget_owner_not_member")
+    assert decider.action()["reason_code"] == "budget_owner_not_member"
+
+
+def _faults(*_args: object) -> None:
+    raise ValueError("fixture evidence fault")
+
+
+@pytest.mark.parametrize("question", ["source_gate", "reviews"])
+def test_a_faulty_evidence_seam_is_a_typed_refusal_that_releases_the_key(decider, question):
+    """The source-gate owner's seam raises something other than a timeout: a typed 503 before
+    anything is written, and the key is released (the same key is admitted again), never held
+    as an unknown outcome (ADR-127 §5)."""
+    setattr(decider.evidence, question, _faults)
+    before = decider.recorded()
+    body = decider.body()
+    response, if_match, key = decider.http.command(RECORD, body, budget_root=decider.root)
+    assert problem(response) == (503, "dependency_unavailable")
+    again, _, _ = decider.http.command(
+        RECORD, body, budget_root=decider.root, key=key, if_match=if_match
+    )
+    assert problem(again) == (503, "dependency_unavailable"), "released, not outcome_unknown"
+    assert decider.recorded() == before

@@ -7,7 +7,8 @@ their behaviour (8 of them only behind a producer seam that has no producer yet)
 and the circuit action are typed refusals. Operator holds and owed layers are listed below.
 Spec: docs/tickets/120_OPS02__durable-jobs-original-root-budgets-capacity-and-effect-fences.md.
 Requirement stamped: REQ-JOB-0001 (engineered and fixture-verified legs only).
-ADRs: ADR-125 (first run), ADR-126 (continuation; corrects ADR-125, which stays as written).
+ADRs: ADR-125 (first run), ADR-126 (continuation; corrects ADR-125, which stays as written),
+ADR-127 (repair round 1 of the independent review and audit of 1fe7117a..35306930).
 
 ## What changed
 
@@ -85,7 +86,26 @@ ADRs: ADR-125 (first run), ADR-126 (continuation; corrects ADR-125, which stays 
   `make lint` 0; build-memory validator tree 0 and `--range 1fe7117a..c0630eb8` 0. Details:
   docs/build/runs/OPS02.md.
 
-Deferrals: D-OPS02-10 to D-OPS02-16 opened; D-OPS02-3 and D-OPS02-9 DONE 2026-12-03 (dated pass);
+## Repair round 1 (ADR-127)
+
+The independent review (READY WITH MINORS) and the adversarial audit (no unsafe path) of
+1fe7117a..35306930 were repaired on `ops02-fix1`, each with a regression test that fails on
+47f6af78:
+
+- A held job's `Operation` lists no result (the stopped holder's word is not success, B57).
+- A reconciler finding without a usable actual use is an unanswered lookup (202 hold, charged
+  once), never a charge refused at settlement; the `Lookup` contract is documented.
+- A lookup charge waits out lock contention (15 s) and one still unwritten is kept stranded and
+  charged by the next reconcile of the tenant (never twice, never released); a killed process
+  stays D-OPS02-11.
+- Budget owners are appointed per tenant (`Appointment`), and adoption and the decision command
+  also need the authority's active membership in the root's tenant.
+- Evidence, origin and rate-reference seam faults are typed 503s that release the command key.
+- Every kernel refusal code has an explicit status (an unlisted one is 503, not 409); a cancelled
+  job's effect is `absent`; a loose test assertion is pinned; ADR-126 §1.5's wording is corrected.
+- Audit F4 (a hidden-scope child shows through its parent) is recorded for F-018 (D-OPS02-17).
+
+Deferrals: D-OPS02-10 to D-OPS02-17 opened; D-OPS02-3 and D-OPS02-9 DONE 2026-12-03 (dated pass);
 D-OPS02-16 extended with (j)-(o); D-FUND06-1 PARTIAL. Run ledger: docs/build/runs/OPS02.md.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
