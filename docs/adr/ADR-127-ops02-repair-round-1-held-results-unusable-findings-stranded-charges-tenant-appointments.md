@@ -62,7 +62,8 @@ the charge without progress: before, every retry was charged and then refused at
 `outcome_unknown`, the key wedged); now each one either settles or is an honest unanswered hold.
 Test: `test_reconciliation_charges_pg.py::test_a_finding_the_kernel_cannot_settle_is_an_unanswered_lookup`
 (five unusable shapes; two commands each charge one lookup and answer 202; a later usable answer
-settles and the root is `known`).
+settles and the root is `known`); the kernel checks directly:
+`test_root_ledger.py::test_only_a_known_use_within_the_reservation_settles_a_held_attempt`.
 
 ### 3. Lookup charges survive ordinary contention (audit F1)
 

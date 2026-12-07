@@ -105,6 +105,13 @@ The independent review (READY WITH MINORS) and the adversarial audit (no unsafe 
   job's effect is `absent`; a loose test assertion is pinned; ADR-126 §1.5's wording is corrected.
 - Audit F4 (a hidden-scope child shows through its parent) is recorded for F-018 (D-OPS02-17).
 
+Verified (2026-12-07, ops02-fix1): fail-before on a copy of 47f6af78 (26 failed, 2 import errors,
+plus a behaviour probe for R4); execution, scheduling, workbench and architecture tests 1859
+passed; the touched files again after the last test edits; jobs Chromium specs 25 passed;
+`make lint` 0; build-memory tree and range 0. Mutants: 36 defined on copies of the repair
+commits, 34 killed by an assertion, 1 by a hang, 1 not run (no test raises a deadlock), 0
+surviving after 5978aee1. Not run: the full `make test`. Details: docs/build/runs/OPS02.md.
+
 Deferrals: D-OPS02-10 to D-OPS02-17 opened; D-OPS02-3 and D-OPS02-9 DONE 2026-12-03 (dated pass);
 D-OPS02-16 extended with (j)-(o); D-FUND06-1 PARTIAL. Run ledger: docs/build/runs/OPS02.md.
 
