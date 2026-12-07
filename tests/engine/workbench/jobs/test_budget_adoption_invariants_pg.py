@@ -12,7 +12,13 @@ from typing import Any
 
 import pytest
 
-from engine.execution import Appointment, ExecutionRefusal, budget_adoption, require_adopted
+from engine.execution import (
+    Appointment,
+    ExecutionRefusal,
+    budget_adoption,
+    is_member,
+    require_adopted,
+)
 from tests.engine.workbench.jobs.support import hide_latest_decision
 from tests.support.database.contract_rows import CoreContractRows
 from tests.support.jobs import BUDGET_OWNER, FixtureEvidence, decision_body, decision_id
@@ -236,6 +242,10 @@ def test_a_decision_by_an_owner_who_is_no_member_adopts_nothing(jobs_http, lapse
                 (lapsed,),
             )
             conn.commit()
+            # Row security aside (a superuser sees every tenant's rows), the membership read is
+            # of the named tenant only.
+            assert is_member(conn, lapsed, "other-tenant") is True
+            assert is_member(conn, lapsed, world.tenant_id) is False
         finally:
             conn.close()
     with world.admin() as conn:

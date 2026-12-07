@@ -420,6 +420,10 @@ def test_a_stranded_charge_is_spent_by_the_next_reconciliation(jobs_http, monkey
     ledger = jobs_http.json("arch_c12_2", root)["document"]
     assert (ledger["spent"]["requests"], ledger["reserved"]["requests"]) == (0, 2)
     assert len(ledger["unknown_reservations"]) == 2
+    (stranded,) = world.owner.stranded_lookups()
+    # While the contention lasts a stranded charge stays stranded: nothing shows it was charged.
+    assert world.owner.charge_stranded_lookups() == 0
+    assert world.owner.stranded_lookups() == (stranded,)
     monkeypatch.setattr(owner_module, "charge_lookup", kernel)
     world.reconciler.findings[job] = "completed"
     response, _, _ = jobs_http.command("arch_c11_8", jobs_http.target(job), job, budget_root=root)
