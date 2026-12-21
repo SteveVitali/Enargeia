@@ -6,7 +6,8 @@ scope for the guard's purpose and the exact
 operation (and authoring kind) permission, the ``Idempotency-Key`` namespace (same fingerprint:
 the original receipt, after every current check above; different: 409), then for a new command
 the admission ``If-Match`` (428/412), the expected policy epoch and control generation (412) and
-the budget root (503 until its owner exists; never a placeholder). The original identity is
+the budget root (503 until its owner exists; never a placeholder; an exhausted root is 429 unless
+the operation's owner declared it accepts one, ADR-128 §1). The original identity is
 recorded in the ledger *before* the owner runs; the owner's result becomes the durable receipt
 (202 ``Operation``); an owner's typed refusal is made before any effect and releases the
 reservation; any other owner failure or an invalid owner result leaves the outcome unknown
@@ -196,7 +197,12 @@ def submit(
         binding = service.binding(context, target, scope, now)
         service.state.admissions.verify(precondition, binding, now, key)
         _check_guard(service, context, command, scope.policy_epoch, now)
-        _require_budget_root(service, scope, command.guard.budget_root_id)
+        _require_budget_root(
+            service,
+            scope,
+            command.guard.budget_root_id,
+            operation_id != AUTHORING_CREATE and registry.accepts_exhausted_root(operation_id),
+        )
         reservation = reserve(create=True)
     entry = reservation.entry
     if not reservation.created:
@@ -245,11 +251,18 @@ def submit(
     return operation
 
 
-def _require_budget_root(service: CommandService, scope: Any, root_id: str) -> None:
+def _require_budget_root(
+    service: CommandService, scope: Any, root_id: str, accepts_exhausted: bool
+) -> None:
+    """The command's original root: ``admitted`` passes; ``exhausted`` is 429 unless the
+    operation's owner declared it accepts a recorded but exhausted root (then the owner decides);
+    ``absent`` is 422; anything else (current control unknown) is 503 for every operation."""
     state = ask(service.require_provider().budget_root, scope, root_id)
     if state == "admitted":
         return
     if state == "exhausted":
+        if accepts_exhausted:
+            return
         raise CommandRefusal("budget_exhausted", 429, "budget_exhausted")
     if state == "absent":
         raise CommandRefusal("invalid_semantics", 422, "budget_root_absent")

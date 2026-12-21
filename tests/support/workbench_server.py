@@ -402,6 +402,7 @@ class Op(StrEnum):
     REVOKE_JOBS = "revoke_jobs"
     CONNECT_JOB_PRODUCERS = "connect_job_producers"
     ADMIT_JOBS = "admit_jobs"
+    HOLD_EXHAUSTED_JOB = "hold_exhausted_job"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -434,6 +435,7 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.REVOKE_JOBS: frozenset({"permission"}),
     Op.CONNECT_JOB_PRODUCERS: frozenset(),
     Op.ADMIT_JOBS: frozenset({"count"}),
+    Op.HOLD_EXHAUSTED_JOB: frozenset(),
 }
 
 # Statuses whose response has no body, so it declares no length (RFC 9110 §8.6).
@@ -713,6 +715,17 @@ def main() -> None:
                     for _ in range(int(req["count"])):
                         commands.world.admit(f"job-page-{commands.admitted:03d}")
                         commands.admitted += 1
+                    reply = {"ok": True}
+                elif op is Op.HOLD_EXHAUSTED_JOB:
+                    # ``job-spent``: its one attempt lost (held) and its one request reserved,
+                    # so its adopted root has no attempt and no request left (ADR-128).
+                    commands = rt.command_provider
+                    assert isinstance(commands, JobsCommands)
+                    world = commands.world
+                    world.admit("job-spent", attempts=1, requests=1)
+                    world.adopt("ledger-job-spent")
+                    world.handler.script["job-spent"] = ["unknown"]
+                    world.worker.run_once()
                     reply = {"ok": True}
                 elif op is Op.DISABLE:
                     rt.provider = None

@@ -1,0 +1,53 @@
+# OPS02 repair round 2 mutants on copies of 8760e7ac (git archive; PYTHONPATH=<copy>, PYTHONDONTWRITEBYTECODE=1, -p no:cacheprovider, -x; engine.__file__ printed inside each copy)
+# definitions: repair2-mutant-definitions.txt (name, file, exact-one-occurrence old -> new, tests)
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m0/engine/__init__.py
+M1 declared bypass removed: exit=1 FAILED tests/engine/workbench/commands/test_exhausted_root_declaration.py::test_only_a_declared_operation_reaches_its_owner_under_an_exhausted_root[declared-exh 1 failed, 2 passed in 0.44s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m1/engine/__init__.py
+M2 bypass widened to all operations: exit=1 FAILED tests/engine/workbench/commands/test_exhausted_root_declaration.py::test_only_a_declared_operation_reaches_its_owner_under_an_exhausted_root[undeclared-e 1 failed, 1 passed in 0.43s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m2/engine/__init__.py
+M3a over-limit excess not recorded (past_limit zero): exit=1 FAILED tests/engine/execution/test_root_ledger.py::test_only_a_lookup_past_the_limit_passes_the_counted_limits_and_it_is_recorded 1 failed, 41 passed in 0.13s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m3/engine/__init__.py
+M3b over-limit reservation dropped: exit=1 FAILED tests/engine/execution/test_root_ledger.py::test_only_a_lookup_past_the_limit_passes_the_counted_limits_and_it_is_recorded 1 failed, 41 passed in 0.20s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m4/engine/__init__.py
+M4a over-limit for every reserve: exit=1 FAILED tests/engine/execution/test_root_ledger.py::test_spent_plus_reserved_never_exceeds_the_approved_limits 1 failed in 0.09s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m5/engine/__init__.py
+M4b reserve_lookup past limit by default: exit=1 FAILED tests/engine/execution/test_transactions_pg.py::test_a_lookup_passes_the_roots_requests_only_when_asked[False] 1 failed in 7.51s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m6/engine/__init__.py
+M4c over-limit ignores expiry/wall: exit=1 FAILED tests/engine/execution/test_root_ledger.py::test_a_lookup_past_the_limit_still_meets_expiry_and_wall_time[expired] 1 failed, 43 passed in 0.12s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m7/engine/__init__.py
+M5 jobs owner declares nothing: exit=1 FAILED tests/engine/workbench/jobs/test_exhausted_root_recovery_pg.py::test_a_job_whose_root_is_out_of_attempts_is_cancelled_over_http 1 failed in 8.41s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m8/engine/__init__.py
+M6 owner reconcile not past limit: exit=1 FAILED tests/engine/workbench/jobs/test_exhausted_root_recovery_pg.py::test_a_job_whose_root_is_out_of_attempts_and_requests_is_reconciled_past_the_limit 1 failed, 1 passed in 11.14s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m9/engine/__init__.py
+M7 cancel blocked under exhausted root: exit=1 FAILED tests/engine/workbench/jobs/test_exhausted_root_recovery_pg.py::test_a_job_whose_root_is_out_of_attempts_is_cancelled_over_http 1 failed in 7.96s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m10/engine/__init__.py
+M8 hold failure by root state: exit=1 FAILED tests/engine/workbench/jobs/test_exhausted_root_recovery_pg.py::test_a_job_whose_root_is_out_of_attempts_and_requests_is_reconciled_past_the_limit 1 failed, 1 passed in 11.32s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m11/engine/__init__.py
+M9 overspent decision block removed: exit=1 FAILED tests/engine/workbench/jobs/test_overspent_root_decisions.py::test_a_decision_is_offered_within_the_limits_and_blocked_once_overspent 1 failed in 0.03s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m12/engine/__init__.py
+Mp first-charge refusal not kept: exit=1 FAILED tests/engine/workbench/jobs/test_stranded_lookup_charges.py::test_a_first_charge_refused_for_a_transient_reason_is_stranded 1 failed in 0.34s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m13/engine/__init__.py
+Mq1 pass count bound removed: exit=1 FAILED tests/engine/workbench/jobs/test_stranded_lookup_charges.py::test_a_pass_starts_at_most_its_limit_of_charges 1 failed, 5 passed in 0.36s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m14/engine/__init__.py
+Mq2 pass time bound removed: exit=1 FAILED tests/engine/workbench/jobs/test_stranded_lookup_charges.py::test_a_pass_whose_time_is_spent_starts_no_charge 1 failed, 6 passed in 0.34s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m15/engine/__init__.py
+Mq3 permanent refusal retried: exit=1 FAILED tests/engine/workbench/jobs/test_stranded_lookup_charges.py::test_a_first_charge_refused_for_a_permanent_reason_is_recorded_and_never_retried[budget_inco 1 failed, 1 passed in 0.32s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m16/engine/__init__.py
+Mq4 scope filter removed: exit=1 FAILED tests/engine/workbench/jobs/test_stranded_lookup_charges.py::test_a_pass_for_some_scopes_charges_only_their_lookups 1 failed, 11 passed in 0.36s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m17/engine/__init__.py
+Mq5 no rotation: exit=1 FAILED tests/engine/workbench/jobs/test_stranded_lookup_charges.py::test_a_lookup_that_keeps_failing_goes_behind_the_others 1 failed, 7 passed in 0.37s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m18/engine/__init__.py
+Mq6 reconcile pass unbounded: exit=1 FAILED tests/engine/workbench/jobs/test_stranded_lookup_charges.py::test_a_reconcile_runs_one_bounded_pass_over_the_callers_visible_scopes 1 failed, 9 passed in 0.45s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m19/engine/__init__.py
+Mr1 tenant filter removed: exit=1 FAILED tests/engine/workbench/jobs/test_stranded_lookup_charges.py::test_a_pass_for_one_tenant_charges_only_that_tenants_lookups 1 failed, 10 passed in 0.34s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m20/engine/__init__.py
+Mr2 deadlock not contention: exit=1 FAILED tests/engine/workbench/jobs/test_stranded_lookup_charges.py::test_contention_is_told_apart_from_other_database_errors[deadlock] 1 failed, 13 passed in 0.44s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m21/engine/__init__.py
+Mr3 serialization not contention: exit=1 FAILED tests/engine/workbench/jobs/test_stranded_lookup_charges.py::test_contention_is_told_apart_from_other_database_errors[serialization] 1 failed, 14 passed in 0.33s
+/private/tmp/claude-501/s/331610341129/scratchpad/ops02-fix2/m22/engine/__init__.py
+Ms tenant_required back to 422: exit=1 FAILED tests/engine/workbench/jobs/test_refusal_statuses.py::test_a_kernel_refusal_answers_its_own_status[tenant_required-problem16] 1 failed, 17 passed in 0.06s
+DONE
+# frontend (node --test tests/unit/jobs/budget-words.test.ts on copies of frontend/ at 8760e7ac):
+Ft1 attemptResult shows every reported result: pass 2 fail 1 (killed)
+Ft2 attemptResult null branch removed: pass 2 fail 1 (killed)
+Fo1 pastLimit empty: pass 2 fail 1 (killed)

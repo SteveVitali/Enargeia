@@ -159,6 +159,8 @@ def blocked(
         return "cash_unset"
     if view.ledger.state(now) == "exhausted":
         return "budget_exhausted"
+    if view.ledger.overspent:  # no decision restating these limits holds (G6, ADR-128 §2)
+        return "budget_overspent"
     if adoption.revision is not None and adoption.body_sha256 is None:
         return "decision_unreadable"
     return None

@@ -161,12 +161,17 @@ def test_a_charge_needs_no_witness_and_is_tried_again(jobs_http, monkeypatch, fa
     assert len(ledger["unknown_reservations"]) == 1
 
 
-def test_no_lookup_runs_without_a_request_left(jobs_http):
+def test_a_lookup_without_a_request_left_runs_and_is_recorded_past_the_limit(jobs_http):
+    """B70 (ADR-128 §2): the lookup is reserved and charged past the root's requests; before, it
+    was refused 429 ``reconciliation_exhausted`` and never ran."""
     root = _held(jobs_http, "job-poor", requests=1)
-    assert refusal_of(
-        jobs_http, "arch_c11_8", jobs_http.target("job-poor"), "job-poor", budget_root=root
-    ) == (429, "reconciliation_exhausted")
-    assert jobs_http.world.reconciler.lookups == []
+    response, _, _ = jobs_http.command(
+        "arch_c11_8", jobs_http.target("job-poor"), "job-poor", budget_root=root
+    )
+    assert response.status_code == 202, response.content
+    assert jobs_http.world.reconciler.lookups == ["job-poor"]
+    ledger = jobs_http.json("arch_c12_2", root)["document"]
+    assert ledger["approved_limits"]["requests"] == 1 and ledger["spent"]["requests"] == 2
 
 
 def test_a_slow_finding_never_settles_a_later_attempt(jobs_http):

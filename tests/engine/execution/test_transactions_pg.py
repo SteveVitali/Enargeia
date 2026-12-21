@@ -1052,3 +1052,26 @@ def test_a_lookup_still_reserved_was_never_charged(execution_conn: Connection) -
             execution_conn, "job-a", "completed", lookup_id="r1",
             lookup=ex.ChargedLookup("job-a", "r1"), actual=attempt(), context=context(),
         )  # fmt: skip
+
+
+@pytest.mark.parametrize("past_limit", [False, True])
+def test_a_lookup_passes_the_roots_requests_only_when_asked(
+    execution_conn: Connection, past_limit: bool
+) -> None:
+    """By default a lookup without a request left is an owned hold (``reconciliation_exhausted``,
+    G4-JOB-27); an operator's reconcile asks ``past_limit`` (B70, ADR-128 §2): it is reserved
+    and, once charged, recorded as spend past the approved requests."""
+    register(execution_conn, plan(approved=limits(requests=0)))
+    got = ex.claim(execution_conn, "job-a", "a1", attempt(), context())
+    ex.finish(execution_conn, "job-a", got.fence,
+              AttemptOutcome("a1", "handoff_unknown", None, None), context())  # fmt: skip
+    if not past_limit:
+        with refused("reconciliation_exhausted"):
+            ex.reserve_lookup(execution_conn, "job-a", lookup_id="r1",
+                              lookup=Usage.of(requests=1), context=context())  # fmt: skip
+        return
+    ex.reserve_lookup(execution_conn, "job-a", lookup_id="r1", lookup=Usage.of(requests=1),
+                      context=context(), past_limit=True)  # fmt: skip
+    ex.charge_lookup(execution_conn, "job-a", "r1", context(available=False))
+    spent, reserved, unknown, _ = ledger_columns(execution_conn, "ledger-job-a")
+    assert (spent["requests"], list(reserved), unknown) == (1, [A1], [A1])

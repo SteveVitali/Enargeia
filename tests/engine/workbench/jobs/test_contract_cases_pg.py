@@ -256,9 +256,10 @@ def test_g4_job_22_a_possible_effect_is_only_ever_looked_up_under_its_own_key(jo
 
 
 def test_g4_job_27_an_exhausted_reconciliation_allowance_is_an_owned_hold(jobs_http):
-    """Every request of the root goes to unanswered lookups; the next reconciliation is refused
-    before any lookup, ticks change nothing, and the whole reservation stays unknown: no retry
-    loop and no guessed no-effect."""
+    """Every request of the root goes to unanswered lookups; the next reconciliation is an
+    operator's command charged past the limit and recorded (B70, ADR-128 §2), never one the
+    worker makes: ticks change nothing, and the whole reservation stays unknown: no retry loop
+    and no guessed no-effect."""
     world = jobs_http.world
     name = f"job-27-{world.uid}"
     root = f"ledger-{name}"
@@ -268,9 +269,11 @@ def test_g4_job_27_an_exhausted_reconciliation_allowance_is_an_owned_hold(jobs_h
     world.worker.run_once()
     world.reconciler.findings[name] = "unknown"
     jobs_http.command("arch_c11_8", jobs_http.target(name), name, budget_root=root)
-    assert refusal_of(jobs_http, "arch_c11_8", jobs_http.target(name), name,
-                      budget_root=root) == (429, "reconciliation_exhausted")  # fmt: skip
-    assert world.reconciler.lookups == [name]
+    response, _, _ = jobs_http.command("arch_c11_8", jobs_http.target(name), name, budget_root=root)
+    assert json.loads(response.content)["state"] == "outcome_unknown"
+    assert world.reconciler.lookups == [name, name]
+    ledger = jobs_http.json("arch_c12_2", root)["document"]
+    assert ledger["spent"]["requests"] + ledger["reserved"]["requests"] == 3  # 1 past the 2
     for _ in range(2):
         tick = world.worker.run_once()
         assert (tick.dispatched, tick.reclaimed) == ((), ())
@@ -278,7 +281,7 @@ def test_g4_job_27_an_exhausted_reconciliation_allowance_is_an_owned_hold(jobs_h
     assert document["spec"]["state"] == "reconciliation_hold"
     assert (
         document["budget"]["unknown_reservations"]
-        and "owned hold" in (document["operation"]["failure"]["detail"])
+        and "charged past its limit" in (document["operation"]["failure"]["detail"])
     )
     assert document["effects"][0]["state"] == "unknown"
 

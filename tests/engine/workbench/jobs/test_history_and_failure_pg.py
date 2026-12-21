@@ -89,7 +89,9 @@ def test_a_dead_letter_presents_its_exhausted_failure_and_pending_duty(jobs_http
 
 def test_a_hold_presents_its_pending_reconciliation_until_the_lookups_run_out(jobs_http):
     """An unknown effect presents a pending reconciliation; with no request left in the original
-    root it is an exhausted owned hold, and reconciliation is no longer offered as next."""
+    root the reconciliation is still next, its lookup charged past the limit (B70, ADR-128 §2).
+    A root that admits no lookup at all (its wall time over) is an exhausted owned hold:
+    test_exhausted_root_recovery_pg.py::test_a_root_past_its_wall_time_still_admits_no_lookup."""
     world = jobs_http.world
     world.admit("job-ho")
     world.adopt("ledger-job-ho")
@@ -102,8 +104,8 @@ def test_a_hold_presents_its_pending_reconciliation_until_the_lookups_run_out(jo
     world.handler.script["job-hx"] = ["unknown"]
     world.worker.run_once()
     failure = _failure(jobs_http, "job-hx")
-    assert (failure["code"], failure["next_operation_ids"]) == ("budget_exhausted", ["arch_c12_2"])
-    assert "owned hold" in failure["detail"]
+    assert (failure["code"], failure["next_operation_ids"]) == ("outcome_unknown", ["arch_c11_8"])
+    assert "charged past its limit" in failure["detail"]
 
 
 def test_a_queued_job_under_an_exhausted_root_presents_its_pending_exhaustion(jobs_http):

@@ -82,6 +82,8 @@ _REFUSALS: Final[Mapping[str, tuple[str, int]]] = {
     "not_claimable": _CONFLICT,
     "not_claimed": _CONFLICT,
     "not_due": _CONFLICT,
+    # the job's deadline, or (from the effect and root-claim guards, never one of this owner's
+    # acts) its approval's expiry: one shared kernel code, kept 409 here (ADR-128 §5)
     "deadline": _CONFLICT,
     "stale_fence": _CONFLICT,
     "attempt_changed": _CONFLICT,
@@ -110,13 +112,14 @@ _REFUSALS: Final[Mapping[str, tuple[str, int]]] = {
     "cash_unset": _SEMANTICS,
     "cash_unbounded": _SEMANTICS,
     "cash_cap_unset": _SEMANTICS,
-    "tenant_required": _SEMANTICS,
     "plan_rejected": _SEMANTICS,
     "child_mismatch": _SEMANTICS,
     # a request value out of bounds
     "invalid_identifier": ("invalid_request", 400),
     # what the owner passed or what the rows hold is not what the kernel needs
     "invalid_budget": _UNKNOWN,
+    # a tenantless plan is the owner's own (no request names a tenant; ADR-128 §5)
+    "tenant_required": _UNKNOWN,
     "invalid_outcome": _UNKNOWN,
     "invalid_time": _UNKNOWN,
     "invalid_job": _UNKNOWN,

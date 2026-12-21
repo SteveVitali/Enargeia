@@ -22,7 +22,7 @@ from datetime import datetime
 from typing import Any, Final
 from urllib.parse import quote
 
-from engine.execution import JobState, JobView, JournalEntry, LedgerView
+from engine.execution import JobState, JobView, JournalEntry, LedgerView, Usage
 
 from ..commands import Ref, presentation_state
 from ..registration import GrantScope
@@ -215,6 +215,10 @@ def _problem(
     }
 
 
+# What one reconciliation lookup reserves and charges in its original root.
+LOOKUP_CHARGE: Final = Usage.of(requests=1)
+
+
 def job_failure(
     view: JobView, attempts: Sequence[dict[str, Any]], ledger: LedgerView, now: datetime
 ) -> dict[str, Any] | None:
@@ -227,18 +231,26 @@ def job_failure(
     exhausted = spent_attempts or root_exhausted
     used = f"{view.attempts} of {view.max_attempts} attempts used"
     if view.state == "reconciliation_hold":
-        # No command runs under an exhausted root, and a lookup charges one request.
-        if root_exhausted or root.remaining().counts["requests"] < 1:
+        # A lookup is admitted past the counted limits (operator decision B70), never past the
+        # approval's expiry, its wall time or the outstanding bound.
+        if not root.admits_past_limit(LOOKUP_CHARGE, now):
             return _problem(
                 view, "budget_exhausted", 429,
                 f"The effect is unknown ({used}) and the original root admits no reconciliation"
-                " lookup: an owned hold, the reservation kept.",
+                " lookup (its approval or wall time has ended, or too many reservations are"
+                " outstanding): an owned hold, the reservation kept.",
                 ("arch_c12_2",),
             )  # fmt: skip
+        past = ""
+        if root.remaining().counts["requests"] < LOOKUP_CHARGE.counts["requests"]:
+            past = (
+                " The original root has no request left: the lookup is charged past its limit"
+                " and recorded as overspend."
+            )
         return _problem(
             view, "outcome_unknown", 503,
             f"The effect is unknown ({used}); a reconciliation is pending and the reservation"
-            " is kept.",
+            f" is kept.{past}",
             ("arch_c11_8",),
         )  # fmt: skip
     failure = attempts[-1].get("failure_class") if attempts else None
