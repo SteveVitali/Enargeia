@@ -93,13 +93,50 @@ test("empty first use, plan, impact, containment and a moved head, with API pari
     ["Expected release digest", "c".repeat(64)],
     ["Old incarnation", "inc-1"],
     ["New incarnation", "inc-2"],
-    ["Retention disposition ID (version 1)", "RD-keep"],
+    ["Retention disposition ID", "RD-keep"],
+    ["Retention disposition version", "1"],
+    ["Retention disposition digest", "d".repeat(64)],
+    ["Witness endpoint ID", "witness-1"],
+    ["Original intent frontier ID", "frontier-1"],
+    ["Required controls (comma-separated)", "current_barriers_applied"],
+    ["Maximum elapsed time (ms)", "45000"],
+    [
+      "Scope references (Kind/ID, comma-separated, optional)",
+      "ControlScope/scope-a",
+    ],
+    [
+      "Negative canaries (Kind/ID, comma-separated, optional)",
+      "Canary/withdrawn-body",
+    ],
     ["Budget root", BUDGET],
     ["Reason", "Plan a synthetic restore"],
   ];
   for (const [label, value] of fields)
     await plan.getByLabel(label, { exact: true }).fill(value);
+  const planSent = page.waitForRequest(
+    (r) =>
+      r.method() === "POST" && r.url().endsWith("/v1/engine/recovery-plans"),
+  );
   await reviewAndSend(plan, "Review the recovery plan");
+  // The view sends exactly what the operator entered: no filled-in digest,
+  // witness, frontier, control, elapsed bound or reference list (ADR-133 §9).
+  const planInput = ((await planSent).postDataJSON() as { input: unknown })
+    .input as Record<string, unknown>;
+  expect(planInput).toMatchObject({
+    witness_endpoint_ref: { kind: "WitnessEndpoint", id: "witness-1" },
+    original_frontier_ref: { kind: "IntentFrontier", id: "frontier-1" },
+    required_controls: ["current_barriers_applied"],
+    max_elapsed_ms: 45000,
+    retention_disposition_ref: {
+      id: "RD-keep",
+      version: "1",
+      digest: "d".repeat(64),
+    },
+    scope_refs: [{ kind: "ControlScope", id: "scope-a" }],
+    negative_canary_refs: [{ kind: "Canary", id: "withdrawn-body" }],
+    positive_canary_refs: [],
+  });
+  expect(JSON.stringify(planInput)).not.toContain("0".repeat(64));
   await receipt(page);
   await panel(page)
     .getByRole("button", { name: "Read recovery plans again" })
@@ -126,9 +163,29 @@ test("empty first use, plan, impact, containment and a moved head, with API pari
   });
   await impact.getByLabel("Root ID").fill("LM-A");
   await impact.getByLabel("Root version (optional)").fill("1");
+  const review = impact.getByRole("button", {
+    name: "Review the impact command",
+  });
   await impact.getByLabel("Budget root").fill(BUDGET);
   await impact.getByLabel("Reason").fill("Inspect what depends on LM-A");
+  // A version without its digest, or no knowledge cut: nothing to review.
+  await expect(review).toBeDisabled();
+  await impact
+    .getByLabel("Root digest (with a version: 64 hex)")
+    .fill("e".repeat(64));
+  await expect(review).toBeDisabled();
+  await impact.getByLabel("Knowledge cut ID").fill("cut-1");
+  const impactSent = page.waitForRequest(
+    (r) =>
+      r.method() === "POST" && r.url().endsWith("/v1/engine/lineage-impact"),
+  );
   await reviewAndSend(impact, "Review the impact command");
+  const impactInput = ((await impactSent).postDataJSON() as { input: unknown })
+    .input as Record<string, unknown>;
+  expect(impactInput).toMatchObject({
+    root_refs: [{ id: "LM-A", version: "1", digest: "e".repeat(64) }],
+    cut_ref: { kind: "KnowledgeCut", id: "cut-1" },
+  });
   await expect(await receipt(page)).toContainText("partial");
 
   // Install the proposed barrier at its inspected version.
@@ -139,12 +196,42 @@ test("empty first use, plan, impact, containment and a moved head, with API pari
   await contain
     .getByLabel("Inspected version (barrier version or run revision)")
     .fill("1");
+  await contain.getByLabel("Inspected digest (64 hex)").fill("f".repeat(64));
   await contain
-    .getByLabel("Containment evidence ID (optional)")
-    .fill("probe-1");
+    .getByLabel("Control basis kind (optional)")
+    .fill("ContainmentProbe");
+  await contain.getByLabel("Control basis ID (optional)").fill("probe-1");
   await contain.getByLabel("Budget root").fill(BUDGET);
   await contain.getByLabel("Reason").fill("Contain resource R1");
+  const containSent = page.waitForRequest(
+    (r) =>
+      r.method() === "POST" &&
+      r.url().endsWith("/v1/engine/containment-commands"),
+  );
   await reviewAndSend(contain, "Review the containment command");
+  expect(
+    ((await containSent).postDataJSON() as { input: unknown }).input,
+  ).toEqual({
+    target_ref: {
+      schema_uri: "urn:enargeia:phase2:E201:contracts:1",
+      kind: "ServingBarrier",
+      id: "B-1",
+    },
+    checkpoint_ref: {
+      schema_uri: "urn:enargeia:phase2:E201:contracts:1",
+      kind: "ServingBarrier",
+      id: "B-1",
+      version: "1",
+      digest: "f".repeat(64),
+    },
+    basis_refs: [
+      {
+        schema_uri: "urn:enargeia:phase2:E201:contracts:1",
+        kind: "ContainmentProbe",
+        id: "probe-1",
+      },
+    ],
+  });
   const installed = await receipt(page);
   await expect(installed).toContainText("partial");
   await expect(installed).toContainText("B-1");
@@ -211,6 +298,7 @@ test("a revoked control permission refuses containment before any review", async
   await contain
     .getByLabel("Inspected version (barrier version or run revision)")
     .fill("1");
+  await contain.getByLabel("Inspected digest (64 hex)").fill("f".repeat(64));
   await contain.getByLabel("Budget root").fill(BUDGET);
   await contain.getByLabel("Reason").fill("Contain resource R1");
   await contain
