@@ -109,3 +109,102 @@ universal phase-gate AC.
 ## Evidence report
 
 See docs/build/pr/OPS03.md.
+
+## Continuation (D-FUND04-2)
+
+Spec: DEFERRALS D-FUND04-2 (row, its ADR-108 dated note and the first run's note) and D-REPAIR01A-3, under
+the OPS03 contract and its 2026-12-21T19:17:56Z dispatch note; the coordinator's continuation brief.
+Base: 839545a7 (stevenvitali/enargeia-v09-ops03 tip: first run merged at f0b6f997 + LEDGER)
+Branch: ops03-work2 (worktree /Users/stevenvitali/Enargeia-wt/ops03); PR: #65 (draft, coordinator)
+Config: implement-spec, autonomous; live stage offline-only; production mutations none.
+Harness: claude-code/claude-opus-5-5/subagent
+Skills: ca89962
+Started: 2026-12-21T21:02:02Z
+Closed: 2026-12-21T22:20:07Z
+ci: pending (the coordinator reads CI at push)
+
+### Deferrals read
+
+DEFERRALS read in full for the rows named in the brief (D-FUND04-2, D-FUND03-2, D-FUND03-4, D-AMEND01-2,
+D-REPAIR01A-3, D-OPS02-1, D-OPS03-1..8) and every dated note naming them; LEDGER head, GATE DECISIONS B9,
+B10, B15-B18, B22, B70, OPEN FINDINGS F-018/F-028, last PHASE LOG entries; the OPS03 contract in full;
+ADR-009, ADR-014, ADR-108, ADR-131 (ADR-008/109/130 by their decisions relevant here); F1 logical storage
+(packets/FUND04/prose.md line 40).
+
+### Finding that bounds the run
+
+The installed schema holds only F1.SourceResource/FieldPolicy/AdmissionDecision (id+version) and
+F1.UseEvaluation (id, '') as validated records (core_base.sql:502-505, :75). F1.LifecycleTransition and
+F1.ExceptionCase have no `g2_contract.schema_catalog` row (core_base.sql:53 FK), and J1 documents of those
+types need actual F1.UseEvaluation and F6.RetentionDisposition authority rows (core_tail.sql:221-230);
+the FUND04 delegation/hold/entitlement records have no catalog row at all; the registry's facts about a
+record (decision purpose class and recorder, resource proposer) have no column (body is the exact F1
+record). Per the brief: stopped on those, recorded the constraints (ADR-132, D-OPS03-9), did the rest.
+
+### Plan and what was built
+
+1. `engine/use_policy/durable_records.py`: `RecordStore` protocol, `IN_PROCESS`, `DatabaseRecordStore`
+   (type/identity check, commit point via `knowledge_high_water`, tenantless rows, supersedes edges, head
+   CAS, `record_evaluation`, `records()`, `StoreConflict`/`StoreUnavailable`), `UNSTORED_WRITES`.
+2. `registry.py`: `store=` keyword; writes on a working copy committed only after the store accepts;
+   fail-closed on an unknown commit outcome (`snapshot()` None, writes refused).
+3. Tests: the use-policy conftest parametrizes every test over both backends and compares each store with
+   its registry at teardown; `tests/support/policy_store.py`; `tests/engine/use_policy/durable/` (24).
+4. Docs: ADR-132 (+ index), DEFERRALS (D-FUND04-2 PARTIAL, D-REPAIR01A-3 DONE, D-OPS03-9 opened, notes),
+   AGENTS.md note, architecture.md update.
+
+### Gap table (D-FUND04-2 how-to-verify, plus ADR-108's notes and the brief)
+
+| item | status | evidence |
+|---|---|---|
+| behind the same PolicyRegistry/PolicySource API, one evaluator, no second registry | met | `PolicyRegistry(..., store=)`; `evaluate_use`/`gate` unchanged; store holds no rule |
+| whole use-policy suite against PostgreSQL | partial | 355 tests x 2 backends pass, each store equal to its registry at teardown; authority still read from memory |
+| append-only versions | partial | inserts only, deterministic ids, head CAS (M1, M10, M16 killed); only the 4 holdable types |
+| supersession | partial | decision `supersedes` edge + head, field-policy head (M2 killed); delegation/entitlement versions unstored |
+| prospective decisions | met (rules) | rule unchanged and runs before the store (test_registry_rules_refuse_before_the_store_is_asked) |
+| epoch advance visible to the next gate | partial | in process only; durable commit sequence visible to a new connection (restart test, M4 killed) |
+| unversioned F1.UseEvaluation rows (version_key '') | met | `record_evaluation`; test_an_evaluation_is_one_unversioned_row_of_its_tenant (M5, M9 killed) |
+| commit order of decisions and exceptions (ADR-108) | partial | commit points dense per write, concurrent writers serialized (M3 killed); exceptions unstored |
+| pre-rule delegations loaded with the collector refusal (ADR-108) | missed (blocked) | no delegation home, no load path (D-OPS03-9) |
+| restart-safe (brief) | partial | records survive restart (test_stored_records_survive_a_restart); authority does not |
+| tenant/row-security scoping | met | tenant-context check (M6 killed); evaluation row invisible to another tenant |
+| grants | met (none added) | ADR-132 §5 reading; owed minimum recorded on D-AMEND01-2/D-OPS02-1 |
+| D-REPAIR01A-3 flip | met | DONE 2026-12-21 as-of #65 (evidence from the first run, ADR-131) |
+| layout and conventions (B45) | met | new module in `engine/use_policy` (layer unchanged, no engine.database import); tests mirror; support in tests/support; make lint 0 |
+
+### Evidence log
+
+- Fail-before: base 839545a7 copy with the new tests and support copied in: collection fails
+  (`ModuleNotFoundError: engine.use_policy.durable_records`), engine.__file__ inside the copy.
+- Mutants on isolated copies: 10 on d09e5438, all killed; 16 on d4056e6d, 15 killed, M14 (store not
+  marked broken) survived and was killed on 1e847385 after the fail-closed test also asserted that
+  nothing more is stored (docs/build/reports/OPS03-proof/durable-policy-mutants.log).
+- Independent review (fresh context, read-only) of d09e5438: 5 major, 8 minor, 5 nits; majors repaired in
+  d4056e6d (body/identity check, connection state, unknown outcome fail-closed, high-water allocation,
+  teardown mirror and immediate constraints); minors repaired or recorded as ADR-132 residuals.
+- tests/engine/use_policy: 734 passed (355 x 2 backends + 24 durable) at d4056e6d.
+- tests/engine/use_policy + provenance + database + architecture + the policy-validator differential:
+  1889 passed (5:06) at d09e5438.
+- make lint: exit 0 at d4056e6d.
+- make test at 1e847385 (2026-12-21T21:37:03Z-22:18:06Z, local Docker PostgreSQL): exit 0. Python incl.
+  PostgreSQL 5739 passed, 0 skipped (30:33; the first run had 5360); review checker 356; frontend unit
+  217; Chromium 133 (9.0 min). make test-pg-teardown not run (no harness or path change).
+- Build-memory validator, tree mode: exit 0 (only the known historical reqindex warnings and the trace
+  warnings); history mode `--range 839545a7..HEAD`: see the closeout commit message.
+- Original checkout import: `/Users/stevenvitali/Enargeia/engine/__init__.py` (UV_PROJECT_ENVIRONMENT
+  unset).
+
+### Remaining (exact continuation list)
+
+1. D-OPS03-9 (operator): a storage home for transitions, exceptions, FUND04 delegation/hold/entitlement
+   records and the registry's record facts; then the registry loads its state from the store, and the
+   restart, multi-process and gate-epoch legs of D-FUND04-2 run against the same suite.
+2. F-018 / D-OPS02-1 / D-AMEND01-2: the writer's minimum grants (ADR-132 §5) and the
+   `require_row_security` extension.
+3. ADR-132 residuals (evaluation-to-registry binding, lock timeout, codec read path, tenant evaluation
+   ids in `semantic_head`).
+4. D-OPS03-1 (durable F6 store): not taken.
+
+### Evidence report
+
+See docs/build/pr/OPS03.md, section "Continuation (D-FUND04-2)".

@@ -264,6 +264,15 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `tests/engine/workbench/containment/`, support `tests/support/provenance.py`,
 > `tests/support/containment.py`; browser spec `suppression-recovery.spec.ts`. The shipped runtime
 > connects nothing (typed 503).
+> **Update (OPS03 continuation, ADR-132; 2026-12-21):** `engine.use_policy` gains
+> `durable_records`: `PolicyRegistry(..., store=)` hands each accepted write's F1
+> SourceResource/FieldPolicy/AdmissionDecision records to a `RecordStore` before its in-process
+> state commits; `DatabaseRecordStore` writes them (and sealed evaluations, `record_evaluation`) as
+> `g2_contract.validated_record` rows with commit points, `supersedes` edges and `semantic_head`
+> compare-and-set, through a psycopg connection the caller passes (no `engine.database` import;
+> layer unchanged). Transitions, exceptions, delegations, holds and entitlements have no installed
+> home and stay in process. Support `tests/support/policy_store.py`; the use-policy conftest runs
+> every test on both backends; durable cases in `tests/engine/use_policy/durable/`.
 > Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is

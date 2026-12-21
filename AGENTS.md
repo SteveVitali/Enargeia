@@ -861,3 +861,27 @@ gains `sealable_epoch`: an epoch the codec cannot seal is `policy_service_unavai
 `tests/support/provenance.py` and `tests/support/containment.py`; the browser server adds
 `connect_containment` and `revoke_containment` (mirrored in `ServerCommand`); browser spec
 `suppression-recovery.spec.ts`.
+
+## 2026-12-21T21:21:46Z — OPS03 continuation: the durable policy records (ADR-132)
+
+`engine.use_policy.durable_records` is the policy registry's durable sink: `PolicyRegistry(appointments,
+store=...)` runs its unchanged rules on a working copy of its state and commits it only after the store
+accepted the write's records. `IN_PROCESS` (default) stores nothing; `DatabaseRecordStore(conn, scope_id=,
+retention_disposition_ref=)` writes each write's F1 SourceResource/FieldPolicy/AdmissionDecision versions
+as tenantless `g2_contract.validated_record` rows (bodies checked against their F1 type and identity; one
+`commit_point` per write, its sequence the registry control scope's advanced `knowledge_high_water`;
+`supersedes` edges; `semantic_head` compare-and-set; deterministic storage ids; inserts only) and
+`record_evaluation(evaluation)` stores a sealed evaluation as its unversioned `F1.UseEvaluation` row of its
+own tenant. Pass it an idle connection acting as `validated_writer` (`nested=True` only when the caller owns
+the transaction, as the tests do); tenantless writes are refused under a tenant context; a conflicting
+stored history raises `StoreConflict`; a lost commit outcome raises `StoreUnavailable(unknown=True)` and
+the registry fails closed (no further writes, `snapshot()` is `None`). Transitions, exceptions, delegations,
+holds, entitlements and the registry's record facts have no installed home (`UNSTORED_WRITES`; D-OPS03-9),
+so the authority stays in process (D-FUND04-2 PARTIAL). No grant is shipped (F-018): tests grant the
+writer only in throwaway databases (`tests/support/policy_store.py`: `build_policy_store_database`,
+`store_in`, `new_scope`, `store_factory`). Every test in `tests/engine/use_policy/` runs on both backends
+through the autouse `policy_backend` fixture; build registries with `tests.support.use_policy.new_registry`
+(never `PolicyRegistry(...)` directly) so they follow the backend; a test may make at most two independent
+registries (one database each). Durable-only cases are in `tests/engine/use_policy/durable/` (fixtures
+`shared_policy_db`, `committed_policy_db`). The suite's postgres run compares every store with its
+registry at teardown (`tests.support.policy_store.mirror_problems`).
