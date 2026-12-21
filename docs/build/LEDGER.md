@@ -18,11 +18,11 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   PAUSED             # B68 operator pause at the OPS02 boundary
-nextTicket:      OPS03              # 121; OPS02 #64 readiness held by D-OPS02-8
+projectStatus:   IN_PROGRESS        # B69 operator resume; B70 answers D-OPS02-8
+nextTicket:      OPS03              # 121; after OPS02 repair round 2 (D-OPS02-8 per B70)
 lastCompleted:   OPS02
 blockedOn:
-pauseRequested:  true
+pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
 manifest:        docs/tickets/00_MANIFEST.md
 canonicalSpec:   docs/2_canonical_design_spec_v0.9.1.md
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-07T09:11:44Z
+updatedAt:       2026-12-21T16:40:41Z
 ```
 
 ## OPEN FINDINGS
@@ -256,6 +256,8 @@ updatedAt:       2026-12-07T09:11:44Z
 | 2026-12-03T08:23:34Z | BUILD | operator pause | B66 | "wrap up current in-progress work (sub-agents, etc.) and come to a safe pause point. we will resume later." (Claude Code chat) | Recorder's reading: the OPS02 continuation worker stops at a safe point (c0630eb8 on ops02-work2, committed, unverified by the coordinator, not merged); no new worker, review, repair or ticket; projectStatus PAUSED until the operator resumes. | decision |
 | 2026-12-07T06:00:25Z | BUILD | operator resume | B67 | "resume" (Claude Code chat) | Recorder's reading: lifts B66; continue from the recorded resume point: read CI on draft PR #64, finish the OPS02 continuation's verification (c0630eb8), then the coordinator mutation check, merge, push, CI, independent review plus adversarial audit, readiness. | decision |
 | 2026-12-07T06:19:22Z | OPS02 | operator pause | B68 | "wrap up current in-progress ticket and come to a safe pause point before starting the next one. we will resume later" (Claude Code chat) | Recorder's reading: finish OPS02 (the continuation's verification, coordinator mutation check, merge, push, CI, independent review plus adversarial audit, repairs, BUILD_INDEX) as far as it can go without an operator answer; readiness stays held by D-OPS02-8 until the operator answers it. Dispatch no next ticket; then projectStatus PAUSED until the operator resumes. | decision |
+| 2026-12-21T16:39:45Z | BUILD | operator resume | B69 | "resume" (Claude Code chat) | Recorder's reading: lifts B68; continue from the recorded resume point: record CI on #64, ask the operator about D-OPS02-8 and about starting OPS03 while #64 is a draft. | decision |
+| 2026-12-21T16:40:41Z | OPS02 | operator answer | B70 | Asked (Claude Code chat): "D-OPS02-8: when a job's budget is used up, the HTTP route refuses 'cancel' and 'reconcile' (429) before the job owner sees the request. … Which commands should be allowed through? Either way, the request is still refused (503) while it can't be confirmed who is currently in control." Operator selected: "Cancel and reconcile" ("Both are allowed. A reconcile lookup on a used-up budget may be charged past the limit. The overspend is recorded but not refused. This needs your explicit approval because it moves money past a limit."). Asked: "should OPS03 (ticket 121, 43 of 126) start now, on a new branch built on top of #64?" Operator selected: "Start OPS03 now (Recommended)" ("Apply the D-OPS02-8 answer in one short OPS02 round first, then start OPS03 on top of the finished OPS02 branch."). | Recorder's reading: closes D-OPS02-8 by decision: the jobs owner declares arch_c11_6 cancel and arch_c11_8 reconcile as accepting a recorded but exhausted root (still 503 when control is unknown; spending operations keep the 429); a reconcile lookup on an exhausted root is charged and recorded even past the limit, never refused for the limit and never silently dropped. One OPS02 repair round (ADR-128) applies it with D-OPS02-16 (p)-(t); then CI and #64 ready; then OPS03 is dispatched on top of the OPS02 branch. Other operator holds unchanged. | decision |
 
 ## RETURN PASS
 
@@ -1020,3 +1022,5 @@ updatedAt:       2026-12-07T09:11:44Z
 - 2026-12-07T08:45:39Z — merged — OPS02 repair round 1 (ops02-fix1, base 47f6af78, tip 494d3f3f; ADR-127) merged at a684ffd1. R1 a held job lists no result until succeeded (B57); R2 a finding the kernel cannot settle (settles_held, RootLedger.can_settle) is an unanswered lookup, 202, charged once; R3 lock contention: charge retries up to 15 s, an unwritten charge kept as a StrandedLookup and charged by the next reconcile (process-local; D-OPS02-11 dated note names contention, killed process still open); R4 budget owners are Appointment(tenant_id, principal_id), adoption needs the root's tenant and an active membership (authority_not_member), the decision command answers 403; R5 seam errors typed 503 releasing the key; R6 explicit refusal statuses (unlisted 503), cancelled-without-effect shows absent, ADR-126 1.5 wording corrected in ADR-127, a route test pinned; R7 D-OPS02-17 opened for F-018. Worker: fail-before on 47f6af78 26 failed + 2 import errors; mutants 36: 34 killed, 1 killed by hang, 1 not run (no deadlock test), 0 surviving; area suites 1859 passed; lint, jobs browser specs 25, validators both modes exit 0; full make test not run. Disclosed a git fetch --dry-run. Coordinator scratch mutants on 494d3f3f: appointments matched by principal only fails 2 tests (adopted instead of authority_unappointed); can_settle without the overspend check fails 2 (beyond-reserved). Next: CI, focused re-review of the repairs. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-07T09:11:44Z — paused — OPS02 wrapped up per B68. CI run 47783489539 success on 03871b6e (repair round 1): Python 5153, review checker 356, Chromium 129; 24 min. Focused re-review of 47f6af78..494d3f3f: READY WITH MINORS; no double, unrun or wrong-root charge, no released reservation, no cross-tenant adoption; minor m1 (a stranded lookup is recovered only in its own process; multi-process mounts must call charge_stranded_lookups() on a timer) recorded as a dated note on D-OPS02-11; nits recorded as D-OPS02-16 (p)-(t), to be repaired with the D-OPS02-8 round. BUILD_INDEX row 120 added (fixture-only); lastCompleted OPS02, nextTicket OPS03 (121), not dispatched. PR #64 stays draft: readiness held by D-OPS02-8. Review and audit worktrees removed; Enargeia-wt/ops02 kept (ops02-fix1 at 494d3f3f) for the D-OPS02-8 round. Operator holds: D-OPS02-8 (blocks #64 readiness), F-018/D-OPS02-1 (now also covers principal and membership reads; D-OPS02-17), D-OPS02-2, D-OPS02-14, D-FUND05-4/-6. On resume: record the operator's resume and any answers; if D-OPS02-8 is answered, one OPS02 round for it plus D-OPS02-16 (p)-(t), then CI and gh pr ready 64; then OPS03. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-21T16:40:41Z — resume — Operator resume B69 and answer B70 (GATE DECISIONS, verbatim). CI run 47787566852 success on 4d66d0ce (docs-only wrap-up). D-OPS02-8 answered: cancel and reconcile accept an exhausted root; a reconcile lookup past the limit is charged and recorded. Next: OPS02 repair round 2 (ADR-128: D-OPS02-8 plus D-OPS02-16 (p)-(t)) in Enargeia-wt/ops02 on ops02-fix2; coordinator verify, merge, CI, focused re-review, gh pr ready 64; then dispatch OPS03 (121). · harness: claude-code/claude-opus-5-5/coordinator
