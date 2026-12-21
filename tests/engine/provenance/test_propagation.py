@@ -396,3 +396,21 @@ def test_an_open_recipient_duty_keeps_the_run_open_and_onward_copies_are_limits(
     )
     assert limited.state == "completed_with_limits"
     assert "recipient unknown_onward: onward copies" in limited.record["uncontrolled_copy_limits"]
+
+
+def test_a_run_never_advances_behind_a_retired_barrier() -> None:
+    """Cleanup continues only while the run's own barrier is effective."""
+    adapter = ScriptedAdapter()
+    found = _with(all_adapters(P01_source_acquisition=adapter))
+    run = _started(found)
+    found.barriers.retire(
+        "B",
+        expected=rv("B", "2"),
+        superseding_basis=[evidence()],
+        rechecks_passed=True,
+        control=found.control,
+        now=T0,
+    )
+    with pytest.raises(Refused) as refused:
+        found.advance("RUN-1", run.revision, T0)
+    assert refused.value.code == "barrier_not_installed" and adapter.calls == []
