@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B69 operator resume; B70 answers D-OPS02-8
-nextTicket:      OPS03              # 121 dispatched; OPS02 #64 ready for the operator
-lastCompleted:   OPS02
+nextTicket:      DISC01A            # 122; OPS03 closed by its worker, provisional until review and CI
+lastCompleted:   OPS03
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-ops02    # PR #64 → main, draft; FUND05 #63 merged f65c4c04
+chainTip:        stevenvitali/enargeia-v09-ops03    # OPS03 work branch ops03-work; PR opened by the coordinator
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-21T19:17:56Z
+updatedAt:       2026-12-21T20:53:08Z
 ```
 
 ## OPEN FINDINGS
@@ -1030,3 +1030,5 @@ updatedAt:       2026-12-21T19:17:56Z
 - 2026-12-21T19:16:33Z — ready — OPS02 PR #64 marked ready for the operator. Focused re-review of repair round 2 (c8ab6071..dc43d520): READY WITH MINORS; minors recorded as D-OPS02-19, the overspend-ceiling and per-lookup-record questions added to D-OPS02-18 (7a5fe023). CI run 50860178066 on 01fb56ba: tests green (Python 5193, review checker 356, Chromium 130) but the history check failed on the coordinator's BUILD_INDEX edit (row date without as-of); fixed in 7a5fe023. CI run 50866827027 on 7a5fe023: first attempt cancelled at the 35-minute job limit (126 of 130 Chromium done), rerun success (Python 5193, review checker 356, Chromium 130, tree and history clean; 23 min). The job limit is now binding (runs 23-35 min). Operator holds: F-018/D-OPS02-1, D-OPS02-2, D-OPS02-14, D-OPS02-18, D-FUND05-4/-6. Next: dispatch OPS03 (121). · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-21T19:17:56Z — dispatch — OPS03 (121) dispatched after OPS02 was marked ready (PR #64, d7efabde), per B70. Branch stevenvitali/enargeia-v09-ops03 forks from the OPS02 tip with a dated dispatch note in the ticket contract (PR-Identity: OPS03; consumes engine.use_policy, current control, the execution kernel and the command protocol; owns or meets D-FUND04-2, D-REPAIR01A-3, the F6/G2 part of D-FUND06-7, the OPS03 leg of D-FUND04-3; no grant until F-018). The dispatch commit raises the CI job limit from 35 to 60 minutes (ADR-129: run 50866827027 was cancelled at 35 minutes; ADR-118's revisit trigger). One fresh claude-opus-5-5 worker runs the full implement-spec in worktree /Users/stevenvitali/Enargeia-wt/ops03 (branch ops03-work). · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-21 — OPS03 done — stevenvitali/enargeia-v09-ops03 (worker branch ops03-work) · PR pending (coordinator opens it) · base dcfb5fc8 (OPS02 #64 tip d7efabde + dispatch) · the sole F6 authority engine.provenance (layer provenance -> use_policy, control: lineage completeness and bounded impact, serving barriers installed only under current control, retention dispositions and residual checks, twelve-layer propagation runs with consumer adapters (a missing adapter or incomplete semantic impact never completes a run), recipient repair with sealed notify_correction evaluations, restore and replay from current state, the all-input release check) and the C201-UI17 owner engine.workbench.containment (c201_ui17_1/3/4 on the shared protocol, c201_ui17_2 read; mounted view under /workbench/operations); use_policy sealable_epoch (ADR-131). **Verify:** make lint 0; make test exit 0: Python incl. PG 5360 passed 0 skipped, review checker 356, frontend unit 217, Chromium 133; fail-before on base copy (all new modules); 40/40 single-check mutants killed on isolated copies; fresh independent review CHANGES REQUIRED (6 major) repaired in afc3565b, residual minors recorded. **Deferrals:** opened D-OPS03-1…8; D-REPAIR01A-3 met, flip owed with as-of #<PR> (coordinator); D-FUND04-2 not done (durable policy registry: continuation item); notes D-FUND04-3, D-FUND06-7, D-FUND03-2, D-AMEND01-2, D-OPS02-1, D-ADMIN01A1-1/-2, D-ADMIN01B-1. **Deviations:** ADR-130 (new layer and workbench -> provenance edge, provisional F6 readings, in-process store, UI17 read gap); ADR-131 (one existing test changed with intent kept, flagged); no grant (F-018). · chainTip → stevenvitali/enargeia-v09-ops03 · next → DISC01A · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
