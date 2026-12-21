@@ -445,5 +445,6 @@ def test_an_unknown_commit_outcome_fails_the_registry_closed(
         # ... and refuses every later write, in memory and in the store.
         with pytest.raises(StoreUnavailable):
             registry.record_resource(resource_json("R2"), actor="agent", now=T0)
-        with pytest.raises(StoreUnavailable):
+        with pytest.raises(StoreUnavailable, match="earlier write"):
             lossy.persist(registry_write_of(resource_json("R3")))
+        assert len(store_in(conn, scope, nested=False).records()) == 1
