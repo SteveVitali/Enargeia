@@ -124,6 +124,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "current_control",
                 "ontology",
                 "execution",
+                "provenance",
             }
         ),
         "execution": frozenset({"control", "codec"}),

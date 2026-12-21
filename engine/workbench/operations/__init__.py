@@ -24,7 +24,14 @@ from .control_state import (
 )
 from .database import CONTROL_REQUEST_KIND, DatabaseControlState, LiveRequests
 from .owner import COMMANDS, OPERATIONS_PURPOSE, READS, OperationsOwner, read_operations
-from .rehearsals import REHEARSAL_KIND, Rehearsal, RehearsalBook, decode_rehearsal
+from .rehearsals import (
+    REHEARSAL_KIND,
+    RecoveryPlan,
+    Rehearsal,
+    RehearsalBook,
+    decode_recovery_plan,
+    decode_rehearsal,
+)
 
 __all__ = [
     "COMMANDS",
@@ -41,9 +48,11 @@ __all__ = [
     "OperationsOwner",
     "PlanBinding",
     "RecoveryCheck",
+    "RecoveryPlan",
     "Rehearsal",
     "RehearsalBook",
     "ScopeControl",
+    "decode_recovery_plan",
     "decode_rehearsal",
     "read_operations",
 ]

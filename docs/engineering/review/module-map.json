@@ -84,7 +84,8 @@
    "checkout",
    "current_control",
    "ontology",
-   "execution"
+   "execution",
+   "provenance"
   ],
   "execution": [
    "control",

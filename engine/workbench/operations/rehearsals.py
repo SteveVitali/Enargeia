@@ -165,6 +165,31 @@ def decode_rehearsal(plain: object, pointer: str = "/input") -> Rehearsal:
 
 
 @dataclass(frozen=True, slots=True)
+class RecoveryPlan:
+    """One decoded E201 ``RecoveryPlanDraft``: its plain body, identity and controller plan."""
+
+    name: str
+    version: str
+    expected_previous: Ref | None
+    plan: PlanBinding
+    body: dict[str, Any] = field(repr=False)
+
+
+def decode_recovery_plan(plain: object, pointer: str = "/input") -> RecoveryPlan:
+    """The E201 ``RecoveryPlanDraft`` at ``pointer`` (400 with every field error); the one
+    decoder of the plan, shared by rehearsals and recovery-plan authoring."""
+    reader = FieldReader()
+    binding = _plan(reader, plain, pointer)
+    reader.done("recovery_plan_shape")
+    if type(plain) is not dict:  # unreachable: the reader refuses any other shape
+        raise CommandRefusal("invalid_request", 400, "recovery_plan_shape")
+    previous = _optional_ref(FieldReader(), plain["expected_previous"], "")
+    return RecoveryPlan(
+        str(plain["name"]), str(plain["version"]), previous, binding, copy.deepcopy(plain)
+    )
+
+
+@dataclass(frozen=True, slots=True)
 class Validation:
     """One validation readout of a rehearsal version."""
 

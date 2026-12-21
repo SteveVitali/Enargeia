@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from engine.control import CurrentControl
@@ -24,6 +24,7 @@ from engine.provenance import (
     Residual,
 )
 from engine.use_policy import PolicySource, RecordVersion, format_time
+
 from .use_policy import DAY, T0, Available, evidence
 
 HOUR = timedelta(hours=1)
@@ -144,6 +145,7 @@ def barrier(
     product: str | None = None,
     unknown_extent: bool = False,
     gates: Sequence[str] = ("serve", "replay", "restore", "publication", "notice"),
+    learned_at: datetime = T0,
 ) -> dict[str, Any]:
     return {
         "kind": "ServingBarrier",
@@ -160,7 +162,7 @@ def barrier(
             "unknown_extent": unknown_extent,
             "rationale": "synthetic restriction",
         },
-        "learned_at": format_time(T0),
+        "learned_at": format_time(learned_at),
         "asserted_effective_at": None,
         "effective_time_basis": [],
         "installed_at": None,

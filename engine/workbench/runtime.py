@@ -19,6 +19,9 @@ from .commands import (
     CommandService,
     CommandState,
 )
+from .containment import COMMANDS as CONTAINMENT_COMMANDS
+from .containment import CONTAINMENT_PURPOSE, ContainmentOwner
+from .containment import READS as CONTAINMENT_READS
 from .inventory import INVENTORY_PURPOSE, CapabilityInventory, ComponentSource
 from .inventory import READS as INVENTORY_READS
 from .jobs import JOBS_PURPOSE, JobsOwner
@@ -40,6 +43,7 @@ OWNED_PURPOSES: Final = MappingProxyType(
         **dict.fromkeys((*OPERATIONS_READS, *OPERATIONS_COMMANDS), OPERATIONS_PURPOSE),
         **dict.fromkeys(INVENTORY_READS, INVENTORY_PURPOSE),
         **dict.fromkeys(JOBS_OWNED, JOBS_PURPOSE),
+        **dict.fromkeys((*CONTAINMENT_READS, *CONTAINMENT_COMMANDS), CONTAINMENT_PURPOSE),
     }
 )
 
@@ -62,6 +66,9 @@ class Runtime:
     # No ontology registry owner and no component source until their owners connect (ADR-123).
     ontology: OntologyRegistryOwner | None = None
     components: ComponentSource | None = None
+    # No suppression and recovery owner until the F6 authority is connected to a current-control
+    # witness, a policy source and its layer consumers (ADR-130).
+    containment: ContainmentOwner | None = None
     command_state: CommandState = field(
         default_factory=lambda: CommandState.started(DigestKey.generate(), datetime.now(UTC)),
         repr=False,
@@ -106,6 +113,8 @@ class Runtime:
             return any(self._kind_installed(registry, kind) for kind in registry.kinds)
         if operation_id in ONTOLOGY_COMMANDS and self.ontology is None:
             return False
+        if operation_id in CONTAINMENT_COMMANDS and self.containment is None:
+            return False
         if operation_id in JOBS_OWNED and (
             self.jobs is None or not self.jobs.provides(operation_id)
         ):
@@ -123,6 +132,7 @@ class Runtime:
         }
         connected |= dict.fromkeys(OPERATIONS_READS, self.operations is not None)
         connected |= dict.fromkeys(ONTOLOGY_READS, self.ontology is not None)
+        connected |= dict.fromkeys(CONTAINMENT_READS, self.containment is not None)
         connected |= dict.fromkeys(JOBS_READS, True)  # the owner provides it (above)
         connected |= dict.fromkeys(INVENTORY_READS, self.components is not None)
         connected["arch_c01_4"] = True  # this read itself
