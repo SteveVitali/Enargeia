@@ -27,6 +27,10 @@ checks each record's body against its F1 type and identity, then writes, in one 
 * the object's ``semantic_head`` (its current-version index), moved by compare-and-set from the
   head the registry expected: a write whose expected head is not the stored one is refused, so a
   second registry (another process, or this one after a restart) never forks a stored history.
+  Record identity is database-wide while the head table is keyed per scope, so the head is
+  looked up across every scope under a transaction advisory lock on the object's identity
+  (``HEAD_LOCK_CLASS``): an object current in another registry scope is refused, never given a
+  second current version (ADR-133 §7).
 
 Rows are only inserted; the store never updates or deletes a record, an edge or a commit point
 (the head is the one mutable index F1 permits; the scope's high-water mark only advances).
@@ -37,7 +41,9 @@ context.
 Outcomes: a write the database refuses before its commit is a ``StoreConflict`` (a history or
 identity conflict) or a ``StoreUnavailable`` (anything else), and nothing is stored. A write whose
 commit outcome is unknown (an error after the last statement) is a ``StoreUnavailable`` with
-``unknown`` set: the store refuses every later write, and the registry stops serving policy.
+``unknown`` set: the store refuses every later write, and the registry stops serving policy. Any
+other interruption after the last statement (a ``KeyboardInterrupt`` at COMMIT) also breaks the
+store; it propagates unchanged, and the registry fails closed on it (ADR-133 nits).
 """
 
 from __future__ import annotations
@@ -59,6 +65,10 @@ if TYPE_CHECKING:
     import psycopg
 
     Connection = psycopg.Connection[Any]
+
+# The advisory lock class of an object's head (the two-key form; the second key is the object's
+# identity hash): serializes head moves of one object across every registry scope (ADR-133 §7).
+HEAD_LOCK_CLASS: Final = 0x504F4C48  # "POLH"
 
 # The F1 record types the installed schema holds as validated records (core_base.sql:502-505).
 DURABLE_TYPES: Final = frozenset(
@@ -282,6 +292,11 @@ class DatabaseRecordStore:
                 self._broken = True
                 raise StoreUnavailable(f"commit outcome unknown: {error}", unknown=True) from error
             raise StoreUnavailable(f"the write failed: {error}", unknown=False) from error
+        except BaseException:
+            # Interrupted after the last statement (at COMMIT): the outcome is unknown.
+            if written and not self._nested:
+                self._broken = True
+            raise
 
     def _commit_point(self, records: tuple[StoredRecord, ...]) -> int:
         conn = self._conn
@@ -341,12 +356,23 @@ class DatabaseRecordStore:
 
     def _move_head(self, record: StoredRecord, sid: str) -> None:
         conn = self._conn
-        row = conn.execute(
-            "SELECT version_key FROM g2_contract.semantic_head WHERE scope_id = %s"
-            " AND record_type = %s AND object_id = %s FOR UPDATE",
-            (self.scope_id, record.record_type, record.object_id),
-        ).fetchone()
-        stored = None if row is None else row[0]
+        conn.execute(
+            "SELECT pg_advisory_xact_lock(%s, hashtext(%s))",
+            (HEAD_LOCK_CLASS, f"{record.record_type}\n{record.object_id}"),
+        )
+        rows = conn.execute(
+            "SELECT scope_id, version_key FROM g2_contract.semantic_head WHERE"
+            " record_type = %s AND object_id = %s FOR UPDATE",
+            (record.record_type, record.object_id),
+        ).fetchall()
+        elsewhere = sorted(str(r[0]) for r in rows if r[0] != self.scope_id)
+        if elsewhere:
+            raise StoreConflict(
+                f"{record.record_type} {record.object_id!r} is current in another registry"
+                f" scope ({', '.join(elsewhere)}); one object has one current version"
+            )
+        row = next((r for r in rows if r[0] == self.scope_id), None)
+        stored = None if row is None else row[1]
         if stored != record.expected_head:
             raise StoreConflict(
                 f"{record.record_type} {record.object_id!r}: the stored current version is "
@@ -422,6 +448,7 @@ def _check(record: StoredRecord) -> None:
 
 __all__ = [
     "DURABLE_TYPES",
+    "HEAD_LOCK_CLASS",
     "IN_PROCESS",
     "UNSTORED_WRITES",
     "DatabaseRecordStore",

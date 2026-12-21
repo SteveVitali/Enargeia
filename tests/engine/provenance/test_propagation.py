@@ -64,13 +64,15 @@ class _Semantic:
         return SemanticImpactReport(self.complete, nodes)
 
 
-def _with(adapters: AdapterRegistry, semantic: Any = "complete") -> ProvenanceAuthority:
-    """An authority over lineage LM-A (the directive's target) with these layer consumers and,
-    by default, a complete semantic impact owner."""
+def _with(
+    adapters: AdapterRegistry, semantic: Any = "complete", retention: str = "RD-keep"
+) -> ProvenanceAuthority:
+    """An authority over lineage LM-A (the directive's target, under ``retention``) with these
+    layer consumers and, by default, a complete semantic impact owner."""
     owner = _Semantic() if semantic == "complete" else semantic
     found = authority(World().registry, adapters=adapters, semantic=owner)
     keep(found)
-    found.lineage.record(manifest("LM-A"))
+    found.lineage.record(manifest("LM-A", retention=retention))
     return found
 
 
@@ -172,10 +174,11 @@ def test_a_completed_report_that_omits_a_copy_class_fails(layer: str, omitted: s
 
 
 def test_a_residual_its_disposition_forbids_fails_the_layer() -> None:
-    """A lookup hash kept under a coarse-only disposition is refused, not recorded (AC2)."""
+    """A lookup hash kept under a coarse-only disposition is refused, not recorded (AC2). The
+    disposition is LM-A's own, so the precision rule is what refuses it (ADR-133 §6)."""
     coarse = rv("RD-control")
     hashed = ScriptedAdapter(residuals=(Residual("lookup_hash", coarse, "subject lookup hash"),))
-    found = _with(all_adapters(P10_logs_audit_lineage=hashed))
+    found = _with(all_adapters(P10_logs_audit_lineage=hashed), retention="RD-control")
     run = found.advance("RUN-1", _started(found).revision, T0)
     limits = run.outcome("P10_logs_audit_lineage")["limitations"]
     assert limits == ["report_rejected:residual_lookup_hash:precision_coarse_forbids_lookup_hash"]
@@ -429,7 +432,8 @@ def test_affected_refs_outside_an_exact_artifact_scope_fail_the_layer() -> None:
             return type(report)(body, report.inventoried)
 
     found = _with(all_adapters(P05_serving_surfaces=Wide()))
-    found.barriers.propose(barrier("B", precision="artifact_set", artifacts=[assertion("x")]))
+    scope = [assertion("out-LM-A")]  # exactly the directive's output (the barrier fronts it)
+    found.barriers.propose(barrier("B", precision="artifact_set", artifacts=scope))
     found.install_barrier("B", rv("B"), [evidence()], T0)
     run = found.start_run("RUN-1", directive(), "B", budget(), T0)
     advanced = found.advance("RUN-1", run.revision, T0)
@@ -497,3 +501,158 @@ def test_concurrent_steps_of_one_run_are_refused_not_lost() -> None:
     found.adapters = all_adapters(P01_source_acquisition=Reentrant())
     advanced = found.advance("RUN-1", run.revision, T0)
     assert seen == ["run_busy"] and advanced.state == "completed_with_limits"
+
+
+# --- the barrier fronts its directive (ADR-133 §1) -------------------------------------------
+
+
+def _start_behind(found: ProvenanceAuthority, raw: dict[str, Any], **change: Any) -> Run:
+    found.barriers.propose(raw)
+    found.install_barrier(raw["ref"]["id"], rv(raw["ref"]["id"]), [evidence()], T0)
+    return found.start_run("RUN-1", directive(**change), raw["ref"]["id"], budget(), T0)
+
+
+@pytest.mark.parametrize(
+    ("raw", "change"),
+    [
+        pytest.param(barrier("B", resources=("R7",)), {}, id="another-resource"),
+        pytest.param(barrier("B", directive_id="DIR-other"), {}, id="another-directive"),
+        pytest.param(barrier("B", directive_id=None), {}, id="no-directive"),
+        pytest.param(barrier("B", gates=("publication",)), {}, id="not-at-serve"),
+        pytest.param(
+            barrier("B", precision="product", resources=(), product="P"), {}, id="product"
+        ),
+        pytest.param(
+            barrier("B", precision="tenant_use", resources=(), tenant_id="tenant-a"),
+            {},
+            id="tenant-barrier-over-shared-output",
+        ),
+        pytest.param(barrier("B"), {"affected": ("LM-unknown",)}, id="unrecorded-manifest"),
+    ],
+)
+def test_a_run_starts_only_behind_a_barrier_that_fronts_its_directive(
+    raw: dict[str, Any], change: dict[str, Any]
+) -> None:
+    """Barrier before cleanup: the barrier names the directive and withholds every manifest it
+    affects from every audience at serve; else nothing starts and no adapter is asked."""
+    adapter = ScriptedAdapter()
+    found = _with(all_adapters(P02_raw_native_staging=adapter))
+    with pytest.raises(Refused) as refused:
+        _start_behind(found, raw, **change)
+    assert refused.value.code == "barrier_scope_mismatch"
+    assert found.runs.current("RUN-1") is None and adapter.calls == []
+
+
+def test_a_tenant_barrier_fronts_its_own_private_output_only() -> None:
+    found = _with(all_adapters())
+    found.lineage.record(manifest("LM-P", origin="tenant_private", tenant_id="tenant-a"))
+    tenant_a = barrier("B", precision="tenant_use", resources=(), tenant_id="tenant-a")
+    run = _start_behind(found, tenant_a, affected=("LM-P",))
+    assert run.state == "queued"
+    found.lineage.record(manifest("LM-Q", origin="tenant_private", tenant_id="tenant-b"))
+    other = barrier("B2", tenant_id="tenant-a")
+    found.barriers.propose(other)
+    found.install_barrier("B2", rv("B2"), [evidence()], T0)
+    with pytest.raises(Refused) as refused:
+        found.start_run("RUN-2", directive(affected=("LM-Q",)), "B2", budget(), T0)
+    assert refused.value.code == "barrier_scope_mismatch"
+
+
+def test_every_step_rechecks_the_barrier_binding() -> None:
+    """A run queued behind an unrelated barrier (the library's own start bypassed) never
+    advances: the binding is rechecked on the barrier's current version at each step."""
+    adapter = ScriptedAdapter()
+    found = _with(all_adapters(P01_source_acquisition=adapter))
+    found.barriers.propose(barrier("B", resources=("R7",)))
+    found.install_barrier("B", rv("B"), [evidence()], T0)
+    run = found.runs.start(
+        "RUN-1", directive=directive(), barriers=found.barriers, barrier_id="B",
+        impact_state="incomplete", budget=budget(), control=found.control, now=T0,
+        binding=lambda barrier, directive: None,
+    )  # fmt: skip
+    with pytest.raises(Refused) as refused:
+        found.advance("RUN-1", run.revision, T0)
+    assert refused.value.code == "barrier_scope_mismatch" and adapter.calls == []
+
+
+# --- residual bases and uncontrolled copies (ADR-133 §6) --------------------------------------
+
+
+def test_a_residual_under_another_subjects_disposition_fails_the_layer() -> None:
+    """LM-A's own disposition keeps nothing (delete, precision none); a subject selector kept
+    under an unrelated subject-precision disposition is refused."""
+    kept = ScriptedAdapter(residuals=(Residual("subject_selector", rv("RD-keep"), "selector"),))
+    found = _with(all_adapters(P10_logs_audit_lineage=kept), retention="RD-none")
+    found.record_disposition(disposition("RD-none", decision="delete", precision="none"))
+    run = found.advance("RUN-1", _started(found, actions=("delete",)).revision, T0)
+    limits = run.outcome("P10_logs_audit_lineage")["limitations"]
+    assert limits == ["report_rejected:residual_subject_selector:disposition_not_the_subjects"]
+    assert run.state == "failed"
+
+
+def test_a_coarse_residual_may_rest_on_the_barriers_control_disposition_only() -> None:
+    """The barrier's control disposition is a basis for a coarse residual, never a subject one."""
+    subject = ScriptedAdapter(residuals=(Residual("subject_selector", rv("RD-control"), "s"),))
+    found = _with(all_adapters(P10_logs_audit_lineage=subject), retention="RD-other")
+    found.record_disposition(disposition("RD-other"))
+    run = found.advance("RUN-1", _started(found).revision, T0)
+    assert run.outcome("P10_logs_audit_lineage")["limitations"] == [
+        "report_rejected:residual_subject_selector:disposition_not_the_subjects"
+    ]
+
+
+def test_an_uncontrolled_cache_without_its_copy_inventory_never_completes() -> None:
+    """A controlled cache layer that says ``uncontrolled`` must still inventory its classes."""
+    blind = ScriptedAdapter(state="uncontrolled", limitations=("cdn",), inventoried=())
+    found = _with(all_adapters(P06_queues_caches=blind))
+    run = found.advance("RUN-1", _started(found, actions=("restrict",)).revision, T0)
+    assert run.outcome("P06_queues_caches")["state"] == "failed"
+    assert run.state == "failed"
+
+
+# --- one step at a time, notices counted (ADR-133 §8) ----------------------------------------
+
+
+def test_a_repair_during_a_step_is_refused_and_no_adapter_answer_is_lost() -> None:
+    found = _with(all_adapters())
+    run = _started(found)
+    seen: list[str] = []
+
+    class Interleaving(ScriptedAdapter):
+        def dispose(self, request: Any) -> Any:
+            try:
+                found.add_repair(
+                    "RUN-1", run.revision, _repair("unknown_onward", "uncontrolled", ("x",)), None,
+                    T0,
+                )  # fmt: skip
+            except Refused as refused:
+                seen.append(refused.code)
+            return super().dispose(request)
+
+    adapter = Interleaving()
+    found.adapters = all_adapters(P02_raw_native_staging=adapter)
+    advanced = found.advance("RUN-1", run.revision, T0)
+    assert seen == ["run_busy"] and len(adapter.calls) == 1
+    assert advanced.state == "completed_with_limits"
+    assert advanced.outcome("P02_raw_native_staging")["state"] == "completed"
+
+
+def test_the_notice_budget_counts_the_runs_notice_duties() -> None:
+    """``max_notice_attempts`` bounds the run's notice duties, not only a zero budget."""
+    from engine.use_policy import Evaluation, evaluate_use
+
+    world = World()
+    world.decide(act="notify_correction", channels=("correction_notice",))
+    request = world.request(
+        act="notify_correction", channels=("correction_notice",), entitlement=None
+    )
+    notice = evaluate_use(request, world.registry, world.control, T0)
+    assert isinstance(notice, Evaluation) and notice.result == "permit"
+    found = _with(all_adapters())
+    _installed(found)
+    run = found.start_run("RUN-1", directive(), "B", budget() | {"max_notice_attempts": 1}, T0)
+    duty = _repair("known_direct", "queued") | {"notice_evaluation": thaw(notice.record)}
+    once = found.add_repair("RUN-1", run.revision, duty, notice, T0)
+    with pytest.raises(Refused) as refused:
+        found.add_repair("RUN-1", once.revision, duty, notice, T0)
+    assert refused.value.code == "budget_exhausted"

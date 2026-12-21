@@ -4,8 +4,9 @@
 tests: for any signed-in principal, a grant of exactly the UI17 operations and the protocol's own
 reads under the containment purpose (another purpose: none), the owner's (absent) target heads
 and an admitted fixture budget root. ``seed_world`` records synthetic lineage, dispositions, a
-proposed barrier and a queued propagation run in an F6 authority. Fixture providers and
-synthetic records are engineered stand-ins, never current-control or source evidence.
+proposed barrier and a queued propagation run, all of the signed-in tenant, in an F6 authority.
+Fixture providers and synthetic records are engineered stand-ins, never current-control or
+source evidence.
 """
 
 from __future__ import annotations
@@ -121,17 +122,20 @@ class ContainmentProvider:
         return None
 
 
-def seed_world(found: ProvenanceAuthority, now: datetime = T0) -> None:
-    """Synthetic lineage A -> O, a proposed barrier on R1 and a queued run behind another
-    barrier, all learned an hour before ``now``."""
+def seed_world(found: ProvenanceAuthority, tenant_id: str, now: datetime = T0) -> None:
+    """Synthetic lineage A -> O private to ``tenant_id``, a proposed barrier of that tenant on R1
+    and a queued run behind another of its barriers bound to the run's directive, all learned an
+    hour before ``now``."""
     learned = now - timedelta(hours=1)
     keep(found)
-    found.lineage.record(manifest("LM-A"))
-    found.lineage.record(derived("LM-O", "LM-A"))
-    found.barriers.propose(barrier("B-run", learned_at=learned))
+    found.lineage.record(manifest("LM-A", origin="tenant_private", tenant_id=tenant_id))
+    found.lineage.record(derived("LM-O", "LM-A") | {"tenant_id": tenant_id})
+    found.barriers.propose(barrier("B-run", learned_at=learned, tenant_id=tenant_id))
     found.install_barrier("B-run", rv("B-run"), [], learned)
     found.start_run("RUN-1", directive(affected=("LM-A",)), "B-run", budget(), learned)
-    found.barriers.propose(barrier("B-1", resources=("R1",), learned_at=learned))
+    found.barriers.propose(
+        barrier("B-1", resources=("R1",), learned_at=learned, tenant_id=tenant_id)
+    )
 
 
 def plan_body(name: str = "rehearsed-restore", version: str = "1", **change: Any) -> dict[str, Any]:

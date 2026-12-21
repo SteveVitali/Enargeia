@@ -24,9 +24,9 @@ from engine.provenance import (
     Residual,
     SemanticImpactReport,
 )
-from engine.use_policy import PolicySource, RecordVersion, format_time
+from engine.use_policy import Evaluation, PolicySource, RecordVersion, evaluate_use, format_time
 
-from .use_policy import DAY, T0, Available, evidence
+from .use_policy import DAY, T0, Available, World, evidence, ref, value_input
 
 HOUR = timedelta(hours=1)
 
@@ -66,6 +66,10 @@ def lineage_input(
     }
 
 
+# The World's field policy of each synthetic resource's PERMIT_NUM field (tests/support/use_policy).
+FIELD_POLICY_OF = {"R1": "FP-id", "R2": "FP-r2", "R3": "FP-r3"}
+
+
 def manifest(
     manifest_id: str,
     *,
@@ -79,6 +83,7 @@ def manifest(
     retention: str = "RD-keep",
 ) -> dict[str, Any]:
     root = origin != "derived"
+    resources = tuple(resources)
     return {
         "kind": "LineageManifest",
         "ref": vref(manifest_id),
@@ -86,7 +91,9 @@ def manifest(
         "origin": origin,
         "inputs": list(inputs) or ([lineage_input(native(f"obs-{manifest_id}"))] if root else []),
         "source_resource_refs": [vref(r) for r in resources],
-        "field_policy_refs": [vref("FP-1")] if root else [],
+        "field_policy_refs": (
+            [vref(FIELD_POLICY_OF.get(r, "FP-1")) for r in resources] if root else []
+        ),
         "governing_decision_refs": [vref("D1")] if root else [],
         "transform_refs": [] if root else [vref("T-1")],
         "tenant_id": tenant_id,
@@ -147,11 +154,12 @@ def barrier(
     unknown_extent: bool = False,
     gates: Sequence[str] = ("serve", "replay", "restore", "publication", "notice"),
     learned_at: datetime = T0,
+    directive_id: str | None = "DIR-1",
 ) -> dict[str, Any]:
     return {
         "kind": "ServingBarrier",
         "ref": vref(barrier_id),
-        "directive_id": "DIR-1",
+        "directive_id": directive_id,
         "scope": {
             "precision": precision,
             "artifact_refs": list(artifacts),
@@ -307,3 +315,15 @@ def keep(found: ProvenanceAuthority) -> None:
 
 def rv(object_id: str, version: str = "1") -> RecordVersion:
     return RecordVersion(object_id, version)
+
+
+def permit_for(world: World, manifest_id: str, *resources: str) -> Evaluation:
+    """A sealed permitting evaluation of serving exactly ``manifest_id``'s output, whose inputs
+    are that manifest resting on ``resources`` (default R1): the evaluation a release of that
+    manifest must carry (ADR-133 §2)."""
+    inputs = [
+        value_input(ref(r), ["PERMIT_NUM"], lineage=manifest_id) for r in resources or ("R1",)
+    ]
+    found = evaluate_use(world.request(inputs), world.registry, world.control, T0)
+    assert isinstance(found, Evaluation) and found.result == "permit", found
+    return found

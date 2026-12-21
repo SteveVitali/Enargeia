@@ -42,7 +42,14 @@ from types import MappingProxyType
 from typing import Any, Final
 
 from . import vocabulary
-from .durable_records import IN_PROCESS, PolicyWrite, RecordStore, StoredRecord, StoreUnavailable
+from .durable_records import (
+    IN_PROCESS,
+    PolicyWrite,
+    RecordStore,
+    StoreConflict,
+    StoredRecord,
+    StoreUnavailable,
+)
 from .entitlement import entitlement_excess
 from .records import (
     AdmissionDecision,
@@ -206,6 +213,12 @@ class PolicyRegistry:
             self._store.persist(PolicyWrite(records, now))
         except StoreUnavailable as error:
             self._failed = self._failed or error.unknown
+            raise
+        except StoreConflict:
+            raise
+        except BaseException:
+            # Any other interruption of the store (at COMMIT): the outcome is unknown.
+            self._failed = True
             raise
         self._s.epoch += 1
         return self._s.epoch
