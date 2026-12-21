@@ -24,6 +24,7 @@ from tests.support.use_policy import (
     decision_json,
     dim,
     field_policy_json,
+    new_registry,
     ref,
     resource_json,
     scope_json,
@@ -40,7 +41,7 @@ def _t(policy_world: World, frm: str, to: str, actor: str, role: str, **kw: Any)
 
 
 def test_no_appointment_records_nothing() -> None:
-    registry = PolicyRegistry()
+    registry = new_registry()
     with pytest.raises(AuthorityError):
         registry.record_resource(resource_json("R1"), actor="anyone", now=T0)
     assert registry.epoch == 0

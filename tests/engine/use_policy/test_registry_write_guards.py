@@ -22,7 +22,6 @@ from engine.use_policy import (
     Delegation,
     Evaluation,
     HistoryError,
-    PolicyRegistry,
     RecordVersion,
     evaluate_use,
 )
@@ -42,6 +41,7 @@ from tests.support.use_policy import (
     decision_json,
     field_policy_json,
     kv,
+    new_registry,
     ref,
     resource_json,
     scope_json,
@@ -348,7 +348,7 @@ def test_an_agent_cannot_promote_a_source_it_proposed() -> None:
     """An actor appointed as an agent who also holds the assessor role by appointment cannot
     promote its own proposal, but can promote another proposer's."""
     both = frozenset({"discovery_agent", "source_assessor"})
-    registry = PolicyRegistry({**APPOINTMENTS, "agent2": both})
+    registry = new_registry({**APPOINTMENTS, "agent2": both})
     registry.record_resource(resource_json("R8"), actor="agent2", now=T0)
     registry.record_resource(resource_json("R9"), actor="agent", now=T0)
     own = transition_json(ref("R8"), "discovered", "provenance_checked", "agent2",
@@ -462,7 +462,7 @@ def test_qualification_refuses_an_actor_reviewing_its_own_qualification() -> Non
     qualification."""
     both = frozenset({"quality_owner", "independent_reviewer"})
     world = World()
-    world.registry = PolicyRegistry({**APPOINTMENTS, "qr": both})
+    world.registry = new_registry({**APPOINTMENTS, "qr": both})
     world.registry.record_resource(resource_json("R1"), actor="agent", now=T0)
     _walk(world, R1, "sampled", ref("D-anchor"))
     step = transition_json(R1, "sampled", "qualified", "qr", "quality_owner", T0)

@@ -68,4 +68,45 @@ REQUIRED; its majors were repaired (afc3565b) and its remaining minors are recor
 - Any staging, live, human or source evidence.
 - Hosted CI, which the coordinator reads at push.
 
+## Continuation (D-FUND04-2)
+
+**Summary.** The owned deferral D-FUND04-2 (durable policy registry) is done only as far as the installed
+schema allows, so it is **PARTIAL** (ADR-132). `PolicyRegistry(..., store=)` hands each accepted write's
+F1 SourceResource/FieldPolicy/AdmissionDecision records to a record store before its in-process state
+commits; `engine.use_policy.DatabaseRecordStore` writes them as tenantless `g2_contract.validated_record`
+rows (type and identity checked, one commit point per write allocated by the scope's
+`knowledge_high_water`, `supersedes` edges, `semantic_head` compare-and-set, inserts only) and stores
+sealed evaluations as unversioned `F1.UseEvaluation` rows. A refused store write refuses the registry
+write whole; a lost commit outcome fails the registry closed (`policy_service_unavailable`).
+
+**Stopped on (installed-schema constraints, D-OPS03-9 for the operator):** F1.LifecycleTransition and
+F1.ExceptionCase (no `g2_contract.schema_catalog` row, core_base.sql:53 with :502-506; J1 documents of
+those types need actual F1.UseEvaluation/F6.RetentionDisposition rows, core_tail.sql:221-230), the FUND04
+delegation/hold/entitlement records (no catalog row) and the registry's record facts (decision purpose
+class and recorder, resource proposer). The authority therefore stays in process: no restart-safe or
+multi-process authority, and the gate's epoch is the in-process one.
+
+**Grants:** none (the dispatch note defers grants to F-018); the writer's owed minimum is recorded on
+D-AMEND01-2/D-OPS02-1 (incl. USAGE on `j1_contract`, which every `validated_record` insert needs).
+
+| D-FUND04-2 point | status | evidence |
+|---|---|---|
+| same API, one evaluator, no second registry | met | `registry.py` `store=`; evaluator unchanged |
+| whole suite against PostgreSQL | partial | 355 tests x 2 backends, each store equal to its registry at teardown |
+| append-only versions / supersession | partial | inserts, head CAS, edges (mutants M1, M2, M10, M16 killed); 4 types only |
+| prospective decisions | met (rules) | rules run before the store |
+| epoch advance visible to the next gate | partial | in process; durable sequence visible after restart (M4) |
+| unversioned F1.UseEvaluation rows | met | `record_evaluation` (M5, M9) |
+| commit order of decisions and exceptions | partial | dense commit points, serialized writers (M3); exceptions unstored |
+| restart-safe | partial | records survive a restart; authority does not |
+
+**Deferrals:** D-FUND04-2 → PARTIAL; D-REPAIR01A-3 → DONE (as-of #65); opened D-OPS03-9; notes on
+D-AMEND01-2, D-OPS02-1, D-FUND03-2, D-OPS03-1 (not taken).
+**Changed existing tests (flagged, intent kept):** three registry constructions now use
+`tests.support.use_policy.new_registry` so they run on both backends (ADR-132 §6); no assertion changed.
+**Verification:** make lint 0; make test exit 0 at 1e847385 (Python incl. PostgreSQL 5739 passed, 0
+skipped; review checker 356; frontend unit 217; Chromium 133); tests/engine/use_policy 734 passed;
+fail-before on 839545a7 (module absent); 16 single-check mutants on isolated copies, all killed (one after
+strengthening its test); a fresh independent review's 5 majors repaired, residuals in ADR-132. See docs/build/runs/OPS03.md, "Continuation (D-FUND04-2)", for the full evidence.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

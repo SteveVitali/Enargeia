@@ -1,7 +1,10 @@
 """The sole versioned policy registry: append-only F1 records, delegation, holds, entitlements.
 
 ``PolicyRegistry`` is an in-process restricted store (fixture-level authority, like the security
-package's ``IdentityAuthority``; durable persistence is DEFERRALS D-FUND04-2). Every write:
+package's ``IdentityAuthority``). Its ``store`` (``durable_records``) keeps, in PostgreSQL, the
+records of each accepted write that the installed schema can hold; transitions, exceptions,
+delegations, holds, entitlements and the registry's own facts about a record have no installed
+home, so the authority itself stays in process (DEFERRALS D-FUND04-2, ADR-132). Every write:
 
 * comes from an actor holding a *supplied* appointment (``appointments``) or a current
   delegation from such an appointee; the registry never infers an appointment, so the default
@@ -30,13 +33,16 @@ from __future__ import annotations
 
 import secrets
 import threading
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
+from copy import copy
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from types import MappingProxyType
 from typing import Any, Final
 
 from . import vocabulary
+from .durable_records import IN_PROCESS, PolicyWrite, RecordStore, StoredRecord, StoreUnavailable
 from .entitlement import entitlement_excess
 from .records import (
     AdmissionDecision,
@@ -108,11 +114,35 @@ class _State:
     entitlements: dict[RecordVersion, CustomerEntitlement] = field(default_factory=dict)
     current_entitlement: dict[str, RecordVersion] = field(default_factory=dict)
 
+    def copy(self) -> _State:
+        """An independent working copy (records are immutable; every container is copied)."""
+        new = copy(self)
+        for name, value in vars(self).items():
+            if isinstance(value, dict):
+                setattr(
+                    new, name, {k: list(v) if isinstance(v, list) else v for k, v in value.items()}
+                )
+            elif isinstance(value, set):
+                setattr(new, name, set(value))
+        return new
+
 
 class PolicyRegistry:
-    """The sole policy authority (in-process; see the module docstring)."""
+    """The sole policy authority (in-process; see the module docstring).
 
-    def __init__(self, appointments: Mapping[str, frozenset[str]] | None = None) -> None:
+    ``store`` keeps the records of every accepted write that the installed schema can hold
+    (``durable_records``; ADR-132). A write is committed to the in-process state only after the
+    store accepted it, so a write the store refuses is refused whole. When the store cannot say
+    whether a write was stored, the registry fails closed: it refuses every later write and its
+    ``snapshot`` is ``None`` (an unavailable policy source).
+    """
+
+    def __init__(
+        self,
+        appointments: Mapping[str, frozenset[str]] | None = None,
+        *,
+        store: RecordStore = IN_PROCESS,
+    ) -> None:
         supplied = dict(appointments or {})
         for actor, roles in supplied.items():
             if not roles <= ROLES:
@@ -121,7 +151,25 @@ class PolicyRegistry:
         self._lock = threading.Lock()
         # Epochs are per-registry counters: an evaluation is bound to the registry instance.
         self._authority_id: Final = f"policy-registry-{secrets.token_hex(16)}"
+        self._store: Final = store
+        self._failed = False
         self._s = _State()
+
+    @contextmanager
+    def _writing(self) -> Iterator[None]:
+        """One write under the lock on a working copy of the state: the copy becomes the state
+        only when the write returns (a refused write, or one the store refuses, leaves nothing
+        behind)."""
+        with self._lock:
+            if self._failed:
+                raise StoreUnavailable("the record store lost a write's outcome", unknown=True)
+            prior = self._s
+            self._s = prior.copy()
+            try:
+                yield
+            except BaseException:
+                self._s = prior
+                raise
 
     # -- authority -----------------------------------------------------------------------
     def _authority(
@@ -152,14 +200,20 @@ class PolicyRegistry:
                 return d.role, True
         raise AuthorityError(f"{actor!r} holds none of {sorted(roles)} now")
 
-    def _commit(self) -> int:
+    def _commit(self, now: datetime, *records: StoredRecord) -> int:
+        """Accept the write: the store keeps its durable records, then the epoch advances."""
+        try:
+            self._store.persist(PolicyWrite(records, now))
+        except StoreUnavailable as error:
+            self._failed = self._failed or error.unknown
+            raise
         self._s.epoch += 1
         return self._s.epoch
 
     # -- delegation ----------------------------------------------------------------------
     def record_delegation(self, delegation: Delegation, *, now: datetime) -> int:
         now = aware(now)
-        with self._lock:
+        with self._writing():
             d = delegation
             if d.role not in ROLES or d.role in NON_DELEGABLE_ROLES:
                 raise AuthorityError(f"role {d.role!r} cannot be delegated")
@@ -192,14 +246,14 @@ class PolicyRegistry:
                     raise HistoryError("a delegation version keeps its delegator/delegate/role")
             self._s.delegations[d.ref] = d
             self._s.current_delegation[d.ref.id] = d.ref
-            return self._commit()
+            return self._commit(now)
 
     def revoke_delegation(
         self, ref: RecordVersion, version: str, *, actor: str, now: datetime
     ) -> int:
         """Revocation is a new version (history kept), by the delegator or an operator."""
         now = aware(now)
-        with self._lock:
+        with self._writing():
             current = self._s.delegations.get(self._s.current_delegation.get(ref.id, ref))
             if current is None or current.ref != ref:
                 raise HistoryError("revoke the current delegation version")
@@ -211,7 +265,7 @@ class PolicyRegistry:
             self._version(revoked.ref, ref, self._s.current_delegation, self._s.delegations)
             self._s.delegations[revoked.ref] = revoked
             self._s.current_delegation[ref.id] = revoked.ref
-            return self._commit()
+            return self._commit(now)
 
     @staticmethod
     def _version(
@@ -229,7 +283,7 @@ class PolicyRegistry:
     def record_resource(self, value: Mapping[str, Any], *, actor: str, now: datetime) -> int:
         now = aware(now)
         resource = SourceResource.from_json(value)
-        with self._lock:
+        with self._writing():
             self._authority(actor, ROLES, now)
             if resource.ref in self._s.resources:
                 raise HistoryError("resource version already recorded (immutable)")
@@ -240,14 +294,14 @@ class PolicyRegistry:
             self._s.recorded_at[resource.ref] = now
             self._s.lifecycle[resource.ref] = "discovered"
             self._s.transitions[resource.ref] = []
-            return self._commit()
+            return self._commit(now, _stored("F1.SourceResource", resource.ref, resource.raw))
 
     def record_transition(
         self, value: Mapping[str, Any], *, now: datetime, reviewer: str | None = None
     ) -> int:
         now = aware(now)
         t = LifecycleTransition.from_json(value)
-        with self._lock:
+        with self._writing():
             state = self._s.lifecycle.get(t.resource_ref)
             if state is None:
                 raise HistoryError("unknown resource version")
@@ -271,7 +325,7 @@ class PolicyRegistry:
                 self._s.paused_from[t.resource_ref] = state
             self._s.lifecycle[t.resource_ref] = t.to_state
             prior.append(t)
-            return self._commit()
+            return self._commit(now)
 
     def _transition_roles(self, t: LifecycleTransition, state: str) -> frozenset[str]:
         if state == "retired":
@@ -333,7 +387,7 @@ class PolicyRegistry:
     def record_field_policy(self, value: Mapping[str, Any], *, actor: str, now: datetime) -> int:
         now = aware(now)
         policy = FieldPolicy.from_json(value)
-        with self._lock:
+        with self._writing():
             # Field policies bind every decision on the resource: appointment only.
             self._authority(actor, DECISION_RECORDING_ROLES, now, delegable=False)
             self._no_self_admission(actor, policy.resource_versions, delegated=False)
@@ -341,9 +395,13 @@ class PolicyRegistry:
                 raise HistoryError("field policy version already recorded (immutable)")
             if not policy.resource_versions <= set(self._s.resources):
                 raise HistoryError("field policy names an unrecorded resource version")
+            prior_field = self._s.current_field.get(policy.ref.id)
             self._s.field_policies[policy.ref] = policy
             self._s.current_field[policy.ref.id] = policy.ref
-            return self._commit()
+            return self._commit(
+                now,
+                _stored("F1.FieldPolicy", policy.ref, policy.raw, head=True, expected=prior_field),
+            )
 
     # -- admission decisions and exceptions ----------------------------------------------
     def record_decision(
@@ -352,7 +410,7 @@ class PolicyRegistry:
         now = aware(now)
         decision = AdmissionDecision.from_json(value)
         scope = decision.scope
-        with self._lock:
+        with self._writing():
             _role, delegated = self._authority(
                 actor, DECISION_RECORDING_ROLES, now, act=scope.act, purpose=scope.purpose
             )
@@ -387,7 +445,11 @@ class PolicyRegistry:
                 self._s.superseded.add(decision.supersedes)
             self._s.decisions[decision.ref] = DecisionEntry(decision, purpose_class, actor, now)
             self._s.current_decision[decision.ref.id] = decision.ref
-            epoch = self._commit()
+            stored = _stored(
+                "F1.AdmissionDecision", decision.ref, decision.raw, head=True,
+                expected=decision.supersedes, supersedes=decision.supersedes,
+            )  # fmt: skip
+            epoch = self._commit(now, stored)
             self._s.decision_epoch[decision.ref] = epoch
             return epoch
 
@@ -403,7 +465,7 @@ class PolicyRegistry:
         """Any appointed worker may open an exception; it can only ever withhold."""
         now = aware(now)
         case = ExceptionCase.from_json(value)
-        with self._lock:
+        with self._writing():
             history = self._s.exceptions.get(case.id, [])
             if not history:
                 self._authority(actor, ROLES, now)
@@ -422,7 +484,7 @@ class PolicyRegistry:
                 self._resolution_guards(case, ref, now)
             # Only a fully checked write touches state (a refused write leaves nothing behind).
             self._s.exceptions[case.id] = [*history, case]
-            epoch = self._commit()
+            epoch = self._commit(now)
             self._s.exception_opened.setdefault(case.id, epoch)
             return epoch
 
@@ -453,18 +515,18 @@ class PolicyRegistry:
     # -- holds ---------------------------------------------------------------------------
     def install_hold(self, hold: SourceHold, *, now: datetime) -> int:
         now = aware(now)
-        with self._lock:
+        with self._writing():
             self._authority(hold.installed_by, QUARANTINE_ROLES, now)
             if hold.id in self._s.holds or not hold.resources or hold.installed_at > now:
                 raise HistoryError("a hold is new, names resources and takes effect now")
             if hold.released_at is not None or not hold.acts <= set(vocabulary.ACTS):
                 raise HistoryError("a new hold is unreleased with exact acts")
             self._s.holds[hold.id] = [hold]
-            return self._commit()
+            return self._commit(now)
 
     def release_hold(self, hold_id: str, *, actor: str, now: datetime) -> int:
         now = aware(now)
-        with self._lock:
+        with self._writing():
             history = self._s.holds.get(hold_id)
             if not history or history[-1].released_at is not None:
                 raise HistoryError("no active hold")
@@ -472,7 +534,7 @@ class PolicyRegistry:
                 raise AuthorityError("a protected hold is not released by policy authority")
             self._authority(actor, frozenset({"accountable_operator"}), now)
             history.append(replace(history[-1], released_at=now, released_by=actor))
-            return self._commit()
+            return self._commit(now)
 
     # -- customer entitlements (REQ-POL-0009) --------------------------------------------
     def record_entitlement(
@@ -480,7 +542,7 @@ class PolicyRegistry:
     ) -> int:
         now = aware(now)
         e = entitlement
-        with self._lock:
+        with self._writing():
             self._authority(actor, frozenset({"accountable_operator"}), now)
             if e.revoked:
                 raise HistoryError("an entitlement is revoked only by revoke_entitlement")
@@ -496,7 +558,7 @@ class PolicyRegistry:
             self._version(e.ref, e.supersedes, self._s.current_entitlement, self._s.entitlements)
             self._s.entitlements[e.ref] = e
             self._s.current_entitlement[e.ref.id] = e.ref
-            return self._commit()
+            return self._commit(now)
 
     def revoke_entitlement(
         self, ref: RecordVersion, version: str, *, actor: str, now: datetime
@@ -506,7 +568,7 @@ class PolicyRegistry:
         operator revokes. A revocation only narrows, so no upstream comparison runs and it is
         always recordable; it is final, so the id is never re-versioned (ADR-108 §2)."""
         now = aware(now)
-        with self._lock:
+        with self._writing():
             self._authority(actor, frozenset({"accountable_operator"}), now, delegable=False)
             current = self._s.entitlements.get(self._s.current_entitlement.get(ref.id, ref))
             if current is None or current.ref != ref:
@@ -519,7 +581,7 @@ class PolicyRegistry:
             self._version(revoked.ref, ref, self._s.current_entitlement, self._s.entitlements)
             self._s.entitlements[revoked.ref] = revoked
             self._s.current_entitlement[ref.id] = revoked.ref
-            return self._commit()
+            return self._commit(now)
 
     # -- reads ---------------------------------------------------------------------------
     def history(self, kind: str, object_id: str) -> tuple[Any, ...]:
@@ -552,9 +614,10 @@ class PolicyRegistry:
         with self._lock:
             return self._s.epoch
 
-    def snapshot(self) -> PolicySnapshot:
+    def snapshot(self) -> PolicySnapshot | None:
+        """The current policy, or ``None`` once the registry failed closed (see the class)."""
         with self._lock:
-            return self._snapshot()
+            return None if self._failed else self._snapshot()
 
     def _snapshot(self) -> PolicySnapshot:
         s = self._s
@@ -576,6 +639,23 @@ class PolicyRegistry:
                 {r: s.entitlements[r] for r in s.current_entitlement.values()}
             ),
         )
+
+
+def _stored(
+    record_type: str,
+    ref: RecordVersion,
+    body: Mapping[str, Any],
+    *,
+    head: bool = False,
+    expected: RecordVersion | None = None,
+    supersedes: RecordVersion | None = None,
+) -> StoredRecord:
+    """The durable form of one record a write created (``durable_records``)."""
+    return StoredRecord(
+        record_type, ref.id, ref.version, body, head=head,
+        expected_head=None if expected is None else expected.version,
+        supersedes=None if supersedes is None else supersedes.version,
+    )  # fmt: skip
 
 
 __all__ = [
