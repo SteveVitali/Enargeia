@@ -19,9 +19,7 @@ OWNERS = frozenset({Appointment("t1", "owner-1")})
 def _blocked(ledger: RootLedger) -> str | None:
     view = LedgerView(ledger, "limits:ledger-1", "s1", "t1", NOW)
     adoption = SimpleNamespace(revision=None, body_sha256=None)
-    return budget_decisions.blocked(
-        GRANT, view, adoption, OWNERS, object(), NOW, member=True  # type: ignore[arg-type]
-    )
+    return budget_decisions.blocked(GRANT, view, adoption, OWNERS, object(), NOW, member=True)
 
 
 def test_a_decision_is_offered_within_the_limits_and_blocked_once_overspent() -> None:

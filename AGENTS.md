@@ -818,3 +818,22 @@ it is an unanswered lookup (202 hold). A lookup charge waits out lock contention
 and charged by the next reconcile of the tenant or `JobsOwner.charge_stranded_lookups()`. Every kernel
 refusal code has an explicit Problem status in `engine/workbench/jobs/store.py` (an unlisted one is 503):
 add a row there with any new kernel code.
+
+## 2026-12-21T17:08:25Z — OPS02 repair round 2 (ADR-128)
+
+An owner may declare that an operation accepts a recorded but exhausted budget root:
+`CommandRegistry.with_handler(op, handler, accepts_exhausted_root=True)` (read with
+`registry.accepts_exhausted_root(op)`). The shared protocol then passes `exhausted` to that owner;
+`absent` (422) and unknown control (503) are unchanged, and every undeclared operation and every
+authoring kind keeps the 429. Only the jobs owner declares, for `arch_c11_6` cancel and
+`arch_c11_8` reconcile (`jobs.owner.EXHAUSTED_ROOT_COMMANDS`, operator decision B70). A reconcile
+lookup past the root's counted limits goes through the one kernel path
+`RootLedger.reserve_past_limit` (`reserve_lookup(..., past_limit=True)`; default `False` keeps
+`reconciliation_exhausted`); expiry, wall time, the outstanding bound and cash still refuse.
+`RootLedger.past_limit()` / `overspent` are the recorded excess (`remaining()` clamps at zero);
+never add another over-limit path. `JobsOwner` keeps permanently refused lookup charges as
+`unchargeable_lookups()` and bounds each reconcile's stranded pass
+(`charge_stranded_lookups(tenant, scopes=, limit=, seconds=)`; `STRANDED_PER_RECONCILE`,
+`STRANDED_SECONDS`). Frontend overspend and result words: `frontend/src/jobs/budget-words.ts`.
+The browser test server adds `hold_exhausted_job` (mirrored in `ServerCommand`). Owed:
+D-OPS02-18 (expired or overspent roots' holds).

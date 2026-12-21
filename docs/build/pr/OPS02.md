@@ -115,6 +115,35 @@ surviving after 5978aee1. Not run: the full `make test`. Details: docs/build/run
 Deferrals: D-OPS02-10 to D-OPS02-17 opened; D-OPS02-3 and D-OPS02-9 DONE 2026-12-03 (dated pass);
 D-OPS02-16 extended with (j)-(o); D-FUND06-1 PARTIAL. Run ledger: docs/build/runs/OPS02.md.
 
+## Repair round 2 (ADR-128)
+
+Operator decision B70 ("Cancel and reconcile") closes D-OPS02-8, and D-OPS02-16 (p)-(t) are
+repaired, on `ops02-fix2`:
+
+- The shared protocol reads an owner's per-operation declaration (`with_handler(...,
+  accepts_exhausted_root=True)`): a declared operation passes a recorded but exhausted root; absent
+  (422) and unknown control (503) are unchanged; every other operation and owner keeps the 429.
+  Only the jobs owner declares, for cancel `arch_c11_6` and reconcile `arch_c11_8`.
+- A reconcile lookup on a root with no request left is reserved and charged past the counted limits
+  (one kernel path, `RootLedger.reserve_past_limit`) and recorded: the root's `past_limit()`, shown
+  as "Past the limit" and an overspend line in the view. Approval expiry, wall time, the outstanding
+  bound and cash still refuse; claims, dispatch, retries and decisions are unchanged. **Flag:** this
+  is a recorded exception to G4's "spent+reserved<=adopted cap" (no pinned SQL forbids it).
+- An overspent root is offered no budget decision (`budget_overspent`: G6 refuses it); its holds
+  stop being reconcilable once its decision or wall time ends (D-OPS02-18, operator).
+- Stranded charges: a first charge's kernel refusal is kept like a stranded one; permanent refusals
+  are recorded and not retried; each reconcile's pass is limited to the caller's visible scopes, 8
+  charges and 4 s. `tenant_required` is 503 (`deadline` stays 409, argued). The attempts table shows
+  a result only when the operation lists it.
+
+Verified (2026-12-21, ops02-fix2): fail-before on a copy of c8ab6071 (24 failed, 1 collection
+error; Chromium spec failed; unit module missing); execution, scheduling, workbench and
+architecture tests 1907 passed and 2 wall-clock flakes in an untouched codec-guard test (passed on
+rerun); mutants 23 Python and 3 frontend on copies of 8760e7ac, all killed. Six existing tests that
+encoded the old 429 changed, intent kept (ADR-128). Details: docs/build/runs/OPS02.md.
+
+Deferrals: D-OPS02-8 DONE 2026-12-21; D-OPS02-16, -11 and -5 notes; D-OPS02-18 opened.
+
 ## Coordinator verification
 
 - Coordinator scratch mutants (copies, `engine.__file__` inside the copy): on 7be872cc, dropping the

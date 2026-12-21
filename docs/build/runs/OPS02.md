@@ -397,3 +397,70 @@ rerun), 1 by a hang, 0 survived, 1 not run.
 - The stranded-lookup registry is process-local; the audit's killed-process case stays open
   (D-OPS02-11). The decision command and the adoption gate now read `j1_contract.principal` and
   `membership`, so no real appointment can adopt anything before D-FUND03-2.
+
+## Repair round 2 (claude-code/claude-opus-5-5/subagent)
+
+Branch `ops02-fix2` from c8ab6071; code and tests 8760e7ac; started 2026-12-21. Scope: D-OPS02-8 by
+operator decision B70 ("Cancel and reconcile") and D-OPS02-16 (p)-(t). Decision record: ADR-128.
+
+### Findings and repairs (ADR-128)
+
+| item | repair | regression test | fail-before (c8ab6071 copy) |
+|---|---|---|---|
+| D-OPS02-8 pt 1: the shared protocol refuses every command on an exhausted root | owner declaration `with_handler(..., accepts_exhausted_root=)`, read by `_require_budget_root`; only the jobs owner declares, only arch_c11_6/arch_c11_8 | test_exhausted_root_declaration.py (8) | 8 FAILED |
+| pt 2: no lookup past a root's limit | `RootLedger.reserve_past_limit` / `admits_past_limit` / `past_limit` / `overspent`; `reserve_lookup(past_limit=True)` from the owner's reconcile only; expiry, wall time, outstanding bound, cash kept | test_root_ledger.py (4 new), test_transactions_pg.py `..._only_when_asked[True]` | 5 FAILED (the `[False]` case passes there: the default is the old rule) |
+| pt 3: pinned constraint? | none (`core_base.sql:621-630` checks only JSON types); the G4 prose invariant "spent+reserved<=adopted cap" has one recorded exception: flagged | n/a | n/a |
+| pt 4: actions, failure, view | cancel/reconcile offered under an exhausted root; hold failure `outcome_unknown` with reconcile next while a lookup is admitted; "Past the limit" column and overspend line; decision action `budget_overspent` | test_exhausted_root_recovery_pg.py (6), test_overspent_root_decisions.py (1), exhausted-root.spec.ts (1), budget-words.test.ts | 3 FAILED + 1 FAILED + Chromium 1 FAILED ("available" expected, "blocked") + unit module missing (the other 3 route cases, retry 429 and unknown control 503, pass there: kept behaviour) |
+| (p) first-charge `ExecutionRefusal` | `_charge` → `_refused`: missing dropped, transient stranded, permanent recorded | test_stranded_lookup_charges.py | collection error (names absent) |
+| (q) unbounded, unscoped recovery pass; permanent refusals retried | `charge_stranded_lookups(tenant, scopes=, limit=8, seconds=4.0)` per reconcile; rotation; `UnchargeableLookup` | same | same |
+| (r) contention/tenant-filter tests | tests only (Lock/Deadlock/Serialization → `LOCK_WAIT`; other `jobs_database`; tenant and scope filters) | same | same |
+| (s) status rows | `tenant_required` 503; `deadline` 409 argued (ADR-128 §5) | test_refusal_statuses.py (2 rows) | 1 FAILED (tenant_required; deadline already 409) |
+| (t) held attempt's report shown as "Result" | `attemptResult`: a result only when the `Operation` lists it | budget-words.test.ts | module missing |
+
+Fail-before receipt: docs/build/reports/OPS02-proof/repair2-fail-before.txt (24 failed, 69 passed, 1
+collection error, exit 1; `engine.__file__` and `tests.support.jobs` proven inside the copy; the passes
+are the old tests of appended files and the kept behaviours named above).
+
+### Existing tests changed
+
+Six, each encoding the pre-B70 429 or owned hold; listed with their kept intent in ADR-128 "Flagged
+existing-test changes" (test_job_actions_pg.py x2, G4-JOB-27 contract case, the hold presentation,
+test_reconciliation_charges_pg.py, two rows added to test_refusal_statuses.py). No fixture, digest,
+pinned SQL or expected value edited to pass. Shared code of another owner changed with the brief's
+authorization: ADMIN01B's `engine/workbench/commands/{dispatcher,submission}.py`.
+
+### Mutants
+
+23 Python mutants on copies of 8760e7ac (definitions repair2-mutant-definitions.txt; results
+repair2-mutants.txt; exact one occurrence each; `engine.__file__` printed inside every copy; copies
+deleted): 23 killed by a FAILED assertion, 0 survived, 0 malformed. They cover the declared bypass
+removed (M1), widened to every operation (M2), the jobs owner's declaration dropped (M5), the
+over-limit excess not recorded (M3a) or the reservation dropped (M3b), the over-limit path opened for
+every reserve (M4a), for the kernel default (M4b) and past expiry/wall time (M4c), the owner's
+reconcile not past the limit (M6), cancel blocked (M7), the hold's failure by root state (M8), the
+overspent decision block (M9), and (p) Mp, (q) Mq1-Mq6, (r) Mr1-Mr3, (s) Ms. Frontend: 3 mutants of
+`budget-words.ts` on copies (every reported result shown, the null branch, `pastLimit` empty): 3
+killed by the unit test.
+
+### Verification
+
+- Area suites (worktree before 8760e7ac, plus test_overspent_root_decisions.py): tests/engine/execution
+  tests/engine/scheduling tests/engine/workbench tests/architecture: 1907 passed, 2 failed (exit 1,
+  20 min). The 2 are `tests/architecture/test_codec_sole_owner.py::test_a_fold_beyond_its_work_budget_fails_closed_and_fast`
+  wall-clock bounds (1.16 s against 1.0 s, under load); untouched by this round; rerun alone: 2 passed.
+- Chromium (`make workbench-build` exit 0 on 8760e7ac's frontend): exhausted-root, jobs-budgets,
+  job-operations, budget-decisions, job-lists, origin-rates, work-and-costs, command-recovery,
+  operations-control, ontology-registry: 44 passed, exit 0 (7.4 min).
+- Frontend unit (`npm run test:unit`): 217 passed, 0 failed.
+- `make lint` and the build-memory validator (tree, `--range c8ab6071..HEAD`): results in the
+  hand-back (run on the records commit).
+- Not run: the full `make test` (Python outside the four areas, the other browser specs,
+  `make test-pg-teardown`); staging, live and human layers.
+
+### Disclosures
+
+- B70 moves a count past an approved limit; the G4 invariant exception is flagged to the
+  coordinator (ADR-128 §2). Holds under an expired, wall-time-elapsed or overspent-and-expired
+  root remain unreconcilable (D-OPS02-18).
+- `UnchargeableLookup` records are process-local like the stranded registry (D-OPS02-11).
+- No container, process or copy of this run remains (fail-before and mutant copies deleted).
