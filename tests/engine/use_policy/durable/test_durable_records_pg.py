@@ -496,5 +496,10 @@ def test_an_interruption_at_commit_fails_the_store_and_registry_closed(
         with pytest.raises(KeyboardInterrupt):
             registry.record_resource(resource_json("R1"), actor="agent", now=T0)
         assert registry.snapshot() is None
-        with pytest.raises(StoreUnavailable, match="earlier write"):
+        try:  # a store that was not broken would write (and be interrupted) again
             interrupted.persist(registry_write_of(resource_json("R3")))
+        except BaseException as error:  # the exact refusal is asserted below
+            refused: BaseException | None = error
+        else:
+            refused = None
+        assert isinstance(refused, StoreUnavailable) and "earlier write" in str(refused)

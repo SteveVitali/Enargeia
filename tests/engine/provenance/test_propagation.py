@@ -543,6 +543,12 @@ def test_a_run_starts_only_behind_a_barrier_that_fronts_its_directive(
     assert found.runs.current("RUN-1") is None and adapter.calls == []
 
 
+def test_an_unrecorded_affected_manifest_is_named_as_such() -> None:
+    found = _with(all_adapters())
+    with pytest.raises(Refused, match="LM-unknown@1 is not recorded"):
+        _start_behind(found, barrier("B"), affected=("LM-unknown",))
+
+
 def test_a_tenant_barrier_fronts_its_own_private_output_only() -> None:
     found = _with(all_adapters())
     found.lineage.record(manifest("LM-P", origin="tenant_private", tenant_id="tenant-a"))
