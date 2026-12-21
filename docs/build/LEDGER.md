@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B69 operator resume; B70 answers D-OPS02-8
-nextTicket:      OPS03              # 121; OPS02 #64 ready for the operator
+nextTicket:      OPS03              # 121 dispatched; OPS02 #64 ready for the operator
 lastCompleted:   OPS02
 blockedOn:
 pauseRequested:  false
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-21T19:16:33Z
+updatedAt:       2026-12-21T19:17:56Z
 ```
 
 ## OPEN FINDINGS
@@ -1028,3 +1028,5 @@ updatedAt:       2026-12-21T19:16:33Z
 - 2026-12-21T17:38:29Z — merged — OPS02 repair round 2 (ops02-fix2, base c8ab6071, tip dc43d520; ADR-128) merged at e87286b8. D-OPS02-8 per B70: the shared protocol reads an owner-declared accepts_exhausted_root (jobs owner: arch_c11_6 cancel, arch_c11_8 reconcile only; absent 422 and unknown control 503 unchanged); a reconcile lookup on an exhausted root is reserved past the counted limits (RootLedger.reserve_past_limit) and the excess is readable as past_limit (expiry, wall time, the 100-reservation bound and cash still refuse); views show the overspend; a budget decision on an overspent root says budget_overspent. D-OPS02-16 (p)-(t) repaired ((s) deadline kept 409, argued in ADR-128 §5). Worker: fail-before 24 failed on c8ab6071; 23/23 Python and 3/3 frontend mutants killed; execution, scheduling, workbench, architecture 1907 passed, 2 failed (codec_sole_owner timing, pass standalone); Chromium 44; unit 217; make lint 0; validator tree and range 0; full make test not run. Coordinator mutants on dc43d520 (outstanding bound and cash cap skipped on the past-limit path) both killed. D-OPS02-8 DONE 2026-12-21; new D-OPS02-18 (expired or wall-time roots stay unreconcilable; an overspent root cannot be re-adopted). Next: push, CI, focused re-review, gh pr ready 64, then OPS03. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-21T19:16:33Z — ready — OPS02 PR #64 marked ready for the operator. Focused re-review of repair round 2 (c8ab6071..dc43d520): READY WITH MINORS; minors recorded as D-OPS02-19, the overspend-ceiling and per-lookup-record questions added to D-OPS02-18 (7a5fe023). CI run 50860178066 on 01fb56ba: tests green (Python 5193, review checker 356, Chromium 130) but the history check failed on the coordinator's BUILD_INDEX edit (row date without as-of); fixed in 7a5fe023. CI run 50866827027 on 7a5fe023: first attempt cancelled at the 35-minute job limit (126 of 130 Chromium done), rerun success (Python 5193, review checker 356, Chromium 130, tree and history clean; 23 min). The job limit is now binding (runs 23-35 min). Operator holds: F-018/D-OPS02-1, D-OPS02-2, D-OPS02-14, D-OPS02-18, D-FUND05-4/-6. Next: dispatch OPS03 (121). · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-21T19:17:56Z — dispatch — OPS03 (121) dispatched after OPS02 was marked ready (PR #64, d7efabde), per B70. Branch stevenvitali/enargeia-v09-ops03 forks from the OPS02 tip with a dated dispatch note in the ticket contract (PR-Identity: OPS03; consumes engine.use_policy, current control, the execution kernel and the command protocol; owns or meets D-FUND04-2, D-REPAIR01A-3, the F6/G2 part of D-FUND06-7, the OPS03 leg of D-FUND04-3; no grant until F-018). The dispatch commit raises the CI job limit from 35 to 60 minutes (ADR-129: run 50866827027 was cancelled at 35 minutes; ADR-118's revisit trigger). One fresh claude-opus-5-5 worker runs the full implement-spec in worktree /Users/stevenvitali/Enargeia-wt/ops03 (branch ops03-work). · harness: claude-code/claude-opus-5-5/coordinator
