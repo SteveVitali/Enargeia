@@ -6,11 +6,17 @@ must; nothing is inferred. ``World.request`` builds the exact server-classified 
 ``Available`` is a test witness standing in for the current-control witness. The use-policy
 tests' ``policy_world`` fixture is a fresh ``World``; the schema-validator tests build their
 corpus from the same ``World``.
+
+Every registry here is made by ``new_registry``: in process by default, or, inside
+``durable_registries(factory)``, with the record store ``factory()`` returns (the use-policy
+suite runs once per backend; ADR-132).
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -24,6 +30,7 @@ from engine.use_policy import (
     UseScope,
     format_time,
 )
+from engine.use_policy.durable_records import IN_PROCESS, RecordStore
 
 # Synthetic, illustrative fixture clock (not an observation date).
 T0 = datetime(2030, 1, 1, tzinfo=UTC)
@@ -41,6 +48,25 @@ APPOINTMENTS: Mapping[str, frozenset[str]] = {
     "quality": frozenset({"quality_owner"}),
     "evaluator": frozenset({"policy_evaluator"}),
 }
+
+
+_STORE: ContextVar[Callable[[], RecordStore] | None] = ContextVar("policy_store", default=None)
+
+
+def new_registry(appointments: Mapping[str, frozenset[str]] | None = None) -> PolicyRegistry:
+    """A fresh registry on the active backend (each durable registry gets a store of its own)."""
+    factory = _STORE.get()
+    return PolicyRegistry(appointments, store=IN_PROCESS if factory is None else factory())
+
+
+@contextmanager
+def durable_registries(factory: Callable[[], RecordStore]) -> Iterator[None]:
+    """Inside the block, ``new_registry`` gives each registry the store ``factory()`` returns."""
+    token = _STORE.set(factory)
+    try:
+        yield
+    finally:
+        _STORE.reset(token)
 
 
 class Available:
@@ -277,7 +303,7 @@ class World:
     """A registry with three synthetic resources and a permitting serve decision on R1/R2."""
 
     def __init__(self) -> None:
-        self.registry = PolicyRegistry(APPOINTMENTS)
+        self.registry = new_registry(APPOINTMENTS)
         self.control = Available()
         r = self.registry
         for res in (R1, R2, R3):
