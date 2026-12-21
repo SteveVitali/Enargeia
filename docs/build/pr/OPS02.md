@@ -157,6 +157,19 @@ Deferrals: D-OPS02-8 DONE 2026-12-21; D-OPS02-16, -11 and -5 notes; D-OPS02-18 o
   `charge_stranded_lookups()` on a timer) is a dated note on D-OPS02-11; its nits are D-OPS02-16
   (p)-(t), to be repaired with the D-OPS02-8 round.
 - CI on 03871b6e (run 47783489539): Python 5153 passed, review checker 356, Chromium 129 (24 min).
-- Readiness is held by the operator's answer on D-OPS02-8 (cancel and reconcile under an exhausted root).
+- Operator answer B70 (2026-12-21) on D-OPS02-8: cancel and reconcile accept an exhausted root; a reconcile
+  lookup past the limit is charged and recorded. Applied in repair round 2 (ADR-128), merged at e87286b8.
+- Repair round 2: coordinator scratch mutants on dc43d520 (the past-limit path skipping the outstanding bound;
+  skipping the cash cap) each fail a test. A fresh focused re-review of c8ab6071..dc43d520: READY WITH MINORS;
+  only the operator's reconcile lookup passes a counted limit, cash never, expiry, wall time and the outstanding
+  bound hold, no double or released charge, unknown control 503, other operations 429. Its minors are D-OPS02-19
+  (not repaired: decision route refuses an overspent root only after evidence; the kernel's past-limit path admits
+  any counted dimension, only `requests` reached today); the overspend ceiling and per-lookup record questions
+  are added to D-OPS02-18 for the operator.
+- CI on 01fb56ba (run 50860178066): Python 5193 passed, review checker 356, Chromium 130; the history check
+  failed on the coordinator's BUILD_INDEX edit (row date without `as-of`), fixed in 7a5fe023 (run 50866827027: the first attempt was cancelled at the
+  35-minute job limit with 126 of 130 Chromium tests done; the rerun passed: Python 5193, review checker 356,
+  Chromium 130, build-memory tree and history clean, 23 min).
+- Ready for the operator. Still held for the operator: F-018/D-OPS02-1, D-OPS02-2, D-OPS02-14, D-OPS02-18.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
