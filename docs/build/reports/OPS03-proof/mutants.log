@@ -1,0 +1,74 @@
+# OPS03 single-check removal mutants after the review repairs (isolated copy of the working tree, engine.__file__ = /private/tmp/claude-501/s/331610341129/scratchpad/ops03/m2/engine/__init__.py)
+# tests: tests/engine/provenance tests/engine/workbench/containment tests/engine/use_policy/test_sealing_limits.py (-m 'not pg'); each mutant removes or neutralises exactly one check
+M01 install without current control - KILLED | 1 failed, 9 passed in 0.08s
+M03 copy class omission accepted - KILLED | 1 failed, 79 passed in 0.33s
+M04 forbidden residual accepted - KILLED | 1 failed, 84 passed in 0.47s
+M05 kept required deletion hidden - KILLED | 1 failed, 86 passed in 0.39s
+M06 incomplete impact completes - KILLED | 1 failed, 78 passed in 0.25s
+M07 missing adapter settles - KILLED | 1 failed, 66 passed in 0.10s
+M08 staged ancestor complete - KILLED | 1 failed, 52 passed in 0.10s
+M09 cycle not reported - KILLED | 1 failed, 51 passed in 0.08s
+M10 release ignores barriers - KILLED | 1 failed, 119 passed in 0.39s
+M11 release ignores lineage - KILLED | 1 failed, 120 passed in 0.41s
+M12 restore ignores barriers - KILLED | 1 failed, 123 passed in 0.38s
+M13 restore ignores erasure - KILLED | 1 failed, 123 passed in 0.36s
+M14 residual precision unchecked - KILLED | 1 failed, 31 passed in 0.10s
+M15 residual expiry unchecked - KILLED | 1 failed, 36 passed in 0.08s
+M16 unknown recipient fulfilled - KILLED | 1 failed, 110 passed in 0.33s
+M17 copied notice evaluation accepted - KILLED | 1 failed, 115 passed in 0.63s
+M18 completed without evidence - KILLED | 1 failed, 96 passed in 0.39s
+M19 no semantic owner yet complete impact - KILLED | 1 failed, 78 passed in 0.22s
+M20 backdated installation - KILLED | 1 failed, 8 passed in 0.05s
+M21 evaluator seals any epoch - KILLED | 1 failed, 134 passed in 0.45s
+M22 gate seals any epoch - KILLED | 1 failed, 134 passed in 0.82s
+M23 containment without checkpoint - KILLED | 1 failed, 134 passed in 0.45s
+M25 restricted_retained without basis - KILLED | 1 failed, 88 passed in 0.20s
+M26 private parent outside tenant - KILLED | 1 failed, 54 passed in 0.08s
+M27 budget unchecked - KILLED | 1 failed, 93 passed in 0.28s
+M28 plan head unchecked - KILLED | 1 failed, 134 passed in 0.56s
+M29 release ignores retention - KILLED | 1 failed, 121 passed in 0.37s
+M30 any containment target kind - KILLED | 1 failed, 134 passed in 0.43s
+M31 unreported requested action accepted - KILLED | 1 failed, 102 passed in 0.27s
+M32 affected ref outside scope accepted - KILLED | 1 failed, 103 passed in 0.31s
+M33 add_repair trusts the repair - KILLED | 1 failed, 104 passed in 0.28s
+M34 release ignores private tenant - KILLED | 1 failed, 132 passed in 0.38s
+M35 impact shows other tenants - KILLED | 1 failed, 133 passed in 0.40s
+M36 concurrent steps not refused - KILLED | 1 failed, 107 passed in 0.57s
+M37 another tenant's target reachable - KILLED | 1 failed, 134 passed in 0.43s
+M38 UI17 owner skips caller control - KILLED | 1 failed, 134 passed in 0.50s
+M39 completed run takes a repair - KILLED | 1 failed, 105 passed in 0.36s
+M40 impact state from the caller - KILLED | 1 failed, 78 passed in 0.17s
+M02 run starts behind a proposed barrier - KILLED | 1 failed, 62 passed in 0.08s
+M24 run advances behind a retired barrier - KILLED | 1 failed, 101 passed in 0.27s
+# M02 and M24 were re-pointed at the repaired guard text (the first pass found their old text gone) and rerun above.
+# Pre-review pass on b53ac693 (30 mutants, all killed; one wrong first M23 mutant replaced):
+M01 install without current control - KILLED | 1 failed, 9 passed in 0.11s
+M02 run starts behind a proposed barrier - KILLED | 1 failed, 62 passed in 0.13s
+M03 copy class omission accepted - KILLED | 1 failed, 79 passed in 0.20s
+M04 forbidden residual accepted - KILLED | 1 failed, 84 passed in 0.22s
+M05 kept required deletion hidden - KILLED | 1 failed, 86 passed in 0.24s
+M06 incomplete impact completes - KILLED | 1 failed, 78 passed in 0.19s
+M07 missing adapter settles - KILLED | 1 failed, 66 passed in 0.16s
+M08 staged ancestor complete - KILLED | 1 failed, 52 passed in 0.12s
+M09 cycle not reported - KILLED | 1 failed, 51 passed in 0.12s
+M10 release ignores barriers - KILLED | 1 failed, 112 passed in 0.31s
+M11 release ignores lineage - KILLED | 1 failed, 113 passed in 0.32s
+M12 restore ignores barriers - KILLED | 1 failed, 116 passed in 0.33s
+M13 restore ignores erasure - KILLED | 1 failed, 116 passed in 0.35s
+M14 residual precision unchecked - KILLED | 1 failed, 31 passed in 0.12s
+M15 residual expiry unchecked - KILLED | 1 failed, 36 passed in 0.12s
+M16 unknown recipient fulfilled - KILLED | 1 failed, 103 passed in 0.29s
+M17 copied notice evaluation accepted - KILLED | 1 failed, 108 passed in 0.30s
+M18 completed without evidence - KILLED | 1 failed, 96 passed in 0.31s
+M19 no semantic owner yet complete impact - KILLED | 1 failed, 78 passed in 0.19s
+M20 backdated installation - KILLED | 1 failed, 8 passed in 0.10s
+M21 evaluator seals any epoch - KILLED | 1 failed, 151 passed in 1.41s
+M22 gate seals any epoch - KILLED | 1 failed, 157 passed in 1.42s
+M25 restricted_retained without basis - KILLED | 1 failed, 88 passed in 0.26s
+M26 private parent outside tenant - KILLED | 1 failed, 54 passed in 0.14s
+M27 budget unchecked - KILLED | 1 failed, 93 passed in 0.28s
+M23 containment without checkpoint - KILLED | 1 failed, 134 passed in 0.88s
+M24 run advances behind a retired barrier - KILLED | 1 failed, 101 passed in 0.29s
+M28 plan head unchecked - KILLED | 1 failed, 129 passed in 0.76s
+M29 release ignores retention - KILLED | 1 failed, 115 passed in 0.31s
+M30 any containment target kind - KILLED | 1 failed, 136 passed in 0.94s

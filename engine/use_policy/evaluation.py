@@ -40,6 +40,7 @@ from .gate import (
     Projection,
     _seal,
     gate_failure,
+    sealable_epoch,
 )
 from .record_schemas import F6_URI, definition_uri, validate
 from .records import (
@@ -134,7 +135,7 @@ def evaluate_use(
     if not is_available(control, request.tenant_id or "", now):
         return gate_failure("current_epoch_unavailable", "intake")
     snapshot = policy.snapshot()
-    if snapshot is None:
+    if snapshot is None or not sealable_epoch(snapshot.epoch):
         return gate_failure("policy_service_unavailable", "intake")
     if not request.inputs:
         return gate_failure("evaluation_unavailable", "intake")

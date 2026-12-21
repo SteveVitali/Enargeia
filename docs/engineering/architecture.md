@@ -249,6 +249,21 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > specs `job-lists`, `job-operations`, `budget-decisions`, `origin-rates`, `work-and-costs`.
 > The module-table rows above keep their wording; this note lists the additions. Every seam is
 > absent in the shipped runtime (typed 503 on every route).
+> **Update (OPS03, ADR-130, ADR-131; 2026-12-21):** new package `engine/provenance/` (layer
+> `provenance`, depends on `use_policy` and `control`): the sole F6 authority — `records` (F6
+> definitions, `accepted` through the policy-record validator), `lineage` (`LineageBook`:
+> completeness, bounded impact), `barriers` (`BarrierBook`: install only under current control),
+> `dispositions` (residual checks), `propagation` (the twelve layers, `AdapterRegistry`,
+> `PropagationRuns`, `settle`), `recipients`, `recovery` (restore and replay from current state)
+> and `authority` (`ProvenanceAuthority`, the all-input `release`). New edge
+> `workbench -> provenance`: the UI17 owner `engine/workbench/containment/` (`owner`, `plans`;
+> purpose `operations containment`), its adapter `views/containment.py` and
+> `routes.CONTAINMENT_ROUTES`; the RecoveryPlanDraft decoder is `operations.decode_recovery_plan`.
+> `engine.use_policy` gains `sealable_epoch`. Frontend: `src/api/containment.ts`,
+> `src/containment/containment-panel.tsx`. Tests `tests/engine/provenance/`,
+> `tests/engine/workbench/containment/`, support `tests/support/provenance.py`,
+> `tests/support/containment.py`; browser spec `suppression-recovery.spec.ts`. The shipped runtime
+> connects nothing (typed 503).
 > Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
@@ -353,6 +368,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.workbench` | the workbench Django app | `python -m engine.workbench`, `engine.workbench.settings`, `engine.workbench.urls`; the Django-free package root: `catalog`, `Catalog`, `read_registration`, `RegistrationRead`, `ReadFailure`, `DiscoveryProvider`, `GrantScope`, `Subject`, `Evidence` | checkout-only (`docs/` contracts, `frontend/dist`) |
 | `engine.scheduling` | the one job scheduler over the kernel: one scope's and tenant's ticks (reclaim, adopted dispatch, heartbeat, outcome) and the run loop | `JobWorker`, `JobHandler`, `Tick`, `Dispatch` (all from `engine.scheduling`) | wheel-owned by construction (library only; no entry point in the shipped runtime) |
 | `engine.ontology` | the operational ontology and type registry: the eight families and the separate application map, closed module versions and their identity, the guarded lifecycle, compatibility and consumer incompatibility, count frames, proposal conformance and codebook intervals (in-process store) | `OntologyRegistry`, `decode_module_version`, `check_proposal`, `check_consumer`, `frame_count`, `ProfileBindings` (all from `engine.ontology`) | wheel-owned by construction (reads no checkout file; library only) |
+| `engine.provenance` | the sole F6 authority: lineage manifests and their completeness, serving barriers (installed under current control), retention dispositions and residual checks, the twelve-layer propagation runs with their consumer adapters, recipient repair, restore and replay from current state, the all-input release check (in-process store) | `ProvenanceAuthority`, `LineageBook`, `BarrierBook`, `PropagationRuns`, `AdapterRegistry`, `LAYERS` (all from `engine.provenance`) | wheel-owned by construction (reads no checkout file; library only) |
 | `engine.execution` | the one durable-execution kernel: job states and transitions, root budget ledgers, dependencies, lease scopes and fences, cancellation scopes, effect identity, retry decisions, the atomic transactions over the installed J1/G2 job rows, read-only snapshots and budget adoption (mounted by `engine.scheduling` and `engine.workbench.jobs`; nothing granted) | `register_job`, `claim`, `renew`, `finish`, `cancel`, `reclaim`, `reconcile`, `promote`, `require_effect_authority`, `root_budget_state`, `RootLedger`, `LeaseScope`, `CurrentContext` (all from `engine.execution`) | wheel-owned by construction (reads no checkout file; library only, no entry point; not yet measured by a wheel build) |
 
 The support modes were measured, not assumed: the wheel was built at `df428f29`, installed outside the
@@ -371,10 +387,12 @@ codec      control     checkout          (depend on no engine package)
    +-- schemas -> codec, checkout    |
         ^                            |
    synthetic -> schemas, codec, checkout
-   workbench -> security, schemas, control, codec, checkout, current_control, ontology, execution
+   workbench -> security, schemas, control, codec, checkout, current_control, ontology, execution,
+                provenance
    execution -> control, codec
    scheduling -> execution, control
    ontology -> codec
+   provenance -> use_policy, control
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
@@ -385,7 +403,9 @@ codec      control     checkout          (depend on no engine package)
   ONT-REG owner `engine.workbench.ontology_registry` drives the registry);
   `execution → control, codec` (ADR-106: its transactions take a caller-owned connection);
   `ontology → codec` (ADR-122: the version identity and proposal refs are the codec's);
-  `scheduling → execution, control` (ADR-125: the one worker over the kernel).
+  `scheduling → execution, control` (ADR-125: the one worker over the kernel);
+  `provenance → use_policy, control` (ADR-130: the F6 authority; it calls the one gate and asks the
+  one current-control witness); `workbench → provenance` (ADR-130: the UI17 owner).
 - Forbidden examples: `security → database` (until CODEORG04 `fund03.isolation` imported the installers),
   `use_policy → security` (until CODEORG06 the evaluator imported `fund03.authorization`; it now
   imports `engine.control`), any production

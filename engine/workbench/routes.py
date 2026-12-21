@@ -97,6 +97,15 @@ ONTOLOGY_ROUTES = (
     ("/v1/engine/ontology/modules/{id}/retire", "POST", "ont_reg_9"),
 )
 
+# The C201-UI17 suppression and recovery routes over the F6 authority: (route pattern, method,
+# E201 operation). Three collection commands and the recovery-runs read (ADR-130).
+CONTAINMENT_ROUTES = (
+    ("/v1/engine/lineage-impact", "POST", "c201_ui17_1"),
+    ("/v1/engine/recovery-runs", "GET", "c201_ui17_2"),
+    ("/v1/engine/containment-commands", "POST", "c201_ui17_3"),
+    ("/v1/engine/recovery-plans", "POST", "c201_ui17_4"),
+)
+
 # The ARCH-C01 inventory routes (reads only): (route pattern, method, E201 operation).
 INVENTORY_ROUTES = (
     ("/v1/engine/capabilities", "GET", "arch_c01_4"),
@@ -150,6 +159,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *JOB_ROUTES,
         *ONTOLOGY_ROUTES,
         *INVENTORY_ROUTES,
+        *CONTAINMENT_ROUTES,
     ):
         kind = RequestClass.UNSAFE_JSON if method == "POST" else RequestClass.SAFE_JSON
         add(path, method, kind, (operation,))

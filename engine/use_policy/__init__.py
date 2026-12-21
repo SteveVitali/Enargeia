@@ -68,6 +68,7 @@ from .gate import (
     gate,
     gate_failure,
     release_policy,
+    sealable_epoch,
 )
 from .record_schemas import (
     F1_URI,
@@ -283,6 +284,7 @@ __all__ = [
     "parse_time",
     "release_policy",
     "scope_covers",
+    "sealable_epoch",
     "sharing",
     "sources",
     "storage_identity",

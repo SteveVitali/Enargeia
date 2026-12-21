@@ -24,6 +24,7 @@ export {
   FingerprintError,
   type CommandJson,
 } from "./api/fingerprint.ts";
+export { containmentRoutes } from "./api/containment.ts";
 export {
   isBarrierInspection,
   isBarrierPage,

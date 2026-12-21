@@ -837,3 +837,27 @@ never add another over-limit path. `JobsOwner` keeps permanently refused lookup 
 `STRANDED_SECONDS`). Frontend overspend and result words: `frontend/src/jobs/budget-words.ts`.
 The browser test server adds `hold_exhausted_job` (mirrored in `ServerCommand`). Owed:
 D-OPS02-18 (expired or overspent roots' holds).
+
+## 2026-12-21T19:51:43Z — OPS03 engine.provenance and the C201-UI17 owner (ADR-130, ADR-131)
+
+`engine.provenance` (layer `provenance → use_policy, control`) is the sole F6 lawful-retention,
+policy-lineage and propagation-run authority: `ProvenanceAuthority` composes `LineageBook`
+(completeness to admitted roots, bounded impact), `BarrierBook` (a proposed barrier is installed
+only under the current-control witness; versions append), retention dispositions (`Residual`,
+`residual_refusal`), `PropagationRuns` (exactly the twelve F6 layers, `LAYERS`; each layer's work
+is its consumer's registered `LayerAdapter` through `AdapterRegistry.with_adapter`; a missing
+adapter or an incomplete impact never completes a run), `accept_repair` (recipient duties with a
+real sealed `notify_correction` evaluation) and restore/replay from current state only. F6 records
+are checked by `engine.use_policy.validate` (never a second validator) plus their invariants;
+`release` withholds on incomplete lineage or a covering barrier, then calls the one gate. Physical
+copy/disposition and semantic impact/recompute owners register adapters (and the `SemanticImpact`
+seam); they are never second F6 writers. In-process store (D-OPS03-1); no grant. The UI17 owner is
+`engine.workbench.containment` (purpose `operations containment`; `c201_ui17_1/3/4` via
+`with_handler`, read `c201_ui17_2`; routes `routes.CONTAINMENT_ROUTES`; `Runtime.containment` is
+`None` in the shipped runtime, so every route is a typed 503). The RecoveryPlanDraft decoder is
+`engine.workbench.operations.decode_recovery_plan` (shared with rehearsals). `engine.use_policy`
+gains `sealable_epoch`: an epoch the codec cannot seal is `policy_service_unavailable`. Tests:
+`tests/engine/provenance/`, `tests/engine/workbench/containment/`, support
+`tests/support/provenance.py` and `tests/support/containment.py`; the browser server adds
+`connect_containment` and `revoke_containment` (mirrored in `ServerCommand`); browser spec
+`suppression-recovery.spec.ts`.
