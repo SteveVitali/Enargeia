@@ -435,3 +435,8 @@ def test_a_hidden_manifest_is_absent_from_the_callers_traversal(
     assert through.lineage.nodes == (rv("S1"),)
     own = provenance.impact_for("tenant-a", [rv("S1")], "both", 3, 200, 500)
     assert set(own.lineage.nodes) == {rv("S1"), rv("S2"), rv("P")}
+    # A visible manifest whose parent is hidden: the edge is simply absent, never an omission.
+    provenance.lineage.record(derived("Q", "P"))
+    above = provenance.impact_for("tenant-b", [rv("Q")], "inbound", 3, 200, 500)
+    assert above.lineage.nodes == (rv("Q"),)
+    assert above.omissions == ("semantic_impact_unavailable",)
