@@ -14,11 +14,11 @@ A ``RecordStore`` receives each accepted registry write as a ``PolicyWrite``: th
 write created that have an installed home, in the order the write created them. The registry
 commits its in-process state only after ``persist`` returns, so a write the database refuses is
 refused whole. ``IN_PROCESS`` persists nothing (the fixture backend). ``DatabaseRecordStore``
-writes, in one transaction (a savepoint inside the caller's open one) and under one
-transaction-scoped advisory lock per registry scope:
+checks each record's body against its F1 type and identity, then writes, in one transaction:
 
-* one ``g2_contract.commit_point`` per write, its ``sequence`` the next in the registry's control
-  scope, so the commit order of every write (decisions and evaluations included) is the
+* one ``g2_contract.commit_point`` per write, its ``sequence`` allocated by advancing the
+  registry control scope's ``knowledge_high_water`` (the row lock serializes every writer of the
+  scope), so the commit order of every write (decisions and evaluations included) is the
   sequence order whatever the records' own timestamps say;
 * one tenantless ``validated_record`` row per record (an evaluation keeps its own tenant): the
   exact original body, ``storage_revision`` 0, ``validated_at`` the recording clock, the body's
@@ -29,24 +29,36 @@ transaction-scoped advisory lock per registry scope:
   second registry (another process, or this one after a restart) never forks a stored history.
 
 Rows are only inserted; the store never updates or deletes a record, an edge or a commit point
-(the head is the one mutable index F1 permits). Tenantless rows are writable only on the AM-02
-writer path (``validated_writer``, ADR-014); the store adds no grant, role or policy, and refuses
-to write tenantless records under a tenant context.
+(the head is the one mutable index F1 permits; the scope's high-water mark only advances).
+Tenantless rows are writable only on the AM-02 writer path (``validated_writer``, ADR-014); the
+store adds no grant, role or policy, and refuses to write tenantless records under a tenant
+context.
+
+Outcomes: a write the database refuses before its commit is a ``StoreConflict`` (a history or
+identity conflict) or a ``StoreUnavailable`` (anything else), and nothing is stored. A write whose
+commit outcome is unknown (an error after the last statement) is a ``StoreUnavailable`` with
+``unknown`` set: the store refuses every later write, and the registry stops serving policy.
 """
 
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any, Final, Protocol
+from types import MappingProxyType
+from typing import TYPE_CHECKING, Any, Final, Protocol
 
 from engine.codec import encode
 
 from .gate import Evaluation
 from .record_schemas import F1_URI, SOURCE_SHA256
-from .records import aware, parse_time, thaw
+from .records import AdmissionDecision, FieldPolicy, SourceResource, aware, parse_time, thaw
+
+if TYPE_CHECKING:
+    import psycopg
+
+    Connection = psycopg.Connection[Any]
 
 # The F1 record types the installed schema holds as validated records (core_base.sql:502-505).
 DURABLE_TYPES: Final = frozenset(
@@ -54,8 +66,16 @@ DURABLE_TYPES: Final = frozenset(
 )
 # Registry writes whose records have no installed home, with the constraint that refuses them.
 UNSTORED_WRITES: Final = (
-    ("record_transition", "F1.LifecycleTransition: no g2_contract.schema_catalog row"),
-    ("record_exception", "F1.ExceptionCase: no g2_contract.schema_catalog row"),
+    (
+        "record_transition",
+        "F1.LifecycleTransition: no g2_contract.schema_catalog row; a J1 document of the type"
+        " needs actual F1.UseEvaluation and F6.RetentionDisposition authority rows",
+    ),
+    (
+        "record_exception",
+        "F1.ExceptionCase: no g2_contract.schema_catalog row; a J1 document of the type needs"
+        " actual F1.UseEvaluation and F6.RetentionDisposition authority rows",
+    ),
     ("record_delegation", "FUND04 Delegation: no schema or catalog row"),
     ("revoke_delegation", "FUND04 Delegation: no schema or catalog row"),
     ("install_hold", "FUND04 SourceHold: no schema or catalog row"),
@@ -63,12 +83,30 @@ UNSTORED_WRITES: Final = (
     ("record_entitlement", "FUND04 CustomerEntitlement: no schema or catalog row"),
     ("revoke_entitlement", "FUND04 CustomerEntitlement: no schema or catalog row"),
 )
-# One advisory-lock class for every registry scope (the second key is the scope's hash).
-_LOCK_CLASS: Final = 0x46_31_50_52  # "F1PR"
+# The F1 view that checks a versioned record's body (the evaluation row comes only from a seal).
+_VIEWS: Final[
+    Mapping[str, Callable[[Mapping[str, Any]], SourceResource | FieldPolicy | AdmissionDecision]]
+] = MappingProxyType(
+    {
+        "F1.SourceResource": SourceResource.from_json,
+        "F1.FieldPolicy": FieldPolicy.from_json,
+        "F1.AdmissionDecision": AdmissionDecision.from_json,
+    }
+)
 
 
 class StoreConflict(ValueError):
-    """The database already holds a conflicting history (nothing is recorded)."""
+    """The database already holds a conflicting history, or the record is not what it claims
+    (nothing is recorded)."""
+
+
+class StoreUnavailable(RuntimeError):
+    """The store could not write. ``unknown``: the commit outcome is unknown (the write may be
+    stored), so the store refuses every later write."""
+
+    def __init__(self, message: str, *, unknown: bool) -> None:
+        super().__init__(message)
+        self.unknown = unknown
 
 
 @dataclass(frozen=True, slots=True)
@@ -152,38 +190,50 @@ class DatabaseRecordStore:
     ``conn`` is a psycopg connection acting as the validated writer; ``scope_id`` names the
     registry's existing ``g2_contract.control_scope``; ``retention_disposition_ref`` is the
     caller-supplied F6 disposition reference every policy record row carries (the store infers
-    no retention basis). Give it an idle connection: each write is then its own committed
-    transaction before the registry commits in process. A write made while the connection is
-    inside the caller's transaction is a savepoint that the caller commits or rolls back (the
-    tests roll back); the registry cannot see that later outcome.
+    no retention basis). Each write is its own committed transaction, so the connection must be
+    idle when a write starts; ``nested=True`` instead makes each write a savepoint of the caller's
+    open transaction, which the caller commits or rolls back (the tests roll back) and the
+    registry cannot see.
     """
 
-    def __init__(self, conn: Any, *, scope_id: str, retention_disposition_ref: str) -> None:
+    def __init__(
+        self,
+        conn: Connection,
+        *,
+        scope_id: str,
+        retention_disposition_ref: str,
+        nested: bool = False,
+    ) -> None:
         if not scope_id or not retention_disposition_ref:
             raise ValueError("a scope id and a retention disposition reference are required")
         self._conn: Final = conn
         self.scope_id: Final = scope_id
         self.retention_disposition_ref: Final = retention_disposition_ref
+        self._nested: Final = nested
+        self._broken = False
 
     # -- writes ----------------------------------------------------------------------------
     def persist(self, write: PolicyWrite) -> None:
-        if write.records:
-            self._write(write.records, aware(write.recorded_at), tenant_id=None)
+        if not write.records:
+            return
+        for record in write.records:
+            _check(record)
+        self._write(write.records, aware(write.recorded_at), tenant_id=None)
 
     def record_evaluation(
         self, evaluation: Evaluation, *, retention_disposition_ref: str | None = None
     ) -> str:
         """Store one sealed evaluation as its unversioned ``F1.UseEvaluation`` row (the row's
-        tenant is the evaluation's; a tenant row needs that tenant's context) and return its
-        storage id. Only the exact object the evaluator sealed is stored."""
+        tenant is the evaluation's; a tenant row needs that tenant's context; ``validated_at`` is
+        its ``evaluated_at``) and return its storage id. Only the exact object the evaluator
+        sealed is stored."""
         if type(evaluation) is not Evaluation or not evaluation.sealed:
             raise ValueError("only a sealed evaluation from evaluate_use is stored")
         body = evaluation.to_json()
         record = StoredRecord("F1.UseEvaluation", evaluation.id, "", body, head=True)
-        recorded = parse_time(str(body["evaluated_at"]))
         self._write(
             (record,),
-            recorded,
+            parse_time(str(body["evaluated_at"])),
             tenant_id=evaluation.tenant_id,
             retention=retention_disposition_ref or self.retention_disposition_ref,
         )
@@ -198,37 +248,51 @@ class DatabaseRecordStore:
         retention: str | None = None,
     ) -> None:
         import psycopg
+        from psycopg.pq import TransactionStatus
 
+        if self._broken:
+            raise StoreUnavailable("an earlier write's outcome is unknown", unknown=True)
         conn = self._conn
+        idle = conn.info.transaction_status == TransactionStatus.IDLE
+        if idle == self._nested:
+            state = "idle" if idle else "inside a transaction"
+            raise StoreUnavailable(f"the connection is {state}", unknown=False)
+        written = False
         try:
             with conn.transaction():
-                context = conn.execute(
+                setting = conn.execute(
                     "SELECT nullif(current_setting('app.tenant_id', true), '')"
-                ).fetchone()[0]
+                ).fetchone()
+                context = None if setting is None else setting[0]
                 if context != tenant_id:
                     raise StoreConflict(
                         f"records of tenant {tenant_id!r} are not written under context {context!r}"
                     )
-                conn.execute(
-                    "SELECT pg_advisory_xact_lock(%s, hashtext(%s))", (_LOCK_CLASS, self.scope_id)
-                )
-                sequence = self._commit_point(records, recorded_at)
+                sequence = self._commit_point(records)
                 for record in records:
                     self._insert(record, sequence, recorded_at, tenant_id, retention)
+                written = True
         except StoreConflict:
             raise
         except psycopg.errors.IntegrityError as error:
+            # Refused by a constraint, at a statement or at the commit: nothing is stored.
             raise StoreConflict(f"the database refuses the write: {error}") from error
+        except psycopg.Error as error:
+            if written and not self._nested:
+                self._broken = True
+                raise StoreUnavailable(f"commit outcome unknown: {error}", unknown=True) from error
+            raise StoreUnavailable(f"the write failed: {error}", unknown=False) from error
 
-    def _commit_point(self, records: tuple[StoredRecord, ...], recorded_at: datetime) -> int:
+    def _commit_point(self, records: tuple[StoredRecord, ...]) -> int:
         conn = self._conn
-        sequence = int(
-            conn.execute(
-                "SELECT coalesce(max(sequence), 0) + 1 FROM g2_contract.commit_point"
-                " WHERE scope_id = %s",
-                (self.scope_id,),
-            ).fetchone()[0]
-        )
+        row = conn.execute(
+            "UPDATE g2_contract.control_scope SET knowledge_high_water = knowledge_high_water + 1"
+            " WHERE scope_id = %s RETURNING knowledge_high_water",
+            (self.scope_id,),
+        ).fetchone()
+        if row is None:
+            raise StoreConflict(f"no control scope {self.scope_id!r}")
+        sequence = int(row[0])
         key = hashlib.sha256(
             encode([self.scope_id, [[r.record_type, r.object_id, r.version_key] for r in records]])
         ).hexdigest()
@@ -305,20 +369,8 @@ class DatabaseRecordStore:
     def records(self) -> tuple[PersistedRecord, ...]:
         """Every record this registry scope stored, in commit order (then write order), as the
         connection's row security shows them."""
-        rows = self._conn.execute(
-            "SELECT v.record_type, v.object_id, v.version_key, v.tenant_id, v.body,"
-            " v.knowledge_sequence, v.validated_at, p.version_key,"
-            " EXISTS (SELECT 1 FROM g2_contract.semantic_head h WHERE h.scope_id = v.scope_id"
-            "  AND h.record_type = v.record_type AND h.object_id = v.object_id"
-            "  AND h.storage_id = v.storage_id)"
-            " FROM g2_contract.validated_record v"
-            " LEFT JOIN g2_contract.record_edge e ON e.child_storage_id = v.storage_id"
-            "  AND e.role = 'supersedes'"
-            " LEFT JOIN g2_contract.validated_record p ON p.storage_id = e.parent_storage_id"
-            " WHERE v.scope_id = %s AND v.storage_id LIKE 'policy-record:%%'"
-            " ORDER BY v.knowledge_sequence, v.storage_id",
-            (self.scope_id,),
-        ).fetchall()
+        with self._conn.transaction():
+            rows = self._read()
         return tuple(
             PersistedRecord(
                 record_type=r[0],
@@ -334,6 +386,39 @@ class DatabaseRecordStore:
             for r in rows
         )
 
+    def _read(self) -> list[Any]:
+        return self._conn.execute(
+            "SELECT v.record_type, v.object_id, v.version_key, v.tenant_id, v.body,"
+            " v.knowledge_sequence, v.validated_at, p.version_key,"
+            " EXISTS (SELECT 1 FROM g2_contract.semantic_head h WHERE h.scope_id = v.scope_id"
+            "  AND h.record_type = v.record_type AND h.object_id = v.object_id"
+            "  AND h.storage_id = v.storage_id)"
+            " FROM g2_contract.validated_record v"
+            " LEFT JOIN g2_contract.record_edge e ON e.child_storage_id = v.storage_id"
+            "  AND e.role = 'supersedes'"
+            " LEFT JOIN g2_contract.validated_record p ON p.storage_id = e.parent_storage_id"
+            " WHERE v.scope_id = %s AND v.storage_id LIKE 'policy-record:%%'"
+            " ORDER BY v.knowledge_sequence, v.storage_id",
+            (self.scope_id,),
+        ).fetchall()
+
+
+def _check(record: StoredRecord) -> None:
+    """A versioned record's body is its F1 type with the identity the record claims; the
+    evaluation row is stored only from a seal (``record_evaluation``)."""
+    view = _VIEWS.get(record.record_type)
+    if view is None:
+        raise StoreConflict(f"{record.record_type} is stored only by record_evaluation")
+    try:
+        ref = view(thaw(record.body)).ref
+    except ValueError as error:
+        raise StoreConflict(f"{record.record_type} body is not its type: {error}") from error
+    if (ref.id, ref.version) != (record.object_id, record.version_key):
+        raise StoreConflict(
+            f"{record.record_type} body is {ref.id}@{ref.version}, "
+            f"not {record.object_id}@{record.version_key}"
+        )
+
 
 __all__ = [
     "DURABLE_TYPES",
@@ -344,6 +429,7 @@ __all__ = [
     "PolicyWrite",
     "RecordStore",
     "StoreConflict",
+    "StoreUnavailable",
     "StoredRecord",
     "body_sha256",
     "storage_id",

@@ -42,7 +42,7 @@ from types import MappingProxyType
 from typing import Any, Final
 
 from . import vocabulary
-from .durable_records import IN_PROCESS, PolicyWrite, RecordStore, StoredRecord
+from .durable_records import IN_PROCESS, PolicyWrite, RecordStore, StoredRecord, StoreUnavailable
 from .entitlement import entitlement_excess
 from .records import (
     AdmissionDecision,
@@ -118,10 +118,12 @@ class _State:
         """An independent working copy (records are immutable; every container is copied)."""
         new = copy(self)
         for name, value in vars(self).items():
-            if name in ("transitions", "exceptions", "holds"):
-                setattr(new, name, {key: list(versions) for key, versions in value.items()})
-            elif isinstance(value, dict | set):
-                setattr(new, name, value.copy())
+            if isinstance(value, dict):
+                setattr(
+                    new, name, {k: list(v) if isinstance(v, list) else v for k, v in value.items()}
+                )
+            elif isinstance(value, set):
+                setattr(new, name, set(value))
         return new
 
 
@@ -130,7 +132,9 @@ class PolicyRegistry:
 
     ``store`` keeps the records of every accepted write that the installed schema can hold
     (``durable_records``; ADR-132). A write is committed to the in-process state only after the
-    store accepted it, so a write the store refuses is refused whole.
+    store accepted it, so a write the store refuses is refused whole. When the store cannot say
+    whether a write was stored, the registry fails closed: it refuses every later write and its
+    ``snapshot`` is ``None`` (an unavailable policy source).
     """
 
     def __init__(
@@ -148,6 +152,7 @@ class PolicyRegistry:
         # Epochs are per-registry counters: an evaluation is bound to the registry instance.
         self._authority_id: Final = f"policy-registry-{secrets.token_hex(16)}"
         self._store: Final = store
+        self._failed = False
         self._s = _State()
 
     @contextmanager
@@ -156,6 +161,8 @@ class PolicyRegistry:
         only when the write returns (a refused write, or one the store refuses, leaves nothing
         behind)."""
         with self._lock:
+            if self._failed:
+                raise StoreUnavailable("the record store lost a write's outcome", unknown=True)
             prior = self._s
             self._s = prior.copy()
             try:
@@ -195,7 +202,11 @@ class PolicyRegistry:
 
     def _commit(self, now: datetime, *records: StoredRecord) -> int:
         """Accept the write: the store keeps its durable records, then the epoch advances."""
-        self._store.persist(PolicyWrite(records, now))
+        try:
+            self._store.persist(PolicyWrite(records, now))
+        except StoreUnavailable as error:
+            self._failed = self._failed or error.unknown
+            raise
         self._s.epoch += 1
         return self._s.epoch
 
@@ -603,9 +614,10 @@ class PolicyRegistry:
         with self._lock:
             return self._s.epoch
 
-    def snapshot(self) -> PolicySnapshot:
+    def snapshot(self) -> PolicySnapshot | None:
+        """The current policy, or ``None`` once the registry failed closed (see the class)."""
         with self._lock:
-            return self._snapshot()
+            return None if self._failed else self._snapshot()
 
     def _snapshot(self) -> PolicySnapshot:
         s = self._s

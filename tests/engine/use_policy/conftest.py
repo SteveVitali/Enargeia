@@ -3,7 +3,8 @@
 
 Every test of the package runs once per registry backend (``policy_backend``): in process, and
 with the durable record store over PostgreSQL acting as the validated writer, rolled back at the
-end (ADR-132).
+end; at teardown each store must hold exactly the registry's resource, field-policy and decision
+versions, bodies, supersessions and current heads (ADR-132).
 """
 
 from __future__ import annotations
@@ -13,7 +14,13 @@ from contextlib import ExitStack
 
 import pytest
 
-from tests.support.policy_store import PolicyStoreDb, build_policy_store_database, store_factory
+from engine.use_policy import DatabaseRecordStore
+from tests.support.policy_store import (
+    PolicyStoreDb,
+    build_policy_store_database,
+    mirror_problems,
+    store_factory,
+)
 from tests.support.postgres import PgCluster, RowSecurityFactory
 from tests.support.use_policy import World, durable_registries
 
@@ -38,9 +45,12 @@ def policy_backend(request: pytest.FixtureRequest) -> Iterator[str]:
     with ExitStack() as stack:
         conns = [stack.enter_context(cluster.role_conn(d.name, d.writer)) for d in databases]
         for conn in conns:
-            conn.execute("SELECT 1")  # open the transaction every store write nests in
-        with durable_registries(store_factory(conns)):
+            conn.execute("SET CONSTRAINTS ALL IMMEDIATE")  # check deferred keys at each write
+        with durable_registries(store_factory(conns)) as made:
             yield "postgres"
+            for registry, store in made:
+                assert isinstance(store, DatabaseRecordStore)
+                assert mirror_problems(registry, store) == []
 
 
 @pytest.fixture

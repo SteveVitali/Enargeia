@@ -15,9 +15,11 @@ from __future__ import annotations
 import secrets
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 import psycopg
 
+from engine.use_policy import PolicyRegistry, thaw
 from engine.use_policy.durable_records import DatabaseRecordStore
 
 from .database.contract_rows import CoreContractRows
@@ -27,14 +29,17 @@ from .postgres import Connection, PgCluster, RowSecurityDb, RowSecurityFactory
 RETENTION_REF = "rd-synthetic-policy-records"
 # Synthetic tenants every policy-store database holds (an evaluation row is its tenant's).
 TENANTS = ("tenant-a", "tenant-b")
-# The writer's test-only privileges: inserts of records, edges, commit points and scopes, and the
-# head compare-and-set (the one mutable index). USAGE on j1_contract: the J1 preference-body
-# guard on every validated_record insert runs as the writer (core_base.sql:1150).
+# The writer's test-only privileges: inserts of records, edges and commit points, the head
+# compare-and-set (the one mutable index) and the scope's high-water advance (the commit-point
+# allocation); INSERT on control_scope only so a test can create each registry's scope. USAGE on
+# j1_contract: the J1 preference-body guard on every validated_record insert runs as the writer
+# (core_base.sql:1150).
 _GRANTS = (
     "GRANT USAGE ON SCHEMA g2_contract, j1_contract TO {writer}",
     "GRANT SELECT, INSERT ON g2_contract.validated_record, g2_contract.record_edge,"
-    " g2_contract.commit_point, g2_contract.control_scope TO {writer}",
-    "GRANT SELECT, INSERT, UPDATE ON g2_contract.semantic_head TO {writer}",
+    " g2_contract.commit_point TO {writer}",
+    "GRANT SELECT, INSERT, UPDATE ON g2_contract.semantic_head, g2_contract.control_scope"
+    " TO {writer}",
 )
 
 
@@ -69,8 +74,41 @@ def new_scope(conn: Connection) -> str:
     return scope
 
 
-def store_in(conn: Connection, scope: str) -> DatabaseRecordStore:
-    return DatabaseRecordStore(conn, scope_id=scope, retention_disposition_ref=RETENTION_REF)
+def store_in(conn: Connection, scope: str, *, nested: bool = True) -> DatabaseRecordStore:
+    """A store in ``scope``; ``nested`` (the default here): each write is a savepoint of the
+    test's open, rolled-back transaction."""
+    return DatabaseRecordStore(
+        conn, scope_id=scope, retention_disposition_ref=RETENTION_REF, nested=nested
+    )
+
+
+def mirror_problems(registry: PolicyRegistry, store: DatabaseRecordStore) -> list[str]:
+    """Where the store's records differ from the registry's: every resource, field policy and
+    decision version, its body, the version it supersedes and whether it is current."""
+    snapshot = registry.snapshot()
+    if snapshot is None:  # failed closed: nothing to compare
+        return []
+    expected: dict[tuple[str, str, str], tuple[Any, str | None, bool]] = {}
+    for ref, resource in snapshot.resources.items():
+        expected["F1.SourceResource", ref.id, ref.version] = (thaw(resource.raw), None, False)
+    for ref, policy in snapshot.field_policies.items():
+        current = ref in snapshot.current_field_policies
+        expected["F1.FieldPolicy", ref.id, ref.version] = (thaw(policy.raw), None, current)
+    for ref, entry in snapshot.decisions.items():
+        prior = entry.decision.supersedes
+        expected["F1.AdmissionDecision", ref.id, ref.version] = (
+            thaw(entry.decision.raw),
+            None if prior is None else prior.version,
+            ref not in snapshot.superseded,
+        )
+    stored = {
+        (r.record_type, r.object_id, r.version_key): (r.body, r.supersedes, r.current)
+        for r in store.records()
+        if r.record_type != "F1.UseEvaluation"
+    }
+    keys = sorted(set(expected) | set(stored))
+    return [f"{key}: {expected.get(key)} != {stored.get(key)}" for key in keys
+            if expected.get(key) != stored.get(key)]  # fmt: skip
 
 
 def store_factory(conns: Sequence[Connection]) -> Callable[[], DatabaseRecordStore]:

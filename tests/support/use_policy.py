@@ -50,21 +50,32 @@ APPOINTMENTS: Mapping[str, frozenset[str]] = {
 }
 
 
-_STORE: ContextVar[Callable[[], RecordStore] | None] = ContextVar("policy_store", default=None)
+_STORE: ContextVar[tuple[Callable[[], RecordStore], list[tuple[PolicyRegistry, RecordStore]]]
+                   | None] = ContextVar("policy_store", default=None)  # fmt: skip
 
 
 def new_registry(appointments: Mapping[str, frozenset[str]] | None = None) -> PolicyRegistry:
     """A fresh registry on the active backend (each durable registry gets a store of its own)."""
-    factory = _STORE.get()
-    return PolicyRegistry(appointments, store=IN_PROCESS if factory is None else factory())
+    active = _STORE.get()
+    if active is None:
+        return PolicyRegistry(appointments, store=IN_PROCESS)
+    factory, made = active
+    store = factory()
+    registry = PolicyRegistry(appointments, store=store)
+    made.append((registry, store))
+    return registry
 
 
 @contextmanager
-def durable_registries(factory: Callable[[], RecordStore]) -> Iterator[None]:
-    """Inside the block, ``new_registry`` gives each registry the store ``factory()`` returns."""
-    token = _STORE.set(factory)
+def durable_registries(
+    factory: Callable[[], RecordStore],
+) -> Iterator[list[tuple[PolicyRegistry, RecordStore]]]:
+    """Inside the block, ``new_registry`` gives each registry the store ``factory()`` returns;
+    the block receives the list of ``(registry, store)`` pairs made so far."""
+    made: list[tuple[PolicyRegistry, RecordStore]] = []
+    token = _STORE.set((factory, made))
     try:
-        yield
+        yield made
     finally:
         _STORE.reset(token)
 
@@ -354,7 +365,9 @@ class World:
         self, resource: RecordVersion, decision: RecordVersion, now: datetime = T0
     ) -> None:
         """Walk a discovered resource to ``active`` through the registry's transition path."""
-        if self.registry.snapshot().lifecycle[resource] != "discovered":
+        snapshot = self.registry.snapshot()
+        assert snapshot is not None, "the registry failed closed"
+        if snapshot.lifecycle[resource] != "discovered":
             return
         for frm, to, actor, role, reviewer in LIFECYCLE_PATH:
             self.registry.record_transition(
@@ -395,6 +408,7 @@ class World:
     ) -> UseRequest:
         items = tuple(inputs) if inputs is not None else (value_input(R1, ["PERMIT_NUM"]),)
         snap = self.registry.snapshot()
+        assert snap is not None, "the registry failed closed"
         fps = field_policies
         if fps is None:
             fps = {

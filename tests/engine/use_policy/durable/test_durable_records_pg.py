@@ -6,18 +6,20 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import replace
 from typing import Any
 
 import psycopg
 import pytest
 
-from engine.use_policy import HistoryError, PolicyRegistry, evaluate_use
+from engine.use_policy import GateFailure, HistoryError, PolicyRegistry, evaluate_use
 from engine.use_policy.durable_records import (
     DatabaseRecordStore,
     PolicyWrite,
     StoreConflict,
     StoredRecord,
+    StoreUnavailable,
     body_sha256,
     storage_id,
 )
@@ -142,10 +144,10 @@ def test_a_second_registry_never_forks_a_stored_history(writer: Connection) -> N
 
 def test_a_decision_cannot_supersede_a_version_the_store_lacks(writer: Connection) -> None:
     store = store_in(writer, new_scope(writer))
+    body = decision_json("D7", scope_json([R1], [FP_ID]), version="2", supersedes=ref("D7"))
     bogus = StoredRecord(
-        "F1.AdmissionDecision", "D7", "2", {"id": "D7"}, head=True, expected_head="1",
-        supersedes="1",
-    )  # fmt: skip
+        "F1.AdmissionDecision", "D7", "2", body, head=True, expected_head="1", supersedes="1"
+    )
     with pytest.raises(StoreConflict):
         store.persist(PolicyWrite((bogus,), T0))
     assert store.records() == ()
@@ -160,14 +162,19 @@ def test_stored_records_survive_a_restart(
     with pg_cluster.role_conn(db.name, db.writer) as conn:
         scope = new_scope(conn)
         conn.commit()
-        store = store_in(conn, scope)
+        store = store_in(conn, scope, nested=False)  # each write commits on its own
         world = durable_world(store)
         world.decide("D1")
         world.decide("D1", version="2", supersedes=ref("D1"), activate=False)
         before = store.records()
     with pg_cluster.role_conn(db.name, db.writer) as again:
-        after = store_in(again, scope).records()
+        after = store_in(again, scope, nested=False).records()
+        high_water = again.execute(
+            "SELECT knowledge_high_water FROM g2_contract.control_scope WHERE scope_id = %s",
+            (scope,),
+        ).fetchone()
     assert after == before and len(after) == 3 + 6 + 2
+    assert high_water == (len(after),)
 
 
 def test_concurrent_writers_take_distinct_commit_points(
@@ -184,7 +191,7 @@ def test_concurrent_writers_take_distinct_commit_points(
         pg_cluster.role_conn(db.name, db.writer) as second,
     ):
         a = PolicyRegistry(APPOINTMENTS, store=store_in(first, scope))
-        b = PolicyRegistry(APPOINTMENTS, store=store_in(second, scope))
+        b = PolicyRegistry(APPOINTMENTS, store=store_in(second, scope, nested=False))
         first.execute("SELECT 1")  # the first writer's transaction stays open after its write
         a.record_resource(resource_json("RA"), actor="agent", now=T0)
         outcome: list[object] = []
@@ -355,3 +362,88 @@ def test_registry_rules_refuse_before_the_store_is_asked(writer: Connection) -> 
             actor="assessor", purpose_class="general", now=T0,
         )  # fmt: skip
     assert len(store.records()) == count
+
+
+@pytest.mark.parametrize(
+    ("record_type", "body", "match"),
+    [
+        ("F1.SourceResource", resource_json("R2"), "not R1@1"),
+        ("F1.FieldPolicy", resource_json("R1"), "not its type"),
+        ("F1.UseEvaluation", {"id": "R1"}, "only by record_evaluation"),
+    ],
+)
+def test_a_stored_body_is_its_type_and_identity(
+    writer: Connection, record_type: str, body: dict[str, Any], match: str
+) -> None:
+    store = store_in(writer, new_scope(writer))
+    version = "" if record_type == "F1.UseEvaluation" else "1"
+    record = StoredRecord(record_type, "R1", version, body)
+    with pytest.raises(StoreConflict, match=match):
+        store.persist(PolicyWrite((record,), T0))
+    assert store.records() == ()
+
+
+def test_a_store_refuses_a_connection_in_the_wrong_state(
+    pg_cluster: PgCluster, shared_policy_db: PolicyStoreDb
+) -> None:
+    """An idle-connection store never writes inside a caller's transaction (the write would be
+    the caller's to lose), and a nested store never commits on its own."""
+    db = shared_policy_db
+    with pg_cluster.role_conn(db.name, db.writer) as conn:
+        scope = new_scope(conn)  # leaves the connection inside a transaction
+        registry = PolicyRegistry(APPOINTMENTS, store=store_in(conn, scope, nested=False))
+        with pytest.raises(StoreUnavailable, match="inside a transaction") as refused:
+            registry.record_resource(resource_json("R1"), actor="agent", now=T0)
+        assert not refused.value.unknown
+        assert registry.epoch == 0 and registry.snapshot() is not None
+        conn.rollback()
+        nested = PolicyRegistry(APPOINTMENTS, store=store_in(conn, scope))
+        with pytest.raises(StoreUnavailable, match="idle"):
+            nested.record_resource(resource_json("R1"), actor="agent", now=T0)
+
+
+class _CommitThenLose:
+    """A connection whose write transactions commit and then report a lost connection: the
+    commit outcome the store sees is unknown."""
+
+    def __init__(self, conn: Connection) -> None:
+        self._conn = conn
+        self.info = conn.info
+
+    def execute(self, *args: Any) -> Any:
+        return self._conn.execute(*args)
+
+    @contextmanager
+    def transaction(self) -> Iterator[None]:
+        with self._conn.transaction():
+            yield
+        raise psycopg.OperationalError("connection lost after COMMIT")
+
+
+def test_an_unknown_commit_outcome_fails_the_registry_closed(
+    pg_cluster: PgCluster, committed_policy_db: PolicyStoreDb
+) -> None:
+    db = committed_policy_db
+    with pg_cluster.role_conn(db.name, db.writer) as conn:
+        scope = new_scope(conn)
+        conn.commit()
+        lossy = DatabaseRecordStore(
+            _CommitThenLose(conn),  # type: ignore[arg-type]
+            scope_id=scope, retention_disposition_ref="rd", nested=False,
+        )  # fmt: skip
+        world = World()
+        registry = PolicyRegistry(APPOINTMENTS, store=lossy)
+        with pytest.raises(StoreUnavailable, match="outcome unknown") as lost:
+            registry.record_resource(resource_json("R1"), actor="agent", now=T0)
+        assert lost.value.unknown
+        # The row may be stored (here it is), so the registry no longer serves policy ...
+        assert len(store_in(conn, scope, nested=False).records()) == 1
+        assert registry.snapshot() is None
+        outcome = evaluate_use(world.request(), registry, world.control, T1)
+        assert isinstance(outcome, GateFailure)
+        assert outcome.reason_code == "policy_service_unavailable"
+        # ... and refuses every later write, in memory and in the store.
+        with pytest.raises(StoreUnavailable):
+            registry.record_resource(resource_json("R2"), actor="agent", now=T0)
+        with pytest.raises(StoreUnavailable):
+            lossy.persist(registry_write_of(resource_json("R3")))
