@@ -22,6 +22,7 @@ from engine.provenance import (
     LayerSpec,
     ProvenanceAuthority,
     Residual,
+    SemanticImpactReport,
 )
 from engine.use_policy import PolicySource, RecordVersion, format_time
 
@@ -265,6 +266,13 @@ class ScriptedAdapter:
             spec.copy_classes if self.inventoried is None else self.inventoried,
             self.residuals,
         )
+
+
+class CompleteSemantic:
+    """A semantic impact owner stand-in whose answer is complete for every node."""
+
+    def affected(self, nodes: tuple[RecordVersion, ...]) -> SemanticImpactReport:
+        return SemanticImpactReport(True, nodes)
 
 
 def all_adapters(**overrides: ScriptedAdapter) -> AdapterRegistry:

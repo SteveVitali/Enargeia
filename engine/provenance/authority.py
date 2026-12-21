@@ -18,11 +18,11 @@ so no run behind it can complete. In-process store (a durable F6 store is owed).
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from threading import Lock
-from typing import Final, Protocol
+from typing import Any, Final, Protocol
 
 from engine import use_policy
 from engine.control import CurrentControl
@@ -40,7 +40,15 @@ from .barriers import Barrier, BarrierBook
 from .dispositions import Disposition, accept_disposition
 from .lineage import Impact, LineageBook
 from .propagation import AdapterRegistry, PropagationRuns, Run
-from .records import ArtifactKey, RecordRejected
+from .records import (
+    CORRECTION_DIRECTIVE,
+    PROPAGATION_BUDGET,
+    ArtifactKey,
+    RecordRejected,
+    Refused,
+    accepted,
+    version_of,
+)
 from .recovery import (
     ReplayOutcome,
     RestoreVerdict,
@@ -159,6 +167,57 @@ class ProvenanceAuthority:
                 omissions.add("semantic_impact_incomplete")
         return ImpactReadout(lineage, semantic, tuple(sorted(omissions)))
 
+    def impact_for(
+        self,
+        tenant_id: str | None,
+        roots: Iterable[RecordVersion | ArtifactKey],
+        direction: str,
+        max_depth: int,
+        max_nodes: int,
+        max_edges: int,
+    ) -> ImpactReadout:
+        """``impact`` as one caller may see it: another tenant's private manifests are left
+        out (never named or counted) and the readout says only that its frame is narrowed."""
+        readout = self.impact(roots, direction, max_depth, max_nodes, max_edges)
+
+        def visible(ref: RecordVersion) -> bool:
+            found = self.lineage.get(ref)
+            return found is not None and found.tenant_id in (None, tenant_id)
+
+        nodes = tuple(n for n in readout.lineage.nodes if visible(n))
+        if len(nodes) == len(readout.lineage.nodes):
+            return readout
+        edges = tuple(e for e in readout.lineage.edges if visible(e[0]) and visible(e[1]))
+        artifacts = frozenset(
+            a for n in nodes if (m := self.lineage.get(n)) is not None for a in m.artifacts
+        )
+        narrowed = Impact(nodes, edges, artifacts, readout.lineage.omissions)
+        omissions = tuple(sorted({*readout.omissions, "outside_caller_scope"}))
+        return ImpactReadout(narrowed, readout.semantic, omissions)
+
+    def run_impact(self, directive: Mapping[str, Any], budget: Mapping[str, Any]) -> ImpactReadout:
+        """The impact a run rests on: every manifest its directive names, within the run's own
+        node and edge budget (zero disables it), with the semantic leg."""
+        roots = [version_of(r) for r in directive["affected_lineage_refs"]]
+        return self.impact(roots, "both", 3, int(budget["max_impact_nodes"]),
+                           int(budget["max_impact_edges"]))  # fmt: skip
+
+    def start_run(
+        self, run_id: str, directive: object, barrier_id: str, budget: object, now: datetime
+    ) -> Run:
+        """Queue a run behind the book's effective barrier, its impact state derived here."""
+        checked = accepted(CORRECTION_DIRECTIVE, directive)
+        limits = accepted(PROPAGATION_BUDGET, budget)
+        state = (
+            self.run_impact(checked, limits).impact_state
+            if int(limits["max_impact_nodes"]) > 0
+            else "incomplete"
+        )
+        return self.runs.start(
+            run_id, directive=directive, barriers=self.barriers, barrier_id=barrier_id,
+            impact_state=state, budget=budget, control=self.control, now=now,
+        )  # fmt: skip
+
     def release(
         self,
         manifest: RecordVersion,
@@ -178,6 +237,9 @@ class ProvenanceAuthority:
         found = self.lineage.get(manifest)
         if not completeness.complete or found is None:
             return Withheld("lineage_incomplete", (), gate_failure("evaluation_unavailable", stage))
+        if any(m.tenant_id not in (None, release.tenant_id) for m in completeness.closure):
+            # A tenant-private manifest anywhere in the closure binds the output to its tenant.
+            return Withheld("tenant_scope", (), gate_failure("evaluation_unavailable", stage))
         covering = {
             b.ref
             for name in STAGE_GATES[stage]
@@ -206,28 +268,53 @@ class ProvenanceAuthority:
     # --- barriers and runs ----------------------------------------------------------------
 
     def install_barrier(
-        self, barrier_id: str, expected: RecordVersion, containment_evidence: Sequence[object],
+        self,
+        barrier_id: str,
+        expected: RecordVersion,
+        containment_evidence: Sequence[object],
         now: datetime,
-    ) -> Barrier:  # fmt: skip
+        control_basis: Sequence[object] = (),
+    ) -> Barrier:
         """Install a proposed barrier under the current-control witness."""
         evidence = [dict(e) for e in containment_evidence if isinstance(e, dict)]
-        if len(evidence) != len(containment_evidence):
-            raise RecordRejected("schema", ["containment evidence is a list of EvidenceRef"])
+        basis = [dict(e) for e in control_basis if isinstance(e, dict)]
+        if len(evidence) != len(containment_evidence) or len(basis) != len(control_basis):
+            raise RecordRejected("schema", ["evidence is a list of EvidenceRef"])
         return self.barriers.install(
             barrier_id, expected=expected, control=self.control, policy=self.policy,
-            containment_evidence=evidence, now=now,
+            containment_evidence=evidence, now=now, control_basis=basis,
         )  # fmt: skip
 
-    def advance(
-        self, run_id: str, expected_revision: int, now: datetime, impact_state: str | None = None
-    ) -> Run:
-        """One bounded step of a run through every registered layer consumer."""
+    def advance(self, run_id: str, expected_revision: int, now: datetime) -> Run:
+        """One bounded step of a run through every registered layer consumer; its impact state
+        is recomputed here from the current lineage and semantic leg, never taken from a caller."""
         run = self.runs.current(run_id)
-        barrier = None if run is None else self.barriers.current(run.record["barrier_ref"]["id"])
+        if run is None:
+            raise Refused("run_absent", run_id)
+        budget = run.record["budget"]
+        state = (
+            self.run_impact(run.record["directive"], budget).impact_state
+            if int(budget["max_impact_nodes"]) > 0
+            else "incomplete"
+        )
         return self.runs.advance(
-            run_id, expected_revision=expected_revision, barrier=barrier,
+            run_id, expected_revision=expected_revision, barriers=self.barriers,
             adapters=self.adapters, dispositions=self.disposition, control=self.control, now=now,
-            impact_state=impact_state,
+            impact_state=state,
+        )  # fmt: skip
+
+    def add_repair(
+        self,
+        run_id: str,
+        expected_revision: int,
+        repair: object,
+        notice: Evaluation | None,
+        now: datetime,
+    ) -> Run:
+        """Append one recipient duty, checked against the sealed notice evaluation."""
+        return self.runs.add_repair(
+            run_id, expected_revision=expected_revision, repair=repair, notice=notice,
+            control=self.control, now=now,
         )  # fmt: skip
 
     # --- restore and replay ---------------------------------------------------------------

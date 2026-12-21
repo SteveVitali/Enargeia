@@ -129,11 +129,8 @@ def seed_world(found: ProvenanceAuthority, now: datetime = T0) -> None:
     found.lineage.record(manifest("LM-A"))
     found.lineage.record(derived("LM-O", "LM-A"))
     found.barriers.propose(barrier("B-run", learned_at=learned))
-    installed = found.install_barrier("B-run", rv("B-run"), [], learned)
-    found.runs.start("RUN-1", directive=directive(affected=("LM-A",)), barrier=installed,
-                     impact_state="complete_for_declared_scope",
-                     budget=budget(),
-                     control=found.control, now=learned)  # fmt: skip
+    found.install_barrier("B-run", rv("B-run"), [], learned)
+    found.start_run("RUN-1", directive(affected=("LM-A",)), "B-run", budget(), learned)
     found.barriers.propose(barrier("B-1", resources=("R1",), learned_at=learned))
 
 

@@ -206,15 +206,9 @@ def test_replay_outcomes_are_explicit(provenance: ProvenanceAuthority) -> None:
     assert (available.state, available.level) == ("available", "projection")
     assert provenance.replay(rv("LM-N"), None, T0).reasons == ("replay_level_unavailable",)
     provenance.barriers.propose(barrier("B", resources=("R2",)))
-    installed = provenance.install_barrier("B", rv("B"), [evidence()], T0)
-    provenance.runs.start(
-        "RUN-1",
-        directive=directive(actions=("correct",), affected=("LM-A",)),
-        barrier=installed,
-        impact_state="incomplete",
-        budget=budget(),
-        control=provenance.control,
-        now=T0,
+    provenance.install_barrier("B", rv("B"), [evidence()], T0)
+    provenance.start_run(
+        "RUN-1", directive(actions=("correct",), affected=("LM-A",)), "B", budget(), T0
     )
     assert provenance.replay(rv("LM-A"), None, T0).state == "corrected"
     barred = provenance.replay(rv("LM-K"), None, T0)
@@ -249,3 +243,26 @@ def test_the_full_impact_needs_the_semantic_leg(
     )
     found.lineage.record(manifest("LM-A"))
     assert found.impact([rv("LM-A")], "both", 3, 200, 500).impact_state == state
+
+
+def test_a_private_ancestor_binds_the_output_to_its_tenant(
+    provenance: ProvenanceAuthority, permit: Evaluation
+) -> None:
+    """Tenant-private origin and any private parent impose exact tenant scope (F6)."""
+    provenance.lineage.record(manifest("LM-P", origin="tenant_private", tenant_id="tenant-b"))
+    provenance.lineage.record(derived("LM-O", "LM-P") | {"tenant_id": "tenant-b"})
+    withheld = _serve(provenance, rv("LM-O"), permit)
+    assert isinstance(withheld, Withheld) and withheld.reason == "tenant_scope"
+
+
+def test_a_caller_sees_no_other_tenants_private_manifest_in_an_impact(
+    provenance: ProvenanceAuthority,
+) -> None:
+    provenance.lineage.record(manifest("LM-A"))
+    provenance.lineage.record(derived("LM-B", "LM-A") | {"tenant_id": "tenant-b"})
+    provenance.lineage.record(derived("LM-C", "LM-A"))
+    seen = provenance.impact_for("tenant-a", [rv("LM-A")], "outbound", 3, 200, 500)
+    assert seen.lineage.nodes == (rv("LM-A"), rv("LM-C"))
+    assert "outside_caller_scope" in seen.omissions
+    own = provenance.impact_for("tenant-b", [rv("LM-A")], "outbound", 3, 200, 500)
+    assert rv("LM-B") in own.lineage.nodes

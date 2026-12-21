@@ -71,6 +71,7 @@ EDGE_KINDS: Final = ("lineage", "semantic")
 _GRAPH: Final = ("root_refs", "direction", "edge_kinds", "max_depth", "max_nodes", "max_edges",
                  "cut_ref")  # fmt: skip
 _REFUSED: Final = {
+    "run_busy": ("conflict", 409),
     "barrier_absent": ("absent", 404),
     "run_absent": ("absent", 404),
     "barrier_stale": ("conflict", 409),
@@ -196,8 +197,13 @@ class ContainmentOwner:
         if unknown:
             raise CommandRefusal("invalid_semantics", 422, "edge_kind_unknown")
         roots = [_root(r) for r in graph["roots"]]
-        readout = self.authority.impact(
-            roots, graph["direction"], graph["max_depth"], graph["max_nodes"], graph["max_edges"]
+        # Lineage edges unless only other kinds were asked for (then the roots alone).
+        kinds = graph["edge_kinds"]
+        depth = graph["max_depth"] if not kinds or "lineage" in kinds else 0
+        tenant = invocation.scope.tenant_id
+        self._require_control(tenant, invocation)
+        readout = self.authority.impact_for(
+            tenant, roots, graph["direction"], depth, graph["max_nodes"], graph["max_edges"]
         )
         complete = readout.impact_state == "complete_for_declared_scope"
         return OwnerResult(
@@ -210,11 +216,20 @@ class ContainmentOwner:
                 "lineage manifests",
                 None,
             ),
-            result_refs=self._impact_refs(readout),
+            result_refs=self._impact_refs(readout, tenant),
             audit_ref=_audit(invocation),
         )
 
-    def _impact_refs(self, readout: ImpactReadout) -> tuple[Ref, ...]:
+    def _require_control(self, tenant_id: str, invocation: Invocation) -> None:
+        if not is_available(self.authority.control, tenant_id, invocation.now):
+            raise CommandRefusal("current_authority_unknown", 503, "current_control_unavailable")
+
+    @staticmethod
+    def _visible(tenant_of_record: object, tenant_id: str) -> bool:
+        """A shared record, or one of the caller's own tenant; another tenant's is absent."""
+        return tenant_of_record is None or tenant_of_record == tenant_id
+
+    def _impact_refs(self, readout: ImpactReadout, tenant_id: str) -> tuple[Ref, ...]:
         found = []
         for node in readout.lineage.nodes:
             manifest = self.authority.lineage.get(node)
@@ -223,12 +238,18 @@ class ContainmentOwner:
         artifacts: frozenset[ArtifactKey] = readout.lineage.artifacts
         nodes = set(readout.lineage.nodes)
         for barrier in self.authority.barriers.barriers():
-            if barrier.effective and any(
-                barrier.covers(gate, artifacts, self._resources(nodes), None, None)
-                for gate in barrier.record["enforcement_gates"]
+            if (
+                self._visible(barrier.tenant_id, tenant_id)
+                and barrier.effective
+                and any(
+                    barrier.covers(gate, artifacts, self._resources(nodes), tenant_id, None)
+                    for gate in barrier.record["enforcement_gates"]
+                )
             ):
                 found.append(self._barrier_ref(barrier.record))
         for run in self.authority.runs.runs():
+            if not self._visible(run.record["impact_scope"]["tenant_id"], tenant_id):
+                continue
             named = {
                 (r["id"], r["version"]) for r in run.record["directive"]["affected_lineage_refs"]
             }
@@ -256,6 +277,17 @@ class ContainmentOwner:
             or (checkpoint.kind, checkpoint.id) != (target.kind, target.id)
         ):
             raise CommandRefusal("precondition_required", 428, "containment_checkpoint_required")
+        tenant = invocation.scope.tenant_id
+        if target.kind == "ServingBarrier":
+            held = self.authority.barriers.current(target.id)
+            exists, owner_tenant = held is not None, None if held is None else held.tenant_id
+        else:
+            current = self.authority.runs.current(target.id)
+            exists = current is not None
+            owner_tenant = None if current is None else current.record["impact_scope"]["tenant_id"]
+        if not exists or not self._visible(owner_tenant, tenant):
+            raise CommandRefusal("absent", 404, "containment_target_absent")
+        self._require_control(tenant, invocation)
         try:
             if target.kind == "ServingBarrier":
                 return self._install(invocation, target.id, checkpoint.version, control.basis_refs)
@@ -292,15 +324,18 @@ class ContainmentOwner:
                 "effective_at": None,
                 "hash": ref.digest,
                 "hash_subject": None if ref.digest is None else "E201 Ref digest",
-                "limitations": ["operator-cited containment evidence; not observed by the engine"],
+                "limitations": ["operator-cited control basis; not observed by the engine"],
             }
             for ref in basis
         ]
+        # Cited refs are control basis, never containment evidence: only a gate's owner can show
+        # containment of its path, so the barrier stays ``containment_unverified`` (effective).
         barrier = self.authority.install_barrier(
             barrier_id,
             version_of({"id": barrier_id, "version": version}),
-            evidence,
+            [],
             invocation.now,
+            control_basis=evidence,
         )
         ref = self._barrier_ref(barrier.record)
         return OwnerResult(

@@ -16,7 +16,7 @@ from tests.engine.workbench.containment.support import (
     ref,
 )
 from tests.support.containment import plan_body
-from tests.support.provenance import ScriptedAdapter, all_adapters
+from tests.support.provenance import CompleteSemantic, ScriptedAdapter, all_adapters
 
 
 def _body(response) -> dict:
@@ -111,11 +111,15 @@ def test_containment_installs_the_proposed_barrier_once(
     response, if_match, key = containment_world.command("c201_ui17_3", body)
     assert response.status_code == 202, response.content
     operation = _body(response)
-    assert operation["state"] == "succeeded"
+    # A cited ref is control basis, never per-gate containment evidence: effective, unverified.
+    assert operation["state"] == "partial"
     assert operation["target_ref"]["kind"] == "ServingBarrier"
     assert operation["target_ref"]["version"] == "2"
     barrier = containment_world.authority.barriers.current("B-1")
-    assert barrier is not None and barrier.state == "installed"
+    assert barrier is not None and barrier.state == "containment_unverified" and barrier.effective
+    assert barrier.record["containment_evidence"] == ()
+    cited = [b["path_or_url"] for b in barrier.record["control_basis_refs"]]
+    assert any(c.endswith("#ContainmentProbe/probe-serve") for c in cited)
     replayed = containment_world.session.post(
         "/v1/engine/containment-commands",
         {"context": context_body(containment_world.context.tenant_id), "input": body},
@@ -129,7 +133,7 @@ def test_containment_installs_the_proposed_barrier_once(
     assert len(containment_world.authority.barriers.history("B-1")) == 2
 
 
-def test_without_basis_evidence_the_barrier_is_containment_unverified(
+def test_without_cited_basis_the_barrier_is_containment_unverified(
     containment_world: ContainmentWorld,
 ) -> None:
     response, _, _ = containment_world.command("c201_ui17_3", control("ServingBarrier", "B-1", "1"))
@@ -192,6 +196,7 @@ def test_advancing_a_run_with_every_consumer_completes_it_with_limits(
     containment_world: ContainmentWorld,
 ) -> None:
     containment_world.authority.adapters = all_adapters()
+    containment_world.authority.semantic_impact = CompleteSemantic()
     response, _, _ = containment_world.command(
         "c201_ui17_3", control("PropagationRun", "RUN-1", "1")
     )
@@ -293,3 +298,25 @@ def test_the_read_refuses_another_purposes_grant(containment_world: ContainmentW
     containment_world.provider.narrowed[containment_world.context.principal_id] = frozenset()
     response = containment_world.session.get("/v1/engine/recovery-runs")
     assert response.status_code == 403
+
+
+def test_another_tenants_barrier_or_run_is_absent(containment_world: ContainmentWorld) -> None:
+    """A tenant-scoped barrier or run of another tenant is absent (404), unchanged, unnamed."""
+    from tests.support.provenance import barrier, rv
+
+    found = containment_world.authority
+    found.barriers.propose(barrier("B-other", precision="tenant_use", tenant_id="tenant-other"))
+    response, _, _ = containment_world.command(
+        "c201_ui17_3", control("ServingBarrier", "B-other", "1")
+    )
+    assert response.status_code == 404
+    assert found.barriers.current("B-other").state == "proposed"
+    assert rv("B-other").id not in response.content.decode()
+
+
+def test_impact_without_current_control_is_refused(containment_world: ContainmentWorld) -> None:
+    containment_world.authority.control = CONTROL_UNAVAILABLE
+    response, _, _ = containment_world.command(
+        "c201_ui17_1", graph(ref("LineageManifest", "LM-A", "1"))
+    )
+    assert response.status_code == 503

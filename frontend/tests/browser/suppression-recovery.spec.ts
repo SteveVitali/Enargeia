@@ -145,7 +145,9 @@ test("empty first use, plan, impact, containment and a moved head, with API pari
   await contain.getByLabel("Budget root").fill(BUDGET);
   await contain.getByLabel("Reason").fill("Contain resource R1");
   await reviewAndSend(contain, "Review the containment command");
-  await expect(await receipt(page)).toContainText("succeeded");
+  const installed = await receipt(page);
+  await expect(installed).toContainText("partial");
+  await expect(installed).toContainText("B-1");
 
   // The same version again: the head moved, refused as a conflict; draft kept.
   await reviewAndSend(contain, "Review the containment command");

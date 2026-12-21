@@ -32,10 +32,11 @@ from types import MappingProxyType
 from typing import Any, Final, Protocol
 
 from engine.control import CurrentControl, is_available
-from engine.use_policy import RecordVersion, aware, format_time, thaw
+from engine.use_policy import Evaluation, RecordVersion, aware, format_time, thaw
 
-from .barriers import Barrier
+from .barriers import Barrier, BarrierBook
 from .dispositions import RETAINING, Disposition, Residual, residual_refusal
+from .recipients import NOTICE_STATES, accept_repair
 from .records import (
     CORRECTION_DIRECTIVE,
     LAYER_OUTCOME,
@@ -44,6 +45,7 @@ from .records import (
     RecordRejected,
     Refused,
     accepted,
+    artifact_key,
     time_of,
     version_of,
 )
@@ -304,21 +306,25 @@ class PropagationRuns:
     def __init__(self) -> None:
         self._lock = Lock()
         self._history: dict[str, list[Run]] = {}
+        self._in_flight: set[str] = set()
 
     def start(
         self,
         run_id: str,
         *,
         directive: object,
-        barrier: Barrier,
+        barriers: BarrierBook,
+        barrier_id: str,
         impact_state: str,
         budget: object,
         control: CurrentControl,
         now: datetime,
     ) -> Run:
-        """Queue a run for a directive behind its effective barrier (barrier first)."""
+        """Queue a run for a directive behind its effective barrier (barrier first). The barrier
+        is the book's current version of ``barrier_id``, never a caller-built object."""
         now = aware(now)
-        if not barrier.effective:
+        barrier = barriers.current(barrier_id)
+        if barrier is None or not barrier.effective:
             raise Refused("barrier_not_installed", "install the serving barrier first")
         if not is_available(control, barrier.tenant_id or "", now):
             raise Refused("current_control_unavailable")
@@ -368,23 +374,40 @@ class PropagationRuns:
         run_id: str,
         *,
         expected_revision: int,
-        barrier: Barrier | None,
+        barriers: BarrierBook,
         adapters: AdapterRegistry,
         dispositions: Callable[[RecordVersion], Disposition | None],
         control: CurrentControl,
         now: datetime,
-        impact_state: str | None = None,
+        impact_state: str,
     ) -> Run:
-        """One bounded step: every unsettled or failed layer asks its adapter (docstring)."""
+        """One bounded step: every unsettled or failed layer asks its adapter (docstring). One
+        step per run at a time: a concurrent step is refused, so no adapter answer is lost."""
         now = aware(now)
         with self._lock:
             run = self._head(run_id, expected_revision)
+            if run_id in self._in_flight:
+                raise Refused("run_busy", run_id)
+            self._in_flight.add(run_id)
+        try:
+            return self._advance(run, barriers, adapters, dispositions, control, now, impact_state)
+        finally:
+            with self._lock:
+                self._in_flight.discard(run_id)
+
+    def _advance(
+        self,
+        run: Run,
+        barriers: BarrierBook,
+        adapters: AdapterRegistry,
+        dispositions: Callable[[RecordVersion], Disposition | None],
+        control: CurrentControl,
+        now: datetime,
+        impact_state: str,
+    ) -> Run:
         record = dict(thaw(run.record))
-        if (
-            barrier is None
-            or not barrier.effective
-            or barrier.ref.id != record["barrier_ref"]["id"]
-        ):
+        barrier = barriers.current(record["barrier_ref"]["id"])
+        if barrier is None or not barrier.effective:
             raise Refused("barrier_not_installed", "the run's barrier is not effective")
         if not is_available(control, barrier.tenant_id or "", now):
             raise Refused("current_control_unavailable")
@@ -393,9 +416,8 @@ class PropagationRuns:
         if (valid_until is not None and now >= valid_until) or budget["max_worker_seconds"] == 0:
             raise Refused("budget_exhausted", "the run's budget is expired or zero")
         if run.state == "completed_with_limits":
-            raise Refused("run_completed", run_id)
-        if impact_state is not None:
-            record["impact_state"] = impact_state
+            raise Refused("run_completed", run.run_id)
+        record["impact_state"] = impact_state
         outcomes = []
         for spec, outcome in zip(LAYERS, record["layer_outcomes"], strict=True):
             if outcome["state"] in UNSETTLED | {"failed"}:
@@ -404,20 +426,41 @@ class PropagationRuns:
         record["layer_outcomes"] = outcomes
         settled = settle(record, now)
         with self._lock:
-            self._head(run_id, expected_revision)
+            self._head(run.run_id, run.revision)
             advanced = Run(accepted(PROPAGATION_RUN, settled, run_problems), run.revision + 1)
-            self._history[run_id].append(advanced)
+            self._history[run.run_id].append(advanced)
         return advanced
 
     def add_repair(
-        self, run_id: str, *, expected_revision: int, repair: Mapping[str, Any], now: datetime
+        self,
+        run_id: str,
+        *,
+        expected_revision: int,
+        repair: object,
+        notice: Evaluation | None,
+        control: CurrentControl,
+        now: datetime,
     ) -> Run:
-        """Append one checked recipient duty (``recipients.accept_repair``) to the run."""
+        """Append one recipient duty, checked here by ``recipients.accept_repair`` against the
+        sealed notice evaluation, under current control, to an open run whose budget still
+        allows a notice when the duty is a notice."""
+        now = aware(now)
+        record_of_repair = accept_repair(repair, notice)
         with self._lock:
             run = self._head(run_id, expected_revision)
+            if run.state == "completed_with_limits":
+                raise Refused("run_completed", run_id)
+            scope_tenant = run.record["impact_scope"]["tenant_id"]
+            if not is_available(control, "" if scope_tenant is None else str(scope_tenant), now):
+                raise Refused("current_control_unavailable")
+            if (
+                record_of_repair["obligation_state"] in NOTICE_STATES
+                and run.record["budget"]["max_notice_attempts"] == 0
+            ):
+                raise Refused("budget_exhausted", "the run's notice budget is zero")
             record = dict(thaw(run.record))
-            record["recipient_repairs"] = [*record["recipient_repairs"], thaw(repair)]
-            settled = settle(record, aware(now)) if run.state != "queued" else record
+            record["recipient_repairs"] = [*record["recipient_repairs"], thaw(record_of_repair)]
+            settled = settle(record, now) if run.state != "queued" else record
             advanced = Run(accepted(PROPAGATION_RUN, settled, run_problems), run.revision + 1)
             self._history[run_id].append(advanced)
             return advanced
@@ -451,6 +494,15 @@ class PropagationRuns:
         reasons = []
         if reported["layer_id"] != spec.layer_id:
             reasons.append("wrong_layer")
+        if reported["state"] in ("completed", "restricted_retained", "uncontrolled"):
+            reasons += [
+                f"requested_action_unreported:{a}" for a in actions if a not in reported["actions"]
+            ]
+        scope = record["impact_scope"]
+        if scope["precision"] == "artifact_set":
+            inside = {artifact_key(a) for a in scope["artifact_refs"]}
+            if any(artifact_key(a) not in inside for a in reported["affected_refs"]):
+                reasons.append("affected_ref_outside_run_scope")
         if reported["state"] in ("completed", "restricted_retained"):
             reasons += [
                 f"copy_class_omitted:{c}" for c in spec.copy_classes if c not in report.inventoried

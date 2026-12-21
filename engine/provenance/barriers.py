@@ -29,7 +29,7 @@ from threading import Lock
 from typing import Any, Final
 
 from engine.control import CurrentControl, is_available
-from engine.use_policy import PolicySource, RecordVersion, aware, format_time, thaw
+from engine.use_policy import PolicySource, RecordVersion, aware, format_time, sealable_epoch, thaw
 
 from .records import (
     SERVING_BARRIER,
@@ -168,8 +168,11 @@ class BarrierBook:
         policy: PolicySource,
         containment_evidence: Sequence[Mapping[str, Any]],
         now: datetime,
+        control_basis: Sequence[Mapping[str, Any]] = (),
     ) -> Barrier:
-        """Install the proposed barrier under available current control (module docstring)."""
+        """Install the proposed barrier under available current control (module docstring).
+        ``control_basis`` adds cited control basis; only ``containment_evidence`` (per gate,
+        from the gates' owners) makes a barrier ``installed`` rather than unverified."""
         now = aware(now)
         with self._lock:
             current = self._head(barrier_id, expected)
@@ -178,11 +181,17 @@ class BarrierBook:
             if not is_available(control, current.tenant_id or "", now):
                 raise Refused("current_control_unavailable")
             snapshot = policy.snapshot()
+            epoch = None if snapshot is None else snapshot.epoch
             record = dict(thaw(current.record))
             record |= {
                 "ref": {"id": barrier_id, "version": str(int(current.ref.version) + 1)},
                 "installed_at": format_time(now),
-                "policy_epoch": None if snapshot is None else snapshot.epoch,
+                # An epoch the codec cannot seal is unknown: null, fail closed (ADR-131).
+                "policy_epoch": epoch if sealable_epoch(epoch) else None,
+                "control_basis_refs": [
+                    *thaw(current.record["control_basis_refs"]),
+                    *(thaw(b) for b in control_basis),
+                ],
                 "state": "installed" if containment_evidence else "containment_unverified",
                 "containment_evidence": [thaw(e) for e in containment_evidence],
             }

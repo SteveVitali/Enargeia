@@ -18,25 +18,25 @@ from engine.provenance import (
     Refused,
     Residual,
     Run,
-    accept_repair,
+    SemanticImpactReport,
     accepted,
     run_problems,
 )
-from engine.use_policy import enum_values, format_time, thaw
+from engine.use_policy import RecordVersion, enum_values, format_time, thaw
 from tests.support.provenance import (
     ScriptedAdapter,
     all_adapters,
+    assertion,
     authority,
     barrier,
     budget,
     directive,
     disposition,
     keep,
+    manifest,
     rv,
 )
 from tests.support.use_policy import DAY, T0, World, evidence
-
-FULL_IMPACT = "complete_for_declared_scope"
 
 
 def _installed(found: ProvenanceAuthority, barrier_id: str = "B") -> Any:
@@ -48,24 +48,29 @@ def _started(
     found: ProvenanceAuthority,
     *,
     actions: tuple[str, ...] = ("restrict", "delete"),
-    impact: str = FULL_IMPACT,
     run_budget: dict[str, Any] | None = None,
 ) -> Run:
-    installed = _installed(found)
-    return found.runs.start(
-        "RUN-1",
-        directive=directive(actions=actions),
-        barrier=installed,
-        impact_state=impact,
-        budget=run_budget or budget(),
-        control=found.control,
-        now=T0,
-    )
+    _installed(found)
+    return found.start_run("RUN-1", directive(actions=actions), "B", run_budget or budget(), T0)
 
 
-def _with(adapters: AdapterRegistry) -> ProvenanceAuthority:
-    found = authority(World().registry, adapters=adapters)
+class _Semantic:
+    """A semantic impact owner whose answer is complete (or not)."""
+
+    def __init__(self, complete: bool = True) -> None:
+        self.complete = complete
+
+    def affected(self, nodes: tuple[RecordVersion, ...]) -> SemanticImpactReport:
+        return SemanticImpactReport(self.complete, nodes)
+
+
+def _with(adapters: AdapterRegistry, semantic: Any = "complete") -> ProvenanceAuthority:
+    """An authority over lineage LM-A (the directive's target) with these layer consumers and,
+    by default, a complete semantic impact owner."""
+    owner = _Semantic() if semantic == "complete" else semantic
+    found = authority(World().registry, adapters=adapters, semantic=owner)
     keep(found)
+    found.lineage.record(manifest("LM-A"))
     return found
 
 
@@ -81,17 +86,9 @@ def test_no_run_starts_before_its_barrier_is_installed() -> None:
     """Barrier before cleanup: a proposed barrier starts nothing and no adapter is asked."""
     adapter = ScriptedAdapter()
     found = _with(all_adapters(P02_raw_native_staging=adapter))
-    proposed = found.barriers.propose(barrier("B"))
+    found.barriers.propose(barrier("B"))
     with pytest.raises(Refused) as refused:
-        found.runs.start(
-            "RUN-1",
-            directive=directive(),
-            barrier=proposed,
-            impact_state=FULL_IMPACT,
-            budget=budget(),
-            control=found.control,
-            now=T0,
-        )
+        found.start_run("RUN-1", directive(), "B", budget(), T0)
     assert refused.value.code == "barrier_not_installed"
     assert found.runs.current("RUN-1") is None and adapter.calls == []
 
@@ -104,15 +101,7 @@ def test_no_run_starts_or_advances_without_current_control() -> None:
         found.advance("RUN-1", run.revision, T0)
     assert refused.value.code == "current_control_unavailable"
     with pytest.raises(Refused):
-        found.runs.start(
-            "RUN-2",
-            directive=directive(),
-            barrier=found.barriers.current("B"),
-            impact_state=FULL_IMPACT,
-            budget=budget(),
-            control=found.control,
-            now=T0,
-        )
+        found.start_run("RUN-2", directive(), "B", budget(), T0)
 
 
 def test_a_new_run_has_one_pending_outcome_per_layer() -> None:
@@ -151,10 +140,11 @@ def test_a_missing_consumer_adapter_blocks_completion(layer: str) -> None:
 
 def test_the_semantic_impact_leg_is_required_for_completion() -> None:
     """Every layer done but the impact incomplete (no semantic impact owner): no completion."""
-    found = _with(all_adapters())
+    found = _with(all_adapters(), semantic=None)
     readout = found.impact([rv("LM-A")], "both", 3, 200, 500)
     assert "semantic_impact_unavailable" in readout.omissions
-    run = _started(found, impact=readout.impact_state)
+    run = _started(found)
+    assert run.record["impact_state"] == "incomplete"
     advanced = found.advance("RUN-1", run.revision, T0)
     assert advanced.state == "in_progress"
     assert advanced.record["next_owner_action"] == "complete the impact for the declared scope"
@@ -382,18 +372,16 @@ def _repair(scope: str, state: str, limits: tuple[str, ...] = ()) -> dict[str, A
 def test_an_open_recipient_duty_keeps_the_run_open_and_onward_copies_are_limits() -> None:
     """S07: the replacement is not receipt; unknown onward reach stays an explicit limit."""
     found = _with(all_adapters())
-    run = found.advance("RUN-1", _started(found).revision, T0)
-
-    awaiting = accept_repair(_repair("known_direct", "awaiting_policy"), None)
-    opened = found.runs.add_repair("RUN-1", expected_revision=run.revision, repair=awaiting, now=T0)
+    awaiting = _repair("known_direct", "awaiting_policy")
+    queued = found.add_repair("RUN-1", _started(found).revision, awaiting, None, T0)
+    opened = found.advance("RUN-1", queued.revision, T0)
     assert opened.state == "in_progress"
     assert opened.record["next_owner_action"] == "resolve the open recipient duties"
-    onward = accept_repair(_repair("unknown_onward", "uncontrolled", ("onward copies",)), None)
+    onward = _repair("unknown_onward", "uncontrolled", ("onward copies",))
     found2 = _with(all_adapters())
-    done = found2.advance("RUN-1", _started(found2).revision, T0)
-    limited = found2.runs.add_repair(
-        "RUN-1", expected_revision=done.revision, repair=onward, now=T0
-    )
+    started = _started(found2)
+    queued = found2.add_repair("RUN-1", started.revision, onward, None, T0)
+    limited = found2.advance("RUN-1", queued.revision, T0)
     assert limited.state == "completed_with_limits"
     assert "recipient unknown_onward: onward copies" in limited.record["uncontrolled_copy_limits"]
 
@@ -414,3 +402,98 @@ def test_a_run_never_advances_behind_a_retired_barrier() -> None:
     with pytest.raises(Refused) as refused:
         found.advance("RUN-1", run.revision, T0)
     assert refused.value.code == "barrier_not_installed" and adapter.calls == []
+
+
+class _Lying(ScriptedAdapter):
+    """A consumer that reports ``completed`` for a narrower action than it was asked."""
+
+    def dispose(self, request: Any) -> Any:
+        report = super().dispose(request)
+        return type(report)(dict(thaw(report.outcome)) | {"actions": ["stop"]}, report.inventoried)
+
+
+def test_a_completed_report_must_cover_every_requested_action() -> None:
+    """A required deletion is never completed by a report that never claims it (AC1)."""
+    found = _with(all_adapters(P02_raw_native_staging=_Lying()))
+    run = found.advance("RUN-1", _started(found).revision, T0)
+    limits = run.outcome("P02_raw_native_staging")["limitations"]
+    assert "report_rejected:requested_action_unreported:delete" in limits
+    assert run.state == "failed"
+
+
+def test_affected_refs_outside_an_exact_artifact_scope_fail_the_layer() -> None:
+    class Wide(ScriptedAdapter):
+        def dispose(self, request: Any) -> Any:
+            report = super().dispose(request)
+            body = dict(thaw(report.outcome)) | {"affected_refs": [assertion("elsewhere")]}
+            return type(report)(body, report.inventoried)
+
+    found = _with(all_adapters(P05_serving_surfaces=Wide()))
+    found.barriers.propose(barrier("B", precision="artifact_set", artifacts=[assertion("x")]))
+    found.install_barrier("B", rv("B"), [evidence()], T0)
+    run = found.start_run("RUN-1", directive(), "B", budget(), T0)
+    advanced = found.advance("RUN-1", run.revision, T0)
+    limits = advanced.outcome("P05_serving_surfaces")["limitations"]
+    assert "report_rejected:affected_ref_outside_run_scope" in limits
+
+
+def test_a_repair_is_checked_by_the_authority_not_trusted() -> None:
+    """``add_repair`` itself refuses an unknown onward duty claimed fulfilled (AC3)."""
+    found = _with(all_adapters())
+    run = _started(found)
+    lie = _repair("unknown_onward", "uncontrolled", ("onward",)) | {
+        "obligation_state": "fulfilled_to_defined_extent",
+        "transport_delivery_ids": ["d"],
+        "fulfilled_extent": "all",
+    }
+    with pytest.raises(RecordRejected):
+        found.add_repair("RUN-1", run.revision, lie, None, T0)
+    assert found.runs.current("RUN-1") is not None
+    assert found.runs.current("RUN-1").revision == run.revision
+
+
+def test_no_repair_is_added_to_a_completed_run_or_without_current_control() -> None:
+    found = _with(all_adapters())
+    done = found.advance("RUN-1", _started(found).revision, T0)
+    with pytest.raises(Refused) as completed:
+        found.add_repair(
+            "RUN-1", done.revision, _repair("known_direct", "awaiting_policy"), None, T0
+        )
+    assert completed.value.code == "run_completed"
+    other = _with(all_adapters())
+    started = _started(other)
+    other.control = CONTROL_UNAVAILABLE
+    with pytest.raises(Refused) as control:
+        other.add_repair(
+            "RUN-1", started.revision, _repair("known_direct", "awaiting_policy"), None, T0
+        )
+    assert control.value.code == "current_control_unavailable"
+
+
+def test_a_zero_impact_budget_leaves_the_impact_incomplete() -> None:
+    """Zero disables its dependent action: no impact nodes, no complete impact."""
+    found = _with(all_adapters())
+    zero = budget() | {"max_impact_nodes": 0}
+    _installed(found)
+    run = found.start_run("RUN-1", directive(), "B", zero, T0)
+    assert run.record["impact_state"] == "incomplete"
+    assert found.advance("RUN-1", run.revision, T0).state == "in_progress"
+
+
+def test_concurrent_steps_of_one_run_are_refused_not_lost() -> None:
+    """A second step while one is running is refused; the first one's answers are kept."""
+    found = _with(all_adapters())
+    run = _started(found)
+    seen: list[str] = []
+
+    class Reentrant(ScriptedAdapter):
+        def dispose(self, request: Any) -> Any:
+            try:
+                found.advance("RUN-1", run.revision, T0)
+            except Refused as refused:
+                seen.append(refused.code)
+            return super().dispose(request)
+
+    found.adapters = all_adapters(P01_source_acquisition=Reentrant())
+    advanced = found.advance("RUN-1", run.revision, T0)
+    assert seen == ["run_busy"] and advanced.state == "completed_with_limits"
