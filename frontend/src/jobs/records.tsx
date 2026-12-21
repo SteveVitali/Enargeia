@@ -10,6 +10,7 @@ import {
   type Link,
 } from "../workbench-client.ts";
 import type { Column } from "../workbench-inspection.ts";
+import { overspendWords, pastLimit } from "./budget-words.ts";
 import { Facts, refList, refWords, words } from "./facts.tsx";
 import { RecordList } from "./record-list.tsx";
 
@@ -34,6 +35,8 @@ export function LimitFacts({ limits }: { limits: Limits }) {
 
 export function BudgetTable({ ledger }: { ledger: BudgetLedger }) {
   const limits = ledger.approved_limits;
+  const over = new Map(pastLimit(ledger));
+  const overspent = overspendWords(ledger);
   return (
     <div className="scroll" role="region" aria-label="Root budget" tabIndex={0}>
       <table>
@@ -47,6 +50,7 @@ export function BudgetTable({ ledger }: { ledger: BudgetLedger }) {
             <th scope="col">Approved</th>
             <th scope="col">Spent</th>
             <th scope="col">Reserved</th>
+            <th scope="col">Past the limit</th>
           </tr>
         </thead>
         <tbody>
@@ -56,6 +60,7 @@ export function BudgetTable({ ledger }: { ledger: BudgetLedger }) {
               <td>{limits[d]}</td>
               <td data-field="spent">{ledger.spent[d]}</td>
               <td data-field="reserved">{ledger.reserved[d]}</td>
+              <td data-field="past-limit">{over.get(d) ?? "none"}</td>
             </tr>
           ))}
           <tr data-dimension="cash_minor_units">
@@ -67,9 +72,11 @@ export function BudgetTable({ ledger }: { ledger: BudgetLedger }) {
             </td>
             <td>{ledger.spent.cash_minor_units ?? "unknown"}</td>
             <td>{ledger.reserved.cash_minor_units ?? "unknown"}</td>
+            <td>never passed</td>
           </tr>
         </tbody>
       </table>
+      {overspent ? <p data-field="overspent">{overspent}</p> : null}
       <p data-field="certainty">
         Effect certainty: {ledger.effect_certainty}
         {ledger.unknown_reservations.length

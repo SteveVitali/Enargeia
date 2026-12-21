@@ -43,7 +43,8 @@ export type ServerCommand =
   | { op: "connect_jobs"; mailbox: string; password: string }
   | { op: "revoke_jobs"; permission: string }
   | { op: "connect_job_producers" }
-  | { op: "admit_jobs"; count: number };
+  | { op: "admit_jobs"; count: number }
+  | { op: "hold_exhausted_job" };
 
 /** Each command's reply line. */
 type Replies = {
@@ -69,6 +70,7 @@ type Replies = {
   revoke_jobs: { ok: true };
   connect_job_producers: { ok: true };
   admit_jobs: { ok: true };
+  hold_exhausted_job: { ok: true };
   prepare_control: {
     ref: {
       schema_uri: string;

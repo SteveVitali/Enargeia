@@ -14,6 +14,7 @@ import {
 import { StateNotice, type Column } from "../workbench-inspection.ts";
 import type { Operation } from "../wire.generated.ts";
 import { CommandForm, type CommandSession } from "./command-form.tsx";
+import { attemptResult } from "./budget-words.ts";
 import {
   Actions,
   Facts,
@@ -117,7 +118,11 @@ function JobFailure({
   );
 }
 
-const attemptColumns: readonly Column<Attempt>[] = [
+/** The attempts table; a result is shown only when the job's operation lists
+ * it (a held attempt's report is a stopped holder's word, B57). */
+const attemptColumns = (
+  confirmed: ReadonlySet<string>,
+): readonly Column<Attempt>[] => [
   { key: "ordinal", header: "Ordinal", cell: (a) => a.ordinal },
   { key: "attempt", header: "Attempt", cell: (a) => a.attempt_id },
   { key: "job", header: "Job", cell: (a) => a.job_id },
@@ -138,7 +143,11 @@ const attemptColumns: readonly Column<Attempt>[] = [
     header: "Finished",
     cell: (a) => a.finished_at ?? "not finished",
   },
-  { key: "result", header: "Result", cell: (a) => a.result_ref ?? "none" },
+  {
+    key: "result",
+    header: "Result",
+    cell: (a) => attemptResult(a, confirmed),
+  },
   {
     key: "reservation",
     header: "Reservation",
@@ -324,7 +333,11 @@ export function JobDetail({
               generation={generation}
               title={"Attempts of " + of}
               frame={"the attempts of " + of + " (every attempt is charged)"}
-              columns={() => attemptColumns}
+              columns={() =>
+                attemptColumns(
+                  new Set(operation.result_refs.map((ref) => ref.id)),
+                )
+              }
               rowKey={(a) => a.attempt_id}
             />
             <RecordList

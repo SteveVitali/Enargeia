@@ -50,6 +50,7 @@ export {
   jobRoutes,
   type Attempt,
   type BudgetLedger,
+  type Dimension,
   type JobInspection,
   type Limits,
 } from "./api/jobs.ts";

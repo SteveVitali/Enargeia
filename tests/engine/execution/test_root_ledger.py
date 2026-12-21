@@ -300,3 +300,71 @@ def test_only_a_known_use_within_the_reservation_settles_a_held_attempt(
     assert settles_held(book, "job-1", "attempt-2", "completed", attempt()) is False
     assert book.can_settle("no-such-reservation", attempt()) is False
     assert book.reservations == {reservation: attempt(requests=2)}, "changes nothing"
+
+
+# --- recorded overspend of reconciliation lookups (operator decision B70, ADR-128 §2) ----------
+
+LOOKUP = Usage.of(requests=1)
+
+
+def test_only_a_lookup_past_the_limit_passes_the_counted_limits_and_it_is_recorded() -> None:
+    """``reserve`` still refuses past the requests; ``reserve_past_limit`` admits it, the excess
+    is ``past_limit`` exactly (spent and reserved both count), and nothing else fits there."""
+    book = ledger(requests=1).reserve("a1", attempt(requests=1), NOW)
+    with refused("budget_exhausted"):
+        book.reserve("l1", LOOKUP, NOW)
+    assert book.past_limit() == Usage.of() and not book.overspent
+    assert book.admits_past_limit(LOOKUP, NOW)
+    book = book.reserve_past_limit("l1", LOOKUP, NOW)
+    assert book.past_limit() == Usage.of(requests=1) and book.overspent
+    book = book.settle("l1", "committed", LOOKUP, NOW)
+    assert book.spent.counts["requests"] == 1 and book.past_limit() == Usage.of(requests=1)
+    book = book.reserve_past_limit("l2", LOOKUP, NOW).settle("l2", "committed", LOOKUP, NOW)
+    assert book.past_limit() == Usage.of(requests=2)
+    assert book.remaining().counts["requests"] == 0  # clamped, never negative
+    with refused("budget_exhausted"):
+        book.reserve("a2", attempt(requests=1), NOW)
+    assert book.state(NOW) == "admitted"  # an attempt without requests still fits
+
+
+@pytest.mark.parametrize(
+    ("book", "at", "code"),
+    [
+        pytest.param(ledger(requests=0), NOW + timedelta(seconds=900), "budget_exhausted",
+                     id="wall-time"),
+        pytest.param(ledger(requests=0), T0 + timedelta(days=3650), "budget_expired",
+                     id="expired"),
+    ],
+)  # fmt: skip
+def test_a_lookup_past_the_limit_still_meets_expiry_and_wall_time(
+    book: RootLedger, at: object, code: str
+) -> None:
+    assert not book.admits_past_limit(LOOKUP, at)  # type: ignore[arg-type]
+    with refused(code):
+        book.reserve_past_limit("l1", LOOKUP, at)  # type: ignore[arg-type]
+
+
+def test_a_lookup_past_the_limit_still_meets_the_outstanding_bound_and_identity() -> None:
+    book = ledger(attempts=500, requests=0)
+    for n in range(100):
+        book = book.reserve(f"a{n}", attempt(), NOW).settle(f"a{n}", "handoff_unknown", None, NOW)
+    with refused("budget_exhausted"):
+        book.reserve_past_limit("l1", LOOKUP, NOW)
+    fresh = ledger(requests=0).reserve_past_limit("l1", LOOKUP, NOW)
+    with refused("reservation_exists"):
+        fresh.reserve_past_limit("l1", LOOKUP, NOW)
+    for bad in ("", "x" * 257):
+        with refused("invalid_budget"):
+            fresh.reserve_past_limit(bad, LOOKUP, NOW)
+
+
+def test_a_lookup_past_the_limit_never_passes_cash() -> None:
+    """Cash is never overspent: an unknown amount, no authorized cap, or more than the cap is
+    refused as by ``reserve``."""
+    capped = RootLedger("l", "j", limits(cash_minor_units=5, cash_currency="USD"), opened_at=NOW)
+    with refused("budget_exhausted"):
+        capped.reserve_past_limit("l1", Usage.of(cash_minor_units=6, requests=1), NOW)
+    with refused("cash_unbounded"):
+        capped.reserve_past_limit("l1", Usage.of(cash_minor_units=None, requests=1), NOW)
+    with refused("cash_cap_unset"):
+        ledger().reserve_past_limit("l1", Usage.of(cash_minor_units=1, requests=1), NOW)

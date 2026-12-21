@@ -15,12 +15,16 @@ own transaction under the kernel's locks, ``lock_jobs``, before any effect):
 * ``arch_c11_6`` cancel: the kernel's ``cancel`` of the job's whole cancellation scope (the job
   and every job sharing it); unstarted jobs are cancelled, a running one is asked to stop at a
   safe checkpoint, committed effects and spend stay. The kernel needs no current control for it;
-  the shared protocol does, and it refuses an exhausted root (D-OPS02-8).
+  the shared protocol does. It spends nothing, so it is declared to accept a recorded but
+  exhausted root (operator decision B70, ADR-128 §1).
 * ``arch_c11_8`` reconcile: one ``requests`` unit is reserved in the original root (current
   control, adopted budget) before the job kind's reconciler looks up the same effect key; its
   finding settles only the attempt it was asked about, and comes from the effect owner, never
   the request. The lookup is charged in its own act as soon as it returned or raised, whatever it
-  found and whatever happens to its finding; one without an answer leaves the job held.
+  found and whatever happens to its finding; one without an answer leaves the job held. It is
+  declared to accept an exhausted root, and a lookup past the root's counted limits is reserved
+  and charged all the same, the excess recorded as the root's ``past_limit`` (operator decision
+  B70, ADR-128 §2); approval expiry, wall time, the outstanding bound and cash still refuse it.
 * ``arch_c11_7`` retry: asks the one scheduler to dispatch a due queued job now, under current
   control and the job's own adopted original root; it never makes a job due early, resets
   attempts or budget, or resubmits an unreconciled effect, and refuses (409) a job past its
@@ -126,6 +130,9 @@ BUDGET_READS: Final = (
 FRAME_READS: Final = ("c201_ui10_2", "c201_ui16_4")
 WORK_READS: Final = ("c201_ui16_5",)
 READS: Final = (*JOB_READS, *BUDGET_READS, "c201_ui10_1", *FRAME_READS, *WORK_READS)
+# The recovery commands that accept a recorded but exhausted root (operator decision B70): a
+# cancellation spends nothing, and a reconciliation lookup past the limit is recorded overspend.
+EXHAUSTED_ROOT_COMMANDS: Final = ("arch_c11_6", "arch_c11_8")
 COMMANDS: Final = (
     "arch_c11_4",
     "arch_c11_5",
@@ -169,11 +176,20 @@ FRAME_OMISSIONS: Final = {
 # without a journal document (D-OPS02-5).
 LOOKUPS_UNJOURNALED: Final = "reconciliation_lookups_not_journaled"
 SNAPSHOTS_UNRETAINED: Final = "ledger_snapshots_not_retained"
-LOOKUP_CHARGE: Final = Usage.of(requests=1)
+LOOKUP_CHARGE: Final = projection.LOOKUP_CHARGE
 # Ordinary contention on the root (a budget decision may hold it across two bounded evidence
 # questions and its own lock waits) is waited out this long before a lookup's charge is stranded.
 CHARGE_PATIENCE_SECONDS: Final = 15.0
 CHARGE_PAUSE_SECONDS: Final = 0.1
+# What one reconcile spends on charging earlier stranded lookups before its own work: at most
+# this many charges, started within this many seconds (each act's own lock waits are bounded by
+# the store); the rest wait for the next reconcile or the mount's timer (ADR-128 §4).
+STRANDED_PER_RECONCILE: Final = 8
+STRANDED_SECONDS: Final = 4.0
+# The only kernel refusal of a lookup charge that trying again may clear (the database clock).
+# Any other refusal is permanent: the lookup is recorded as unchargeable and never retried;
+# ``reservation_missing`` says the reservation is gone, so it was charged already.
+TRANSIENT_CHARGE_REFUSALS: Final = frozenset({"clock_unavailable"})
 FINDINGS: Final = ("absent", "completed", "unknown")
 Finding = Literal["absent", "completed", "unknown"]
 
@@ -209,6 +225,16 @@ class StrandedLookup:
     job_id: str
     lookup_id: str
     policy_epoch: int
+
+
+@dataclass(frozen=True, slots=True)
+class UnchargeableLookup:
+    """A lookup that ran and whose charge the kernel refused for a permanent reason (``code``):
+    it is not retried; its reservation stays listed as unknown in the root (never released),
+    awaiting the durable lookup journal's recovery (D-OPS02-11)."""
+
+    lookup: StrandedLookup
+    code: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -260,6 +286,7 @@ class JobsOwner:
         # Lookups that ran and whose charge failed, by lookup reservation (process-local: a
         # killed process loses them, D-OPS02-11).
         self._stranded: dict[tuple[str, str], StrandedLookup] = {}
+        self._unchargeable: dict[tuple[str, str], UnchargeableLookup] = {}
         self._stranded_lock = threading.Lock()
 
     @property
@@ -311,7 +338,10 @@ class JobsOwner:
             installed.append("c201_ui10_4")
         for operation_id in installed:
             registry = registry.with_handler(
-                operation_id, handlers[operation_id], purpose=JOBS_PURPOSE
+                operation_id,
+                handlers[operation_id],
+                purpose=JOBS_PURPOSE,
+                accepts_exhausted_root=operation_id in EXHAUSTED_ROOT_COMMANDS,
             )
         return registry
 
@@ -494,7 +524,12 @@ class JobsOwner:
         Any reconcile first charges the caller's tenant's stranded lookups (earlier lookups whose
         charge could not be written), whatever it then answers itself."""
         tenant = invocation.scope.tenant_id
-        self.charge_stranded_lookups(tenant)
+        self.charge_stranded_lookups(
+            tenant,
+            scopes=self.store.visible(invocation.scope),
+            limit=STRANDED_PER_RECONCILE,
+            seconds=STRANDED_SECONDS,
+        )
         view, request = self._resolve(invocation)
         if view.state != "reconciliation_hold":
             raise CommandRefusal("conflict", 409, "not_held")
@@ -516,6 +551,7 @@ class JobsOwner:
                 lookup_id=invocation.command_id,
                 lookup=LOOKUP_CHARGE,
                 context=context,
+                past_limit=True,  # B70: recorded overspend, never refused for the limit
             )
             require_adopted(conn, view.root_ledger_id, self.budget_owners)
             grant = invocation.scope
@@ -571,7 +607,9 @@ class JobsOwner:
     def _charge(self, lookup: StrandedLookup) -> ChargedLookup:
         """Charge a lookup that ran. Ordinary lock contention is waited out for
         ``charge_patience`` seconds; any other failure to write is tried once more. A charge
-        still not written (or whose commit was not acknowledged) is kept as stranded and raised."""
+        still not written (or whose commit was not acknowledged) is kept as stranded and raised;
+        a kernel refusal is kept exactly as ``charge_stranded_lookups`` keeps it (``_refused``)
+        and raised."""
 
         def charge(conn: Any) -> ChargedLookup:
             # Recording what ran needs no current control, so it asks for no witness.
@@ -593,24 +631,69 @@ class JobsOwner:
                         retried = True
                     else:
                         raise
+        except ExecutionRefusal as refusal:
+            self._refused(lookup, refusal)
+            raise
         except (CommandRefusal, OutcomeUnknown):
-            with self._stranded_lock:
-                self._stranded[(lookup.job_id, lookup.lookup_id)] = lookup
+            self._strand(lookup)
             raise
 
-    def charge_stranded_lookups(self, tenant_id: str | None = None) -> int:
-        """Charge every stranded lookup (of ``tenant_id`` only, when given), each in its own act;
-        returns how many are no longer stranded. A lookup whose reservation is already gone was
-        charged (a lost acknowledgement): it is dropped, never charged twice. One that still
-        cannot be charged stays stranded. Never releases a reservation: a lookup that ran is
-        spent whatever it found."""
+    def _strand(self, lookup: StrandedLookup) -> None:
+        """Keep ``lookup`` stranded, behind every other stranded lookup (so one that keeps
+        failing never starves the rest of a bounded pass)."""
+        key = (lookup.job_id, lookup.lookup_id)
+        with self._stranded_lock:
+            self._stranded.pop(key, None)
+            self._stranded[key] = lookup
+
+    def _refused(self, lookup: StrandedLookup, refusal: ExecutionRefusal) -> bool:
+        """Keep a lookup whose charge the kernel refused: ``reservation_missing`` means it was
+        charged already (dropped, never charged twice; returns true); a transient refusal keeps
+        it stranded; any other is permanent: recorded as unchargeable and no longer retried. The
+        reservation is never released."""
+        key = (lookup.job_id, lookup.lookup_id)
+        if refusal.code == "reservation_missing":
+            with self._stranded_lock:
+                self._stranded.pop(key, None)
+            return True
+        if refusal.code in TRANSIENT_CHARGE_REFUSALS:
+            self._strand(lookup)
+            return False
+        with self._stranded_lock:
+            self._stranded.pop(key, None)
+            self._unchargeable[key] = UnchargeableLookup(lookup, refusal.code)
+        return False
+
+    def charge_stranded_lookups(
+        self,
+        tenant_id: str | None = None,
+        *,
+        scopes: Collection[str] | None = None,
+        limit: int | None = None,
+        seconds: float | None = None,
+    ) -> int:
+        """Charge the stranded lookups (of ``tenant_id`` and ``scopes`` only, when given), each
+        in its own act, oldest first; returns how many are no longer stranded. ``limit`` and
+        ``seconds`` bound the pass: no charge is started after ``limit`` charges or once
+        ``seconds`` have passed (a reconcile's pass is bounded; a mount's timer may pass none).
+        A lookup whose reservation is already gone was charged (a lost acknowledgement): it is
+        dropped, never charged twice. One refused for a permanent reason is recorded as
+        unchargeable and no longer tried (``unchargeable_lookups``); one that still cannot be
+        charged stays stranded. Never releases a reservation: a lookup that ran is spent
+        whatever it found."""
         with self._stranded_lock:
             pending = [
                 lookup for lookup in self._stranded.values()
-                if tenant_id is None or lookup.tenant_id == tenant_id
+                if (tenant_id is None or lookup.tenant_id == tenant_id)
+                and (scopes is None or lookup.scope_id in scopes)
             ]  # fmt: skip
+        ends = None if seconds is None else time.monotonic() + seconds
         done = 0
-        for lookup in pending:
+        for tried, lookup in enumerate(pending):
+            if (limit is not None and tried >= limit) or (
+                ends is not None and time.monotonic() >= ends
+            ):
+                break
 
             def charge(conn: Any, lookup: StrandedLookup = lookup) -> ChargedLookup:
                 context = CurrentContext(
@@ -621,19 +704,26 @@ class JobsOwner:
             try:
                 self.store.act(lookup.tenant_id, charge)
             except ExecutionRefusal as refusal:
-                if refusal.code != "reservation_missing":
-                    continue  # kept: nothing shows the lookup was charged
+                done += self._refused(lookup, refusal)
+                continue
             except (CommandRefusal, OutcomeUnknown):
-                continue  # kept; a lost acknowledgement is resolved by the next try
+                self._strand(lookup)  # kept; a lost acknowledgement is resolved by the next try
+                continue
             with self._stranded_lock:
                 self._stranded.pop((lookup.job_id, lookup.lookup_id), None)
             done += 1
         return done
 
     def stranded_lookups(self) -> tuple[StrandedLookup, ...]:
-        """The lookups that ran and are not yet charged (process-local)."""
+        """The lookups that ran and are not yet charged (process-local), oldest try first."""
         with self._stranded_lock:
             return tuple(self._stranded.values())
+
+    def unchargeable_lookups(self) -> tuple[UnchargeableLookup, ...]:
+        """The lookups that ran and whose charge the kernel refused for a permanent reason
+        (process-local; their reservations stay unknown in the root, D-OPS02-11)."""
+        with self._stranded_lock:
+            return tuple(self._unchargeable.values())
 
     # --- budget decisions and origins ---------------------------------------------------------
 
@@ -843,13 +933,16 @@ class JobsOwner:
         self, grant: GrantScope, view: JobView, root: _Root, now: datetime
     ) -> list[dict[str, Any]]:
         """Each job command's availability under the caller's exact scoped permission, the job's
-        own state first and then what its original root would refuse: every command under an
-        exhausted root, a dispatch or lookup under an unadopted one, a lookup without a request."""
+        own state first and then what its original root would refuse: a dispatch under an
+        exhausted root, a dispatch or lookup under an unadopted one, a lookup the root admits not
+        even past its counted limits (expired approval or wall time, the outstanding bound). A
+        cancellation and a lookup past the counted limits are offered under an exhausted root
+        (operator decision B70, ADR-128 §§1-2)."""
         ledger = root.view.ledger
         held = view.state == "reconciliation_hold"
         exhausted = "budget_exhausted" if ledger.state(now) == "exhausted" else None
         unadopted = None if root.adoption.adopted else "budget_unadopted"
-        lookups = None if ledger.remaining().counts["requests"] >= 1 else "budget_exhausted"
+        lookups = None if ledger.admits_past_limit(LOOKUP_CHARGE, now) else "budget_exhausted"
         retry = (
             "reconcile_first" if held
             else "not_retryable" if view.state not in CLAIMABLE_STATES
@@ -859,12 +952,12 @@ class JobsOwner:
         reconcile_block = (
             "not_held" if not held
             else "reconciler_unavailable" if view.kind not in self.reconcilers
-            else exhausted or unadopted or lookups
+            else unadopted or lookups
         )  # fmt: skip
         cancel_block = (
             "job_terminal" if view.state in TERMINAL_STATES
             else "already_cancelled" if view.cancellation.cancelled
-            else exhausted
+            else None
         )  # fmt: skip
         actions = []
         for operation_id, block in (

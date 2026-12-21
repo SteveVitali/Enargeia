@@ -1268,13 +1268,24 @@ def settles_held(
 
 
 def reserve_lookup(
-    conn: Connection, job_id: str, *, lookup_id: str, lookup: Usage, context: CurrentContext
+    conn: Connection,
+    job_id: str,
+    *,
+    lookup_id: str,
+    lookup: Usage,
+    context: CurrentContext,
+    past_limit: bool = False,
 ) -> str:
     """Reserve one reconciliation lookup of a held job in its root ledger, durably and before the
     external lookup; returns the held attempt. The reservation is listed as unknown from the start
     (nothing shows whether the lookup ran until it is charged), so one its caller never charges is
     never a silent reservation and lookups are finite (G4-JOB-27); ``charge_lookup`` with the same
-    ``lookup_id`` charges it, whatever the lookup answered."""
+    ``lookup_id`` charges it, whatever the lookup answered.
+
+    ``past_limit`` (an operator's reconcile command, decision B70, ADR-128 §2): the lookup is
+    reserved even past the root's counted limits (``RootLedger.reserve_past_limit``), the excess
+    recorded as the ledger's ``past_limit``; approval expiry, wall time, the outstanding bound and
+    cash still refuse (``reconciliation_exhausted``). No other act spends past a limit."""
     _text("lookup_id", lookup_id)
     if not isinstance(lookup, Usage) or lookup.counts["requests"] < 1:
         raise ExecutionRefusal("invalid_budget", "a lookup charges at least one request")
@@ -1290,7 +1301,10 @@ def reserve_lookup(
             raise ExecutionRefusal("invalid_transition", "the job is not held for reconciliation")
         charge = scoped_ref("lookup", job.job_id, lookup_id)
         try:
-            ledger = ledger.reserve(charge, lookup, now)
+            if past_limit is True:
+                ledger = ledger.reserve_past_limit(charge, lookup, now)
+            else:
+                ledger = ledger.reserve(charge, lookup, now)
         except ExecutionRefusal as refusal:
             raise ExecutionRefusal("reconciliation_exhausted", refusal.detail) from None
         _store_ledger(conn, ledger.settle(charge, "handoff_unknown", None, now), now)

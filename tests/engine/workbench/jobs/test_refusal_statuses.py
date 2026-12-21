@@ -46,6 +46,10 @@ def test_every_kernel_refusal_code_is_mapped_explicitly() -> None:
         pytest.param("policy_epoch_changed", ("stale_version", 412)),
         pytest.param("attempt_changed", ("conflict", 409)),
         pytest.param("stale_fence", ("conflict", 409)),
+        # ADR-128 §5: the owner's own tenantless plan is not the client's to resolve; the
+        # job's deadline is a state the caller sees (approval expiry never reaches this owner).
+        pytest.param("tenant_required", ("current_authority_unknown", 503)),
+        pytest.param("deadline", ("conflict", 409)),
         pytest.param("a_code_the_kernel_never_raised", ("current_authority_unknown", 503)),
     ],
 )

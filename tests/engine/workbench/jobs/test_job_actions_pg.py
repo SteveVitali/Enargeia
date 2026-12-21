@@ -1,7 +1,8 @@
 """The served actions and failure of a job say what its commands would answer.
 
-A command under an exhausted or unadopted original root is refused, so its action is not offered;
-a queued job nothing can dispatch any more is shown as such and its retry refused.
+A dispatch under an exhausted or unadopted original root is refused, so its action is not offered;
+cancel and a reconciliation lookup are offered under an exhausted root (operator decision B70,
+ADR-128); a queued job nothing can dispatch any more is shown as such and its retry refused.
 """
 
 from __future__ import annotations
@@ -28,35 +29,35 @@ def _refused(http, operation_id, job):
     return refusal_of(http, operation_id, http.target(job), job, budget_root=f"ledger-{job}")
 
 
-def test_under_an_exhausted_root_no_command_is_offered(jobs_http):
-    """The root's one attempt is an unknown effect: cancelling and reconciling are blocked by the
-    budget owner, as both commands are refused 429, and the hold is an exhausted one though a
-    request is left."""
+def test_under_an_exhausted_root_cancel_and_reconcile_are_offered(jobs_http):
+    """The root's one attempt is an unknown effect: the root is exhausted (a retry is refused
+    429), but cancelling and reconciling are offered by the job owner (B70; ADR-128 §§1-2,
+    test_exhausted_root_recovery_pg.py sends both), and the hold presents its pending
+    reconciliation while a request is left."""
     world = jobs_http.world
     world.admit("job-x1", attempts=1)
     world.adopt("ledger-job-x1")
     world.handler.script["job-x1"] = ["unknown"]
     world.worker.run_once()
-    blocked = ("blocked", "budget_exhausted", "budget owner")
     for operation_id in (CANCEL, RECONCILE):
-        assert _action(jobs_http, "job-x1", operation_id) == blocked
-        assert _refused(jobs_http, operation_id, "job-x1") == (429, "budget_exhausted")
+        assert _action(jobs_http, "job-x1", operation_id) == ("available", None, "job owner")
+    assert _refused(jobs_http, RETRY, "job-x1") == (429, "budget_exhausted")
     failure = _failure(jobs_http, "job-x1")
-    assert (failure["code"], failure["next_operation_ids"]) == ("budget_exhausted", ["arch_c12_2"])
+    assert (failure["code"], failure["next_operation_ids"]) == ("outcome_unknown", [RECONCILE])
     assert jobs_http.job("job-x1")["document"]["budget"]["reserved"]["requests"] == 1
 
 
-def test_a_hold_without_a_request_left_is_not_offered_a_lookup(jobs_http):
-    """The root admits another attempt but no lookup: only the reconciliation is blocked."""
+def test_a_hold_without_a_request_left_is_offered_a_lookup_past_the_limit(jobs_http):
+    """The root admits another attempt but no lookup within its limits: the reconciliation is
+    still offered, its lookup charged past the limit and recorded (B70, ADR-128 §2)."""
     world = jobs_http.world
     world.admit("job-x2", requests=1)
     world.adopt("ledger-job-x2")
     world.handler.script["job-x2"] = ["unknown"]
     world.worker.run_once()
-    assert _action(jobs_http, "job-x2", RECONCILE) == (
-        "blocked", "budget_exhausted", "budget owner",
-    )  # fmt: skip
+    assert _action(jobs_http, "job-x2", RECONCILE) == ("available", None, "job owner")
     assert _action(jobs_http, "job-x2", CANCEL)[0] == "available"
+    assert "charged past its limit" in _failure(jobs_http, "job-x2")["detail"]
 
 
 @pytest.mark.parametrize("operation_id", [RETRY, RECONCILE])

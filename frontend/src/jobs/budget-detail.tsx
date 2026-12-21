@@ -28,7 +28,9 @@ import {
   refWords,
   stateFacts,
   useHeld,
+  words,
 } from "./facts.tsx";
+import { pastLimit } from "./budget-words.ts";
 import { BudgetTable, Dependencies, HistoryList } from "./records.tsx";
 import { RecordList } from "./record-list.tsx";
 
@@ -199,6 +201,14 @@ const rootColumns: readonly Column<BudgetLedger>[] = [
     header: "Review seconds spent",
     cell: (b) =>
       `${b.spent.review_seconds} of ${b.approved_limits.review_seconds}`,
+  },
+  {
+    key: "overspent",
+    header: "Past the limit",
+    cell: (b) =>
+      pastLimit(b)
+        .map(([d, n]) => `${n} ${words(d)} overspent`)
+        .join(", ") || "none",
   },
   {
     key: "unknown",
