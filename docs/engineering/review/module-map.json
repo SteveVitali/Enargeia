@@ -46,6 +46,7 @@
   "engine.current_control": "current_control",
   "engine.ontology": "ontology",
   "engine.scheduling": "scheduling",
+  "engine.provenance": "provenance",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -101,6 +102,10 @@
    "execution",
    "control"
   ],
+  "provenance": [
+   "use_policy",
+   "control"
+  ],
   "test_support": [
    "database",
    "security",
@@ -114,7 +119,8 @@
    "execution",
    "current_control",
    "ontology",
-   "scheduling"
+   "scheduling",
+   "provenance"
   ]
  },
  "removed_edges": [
