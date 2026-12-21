@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B69 operator resume; B70 answers D-OPS02-8
-nextTicket:      OPS03              # 121; after OPS02 repair round 2 (D-OPS02-8 per B70)
+nextTicket:      OPS03              # 121; after OPS02 #64 CI, re-review and ready
 lastCompleted:   OPS02
 blockedOn:
 pauseRequested:  false
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-21T16:40:41Z
+updatedAt:       2026-12-21T17:38:29Z
 ```
 
 ## OPEN FINDINGS
@@ -1024,3 +1024,5 @@ updatedAt:       2026-12-21T16:40:41Z
 - 2026-12-07T09:11:44Z — paused — OPS02 wrapped up per B68. CI run 47783489539 success on 03871b6e (repair round 1): Python 5153, review checker 356, Chromium 129; 24 min. Focused re-review of 47f6af78..494d3f3f: READY WITH MINORS; no double, unrun or wrong-root charge, no released reservation, no cross-tenant adoption; minor m1 (a stranded lookup is recovered only in its own process; multi-process mounts must call charge_stranded_lookups() on a timer) recorded as a dated note on D-OPS02-11; nits recorded as D-OPS02-16 (p)-(t), to be repaired with the D-OPS02-8 round. BUILD_INDEX row 120 added (fixture-only); lastCompleted OPS02, nextTicket OPS03 (121), not dispatched. PR #64 stays draft: readiness held by D-OPS02-8. Review and audit worktrees removed; Enargeia-wt/ops02 kept (ops02-fix1 at 494d3f3f) for the D-OPS02-8 round. Operator holds: D-OPS02-8 (blocks #64 readiness), F-018/D-OPS02-1 (now also covers principal and membership reads; D-OPS02-17), D-OPS02-2, D-OPS02-14, D-FUND05-4/-6. On resume: record the operator's resume and any answers; if D-OPS02-8 is answered, one OPS02 round for it plus D-OPS02-16 (p)-(t), then CI and gh pr ready 64; then OPS03. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-21T16:40:41Z — resume — Operator resume B69 and answer B70 (GATE DECISIONS, verbatim). CI run 47787566852 success on 4d66d0ce (docs-only wrap-up). D-OPS02-8 answered: cancel and reconcile accept an exhausted root; a reconcile lookup past the limit is charged and recorded. Next: OPS02 repair round 2 (ADR-128: D-OPS02-8 plus D-OPS02-16 (p)-(t)) in Enargeia-wt/ops02 on ops02-fix2; coordinator verify, merge, CI, focused re-review, gh pr ready 64; then dispatch OPS03 (121). · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-21T17:38:29Z — merged — OPS02 repair round 2 (ops02-fix2, base c8ab6071, tip dc43d520; ADR-128) merged at e87286b8. D-OPS02-8 per B70: the shared protocol reads an owner-declared accepts_exhausted_root (jobs owner: arch_c11_6 cancel, arch_c11_8 reconcile only; absent 422 and unknown control 503 unchanged); a reconcile lookup on an exhausted root is reserved past the counted limits (RootLedger.reserve_past_limit) and the excess is readable as past_limit (expiry, wall time, the 100-reservation bound and cash still refuse); views show the overspend; a budget decision on an overspent root says budget_overspent. D-OPS02-16 (p)-(t) repaired ((s) deadline kept 409, argued in ADR-128 §5). Worker: fail-before 24 failed on c8ab6071; 23/23 Python and 3/3 frontend mutants killed; execution, scheduling, workbench, architecture 1907 passed, 2 failed (codec_sole_owner timing, pass standalone); Chromium 44; unit 217; make lint 0; validator tree and range 0; full make test not run. Coordinator mutants on dc43d520 (outstanding bound and cash cap skipped on the past-limit path) both killed. D-OPS02-8 DONE 2026-12-21; new D-OPS02-18 (expired or wall-time roots stay unreconcilable; an overspent root cannot be re-adopted). Next: push, CI, focused re-review, gh pr ready 64, then OPS03. · harness: claude-code/claude-opus-5-5/coordinator
