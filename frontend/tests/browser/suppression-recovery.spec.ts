@@ -117,7 +117,7 @@ test("empty first use, plan, impact, containment and a moved head, with API pari
   };
   expect(listed.items.map((i) => i.plan.name)).toEqual(["rehearsed-restore"]);
   await expect(table.locator('[data-field="receipt-state"]')).toHaveText(
-    listed.items[0].operation.state,
+    listed.items[0]!.operation.state,
   );
 
   // Impact without a semantic impact owner: partial, never complete.
