@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B69 operator resume; B70 answers D-OPS02-8
-nextTicket:      OPS03              # 121: CI and a last focused check of repair round 3
-lastCompleted:   OPS02
+nextTicket:      DISC01A            # 122
+lastCompleted:   OPS03
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-ops03    # PR → stevenvitali/enargeia-v09-ops02 (#64 ready)
+chainTip:        stevenvitali/enargeia-v09-ops03    # PR #65 → stevenvitali/enargeia-v09-ops02 (#64 ready), ready
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-22T03:06:06Z
+updatedAt:       2026-12-22T03:33:26Z
 ```
 
 ## OPEN FINDINGS
@@ -1047,3 +1047,5 @@ updatedAt:       2026-12-22T03:06:06Z
 - 2026-12-22T02:02:34Z — repair — CI run 50937873883 success on 69be004f (Python 5774, review checker 356, Chromium 133; 24 min). Focused re-review and re-audit of repair round 1 (2410d95f..5e0e5f4f): CHANGES REQUIRED; every earlier finding closed for its case; NEW-1 major (AC3): erasure held per manifest version, not per artifact (a sibling manifest naming an erased output released; a restore item pairing an erased artifact with a clean manifest rebuild_eligible); minors: a disposition head was the last recorded, not the highest version; a completed correction's old body still restorable and releasable; a multi-manifest delete's residual not tied to its manifest. OPS03 repair round 2 (ops03-fix2, base 69be004f, tip 06bf3b3c; ADR-134) merged: erasure and withdrawal by output artifact (artifact_withdrawal), restore items must be their manifest's output, disposition versions canonical decimals strictly above the head, a completed correction supersedes the old body for release and restore, residuals name their own manifest and its disposition; nits (recovery read uses the current head; registry fails closed only when a write may have reached the store; a cross-scope deadlock is a conflict). The round-2 worker stopped on the weekly usage limit after committing; its make test (started before the stop) finished: exit 0 (Python 5798, review checker 356, unit 217, Chromium 133). Probes: 23 of 29 refused, 6 pass by design (as the re-review recorded). Coordinator mutants on 06bf3b3c: a disposition version equal to the head admitted (equivalent: an equal canonical version is the same ref, answered earlier as known or immutable); the artifact state taking the first manifest's state instead of the strongest (survived: still withheld, but replay may name withdrawn instead of erased; no test pins the precedence; noted for the re-review). Next: push, CI, focused re-review. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-22T03:06:06Z — repair — CI run 50950294677 success on 8f7a6363 (Python 5798, review checker 356, Chromium 133; the test step took 39 minutes, past ADR-118's old 35-minute limit, within ADR-129's 60). Focused re-review of repair round 2 (69be004f..06bf3b3c): READY WITH MINORS; NEW-1, MINOR-A, MINOR-B, MINOR-C and the nits closed; new: MINOR-1 refusing versions at or below the head made erasure depend on arrival order (a retain @3 before a delete @2 released); MINOR-2 withdrawn and superseded artifact states crossed tenants (withheld, refused and reported another tenant's restrict); MINOR-3 reading (unversioned output kinds lose their identity after one correct/replace/stop/restrict run); the coordinator's surviving first-found mutant mislabels an erased sibling (pinned by a reviewer test); nits. OPS03 repair round 3 (ops03-fix3, base 8f7a6363, tip b0c112f4; ADR-135) merged: any unseen canonical disposition version in any order, head the highest (ordered by length then text), a delete at any version erases, versions over 64 digits refused typed; only erasure is artifact-wide, withdrawal and supersession count from shared or the viewer's own tenant's manifests and no response names another tenant's run; the strongest sibling state is pinned; replay matches release for withdrawn-and-corrected; a coarse residual on an unaffected manifest refused; MINOR-3 recorded on D-OPS03-6 for the operator. Worker: make test exit 0 (Python 5814, review checker 356, unit 217, Chromium 133); 15 mutants killed; all earlier probe files re-run: only the six targeted gaps changed (now refused). Coordinator mutants on b0c112f4 (cross-tenant erasure no longer counted; versions ordered as text) both killed. Next: push, CI, a last focused check, BUILD_INDEX row, ready. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-22T03:33:26Z — ready — OPS03 PR #65 marked ready for the operator. Last focused check of repair round 3 (8f7a6363..b0c112f4): READY; MINOR-1 and MINOR-2 closed (concurrent shuffled recording, late-pinned versions, shared withdrawals, tenant_id=None and audience/manifest tenant mismatch probed); one design consequence added to D-OPS03-6 (a shared manifest may claim bytes a tenant withdrew for itself). CI run 50960050224 success on 2d317235 (Python 5814, review checker 356, Chromium 133; 24 min). BUILD_INDEX row 121 added (fixture-only); lastCompleted OPS03, nextTicket DISC01A (122). Operator holds: D-OPS03-6, D-OPS03-7, D-OPS03-10, F-018/D-OPS02-1, D-OPS02-2, D-OPS02-14, D-OPS02-18; D-OPS03-9/D-FUND04-2 rest at OPS04 (B71). · harness: claude-code/claude-opus-5-5/coordinator

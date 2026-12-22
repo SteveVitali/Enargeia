@@ -202,4 +202,21 @@ frontend unit 217; Chromium 133); fail-before on a copy of 8f7a6363 (13 failed);
 killed (docs/build/reports/OPS03-proof/repair3-mutants.log); probes: only the six targeted re-review-2 gaps flip,
 every other probe unchanged. See docs/build/runs/OPS03.md, "Repair round 3".
 
+## Coordinator verification
+
+- Coordinator scratch mutants (copies, `engine.__file__` inside the copy), all killed unless noted: first run 844ba679 (a run advancing past
+  an expired budget; a recipient repair without current control); continuation c381f586 (head compare-and-set skipped; body identity
+  check skipped); round 1 5e0e5f4f (per-step barrier binding recheck removed; a completed delete downgraded to withdrawn); round 2
+  06bf3b3c (a disposition version equal to the head: equivalent; the artifact state taking the first manifest's state: survived, then
+  pinned in round 3); round 3 b0c112f4 (another tenant's erasure not counted; versions ordered as text).
+- Independent review (CHANGES REQUIRED) and adversarial audit (unsafe paths, all latent) of dcfb5fc8..ae8a8a40, repaired in round 1;
+  fresh focused re-reviews of rounds 1 (CHANGES REQUIRED: erasure per manifest, not artifact), 2 (READY WITH MINORS: out-of-order
+  delete, cross-tenant artifact states) and 3 (READY). Their residual readings are on D-OPS03-6 for the operator.
+- Operator decision B71: D-OPS03-9's storage home is a new policy-registry schema, built at OPS04 (D-FUND04-2's remaining legs).
+- CI: 50897212236 (839545a7), 50913786073 (ae8a8a40), 50937873883 (69be004f), 50950294677 (8f7a6363; 39-minute test step) all
+  success; the CI job limit is 60 minutes (ADR-129). CI on the round-3 head 2d317235: run 50960050224 success
+  (Python 5814, review checker 356, Chromium 133, build-memory tree and history clean; 24 min).
+- Ready for the operator. Held for the operator: D-OPS03-6 (F6 readings), D-OPS03-7 (UI17 read routes), D-OPS03-10 (platform
+  scope), F-018/D-OPS02-1 (grants); D-OPS03-9/D-FUND04-2 rest at OPS04 (B71).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
