@@ -90,4 +90,18 @@ killed on isolated copies; the audit's probes re-run (closed or held by design, 
 source-catalog 6/6 and the meaning-module specs 25/25; full `make test` in the run ledger.
 CI: pending (the coordinator records it at push).
 
+## Coordinator verification
+
+- Coordinator scratch mutants (copies, `engine.__file__` inside the copy), all killed: first run e600acd6 (the review handler's
+  stale-candidate refusal removed; the source join stopped after one hop); repair round 1 690fa39a (another tenant's authority
+  claims not withheld; a second decision allowed by a different verdict).
+- Independent review of abec246d..4880c510: READY WITH MINORS (deferral coverage checked: D-REPAIR01A-2 the only owned row, correctly
+  PARTIAL). Adversarial audit: unsafe path, latent (another tenant could change shared and other tenants' catalog records). Both
+  repaired in round 1 (ADR-139); a fresh focused re-review: READY WITH MINORS, every earlier finding closed, the 404/403 split
+  consistent and non-disclosing; its minors are recorded on D-DISC01A-3, D-DISC01A-9 and the new D-DISC01A-10.
+- CI: 50980825963 on 4880c510 (Python 5937, review checker 356, Chromium 138; 36 min) and 50993216876 on 7def100d (Python 5987,
+  review checker 356, Chromium 139; 30 min): success.
+- Ready for the operator. Held for the operator: D-OPS03-10 (platform scope, now also the catalog's shared records), F-018/D-OPS02-1
+  (grants); DISC01B owns the production caller of the source binding (D-DISC01A-6, D-REPAIR01A-2).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
