@@ -50,6 +50,8 @@ export type ServerCommand =
   | { op: "connect_catalog"; mailbox: string; password: string }
   | { op: "connect_admission"; mailbox: string; password: string }
   | { op: "lose_admission_answer" }
+  | { op: "connect_discovery"; mailbox: string; password: string }
+  | { op: "run_discovery" }
   | { op: "lose_catalog_answer" }
   | { op: "revoke_catalog"; permission: string }
   | { op: "advance_catalog_epoch" }
@@ -96,6 +98,18 @@ type Replies = {
     principal: string;
   };
   lose_admission_answer: { ok: true };
+  connect_discovery: {
+    seed_object: string;
+    ranking_policy: Record<string, unknown>;
+    use: { schema_uri: string; kind: string; id: string };
+    cell: {
+      kind: string;
+      id: string;
+      version: string;
+      digest: { algorithm: string; hex: string; subject: string };
+    };
+  };
+  run_discovery: { ok: true };
   lose_catalog_answer: { ok: true };
   revoke_catalog: { ok: true };
   advance_catalog_epoch: { ok: true };

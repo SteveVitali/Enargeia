@@ -1,0 +1,185 @@
+# DISC02 — finite discovery campaigns and metadata freshness
+
+Spec: docs/tickets/124_DISC02__finite-discovery-campaigns-and-metadata-freshness.md (incl. the 2026-12-22T15:31:16Z coordinator dispatch note)
+Base: f87952aa (DISC01B tip a780dd32 + the coordinator's DISC02 dispatch commit)
+Branch: disc02-work (worktree /Users/stevenvitali/Enargeia-wt/disc02); PR: opened by the coordinator (ticket-pr.py) → stevenvitali/enargeia-v09-disc01b while #67 is open
+Config: full implement-spec, autonomous. Live stage offline-only; production mutations none.
+Harness: claude-code/claude-opus-5-5/subagent
+Skills: ca89962
+Started: 2026-12-22T15:32:58Z (the run's first recorded `date -u`)
+Closed: 2026-12-22T18:56:02Z
+ci: pending (coordinator records at push)
+
+## Deferrals read
+
+docs/tickets/DEFERRALS.md: the id/status/item index of every row (212 table lines) and, in full, every
+row and dated note from D-DISC01A-1 to the end of the file, plus a keyword scan (DISC02, discovery
+campaign, frontier, freshness, UI05, UI07, campaign). Rows naming this ticket: D-DISC01A-1 (its
+trigger names "DISC02 candidate production" as the first ticket needing a restart-safe catalog).
+Rows touched by this ticket's consumers: D-DISC01A-6/-8/-9, D-DISC01B-1/-8, D-OPS03-10, D-OPS02-1,
+D-FUND06-1, D-ADMIN01B-4. LEDGER head read through OPEN FINDINGS (keyword scan of the 35 KB block:
+F-012 fetch validator → SEC01/DISC03A, F-018 grants open), RETURN PASS and the last three PHASE LOG
+entries.
+
+## Requirements
+
+- REQ-P2-DISC-0002: recurrent finite discovery frontier separate from refresh, with provenance,
+  dedup/expansion atomicity, scope/stop reason and cell fairness; a crash cannot lose children or
+  exceed the root budget.
+- REQ-P2-DISC-0003: per-field metadata freshness and validator scope; metadata revalidation cannot
+  refresh row evidence or revive an unavailable body; impactful drift yields an owned typed event.
+- REQ-P2-ADMIN-0007: discovery steering: expose candidate-producing seeded campaigns/frontiers,
+  ranking/exploration/stop budgets and current provenance, separately from refresh schedules
+  (C201-UI05; UI06 is DISC01B's, UI08 later).
+- Deliverables 1-4: C201 producer types and semantic validation over the sole owners; the 13
+  operation handlers c201_ui05_1..11 and c201_ui07_1..2 with editor/inspector/history/error/recovery;
+  exact refs/versions/digests and current operation/purpose guards; owned compound legs with all
+  downstream gates preserved.
+
+## Acceptance criteria
+
+- AC1 (fixture-verified): admitted seed + empty final catalog → candidate paths; denied and
+  unexpanded candidates preserved.
+- AC2 (fixture-verified): crash at every durable boundary of frontier consume/candidate/child
+  insertion; no lost children, no duplicate accepted expansion.
+- AC3 (fixture-verified): a metadata 304 revalidates only the exact currently retained
+  representation; row freshness and a missing body stay distinct.
+- AC-UI (staging-verified required): direct HTTP and mounted workbench through every display state
+  with the same handler; permission, scope, schema/digest, currentness, heads, wrong kind.
+- AC-AUTH (engineered): every omitted producer body consumed through its landed owner interface.
+- Universal phase-gate AC.
+
+## Plan
+
+New library `engine.discovery` (layer `discovery -> admission, source_catalog, use_policy,
+execution, control, codec`), named by responsibility:
+
+- `vocabulary`: C201 campaign/frontier/observation enums, the frontier transition table, the rank
+  tiers, the metadata acts, the C201 → G4 budget-dimension map.
+- `documents`: closed decoder of the C201 `Campaign` document (server-owned fields recomputed) and
+  the C201 `FrontierEntry`/`MetadataObservation`/`FieldObservation` document builders.
+- `records`: inputs, recorded values and `DiscoveryRefusal`.
+- `sources`: the fixture-only `MetadataSource` seam (no network: the egress guard is SEC01).
+- `frontier`: per-iteration frontier with deterministic rank, exploration share, weighted cell/origin
+  fairness, caps before enqueue, fence-guarded leases and the atomic observation+disposition+children
+  commit; named crash seam for fault injection.
+- `freshness`: per-catalog-object metadata observations (304 rule, bodyless 304, drift impact
+  events, untouched row freshness) and MetadataCheckDraft versions (expected_previous CAS).
+- `campaigns`: `DiscoveryCampaigns` (in-process, tenant-owned): seeds over desk use reviews,
+  campaign versions with head CAS, pause/resume/cancel, iterations, the per-act use re-evaluation
+  through the one evaluator, candidates recorded in the one catalog (idempotent by command id).
+- `stepping`: the kernel bridge — `KernelIterations` registers each iteration as a child job of the
+  campaign's budget root (never a new root), `FrontierStepHandler` (a `JobHandler`) runs it under
+  the claim's fence and reports actual usage.
+
+Workbench owner `engine.workbench.discovery` (purpose `source discovery`; routes
+`routes.DISCOVERY_ROUTES`; view `views/discovery.py`; `Runtime.discovery` None in the shipped runtime →
+typed 503; `MetadataCheckDraft` kind via `with_kind` for its read). Frontend `DiscoveryPanel` in the
+catalog module. Browser server op `connect_discovery`. ADR-142. DEFERRALS rows D-DISC02-*.
+
+## Test matrix
+
+| AC | tests (planned) |
+|---|---|
+| AC1 | tests/engine/discovery/test_candidate_production.py (empty catalog → candidates with paths; denied, route-blocked, depth/cap-unexpanded kept) |
+| AC2 | tests/engine/discovery/test_frontier_crash_safety.py (fault at every named boundary, rerun, exactly-once children/candidates; stale fence refused) |
+| AC3 | tests/engine/discovery/test_metadata_freshness.py (304 exact representation, bodyless 304, unknown not upgraded, row freshness untouched, drift event) |
+| rank | tests/engine/discovery/test_frontier_rank.py (tiers, exploration share, cell/origin fairness, explanation) |
+| campaign | tests/engine/discovery/test_campaigns.py (create/revise CAS/pause/resume/cancel/seeds/iterations/tenant scope) |
+| kernel | tests/engine/discovery/test_iteration_jobs_pg.py (child of the root ledger, worker runs the handler, reservation settled) |
+| AC-UI | tests/engine/workbench/discovery/test_discovery_routes.py; frontend/tests/browser/discovery-campaigns.spec.ts |
+| docs | tests/engine/discovery/test_documents.py (decoder vs the one validator over an extended registry) |
+
+## Progress
+
+- 2026-12-22T15:40:11Z: recovery reads done; plan recorded.
+- 34e4ecac: engine.discovery library + tests (checkpoint).
+- 61aad28e: workbench owner, panel, browser server ops, ADR-142, D-DISC02-1..6, AGENTS note.
+- In-run independent review (fresh context): NOT READY, 6 major, 7 minor, 2 nits.
+- 9c2a9bbd: repairs of M1-M6 and minors 1, 3-7 with tests; MINOR-2 recorded on D-DISC02-6.
+- Focused re-review (same reviewer context): NOT READY (1 major regression: pause/cancel refused
+  under an exhausted root by the new root check; 4 minors; 1 nit).
+- 61340e2f + following commit: root check only on iterate/resume; retained links per tenant and
+  representation digest; carried entries charged to `children`; attempts limit `spent > limit`;
+  resume reservation before limits; per-campaign dedup recorded on D-DISC02-6; mutant-killing
+  tests (recurrence before rechecks, second campaign over an unchanged seed, blocked route).
+- Second confirmation (same reviewer, scripts only while make test ran): READY WITH MINORS; all
+  five repairs hold; one new minor (a refused start charged carried children) repaired in
+  ebb69646 with a fail-before test (fails on 099e0d4c, passes after).
+- First full `make test` (ebb69646): 1 failed / 6252 passed — the disabled-kernel guard pins the
+  production importers of `engine.execution`; 78786ccf lists the discovery kernel bridge there
+  (ADR-142 §9) and asserts `Runtime.discovery` is `None`.
+- Second full `make test` (78786ccf): Python 6253 passed, checker 356, unit 231, browser 143
+  passed / 1 failed — the browser campaign's `wire_bytes` limit (100) was below one worst-case
+  read (4096), so the start was refused `budget_exhausted` as designed; 326d7618 raises the
+  spec's byte limit (3 consecutive spec runs green).
+
+## Gap table
+
+Re-read of the ticket and packet at gap closure (2026-12-22T16:3xZ): no extraction drift; the
+deliverables and AC list match the plan. Code follows architecture.md/conventions.md (new layer
+`discovery` added to the dependency-rules table, module map and review checker; names by
+responsibility; no assert in runtime code; tests mirror `engine/`).
+
+| item | required | achieved | status | evidence |
+|---|---|---|---|---|
+| D1 producer types + semantic validation over sole owners | engineered | fixture-verified | met | engine/discovery/documents.py `decode_campaign` (oracle differential, test_campaign_documents.py), campaigns.py `_checked`; reuse of `C201Reader`, `owner_digest`, `evaluate_use`, `create_object`, `register_job` |
+| D2 13 operation handlers + editor/inspector/history/error/recovery | staging-verified (AC-UI) | fixture-verified | met-engineered(D-DISC02-2) | engine/workbench/discovery/owner.py, projection.py; frontend/src/catalog/discovery-panel.tsx; test_discovery_routes.py (14), discovery-campaigns.spec.ts (2) |
+| D3 exact schema/URN/version/digest; operation/purpose guards; closed kind | engineered | fixture-verified | met | `DISCOVERY_PURPOSE` via `with_handler`, `with_kind(MetadataCheckDraft)`, exact-ref checks (`campaign_ref_not_exact`, `catalog_object_ref_not_exact`), test_discovery_routes.py |
+| D4 compound legs; downstream gates preserved | engineered | engineered | met | D-DISC02-2..6, ADR-142; no gate answered |
+| AC1 | fixture-verified | fixture-verified | met | test_candidate_production.py, test_recurring_iterations.py |
+| AC2 | fixture-verified | fixture-verified | met | test_frontier_crash_safety.py (5 boundaries × 3 visits + fence), test_recurring_iterations.py (cancel after commit) |
+| AC3 | fixture-verified | fixture-verified | met | test_metadata_freshness.py (exact validator, unconditional 304, expired body, unretained body, unknown not upgraded, row clock untouched, drift, failed check) |
+| AC-UI | staging-verified | fixture-verified | met-engineered(D-DISC02-2) | direct HTTP + headless Chromium with one handler; staging owed |
+| AC-AUTH | engineered | engineered | met | dependency rules; kernel bridge against the real kernel/scheduler (test_iteration_jobs_pg.py) |
+| REQ-P2-DISC-0002 | all layers at gates | fixture-verified | met-engineered(D-DISC02-4) | frontier + kernel bridge tests |
+| REQ-P2-DISC-0003 | all layers at gates | fixture-verified | met-engineered(D-DISC02-4) | freshness tests |
+| REQ-P2-ADMIN-0007 | design…human | fixture-verified (UI05 part) | met-engineered(D-DISC02-2, D-DISC02-4) | routes + panel; UI06 is DISC01B's, UI08 later |
+| Out of scope respected | — | — | met | no network (fixture `MetadataSource`), no source/held data, no grant, no writer, no acquisition handler |
+| Operating clauses (manifest) | — | — | met | clock from `date -u`; no living-record pins; append-only DEFERRALS/LEDGER; harness in header |
+
+## Evidence log
+
+- `make lint` exit 0 (ruff, format, mypy strict incl. tools/tests support, wire generator check,
+  tsc + eslint + prettier, review checker inventory/map/live) at the final head.
+- Library and route suites: `uv run pytest tests/engine/discovery tests/engine/workbench/discovery`
+  → 143 passed (includes the PostgreSQL kernel test: a real `JobWorker` runs
+  `FrontierStepHandler`; the root ledger shows requests 5, records 5, attempts 1, child_jobs 1,
+  nothing outstanding).
+- Browser: `npx playwright test tests/browser/discovery-campaigns.spec.ts` → 2 passed (headless
+  Chromium; axe wcag2a/2aa/21aa/22aa clean before and after the journey).
+- Frontend unit: `npm run test:unit` → 231 passed (incl. tests/unit/api/discovery.test.ts).
+- Single-guard mutants on `git archive` copies of 326d7618 (`engine.__file__` asserted inside
+  each copy; script /private/tmp/claude-501/s/242790496519/scratchpad/mutants/run.py): 41
+  mutants, 39 killed, 2 survived and argued safety-equivalent: M03 (the commit's entry-lease check is
+  implied by the entry state `fetching` plus the frontier-level holder/fence check: a newer
+  claim moves every stale lease to `retry_wait` and a cancellation closes the entry) and M38
+  (the entry-level unknown-authority stop is unreachable while the campaign-level check, judged
+  first with the same witness, answers unknown first; the seed review cannot be absent in
+  process).
+- Full `make test` at 326d7618, 2026-12-22T18:07:21Z-18:53:09Z, exit 0: Python 6253 passed
+  0 skipped (34:42), review checker 356 passed, frontend unit 231 passed, headless Chromium 144
+  passed (9.7m).
+- Build-memory validators: tree ✓ no violations (19 known reqindex/trace warnings); history
+  `--range $(git merge-base origin/main HEAD)..HEAD` ✓ no violations.
+
+## Evidence report
+
+AC1 met (fixture-verified): candidates with parent paths from one admitted seed and an empty
+catalog; route-, depth-, cap-, children- and disabled-unexpanded and denied entries kept with
+their reasons. AC2 met (fixture-verified): five named boundaries × three visits, a fence-1
+holder refused after fence 2, cancellation after a commit records owed candidates; no lost
+child, no duplicate entry, expansion or catalog object; recurrences never re-record a candidate.
+AC3 met (fixture-verified): exact-validator 304 only, unconditional 304 and expired/unretained
+bodies renew nothing, unknown never upgraded, row clock untouched, drift events, failed checks.
+AC-UI met-engineered(D-DISC02-2): direct HTTP and headless Chromium over one handler through
+empty, success, stale (412), conflict (409), denied (403/404), unknown (503), outcome-unknown
+lookup, partial (`iteration_running`, `unexpanded_entries`) and immutable history; staging owed.
+AC-AUTH met (engineered): consumes the desk, `evaluate_use`, `SourceCatalog`, `owner_digest`,
+`register_job`/`JobWorker`, the shared protocol; no second owner. Requirements stamped:
+REQ-P2-DISC-0002, REQ-P2-DISC-0003, REQ-P2-ADMIN-0007 (fixture layer; later legs D-DISC02-4).
+Deviations: ADR-142 (readings D-DISC02-6; browser integer-only fingerprint D-DISC02-5).
+
+## Evidence report
+
+(pending)

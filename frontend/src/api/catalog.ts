@@ -114,33 +114,33 @@ export type SourceGroup = {
   authority_union: false;
 };
 
-const id = (v: unknown): v is string => text(v, 512);
-const anyText = (v: unknown): v is string => text(v, Infinity);
+export const id = (v: unknown): v is string => text(v, 512);
+export const anyText = (v: unknown): v is string => text(v, Infinity);
 const time = (v: unknown): v is string => typeof v === "string";
-const isDigest = closed<C201Digest>({
+export const isDigest = closed<C201Digest>({
   algorithm: (v) => v === "sha256",
   hex: sha256,
   subject: oneOf(SUBJECTS),
 });
-const isC201Ref = closed<C201Ref>({
+export const isC201Ref = closed<C201Ref>({
   kind: anyText,
   id,
   version: anyText,
   digest: isDigest,
 });
-const isEvidence = closed<EvidenceRef>({
+export const isEvidence = closed<EvidenceRef>({
   kind: oneOf(EVIDENCE),
   id,
   locator_id: nullable(id),
 });
-const evidences = (v: unknown) => all(v, isEvidence);
+export const evidences = (v: unknown) => all(v, isEvidence);
 const isNative = closed<NativeIdentity>({
   namespace: id,
   epoch: anyText,
   literal: anyText,
   evidence_refs: evidences,
 });
-const isEnvelope = closed<Envelope>({
+export const isEnvelope = closed<Envelope>({
   id,
   schema_version: anyText,
   recorded_at: time,

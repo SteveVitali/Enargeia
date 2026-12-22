@@ -1022,3 +1022,38 @@ activation; `CandidateAdmission.purpose_classes` is read-only (pass the map at c
 activation outcome is recorded (`Activation.outcome_unknown`); bindings are keyed by resource id alone.
 Fixture use reviews are made by `evaluator` (never an author); cited fixture refs carry non-zero digests
 (an all-zero digest is refused).
+
+## 2026-12-22T16:18:30Z — DISC02 engine.discovery and the C201-UI05/UI07 owner (ADR-142)
+
+`engine.discovery` (layer `discovery -> admission, source_catalog, use_policy, execution, control,
+codec`) is the one finite discovery campaign registry: `DiscoveryCampaigns(desk, source)` over the
+admission desk's catalog, policy registry and witness (in process, D-DISC02-1). Seeds and a
+campaign's `metadata_admission` cite desk use reviews of the caller's tenant for a metadata read
+(`access_document`); every fetch re-evaluates the seed's exact recorded request with `evaluate_use`
+(a non-permit keeps the entry `policy_blocked`). Campaigns are closed C201 `Campaign` proposals
+(`decode_campaign`, through the catalog's one C201 base reader, now public as
+`engine.source_catalog.C201Reader`/`plain_copy`); the server recomputes identity, state and spend;
+every state change appends a version. `start_iteration` admits the attempt as a kernel job
+**before** recording (`stepping.KernelIterations.register`: a child job of the job owning the
+campaign's budget root ledger, G4 kind `acquire`, payload `discovery-iteration:<realm>/<id>`, one
+lease key per iteration); `FrontierStepHandler` is its `JobHandler` for the one scheduler. The
+frontier (`frontier.Frontier`) checks every C201 queue move, applies caps before enqueue (kept
+unexpanded with a reason), ranks fairly with the exploration share and commits observation,
+disposition, children and pending candidate at once; candidates become catalog objects under the
+command id `discovery-candidate:<entry>` (recovery finds them). The boundary seam
+`DiscoveryCampaigns(boundary=)` names five crash points (`BOUNDARIES`). `MetadataFreshness` keeps
+per-field observations: a 304 renews only the exact retained representation, never row freshness
+(`record_row_observation` and `expire_body` are the acquisition and retention owners' seams);
+impactful drift records a `MetadataImpactEvent`. `MetadataSource` is a fixture seam (no network
+before SEC01). The workbench owner is `engine.workbench.discovery` (purpose `source discovery`;
+`c201_ui05_4`-`9`/`11` and `c201_ui07_2` via `with_handler`, reads `c201_ui05_1/2/3/10` and
+`c201_ui07_1`; kind `MetadataCheckDraft` via `with_kind`; routes `routes.DISCOVERY_ROUTES`;
+`Runtime.discovery` is `None` in the shipped runtime: typed 503; panel
+`frontend/src/catalog/discovery-panel.tsx`, wire `frontend/src/api/discovery.ts`). Several
+in-process kind owners share one authored-artifact lookup: `engine.workbench.commands.StoredKinds`
+(pass it to every owner's `install`). The workbench client sends safe integers only (D-DISC02-5).
+Tests: `tests/engine/discovery/` (fixtures `discovery_db`, `discovery_jobs`; PostgreSQL kernel test
+`test_iteration_jobs_pg.py`), `tests/engine/workbench/discovery/` (fixture `discovery_world`);
+support `tests/support/discovery.py` (`FixtureSource`, `DiscoveryWorld`, `DiscoveryProvider`,
+`metadata_admission`); the browser server adds `connect_discovery` and `run_discovery` (mirrored
+in `ServerCommand`); spec `discovery-campaigns.spec.ts`. No grant (F-018).

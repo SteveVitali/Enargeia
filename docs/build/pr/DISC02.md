@@ -1,0 +1,70 @@
+PR-Identity: DISC02
+
+# DISC02 — finite discovery campaigns and metadata freshness (C201-UI05/UI07)
+
+Implements docs/tickets/124_DISC02__finite-discovery-campaigns-and-metadata-freshness.md (chain row
+124). Requirement ids: **REQ-P2-DISC-0002**, **REQ-P2-DISC-0003**, **REQ-P2-ADMIN-0007**.
+Decisions: ADR-142.
+
+## Summary
+
+- `engine.discovery` (new layer `discovery -> admission, source_catalog, use_policy, execution,
+  control, codec`): `DiscoveryCampaigns`, finite discovery campaigns over seeds admitted by the
+  admission desk's metadata use reviews; every fetch judged again by the one evaluator; candidates
+  recorded in the one catalog; the crash-safe frontier (C201 queue, caps before enqueue, fair rank
+  with an exploration share, fence-guarded leases, one atomic observation + disposition + children
+  commit, recurrences that carry what their parent left unexpanded); `MetadataFreshness`
+  (per-field clocks, a 304 renews only the exact retained representation, never row freshness,
+  typed drift events, check drafts); the kernel bridge (each iteration attempt a child job of the
+  campaign's budget root; `FrontierStepHandler` for the one scheduler).
+- `engine.workbench.discovery`: the C201-UI05/UI07 owner on the shared command protocol (8
+  commands via `with_handler` under the purpose `source discovery`, 5 reads, the
+  `MetadataCheckDraft` kind's immutable read). The shipped runtime connects nothing
+  (`Runtime.discovery` is `None`): every route is a typed 503.
+- `engine.workbench.commands.StoredKinds`: one authored-artifact lookup shared by several
+  in-process kind owners (the admission owner's `install` takes it too).
+- Mounted `DiscoveryPanel` in the catalog module; browser server ops `connect_discovery`,
+  `run_discovery`.
+
+## Design (ADR-142)
+
+- Sole owners only: no second registry, evaluator, catalog, scheduler, budget ledger, validator
+  or serializer; the closed `Campaign` decoder reuses the catalog's one C201 base reader.
+- Seeds and campaigns cite metadata (`access_document`) use reviews; each act is re-evaluated at
+  its time; a non-permit keeps the entry `policy_blocked`.
+- Campaign documents are proposals: identity, state and spend are the server's; the campaign's own
+  limits and deadline bound every reservation and step cumulatively.
+- Iterations are kernel child jobs of the campaign's root (never a new root), admitted before
+  anything is recorded; the handler reports every read.
+- Five named crash boundaries; candidate creation idempotent by its command id; a known locator is
+  the same candidate in every iteration.
+- In process (D-DISC02-1); no grant, role or policy (F-018).
+
+## Acceptance criteria → evidence
+
+| AC | required | achieved | status | evidence |
+|---|---|---|---|---|
+| AC1 admitted seed + empty catalog → candidate paths; denied/unexpanded kept | fixture-verified | fixture-verified | met | tests/engine/discovery/test_candidate_production.py, test_recurring_iterations.py |
+| AC2 crash at every durable boundary; no lost child or duplicate expansion | fixture-verified | fixture-verified | met | tests/engine/discovery/test_frontier_crash_safety.py (5 boundaries × 3 visits), test_recurring_iterations.py (cancel after commit) |
+| AC3 304 only the exact retained representation; row freshness and missing body distinct | fixture-verified | fixture-verified | met | tests/engine/discovery/test_metadata_freshness.py |
+| AC-UI HTTP + mounted, every state | staging-verified | fixture-verified | met-engineered(D-DISC02-2) | tests/engine/workbench/discovery/test_discovery_routes.py; frontend/tests/browser/discovery-campaigns.spec.ts |
+| AC-AUTH resolved owned interfaces | engineered | engineered | met | dependency rules (layer `discovery`), test_iteration_jobs_pg.py (real kernel and scheduler), reuse of `evaluate_use`, `create_object`, `owner_digest`, the shared protocol |
+| Universal phase-gate AC | agentic | — | see run ledger | docs/build/runs/DISC02.md |
+
+## Deferrals
+
+Opened D-DISC02-1..6. Notes: D-DISC01A-1 (candidate production in the in-process catalog,
+idempotent by command id), D-DISC01A-8, D-ADMIN01B-4 (`StoredKinds`), D-FUND06-1 (a second job
+kind handler, unmounted), D-OPS02-1, D-AMEND01-2, D-OPS03-10, D-ADMIN01A1-2, D-ADMIN01B-3.
+
+## Verification
+
+- `make lint` exit 0; full `make test` exit 0 at 326d7618 (Python 6253 passed, review checker
+  356, frontend unit 231, headless Chromium 144; 2026-12-22T18:07:21Z-18:53:09Z).
+- 41 single-guard mutants on isolated copies: 39 killed, 2 argued safety-equivalent (M03, M38).
+- In-run independent review NOT READY (6 major) → repaired; focused re-review NOT READY (1 major
+  regression) → repaired; confirmation READY WITH MINORS → the minor repaired with a fail-before
+  test.
+- Details: docs/build/runs/DISC02.md#evidence-log.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

@@ -27,6 +27,7 @@ from .dispatcher import (
     Invocation,
     KindOwner,
     OwnerResult,
+    StoredKinds,
 )
 from .fingerprint import command_fingerprint, command_preimage, schema_digest
 from .ledger import CommandLedger, Entry, Namespace, Tombstone
@@ -96,6 +97,7 @@ __all__ = [
     "Ref",
     "ResultVisibility",
     "ReviewInput",
+    "StoredKinds",
     "TargetHead",
     "Tombstone",
     "command_fingerprint",

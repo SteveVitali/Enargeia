@@ -74,6 +74,19 @@ export {
   type SourceGroup,
 } from "./api/catalog.ts";
 export {
+  CAMPAIGN_STATES,
+  SEED_KINDS,
+  discoveryRoutes,
+  isCampaignHistory,
+  isCampaignInspection,
+  isCampaignPage,
+  isFreshnessInspection,
+  isFrontierPage,
+  type Campaign,
+  type FrontierEntry,
+  type MetadataObservation,
+} from "./api/discovery.ts";
+export {
   isWorkPage,
   type OriginRef,
   type WorkInspection,
