@@ -25,8 +25,10 @@ from engine.workbench.routes import DISCOVERY_ROUTES
 from tests.engine.workbench.admission.support import AdmissionRouteWorld
 from tests.support.admission import use_scope
 from tests.support.discovery import (
+    SEED_URL,
     DiscoveryProvider,
     FixtureSource,
+    admit_locator,
     campaign_document,
     cell,
     site,
@@ -68,6 +70,7 @@ class DiscoveryRouteWorld(AdmissionRouteWorld):
             base.tick(), tenant_id=tenant,
         )  # fmt: skip
         base.candidate_id = created.ref.id
+        admit_locator(base.catalog, created.ref.id, SEED_URL, base.tick())
         base.walk("provenance_checked")
         base.bind()
         base.triage(tenant_id=tenant)

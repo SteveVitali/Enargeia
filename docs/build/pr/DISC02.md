@@ -67,4 +67,30 @@ kind handler, unmounted), D-OPS02-1, D-AMEND01-2, D-OPS03-10, D-ADMIN01A1-2, D-A
   test.
 - Details: docs/build/runs/DISC02.md#evidence-log.
 
+## Repair round 1 (ADR-143)
+
+The independent review (CHANGES REQUIRED) and the adversarial audit (unsafe path latent) of
+ef774113 are repaired on `disc02-fix1`:
+
+- Reads are bound to their admission: a seed only at a locator its use review's catalog object
+  records, on the campaign's routes; each step reads only on the current routes, while its seed
+  is current, under the review of a current seed covering the entry's origin (narrowing default,
+  D-DISC02-6 for the operator).
+- Freshness is keyed by the read's locator: no 304 renews another locator's representation, no
+  false drift between pages of one object, a failed answer's validator never backs a 304, a
+  field-less observation is still due.
+- Each attempt is bounded by its own job's frozen reservation; a pause stops a running attempt at
+  its next step; a resume admits before it changes anything.
+- No locator becomes a shared catalog name; campaign versions record no principal; pause and
+  cancel accept the campaign's own exhausted root; huge limits are refused up front (422);
+  evidence ids cite recorded observations; the M38 path and the reviewer's eight surviving
+  mutants are pinned by tests. The first run's M03/M38 equivalence claim is corrected (both are
+  killed).
+- Deferrals: D-DISC02-7 (F6 lineage of discovered metadata), D-DISC02-8 (nits); notes on
+  D-DISC02-1, -3, -4, -6.
+- Verification: `make lint` exit 0; full `make test` exit 0 (Python 6284, review checker 356,
+  frontend unit 231, headless Chromium 144); single-guard mutants: the review's eight survivors,
+  M03 and M38 10/10 killed; this round's 29: 26 killed, 3 argued equivalent
+  (docs/build/runs/DISC02.md, "Repair round 1").
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

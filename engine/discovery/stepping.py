@@ -12,10 +12,11 @@ to the campaign's original budget root (C201 I03/I04; G4; ADR-142 §4).
   payload ``discovery-iteration:<realm>/<iteration>``; ``acquire`` handlers of other owners are
   composed by payload when they land (D-DISC02-3).
 * ``FrontierStepHandler`` is the ``JobHandler`` the one scheduler (``engine.scheduling``) runs for
-  such a job: its reservation is the iteration's worst case (every start and every admitted
-  expansion read once at the source's byte bound), reserved in the root ledger before any read;
-  ``run`` steps the frontier under the claim's fence, renewing the claim between steps, and
-  reports the actual usage (never more than reserved), every read it made included, whatever
+  such a job: its reservation is the worst case its attempt was admitted with (every start and
+  every admitted expansion read once at the source's byte bound), frozen per job at admission
+  (ADR-143 §3) and reserved in the root ledger before any read; ``run`` steps the frontier under
+  the claim's fence, bounded by that reservation, renewing the claim between steps, and reports
+  the actual usage (never more than reserved), every read it made included, whatever
   ended the run (a cancellation or a lost claim mid-run still reports what was read and
   committed). A claim behind the frontier's fence before any read is a known no-effect
   ``stale_fence`` attempt; anything else that raises is left to the scheduler as an unknown
@@ -27,7 +28,7 @@ Nothing here grants, schedules or mounts anything (F-018, D-OPS02-1).
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import UTC, datetime, timedelta
 from typing import Any, Final
 
@@ -162,20 +163,31 @@ class FrontierStepHandler:
         self.campaigns = campaigns
         self.clock = clock
 
-    def reservation(self, job: JobView) -> Usage:
+    def _reserved(self, job: JobView) -> tuple[tuple[str, str], Mapping[str, int]] | None:
+        """The job's iteration and the reservation it was admitted with, frozen at admission
+        (``None``: not a discovery attempt this registry admitted)."""
         found = iteration_of(str(job.spec["payload_ref"]))
-        reserved = None if found is None else self.campaigns.reservation(*found)
-        return Usage.of(attempts=1) if reserved is None else Usage.of(**reserved)
+        if found is None:
+            return None
+        reserved = self.campaigns.reservation(found[0], found[1], job.job_id)
+        return None if reserved is None else (found, reserved)
+
+    def reservation(self, job: JobView) -> Usage:
+        known = self._reserved(job)
+        return Usage.of(attempts=1) if known is None else Usage.of(**known[1])
 
     def run(self, job: JobView, claim: Claim, heartbeat: Callable[[], datetime]) -> AttemptOutcome:
-        found = iteration_of(str(job.spec["payload_ref"]))
+        known = self._reserved(job)
         nothing = Usage.of(attempts=1)
-        if found is None or self.campaigns.reservation(*found) is None:
+        if known is None:
             return AttemptOutcome(claim.attempt_id, "known_no_effect", "payload", nothing)
+        found, reserved = known
         try:
+            # Bounded by this job's own reservation, never a later attempt's (ADR-143 §3).
             report = self.campaigns.run_iteration(
-                found[0], found[1], job.job_id, claim.fence, self.clock, heartbeat
-            )
+                found[0], found[1], job.job_id, claim.fence, self.clock, heartbeat,
+                reservation=reserved,
+            )  # fmt: skip
         except DiscoveryRefusal as refusal:
             if refusal.code != "stale_fence":
                 raise

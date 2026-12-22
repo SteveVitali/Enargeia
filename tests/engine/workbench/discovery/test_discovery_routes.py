@@ -7,8 +7,10 @@ from __future__ import annotations
 
 import copy
 import json
+from datetime import timedelta
 from typing import Any
 
+from engine.discovery import MetadataFreshness
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.commands import command_fingerprint, read_body
 from engine.workbench.discovery import COMMANDS, DISCOVERY_PURPOSE, READS
@@ -18,7 +20,7 @@ from tests.engine.workbench.discovery.support import (
     DiscoveryRouteWorld,
     context_body,
 )
-from tests.support.source_catalog import REALM
+from tests.support.source_catalog import BUDGET_ROOT, REALM
 
 
 def _body(response: Any) -> Any:
@@ -280,19 +282,29 @@ def test_pause_resume_and_cancel_through_http(discovery_world) -> None:
 
 
 def test_an_exhausted_root_never_blocks_pause_or_cancel(discovery_world) -> None:
-    """A pause or cancellation charges nothing: it is admitted under any checked root, so a
-    campaign whose root ran out can still be stopped (a resume still needs the campaign's
-    root)."""
+    """A pause or cancellation charges nothing: it is admitted under the campaign's own root when
+    that root is recorded but exhausted (ADR-143 §7, ADR-128 §1); naming another root is 422, and
+    a resume or an iteration still refuses the exhausted root (429)."""
     world = discovery_world
     campaign_id, state = world.campaign()
     world.ok("c201_ui05_6", world.control(state), campaign_id)
-    roots = {"catalog-root": "exhausted", "another-root": "admitted"}
+    roots = {BUDGET_ROOT: "exhausted", "another-root": "admitted"}
     world.provider.budget_root = lambda scope, root: roots.get(root, "absent")  # type: ignore
     running = world.json(f"{CAMPAIGNS}/{campaign_id}")["state"]
-    response = world.command("c201_ui05_9", world.control(running), campaign_id,
-                             budget_root_id="another-root")[0]  # fmt: skip
-    assert response.status_code == 202, response.content
+    elsewhere = world.command("c201_ui05_7", world.control(running), campaign_id,
+                              budget_root_id="another-root")[0]  # fmt: skip
+    assert elsewhere.status_code == 422, elsewhere.content
+    assert json.loads(elsewhere.content)["code"] == "invalid_semantics"
+    paused = world.command("c201_ui05_7", world.control(running), campaign_id)[0]
+    assert paused.status_code == 202, paused.content
+    held = world.json(f"{CAMPAIGNS}/{campaign_id}")["state"]
+    assert held["lifecycle"] == "paused"
+    resumed = world.command("c201_ui05_8", world.control(held), campaign_id)[0]
+    assert resumed.status_code == 429, resumed.content
+    cancelled = world.command("c201_ui05_9", world.control(held), campaign_id)[0]
+    assert cancelled.status_code == 202, cancelled.content
     assert world.json(f"{CAMPAIGNS}/{campaign_id}")["state"]["lifecycle"] == "cancelled"
+    assert [s.start_ordinal for s in world.started] == [1]
 
 
 def test_list_pages_are_bounded_and_cursor_checked(discovery_world) -> None:
@@ -305,3 +317,61 @@ def test_list_pages_are_bounded_and_cursor_checked(discovery_world) -> None:
     assert len(rest["items"]) == 1 and rest["next_cursor"] is None
     assert world.get(f"{CAMPAIGNS}?cursor=unknown").status_code == 410
     assert world.get(f"{CAMPAIGNS}?sort=name").status_code == 400
+
+
+def test_a_check_draft_names_a_catalog_object_by_its_own_schema(discovery_world) -> None:
+    """A ``catalog_object_ref`` of another schema is 422, as is a use review of another object;
+    the same draft naming the reviewed object exactly is accepted."""
+    world = discovery_world
+    head = world.json(f"/v1/engine/catalog/objects/{world.base.candidate_id}")["state"]["ref"]
+    body = {
+        "name": "portal card recheck", "version": "draft-1", "expected_previous": None,
+        "catalog_object_ref": {**head, "schema_uri": "urn:enargeia:other#/$defs/CatalogObject"},
+        "connector_ref": {"schema_uri": "urn:t#/$defs/Connector", "kind": "ConnectorDraft",
+                          "id": "connector-1"},
+        "metadata_fields": ["title"], "comparison_observation_ref": None,
+        "max_requests": 1, "max_bytes": 4096, "max_elapsed_ms": 1000, "metadata_only": True,
+        "use_evaluation_ref": world.review.ref.wire(),
+    }  # fmt: skip
+    refused = world.command("c201_ui07_2", body)[0]
+    assert (refused.status_code, _body(refused)["code"]) == (422, "invalid_semantics")
+    assert world.ok("c201_ui07_2", {**body, "catalog_object_ref": head})["result_refs"]
+
+
+def _ids():  # type: ignore[no-untyped-def]
+    count = iter(range(10**6))
+    return lambda prefix: f"{prefix}-{next(count)}"
+
+
+def test_a_freshness_read_is_stale_once_a_current_field_is_due(discovery_world) -> None:
+    world = discovery_world
+    # A short check contract, so the read stays inside the session's lifetime.
+    world.campaigns.freshness = MetadataFreshness(_ids(), recheck_after=timedelta(minutes=2))
+    campaign_id, state = world.campaign()
+    world.ok("c201_ui05_6", world.control(state), campaign_id)
+    state = world.campaigns.campaign(REALM, campaign_id)
+    assert state is not None and state.open_iteration is not None
+    at = world.mount.now()
+    world.campaigns.run_iteration(REALM, state.open_iteration, "job", 1, lambda: at)
+    path = f"/v1/engine/catalog/objects/{world.base.candidate_id}/freshness"
+    assert world.json(path)["state"]["lifecycle"] == "current"
+    later = at + timedelta(minutes=5)
+    world.mount.now = lambda: later
+    due = world.json(path)["state"]
+    assert due["lifecycle"] == "stale" and "check_due" in due["omissions"]
+
+
+def test_a_huge_budget_limit_is_refused_up_front(discovery_world) -> None:
+    world = discovery_world
+    seeded = world.ok("c201_ui05_11", world.seed_body())
+    body = world.campaign_body([str(seeded["result_refs"][0]["id"])])
+    body["budget"]["dimensions"][0]["limit"] = 10**400
+    refused = world.command("c201_ui05_4", body)[0]
+    assert (refused.status_code, _body(refused)["code"]) == (422, "invalid_semantics")
+
+
+def test_a_seed_off_its_reviews_object_is_refused_over_http(discovery_world) -> None:
+    world = discovery_world
+    body = world.seed_body(locator="http://169.254.169.254/latest/meta-data")
+    refused = world.command("c201_ui05_11", body)[0]
+    assert (refused.status_code, _body(refused)["code"]) == (422, "invalid_semantics")

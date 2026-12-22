@@ -1057,3 +1057,24 @@ Tests: `tests/engine/discovery/` (fixtures `discovery_db`, `discovery_jobs`; Pos
 support `tests/support/discovery.py` (`FixtureSource`, `DiscoveryWorld`, `DiscoveryProvider`,
 `metadata_admission`); the browser server adds `connect_discovery` and `run_discovery` (mirrored
 in `ServerCommand`); spec `discovery-campaigns.spec.ts`. No grant (F-018).
+
+## 2026-12-22T19:36:03Z — DISC02 repair round 1: reads bound to their admission (ADR-143)
+
+Read the DISC02 note above with these changes (kept as written). A seed is admitted only at a
+locator its use review's catalog object records for its metadata (a `metadata_observation_refs`
+entry of kind `metadata_observation` whose `locator_id` is the locator, normalized; refused
+`seed_locator_not_admitted`), and a campaign's seeds lie on its routes (`seed_route_not_allowed`).
+Each step reads an entry only on the current routes, while its seed is in the head, under the
+review of the current seed covering its origin (`DiscoveryCampaigns._covering`; else kept
+unexpanded `route_not_allowed`/`review_not_covering`/`seed_removed`/`seed_locator_not_admitted`).
+Tests admit a locator with `tests.support.discovery.admit_locator` (`DiscoveryWorld.admit_locator`;
+the worlds admit `SEED_URL`). `MetadataFreshness` keys every comparison by the read's locator
+fingerprint (`record(..., locator=, observation_id=)`, `latest_of`, `validated`,
+`retained_validator(..., locator)`, `due`); only a new representation or an exact revalidation
+carries a validator. Each attempt's reservation is frozen per job (`reservation(realm, iteration,
+job_id)`), `run_iteration(..., reservation=)` never reads past it, and a pause stops a running
+attempt at its next step. Pause and cancel accept the campaign's own exhausted root
+(`EXHAUSTED_ROOT_COMMANDS`); every control names the campaign's root. Campaign versions record the
+producer `discovery campaigns`; a nameless candidate is `unnamed discovered <kind>`. Discovery test
+helpers `HookedSource`/`hooked`, `revise`, `control` are in `tests/engine/discovery/support.py`.
+Owed: D-DISC02-7 (F6 lineage of discovered metadata), D-DISC02-8 (nits).

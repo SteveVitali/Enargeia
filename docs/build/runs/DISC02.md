@@ -183,3 +183,72 @@ Deviations: ADR-142 (readings D-DISC02-6; browser integer-only fingerprint D-DIS
 ## Evidence report
 
 (pending)
+
+## Repair round 1 (2026-12-22T19:31:39Z-2026-12-22T20:22:00Z; ADR-143)
+
+Harness: claude-code/claude-opus-5-5/subagent (fresh repair worker). Branch `disc02-fix1` from
+ef774113 (PR #68 head), worktree /Users/stevenvitali/Enargeia-wt/disc02. Inputs: the independent
+review (CHANGES REQUIRED: MAJOR-1..3, MINOR-1..7, NITs) and the adversarial audit (unsafe path
+latent: M1..M4, MINOR-1..5, NITs) of ef774113.
+
+| finding | repair | test (fails on ef774113 unless marked "pin") |
+|---|---|---|
+| R1 review MAJOR-2, audit M1: seed bound to nothing | seed only at a locator its review's object records (`metadata_observation_refs` `locator_id`), seeds on routes, every step under a covering current seed's review | test_admission_binding.py (9), routes `test_a_seed_off_its_reviews_object_is_refused_over_http` |
+| R2 audit M2, review MINOR-1/-7: freshness per object | per-locator streams; only new or exactly revalidated observations carry a validator; field-less observations due | test_metadata_freshness.py (+10) |
+| R3 review MAJOR-1/MINOR-5, audit M3: attempt past its reservation | per-job frozen reservation passed by the handler; pause generation stops an older run; resume admits before it changes | test_attempt_reservations.py (3 + 2 pins) |
+| R4 review MAJOR-3, audit MINOR-1: rechecks/removed seeds bypass revisions | off-route rechecks recorded terminal at start; `seed_removed`; route check at every depth | test_admission_binding.py (recheck, removed seed) |
+| R5 audit M4/MINOR-3: locator names, raw producer | neutral name; constant campaign producer | `test_a_nameless_page_is_never_named_by_its_locator`, `test_the_server_owns_identity_state_and_spend` |
+| R6 audit MINOR-4: exhausted root | pause/cancel `accepts_exhausted_root`, campaign's own root required | `test_an_exhausted_root_never_blocks_pause_or_cancel` |
+| R6 audit MINOR-5: huge limit 503 | `budget_limit_out_of_range` 422 | `test_a_huge_budget_limit_is_refused_up_front` |
+| R6 review MINOR-3 M38 | already stopped; flip-witness pin | `test_control_lost_between_the_two_judgements_stops_the_iteration` (pin) |
+| R6 review MINOR-2: evidence ids | observation recorded under the id the candidate cites; child cites parent's recorded observation; F6 lineage deferred (D-DISC02-7) | `test_evidence_ids_cite_the_records_they_name` |
+| R6 review MINOR-4: K02/K08/K11/K16/K17/K20/K21/K25 | tests (pins) | freshness (K02, K08), recurring (K11, K16), reservations (K17), candidate production (K25), routes (K20, K21) |
+| audit MINOR-2: check draft review | review must name the object | `test_a_check_draft_review_must_admit_its_own_object` |
+| audit NIT: recovery lookup | filtered to the campaign's tenant | argued (N23 below) |
+
+Correction to the evidence log above (append-only; the earlier text stays): the M03 and M38
+claims ("39 killed, 2 argued safety-equivalent") were wrong. M03 is not equivalent and is killed
+by the full suite (`test_recurring_iterations.py::test_a_cancellation_mid_read_reports_every_read_and_commit`;
+the first run's mutant script ran it against test_frontier_crash_safety.py alone); re-run here on
+a copy of the repair head: KILLED. M38 is reachable (a live witness that changes between the two
+judgements) and is now killed by the new flip-witness test. The first run's tally is 40/41 killed
+by the suite, 41/41 with this round's test. The PR body and the LEDGER PHASE LOG carry the same
+claim; the LEDGER is the coordinator's. The duplicate `## Evidence report` heading holding
+"(pending)" and the header's `ci: pending` are superseded by this section and the coordinator's CI
+record.
+
+Probes of both reports rerun against the repair head (same scripts, no edits): review p1 (job-1
+reads 2 of its 4, stops `paused`), p2 and audit P1 (`seed_locator_not_admitted`), p3 (the failed
+answer records no validator; the next read revalidates `v1` exactly), p4 (cancelled, every read
+reported), p5 (`authority_unknown`, iteration stopped, campaign ready), p6 (the object cites the
+observation recorded under the same id), p7 (no `other.example.test` read), audit P4
+(`metadata_use_not_of_object`), P7 (`budget_limit_out_of_range`). Audit P2 needs both locators
+admitted on one object now; its scenario is `test_a_seed_at_another_locator_of_the_object_never_revalidates_the_first`.
+
+Mutants (single guard, each on a `git archive` copy of the repair head, `engine.__file__` asserted
+inside the copy; script /private/tmp/claude-501/s/242790496519/scratchpad/fix1/mutants.py, suites
+`tests/engine/discovery tests/engine/workbench/discovery -m "not pg"`):
+- the review's eight survivors K02, K08, K11, K16, K17, K20, K21, K25 and M38, M03: 10/10 killed;
+- 29 mutants of this round's guards (N01-N29): 26 killed, 3 argued equivalent: N05 (the step's
+  route check at depth 0 is implied by seeds on routes, `_covering` requiring a current seed on
+  the entry's origin, and off-route rechecks recorded terminal at start), N23 (the recovery
+  lookup's tenant filter: command ids `discovery-candidate:<entry id>` are minted by the registry,
+  so no other tenant's object carries one; defence in depth), N25 (`record` idempotent by
+  observation id: no durable boundary lies between the record and the pending candidate's removal,
+  so a second record of one id is unreachable in process; kept for D-DISC02-1).
+
+Deferrals: D-DISC02-7 (F6 lineage) and D-DISC02-8 (nits: register under the lock, retained links
+after expiry, `after_fetch` crash campaign spend, orphan job on a lost register answer, the
+disabled-kernel allowlist) opened; notes on D-DISC02-1, -3, -4, -6, D-OPS02-1, D-AMEND01-2,
+D-DISC01B-12.
+
+Verification:
+- `make lint` exit 0 (ruff, format, mypy strict, wire check, tsc/eslint/prettier, review
+  checker inventory/map/live).
+- Full `make test` at a9c3c5ef, 2026-12-22T19:36:51Z-20:21:40Z, exit 0: Python 6284 passed
+  (34:32, PostgreSQL included), review checker 356 passed, frontend unit 231 passed, headless
+  Chromium 144 passed (9.0m).
+- New tests fail on a copy of ef774113 with the new test files (25 failed; the rest pin guards that
+  held: K08, K11, K16, K17, K20, K21, K25, M38).
+- Build-memory validators: tree no violations (19 known reqindex/trace warnings); history
+  `--range $(git merge-base origin/main HEAD)..HEAD` no violations.

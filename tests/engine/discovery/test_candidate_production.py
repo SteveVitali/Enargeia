@@ -7,7 +7,7 @@ from __future__ import annotations
 import pytest
 
 from engine.discovery import DiscoveryRefusal
-from tests.support.admission import use_scope
+from tests.support.admission import REALM, TENANT, use_scope
 from tests.support.discovery import (
     BLOCKED_SITE,
     OTHER_SITE,
@@ -145,3 +145,52 @@ def test_a_page_that_fails_is_kept_with_its_failure() -> None:
     assert (entry.state, entry.stop_reason) == ("terminal", "fetch_failed")
     summary = world.campaigns.campaign("synthetic", version.campaign_id).iterations[0].summary
     assert summary is not None and summary.failures == 1
+
+
+def test_a_failed_read_creates_no_catalog_object() -> None:
+    """A candidate becomes a catalog object only after its own observed read (ADR-142 §5)."""
+    pages = site()
+    pages[PORTAL + "/dataset/inspections"] = Page(result="failed")
+    world = DiscoveryWorld(pages)
+    iteration = world.start(world.create())
+    world.run(iteration.iteration_id)
+    names = sorted(s.head.document["names"][0] for s in world.candidates())
+    assert names == ["Archived permits", "Building permits"]
+    failed = _by_locator(world, iteration.iteration_id)[PORTAL + "/dataset/inspections"]
+    assert (failed.state, failed.stop_reason, failed.catalog_id) == (  # type: ignore[attr-defined]
+        "terminal", "fetch_failed", None,
+    )  # fmt: skip
+
+
+def test_evidence_ids_cite_the_records_they_name() -> None:
+    """A candidate cites its own recorded MetadataObservation; a child's frontier document cites
+    its parent read's recorded observation (none for a page that is no catalog object's), and
+    names its parent entry only as ``parent_entry_id`` (ADR-143 §6)."""
+    world = DiscoveryWorld()
+    version = world.create()
+    iteration = world.start(version)
+    world.run(iteration.iteration_id)
+    fresh = world.campaigns.freshness
+    for state in world.candidates():
+        cited = [r["id"] for r in state.head.document["metadata_observation_refs"]]
+        chain = fresh.chain(REALM, TENANT, state.record_id)
+        assert cited == [chain[0].observation_id]
+        assert state.head.document["envelope"]["input_refs"][0]["id"] == cited[0]
+    frontier = world.campaigns.frontier(REALM, iteration.iteration_id)
+    assert frontier is not None
+    entries = _by_locator(world, iteration.iteration_id)
+    head = world.head(version.campaign_id).document
+
+    def document(locator: str) -> dict:  # type: ignore[type-arg]
+        return world.campaigns.read(lambda: frontier.document(
+            entries[locator], head["ref"], head["ranking_policy_ref"],  # type: ignore[arg-type]
+            head["envelope"]["retention_ref"], "discovery frontier"))  # fmt: skip
+
+    seed_observation = fresh.chain(REALM, TENANT, world.base.candidate_id)[0].observation_id
+    permits = document(PORTAL + "/dataset/permits")
+    assert permits["envelope"]["input_refs"] == [
+        {"kind": "metadata_observation", "id": seed_observation, "locator_id": None}
+    ]
+    assert permits["parent_entry_id"] == entries[SEED_URL].entry_id  # type: ignore[attr-defined]
+    archived = document(PORTAL + "/dataset/archive-permits")
+    assert archived["envelope"]["input_refs"] == []  # its parent is a page, not an object

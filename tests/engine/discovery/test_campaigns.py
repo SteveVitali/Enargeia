@@ -5,6 +5,7 @@ frontier, immutable history and tenant scope (REQ-P2-DISC-0002, REQ-P2-ADMIN-000
 from __future__ import annotations
 
 import copy
+import json
 from typing import Any
 
 import pytest
@@ -30,7 +31,9 @@ def test_the_server_owns_identity_state_and_spend() -> None:
     assert document["state"] == "ready"
     assert {(d["spent"], d["reserved"], d["unknown_expenditure"])
             for d in document["budget"]["dimensions"]} == {(0, 0, False)}  # fmt: skip
-    assert document["envelope"]["producer_id"] == "operator"
+    # The principal is never written into the document (ADR-143 §5); it is kept for history.
+    assert document["envelope"]["producer_id"] == "discovery campaigns"
+    assert "operator" not in json.dumps(document) and version.recorded_by == "operator"
     assert document["envelope"]["id"] == f"{version.campaign_id}@1"
     assert document["ref"]["id"] == version.campaign_id and document["ref"]["version"] == "1"
     expected = record_digest(CAMPAIGN_KIND, version.campaign_id, "1", CAMPAIGN_SCHEMA, document)
