@@ -143,3 +143,59 @@ handler (AC3) and their HTTP/workbench surfaces (AC-UI at the fixture layer; sta
 D-DISC01A-2), plus holds that follow every recording the catalog identifies as one source
 (D-REPAIR01A-2, MET-ENGINEERED until the admission owner binds in production). Layer:
 fixture-verified. No grant, source act or human evidence.
+
+## Repair round 1
+
+Branch: disc01a-fix1 (worktree /Users/stevenvitali/Enargeia-wt/disc01a) from 4880c510 (the pushed
+tip of stevenvitali/enargeia-v09-disc01a, draft PR #66). Harness: claude-code/claude-opus-5-5/subagent.
+Inputs: the independent review (READY WITH MINORS: m1-m7, 4 nits) and the adversarial audit
+(MAJOR-1, m1-m4, 3 nits) of abec246d..4880c510; ADR-133 §5 with D-OPS03-10; ADR-136..138;
+D-DISC01A-*, D-REPAIR01A-2, D-OPS03-9. Decision record: ADR-139 (corrects ADR-136..138).
+
+| Item | Finding | Verdict | Repair and evidence |
+|---|---|---|---|
+| R1 | audit MAJOR-1: any tenant changes another tenant's records; provenance and group ids disclosed | confirmed (probe: B's revise and retire 202 on base) | records keep the creating tenant; changes only by it (403 `record_of_another_tenant`; shared 403 `platform_scope_required`; tenantless invocation 403); groups own-tenant only (404 otherwise); other tenants read objects with provenance withheld, actions blocked, no foreign group links. tests/engine/source_catalog/test_tenant_scope.py, tests/engine/workbench/source_catalog/test_catalog_tenant_scope.py |
+| R2 | review m2 / audit m1: event basis aliased | confirmed | basis frozen on record; test_immutable_history.py |
+| R3 | audit m2: producer links across tenants | confirmed | stored producer scoped to the record's tenant; other readers get a reader-tenant pseudonym (ADR-124 §6 pattern); test_tenant_scope.py, test_catalog_tenant_scope.py |
+| R4 | review m3: resolver under the lock deadlocks | confirmed (base: thread still alive after 5 s) | resolvers called outside the lock; resolve re-checks the head; test_member_resolvers.py |
+| R5 | review m4: unchecked ArtifactRefs recorded | confirmed (base records NOT-HEX and open members) | exact subject/evidence naming (503 `review_target_invalid`) and the one schema validator before append (503 `decision_schema_invalid`); edge `review_decisions -> schemas`; test_review_target_answers.py |
+| R6 | audit m4: no roles, repeated decisions, untenanted reads | confirmed | `evidence(..., role)`; one decision per reviewer and candidate version (409); `decisions(realm, tenant_id)` |
+| R7 | review m5, m6: wrong module; invented epoch | confirmed | panel in `meaning`; epoch entered, partial identity disables; browser spec |
+| R8 | review m1: object members vs stream versions | recorded | ADR-139 §8; D-DISC01A-9 (DISC03A, DISC01B, DISC03B, REC.2) |
+| R9 | review m7, audit m3: deferral gaps | recorded | DEFERRALS section (D-OPS03-9, D-REPAIR01A-2, D-DISC01A-7 annotated) |
+| Nits | permission literal; cycles via non-head versions; D-DISC01A-6 owner; route-test location | fixed / recorded | `review_permission()`; `_ancestors` over every version; owner ADMIN02 noted; tests/engine/workbench/review_decisions/. Kept (ADR-139 §9): kind-keyed targets, the E201 read-permission write, `same_source` per-evaluation index |
+
+Changed existing tests (flagged; call sites only, no assertion weakened): test_catalog_identity.py,
+test_source_groups.py, test_hold_source_identity.py (`tenant_id=`); test_review_decisions.py
+(`decisions(realm, tenant)`); the review-route tests moved to tests/engine/workbench/review_decisions/
+(fixture `review_world`, reading both signed-in tenants' decisions); source-catalog.spec.ts drives the
+review form at `/workbench/meaning`.
+
+### Repair evidence
+
+- Fail-before (copy of 4880c510 with the new tests and test support): 56 of 60 fail; the 4 passing
+  are moved pre-existing route tests. The HTTP tests fail behaviourally (B's revise answered 202,
+  B reads A's provenance and groups, one producer for every tenant, the tenantless invocation
+  accepted); the library tests fail first on the new `tenant_id=` keyword, so variants without it
+  were run too: 5/5 (basis changed by the caller; cycle accepted; deadlock) and 14/14 review tests
+  (DID NOT RAISE, roles `?`, repeated decision recorded) fail behaviourally.
+- Mutants on `git archive` copies of f4e9f758 (PYTHONDONTWRITEBYTECODE=1, PYTHONPATH=<copy>, run
+  inside the copy, engine.__file__ asserted inside it): 22/22 Python removal mutants killed (tenant
+  check, platform code, redaction, target head, handler visibility, group and dependents filters,
+  tenantless guard, blocked actions, history evidence, basis freeze, producer scope, reader
+  pseudonym, resolver under lock, head re-check, subject naming, evidence naming, schema
+  validation, roles, dedupe, tenant filter, cycle via earlier versions) and 3/3 frontend mutants
+  killed by the Chromium spec (invented epoch, partial identity enabled, panel back in evaluation).
+- Audit probes re-run on a copy of f4e9f758 (lib/review probes given the new keyword and a
+  well-formed authority): cross-tenant revise/retire now 403/403 with A unchanged; snapshot basis
+  assignment raises TypeError; the P@2→X@1 cycle is refused (`parent_cycle`); the repeated approval
+  is refused (`decision_already_recorded`); the producer probe still sees one value on two of A's
+  records from tenant B (by design: B's own stable reader pseudonym, ADR-139 §3; differs per tenant);
+  surrogate 400, big body 400 and superseded-member probes unchanged (controls held).
+- `make lint` exit 0 (ruff, format, mypy strict, wire check, tsc/eslint, prettier, review checker
+  inventory/map/live PASS).
+- Explicit suites: tests/engine/source_catalog, review_decisions, workbench/source_catalog,
+  workbench/review_decisions, use_policy (both backends, PostgreSQL via Docker), architecture,
+  workbench/commands: 1437 passed. Frontend unit 227 passed. Chromium: source-catalog.spec.ts 6/6;
+  command-recovery, ontology-registry and layout-accessibility specs 25/25 (the meaning module now
+  also mounts the review panel).

@@ -57,4 +57,37 @@ health are not set through revisions (DISC01B), `abstain` has no C202 value and 
 copies; one fresh independent review (0 blockers, 5 major, 6 minor, 2 nits; repaired in
 03962d7c). CI: pending (the coordinator records it at push).
 
+### Repair round 1 (ADR-139)
+
+Inputs: the independent review (7 minors, 4 nits) and the adversarial audit (MAJOR-1, 4 minors,
+3 nits) of abec246d..4880c510. ADR-139 corrects ADR-136..138.
+
+- **Tenant scope (audit MAJOR-1).** A catalog record keeps the tenant that created it; only that
+  tenant changes it (another tenant 403 `record_of_another_tenant`; a shared record 403
+  `platform_scope_required`, the ADR-133 §5 rule, D-OPS03-10 extended). Source groups are read
+  only by their own tenant (404 otherwise); other tenants read catalog objects with their
+  provenance withheld (`provenance_withheld`), every action blocked and no foreign group links.
+- **History and producer.** Lifecycle basis frozen on record; `producer_id` scoped to the record's
+  tenant, with a reader-tenant pseudonym for other readers.
+- **Resolvers** run outside the catalog lock; a resolution re-checks the head.
+- **Review decisions.** Target ArtifactRefs must name exactly what was checked (503
+  `review_target_invalid`); every decision is validated by the one schema validator before it is
+  recorded (layer `review_decisions -> schemas, codec`); targets receive each cited item's role;
+  one decision per reviewer and candidate version (409); decisions read per tenant.
+- **Views.** The review panel mounts in the `meaning` module (E201 SEM-C02/C04); the native
+  identity's epoch is operator-entered.
+- **Recorded.** Group members are catalog-object versions, not C201 §4 stream versions, and the
+  UI04 per-member admission/cost preview is owed (D-DISC01A-9). DEFERRALS annotate D-OPS03-9,
+  D-REPAIR01A-2 and D-DISC01A-7 (holds follow catalog objects until DISC05 relations) and correct
+  D-DISC01A-6's filter owner (ADMIN02).
+- **Changed existing tests (call sites only):** `tenant_id=` in the catalog library tests,
+  `decisions(realm, tenant)`, the review-route tests moved to tests/engine/workbench/review_decisions/,
+  the browser spec's review form at `/workbench/meaning`.
+
+Verification: fail-before on a copy of 4880c510; 22/22 Python and 3/3 frontend removal mutants
+killed on isolated copies; the audit's probes re-run (closed or held by design, run ledger);
+`make lint` exit 0; explicit suites 1437 passed (both policy backends); frontend unit 227; Chromium
+source-catalog 6/6 and the meaning-module specs 25/25; full `make test` in the run ledger.
+CI: pending (the coordinator records it at push).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

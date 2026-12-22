@@ -961,3 +961,20 @@ evaluation module; the shell creates the command client on both). Tests: `tests/
 (`CatalogProvider`, `FixtureReviewTarget`, `LosingCatalog`, document builders); the browser server adds
 `connect_catalog`, `lose_catalog_answer`, `revoke_catalog`, `advance_catalog_epoch`,
 `add_review_candidate` (mirrored in `ServerCommand`); spec `source-catalog.spec.ts`.
+
+## 2026-12-22T06:01:34Z — DISC01A repair round 1: tenant-owned catalog records, checked review decisions (ADR-139)
+
+Read the DISC01A note above with these changes (kept as written). Every `SourceCatalog` write takes a
+required keyword `tenant_id=` (the creating or acting tenant; `None` is the platform scope, the
+library's process owner only): only a record's own tenant changes it (another tenant
+`record_of_another_tenant`, a shared record `platform_scope_required`, both `forbidden`; the routes
+never act platform-wide, D-OPS03-10). `groups(realm, tenant_id=)` and `dependents(realm, id, tenant_id=)`
+return only what that tenant may read (`RecordState.visible_to`: every object; a group of its own
+tenant or a shared one); another tenant's group is 404 through the routes, and other tenants read an
+object with its provenance withheld (`projection.document`). Member resolvers run outside the
+catalog lock (they may read the catalog). `ReviewTarget.evidence(realm, tenant_id, cited, role)` takes
+the cited role (`EVIDENCE_ROLES`); the book checks the target's ArtifactRefs, validates each decision
+through `engine.schemas.schema_validator()` (layer `review_decisions -> schemas, codec`; the package is
+now checkout-only), refuses a second decision per reviewer and exact candidate version, and
+`decisions(realm, tenant_id)` is per tenant. `ReviewDecisionPanel` mounts in the meaning module.
+Review-route tests are in `tests/engine/workbench/review_decisions/` (fixture `review_world`).
