@@ -28,7 +28,8 @@ from tests.support.use_policy import (
 @pytest.fixture
 def world() -> AdmissionWorld:
     """R1 bound to the candidate, an effective decision over the default exact scope, active."""
-    w = AdmissionWorld()
+    # The purpose class map is fixed at construction (ADR-141 §6): it names "marketing" too.
+    w = AdmissionWorld(purpose_classes={"reference-sync": "general", "marketing": "general"})
     w.walk("provenance_checked")
     w.bind()
     w.triage()
@@ -64,7 +65,6 @@ def test_the_exact_tuple_is_permitted_and_recorded(world) -> None:
     ids=["actor", "purpose", "channel", "processor", "act", "field"],
 )
 def test_any_other_tuple_is_not_permitted(world, change: dict[str, Any]) -> None:
-    world.desk.purpose_classes = {"reference-sync": "general", "marketing": "general"}
     review = world.review(use_scope(**change))
     assert review.evaluation.result != "permit", review.evaluation.record["reason_codes"]
 
@@ -106,9 +106,8 @@ def test_inputs_the_review_needs_are_exact(world) -> None:
         world.review(lineage=())
     with refused("invalid", "lineage_incomplete"):
         world.review(lineage=(ref("LM"), ref("LM")))
-    world.desk.purpose_classes = {}
-    with refused("invalid", "purpose_class_unknown"):
-        world.review()
+    with refused("invalid", "purpose_class_unknown"):  # a purpose the map does not name
+        world.review(use_scope(purpose="unmapped"))
 
 
 def test_another_tenant_cannot_review_this_candidates_resources(world) -> None:

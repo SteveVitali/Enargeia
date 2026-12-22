@@ -121,6 +121,7 @@ from .records import (
 from .registry import (
     NON_DELEGABLE_ROLES,
     AuthorityError,
+    EpochChanged,
     HistoryError,
     PolicyRegistry,
 )
@@ -264,6 +265,7 @@ __all__ = [
     "DecisionEntry",
     "Delegation",
     "DimensionDecision",
+    "EpochChanged",
     "Evaluation",
     "ExceptionCase",
     "FieldPolicy",

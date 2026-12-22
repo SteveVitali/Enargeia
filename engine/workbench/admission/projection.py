@@ -50,6 +50,7 @@ ROWS_NOT_ACQUIRED: Final = "rows_not_acquired"
 ADMISSION_WITHHELD: Final = "admission_withheld"
 TRIAGE: Final = "c201_ui06_4"
 COLLECTION_ACTIONS: Final = ("c201_ui06_5", "c201_ui06_6", "c201_ui06_7")
+ACTIVATION: Final = "c201_ui06_7"
 
 
 def ref(value: Cited) -> Ref:
@@ -62,8 +63,23 @@ def etag(state: RecordState, admission: CandidateAdmissionState | None) -> str:
     return f'"{state.record_id}.{len(state.events)}.{events}.{state.head.ref.digest[:16]}"'
 
 
-def _link(rel: str, operation_id: str, resource_id: str) -> dict[str, str]:
-    return {"rel": rel[:256], "operation_id": operation_id, "resource_id": resource_id[:256]}
+LINK_WITHHELD: Final = "link_withheld"
+LINK_LIMIT: Final = 256
+
+
+def _link(rel: str, operation_id: str, resource_id: str) -> dict[str, str] | None:
+    """One E201 link, or ``None`` when a field exceeds the wire limit: never truncated (a cut
+    identity would name another record); the caller omits it and says so (ADR-141 §6)."""
+    if len(rel) > LINK_LIMIT or len(resource_id) > LINK_LIMIT:
+        return None
+    return {"rel": rel, "operation_id": operation_id, "resource_id": resource_id}
+
+
+def _kept(links: list[dict[str, str] | None], omissions: list[str]) -> list[dict[str, str]]:
+    kept = [link for link in links if link is not None]
+    if len(kept) < len(links):
+        omissions.append(LINK_WITHHELD)
+    return kept
 
 
 def candidate_state(
@@ -81,7 +97,12 @@ def candidate_state(
     own = blocked is None or blocked == "record_retired"
     actions = [action(catalog, grant, TRIAGE, blocked, OWNER_ROLE, [wire(head.ref)])]
     shared = change_refusal(state, grant)
-    actions += [action(catalog, grant, op, shared, OWNER_ROLE) for op in COLLECTION_ACTIONS]
+    # A retired candidate takes no further use review or proposal; its activation decision
+    # stays (a rejection suspends its use: a narrowing).
+    actions += [
+        action(catalog, grant, op, shared or (blocked if op != ACTIVATION else None), OWNER_ROLE)
+        for op in COLLECTION_ACTIONS
+    ]
     links = [
         _link("history", "c201_ui06_3", state.record_id),
         _link("catalog_record", "c201_ui01_2", state.record_id),
@@ -108,6 +129,7 @@ def candidate_state(
                                f"{relied.resource.id}@{relied.resource.version}"))  # fmt: skip
         if policy is None:
             omissions.append("policy_state_unavailable")
+    kept = _kept(links, omissions)
     return {
         "ref": wire(head.ref).wire(),
         "etag": etag(state, admission),
@@ -117,7 +139,7 @@ def candidate_state(
         "availability": "partial",
         "omissions": sorted(set(omissions)),
         "actions": actions,
-        "links": links,
+        "links": kept,
     }
 
 
@@ -153,25 +175,30 @@ def proposal_state(
     """The E201 ``ResourceState`` of an admission proposal (a draft: lifecycle ``draft``)."""
     head = versions[-1]
     prerequisite = [ref(head.ref)]
-    return {
-        "ref": ref(head.ref).wire(),
-        "etag": f'"{head.artifact_id}.{head.number}.{head.digest[:16]}"',
-        "lifecycle": "draft",
-        "observed_at": wire_time(now),
-        "policy_epoch": grant.policy_epoch,
-        "availability": "available",
-        "omissions": [],
-        "actions": [
-            action(catalog, grant, op, None, OWNER_ROLE, prerequisite)
-            for op in ("c201_ui06_6", "c201_ui06_7")
-        ],
-        "links": [
+    omissions: list[str] = []
+    links = _kept(
+        [
             _link("candidate", "c201_ui06_2", head.candidate_id),
             *(
                 _link("version", "e201_authoring_read", f"{v.artifact_id}@{v.number}")
                 for v in versions
             ),
         ],
+        omissions,
+    )
+    return {
+        "ref": ref(head.ref).wire(),
+        "etag": f'"{head.artifact_id}.{head.number}.{head.digest[:16]}"',
+        "lifecycle": "draft",
+        "observed_at": wire_time(now),
+        "policy_epoch": grant.policy_epoch,
+        "availability": "partial" if omissions else "available",
+        "omissions": omissions,
+        "actions": [
+            action(catalog, grant, op, None, OWNER_ROLE, prerequisite)
+            for op in ("c201_ui06_6", "c201_ui06_7")
+        ],
+        "links": links,
     }
 
 

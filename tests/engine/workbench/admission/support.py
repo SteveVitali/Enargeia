@@ -2,7 +2,8 @@
 
 ``AdmissionRouteWorld`` signs in the owner account (the author, appointed source assessor in the
 fixture policy registry), a second principal joined to the author's tenant (the review owner,
-appointed accountable operator) and an outsider of another tenant; installs the catalog owner's
+appointed accountable operator), a third (the evaluator of the relied-on use review) and an
+outsider of another tenant; installs the catalog owner's
 and the admission owner's handlers on the mounted runtime's command registry; connects the fixture
 ``CatalogProvider`` (extended to the admission purpose) and a permitting identity witness. The
 shipped identity has no membership endpoint (one owner per tenant), so ``member_session`` moves the
@@ -39,6 +40,7 @@ from tests.support.use_policy import T0 as POLICY_T0
 
 MEMBER_MAILBOX = "member@example.invalid"
 OUTSIDER_MAILBOX = "outsider@example.invalid"
+EVALUATOR_MAILBOX = "evaluator@example.invalid"
 ROUTES = {op: path for path, method, op in (*SOURCE_CATALOG_ROUTES, *ADMISSION_ROUTES)
           if method == "POST"}  # fmt: skip
 CANDIDATES = "/v1/engine/candidates"
@@ -107,6 +109,9 @@ class AdmissionRouteWorld:
         self.sessions = {"author": (Session(client, token, ORIGIN), context)}
         self.sessions["operator"] = member_session(mount, MEMBER_MAILBOX, context.tenant_id)
         self.sessions["outsider"] = member_session(mount, OUTSIDER_MAILBOX, None)
+        # A third member of the author's tenant: the use review an activation relies on is made
+        # by neither the proposal's author nor the approver (ADR-141 §6).
+        self.sessions["evaluator"] = member_session(mount, EVALUATOR_MAILBOX, context.tenant_id)
         appointments = {
             self.principal("author"): frozenset({"source_assessor"}),
             self.principal("operator"): frozenset({"accountable_operator"}),

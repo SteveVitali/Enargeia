@@ -132,7 +132,7 @@ def test_empty_first_use_then_the_admission_journey_through_http(admission_world
     assert authored["document"]["kind"] == "AdmissionProposalDraft"
     assert authored["document"]["body"]["requested_disposition"] == "admit"
     decision = _decision_ref(world)
-    review = world.ok("c201_ui06_5", _review(world))
+    review = world.ok("c201_ui06_5", _review(world), who="evaluator")  # not the author
     evaluation = review["result_refs"][0]
     assert evaluation["kind"] == "F1.UseEvaluation" and "version" not in evaluation
     body = world.review_body(proposal_ref, readouts=[decision, evaluation])

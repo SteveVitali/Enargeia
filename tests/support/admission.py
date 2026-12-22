@@ -10,6 +10,7 @@ is inferred. Fixture times are illustrative, never observations.
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Iterable, Mapping
 from datetime import datetime, timedelta
 from typing import Any
@@ -58,12 +59,13 @@ OTHER = "tenant-b"
 PURPOSE = "reference-sync"
 PURPOSE_CLASSES = {PURPOSE: "general"}
 E201 = "urn:enargeia:phase2:E201:contracts:1"
-ZERO = "0" * 64
 
 
 def cited(kind: str, identifier: str) -> Cited:
-    """An opaque cited reference (a rubric, readout or impact the desk keeps as cited)."""
-    return Cited(f"{E201}#/$defs/{kind}", kind, identifier, "1", ZERO)
+    """An opaque cited reference (a rubric, readout or impact the desk keeps as cited), with an
+    illustrative non-placeholder digest (a zero digest is refused, ADR-141 §6)."""
+    digest = hashlib.sha256(f"{kind}/{identifier}".encode()).hexdigest()
+    return Cited(f"{E201}#/$defs/{kind}", kind, identifier, "1", digest)
 
 
 def use_scope(
@@ -134,11 +136,12 @@ class AdmissionWorld:
         self,
         appointments: Mapping[str, frozenset[str]] | None = None,
         catalog: SourceCatalog | None = None,
+        purpose_classes: Mapping[str, str] = PURPOSE_CLASSES,
     ) -> None:
         self.policy = World(appointments)
         self.registry = self.policy.registry
         self.catalog = catalog or SourceCatalog()
-        self.desk = CandidateAdmission(self.catalog, self.registry, Available(), PURPOSE_CLASSES)
+        self.desk = CandidateAdmission(self.catalog, self.registry, Available(), purpose_classes)
         self.candidate_id = ""
         if catalog is None:
             created = self.catalog.create_object(
@@ -228,7 +231,7 @@ class AdmissionWorld:
         self,
         scope: dict[str, Any] | None = None,
         *,
-        actor: str = "assessor",
+        actor: str = "evaluator",
         tenant_id: str = TENANT,
         expected_epoch: int | None = None,
         lineage: tuple[RecordVersion, ...] | None = None,
@@ -264,10 +267,12 @@ class AdmissionWorld:
         disposition: str = "admit",
         review_owner: str = "operator",
         resource: RecordVersion = R1,
+        evidence: tuple[Cited, ...] = (cited("Evidence", "licence-page"),),
+        field_policies: tuple[Cited, ...] = (),
     ) -> ProposalVersion:
         body = ProposalBody(
             "R1 recurring acquisition", "draft-1", previous, self.cite_resource(resource),
-            scope or use_scope(), (cited("Evidence", "licence-page"),), (), ("rate limit unknown",),
+            scope or use_scope(), evidence, field_policies, ("rate limit unknown",),
             disposition, review_owner,
         )  # fmt: skip
         self.keys += 1
@@ -297,6 +302,23 @@ class AdmissionWorld:
         )
 
 
+def qualified_world(
+    purpose_classes: Mapping[str, str] = PURPOSE_CLASSES, **kw: Any
+) -> AdmissionWorld:
+    """R1 bound to the candidate, triaged once and qualified (no decision recorded)."""
+    world = AdmissionWorld(purpose_classes=purpose_classes, **kw)
+    world.walk("provenance_checked")
+    world.bind()
+    world.triage()
+    world.walk("qualified")
+    return world
+
+
+def reasons(review: UseReview) -> set[str]:
+    """The reason codes of a recorded use review's sealed evaluation."""
+    return {str(r) for r in review.evaluation.record["reason_codes"]}
+
+
 __all__ = [
     "OTHER",
     "PURPOSE",
@@ -307,6 +329,8 @@ __all__ = [
     "catalog_cited",
     "cited",
     "lose_next_review",
+    "qualified_world",
+    "reasons",
     "resource_citation",
     "seeded_registry",
     "use_scope",
