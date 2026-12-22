@@ -399,8 +399,6 @@ class CandidateAdmission:
         otherwise): an evaluation is never made against terms the requester did not see."""
         with self._lock:
             snapshot = self._snapshot()
-            if given.expected_epoch != snapshot.epoch:
-                raise AdmissionRefusal("stale", "policy_epoch_stale")
             scope = _scope(given.scope)
             order = [RecordVersion(r["id"], r["version"]) for r in given.scope["resource_versions"]]
             if len(set(order)) != len(order):
@@ -421,7 +419,9 @@ class CandidateAdmission:
             outcome = evaluate_use(request, self.policy, self.control, now)
             if isinstance(outcome, GateFailure):
                 raise AdmissionRefusal("unavailable", str(outcome.record["reason_code"]))
-            if outcome.epoch != given.expected_epoch:  # a write landed between read and seal
+            if outcome.epoch != given.expected_epoch:
+                # The sealed epoch is the one judged: an earlier read, or a write landing between
+                # this read and the seal, is stale. Nothing is recorded.
                 raise AdmissionRefusal("stale", "policy_epoch_stale")
             review = UseReview(
                 outcome, request, scope.raw, tuple(dict.fromkeys(candidates)),
