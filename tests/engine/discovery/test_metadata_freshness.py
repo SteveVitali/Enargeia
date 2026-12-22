@@ -221,7 +221,10 @@ def test_a_failed_answers_validator_never_backs_a_304() -> None:
     assert {f["freshness"] for f in foreign.document["fields"]} == {"unknown"}
     exact, _ = _at(book, L1, "v1", _not_modified(), 15)
     assert exact.omissions == () and exact.validator == "v1"
+    # The exact revalidation renews the representation's own fields (a failed check between
+    # them made them unknown only for that check).
     assert _fields(exact)["title"]["freshness"] == "current_for_check_contract"
+    assert _fields(exact)["title"]["last_checked_at"] > _fields(foreign)["title"]["last_checked_at"]
 
 
 def test_a_304_that_renewed_nothing_carries_no_validator() -> None:

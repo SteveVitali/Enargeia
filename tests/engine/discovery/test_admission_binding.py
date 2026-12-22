@@ -145,6 +145,9 @@ def test_a_recheck_follows_the_campaigns_current_routes_and_seeds() -> None:
     world.base.clock += timedelta(days=2)
     reads = len(world.source.reads)
     third = world.start(world.head(version.campaign_id))
+    # Recorded unexpanded off the routes when the iteration starts, before any step.
+    started = next(e for e in world.entries(third.iteration_id) if e.locator == FOREIGN)
+    assert (started.state, started.stop_reason) == ("terminal", "route_not_allowed")
     world.run(third.iteration_id, fence=3)
     assert all(not r.locator.startswith(OTHER_SITE) for r in world.source.reads[reads:])
     kept = next(e for e in world.entries(third.iteration_id) if e.locator == FOREIGN)
