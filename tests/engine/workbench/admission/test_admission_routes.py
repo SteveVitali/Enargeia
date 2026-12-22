@@ -179,6 +179,10 @@ def test_wrong_kind_and_inexact_references_are_refused(admission_world) -> None:
         assert session.precondition(target).status_code == 404
     other = world.command("c201_ui06_4", world.review_body(group), candidate)[0]
     assert (other.status_code, _body(other)["code"]) == (422, "invalid_semantics")
+    second = world.create_candidate()
+    second_head = world.json(f"{CANDIDATES}/{second}")["state"]["ref"]
+    differs = world.command("c201_ui06_4", world.review_body(second_head), candidate)[0]
+    assert (differs.status_code, _body(differs)["code"]) == (422, "invalid_semantics")
     forged = {**_resource_ref(world), "digest": "f" * 64}
     refused = world.command("c201_ui06_4", world.review_body(head, readouts=[forged]),
                             candidate)[0]  # fmt: skip
@@ -205,6 +209,8 @@ def test_another_tenant_sees_no_admission_and_changes_nothing(admission_world) -
     assert (response.status_code, _body(response)["code"]) == (403, "forbidden")
     read = world.get(f"/v1/engine/authoring-artifacts/{proposal['id']}", "outsider")
     assert read.status_code == 404
+    assert world.owner.stored_kind(world.tenant("outsider"), REALM, proposal["id"]) is None
+    assert world.owner.stored_kind(world.tenant(), REALM, proposal["id"]) is not None
     review = world.command("c201_ui06_5", _review(world), who="outsider")[0]
     assert (review.status_code, _body(review)["code"]) == (422, "invalid_semantics")
 

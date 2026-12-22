@@ -194,3 +194,18 @@ def test_an_unappointed_review_owner_changes_no_lifecycle(world) -> None:
     assert world.lifecycle() == "qualified"
     state = world.desk.state(REALM, world.candidate_id)
     assert state is not None and state.activations == ()
+
+
+def test_a_review_naming_another_missing_duty_is_not_admissible(world) -> None:
+    """A hold on R1 makes the exact review name ``source_hold`` besides the lifecycle step: the
+    decisions are current and the registry would accept the step, but the desk refuses it."""
+    from engine.use_policy import SourceHold
+
+    proposal, decision, _ = admit(world)
+    hold = SourceHold("H1", frozenset({R1}), frozenset(), "protected", True, "collector", T0)
+    world.registry.install_hold(hold, now=world.tick())
+    review = world.review()
+    assert "source_hold" in review.evaluation.record["reason_codes"]
+    with refused("conflict", "evaluation_not_admissible"):
+        world.activate(proposal, decisions=(decision,), evaluation=review.ref)
+    assert world.lifecycle() == "qualified"
