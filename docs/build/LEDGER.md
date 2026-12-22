@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B69 operator resume; B70 answers D-OPS02-8
-nextTicket:      DISC02             # 124 dispatched
-lastCompleted:   DISC01B
+nextTicket:      SEC01              # 124a
+lastCompleted:   DISC02
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-disc01b  # PR #67 → stevenvitali/enargeia-v09-disc01a (#66 ready), ready
+chainTip:        stevenvitali/enargeia-v09-disc02  # PR #68 → stevenvitali/enargeia-v09-disc01b (#67 ready), draft
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-22T15:31:16Z
+updatedAt:       2026-12-22T18:58:15Z
 ```
 
 ## OPEN FINDINGS
@@ -1072,3 +1072,5 @@ updatedAt:       2026-12-22T15:31:16Z
 - 2026-12-22T15:31:16Z — dispatch — DISC02 (124) dispatched after DISC01B was marked ready (PR #67, a780dd32). Branch stevenvitali/enargeia-v09-disc02 forks from the DISC01B tip with a dated dispatch note in the ticket contract (PR-Identity: DISC02; finite discovery campaigns and metadata freshness, C201-UI05/UI07; consumes use_policy, source_catalog, admission, provenance, the job kernel and scheduler, current control and the command protocol; tenant scope per ADR-139 §1; no grant until F-018; fixtures only, no network fetch). One fresh claude-opus-5-5 worker runs the full implement-spec in worktree /Users/stevenvitali/Enargeia-wt/disc02 (branch disc02-work). · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-22 — DISC02 done — stevenvitali/enargeia-v09-disc02 (work branch disc02-work, head 326d7618 + closeout) · PR opened by the coordinator (ticket-pr.py) · base f87952aa (DISC01B tip a780dd32 + dispatch) · finite discovery campaigns and metadata freshness: engine.discovery (layer -> admission, source_catalog, use_policy, execution, control, codec; seeds over desk metadata use reviews, per-act evaluate_use, crash-safe fair frontier, candidates in the one catalog, cumulative campaign limits/deadline, recurrences carrying unexpanded entries, exact-representation 304 freshness, iteration attempts as kernel child jobs of the campaign root with FrontierStepHandler); engine.workbench.discovery owns c201_ui05_1..11 and c201_ui07_1/2 (purpose source discovery; typed 503 in the shipped runtime); StoredKinds shared lookup; DiscoveryPanel; no grant (F-018). **Verify:** make lint 0; full make test exit 0 on 326d7618 (Python 6253, checker 356, unit 231, Chromium 144; 18:07:21Z-18:53:09Z); 41 single-guard mutants, 39 killed, 2 argued equivalent; in-run review NOT READY (6 major) repaired, re-review regression repaired, confirmation READY WITH MINORS (minor repaired). **Deferrals:** opened D-DISC02-1..6; notes D-DISC01A-1/-8, D-ADMIN01B-4, D-FUND06-1, D-OPS02-1, D-AMEND01-2, D-OPS03-10, D-ADMIN01A1-2, D-ADMIN01B-3. **Deviations:** ADR-142 (readings D-DISC02-6; browser integer-only fingerprint D-DISC02-5). chainTip → stevenvitali/enargeia-v09-disc02 · next → SEC01 (124a) · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-12-22T18:58:15Z — merged — DISC02 first run (disc02-work, base f87952aa, tip 2799f6ca; ADR-142) merged; BUILD_INDEX row 124 added (fixture-only), provisional until the independent review and audit. engine.discovery (layer discovery → admission, source_catalog, use_policy, execution, control, codec): seeds over the desk's metadata use reviews, every fetch re-judged by evaluate_use (denied entries kept policy_blocked), a crash-safe frontier (five crash points, fenced leases, one atomic commit per step), candidates through the one catalog, 304 renews only the exact retained representation; iteration attempts are child jobs of the campaign's budget root. Owner engine.workbench.discovery (c201_ui05_1-11, c201_ui07_1/2; typed 503 shipped); no grant. Worker: make test exit 0 on 326d7618 (Python 6253, checker 356, unit 231, Chromium 144); 39/41 mutants killed (M03, M38 argued safety-equivalent); in-run review NOT READY (6 major) repaired, final READY WITH MINORS. D-DISC02-1..6 opened. Worker peak context about 782k, over B43's 700k (no compaction). Coordinator mutants on 2799f6ca (a 304 under another validator renews; a 304 with an expired body renews; any evaluation result permits) all killed. Next: draft PR #68, CI, independent review and adversarial audit. · harness: claude-code/claude-opus-5-5/coordinator
