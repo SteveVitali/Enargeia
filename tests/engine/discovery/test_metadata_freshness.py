@@ -72,6 +72,16 @@ def test_a_304_for_another_validator_renews_nothing() -> None:
     assert {f["freshness"] for f in second.document["fields"]} == {"unknown"}
 
 
+def test_a_304_to_an_unconditional_read_renews_nothing() -> None:
+    """A representation without a validator can never be revalidated: a 304 to a request that
+    carried none is outside any validator's scope."""
+    book = _book()
+    _record(book, None, _new(validator=None), 0)  # type: ignore[arg-type]
+    second, _ = _record(book, None, _not_modified(None), 60)  # type: ignore[arg-type]
+    assert second.omissions == ("validator_scope_mismatch",)
+    assert {f["freshness"] for f in second.document["fields"]} == {"unknown"}
+
+
 def test_a_bodyless_304_is_insufficient_for_renewed_interpretation() -> None:
     """Once the prior body expired, a 304 renews nothing and no conditional read is offered."""
     book = _book()

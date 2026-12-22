@@ -191,7 +191,11 @@ class MetadataFreshness:
                     and previous.representation is not None
                     and self._bodies.get((realm, tenant_id, previous.representation), False)
                 )
-                if previous is None or request_validator != previous.validator:
+                if (
+                    previous is None
+                    or request_validator is None
+                    or request_validator != previous.validator
+                ):
                     omissions.append("validator_scope_mismatch")
                     fields = [_mark(f, "unknown") for f in prior]
                 elif not usable:

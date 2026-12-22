@@ -58,7 +58,14 @@ core contract schemas are locked.
    execution leaves the campaign `blocked`, C201 I03); a revision names the exact head in its
    `ref`, keeps its budget root and is refused while running, cancelled or completed. Every state
    change appends a version, so heads stay exact for the shared admission's If-Match and the
-   owner's compare-and-set.
+   owner's compare-and-set. The campaign's own limits are enforced cumulatively across its
+   iterations and attempts (C201 I04): an attempt's reservation never exceeds what is left of
+   `requests`, `wire_bytes` and `children` (mapped to the G4 `requests`, `input_bytes` and the
+   expansion count; `records` counts observations), a read is refused once `requests` or a
+   worst-case read of `wire_bytes` is gone (`budget_exhausted`, the open entries kept
+   `budget_exhausted`), a zero `children` limit disables expansion (`children_budget`), and the
+   campaign's `absolute_deadline` stops an iteration (`deadline_reached`) and refuses a new one.
+   `budget.owner_id` and `budget.revision` are kept as cited (adoption is the kernel's).
 4. **Iterations run on the one kernel, charged to the campaign's root.** `c201_ui05_6` admits the
    iteration's attempt with `register_job` (`stepping.KernelIterations`) **before** recording
    anything: a child job of the job that owns the campaign's budget root ledger (sharing its root,
@@ -68,9 +75,15 @@ core contract schemas are locked.
    iteration (so the kernel's fence is monotonic across its jobs). `FrontierStepHandler` is the
    `JobHandler` the one scheduler runs: its reservation is the iteration's worst case (every start
    and every admitted expansion read once at the source's byte bound), reserved before any read;
-   it reports the actual usage; a stale claim is a known no-effect `stale_fence` attempt. A resume
-   admits the next attempt the same way. Cancelling a campaign never cancels the shared root
-   cancellation scope; the next attempt sees the cancellation and stops.
+   it reports the actual usage of every read it made, whatever ended the run (a cancellation or a
+   lost claim mid-read included); only a claim behind the frontier's fence before any read is a
+   known no-effect `stale_fence` attempt. A resume admits the next attempt the same way.
+   Cancelling a campaign never cancels the shared root cancellation scope; the next attempt sees
+   the cancellation and stops, and the cancellation itself records every committed candidate
+   (C201 I17). Every end of a run other than a pause stops the iteration (unknown current
+   authority, a used attempt reservation, the budget, the deadline, an exhausted frontier, lost
+   admission), so no iteration is left running without a job; the next iteration carries what its
+   parent left unexpanded (open, paused, beyond a cap, denied) under its own caps.
 5. **The frontier** follows C201 §6's queue (checked transitions; nothing leaves a closed state);
    caps apply before enqueue and a child beyond depth, outside the routes, of a discovery-disabled
    campaign or past the new-origin or candidate cap is recorded unexpanded with its reason; a
@@ -83,12 +96,21 @@ core contract schemas are locked.
    a crash at any of the five named boundaries (`after_lease`, `after_fetch`, `inside_commit`,
    `after_commit`, `after_catalog_create`) loses and duplicates nothing (AC2). Reads are
    at-least-once (a dead holder's unfinished read is repeated); a holder behind the frontier's
-   fence is refused. A candidate becomes a catalog object only once its own metadata was read
-   under a permitted act; unexpanded and denied candidates stay frontier entries.
+   fence is refused at the start and changes nothing later. A candidate becomes a catalog object
+   only once its own metadata was read under a permitted act; unexpanded and denied candidates
+   stay frontier entries. A locator the campaign already recorded is the same candidate in every
+   later iteration (its entry names the object; no second object is ever created). A 304 to the
+   exact retained representation lists that representation's retained links (it is unchanged);
+   without them the entry ends `not_modified`. A child is read only while its origin is still in
+   the campaign's routes (checked at each step; a resume takes the current head's limits). A
+   candidate the catalog refuses to record (for example a source name the codec refuses) keeps
+   its entry with `candidate_not_recordable` and never blocks a later attempt.
 6. **Freshness** (`MetadataFreshness`, AC3): a 304 renews an observation's fields only when the
    conditional request carried exactly the latest observation's validator and that body is still
    retained; it never upgrades an unknown, omitted or restricted field; otherwise it renews nothing
-   (`validator_scope_mismatch`, `prior_body_unavailable`). `row_freshness_claim` is always false
+   (`validator_scope_mismatch`, `prior_body_unavailable`); a 304 to a request that carried no
+   validator is outside every validator's scope. A read the step refused itself (over its byte
+   bound, too many links) is not recorded as metadata. `row_freshness_claim` is always false
    and the row-evidence clock is the acquisition owner's seam, never written here. A change of an
    impactful field (download locator, schema, rights, grain, key, time, coverage) records a
    `MetadataImpactEvent`; a title change does not. A failed check is not a check. A recurring

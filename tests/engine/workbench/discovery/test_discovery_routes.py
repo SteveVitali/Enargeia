@@ -121,6 +121,9 @@ def test_a_metadata_check_draft_is_authored_and_read_by_its_kind(discovery_world
     assert world.ok("c201_ui07_2", revised)["result_refs"][0]["version"] == "2"
     stale = world.command("c201_ui07_2", revised)[0]
     assert (stale.status_code, _body(stale)["code"]) == (409, "conflict")
+    other_kind = {**body, "catalog_object_ref": {**head, "kind": "dataset"}}
+    refused = world.command("c201_ui07_2", other_kind)[0]
+    assert (refused.status_code, _body(refused)["code"]) == (422, "invalid_semantics")
     wrong = {**body, "use_evaluation_ref": {**world.review.ref.wire(), "kind": "Other"}}
     refused = world.command("c201_ui07_2", wrong)[0]
     assert (refused.status_code, _body(refused)["code"]) == (422, "invalid_semantics")
@@ -164,6 +167,22 @@ def test_wrong_kind_inexact_and_malformed_inputs_are_refused(discovery_world) ->
     assert bad_seed.status_code == 400
 
 
+def test_an_iteration_is_charged_only_to_the_root_the_protocol_checked(discovery_world) -> None:
+    """A campaign recorded (by the library) against another root cannot be iterated or paused
+    under the checked root: 422 before any job is admitted."""
+    world = discovery_world
+    seeded = world.ok("c201_ui05_11", world.seed_body())
+    body = world.campaign_body([seeded["result_refs"][0]["id"]])
+    body["budget"]["root_id"] = "another-root"
+    version = world.campaigns.create(REALM, body, world.principal("author"), "lib",
+                                     world.base.tick(), tenant_id=world.tenant())  # fmt: skip
+    state = world.json(f"{CAMPAIGNS}/{version.campaign_id}")["state"]
+    for operation in ("c201_ui05_6", "c201_ui05_7"):
+        response = world.command(operation, world.control(state), version.campaign_id)[0]
+        assert (response.status_code, _body(response)["code"]) == (422, "invalid_semantics")
+    assert world.started == []
+
+
 def test_another_tenant_sees_no_campaign_and_changes_nothing(discovery_world) -> None:
     world = discovery_world
     campaign_id, state = world.campaign()
@@ -176,6 +195,18 @@ def test_another_tenant_sees_no_campaign_and_changes_nothing(discovery_world) ->
     assert (seed.status_code, _body(seed)["code"]) == (422, "invalid_semantics")
     assert world.get(f"/v1/engine/catalog/objects/{world.base.candidate_id}/freshness",
                      "outsider").status_code == 404  # fmt: skip
+
+
+def test_another_tenants_campaign_has_no_transport_head(discovery_world) -> None:
+    """The shared admission sees no head for another tenant's campaign (the precondition read is
+    the absent answer), so no If-Match can ever be issued for it."""
+    world = discovery_world
+    campaign_id, _ = world.campaign()
+    session, context = world.sessions["outsider"]
+    target = {"operation_id": "c201_ui05_7", "path_parameters": [{"name": "id",
+              "value": campaign_id}], "realm": REALM, "tenant_id": context.tenant_id,
+              "purpose": DISCOVERY_PURPOSE}  # fmt: skip
+    assert session.precondition(target).status_code == 404
 
 
 def test_a_missing_permission_and_unknown_control_refuse(discovery_world) -> None:

@@ -24,7 +24,6 @@ from engine.discovery import (
     Observation,
 )
 from engine.security import DigestKey
-from engine.use_policy import parse_time
 
 from ..capability_catalog import Catalog
 from ..commands import Ref
@@ -162,7 +161,7 @@ def freshness_state(
     due, ``unknown`` when no field is current; its omissions say why a 304 renewed nothing."""
     fields = observation.document["fields"]
     current = [f for f in fields if f["freshness"] == "current_for_check_contract"]
-    due = [f for f in current if parse_time(f["next_due_at"]) <= now]
+    due = [f for f in current if datetime.fromisoformat(f["next_due_at"]) <= now]
     lifecycle = "unknown" if not current else ("stale" if due else "current")
     omissions = [*observation.omissions, *(["check_due"] if due else [])]
     ref = Ref(OBSERVATION_SCHEMA, "MetadataObservation", observation.observation_id)

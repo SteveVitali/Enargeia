@@ -49,12 +49,19 @@ from typing import Any, Final
 from urllib.parse import urlsplit
 
 from engine.admission import CandidateAdmission, UseReview
+from engine.codec import CodecError
 from engine.source_catalog import OBJECT_KINDS, CatalogRefusal, CatalogVersion
 from engine.use_policy import GateFailure, RecordError, evaluate_use, parse_time
 
 from .documents import c201_ref, decode_campaign, record_digest
 from .freshness import MetadataFreshness, Observation
-from .frontier import Frontier, FrontierLimits, origin_of
+from .frontier import (
+    UNEXPANDED_REASONS,
+    EntryView,
+    Frontier,
+    FrontierLimits,
+    origin_of,
+)
 from .records import (
     CampaignEvent,
     CampaignVersion,
@@ -66,10 +73,11 @@ from .records import (
     SeedInput,
     StepReport,
 )
-from .sources import MAX_LINKS, Fetched, FetchRequest, MetadataSource
+from .sources import MAX_LINKS, Fetched, FetchRequest, Link, MetadataSource
 from .vocabulary import (
     CAMPAIGN_KIND,
     CAMPAIGN_SCHEMA,
+    G4_DIMENSION,
     METADATA_ACTS,
     RANKING_POLICY_ID,
     RANKING_POLICY_VERSION,
@@ -95,6 +103,12 @@ BOUNDARIES: Final = (
     "after_catalog_create",
 )
 REVISABLE: Final = frozenset({"draft", "ready", "paused", "blocked"})
+# What a new iteration carries from its parent: every entry it did not expand.
+CARRIED: Final = frozenset(
+    {"queued", "eligible", "retry_wait", "paused", "leased", "fetching", "budget_exhausted",
+     "policy_blocked"}
+)  # fmt: skip
+CARRIED_REASONS: Final = UNEXPANDED_REASONS
 PRODUCER: Final = "discovery frontier"
 CANDIDATE_COMMAND: Final = "discovery-candidate:"
 
@@ -117,6 +131,10 @@ class _Campaign:
     open_iteration: str | None = None
     # locator fingerprint -> (catalog object id, locator, seed id) of every candidate it recorded
     known: dict[str, tuple[str, str, str]] = field(default_factory=dict)
+    # cumulative spend in the campaign's own C201 budget dimensions (every iteration and attempt)
+    spent: Counter[str] = field(default_factory=Counter)
+    # locator fingerprint -> the links of its latest retained representation (a 304 lists them)
+    links: dict[str, tuple[Link, ...]] = field(default_factory=dict)
 
     @property
     def head(self) -> CampaignVersion:
@@ -452,6 +470,10 @@ class DiscoveryCampaigns:
                 if iteration is not None:
                     if after != "ready" or register is None:
                         raise DiscoveryRefusal("invalid", "budget_execution_disabled")
+                    iteration.frontier.limits = _limits(head.document)
+                    iteration.reservation = self._reservation(
+                        record, iteration.frontier.open_count() + iteration.frontier.paused_count()
+                    )
                     job = register(self._start(realm, record, iteration))
                     iteration.frontier.resume()
                     iteration.iteration = replace(
@@ -463,6 +485,9 @@ class DiscoveryCampaigns:
                 if state == "cancelled":
                     raise DiscoveryRefusal("conflict", "campaign_cancelled")
                 if iteration is not None:
+                    # Owed obligations survive the cancellation: committed candidates are
+                    # recorded now, never dropped with the iteration (C201 I17).
+                    self._reconcile_candidates(realm, record, iteration, now)
                     iteration.frontier.cancel("campaign_cancelled")
                     self._stop(realm, record, iteration, "cancelled", actor, command_id, now,
                                restate=False)  # fmt: skip
@@ -507,10 +532,14 @@ class DiscoveryCampaigns:
             self._metadata_review(realm, document["metadata_admission"]["id"], tenant_id, now)
             previous = record.iterations[-1] if record.iterations else None
             iteration_id = self._new_id("discovery-iteration")
+            if now >= parse_time(document["budget"]["absolute_deadline"]):
+                raise DiscoveryRefusal("exhausted", "budget_deadline_passed")
             frontier = Frontier(iteration_id, _limits(document), self._new_id)
             self._seed_frontier(realm, record, frontier, document, now)
+            if previous is not None:
+                self._carry(realm, record, frontier, previous, now)
             ordinal = len(record.iterations) + 1
-            reservation = self._reservation(document, frontier.open_count())
+            reservation = self._reservation(record, frontier.open_count())
             begun = Iteration(
                 iteration_id, campaign_id, ordinal, previous, head.number, now, "running", (),
                 None,
@@ -567,14 +596,65 @@ class DiscoveryCampaigns:
                 ),
             )  # fmt: skip
 
-    def _reservation(self, document: Mapping[str, Any], starts: int) -> dict[str, int]:
-        """The worst case of one attempt in G4 dimensions: every start plus every admitted
-        expansion read once, each at most the source's response bound."""
-        reads = starts + int(document["max_candidates"])
+    def _carry(
+        self, realm: str, record: _Campaign, frontier: Frontier, previous: str, now: datetime
+    ) -> None:
+        """Carry what the parent iteration left unexpanded (open, paused, beyond a cap, denied)
+        into the new one under its own caps: a recurrence never forgets a dangling candidate."""
+        parent = self._iterations[(realm, previous)]
+        seeds = {r["id"] for r in record.head.document["seed_refs"]}
+        for view in parent.frontier.views():
+            if view.seed_id not in seeds or not (
+                view.state in CARRIED or view.stop_reason in CARRIED_REASONS
+            ):
+                continue
+            known = record.known.get(view.fingerprint)
+            catalog_id = view.catalog_id or (None if known is None else known[0])
+            validator = None if catalog_id is None else self.freshness.retained_validator(
+                realm, record.tenant_id, catalog_id
+            )  # fmt: skip
+            frontier.insert_carried(
+                view, previous, now, paused=False, catalog_id=catalog_id, validator=validator,
+                children_left=self._left(record, "children"),
+            )  # fmt: skip
+
+    @staticmethod
+    def _limit(record: _Campaign, name: str) -> float | None:
+        """The campaign head's limit of one C201 budget dimension (``None``: not bounded)."""
+        for dimension in record.head.document["budget"]["dimensions"]:
+            if dimension["name"] == name:
+                limit = dimension["limit"]
+                return None if limit is None else float(limit)
+        return None
+
+    def _left(self, record: _Campaign, name: str) -> float | None:
+        """What the campaign may still spend in one dimension (``None``: not bounded)."""
+        limit = self._limit(record, name)
+        return None if limit is None else max(0.0, limit - record.spent[name])
+
+    def _reservation(self, record: _Campaign, starts: int) -> dict[str, int]:
+        """The worst case of one attempt in G4 dimensions (``G4_DIMENSION``): every start and
+        every admitted expansion read once at the source's byte bound, never more than the
+        campaign's remaining ``requests``, ``wire_bytes`` and ``children`` (C201 I04); refused
+        ``budget_exhausted`` when not one read or attempt is left."""
+        document = record.head.document
+        bound = self.source.max_response_bytes
+        expansions = int(document["max_candidates"])
+        children = self._left(record, "children")
+        if children is not None:
+            expansions = min(expansions, int(children))
+        reads = starts + expansions
+        for name, per_read in (("requests", 1), ("wire_bytes", bound)):
+            left = self._left(record, name)
+            if left is not None:
+                reads = min(reads, int(left // per_read))
+        attempts = self._left(record, "attempts")
+        if reads < 1 or (attempts is not None and attempts < 1):
+            raise DiscoveryRefusal("exhausted", "budget_exhausted")
         return {
             "attempts": 1,
-            "requests": reads,
-            "input_bytes": reads * self.source.max_response_bytes,
+            G4_DIMENSION["requests"]: reads,
+            G4_DIMENSION["wire_bytes"]: reads * bound,
             "records": reads,
         }
 
@@ -625,36 +705,53 @@ class DiscoveryCampaigns:
         clock: Callable[[], datetime],
         heartbeat: Callable[[], object] = lambda: None,
     ) -> StepReport:
-        """Step the iteration under ``(holder, fence)`` (module docstring)."""
+        """Step the iteration under ``(holder, fence)`` (module docstring). Only a claim behind
+        the frontier's fence at the start raises ``stale_fence`` (nothing was done); every later
+        end returns what was read and committed so far, a lost claim as ``stale_fence``."""
         usage: Counter[str] = Counter()
         steps = 0
         committed = False
+
+        def report(reason: str) -> StepReport:
+            return StepReport(steps, dict(usage), committed, reason)
+
         with self._lock:
             found = self._iterations.get((realm, iteration_id))
             if found is None:
                 raise DiscoveryRefusal("absent", "iteration_absent")
             found.frontier.claim_fence(holder, fence)
             record = self._campaigns[(realm, found.iteration.campaign_id)]
+            if found.iteration.state == "running":
+                record.spent["attempts"] += 1
             committed |= self._reconcile_candidates(realm, record, found, clock())
         while True:
             with self._lock:
+                if (holder, fence) != (found.frontier.holder, found.frontier.fence):
+                    return report("stale_fence")
                 now = clock()
                 stop = self._stop_reason(realm, record, found, usage, now)
                 if stop is not None:
-                    if stop in ("frontier_exhausted", "authority_lost"):
-                        self._stop(realm, record, found, stop, PRODUCER, f"run:{holder}:{fence}",
-                                   now)  # fmt: skip
-                    return StepReport(steps, dict(usage), committed, stop)
+                    self._end(realm, record, found, stop, f"run:{holder}:{fence}", now)
+                    return report(stop)
                 view = found.frontier.select(now)
                 if view is None:  # nothing due (the stop check saw the same frontier)
-                    self._stop(realm, record, found, "frontier_exhausted", PRODUCER,
-                               f"run:{holder}:{fence}", now)  # fmt: skip
-                    return StepReport(steps, dict(usage), committed, "frontier_exhausted")
+                    self._end(realm, record, found, "frontier_exhausted",
+                              f"run:{holder}:{fence}", now)  # fmt: skip
+                    return report("frontier_exhausted")
+                if view.depth > 0 and origin_of(view.locator) not in (
+                    found.frontier.limits.allowed_routes
+                ):
+                    # The campaign's routes now (a revision may have narrowed them).
+                    found.frontier.block(view.entry_id, "terminal", "route_not_allowed")
+                    committed = True
+                    continue
                 seed = self._seeds[(realm, view.seed_id)]
                 review = self.desk.review(realm, seed.use_review_id)
                 judged = None if review is None else self._judge(review, now)
                 if judged is None:
-                    return StepReport(steps, dict(usage), committed, "authority_unknown")
+                    self._end(realm, record, found, "authority_unknown",
+                              f"run:{holder}:{fence}", now)  # fmt: skip
+                    return report("authority_unknown")
                 if judged:
                     found.frontier.block(view.entry_id, "policy_blocked", ":".join(judged)[:512])
                     found.failures += 1
@@ -672,28 +769,73 @@ class DiscoveryCampaigns:
             heartbeat()
             with self._lock:
                 now = clock()
+                # The read happened: it is spent whatever happens to its commit.
+                read_bytes = min(fetched.wire_bytes, self.source.max_response_bytes)
+                usage["requests"] += 1
+                usage["input_bytes"] += read_bytes
+                usage["records"] += 1
+                record.spent["requests"] += 1
+                record.spent["wire_bytes"] += read_bytes
                 outcome = _outcome(fetched, self.source.max_response_bytes)
-                links = fetched.links if fetched.http_result == "new_representation" else ()
+                links, leaf = self._links(record, view, fetched, validator)
                 observation_id = self._new_id("frontier-observation")
-                staged = found.frontier.stage(
-                    view.entry_id, holder, fence, observation_id, outcome, links, now,
-                    paused=record.state == "paused",
-                )  # fmt: skip
+                known = {
+                    fp: (catalog_id, self.freshness.retained_validator(
+                        realm, record.tenant_id, catalog_id))
+                    for fp, (catalog_id, _, _) in record.known.items()
+                }  # fmt: skip
+                try:
+                    staged = found.frontier.stage(
+                        view.entry_id, holder, fence, observation_id, outcome, links, now,
+                        paused=record.state == "paused", known=known,
+                        children_left=self._left(record, "children"), leaf_reason=leaf,
+                    )  # fmt: skip
+                except DiscoveryRefusal as refusal:
+                    if refusal.code != "stale_fence":
+                        raise
+                    # A cancellation or a newer holder took the entry while it was read.
+                    return report("cancelled" if record.state == "cancelled" else "stale_fence")
                 self._boundary("inside_commit")
-                if view.catalog_id is not None:
+                if view.catalog_id is not None and outcome in RECORDED_OUTCOMES:
                     self._observe(realm, record, view.catalog_id, validator, fetched, started, now)
                 elif view.candidate_kind in OBJECT_KINDS and outcome == "observed":
                     found.pending[view.entry_id] = (fetched, started, now)
+                if fetched.http_result == "new_representation" and fetched.body_retained:
+                    record.links[view.fingerprint] = fetched.links
                 found.frontier.apply(staged)
+                record.spent["children"] += staged.expanded
                 if outcome != "observed":
                     found.failures += 1
-                usage["requests"] += 1
-                usage["input_bytes"] += min(fetched.wire_bytes, self.source.max_response_bytes)
-                usage["records"] += 1
                 steps += 1
                 committed = True
                 self._boundary("after_commit")
                 self._reconcile_candidates(realm, record, found, now)
+
+    def _links(
+        self, record: _Campaign, view: EntryView, fetched: Fetched, validator: str | None
+    ) -> tuple[tuple[Link, ...], str]:
+        """The links a read lists and the reason of a read that lists none: a new representation
+        lists its own; a 304 to the exact retained representation lists that representation's
+        retained links (it is unchanged), else none (``not_modified``)."""
+        if fetched.http_result == "new_representation":
+            return fetched.links, "no_links"
+        if fetched.http_result == "not_modified" and validator is not None:
+            return record.links.get(view.fingerprint, ()), "not_modified"
+        return (), "no_links"
+
+    def _end(
+        self, realm: str, record: _Campaign, found: _Iteration, reason: str, command_id: str,
+        now: datetime,
+    ) -> None:  # fmt: skip
+        """End a run for ``reason``: a pause keeps the iteration paused (a resume admits its next
+        attempt); a cancellation was recorded by the control; a budget or deadline stop keeps the
+        open entries ``budget_exhausted``; every other reason stops the iteration (its open
+        entries are carried by the next one)."""
+        if reason in ("paused", "cancelled") or found.iteration.state == "stopped":
+            return
+        if reason in ("budget_exhausted", "deadline_reached"):
+            found.frontier.exhaust(reason)
+        self._stop(realm, record, found, reason, PRODUCER, command_id, now)
 
     def _stop_reason(
         self,
@@ -709,7 +851,8 @@ class DiscoveryCampaigns:
             return "paused"
         if record.state == "cancelled":
             return "cancelled"
-        admission = record.head.document["metadata_admission"]["id"]
+        document = record.head.document
+        admission = document["metadata_admission"]["id"]
         review = self.desk.review(realm, admission)
         judged = None if review is None else self._judge(review, now)
         if judged is None:
@@ -723,6 +866,16 @@ class DiscoveryCampaigns:
         ]
         if not due:
             return "frontier_exhausted"
+        if now >= parse_time(document["budget"]["absolute_deadline"]):
+            return "deadline_reached"
+        requests, wire = self._left(record, "requests"), self._left(record, "wire_bytes")
+        attempts = self._left(record, "attempts")
+        if (
+            (requests is not None and requests < 1)
+            or (wire is not None and wire < self.source.max_response_bytes)
+            or (attempts is not None and attempts < 0)
+        ):
+            return "budget_exhausted"
         if usage["requests"] + 1 > found.reservation["requests"]:
             return "attempt_reservation_used"
         return None
@@ -764,8 +917,18 @@ class DiscoveryCampaigns:
                 None,
             )  # fmt: skip
             if existing is None:
-                created = self._create_candidate(realm, record, view.candidate_kind, view, fetched,
-                                                 command_id, now)  # fmt: skip
+                try:
+                    created = self._create_candidate(
+                        realm, record, view.candidate_kind, view, fetched, command_id, now
+                    )
+                except (DiscoveryRefusal, CodecError, ValueError):
+                    # The catalog refuses what the source said (a name it cannot record): the
+                    # entry keeps its observation and the reason; no attempt is blocked by it.
+                    found.frontier.mark_unrecordable(entry_id)
+                    found.failures += 1
+                    del found.pending[entry_id]
+                    changed = True
+                    continue
                 catalog_id = created.ref.id
                 self._boundary("after_catalog_create")
             else:
@@ -828,6 +991,7 @@ class DiscoveryCampaigns:
         *,
         tenant_id: str,
         object_version: tuple[str, str, str],
+        object_kind: str,
         use_review_id: str,
         comparison_observation_id: str | None,
     ) -> Any:
@@ -840,7 +1004,7 @@ class DiscoveryCampaigns:
             if state is None or state.kind not in OBJECT_KINDS:
                 raise DiscoveryRefusal("absent", "catalog_object_absent")
             exact = state.version(version)
-            if exact is None or exact.ref.digest != digest:
+            if exact is None or exact.ref.digest != digest or object_kind != state.kind:
                 raise DiscoveryRefusal("invalid", "catalog_object_ref_not_exact")
             self._metadata_review(realm, use_review_id, tenant_id, now)
             if comparison_observation_id is not None and not any(
@@ -875,6 +1039,14 @@ def _seed_route(locator: str) -> dict[str, Any]:
     origin = origin_of(locator)
     hex_digest = hashlib.sha256(origin.encode()).hexdigest()
     return c201_ref("AdmittedSeedRoute", origin[:512], "0", hex_digest, "safe_request_fingerprint")
+
+
+# The outcomes whose read of a known object is a metadata observation: a 2xx or 304 read, or a
+# failed, restricted or unavailable answer (recorded as an unsuccessful check); a read the step
+# itself refused (over its byte bound, too many links) is not.
+RECORDED_OUTCOMES: Final = frozenset(
+    {"observed", "fetch_failed", "fetch_restricted", "fetch_unavailable"}
+)
 
 
 def _outcome(fetched: Fetched, bound: int) -> str:

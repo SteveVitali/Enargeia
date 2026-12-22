@@ -46,7 +46,14 @@ from .vocabulary import (
 )
 
 UNEXPANDED_REASONS: Final = frozenset(
-    {"depth_limit", "route_not_allowed", "discovery_disabled", "origin_cap", "candidate_cap"}
+    {
+        "depth_limit",
+        "route_not_allowed",
+        "discovery_disabled",
+        "origin_cap",
+        "candidate_cap",
+        "children_budget",
+    }
 )
 
 
@@ -188,6 +195,9 @@ class Frontier:
     def view(self, entry_id: str) -> EntryView | None:
         entry = self._entries.get(entry_id)
         return None if entry is None else self._view(entry)
+
+    def paused_count(self) -> int:
+        return sum(1 for e in self._entries.values() if e.state == "paused")
 
     def open_count(self) -> int:
         return sum(1 for e in self._entries.values() if e.state in OPEN_STATES)
@@ -348,8 +358,19 @@ class Frontier:
         now: datetime,
         *,
         paused: bool,
+        known: Mapping[str, tuple[str, str | None]] | None = None,
+        children_left: float | None = None,
+        leaf_reason: str = "no_links",
     ) -> Staged:
-        """Compute the commit of one fetched entry (nothing changes until ``apply``)."""
+        """Compute the commit of one fetched entry (nothing changes until ``apply``).
+
+        ``known`` maps the fingerprint of every locator the campaign already recorded as a catalog
+        object to that object and its retained validator: such a child is the same candidate (its
+        read observes the object; no second object is ever created). ``children_left`` is the
+        campaign's remaining ``children`` budget (``None``: unbounded): a child past it is kept
+        ``budget_exhausted`` (``children_budget``). ``leaf_reason`` names an entry that listed no
+        link (``not_modified`` when the representation was unchanged and has no retained links).
+        """
         entry = self._current(entry_id, holder, fence)
         if entry.state != "fetching":
             raise DiscoveryRefusal("conflict", "frontier_transition_unsupported")
@@ -359,8 +380,7 @@ class Frontier:
         seen: dict[str, _Entry] = {}
         provenance: list[tuple[str, str]] = []
         origins: list[str] = []
-        expanded = self._expanded
-        new_origins = self._new_origins
+        counts = [self._expanded, self._new_origins]
         for link in links:
             key = fingerprint(link.locator)
             existing = self._by_fingerprint.get(key)
@@ -369,42 +389,100 @@ class Frontier:
                 if target != entry_id:
                     provenance.append((target, entry_id))
                 continue
-            origin = origin_of(link.locator)
-            depth = entry.depth + 1
-            state, stop = ("paused" if paused else "queued"), None
-            fresh_origin = origin not in self._origins and origin not in origins
-            if depth > self.limits.max_depth:
-                state, stop = "terminal", "depth_limit"
-            elif origin not in self.limits.allowed_routes:
-                state, stop = "terminal", "route_not_allowed"
-            elif self.limits.discovery_disabled:
-                state, stop = "terminal", "discovery_disabled"
-            elif fresh_origin and new_origins >= self.limits.max_new_origins:
-                state, stop = "budget_exhausted", "origin_cap"
-            elif expanded >= self.limits.max_candidates:
-                state, stop = "budget_exhausted", "candidate_cap"
-            else:
-                expanded += 1
-                if fresh_origin:
-                    new_origins += 1
-                    origins.append(origin)
-            route = self.limits.allowed_routes.get(origin) or _unlisted_route(origin)
-            child = _Entry(
-                self._new_id("frontier-entry"), len(self._entries) + len(children), link.locator,
-                entry.entry_id, entry.seed_id, depth, dict(entry.cell), link.reason,
-                link.candidate_kind, EXPLORATION_TIER, state, now, now, dict(route),
-                stop_reason=stop,
+            catalog_id, validator = (known or {}).get(key, (None, None))
+            child = self._admitted(
+                link.locator, entry.entry_id, entry.seed_id, entry.depth + 1, entry.cell,
+                link.reason, link.candidate_kind, EXPLORATION_TIER, now, paused, origins, counts,
+                children_left, len(self._entries) + len(children), catalog_id, validator,
             )  # fmt: skip
-            if stop is not None:
-                child.explanation = f"not ranked: recorded unexpanded ({stop})"
             children.append(child)
             seen[key] = child
         disposition = "expanded" if links else "terminal"
-        stop_reason = None if links else "no_links"
+        stop_reason = None if links else leaf_reason
         return Staged(
             entry_id, observation_id, disposition, stop_reason, tuple(children),
-            tuple(provenance), tuple(origins), expanded - self._expanded,
+            tuple(provenance), tuple(origins), counts[0] - self._expanded,
         )  # fmt: skip
+
+    def _admitted(
+        self,
+        locator: str,
+        parent_id: str | None,
+        seed_id: str,
+        depth: int,
+        cell: Mapping[str, Any],
+        reason: str,
+        candidate_kind: str | None,
+        tier: int,
+        now: datetime,
+        paused: bool,
+        origins: list[str],
+        counts: list[int],
+        children_left: float | None,
+        sequence: int,
+        catalog_id: str | None,
+        validator: str | None,
+    ) -> _Entry:
+        """A new child entry with its caps applied before enqueue (module docstring); ``counts``
+        (expansions, new origins) and ``origins`` advance when it is admitted for expansion."""
+        origin = origin_of(locator)
+        state, stop = ("paused" if paused else "queued"), None
+        fresh_origin = origin not in self._origins and origin not in origins
+        expansions = counts[0] - self._expanded
+        if depth > self.limits.max_depth:
+            state, stop = "terminal", "depth_limit"
+        elif origin not in self.limits.allowed_routes:
+            state, stop = "terminal", "route_not_allowed"
+        elif self.limits.discovery_disabled:
+            state, stop = "terminal", "discovery_disabled"
+        elif fresh_origin and counts[1] >= self.limits.max_new_origins:
+            state, stop = "budget_exhausted", "origin_cap"
+        elif counts[0] >= self.limits.max_candidates:
+            state, stop = "budget_exhausted", "candidate_cap"
+        elif children_left is not None and expansions + 1 > children_left:
+            state, stop = "budget_exhausted", "children_budget"
+        else:
+            counts[0] += 1
+            if fresh_origin:
+                counts[1] += 1
+                origins.append(origin)
+        route = self.limits.allowed_routes.get(origin) or _unlisted_route(origin)
+        child = _Entry(
+            self._new_id("frontier-entry"), sequence, locator, parent_id, seed_id, depth,
+            dict(cell), reason, candidate_kind, tier, state, now, now, dict(route),
+            stop_reason=stop, catalog_id=catalog_id, validator=validator,
+        )  # fmt: skip
+        if stop is not None:
+            child.explanation = f"not ranked: recorded unexpanded ({stop})"
+        return child
+
+    def insert_carried(
+        self,
+        view: EntryView,
+        from_iteration: str,
+        at: datetime,
+        *,
+        paused: bool,
+        catalog_id: str | None,
+        validator: str | None,
+        children_left: float | None,
+    ) -> EntryView | None:
+        """Carry an entry the parent iteration left unexpanded (open, paused, beyond a cap or
+        denied) into this one: same locator, seed, cell, depth and parent path, re-admitted under
+        this iteration's caps (``None``: the locator is already here)."""
+        if fingerprint(view.locator) in self._by_fingerprint:
+            return None
+        origins: list[str] = []
+        counts = [self._expanded, self._new_origins]
+        child = self._admitted(
+            view.locator, view.parent_id, view.seed_id, view.depth, view.cell,
+            f"carried from {from_iteration}: {view.reason}"[:512], view.candidate_kind, view.tier,
+            at, paused, origins, counts, children_left, len(self._entries), catalog_id, validator,
+        )  # fmt: skip
+        self._add(child)
+        self._origins.update(origins)
+        self._new_origins, self._expanded = counts[1], counts[0]
+        return self._view(child)
 
     def apply(self, staged: Staged) -> None:
         """Apply a staged commit in one step (module docstring)."""
@@ -444,6 +522,19 @@ class Frontier:
                 self._move(entry, "cancelled")
                 entry.stop_reason = reason
                 entry.lease = None
+
+    def exhaust(self, reason: str) -> None:
+        """Close every open entry ``budget_exhausted`` with ``reason`` (the campaign's budget or
+        deadline stopped the iteration; the entries are kept, never dropped)."""
+        for entry in self._entries.values():
+            if entry.state in OPEN_STATES:
+                self._move(entry, "budget_exhausted")
+                entry.stop_reason = reason
+                entry.explanation = f"not ranked: recorded unexpanded ({reason})"
+
+    def mark_unrecordable(self, entry_id: str) -> None:
+        """A read candidate the catalog refuses to record: its closed entry keeps the reason."""
+        self._entries[entry_id].stop_reason = "candidate_not_recordable"
 
     def document(
         self,

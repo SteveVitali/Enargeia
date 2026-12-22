@@ -107,6 +107,7 @@ TRANSITIONS: Final = frozenset(
         ("leased", "terminal"),
         *((open_state, "paused") for open_state in ("queued", "eligible", "retry_wait")),
         ("paused", "queued"),
+        *((open_state, "budget_exhausted") for open_state in ("queued", "eligible", "retry_wait")),
         *(
             (open_state, "cancelled")
             for open_state in ("queued", "eligible", "retry_wait", "paused", "leased", "fetching")

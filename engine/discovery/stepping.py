@@ -15,9 +15,11 @@ to the campaign's original budget root (C201 I03/I04; G4; ADR-142 §4).
   such a job: its reservation is the iteration's worst case (every start and every admitted
   expansion read once at the source's byte bound), reserved in the root ledger before any read;
   ``run`` steps the frontier under the claim's fence, renewing the claim between steps, and
-  reports the actual usage (never more than reserved). A claim older than the frontier's fence is
-  a known no-effect ``stale_fence`` attempt; anything else that raises is left to the scheduler as
-  an unknown effect, never a guessed no-effect.
+  reports the actual usage (never more than reserved), every read it made included, whatever
+  ended the run (a cancellation or a lost claim mid-run still reports what was read and
+  committed). A claim behind the frontier's fence before any read is a known no-effect
+  ``stale_fence`` attempt; anything else that raises is left to the scheduler as an unknown
+  effect, never a guessed no-effect.
 
 Nothing here grants, schedules or mounts anything (F-018, D-OPS02-1).
 """
@@ -177,10 +179,14 @@ class FrontierStepHandler:
         except DiscoveryRefusal as refusal:
             if refusal.code != "stale_fence":
                 raise
+            # Behind the frontier's fence before any read: nothing was done.
             return AttemptOutcome(claim.attempt_id, "known_no_effect", "stale_fence", nothing)
         actual = Usage.of(attempts=1, **report.usage)
-        if not report.committed:
-            return AttemptOutcome(claim.attempt_id, "known_no_effect", None, actual)
-        return AttemptOutcome(
-            claim.attempt_id, "committed", None, actual, result_ref=payload_of(*found)
-        )
+        if report.committed:
+            # Whatever ended the run, what it read and committed is spent and reported.
+            return AttemptOutcome(
+                claim.attempt_id, "committed", None, actual, result_ref=payload_of(*found)
+            )
+        if report.stopped_reason == "stale_fence":
+            return AttemptOutcome(claim.attempt_id, "known_no_effect", "stale_fence", actual)
+        return AttemptOutcome(claim.attempt_id, "known_no_effect", None, actual)

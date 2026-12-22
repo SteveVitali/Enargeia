@@ -234,6 +234,7 @@ class DiscoveryOwner:
         control = decode_control_input(invocation.input)
         identifier = _identifier(invocation)
         target = _campaign_target(control.target_ref, identifier)
+        self._campaign_root(invocation, identifier)
         register = self._register()
         try:
             iteration = self.campaigns.start_iteration(
@@ -263,6 +264,7 @@ class DiscoveryOwner:
         identifier = _identifier(invocation)
         target = _campaign_target(control.target_ref, identifier)
         action = _CONTROLS[invocation.operation_id]
+        self._campaign_root(invocation, identifier)
         register = self._register() if action == "resume" else None
         try:
             version = self.campaigns.control(
@@ -296,7 +298,8 @@ class DiscoveryOwner:
         try:
             version = self.campaigns.author_check(
                 invocation.realm, body, previous, invocation.principal_id, invocation.now,
-                tenant_id=tenant, object_version=catalog_object, use_review_id=use,
+                tenant_id=tenant, object_version=catalog_object[:3], object_kind=catalog_object[3],
+                use_review_id=use,
                 comparison_observation_id=comparison,
             )  # fmt: skip
         except DiscoveryRefusal as refusal:
@@ -316,6 +319,16 @@ class DiscoveryOwner:
         budget = body.get("budget") if type(body) is dict else None
         root = budget.get("root_id") if type(budget) is dict else None
         if root is not None and root != invocation.context.guard.budget_root_id:
+            raise CommandRefusal("invalid_semantics", 422, "budget_root_differs")
+
+    def _campaign_root(self, invocation: Invocation, identifier: str) -> None:
+        """An iteration or control is charged to the campaign's root: it must be the root the
+        shared protocol checked (422 otherwise; an absent campaign is the registry's 404)."""
+        state = self.campaigns.campaign(invocation.realm, identifier)
+        if state is None or state.tenant_id != invocation.tenant_id:
+            return
+        root = state.head.document["budget"]["root_id"]
+        if root != invocation.context.guard.budget_root_id:
             raise CommandRefusal("invalid_semantics", 422, "budget_root_differs")
 
     @staticmethod
@@ -487,7 +500,7 @@ def _decode_seed(plain: object) -> SeedInput:
 
 def _decode_check(
     plain: object,
-) -> tuple[dict[str, Any], tuple[str, str, str] | None, tuple[str, str, str], str, str | None]:
+) -> tuple[dict[str, Any], tuple[str, str, str] | None, tuple[str, str, str, str], str, str | None]:
     """A closed E201 ``MetadataCheckDraft`` at ``/input`` (400 with every field error): its plain
     body, the expected previous head, the exact catalog object version, the use review and the
     comparison observation (if any)."""
@@ -532,7 +545,7 @@ def _decode_check(
     if comparison is not None and comparison.schema_uri != OBSERVATION_SCHEMA:
         raise CommandRefusal("invalid_semantics", 422, "comparison_not_an_observation")
     body: dict[str, Any] = dict(plain)  # type: ignore[call-overload]
-    target = (catalog_object.id, catalog_object.version, catalog_object.digest)
+    target = (catalog_object.id, catalog_object.version, catalog_object.digest, catalog_object.kind)
     return body, expected, target, use.id, None if comparison is None else comparison.id
 
 

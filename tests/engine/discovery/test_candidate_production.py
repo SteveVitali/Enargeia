@@ -7,6 +7,7 @@ from __future__ import annotations
 import pytest
 
 from engine.discovery import DiscoveryRefusal
+from tests.support.admission import use_scope
 from tests.support.discovery import (
     BLOCKED_SITE,
     OTHER_SITE,
@@ -123,6 +124,9 @@ def test_a_seed_needs_a_current_permitting_metadata_use() -> None:
         world.seed(use_review_id="no-such-review")
     with pytest.raises(DiscoveryRefusal, match=r"^invalid: seed_locator_invalid$"):
         world.seed(locator="ftp://portal.example.test/x")
+    acquisition = world.base.review(use_scope())  # a recurring acquisition is not a metadata read
+    with pytest.raises(DiscoveryRefusal, match=r"^invalid: metadata_use_not_metadata$"):
+        world.seed(use_review_id=acquisition.evaluation.id)
     second, _ = world.second_use()
     world.withdraw_second_use()
     with pytest.raises(DiscoveryRefusal, match=r"^forbidden: metadata_use_not_permitted$"):
