@@ -19,7 +19,15 @@ from engine.control import CONTROL_UNAVAILABLE
 from engine.discovery import Crash, DiscoveryRefusal, FieldValue, FrontierStepHandler
 from engine.execution import Claim
 from tests.support.admission import REALM, TENANT
-from tests.support.discovery import PORTAL, SEED_URL, DiscoveryWorld, FixtureSource, Page, site
+from tests.support.discovery import (
+    BLOCKED_SITE,
+    PORTAL,
+    SEED_URL,
+    DiscoveryWorld,
+    FixtureSource,
+    Page,
+    site,
+)
 from tests.support.use_policy import T0, Available
 
 
@@ -41,7 +49,8 @@ def test_a_recurrence_never_records_a_candidate_twice() -> None:
     world.run(world.start(version).iteration_id)
     first = {s.record_id for s in world.candidates()}
     pages[SEED_URL].validator = "v2"
-    second = _next(world, version.campaign_id)
+    world.base.clock += timedelta(hours=1)  # before any recheck is due: only the seed's links
+    second = world.start(world.head(version.campaign_id))
     world.run(second.iteration_id, fence=2)
     assert {s.record_id for s in world.candidates()} == first
     assert set(_names(world).values()) == {1}
@@ -223,9 +232,8 @@ def test_cancelling_records_the_candidates_already_committed(nth: int) -> None:
 
 def test_a_304_lists_only_the_links_of_the_exact_representation_it_revalidated() -> None:
     """Campaign A read the seed at v1; the portal adds a dataset (v2) and campaign B reads v2.
-    A's next conditional read carries v2's validator and gets a 304: it must expand v2's links
-    (here none it holds), never its own stale v1 copy, so A ends ``not_modified`` without
-    pretending v1's list is current."""
+    A's next conditional read carries v2's validator and gets a 304: it expands v2's links (the
+    exact representation revalidated), never its own stale v1 list, so A finds the new dataset."""
     pages = site()
     world = DiscoveryWorld(pages)
     a = world.create(max_candidates=1)
@@ -237,8 +245,9 @@ def test_a_304_lists_only_the_links_of_the_exact_representation_it_revalidated()
     world.run(world.start(b).iteration_id, fence=1, holder="job-b")
     second = _next(world, a.campaign_id)
     world.run(second.iteration_id, fence=2)
-    seed = next(e for e in world.entries(second.iteration_id) if e.locator == SEED_URL)
-    assert seed.stop_reason == "not_modified"
+    entries = {e.locator: e for e in world.entries(second.iteration_id)}
+    assert entries[SEED_URL].state == "expanded"
+    assert PORTAL + "/dataset/new-one" in entries
 
 
 def test_carried_entries_are_charged_to_the_children_budget() -> None:
@@ -272,3 +281,30 @@ def test_the_attempts_limit_stops_a_retried_attempt() -> None:
     reads = len(world.source.reads)
     report = world.run(iteration.iteration_id, fence=2)
     assert report.stopped_reason == "budget_exhausted" and len(world.source.reads) == reads
+
+
+def test_a_second_campaign_expands_an_unchanged_seed_from_its_retained_links() -> None:
+    """Campaign B starts after campaign A read the seed: B's read carries the tenant's retained
+    validator, the portal answers 304, and B still walks the exact representation's links."""
+    world = DiscoveryWorld()
+    a = world.create()
+    world.run(world.start(a).iteration_id)
+    seed_id = world.head(a.campaign_id).document["seed_refs"][0]["id"]
+    b = world.create(seeds=[seed_id])
+    iteration = world.start(b)
+    world.run(iteration.iteration_id, fence=1, holder="job-b")
+    seed = next(e for e in world.entries(iteration.iteration_id) if e.locator == SEED_URL)
+    assert seed.state == "expanded"
+    children = [e for e in world.entries(iteration.iteration_id) if e.parent_id == seed.entry_id]
+    assert len(children) == 4
+
+
+def test_a_blocked_route_never_takes_an_expansion_slot() -> None:
+    """A child on an unlisted origin is closed at insertion, before the candidate cap counts it."""
+    pages = site()
+    pages[SEED_URL].links = ((BLOCKED_SITE + "/dataset/x", "dataset"),
+                             (PORTAL + "/dataset/permits", "dataset"))  # fmt: skip
+    world = DiscoveryWorld(pages)
+    iteration = world.start(world.create(max_candidates=1))
+    world.run(iteration.iteration_id)
+    assert _names(world) == Counter({"Building permits": 1})

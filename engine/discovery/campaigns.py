@@ -133,8 +133,6 @@ class _Campaign:
     known: dict[str, tuple[str, str, str]] = field(default_factory=dict)
     # cumulative spend in the campaign's own C201 budget dimensions (every iteration and attempt)
     spent: Counter[str] = field(default_factory=Counter)
-    # representation digest -> the links that exact representation listed (a 304 to it lists them)
-    links: dict[str, tuple[Link, ...]] = field(default_factory=dict)
 
     @property
     def head(self) -> CampaignVersion:
@@ -192,6 +190,9 @@ class DiscoveryCampaigns:
         self._seeds: dict[tuple[str, str], Seed] = {}
         self._campaigns: dict[tuple[str, str], _Campaign] = {}
         self._iterations: dict[tuple[str, str], _Iteration] = {}
+        # (realm, tenant, representation digest) -> the links that exact representation listed:
+        # a 304 to it lists them, whichever of the tenant's campaigns read it first.
+        self._retained_links: dict[tuple[str, str, str], tuple[Link, ...]] = {}
 
     # --- reads --------------------------------------------------------------------------------
 
@@ -812,7 +813,8 @@ class DiscoveryCampaigns:
                     and fetched.body_retained
                     and fetched.representation_digest is not None
                 ):
-                    record.links[fetched.representation_digest] = fetched.links
+                    key = (realm, record.tenant_id, fetched.representation_digest)
+                    self._retained_links[key] = fetched.links
                 found.frontier.apply(staged)
                 record.spent["children"] += staged.expanded
                 if outcome != "observed":
@@ -846,7 +848,9 @@ class DiscoveryCampaigns:
             or not self.freshness.body_usable(realm, record.tenant_id, latest.representation)
         ):
             return (), "not_modified"
-        return record.links.get(latest.representation, ()), "not_modified"
+        return self._retained_links.get(
+            (realm, record.tenant_id, latest.representation), ()
+        ), "not_modified"
 
     def _end(
         self, realm: str, record: _Campaign, found: _Iteration, reason: str, command_id: str,
