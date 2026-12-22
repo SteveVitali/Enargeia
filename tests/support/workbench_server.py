@@ -29,6 +29,7 @@ from wsgiref.simple_server import make_server
 from django.core.wsgi import get_wsgi_application
 from django.template.loader import render_to_string
 
+from engine.review_decisions import ReviewDecisionBook
 from engine.security import SecurityContext
 from engine.security.identity.signup import _public_result_supported
 from engine.workbench import Evidence, GrantScope, Subject, catalog
@@ -51,7 +52,9 @@ from engine.workbench.containment import ContainmentOwner
 from engine.workbench.jobs import JOBS_PURPOSE
 from engine.workbench.ontology_registry import OntologyRegistryOwner
 from engine.workbench.operations import OPERATIONS_PURPOSE, OperationsOwner
+from engine.workbench.review_decisions import ReviewDecisionsOwner
 from engine.workbench.runtime import runtime
+from engine.workbench.source_catalog import SourceCatalogOwner
 
 from .containment import ContainmentProvider, seed_world
 from .database.contract_rows import CoreContractRows
@@ -76,6 +79,14 @@ from .operations import (
 )
 from .postgres import build_core_contract_database, open_cluster, session_server
 from .provenance import authority as provenance_authority
+from .source_catalog import (
+    FIXTURE_KIND,
+    CatalogProvider,
+    FixtureReviewTarget,
+    LosingCatalog,
+    fixture_locator,
+    rubric_ref,
+)
 from .use_policy import World as PolicyWorld
 from .work_items import WorkRows, job_ref
 
@@ -409,6 +420,11 @@ class Op(StrEnum):
     HOLD_EXHAUSTED_JOB = "hold_exhausted_job"
     CONNECT_CONTAINMENT = "connect_containment"
     REVOKE_CONTAINMENT = "revoke_containment"
+    CONNECT_CATALOG = "connect_catalog"
+    LOSE_CATALOG_ANSWER = "lose_catalog_answer"
+    REVOKE_CATALOG = "revoke_catalog"
+    ADVANCE_CATALOG_EPOCH = "advance_catalog_epoch"
+    ADD_REVIEW_CANDIDATE = "add_review_candidate"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -444,6 +460,11 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.HOLD_EXHAUSTED_JOB: frozenset(),
     Op.CONNECT_CONTAINMENT: frozenset({"mailbox", "password"}),
     Op.REVOKE_CONTAINMENT: frozenset({"permission"}),
+    Op.CONNECT_CATALOG: frozenset({"mailbox", "password"}),
+    Op.LOSE_CATALOG_ANSWER: frozenset(),
+    Op.REVOKE_CATALOG: frozenset({"permission"}),
+    Op.ADVANCE_CATALOG_EPOCH: frozenset(),
+    Op.ADD_REVIEW_CANDIDATE: frozenset({"id"}),
 }
 
 # Statuses whose response has no body, so it declares no length (RFC 9110 §8.6).
@@ -724,6 +745,56 @@ def main() -> None:
                     assert isinstance(held, ContainmentProvider)
                     held.removed = held.removed | {str(req["permission"])}
                     reply = {"ok": True}
+                elif op is Op.CONNECT_CATALOG:
+                    # Every signed-in principal's catalog and review grant over one in-process
+                    # source catalog and one review-decision owner with the synthetic
+                    # ``FixtureProfile`` kind registered; the principal named here also passes
+                    # the registration read. A later call adds a further principal only.
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    assert isinstance(rt.provider, Provider)
+                    rt.provider.also.add((ctx.metadata["principal_id"], ctx.metadata["tenant_id"]))
+                    rt.identity.control = Control()
+                    if rt.source_catalog is None:
+                        catalog_owner = SourceCatalogOwner(LosingCatalog(), catalog())
+                        reviews = ReviewDecisionsOwner(ReviewDecisionBook()).with_target(
+                            FIXTURE_KIND, FixtureReviewTarget()
+                        )
+                        rt.command_provider = CatalogProvider(catalog_owner)
+                        rt.command_registry = reviews.install(
+                            catalog_owner.install(CommandRegistry(catalog()))
+                        )
+                        rt.source_catalog = catalog_owner
+                        rt.review_decisions = reviews
+                    reply = {"ok": True}
+                elif op is Op.LOSE_CATALOG_ANSWER:
+                    assert rt.source_catalog is not None
+                    assert isinstance(rt.source_catalog.catalog, LosingCatalog)
+                    rt.source_catalog.catalog.lose_next()
+                    reply = {"ok": True}
+                elif op is Op.REVOKE_CATALOG:
+                    catalog_provider = rt.command_provider
+                    assert isinstance(catalog_provider, CatalogProvider)
+                    catalog_provider.removed = catalog_provider.removed | {str(req["permission"])}
+                    reply = {"ok": True}
+                elif op is Op.ADVANCE_CATALOG_EPOCH:
+                    assert isinstance(rt.command_provider, CatalogProvider)
+                    rt.command_provider.epoch = str(int(rt.command_provider.epoch) + 1)
+                    reply = {"ok": True}
+                elif op is Op.ADD_REVIEW_CANDIDATE:
+                    # A synthetic FixtureProfile candidate authored by the workbench owner, and
+                    # the exact references a review of it cites.
+                    assert rt.review_decisions is not None and isinstance(rt.provider, Provider)
+                    target = rt.review_decisions.targets.target(FIXTURE_KIND)
+                    assert isinstance(target, FixtureReviewTarget)
+                    author = rt.provider.ids["principal_id"]
+                    candidate = target.add(str(req["id"]), "1", "d" * 64, author)
+                    reply = {
+                        "candidate": candidate,
+                        "rubric": rubric_ref(),
+                        "readout": fixture_locator("readout", "1", "b" * 64, "Readout"),
+                        "impact": fixture_locator("impact", "1", "c" * 64, "ImpactReport"),
+                    }
                 elif op is Op.REVOKE_JOBS:
                     commands = rt.command_provider
                     assert isinstance(commands, JobsCommands)

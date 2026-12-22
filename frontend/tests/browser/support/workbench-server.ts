@@ -46,7 +46,12 @@ export type ServerCommand =
   | { op: "admit_jobs"; count: number }
   | { op: "hold_exhausted_job" }
   | { op: "connect_containment"; mailbox: string; password: string }
-  | { op: "revoke_containment"; permission: string };
+  | { op: "revoke_containment"; permission: string }
+  | { op: "connect_catalog"; mailbox: string; password: string }
+  | { op: "lose_catalog_answer" }
+  | { op: "revoke_catalog"; permission: string }
+  | { op: "advance_catalog_epoch" }
+  | { op: "add_review_candidate"; id: string };
 
 /** Each command's reply line. */
 type Replies = {
@@ -75,6 +80,16 @@ type Replies = {
   hold_exhausted_job: { ok: true };
   connect_containment: { ok: true };
   revoke_containment: { ok: true };
+  connect_catalog: { ok: true };
+  lose_catalog_answer: { ok: true };
+  revoke_catalog: { ok: true };
+  advance_catalog_epoch: { ok: true };
+  add_review_candidate: {
+    candidate: Record<string, string>;
+    rubric: Record<string, string>;
+    readout: Record<string, string>;
+    impact: Record<string, string>;
+  };
   prepare_control: {
     ref: {
       schema_uri: string;
