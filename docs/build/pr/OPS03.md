@@ -148,4 +148,33 @@ killed (docs/build/reports/OPS03-proof/repair1-mutants.log); the audit's and rev
 reproduce on 2410d95f, 17 refused on this tip (the remaining two are a non-asserting probe and the
 by-design `SourceResource` append). See docs/build/runs/OPS03.md, "Repair round 1".
 
+## Repair round 2 (ADR-134)
+
+Repairs the focused re-review of repair round 1 (one major, three minors, nits; all latent: nothing is
+connected in the shipped runtime). Branch `ops03-fix2` from 69be004f. Requirement ids unchanged.
+
+- **Erasure by artifact (NEW-1, AC3):** erased, withdrawn and superseded hold for the output bytes, not
+  one manifest version: a sibling manifest of the same output, a closure using those bytes as an input
+  and a restore item paired with another manifest (`artifact_not_the_manifests`) are withheld, and a
+  new manifest cannot claim a withheld output (`output_<state>`); a rebuilt output version records and
+  releases.
+- **Ordered disposition heads (MINOR-A):** a version is a canonical decimal above the head; an older one
+  is refused, so recording order cannot re-open retention.
+- **Corrections supersede (MINOR-B):** a correcting or replacing directive withholds the old body from
+  release and restore as well as replay, and withholds what was derived from it (operator reading,
+  D-OPS03-6).
+- **Residuals name their manifest (MINOR-C):** a residual rests only on its own affected manifest's
+  current disposition (a coarse one may rest on the barrier's control disposition).
+- **Nits:** the recovery read judges the disposition's head; ADR-133 §5's barrier wording corrected; the
+  registry fails closed only when a write may have reached the store (`RecordStore.last_outcome_unknown`);
+  a cross-scope deadlock abort is a `StoreConflict` (pinned by a real two-connection deadlock).
+
+**Records:** ADR-134 corrects ADR-133 §§3, 5, 6 and its nits. DEFERRALS notes on D-OPS03-1/-6/-8/-10 and
+D-FUND04-2 (no status change).
+**Changed existing tests (flagged, intent kept):** three residual tests name `manifest=rv("LM-A")`; their
+refusals are unchanged.
+**Verification:** see docs/build/runs/OPS03.md, "Repair round 2": fail-before on a copy of 69be004f (25
+failed); 17 single-check removal mutants, all killed (docs/build/reports/OPS03-proof/repair2-mutants.log);
+the review, audit and re-review probes: 23 refused, 6 pass by design or as recorded readings.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

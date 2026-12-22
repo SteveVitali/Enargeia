@@ -1,0 +1,20 @@
+# OPS03 repair round 2 (ADR-134): single-check removal mutants, each on its own copy of the tree (git archive of 4f33a504)
+# run from inside each copy with PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=<copy>; engine.__file__ is recorded per mutant (inside that copy); tests: tests/engine/provenance tests/engine/workbench/containment (-x), or tests/engine/use_policy/durable/test_durable_records_pg.py -k 'fault_before or cannot_say or deadlock or opposite_order or interruption or unknown_commit' for N5-registry/-store-flag/-deadlock (PostgreSQL via Docker)
+N1-output-state: KILLED engine=mut/N1-output-state/engine/__init__.py FAILED tests/engine/provenance/test_erasure_by_artifact.py::test_a_sibling_manifest_of_erased_bytes_is_withheld_everywhere
+N1-release-artifacts: KILLED engine=mut/N1-release-artifacts/engine/__init__.py FAILED tests/engine/provenance/test_erasure_by_artifact.py::test_erased_bytes_used_as_an_input_withhold_the_closure
+N1-admit: KILLED engine=mut/N1-admit/engine/__init__.py FAILED tests/engine/provenance/test_erasure_by_artifact.py::test_a_new_manifest_cannot_claim_withheld_bytes_again[actions0-output_erased]
+N1-restore-pairing: KILLED engine=mut/N1-restore-pairing/engine/__init__.py FAILED tests/engine/provenance/test_erasure_by_artifact.py::test_a_restore_item_must_be_its_manifests_output
+N1-recovery-input-artifacts: KILLED engine=mut/N1-recovery-input-artifacts/engine/__init__.py FAILED tests/engine/provenance/test_erasure_by_artifact.py::test_erased_bytes_used_as_an_input_withhold_the_closure
+A-newer: KILLED engine=mut/A-newer/engine/__init__.py FAILED tests/engine/provenance/test_recovery_and_release.py::test_a_dispositions_head_is_its_highest_version
+A-decimal: KILLED engine=mut/A-decimal/engine/__init__.py FAILED tests/engine/provenance/test_recovery_and_release.py::test_a_disposition_version_must_be_ordered
+B-directed: KILLED engine=mut/B-directed/engine/__init__.py FAILED tests/engine/provenance/test_erasure_by_artifact.py::test_a_new_manifest_cannot_claim_withheld_bytes_again[actions2-output_superseded_by_correction]
+B-input-superseded: KILLED engine=mut/B-input-superseded/engine/__init__.py FAILED tests/engine/provenance/test_erasure_by_artifact.py::test_what_was_derived_from_a_corrected_body_is_withheld
+B-replay-by-bytes: KILLED engine=mut/B-replay-by-bytes/engine/__init__.py FAILED tests/engine/provenance/test_erasure_by_artifact.py::test_a_sibling_of_a_corrected_body_replays_as_corrected
+C-no-manifest: KILLED engine=mut/C-no-manifest/engine/__init__.py FAILED tests/engine/provenance/test_propagation.py::test_a_residual_rests_only_on_its_own_manifests_disposition[None-residual_names_no_manifest]
+C-not-affected: KILLED engine=mut/C-not-affected/engine/__init__.py FAILED tests/engine/provenance/test_propagation.py::test_a_residual_rests_only_on_its_own_manifests_disposition[LM-Z-residual_manifest_not_affected]
+C-own-disposition: KILLED engine=mut/C-own-disposition/engine/__init__.py FAILED tests/engine/provenance/test_propagation.py::test_a_residual_rests_only_on_its_own_manifests_disposition[LM-B-disposition_not_the_subjects]
+N5-head: KILLED engine=mut/N5-head/engine/__init__.py FAILED tests/engine/workbench/containment/test_containment_routes.py::test_the_recovery_read_judges_the_dispositions_current_head
+N5-registry: KILLED engine=mut/N5-registry/engine/__init__.py FAILED tests/engine/use_policy/durable/test_durable_records_pg.py::test_a_fault_before_any_write_leaves_the_registry_serving[fault0]
+N5-store-flag: KILLED engine=mut/N5-store-flag/engine/__init__.py FAILED tests/engine/use_policy/durable/test_durable_records_pg.py::test_a_fault_before_any_write_leaves_the_registry_serving[fault0]
+N5-deadlock: KILLED engine=mut/N5-deadlock/engine/__init__.py FAILED tests/engine/use_policy/durable/test_durable_records_pg.py::test_a_deadlock_abort_is_a_conflict_and_stores_nothing
+# 17 mutants, 17 killed

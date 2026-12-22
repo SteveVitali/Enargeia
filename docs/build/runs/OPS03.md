@@ -287,3 +287,54 @@ D-OPS03-1, D-OPS03-6, D-OPS03-7, D-OPS03-8, D-OPS03-9, D-FUND04-2.
    permanent withdrawal, exact-version evaluation binding, residual bases).
 3. Recorded nits: `retire(rechecks_passed=)` on the caller's word; `run_impact` fixed depth 3.
 4. Everything the first run and the continuation left (D-OPS03-1..9, OPS04 per B71).
+
+## Repair round 2
+
+Spec: the focused re-review of repair round 1 (2410d95f..5e0e5f4f, merged fbbc44a2; CHANGES REQUIRED:
+NEW-1 major, MINOR-A/B/C, nits); the coordinator's repair brief items 1-5; the OPS03 contract and packet
+(F6 §§3, 5); ADR-133; DEFERRALS D-OPS03-6.
+Base: 69be004f (stevenvitali/enargeia-v09-ops03 tip, PR #65)
+Branch: ops03-fix2 (worktree /Users/stevenvitali/Enargeia-wt/ops03); PR: #65 (coordinator pushes)
+Config: implement-spec, autonomous; live stage offline-only; production mutations none.
+Harness: claude-code/claude-opus-5-5/subagent
+Started: before 2026-12-22T01:10:45Z (the run's first `date -u`, taken after the repairs began)
+ci: pending (the coordinator reads CI at push)
+
+### Findings verified before repair
+
+The re-review's 10 probes were run against the code: NEW-1 (both probes), MINOR-A, MINOR-B (both) and
+MINOR-C reproduce on 69be004f as described; the four remaining probes pass by design (a fronting input
+barrier, a withheld descendant) or are recorded readings (tenant barrier on shared data, permanent
+withdrawal). None was judged wrong (ADR-134, "Readings rejected").
+
+### Repairs (ADR-134)
+
+| item | verdict | evidence (regression test; mutant) |
+|---|---|---|
+| 1 NEW-1 erasure/withdrawal by artifact; restore pairing; recording refused | met | test_erasure_by_artifact.py `test_a_sibling_manifest_of_erased_bytes_is_withheld_everywhere`, `test_a_new_manifest_cannot_claim_withheld_bytes_again` (3), `test_a_new_rebuilt_output_is_recorded_and_releasable`, `test_erased_bytes_used_as_an_input_withhold_the_closure`, `test_a_restore_item_must_be_its_manifests_output`, `test_withdrawn_bytes_withhold_a_sibling_manifest`; N1-* (5) killed |
+| 2 MINOR-A head is the highest version; older refused | met | test_recovery_and_release.py `test_a_dispositions_head_is_its_highest_version`, `test_a_disposition_version_must_be_ordered`; A-newer, A-decimal killed |
+| 3 MINOR-B corrections supersede for release, restore and descendants | met (reading in D-OPS03-6) | `test_a_completed_correction_withholds_the_old_body`, `test_a_correction_in_flight_withholds_restore`, `test_what_was_derived_from_a_corrected_body_is_withheld`, `test_a_sibling_of_a_corrected_body_replays_as_corrected`; B-* (3) killed |
+| 4 MINOR-C a residual names its manifest | met | test_propagation.py `test_a_residual_rests_only_on_its_own_manifests_disposition` (3), `test_a_residual_naming_its_own_manifest_is_accepted_beside_a_sibling`; C-* (3) killed |
+| 5 nits: recovery read judges the head | met | test_containment_routes.py `test_the_recovery_read_judges_the_dispositions_current_head`; N5-head killed |
+| 5 nits: ADR-133 §5 wording | met | ADR-134 §5 |
+| 5 nits: registry fails closed only on an uncertain outcome | met | test_durable_records_pg.py `test_a_fault_before_any_write_leaves_the_registry_serving` (2), `test_a_store_that_cannot_say_its_outcome_fails_the_registry_closed` (pins fail-closed; passes on base too); the COMMIT-interruption and unknown-commit tests still pass; N5-registry, N5-store-flag killed |
+| 5 nits: cross-scope deadlock abort is a conflict | met | `test_a_deadlock_abort_is_a_conflict_and_stores_nothing`, `test_two_scopes_writing_two_objects_in_opposite_order_conflict` (a real PostgreSQL deadlock between two connections); N5-deadlock killed |
+| 5 nits: tenant barrier on shared data; permanent withdrawal | recorded | D-OPS03-6, D-OPS03-10 notes |
+
+Fail-before on an archive copy of 69be004f with this branch's tests (engine.__file__ inside the copy):
+provenance + containment + durable 25 failed, 219 passed (every new test, the three changed residual
+tests, and the four durable tests). Mutants: 17 single-check removals, all killed
+(docs/build/reports/OPS03-proof/repair2-mutants.log).
+
+Probes on a scratch copy of 4f33a504 (review 3, audit 16, re-review 10; files unchanged from the
+re-review's tree): 23 refused, 6 pass. The 6: the audit's non-asserting notice probe and the
+`SourceResource` append (both by design, as in round 1), and four re-review probes that pass by design
+or are recorded readings (input-artifact binding, descendant withheld, tenant barrier on shared data,
+permanent withdrawal). Each refusal was read: it fails on the new or round-1 control (`output_erased`,
+`artifact_not_the_manifests`, `version_not_newer`, `superseded_by_correction`, `failed` layer,
+`barrier_scope_mismatch`, ...), not on setup.
+
+### Changed existing tests (flagged, intent kept)
+
+The three residual tests in test_propagation.py name `manifest=rv("LM-A")` (ADR-134 §4); their asserted
+refusals are unchanged.
