@@ -187,4 +187,5 @@ reviewer's mutant set left eleven survivors (X1-X7, X11, X13, X14 and others), n
 - Deferrals: D-DISC01B-9 (one activated use per version), -10 (first-tenant lock-in), -11 (cited
   references unresolved) opened; notes on D-DISC01B-1, -2 (needs D-OPS03-10), -3, -6, D-FUND04-6,
   D-OPS03-10. ADR-141 corrects ADR-140 §§6-7. LEDGER and BUILD_INDEX untouched (coordinator).
+- Coordinator mutants on 25cf041f (sharing channels exempt from the per-use rule; `any`→`all` in the repair's old-decision check) survived; pinned by test_activated_use.py::test_a_sharing_use_of_an_active_version_needs_its_own_activation (both backends) and test_resumption_repair.py::test_a_repair_relies_on_no_decision_of_the_paused_activation, each failing under its mutant on a `git archive` copy (engine.__file__ in the copy) and passing on the tip; use_policy + admission + workbench/admission 881 passed; `make lint` exit 0.
 - ci: pending (coordinator records at push).

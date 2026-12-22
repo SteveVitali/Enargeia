@@ -79,3 +79,12 @@ def test_a_proposal_drafted_before_the_pause_is_no_repair(world) -> None:
     with refused("conflict", "repair_required"):
         world.activate(early, decisions=(renewed(world),), evaluation=world.review().ref)
     assert world.lifecycle() == "quarantined"
+
+
+def test_a_repair_relies_on_no_decision_of_the_paused_activation(world) -> None:
+    _, decision = paused(world, "suspended")
+    repair = world.propose(evidence=NEW_EVIDENCE)
+    new = renewed(world)
+    with refused("conflict", "decision_not_new"):  # one old decision beside a new one
+        world.activate(repair, decisions=(new, decision), evaluation=world.review().ref)
+    assert world.lifecycle() == "suspended"

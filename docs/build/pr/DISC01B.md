@@ -86,5 +86,6 @@ MINOR-2..7) of ee7c68b3:
 - **Changed existing tests (flagged):** the resumption test (now through a repair proposal), two
   fixtures (purpose-class map at construction), the route journey's reviewer, admission support
   defaults (reviewer `evaluator`, non-zero fixture digests).
+- **Verification:** two coordinator mutants (sharing channels exempt from the per-use rule; a repair mixing an old and a new decision) are now killed by one test each; affected suites 881 passed, `make lint` exit 0; full `make test` exit 0 on the code before these test-only additions.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

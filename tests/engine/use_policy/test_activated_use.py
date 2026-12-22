@@ -112,3 +112,16 @@ def test_a_transition_can_compare_and_set_the_epoch(policy_world: World) -> None
     assert w.registry.snapshot().lifecycle[R1] == "discovered"  # type: ignore[union-attr]
     w.registry.record_transition(step, now=T0, expected_epoch=w.registry.epoch)
     assert w.registry.snapshot().lifecycle[R1] == "provenance_checked"  # type: ignore[union-attr]
+
+
+def test_a_sharing_use_of_an_active_version_needs_its_own_activation(policy_world: World) -> None:
+    """The rule holds for a sharing channel as for an operational act: ``derive`` is no
+    operational act, ``docs_preview`` is not an internal channel."""
+    w = policy_world
+    shared = {"act": "derive", "channels": ("docs_preview",)}
+    w.decide("D-a", scope=scope(**shared), activate=False)
+    w.decide("D-b", scope=scope(purpose="other-purpose", **shared), activate=False)
+    w.activate(R1, ref("D-a"))
+    assert "lifecycle_not_admitted" not in reasons(evaluate(w, **shared))
+    other = evaluate(w, purpose="other-purpose", **shared)
+    assert other.result != "permit" and "lifecycle_not_admitted" in reasons(other)
