@@ -932,3 +932,32 @@ tenant). Release passes the audience's tenant, restore/replay the caller's, reco
 Replay is `corrected` only when no withdrawal holds for the manifest or its closure. `ResidualBases` gains
 `affected`: a residual naming a manifest outside the directive fails (`residual_manifest_not_affected`),
 coarse ones included.
+
+## 2026-12-22T04:24:43Z — DISC01A engine.source_catalog, engine.review_decisions and their owners (ADR-136, ADR-137, ADR-138)
+
+`engine.source_catalog` (layer `source_catalog -> codec`) is the one catalog of C201 catalog objects
+(publisher … data service) and source groups: `SourceCatalog` (in process, per realm, tenantless;
+D-DISC01A-1) assigns opaque identities (never from names, URLs or digests), decodes the closed C201
+documents (`decode_catalog_object`, `decode_source_group`; tests check them against the one validator
+over an extended registry, `tests/engine/source_catalog/support.py`), hashes versions with the codec's
+`logical-artifact/1`, keeps head compare-and-set, freezes groups over exact current members
+(`resolve_group` re-freezes with each member's eligibility, never upgrading), refuses a member kind
+with no resolver (`register_member_kind` is the stream owner's) and returns immutable snapshots.
+`SourceCatalog.bind_source` records, in the sole policy registry, that a policy resource id is a
+recording of one catalog object (`PolicyRegistry.record_source_identity`; resources are joined
+through recorded sources, `PolicySnapshot.same_source`), so a hold binds every recording of the
+source; it only restricts and is never removed; its production caller is the admission owner
+(D-DISC01A-6). `engine.review_decisions` (layer `review_decisions -> codec`) owns `ReviewTargets`
+(one owner per exact kind: `with_target`) and `ReviewDecisionBook` (C202 `SemanticReviewDecision`);
+a domain that owns a reviewable kind registers its `ReviewTarget` there, never a second handler.
+Workbench owners: `engine.workbench.source_catalog` (`c201_ui01_*`, `c201_ui04_*`; purpose
+`source catalog`; routes `routes.SOURCE_CATALOG_ROUTES`) and `engine.workbench.review_decisions`
+(`sem_review_decisions_create`; purpose `semantic review`; `ReviewDecisionsOwner.with_target`);
+`Runtime.source_catalog`/`review_decisions` are `None` in the shipped runtime (typed 503). Panels:
+`frontend/src/catalog/` (`CatalogPanel` in the catalog module, `ReviewDecisionPanel` in the
+evaluation module; the shell creates the command client on both). Tests: `tests/engine/source_catalog/`,
+`tests/engine/review_decisions/`, `tests/engine/workbench/source_catalog/` (fixture `catalog_world`),
+`tests/engine/use_policy/test_hold_source_identity.py`; support `tests/support/source_catalog.py`
+(`CatalogProvider`, `FixtureReviewTarget`, `LosingCatalog`, document builders); the browser server adds
+`connect_catalog`, `lose_catalog_answer`, `revoke_catalog`, `advance_catalog_epoch`,
+`add_review_candidate` (mirrored in `ServerCommand`); spec `source-catalog.spec.ts`.
