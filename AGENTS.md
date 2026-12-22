@@ -919,3 +919,16 @@ manifest)` names the affected manifest it keeps (only a coarse residual on the b
 disposition may omit it); `ResidualBases.subject` maps manifest → head. A `RecordStore` exposes
 `last_outcome_unknown` (the registry fails closed on a non-store exception unless it is exactly `False`);
 a deadlock abort is a `StoreConflict`.
+
+## 2026-12-22T02:22:53Z — OPS03 repair round 3: any-order disposition versions, tenant-scoped withdrawal (ADR-135)
+
+`ProvenanceAuthority.record_disposition` accepts any unseen canonical decimal version (at most
+`MAX_VERSION_DIGITS` = 64 digits, else `version_too_long`; `version_not_newer` is gone), keeps each ID's
+versions in version order and takes the highest as the head. `withdrawal(ref, tenant_id=None)` and
+`artifact_withdrawal(artifact, tenant_id=None)` answer for a viewer (`CurrentRetention` has the same
+signatures): erasure (`ARTIFACT_WIDE`) counts from any manifest of the bytes, a withdrawal or supersession
+only from a shared manifest or one of the viewer's tenant (a tenant-private manifest is viewed as its own
+tenant). Release passes the audience's tenant, restore/replay the caller's, recording the new manifest's.
+Replay is `corrected` only when no withdrawal holds for the manifest or its closure. `ResidualBases` gains
+`affected`: a residual naming a manifest outside the directive fails (`residual_manifest_not_affected`),
+coarse ones included.

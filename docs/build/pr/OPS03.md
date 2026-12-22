@@ -177,4 +177,29 @@ refusals are unchanged.
 failed); 17 single-check removal mutants, all killed (docs/build/reports/OPS03-proof/repair2-mutants.log);
 the review, audit and re-review probes: 23 refused, 6 pass by design or as recorded readings.
 
+## Repair round 3 (ADR-135)
+
+Repairs the independent re-review of repair round 2 (three minors, nits; all latent: nothing is
+connected in the shipped runtime). Branch `ops03-fix3` from 8f7a6363. Requirement ids unchanged.
+
+- **Any-order disposition versions (MINOR-1):** any unseen canonical decimal version (at most 64 digits,
+  else `version_too_long`) is accepted, kept in version order, and the head is the highest; a delete at any
+  version erases whatever the arrival order, and a manifest pinned to a late version resolves.
+- **Only erasure crosses tenants (MINOR-2):** another tenant's withdrawal or correction of the same output
+  bytes neither withholds, refuses nor is reported to a caller; the running tenant and the shared view still
+  see it; erasure still holds for everyone, reported only as `erased`.
+- **Strongest state pinned:** an erased sibling behind a corrected one reads `erased` everywhere (kills the
+  `found or ...` mutant).
+- **Nits:** replay is `corrected` only when no withdrawal holds (as release); a coarse residual may name only
+  an affected manifest.
+- **MINOR-3 recorded:** unversioned outputs cannot be rebuilt to a new version (D-OPS03-6 reading; no change).
+
+**Records:** ADR-135 corrects ADR-134 §§1, 2, 4. DEFERRALS notes on D-OPS03-6 and D-OPS03-1 (no status change).
+**Changed existing tests (flagged, intent kept):** `test_a_dispositions_head_is_its_highest_version` now
+accepts the older version and still asserts the head stays the highest and the release is not executable.
+**Verification:** make lint 0; make test 0 (Python incl. PostgreSQL 5814 passed, 0 skipped; review checker 356;
+frontend unit 217; Chromium 133); fail-before on a copy of 8f7a6363 (13 failed); 15 single-check mutants, all
+killed (docs/build/reports/OPS03-proof/repair3-mutants.log); probes: only the six targeted re-review-2 gaps flip,
+every other probe unchanged. See docs/build/runs/OPS03.md, "Repair round 3".
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
