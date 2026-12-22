@@ -88,4 +88,22 @@ MINOR-2..7) of ee7c68b3:
   defaults (reviewer `evaluator`, non-zero fixture digests).
 - **Verification:** two coordinator mutants (sharing channels exempt from the per-use rule; a repair mixing an old and a new decision) are now killed by one test each; affected suites 881 passed, `make lint` exit 0; full `make test` exit 0 on the code before these test-only additions.
 
+## Coordinator verification
+
+- Coordinator scratch mutants (copies, `engine.__file__` inside the copy): first run 18ac6395, a readiness step one behind admitted
+  (killed) and only the first field policy checked against the scope (survived, passed to the review and audit, fixed in round 1);
+  repair round 1 25cf041f, sharing channels dropped from the per-use rule and any→all on the repair's old-decision check (both
+  survived; one test each at 9bf6d411, both now killed).
+- Independent review of cf6665de..ee7c68b3: CHANGES REQUIRED (resumption without a repair, retired candidates, first-element
+  checks). Adversarial audit: no unsafe path through the mounted routes; unsafe at the library layer (activation was per resource
+  version, so one use's activation permitted every use). Both repaired in round 1 (ADR-141); a fresh focused re-review: READY WITH
+  MINORS, every earlier finding closed, the evaluator change only adds reasons (1462 targeted tests, PostgreSQL included); its
+  minors are recorded on D-DISC01B-6, -8, -9 and the new D-DISC01B-12 (activation admissibility in a joint scope or after a
+  dimension lapse; a return through `qualified` skips the repair rule; platform-scope only, no permit results).
+- CI: 51025862619 on ee7c68b3 (Python 6062, review checker 356, Chromium 142; 31 min) and 51089707191 on 442ed9a5 (Python 6109,
+  review checker 356, Chromium 142; 25 min): success.
+- Ready for the operator. Held for the operator: D-OPS03-10 (platform scope: binding, activation and every F1 transition),
+  D-DISC01B-6 (readings and the purpose-class map), D-DISC01B-9 (one activated use per version; read its consequences before any
+  ruling), F-018/D-OPS02-1 (grants).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
