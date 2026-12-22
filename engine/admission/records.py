@@ -17,7 +17,14 @@ from datetime import datetime
 from typing import Any, Final
 
 from engine.source_catalog import CatalogRef
-from engine.use_policy import Evaluation, RecordVersion, UseRequest
+from engine.use_policy import (
+    Evaluation,
+    RecordError,
+    RecordVersion,
+    SchemaError,
+    UseRequest,
+    UseScope,
+)
 
 F1_SCHEMA: Final = "urn:enargeia:schema:F1:1.0.0"
 E201_SCHEMA: Final = "urn:enargeia:phase2:E201:contracts:1"
@@ -233,6 +240,17 @@ class CandidateAdmissionState:
     reviews: tuple[UseReview, ...]
     proposals: tuple[ProposalVersion, ...]
     activations: tuple[Activation, ...]
+
+
+def use_scope_shape_valid(raw: object) -> bool:
+    """Whether ``raw`` is a closed F1 ``UseScope`` document (the policy record validator)."""
+    if not isinstance(raw, Mapping):
+        return False
+    try:
+        UseScope.from_json(raw)
+    except (RecordError, SchemaError):
+        return False
+    return True
 
 
 def _plain(value: Any) -> Any:

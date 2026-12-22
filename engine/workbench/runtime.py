@@ -11,6 +11,9 @@ from django.conf import settings
 
 from engine.security import Delivery, DigestKey, IdentityAuthority
 
+from .admission import ADMISSION_PURPOSE, CandidateAdmissionOwner
+from .admission import COMMANDS as ADMISSION_COMMANDS
+from .admission import READS as ADMISSION_READS
 from .capability_catalog import catalog
 from .commands import (
     CommandProvider,
@@ -51,6 +54,7 @@ OWNED_PURPOSES: Final = MappingProxyType(
         **dict.fromkeys((*CONTAINMENT_READS, *CONTAINMENT_COMMANDS), CONTAINMENT_PURPOSE),
         **dict.fromkeys((*CATALOG_READS, *CATALOG_COMMANDS), CATALOG_PURPOSE),
         REVIEW_COMMAND: REVIEW_PURPOSE,
+        **dict.fromkeys((*ADMISSION_READS, *ADMISSION_COMMANDS), ADMISSION_PURPOSE),
     }
 )
 
@@ -80,6 +84,9 @@ class Runtime:
     # control are connected (ADR-137, ADR-138).
     source_catalog: SourceCatalogOwner | None = None
     review_decisions: ReviewDecisionsOwner | None = None
+    # No candidate admission owner until its desk, the policy registry and current control are
+    # connected (ADR-140).
+    admission: CandidateAdmissionOwner | None = None
     command_state: CommandState = field(
         default_factory=lambda: CommandState.started(DigestKey.generate(), datetime.now(UTC)),
         repr=False,
@@ -130,6 +137,8 @@ class Runtime:
             return False
         if operation_id == REVIEW_COMMAND and self.review_decisions is None:
             return False
+        if operation_id in ADMISSION_COMMANDS and self.admission is None:
+            return False
         if operation_id in JOBS_OWNED and (
             self.jobs is None or not self.jobs.provides(operation_id)
         ):
@@ -149,6 +158,7 @@ class Runtime:
         connected |= dict.fromkeys(ONTOLOGY_READS, self.ontology is not None)
         connected |= dict.fromkeys(CONTAINMENT_READS, self.containment is not None)
         connected |= dict.fromkeys(CATALOG_READS, self.source_catalog is not None)
+        connected |= dict.fromkeys(ADMISSION_READS, self.admission is not None)
         connected |= dict.fromkeys(JOBS_READS, True)  # the owner provides it (above)
         connected |= dict.fromkeys(INVENTORY_READS, self.components is not None)
         connected["arch_c01_4"] = True  # this read itself

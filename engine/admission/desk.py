@@ -76,6 +76,7 @@ from engine.use_policy import (
     PolicySnapshot,
     RecordError,
     RecordVersion,
+    SchemaError,
     StoreConflict,
     StoreUnavailable,
     UseRequest,
@@ -242,6 +243,12 @@ class CandidateAdmission:
                 Reliance(activation.resource, activation.proposal, state, tuple(sorted(reasons)))
             )
         return tuple(out)
+
+    def lifecycles(self) -> Mapping[RecordVersion, str] | None:
+        """The current F1 lifecycle of every recorded resource version (``None``: the policy
+        registry cannot be read now)."""
+        snapshot = self.policy.snapshot()
+        return None if snapshot is None else snapshot.lifecycle
 
     def tenant_of(self, realm: str, artifact_id: str) -> str | None:
         """The tenant of an admission proposal (``None``: absent)."""
@@ -700,7 +707,7 @@ def _current_decisions(
 def _scope(raw: Mapping[str, Any]) -> UseScope:
     try:
         return UseScope.from_json(raw)
-    except RecordError:
+    except (RecordError, SchemaError):
         raise AdmissionRefusal("invalid", "use_scope_invalid") from None
 
 

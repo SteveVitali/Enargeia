@@ -17,7 +17,6 @@ from tests.support.use_policy import (
     DAY,
     FP_ID,
     FP_PERSON,
-    R1,
     R2,
     T0,
     decision_json,

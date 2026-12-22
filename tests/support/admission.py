@@ -10,7 +10,7 @@ is inferred. Fixture times are illustrative, never observations.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -72,15 +72,21 @@ def use_scope(
 
 
 class AdmissionWorld:
-    def __init__(self) -> None:
-        self.policy = World()
+    def __init__(
+        self,
+        appointments: Mapping[str, frozenset[str]] | None = None,
+        catalog: SourceCatalog | None = None,
+    ) -> None:
+        self.policy = World(appointments)
         self.registry = self.policy.registry
-        self.catalog = SourceCatalog()
+        self.catalog = catalog or SourceCatalog()
         self.desk = CandidateAdmission(self.catalog, self.registry, Available(), PURPOSE_CLASSES)
-        created = self.catalog.create_object(
-            REALM, catalog_object(), "author", "cmd-create", T0, tenant_id=TENANT
-        )
-        self.candidate_id = created.ref.id
+        self.candidate_id = ""
+        if catalog is None:
+            created = self.catalog.create_object(
+                REALM, catalog_object(), "author", "cmd-create", T0, tenant_id=TENANT
+            )
+            self.candidate_id = created.ref.id
         self.clock = T0
         self.keys = 0
 

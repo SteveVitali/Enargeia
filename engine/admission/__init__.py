@@ -12,6 +12,8 @@ stay independent axes; metadata review never acquires a row or grants a use (C20
 use fact is the policy registry's (no second evaluator, registry or hold store).
 """
 
+from engine.use_policy import RecordVersion  # the F1 VersionRef the inputs name
+
 from .desk import CandidateAdmission, catalog_cited
 from .records import (
     DECISION_KIND,
@@ -39,6 +41,7 @@ from .records import (
     UseReview,
     UseReviewInput,
     plain,
+    use_scope_shape_valid,
 )
 
 __all__ = [
@@ -63,10 +66,12 @@ __all__ = [
     "Cited",
     "ProposalBody",
     "ProposalVersion",
+    "RecordVersion",
     "Reliance",
     "TriageInput",
     "UseReview",
     "UseReviewInput",
     "catalog_cited",
     "plain",
+    "use_scope_shape_valid",
 ]
