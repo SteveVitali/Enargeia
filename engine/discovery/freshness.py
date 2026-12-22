@@ -15,9 +15,15 @@ typed impact events. The rules:
   conditional request carried exactly that observation's validator and its body is still retained
   and usable; then each field's
   ``last_checked_at`` and ``next_due_at`` advance and a field that was current (or had become
-  stale) is current again for the check contract. An unknown, omitted or restricted field is never
-  upgraded. Otherwise (no prior observation, another validator, an expired or deleted body) the
-  304 renews nothing: every field is ``unknown`` and the observation says why
+  stale) is current again for the check contract. An unknown, omitted or restricted field of that
+  representation is never upgraded, and a field a restricted answer at the locator marked
+  ``restricted`` since then (the locator's latest observation carries it) stays ``restricted``
+  until a new representation is acquired: a 304 says the bytes are unchanged, never that the
+  source lifted a restriction (ADR-144 §2). A field a failed or unavailable check left
+  ``unknown`` is renewed: that check said nothing about the source, and the later successful
+  exact revalidation supersedes it. Otherwise (no prior observation, another validator, an
+  expired or deleted body) the 304 renews nothing: every field is ``unknown`` and the observation
+  says why
   (``validator_scope_mismatch`` or ``prior_body_unavailable``): semantic reuse is unavailable until
   the representation is acquired again under a new permitted request.
 * **Row freshness is never claimed.** Every observation has ``row_freshness_claim: false`` and the
@@ -254,8 +260,14 @@ class MetadataFreshness:
                     fields = [_mark(f, "unknown") for f in prior]
                 else:
                     representation, validator = validated.representation, request_validator
+                    # A restriction recorded at this locator since the validated representation
+                    # (carried on the latest observation) stands (ADR-144 §2).
+                    restricted = {f["selector"] for f in prior if f["freshness"] == "restricted"}
                     fields = [
-                        self._revalidated(f, evidence, now) for f in validated.document["fields"]
+                        _mark(self._revalidated(f, evidence, now), "restricted")
+                        if f["selector"] in restricted
+                        else self._revalidated(f, evidence, now)
+                        for f in validated.document["fields"]
                     ]
             else:
                 representation = None if previous is None else previous.representation

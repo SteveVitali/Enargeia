@@ -5,10 +5,11 @@ stand-in, never a source observation). A page lists its links; a conditional rea
 is the page's current one answers ``not_modified``. ``DiscoveryWorld`` builds the admission world
 of ``tests.support.admission`` (one candidate catalog object of ``TENANT`` with R1 bound and an
 active exact-use decision over a metadata read, ``access_document``), records ``SEED_URL`` on that
-object as a locator of its metadata (``admit_locator``: a seed is admitted only at a locator its
-review's object records, ADR-143 §1), records a permitting use review, a seed over it and a
-campaign registry. Fixture times are the policy fixtures' synthetic
-clock (``future-ok: synthetic``), never observations.
+object as a locator of its metadata before its independent triage reviews that version (a seed is
+admitted only at a locator the latest independent review saw and the head still records, ADR-144
+§1; ``record_locator`` revises unreviewed, ``admit_locator`` revises and has it triaged), records a
+permitting use review, a seed over it and a campaign registry. Fixture times are the policy
+fixtures' synthetic clock (``future-ok: synthetic``), never observations.
 """
 
 from __future__ import annotations
@@ -20,7 +21,12 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Any
 
-from engine.admission import CandidateAdmission, UseReview, UseReviewInput
+from engine.admission import (
+    CandidateAdmission,
+    TriageInput,
+    UseReview,
+    UseReviewInput,
+)
 from engine.discovery import (
     RANKING_POLICY_REF,
     DiscoveryCampaigns,
@@ -240,17 +246,20 @@ class DiscoveryWorld:
         pages: dict[str, Page] | None = None,
         *,
         boundary: Callable[[str], None] | None = None,
+        triaged: bool = True,
     ) -> None:
         self.base = AdmissionWorld()
         base = self.base
+        # ``SEED_URL`` is recorded on the object before its independent triage reviews it.
+        self.record_locator(SEED_URL)
         base.walk("provenance_checked")
         base.bind()
-        base.triage()
+        if triaged:  # ``False``: no independent approval of the object exists
+            base.triage()
         self.scope = use_scope(act="access_document")
         base.decide(self.scope)
         base.walk("active", decision="D-use")
         self.review = base.review(self.scope)
-        self.admit_locator(SEED_URL)
         self.source = FixtureSource(pages if pages is not None else site())
         self.crashes = Crashes()
         self.ids = 0
@@ -262,11 +271,18 @@ class DiscoveryWorld:
         self.registered: list[Any] = []
         self.keys = 0
 
-    def admit_locator(self, locator: str, object_id: str | None = None) -> None:
+    def record_locator(self, locator: str, object_id: str | None = None) -> None:
         """Record ``locator`` on the catalog object (default: the reviewed one) as a locator of
-        its metadata, by a revision of its own tenant."""
+        its metadata, by a revision of its own tenant that no independent step reviews."""
         admit_locator(self.base.catalog, object_id or self.base.candidate_id, locator,
                       self.base.tick())  # fmt: skip
+
+    def admit_locator(self, locator: str) -> None:
+        """Record ``locator`` on the reviewed catalog object (``record_locator``), then have an
+        approver who never authored the object triage that exact version (one readiness step):
+        a seed is admitted only at a locator the latest independent review saw (ADR-144 §1)."""
+        self.record_locator(locator)
+        self.base.triage()
 
     def new_id(self, prefix: str) -> str:
         self.ids += 1
@@ -381,9 +397,11 @@ def metadata_admission(
     now: datetime, tenant_id: str, appointments: Mapping[str, frozenset[str]]
 ) -> tuple[CandidateAdmission, str, UseReview]:
     """An admission desk on ``now``'s clock (the browser server's) whose tenant owns one catalog
-    object admitted for a metadata read: R1 bound to it by the platform-scope library act, an
+    object admitted for a metadata read: ``SEED_URL`` recorded on it, R1 bound to it by the
+    platform-scope library act, an
     effective exact decision over an ``access_document`` scope, R1 walked to ``active`` by
-    appointed fixture actors, and a permitting use review by the fixture evaluator. Each step is
+    appointed fixture actors, an independent triage approval of the version recording
+    ``SEED_URL`` (ADR-144 §1) and a permitting use review by the fixture evaluator. Each step is
     a second after the previous one, all of them a minute before ``now``. Returns the desk, the
     catalog object and the review."""
     moments = iter(now - timedelta(seconds=60 - i) for i in range(60))
@@ -411,6 +429,14 @@ def metadata_admission(
             transition_json(R1, frm, nxt, actor, role, at, decisions=[ref("D-use")]), now=at,
             reviewer=reviewer,
         )  # fmt: skip
+    # An approver who never authored the object triages the exact version recording SEED_URL.
+    state = catalog.record(REALM, created.ref.id)
+    assert state is not None
+    citation = resource_citation(registry)
+    triage = TriageInput(state.head.ref, "approve", (citation,),
+                         (cited("Rubric", "triage-rubric"),), ())  # fmt: skip
+    desk.triage(REALM, created.ref.id, triage, "assessor", "fixture-triage", next(moments),
+                tenant_id=tenant_id)  # fmt: skip
     snapshot = registry.snapshot()
     epoch = 0 if snapshot is None else snapshot.epoch
     given = UseReviewInput(scope, (cited("Instrument", "terms-of-use"),), (ref("LM-R1"),), epoch)

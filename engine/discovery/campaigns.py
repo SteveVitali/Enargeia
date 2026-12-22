@@ -11,8 +11,10 @@ job of the one kernel charged to the campaign's original budget root (``stepping
 
 * **Seeds** (``add_seed``): a starting locator admitted by a current permitting metadata use
   review (act ``access_document``) of the caller's tenant, at a locator that review's catalog
-  object records for its metadata (a ``metadata_observation_refs`` ``locator_id``; ADR-143 §1); the
-  seed names that object, and a campaign's seeds lie on its own routes.
+  object records for its metadata (a ``metadata_observation_refs`` ``locator_id``) both on the
+  exact version its latest independent triage approval reviewed and on its current head (ADR-144
+  §1, narrowing ADR-143 §1); the seed names that object, and a campaign's seeds lie on its own
+  routes.
 * **Campaigns** (``create``, ``revise``): closed C201 ``Campaign`` documents. Server-owned members
   are recomputed (identity, envelope, ``state``, spend); a revision names the exact current head;
   a campaign must reserve a nonzero exploration share or say discovery is disabled; its seeds,
@@ -294,19 +296,23 @@ class DiscoveryCampaigns:
             return seed
 
     def _admitted_locator(self, realm: str, object_id: str, locator: str) -> bool:
-        """Whether ``locator`` is a locator the use review's catalog object records for its
-        metadata now: the ``locator_id`` of one of its current head's ``metadata_observation_refs``
-        (ADR-143 §1). A URL never establishes identity (C201 I02); the object's own tenant
-        recorded it, and only that binding lets a seed read be the object's observation."""
+        """Whether ``locator`` is a locator of the use review's catalog object that an
+        independent admission step saw: the ``locator_id`` of a ``metadata_observation_refs``
+        entry of the exact version the object's latest triage approval reviewed (an approver who
+        never created or revised it; ``CandidateAdmission.reviewed_version``) that the live
+        object's current head still records (ADR-144 §1, narrowing ADR-143 §1). A locator the
+        object's own tenant records by a later, unreviewed revision admits nothing, and a later
+        approval of a version without it withdraws it. A URL never establishes identity (C201
+        I02); only this binding lets a seed read be the object's observation."""
         state = self.catalog.record(realm, object_id)
         if state is None or state.retired:
             return False
+        reviewed = self.desk.reviewed_version(realm, object_id)
+        if reviewed is None:
+            return False
         wanted = normalized(locator)
-        return any(
-            ref["kind"] == "metadata_observation"
-            and type(ref["locator_id"]) is str
-            and normalized(ref["locator_id"]) == wanted
-            for ref in state.head.body()["metadata_observation_refs"]
+        return _records_locator(reviewed.body(), wanted) and _records_locator(
+            state.head.body(), wanted
         )
 
     def _metadata_review(
@@ -1009,11 +1015,11 @@ class DiscoveryCampaigns:
 
     def _covering(self, realm: str, record: _Campaign, view: EntryView) -> tuple[Seed | None, str]:
         """The current seed whose admitted use review covers reading the entry (ADR-143 §1),
-        or why none does. A review covers its seed's admitted locator while the review's catalog
-        object still records it, and the other pages of that locator's origin (the admitted
-        portal): an entry is read under its own seed's review when on that seed's origin, else
-        under the review of the campaign's first current seed on the entry's origin; an entry
-        whose seed is no longer the campaign's is never read."""
+        or why none does. A review covers its seed's admitted locator while it stays admitted
+        (``_admitted_locator``, ADR-144 §1), and the other pages of that locator's origin (the
+        admitted portal): an entry is read under its own seed's review when on that seed's
+        origin, else under the review of the campaign's first current seed on the entry's origin;
+        an entry whose seed is no longer the campaign's is never read."""
         seeds = [self._seeds[(realm, r["id"])] for r in record.head.document["seed_refs"]]
         own = next((s for s in seeds if s.seed_id == view.seed_id), None)
         if own is None:
@@ -1177,6 +1183,17 @@ class DiscoveryCampaigns:
             return self.freshness.append_check(
                 realm, tenant_id, body, expected_previous, actor, now
             )
+
+
+def _records_locator(document: Mapping[str, Any], wanted: str) -> bool:
+    """Whether a catalog object version records the normalized locator ``wanted`` as the
+    ``locator_id`` of one of its ``metadata_observation_refs`` (nowhere else on it)."""
+    return any(
+        ref["kind"] == "metadata_observation"
+        and type(ref["locator_id"]) is str
+        and normalized(ref["locator_id"]) == wanted
+        for ref in document["metadata_observation_refs"]
+    )
 
 
 def _absolute(locator: str) -> bool:

@@ -20,7 +20,7 @@ from tests.engine.workbench.discovery.support import (
     DiscoveryRouteWorld,
     context_body,
 )
-from tests.support.source_catalog import BUDGET_ROOT, REALM
+from tests.support.source_catalog import BUDGET_ROOT, REALM, evidence, revision
 
 
 def _body(response: Any) -> Any:
@@ -375,3 +375,31 @@ def test_a_seed_off_its_reviews_object_is_refused_over_http(discovery_world) -> 
     body = world.seed_body(locator="http://169.254.169.254/latest/meta-data")
     refused = world.command("c201_ui05_11", body)[0]
     assert (refused.status_code, _body(refused)["code"]) == (422, "invalid_semantics")
+
+
+def test_a_locator_the_author_records_after_review_admits_no_seed_over_http(
+    discovery_world,
+) -> None:
+    """The re-review's probe (ADR-144 §1): one author session revises its admitted object to
+    record an internal locator (202), then seeds it: refused, so no campaign can read it. Once an
+    approver who never authored the object triages that exact version, a seed is admitted at a
+    locator the reviewer saw."""
+    world = discovery_world
+    target = "http://169.254.169.254/latest/meta-data"
+    mirror = "https://portal.example.test/catalog?page=2"
+    oid = world.base.candidate_id
+    document = world.json(f"/v1/engine/catalog/objects/{oid}")["document"]
+    refs = [
+        *document["metadata_observation_refs"],
+        evidence("metadata_observation", "self-recorded", target),
+        evidence("metadata_observation", "self-recorded-mirror", mirror),
+    ]
+    revised = world.command("c201_ui01_5", revision(document, metadata_observation_refs=refs), oid)
+    assert revised[0].status_code == 202, revised[0].content
+    for locator in (target, mirror):
+        refused = world.command("c201_ui05_11", world.seed_body(locator=locator))[0]
+        assert (refused.status_code, _body(refused)["code"]) == (422, "invalid_semantics")
+    assert world.source.reads == []
+    world.base.triage(tenant_id=world.tenant())
+    seeded = world.ok("c201_ui05_11", world.seed_body(locator=mirror))
+    assert seeded["result_refs"][0]["id"]
