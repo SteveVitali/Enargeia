@@ -7,7 +7,7 @@ Config: full implement-spec, autonomous. Live stage offline-only; production mut
 Harness: claude-code/claude-opus-5-5/subagent
 Skills: ca89962
 Started: 2026-12-22T07:27:56Z (mtime of the worktree environment's .venv/pyvenv.cfg, the run's first recorded action)
-Closed: (set at closeout)
+Closed: 2026-12-22T09:43:53Z
 ci: pending (coordinator records at push)
 
 ## Deferrals read
@@ -91,6 +91,14 @@ inventory/map/live). Design pass by a fresh independent reviewer (below).
    store outcomes re-raise, retired versions are skipped, independent author/evaluator/approver,
    a sealed-epoch check, exact field-policy digests, architecture.md rows, D-DISC01B-1..8, and a
    test for every guard (39/39 mutants killed).
+2. Fresh-context focused re-review of c9886385..158afd69 (self-reported effort medium; static):
+   READY WITH MINORS — all eight majors closed, no new blocker or major; 5 minors, 5 nits.
+   Repaired in 24575eb4: `bind` writes one identity per resource id (no refusal after a write);
+   a proposal an activation rests on is never revised (`proposal_activated`); the browser step
+   relabelled (self-review branch); the D-DISC01B-6 row, the D-OPS03-10 note, the desk docstring,
+   ADR-140 §§6, 9, architecture.md's allowed list and the AGENTS note aligned with the code.
+   Two new tests fail on the pre-fix copy (fail-before.log). Not repaired (nits): the route
+   Problem body names no guard (pinned in the library tests); `_bound` keyed per realm.
 
 ## Gap table
 
@@ -111,3 +119,22 @@ inventory/map/live). Design pass by a fresh independent reviewer (below).
 | Cross-cutting: no grant/role/policy (F-018) | — | — | met | no SQL, no grant |
 | B45 layout: responsibility names, layer table, module map, review checker | — | — | met | `engine.admission`, `engine.workbench.admission`; check_review.py live PASS; architecture.md |
 | Operating rules (clock, CI, status, tests, harness, history, deferrals, reporting) | — | — | met | dates from `date -u`; ci pending (coordinator); layers stated; no living-record pins; appended records only |
+- make lint: exit 0 (ruff, format, mypy strict, tsc, eslint, prettier, review checker).
+- Full `make test` on c158afd69+docs: exit 0 (Python 6060 passed, review checker 356, frontend unit
+  227, Chromium 142; 2026-12-22T08:15:08Z-08:52:56Z).
+- Full `make test` on the final code 24575eb4: exit 0 (Python 6062 passed, 0 skipped, review
+  checker 356, frontend unit 227 pass 0 fail, Chromium 142 passed; 2026-12-22T08:54:20Z-09:43:33Z).
+- Browser spec candidate-admission.spec.ts: 3/3 (blocked state; axes parity through triage, use
+  review, proposal and a refused activation; stale 412, denied, outcome unknown with lookup).
+- No grant, role, policy, network fetch, source, held data or paid call. Docker PostgreSQL
+  containers created by the harness only.
+
+## Evidence report
+
+AC1 met (fixture-verified); AC2 met (fixture-verified); AC-UI met-engineered(D-DISC01B-2) at the
+fixture layer (mounted activation is refused by platform scope until D-OPS03-10; positive
+activation at the library's platform caller); AC-AUTH met (engineered); REQ-POL-0007 and
+REQ-P2-DISC-0004 met-engineered(D-DISC01B-4). Deviations and readings: ADR-140 (D-DISC01B-6).
+Existing assertions changed: none; shared test support extended (`World(appointments)`, the
+fixture provider's admission purpose, `CatalogProvider` subclass `AdmissionProvider`).
+ci: pending (coordinator records at push).

@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B69 operator resume; B70 answers D-OPS02-8
-nextTicket:      DISC01B            # 123 dispatched
-lastCompleted:   DISC01A
+nextTicket:      DISC02             # 124
+lastCompleted:   DISC01B
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-disc01a  # PR #66 → stevenvitali/enargeia-v09-ops03 (#65 ready), ready
+chainTip:        stevenvitali/enargeia-v09-disc01b  # PR #67 (provisional) → stevenvitali/enargeia-v09-disc01a while #66 is open
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-22T07:25:38Z
+updatedAt:       2026-12-22T09:44:06Z
 ```
 
 ## OPEN FINDINGS
@@ -1061,3 +1061,4 @@ updatedAt:       2026-12-22T07:25:38Z
 - 2026-12-22T07:24:47Z — ready — DISC01A PR #66 marked ready for the operator. Focused re-review of repair round 1 (4880c510..690fa39a): READY WITH MINORS; every earlier finding closed; groups 404 / objects 403 consistent and non-disclosing; new minors recorded (D-DISC01A-3: one decision per reviewer per version ignores new evidence, a principal in two tenants; D-DISC01A-9: the member resolver receives no tenant; new D-DISC01A-10: cross-tenant disclosure residuals). CI run 50993216876 success on 7def100d (Python 5987, review checker 356, Chromium 139; 30 min). BUILD_INDEX row 122 stands. lastCompleted DISC01A, nextTicket DISC01B (123). · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-22T07:25:38Z — dispatch — DISC01B (123) dispatched after DISC01A was marked ready (PR #66, 97bef58b). Branch stevenvitali/enargeia-v09-disc01b forks from the DISC01A tip with a dated dispatch note in the ticket contract (PR-Identity: DISC01B; candidate triage and exact per-use admission; consumes use_policy, source_catalog, provenance, current control and the command protocol; owns the production caller of bind_source (D-DISC01A-6, D-REPAIR01A-2); tenant scope per ADR-139 §1; no grant until F-018; fixtures only). One fresh claude-opus-5-5 worker runs the full implement-spec in worktree /Users/stevenvitali/Enargeia-wt/disc01b (branch disc01b-work). · harness: claude-code/claude-opus-5-5/coordinator
+- 2026-12-22 — DISC01B done — stevenvitali/enargeia-v09-disc01b (work branch disc01b-work, head 24575eb4) · PR opened by the coordinator (ticket-pr.py; #67 provisional) · base cf6665de (DISC01A tip 97bef58b + dispatch) · candidate triage and exact per-use admission: engine.admission (layer -> source_catalog, use_policy, control, codec; CandidateAdmission: metadata-review readiness behind the recorded F1 review via the new SourceCatalog.advance_readiness, platform-scope bind_source caller, exact UseScope reviews through evaluate_use with a sealed-epoch check, AdmissionProposalDraft drafts, activation on current exact-scope decisions and an admissible review with independent author/evaluator/approver, reliance re-evaluation for REQ-POL-0007); engine.workbench.admission owns c201_ui06_1..7 (shared protocol, purpose candidate admission; shared F1 writes 403 platform_scope_required to tenants, D-OPS03-10); AdmissionPanel; nothing connected in the shipped runtime (typed 503); no grant (F-018). **Verify:** make lint 0; full make test exit 0 on 24575eb4 (Python 6062 passed 0 skipped, review checker 356, frontend unit 227, Chromium 142; 2026-12-22T08:54:20Z-09:43:33Z); 39/39 single-guard mutants killed on isolated copies + 2 fail-before receipts for the re-review repairs; independent review NOT READY (8 major) repaired, focused re-review READY WITH MINORS (minors repaired). **Deferrals:** opened D-DISC01B-1…8; D-DISC01A-6 ready to flip to PARTIAL at the next dated pass (same-day flip refused, F-005); notes D-REPAIR01A-2, D-DISC01A-9, D-OPS03-10, D-OPS02-1, D-AMEND01-2, D-FUND04-1/-4, D-ADMIN01A1-1/-2, D-ADMIN01B-1/-3/-4. **Deviations:** ADR-140 (binding and F1 transitions platform-scope only; triage writes no F1 record; activation readings, D-DISC01B-6); no existing assertion changed. chainTip → stevenvitali/enargeia-v09-disc01b · next → DISC02 · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
