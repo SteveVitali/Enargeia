@@ -400,8 +400,9 @@ class ContainmentOwner:
         held = None
         if retention.get("kind") == "RetentionDisposition" and "version" in retention:
             ref = version_of(retention)
-            if self._disposition_visible(ref, tenant_id):
-                held = self.authority.disposition(ref)
+            if self._disposition_visible(ref, tenant_id) and self.authority.disposition(ref):
+                # The plan's version must be known; the ID's current head decides (ADR-134 §5).
+                held = self.authority.disposition_versions(ref.id)[-1]
         # One reason whether the disposition is unknown, another tenant's or not retaining.
         if held is None or not held.retains_now(now):
             missing.append("retention_disposition_unresolved")

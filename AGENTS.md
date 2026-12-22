@@ -903,3 +903,19 @@ refuses tenantless barriers and runs with 403 `platform_scope_required` (D-OPS03
 the caller's barriers and dispositions; `seed_world(found, tenant_id, now)` seeds the caller's tenant.
 The durable store refuses a head current in another registry scope (advisory lock class
 `HEAD_LOCK_CLASS`). The containment view sends only operator-entered values (no default digest).
+
+## 2026-12-22T01:21:03Z — OPS03 repair round 2: erasure by artifact, ordered heads, superseding corrections (ADR-134)
+
+Erasure, withdrawal and supersession hold for the output bytes: `ProvenanceAuthority.withdrawal(ref)`
+returns `erased` > `withdrawn` > `superseded_by_correction` (any run correcting or replacing it) and
+includes its output artifact's state; `artifact_withdrawal(artifact)` is the strongest state of every
+manifest whose output is that artifact. Release (`Withheld` `erased`/`withdrawn`/`superseded`),
+restore and replay check every closure manifest and artifact; a restore item whose artifact is not its
+manifest's output is `artifact_not_the_manifests`. The authority's `LineageBook(admit=)` refuses a new
+manifest whose output is already withheld (`RecordRejected` `output_<state>`): a re-release is a new
+artifact version. A disposition version is a canonical decimal above the ID's head (`version_not_ordered`,
+`version_not_newer`); `disposition_versions` is ascending. `Residual(kind, disposition, description,
+manifest)` names the affected manifest it keeps (only a coarse residual on the barrier's control
+disposition may omit it); `ResidualBases.subject` maps manifest → head. A `RecordStore` exposes
+`last_outcome_unknown` (the registry fails closed on a non-store exception unless it is exactly `False`);
+a deadlock abort is a `StoreConflict`.

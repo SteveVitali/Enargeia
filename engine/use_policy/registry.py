@@ -217,8 +217,10 @@ class PolicyRegistry:
         except StoreConflict:
             raise
         except BaseException:
-            # Any other interruption of the store (at COMMIT): the outcome is unknown.
-            self._failed = True
+            # Any other interruption: fail closed unless the store knows nothing was stored
+            # (an exception before any write reached it, ADR-134 §6).
+            known = getattr(self._store, "last_outcome_unknown", True) is False
+            self._failed = self._failed or not known
             raise
         self._s.epoch += 1
         return self._s.epoch

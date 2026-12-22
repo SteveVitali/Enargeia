@@ -441,3 +441,20 @@ def test_the_recovery_read_counts_only_the_callers_barriers_and_dispositions(
     assert "effective_barriers_to_reconcile" not in after
     # Another tenant's retaining disposition reads as unresolved, as an unknown one does.
     assert "retention_disposition_unresolved" in after
+
+
+def test_the_recovery_read_judges_the_dispositions_current_head(
+    containment_world: ContainmentWorld,
+) -> None:
+    """A plan naming RD-keep@1 reads as resolved only while the ID's current head retains: once
+    RD-keep@2 decides delete it is unresolved, as restore would find it (ADR-134 §5)."""
+    from tests.support.provenance import disposition
+
+    response, _, _ = containment_world.command("c201_ui17_4", plan_body())
+    assert response.status_code == 202
+    before = containment_world.runs()["items"][0]["missing_prerequisites"]
+    assert "retention_disposition_unresolved" not in before
+    deleted = disposition("RD-keep", decision="delete") | {"ref": {"id": "RD-keep", "version": "2"}}
+    containment_world.authority.record_disposition(deleted)
+    after = containment_world.runs()["items"][0]["missing_prerequisites"]
+    assert "retention_disposition_unresolved" in after

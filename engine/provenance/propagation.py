@@ -104,16 +104,26 @@ CONTROLLED_LAYERS: Final = frozenset(LAYER_IDS) - {"P01_source_acquisition", "P0
 
 @dataclass(frozen=True, slots=True)
 class ResidualBases:
-    """The dispositions a run's residuals may name (ADR-133 §6): the current dispositions of the
-    manifests its directive affects (any residual class) and, for a coarse residual only, the
-    barrier's own control retention disposition (a coarse barrier survives on its own basis)."""
+    """The dispositions a run's residuals may name (ADR-133 §6, ADR-134 §4): ``subject`` maps
+    each manifest the directive affects to its current disposition. A residual that names its
+    manifest rests on that manifest's own current disposition (any residual class), never on
+    another affected manifest's; a coarse residual may instead rest on the barrier's own control
+    retention disposition (``coarse``: a coarse barrier survives on its own basis), with or
+    without a manifest. A residual that names no manifest has no other basis."""
 
-    subject: frozenset[RecordVersion]
+    subject: Mapping[RecordVersion, RecordVersion]
     coarse: frozenset[RecordVersion]
 
     def refusal(self, residual: Residual) -> str | None:
-        allowed = self.subject | (self.coarse if residual.kind in COARSE_RESIDUALS else set())
-        return None if residual.disposition in allowed else "disposition_not_the_subjects"
+        if residual.kind in COARSE_RESIDUALS and residual.disposition in self.coarse:
+            return None
+        if residual.manifest is None:
+            return "residual_names_no_manifest"
+        if residual.manifest not in self.subject:
+            return "residual_manifest_not_affected"
+        if residual.disposition != self.subject[residual.manifest]:
+            return "disposition_not_the_subjects"
+        return None
 
 
 # The caller's check that a barrier fronts a directive: ``None`` when bound, else why not.
