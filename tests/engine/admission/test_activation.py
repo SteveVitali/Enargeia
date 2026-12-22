@@ -10,7 +10,7 @@ import pytest
 
 from engine.admission import FIELD_POLICY_KIND, FIELD_POLICY_SCHEMA, AdmissionRefusal, Cited
 from engine.use_policy import DIMENSIONS, body_sha256
-from tests.support.admission import OTHER, REALM, TENANT, AdmissionWorld, use_scope
+from tests.support.admission import OTHER, REALM, TENANT, AdmissionWorld, cited, use_scope
 from tests.support.source_catalog import catalog_object
 from tests.support.use_policy import DAY, FP_ID, FP_R2, R1, R2, T0, decision_json, dim, ref
 
@@ -22,7 +22,8 @@ def refused(kind: str, code: str) -> Any:
 @pytest.fixture
 def world() -> AdmissionWorld:
     """R1 bound to the candidate and qualified; an effective exact-use decision recorded."""
-    w = AdmissionWorld()
+    # The purpose class map is fixed at construction (ADR-141 §6): it names "other" too.
+    w = AdmissionWorld(purpose_classes={"reference-sync": "general", "other": "general"})
     w.walk("provenance_checked")
     w.bind()
     w.triage()
@@ -112,7 +113,6 @@ def test_stale_or_unrelated_reliance_is_refused(world) -> None:
 def test_a_review_with_any_other_missing_duty_is_not_admissible(world) -> None:
     decision = world.decide()
     proposal = world.propose()
-    world.desk.purpose_classes = {"reference-sync": "general", "other": "general"}
     world.policy.decide("D-other", scope=use_scope(purpose="other"), activate=False)
     narrower = world.propose(use_scope(purpose="other"))
     review = world.review(use_scope(purpose="other"))
@@ -164,10 +164,15 @@ def test_a_policy_change_requires_review_before_resumed_use(world) -> None:
         actor="assessor", purpose_class="general", now=T0,
     )  # fmt: skip
     renewed = world.cite_decision(ref("D-use", "3"))
-    with refused("conflict", "evaluation_stale"):  # the review saw the old terms
+    # The paused proposal never resumes itself: a resumption is a versioned repair with new
+    # evidence (C201 §5; ADR-141 §2, amending this test's original same-proposal resumption).
+    with refused("conflict", "repair_required"):
         world.activate(proposal, decisions=(renewed,), evaluation=review.ref)
+    repair = world.propose(evidence=(cited("Evidence", "renewed-terms"),))
+    with refused("conflict", "evaluation_stale"):  # the review saw the old terms
+        world.activate(repair, decisions=(renewed,), evaluation=review.ref)
     fresh = world.review()
-    resumed = world.activate(proposal, decisions=(renewed,), evaluation=fresh.ref)
+    resumed = world.activate(repair, decisions=(renewed,), evaluation=fresh.ref)
     assert resumed.transition == ("suspended", "active") and world.lifecycle() == "active"
     state = world.desk.state(REALM, world.candidate_id)
     assert state is not None and len(state.activations) == 3  # every decision kept

@@ -1007,3 +1007,18 @@ panel `frontend/src/catalog/admission-panel.tsx`). Tests: `tests/engine/admissio
 move, D-DISC01B-3), support `tests/support/admission.py`; the browser server adds
 `connect_admission` and `lose_admission_answer` (mirrored in `ServerCommand`); spec
 `candidate-admission.spec.ts`. No grant (F-018).
+
+## 2026-12-22T10:10:33Z — DISC01B repair round 1: per-use activation and repair-only resumption (ADR-141)
+
+The sole evaluator admits an operational or sharing act on an `active` version only when a decision
+version its activation transition cited covers the exact tuple (`PolicySnapshot.activations`, a
+required field: active version → that transition's `decision_versions`); `empty_projection` is
+reported beside lifecycle reasons alone. `PolicyRegistry.record_transition(..., expected_epoch=)` is
+a compare-and-set (`engine.use_policy.EpochChanged`, a `HistoryError`). The desk resumes a paused
+version only through a repair (a proposal drafted after the pause, new evidence, decisions the paused
+activation did not cite, a current review); a retired candidate takes no review, proposal or approving
+activation; `CandidateAdmission.purpose_classes` is read-only (pass the map at construction:
+`AdmissionWorld(purpose_classes=...)`, `qualified_world(...)` in `tests/support/admission.py`); a lost
+activation outcome is recorded (`Activation.outcome_unknown`); bindings are keyed by resource id alone.
+Fixture use reviews are made by `evaluator` (never an author); cited fixture refs carry non-zero digests
+(an all-zero digest is refused).

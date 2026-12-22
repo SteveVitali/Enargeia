@@ -216,6 +216,8 @@ class Activation:
     tenant_id: str
     command_id: str
     decisions: tuple[RecordVersion, ...] = ()  # the F1 decisions the transition relied on
+    # The transition's commit outcome was lost (it may be stored; ADR-141 §5).
+    outcome_unknown: bool = False
 
 
 @dataclass(frozen=True, slots=True)
