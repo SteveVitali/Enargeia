@@ -64,8 +64,14 @@ function Actions({ actions }: { actions: ActionAvailability[] }) {
   );
 }
 
-/** The client's proposal: the server replaces every server-owned member. */
-function proposal() {
+type Retention = { id: string; version: string; digest: string };
+const NO_RETENTION: Retention = { id: "", version: "", digest: "" };
+const retentionComplete = (r: Retention) =>
+  !!r.id && !!r.version && /^[0-9a-f]{64}$/.test(r.digest);
+
+/** The client's proposal: the server replaces every server-owned member; the
+ * retention class is the exact reference the operator entered, never invented. */
+function proposal(retention: Retention) {
   return {
     envelope: {
       id: "proposed",
@@ -74,13 +80,53 @@ function proposal() {
       producer_id: "proposed",
       retention_ref: {
         kind: "RetentionClass",
-        id: "catalog-metadata",
-        version: "1",
-        digest: { algorithm: "sha256", hex: ZERO, subject: "contract" },
+        id: retention.id,
+        version: retention.version,
+        digest: {
+          algorithm: "sha256",
+          hex: retention.digest,
+          subject: "contract",
+        },
       },
       input_refs: [],
     },
   };
+}
+
+/** The exact retention class reference of a new record. */
+function RetentionFields({
+  value,
+  onChange,
+}: {
+  value: Retention;
+  onChange: (r: Retention) => void;
+}) {
+  return (
+    <fieldset>
+      <legend>Retention class (exact reference)</legend>
+      <label>
+        Retention class ID
+        <input
+          value={value.id}
+          onChange={(e) => onChange({ ...value, id: e.target.value })}
+        />
+      </label>
+      <label>
+        Retention class version
+        <input
+          value={value.version}
+          onChange={(e) => onChange({ ...value, version: e.target.value })}
+        />
+      </label>
+      <label>
+        Retention class digest (SHA-256)
+        <input
+          value={value.digest}
+          onChange={(e) => onChange({ ...value, digest: e.target.value })}
+        />
+      </label>
+    </fieldset>
+  );
 }
 
 /** Budget root, reason and the reviewed command; `build` makes the input. */
@@ -138,6 +184,7 @@ function ObjectEditor({
 }) {
   const [kind, setKind] = useState<string>(base?.kind ?? "dataset");
   const [names, setNames] = useState(base?.names.join("\n") ?? "");
+  const [retention, setRetention] = useState<Retention>(NO_RETENTION);
   const [namespace, setNamespace] = useState("");
   const [literal, setLiteral] = useState("");
   const listed = names
@@ -153,7 +200,7 @@ function ObjectEditor({
     const body = base
       ? { ...base, names: listed, expected_prior_ref: base.ref }
       : {
-          ...proposal(),
+          ...proposal(retention),
           ref: {
             kind,
             id: "proposed",
@@ -194,6 +241,7 @@ function ObjectEditor({
       </label>
       {!base && (
         <>
+          <RetentionFields value={retention} onChange={setRetention} />
           <label>
             Native identifier namespace
             <input
@@ -213,7 +261,7 @@ function ObjectEditor({
       <CommandFields
         client={client}
         label={`Review the ${base ? "revision" : "record"} command`}
-        disabled={!listed.length}
+        disabled={!listed.length || (!base && !retentionComplete(retention))}
         build={(reason, budgetRoot) =>
           prepare(
             client,
@@ -365,7 +413,9 @@ function ObjectDetail({
     state.actions.find((a) => a.operation_id === op);
   const dependents = state.links.filter((l) => l.rel === "dependent");
   const earlier =
-    versions?.kind === "current" && versions.value.items.length > 1
+    versions?.kind === "current" &&
+    !versions.value.next_cursor &&
+    versions.value.items.length > 1
       ? versions.value.items[versions.value.items.length - 2]
       : undefined;
   const retire = action("c201_ui01_6");
@@ -470,10 +520,11 @@ function GroupEditor({
   onSent: () => void;
 }) {
   const [groupPurpose, setGroupPurpose] = useState("");
+  const [retention, setRetention] = useState<Retention>(NO_RETENTION);
   const [chosen, setChosen] = useState<string[]>([]);
   const members = objects.filter((o) => chosen.includes(o.ref.id));
   const input = {
-    ...proposal(),
+    ...proposal(retention),
     ref: {
       kind: "source_group",
       id: "proposed",
@@ -497,6 +548,7 @@ function GroupEditor({
           onChange={(e) => setGroupPurpose(e.target.value)}
         />
       </label>
+      <RetentionFields value={retention} onChange={setRetention} />
       <fieldset>
         <legend>Members (exact current versions)</legend>
         {objects.map((o) => (
@@ -520,7 +572,9 @@ function GroupEditor({
       <CommandFields
         client={client}
         label="Review the group command"
-        disabled={!groupPurpose || !members.length}
+        disabled={
+          !groupPurpose || !members.length || !retentionComplete(retention)
+        }
         build={(reason, budgetRoot) =>
           prepare(
             client,

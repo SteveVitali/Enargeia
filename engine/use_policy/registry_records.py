@@ -126,15 +126,24 @@ class PolicySnapshot:
     holds: Mapping[str, SourceHold]
     delegations: Mapping[RecordVersion, Delegation]
     entitlements: Mapping[RecordVersion, CustomerEntitlement]
-    # Catalog source identity: resource id -> the source it was recorded as (ADR-136).
-    source_identity: Mapping[str, str]
+    # Catalog source identity: resource id -> every source it was recorded as (ADR-136).
+    source_identity: Mapping[str, frozenset[str]]
 
     def same_source(self, resource_id: str) -> frozenset[str]:
-        """Every resource id recorded as the same source as ``resource_id`` (itself included)."""
-        source = self.source_identity.get(resource_id)
-        if source is None:
-            return frozenset({resource_id})
-        return frozenset(r for r, s in self.source_identity.items() if s == source) | {resource_id}
+        """Every resource id joined to ``resource_id`` through recorded sources (itself
+        included): the connected component of resources and the sources they were recorded as,
+        so each further recording only ever joins, never splits."""
+        by_source: dict[str, set[str]] = {}
+        for resource, sources in self.source_identity.items():
+            for source in sources:
+                by_source.setdefault(source, set()).add(resource)
+        found, frontier = {resource_id}, [resource_id]
+        while frontier:
+            for source in self.source_identity.get(frontier.pop(), frozenset()):
+                for other in by_source[source] - found:
+                    found.add(other)
+                    frontier.append(other)
+        return frozenset(found)
 
 
 __all__ = [

@@ -111,8 +111,22 @@ def test_two_decisions_on_one_candidate_are_two_records() -> None:
 def test_remaining_obligations_are_required_unresolveds() -> None:
     book, targets, _, candidate = _world()
     remaining = [{"schema_uri": "urn:x", "kind": "Duty", "id": "d-1"}]
-    body = _record(book, targets, review_input(candidate, remaining_obligation_refs=remaining))
-    assert body.body()["required_unresolveds"] == ["Duty:d-1"]
+    exact = {"schema_uri": "urn:x", "kind": "Duty", "id": "d-2", "version": "3",
+             "digest": "f" * 64}  # fmt: skip
+    body = _record(
+        book, targets, review_input(candidate, remaining_obligation_refs=[*remaining, exact])
+    )
+    assert body.body()["required_unresolveds"] == ["urn:x Duty:d-1", f"urn:x Duty:d-2@3#{'f' * 64}"]
+
+
+def test_a_recorded_decision_cannot_be_changed_through_the_record() -> None:
+    book, targets, _, candidate = _world()
+    record = _record(book, targets, review_input(candidate))
+    with pytest.raises(TypeError):
+        record.document["decision"] = "reject"  # type: ignore[index]
+    copy = record.body()
+    copy["decision"] = "reject"
+    assert book.decisions("synthetic")[0].body()["decision"] == "reviewed"
 
 
 def _refusal(changes: Any) -> tuple[str, str, str | None]:

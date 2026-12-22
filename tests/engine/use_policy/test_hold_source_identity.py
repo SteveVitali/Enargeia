@@ -4,9 +4,9 @@ When the source catalog identifies two policy resource ids as recordings of one 
 records that once in the sole policy registry (``record_source_identity``, through
 ``SourceCatalog.bind_source``); every hold naming either id then binds the other. Without that
 identity a resource recorded again under a new id is a different resource (the control). The
-binding only ever restricts: any appointed worker may record it, it is final (an id names one
-source), it advances the policy epoch, and nothing here stores a second hold. D-REPAIR01A-2;
-ADR-136.
+binding only ever restricts: any appointed worker may record it, a resource id recorded as two
+sources joins them (never splits), it advances the policy epoch, and nothing here stores a second
+hold. D-REPAIR01A-2; ADR-136.
 """
 
 from __future__ import annotations
@@ -112,19 +112,38 @@ def test_recording_identity_advances_the_epoch_and_is_in_the_snapshot(policy_wor
     after = policy_world.registry.snapshot()
     assert after is not None and after.epoch == before.epoch + 2
     source = catalog.source_id(REALM, catalog.objects(REALM)[0].record_id)
-    assert after.source_identity == {R1.id: source, R1_AGAIN.id: source}
+    assert after.source_identity == {R1.id: {source}, R1_AGAIN.id: {source}}
     assert after.same_source(R1.id) == {R1.id, R1_AGAIN.id}
     assert after.same_source("R2") == {"R2"}
 
 
-def test_an_identity_is_final(policy_world: World) -> None:
-    """An id names one source: rebinding it to another source, or again, is refused."""
+def test_a_second_source_joins_never_splits(policy_world: World) -> None:
+    """A resource first recorded as the wrong source X and later as Y is joined to both: a hold
+    on a recording of Y still binds it (a wrong record can over-restrict, never let a hold
+    escape). Recording the same pair again is refused."""
+    _record_again(policy_world)
     registry = policy_world.registry
-    registry.record_source_identity("R1", "source-a", actor="collector", now=T0)
-    with pytest.raises(HistoryError, match="one source"):
-        registry.record_source_identity("R1", "source-b", actor="collector", now=T0)
+    registry.record_source_identity(R1_AGAIN.id, "source-x", actor="collector", now=T0)
+    registry.record_source_identity(R1_AGAIN.id, "source-y", actor="collector", now=T0)
+    registry.record_source_identity(R1.id, "source-y", actor="collector", now=T0)
+    registry.install_hold(_hold(), now=T0)
+    assert "source_hold" in _serve(policy_world).to_json()["reason_codes"]
+    snapshot = registry.snapshot()
+    assert snapshot is not None
+    assert snapshot.same_source(R1.id) == {R1.id, R1_AGAIN.id}
     with pytest.raises(HistoryError, match="already recorded"):
-        registry.record_source_identity("R1", "source-a", actor="collector", now=T0)
+        registry.record_source_identity(R1.id, "source-y", actor="collector", now=T0)
+
+
+def test_joining_is_transitive_through_shared_resources(policy_world: World) -> None:
+    """A, B and C recorded as sources s1 (A, B) and s2 (B, C) are one component."""
+    registry = policy_world.registry
+    for resource, source in (("A", "s1"), ("B", "s1"), ("B", "s2"), ("C", "s2")):
+        registry.record_source_identity(resource, source, actor="collector", now=T0)
+    snapshot = registry.snapshot()
+    assert snapshot is not None
+    assert snapshot.same_source("A") == snapshot.same_source("C") == {"A", "B", "C"}
+    assert snapshot.same_source("D") == {"D"}
 
 
 @pytest.mark.parametrize(

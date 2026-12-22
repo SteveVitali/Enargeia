@@ -30,6 +30,8 @@ Every refusal is a ``CatalogRefusal`` raised before any change.
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import secrets
 import threading
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -111,15 +113,16 @@ class Event:
     command_id: str
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class RecordState:
-    """One catalog object or source group: its versions and lifecycle events, in order."""
+    """A consistent read of one catalog object or source group: its versions and lifecycle
+    events in order, as of the read (an immutable snapshot; the catalog keeps its own state)."""
 
     record_id: str
     kind: str
-    versions: list[CatalogVersion] = field(default_factory=list)
-    events: list[Event] = field(default_factory=list)
-    retired: bool = False
+    versions: tuple[CatalogVersion, ...]
+    events: tuple[Event, ...]
+    retired: bool
 
     @property
     def head(self) -> CatalogVersion:
@@ -132,6 +135,29 @@ class RecordState:
 
     def version(self, version: str) -> CatalogVersion | None:
         return next((v for v in self.versions if v.ref.version == version), None)
+
+
+@dataclass
+class _Record:
+    """The catalog's own mutable state of one record (never handed out)."""
+
+    record_id: str
+    kind: str
+    versions: list[CatalogVersion] = field(default_factory=list)
+    events: list[Event] = field(default_factory=list)
+    retired: bool = False
+
+    @property
+    def head(self) -> CatalogVersion:
+        return self.versions[-1]
+
+    def version(self, version: str) -> CatalogVersion | None:
+        return next((v for v in self.versions if v.ref.version == version), None)
+
+    def snapshot(self) -> RecordState:
+        return RecordState(
+            self.record_id, self.kind, tuple(self.versions), tuple(self.events), self.retired
+        )
 
 
 def _copy(value: Any) -> Any:
@@ -156,25 +182,33 @@ class SourceCatalog:
     def __init__(self, new_id: Callable[[str], str] = _identifier) -> None:
         self._lock = threading.Lock()
         self._new_id = new_id
-        self._records: dict[tuple[str, str], RecordState] = {}
+        # A catalog record is read across tenants: its producer is a stable keyed pseudonym of
+        # the principal under this catalog's own secret, never the principal identifier.
+        self._producer_key = secrets.token_bytes(32)
+        self._records: dict[tuple[str, str], _Record] = {}
         self._resolvers: dict[str, MemberResolver] = {}
 
     # --- reads ------------------------------------------------------------------------------
 
     def record(self, realm: str, record_id: str) -> RecordState | None:
         with self._lock:
-            return self._records.get((realm, record_id))
+            found = self._records.get((realm, record_id))
+            return None if found is None else found.snapshot()
 
     def objects(self, realm: str) -> tuple[RecordState, ...]:
         with self._lock:
             return tuple(
-                s for (r, _), s in self._records.items() if r == realm and s.kind != GROUP_KIND
+                s.snapshot()
+                for (r, _), s in self._records.items()
+                if r == realm and s.kind != GROUP_KIND
             )
 
     def groups(self, realm: str) -> tuple[RecordState, ...]:
         with self._lock:
             return tuple(
-                s for (r, _), s in self._records.items() if r == realm and s.kind == GROUP_KIND
+                s.snapshot()
+                for (r, _), s in self._records.items()
+                if r == realm and s.kind == GROUP_KIND
             )
 
     def dependents(self, realm: str, record_id: str) -> tuple[CatalogRef, ...]:
@@ -243,7 +277,7 @@ class SourceCatalog:
             if problems:
                 raise CatalogRefusal("invalid", "catalog_object_invalid", problems)
             record_id = self._fresh_id(realm, "catalog-object")
-            state = RecordState(record_id, document["kind"])
+            state = _Record(record_id, document["kind"])
             version = self._append(state, realm, document, actor, command_id, now)
             self._records[(realm, record_id)] = state
             self._event(state, now, actor, "create", None, version.ref, (), command_id)
@@ -312,7 +346,7 @@ class SourceCatalog:
         with self._lock:
             members = self._group_problems(realm, document)
             record_id = self._fresh_id(realm, "source-group")
-            state = RecordState(record_id, GROUP_KIND)
+            state = _Record(record_id, GROUP_KIND)
             version = self._append(state, realm, document, actor, command_id, now, members)
             self._records[(realm, record_id)] = state
             self._event(state, now, actor, "create", None, version.ref, (), command_id)
@@ -382,7 +416,7 @@ class SourceCatalog:
                 raise CatalogRefusal("invalid", "retirement_basis_missing")
             state.retired = True
             self._event(state, now, actor, "retire", target, None, basis, command_id)
-            return state
+            return state.snapshot()
 
     # --- source binding ---------------------------------------------------------------------
 
@@ -412,6 +446,10 @@ class SourceCatalog:
 
     # --- internals (called under the lock) --------------------------------------------------
 
+    def _producer(self, actor: str) -> str:
+        keyed = hmac.new(self._producer_key, actor.encode(), hashlib.sha256)
+        return "producer-" + keyed.hexdigest()[:32]
+
     def _fresh_id(self, realm: str, prefix: str) -> str:
         for _ in range(8):
             candidate = self._new_id(prefix)
@@ -419,25 +457,25 @@ class SourceCatalog:
                 return candidate
         raise CatalogRefusal("conflict", "identifier_exhausted")
 
-    def _object(self, realm: str, record_id: str) -> RecordState:
+    def _object(self, realm: str, record_id: str) -> _Record:
         state = self._records.get((realm, record_id))
         if state is None or state.kind == GROUP_KIND:
             raise CatalogRefusal("absent", "catalog_object_absent")
         return state
 
-    def _group(self, realm: str, record_id: str) -> RecordState:
+    def _group(self, realm: str, record_id: str) -> _Record:
         state = self._records.get((realm, record_id))
         if state is None or state.kind != GROUP_KIND:
             raise CatalogRefusal("absent", "source_group_absent")
         return state
 
     @staticmethod
-    def _live(state: RecordState) -> None:
+    def _live(state: _Record) -> None:
         if state.retired:
             raise CatalogRefusal("conflict", "record_retired")
 
     @staticmethod
-    def _exact_head(state: RecordState, target: CatalogRef) -> None:
+    def _exact_head(state: _Record, target: CatalogRef) -> None:
         if target != state.head.ref:
             raise CatalogRefusal("conflict", "target_not_head")
 
@@ -447,9 +485,25 @@ class SourceCatalog:
         problems = []
         for index, raw in enumerate(document["parent_refs"]):
             ref = CatalogRef.of(raw)
-            if ref.id == record_id or self._object_member(realm, ref) == "absent":
-                problems.append(Problem(f"/parent_refs/{index}", "parent_unresolved"))
+            pointer = f"/parent_refs/{index}"
+            if ref.kind not in OBJECT_KINDS or self._object_member(realm, ref) == "absent":
+                problems.append(Problem(pointer, "parent_unresolved"))
+            elif record_id is not None and record_id in self._ancestors(realm, ref.id):
+                problems.append(Problem(pointer, "parent_cycle"))
         return problems
+
+    def _ancestors(self, realm: str, record_id: str) -> set[str]:
+        """``record_id`` and every object its current head names as a parent, transitively."""
+        found, frontier = {record_id}, [record_id]
+        while frontier:
+            state = self._records.get((realm, frontier.pop()))
+            if state is None:
+                continue
+            for parent in state.head.document.get("parent_refs", ()):
+                if parent["id"] not in found:
+                    found.add(parent["id"])
+                    frontier.append(parent["id"])
+        return found
 
     def _group_problems(self, realm: str, document: Mapping[str, Any]) -> tuple[MemberState, ...]:
         problems = []
@@ -477,7 +531,7 @@ class SourceCatalog:
 
     def _append(
         self,
-        state: RecordState,
+        state: _Record,
         realm: str,
         document: dict[str, Any],
         actor: str,
@@ -491,7 +545,7 @@ class SourceCatalog:
             "id": f"{state.record_id}@{number}",
             "schema_version": C201_SCHEMA_VERSION,
             "recorded_at": recorded_time(now),
-            "producer_id": actor,
+            "producer_id": self._producer(actor),
         }
         if state.kind == GROUP_KIND:
             document["resolved_at"] = recorded_time(now)
@@ -506,7 +560,7 @@ class SourceCatalog:
 
     @staticmethod
     def _event(
-        state: RecordState,
+        state: _Record,
         at: datetime,
         actor: str,
         action: str,

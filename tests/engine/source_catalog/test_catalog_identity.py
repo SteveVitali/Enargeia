@@ -23,7 +23,13 @@ from engine.source_catalog import (
     CatalogRefusal,
     SourceCatalog,
 )
-from tests.support.source_catalog import c201_ref, catalog_object, native, revision
+from tests.support.source_catalog import (
+    c201_ref,
+    catalog_object,
+    native,
+    revision,
+    source_group,
+)
 
 T0 = datetime(2030, 1, 1, tzinfo=UTC)
 REALM = "synthetic"
@@ -81,7 +87,8 @@ def test_server_owned_members_are_recorded_by_the_server() -> None:
     version = _create(SourceCatalog(), submitted, actor="alice")
     body = version.body()
     assert body["envelope"]["id"] == f"{version.ref.id}@1"
-    assert body["envelope"]["producer_id"] == "alice"
+    producer = body["envelope"]["producer_id"]
+    assert producer.startswith("producer-") and "alice" not in producer
     assert body["envelope"]["recorded_at"] == "2030-01-01T00:00:00Z"
     assert body["envelope"]["schema_version"] == "1"
     assert body["envelope"]["retention_ref"] == submitted["envelope"]["retention_ref"]
@@ -186,3 +193,48 @@ def test_realms_are_separate_catalogs() -> None:
     version = _create(catalog, catalog_object())
     assert catalog.record("production", version.ref.id) is None
     assert catalog.objects("production") == ()
+
+
+def test_the_producer_is_a_stable_pseudonym_never_the_principal() -> None:
+    """Catalog records are read across tenants: one principal's records share one producer
+    pseudonym, another principal's differ, and no principal identifier is recorded."""
+    catalog = SourceCatalog()
+    first = _create(catalog, catalog_object(), actor="principal-a")
+    again = _create(catalog, catalog_object(), actor="principal-a")
+    other = _create(catalog, catalog_object(), actor="principal-b")
+    producers = [v.body()["envelope"]["producer_id"] for v in (first, again, other)]
+    assert producers[0] == producers[1] != producers[2]
+    assert not any("principal" in p.removeprefix("producer-") for p in producers)
+
+
+def test_a_returned_record_is_a_snapshot_the_caller_cannot_change() -> None:
+    catalog = SourceCatalog()
+    version = _create(catalog, catalog_object())
+    state = catalog.record(REALM, version.ref.id)
+    assert state is not None
+    with pytest.raises(AttributeError):
+        state.retired = True  # type: ignore[misc]
+    with pytest.raises(TypeError):
+        state.head.document["names"] = ["changed"]  # type: ignore[index]
+    body = state.head.body()
+    body["names"].append("changed")
+    again = catalog.record(REALM, version.ref.id)
+    assert again is not None and not again.retired
+    assert again.head.body()["names"] == ["Building permits"]
+
+
+def test_a_parent_must_be_a_catalog_object_and_never_a_cycle() -> None:
+    catalog = SourceCatalog()
+    a = _create(catalog, catalog_object("publisher", ["A"]))
+    b = _create(catalog, catalog_object("publishing_system", ["B"], parents=[a.body()["ref"]]))
+    group = catalog.create_group(REALM, source_group([a.body()["ref"]]), "alice", "g", T0)
+    with pytest.raises(CatalogRefusal) as raised:
+        _create(catalog, catalog_object("dataset", parents=[group.body()["ref"]]))
+    assert {p.code for p in raised.value.problems} == {"parent_unresolved"}
+    with pytest.raises(CatalogRefusal) as cycle:
+        catalog.revise_object(
+            REALM, a.ref.id, revision(a.body(), parent_refs=[b.body()["ref"]]), "x", "c", T0
+        )
+    assert [(p.pointer, p.code) for p in cycle.value.problems] == [
+        ("/parent_refs/0", "parent_cycle")
+    ]

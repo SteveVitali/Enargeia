@@ -72,12 +72,13 @@ def grant_authority(grant: GrantScope, permission: str) -> dict[str, str]:
         "permission": permission,
         "policy_epoch": grant.policy_epoch,
     }
+    digest = hashlib.sha256(encode(binding)).hexdigest()
     return {
-        "id": f"grant:{grant.principal_scope_ref}"[:256],
+        "id": f"grant:{digest}",
         "version": grant.policy_epoch,
         "kind": GRANT_KIND,
         "schema_version": "1",
-        "digest": hashlib.sha256(encode(binding)).hexdigest(),
+        "digest": digest,
     }
 
 

@@ -28,6 +28,7 @@ import threading
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from types import MappingProxyType
 from typing import Any, Final
 
 from engine.codec import owner_digest
@@ -83,6 +84,15 @@ class DecisionRecord:
         """A deep copy of the recorded C202 document."""
         copied: dict[str, Any] = _copy(self.document)
         return copied
+
+
+def _freeze(value: Any) -> Any:
+    """A recorded document: read only through ``DecisionRecord.body`` (a deep copy)."""
+    if isinstance(value, Mapping):
+        return MappingProxyType({k: _freeze(v) for k, v in value.items()})
+    if isinstance(value, list | tuple):
+        return tuple(_freeze(v) for v in value)
+    return value
 
 
 def _copy(value: Any) -> Any:
@@ -174,7 +184,9 @@ class ReviewDecisionBook:
                 "schema_version": DECISION_SCHEMA_VERSION,
             }
             document["artifact"]["digest"] = owner_digest("logical-artifact/1", document).hex
-            record = DecisionRecord(document, request, realm, tenant_id, reviewer_id, command_id)
+            record = DecisionRecord(
+                _freeze(document), request, realm, tenant_id, reviewer_id, command_id
+            )
             self._records.append(record)
             return record
 
@@ -195,9 +207,15 @@ def _decision(
         "reviewer_authority_ref": dict(authority),
         "independent_of_author": reviewer_id not in subject.author_ids,
         "evidence_refs": list(evidence),
-        "required_unresolveds": [
-            f"{r.kind}:{r.id}" + (f"@{r.version}" if r.version else "") for r in remaining
-        ],
+        "required_unresolveds": [_obligation(r) for r in remaining],
         "decided_at": _time(now),
         "canonical_activation": False,
     }
+
+
+def _obligation(ref: Locator) -> str:
+    """A remaining obligation as the reviewer cited it, without losing any of its identity:
+    ``<schema_uri> <kind>:<id>`` and, when exact, ``@<version>#<digest>``. The obligations are
+    the reviewer's statement of what stays owed; they are recorded, not resolved, here."""
+    exact = f"@{ref.version}#{ref.digest}" if ref.exact else ""
+    return f"{ref.schema_uri} {ref.kind}:{ref.id}{exact}"

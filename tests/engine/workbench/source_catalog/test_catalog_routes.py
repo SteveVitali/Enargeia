@@ -197,6 +197,12 @@ def test_a_control_target_must_be_the_exact_head(catalog_world: CatalogWorld) ->
     unversioned = {k: target[k] for k in ("schema_uri", "kind", "id")}
     refused = world.command("c201_ui01_6", _control(unversioned), target["id"])[0]
     assert (refused.status_code, _body(refused)["code"]) == (422, "invalid_semantics")
+    wrong_schema = {
+        **target,
+        "schema_uri": "urn:enargeia:phase2:c201:candidate:1#/$defs/SourceGroup",
+    }
+    refused = world.command("c201_ui01_6", _control(wrong_schema), target["id"])[0]
+    assert (refused.status_code, _body(refused)["code"]) == (422, "invalid_semantics")
     wrong_digest = {**target, "digest": "f" * 64}
     stale = world.command("c201_ui01_6", _control(wrong_digest), target["id"])[0]
     assert (stale.status_code, _body(stale)["code"]) == (409, "conflict")
@@ -325,4 +331,5 @@ def test_list_pages_are_bounded_and_cursor_checked(catalog_world: CatalogWorld) 
     rest = world.json(f"{OBJECTS}?limit=2&cursor={page['next_cursor']}")
     assert len(rest["items"]) == 1 and rest["next_cursor"] is None
     assert world.get(f"{OBJECTS}?cursor=nope").status_code == 400
+    assert world.get(f"{OBJECTS}?cursor={'a' * 64}").status_code == 410  # no longer listed
     assert world.get(f"{OBJECTS}?limit=201").status_code == 400

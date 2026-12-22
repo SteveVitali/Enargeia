@@ -24,6 +24,7 @@ UI01/UI04 route refuses with a typed 503 (ADR-137).
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Mapping
 from datetime import datetime
 from typing import Any, Final
@@ -319,6 +320,10 @@ class SourceCatalogOwner:
             start = 0
             if cursor is not None:
                 found = [i for i, v in enumerate(versions) if v.ref.digest == cursor]
+                if not found and re.fullmatch(r"[0-9a-f]{64}", cursor):
+                    # A well-formed cursor whose version is no longer listed (the record was
+                    # revised between pages): start the list again.
+                    raise CommandRefusal("expired", 410, "cursor_expired")
                 if not found:
                     raise CommandRefusal("invalid_request", 400, "cursor_parameter")
                 start = found[0] + 1

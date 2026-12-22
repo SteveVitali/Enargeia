@@ -85,6 +85,14 @@ async function reviewer(
   return { context, page };
 }
 
+async function retention(form: ReturnType<Page["getByRole"]>) {
+  await form.getByLabel("Retention class ID").fill("catalog-metadata");
+  await form.getByLabel("Retention class version").fill("1");
+  await form
+    .getByLabel("Retention class digest (SHA-256)")
+    .fill("e".repeat(64));
+}
+
 async function send(
   page: Page,
   form: ReturnType<Page["getByRole"]>,
@@ -106,6 +114,7 @@ async function record(page: Page, kind: string, names: string) {
   });
   await form.getByLabel("Kind").selectOption(kind);
   await form.getByLabel("Names (one per line)").fill(names);
+  await retention(form);
   await send(page, form, "Review the record command");
   await expect(
     panel(page).getByRole("region", { name: "Command receipt" }),
@@ -202,8 +211,10 @@ test("equal names stay two objects; revise, history and retire with view and API
     panel(page).getByRole("table", { name: "History" }),
   ).toContainText("revise");
   await expect(
-    panel(page).getByText("version 1", { exact: true }),
-  ).toBeVisible();
+    panel(page).getByRole("table", {
+      name: "Changes from version 1 to version 2",
+    }),
+  ).toContainText("names");
 
   const retire = panel(page).getByRole("group", { name: "Retirement" });
   await retire.getByLabel("Basis (decision or disposition ID)").fill("disp-1");
@@ -237,6 +248,7 @@ test("a group freezes exact members, reports a superseded member and grants noth
     name: "Freeze a new source group",
   });
   await form.getByLabel("Group purpose").fill("permit refresh");
+  await retention(form);
   for (const box of await form.getByRole("checkbox").all()) await box.check();
   await send(page, form, "Review the group command");
   await expect(
@@ -338,6 +350,7 @@ test("revoked rights, a changed epoch and a lost answer are refused visibly", as
     name: "Record a catalog object",
   });
   await form.getByLabel("Names (one per line)").fill("Lost answer");
+  await retention(form);
   await send(page, form, "Review the record command");
   const unknown = panel(page).getByRole("region", { name: "Outcome unknown" });
   await expect(unknown).toBeVisible();
