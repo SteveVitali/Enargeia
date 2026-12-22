@@ -203,3 +203,18 @@ export const catalogRoutes = {
     "/v1/engine/source-groups/" + segment(groupId) + "/resolve-members",
   reviewDecisions: "/v1/engine/semantic/review-decisions",
 } as const;
+
+// The C201-UI06 candidate triage and exact per-use admission routes. A
+// candidate is a catalog object: its reads use the catalog predicates above.
+export const admissionRoutes = {
+  candidates: "/v1/engine/candidates",
+  candidate: (candidateId: string) =>
+    "/v1/engine/candidates/" + segment(candidateId),
+  history: (candidateId: string) =>
+    "/v1/engine/candidates/" + segment(candidateId) + "/history",
+  triage: (candidateId: string) =>
+    "/v1/engine/candidates/" + segment(candidateId) + "/triage",
+  useEvaluations: "/v1/engine/use-evaluations",
+  proposals: "/v1/engine/admission-proposals",
+  activations: "/v1/engine/activation-commands",
+} as const;

@@ -978,3 +978,32 @@ through `engine.schemas.schema_validator()` (layer `review_decisions -> schemas,
 now checkout-only), refuses a second decision per reviewer and exact candidate version, and
 `decisions(realm, tenant_id)` is per tenant. `ReviewDecisionPanel` mounts in the meaning module.
 Review-route tests are in `tests/engine/workbench/review_decisions/` (fixture `review_world`).
+
+## 2026-12-22T08:05:33Z — DISC01B engine.admission and the C201-UI06 owner (ADR-140)
+
+`engine.admission` (layer `admission -> source_catalog, use_policy, control, codec`) is the one
+candidate triage and exact per-use admission desk: `CandidateAdmission(catalog, policy, control,
+purpose_classes)` over the source catalog and the sole policy registry and evaluator (in process,
+D-DISC01B-1). A candidate is a catalog object. `bind` (a platform-scope act: no tenant argument, no route until
+D-OPS03-10) binds exact F1 `SourceResource` versions with `bind_source`. Triage (`triage`) by a
+reviewer who did not author the candidate advances catalog readiness one metadata-review step
+through `SourceCatalog.advance_readiness` (the only readiness writer) behind the recorded F1 review;
+a tenant citing an unbound version is 403 `platform_scope_required`; past `rights_reviewed` it is
+`sample_run_required`. `review_use` evaluates the exact submitted
+`UseScope` with `evaluate_use` (stale `expected_policy_epoch` 412; purpose classes come from the
+operator-supplied map, none in production). `propose` appends `AdmissionProposalDraft` drafts (no F1
+write). `activate` executes F1 `qualified`/paused → `active` through `record_transition` only at platform
+scope (a tenant grant is 403 `platform_scope_required`) and only on current exact-scope decisions,
+every other scope resource active, and a current review whose only reasons the step removes; the
+review owner authored no proposal version and made no relied-on review; `reject` of the proposal an
+active use rests on suspends it and such a proposal is never revised; an unknown policy-store outcome is re-raised (outcome unknown); `reliance`
+re-evaluates activated uses (REQ-POL-0007). F1 records are cited as E201 refs whose digest is
+`engine.use_policy.body_sha256` of the recorded body. The workbench owner is
+`engine.workbench.admission` (`c201_ui06_4`-`7` via `with_handler`, purpose `candidate admission`;
+reads `c201_ui06_1`-`3`; kind `AdmissionProposalDraft` installed with `with_kind` for its read only;
+routes `routes.ADMISSION_ROUTES`; `Runtime.admission` is `None` in the shipped runtime: typed 503;
+panel `frontend/src/catalog/admission-panel.tsx`). Tests: `tests/engine/admission/`,
+`tests/engine/workbench/admission/` (a second member of the author's tenant is a fixture membership
+move, D-DISC01B-3), support `tests/support/admission.py`; the browser server adds
+`connect_admission` and `lose_admission_answer` (mirrored in `ServerCommand`); spec
+`candidate-admission.spec.ts`. No grant (F-018).

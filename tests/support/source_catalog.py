@@ -21,6 +21,9 @@ from typing import Any
 from engine.review_decisions import EvidenceRole, Locator, ReviewSubject
 from engine.security import SecurityContext
 from engine.source_catalog import SourceCatalog
+from engine.workbench.admission import ADMISSION_PURPOSE
+from engine.workbench.admission import COMMANDS as ADMISSION_COMMANDS
+from engine.workbench.admission import READS as ADMISSION_READS
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.commands import (
     Absence,
@@ -49,6 +52,10 @@ ZERO = "0" * 64
 PROTOCOL_OPERATIONS = frozenset({"e201_precondition_read", "e201_ops_1", "e201_ops_2"})
 CATALOG_OPERATIONS = PROTOCOL_OPERATIONS | frozenset(READS) | frozenset(COMMANDS)
 REVIEW_OPERATIONS = PROTOCOL_OPERATIONS | {REVIEW_COMMAND}
+ADMISSION_OPERATIONS = (
+    PROTOCOL_OPERATIONS | frozenset(ADMISSION_READS) | frozenset(ADMISSION_COMMANDS)
+    | {"e201_authoring_read"}
+)  # fmt: skip
 FIXTURE_KIND = "FixtureProfile"
 FIXTURE_SCHEMA = "urn:enargeia:test:fixture-profile:1"
 FIXTURE_KIND_PERMISSION = "engine.meaning.read"
@@ -59,7 +66,10 @@ def _permissions(operations: frozenset[str]) -> frozenset[str]:
 
 
 PERMISSIONS = (
-    _permissions(CATALOG_OPERATIONS) | _permissions(REVIEW_OPERATIONS) | {FIXTURE_KIND_PERMISSION}
+    _permissions(CATALOG_OPERATIONS)
+    | _permissions(REVIEW_OPERATIONS)
+    | _permissions(ADMISSION_OPERATIONS)
+    | {FIXTURE_KIND_PERMISSION, "engine.catalog.read"}
 )
 
 
@@ -140,9 +150,11 @@ def source_group(
 def grant(
     principal_id: str, tenant_id: str, scope_ref: str, now: datetime, purpose: str, **changes: Any
 ) -> GrantScope:
-    operations = {CATALOG_PURPOSE: CATALOG_OPERATIONS, REVIEW_PURPOSE: REVIEW_OPERATIONS}.get(
-        purpose, frozenset()
-    )
+    operations = {
+        CATALOG_PURPOSE: CATALOG_OPERATIONS,
+        REVIEW_PURPOSE: REVIEW_OPERATIONS,
+        ADMISSION_PURPOSE: ADMISSION_OPERATIONS,
+    }.get(purpose, frozenset())
     scope = GrantScope(
         principal_id=principal_id,
         tenant_id=tenant_id,

@@ -145,3 +145,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-137](ADR-137-catalog-inventory-and-source-group-operations-on-the-shared-protocol.md) | Catalog inventory and source group operations on the shared protocol | DISC01A (122) | Accepted |
 | [ADR-138](ADR-138-the-sole-shared-review-decision-handler.md) | The sole shared review-decision handler | DISC01A (122) | Accepted |
 | [ADR-139](ADR-139-disc01a-repair-round-1-tenant-owned-catalog-records-frozen-history-and-checked-review-decisions.md) | DISC01A repair round 1: tenant-owned catalog records, frozen history and checked review decisions | DISC01A (122) repair round 1, branch `disc01a-fix1` from 4880c510 | Accepted |
+| [ADR-140](ADR-140-candidate-triage-and-exact-per-use-admission.md) | Candidate triage and exact per-use admission | DISC01B (123), branch `disc01b-work` from cf6665de | Accepted |

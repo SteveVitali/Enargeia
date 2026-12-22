@@ -9,6 +9,7 @@ from engine.ontology import APPLICATIONS, HELD_HORIZONS, HORIZONS
 from engine.security import SafeFailure, SecurityContext
 
 from .. import account_forms
+from ..admission import ADMISSION_PURPOSE
 from ..capability_catalog import catalog
 from ..containment import CONTAINMENT_PURPOSE
 from ..jobs import JOBS_PURPOSE
@@ -101,6 +102,8 @@ def _module_page(
             # owner is not connected).
             "catalog_purpose": CATALOG_PURPOSE if rt.source_catalog else "",
             "review_purpose": REVIEW_PURPOSE if rt.review_decisions else "",
+            # The candidate admission purpose (empty while no admission owner is connected).
+            "admission_purpose": ADMISSION_PURPOSE if rt.admission else "",
             # The ontology registry's purpose (empty while no registry owner is connected) and its
             # one family table: the eight horizons and the separate application map.
             "meaning_purpose": MEANING_PURPOSE if rt.ontology else "",
