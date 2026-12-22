@@ -98,14 +98,19 @@ def test_a_recorded_decision_is_the_exact_c202_document(given: str, recorded: st
     assert [e["id"] for e in body["evidence_refs"]] == ["rubric", "readout", "impact"]
     subject = {**body, "artifact": {k: v for k, v in body["artifact"].items() if k != "digest"}}
     assert owner_digest("logical-artifact/1", subject).hex == body["artifact"]["digest"]
-    assert book.decisions("synthetic") == (record,) and book.decisions("production") == ()
+    assert (
+        book.decisions("synthetic", "tenant-a") == (record,)
+        and book.decisions("production", "tenant-a") == ()
+    )
 
 
 def test_two_decisions_on_one_candidate_are_two_records() -> None:
     book, targets, _, candidate = _world()
     first = _record(book, targets, review_input(candidate))
     second = _record(book, targets, review_input(candidate, "reject"), reviewer="other")
-    assert first.locator.id != second.locator.id and len(book.decisions("synthetic")) == 2
+    assert (
+        first.locator.id != second.locator.id and len(book.decisions("synthetic", "tenant-a")) == 2
+    )
 
 
 def test_remaining_obligations_are_required_unresolveds() -> None:
@@ -126,7 +131,7 @@ def test_a_recorded_decision_cannot_be_changed_through_the_record() -> None:
         record.document["decision"] = "reject"  # type: ignore[index]
     copy = record.body()
     copy["decision"] = "reject"
-    assert book.decisions("synthetic")[0].body()["decision"] == "reviewed"
+    assert book.decisions("synthetic", "tenant-a")[0].body()["decision"] == "reviewed"
 
 
 def _refusal(changes: Any) -> tuple[str, str, str | None]:
@@ -136,7 +141,7 @@ def _refusal(changes: Any) -> tuple[str, str, str | None]:
     changes(body, target, kwargs)
     with pytest.raises(ReviewRefusal) as raised:
         _record(book, kwargs.pop("targets", targets), body, **kwargs)
-    assert book.decisions("synthetic") == ()
+    assert book.decisions("synthetic", "tenant-a") == ()
     return raised.value.kind, raised.value.code, raised.value.pointer
 
 

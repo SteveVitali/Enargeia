@@ -32,6 +32,7 @@ from tests.support.use_policy import (
 R1_AGAIN = ref("R1-again")  # the same source recorded again under a new resource id
 FP_AGAIN = ref("FP-again")
 REALM = "synthetic"
+TENANT = "tenant-a"
 
 
 def _record_again(world: World) -> None:
@@ -61,7 +62,9 @@ def _serve(world: World, now: datetime = T1) -> Evaluation:
 def _one_source(world: World) -> SourceCatalog:
     """The catalog identifies R1 and R1-again as recordings of one distribution."""
     catalog = SourceCatalog()
-    version = catalog.create_object(REALM, catalog_object("distribution"), "agent", "c1", T0)
+    version = catalog.create_object(
+        REALM, catalog_object("distribution"), "agent", "c1", T0, tenant_id=TENANT
+    )
     for resource in (R1, R1_AGAIN):
         catalog.bind_source(
             REALM, version.ref.id, resource.id, world.registry, actor="collector", now=T0

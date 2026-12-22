@@ -139,7 +139,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
         "scheduling": frozenset({"execution", "control"}),
         "provenance": frozenset({"use_policy", "control"}),
         "source_catalog": frozenset({"codec"}),
-        "review_decisions": frozenset({"codec"}),
+        "review_decisions": frozenset({"schemas", "codec"}),
         "test_support": PRODUCTION_LAYERS - {"root"},
     }
 )

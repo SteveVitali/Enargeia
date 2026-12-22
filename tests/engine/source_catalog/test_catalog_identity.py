@@ -33,11 +33,12 @@ from tests.support.source_catalog import (
 
 T0 = datetime(2030, 1, 1, tzinfo=UTC)
 REALM = "synthetic"
+TENANT = "tenant-a"
 URL = "https://data.example.invalid/permits"
 
 
 def _create(catalog: SourceCatalog, body: dict[str, Any], actor: str = "alice") -> Any:
-    return catalog.create_object(REALM, body, actor, "cmd", T0)
+    return catalog.create_object(REALM, body, actor, "cmd", T0, tenant_id=TENANT)
 
 
 @pytest.mark.parametrize("kind", OBJECT_KINDS)
@@ -64,7 +65,7 @@ def test_distinct_kinds_with_equal_names_stay_distinct_records() -> None:
     made = [_create(catalog, catalog_object(k, [URL])) for k in OBJECT_KINDS]
     assert len({v.ref.id for v in made}) == len(OBJECT_KINDS)
     assert [v.ref.kind for v in made] == list(OBJECT_KINDS)
-    assert all(catalog.dependents(REALM, v.ref.id) == () for v in made)
+    assert all(catalog.dependents(REALM, v.ref.id, tenant_id=TENANT) == () for v in made)
 
 
 def test_a_version_identity_is_logical_artifact_over_the_document_without_its_ref() -> None:
@@ -124,7 +125,7 @@ def test_a_parent_must_be_an_exact_recorded_version() -> None:
     publisher = _create(catalog, catalog_object("publisher", ["City"]))
     exact = publisher.body()["ref"]
     child = _create(catalog, catalog_object("publishing_system", ["Portal"], parents=[exact]))
-    assert catalog.dependents(REALM, publisher.ref.id) == (child.ref,)
+    assert catalog.dependents(REALM, publisher.ref.id, tenant_id=TENANT) == (child.ref,)
     wrong = {**exact, "digest": {**exact["digest"], "hex": "f" * 64}}
     with pytest.raises(CatalogRefusal, match="invalid"):
         _create(catalog, catalog_object("publishing_system", ["Portal"], parents=[wrong]))
@@ -134,11 +135,19 @@ def test_a_revision_names_the_exact_head_and_appends() -> None:
     catalog = SourceCatalog()
     first = _create(catalog, catalog_object())
     second = catalog.revise_object(
-        REALM, first.ref.id, revision(first.body(), names=["Renamed"]), "bob", "c2", T0
+        REALM,
+        first.ref.id,
+        revision(first.body(), names=["Renamed"]),
+        "bob",
+        "c2",
+        T0,
+        tenant_id=TENANT,
     )
     assert second.ref == CatalogRef("dataset", first.ref.id, "2", second.ref.digest)
     with pytest.raises(CatalogRefusal) as stale:
-        catalog.revise_object(REALM, first.ref.id, revision(first.body()), "bob", "c3", T0)
+        catalog.revise_object(
+            REALM, first.ref.id, revision(first.body()), "bob", "c3", T0, tenant_id=TENANT
+        )
     assert (stale.value.kind, stale.value.code) == ("conflict", "expected_prior_stale")
     state = catalog.record(REALM, first.ref.id)
     assert state is not None and [v.ref for v in state.versions] == [first.ref, second.ref]
@@ -157,7 +166,9 @@ def test_a_revision_keeps_kind_readiness_and_health(changes: dict[str, Any], cod
     catalog = SourceCatalog()
     first = _create(catalog, catalog_object())
     with pytest.raises(CatalogRefusal) as raised:
-        catalog.revise_object(REALM, first.ref.id, revision(first.body(), **changes), "b", "c", T0)
+        catalog.revise_object(
+            REALM, first.ref.id, revision(first.body(), **changes), "b", "c", T0, tenant_id=TENANT
+        )
     assert code in {p.code for p in raised.value.problems}
 
 
@@ -166,15 +177,21 @@ def test_retirement_appends_a_retired_version_and_keeps_the_history() -> None:
     first = _create(catalog, catalog_object())
     basis = ({"schema_uri": "urn:x", "kind": "Disposition", "id": "d"},)
     with pytest.raises(CatalogRefusal, match="retirement_basis_missing"):
-        catalog.retire_object(REALM, first.ref.id, first.ref, (), "a", "c", T0)
-    retired = catalog.retire_object(REALM, first.ref.id, first.ref, basis, "a", "c", T0)
+        catalog.retire_object(REALM, first.ref.id, first.ref, (), "a", "c", T0, tenant_id=TENANT)
+    retired = catalog.retire_object(
+        REALM, first.ref.id, first.ref, basis, "a", "c", T0, tenant_id=TENANT
+    )
     assert retired.body()["readiness"] == "retired"
     assert retired.body()["expected_prior_ref"] == first.body()["ref"]
     state = catalog.record(REALM, first.ref.id)
     assert state is not None and state.retired and state.versions[0] == first
     for act in (
-        lambda: catalog.retire_object(REALM, first.ref.id, retired.ref, basis, "a", "c", T0),
-        lambda: catalog.revise_object(REALM, first.ref.id, revision(retired.body()), "a", "c", T0),
+        lambda: catalog.retire_object(
+            REALM, first.ref.id, retired.ref, basis, "a", "c", T0, tenant_id=TENANT
+        ),
+        lambda: catalog.revise_object(
+            REALM, first.ref.id, revision(retired.body()), "a", "c", T0, tenant_id=TENANT
+        ),
     ):
         with pytest.raises(CatalogRefusal, match="record_retired"):
             act()
@@ -183,9 +200,13 @@ def test_retirement_appends_a_retired_version_and_keeps_the_history() -> None:
 def test_a_retirement_must_name_the_exact_head() -> None:
     catalog = SourceCatalog()
     first = _create(catalog, catalog_object())
-    catalog.revise_object(REALM, first.ref.id, revision(first.body()), "b", "c", T0)
+    catalog.revise_object(
+        REALM, first.ref.id, revision(first.body()), "b", "c", T0, tenant_id=TENANT
+    )
     with pytest.raises(CatalogRefusal, match="target_not_head"):
-        catalog.retire_object(REALM, first.ref.id, first.ref, ({"id": "b"},), "a", "c", T0)
+        catalog.retire_object(
+            REALM, first.ref.id, first.ref, ({"id": "b"},), "a", "c", T0, tenant_id=TENANT
+        )
 
 
 def test_realms_are_separate_catalogs() -> None:
@@ -227,13 +248,21 @@ def test_a_parent_must_be_a_catalog_object_and_never_a_cycle() -> None:
     catalog = SourceCatalog()
     a = _create(catalog, catalog_object("publisher", ["A"]))
     b = _create(catalog, catalog_object("publishing_system", ["B"], parents=[a.body()["ref"]]))
-    group = catalog.create_group(REALM, source_group([a.body()["ref"]]), "alice", "g", T0)
+    group = catalog.create_group(
+        REALM, source_group([a.body()["ref"]]), "alice", "g", T0, tenant_id=TENANT
+    )
     with pytest.raises(CatalogRefusal) as raised:
         _create(catalog, catalog_object("dataset", parents=[group.body()["ref"]]))
     assert {p.code for p in raised.value.problems} == {"parent_unresolved"}
     with pytest.raises(CatalogRefusal) as cycle:
         catalog.revise_object(
-            REALM, a.ref.id, revision(a.body(), parent_refs=[b.body()["ref"]]), "x", "c", T0
+            REALM,
+            a.ref.id,
+            revision(a.body(), parent_refs=[b.body()["ref"]]),
+            "x",
+            "c",
+            T0,
+            tenant_id=TENANT,
         )
     assert [(p.pointer, p.code) for p in cycle.value.problems] == [
         ("/parent_refs/0", "parent_cycle")

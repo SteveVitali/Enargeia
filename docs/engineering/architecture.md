@@ -384,7 +384,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.ontology` | the operational ontology and type registry: the eight families and the separate application map, closed module versions and their identity, the guarded lifecycle, compatibility and consumer incompatibility, count frames, proposal conformance and codebook intervals (in-process store) | `OntologyRegistry`, `decode_module_version`, `check_proposal`, `check_consumer`, `frame_count`, `ProfileBindings` (all from `engine.ontology`) | wheel-owned by construction (reads no checkout file; library only) |
 | `engine.provenance` | the sole F6 authority: lineage manifests and their completeness, serving barriers (installed under current control), retention dispositions and residual checks, the twelve-layer propagation runs with their consumer adapters, recipient repair, restore and replay from current state, the all-input release check (in-process store) | `ProvenanceAuthority`, `LineageBook`, `BarrierBook`, `PropagationRuns`, `AdapterRegistry`, `LAYERS` (all from `engine.provenance`) | wheel-owned by construction (reads no checkout file; library only) |
 | `engine.source_catalog` | catalog identities (opaque, never collapsed by equal names, URLs or bytes), closed C201 `CatalogObject`/`SourceGroup` decoders, version and membership digests, frozen source groups with per-member eligibility, the binding of policy resource ids to one catalog source (ADR-136) | `SourceCatalog`, `CatalogRef`, `decode_catalog_object`, `decode_source_group`, `CatalogRefusal` | wheel-owned |
-| `engine.review_decisions` | the one review-target registry (one owner per exact kind) and the append-only book of C202 `SemanticReviewDecision`s with independence, exactness, rubric, evidence and kind-permission checks (ADR-138) | `ReviewTargets`, `ReviewTarget`, `ReviewDecisionBook`, `ReviewRequest`, `ReviewRefusal` | wheel-owned |
+| `engine.review_decisions` | the one review-target registry (one owner per exact kind) and the append-only book of C202 `SemanticReviewDecision`s with independence, exactness, rubric, evidence and kind-permission checks (ADR-138), each decision validated by the one schema validator before it is recorded (ADR-139 §5) | `ReviewTargets`, `ReviewTarget`, `ReviewDecisionBook`, `ReviewRequest`, `ReviewRefusal`, `EVIDENCE_ROLES` | checkout-only since ADR-139 (it validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.execution` | the one durable-execution kernel: job states and transitions, root budget ledgers, dependencies, lease scopes and fences, cancellation scopes, effect identity, retry decisions, the atomic transactions over the installed J1/G2 job rows, read-only snapshots and budget adoption (mounted by `engine.scheduling` and `engine.workbench.jobs`; nothing granted) | `register_job`, `claim`, `renew`, `finish`, `cancel`, `reclaim`, `reconcile`, `promote`, `require_effect_authority`, `root_budget_state`, `RootLedger`, `LeaseScope`, `CurrentContext` (all from `engine.execution`) | wheel-owned by construction (reads no checkout file; library only, no entry point; not yet measured by a wheel build) |
 
 The support modes were measured, not assumed: the wheel was built at `df428f29`, installed outside the
@@ -410,7 +410,7 @@ codec      control     checkout          (depend on no engine package)
    ontology -> codec
    provenance -> use_policy, control
    source_catalog -> codec
-   review_decisions -> codec
+   review_decisions -> schemas, codec
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
@@ -426,7 +426,8 @@ codec      control     checkout          (depend on no engine package)
   one current-control witness); `workbench → provenance` (ADR-130: the UI17 owner);
   `source_catalog → codec` (ADR-136: catalog identities, frozen groups, source binding through a
   recorder the policy registry implements, so no `source_catalog → use_policy` edge);
-  `review_decisions → codec` (ADR-138: the review targets and decision book);
+  `review_decisions → schemas, codec` (ADR-138: the review targets and decision book; ADR-139 §5:
+  each decision is validated by the one schema validator before it is recorded);
   `workbench → source_catalog, review_decisions` (ADR-137, ADR-138: their owners).
 - Forbidden examples: `security → database` (until CODEORG04 `fund03.isolation` imported the installers),
   `use_policy → security` (until CODEORG06 the evaluator imported `fund03.authorization`; it now

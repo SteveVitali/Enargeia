@@ -18,7 +18,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Any
 
-from engine.review_decisions import Locator, ReviewSubject
+from engine.review_decisions import EvidenceRole, Locator, ReviewSubject
 from engine.security import SecurityContext
 from engine.source_catalog import SourceCatalog
 from engine.workbench.capability_catalog import catalog
@@ -235,6 +235,8 @@ class FixtureReviewTarget:
     evidence_ids: set[str] = field(default_factory=lambda: {"rubric", "impact", "readout"})
     refusals: list[str] = field(default_factory=list)  # the kind validator's codes
     independent: bool = True
+    role_bound: bool = True  # an item answers only in the role it is (``rubric``, ...)
+    roles: list[tuple[str, str]] = field(default_factory=list)  # (item id, role) as asked
 
     rubric = Locator(FIXTURE_SCHEMA, "ReviewRubric", "rubric", "1", "a" * 64)
 
@@ -258,10 +260,13 @@ class FixtureReviewTarget:
         return ReviewSubject(current, artifact, authors, self.rubric, self.independent)
 
     def evidence(
-        self, realm: str, tenant_id: str | None, cited: Locator
+        self, realm: str, tenant_id: str | None, cited: Locator, role: EvidenceRole
     ) -> Mapping[str, str] | None:
+        self.roles.append((cited.id, role))
         if cited.id not in self.evidence_ids or cited.version is None or cited.digest is None:
             return None
+        if self.role_bound and cited.id != role:
+            return None  # the fixture's items are each citable only in their own role
         return {
             "id": cited.id,
             "version": cited.version,

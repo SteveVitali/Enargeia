@@ -31,6 +31,7 @@ from engine.review_decisions import (
     ReviewTargets,
 )
 
+from ..capability_catalog import catalog
 from ..commands import (
     CommandRefusal,
     CommandRegistry,
@@ -46,6 +47,13 @@ from ..resources import E201
 
 REVIEW_PURPOSE: Final = "semantic review"
 COMMAND: Final = "sem_review_decisions_create"
+
+
+def review_permission() -> str:
+    """The command's own permission, as the one capability catalog states it."""
+    return catalog().operation(COMMAND).permission
+
+
 # The kind of the reference to a reviewer's current grant (``reviewer_authority_ref``).
 GRANT_KIND: Final = "ReviewerGrant"
 _STATUS: Final = {
@@ -113,7 +121,7 @@ class ReviewDecisionsOwner:
             record = self.book.record(
                 self.targets, invocation.realm, invocation.tenant_id, request,
                 reviewer_id=invocation.principal_id, permissions=scope.permissions,
-                authority=grant_authority(scope, "engine.meaning.review"),
+                authority=grant_authority(scope, review_permission()),
                 command_id=invocation.command_id, now=invocation.now,
             )  # fmt: skip
         except ReviewRefusal as refusal:

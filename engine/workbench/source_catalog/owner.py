@@ -18,6 +18,13 @@ retirement needs at least one ``basis_refs`` entry, and no checkpoint applies (4
 ``target_head`` gives the shared admission the record's transport ETag and head reference, so a
 stale preview is 412.
 
+Tenant scope (ADR-139 §1, the ADR-133 §5 precedent): a record keeps the tenant that created it. A
+change is accepted only from that tenant's grant: a shared (tenantless) record needs a
+platform-scope authority no grant carries (403 ``platform_scope_required``, D-OPS03-10), and
+another tenant's record is 403 ``record_of_another_tenant``; both refuse before any change. A
+source group is read only by its own tenant (another tenant's group is absent, 404); a catalog
+object is read by every tenant with its provenance withheld from the others (``projection``).
+
 Nothing is connected in the shipped runtime (``Runtime.source_catalog`` is ``None``): every
 UI01/UI04 route refuses with a typed 503 (ADR-137).
 """
@@ -92,6 +99,13 @@ def _record_id(invocation: Invocation) -> str:
     return next(p.value for p in invocation.path_parameters if p.name == "id")
 
 
+def _tenant(invocation: Invocation) -> str:
+    """The caller's tenant: a grant with none would act platform-wide, which no grant may."""
+    if invocation.tenant_id is None:
+        raise CommandRefusal("forbidden", 403, "platform_scope_required")
+    return invocation.tenant_id
+
+
 def _audit(invocation: Invocation) -> Ref:
     return Ref(E201, "AuditRecord", invocation.command_id)
 
@@ -146,6 +160,8 @@ class SourceCatalogOwner:
         state = self.catalog.record(scope.realm, names.get("id", ""))
         if state is None or (state.kind == GROUP_KIND) != (operation_id in _GROUP_OPERATIONS):
             return None
+        if not state.visible_to(scope.tenant_id):
+            return None
         return TargetHead(state.etag, (wire(state.head.ref),))
 
     # --- command handlers -------------------------------------------------------------------
@@ -160,6 +176,7 @@ class SourceCatalogOwner:
                 invocation.principal_id,
                 invocation.command_id,
                 invocation.now,
+                tenant_id=_tenant(invocation),
             ),
             "catalog object version",
         )
@@ -170,11 +187,12 @@ class SourceCatalogOwner:
             invocation,
             lambda: self.catalog.revise_object(
                 invocation.realm,
-                _record_id(invocation),
+                self._visible_id(invocation),
                 invocation.input,
                 invocation.principal_id,
                 invocation.command_id,
                 invocation.now,
+                tenant_id=_tenant(invocation),
             ),
             "catalog object version",
         )
@@ -186,12 +204,13 @@ class SourceCatalogOwner:
             invocation,
             lambda: self.catalog.retire_object(
                 invocation.realm,
-                _record_id(invocation),
+                self._visible_id(invocation),
                 target,
                 basis,
                 invocation.principal_id,
                 invocation.command_id,
                 invocation.now,
+                tenant_id=_tenant(invocation),
             ),
             "catalog object retirement",
         )
@@ -206,6 +225,7 @@ class SourceCatalogOwner:
                 invocation.principal_id,
                 invocation.command_id,
                 invocation.now,
+                tenant_id=_tenant(invocation),
             ),
             "source group manifest",
         )
@@ -216,11 +236,12 @@ class SourceCatalogOwner:
             invocation,
             lambda: self.catalog.revise_group(
                 invocation.realm,
-                _record_id(invocation),
+                self._visible_id(invocation),
                 invocation.input,
                 invocation.principal_id,
                 invocation.command_id,
                 invocation.now,
+                tenant_id=_tenant(invocation),
             ),
             "source group manifest",
         )
@@ -232,12 +253,13 @@ class SourceCatalogOwner:
             invocation,
             lambda: self.catalog.resolve_group(
                 invocation.realm,
-                _record_id(invocation),
+                self._visible_id(invocation),
                 target,
                 basis,
                 invocation.principal_id,
                 invocation.command_id,
                 invocation.now,
+                tenant_id=_tenant(invocation),
             ),
             "source group manifest",
         )
@@ -247,12 +269,27 @@ class SourceCatalogOwner:
         target, basis = self._control(invocation, group=True)
         try:
             self.catalog.retire_group(
-                invocation.realm, _record_id(invocation), target, basis,
+                invocation.realm, self._visible_id(invocation), target, basis,
                 invocation.principal_id, invocation.command_id, invocation.now,
+                tenant_id=_tenant(invocation),
             )  # fmt: skip
         except CatalogRefusal as refusal:
             raise _refused(refusal) from None
         return self._result(invocation, target, (target,), "source group retirement")
+
+    def _visible_id(self, invocation: Invocation) -> str:
+        """The path's record id when the caller may read it; another tenant's source group is
+        absent to the caller, exactly as an unknown one (404)."""
+        record_id = _record_id(invocation)
+        state = self.catalog.record(invocation.realm, record_id)
+        if state is not None and not state.visible_to(invocation.tenant_id):
+            raise _refused(
+                CatalogRefusal(
+                    "absent",
+                    "source_group_absent" if state.kind == GROUP_KIND else "catalog_object_absent",
+                )
+            )
+        return record_id
 
     @staticmethod
     def _control(
@@ -309,17 +346,21 @@ class SourceCatalogOwner:
         realm = grant.realm
         group = operation_id in _GROUP_OPERATIONS
         if operation_id in ("c201_ui01_1", "c201_ui04_1"):
-            states = self.catalog.groups(realm) if group else self.catalog.objects(realm)
+            states = (
+                self.catalog.groups(realm, tenant_id=grant.tenant_id)
+                if group
+                else self.catalog.objects(realm)
+            )
             # The inventory lists each record's head; ``filter_ref`` lists one record's versions.
             versions = [
-                version
+                (state, version)
                 for state in states
                 if only is None or state.record_id == only
                 for version in (state.versions if only is not None else [state.head])
             ]
             start = 0
             if cursor is not None:
-                found = [i for i, v in enumerate(versions) if v.ref.digest == cursor]
+                found = [i for i, (_, v) in enumerate(versions) if v.ref.digest == cursor]
                 if not found and re.fullmatch(r"[0-9a-f]{64}", cursor):
                     # A well-formed cursor whose version is no longer listed (the record was
                     # revised between pages): start the list again.
@@ -328,19 +369,24 @@ class SourceCatalogOwner:
                     raise CommandRefusal("invalid_request", 400, "cursor_parameter")
                 start = found[0] + 1
             shown = versions[start : start + limit]
-            more = shown[-1].ref.digest if start + limit < len(versions) else None
+            more = shown[-1][1].ref.digest if start + limit < len(versions) else None
             kind = "SourceGroupPage" if group else "CatalogObjectPage"
-            return page([v.body() for v in shown], more, [], grant, kind)
+            items = [projection.document(s, v, grant, self.pseudonyms) for s, v in shown]
+            return page(items, more, [], grant, kind)
         state = self.catalog.record(realm, identifier)
-        if state is None or (state.kind == GROUP_KIND) != group:
+        if (
+            state is None
+            or (state.kind == GROUP_KIND) != group
+            or not state.visible_to(grant.tenant_id)
+        ):
             raise CommandRefusal(
                 "absent", 404, "source_group_absent" if group else "catalog_object_absent"
             )
         if operation_id in ("c201_ui01_2", "c201_ui04_2"):
-            dependents = self.catalog.dependents(realm, state.record_id)
+            dependents = self.catalog.dependents(realm, state.record_id, tenant_id=grant.tenant_id)
             return {
                 "state": projection.record_state(state, grant, self.operations, now, dependents),
-                "document": state.head.body(),
+                "document": projection.document(state, state.head, grant, self.pseudonyms),
             }
         entries = projection.history(state, receipt, grant, self.pseudonyms)
         kind = "SourceGroupHistory" if group else "CatalogObjectHistory"

@@ -13,7 +13,12 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Any, Protocol
+from typing import Any, Final, Literal, Protocol
+
+EvidenceRole = Literal["rubric", "readout", "impact"]
+# The roles a cited item plays in an E201 ``ReviewInput`` (``rubric_ref``, ``readout_refs``,
+# ``impact_ref``): a target answers for an item only in the role it was cited in (ADR-139 §6).
+EVIDENCE_ROLES: Final[tuple[EvidenceRole, ...]] = ("rubric", "readout", "impact")
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,10 +65,11 @@ class ReviewTarget(Protocol):
         ...
 
     def evidence(
-        self, realm: str, tenant_id: str | None, cited: Locator
+        self, realm: str, tenant_id: str | None, cited: Locator, role: EvidenceRole
     ) -> Mapping[str, str] | None:
-        """The C202 ``ArtifactRef`` of an exact cited rubric, readout or impact (``None``: not
-        available to this review)."""
+        """The C202 ``ArtifactRef`` of the exact item ``cited`` in ``role`` (the rubric, a
+        readout or the impact) of this review (``None``: not available in that role). It must
+        name exactly the cited kind, id, version and digest."""
         ...
 
     def check(self, subject: ReviewSubject, decision: str, review: Any) -> Sequence[str]:
