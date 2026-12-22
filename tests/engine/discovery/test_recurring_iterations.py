@@ -308,3 +308,28 @@ def test_a_blocked_route_never_takes_an_expansion_slot() -> None:
     iteration = world.start(world.create(max_candidates=1))
     world.run(iteration.iteration_id)
     assert _names(world) == Counter({"Building permits": 1})
+
+
+def test_a_refused_start_charges_nothing() -> None:
+    """Carried entries are charged to ``children`` only once the iteration exists: starts the
+    kernel refuses leave the campaign's spend unchanged (a refusal changes nothing)."""
+    world = DiscoveryWorld()
+    version = world.create(
+        max_candidates=1, limits={"requests": 50, "attempts": 9, "wire_bytes": 10**6, "children": 2}
+    )
+    world.run(world.start(version).iteration_id)  # one child spent, one left
+    world.base.clock += timedelta(hours=1)
+
+    def refuse(start: Any) -> str:
+        raise DiscoveryRefusal("exhausted", "budget_exhausted")
+
+    for _ in range(3):
+        with pytest.raises(DiscoveryRefusal):
+            world.campaigns.start_iteration(
+                REALM, version.campaign_id, world.head(version.campaign_id).ref, "operator",
+                "c", world.tick(), tenant_id=TENANT, register=refuse,
+            )  # fmt: skip
+    following = world.start(world.head(version.campaign_id))
+    queued = [e for e in world.entries(following.iteration_id)
+              if e.reason.startswith("carried") and e.state == "queued"]  # fmt: skip
+    assert len(queued) == 1  # the one child left is still left

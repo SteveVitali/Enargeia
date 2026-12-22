@@ -538,8 +538,9 @@ class DiscoveryCampaigns:
                 raise DiscoveryRefusal("exhausted", "budget_deadline_passed")
             frontier = Frontier(iteration_id, _limits(document), self._new_id)
             self._seed_frontier(realm, record, frontier, document, now)
-            if previous is not None:
-                self._carry(realm, record, frontier, previous, now)
+            carried = 0 if previous is None else self._carry(
+                realm, record, frontier, previous, now
+            )  # fmt: skip
             ordinal = len(record.iterations) + 1
             reservation = self._reservation(record, frontier.open_count())
             begun = Iteration(
@@ -550,6 +551,9 @@ class DiscoveryCampaigns:
             job = register(self._start(realm, record, pending))
             pending.iteration = replace(begun, job_ids=(job,))
             self._iterations[(realm, iteration_id)] = pending
+            # Carried entries admitted for expansion are children of this iteration, charged only
+            # once it exists (a refused or unknown admission changes nothing).
+            record.spent["children"] += carried
             record.iterations.append(iteration_id)
             record.open_iteration = iteration_id
             version = self._restate(record, "running", actor, command_id, now)
@@ -600,9 +604,10 @@ class DiscoveryCampaigns:
 
     def _carry(
         self, realm: str, record: _Campaign, frontier: Frontier, previous: str, now: datetime
-    ) -> None:
+    ) -> int:
         """Carry what the parent iteration left unexpanded (open, paused, beyond a cap, denied)
-        into the new one under its own caps: a recurrence never forgets a dangling candidate."""
+        into the new one under its own caps: a recurrence never forgets a dangling candidate.
+        Returns how many were admitted for expansion (charged once the iteration exists)."""
         parent = self._iterations[(realm, previous)]
         seeds = {r["id"] for r in record.head.document["seed_refs"]}
         admitted = 0
@@ -623,8 +628,7 @@ class DiscoveryCampaigns:
             )  # fmt: skip
             if carried is not None and carried.state == "queued":
                 admitted += 1
-        # A carried entry admitted for expansion is a child of this iteration's budget.
-        record.spent["children"] += admitted
+        return admitted
 
     @staticmethod
     def _limit(record: _Campaign, name: str) -> float | None:
