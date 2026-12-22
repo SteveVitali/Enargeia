@@ -814,8 +814,8 @@ def main() -> None:
                 elif op is Op.CONNECT_ADMISSION:
                     # One catalog, one fixture policy registry on this server's clock (R1 at
                     # provenance_checked) and one admission desk; the named principal is the
-                    # appointed source assessor and accountable operator, owns one candidate,
-                    # and also passes the registration read.
+                    # appointed source assessor and accountable operator, its tenant owns one
+                    # candidate, and it also passes the registration read.
                     ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
                     rt.identity.logout(ctx.secret, rt.now())
                     principal = str(ctx.metadata["principal_id"])
@@ -838,9 +838,15 @@ def main() -> None:
                     )
                     rt.source_catalog = catalog_owner
                     rt.admission = admission
+                    # A discovery by a fixture agent of the owner's tenant (so the owner, not its
+                    # author, may triage it), with R1 bound by the platform-scope library act.
                     created = catalog_owner.catalog.create_object(
-                        admitting.realm, catalog_object(), principal, "fixture-candidate",
-                        rt.now(), tenant_id=tenant,
+                        admitting.realm, catalog_object(), "fixture-discovery",
+                        "fixture-candidate", rt.now(), tenant_id=tenant,
+                    )  # fmt: skip
+                    desk.bind(
+                        admitting.realm, created.ref.id, (resource_citation(registry),),
+                        principal, "fixture-binding", rt.now(),
                     )  # fmt: skip
                     reply = {
                         "candidate": created.ref.id,

@@ -41,12 +41,14 @@ def _decision_ref(world: AdmissionRouteWorld) -> dict[str, Any]:
 
 
 def _admitted(world: AdmissionRouteWorld) -> tuple[str, dict[str, Any]]:
-    """A candidate triaged once (R1 bound) and R1 qualified."""
+    """A candidate with R1 bound (a platform-scope library act), triaged once by the review
+    owner (not the candidate's author) over HTTP, and R1 qualified."""
     candidate = world.create_candidate()
     world.base.walk("provenance_checked")
+    world.base.bind(actor=world.principal("author"))
     state = world.json(f"{CANDIDATES}/{candidate}")["state"]
     world.ok("c201_ui06_4", world.review_body(state["ref"], readouts=[_resource_ref(world)]),
-             candidate)  # fmt: skip
+             candidate, who="operator")  # fmt: skip
     world.base.walk("qualified")
     return candidate, state
 
@@ -133,8 +135,21 @@ def test_empty_first_use_then_the_admission_journey_through_http(admission_world
     review = world.ok("c201_ui06_5", _review(world))
     evaluation = review["result_refs"][0]
     assert evaluation["kind"] == "F1.UseEvaluation" and "version" not in evaluation
-    world.ok("c201_ui06_7", world.review_body(proposal_ref, readouts=[decision, evaluation]),
-             who="operator")  # fmt: skip
+    body = world.review_body(proposal_ref, readouts=[decision, evaluation])
+    refused = world.command("c201_ui06_7", body, who="operator")[0]
+    assert (refused.status_code, _body(refused)["code"]) == (403, "forbidden")  # D-OPS03-10
+    assert world.base.lifecycle() == "qualified"
+    from engine.admission import ActivationInput, Cited
+
+    def cited(ref: dict[str, Any]) -> Cited:
+        return Cited(ref["schema_uri"], ref["kind"], ref["id"], ref.get("version"),
+                     ref.get("digest"))  # fmt: skip
+
+    world.base.desk.activate(  # the platform-scope caller, through the library
+        REALM, ActivationInput(cited(proposal_ref), "approve", (cited(decision),),
+                               cited(evaluation), (), ()),
+        world.principal("operator"), "platform-activation", world.base.tick(), tenant_id=None,
+    )  # fmt: skip
     assert world.base.lifecycle() == "active"
     detail = world.json(f"{CANDIDATES}/{candidate}")
     assert {"use_resource:active", "reliance:current", "admission_proposal"} <= set(
@@ -144,7 +159,9 @@ def test_empty_first_use_then_the_admission_journey_through_http(admission_world
     actions = [entry["action"] for entry in history]
     assert actions[:2] == ["bind_resource", "triage_approve"]
     assert "proposal" in actions and "activation_approve" in actions
-    assert history[1]["operation_id"].startswith("op_")  # the caller's own retained receipt
+    own = [e["operation_id"] for e in history[1:] if e["actor_display"] == "you"]
+    assert own and all(op.startswith("op_") for op in own)  # the reader's own receipts
+    assert history[1]["operation_id"] == "withheld"  # another principal's receipt
     mine = [entry["actor_display"] for entry in history]
     assert "you" in mine and any(a.startswith("principal ") for a in mine)
 
@@ -153,14 +170,18 @@ def test_a_stale_triage_preview_is_412_and_a_stale_head_409(admission_world) -> 
     world = admission_world
     candidate = world.create_candidate()
     world.base.walk("access_reviewed")
+    world.base.bind(actor=world.principal("author"))
     head = world.json(f"{CANDIDATES}/{candidate}")["state"]["ref"]
     body = world.review_body(head, readouts=[_resource_ref(world)])
-    first, if_match, _ = world.command("c201_ui06_4", body, candidate)
+    first, if_match, _ = world.command("c201_ui06_4", body, candidate, "operator")
     assert first.status_code == 202
-    second, _, _ = world.command("c201_ui06_4", body, candidate, if_match=if_match, key="other")
+    second, _, _ = world.command("c201_ui06_4", body, candidate, "operator", "other", if_match)
     assert second.status_code == 412, second.content
-    third, _, _ = world.command("c201_ui06_4", body, candidate)
+    third, _, _ = world.command("c201_ui06_4", body, candidate, "operator")
     assert (third.status_code, _body(third)["code"]) == (409, "conflict")
+    fresh = world.json(f"{CANDIDATES}/{candidate}")["state"]["ref"]
+    authored = world.command("c201_ui06_4", world.review_body(fresh), candidate)[0]
+    assert (authored.status_code, _body(authored)["code"]) == (403, "forbidden")  # self review
 
 
 def test_wrong_kind_and_inexact_references_are_refused(admission_world) -> None:
@@ -185,11 +206,11 @@ def test_wrong_kind_and_inexact_references_are_refused(admission_world) -> None:
     assert (differs.status_code, _body(differs)["code"]) == (422, "invalid_semantics")
     forged = {**_resource_ref(world), "digest": "f" * 64}
     refused = world.command("c201_ui06_4", world.review_body(head, readouts=[forged]),
-                            candidate)[0]  # fmt: skip
+                            candidate, "operator")[0]  # fmt: skip
     assert (refused.status_code, _body(refused)["code"]) == (422, "invalid_semantics")
     wrong_kind = {**_resource_ref(world), "kind": "F1.FieldPolicy"}
     ignored = world.command("c201_ui06_4", world.review_body(head, readouts=[wrong_kind]),
-                            candidate)[0]  # fmt: skip
+                            candidate, "operator")[0]  # fmt: skip
     assert (ignored.status_code, _body(ignored)["code"]) == (422, "invalid_semantics")
 
 
@@ -239,7 +260,7 @@ def test_a_stale_epoch_is_412_and_reliance_must_be_current(admission_world) -> N
     )  # fmt: skip
     body = world.review_body(proposal, readouts=[decision, evaluation])
     response = world.command("c201_ui06_7", body, who="operator")[0]
-    assert (response.status_code, _body(response)["code"]) == (409, "conflict")
+    assert (response.status_code, _body(response)["code"]) == (403, "forbidden")  # shared F1
     self_review = world.command("c201_ui06_7", body)[0]
     assert (self_review.status_code, _body(self_review)["code"]) == (403, "forbidden")
     assert world.base.lifecycle() == "qualified"
@@ -326,15 +347,37 @@ def test_list_pages_are_bounded_and_cursor_checked(admission_world) -> None:
     assert world.get(f"{CANDIDATES}/absent").status_code == 404
 
 
-def test_a_triage_cites_only_resources_and_binds_them_once(admission_world) -> None:
+def test_a_tenant_triage_never_binds_a_shared_resource(admission_world) -> None:
     world = admission_world
     candidate = world.create_candidate()
     world.base.walk("provenance_checked")
     world.base.walk("provenance_checked", resource=R2)
     head = world.json(f"{CANDIDATES}/{candidate}")["state"]["ref"]
     refs = [_resource_ref(world), _resource_ref(world, R2)]
-    world.ok("c201_ui06_4", world.review_body(head, readouts=refs), candidate)
+    refused = world.command("c201_ui06_4", world.review_body(head, readouts=refs), candidate,
+                            "operator")[0]  # fmt: skip
+    assert (refused.status_code, _body(refused)["code"]) == (403, "forbidden")
     snapshot = world.base.registry.snapshot()
-    assert snapshot is not None
-    assert snapshot.same_source(R1.id) == {R1.id, R2.id}
+    assert snapshot is not None and snapshot.same_source(R1.id) == {R1.id}
+    world.base.bind((R1, R2), actor=world.principal("author"))  # the platform-scope act
+    world.ok("c201_ui06_4", world.review_body(head, readouts=refs), candidate, "operator")
+    snapshot = world.base.registry.snapshot()
+    assert snapshot is not None and snapshot.same_source(R1.id) == {R1.id, R2.id}
     assert all(r["kind"] == RESOURCE_KIND for r in refs)
+
+
+def test_another_tenants_triage_head_never_counts_admission_activity(admission_world) -> None:
+    world = admission_world
+    candidate, _ = _admitted(world)
+    session, context = world.sessions["outsider"]
+    target = {"operation_id": "c201_ui06_4", "realm": REALM, "tenant_id": context.tenant_id,
+              "path_parameters": [{"name": "id", "value": candidate}],
+              "purpose": purpose_of("c201_ui06_4")}  # fmt: skip
+    before = _body(session.precondition(target))["target_etag"]
+    world.ok("c201_ui06_6", _proposal(world))
+    world.ok("c201_ui06_5", _review(world))
+    after = _body(session.precondition(target))["target_etag"]
+    assert before == after
+    own_session, own = world.sessions["author"]
+    mine = {**target, "tenant_id": own.tenant_id}
+    assert _body(own_session.precondition(mine))["target_etag"] != before

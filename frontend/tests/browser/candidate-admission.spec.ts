@@ -219,6 +219,30 @@ test("triage, use review and proposal keep the four axes apart, with view and AP
     )
   ).json();
   await expect(history.getByRole("row")).toHaveCount(api.items.length + 1);
+
+  // Activation would change the shared F1 lifecycle: a tenant grant is refused
+  // (platform scope, D-OPS03-10), shown with the lifecycle unchanged.
+  const proposalRow = api.items.find(
+    (e: { action: string }) => e.action === "proposal",
+  );
+  const authored = await (
+    await direct(
+      page,
+      server.origin,
+      "/v1/engine/authoring-artifacts/" + proposalRow.after_ref.id,
+    )
+  ).json();
+  const artifact = authored.document.artifact_ref;
+  const decide = view.getByRole("group", { name: "Proposal" });
+  await decide.getByLabel("Proposal: id").fill(artifact.id);
+  await decide.getByLabel("Proposal: version").fill(artifact.version);
+  await decide.getByLabel("Proposal: digest").fill(artifact.digest);
+  await send(page, "Review the activation command");
+  await expect(
+    view.getByRole("region", { name: "Command refused" }),
+  ).toContainText("403");
+  state = await open(page, server.origin, seeded.candidate);
+  expect(state.lifecycle).toBe("provenance_checked");
 });
 
 test("stale, denied and outcome-unknown commands are shown, never retried as new", async ({

@@ -30,6 +30,7 @@ def world() -> AdmissionWorld:
     """R1 bound to the candidate, an effective decision over the default exact scope, active."""
     w = AdmissionWorld()
     w.walk("provenance_checked")
+    w.bind()
     w.triage()
     w.decide()
     w.walk("active", decision="D-use")

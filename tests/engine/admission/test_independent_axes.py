@@ -11,6 +11,7 @@ from tests.support.use_policy import R1, transition_json
 def test_metadata_admission_does_not_admit_acquiring_rows() -> None:
     world = AdmissionWorld()
     world.walk("rights_reviewed")
+    world.bind()
     for _ in range(3):
         world.triage()
     assert world.readiness() == "rights_reviewed"
@@ -27,6 +28,7 @@ def test_metadata_admission_does_not_admit_acquiring_rows() -> None:
 def test_triage_moves_readiness_only() -> None:
     world = AdmissionWorld()
     world.walk("access_reviewed")
+    world.bind()
     lifecycle = world.lifecycle()
     world.triage()
     world.triage()
@@ -40,6 +42,7 @@ def test_triage_moves_readiness_only() -> None:
 def test_a_paused_use_leaves_readiness_and_health_alone() -> None:
     world = AdmissionWorld()
     world.walk("provenance_checked")
+    world.bind()
     world.triage()
     head = world.head()
     now = world.tick()

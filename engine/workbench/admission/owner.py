@@ -172,7 +172,9 @@ class CandidateAdmissionOwner:
         state = self.desk.catalog.record(scope.realm, names.get("id", ""))
         if state is None or state.kind == GROUP_KIND:
             return None
-        admission = self.desk.state(scope.realm, state.record_id)
+        # Another tenant's head never counts this candidate's admission activity (no disclosure).
+        own = state.tenant_id is not None and state.tenant_id == scope.tenant_id
+        admission = self.desk.state(scope.realm, state.record_id) if own else None
         return TargetHead(projection.etag(state, admission), (wire(state.head.ref),))
 
     # --- command handlers -------------------------------------------------------------------

@@ -5,26 +5,28 @@ only, the admission records of each **candidate** (a catalog object of ``engine.
 and reaches every policy fact through the sole policy registry and evaluator
 (``engine.use_policy``). Four axes stay independent (C201 §5; AC1):
 
-* **catalog readiness** (the catalog object's ``readiness``): a triage ``approve`` advances it one
-  metadata-review step (``discovered`` → ``provenance_checked`` → ``access_reviewed`` →
-  ``rights_reviewed``) through ``SourceCatalog.advance_readiness``, and only when every F1
-  ``SourceResource`` version bound to the candidate already stands at that stage or later in the
-  policy registry (the assessor's recorded F1 review; readiness never runs ahead of it). Past
+* **catalog readiness** (the catalog object's ``readiness``): a triage ``approve`` by a reviewer
+  who did not author the candidate advances it one metadata-review step (``discovered`` →
+  ``provenance_checked`` → ``access_reviewed`` → ``rights_reviewed``) through
+  ``SourceCatalog.advance_readiness``, and only when every bound, non-retired F1 ``SourceResource``
+  version already stands at that stage or later in the policy registry (the assessor's recorded F1
+  review; readiness never runs ahead of it). Past
   ``rights_reviewed`` a step needs an actual sample run (``sample_run_required``): metadata review
   never reaches row acquisition (C201 I01).
 * **per-use admission**: the F1 lifecycle of each bound resource version (policy registry) plus
   this desk's use reviews (each a sealed F1 ``UseEvaluation`` from ``evaluate_use`` over the exact
   submitted act tuple), admission proposals (drafts; never a decision or a grant) and activations
   (the owner-declared F1 transition ``qualified`` → ``active``, or the resumption of a paused
-  version, recorded through ``PolicyRegistry.record_transition`` and relying only on a permitting
-  evaluation of the current epoch, unexpired, of exactly the proposal's scope).
+  version, recorded through ``PolicyRegistry.record_transition`` at platform scope, relying only
+  on current exact-scope decisions and an admissible review of the current epoch; ADR-140 §6).
 * **health** (the catalog object's ``health``): never read or changed here.
 * **evidence availability**: a candidate holds metadata only; no row is acquired here.
 
-**Binding.** A triage ``approve`` that cites an F1 ``SourceResource`` version (by its exact digest)
-binds that resource id to the candidate: ``SourceCatalog.bind_source`` records the source identity
-in the sole policy registry (restrict-only; holds then follow every recording of the candidate,
-D-REPAIR01A-2). A resource id is bound to one candidate only.
+**Binding.** ``bind`` (a platform-scope act; no tenant grant reaches it, D-OPS03-10) binds exact F1
+``SourceResource`` versions (cited by the digest of their recorded body) to a candidate:
+``SourceCatalog.bind_source`` records the source identity in the sole policy registry (restrict-
+only; holds then follow every recording of the candidate, D-REPAIR01A-2). A resource id is bound to
+one candidate only; a tenant triage citing an unbound version is ``platform_scope_required``.
 
 **Reliance (REQ-POL-0007).** ``reliance`` re-evaluates, with the sole evaluator at the current
 state, the exact request each activation relied on: a withdrawn, superseded, expired or newly held
@@ -32,14 +34,17 @@ term makes it ``review_required`` (the old evaluation is never treated as curren
 use needs a new permitting evaluation and a new activation decision. A ``reject`` over an active
 version suspends it (an owner-declared F1 transition), preserving every prior record.
 
-**Tenant scope (ADR-139 §1, ADR-140).** A candidate is admitted only by the tenant that owns its
+**Tenant scope (ADR-139 §1, ADR-140).** A candidate is triaged only by the tenant that owns its
 catalog record: a shared (tenantless) candidate needs the platform scope of D-OPS03-10
-(``platform_scope_required``), another tenant's is ``record_of_another_tenant``. Use reviews and
-proposals belong to their tenant; another tenant's are absent.
+(``platform_scope_required``), another tenant's is ``record_of_another_tenant``. Every write of
+shared policy state (a binding, an F1 transition) is a platform-scope act (``tenant_id`` ``None``).
+Use reviews and proposals belong to their tenant; another tenant's are absent.
 
 Every refusal is an ``AdmissionRefusal`` raised before the desk records anything; a refusal of the
-catalog or the policy registry propagates as one. A registry write that succeeded before a later
-step was refused stays recorded there (it is authoritative) and the desk says so (``*_lagging``).
+catalog or the policy registry propagates as one. A command's shared writes come last and the desk
+records each as it succeeds; a policy-store write whose outcome is unknown is re-raised as it is
+(never as a refusal), so the shared protocol reports the outcome unknown and keeps the command's
+identity.
 """
 
 from __future__ import annotations
@@ -89,6 +94,8 @@ from engine.use_policy import (
 from .records import (
     DECISION_KIND,
     DECISION_SCHEMA,
+    FIELD_POLICY_KIND,
+    FIELD_POLICY_SCHEMA,
     PROPOSAL_KIND,
     PROPOSAL_SCHEMA,
     RESOURCE_KIND,
@@ -113,6 +120,8 @@ INPUT_ROLES: Final = frozenset({"value"})
 # The F1 role an activation decision exercises (F1 §5: qualified -> active, and a suspension).
 ACTIVATION_ROLE: Final = "accountable_operator"
 PAUSED: Final = frozenset({"quarantined", "suspended"})
+# The catalog events that author a candidate's content (its reviewer may have made none).
+AUTHORING: Final = frozenset({"create", "revise"})
 # The evaluator's reasons an activation itself removes: the operational lifecycle step, and for a
 # paused version its pause (``engine.use_policy`` reason codes).
 ACTIVATION_REMOVES: Final = frozenset({"lifecycle_not_admitted"})
@@ -122,7 +131,6 @@ _REGISTRY_REFUSALS: Final = (
     (StoreConflict, "conflict", "policy_store_conflict"),
     (HistoryError, "conflict", "policy_history_refused"),
     (RecordError, "invalid", "policy_record_invalid"),
-    (StoreUnavailable, "unavailable", "policy_store_unavailable"),
 )
 
 
@@ -258,6 +266,47 @@ class CandidateAdmission:
 
     # --- triage -----------------------------------------------------------------------------
 
+    def bind(
+        self,
+        realm: str,
+        candidate_id: str,
+        citations: tuple[Cited, ...],
+        actor: str,
+        command_id: str,
+        now: datetime,
+    ) -> tuple[RecordVersion, ...]:
+        """A platform-scope act (D-OPS03-10; no tenant grant reaches it): bind exact F1
+        ``SourceResource`` versions to the candidate as recordings of it. The source identity is
+        recorded in the sole policy registry through ``SourceCatalog.bind_source`` (shared,
+        restrict-only: holds follow every recording of the candidate, D-REPAIR01A-2); a resource id
+        stays bound to one candidate. No readiness step: a new version (revised terms) is bound at
+        any readiness. Returns the candidate's bound versions."""
+        with self._lock:
+            state = self._object(realm, candidate_id)
+            if state.retired:
+                raise AdmissionRefusal("conflict", "candidate_retired")
+            snapshot = self._snapshot()
+            versions = tuple(_resource(snapshot, c) for c in citations)
+            if not versions:
+                raise AdmissionRefusal("invalid", "resource_binding_required")
+            for version in versions:
+                owner = self._bound.get((realm, version.id))
+                if owner is not None and owner != candidate_id:
+                    raise AdmissionRefusal("conflict", "resource_bound_elsewhere")
+            record = self._record(realm, candidate_id, state.tenant_id)
+            source = self.catalog.source_id(realm, candidate_id)
+            for citation, version in zip(citations, versions, strict=True):
+                if source not in snapshot.source_identity.get(version.id, frozenset()):
+                    bind = partial(self.catalog.bind_source, realm, candidate_id, version.id,
+                                   self.policy, actor=actor, now=now)  # fmt: skip
+                    _registry(bind)
+                self._bound[(realm, version.id)] = candidate_id
+                if version not in record.resources:
+                    record.resources.append(version)
+                    self._event(record, now, actor, "bind_resource", None, citation, None,
+                                command_id, basis=(citation,))  # fmt: skip
+            return tuple(record.resources)
+
     def triage(
         self,
         realm: str,
@@ -269,10 +318,14 @@ class CandidateAdmission:
         *,
         tenant_id: str | None,
     ) -> CatalogVersion | None:
-        """Record one triage decision on the candidate at its exact head. ``approve`` binds the
-        cited F1 resource versions and advances the readiness one metadata-review step (the new
-        catalog version is returned); every other decision is recorded with no change of any
-        record (``None``): the candidate and its missing duties stay (C201 §5)."""
+        """Record one triage decision on the candidate at its exact head. ``approve`` advances
+        the readiness one metadata-review step (the new catalog version is returned) when every
+        cited F1 resource version is bound to this candidate (binding is a platform-scope act,
+        ``bind``) and every bound, non-retired version already stands at that stage or later; it
+        changes only the candidate's own catalog record. Its approver may not have created or
+        revised the candidate (independent author and reviewer). Every other decision is
+        recorded with no change of any record (``None``): the candidate and its missing duties
+        stay (C201 §5)."""
         with self._lock:
             state = self._object(realm, candidate_id)
             _may_admit(state, tenant_id)
@@ -282,16 +335,19 @@ class CandidateAdmission:
                 raise AdmissionRefusal("conflict", "target_not_head")
             snapshot = self._snapshot()
             cited = tuple(_resource(snapshot, c) for c in given.resources)
-            for version in cited:
-                owner = self._bound.get((realm, version.id))
-                if owner is not None and owner != candidate_id:
-                    raise AdmissionRefusal("conflict", "resource_bound_elsewhere")
+            known = self._candidates.get((realm, candidate_id))
+            bound = tuple(known.resources) if known else ()
+            if any(version not in bound for version in cited):
+                # Binding writes the shared policy registry: never a tenant grant's act.
+                raise AdmissionRefusal("forbidden", "platform_scope_required")
             head = catalog_cited(state.head.ref)
+            record = self._record(realm, candidate_id, state.tenant_id)
             if given.decision != "approve":
-                record = self._record(realm, candidate_id, state.tenant_id)
                 self._event(record, now, actor, f"triage_{given.decision}", head, head,
                             given, command_id)  # fmt: skip
                 return None
+            if any(e.actor_id == actor and e.action in AUTHORING for e in state.events):
+                raise AdmissionRefusal("forbidden", "self_review")
             readiness = str(state.head.document["readiness"])
             step = METADATA_REVIEW_STEPS.get(readiness)
             if step is None:
@@ -302,11 +358,10 @@ class CandidateAdmission:
                     else "readiness_step_unsupported"
                 )
                 raise AdmissionRefusal("invalid", code)
-            known = self._candidates.get((realm, candidate_id))
-            versions = tuple(dict.fromkeys((*(known.resources if known else ()), *cited)))
-            if not versions:
+            live = [v for v in bound if snapshot.lifecycle.get(v) != "retired"]
+            if not live:
                 raise AdmissionRefusal("invalid", "resource_binding_required")
-            for version in versions:
+            for version in live:
                 stage = snapshot.lifecycle.get(version)
                 if stage in BLOCKING_STATES:
                     raise AdmissionRefusal("conflict", "resource_blocked")
@@ -314,18 +369,6 @@ class CandidateAdmission:
                     step
                 ):
                     raise AdmissionRefusal("conflict", "resource_review_pending")
-            record = self._record(realm, candidate_id, state.tenant_id)
-            source = self.catalog.source_id(realm, candidate_id)
-            for citation, version in zip(given.resources, cited, strict=True):
-                if source not in snapshot.source_identity.get(version.id, frozenset()):
-                    bind = partial(self.catalog.bind_source, realm, candidate_id, version.id,
-                                   self.policy, actor=actor, now=now)  # fmt: skip
-                    _registry(bind)
-                    self._event(record, now, actor, "bind_resource", None, citation, given,
-                                command_id)  # fmt: skip
-                self._bound[(realm, version.id)] = candidate_id
-                if version not in record.resources:
-                    record.resources.append(version)
             try:
                 advanced = self.catalog.advance_readiness(
                     realm, candidate_id, state.head.ref, step,
@@ -333,7 +376,6 @@ class CandidateAdmission:
                     tenant_id=tenant_id,
                 )  # fmt: skip
             except CatalogRefusal as refusal:
-                # The bindings above are recorded (restrict-only); the readiness lags.
                 raise AdmissionRefusal(_CATALOG_KIND[refusal.kind], refusal.code) from None
             after = catalog_cited(advanced.ref)
             self._event(record, now, actor, "triage_approve", head, after, given, command_id)
@@ -379,6 +421,8 @@ class CandidateAdmission:
             outcome = evaluate_use(request, self.policy, self.control, now)
             if isinstance(outcome, GateFailure):
                 raise AdmissionRefusal("unavailable", str(outcome.record["reason_code"]))
+            if outcome.epoch != given.expected_epoch:  # a write landed between read and seal
+                raise AdmissionRefusal("stale", "policy_epoch_stale")
             review = UseReview(
                 outcome, request, scope.raw, tuple(dict.fromkeys(candidates)),
                 given.instruments, actor, now, tenant_id, command_id,
@@ -414,8 +458,8 @@ class CandidateAdmission:
             if version not in scope.resource_versions:
                 raise AdmissionRefusal("invalid", "scope_excludes_resource")
             for policy in body.field_policies:
-                named = policy.record_version
-                if named is None or named not in scope.field_policy_versions:
+                named = _field_policy(snapshot, policy)
+                if named not in scope.field_policy_versions:
                     raise AdmissionRefusal("invalid", "field_policy_outside_scope")
             previous = body.expected_previous
             if previous is None:
@@ -445,8 +489,7 @@ class CandidateAdmission:
             candidate = self._candidates[(realm, candidate_id)]
             if artifact_id not in candidate.proposals:
                 candidate.proposals.append(artifact_id)
-            before = None if previous is None else previous
-            self._event(candidate, now, actor, "proposal", before, proposal.ref, None, command_id,
+            self._event(candidate, now, actor, "proposal", previous, proposal.ref, None, command_id,
                         basis=body.evidence)  # fmt: skip
             return proposal
 
@@ -460,18 +503,22 @@ class CandidateAdmission:
         command_id: str,
         now: datetime,
         *,
-        tenant_id: str,
+        tenant_id: str | None,
     ) -> Activation:
         """Record the proposal's review owner's decision over its exact head. ``approve`` of an
         ``admit`` proposal executes the F1 transition to ``active`` (from ``qualified``, or a
         resumption from ``quarantined``/``suspended``) through the policy registry when the
         cited F1 decisions admit exactly the proposal's scope now and the cited use review, of
         the current epoch, finds nothing missing but that very transition (``admissible``);
-        ``reject`` of an active version suspends it; every other decision is recorded with no
-        transition."""
+        ``reject`` of the ``admit`` proposal the current activation rests on suspends it; every
+        other decision is recorded with no transition. An F1 transition writes the shared policy
+        registry, so only a platform-scope caller (``tenant_id`` ``None``, D-OPS03-10) executes
+        one; a tenant grant's approval or rejection that would is refused
+        ``platform_scope_required``. The approver may neither have authored the proposal nor
+        made the use review it relies on."""
         with self._lock:
             lineage = self._proposals.get((realm, given.proposal.id), [])
-            if not lineage or lineage[0].tenant_id != tenant_id:
+            if not lineage or tenant_id not in (None, lineage[0].tenant_id):
                 raise AdmissionRefusal("absent", "proposal_absent")
             head = lineage[-1]
             if head.ref != given.proposal:
@@ -487,26 +534,40 @@ class CandidateAdmission:
             transition: tuple[str, str] | None = None
             evaluation_id: str | None = None
             decisions: list[dict[str, Any]] = []
-            if given.decision == "approve" and head.body.disposition == "admit":
+            admit = head.body.disposition == "admit"
+            relied = next(
+                (a for a in reversed(record.activations)
+                 if a.resource == resource and a.transition is not None
+                 and a.transition[1] == "active"),
+                None,
+            )  # fmt: skip
+            if given.decision == "approve" and admit:
                 if stage == "active":
                     raise AdmissionRefusal("conflict", "already_active")
                 if stage not in ("qualified", *PAUSED):
                     raise AdmissionRefusal("conflict", "resource_not_qualified")
-                decisions = _current_decisions(snapshot, given.decisions, head, resource, now)
-                review = self._admissible(realm, given, head, stage, tenant_id, snapshot, now)
                 transition = (stage, "active")
-                evaluation_id = review.evaluation.id
-            elif given.decision == "reject" and stage == "active":
-                prior = next(
-                    (a for a in reversed(record.activations)
-                     if a.resource == resource and a.transition is not None
-                     and a.transition[1] == "active"),
-                    None,
-                )  # fmt: skip
-                if prior is None:
-                    raise AdmissionRefusal("conflict", "activation_unknown")
-                decisions = [d.to_json() for d in prior.decisions]
+            elif (
+                given.decision == "reject"
+                and admit
+                and stage == "active"
+                and relied is not None
+                and relied.proposal.id == head.artifact_id
+            ):
+                # Only the proposal the current activation rests on suspends it.
                 transition = ("active", "suspended")
+            if transition is not None and tenant_id is not None:
+                # The F1 lifecycle is shared: never a tenant grant's act (D-OPS03-10).
+                raise AdmissionRefusal("forbidden", "platform_scope_required")
+            if transition == (stage, "active"):
+                decisions = _current_decisions(snapshot, given.decisions, head, resource, now)
+                others = _scope(head.body.requested_scope).resource_versions - {resource}
+                if any(snapshot.lifecycle.get(v) != "active" for v in others):
+                    raise AdmissionRefusal("conflict", "scope_resource_not_active")
+                review = self._admissible(realm, given, head, stage, actor, snapshot, now)
+                evaluation_id = review.evaluation.id
+            elif transition is not None and relied is not None:
+                decisions = [d.to_json() for d in relied.decisions]
             if transition is not None:
                 step = transition
                 _registry(
@@ -518,7 +579,7 @@ class CandidateAdmission:
                 )
             activation = Activation(
                 head.ref, evaluation_id, resource, given.decision, transition, actor, now,
-                tenant_id, command_id,
+                head.tenant_id, command_id,
                 tuple(RecordVersion(d["id"], d["version"]) for d in decisions),
             )  # fmt: skip
             record.activations.append(activation)
@@ -568,7 +629,7 @@ class CandidateAdmission:
         given: ActivationInput,
         head: ProposalVersion,
         stage: str,
-        tenant_id: str,
+        actor: str,
         snapshot: PolicySnapshot,
         now: datetime,
     ) -> UseReview:
@@ -581,8 +642,10 @@ class CandidateAdmission:
         if cited is None:
             raise AdmissionRefusal("invalid", "evaluation_required")
         review = self._reviews.get((realm, cited.id))
-        if review is None or review.tenant_id != tenant_id or review.ref != cited:
+        if review is None or review.tenant_id != head.tenant_id or review.ref != cited:
             raise AdmissionRefusal("invalid", "evaluation_unresolved")
+        if review.actor == actor:
+            raise AdmissionRefusal("forbidden", "self_review")  # evaluator and approver differ
         evaluation: Evaluation = review.evaluation
         if not evaluation.sealed:
             raise AdmissionRefusal("invalid", "evaluation_unresolved")
@@ -598,7 +661,7 @@ class CandidateAdmission:
         reasons = {str(r) for r in evaluation.record["reason_codes"]}
         if evaluation.result != "permit" and not reasons <= removable:
             raise AdmissionRefusal("conflict", "evaluation_not_admissible")
-        if not is_available(self.control, tenant_id, now):
+        if not is_available(self.control, head.tenant_id, now):
             raise AdmissionRefusal("unavailable", "current_epoch_unavailable")
         return review
 
@@ -648,6 +711,10 @@ def _registry[T](act: Callable[[], T]) -> T:
         return act()
     except CatalogRefusal as refusal:
         raise AdmissionRefusal(_CATALOG_KIND[refusal.kind], refusal.code) from None
+    except StoreUnavailable as error:
+        if error.unknown:
+            raise  # the write may be stored: an unknown outcome, never a refusal
+        raise AdmissionRefusal("unavailable", "policy_store_unavailable") from None
     except Exception as error:
         for kind, status, code in _REGISTRY_REFUSALS:
             if isinstance(error, kind):
@@ -664,6 +731,21 @@ def _resource(snapshot: PolicySnapshot, cited: Cited) -> RecordVersion:
     resource = snapshot.resources.get(version)
     if resource is None or body_sha256(resource.raw) != cited.digest:
         raise AdmissionRefusal("invalid", "resource_ref_unresolved")
+    return version
+
+
+def _field_policy(snapshot: PolicySnapshot, cited: Cited) -> RecordVersion:
+    """The F1 ``FieldPolicy`` version a citation names exactly (its recorded body's digest)."""
+    version = cited.record_version
+    policy = None if version is None else snapshot.field_policies.get(version)
+    if (
+        cited.kind != FIELD_POLICY_KIND
+        or cited.schema_uri != FIELD_POLICY_SCHEMA
+        or version is None
+        or policy is None
+        or body_sha256(policy.raw) != cited.digest
+    ):
+        raise AdmissionRefusal("invalid", "field_policy_unresolved")
     return version
 
 

@@ -191,6 +191,16 @@ class AdmissionWorld:
             if nxt == to:
                 return
 
+    def bind(
+        self, resources: Iterable[RecordVersion] = (R1,), *, actor: str = "assessor"
+    ) -> tuple[RecordVersion, ...]:
+        """Bind resource versions to the candidate (a platform-scope act, no tenant)."""
+        self.keys += 1
+        citations = tuple(self.cite_resource(r) for r in resources)
+        return self.desk.bind(
+            REALM, self.candidate_id, citations, actor, f"cmd-{self.keys}", self.tick()
+        )
+
     def triage(
         self,
         decision: str = "approve",
@@ -273,9 +283,11 @@ class AdmissionWorld:
         decisions: tuple[Cited, ...] = (),
         evaluation: Cited | None = None,
         actor: str = "operator",
-        tenant_id: str = TENANT,
+        tenant_id: str | None = None,
         now: datetime | None = None,
     ) -> Any:
+        """An activation decision; by default a platform-scope caller's (``tenant_id`` None),
+        the only one that may execute an F1 transition (D-OPS03-10)."""
         given = ActivationInput(
             proposal.ref, decision, decisions, evaluation, (cited("Rubric", "activation"),), ()
         )

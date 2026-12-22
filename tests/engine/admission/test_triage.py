@@ -23,6 +23,7 @@ def refused(kind: str, code: str) -> object:
 
 
 def test_approve_waits_for_the_recorded_f1_review_then_advances_one_step(world) -> None:
+    world.bind()
     with refused("conflict", "resource_review_pending"):
         world.triage()
     assert world.readiness() == "discovered"
@@ -38,6 +39,7 @@ def test_approve_waits_for_the_recorded_f1_review_then_advances_one_step(world) 
 
 def test_readiness_follows_the_metadata_review_path_and_stops_before_a_sample(world) -> None:
     world.walk("rights_reviewed")
+    world.bind()
     for expected in METADATA_REVIEW_STEPS.values():
         world.triage()
         assert world.readiness() == expected
@@ -48,9 +50,11 @@ def test_readiness_follows_the_metadata_review_path_and_stops_before_a_sample(wo
 
 def test_a_resource_behind_the_candidate_holds_the_readiness(world) -> None:
     world.walk("provenance_checked")
+    world.bind()
     world.triage()
+    world.bind((R2,))  # R2 is still only discovered
     with refused("conflict", "resource_review_pending"):
-        world.triage(resources=(R1, R2))  # R2 is still only discovered
+        world.triage(resources=(R1, R2))
     assert world.readiness() == "provenance_checked"
 
 
@@ -58,7 +62,7 @@ def test_other_decisions_are_recorded_without_any_change(world) -> None:
     before = world.head()
     epoch = world.registry.epoch
     for decision in ("reject", "abstain", "request_changes"):
-        assert world.triage(decision) is None
+        assert world.triage(decision, resources=()) is None
     assert world.head() == before and world.registry.epoch == epoch
     state = world.desk.state(REALM, world.candidate_id)
     assert state is not None and state.resources == ()
@@ -69,6 +73,7 @@ def test_other_decisions_are_recorded_without_any_change(world) -> None:
 
 def test_the_head_and_the_tenant_are_exact(world) -> None:
     world.walk("provenance_checked")
+    world.bind()
     stale = world.head()
     world.triage()
     with refused("conflict", "target_not_head"):
@@ -82,6 +87,35 @@ def test_the_head_and_the_tenant_are_exact(world) -> None:
     world.candidate_id = "catalog-object-absent"
     with refused("absent", "candidate_absent"):
         world.triage(candidate=shared.ref)
+
+
+def test_a_tenant_never_binds_and_the_author_never_approves(world) -> None:
+    """Binding writes the shared registry (platform scope); the candidate's own author is not
+    its independent reviewer."""
+    world.walk("provenance_checked")
+    with refused("forbidden", "platform_scope_required"):
+        world.triage()  # cites R1, which no platform caller bound
+    snapshot = world.registry.snapshot()
+    assert snapshot is not None and R1.id not in snapshot.source_identity
+    world.bind()
+    with refused("forbidden", "self_review"):
+        world.triage(actor="author")  # recorded the candidate's first version
+    assert world.readiness() == "discovered"
+
+
+def test_a_retired_version_no_longer_holds_the_readiness(world) -> None:
+    world.walk("provenance_checked")
+    world.bind()
+    world.triage()
+    world.bind((R2,))
+    now = world.tick()
+    world.registry.record_transition(
+        transition_json(R2, "discovered", "retired", "operator", "accountable_operator", now),
+        now=now,
+    )
+    world.walk("access_reviewed")
+    world.triage(resources=(R1,))
+    assert world.readiness() == "access_reviewed"
 
 
 def test_a_retired_candidate_is_not_triaged(world) -> None:
@@ -103,30 +137,32 @@ def test_a_cited_resource_is_exact(world) -> None:
         Cited(good.schema_uri, good.kind, good.id),
     ):
         with refused("invalid", "resource_ref_unresolved"):
+            world.desk.bind(REALM, world.candidate_id, (wrong,), "assessor", "c", world.tick())
+        with refused("invalid", "resource_ref_unresolved"):
             world.triage(citations=(wrong,))
     assert world.readiness() == "discovered"
 
 
 def test_a_resource_is_bound_to_one_candidate(world) -> None:
-    world.walk("provenance_checked")
-    world.triage()
+    world.bind()
     other = world.catalog.create_object(REALM, catalog_object(), "a", "c", T0, tenant_id=TENANT)
     world.candidate_id = other.ref.id
     with refused("conflict", "resource_bound_elsewhere"):
-        world.triage(candidate=other.ref)
+        world.bind()
 
 
 def test_an_unappointed_actor_binds_nothing(world) -> None:
-    world.walk("provenance_checked")
     with refused("forbidden", "policy_authority_refused"):
-        world.triage(actor="nobody")
+        world.bind(actor="nobody")
     snapshot = world.registry.snapshot()
     assert snapshot is not None and R1.id not in snapshot.source_identity
-    assert world.readiness() == "discovered"
+    state = world.desk.state(REALM, world.candidate_id)
+    assert state is None or state.resources == ()
 
 
 def test_a_paused_resource_blocks_the_review(world) -> None:
     world.walk("provenance_checked")
+    world.bind()
     now = world.tick()
     world.registry.record_transition(
         transition_json(R1, "provenance_checked", "quarantined", "assessor", "source_assessor",
@@ -138,8 +174,9 @@ def test_a_paused_resource_blocks_the_review(world) -> None:
 
 
 def test_the_production_binding_makes_a_hold_follow_the_candidate(world) -> None:
-    """D-REPAIR01A-2 through its production caller: a hold on R1 blocks R2 once triage has
-    bound both as recordings of the candidate; before the binding it does not."""
+    """D-REPAIR01A-2 through its production caller (``CandidateAdmission.bind``): a hold on R1
+    blocks R2 once both are bound as recordings of the candidate; before the binding it does
+    not."""
     world.walk("provenance_checked")
     world.walk("provenance_checked", resource=R2)
     world.policy.decide("D-r2", resources=(R2,), field_policies=(FP_R2,), activate=False)
@@ -153,5 +190,5 @@ def test_the_production_binding_makes_a_hold_follow_the_candidate(world) -> None
         return outcome
 
     assert "source_hold" not in serve_r2().record["reason_codes"]
-    world.triage(resources=(R1, R2))
+    world.bind((R1, R2))
     assert "source_hold" in serve_r2().record["reason_codes"]
