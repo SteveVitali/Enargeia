@@ -259,3 +259,10 @@ def decode_source_group(raw: object, pointer: str = "") -> dict[str, Any]:
     reader.done()
     copied: dict[str, Any] = _copy(raw)
     return copied
+
+
+# The closed reader of the shared C201 base definitions (``Envelope``, ``Ref``, ``Digest``,
+# ``EvidenceRef``) and the plain deep copy, public for the other closed C201 decoders (the
+# discovery campaign decoder): one reader of those definitions (ADR-142).
+C201Reader = _Reader
+plain_copy = _copy
