@@ -338,3 +338,68 @@ permanent withdrawal). Each refusal was read: it fails on the new or round-1 con
 
 The three residual tests in test_propagation.py name `manifest=rv("LM-A")` (ADR-134 §4); their asserted
 refusals are unchanged.
+
+## Repair round 3
+
+Spec: the independent re-review of repair round 2 (69be004f..06bf3b3c, merged e3a05da9; READY WITH
+MINORS: MINOR-1/2/3, nits, the coordinator's surviving `found or ...` mutant); the coordinator's repair
+brief items 1-5; the OPS03 contract and packet (F6 §§3, 5); ADR-134; DEFERRALS D-OPS03-6.
+Base: 8f7a6363 (stevenvitali/enargeia-v09-ops03 tip, PR #65)
+Branch: ops03-fix3 (worktree /Users/stevenvitali/Enargeia-wt/ops03); PR: #65 (coordinator pushes)
+Config: implement-spec, autonomous; live stage offline-only; production mutations none.
+Harness: claude-code/claude-opus-5-5/subagent
+Started: before 2026-12-22T02:21:50Z (the run's first `date -u`, taken after the repairs began)
+ci: pending (the coordinator reads CI at push)
+
+### Findings verified before repair
+
+The re-review's probes were run on a copy of 8f7a6363: MINOR-1 (`out_of_order_delete_version_is_refused_and_never_erases`,
+`manifest_pinned_to_a_late_version_is_withheld_for_good`), MINOR-2 (`cross_tenant_withdrawal_reaches_another_tenants_manifest`),
+MINOR-3 (`unversioned_output_corrected_is_dead_for_good`) and the nits (`huge_decimal_version_raises_valueerror`,
+`replay_of_withdrawn_and_corrected_says_only_corrected`, `coarse_residual_naming_an_unaffected_manifest_is_accepted`)
+reproduce as described. None was judged wrong (ADR-135, "Readings rejected").
+
+### Repairs (ADR-135)
+
+| item | verdict | evidence (regression test; mutant) |
+|---|---|---|
+| 1 MINOR-1 any-order disposition versions; head = highest; erasure in any order; late pinned version resolves; over-long version typed | met | test_recovery_and_release.py `test_a_late_delete_version_erases_whatever_the_arrival_order`, `test_a_manifest_pinned_to_a_late_version_resolves_once_it_arrives`, `test_versions_order_by_magnitude_not_by_text`, `test_an_over_long_version_is_a_typed_refusal`, `test_a_dispositions_head_is_its_highest_version` (changed, flagged); m01-m04 killed |
+| 2 MINOR-2 only erasure crosses tenants; no other tenant's run reported | met | test_erasure_by_artifact.py `test_another_tenants_withdrawal_or_correction_neither_withholds_nor_is_reported` (2), `test_another_tenants_withdrawal_does_not_withhold_a_closure_input`, `test_a_tenant_still_sees_its_own_withdrawal_of_the_bytes`, `test_a_same_tenant_sibling_withdrawal_still_holds`, `test_another_tenants_erasure_erases_the_bytes`; m05-m11 killed |
+| 3 strongest sibling state pinned | met | `test_the_strongest_sibling_state_is_reported`; m15 (`_strongest(found, ...)` → `found or ...`) killed |
+| 4 nits: replay follows release's strongest state; coarse residual names only an affected manifest | met | `test_replay_of_a_withdrawn_and_corrected_manifest_says_withdrawn`, `test_replay_of_a_corrected_manifest_with_a_withdrawn_input_is_unavailable`; test_propagation.py `test_a_coarse_residual_names_only_an_affected_manifest` (3); m12-m14 killed |
+| 5 MINOR-3 unversioned outputs | recorded (no behaviour change) | DEFERRALS D-OPS03-6 dated note 2026-12-22T02:22:53Z |
+
+Fail-before on an archive copy of 8f7a6363 with this branch's three changed test files (engine.__file__
+inside the copy; `MAX_VERSION_DIGITS` shimmed as a test-local constant there, since 8f7a6363 has none):
+tests/engine/provenance 13 failed, 183 passed. The 13 are every new repair test and the changed head test;
+`test_a_tenant_still_sees_its_own_withdrawal_of_the_bytes` and `test_a_same_tenant_sibling_withdrawal_still_holds`
+fail there only on the new `tenant_id` argument (they guard against over-filtering: m07-m11 are theirs);
+`test_the_strongest_sibling_state_is_reported` and `test_another_tenants_erasure_erases_the_bytes` pass there
+by design (pins of held behaviour). Mutants: 15 single-check mutants on isolated copies of 85eeda91, all
+killed (docs/build/reports/OPS03-proof/repair3-mutants.log).
+
+Probes on a scratch copy of 85eeda91 (re-review 2: 12; re-review 1: 10; round-1 review 3, audit 16 incl.
+3 HTTP and 1 durable), compared with the same files on 8f7a6363: exactly the six targeted re-review-2 GAP
+probes flip from pass to fail (the gap is closed); every other probe's outcome is unchanged (the earlier
+rounds' closed gaps still fail, the HELD probes still pass, MINOR-3's reading probe still passes).
+
+### Changed existing tests (flagged, intent kept)
+
+`test_a_dispositions_head_is_its_highest_version`: RD-keep@2 after @3 is accepted, no longer
+`version_not_newer`; it still asserts the head stays @3 and the release is not executable (ADR-135).
+
+### Verification
+
+- `make lint`: exit 0 (ruff, format, mypy strict, frontend, review checker inventory/map/live PASS).
+- tests/engine/provenance, tests/engine/workbench/containment, tests/engine/use_policy (both backends,
+  PostgreSQL via Docker) and tests/architecture: 1318 passed.
+- `make test`: exit 0 (Python incl. PostgreSQL 5814 passed, 0 skipped; review checker 356; frontend unit
+  217; Chromium 133).
+- Build-memory validator: see the hand-back (tree mode is unreliable on this host, F-040).
+
+### Remaining (exact continuation list)
+
+1. D-OPS03-6 (REC.2): confirm ADR-133/134/135's readings, including MINOR-3 (unversioned outputs have no
+   rebuilt version) and tenant-scoped withdrawal/supersession.
+2. D-OPS03-10 (operator): the platform-scope rule (tenantless containment; tenant barriers on shared data).
+3. Everything earlier rounds left (D-OPS03-1..9, OPS04 per B71).

@@ -109,12 +109,17 @@ class ResidualBases:
     manifest rests on that manifest's own current disposition (any residual class), never on
     another affected manifest's; a coarse residual may instead rest on the barrier's own control
     retention disposition (``coarse``: a coarse barrier survives on its own basis), with or
-    without a manifest. A residual that names no manifest has no other basis."""
+    without a manifest, but a manifest it names must be one the directive affects (``affected``,
+    ADR-135 §5). A residual that names no manifest has no other basis."""
 
     subject: Mapping[RecordVersion, RecordVersion]
     coarse: frozenset[RecordVersion]
+    affected: frozenset[RecordVersion]
 
     def refusal(self, residual: Residual) -> str | None:
+        if residual.manifest is not None and residual.manifest not in self.affected:
+            # Whatever its basis, a residual never names a manifest the directive leaves alone.
+            return "residual_manifest_not_affected"
         if residual.kind in COARSE_RESIDUALS and residual.disposition in self.coarse:
             return None
         if residual.manifest is None:
