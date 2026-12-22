@@ -4,8 +4,10 @@
 stand-in, never a source observation). A page lists its links; a conditional read whose validator
 is the page's current one answers ``not_modified``. ``DiscoveryWorld`` builds the admission world
 of ``tests.support.admission`` (one candidate catalog object of ``TENANT`` with R1 bound and an
-active exact-use decision over a metadata read, ``access_document``), records a permitting use
-review, a seed over it and a campaign registry. Fixture times are the policy fixtures' synthetic
+active exact-use decision over a metadata read, ``access_document``), records ``SEED_URL`` on that
+object as a locator of its metadata (``admit_locator``: a seed is admitted only at a locator its
+review's object records, ADR-143 §1), records a permitting use review, a seed over it and a
+campaign registry. Fixture times are the policy fixtures' synthetic
 clock (``future-ok: synthetic``), never observations.
 """
 
@@ -46,7 +48,7 @@ from .admission import (
     seeded_registry,
     use_scope,
 )
-from .source_catalog import catalog_object
+from .source_catalog import catalog_object, evidence, revision
 from .use_policy import LIFECYCLE_PATH, R1, Available, decision_json, ref, transition_json
 
 PORTAL = "https://portal.example.test"
@@ -248,6 +250,7 @@ class DiscoveryWorld:
         base.decide(self.scope)
         base.walk("active", decision="D-use")
         self.review = base.review(self.scope)
+        self.admit_locator(SEED_URL)
         self.source = FixtureSource(pages if pages is not None else site())
         self.crashes = Crashes()
         self.ids = 0
@@ -258,6 +261,12 @@ class DiscoveryWorld:
         )  # fmt: skip
         self.registered: list[Any] = []
         self.keys = 0
+
+    def admit_locator(self, locator: str, object_id: str | None = None) -> None:
+        """Record ``locator`` on the catalog object (default: the reviewed one) as a locator of
+        its metadata, by a revision of its own tenant."""
+        admit_locator(self.base.catalog, object_id or self.base.candidate_id, locator,
+                      self.base.tick())  # fmt: skip
 
     def new_id(self, prefix: str) -> str:
         self.ids += 1
@@ -352,6 +361,22 @@ class DiscoveryProvider(AdmissionProvider):
         return super().target_head(operation_id, path_parameters, scope)
 
 
+def admit_locator(catalog: SourceCatalog, object_id: str, locator: str, now: datetime) -> None:
+    """Revise the catalog object (by its own tenant, ``TENANT`` or the object's) so its
+    ``metadata_observation_refs`` record ``locator`` as a locator of its metadata."""
+    state = catalog.record(REALM, object_id)
+    assert state is not None
+    head = state.head.body()
+    refs = [
+        *head["metadata_observation_refs"],
+        evidence("metadata_observation", f"admitted-locator-{len(state.versions)}", locator),
+    ]
+    catalog.revise_object(
+        REALM, object_id, revision(head, metadata_observation_refs=refs), "author",
+        f"admit-{object_id}-{len(state.versions)}", now, tenant_id=state.tenant_id,
+    )  # fmt: skip
+
+
 def metadata_admission(
     now: datetime, tenant_id: str, appointments: Mapping[str, frozenset[str]]
 ) -> tuple[CandidateAdmission, str, UseReview]:
@@ -370,6 +395,7 @@ def metadata_admission(
         REALM, catalog_object("catalog", ("NYC portal catalog",)), "fixture-discovery",
         "fixture-seed-object", next(moments), tenant_id=tenant_id,
     )  # fmt: skip
+    admit_locator(catalog, created.ref.id, SEED_URL, next(moments))
     desk.bind(REALM, created.ref.id, (resource_citation(registry),), "assessor",
               "fixture-binding", next(moments))  # fmt: skip
     at = next(moments)

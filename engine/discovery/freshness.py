@@ -5,9 +5,15 @@
 representation body, the row-evidence clock (the acquisition owner's, never written here) and the
 typed impact events. The rules:
 
+* **One representation stream per locator.** An object's chain may hold reads of several locators
+  (two admitted pages of one portal object, ADR-143 §2): every comparison below is made against the
+  previous observation *of the same locator* (``locator``: the read's dedup fingerprint), so a 304
+  from one locator never renews what another served and alternating pages raise no drift.
 * **A 304 revalidates only the exact retained representation.** A ``not_modified`` answer renews
-  the fields of the latest observation only when the conditional request carried exactly that
-  observation's validator and its body is still retained and usable; then each field's
+  the fields of the locator's latest validated observation (a new representation, or an exact
+  revalidation of one: the only observations that carry a validator, ADR-143 §2) only when the
+  conditional request carried exactly that observation's validator and its body is still retained
+  and usable; then each field's
   ``last_checked_at`` and ``next_due_at`` advance and a field that was current (or had become
   stale) is current again for the check contract. An unknown, omitted or restricted field is never
   upgraded. Otherwise (no prior observation, another validator, an expired or deleted body) the
@@ -21,7 +27,11 @@ typed impact events. The rules:
   grain, key, time or coverage field changed records a ``MetadataImpactEvent`` naming the changed
   selectors and both observations; a catalog-only change (a title) records none.
 * A failed or unavailable check is not a successful check: fields become ``unknown`` and their
-  ``last_checked_at`` stays; a restricted answer marks them ``restricted``.
+  ``last_checked_at`` stays; a restricted answer marks them ``restricted``. Such an observation, and
+  a 304 that renewed nothing, records no validator: a validator a failed answer carried never backs
+  a later conditional read.
+* **Due** (``due``): a locator is due for a metadata recheck when a field of its latest observation
+  is due, or, when that observation has no field, once ``recheck_after`` has passed since it.
 
 Metadata check drafts are closed E201 ``MetadataCheckDraft`` versions: immutable, the draft head
 changed only by an exact ``expected_previous`` compare-and-set (E201 ``x-authoring-storage``).
@@ -63,6 +73,7 @@ class Observation:
     validator: str | None
     at: datetime
     omissions: tuple[str, ...]
+    locator: str | None = None  # the read's locator fingerprint (``None``: an unnamed stream)
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,15 +126,44 @@ class MetadataFreshness:
         chain = self.chain(realm, tenant_id, object_id)
         return chain[-1] if chain else None
 
-    def retained_validator(self, realm: str, tenant_id: str, object_id: str) -> str | None:
-        """The validator a conditional request may carry: the latest observation's, only while
-        its representation body is retained and usable."""
+    def latest_of(
+        self, realm: str, tenant_id: str, object_id: str, locator: str | None = None
+    ) -> Observation | None:
+        """The latest observation of the object read at ``locator``."""
         with self._lock:
-            chain = self._chains.get((realm, tenant_id, object_id), [])
-            if not chain or chain[-1].representation is None:
+            return _latest(self._chains.get((realm, tenant_id, object_id), []), locator)
+
+    def validated(
+        self, realm: str, tenant_id: str, object_id: str, locator: str | None = None
+    ) -> Observation | None:
+        """The locator's latest observation that carries a validator (a new representation or an
+        exact revalidation of one): the representation a 304 at that locator may renew."""
+        with self._lock:
+            return _validated(self._chains.get((realm, tenant_id, object_id), []), locator)
+
+    def retained_validator(
+        self, realm: str, tenant_id: str, object_id: str, locator: str | None = None
+    ) -> str | None:
+        """The validator a conditional request to ``locator`` may carry: its latest validated
+        observation's, only while that representation's body is retained and usable."""
+        with self._lock:
+            found = _validated(self._chains.get((realm, tenant_id, object_id), []), locator)
+            if found is None or found.representation is None:
                 return None
-            usable = self._bodies.get((realm, tenant_id, chain[-1].representation), False)
-            return chain[-1].validator if usable else None
+            usable = self._bodies.get((realm, tenant_id, found.representation), False)
+            return found.validator if usable else None
+
+    def due(
+        self, realm: str, tenant_id: str, object_id: str, locator: str | None, now: datetime
+    ) -> bool:
+        """Whether the locator's latest observation is due for a recheck (module docstring)."""
+        latest = self.latest_of(realm, tenant_id, object_id, locator)
+        if latest is None:
+            return False
+        fields = latest.document["fields"]
+        if not fields:
+            return latest.at + self._recheck_after <= now
+        return any(_parse(f["next_due_at"]) <= now for f in fields)
 
     def body_usable(self, realm: str, tenant_id: str, representation: str) -> bool:
         with self._lock:
@@ -166,14 +206,24 @@ class MetadataFreshness:
         now: datetime,
         retention_ref: Mapping[str, Any],
         producer_id: str,
+        *,
+        locator: str | None = None,
+        observation_id: str | None = None,
     ) -> tuple[Observation, ImpactEvent | None]:
-        """Record what one metadata read of the catalog object answered (module docstring)."""
+        """Record what one metadata read of the catalog object at ``locator`` (its fingerprint)
+        answered (module docstring). ``observation_id``: the identifier the caller already cited
+        (a candidate's catalog object cites its first observation, ADR-143 §6); recording it again
+        returns the recorded observation and changes nothing."""
         object_id = str(object_ref["id"])
         key = (realm, tenant_id, object_id)
         with self._lock:
             chain = self._chains.setdefault(key, [])
-            previous = chain[-1] if chain else None
-            observation_id = self._new_id("metadata-observation")
+            again = next((o for o in chain if o.observation_id == observation_id), None)
+            if again is not None:
+                return again, None
+            previous = _latest(chain, locator)
+            validated = _validated(chain, locator)
+            observation_id = observation_id or self._new_id("metadata-observation")
             evidence = {"kind": "metadata_observation", "id": observation_id, "locator_id": None}
             omissions: list[str] = []
             representation, validator = fetched.representation_digest, fetched.validator
@@ -185,16 +235,17 @@ class MetadataFreshness:
                     self._bodies[(realm, tenant_id, representation)] = fetched.body_retained
             elif result == "not_modified":
                 representation = None if previous is None else previous.representation
-                validator = request_validator
+                # Only an exact revalidation carries a validator (module docstring).
+                validator = None
                 usable = (
-                    previous is not None
-                    and previous.representation is not None
-                    and self._bodies.get((realm, tenant_id, previous.representation), False)
+                    validated is not None
+                    and validated.representation is not None
+                    and self._bodies.get((realm, tenant_id, validated.representation), False)
                 )
                 if (
-                    previous is None
+                    validated is None
                     or request_validator is None
-                    or request_validator != previous.validator
+                    or request_validator != validated.validator
                 ):
                     omissions.append("validator_scope_mismatch")
                     fields = [_mark(f, "unknown") for f in prior]
@@ -202,9 +253,13 @@ class MetadataFreshness:
                     omissions.append("prior_body_unavailable")
                     fields = [_mark(f, "unknown") for f in prior]
                 else:
-                    fields = [self._revalidated(f, evidence, now) for f in prior]
+                    representation, validator = validated.representation, request_validator
+                    fields = [
+                        self._revalidated(f, evidence, now) for f in validated.document["fields"]
+                    ]
             else:
                 representation = None if previous is None else previous.representation
+                validator = None  # a failed answer's validator never backs a conditional read
                 verdict = "restricted" if result == "restricted" else "unknown"
                 omissions.append(f"check_{result}")
                 fields = [_mark(f, verdict) for f in prior]
@@ -215,7 +270,7 @@ class MetadataFreshness:
                     "recorded_at": _time(now),
                     "producer_id": producer_id,
                     "retention_ref": dict(retention_ref),
-                    "input_refs": [],
+                    "input_refs": [] if locator is None else [locator_ref(locator)],
                 },
                 "object_ref": dict(object_ref),
                 "representation_ref": None
@@ -238,7 +293,7 @@ class MetadataFreshness:
             }
             observation = Observation(
                 observation_id, object_id, tenant_id, document, representation, validator, now,
-                tuple(omissions),
+                tuple(omissions), locator,
             )  # fmt: skip
             impact = None
             if result == "new_representation" and previous is not None:
@@ -345,6 +400,26 @@ class MetadataFreshness:
             )
             self._checks.setdefault((realm, artifact_id), []).append(created)
             return created
+
+
+def locator_ref(locator: str) -> dict[str, Any]:
+    """The C201 ``EvidenceRef`` of a read locator, named by its fingerprint as the frontier names
+    it (``FrontierEntry.locator_ref``; the locator itself is never written here)."""
+    return {"kind": "evidence_object", "id": "locator-" + locator[:32], "locator_id": None}
+
+
+def _latest(chain: Sequence[Observation], locator: str | None) -> Observation | None:
+    return next((o for o in reversed(chain) if o.locator == locator), None)
+
+
+def _validated(chain: Sequence[Observation], locator: str | None) -> Observation | None:
+    return next(
+        (o for o in reversed(chain) if o.locator == locator and o.validator is not None), None
+    )
+
+
+def _parse(moment: str) -> datetime:
+    return datetime.fromisoformat(moment.replace("Z", "+00:00"))
 
 
 def _mark(before: Mapping[str, Any], verdict: str) -> dict[str, Any]:

@@ -10,8 +10,9 @@ become catalog objects through the one catalog (``SourceCatalog.create_object``,
 job of the one kernel charged to the campaign's original budget root (``stepping``).
 
 * **Seeds** (``add_seed``): a starting locator admitted by a current permitting metadata use
-  review (act ``access_document``) of the caller's tenant; the seed names that review's catalog
-  object.
+  review (act ``access_document``) of the caller's tenant, at a locator that review's catalog
+  object records for its metadata (a ``metadata_observation_refs`` ``locator_id``; ADR-143 §1); the
+  seed names that object, and a campaign's seeds lie on its own routes.
 * **Campaigns** (``create``, ``revise``): closed C201 ``Campaign`` documents. Server-owned members
   are recomputed (identity, envelope, ``state``, spend); a revision names the exact current head;
   a campaign must reserve a nonzero exploration share or say discovery is disabled; its seeds,
@@ -21,9 +22,11 @@ job of the one kernel charged to the campaign's original budget root (``stepping
 * **Iterations** (``start_iteration``, ``run_iteration``): a new iteration (its parent the previous
   one) seeds its frontier with the campaign's due metadata rechecks and its seeds, and is admitted
   as a kernel job before anything is recorded. A run steps the frontier under the claim's fence
-  until the frontier is exhausted, the attempt's reservation is used, the campaign is paused or
+  until the frontier is exhausted, its own job's reservation is used, the campaign is paused or
   cancelled, or authority is lost or unknown; a stop persists its reason, unexpanded count, cells
-  visited, failures and skipped cells.
+  visited, failures and skipped cells. Each step reads an entry only on the campaign's current
+  routes, while its seed is the campaign's, under the review of a current seed that covers it
+  (``_covering``; ADR-143 §1, §4).
 * **Crash safety** (AC2): each step passes five named durable boundaries (``boundary`` seam:
   ``after_lease``, ``after_fetch``, ``inside_commit``, ``after_commit``,
   ``after_catalog_create``). The observation, the entry's disposition, its children and the
@@ -60,6 +63,8 @@ from .frontier import (
     EntryView,
     Frontier,
     FrontierLimits,
+    fingerprint,
+    normalized,
     origin_of,
 )
 from .records import (
@@ -110,7 +115,13 @@ CARRIED: Final = frozenset(
 )  # fmt: skip
 CARRIED_REASONS: Final = UNEXPANDED_REASONS
 PRODUCER: Final = "discovery frontier"
+# The producer a campaign version records (never a principal: readers see actors only through
+# the history's pseudonyms, ADR-124 §6; ADR-143 §5).
+CAMPAIGN_PRODUCER: Final = "discovery campaigns"
 CANDIDATE_COMMAND: Final = "discovery-candidate:"
+# The largest budget limit a campaign may state: every limit is exact in a binary float and in the
+# kernel's integer reservations (a larger one is refused up front, ADR-143 §7).
+MAX_BUDGET_LIMIT: Final = 2**53 - 1
 
 
 def _identifier(prefix: str) -> str:
@@ -147,9 +158,13 @@ class _Campaign:
 class _Iteration:
     iteration: Iteration
     frontier: Frontier
-    reservation: dict[str, int]
+    reservation: dict[str, int]  # the latest attempt's (what a new attempt is admitted with)
     pending: dict[str, tuple[Fetched, datetime, datetime]] = field(default_factory=dict)
     failures: int = 0
+    # job id -> the reservation that job was admitted with, frozen (ADR-143 §3)
+    reservations: dict[str, dict[str, int]] = field(default_factory=dict)
+    # advanced by every pause: a run started before it stops at its next step (ADR-143 §3)
+    generation: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -225,10 +240,19 @@ class DiscoveryCampaigns:
         with self._lock:
             return act()
 
-    def reservation(self, realm: str, iteration_id: str) -> Mapping[str, int] | None:
+    def reservation(
+        self, realm: str, iteration_id: str, job_id: str | None = None
+    ) -> Mapping[str, int] | None:
+        """The worst case the attempt ``job_id`` was admitted with, frozen at its admission
+        (``None``: no such iteration or job); without ``job_id``, the latest attempt's."""
         with self._lock:
             found = self._iterations.get((realm, iteration_id))
-            return None if found is None else dict(found.reservation)
+            if found is None:
+                return None
+            if job_id is None:
+                return dict(found.reservation)
+            frozen = found.reservations.get(job_id)
+            return None if frozen is None else dict(frozen)
 
     def tenant_of_iteration(self, realm: str, iteration_id: str) -> str | None:
         with self._lock:
@@ -259,6 +283,8 @@ class DiscoveryCampaigns:
             review = self._metadata_review(realm, given.use_review_id, tenant_id, now)
             if len(review.candidates) != 1:
                 raise DiscoveryRefusal("invalid", "metadata_use_candidate_ambiguous")
+            if not self._admitted_locator(realm, review.candidates[0], given.locator):
+                raise DiscoveryRefusal("invalid", "seed_locator_not_admitted")
             seed = Seed(
                 self._new_id("discovery-seed"), given.locator, given.kind, dict(given.cell),
                 given.use_review_id, review.candidates[0], given.reason, tenant_id, actor, now,
@@ -266,6 +292,22 @@ class DiscoveryCampaigns:
             )  # fmt: skip
             self._seeds[(realm, seed.seed_id)] = seed
             return seed
+
+    def _admitted_locator(self, realm: str, object_id: str, locator: str) -> bool:
+        """Whether ``locator`` is a locator the use review's catalog object records for its
+        metadata now: the ``locator_id`` of one of its current head's ``metadata_observation_refs``
+        (ADR-143 §1). A URL never establishes identity (C201 I02); the object's own tenant
+        recorded it, and only that binding lets a seed read be the object's observation."""
+        state = self.catalog.record(realm, object_id)
+        if state is None or state.retired:
+            return False
+        wanted = normalized(locator)
+        return any(
+            ref["kind"] == "metadata_observation"
+            and type(ref["locator_id"]) is str
+            and normalized(ref["locator_id"]) == wanted
+            for ref in state.head.body()["metadata_observation_refs"]
+        )
 
     def _metadata_review(
         self, realm: str, review_id: str, tenant_id: str, now: datetime
@@ -354,11 +396,20 @@ class DiscoveryCampaigns:
         for route in document["allowed_route_refs"]:
             if origin_of(route["id"]) != route["id"] or not _absolute(route["id"] + "/"):
                 raise DiscoveryRefusal("invalid", "route_not_origin")
+        routes = {r["id"] for r in document["allowed_route_refs"]}
+        for ref in document["seed_refs"]:
+            # A seed is read only on the campaign's own routes (no seed is route-exempt).
+            if origin_of(self._seeds[(realm, ref["id"])].locator) not in routes:
+                raise DiscoveryRefusal("invalid", "seed_route_not_allowed")
         self._metadata_review(realm, document["metadata_admission"]["id"], tenant_id, now)
         budget = document["budget"]
         names = [d["name"] for d in budget["dimensions"]]
         if len(set(names)) != len(names):
             raise DiscoveryRefusal("invalid", "budget_dimension_repeated")
+        for dimension in budget["dimensions"]:
+            limit = dimension["limit"]
+            if limit is not None and not 0 <= limit <= MAX_BUDGET_LIMIT:
+                raise DiscoveryRefusal("invalid", "budget_limit_out_of_range")
         try:
             deadline = parse_time(budget["absolute_deadline"])
         except (TypeError, ValueError, RecordError):
@@ -391,7 +442,7 @@ class DiscoveryCampaigns:
             "id": f"{record.campaign_id}@{number}",
             "schema_version": SCHEMA_VERSION,
             "recorded_at": now.isoformat().replace("+00:00", "Z"),
-            "producer_id": actor[:512],
+            "producer_id": CAMPAIGN_PRODUCER,
         }
         digest = record_digest(CAMPAIGN_KIND, record.campaign_id, number, CAMPAIGN_SCHEMA, recorded)
         recorded["ref"] = c201_ref(
@@ -463,6 +514,7 @@ class DiscoveryCampaigns:
                 if iteration is not None:
                     iteration.frontier.pause()
                     iteration.iteration = replace(iteration.iteration, state="paused")
+                    iteration.generation += 1  # a run in flight stops at its next step
                 after = "paused"
             elif action == "resume":
                 if state != "paused":
@@ -474,9 +526,11 @@ class DiscoveryCampaigns:
                     reservation = self._reservation(
                         record, iteration.frontier.open_count() + iteration.frontier.paused_count()
                     )
+                    # Admitted first: a refused or unknown admission changes nothing.
+                    job = register(self._start(realm, record, iteration, reservation))
                     iteration.frontier.limits = _limits(head.document)
                     iteration.reservation = reservation
-                    job = register(self._start(realm, record, iteration))
+                    iteration.reservations[job] = dict(reservation)
                     iteration.frontier.resume()
                     iteration.iteration = replace(
                         iteration.iteration, state="running",
@@ -548,8 +602,9 @@ class DiscoveryCampaigns:
                 None,
             )  # fmt: skip
             pending = _Iteration(begun, frontier, reservation)
-            job = register(self._start(realm, record, pending))
+            job = register(self._start(realm, record, pending, reservation))
             pending.iteration = replace(begun, job_ids=(job,))
+            pending.reservations[job] = dict(reservation)
             self._iterations[(realm, iteration_id)] = pending
             # Carried entries admitted for expansion are children of this iteration, charged only
             # once it exists (a refused or unknown admission changes nothing).
@@ -569,38 +624,52 @@ class DiscoveryCampaigns:
         document: Mapping[str, Any],
         now: datetime,
     ) -> None:
-        routes = frontier.limits.allowed_routes
         seeds = [self._seeds[(realm, r["id"])] for r in document["seed_refs"]]
-        # Tier 0: the campaign's recorded candidates whose metadata check is due, read again
-        # under the use review of the seed that found them (while that seed is the campaign's).
+        # Tier 0: the campaign's recorded candidates whose metadata check of their own locator is
+        # due, while the seed that found them is the campaign's. Each is read at its step only on
+        # the campaign's current routes and under a current seed's review that covers it
+        # (``_covering``); one outside the routes now is recorded unexpanded, never read.
         by_id = {s.seed_id: s for s in seeds}
         for catalog_id, locator, seed_id in record.known.values():
-            latest = self.freshness.latest(realm, record.tenant_id, catalog_id)
             found = by_id.get(seed_id)
-            if (
-                latest is None
-                or found is None
-                or not any(parse_time(f["next_due_at"]) <= now for f in latest.document["fields"])
+            key = fingerprint(locator)
+            if found is None or not self.freshness.due(
+                realm, record.tenant_id, catalog_id, key, now
             ):
                 continue
-            frontier.insert_start(
-                locator, seed_id=seed_id, cell=found.cell, reason="metadata_recheck_due", tier=0,
-                candidate_kind=None,
-                route_ref=routes.get(origin_of(locator)) or _seed_route(locator), at=now,
-                catalog_id=catalog_id,
-                validator=self.freshness.retained_validator(realm, record.tenant_id, catalog_id),
+            self._insert_start(
+                frontier, locator, found, "metadata_recheck_due", 0, catalog_id, record, realm,
+                now,
             )  # fmt: skip
         # Tier 2: the admitted seeds (known institutional/catalog enumeration).
         for seed in seeds:
-            frontier.insert_start(
-                seed.locator, seed_id=seed.seed_id, cell=seed.cell, reason=f"seed: {seed.reason}",
-                tier=2, candidate_kind=None,
-                route_ref=routes.get(origin_of(seed.locator)) or _seed_route(seed.locator),
-                at=now, catalog_id=seed.candidate_id,
-                validator=self.freshness.retained_validator(
-                    realm, record.tenant_id, seed.candidate_id
-                ),
+            self._insert_start(
+                frontier, seed.locator, seed, f"seed: {seed.reason}", 2, seed.candidate_id,
+                record, realm, now,
             )  # fmt: skip
+
+    def _insert_start(
+        self,
+        frontier: Frontier,
+        locator: str,
+        seed: Seed,
+        reason: str,
+        tier: int,
+        catalog_id: str,
+        record: _Campaign,
+        realm: str,
+        now: datetime,
+    ) -> None:
+        """A starting entry on the campaign's routes, or recorded unexpanded off them."""
+        route = frontier.limits.allowed_routes.get(origin_of(locator))
+        frontier.insert_start(
+            locator, seed_id=seed.seed_id, cell=seed.cell, reason=reason, tier=tier,
+            candidate_kind=None, route_ref=route, at=now, catalog_id=catalog_id,
+            validator=self.freshness.retained_validator(
+                realm, record.tenant_id, catalog_id, fingerprint(locator)
+            ),
+            stop=None if route is not None else "route_not_allowed",
+        )  # fmt: skip
 
     def _carry(
         self, realm: str, record: _Campaign, frontier: Frontier, previous: str, now: datetime
@@ -619,7 +688,7 @@ class DiscoveryCampaigns:
             known = record.known.get(view.fingerprint)
             catalog_id = view.catalog_id or (None if known is None else known[0])
             validator = None if catalog_id is None else self.freshness.retained_validator(
-                realm, record.tenant_id, catalog_id
+                realm, record.tenant_id, catalog_id, view.fingerprint
             )  # fmt: skip
             left = self._left(record, "children")
             carried = frontier.insert_carried(
@@ -670,11 +739,13 @@ class DiscoveryCampaigns:
             "records": reads,
         }
 
-    def _start(self, realm: str, record: _Campaign, iteration: _Iteration) -> IterationStart:
+    def _start(
+        self, realm: str, record: _Campaign, iteration: _Iteration, reservation: Mapping[str, int]
+    ) -> IterationStart:
         return IterationStart(
             realm, record.tenant_id, iteration.iteration.iteration_id, record.campaign_id,
             len(iteration.iteration.job_ids) + 1, record.head.document["budget"]["root_id"],
-            dict(iteration.reservation), record.campaign_id,
+            dict(reservation), record.campaign_id,
         )  # fmt: skip
 
     def _stop(
@@ -716,10 +787,17 @@ class DiscoveryCampaigns:
         fence: int,
         clock: Callable[[], datetime],
         heartbeat: Callable[[], object] = lambda: None,
+        *,
+        reservation: Mapping[str, int] | None = None,
     ) -> StepReport:
         """Step the iteration under ``(holder, fence)`` (module docstring). Only a claim behind
         the frontier's fence at the start raises ``stale_fence`` (nothing was done); every later
-        end returns what was read and committed so far, a lost claim as ``stale_fence``."""
+        end returns what was read and committed so far, a lost claim as ``stale_fence``.
+
+        ``reservation`` is what the holder's own kernel job reserved (the scheduler's handler
+        passes it); without it, the latest attempt's reservation as of this call. The run never
+        reads past it, whatever a later resume admits, and a pause made while it runs stops it
+        at its next step even when the campaign was resumed since (ADR-143 §3)."""
         usage: Counter[str] = Counter()
         steps = 0
         committed = False
@@ -732,6 +810,8 @@ class DiscoveryCampaigns:
             if found is None:
                 raise DiscoveryRefusal("absent", "iteration_absent")
             found.frontier.claim_fence(holder, fence)
+            bound = dict(found.reservation if reservation is None else reservation)
+            generation = found.generation
             record = self._campaigns[(realm, found.iteration.campaign_id)]
             if found.iteration.state == "running":
                 record.spent["attempts"] += 1
@@ -740,8 +820,10 @@ class DiscoveryCampaigns:
             with self._lock:
                 if (holder, fence) != (found.frontier.holder, found.frontier.fence):
                     return report("stale_fence")
+                if found.generation != generation:
+                    return report("paused")  # paused since this run began (and maybe resumed)
                 now = clock()
-                stop = self._stop_reason(realm, record, found, usage, now)
+                stop = self._stop_reason(realm, record, found, usage, bound, now)
                 if stop is not None:
                     self._end(realm, record, found, stop, f"run:{holder}:{fence}", now)
                     return report(stop)
@@ -750,14 +832,17 @@ class DiscoveryCampaigns:
                     self._end(realm, record, found, "frontier_exhausted",
                               f"run:{holder}:{fence}", now)  # fmt: skip
                     return report("frontier_exhausted")
-                if view.depth > 0 and origin_of(view.locator) not in (
-                    found.frontier.limits.allowed_routes
-                ):
-                    # The campaign's routes now (a revision may have narrowed them).
+                if origin_of(view.locator) not in found.frontier.limits.allowed_routes:
+                    # The campaign's routes now, for every entry (a seed and a recheck too: a
+                    # revision may have narrowed them).
                     found.frontier.block(view.entry_id, "terminal", "route_not_allowed")
                     committed = True
                     continue
-                seed = self._seeds[(realm, view.seed_id)]
+                seed, uncovered = self._covering(realm, record, view)
+                if seed is None:
+                    found.frontier.block(view.entry_id, "terminal", uncovered)
+                    committed = True
+                    continue
                 review = self.desk.review(realm, seed.use_review_id)
                 judged = None if review is None else self._judge(review, now)
                 if judged is None:
@@ -790,10 +875,15 @@ class DiscoveryCampaigns:
                 record.spent["wire_bytes"] += read_bytes
                 outcome = _outcome(fetched, self.source.max_response_bytes)
                 links, leaf = self._links(realm, record, view, fetched, validator)
-                observation_id = self._new_id("frontier-observation")
+                # A read recorded as a MetadataObservation (a known object's, or a candidate's
+                # first) is that observation's identifier; any other read is the frontier's own.
+                recorded = view.catalog_id is not None or view.candidate_kind in OBJECT_KINDS
+                observation_id = self._new_id(
+                    "metadata-observation" if recorded else "frontier-observation"
+                )
                 known = {
                     fp: (catalog_id, self.freshness.retained_validator(
-                        realm, record.tenant_id, catalog_id))
+                        realm, record.tenant_id, catalog_id, fp))
                     for fp, (catalog_id, _, _) in record.known.items()
                 }  # fmt: skip
                 try:
@@ -809,7 +899,8 @@ class DiscoveryCampaigns:
                     return report("cancelled" if record.state == "cancelled" else "stale_fence")
                 self._boundary("inside_commit")
                 if view.catalog_id is not None and outcome in RECORDED_OUTCOMES:
-                    self._observe(realm, record, view.catalog_id, validator, fetched, started, now)
+                    self._observe(realm, record, view.catalog_id, validator, fetched, started, now,
+                                  view.fingerprint, observation_id)  # fmt: skip
                 elif view.candidate_kind in OBJECT_KINDS and outcome == "observed":
                     found.pending[view.entry_id] = (fetched, started, now)
                 if (
@@ -844,7 +935,9 @@ class DiscoveryCampaigns:
             return fetched.links, "no_links"
         if fetched.http_result != "not_modified" or validator is None or view.catalog_id is None:
             return (), "no_links"
-        latest = self.freshness.latest(realm, record.tenant_id, view.catalog_id)
+        latest = self.freshness.validated(
+            realm, record.tenant_id, view.catalog_id, view.fingerprint
+        )
         if (
             latest is None
             or latest.validator != validator
@@ -876,6 +969,7 @@ class DiscoveryCampaigns:
         record: _Campaign,
         found: _Iteration,
         usage: Counter[str],
+        bound: Mapping[str, int],
         now: datetime,
     ) -> str | None:
         if found.iteration.state == "stopped":
@@ -909,9 +1003,32 @@ class DiscoveryCampaigns:
             or (attempts is not None and record.spent["attempts"] > attempts)
         ):
             return "budget_exhausted"
-        if usage["requests"] + 1 > found.reservation["requests"]:
+        if usage["requests"] + 1 > bound["requests"]:
             return "attempt_reservation_used"
         return None
+
+    def _covering(self, realm: str, record: _Campaign, view: EntryView) -> tuple[Seed | None, str]:
+        """The current seed whose admitted use review covers reading the entry (ADR-143 §1),
+        or why none does. A review covers its seed's admitted locator while the review's catalog
+        object still records it, and the other pages of that locator's origin (the admitted
+        portal): an entry is read under its own seed's review when on that seed's origin, else
+        under the review of the campaign's first current seed on the entry's origin; an entry
+        whose seed is no longer the campaign's is never read."""
+        seeds = [self._seeds[(realm, r["id"])] for r in record.head.document["seed_refs"]]
+        own = next((s for s in seeds if s.seed_id == view.seed_id), None)
+        if own is None:
+            return None, "seed_removed"
+        origin = origin_of(view.locator)
+        covering = own if origin_of(own.locator) == origin else next(
+            (s for s in seeds if origin_of(s.locator) == origin), None
+        )  # fmt: skip
+        if covering is None:
+            return None, "review_not_covering"
+        if normalized(view.locator) == normalized(covering.locator) and not (
+            self._admitted_locator(realm, covering.candidate_id, covering.locator)
+        ):
+            return None, "seed_locator_not_admitted"
+        return covering, ""
 
     def _observe(
         self,
@@ -922,6 +1039,8 @@ class DiscoveryCampaigns:
         fetched: Fetched,
         started: datetime,
         now: datetime,
+        locator: str,
+        observation_id: str,
     ) -> Observation | None:
         state = self.catalog.record(realm, catalog_id)
         if state is None:
@@ -929,7 +1048,7 @@ class DiscoveryCampaigns:
         retention = record.head.document["envelope"]["retention_ref"]
         observation, _ = self.freshness.record(
             realm, record.tenant_id, state.head.ref.document(), validator, fetched, started, now,
-            retention, PRODUCER,
+            retention, PRODUCER, locator=locator, observation_id=observation_id,
         )  # fmt: skip
         return observation
 
@@ -946,7 +1065,8 @@ class DiscoveryCampaigns:
             command_id = CANDIDATE_COMMAND + entry_id
             existing = next(
                 (s for s in self.catalog.objects(realm)
-                 if s.events and s.events[0].command_id == command_id),
+                 if s.tenant_id == record.tenant_id and s.events
+                 and s.events[0].command_id == command_id),
                 None,
             )  # fmt: skip
             if existing is None:
@@ -968,7 +1088,9 @@ class DiscoveryCampaigns:
                 catalog_id = existing.record_id
             found.frontier.link_catalog(entry_id, catalog_id)
             record.known[view.fingerprint] = (catalog_id, view.locator, view.seed_id)
-            self._observe(realm, record, catalog_id, None, fetched, started, at)
+            # The observation the object cites (``_create_candidate``), under the same id.
+            self._observe(realm, record, catalog_id, None, fetched, started, at,
+                          view.fingerprint, str(view.observation_id))  # fmt: skip
             del found.pending[entry_id]
             changed = True
         return changed
@@ -984,6 +1106,8 @@ class DiscoveryCampaigns:
         now: datetime,
     ) -> CatalogVersion:
         document = record.head.document
+        # The candidate's first MetadataObservation, recorded under this id once it exists
+        # (``_reconcile_candidates``); the locator itself is never written to the shared catalog.
         evidence = {"kind": "metadata_observation", "id": view.observation_id, "locator_id": None}
         raw = {
             "envelope": {
@@ -996,7 +1120,9 @@ class DiscoveryCampaigns:
             },
             "ref": c201_ref(kind, "proposed", "0", "0" * 64, "selected_projection"),
             "kind": kind,
-            "names": [n for n in fetched.names if n][:16] or [view.locator[:512]],
+            # A nameless page is named neutrally: its locator (its query string, credentials or
+            # signed tokens) never reaches the catalog every tenant reads (ADR-143 §5).
+            "names": [n for n in fetched.names if n][:16] or [f"unnamed discovered {kind}"],
             "native_identities": [],
             "parent_refs": [],
             "authority_scope_claims": [],
@@ -1039,7 +1165,10 @@ class DiscoveryCampaigns:
             exact = state.version(version)
             if exact is None or exact.ref.digest != digest or object_kind != state.kind:
                 raise DiscoveryRefusal("invalid", "catalog_object_ref_not_exact")
-            self._metadata_review(realm, use_review_id, tenant_id, now)
+            review = self._metadata_review(realm, use_review_id, tenant_id, now)
+            if review.candidates != (object_id,):
+                # The review admits reading this object's metadata, not another's.
+                raise DiscoveryRefusal("invalid", "metadata_use_not_of_object")
             if comparison_observation_id is not None and not any(
                 o.observation_id == comparison_observation_id
                 for o in self.freshness.chain(realm, tenant_id, object_id)
@@ -1066,12 +1195,6 @@ def _limits(document: Mapping[str, Any]) -> FrontierLimits:
         int(document["max_candidates"]), float(document["exploration_share"]),
         bool(document["discovery_disabled"]), routes,
     )  # fmt: skip
-
-
-def _seed_route(locator: str) -> dict[str, Any]:
-    origin = origin_of(locator)
-    hex_digest = hashlib.sha256(origin.encode()).hexdigest()
-    return c201_ref("AdmittedSeedRoute", origin[:512], "0", hex_digest, "safe_request_fingerprint")
 
 
 # The outcomes whose read of a known object is a metadata observation: a 2xx or 304 read, or a

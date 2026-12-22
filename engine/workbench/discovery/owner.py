@@ -16,7 +16,9 @@ Each handler decodes its closed E201 input (malformed: 400 with every field poin
 with the caller's realm and server-derived principal and tenant, to ``engine.discovery``, whose
 refusal comes before any change: absent 404 (another tenant's campaign is absent), forbidden 403,
 stale head 409, invalid meaning 422, a refused budget root 429, unknown current authority 503. A
-campaign's budget root must be the guard's (the root the shared protocol checked). An iteration's
+campaign's budget root must be the guard's (the root the shared protocol checked), for every
+campaign command; a pause or cancellation (``EXHAUSTED_ROOT_COMMANDS``) is admitted when that root
+is recorded but exhausted (ADR-143 §7). An iteration's
 attempt is admitted as a kernel job through ``iterations`` (the kernel bridge); without one the
 iteration and resume commands are a typed 503.
 
@@ -76,6 +78,10 @@ _HEAD_OPERATIONS: Final = frozenset(
     {"c201_ui05_5", "c201_ui05_6", "c201_ui05_7", "c201_ui05_8", "c201_ui05_9"}
 )
 _CONTROLS: Final = {"c201_ui05_7": "pause", "c201_ui05_8": "resume", "c201_ui05_9": "cancel"}
+# The controls that stop spending and charge nothing: admitted under the campaign's own root when
+# that root is recorded but exhausted (ADR-128 §1, read for discovery by ADR-143 §7, as the
+# operator's B70 admits the jobs owner's cancel); every other command keeps the 429.
+EXHAUSTED_ROOT_COMMANDS: Final = ("c201_ui05_7", "c201_ui05_9")
 _STATUS: Final = {
     "absent": ("absent", 404),
     "conflict": ("conflict", 409),
@@ -170,8 +176,9 @@ class DiscoveryOwner:
         }
         for operation_id in COMMANDS:
             registry = registry.with_handler(
-                operation_id, handlers[operation_id], purpose=DISCOVERY_PURPOSE
-            )
+                operation_id, handlers[operation_id], purpose=DISCOVERY_PURPOSE,
+                accepts_exhausted_root=operation_id in EXHAUSTED_ROOT_COMMANDS,
+            )  # fmt: skip
         kind = KindOwner(author=self._author_generic, read=self.read_check)
         return registry.with_kind(CHECK_KIND, kind, stored_kinds or self.stored_kind)
 
@@ -264,8 +271,9 @@ class DiscoveryOwner:
         identifier = _identifier(invocation)
         target = _campaign_target(control.target_ref, identifier)
         action = _CONTROLS[invocation.operation_id]
-        if action == "resume":  # only a resume charges the root (a pause or cancel never does)
-            self._campaign_root(invocation, identifier)
+        # Every control names the campaign's own root (a pause or cancel charges nothing, but is
+        # admitted under an exhausted root only when it is the campaign's, ADR-143 §7).
+        self._campaign_root(invocation, identifier)
         register = self._register() if action == "resume" else None
         try:
             version = self.campaigns.control(

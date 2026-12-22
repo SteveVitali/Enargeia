@@ -18,6 +18,7 @@ import pytest
 from engine.control import CONTROL_UNAVAILABLE
 from engine.discovery import Crash, DiscoveryRefusal, FieldValue, FrontierStepHandler
 from engine.execution import Claim
+from tests.engine.discovery.support import control, hooked, revise
 from tests.support.admission import REALM, TENANT
 from tests.support.discovery import (
     BLOCKED_SITE,
@@ -182,9 +183,10 @@ def test_a_cancellation_mid_read_reports_every_read_and_commit() -> None:
 
     hook.on_read = cancel
     handler = FrontierStepHandler(world.campaigns, world.tick)
-    job = SimpleNamespace(job_id="job-a", spec={"payload_ref": f"discovery-iteration:{REALM}/"
-                                                f"{iteration.iteration_id}"})  # fmt: skip
-    claim = Claim("job-a", "attempt-1", 1, T0, 1)
+    (job_id,) = iteration.job_ids  # the attempt's own job (its reservation is frozen by id)
+    job = SimpleNamespace(job_id=job_id, spec={"payload_ref": f"discovery-iteration:{REALM}/"
+                                               f"{iteration.iteration_id}"})  # fmt: skip
+    claim = Claim(job_id, "attempt-1", 1, T0, 1)
     outcome = handler.run(job, claim, lambda: T0)  # type: ignore[arg-type]
     assert outcome.effect_state == "committed"
     assert outcome.actual is not None and outcome.actual.counts["requests"] == 3
@@ -333,3 +335,40 @@ def test_a_refused_start_charges_nothing() -> None:
     queued = [e for e in world.entries(following.iteration_id)
               if e.reason.startswith("carried") and e.state == "queued"]  # fmt: skip
     assert len(queued) == 1  # the one child left is still left
+
+
+def test_a_revision_of_a_paused_campaign_keeps_it_paused() -> None:
+    """A paused campaign revised stays paused: no new iteration starts over its open one."""
+    world = DiscoveryWorld()
+    version = world.create()
+    iteration = world.start(version)
+    control(world, version.campaign_id, "pause")
+    revised = revise(world, version.campaign_id, max_depth=1)
+    assert revised.document["state"] == "paused"
+    with pytest.raises(DiscoveryRefusal) as refused:
+        world.start(revised)
+    assert refused.value.code == "campaign_paused"
+    state = world.campaigns.campaign(REALM, version.campaign_id)
+    assert state is not None and state.open_iteration == iteration.iteration_id
+
+
+def test_a_cancellation_closes_the_entry_in_flight() -> None:
+    """The entry being read when the campaign is cancelled is closed ``cancelled``: its commit
+    is refused, so nothing lands after the cancellation."""
+    world = DiscoveryWorld()
+    version = world.create()
+    iteration = world.start(version)
+    source = hooked(world)
+    seen: list[str] = []
+
+    def cancel(request: Any, reads: int) -> None:
+        if reads == 2:
+            seen.append(request.locator)
+            control(world, version.campaign_id, "cancel")
+
+    source.on_read = cancel
+    report = world.run(iteration.iteration_id)
+    assert report.stopped_reason == "cancelled"
+    (locator,) = seen
+    entry = next(e for e in world.entries(iteration.iteration_id) if e.locator == locator)
+    assert (entry.state, entry.observation_id) == ("cancelled", None)

@@ -53,6 +53,10 @@ UNEXPANDED_REASONS: Final = frozenset(
         "origin_cap",
         "candidate_cap",
         "children_budget",
+        # ADR-143 §1: not covered by a current seed's review, or the seed is no longer the
+        # campaign's; carried, so a revision that adds a covering seed reads it later.
+        "review_not_covering",
+        "seed_removed",
     }
 )
 
@@ -234,24 +238,32 @@ class Frontier:
         reason: str,
         tier: int,
         candidate_kind: str | None,
-        route_ref: Mapping[str, Any],
+        route_ref: Mapping[str, Any] | None,
         at: datetime,
         catalog_id: str | None = None,
         validator: str | None = None,
         paused: bool = False,
+        stop: str | None = None,
     ) -> EntryView | None:
-        """A starting entry at depth 0: an admitted seed (tier 2) or a due recheck (tier 0).
-        ``None``: the locator is already in this iteration (its path is recorded once)."""
+        """A starting entry at depth 0: an admitted seed (tier 2) or a due recheck (tier 0);
+        ``stop`` records it unexpanded (``terminal``) with that reason, never to be read (a
+        locator off the campaign's routes: ``route_ref`` ``None``). ``None``: the locator is
+        already in this iteration (its path is recorded once)."""
         found = self._by_fingerprint.get(fingerprint(locator))
         if found is not None:
             return None
+        state = "terminal" if stop is not None else ("paused" if paused else "queued")
+        route = route_ref if route_ref is not None else _unlisted_route(origin_of(locator))
         entry = _Entry(
             self._new_id("frontier-entry"), len(self._entries), locator, None, seed_id, 0,
-            dict(cell), reason, candidate_kind, tier, "paused" if paused else "queued", at, at,
-            dict(route_ref), catalog_id=catalog_id, validator=validator,
+            dict(cell), reason, candidate_kind, tier, state, at, at, dict(route),
+            stop_reason=stop, catalog_id=catalog_id, validator=validator,
         )  # fmt: skip
+        if stop is not None:
+            entry.explanation = f"not ranked: recorded unexpanded ({stop})"
         self._add(entry)
-        self._origins.add(entry.origin)
+        if stop is None:
+            self._origins.add(entry.origin)
         return self._view(entry)
 
     def _add(self, entry: _Entry) -> None:
@@ -544,9 +556,17 @@ class Frontier:
         retention_ref: Mapping[str, Any],
         producer_id: str,
     ) -> dict[str, Any]:
-        """The C201 ``FrontierEntry`` document of ``view``."""
+        """The C201 ``FrontierEntry`` document of ``view``. Its input is the parent read's
+        MetadataObservation when that read was recorded as one (the parent is a catalog object's
+        locator, ADR-143 §6); the parent entry itself is ``parent_entry_id``."""
+        parent = None if view.parent_id is None else self._entries.get(view.parent_id)
+        observed = (
+            None
+            if parent is None or parent.catalog_id is None or parent.observation_id is None
+            else parent.observation_id
+        )  # fmt: skip
         return frontier_document(view, self.iteration_id, campaign_ref, policy_ref, retention_ref,
-                                 producer_id)  # fmt: skip
+                                 producer_id, observed)  # fmt: skip
 
 
 def _by_sequence(entry: _Entry) -> int:
@@ -576,13 +596,16 @@ def frontier_document(
     policy_ref: Mapping[str, Any],
     retention_ref: Mapping[str, Any],
     producer_id: str,
+    parent_observation_id: str | None = None,
 ) -> dict[str, Any]:
     """The C201 ``FrontierEntry`` document of one entry. The locator is named by its fingerprint
     (an opaque ``Id``) with the locator itself as ``locator_id`` when it fits the C201 ``Id``
-    bound; the parent observation is the envelope's input."""
+    bound; the parent's recorded MetadataObservation (if any) is the envelope's input."""
     inputs = []
-    if view.parent_id is not None:
-        inputs.append({"kind": "metadata_observation", "id": view.parent_id, "locator_id": None})
+    if parent_observation_id is not None:
+        inputs.append(
+            {"kind": "metadata_observation", "id": parent_observation_id, "locator_id": None}
+        )
     return {
         "envelope": {
             "id": view.entry_id,
