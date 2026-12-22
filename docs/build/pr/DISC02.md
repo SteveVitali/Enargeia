@@ -59,7 +59,12 @@ kind handler, unmounted), D-OPS02-1, D-AMEND01-2, D-OPS03-10, D-ADMIN01A1-2, D-A
 
 ## Verification
 
-See docs/build/runs/DISC02.md#evidence-log (make lint, full make test, single-guard mutants,
-in-run independent review and focused re-review).
+- `make lint` exit 0; full `make test` exit 0 at 326d7618 (Python 6253 passed, review checker
+  356, frontend unit 231, headless Chromium 144; 2026-12-22T18:07:21Z-18:53:09Z).
+- 41 single-guard mutants on isolated copies: 39 killed, 2 argued safety-equivalent (M03, M38).
+- In-run independent review NOT READY (6 major) → repaired; focused re-review NOT READY (1 major
+  regression) → repaired; confirmation READY WITH MINORS → the minor repaired with a fail-before
+  test.
+- Details: docs/build/runs/DISC02.md#evidence-log.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

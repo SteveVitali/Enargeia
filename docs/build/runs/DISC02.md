@@ -7,7 +7,7 @@ Config: full implement-spec, autonomous. Live stage offline-only; production mut
 Harness: claude-code/claude-opus-5-5/subagent
 Skills: ca89962
 Started: 2026-12-22T15:32:58Z (the run's first recorded `date -u`)
-Closed: (open)
+Closed: 2026-12-22T18:56:02Z
 ci: pending (coordinator records at push)
 
 ## Deferrals read
@@ -106,6 +106,13 @@ catalog module. Browser server op `connect_discovery`. ADR-142. DEFERRALS rows D
 - Second confirmation (same reviewer, scripts only while make test ran): READY WITH MINORS; all
   five repairs hold; one new minor (a refused start charged carried children) repaired in
   ebb69646 with a fail-before test (fails on 099e0d4c, passes after).
+- First full `make test` (ebb69646): 1 failed / 6252 passed — the disabled-kernel guard pins the
+  production importers of `engine.execution`; 78786ccf lists the discovery kernel bridge there
+  (ADR-142 §9) and asserts `Runtime.discovery` is `None`.
+- Second full `make test` (78786ccf): Python 6253 passed, checker 356, unit 231, browser 143
+  passed / 1 failed — the browser campaign's `wire_bytes` limit (100) was below one worst-case
+  read (4096), so the start was refused `budget_exhausted` as designed; 326d7618 raises the
+  spec's byte limit (3 consecutive spec runs green).
 
 ## Gap table
 
@@ -142,15 +149,19 @@ responsibility; no assert in runtime code; tests mirror `engine/`).
 - Browser: `npx playwright test tests/browser/discovery-campaigns.spec.ts` → 2 passed (headless
   Chromium; axe wcag2a/2aa/21aa/22aa clean before and after the journey).
 - Frontend unit: `npm run test:unit` → 231 passed (incl. tests/unit/api/discovery.test.ts).
-- Single-guard mutants on `git archive` copies of HEAD (`engine.__file__` asserted inside each
-  copy; script /private/tmp/claude-501/s/242790496519/scratchpad/mutants/run.py): 41 mutants,
-  39 killed, 2 survived and argued safety-equivalent: M03 (the commit's entry-lease check is
+- Single-guard mutants on `git archive` copies of 326d7618 (`engine.__file__` asserted inside
+  each copy; script /private/tmp/claude-501/s/242790496519/scratchpad/mutants/run.py): 41
+  mutants, 39 killed, 2 survived and argued safety-equivalent: M03 (the commit's entry-lease check is
   implied by the entry state `fetching` plus the frontier-level holder/fence check: a newer
   claim moves every stale lease to `retry_wait` and a cancellation closes the entry) and M38
   (the entry-level unknown-authority stop is unreachable while the campaign-level check, judged
   first with the same witness, answers unknown first; the seed review cannot be absent in
   process).
-- Full `make test`: see the closing entry below.
+- Full `make test` at 326d7618, 2026-12-22T18:07:21Z-18:53:09Z, exit 0: Python 6253 passed
+  0 skipped (34:42), review checker 356 passed, frontend unit 231 passed, headless Chromium 144
+  passed (9.7m).
+- Build-memory validators: tree ✓ no violations (19 known reqindex/trace warnings); history
+  `--range $(git merge-base origin/main HEAD)..HEAD` ✓ no violations.
 
 ## Evidence report
 
