@@ -244,11 +244,11 @@ class CandidateAdmission:
             )
         return tuple(out)
 
-    def lifecycles(self) -> Mapping[RecordVersion, str] | None:
-        """The current F1 lifecycle of every recorded resource version (``None``: the policy
-        registry cannot be read now)."""
+    def lifecycles(self) -> tuple[int, Mapping[RecordVersion, str]] | None:
+        """The policy registry's current epoch (the ``expected_policy_epoch`` a use review names)
+        and the F1 lifecycle of every recorded resource version (``None``: it cannot be read)."""
         snapshot = self.policy.snapshot()
-        return None if snapshot is None else snapshot.lifecycle
+        return None if snapshot is None else (snapshot.epoch, snapshot.lifecycle)
 
     def tenant_of(self, realm: str, artifact_id: str) -> str | None:
         """The tenant of an admission proposal (``None``: absent)."""

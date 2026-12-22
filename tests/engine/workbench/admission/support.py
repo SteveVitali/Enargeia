@@ -20,8 +20,7 @@ from django.test import Client
 
 from engine.workbench.admission import ADMISSION_PURPOSE, CandidateAdmissionOwner
 from engine.workbench.capability_catalog import catalog
-from engine.workbench.commands import CommandRegistry, PathParameter, TargetHead
-from engine.workbench.registration import GrantScope
+from engine.workbench.commands import CommandRegistry
 from engine.workbench.routes import ADMISSION_ROUTES, SOURCE_CATALOG_ROUTES
 from engine.workbench.source_catalog import CATALOG_PURPOSE, SourceCatalogOwner
 from tests.engine.workbench.commands.support import Session
@@ -34,8 +33,8 @@ from tests.engine.workbench.support import (
     form,
     post,
 )
-from tests.support.admission import AdmissionWorld
-from tests.support.source_catalog import BUDGET_ROOT, REALM, CatalogProvider, catalog_object
+from tests.support.admission import AdmissionProvider, AdmissionWorld
+from tests.support.source_catalog import BUDGET_ROOT, REALM, catalog_object
 from tests.support.use_policy import T0 as POLICY_T0
 
 MEMBER_MAILBOX = "member@example.invalid"
@@ -70,19 +69,6 @@ def member_session(mount: Any, mailbox: str, tenant_id: str | None) -> tuple[Ses
     context = identity.authenticate_session(client.session["workbench_credential"], mount.now())
     assert tenant_id is None or context.tenant_id == tenant_id
     return Session(client, token, ORIGIN), context
-
-
-class AdmissionProvider(CatalogProvider):
-    """The catalog provider, with the admission owner's candidate head for a triage."""
-
-    admission: CandidateAdmissionOwner | None = None
-
-    def target_head(
-        self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope
-    ) -> TargetHead | None:
-        if operation_id.startswith("c201_ui06") and self.admission is not None:
-            return self.admission.target_head(operation_id, path_parameters, scope)
-        return super().target_head(operation_id, path_parameters, scope)
 
 
 def context_body(tenant_id: str, operation_id: str, **guard: Any) -> dict[str, Any]:

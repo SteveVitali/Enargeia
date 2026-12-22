@@ -19,7 +19,7 @@ from tests.engine.workbench.admission.support import (
     context_body,
     purpose_of,
 )
-from tests.support.admission import use_scope
+from tests.support.admission import lose_next_review, use_scope
 from tests.support.source_catalog import REALM, catalog_object, source_group
 from tests.support.use_policy import R1, R2
 
@@ -273,17 +273,9 @@ def test_a_missing_permission_and_unknown_control_refuse(admission_world) -> Non
 def test_a_lost_answer_is_outcome_unknown_and_found_never_repeated(admission_world) -> None:
     world = admission_world
     _admitted(world)
-    desk = world.base.desk
-    original = desk.review_use
-
-    def losing(*args: Any, **kwargs: Any) -> Any:
-        original(*args, **kwargs)
-        raise ConnectionResetError("the desk's answer was lost after its effect")
-
-    desk.review_use = losing  # type: ignore[method-assign]
+    lose_next_review(world.base.desk)
     response, if_match, key = world.command("c201_ui06_5", _review(world))
     assert (response.status_code, _body(response)["code"]) == (503, "outcome_unknown")
-    desk.review_use = original  # type: ignore[method-assign]
     session, context = world.sessions["author"]
     body = {"context": context_body(context.tenant_id, "c201_ui06_5"), "input": _review(world)}
     fingerprint = command_fingerprint(

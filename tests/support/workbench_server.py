@@ -29,11 +29,14 @@ from wsgiref.simple_server import make_server
 from django.core.wsgi import get_wsgi_application
 from django.template.loader import render_to_string
 
+from engine.admission import CandidateAdmission
 from engine.review_decisions import ReviewDecisionBook
 from engine.security import SecurityContext
 from engine.security.identity.signup import _public_result_supported
+from engine.source_catalog import SourceCatalog
 from engine.workbench import Evidence, GrantScope, Subject, catalog
 from engine.workbench.__main__ import SETTINGS_MODULE, PrivateRequestHandler
+from engine.workbench.admission import CandidateAdmissionOwner
 from engine.workbench.commands import (
     Absence,
     BudgetRootState,
@@ -56,6 +59,13 @@ from engine.workbench.review_decisions import ReviewDecisionsOwner
 from engine.workbench.runtime import runtime
 from engine.workbench.source_catalog import SourceCatalogOwner
 
+from .admission import (
+    PURPOSE,
+    AdmissionProvider,
+    lose_next_review,
+    resource_citation,
+    seeded_registry,
+)
 from .containment import ContainmentProvider, seed_world
 from .database.contract_rows import CoreContractRows
 from .jobs import (
@@ -84,9 +94,11 @@ from .source_catalog import (
     CatalogProvider,
     FixtureReviewTarget,
     LosingCatalog,
+    catalog_object,
     fixture_locator,
     rubric_ref,
 )
+from .use_policy import Available
 from .use_policy import World as PolicyWorld
 from .work_items import WorkRows, job_ref
 
@@ -425,6 +437,8 @@ class Op(StrEnum):
     REVOKE_CATALOG = "revoke_catalog"
     ADVANCE_CATALOG_EPOCH = "advance_catalog_epoch"
     ADD_REVIEW_CANDIDATE = "add_review_candidate"
+    CONNECT_ADMISSION = "connect_admission"
+    LOSE_ADMISSION_ANSWER = "lose_admission_answer"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -465,6 +479,8 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.REVOKE_CATALOG: frozenset({"permission"}),
     Op.ADVANCE_CATALOG_EPOCH: frozenset(),
     Op.ADD_REVIEW_CANDIDATE: frozenset({"id"}),
+    Op.CONNECT_ADMISSION: frozenset({"mailbox", "password"}),
+    Op.LOSE_ADMISSION_ANSWER: frozenset(),
 }
 
 # Statuses whose response has no body, so it declares no length (RFC 9110 §8.6).
@@ -795,6 +811,48 @@ def main() -> None:
                         "readout": fixture_locator("readout", "1", "b" * 64, "Readout"),
                         "impact": fixture_locator("impact", "1", "c" * 64, "ImpactReport"),
                     }
+                elif op is Op.CONNECT_ADMISSION:
+                    # One catalog, one fixture policy registry on this server's clock (R1 at
+                    # provenance_checked) and one admission desk; the named principal is the
+                    # appointed source assessor and accountable operator, owns one candidate,
+                    # and also passes the registration read.
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    principal = str(ctx.metadata["principal_id"])
+                    tenant = str(ctx.metadata["tenant_id"])
+                    assert isinstance(rt.provider, Provider)
+                    rt.provider.also.add((principal, tenant))
+                    rt.identity.control = Control()
+                    roles = frozenset({"source_assessor", "accountable_operator"})
+                    registry = seeded_registry(rt.now(), {principal: roles})
+                    catalog_owner = SourceCatalogOwner(SourceCatalog(), catalog())
+                    desk = CandidateAdmission(
+                        catalog_owner.catalog, registry, Available(), {PURPOSE: "general"}
+                    )
+                    admission = CandidateAdmissionOwner(desk, catalog())
+                    admitting = AdmissionProvider(catalog_owner)
+                    admitting.admission = admission
+                    rt.command_provider = admitting
+                    rt.command_registry = admission.install(
+                        catalog_owner.install(CommandRegistry(catalog()))
+                    )
+                    rt.source_catalog = catalog_owner
+                    rt.admission = admission
+                    created = catalog_owner.catalog.create_object(
+                        admitting.realm, catalog_object(), principal, "fixture-candidate",
+                        rt.now(), tenant_id=tenant,
+                    )  # fmt: skip
+                    reply = {
+                        "candidate": created.ref.id,
+                        "resource": resource_citation(registry).wire(),
+                        "epoch": registry.epoch,
+                        "principal": principal,
+                    }
+                elif op is Op.LOSE_ADMISSION_ANSWER:
+                    # The desk's next use review applies its effect and then loses the answer.
+                    assert rt.admission is not None
+                    lose_next_review(rt.admission.desk)
+                    reply = {"ok": True}
                 elif op is Op.REVOKE_JOBS:
                     commands = rt.command_provider
                     assert isinstance(commands, JobsCommands)

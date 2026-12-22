@@ -8,7 +8,8 @@ A candidate's E201 ``ResourceState`` keeps the four C201 §5 axes apart (AC1):
 * **per-use admission** is one link per bound F1 resource version (``use_resource:<F1
   lifecycle>``), per use review (``use_review:<act>:<result>``), per admission proposal
   (``admission_proposal``, read through the authoring read) and per activated use
-  (``reliance:<state>``, REQ-POL-0007);
+  (``reliance:<state>``, REQ-POL-0007), with the policy registry's current epoch
+  (``f1_policy_epoch``: the epoch a use review must name);
 * **evidence availability** is ``partial`` with the omission ``rows_not_acquired``: a candidate
   carries metadata only, and no read here returns a source row.
 
@@ -69,7 +70,7 @@ def candidate_state(
     state: RecordState,
     admission: CandidateAdmissionState | None,
     reliance: tuple[Reliance, ...],
-    lifecycles: Mapping[RecordVersion, str] | None,
+    policy: tuple[int, Mapping[RecordVersion, str]] | None,
     grant: GrantScope,
     catalog: Catalog,
     now: datetime,
@@ -90,7 +91,9 @@ def candidate_state(
     if not own:
         omissions += [ADMISSION_WITHHELD, "provenance_withheld"]
     elif admission is not None:
-        lifecycle = lifecycles or {}
+        lifecycle = {} if policy is None else policy[1]
+        if policy is not None:
+            links.append(_link("f1_policy_epoch", "c201_ui06_5", str(policy[0])))
         for version in admission.resources:
             stage = lifecycle.get(version, "unknown")
             links.append(_link(f"use_resource:{stage}", "c201_ui06_5",
@@ -103,7 +106,7 @@ def candidate_state(
         for relied in reliance:
             links.append(_link(f"reliance:{relied.state}", "c201_ui06_7",
                                f"{relied.resource.id}@{relied.resource.version}"))  # fmt: skip
-        if lifecycles is None:
+        if policy is None:
             omissions.append("policy_state_unavailable")
     return {
         "ref": wire(head.ref).wire(),

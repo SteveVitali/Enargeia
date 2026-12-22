@@ -30,16 +30,24 @@ from engine.admission import (
     catalog_cited,
 )
 from engine.source_catalog import CatalogRef, SourceCatalog
-from engine.use_policy import RecordVersion, body_sha256
-from tests.support.source_catalog import catalog_object
-from tests.support.use_policy import (
+from engine.use_policy import PolicyRegistry, RecordVersion, body_sha256
+from engine.workbench.admission import CandidateAdmissionOwner
+from engine.workbench.commands import PathParameter, TargetHead
+from engine.workbench.registration import GrantScope
+
+from .source_catalog import CatalogProvider, catalog_object
+from .use_policy import (
+    APPOINTMENTS,
     FP_ID,
     LIFECYCLE_PATH,
     R1,
     T0,
     Available,
     World,
+    field_policy_json,
+    new_registry,
     ref,
+    resource_json,
     scope_json,
     transition_json,
 )
@@ -69,6 +77,56 @@ def use_scope(
     kw.setdefault("channels", ("internal_research",))
     kw.setdefault("purpose", PURPOSE)
     return scope_json(resources, field_policies, **kw)
+
+
+class AdmissionProvider(CatalogProvider):
+    """The fixture catalog provider, with the admission owner's candidate head for a triage."""
+
+    admission: CandidateAdmissionOwner | None = None
+
+    def target_head(
+        self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope
+    ) -> TargetHead | None:
+        if operation_id.startswith("c201_ui06") and self.admission is not None:
+            return self.admission.target_head(operation_id, path_parameters, scope)
+        return super().target_head(operation_id, path_parameters, scope)
+
+
+def seeded_registry(now: datetime, appointments: Mapping[str, frozenset[str]]) -> PolicyRegistry:
+    """A policy registry on ``now``'s clock (the browser server's): R1 and its identifier field
+    policy recorded by appointed fixture actors, R1 walked to ``provenance_checked``."""
+    registry = new_registry({**APPOINTMENTS, **appointments})
+    registry.record_resource(resource_json(R1.id), actor="agent", now=now)
+    registry.record_field_policy(
+        field_policy_json(FP_ID.id, [R1], ["PERMIT_NUM", "STATUS"]), actor="assessor", now=now
+    )
+    registry.record_transition(
+        transition_json(R1, "discovered", "provenance_checked", "assessor", "source_assessor",
+                        now),
+        now=now,
+    )  # fmt: skip
+    return registry
+
+
+def resource_citation(registry: PolicyRegistry, resource: RecordVersion = R1) -> Cited:
+    snapshot = registry.snapshot()
+    assert snapshot is not None
+    raw = snapshot.resources[resource].raw
+    return Cited(RESOURCE_SCHEMA, RESOURCE_KIND, resource.id, resource.version,
+                 body_sha256(raw))  # fmt: skip
+
+
+def lose_next_review(desk: CandidateAdmission) -> None:
+    """Arm ``desk`` so its next use review applies its effect and then loses the answer (a
+    connection reset): the shared protocol must report the outcome unknown."""
+    original = desk.review_use
+
+    def losing(*args: Any, **kwargs: Any) -> Any:
+        desk.review_use = original  # type: ignore[method-assign]
+        original(*args, **kwargs)
+        raise ConnectionResetError("the desk's answer was lost after its effect")
+
+    desk.review_use = losing  # type: ignore[method-assign]
 
 
 class AdmissionWorld:
@@ -110,11 +168,7 @@ class AdmissionWorld:
         return snapshot.lifecycle[resource]
 
     def cite_resource(self, resource: RecordVersion = R1) -> Cited:
-        snapshot = self.registry.snapshot()
-        assert snapshot is not None
-        raw = snapshot.resources[resource].raw
-        return Cited(RESOURCE_SCHEMA, RESOURCE_KIND, resource.id, resource.version,
-                     body_sha256(raw))  # fmt: skip
+        return resource_citation(self.registry, resource)
 
     def cite_decision(self, decision: RecordVersion) -> Cited:
         snapshot = self.registry.snapshot()
@@ -236,8 +290,12 @@ __all__ = [
     "PURPOSE",
     "REALM",
     "TENANT",
+    "AdmissionProvider",
     "AdmissionWorld",
     "catalog_cited",
     "cited",
+    "lose_next_review",
+    "resource_citation",
+    "seeded_registry",
     "use_scope",
 ]
