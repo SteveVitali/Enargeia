@@ -5,6 +5,7 @@ advances; exact references; an atomic binding; a fixed purpose-class map."""
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any
 
 import pytest
@@ -184,3 +185,29 @@ def test_an_unresolved_resource_of_a_proposal_answers_as_unbound(world) -> None:
     body = ProposalBody("p", "v", None, forged, use_scope(), (), (), (), "admit", "operator")
     with refused("invalid", "resource_unbound"):
         world.desk.propose(REALM, body, "assessor", "c", world.tick(), tenant_id=TENANT)
+
+
+def test_only_a_qualified_or_paused_version_is_activated() -> None:
+    early = AdmissionWorld()
+    early.walk("provenance_checked")
+    early.bind()
+    early.walk("rights_reviewed")
+    decision = early.decide()
+    proposal = early.propose()
+    review = early.review()
+    with refused("conflict", "resource_not_qualified"):
+        early.activate(proposal, decisions=(decision,), evaluation=review.ref)
+    assert early.lifecycle() == "rights_reviewed"
+
+
+def test_a_decision_expired_since_the_review_is_not_current(world) -> None:
+    until = world.clock + timedelta(hours=1)
+    world.policy.decide("D-short", scope=use_scope(), activate=False, review_by=until)
+    decision = world.cite_decision(world.registry.history("decision", "D-short")[-1].decision.ref)
+    proposal = world.propose()
+    review = world.review()  # the decision still matches: only the lifecycle step is missing
+    assert tuple(review.evaluation.record["reason_codes"]) == ("lifecycle_not_admitted",)
+    with refused("conflict", "decision_not_current"):
+        world.activate(proposal, decisions=(decision,), evaluation=review.ref,
+                       now=until + timedelta(minutes=1))  # fmt: skip
+    assert world.lifecycle() == "qualified"

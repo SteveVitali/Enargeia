@@ -704,7 +704,7 @@ class CandidateAdmission:
         relied: Activation | None,
     ) -> None:
         """A paused version resumes only through a repair (C201 §5; ADR-141 §2): an admission
-        proposal drafted after the pause, never the one whose activation was paused, with
+        proposal drafted after the pause (never the one whose activation was paused), with
         evidence the paused proposal did not cite, relying on decisions the paused activation
         did not (the current review is checked by ``_admissible``)."""
         history = [
@@ -715,12 +715,9 @@ class CandidateAdmission:
         paused = next((t for t in reversed(history) if t.to_state == "active"), None)
         if pause is None or paused is None:  # pragma: no cover - a paused active version
             raise AdmissionRefusal("conflict", "repair_required")
-        activated = {
-            a.proposal.id
-            for a in self._candidates[(realm, head.candidate_id)].activations
-            if a.resource == resource and a.transition is not None and a.transition[1] == "active"
-        }
-        if head.artifact_id in activated or head.created_at <= pause.at:
+        # The paused proposal itself was drafted before its activation (and an activated proposal
+        # is never revised), so this refuses it too.
+        if head.created_at <= pause.at:
             raise AdmissionRefusal("conflict", "repair_required")
         before = set()
         if relied is not None:
