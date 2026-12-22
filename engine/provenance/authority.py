@@ -23,7 +23,9 @@ from every version of the manifest's disposition and from the runs that name it,
 barrier alone, so retiring a barrier never re-opens what a directive withdrew; they hold for the
 output *artifact* too (``artifact_withdrawal``, ADR-134 §1): every manifest that names the same
 output bytes, and every closure that uses them as an input, is withheld, and a new manifest may
-not claim such an output again. A correcting or replacing directive supersedes the old body for
+not claim such an output again. Erasure holds for the bytes whoever's manifest names them; a
+withdrawal or supersession holds only for the tenants that may see the manifest bearing it
+(ADR-135 §2). A correcting or replacing directive supersedes the old body for
 release and restore as it already did for replay (ADR-134 §3). ``impact`` is the lineage
 traversal plus the semantic impact leg; without a semantic impact adapter the impact is
 incomplete for the declared scope, so no run behind it can complete. In-process store (a durable
@@ -78,8 +80,13 @@ WITHDRAWING: Final = frozenset({"stop", "restrict", "delete"})
 SUPERSEDING: Final = frozenset({"correct", "replace"})
 # A manifest's withholding states, strongest first (ADR-134 §§1, 3).
 WITHHOLDING_STATES: Final = ("erased", "withdrawn", "superseded_by_correction")
+# The states that hold for the bytes whoever's manifest names them; the others hold only for the
+# tenant that may see the manifest that bears them (ADR-135 §2).
+ARTIFACT_WIDE: Final = frozenset({"erased"})
 # A disposition version is a canonical decimal integer so that its head is its highest version.
 _DECIMAL: Final = re.compile(r"(?:0|[1-9][0-9]*)")
+# The longest disposition version accepted (a longer one is ``version_too_long``, ADR-135 §1).
+MAX_VERSION_DIGITS: Final = 64
 # The gate at which a run's barrier must withhold every manifest its directive affects.
 FRONTING_GATE: Final = "serve"
 
@@ -155,26 +162,28 @@ class ProvenanceAuthority:
 
     def record_disposition(self, raw: object) -> Disposition:
         """Accept one disposition; the same ref with another body is refused (immutable). Its
-        version is a canonical decimal integer above the ID's current head (ADR-134 §2), so the
-        head is always the highest version, whatever order versions arrive in."""
+        version is a canonical decimal integer of at most ``MAX_VERSION_DIGITS`` digits; any
+        unseen version is accepted whatever order versions arrive in, they are kept in version
+        order and the head is always the highest (ADR-135 §1, correcting ADR-134 §2)."""
         disposition = accept_disposition(raw)
         version = disposition.ref.version
         if _DECIMAL.fullmatch(version) is None:
             raise RecordRejected("version_not_ordered", [f"disposition {disposition.ref}"])
+        if len(version) > MAX_VERSION_DIGITS:
+            raise RecordRejected(
+                "version_too_long",
+                [f"disposition {disposition.ref.id} version exceeds {MAX_VERSION_DIGITS} digits"],
+            )
         with self._lock:
             known = self._dispositions.get(disposition.ref)
             if known is not None:
                 if known.record != disposition.record:
                     raise RecordRejected("immutable", [f"disposition {disposition.ref}"])
                 return known
-            versions = self._disposition_versions.get(disposition.ref.id, [])
-            if versions and int(version) <= int(versions[-1].version):
-                raise RecordRejected(
-                    "version_not_newer",
-                    [f"disposition {disposition.ref} is not above head {versions[-1]}"],
-                )
             self._dispositions[disposition.ref] = disposition
-            self._disposition_versions.setdefault(disposition.ref.id, []).append(disposition.ref)
+            versions = self._disposition_versions.setdefault(disposition.ref.id, [])
+            versions.append(disposition.ref)
+            versions.sort(key=_version_order)
         return disposition
 
     def disposition(self, ref: RecordVersion) -> Disposition | None:
@@ -182,8 +191,8 @@ class ProvenanceAuthority:
             return self._dispositions.get(ref)
 
     def disposition_versions(self, disposition_id: str) -> tuple[Disposition, ...]:
-        """Every recorded version of one disposition ID, in ascending version order (the last is
-        its current head, ADR-134 §2)."""
+        """Every recorded version of one disposition ID, in ascending version order whatever
+        order they were recorded in (the last is its current head, ADR-135 §1)."""
         with self._lock:
             refs = self._disposition_versions.get(disposition_id, ())
             return tuple(self._dispositions[r] for r in refs)
@@ -195,26 +204,34 @@ class ProvenanceAuthority:
             return None
         return self.disposition_versions(manifest.retention_ref.id)[-1]
 
-    def withdrawal(self, ref: RecordVersion) -> str | None:
+    def withdrawal(self, ref: RecordVersion, tenant_id: str | None = None) -> str | None:
         """The strongest withholding state that holds for one manifest version, else ``None``:
         ``"erased"`` once any version of its disposition decided ``delete`` or a completed run's
         directive deleted it; ``"withdrawn"`` while (or after) any run's directive stops,
         restricts or deletes it; ``"superseded_by_correction"`` once any run's directive corrects
-        or replaces it (ADR-133 §3, ADR-134 §3). Each also holds for every manifest naming the
-        same output artifact (ADR-134 §1). Neither a newer permission nor a retired barrier
-        undoes any of them."""
+        or replaces it (ADR-133 §3, ADR-134 §3). Each also holds through the manifest's output
+        artifact (``artifact_withdrawal``, ADR-134 §1, ADR-135 §2), as seen by ``tenant_id``; a
+        tenant-private manifest is seen only by its own tenant, so its tenant's view is used.
+        Neither a newer permission nor a retired barrier undoes any of them."""
         directed = self._directed()
         manifest = self.lineage.get(ref)
         if manifest is None:
             return directed.get(ref)
+        viewer = tenant_id if manifest.tenant_id is None else manifest.tenant_id
         return _strongest(
-            self._own_state(manifest, directed), self._output_state(manifest.output, directed)
+            self._own_state(manifest, directed),
+            self._output_state(manifest.output, directed, viewer),
         )
 
-    def artifact_withdrawal(self, artifact: ArtifactKey) -> str | None:
-        """The strongest state of any manifest whose *output* is ``artifact`` (ADR-134 §1): the
-        bytes, not one manifest version, are erased, withdrawn or superseded."""
-        return self._output_state(artifact, self._directed())
+    def artifact_withdrawal(
+        self, artifact: ArtifactKey, tenant_id: str | None = None
+    ) -> str | None:
+        """The strongest state of the manifests whose *output* is ``artifact``, as seen by
+        ``tenant_id`` (ADR-134 §1, ADR-135 §2): erasure governs the bytes, so an erasing
+        manifest counts whoever's it is; a withdrawal or supersession counts only from a
+        manifest ``tenant_id`` may see (shared, or its own tenant's), so another tenant's run
+        never withholds, refuses or is reported to it."""
+        return self._output_state(artifact, self._directed(), tenant_id)
 
     def _directed(self) -> dict[RecordVersion, str]:
         """The state every run's directive puts on the manifests it names."""
@@ -241,19 +258,23 @@ class ProvenanceAuthority:
         return "erased" if erased else directed.get(manifest.ref)
 
     def _output_state(
-        self, artifact: ArtifactKey, directed: Mapping[RecordVersion, str]
+        self, artifact: ArtifactKey, directed: Mapping[RecordVersion, str], viewer: str | None
     ) -> str | None:
         found = None
         for ref in self.lineage.naming(artifact):
             manifest = self.lineage.get(ref)
-            if manifest is not None and manifest.output == artifact:
-                found = _strongest(found, self._own_state(manifest, directed))
+            if manifest is None or manifest.output != artifact:
+                continue
+            state = self._own_state(manifest, directed)
+            if state in ARTIFACT_WIDE or manifest.tenant_id in (None, viewer):
+                found = _strongest(found, state)
         return found
 
     def _admit_manifest(self, manifest: Manifest) -> str | None:
         """A new manifest may not claim an output whose bytes are already erased, withdrawn or
-        superseded (ADR-134 §1): a re-release is a rebuilt output, never the old bytes."""
-        state = self.artifact_withdrawal(manifest.output)
+        superseded (ADR-134 §1): a re-release is a rebuilt output, never the old bytes. The
+        state is the one the new manifest's own tenant sees (ADR-135 §2)."""
+        state = self.artifact_withdrawal(manifest.output, manifest.tenant_id)
         return None if state is None else f"output_{state}"
 
     # --- impact and release ---------------------------------------------------------------
@@ -361,6 +382,7 @@ class ProvenanceAuthority:
         manifest the residual names and, for a coarse residual, the barrier's control
         disposition (ADR-133 §6, ADR-134 §4)."""
         subject: dict[RecordVersion, RecordVersion] = {}
+        affected = frozenset(version_of(raw) for raw in directive["affected_lineage_refs"])
         for raw in directive["affected_lineage_refs"]:
             manifest = self.lineage.get(version_of(raw))
             head = None if manifest is None else self.disposition_of(manifest)
@@ -368,7 +390,7 @@ class ProvenanceAuthority:
                 subject[manifest.ref] = head.ref
         control = None if barrier is None else barrier.record["control_retention_ref"]
         coarse = set() if control is None else {version_of(control)}
-        return ResidualBases(MappingProxyType(subject), frozenset(coarse))
+        return ResidualBases(MappingProxyType(subject), frozenset(coarse), affected)
 
     def release(
         self,
@@ -394,10 +416,12 @@ class ProvenanceAuthority:
             # A tenant-private manifest anywhere in the closure binds the output to its tenant.
             return Withheld("tenant_scope", (), unavailable)
         directed = self._directed()
+        viewer = release.tenant_id
         states = {
-            *(_strongest(self._own_state(m, directed), self._output_state(m.output, directed))
+            *(_strongest(self._own_state(m, directed),
+                         self._output_state(m.output, directed, viewer))
               for m in completeness.closure),
-            *(self._output_state(a, directed) for a in completeness.artifacts),
+            *(self._output_state(a, directed, viewer) for a in completeness.artifacts),
         }  # fmt: skip
         strongest = _strongest(*states)
         if strongest is not None:
@@ -516,6 +540,11 @@ class ProvenanceAuthority:
         )  # fmt: skip
 
 
+def _version_order(ref: RecordVersion) -> tuple[int, str]:
+    """The order of canonical decimal versions without converting them to integers."""
+    return len(ref.version), ref.version
+
+
 def _strongest(*states: str | None) -> str | None:
     """The strongest of ``WITHHOLDING_STATES`` among ``states`` (``None``: none holds)."""
     return next((s for s in WITHHOLDING_STATES if s in states), None)
@@ -547,7 +576,9 @@ def evaluation_gap(
 
 
 __all__ = [
+    "ARTIFACT_WIDE",
     "FRONTING_GATE",
+    "MAX_VERSION_DIGITS",
     "STAGE_GATES",
     "SUPERSEDING",
     "WITHDRAWING",

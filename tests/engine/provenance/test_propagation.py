@@ -653,6 +653,32 @@ def test_a_residual_naming_its_own_manifest_is_accepted_beside_a_sibling() -> No
     assert run.state == "completed_with_limits"
 
 
+@pytest.mark.parametrize(
+    ("owner", "refusal"),
+    [
+        # A manifest the directive leaves alone: never a residual's subject (ADR-135 §5).
+        ("LM-Z", "residual_manifest_not_affected"),
+        # An affected manifest, or none: the coarse control basis holds.
+        ("LM-A", None),
+        (None, None),
+    ],
+)
+def test_a_coarse_residual_names_only_an_affected_manifest(
+    owner: str | None, refusal: str | None
+) -> None:
+    named = None if owner is None else rv(owner)
+    kept = ScriptedAdapter(residuals=(Residual("coarse_scope", rv("RD-control"), "s", named),))
+    found = _with(all_adapters(P10_logs_audit_lineage=kept))
+    found.lineage.record(manifest("LM-Z", resources=("R2",)))
+    run = found.advance("RUN-1", _started(found).revision, T0)
+    limits = run.outcome("P10_logs_audit_lineage")["limitations"]
+    if refusal is None:
+        assert run.state == "completed_with_limits", limits
+    else:
+        assert limits == [f"report_rejected:residual_coarse_scope:{refusal}"]
+        assert run.state == "failed"
+
+
 def test_an_uncontrolled_cache_without_its_copy_inventory_never_completes() -> None:
     """A controlled cache layer that says ``uncontrolled`` must still inventory its classes."""
     blind = ScriptedAdapter(state="uncontrolled", limitations=("cdn",), inventoried=())

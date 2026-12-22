@@ -20,9 +20,11 @@ current evaluation at the gate. Any missing current fact withholds.
 
 ``replay_outcome`` states what a replay of one output can yield, explicitly: ``available`` at its
 disposition's replay level, ``erased`` (deleted under its disposition), ``corrected`` (a later
-correction directive covers it: the correction is replayed, never the old body) or
-``unavailable`` with its reasons (barrier, precision lost, retention missing or expired,
-incomplete lineage, current control or policy unknown).
+correction directive covers it and nothing stronger holds: the correction is replayed, never the
+old body) or ``unavailable`` with its reasons (barrier, withdrawal, precision lost, retention
+missing or expired, incomplete lineage, current control or policy unknown). The strongest state
+decides, as at release: erased, then withdrawn (``unavailable``, its reasons then also name
+``superseded_by_correction`` when a correction covers it too), then corrected (ADR-135 §4).
 """
 
 from __future__ import annotations
@@ -42,6 +44,9 @@ from .records import ArtifactKey
 
 RESTORE_OUTCOMES: Final = ("rebuild_eligible", "withheld")
 REPLAY_STATES: Final = ("available", "erased", "corrected", "unavailable")
+# A replay is ``corrected`` only while no stronger withdrawal holds for the manifest or its
+# closure (the strongest state decides, as at release; ADR-135 §4).
+WITHDRAWN_REASONS: Final = frozenset({"withdrawn", "input_withdrawn"})
 
 
 class CurrentRetention(Protocol):
@@ -52,13 +57,16 @@ class CurrentRetention(Protocol):
         the ID is unknown)."""
         ...
 
-    def withdrawal(self, ref: RecordVersion) -> str | None:
+    def withdrawal(self, ref: RecordVersion, tenant_id: str | None = None) -> str | None:
         """``"erased"``, ``"withdrawn"``, ``"superseded_by_correction"`` or ``None`` for one
-        manifest (including the state of its output artifact)."""
+        manifest (including the state of its output artifact as ``tenant_id`` sees it)."""
         ...
 
-    def artifact_withdrawal(self, artifact: ArtifactKey) -> str | None:
-        """The same states for one artifact: the strongest of the manifests whose output it is."""
+    def artifact_withdrawal(
+        self, artifact: ArtifactKey, tenant_id: str | None = None
+    ) -> str | None:
+        """The same states for one artifact as ``tenant_id`` sees it: erasure from any manifest
+        whose output it is, a withdrawal or supersession only from one it may see (ADR-135 §2)."""
         ...
 
 
@@ -106,12 +114,16 @@ def _current_reasons(
     found = lineage.get(manifest)
     if artifact is not None and found is not None and artifact != found.output:
         reasons.append("artifact_not_the_manifests")
-    own = current.withdrawal(manifest)
+    own = current.withdrawal(manifest, tenant_id)
     if own is not None:
         reasons.append(own)
-    inputs = {current.withdrawal(m.ref) for m in completeness.closure if m.ref != manifest}
+    inputs = {
+        current.withdrawal(m.ref, tenant_id) for m in completeness.closure if m.ref != manifest
+    }
     own_output = None if found is None else found.output
-    inputs |= {current.artifact_withdrawal(a) for a in completeness.artifacts if a != own_output}
+    inputs |= {
+        current.artifact_withdrawal(a, tenant_id) for a in completeness.artifacts if a != own_output
+    }
     if inputs & {"erased", "withdrawn"}:
         reasons.append("input_withdrawn")
     if "superseded_by_correction" in inputs:
@@ -185,7 +197,10 @@ def replay_outcome(
     if "erased" in reasons:
         return ReplayOutcome("erased", "unavailable", tuple(sorted(reasons)))
     if manifest in corrected or "superseded_by_correction" in reasons:
-        return ReplayOutcome("corrected", "unavailable", ("superseded_by_correction",))
+        if not WITHDRAWN_REASONS & set(reasons):
+            return ReplayOutcome("corrected", "unavailable", ("superseded_by_correction",))
+        # A stronger withdrawal holds too: the answer is release's (ADR-135 §4), with both.
+        reasons.append("superseded_by_correction")
     level = "unavailable" if disposition is None else disposition.replay_level
     if level == "unavailable":
         reasons.append("replay_level_unavailable")

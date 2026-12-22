@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 
 from engine.control import CONTROL_UNAVAILABLE
@@ -13,6 +15,7 @@ from engine.provenance import (
     Withheld,
     artifact_key,
 )
+from engine.provenance.authority import MAX_VERSION_DIGITS
 from engine.use_policy import (
     Binding,
     Evaluation,
@@ -23,11 +26,13 @@ from engine.use_policy import (
 from tests.support.provenance import (
     all_adapters,
     assertion,
+    authority,
     barrier,
     budget,
     derived,
     directive,
     disposition,
+    keep,
     manifest,
     permit_for,
     rv,
@@ -35,6 +40,7 @@ from tests.support.provenance import (
 from tests.support.use_policy import DAY, T0, World, evidence
 
 AUDIENCE = ReleaseAudience("tenant-a", frozenset({"tenant-a"}), frozenset({"pull_api"}))
+OUT_A = artifact_key(assertion("out-LM-A"))
 
 
 @pytest.fixture
@@ -391,21 +397,81 @@ def test_the_current_disposition_head_decides_retention(
 def test_a_dispositions_head_is_its_highest_version(
     provenance: ProvenanceAuthority, permit: Evaluation
 ) -> None:
-    """An older version recorded after a newer one is refused, so the head never moves back to
-    a version that still retains (ADR-134 §2)."""
+    """An older version recorded after a newer one is kept but never becomes the head, so the
+    head never moves back to a version that still retains (ADR-134 §2, ADR-135 §1)."""
     provenance.lineage.record(manifest("LM-A"))
     stale = disposition("RD-keep", review_at=T0 - DAY) | {"ref": {"id": "RD-keep", "version": "3"}}
     provenance.record_disposition(stale)
     older = disposition("RD-keep") | {"ref": {"id": "RD-keep", "version": "2"}}
-    with pytest.raises(RecordRejected) as refused:
-        provenance.record_disposition(older)
-    assert refused.value.code == "version_not_newer"
-    assert provenance.disposition(rv("RD-keep", "2")) is None
+    assert provenance.record_disposition(older).ref == rv("RD-keep", "2")
+    assert [d.ref.version for d in provenance.disposition_versions("RD-keep")] == ["1", "2", "3"]
     assert provenance.disposition_of(provenance.lineage.get(rv("LM-A"))).ref == rv("RD-keep", "3")
     result = _serve(provenance, rv("LM-A"), permit)
     assert isinstance(result, Binding) and not result.executable
     # Re-recording a known version is still the same record, not a new head.
     assert provenance.record_disposition(disposition("RD-keep")).ref == rv("RD-keep")
+
+
+def _version(record: dict[str, Any], version: str) -> dict[str, Any]:
+    return record | {"ref": {"id": record["ref"]["id"], "version": version}}
+
+
+def test_a_late_delete_version_erases_whatever_the_arrival_order(
+    policy_world: World, permit: Evaluation
+) -> None:
+    """A delete decided at RD-keep@2 erases LM-A although RD-keep@3 (retaining) arrived first:
+    erasure is "any version decided delete", not "the versions that arrived in order"
+    (ADR-135 §1)."""
+    for order in (("3", "2"), ("2", "3")):
+        found = authority(policy_world.registry)
+        keep(found)
+        found.lineage.record(manifest("LM-A"))
+        versions = {
+            "2": _version(disposition("RD-keep", decision="delete", precision="none"), "2"),
+            "3": _version(disposition("RD-keep"), "3"),
+        }
+        for version in order:
+            found.record_disposition(versions[version])
+        assert found.withdrawal(rv("LM-A")) == "erased", order
+        assert found.disposition_of(found.lineage.get(rv("LM-A"))).ref == rv("RD-keep", "3")
+        released = _serve(found, rv("LM-A"), permit)
+        assert isinstance(released, Withheld) and released.reason == "erased", order
+
+
+def test_a_manifest_pinned_to_a_late_version_resolves_once_it_arrives(
+    policy_world: World, permit: Evaluation
+) -> None:
+    """RD-x@2 arrives before RD-x@1, which LM-A pins: LM-A is withheld only until @1 arrives,
+    then the head (@2) decides (ADR-135 §1)."""
+    found = authority(policy_world.registry)
+    keep(found)
+    found.record_disposition(_version(disposition("RD-x"), "2"))
+    found.lineage.record(manifest("LM-A", retention="RD-x"))
+    (verdict,) = found.restore([SnapshotItem(OUT_A, rv("LM-A"))], "tenant-a", T0)
+    assert "retention_missing" in verdict.reasons
+    found.record_disposition(disposition("RD-x"))
+    assert found.disposition_of(found.lineage.get(rv("LM-A"))).ref == rv("RD-x", "2")
+    (verdict,) = found.restore([SnapshotItem(OUT_A, rv("LM-A"))], "tenant-a", T0)
+    assert "retention_missing" not in verdict.reasons
+    released = _serve(found, rv("LM-A"), permit)
+    assert isinstance(released, Binding) and released.executable
+
+
+def test_versions_order_by_magnitude_not_by_text(provenance: ProvenanceAuthority) -> None:
+    for version in ("10", "9", "100"):
+        provenance.record_disposition(_version(disposition("RD-x"), version))
+    assert [d.ref.version for d in provenance.disposition_versions("RD-x")] == ["9", "10", "100"]
+
+
+def test_an_over_long_version_is_a_typed_refusal(provenance: ProvenanceAuthority) -> None:
+    """A version past ``MAX_VERSION_DIGITS`` is ``version_too_long``, never a bare ValueError from
+    an integer conversion (a schema-valid 5000-digit version, ADR-135 §1)."""
+    provenance.record_disposition(_version(disposition("RD-x"), "9" * MAX_VERSION_DIGITS))
+    for version in ("9" * (MAX_VERSION_DIGITS + 1), "9" * 5000):
+        with pytest.raises(RecordRejected) as refused:
+            provenance.record_disposition(_version(disposition("RD-x"), version))
+        assert refused.value.code == "version_too_long"
+    assert len(provenance.disposition_versions("RD-x")) == 1
 
 
 def test_a_disposition_version_must_be_ordered(provenance: ProvenanceAuthority) -> None:
