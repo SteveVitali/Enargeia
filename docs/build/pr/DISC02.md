@@ -93,4 +93,25 @@ ef774113 are repaired on `disc02-fix1`:
   M03 and M38 10/10 killed; this round's 29: 26 killed, 3 argued equivalent
   (docs/build/runs/DISC02.md, "Repair round 1").
 
+## Repair round 2 (ADR-144)
+
+The focused re-review of round 1 (CHANGES REQUIRED) is repaired on `disc02-fix2`:
+
+- Seed locators are bound to an independent review. A seed is admitted, and read, only at a
+  locator recorded on both of these:
+  - the exact catalog version that the object's latest triage approval reviewed. The approver
+    never created or revised the object, and the desk's `reviewed_version` names that version;
+  - the object's current head.
+
+  A locator that the tenant records later needs another approval. The re-review's HTTP probe is
+  now refused (422).
+- An exact 304 no longer lifts a `restricted` marking recorded since the validated
+  representation.
+- The retired-object guard and the removed-seed recheck guard are pinned by tests.
+- ADR-144 records that discovery's exhausted-root declaration amends ADR-128 §1. Ratification is
+  owed (D-DISC02-6).
+- Verification: `make lint` exit 0; full `make test` exit 0 (Python 6292, review checker 356, frontend
+  unit 231, headless Chromium 144); mutants 10 of 11
+  killed, 1 argued equivalent (docs/build/runs/DISC02.md, "Repair round 2").
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
