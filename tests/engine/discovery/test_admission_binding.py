@@ -231,3 +231,105 @@ def test_admitted_locators_are_the_objects_metadata_refs_only() -> None:
     )  # fmt: skip
     for locator in (PORTAL + "/named", PORTAL + "/elsewhere"):
         assert _code(lambda locator=locator: world.seed(locator)) == "seed_locator_not_admitted"
+
+
+INTERNAL = "http://169.254.169.254/latest/meta-data"
+
+
+def test_a_locator_the_tenant_records_after_the_independent_review_admits_nothing() -> None:
+    """The object's own tenant revises it to record a locator no independent step reviewed: no
+    seed is admitted there, and no campaign reads it (ADR-144 §1). An independent triage of the
+    revised version admits it."""
+    world = DiscoveryWorld()
+    world.record_locator(INTERNAL)
+    state = world.base.catalog.record(REALM, world.base.candidate_id)
+    assert state is not None and INTERNAL in [
+        r["locator_id"] for r in state.head.body()["metadata_observation_refs"]
+    ]
+    assert _code(lambda: world.seed(INTERNAL)) == "seed_locator_not_admitted"
+    world.record_locator(OTHER_SEED)
+    assert _code(lambda: world.seed(OTHER_SEED)) == "seed_locator_not_admitted"
+    for decision in ("reject", "abstain", "request_changes"):  # recorded, but no approval
+        assert world.base.triage(decision, resources=()) is None
+    assert _code(lambda: world.seed(OTHER_SEED)) == "seed_locator_not_admitted"
+    world.base.triage()  # an approver who never authored the object reviews this exact version
+    assert world.seed(OTHER_SEED).candidate_id == world.base.candidate_id
+    assert world.seed(INTERNAL).locator == INTERNAL  # the reviewer saw and approved it
+
+
+def test_no_locator_is_admitted_before_an_independent_approval() -> None:
+    """A permitting use review alone admits no seed: the object's locators were seen by no
+    approver who never authored it (ADR-144 §1)."""
+    world = DiscoveryWorld(triaged=False)
+    assert world.base.desk.reviewed_version(REALM, world.base.candidate_id) is None
+    assert _code(lambda: world.seed()) == "seed_locator_not_admitted"
+    world.base.triage()
+    assert world.seed().locator == SEED_URL
+
+
+def test_a_seed_is_read_only_while_the_latest_independent_review_saw_its_locator() -> None:
+    """A later independent review of a version without the seed's locator withdraws it: an
+    unreviewed revision recording it again does not restore it, and the seed is never read."""
+    world = DiscoveryWorld(_foreign_site())
+    world.admit_locator(OTHER_SEED)
+    seed, other = world.seed(), world.seed(OTHER_SEED)
+    version = world.create([seed.seed_id, other.seed_id], max_new_origins=2)
+    state = world.base.catalog.record(REALM, world.base.candidate_id)
+    assert state is not None
+    head = state.head.body()
+    kept = [r for r in head["metadata_observation_refs"] if r["locator_id"] != OTHER_SEED]
+    world.base.catalog.revise_object(
+        REALM, world.base.candidate_id, revision(head, metadata_observation_refs=kept), "author",
+        "cmd-withdraw-other", world.tick(), tenant_id=TENANT,
+    )  # fmt: skip
+    world.base.triage()
+    world.record_locator(OTHER_SEED)
+    iteration = world.start(version)
+    world.run(iteration.iteration_id)
+    assert OTHER_SEED not in [r.locator for r in world.source.reads]
+    assert SEED_URL in [r.locator for r in world.source.reads]
+    entry = next(e for e in world.entries(iteration.iteration_id) if e.locator == OTHER_SEED)
+    assert (entry.state, entry.stop_reason) == ("terminal", "seed_locator_not_admitted")
+
+
+def test_a_retired_object_admits_no_seed_and_its_seed_is_never_read() -> None:
+    """Retirement stops future scheduling (C201 §5): the reviewed object's locators admit no
+    seed once it is retired, and a campaign's seed over it is not read."""
+    world = DiscoveryWorld()
+    version = world.create()
+    state = world.base.catalog.record(REALM, world.base.candidate_id)
+    assert state is not None
+    world.base.catalog.retire_object(
+        REALM, world.base.candidate_id, state.head.ref,
+        ({"schema_uri": "urn:x", "kind": "Disposition", "id": "retire-basis"},), "assessor",
+        "cmd-retire",
+        world.tick(), tenant_id=TENANT,
+    )  # fmt: skip
+    assert _code(lambda: world.seed()) == "seed_locator_not_admitted"
+    iteration = world.start(version)
+    world.run(iteration.iteration_id)
+    assert world.source.reads == []
+    (entry,) = world.entries(iteration.iteration_id)
+    assert (entry.state, entry.stop_reason) == ("terminal", "seed_locator_not_admitted")
+
+
+def test_a_removed_seeds_due_recheck_is_never_started() -> None:
+    """A candidate only a seed the campaign no longer has found is due: the next iteration does
+    not start its recheck (ADR-143 §4); nothing of it is read."""
+    only = OTHER_SITE + "/dataset/only-other"
+    pages = site()
+    pages[OTHER_SEED] = Page(links=((only, "dataset"),), names=("Other catalog",))
+    pages[only] = Page(fields=(FieldValue("title", "present", "Only other"),), names=("Only",))
+    world = DiscoveryWorld(pages)
+    world.admit_locator(OTHER_SEED)
+    seed, other = world.seed(), world.seed(OTHER_SEED)
+    version = world.create([seed.seed_id, other.seed_id], max_new_origins=2)
+    world.run(world.start(version).iteration_id)
+    assert only in [r.locator for r in world.source.reads]
+    revise(world, version.campaign_id, seed_refs=[seed.evidence_ref()])
+    world.base.clock += timedelta(days=2)
+    reads = len(world.source.reads)
+    second = world.start(world.head(version.campaign_id))
+    assert only not in [e.locator for e in world.entries(second.iteration_id)]
+    world.run(second.iteration_id, fence=2)
+    assert only not in [r.locator for r in world.source.reads[reads:]]

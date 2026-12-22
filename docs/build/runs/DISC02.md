@@ -252,3 +252,71 @@ Verification:
   held: K08, K11, K16, K17, K20, K21, K25, M38).
 - Build-memory validators: tree no violations (19 known reqindex/trace warnings); history
   `--range $(git merge-base origin/main HEAD)..HEAD` no violations.
+
+## Repair round 2 (2026-12-22T20:44:16Z-2026-12-22T23:31:00Z; ADR-144)
+
+Harness: claude-code/claude-opus-5-5/subagent (fresh repair worker). Branch `disc02-fix2` from
+f7824964 (PR #68 head), worktree /Users/stevenvitali/Enargeia-wt/disc02. Input: the focused
+re-review of repair round 1 (CHANGES REQUIRED: NEW MAJOR-A, MINOR-A, MINOR-B, MINOR-C, NITs).
+
+| finding | repair | test (fails on f7824964 unless marked "pin") |
+|---|---|---|
+| R1 MAJOR-A, MINOR-C: the seed binding is self-attested | a locator is admitted only if both the exact catalog version of the object's latest independent triage approval (`CandidateAdmission.reviewed_version`, the approval event's `before`) and the current head record it | `test_a_locator_the_tenant_records_after_the_independent_review_admits_nothing`, `test_no_locator_is_admitted_before_an_independent_approval`, `test_a_seed_is_read_only_while_the_latest_independent_review_saw_its_locator`, routes `test_a_locator_the_author_records_after_review_admits_no_seed_over_http`, `test_triage.py::test_the_reviewed_version_is_the_head_the_latest_approval_saw` |
+| R2 MINOR-A: a 304 lifts `restricted` | the exact 304 keeps every field the locator's latest observation marks `restricted` (check times renewed) until a new representation | `test_a_restriction_recorded_since_the_validated_representation_survives_its_304` |
+| R3 MINOR-B: untested guards | tests | `test_a_retired_object_admits_no_seed_and_its_seed_is_never_read` (pin), `test_a_removed_seeds_due_recheck_is_never_started` (pin) |
+| R4 ADR-143 immutable; ADR-128 §1 | ADR-144 §4 records the amendment of ADR-128 §1; ratification owed (D-DISC02-6 note), not marked ratified | n/a |
+
+Before the fix: with this round's tests on a `git archive f7824964` copy (`engine.__file__`
+inside the copy), 6 tests fail (the five R1 tests and the R2 test) and 188 pass, the two pins
+included.
+
+The re-review's probes against the repair code:
+- The HTTP probe `probes/test_rereview_http_probe.py`, run unchanged as a temporary test file
+  that was then removed: the revision (`c201_ui01_5`) returns 202, and the seed (`c201_ui05_11`)
+  returns **422 `invalid_semantics`** (`seed_locator_not_admitted`). There is no campaign and no
+  read.
+- The library probe `r1_self_recorded_locator.py` with `world.record_locator(TARGET)`: the seed is
+  refused (`seed_locator_not_admitted`). Its unchanged `world.admit_locator` now includes an
+  independent approval, so a reviewer-approved locator is admitted. That is SEC01's egress
+  question, D-DISC02-4.
+- `r3_restricted_then_304.py`: the 304 to `v1` after the restricted answer records `title`
+  `restricted`.
+
+Mutants: single guard, each on a `git archive` copy of the code commit, with `engine.__file__`
+asserted inside the copy. The script is
+/private/tmp/claude-501/s/242790496519/scratchpad/fix2/mutants.py, its log is `mutants.log`
+beside it, and the suites are `tests/engine/discovery tests/engine/workbench/discovery
+tests/engine/admission/test_triage.py -m "not pg"`. Result: 11 mutants, 10 killed, 1 argued
+equivalent.
+- P01: the head-only binding (round 1). Killed.
+- P02: the reviewed version only, without the head. Killed.
+- P03: no approval admits. Killed.
+- P04: no retired check. Killed.
+- P05: a removed seed's recheck is started. Killed.
+- P06: the first approval instead of the latest. Killed.
+- P07: any triage decision counts. Killed.
+- P08: the approval's appended version instead of the reviewed head. Killed.
+- P09: no digest check in `reviewed_version`. Equivalent. The cited `before` is the catalog's own
+  head ref at the approval, catalog versions are immutable, and version numbers are unique per
+  record, so a version found by number always has that digest. The check is defence in depth for
+  the durable desk.
+- P10: no restriction overlay. Killed.
+- P11: the restriction is read from the validated observation, not the latest. Killed.
+
+Deferrals: notes on D-DISC02-6 (the exact binding, the exhausted-root amendment of ADR-128 §1
+owed ratification, the absent-root edge), D-DISC02-4, D-DISC02-1, D-DISC01B-1, D-DISC02-8 (the
+re-review NITs f-h, not repaired), D-OPS02-1 and D-AMEND01-2. No new row.
+
+Verification:
+- `make lint` exit 0.
+- Full `make test` at f55476e9. The first run (2026-12-22T20:50:31Z-22:26:22Z) failed one test:
+  `tests/engine/current_control/test_cross_scope_pg.py::test_an_injected_failure_at_each_step_refuses_writes_nothing_further_and_stays_denied[deployment_head_changed_between_scopes]`,
+  with `lease_expired`, a wall-clock lease that ran out under load late in the run. This round
+  changes no code under `engine/current_control` or `engine/execution`, and the file passed 21/21
+  on three separate reruns. `make` stopped at that failure, so the full suite was run again.
+- Second full run, 2026-12-22T22:28:20Z-23:29:54Z, exit 0: Python 6292 passed (47:47, PostgreSQL
+  included), review checker 356 passed, frontend unit 231 passed, headless Chromium 144 passed
+  (12.0m).
+- Build-memory validators: the tree check reports no violations (19 known reqindex/trace
+  warnings). The history check over `--range $(git merge-base origin/main HEAD)..HEAD` reports no
+  violations.

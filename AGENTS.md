@@ -1078,3 +1078,19 @@ attempt at its next step. Pause and cancel accept the campaign's own exhausted r
 producer `discovery campaigns`; a nameless candidate is `unnamed discovered <kind>`. Discovery test
 helpers `HookedSource`/`hooked`, `revise`, `control` are in `tests/engine/discovery/support.py`.
 Owed: D-DISC02-7 (F6 lineage of discovered metadata), D-DISC02-8 (nits).
+
+## 2026-12-22T20:50:46Z — DISC02 repair round 2: seed locators bound to the reviewed catalog version (ADR-144)
+
+Read the round-1 note above with these changes (kept as written). A seed is admitted, and a seed
+entry is read, only at a locator recorded both on the exact catalog version the object's latest
+triage approval reviewed and on its current head. That approval is made by an approver who never
+created or revised the object. Read the version with `CandidateAdmission.reviewed_version(realm,
+candidate)`; it is the approval event's `before`, and the desk records nothing new. A locator
+the object's own tenant records later is admitted only by another independent approval of that
+version; a use review never vouches for one. Tests: `DiscoveryWorld.record_locator` revises
+unreviewed, `DiscoveryWorld.admit_locator` revises and triages (at most two more approvals
+after the world's own), and `DiscoveryWorld(triaged=False)` has no approval. The module-level
+`admit_locator(catalog, ...)` only revises: triage after it. An exact 304 keeps a field
+`restricted` that a restricted answer marked since the validated representation. Discovery's
+pause and cancel declaring `accepts_exhausted_root` amend ADR-128 §1 and the OPS02-r2 note's
+"Only the jobs owner declares". Ratification is owed (D-DISC02-6).

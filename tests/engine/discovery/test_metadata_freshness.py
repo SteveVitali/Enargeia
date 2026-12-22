@@ -313,3 +313,31 @@ def test_a_failed_check_keeps_a_restricted_field_restricted() -> None:
     failed, _ = _record(book, "v1", Fetched("failed", None, None, None, False, (), (), (), 0), 5)
     assert _fields(failed)["owner"]["freshness"] == "restricted"
     assert _fields(failed)["title"]["freshness"] == "unknown"
+
+
+def test_a_restriction_recorded_since_the_validated_representation_survives_its_304() -> None:
+    """New representation ``v1``, then a restricted answer, then a 304 to the exact ``v1``: the
+    304 renews the check times of what ``v1`` said, but the restriction recorded since stands
+    (ADR-144 §2); a failed answer after it is lifted (a later successful check supersedes it)."""
+    book = _book()
+    _record(book, None, _new(), 0)
+    restricted, _ = _record(
+        book, "v1", Fetched("restricted", None, None, None, False, (), (), (), 0), 5
+    )
+    assert {f["freshness"] for f in restricted.document["fields"]} == {"restricted"}
+    renewed, _ = _record(book, "v1", _not_modified(), 60)
+    assert renewed.validator == "v1" and renewed.omissions == ()
+    after = _fields(renewed)
+    assert {s: f["freshness"] for s, f in after.items()} == dict.fromkeys(after, "restricted")
+    checked = (T0 + timedelta(minutes=60)).isoformat().replace("+00:00", "Z")
+    assert {f["last_checked_at"] for f in after.values()} == {checked}
+    # The restriction stands through a further exact 304; a new representation lifts it.
+    again, _ = _record(book, "v1", _not_modified(), 120)
+    assert _fields(again)["title"]["freshness"] == "restricted"
+    fresh, _ = _record(book, "v1", _new(validator="v2"), 180)
+    assert _fields(fresh)["title"]["freshness"] == "current_for_check_contract"
+    # A failed (not restricted) check is superseded by the next exact 304.
+    failed, _ = _record(book, "v2", Fetched("failed", None, None, None, False, (), (), (), 0), 240)
+    assert _fields(failed)["title"]["freshness"] == "unknown"
+    lifted, _ = _record(book, "v2", _not_modified("v2"), 300)
+    assert _fields(lifted)["title"]["freshness"] == "current_for_check_contract"
