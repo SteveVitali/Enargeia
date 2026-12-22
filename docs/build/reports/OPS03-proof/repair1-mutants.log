@@ -1,0 +1,45 @@
+# OPS03 repair round 1 (ADR-133): single-check removal mutants, each on its own copy of the tree (git archive of f7f8949e for the first pass, 953765b1 for the rerun; the two differ only in test files)
+# run from inside each copy with PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=<copy>; engine.__file__ is recorded per mutant (mut/<name>/engine/__init__.py, i.e. inside that copy); tests: tests/engine/provenance tests/engine/workbench/containment (-x), or tests/engine/use_policy/durable for R7 and the interruption nits (PostgreSQL via Docker)
+R1-directive: KILLED engine=mut/R1-directive/engine/__init__.py FAILED tests/engine/provenance/test_propagation.py::test_a_run_starts_only_behind_a_barrier_that_fronts_its_directive[another-directive]
+R1-product: KILLED engine=mut/R1-product/engine/__init__.py FAILED tests/engine/provenance/test_propagation.py::test_a_run_starts_only_behind_a_barrier_that_fronts_its_directive[product]
+R1-tenant: KILLED engine=mut/R1-tenant/engine/__init__.py FAILED tests/engine/provenance/test_propagation.py::test_a_tenant_barrier_fronts_its_own_private_output_only
+R1-coverage: KILLED engine=mut/R1-coverage/engine/__init__.py FAILED tests/engine/provenance/test_propagation.py::test_a_run_starts_only_behind_a_barrier_that_fronts_its_directive[another-resource]
+R1-start: KILLED engine=mut/R1-start/engine/__init__.py FAILED tests/engine/provenance/test_propagation.py::test_a_run_starts_only_behind_a_barrier_that_fronts_its_directive[another-resource]
+R1-advance: KILLED engine=mut/R1-advance/engine/__init__.py FAILED tests/engine/provenance/test_propagation.py::test_every_step_rechecks_the_barrier_binding
+R2-call: KILLED engine=mut/R2-call/engine/__init__.py FAILED tests/engine/provenance/test_recovery_and_release.py::test_a_release_needs_an_evaluation_of_exactly_that_output[other-manifest]
+R2-lineage: KILLED engine=mut/R2-lineage/engine/__init__.py FAILED tests/engine/provenance/test_recovery_and_release.py::test_a_release_needs_an_evaluation_of_exactly_that_output[other-manifest]
+R2-resources: KILLED engine=mut/R2-resources/engine/__init__.py FAILED tests/engine/provenance/test_recovery_and_release.py::test_a_release_needs_an_evaluation_of_exactly_that_output[resource]
+R2-field-policies: KILLED engine=mut/R2-field-policies/engine/__init__.py FAILED tests/engine/provenance/test_recovery_and_release.py::test_a_release_needs_an_evaluation_of_exactly_that_output[field-policy]
+R2-decisions: KILLED engine=mut/R2-decisions/engine/__init__.py FAILED tests/engine/provenance/test_recovery_and_release.py::test_a_release_needs_an_evaluation_of_exactly_that_output[decision]
+R3-disposition-versions: KILLED engine=mut/R3-disposition-versions/engine/__init__.py FAILED tests/engine/provenance/test_recovery_and_release.py::test_a_deleted_retention_basis_withholds_the_output_as_erased
+R3-completed-delete: KILLED engine=mut/R3-completed-delete/engine/__init__.py FAILED tests/engine/provenance/test_recovery_and_release.py::test_an_erased_body_stays_erased_after_permission_and_barrier_retirement
+R3-run-withdrawn: KILLED engine=mut/R3-run-withdrawn/engine/__init__.py FAILED tests/engine/provenance/test_recovery_and_release.py::test_an_outstanding_withdrawal_holds_replay_restore_and_release
+R3-release: KILLED engine=mut/R3-release/engine/__init__.py FAILED tests/engine/provenance/test_recovery_and_release.py::test_a_deleted_retention_basis_withholds_the_output_as_erased
+R3-recovery-own: KILLED engine=mut/R3-recovery-own/engine/__init__.py FAILED tests/engine/provenance/test_recovery_and_release.py::test_an_outstanding_withdrawal_holds_replay_restore_and_release
+R3-recovery-input: KILLED engine=mut/R3-recovery-input/engine/__init__.py FAILED tests/engine/provenance/test_recovery_and_release.py::test_a_withdrawn_input_withholds_what_was_derived_from_it
+R3-head: KILLED engine=mut/R3-head/engine/__init__.py FAILED tests/engine/provenance/test_recovery_and_release.py::test_the_current_disposition_head_decides_retention
+R3-replace: KILLED engine=mut/R3-replace/engine/__init__.py FAILED tests/engine/provenance/test_recovery_and_release.py::test_a_replacing_directive_replays_as_corrected
+R4-view: KILLED engine=mut/R4-view/engine/__init__.py FAILED tests/engine/provenance/test_recovery_and_release.py::test_a_caller_sees_no_other_tenants_private_manifest_in_an_impact
+R4-hidden-parent: KILLED engine=mut/R4-hidden-parent/engine/__init__.py FAILED tests/engine/provenance/test_recovery_and_release.py::test_a_hidden_manifest_is_absent_from_the_callers_traversal
+R5-platform: KILLED engine=mut/R5-platform/engine/__init__.py FAILED tests/engine/workbench/containment/test_containment_routes.py::test_a_platform_wide_barrier_is_never_installed_through_a_tenant_grant
+R5-run-visible: KILLED engine=mut/R5-run-visible/engine/__init__.py FAILED tests/engine/workbench/containment/test_containment_routes.py::test_a_run_over_another_tenants_private_output_is_absent
+R5-barrier-filter: KILLED engine=mut/R5-barrier-filter/engine/__init__.py FAILED tests/engine/workbench/containment/test_containment_routes.py::test_the_recovery_read_counts_only_the_callers_barriers_and_dispositions
+R5-disposition-filter: KILLED engine=mut/R5-disposition-filter/engine/__init__.py FAILED tests/engine/workbench/containment/test_containment_routes.py::test_the_recovery_read_counts_only_the_callers_barriers_and_dispositions
+m3-tenant: KILLED engine=mut/m3-tenant/engine/__init__.py FAILED tests/engine/provenance/test_recovery_and_release.py::test_replay_and_restore_apply_the_release_tenant_rule
+R6-bases: KILLED engine=mut/R6-bases/engine/__init__.py FAILED tests/engine/provenance/test_propagation.py::test_a_residual_under_another_subjects_disposition_fails_the_layer
+R6-coarse-only: KILLED engine=mut/R6-coarse-only/engine/__init__.py FAILED tests/engine/provenance/test_propagation.py::test_a_coarse_residual_may_rest_on_the_barriers_control_disposition_only
+R6-barrier-coarse: KILLED engine=mut/R6-barrier-coarse/engine/__init__.py FAILED tests/engine/provenance/test_propagation.py::test_a_permitted_coarse_residual_is_accepted
+R6-uncontrolled: KILLED engine=mut/R6-uncontrolled/engine/__init__.py FAILED tests/engine/provenance/test_propagation.py::test_an_uncontrolled_cache_without_its_copy_inventory_never_completes
+R8-busy: KILLED engine=mut/R8-busy/engine/__init__.py FAILED tests/engine/provenance/test_propagation.py::test_a_repair_during_a_step_is_refused_and_no_adapter_answer_is_lost
+nit-notices: KILLED engine=mut/nit-notices/engine/__init__.py FAILED tests/engine/provenance/test_propagation.py::test_the_notice_budget_counts_the_runs_notice_duties
+R10-version: KILLED engine=mut/R10-version/engine/__init__.py FAILED tests/engine/provenance/test_barriers.py::test_coverage_withholds_exactly_its_scope[another-resource-version]
+R7-elsewhere: KILLED engine=mut/R7-elsewhere/engine/__init__.py FAILED tests/engine/use_policy/durable/test_durable_records_pg.py::test_one_object_never_has_two_current_versions_across_scopes
+nit-registry-interrupt: KILLED engine=mut/nit-registry-interrupt/engine/__init__.py FAILED tests/engine/use_policy/durable/test_durable_records_pg.py::test_an_interruption_at_commit_fails_the_store_and_registry_closed
+(first pass) R1-unrecorded: SURVIVED engine=mut/R1-unrecorded/engine/__init__.py 
+(first pass) nit-store-interrupt: KILLED engine=mut/nit-store-interrupt/engine/__init__.py 
+# superseded by the rerun below: R1-unrecorded SURVIVED first (the coverage check also refuses an unrecorded manifest; a test now pins the explicit refusal's detail) and nit-store-interrupt was killed only by a KeyboardInterrupt escaping the test (the test now catches it)
+R1-unrecorded: KILLED engine=mut/R1-unrecorded/engine/__init__.py FAILED tests/engine/provenance/test_propagation.py::test_an_unrecorded_affected_manifest_is_named_as_such
+nit-store-interrupt: KILLED engine=mut/nit-store-interrupt/engine/__init__.py FAILED tests/engine/use_policy/durable/test_durable_records_pg.py::test_an_interruption_at_commit_fails_the_store_and_registry_closed
+# UI mutants (frontend/src/containment/containment-panel.tsx, bundle rebuilt, frontend/tests/browser/suppression-recovery.spec.ts 'empty first use' against the copy's server)
+ui-cut (cut_ref back to KnowledgeCut/current): KILLED (1 failed)
+ui-witness (witness endpoint derived from the deployment): KILLED (1 failed)

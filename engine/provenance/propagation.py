@@ -8,12 +8,16 @@ copies and dispositions and of semantic impact and recompute are such consumers.
 registered adapter gets an honest ``unavailable`` outcome naming the missing consumer, and the run
 cannot complete: unknown coverage never completes the whole propagation claim.
 
-``PropagationRuns.start`` needs an effective serving barrier (installed first; F6 §3) and the
-current-control witness; ``advance`` asks each unsettled layer's adapter for its outcome under the
-run's finite budget (expired or zero worker budget: refused) and checks every report: the exact
-``LayerOutcome`` schema and its invariants, every required copy class inventoried, every residual
-the layer keeps permitted by its own disposition (F6 §5). A rejected report becomes a ``failed``
-outcome naming why; failures are preserved and retried by a later bounded ``advance``.
+``PropagationRuns.start`` needs an effective serving barrier (installed first; F6 §3) bound to
+the run's directive (the caller's ``binding`` check: the barrier is for this directive and
+withholds everything it affects, ADR-133 §1) and the current-control witness; every ``advance``
+rechecks that binding on the barrier's current version, then asks each unsettled layer's adapter
+for its outcome under the run's finite budget (expired or zero worker budget: refused) and checks
+every report: the exact ``LayerOutcome`` schema and its invariants, every required copy class
+inventoried (an ``uncontrolled`` report too), every residual the layer keeps named under the
+affected manifests' own disposition (a coarse one also under the barrier's control disposition)
+and permitted by it (F6 §5; ADR-133 §6). A rejected report becomes a ``failed`` outcome naming
+why; failures are preserved and retried by a later bounded ``advance``.
 
 ``settle`` derives the run state: ``requires_decision`` (any layer, or a controlled deletion the
 directive requires that a layer kept), else ``failed``, else ``in_progress`` (any layer pending,
@@ -35,7 +39,7 @@ from engine.control import CurrentControl, is_available
 from engine.use_policy import Evaluation, RecordVersion, aware, format_time, thaw
 
 from .barriers import Barrier, BarrierBook
-from .dispositions import RETAINING, Disposition, Residual, residual_refusal
+from .dispositions import COARSE_RESIDUALS, RETAINING, Disposition, Residual, residual_refusal
 from .recipients import NOTICE_STATES, accept_repair
 from .records import (
     CORRECTION_DIRECTIVE,
@@ -96,6 +100,24 @@ OWNER_DUTY: Final = frozenset({"pending", "running", "failed", "requires_decisio
 OPEN_RECIPIENT: Final = frozenset({"awaiting_policy", "awaiting_recipient", "queued", "attempted"})
 # Layers whose copies are controlled: a deletion the directive requires is owed there.
 CONTROLLED_LAYERS: Final = frozenset(LAYER_IDS) - {"P01_source_acquisition", "P08_customer_copies"}
+
+
+@dataclass(frozen=True, slots=True)
+class ResidualBases:
+    """The dispositions a run's residuals may name (ADR-133 §6): the current dispositions of the
+    manifests its directive affects (any residual class) and, for a coarse residual only, the
+    barrier's own control retention disposition (a coarse barrier survives on its own basis)."""
+
+    subject: frozenset[RecordVersion]
+    coarse: frozenset[RecordVersion]
+
+    def refusal(self, residual: Residual) -> str | None:
+        allowed = self.subject | (self.coarse if residual.kind in COARSE_RESIDUALS else set())
+        return None if residual.disposition in allowed else "disposition_not_the_subjects"
+
+
+# The caller's check that a barrier fronts a directive: ``None`` when bound, else why not.
+BarrierBinding = Callable[[Barrier, Mapping[str, Any]], "str | None"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -319,17 +341,22 @@ class PropagationRuns:
         budget: object,
         control: CurrentControl,
         now: datetime,
+        binding: BarrierBinding,
     ) -> Run:
         """Queue a run for a directive behind its effective barrier (barrier first). The barrier
-        is the book's current version of ``barrier_id``, never a caller-built object."""
+        is the book's current version of ``barrier_id``, never a caller-built object, and it must
+        be bound to the directive (``binding``)."""
         now = aware(now)
         barrier = barriers.current(barrier_id)
         if barrier is None or not barrier.effective:
             raise Refused("barrier_not_installed", "install the serving barrier first")
-        if not is_available(control, barrier.tenant_id or "", now):
-            raise Refused("current_control_unavailable")
         accepted_directive = accepted(CORRECTION_DIRECTIVE, directive)
         accepted(PROPAGATION_BUDGET, budget)
+        unbound = binding(barrier, accepted_directive)
+        if unbound is not None:
+            raise Refused("barrier_scope_mismatch", unbound)
+        if not is_available(control, barrier.tenant_id or "", now):
+            raise Refused("current_control_unavailable")
         record = {
             "kind": "PropagationRun",
             "id": run_id,
@@ -380,9 +407,12 @@ class PropagationRuns:
         control: CurrentControl,
         now: datetime,
         impact_state: str,
+        binding: BarrierBinding,
+        residual_bases: ResidualBases,
     ) -> Run:
         """One bounded step: every unsettled or failed layer asks its adapter (docstring). One
-        step per run at a time: a concurrent step is refused, so no adapter answer is lost."""
+        step per run at a time: a concurrent step or repair is refused, so no adapter answer is
+        lost."""
         now = aware(now)
         with self._lock:
             run = self._head(run_id, expected_revision)
@@ -390,7 +420,10 @@ class PropagationRuns:
                 raise Refused("run_busy", run_id)
             self._in_flight.add(run_id)
         try:
-            return self._advance(run, barriers, adapters, dispositions, control, now, impact_state)
+            return self._advance(
+                run, barriers, adapters, dispositions, control, now, impact_state, binding,
+                residual_bases,
+            )  # fmt: skip
         finally:
             with self._lock:
                 self._in_flight.discard(run_id)
@@ -404,11 +437,16 @@ class PropagationRuns:
         control: CurrentControl,
         now: datetime,
         impact_state: str,
+        binding: BarrierBinding,
+        residual_bases: ResidualBases,
     ) -> Run:
         record = dict(thaw(run.record))
         barrier = barriers.current(record["barrier_ref"]["id"])
         if barrier is None or not barrier.effective:
             raise Refused("barrier_not_installed", "the run's barrier is not effective")
+        unbound = binding(barrier, record["directive"])
+        if unbound is not None:
+            raise Refused("barrier_scope_mismatch", unbound)
         if not is_available(control, barrier.tenant_id or "", now):
             raise Refused("current_control_unavailable")
         budget = record["budget"]
@@ -421,7 +459,9 @@ class PropagationRuns:
         outcomes = []
         for spec, outcome in zip(LAYERS, record["layer_outcomes"], strict=True):
             if outcome["state"] in UNSETTLED | {"failed"}:
-                outcome = self._ask(spec, outcome, record, barrier, adapters, dispositions, now)
+                outcome = self._ask(
+                    spec, outcome, record, barrier, adapters, dispositions, residual_bases, now
+                )
             outcomes.append(outcome)
         record["layer_outcomes"] = outcomes
         settled = settle(record, now)
@@ -442,22 +482,29 @@ class PropagationRuns:
         now: datetime,
     ) -> Run:
         """Append one recipient duty, checked here by ``recipients.accept_repair`` against the
-        sealed notice evaluation, under current control, to an open run whose budget still
-        allows a notice when the duty is a notice."""
+        sealed notice evaluation, under current control, to an open run that is not mid-step
+        (``run_busy``: a step's adapter answers are never discarded) and whose budget still
+        allows another notice when the duty is a notice (``max_notice_attempts`` counts the
+        run's notice duties)."""
         now = aware(now)
         record_of_repair = accept_repair(repair, notice)
         with self._lock:
             run = self._head(run_id, expected_revision)
+            if run_id in self._in_flight:
+                raise Refused("run_busy", run_id)
             if run.state == "completed_with_limits":
                 raise Refused("run_completed", run_id)
             scope_tenant = run.record["impact_scope"]["tenant_id"]
             if not is_available(control, "" if scope_tenant is None else str(scope_tenant), now):
                 raise Refused("current_control_unavailable")
+            notices = sum(
+                r["obligation_state"] in NOTICE_STATES for r in run.record["recipient_repairs"]
+            )
             if (
                 record_of_repair["obligation_state"] in NOTICE_STATES
-                and run.record["budget"]["max_notice_attempts"] == 0
+                and notices >= run.record["budget"]["max_notice_attempts"]
             ):
-                raise Refused("budget_exhausted", "the run's notice budget is zero")
+                raise Refused("budget_exhausted", "the run's notice budget is spent")
             record = dict(thaw(run.record))
             record["recipient_repairs"] = [*record["recipient_repairs"], thaw(record_of_repair)]
             settled = settle(record, now) if run.state != "queued" else record
@@ -473,6 +520,7 @@ class PropagationRuns:
         barrier: Barrier,
         adapters: AdapterRegistry,
         dispositions: Callable[[RecordVersion], Disposition | None],
+        residual_bases: ResidualBases,
         now: datetime,
     ) -> dict[str, Any]:
         actions = tuple(outcome["actions"])
@@ -503,12 +551,14 @@ class PropagationRuns:
             inside = {artifact_key(a) for a in scope["artifact_refs"]}
             if any(artifact_key(a) not in inside for a in reported["affected_refs"]):
                 reasons.append("affected_ref_outside_run_scope")
-        if reported["state"] in ("completed", "restricted_retained"):
+        if reported["state"] in ("completed", "restricted_retained", "uncontrolled"):
             reasons += [
                 f"copy_class_omitted:{c}" for c in spec.copy_classes if c not in report.inventoried
             ]
         for residual in report.residuals:
-            refusal = residual_refusal(residual, dispositions(residual.disposition), now)
+            refusal = residual_bases.refusal(residual) or residual_refusal(
+                residual, dispositions(residual.disposition), now
+            )
             if refusal is not None:
                 reasons.append(f"residual_{residual.kind}:{refusal}")
         return _failed(spec, actions, reasons) if reasons else reported
@@ -527,11 +577,13 @@ __all__ = [
     "LAYERS",
     "LAYER_IDS",
     "AdapterRegistry",
+    "BarrierBinding",
     "LayerAdapter",
     "LayerReport",
     "LayerRequest",
     "LayerSpec",
     "PropagationRuns",
+    "ResidualBases",
     "Run",
     "layer_actions",
     "outcome_problems",

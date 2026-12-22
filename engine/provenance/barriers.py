@@ -14,7 +14,8 @@ now; otherwise nothing changes and every gate stays closed by that witness anywa
 current policy epoch when the policy source answers (``None`` stays fail-closed, never inferred).
 A barrier without containment evidence for its gated paths is ``containment_unverified``: still
 effective, never released. ``retire`` needs a superseding current control decision and successful
-rechecks. ``covering`` answers which effective barriers withhold a release at a gate.
+rechecks. ``covering`` answers which effective barriers withhold a release at a gate; a
+``resource_use`` scope covers every version of each resource id it names (ADR-133 §10).
 
 Barrier identities: the proposal is version ``1``; each state change appends the next decimal
 version of the same barrier ID, so history is never rewritten. In-process store.
@@ -119,7 +120,9 @@ class Barrier:
         if precision == "artifact_set":
             return bool(artifacts & {artifact_key(a) for a in scope["artifact_refs"]})
         if precision == "resource_use":
-            return bool(resources & {version_of(r) for r in scope["resource_refs"]})
+            # Every version of each named resource id (ADR-133 §10; ADR-108's SourceHold reading).
+            named = {str(r["id"]) for r in scope["resource_refs"]}
+            return any(r.id in named for r in resources)
         if precision == "tenant_use":
             return tenant_id is not None and tenant_id == str(scope["tenant_id"])
         # A product barrier covers its product and any release whose product is not known.

@@ -18,7 +18,6 @@ from engine.use_policy import (
     GateFailure,
     RecordVersion,
     ReleaseAudience,
-    evaluate_use,
 )
 from tests.support.provenance import (
     all_adapters,
@@ -29,6 +28,7 @@ from tests.support.provenance import (
     directive,
     disposition,
     manifest,
+    permit_for,
     rv,
 )
 from tests.support.use_policy import DAY, T0, World, evidence
@@ -38,9 +38,8 @@ AUDIENCE = ReleaseAudience("tenant-a", frozenset({"tenant-a"}), frozenset({"pull
 
 @pytest.fixture
 def permit(policy_world: World) -> Evaluation:
-    found = evaluate_use(policy_world.request(), policy_world.registry, policy_world.control, T0)
-    assert isinstance(found, Evaluation) and found.result == "permit"
-    return found
+    """A permit of serving exactly LM-A's output (on R1): the evaluation its release needs."""
+    return permit_for(policy_world, "LM-A")
 
 
 def _serve(found: ProvenanceAuthority, ref: RecordVersion, evaluation: Evaluation) -> object:
@@ -69,7 +68,7 @@ def test_a_complete_unbarred_retained_output_binds(
 
 
 def test_a_selection_dependency_keeps_the_output_withheld(
-    provenance: ProvenanceAuthority, permit: Evaluation
+    provenance: ProvenanceAuthority, policy_world: World
 ) -> None:
     """S01: O used A's selection and B's value; A is restricted. Removing A's displayed value
     does not free O; O2 (B only) passes; a complete B-only rebuild Onew may pass."""
@@ -88,12 +87,13 @@ def test_a_selection_dependency_keeps_the_output_withheld(
     book.record(derived("LM-O2", "LM-B"))
     book.record(derived("LM-Onew", "LM-B"))
     _contain(provenance, "R1")
-    withheld = _serve(provenance, rv("LM-O"), permit)
+    withheld = _serve(provenance, rv("LM-O"), permit_for(policy_world, "LM-O", "R1", "R2"))
     assert isinstance(withheld, Withheld) and withheld.reason == "serving_barrier"
     assert withheld.failure.record["payload"] is None
     assert withheld.failure.record["execution_eligible"] is False
-    assert isinstance(_serve(provenance, rv("LM-O2"), permit), Binding)
-    assert isinstance(_serve(provenance, rv("LM-Onew"), permit), Binding)
+    for independent in ("LM-O2", "LM-Onew"):
+        evaluation = permit_for(policy_world, independent, "R2")
+        assert isinstance(_serve(provenance, rv(independent), evaluation), Binding)
     assert provenance.lineage.get(rv("LM-O")) is not None  # the old lineage is not overwritten
 
 
@@ -106,13 +106,15 @@ def test_incomplete_lineage_withholds_with_the_exact_failure(
     assert result.failure.record["reason_code"] == "evaluation_unavailable"
 
 
-def test_a_deleted_retention_basis_makes_the_binding_non_executable(
+def test_a_deleted_retention_basis_withholds_the_output_as_erased(
     provenance: ProvenanceAuthority, permit: Evaluation
 ) -> None:
+    """A delete disposition erases the body: nothing binds, not even a non-executable binding
+    (ADR-133 §3; before it, a non-executable binding)."""
     provenance.record_disposition(disposition("RD-gone", decision="delete"))
     provenance.lineage.record(manifest("LM-A", retention="RD-gone"))
     result = _serve(provenance, rv("LM-A"), permit)
-    assert isinstance(result, Binding) and not result.executable
+    assert isinstance(result, Withheld) and result.reason == "erased"
 
 
 def test_current_control_unavailable_fails_closed(
@@ -207,8 +209,10 @@ def test_replay_outcomes_are_explicit(provenance: ProvenanceAuthority) -> None:
     assert provenance.replay(rv("LM-N"), None, T0).reasons == ("replay_level_unavailable",)
     provenance.barriers.propose(barrier("B", resources=("R2",)))
     provenance.install_barrier("B", rv("B"), [evidence()], T0)
+    provenance.barriers.propose(barrier("B-A", resources=("R1",), gates=("serve",)))
+    provenance.install_barrier("B-A", rv("B-A"), [evidence()], T0)
     provenance.start_run(
-        "RUN-1", directive(actions=("correct",), affected=("LM-A",)), "B", budget(), T0
+        "RUN-1", directive(actions=("correct",), affected=("LM-A",)), "B-A", budget(), T0
     )
     assert provenance.replay(rv("LM-A"), None, T0).state == "corrected"
     barred = provenance.replay(rv("LM-K"), None, T0)
@@ -263,6 +267,176 @@ def test_a_caller_sees_no_other_tenants_private_manifest_in_an_impact(
     provenance.lineage.record(derived("LM-C", "LM-A"))
     seen = provenance.impact_for("tenant-a", [rv("LM-A")], "outbound", 3, 200, 500)
     assert seen.lineage.nodes == (rv("LM-A"), rv("LM-C"))
-    assert "outside_caller_scope" in seen.omissions
+    # Nothing in the readout tells a hidden manifest from one that does not exist (ADR-133 §4).
+    assert seen.omissions == ("semantic_impact_unavailable",)
     own = provenance.impact_for("tenant-b", [rv("LM-A")], "outbound", 3, 200, 500)
     assert rv("LM-B") in own.lineage.nodes
+
+
+# --- the release is bound to the evaluation's inputs (ADR-133 §2) ----------------------------
+
+
+@pytest.mark.parametrize(
+    ("raw", "gap"),
+    [
+        pytest.param(manifest("LM-X"), "manifest_not_evaluated", id="other-manifest"),
+        pytest.param(
+            manifest("LM-A", resources=("R1", "R9")), "resource_not_evaluated", id="resource"
+        ),
+        pytest.param(
+            manifest("LM-A") | {"field_policy_refs": [{"id": "FP-person", "version": "1"}]},
+            "field_policy_not_evaluated",
+            id="field-policy",
+        ),
+        pytest.param(
+            manifest("LM-A") | {"governing_decision_refs": [{"id": "D9", "version": "1"}]},
+            "decision_not_evaluated",
+            id="decision",
+        ),
+    ],
+)
+def test_a_release_needs_an_evaluation_of_exactly_that_output(
+    provenance: ProvenanceAuthority, permit: Evaluation, raw: dict[str, object], gap: str
+) -> None:
+    """A permit for LM-A on R1 never releases another output, nor LM-A resting on a resource,
+    field policy or decision that evaluation did not cover."""
+    from engine.provenance import evaluation_gap
+
+    provenance.lineage.record(raw)
+    ref = rv(str(raw["ref"]["id"]))  # type: ignore[index]
+    result = _serve(provenance, ref, permit)
+    assert isinstance(result, Withheld) and result.reason == "evaluation_inputs"
+    assert result.failure.record["reason_code"] == "evaluation_unavailable"
+    assert evaluation_gap(ref, provenance.lineage.completeness(ref), permit) == gap
+
+
+# --- erased and withdrawn stay so (ADR-133 §3) ------------------------------------------------
+
+
+def _delete_run(found: ProvenanceAuthority, actions: tuple[str, ...] = ("delete",)) -> None:
+    found.barriers.propose(barrier("B", gates=("serve",)))
+    found.install_barrier("B", rv("B"), [evidence()], T0)
+    run = found.start_run("RUN", directive(actions=actions), "B", budget(), T0)
+    found.advance("RUN", run.revision, T0)
+
+
+def test_an_outstanding_withdrawal_holds_replay_restore_and_release(
+    provenance: ProvenanceAuthority, permit: Evaluation
+) -> None:
+    """A serve-only barrier and a delete run in progress: replay, restore and release are all
+    withheld (the directive is reconciled, not only the barrier's gates)."""
+    provenance.lineage.record(manifest("LM-A"))
+    _delete_run(provenance)
+    assert provenance.runs.current("RUN").state == "in_progress"  # no layer consumer
+    replay = provenance.replay(rv("LM-A"), "tenant-a", T0)
+    assert replay.state == "unavailable" and "withdrawn" in replay.reasons
+    (verdict,) = provenance.restore([_item("LM-A")], "tenant-a", T0)
+    assert verdict.outcome == "withheld" and "withdrawn" in verdict.reasons
+    released = _serve(provenance, rv("LM-A"), permit)
+    assert isinstance(released, Withheld) and released.reason == "withdrawn"
+
+
+def test_an_erased_body_stays_erased_after_permission_and_barrier_retirement(
+    policy_world: World, permit: Evaluation
+) -> None:
+    from tests.support.provenance import CompleteSemantic, authority, keep
+
+    found = authority(policy_world.registry, adapters=all_adapters(), semantic=CompleteSemantic())
+    keep(found)
+    found.lineage.record(manifest("LM-A"))
+    _delete_run(found)
+    assert found.runs.current("RUN").state == "completed_with_limits"
+    found.record_disposition(disposition("RD-keep") | {"ref": {"id": "RD-keep", "version": "2"}})
+    found.barriers.retire(
+        "B", expected=rv("B", "2"), superseding_basis=[evidence()], rechecks_passed=True,
+        control=found.control, now=T0,
+    )  # fmt: skip
+    assert found.withdrawal(rv("LM-A")) == "erased"
+    assert found.replay(rv("LM-A"), "tenant-a", T0).state == "erased"
+    (verdict,) = found.restore([_item("LM-A")], "tenant-a", T0)
+    assert verdict.outcome == "withheld" and "erased" in verdict.reasons
+    released = _serve(found, rv("LM-A"), permit)
+    assert isinstance(released, Withheld) and released.reason == "erased"
+
+
+def test_a_later_delete_version_of_the_disposition_erases_the_pinned_output(
+    provenance: ProvenanceAuthority, permit: Evaluation
+) -> None:
+    """The manifest pins RD-keep@1; RD-keep@2 decides delete: erased (the head, never only the
+    pinned version, and no later version brings it back)."""
+    provenance.lineage.record(manifest("LM-A"))
+    deleted = disposition("RD-keep", decision="delete") | {"ref": {"id": "RD-keep", "version": "2"}}
+    provenance.record_disposition(deleted)
+    provenance.record_disposition(
+        disposition("RD-keep") | {"ref": {"id": "RD-keep", "version": "3"}}
+    )
+    assert provenance.replay(rv("LM-A"), None, T0).state == "erased"
+    released = _serve(provenance, rv("LM-A"), permit)
+    assert isinstance(released, Withheld) and released.reason == "erased"
+
+
+def test_the_current_disposition_head_decides_retention(
+    provenance: ProvenanceAuthority, permit: Evaluation
+) -> None:
+    """A newer version that no longer retains makes the release non-executable."""
+    provenance.lineage.record(manifest("LM-A"))
+    stale = disposition("RD-keep", review_at=T0 - DAY) | {"ref": {"id": "RD-keep", "version": "2"}}
+    provenance.record_disposition(stale)
+    result = _serve(provenance, rv("LM-A"), permit)
+    assert isinstance(result, Binding) and not result.executable
+    assert "retention_not_current" in provenance.replay(rv("LM-A"), None, T0).reasons
+
+
+def test_a_withdrawn_input_withholds_what_was_derived_from_it(
+    provenance: ProvenanceAuthority, policy_world: World
+) -> None:
+    provenance.lineage.record(manifest("LM-A"))
+    provenance.lineage.record(derived("LM-O", "LM-A"))
+    _delete_run(provenance, actions=("restrict",))
+    assert "input_withdrawn" in provenance.replay(rv("LM-O"), None, T0).reasons
+    released = _serve(provenance, rv("LM-O"), permit_for(policy_world, "LM-O"))
+    assert isinstance(released, Withheld) and released.reason == "withdrawn"
+
+
+def test_a_replacing_directive_replays_as_corrected(provenance: ProvenanceAuthority) -> None:
+    provenance.lineage.record(manifest("LM-A"))
+    _delete_run(provenance, actions=("replace",))
+    assert provenance.replay(rv("LM-A"), None, T0).state == "corrected"
+
+
+def test_replay_and_restore_apply_the_release_tenant_rule(
+    provenance: ProvenanceAuthority,
+) -> None:
+    """Another tenant's private output is neither replayable nor restorable, and nothing more
+    is said about it."""
+    provenance.lineage.record(manifest("LM-P", origin="tenant_private", tenant_id="tenant-b"))
+    replay = provenance.replay(rv("LM-P"), "tenant-a", T0)
+    assert (replay.state, replay.reasons) == ("unavailable", ("tenant_scope",))
+    (verdict,) = provenance.restore([_item("LM-P")], "tenant-a", T0)
+    assert (verdict.outcome, verdict.reasons) == ("withheld", ("tenant_scope",))
+    assert provenance.replay(rv("LM-P"), "tenant-b", T0).state == "available"
+
+
+# --- impact over the caller's view (ADR-133 §4) -----------------------------------------------
+
+
+def test_a_hidden_manifest_is_absent_from_the_callers_traversal(
+    provenance: ProvenanceAuthority,
+) -> None:
+    """Another tenant's private manifest is never a root, never expanded and adds no omission:
+    the readout is the one an unknown ID gives, and its shared parents are not reached."""
+    provenance.lineage.record(manifest("S1"))
+    provenance.lineage.record(manifest("S2", resources=("R2",)))
+    provenance.lineage.record(derived("P", "S1", "S2") | {"tenant_id": "tenant-a"})
+    hidden = provenance.impact_for("tenant-b", [rv("P")], "inbound", 3, 200, 500)
+    unknown = provenance.impact_for("tenant-b", [rv("NOPE")], "inbound", 3, 200, 500)
+    assert hidden.lineage.nodes == () and hidden.omissions == unknown.omissions
+    through = provenance.impact_for("tenant-b", [rv("S1")], "both", 3, 200, 500)
+    assert through.lineage.nodes == (rv("S1"),)
+    own = provenance.impact_for("tenant-a", [rv("S1")], "both", 3, 200, 500)
+    assert set(own.lineage.nodes) == {rv("S1"), rv("S2"), rv("P")}
+    # A visible manifest whose parent is hidden: the edge is simply absent, never an omission.
+    provenance.lineage.record(derived("Q", "P"))
+    above = provenance.impact_for("tenant-b", [rv("Q")], "inbound", 3, 200, 500)
+    assert above.lineage.nodes == (rv("Q"),)
+    assert above.omissions == ("semantic_impact_unavailable",)

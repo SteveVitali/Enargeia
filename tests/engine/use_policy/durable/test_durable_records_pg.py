@@ -448,3 +448,58 @@ def test_an_unknown_commit_outcome_fails_the_registry_closed(
         with pytest.raises(StoreUnavailable, match="earlier write"):
             lossy.persist(registry_write_of(resource_json("R3")))
         assert len(store_in(conn, scope, nested=False).records()) == 1
+
+
+def test_one_object_never_has_two_current_versions_across_scopes(writer: Connection) -> None:
+    """Record identity is database-wide: a field policy current in one registry scope cannot
+    be made current again (at another version) in a second scope (ADR-133 §7)."""
+    first = PolicyRegistry(APPOINTMENTS, store=store_in(writer, new_scope(writer)))
+    second = PolicyRegistry(APPOINTMENTS, store=store_in(writer, new_scope(writer)))
+    first.record_resource(resource_json("RA"), actor="agent", now=T0)
+    first.record_field_policy(
+        field_policy_json("FP-X", [ref("RA")], ["F"]), actor="assessor", now=T0
+    )
+    second.record_resource(resource_json("RB"), actor="agent", now=T0)
+    later = field_policy_json("FP-X", [ref("RB")], ["F"], version="2")
+    with pytest.raises(StoreConflict, match="current in another registry scope"):
+        second.record_field_policy(later, actor="assessor", now=T0)
+    assert second.history("field_policy", "FP-X") == ()
+    heads = writer.execute(
+        "SELECT version_key FROM g2_contract.semantic_head"
+        " WHERE record_type = 'F1.FieldPolicy' AND object_id = 'FP-X'"
+    ).fetchall()
+    assert heads == [("1",)]
+
+
+class _CommitThenInterrupt(_CommitThenLose):
+    """Commits, then is interrupted before the outcome reaches the store (not a psycopg error)."""
+
+    @contextmanager
+    def transaction(self) -> Iterator[None]:
+        with self._conn.transaction():
+            yield
+        raise KeyboardInterrupt
+
+
+def test_an_interruption_at_commit_fails_the_store_and_registry_closed(
+    pg_cluster: PgCluster, committed_policy_db: PolicyStoreDb
+) -> None:
+    db = committed_policy_db
+    with pg_cluster.role_conn(db.name, db.writer) as conn:
+        scope = new_scope(conn)
+        conn.commit()
+        interrupted = DatabaseRecordStore(
+            _CommitThenInterrupt(conn),  # type: ignore[arg-type]
+            scope_id=scope, retention_disposition_ref="rd", nested=False,
+        )  # fmt: skip
+        registry = PolicyRegistry(APPOINTMENTS, store=interrupted)
+        with pytest.raises(KeyboardInterrupt):
+            registry.record_resource(resource_json("R1"), actor="agent", now=T0)
+        assert registry.snapshot() is None
+        try:  # a store that was not broken would write (and be interrupted) again
+            interrupted.persist(registry_write_of(resource_json("R3")))
+        except BaseException as error:  # the exact refusal is asserted below
+            refused: BaseException | None = error
+        else:
+            refused = None
+        assert isinstance(refused, StoreUnavailable) and "earlier write" in str(refused)

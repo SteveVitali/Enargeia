@@ -208,3 +208,82 @@ record). Per the brief: stopped on those, recorded the constraints (ADR-132, D-O
 ### Evidence report
 
 See docs/build/pr/OPS03.md, section "Continuation (D-FUND04-2)".
+
+## Repair round 1
+
+Spec: the independent review (CHANGES REQUIRED) and the adversarial audit (unsafe path found) of
+dcfb5fc8..ae8a8a40 (LEDGER PHASE LOG 2026-12-21T23:26:07Z, GATE DECISIONS B71); the coordinator's
+repair brief R1-R10 and nits; the OPS03 contract and packet; ADR-130/131/132; DEFERRALS D-OPS03-*.
+Base: 2410d95f (stevenvitali/enargeia-v09-ops03 tip, PR #65)
+Branch: ops03-fix1 (worktree /Users/stevenvitali/Enargeia-wt/ops03); PR: #65 (coordinator pushes)
+Config: implement-spec, autonomous; live stage offline-only; production mutations none.
+Harness: claude-code/claude-opus-5-5/subagent
+Skills: ca89962
+Started: before 2026-12-21T23:46:21Z (the run's first `date -u`, taken after the repairs began; not recorded earlier)
+Closed: 2026-12-22T00:42:25Z
+ci: pending (the coordinator reads CI at push)
+
+### Findings verified before repair
+
+Every review and audit probe was rerun on an archive copy of 2410d95f (engine.__file__ inside the
+copy): the audit's 16 and the review's 3 all reproduce (19 passed = 19 attacks work). Each finding was
+also read against the code; none was judged wrong (ADR-133, "Readings rejected").
+
+### Repairs (ADR-133)
+
+| item | verdict | evidence (regression test; mutant) |
+|---|---|---|
+| R1 barrier bound to its directive, closure, audience and tenant; rechecked every step | met | test_propagation.py `test_a_run_starts_only_behind_a_barrier_that_fronts_its_directive` (7 cases), `..._tenant_barrier_fronts_its_own_private_output_only`, `test_every_step_rechecks_the_barrier_binding`, `test_an_unrecorded_affected_manifest_is_named_as_such`; mutants R1-* (7) killed |
+| R2 release bound to the evaluation's inputs | met | test_recovery_and_release.py `test_a_release_needs_an_evaluation_of_exactly_that_output` (4 cases); R2-* (5) killed |
+| R3 erased/withdrawn stays; disposition head; corrected covers replace | met | `test_an_outstanding_withdrawal_holds_replay_restore_and_release`, `test_an_erased_body_stays_erased_after_permission_and_barrier_retirement`, `test_a_later_delete_version_of_the_disposition_erases_the_pinned_output`, `test_the_current_disposition_head_decides_retention`, `test_a_withdrawn_input_withholds_what_was_derived_from_it`, `test_a_replacing_directive_replays_as_corrected`; R3-* (8) killed |
+| R4 impact over the caller's view; no outside_caller_scope | met | `test_a_hidden_manifest_is_absent_from_the_callers_traversal`, test_containment_routes.py `test_impact_never_traverses_another_tenants_private_lineage`; R4-* (2) killed |
+| R5 tenantless containment 403; runs over hidden data 404; recovery read own barriers/dispositions; replay/restore tenant rule | met (rule: refuse; D-OPS03-10) | `test_a_platform_wide_barrier_is_never_installed_through_a_tenant_grant`, `..._run_is_never_advanced_...`, `test_a_run_over_another_tenants_private_output_is_absent`, `test_the_recovery_read_counts_only_the_callers_barriers_and_dispositions`, `test_replay_and_restore_apply_the_release_tenant_rule`; R5-* (4), m3-tenant killed |
+| R6 residual bases; uncontrolled needs its inventory | met | `test_a_residual_under_another_subjects_disposition_fails_the_layer`, `test_a_coarse_residual_may_rest_on_the_barriers_control_disposition_only`, `test_an_uncontrolled_cache_without_its_copy_inventory_never_completes`; R6-* (4) killed |
+| R7 one current version across scopes | met | test_durable_records_pg.py `test_one_object_never_has_two_current_versions_across_scopes`; R7-elsewhere killed |
+| R8 add_repair respects the in-flight guard | met | `test_a_repair_during_a_step_is_refused_and_no_adapter_answer_is_lost`; R8-busy killed |
+| R9 the UI sends only entered values | met | suppression-recovery.spec.ts asserts the sent plan, impact and containment bodies and the disabled review without digest or cut; ui-cut, ui-witness killed |
+| R10 resource_use binds every version | met (ADR-108 reading) | test_barriers.py `[another-resource-version]`; R10-version killed |
+| nits | notices counted (nit-notices killed); COMMIT interruption fails store and registry closed (2 mutants killed); retire's `rechecks_passed`, fixed depth 3, SourceResource head recorded (D-OPS03-6/-8/-9) |
+| ADR-130 §§2/4/6/7/8/10 corrected; ADR-132 acceptance stated | met | ADR-133 |
+
+Fail-before on an archive copy of 2410d95f with this branch's tests: provenance + containment 34 failed
+(every new test and every changed one), durable 2 failed, Chromium suppression-recovery 2 failed
+(fields absent). Mutants: 37 single-check removals plus 2 UI mutants, all killed
+(docs/build/reports/OPS03-proof/repair1-mutants.log; R1-unrecorded first survived, its refusal detail is
+now pinned; nit-store-interrupt's first kill was an escaping KeyboardInterrupt, the test now catches it).
+Probes on this tip: 17 of 19 refused; the two still passing are the audit's non-asserting notice probe
+and the `SourceResource` append (by design, D-OPS03-9 note).
+
+### Changed existing tests (flagged, intent kept)
+
+See ADR-133 "Changed existing tests": the deleted-retention release now withholds as erased; release
+tests use `permit_for`; two runs start behind fronting barriers; the coarse-residual precision test makes
+the coarse disposition LM-A's own; the impact-view test asserts no `outside_caller_scope`; `seed_world`
+takes the tenant; the browser spec fills the new fields.
+
+### Verification
+
+- `make lint`: exit 0 (ruff, format, strict mypy on engine/tools/tests/support, TypeScript, ESLint,
+  Prettier, review checker inventory/map/live PASS).
+- `make test`: exit 0 on 953765b1 plus the uncommitted records (code identical to the tip): Python incl.
+  PostgreSQL 5774 passed, 0 skipped (34:51), which includes tests/engine/provenance,
+  tests/engine/workbench (containment and all others), tests/engine/use_policy on both backends and
+  tests/architecture; review checker 356 passed; frontend unit 217 passed; Chromium 133 passed (8.4 min,
+  incl. suppression-recovery.spec.ts). `make test-pg-teardown` not run (no harness or path change).
+- Build-memory validator: tree mode exit 0 (only the known historical reqindex warnings); history mode
+  `--range 2410d95f..HEAD`: no violations at eef8db36 (rerun on the closeout commit: see its message).
+- Original checkout import: `/Users/stevenvitali/Enargeia/engine/__init__.py` (UV_PROJECT_ENVIRONMENT
+  unset).
+
+### Deferrals
+
+Opened D-OPS03-10 (platform-scope authority for tenantless containment). Notes, no status change:
+D-OPS03-1, D-OPS03-6, D-OPS03-7, D-OPS03-8, D-OPS03-9, D-FUND04-2.
+
+### Remaining (exact continuation list)
+
+1. D-OPS03-10 (operator): a platform-scope rule for tenantless containment through UI17.
+2. D-OPS03-6 (REC.2): confirm ADR-133's readings (fronting gate and audiences, product barriers,
+   permanent withdrawal, exact-version evaluation binding, residual bases).
+3. Recorded nits: `retire(rechecks_passed=)` on the caller's word; `run_impact` fixed depth 3.
+4. Everything the first run and the continuation left (D-OPS03-1..9, OPS04 per B71).

@@ -109,4 +109,43 @@ skipped; review checker 356; frontend unit 217; Chromium 133); tests/engine/use_
 fail-before on 839545a7 (module absent); 16 single-check mutants on isolated copies, all killed (one after
 strengthening its test); a fresh independent review's 5 majors repaired, residuals in ADR-132. See docs/build/runs/OPS03.md, "Continuation (D-FUND04-2)", for the full evidence.
 
+## Repair round 1 (ADR-133)
+
+Repairs the independent review's major and the adversarial audit's four majors and six minors on
+dcfb5fc8..ae8a8a40 (all latent: nothing is connected in the shipped runtime). Branch `ops03-fix1` from
+2410d95f. Requirement ids unchanged: REQ-POL-0002, REQ-POL-0005 (engineered and fixture-verified only).
+
+- **Barrier before cleanup, for real (R1):** a run starts and advances only behind a barrier that names
+  its directive and withholds every affected manifest (with its closure) at `serve` from every audience;
+  a tenant barrier fronts only its tenant's manifests, a product barrier never fronts
+  (`barrier_scope_mismatch`, 409).
+- **Release bound to its evaluation (R2):** the evaluation must name exactly the released output and
+  cover its closure's resources, field policies and (permit) decisions, else `evaluation_inputs`.
+- **Erased stays erased (R3):** per-manifest erasure/withdrawal from every disposition version and every
+  run naming it, consulted by release, restore and replay over the closure; retention follows the
+  disposition's current head; a retired barrier or newer permission re-opens nothing.
+- **No cross-tenant disclosure (R4, R5):** impact traverses the caller's view (no `outside_caller_scope`);
+  tenantless barriers and runs are refused through UI17 (403 `platform_scope_required`, D-OPS03-10);
+  runs over another tenant's data are absent; the recovery read counts only the caller's barriers and
+  dispositions; replay and restore apply the tenant rule.
+- **Residuals and copies (R6):** a residual rests only on an affected manifest's disposition (a coarse one
+  also on the barrier's control disposition); an `uncontrolled` report inventories its copies.
+- **Durable store (R7):** one current version per record across registry scopes (advisory lock + cross-scope
+  head check); an interruption at COMMIT fails the store and registry closed.
+- **Runs (R8, nit):** `add_repair` refuses mid-step; `max_notice_attempts` counts notice duties.
+- **UI parity (R9):** the containment view sends only operator-entered values (digests, cut, witness,
+  frontier, controls, elapsed bound, retention version, reference lists); the basis field says it is
+  control basis.
+- **R10:** a `resource_use` barrier binds every version of its resource IDs (ADR-108's reading).
+
+**Records:** ADR-133 corrects ADR-130 §§2, 4, 6, 7, 8, 10 and records ADR-132's acceptance. DEFERRALS:
+opened D-OPS03-10; notes on D-OPS03-1/-6/-7/-8/-9 and D-FUND04-2.
+**Changed existing tests (flagged, intent kept):** listed in ADR-133.
+**Verification:** make lint 0; make test 0 (Python incl. PostgreSQL 5774 passed, 0 skipped; review checker
+356; frontend unit 217; Chromium 133); fail-before on a copy of 2410d95f (34 provenance/containment, 2
+durable, 2 Chromium failures); 37 single-check removal mutants plus 2 UI mutants on isolated copies, all
+killed (docs/build/reports/OPS03-proof/repair1-mutants.log); the audit's and review's 19 probes: 19
+reproduce on 2410d95f, 17 refused on this tip (the remaining two are a non-asserting probe and the
+by-design `SourceResource` append). See docs/build/runs/OPS03.md, "Repair round 1".
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

@@ -6,6 +6,8 @@
 // computed here that the server did not answer. An impact without its semantic
 // owner is partial, a run without a layer's consumer stays open, and a recovery
 // plan shows the prerequisites a restore still lacks: none is presented as met.
+// Every wire value is one the operator entered (or a visible, editable bound):
+// no digest, reference, knowledge cut or plan control is filled in for them.
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Ref } from "../wire.generated.ts";
 import {
@@ -55,11 +57,31 @@ function Field({
   );
 }
 
+/** A reference exactly as entered: a versioned one carries the digest the
+ * operator gave (the forms refuse to send a version without one). */
 function ref(kind: string, id: string, version = "", digest = ""): Ref {
   return version
-    ? { schema_uri: E201, kind, id, version, digest: digest || "0".repeat(64) }
+    ? { schema_uri: E201, kind, id, version, digest }
     : { schema_uri: E201, kind, id };
 }
+
+/** Unversioned references entered as `Kind/ID`, comma-separated; `null` when
+ * any entry is malformed. */
+function refList(text: string): Ref[] | null {
+  const items = text
+    .split(",")
+    .map((t) => t.trim())
+    .filter(Boolean);
+  const refs = items.map((item) => {
+    const [kind, id, ...rest] = item.split("/");
+    return kind && id && !rest.length ? ref(kind, id) : null;
+  });
+  return refs.every((r) => r !== null) ? (refs as Ref[]) : null;
+}
+
+/** A digest field is complete when empty-and-unneeded or 64 lower-case hex. */
+const digestOk = (needed: boolean, digest: string) =>
+  needed ? DIGEST.test(digest) : !digest;
 
 /** Shared command fields: the budget root and the stated reason. */
 function useCommandFields() {
@@ -78,10 +100,19 @@ function ImpactForm(props: Props) {
   const [kind, setKind] = useState("LineageManifest");
   const [id, setId] = useState("");
   const [version, setVersion] = useState("");
+  const [digest, setDigest] = useState("");
   const [direction, setDirection] = useState("both");
   const [depth, setDepth] = useState("3");
+  const [nodes, setNodes] = useState("200");
+  const [edges, setEdges] = useState("500");
+  const [cut, setCut] = useState("");
   const shared = useCommandFields();
-  const depthOk = /^[0-3]$/.test(depth);
+  const boundsOk =
+    /^[0-3]$/.test(depth) &&
+    /^[1-9][0-9]*$/.test(nodes) &&
+    Number(nodes) <= 200 &&
+    /^(0|[1-9][0-9]*)$/.test(edges) &&
+    Number(edges) <= 500;
   return (
     <fieldset>
       <legend>Inspect lineage impact</legend>
@@ -96,6 +127,11 @@ function ImpactForm(props: Props) {
         value={version}
         onChange={setVersion}
       />
+      <Field
+        label="Root digest (with a version: 64 hex)"
+        value={digest}
+        onChange={setDigest}
+      />
       <label>
         Direction
         <select
@@ -108,11 +144,29 @@ function ImpactForm(props: Props) {
         </select>
       </label>
       <Field label="Maximum depth (0 to 3)" value={depth} onChange={setDepth} />
+      <Field
+        label="Maximum nodes (1 to 200)"
+        value={nodes}
+        onChange={setNodes}
+      />
+      <Field
+        label="Maximum edges (0 to 500)"
+        value={edges}
+        onChange={setEdges}
+      />
+      <Field label="Knowledge cut ID" value={cut} onChange={setCut} />
       {shared.fields}
       <CommandReview
         client={props.client}
         label="Review the impact command"
-        disabled={!id || !kind || !depthOk || !shared.ready}
+        disabled={
+          !id ||
+          !kind ||
+          !cut ||
+          !boundsOk ||
+          !digestOk(!!version, digest) ||
+          !shared.ready
+        }
         build={() =>
           prepare(
             props.client,
@@ -122,13 +176,13 @@ function ImpactForm(props: Props) {
             containmentRoutes.impact,
             null,
             {
-              root_refs: [ref(kind, id, version)],
+              root_refs: [ref(kind, id, version, digest)],
               direction,
               edge_kinds: [],
               max_depth: Number(depth),
-              max_nodes: 200,
-              max_edges: 500,
-              cut_ref: ref("KnowledgeCut", "current"),
+              max_nodes: Number(nodes),
+              max_edges: Number(edges),
+              cut_ref: ref("KnowledgeCut", cut),
             } as unknown as CommandJson,
             shared.reason,
             shared.budgetRoot,
@@ -144,8 +198,11 @@ function ContainmentForm(props: Props) {
   const [kind, setKind] = useState("ServingBarrier");
   const [id, setId] = useState("");
   const [checkpoint, setCheckpoint] = useState("");
+  const [checkpointDigest, setCheckpointDigest] = useState("");
+  const [basisKind, setBasisKind] = useState("");
   const [basis, setBasis] = useState("");
   const shared = useCommandFields();
+  const basisOk = !basisKind === !basis;
   return (
     <fieldset>
       <legend>Contain: install a barrier or advance a run</legend>
@@ -168,7 +225,22 @@ function ContainmentForm(props: Props) {
         onChange={setCheckpoint}
       />
       <Field
-        label="Containment evidence ID (optional)"
+        label="Inspected digest (64 hex)"
+        value={checkpointDigest}
+        onChange={setCheckpointDigest}
+      />
+      <p>
+        A cited reference is recorded as control basis, never as containment
+        evidence: only a gate's owner shows containment, so the barrier stays
+        unverified until then.
+      </p>
+      <Field
+        label="Control basis kind (optional)"
+        value={basisKind}
+        onChange={setBasisKind}
+      />
+      <Field
+        label="Control basis ID (optional)"
         value={basis}
         onChange={setBasis}
       />
@@ -176,7 +248,13 @@ function ContainmentForm(props: Props) {
       <CommandReview
         client={props.client}
         label="Review the containment command"
-        disabled={!id || !checkpoint || !shared.ready}
+        disabled={
+          !id ||
+          !checkpoint ||
+          !DIGEST.test(checkpointDigest) ||
+          !basisOk ||
+          !shared.ready
+        }
         build={() =>
           prepare(
             props.client,
@@ -187,8 +265,8 @@ function ContainmentForm(props: Props) {
             null,
             {
               target_ref: ref(kind, id),
-              checkpoint_ref: ref(kind, id, checkpoint),
-              basis_refs: basis ? [ref("ContainmentEvidence", basis)] : [],
+              checkpoint_ref: ref(kind, id, checkpoint, checkpointDigest),
+              basis_refs: basis ? [ref(basisKind, basis)] : [],
             } as unknown as CommandJson,
             shared.reason,
             shared.budgetRoot,
@@ -212,8 +290,26 @@ function PlanForm(props: Props & { head: Ref | null; name: string }) {
   const [oldIncarnation, setOldIncarnation] = useState("");
   const [newIncarnation, setNewIncarnation] = useState("");
   const [retention, setRetention] = useState("");
+  const [retentionVersion, setRetentionVersion] = useState("");
+  const [retentionDigest, setRetentionDigest] = useState("");
+  const [witness, setWitness] = useState("");
+  const [frontier, setFrontier] = useState("");
+  const [controls, setControls] = useState("");
+  const [elapsed, setElapsed] = useState("");
+  const [scopes, setScopes] = useState("");
+  const [negative, setNegative] = useState("");
+  const [positive, setPositive] = useState("");
   const shared = useCommandFields();
-  const digests = [backupDigest, schemaDigest, releaseDigest];
+  const digests = [backupDigest, schemaDigest, releaseDigest, retentionDigest];
+  const controlList = controls
+    .split(",")
+    .map((c) => c.trim())
+    .filter(Boolean);
+  const [scopeRefs, negativeRefs, positiveRefs] = [
+    scopes,
+    negative,
+    positive,
+  ].map(refList);
   const complete =
     [
       name,
@@ -224,7 +320,16 @@ function PlanForm(props: Props & { head: Ref | null; name: string }) {
       oldIncarnation,
       newIncarnation,
       retention,
-    ].every(Boolean) && digests.every((d) => DIGEST.test(d));
+      retentionVersion,
+      witness,
+      frontier,
+    ].every(Boolean) &&
+    digests.every((d) => DIGEST.test(d)) &&
+    controlList.length > 0 &&
+    /^[1-9][0-9]*$/.test(elapsed) &&
+    !!scopeRefs &&
+    !!negativeRefs &&
+    !!positiveRefs;
   return (
     <fieldset>
       <legend>{props.head ? "Revise this plan" : "New recovery plan"}</legend>
@@ -267,9 +372,54 @@ function PlanForm(props: Props & { head: Ref | null; name: string }) {
         onChange={setNewIncarnation}
       />
       <Field
-        label="Retention disposition ID (version 1)"
+        label="Retention disposition ID"
         value={retention}
         onChange={setRetention}
+      />
+      <Field
+        label="Retention disposition version"
+        value={retentionVersion}
+        onChange={setRetentionVersion}
+      />
+      <Field
+        label="Retention disposition digest"
+        value={retentionDigest}
+        onChange={setRetentionDigest}
+      />
+      <Field
+        label="Witness endpoint ID"
+        value={witness}
+        onChange={setWitness}
+      />
+      <Field
+        label="Original intent frontier ID"
+        value={frontier}
+        onChange={setFrontier}
+      />
+      <Field
+        label="Required controls (comma-separated)"
+        value={controls}
+        onChange={setControls}
+      />
+      <Field
+        label="Maximum elapsed time (ms)"
+        value={elapsed}
+        onChange={setElapsed}
+      />
+      <Field
+        label="Scope references (Kind/ID, comma-separated, optional)"
+        value={scopes}
+        onChange={setScopes}
+      />
+      <Field
+        label="Negative canaries (Kind/ID, comma-separated, optional)"
+        value={negative}
+        onChange={setNegative}
+      />
+      <Field
+        label="Positive canaries (Kind/ID, comma-separated, optional)"
+        value={positive}
+        onChange={setPositive}
       />
       {shared.fields}
       <CommandReview
@@ -296,19 +446,20 @@ function PlanForm(props: Props & { head: Ref | null; name: string }) {
               expected_release_digest: releaseDigest,
               old_incarnation: oldIncarnation,
               new_incarnation: newIncarnation,
-              scope_refs: [],
+              scope_refs: scopeRefs,
               network_isolation: true,
-              witness_endpoint_ref: ref("WitnessEndpoint", deployment),
-              original_frontier_ref: ref("IntentFrontier", deployment),
-              required_controls: ["current_barriers_applied"],
+              witness_endpoint_ref: ref("WitnessEndpoint", witness),
+              original_frontier_ref: ref("IntentFrontier", frontier),
+              required_controls: controlList,
               retention_disposition_ref: ref(
                 "RetentionDisposition",
                 retention,
-                "1",
+                retentionVersion,
+                retentionDigest,
               ),
-              negative_canary_refs: [],
-              positive_canary_refs: [],
-              max_elapsed_ms: 60000,
+              negative_canary_refs: negativeRefs,
+              positive_canary_refs: positiveRefs,
+              max_elapsed_ms: Number(elapsed),
             } as unknown as CommandJson,
             shared.reason,
             shared.budgetRoot,

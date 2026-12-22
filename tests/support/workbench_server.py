@@ -713,7 +713,7 @@ def main() -> None:
                     rt.identity.logout(ctx.secret, rt.now())
                     rt.identity.control = Control()
                     found = provenance_authority(PolicyWorld().registry)
-                    seed_world(found, rt.now())
+                    seed_world(found, ctx.metadata["tenant_id"], rt.now())
                     containment = ContainmentOwner(found, catalog())
                     rt.command_provider = ContainmentProvider(containment)
                     rt.command_registry = containment.install(CommandRegistry(catalog()))

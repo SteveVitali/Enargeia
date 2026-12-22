@@ -13,13 +13,16 @@ walks every parent path: a missing parent, a cycle, a staged/restricted/unavaila
 incomplete ancestor, or a private parent of another tenant withholds the output (F6: missing
 material lineage withholds; a staged manifest cannot authorize). ``impact`` is the bounded
 traversal of the lineage graph from given roots; any bound reached, or an unknown root, makes it
-incomplete, never a claim of zero affected outputs. In-process store (a durable F6 store is owed).
+incomplete, never a claim of zero affected outputs. With ``visible`` it runs over one caller's
+view: a manifest the view hides is absent (never a root, never expanded, no edge and no omission),
+so a hidden manifest cannot be told from one that does not exist (ADR-133 §4). In-process store
+(a durable F6 store is owed).
 """
 
 from __future__ import annotations
 
 from collections import deque
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from threading import Lock
 from typing import Any, Final
@@ -216,14 +219,21 @@ class LineageBook:
         max_depth: int,
         max_nodes: int,
         max_edges: int,
+        visible: Callable[[Manifest], bool] | None = None,
     ) -> Impact:
-        """The bounded traversal from ``roots`` (module docstring)."""
+        """The bounded traversal from ``roots`` over the ``visible`` view (module docstring)."""
         if direction not in DIRECTIONS:
             raise ValueError(f"unknown direction {direction!r}")
         with self._lock:
             manifests = dict(self._manifests)
             children = {k: set(v) for k, v in self._children.items()}
             by_artifact = {k: set(v) for k, v in self._by_artifact.items()}
+        hidden: set[RecordVersion] = set()
+        if visible is not None:
+            hidden = {ref for ref, m in manifests.items() if not visible(m)}
+            manifests = {ref: m for ref, m in manifests.items() if ref not in hidden}
+            children = {k: v - hidden for k, v in children.items() if k not in hidden}
+            by_artifact = {k: v - hidden for k, v in by_artifact.items()}
         omissions: set[str] = set()
         start: set[RecordVersion] = set()
         for root in roots:
@@ -252,6 +262,8 @@ class LineageBook:
             if direction in ("inbound", "both"):
                 manifest = manifests[current]
                 for parent in manifest.parents:
+                    if parent in hidden:
+                        continue  # absent from this view: no edge, no omission
                     if parent not in manifests:
                         omissions.add("parent_missing")
                         continue

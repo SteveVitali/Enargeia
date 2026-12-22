@@ -885,3 +885,21 @@ through the autouse `policy_backend` fixture; build registries with `tests.suppo
 registries (one database each). Durable-only cases are in `tests/engine/use_policy/durable/` (fixtures
 `shared_policy_db`, `committed_policy_db`). The suite's postgres run compares every store with its
 registry at teardown (`tests.support.policy_store.mirror_problems`).
+
+## 2026-12-21T23:56:54Z — OPS03 repair round 1: bound barriers, bound evaluations, erasure that stays (ADR-133)
+
+`ProvenanceAuthority.start_run`/`advance` refuse `barrier_scope_mismatch` unless `barrier_binding` holds:
+the barrier names the directive and withholds every affected manifest (with its closure) at `serve`
+from every audience; a tenant barrier fronts only its tenant's manifests; a product barrier never
+fronts. `PropagationRuns.start`/`advance` take that `binding` (and `residual_bases`) as required
+arguments: never pass a stub outside a test. `release` withholds `evaluation_inputs` unless the
+evaluation names exactly the output and covers its closure's resources, field policies and (permit)
+decisions; release tests build that evaluation with `tests.support.provenance.permit_for(world,
+manifest, *resources)`. Erasure and withdrawal are `ProvenanceAuthority.withdrawal(ref)` (every
+disposition version plus the runs naming the manifest; retention follows `disposition_of`, the ID's
+current head) and release, restore and replay consult it over the closure. `impact_for` traverses the
+caller's view (`LineageBook.impact(visible=)`); there is no `outside_caller_scope`. The UI17 owner
+refuses tenantless barriers and runs with 403 `platform_scope_required` (D-OPS03-10) and counts only
+the caller's barriers and dispositions; `seed_world(found, tenant_id, now)` seeds the caller's tenant.
+The durable store refuses a head current in another registry scope (advisory lock class
+`HEAD_LOCK_CLASS`). The containment view sends only operator-entered values (no default digest).

@@ -320,3 +320,124 @@ def test_impact_without_current_control_is_refused(containment_world: Containmen
         "c201_ui17_1", graph(ref("LineageManifest", "LM-A", "1"))
     )
     assert response.status_code == 503
+
+
+# --- the caller's own containment only (ADR-133 §§4-5) ---------------------------------------
+
+
+def _learned() -> object:
+    from datetime import timedelta
+
+    from tests.engine.workbench.support import T0
+
+    return T0 - timedelta(hours=1)
+
+
+def test_a_platform_wide_barrier_is_never_installed_through_a_tenant_grant(
+    containment_world: ContainmentWorld,
+) -> None:
+    from tests.support.provenance import barrier
+
+    found = containment_world.authority
+    found.barriers.propose(
+        barrier("B-prod", precision="product", resources=(), product="P", learned_at=_learned())
+    )
+    response, _, _ = containment_world.command(
+        "c201_ui17_3", control("ServingBarrier", "B-prod", "1")
+    )
+    assert response.status_code == 403 and _body(response)["code"] == "forbidden"
+    assert found.barriers.current("B-prod").state == "proposed"
+
+
+def test_a_platform_wide_run_is_never_advanced_through_a_tenant_grant(
+    containment_world: ContainmentWorld,
+) -> None:
+    from tests.support.provenance import barrier, budget, directive, manifest, rv
+    from tests.support.use_policy import evidence
+
+    found = containment_world.authority
+    found.lineage.record(manifest("LM-S"))
+    found.barriers.propose(barrier("B-shared", learned_at=_learned()))
+    found.install_barrier("B-shared", rv("B-shared"), [evidence()], _learned())
+    found.start_run("RUN-S", directive(affected=("LM-S",)), "B-shared", budget(), _learned())
+    response, _, _ = containment_world.command(
+        "c201_ui17_3", control("PropagationRun", "RUN-S", "1")
+    )
+    assert response.status_code == 403
+    assert found.runs.current("RUN-S").revision == 1
+
+
+def test_a_run_over_another_tenants_private_output_is_absent(
+    containment_world: ContainmentWorld,
+) -> None:
+    """A shared barrier fronting another tenant's private manifest: its run is not the
+    caller's (404), whatever the barrier's own scope."""
+    from tests.support.provenance import barrier, budget, directive, manifest, rv
+    from tests.support.use_policy import evidence
+
+    found = containment_world.authority
+    found.lineage.record(manifest("P-other", origin="tenant_private", tenant_id="tenant-other"))
+    found.barriers.propose(barrier("B-shared", learned_at=_learned()))
+    found.install_barrier("B-shared", rv("B-shared"), [evidence()], _learned())
+    found.start_run("RUN-X", directive(affected=("P-other",)), "B-shared", budget(), _learned())
+    response, _, _ = containment_world.command(
+        "c201_ui17_3", control("PropagationRun", "RUN-X", "1")
+    )
+    assert response.status_code == 404
+    assert found.runs.current("RUN-X").revision == 1
+
+
+def test_impact_never_traverses_another_tenants_private_lineage(
+    containment_world: ContainmentWorld,
+) -> None:
+    """A guessed private root of another tenant answers exactly as an unknown root does, and
+    whether another tenant derived from a shared manifest changes nothing in the answer."""
+    from tests.support.provenance import CompleteSemantic, derived, manifest
+
+    found = containment_world.authority
+    found.semantic_impact = CompleteSemantic()
+    found.lineage.record(manifest("LM-S2", resources=("R2",)))
+    found.lineage.record(derived("P-other", "LM-S2") | {"tenant_id": "tenant-other"})
+    hidden, _, _ = containment_world.command(
+        "c201_ui17_1", graph(ref("LineageManifest", "P-other", "1"), direction="inbound")
+    )
+    unknown, _, _ = containment_world.command(
+        "c201_ui17_1", graph(ref("LineageManifest", "nope", "1"), direction="inbound")
+    )
+    assert _body(hidden)["result_refs"] == [] == _body(unknown)["result_refs"]
+    assert _body(hidden)["state"] == _body(unknown)["state"]
+    shared, _, _ = containment_world.command(
+        "c201_ui17_1", graph(ref("LineageManifest", "LM-S2", "1"), direction="outbound")
+    )
+    assert _body(shared)["state"] == "succeeded"
+    assert {r["id"] for r in _body(shared)["result_refs"]} == {"LM-S2"}
+
+
+def test_the_recovery_read_counts_only_the_callers_barriers_and_dispositions(
+    containment_world: ContainmentWorld,
+) -> None:
+    from tests.support.provenance import barrier, disposition, manifest, rv
+    from tests.support.use_policy import evidence
+
+    found = containment_world.authority
+    found.barriers.retire(
+        "B-run", expected=rv("B-run", "2"), superseding_basis=[evidence()],
+        rechecks_passed=True, control=found.control, now=_learned(),
+    )  # fmt: skip
+    found.record_disposition(disposition("RD-other"))
+    found.lineage.record(
+        manifest("P-other", origin="tenant_private", tenant_id="tenant-other", retention="RD-other")
+    )
+    other_plan = plan_body(retention_disposition_ref=ref("RetentionDisposition", "RD-other", "1"))
+    response, _, _ = containment_world.command("c201_ui17_4", other_plan)
+    assert response.status_code == 202
+    before = containment_world.runs()["items"][0]["missing_prerequisites"]
+    found.barriers.propose(
+        barrier("B-o", precision="tenant_use", tenant_id="tenant-other", learned_at=_learned())
+    )
+    found.install_barrier("B-o", rv("B-o"), [evidence()], _learned())
+    after = containment_world.runs()["items"][0]["missing_prerequisites"]
+    assert before == after
+    assert "effective_barriers_to_reconcile" not in after
+    # Another tenant's retaining disposition reads as unresolved, as an unknown one does.
+    assert "retention_disposition_unresolved" in after

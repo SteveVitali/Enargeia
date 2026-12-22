@@ -193,6 +193,9 @@ def test_retirement_needs_a_superseding_basis_and_passed_rechecks() -> None:
         pytest.param(barrier("B"), {"resources": {rv("R1")}}, True, id="resource-hit"),
         pytest.param(barrier("B"), {"resources": {rv("R2")}}, False, id="independent-resource"),
         pytest.param(
+            barrier("B"), {"resources": {rv("R1", "2")}}, True, id="another-resource-version"
+        ),
+        pytest.param(
             barrier("B", precision="tenant_use", tenant_id="t1"),
             {"tenant": "t1"},
             True,

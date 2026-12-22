@@ -62,7 +62,7 @@ class ContainmentWorld:
         self.mount = mount
         self.session = Session(client, token, ORIGIN)
         self.authority = authority(World().registry)
-        seed_world(self.authority, T0)
+        seed_world(self.authority, self.context.tenant_id, T0)
         self.owner = ContainmentOwner(self.authority, catalog())
         self.provider = ContainmentProvider(self.owner)
         mount.command_provider = self.provider

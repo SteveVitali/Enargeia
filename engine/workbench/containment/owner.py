@@ -10,12 +10,18 @@ budget-root checks. ``read_containment`` serves ``c201_ui17_2`` (the recovery-ru
 same current-scope check.
 
 Every effect is the F6 authority's (``engine.provenance``): impact is its bounded lineage
-traversal plus the semantic impact leg (absent: the readout is ``partial``); a barrier is
-installed only under the current-control witness (else 503, nothing installed); a run advances
-only behind its effective barrier, through the registered layer consumers. Refusals map to the
-closed Problem: absent 404, stale or state conflict 409, invalid record 422, exhausted budget 429,
-unknown current control 503. A recovery plan is a proposal: the recovery-runs read shows each
-plan's head with its creating receipt and the prerequisites still missing (no restore manifest or
+traversal over the caller's view plus the semantic impact leg (absent: the readout is
+``partial``); a barrier is installed only under the current-control witness (else 503, nothing
+installed); a run advances only behind its effective barrier bound to its directive, through the
+registered layer consumers. A barrier or run is the caller's when its tenant scope is the
+caller's tenant and every manifest a run's directive affects is visible to the caller; anything
+else is absent (404). A tenantless (platform-wide) barrier or run is never installed or advanced
+through a tenant grant: no platform-scope authority exists in the contract, so it is refused
+(403 ``platform_scope_required``, ADR-133 §5). Refusals map to the closed Problem: absent 404,
+stale or state conflict 409, invalid record 422, barrier not bound to the directive 409,
+exhausted budget 429, unknown current control 503. A recovery plan is a proposal: the
+recovery-runs read shows each plan's head with its creating receipt and the prerequisites still
+missing, counting only the caller's own barriers and dispositions (no restore manifest or
 readiness exists until the restore owner connects; no canary has run).
 
 Nothing is connected in the shipped runtime (``Runtime.containment`` is ``None``): every UI17 route
@@ -78,6 +84,7 @@ _REFUSED: Final = {
     "run_stale": ("conflict", 409),
     "barrier_state": ("conflict", 409),
     "barrier_not_installed": ("conflict", 409),
+    "barrier_scope_mismatch": ("conflict", 409),
     "run_completed": ("conflict", 409),
     "budget_exhausted": ("budget_exhausted", 429),
     "current_control_unavailable": ("current_authority_unknown", 503),
@@ -229,6 +236,17 @@ class ContainmentOwner:
         """A shared record, or one of the caller's own tenant; another tenant's is absent."""
         return tenant_of_record is None or tenant_of_record == tenant_id
 
+    def _run_visible(self, record: Mapping[str, Any], tenant_id: str) -> bool:
+        """A run is the caller's to see when its barrier scope is visible and every manifest its
+        directive affects is visible (a shared run over another tenant's data is absent)."""
+        if not self._visible(record["impact_scope"]["tenant_id"], tenant_id):
+            return False
+        for raw in record["directive"]["affected_lineage_refs"]:
+            manifest = self.authority.lineage.get(version_of(raw))
+            if manifest is None or not self._visible(manifest.tenant_id, tenant_id):
+                return False
+        return True
+
     def _impact_refs(self, readout: ImpactReadout, tenant_id: str) -> tuple[Ref, ...]:
         found = []
         for node in readout.lineage.nodes:
@@ -248,7 +266,7 @@ class ContainmentOwner:
             ):
                 found.append(self._barrier_ref(barrier.record))
         for run in self.authority.runs.runs():
-            if not self._visible(run.record["impact_scope"]["tenant_id"], tenant_id):
+            if not self._run_visible(run.record, tenant_id):
                 continue
             named = {
                 (r["id"], r["version"]) for r in run.record["directive"]["affected_lineage_refs"]
@@ -280,13 +298,18 @@ class ContainmentOwner:
         tenant = invocation.scope.tenant_id
         if target.kind == "ServingBarrier":
             held = self.authority.barriers.current(target.id)
-            exists, owner_tenant = held is not None, None if held is None else held.tenant_id
+            visible = held is not None and self._visible(held.tenant_id, tenant)
+            owner_tenant = None if held is None else held.tenant_id
         else:
             current = self.authority.runs.current(target.id)
-            exists = current is not None
+            visible = current is not None and self._run_visible(current.record, tenant)
             owner_tenant = None if current is None else current.record["impact_scope"]["tenant_id"]
-        if not exists or not self._visible(owner_tenant, tenant):
+        if not visible:
             raise CommandRefusal("absent", 404, "containment_target_absent")
+        if owner_tenant is None:
+            # Platform-wide containment needs a platform-scope authority the contract does not
+            # define; a tenant grant never acts for every tenant (ADR-133 §5, D-OPS03-10).
+            raise CommandRefusal("forbidden", 403, "platform_scope_required")
         self._require_control(tenant, invocation)
         try:
             if target.kind == "ServingBarrier":
@@ -376,15 +399,29 @@ class ContainmentOwner:
         retention = body["retention_disposition_ref"]
         held = None
         if retention.get("kind") == "RetentionDisposition" and "version" in retention:
-            held = self.authority.disposition(version_of(retention))
+            ref = version_of(retention)
+            if self._disposition_visible(ref, tenant_id):
+                held = self.authority.disposition(ref)
+        # One reason whether the disposition is unknown, another tenant's or not retaining.
         if held is None or not held.retains_now(now):
             missing.append("retention_disposition_unresolved")
         for side in ("negative", "positive"):
             declared = body[f"{side}_canary_refs"]
             missing.append(f"{side}_canaries_{'not_run' if declared else 'undeclared'}")
-        if any(b.effective for b in self.authority.barriers.barriers()):
+        if any(
+            b.effective and self._visible(b.tenant_id, tenant_id)
+            for b in self.authority.barriers.barriers()
+        ):
             missing.append("effective_barriers_to_reconcile")
         return missing
+
+    def _disposition_visible(self, ref: Any, tenant_id: str) -> bool:
+        """A disposition is the caller's to see when a manifest visible to the caller pins its
+        ID (dispositions carry no tenant of their own)."""
+        return any(
+            m.retention_ref.id == ref.id and self._visible(m.tenant_id, tenant_id)
+            for m in self.authority.lineage.manifests()
+        )
 
     def read(
         self,
