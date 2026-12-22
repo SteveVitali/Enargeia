@@ -58,4 +58,33 @@ D-ADMIN01B-1/-3/-4.
 See docs/build/runs/DISC01B.md#evidence-log (make lint, full make test, fail-before, 39/39
 single-guard mutants killed, independent review and focused re-review).
 
+## Repair round 1 (ADR-141)
+
+Repairs the independent review (MAJOR-1..3, minors, nits) and the adversarial audit (MAJOR-1,
+MINOR-2..7) of ee7c68b3:
+
+- **Per-use activation (audit MAJOR-1).** The sole evaluator admits an operational or sharing act
+  on an `active` version only when a decision version its activation transition cited covers the
+  exact tuple (`PolicySnapshot.activations`); another use stays `lifecycle_not_admitted` until its
+  own activation, and one use's resumption never lifts another's suspension. Only more
+  restrictive; FUND04 green on both backends. One activated use per version (D-DISC01B-9).
+- **Resumption is a repair (review MAJOR-1).** A paused version resumes only with a proposal
+  drafted after the pause, new evidence, new decisions and a current review (`repair_required`,
+  `repair_evidence_required`, `decision_not_new`); corrects ADR-140 §§6-7.
+- **Retired candidates (review MAJOR-2).** No use review, proposal or approving activation
+  (`candidate_retired`); suspension stays; the projection blocks UI05/UI06 actions.
+- **Every element pinned (review MAJOR-3).** The reviewer's survivors X1-X7, X11, X13-X15, X17 and
+  26 new mutants are killed; X10 and X18 are equivalent (ADR-141 §4).
+- **Activation integrity (audit MINOR-2..7, review minors).** Decisions of the review's purpose
+  class only; `empty_projection` reported beside lifecycle reasons; epoch compare-and-set on the
+  transition (`expected_epoch`, `EpochChanged`); one realm per bound resource; lost outcomes
+  recorded (`outcome_unknown`); protected holds stop triage (`source_held`); placeholder digests
+  refused; evaluator independent of every author; atomic `bind`; read-only purpose-class map;
+  links withheld, never truncated; 64-instrument cap; propose oracle closed.
+- **Deferrals:** D-DISC01B-9, -10, -11 opened; notes on D-DISC01B-1, -2 (D-OPS03-10 dependency),
+  -3, -6, D-FUND04-6, D-OPS03-10.
+- **Changed existing tests (flagged):** the resumption test (now through a repair proposal), two
+  fixtures (purpose-class map at construction), the route journey's reviewer, admission support
+  defaults (reviewer `evaluator`, non-zero fixture digests).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

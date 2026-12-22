@@ -138,3 +138,53 @@ REQ-P2-DISC-0004 met-engineered(D-DISC01B-4). Deviations and readings: ADR-140 (
 Existing assertions changed: none; shared test support extended (`World(appointments)`, the
 fixture provider's admission purpose, `CatalogProvider` subclass `AdmissionProvider`).
 ci: pending (coordinator records at push).
+
+## Repair round 1
+
+Branch `disc01b-fix1` from ee7c68b3 (fresh worker; ADR-141). Inputs: the independent review
+(CHANGES REQUIRED: MAJOR-1..3, MINOR-1..5, nits) and the adversarial audit (MAJOR-1, MINOR-2..7,
+NIT-8). Each finding was verified on a copy of ee7c68b3 before repair. Correction to "Independent
+review" item 1 above: "a test for every guard (39/39 mutants killed)" was not true at ee7c68b3; the
+reviewer's mutant set left eleven survivors (X1-X7, X11, X13, X14 and others), now pinned.
+
+| Item | Verdict | Evidence |
+|---|---|---|
+| R1 per-use activation (audit MAJOR-1) | repaired in the sole evaluator (ADR-141 §1); limitation D-DISC01B-9 | tests/engine/use_policy/test_activated_use.py (both backends), tests/engine/admission/test_per_use_activation.py; audit P1, P9 now refused |
+| R2 repair-only resumption (review MAJOR-1) | repaired (ADR-141 §2) | test_resumption_repair.py; review P5 `repair_required`; ADR-140 §§6-7 corrected |
+| R3 retired candidate (review MAJOR-2) | repaired; suspension kept | test_retired_candidate.py, test_admission_projection.py; review P4 `candidate_retired` |
+| R4 every element / whole guards (review MAJOR-3, coordinator mutant) | pinned | test_every_element.py, test_activation_integrity.py; mutants below |
+| R5 activation integrity (audit MINOR-2..7) | repaired; governing-set equality argued (ADR-141 §5) | test_activation_integrity.py; audit P2, P3, P5, P6, P10 refused |
+| R6 review minors and nits | repaired or recorded (D-DISC01B-10, -11; D-DISC01B-2 note) | test_activation_integrity.py, test_admission_projection.py |
+
+- Fail-before (copy of ee7c68b3 with the new tests and support): 27 of the new tests fail (22
+  desk/projection, 5 FUND04 in process); 12 pass, by design: eleven guard pins (the nine
+  every-element tests, the unqualified-stage and expired-decision tests: the code was correct,
+  the tests kill mutants X1-X7, X11, X14, X15, X17) and the retired candidate's suspension.
+- Mutants (isolated `git archive` copies, `PYTHONPATH` = copy, engine.__file__ inside the copy;
+  scratch mut2.py, mut2.log, mut2b.log): the reviewer's X1-X7, X9, X11-X17, X19, X20 and 26 new
+  ones (N1-N6, N8-N27: evaluator rule, snapshot map, empty projection, epoch CAS, repair, retired,
+  purpose class, independence, realm key, lost outcome, hold, placeholder, cap, atomic bind,
+  read-only map, propose oracle, projection actions and links) all killed. Equivalent, kept
+  (ADR-141 §4): X10 (`sealed`), X18 (decision names the resource).
+- Probes re-run on a copy of the tip: audit P1 (S2 deny `lifecycle_not_admitted`), P2
+  (`decision_not_relied_on`), P3 (`evaluation_not_admissible`), P5 (`resource_bound_elsewhere`),
+  P6 (`source_held`), P9 (`repair_evidence_required`), P10 (`evaluation_stale`); P4 and P8 pass
+  as before (P8 is NIT-8, kept), P7 refused as before. Review P1-P3 pass (refusals), P4
+  (`candidate_retired`), P5 (`repair_required`).
+- Changed existing tests (flagged, intent kept; ADR-141 Consequences):
+  test_activation.py::test_a_policy_change_requires_review_before_resumed_use (resumes through a
+  repair proposal), the test_activation.py and test_use_review.py fixtures (purpose-class map at
+  construction), the route journey's use review (third member `evaluator`), tests/support/admission.py
+  (default reviewer `evaluator`, non-zero fixture digests, `qualified_world`, `reasons`).
+- Verification on the final code (code at the second repair commit, unchanged by the docs
+  commits): `make lint` exit 0; explicit suites tests/engine/admission,
+  tests/engine/workbench/admission, tests/engine/source_catalog, tests/engine/use_policy (both
+  backends), tests/architecture: 1302 passed; full `make test` exit 0 (Python 6106 passed, review
+  checker 356, frontend unit 227 pass 0 fail 0 skipped, Chromium 142 passed incl.
+  candidate-admission.spec.ts 3/3; 2026-12-22T10:14Z-10:55:30Z); build-memory validator tree: no
+  violations (19 warnings, none naming a file of this round), history `--range ee7c68b3..HEAD`: no
+  violations.
+- Deferrals: D-DISC01B-9 (one activated use per version), -10 (first-tenant lock-in), -11 (cited
+  references unresolved) opened; notes on D-DISC01B-1, -2 (needs D-OPS03-10), -3, -6, D-FUND04-6,
+  D-OPS03-10. ADR-141 corrects ADR-140 §§6-7. LEDGER and BUILD_INDEX untouched (coordinator).
+- ci: pending (coordinator records at push).
