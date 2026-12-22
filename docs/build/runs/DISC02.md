@@ -97,6 +97,15 @@ catalog module. Browser server op `connect_discovery`. ADR-142. DEFERRALS rows D
 - 61aad28e: workbench owner, panel, browser server ops, ADR-142, D-DISC02-1..6, AGENTS note.
 - In-run independent review (fresh context): NOT READY, 6 major, 7 minor, 2 nits.
 - 9c2a9bbd: repairs of M1-M6 and minors 1, 3-7 with tests; MINOR-2 recorded on D-DISC02-6.
+- Focused re-review (same reviewer context): NOT READY (1 major regression: pause/cancel refused
+  under an exhausted root by the new root check; 4 minors; 1 nit).
+- 61340e2f + following commit: root check only on iterate/resume; retained links per tenant and
+  representation digest; carried entries charged to `children`; attempts limit `spent > limit`;
+  resume reservation before limits; per-campaign dedup recorded on D-DISC02-6; mutant-killing
+  tests (recurrence before rechecks, second campaign over an unchanged seed, blocked route).
+- Second confirmation (same reviewer, scripts only while make test ran): READY WITH MINORS; all
+  five repairs hold; one new minor (a refused start charged carried children) repaired in
+  ebb69646 with a fail-before test (fails on 099e0d4c, passes after).
 
 ## Gap table
 
@@ -124,7 +133,41 @@ responsibility; no assert in runtime code; tests mirror `engine/`).
 
 ## Evidence log
 
-(pending)
+- `make lint` exit 0 (ruff, format, mypy strict incl. tools/tests support, wire generator check,
+  tsc + eslint + prettier, review checker inventory/map/live) at the final head.
+- Library and route suites: `uv run pytest tests/engine/discovery tests/engine/workbench/discovery`
+  → 143 passed (includes the PostgreSQL kernel test: a real `JobWorker` runs
+  `FrontierStepHandler`; the root ledger shows requests 5, records 5, attempts 1, child_jobs 1,
+  nothing outstanding).
+- Browser: `npx playwright test tests/browser/discovery-campaigns.spec.ts` → 2 passed (headless
+  Chromium; axe wcag2a/2aa/21aa/22aa clean before and after the journey).
+- Frontend unit: `npm run test:unit` → 231 passed (incl. tests/unit/api/discovery.test.ts).
+- Single-guard mutants on `git archive` copies of HEAD (`engine.__file__` asserted inside each
+  copy; script /private/tmp/claude-501/s/242790496519/scratchpad/mutants/run.py): 41 mutants,
+  39 killed, 2 survived and argued safety-equivalent: M03 (the commit's entry-lease check is
+  implied by the entry state `fetching` plus the frontier-level holder/fence check: a newer
+  claim moves every stale lease to `retry_wait` and a cancellation closes the entry) and M38
+  (the entry-level unknown-authority stop is unreachable while the campaign-level check, judged
+  first with the same witness, answers unknown first; the seed review cannot be absent in
+  process).
+- Full `make test`: see the closing entry below.
+
+## Evidence report
+
+AC1 met (fixture-verified): candidates with parent paths from one admitted seed and an empty
+catalog; route-, depth-, cap-, children- and disabled-unexpanded and denied entries kept with
+their reasons. AC2 met (fixture-verified): five named boundaries × three visits, a fence-1
+holder refused after fence 2, cancellation after a commit records owed candidates; no lost
+child, no duplicate entry, expansion or catalog object; recurrences never re-record a candidate.
+AC3 met (fixture-verified): exact-validator 304 only, unconditional 304 and expired/unretained
+bodies renew nothing, unknown never upgraded, row clock untouched, drift events, failed checks.
+AC-UI met-engineered(D-DISC02-2): direct HTTP and headless Chromium over one handler through
+empty, success, stale (412), conflict (409), denied (403/404), unknown (503), outcome-unknown
+lookup, partial (`iteration_running`, `unexpanded_entries`) and immutable history; staging owed.
+AC-AUTH met (engineered): consumes the desk, `evaluate_use`, `SourceCatalog`, `owner_digest`,
+`register_job`/`JobWorker`, the shared protocol; no second owner. Requirements stamped:
+REQ-P2-DISC-0002, REQ-P2-DISC-0003, REQ-P2-ADMIN-0007 (fixture layer; later legs D-DISC02-4).
+Deviations: ADR-142 (readings D-DISC02-6; browser integer-only fingerprint D-DISC02-5).
 
 ## Evidence report
 

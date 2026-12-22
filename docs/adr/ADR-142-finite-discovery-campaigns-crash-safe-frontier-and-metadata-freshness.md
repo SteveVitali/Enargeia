@@ -132,7 +132,9 @@ core contract schemas are locked.
    exactly one), and the admission owner's `install` takes it too.
 9. **In process.** Campaigns, frontiers, observations and drafts live in one in-process registry
    behind its lock; the durable store is owed (D-DISC02-1), like the catalog's (D-DISC01A-1).
-   No grant, role, policy or table is added (F-018).
+   No grant, role, policy or table is added (F-018). `engine.discovery` is the fourth permitted
+   production importer of `engine.execution` (tests/engine/execution/test_disabled_kernel.py
+   lists it, with `Runtime.discovery` `None`); nothing mounts it in the shipped runtime.
 
 ## Consequences
 

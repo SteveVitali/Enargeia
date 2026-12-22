@@ -120,25 +120,29 @@ def _importers(prefix: str, skip: tuple[Path, ...]) -> list[Path]:
 
 
 def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
-    """Exactly three production packages import ``engine.execution``: the current-control
+    """Exactly four production packages import ``engine.execution``: the current-control
     controller (its restrictive budget read and the G5/G4 integration, ADR-110 §4), the one
-    scheduler (``engine.scheduling``) and the job owner (``engine.workbench.jobs``) that mounts
-    the kernel on the shared command protocol (ADR-125); no production module imports the
-    controller but its one command owner (``engine.workbench.operations``). The shipped runtime
-    connects neither owner (``Runtime.operations`` and ``Runtime.jobs`` are ``None``) and starts
+    scheduler (``engine.scheduling``), the job owner (``engine.workbench.jobs``) that mounts
+    the kernel on the shared command protocol (ADR-125) and the discovery kernel bridge
+    (``engine.discovery``: iteration attempts admitted as child jobs and their ``JobHandler``,
+    ADR-142); no production module imports the controller but its one command owner
+    (``engine.workbench.operations``). The shipped runtime connects none of these owners
+    (``Runtime.operations``, ``Runtime.jobs`` and ``Runtime.discovery`` are ``None``) and starts
     no worker, so no headless scheduler or admission exists outside tests. Intent kept from
-    ADR-106; the permitted importers are flagged in ADR-110, ADR-112 and ADR-125."""
+    ADR-106; the permitted importers are flagged in ADR-110, ADR-112, ADR-125 and ADR-142."""
     controller = REPO_ROOT / "engine" / "current_control"
     operations = REPO_ROOT / "engine" / "workbench" / "operations"
     scheduler = REPO_ROOT / "engine" / "scheduling"
     jobs = REPO_ROOT / "engine" / "workbench" / "jobs"
-    assert _importers("engine.execution", (PACKAGE, controller, scheduler, jobs)) == []
+    discovery = REPO_ROOT / "engine" / "discovery"
+    assert _importers("engine.execution", (PACKAGE, controller, scheduler, jobs, discovery)) == []
     assert _importers("engine.current_control", (controller, operations)) == []
     assert _importers("engine.scheduling", (scheduler,)) == []
     from engine.workbench.runtime import Runtime
 
     assert Runtime.__dataclass_fields__["operations"].default is None
     assert Runtime.__dataclass_fields__["jobs"].default is None
+    assert Runtime.__dataclass_fields__["discovery"].default is None
 
 
 _IMPORT_PROBE = """
