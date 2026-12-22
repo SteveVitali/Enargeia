@@ -199,3 +199,8 @@ review form at `/workbench/meaning`.
   workbench/commands: 1437 passed. Frontend unit 227 passed. Chromium: source-catalog.spec.ts 6/6;
   command-recovery, ontology-registry and layout-accessibility specs 25/25 (the meaning module now
   also mounts the review panel).
+- Full `make test` on f4e9f758 + docs (2026-12-22T06:01:43Z to 06:43:06Z, PostgreSQL via the Docker
+  harness, never skipped): exit 0; Python 5987 passed (30 min); review checker 356 passed; frontend
+  unit 227 passed; headless Chromium 139 passed (9.9 min).
+- Build-memory validator: history `--range 4880c510..HEAD` no violations; tree no violations
+  (19 pre-existing reqindex warnings, none naming a file of this round).
