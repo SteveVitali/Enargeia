@@ -106,6 +106,29 @@ CONTAINMENT_ROUTES = (
     ("/v1/engine/recovery-plans", "POST", "c201_ui17_4"),
 )
 
+# The C201-UI01 catalog inventory and C201-UI04 source group routes: (route pattern, method,
+# E201 operation). Six reads and seven commands over one source catalog (ADR-137).
+SOURCE_CATALOG_ROUTES = (
+    ("/v1/engine/catalog/objects", "GET", "c201_ui01_1"),
+    ("/v1/engine/catalog/objects", "POST", "c201_ui01_4"),
+    ("/v1/engine/catalog/objects/{id}", "GET", "c201_ui01_2"),
+    ("/v1/engine/catalog/objects/{id}/history", "GET", "c201_ui01_3"),
+    ("/v1/engine/catalog/objects/{id}/revisions", "POST", "c201_ui01_5"),
+    ("/v1/engine/catalog/objects/{id}/retire", "POST", "c201_ui01_6"),
+    ("/v1/engine/source-groups", "GET", "c201_ui04_1"),
+    ("/v1/engine/source-groups", "POST", "c201_ui04_4"),
+    ("/v1/engine/source-groups/{id}", "GET", "c201_ui04_2"),
+    ("/v1/engine/source-groups/{id}/history", "GET", "c201_ui04_3"),
+    ("/v1/engine/source-groups/{id}/revisions", "POST", "c201_ui04_5"),
+    ("/v1/engine/source-groups/{id}/retire", "POST", "c201_ui04_6"),
+    ("/v1/engine/source-groups/{id}/resolve-members", "POST", "c201_ui04_7"),
+)
+
+# The one shared semantic review-decision command (ADR-138).
+REVIEW_DECISION_ROUTES = (
+    ("/v1/engine/semantic/review-decisions", "POST", "sem_review_decisions_create"),
+)
+
 # The ARCH-C01 inventory routes (reads only): (route pattern, method, E201 operation).
 INVENTORY_ROUTES = (
     ("/v1/engine/capabilities", "GET", "arch_c01_4"),
@@ -160,6 +183,8 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *ONTOLOGY_ROUTES,
         *INVENTORY_ROUTES,
         *CONTAINMENT_ROUTES,
+        *SOURCE_CATALOG_ROUTES,
+        *REVIEW_DECISION_ROUTES,
     ):
         kind = RequestClass.UNSAFE_JSON if method == "POST" else RequestClass.SAFE_JSON
         add(path, method, kind, (operation,))

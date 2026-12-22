@@ -59,6 +59,20 @@ export { listPath, type Link } from "./api/resources.ts";
 export { isRatePage, isRateState, type RateInspection } from "./api/origins.ts";
 export { isCostPage, type CostReadout } from "./api/cost-readouts.ts";
 export {
+  OBJECT_KINDS,
+  catalogRoutes,
+  isCatalogHistory,
+  isCatalogInspection,
+  isCatalogObject,
+  isCatalogPage,
+  isGroupInspection,
+  isGroupPage,
+  isSourceGroup,
+  type C201Ref,
+  type CatalogObject,
+  type SourceGroup,
+} from "./api/catalog.ts";
+export {
   isWorkPage,
   type OriginRef,
   type WorkInspection,

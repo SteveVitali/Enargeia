@@ -52,8 +52,9 @@ class SourceHold:
     A hold binds every version of each resource id it names, whether that version was recorded
     before or after the hold, so recording a new version never routes around it; ``resources``
     keeps the exact versions the installer named. ``acts`` empty means every act. A resource
-    recorded under a different id is a different resource here (catalog identity is not the
-    policy registry's; DEFERRALS D-REPAIR01A-2). See ADR-108 §1.
+    recorded again under a different id is bound too once catalog identity has recorded both ids
+    as one source (``PolicyRegistry.record_source_identity``): ``blocks`` is asked with every id
+    of the resource's source (``PolicySnapshot.same_source``). See ADR-108 §1 and ADR-136.
     """
 
     id: str
@@ -66,9 +67,18 @@ class SourceHold:
     released_at: datetime | None = None
     released_by: str | None = None
 
-    def blocks(self, resource: RecordVersion, act: str, now: datetime) -> bool:
+    def blocks(
+        self,
+        resource: RecordVersion,
+        act: str,
+        now: datetime,
+        identities: frozenset[str] = frozenset(),
+    ) -> bool:
+        """Whether the hold restricts ``act`` on ``resource`` at ``now``: it names the resource's
+        id or any other resource id of the same source (``identities``)."""
         active = self.installed_at <= now and (self.released_at is None or now < self.released_at)
-        named = any(held.id == resource.id for held in self.resources)
+        ids = identities | {resource.id}
+        named = any(held.id in ids for held in self.resources)
         return active and named and (not self.acts or act in self.acts)
 
 
@@ -116,6 +126,24 @@ class PolicySnapshot:
     holds: Mapping[str, SourceHold]
     delegations: Mapping[RecordVersion, Delegation]
     entitlements: Mapping[RecordVersion, CustomerEntitlement]
+    # Catalog source identity: resource id -> every source it was recorded as (ADR-136).
+    source_identity: Mapping[str, frozenset[str]]
+
+    def same_source(self, resource_id: str) -> frozenset[str]:
+        """Every resource id joined to ``resource_id`` through recorded sources (itself
+        included): the connected component of resources and the sources they were recorded as,
+        so each further recording only ever joins, never splits."""
+        by_source: dict[str, set[str]] = {}
+        for resource, sources in self.source_identity.items():
+            for source in sources:
+                by_source.setdefault(source, set()).add(resource)
+        found, frontier = {resource_id}, [resource_id]
+        while frontier:
+            for source in self.source_identity.get(frontier.pop(), frozenset()):
+                for other in by_source[source] - found:
+                    found.add(other)
+                    frontier.append(other)
+        return frozenset(found)
 
 
 __all__ = [

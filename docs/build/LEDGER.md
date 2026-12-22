@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B69 operator resume; B70 answers D-OPS02-8
-nextTicket:      DISC01A            # 122 dispatched
-lastCompleted:   OPS03
+nextTicket:      DISC01B            # 123
+lastCompleted:   DISC01A
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-ops03    # PR #65 → stevenvitali/enargeia-v09-ops02 (#64 ready), ready
+chainTip:        stevenvitali/enargeia-v09-disc01a  # DISC01A worker close (provisional); PR opened by the coordinator → stevenvitali/enargeia-v09-ops03 (#65 ready)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-22T03:34:23Z
+updatedAt:       2026-12-22T05:11:27Z
 ```
 
 ## OPEN FINDINGS
@@ -1051,3 +1051,5 @@ updatedAt:       2026-12-22T03:34:23Z
 - 2026-12-22T03:33:26Z — ready — OPS03 PR #65 marked ready for the operator. Last focused check of repair round 3 (8f7a6363..b0c112f4): READY; MINOR-1 and MINOR-2 closed (concurrent shuffled recording, late-pinned versions, shared withdrawals, tenant_id=None and audience/manifest tenant mismatch probed); one design consequence added to D-OPS03-6 (a shared manifest may claim bytes a tenant withdrew for itself). CI run 50960050224 success on 2d317235 (Python 5814, review checker 356, Chromium 133; 24 min). BUILD_INDEX row 121 added (fixture-only); lastCompleted OPS03, nextTicket DISC01A (122). Operator holds: D-OPS03-6, D-OPS03-7, D-OPS03-10, F-018/D-OPS02-1, D-OPS02-2, D-OPS02-14, D-OPS02-18; D-OPS03-9/D-FUND04-2 rest at OPS04 (B71). · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-22T03:34:23Z — dispatch — DISC01A (122) dispatched after OPS03 was marked ready (PR #65, 559859ea). Branch stevenvitali/enargeia-v09-disc01a forks from the OPS03 tip with a dated dispatch note in the ticket contract (PR-Identity: DISC01A; catalog identity and frozen source groups, the sole shared review-decisions handler; consumes the codec, schemas, security, use_policy, provenance, current control, the job kernel and the command protocol; owns D-REPAIR01A-2; no grant until F-018; fixtures only). One fresh claude-opus-5-5 worker runs the full implement-spec in worktree /Users/stevenvitali/Enargeia-wt/disc01a (branch disc01a-work). · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-22 — DISC01A done — stevenvitali/enargeia-v09-disc01a (work branch disc01a-work) · PR opened by the coordinator (ticket-pr.py) · base abec246d (OPS03 tip 559859ea + dispatch) · catalog identity and frozen source groups: engine.source_catalog (layer -> codec: closed C201 CatalogObject/SourceGroup decoders checked mutation-by-mutation against the one validator, opaque identities never collapsed by equal names/URLs/bytes, logical-artifact/1 versions, head CAS, groups frozen over exact current members with per-member eligibility and no union, pseudonymous producers, immutable reads); engine.use_policy record_source_identity + same_source so holds follow every recording of a source (D-REPAIR01A-2); engine.review_decisions (the one review-target registry and decision book, typed ReviewInput -> C202 SemanticReviewDecision); workbench owners for the 13 C201-UI01/UI04 ops and sem_review_decisions_create, CatalogPanel and ReviewDecisionPanel; nothing connected in the shipped runtime (typed 503); no grant (F-018). **Verify:** make lint 0; full make test exit 0 (Python 5937 passed 0 skipped, review checker 356, frontend unit 227, Chromium 138; 2026-12-22T04:23:20Z-05:11:04Z); new spec 5/5 (repeat-each=2: 9/10, one 5 s expect timeout at host load ~108); 19/19 removal mutants killed on isolated copies; one fresh independent review (0 blocker, 5 major, 6 minor, 2 nits) repaired in 03962d7c. **Deferrals:** opened D-DISC01A-1…8; D-REPAIR01A-2 → PARTIAL (MET-ENGINEERED(D-DISC01A-6)); notes D-OPS02-1, D-FUND04-2, D-ADMIN01A1-1/-2, D-ADMIN01B-1/-3. **Deviations:** ADR-136 (C201 catalog selections decoded, not registered; readiness/health not set by revisions; source identities join), ADR-137, ADR-138 (abstain refused, D-DISC01A-5); no existing assertion changed (layer table, module map, architecture.md extended). chainTip → stevenvitali/enargeia-v09-disc01a · next → DISC01B · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent

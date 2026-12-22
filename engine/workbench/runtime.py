@@ -34,6 +34,11 @@ from .operations import COMMANDS as OPERATIONS_COMMANDS
 from .operations import OPERATIONS_PURPOSE, OperationsOwner
 from .operations import READS as OPERATIONS_READS
 from .registration import DiscoveryProvider
+from .review_decisions import COMMAND as REVIEW_COMMAND
+from .review_decisions import REVIEW_PURPOSE, ReviewDecisionsOwner
+from .source_catalog import CATALOG_PURPOSE, SourceCatalogOwner
+from .source_catalog import COMMANDS as CATALOG_COMMANDS
+from .source_catalog import READS as CATALOG_READS
 from .terms import FIXTURE_TERMS
 
 # The one purpose each workbench owner runs its operations under (ADR-123 §2, ADR-124 §3).
@@ -44,6 +49,8 @@ OWNED_PURPOSES: Final = MappingProxyType(
         **dict.fromkeys(INVENTORY_READS, INVENTORY_PURPOSE),
         **dict.fromkeys(JOBS_OWNED, JOBS_PURPOSE),
         **dict.fromkeys((*CONTAINMENT_READS, *CONTAINMENT_COMMANDS), CONTAINMENT_PURPOSE),
+        **dict.fromkeys((*CATALOG_READS, *CATALOG_COMMANDS), CATALOG_PURPOSE),
+        REVIEW_COMMAND: REVIEW_PURPOSE,
     }
 )
 
@@ -69,6 +76,10 @@ class Runtime:
     # No suppression and recovery owner until the F6 authority is connected to a current-control
     # witness, a policy source and its layer consumers (ADR-130).
     containment: ContainmentOwner | None = None
+    # No source catalog owner and no review-decision owner until their stores and current
+    # control are connected (ADR-137, ADR-138).
+    source_catalog: SourceCatalogOwner | None = None
+    review_decisions: ReviewDecisionsOwner | None = None
     command_state: CommandState = field(
         default_factory=lambda: CommandState.started(DigestKey.generate(), datetime.now(UTC)),
         repr=False,
@@ -115,6 +126,10 @@ class Runtime:
             return False
         if operation_id in CONTAINMENT_COMMANDS and self.containment is None:
             return False
+        if operation_id in CATALOG_COMMANDS and self.source_catalog is None:
+            return False
+        if operation_id == REVIEW_COMMAND and self.review_decisions is None:
+            return False
         if operation_id in JOBS_OWNED and (
             self.jobs is None or not self.jobs.provides(operation_id)
         ):
@@ -133,6 +148,7 @@ class Runtime:
         connected |= dict.fromkeys(OPERATIONS_READS, self.operations is not None)
         connected |= dict.fromkeys(ONTOLOGY_READS, self.ontology is not None)
         connected |= dict.fromkeys(CONTAINMENT_READS, self.containment is not None)
+        connected |= dict.fromkeys(CATALOG_READS, self.source_catalog is not None)
         connected |= dict.fromkeys(JOBS_READS, True)  # the owner provides it (above)
         connected |= dict.fromkeys(INVENTORY_READS, self.components is not None)
         connected["arch_c01_4"] = True  # this read itself
