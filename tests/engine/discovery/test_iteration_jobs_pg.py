@@ -27,7 +27,6 @@ from tests.support.jobs import BUDGET_OWNER, JobsWorld
 pytestmark = pytest.mark.pg
 
 
-
 def _world(jobs: JobsWorld) -> tuple[DiscoveryWorld, KernelIterations]:
     """A discovery world whose campaigns name the root ledger of the job world's root job (a
     synthetic stand-in admitted and adopted as its budget owner would)."""
@@ -111,7 +110,7 @@ def test_admitting_the_same_attempt_again_is_the_same_job(discovery_jobs) -> Non
 def test_an_absent_budget_root_is_refused(discovery_jobs) -> None:
     world, _ = _world(discovery_jobs)
     version = world.create()  # names a root ledger the kernel does not hold
-    with pytest.raises(DiscoveryRefusal, match="^invalid: budget_root_absent$"):
+    with pytest.raises(DiscoveryRefusal, match=r"^invalid: budget_root_absent$"):
         world.start(version)
     state = world.campaigns.campaign(REALM, version.campaign_id)
     assert state is not None and state.iterations == ()

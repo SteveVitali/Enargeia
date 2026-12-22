@@ -522,9 +522,8 @@ class DiscoveryCampaigns:
             record.iterations.append(iteration_id)
             record.open_iteration = iteration_id
             version = self._restate(record, "running", actor, command_id, now)
-            basis_refs = (*basis, {"kind": "DiscoveryIteration", "id": iteration_id})
-            self._event(record, now, actor, "iteration_start", head.ref, version.ref, basis_refs,
-                        command_id)  # fmt: skip
+            self._event(record, now, actor, f"iteration_start {iteration_id}", head.ref,
+                        version.ref, basis, command_id)  # fmt: skip
             return pending.iteration
 
     def _seed_frontier(
@@ -610,9 +609,12 @@ class DiscoveryCampaigns:
         if restate:
             head = record.head
             version = self._restate(record, "ready", actor, command_id, now)
-            self._event(record, now, actor, "iteration_stop", head.ref, version.ref,
-                        ({"kind": "DiscoveryIteration", "id": iteration.iteration.iteration_id,
-                          "stopped_reason": reason},), command_id)  # fmt: skip
+            text = (
+                f"iteration_stop {iteration.iteration.iteration_id}: {reason}; unexpanded "
+                f"{summary.unexpanded}; failures {summary.failures}; cells visited "
+                f"{len(summary.cells_visited)}; skipped cells {len(summary.skipped_cells)}"
+            )
+            self._event(record, now, actor, text, head.ref, version.ref, (), command_id)
 
     def run_iteration(
         self,

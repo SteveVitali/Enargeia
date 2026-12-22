@@ -395,6 +395,8 @@ class Frontier:
                 link.candidate_kind, EXPLORATION_TIER, state, now, now, dict(route),
                 stop_reason=stop,
             )  # fmt: skip
+            if stop is not None:
+                child.explanation = f"not ranked: recorded unexpanded ({stop})"
             children.append(child)
             seen[key] = child
         disposition = "expanded" if links else "terminal"

@@ -92,7 +92,7 @@ def test_an_unretained_body_never_backs_a_conditional_read() -> None:
 
 def test_an_impactful_change_yields_a_typed_event_and_a_title_change_does_not() -> None:
     book = _book()
-    first, _ = _record(book, None, _new(), 0)
+    _record(book, None, _new(), 0)
     renamed = (FieldValue("title", "present", "Building permits"), *FIELDS[1:])
     second, impact = _record(book, None, _new("v2", renamed), 10)
     assert impact is None
@@ -121,7 +121,9 @@ def test_a_recurring_iteration_revalidates_through_the_frontier() -> None:
     version = world.create()
     first = world.start(version)
     world.run(first.iteration_id)
-    candidate = next(s for s in world.candidates() if s.head.document["names"][0] == "Building permits")
+    candidate = next(
+        s for s in world.candidates() if s.head.document["names"][0] == "Building permits"
+    )
     world.campaigns.freshness.record_row_observation(REALM, TENANT, candidate.record_id, T0)
     world.base.clock += timedelta(days=2)
     head = world.head(version.campaign_id)

@@ -12,6 +12,7 @@ from .. import account_forms
 from ..admission import ADMISSION_PURPOSE
 from ..capability_catalog import catalog
 from ..containment import CONTAINMENT_PURPOSE
+from ..discovery import DISCOVERY_PURPOSE
 from ..jobs import JOBS_PURPOSE
 from ..ontology_registry import MEANING_PURPOSE
 from ..operations import OPERATIONS_PURPOSE
@@ -104,6 +105,9 @@ def _module_page(
             "review_purpose": REVIEW_PURPOSE if rt.review_decisions else "",
             # The candidate admission purpose (empty while no admission owner is connected).
             "admission_purpose": ADMISSION_PURPOSE if rt.admission else "",
+            # The discovery campaign and metadata freshness purpose (empty while no discovery
+            # owner is connected).
+            "discovery_purpose": DISCOVERY_PURPOSE if rt.discovery else "",
             # The ontology registry's purpose (empty while no registry owner is connected) and its
             # one family table: the eight horizons and the separate application map.
             "meaning_purpose": MEANING_PURPOSE if rt.ontology else "",

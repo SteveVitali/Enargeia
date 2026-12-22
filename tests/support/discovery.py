@@ -18,20 +18,36 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Any
 
+from engine.admission import CandidateAdmission, UseReview, UseReviewInput
 from engine.discovery import (
     RANKING_POLICY_REF,
     DiscoveryCampaigns,
-    FetchRequest,
     Fetched,
+    FetchRequest,
     FieldValue,
     Link,
     MetadataFreshness,
     SeedInput,
 )
 from engine.discovery.documents import c201_ref
+from engine.source_catalog import SourceCatalog
+from engine.workbench.commands import PathParameter, TargetHead
+from engine.workbench.discovery import DiscoveryOwner
+from engine.workbench.registration import GrantScope
 
-from .admission import REALM, TENANT, AdmissionWorld, use_scope
-from .use_policy import decision_json, ref
+from .admission import (
+    PURPOSE,
+    REALM,
+    TENANT,
+    AdmissionProvider,
+    AdmissionWorld,
+    cited,
+    resource_citation,
+    seeded_registry,
+    use_scope,
+)
+from .source_catalog import catalog_object
+from .use_policy import LIFECYCLE_PATH, R1, Available, decision_json, ref, transition_json
 
 PORTAL = "https://portal.example.test"
 OTHER_SITE = "https://other.example.test"
@@ -114,8 +130,10 @@ def site() -> dict[str, Page]:
             fields=(FieldValue("title", "present", "Inspections"),), names=("Inspections",)
         ),
         PORTAL + "/catalog/archive": Page(
-            links=((PORTAL + "/dataset/archive-permits", "dataset"),
-                   (PORTAL + "/dataset/permits", "dataset")),  # fmt: skip
+            links=(
+                (PORTAL + "/dataset/archive-permits", "dataset"),
+                (PORTAL + "/dataset/permits", "dataset"),
+            ),
         ),
         PORTAL + "/dataset/archive-permits": Page(
             fields=(FieldValue("title", "present", "Archived permits"),),
@@ -145,12 +163,14 @@ def campaign_document(
             "schema_version": "client",
             "recorded_at": "2000-01-01T00:00:00Z",
             "producer_id": "client",
-            "retention_ref": c201_ref("RetentionClass", "metadata-retention", "1", "0" * 64,
-                                      "contract"),  # fmt: skip
+            "retention_ref": c201_ref(
+                "RetentionClass", "metadata-retention", "1", "0" * 64, "contract"
+            ),
             "input_refs": [],
         },
-        "ref": c201_ref("DiscoveryCampaign", "client-proposed", "0", "0" * 64,
-                        "selected_projection"),  # fmt: skip
+        "ref": c201_ref(
+            "DiscoveryCampaign", "client-proposed", "0", "0" * 64, "selected_projection"
+        ),
         "purpose": "find NYC building-permit sources",
         "workload_refs": [],
         "coverage_cell_refs": list(cells) or [cell()],
@@ -172,10 +192,17 @@ def campaign_document(
             "revision": "0",
             "absolute_deadline": deadline.isoformat().replace("+00:00", "Z"),
             "dimensions": [
-                {"name": n, "limit": v, "spent": 0, "reserved": 0, "unit": "count",
-                 "currency": None, "unknown_expenditure": False}
+                {
+                    "name": n,
+                    "limit": v,
+                    "spent": 0,
+                    "reserved": 0,
+                    "unit": "count",
+                    "currency": None,
+                    "unknown_expenditure": False,
+                }
                 for n, v in dims.items()
-            ],  # fmt: skip
+            ],
             "owner_id": "budget-owner",
             "execution_enabled": True,
         },
@@ -310,3 +337,57 @@ class DiscoveryWorld:
             s for s in self.base.catalog.objects(REALM)
             if s.events and s.events[0].command_id.startswith("discovery-candidate:")
         ]  # fmt: skip
+
+
+class DiscoveryProvider(AdmissionProvider):
+    """The fixture provider with the discovery owner's campaign head for an item command."""
+
+    discovery: DiscoveryOwner | None = None
+
+    def target_head(
+        self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope
+    ) -> TargetHead | None:
+        if operation_id.startswith("c201_ui05") and self.discovery is not None:
+            return self.discovery.target_head(operation_id, path_parameters, scope)
+        return super().target_head(operation_id, path_parameters, scope)
+
+
+def metadata_admission(
+    now: datetime, tenant_id: str, appointments: Mapping[str, frozenset[str]]
+) -> tuple[CandidateAdmission, str, UseReview]:
+    """An admission desk on ``now``'s clock (the browser server's) whose tenant owns one catalog
+    object admitted for a metadata read: R1 bound to it by the platform-scope library act, an
+    effective exact decision over an ``access_document`` scope, R1 walked to ``active`` by
+    appointed fixture actors, and a permitting use review by the fixture evaluator. Each step is
+    a second after the previous one, all of them a minute before ``now``. Returns the desk, the
+    catalog object and the review."""
+    moments = iter(now - timedelta(seconds=60 - i) for i in range(60))
+    start = next(moments)
+    registry = seeded_registry(start, appointments)
+    catalog = SourceCatalog()
+    desk = CandidateAdmission(catalog, registry, Available(), {PURPOSE: "general"})
+    created = catalog.create_object(
+        REALM, catalog_object("catalog", ("NYC portal catalog",)), "fixture-discovery",
+        "fixture-seed-object", next(moments), tenant_id=tenant_id,
+    )  # fmt: skip
+    desk.bind(REALM, created.ref.id, (resource_citation(registry),), "assessor",
+              "fixture-binding", next(moments))  # fmt: skip
+    at = next(moments)
+    scope = use_scope(act="access_document", valid_from=at)
+    registry.record_decision(decision_json("D-use", scope, assessed_at=at), actor="assessor",
+                             purpose_class="general", now=at)  # fmt: skip
+    for frm, nxt, actor, role, reviewer in LIFECYCLE_PATH:
+        snapshot = registry.snapshot()
+        if snapshot is None or snapshot.lifecycle[R1] != frm:
+            continue
+        at = next(moments)
+        registry.record_transition(
+            transition_json(R1, frm, nxt, actor, role, at, decisions=[ref("D-use")]), now=at,
+            reviewer=reviewer,
+        )  # fmt: skip
+    snapshot = registry.snapshot()
+    epoch = 0 if snapshot is None else snapshot.epoch
+    given = UseReviewInput(scope, (cited("Instrument", "terms-of-use"),), (ref("LM-R1"),), epoch)
+    review = desk.review_use(REALM, given, "evaluator", "fixture-review", next(moments),
+                             tenant_id=tenant_id)  # fmt: skip
+    return desk, created.ref.id, review

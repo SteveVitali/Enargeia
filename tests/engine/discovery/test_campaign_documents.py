@@ -18,13 +18,13 @@ from engine.discovery import (
     SEED_KINDS,
     decode_campaign,
 )
-from engine.source_catalog import ShapeError
 from engine.discovery.vocabulary import (
     BUDGET_DIMENSION_NAMES,
     FRESHNESS,
     HTTP_RESULTS,
     VALUE_STATES,
 )
+from engine.source_catalog import ShapeError
 from tests.engine.discovery.support import c201_defs, oracle_valid
 from tests.support.admission import REALM, TENANT
 from tests.support.discovery import DiscoveryWorld
@@ -36,12 +36,12 @@ def _enum(definition: str, member: str) -> tuple[str, ...]:
 
 
 def test_the_vocabulary_is_the_contracts() -> None:
-    assert CAMPAIGN_STATES == _enum("Campaign", "state")
-    assert FRONTIER_STATES == _enum("FrontierEntry", "state")
-    assert HTTP_RESULTS == _enum("MetadataObservation", "http_result")
-    assert VALUE_STATES == _enum("FieldObservation", "value_state")
-    assert FRESHNESS == _enum("FieldObservation", "freshness")
-    assert BUDGET_DIMENSION_NAMES == _enum("BudgetDimension", "name")
+    assert _enum("Campaign", "state") == CAMPAIGN_STATES
+    assert _enum("FrontierEntry", "state") == FRONTIER_STATES
+    assert _enum("MetadataObservation", "http_result") == HTTP_RESULTS
+    assert _enum("FieldObservation", "value_state") == VALUE_STATES
+    assert _enum("FieldObservation", "freshness") == FRESHNESS
+    assert _enum("BudgetDimension", "name") == BUDGET_DIMENSION_NAMES
     e201 = (REPO_ROOT / "docs/design/engine-phase2/E201-contracts.json").read_text()
     seed = json.loads(e201)["$defs"]["SeedDraft"]["properties"]["kind"]["enum"]
     assert tuple(seed) == SEED_KINDS
@@ -108,8 +108,10 @@ def test_recorded_documents_are_valid_c201() -> None:
     frontier = world.campaigns.frontier(REALM, iteration.iteration_id)
     assert frontier is not None
     for view in world.entries(iteration.iteration_id):
-        document = frontier.document(view, version.ref, version.document["ranking_policy_ref"],
-                                     version.document["envelope"]["retention_ref"], "p")  # fmt: skip
+        document = frontier.document(
+            view, version.ref, version.document["ranking_policy_ref"],
+            version.document["envelope"]["retention_ref"], "p",
+        )  # fmt: skip
         assert oracle_valid(document, "FrontierEntry"), document
     for state in world.base.catalog.objects(REALM):
         for observation in world.campaigns.freshness.chain(REALM, TENANT, state.record_id):

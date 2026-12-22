@@ -1,0 +1,36 @@
+"""The Django adapter of the C201-UI05 discovery campaign and C201-UI07 metadata freshness routes.
+
+Each request is the signed-in owner's (else a 401 Problem). A read hands its path binding and query
+to ``engine.workbench.discovery.read_discovery`` and answers ``200`` with
+``Cache-Control: no-store, private``; a command hands its original body bytes and the
+``Idempotency-Key``/``If-Match`` headers to the shared ``submit`` and answers ``202`` with the
+``Operation``. Every refusal is the closed E201 ``Problem``. An engine API key is refused, as on
+every owner route (D-ADMIN01B-3).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any, Final
+
+from django.http import HttpRequest, HttpResponse
+
+from engine.security import SecurityContext
+
+from ..discovery import read_discovery
+from ..routes import DISCOVERY_ROUTES
+from ..runtime import Runtime
+from .owned_routes import serve_owned
+
+ROUTES: Final = frozenset(route for route, _, _ in DISCOVERY_ROUTES)
+_OPERATIONS: Final = {(path, method): op for path, method, op in DISCOVERY_ROUTES}
+
+
+def serve(request: HttpRequest, rt: Runtime, route: str) -> HttpResponse:
+    """Serve one UI05/UI07 route for the signed-in owner."""
+    operation = _OPERATIONS[route, request.method or ""]
+
+    def read(context: SecurityContext, identifier: str, query: Mapping[str, str]) -> dict[str, Any]:
+        return read_discovery(rt.commands(), rt.discovery, context, operation, identifier, query)
+
+    return serve_owned(request, rt, operation, read)

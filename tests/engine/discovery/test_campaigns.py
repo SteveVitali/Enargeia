@@ -110,7 +110,10 @@ def test_an_iteration_is_a_kernel_job_of_the_campaigns_root_before_it_is_recorde
     iteration = world.start(version)
     (start,) = world.registered
     assert (start.budget_root_id, start.iteration_id, start.start_ordinal) == (
-        BUDGET_ROOT, iteration.iteration_id, 1)
+        BUDGET_ROOT,
+        iteration.iteration_id,
+        1,
+    )
     assert start.reservation == {"attempts": 1, "requests": 11, "input_bytes": 11 * 4096,
                                  "records": 11}  # fmt: skip
     assert iteration.job_ids == (f"job-{iteration.iteration_id}-1",)
@@ -129,8 +132,10 @@ def test_a_refused_or_lost_job_admission_records_nothing() -> None:
         raise DiscoveryRefusal("exhausted", "budget_exhausted")
 
     with refused("exhausted", "budget_exhausted"):
-        world.campaigns.start_iteration(REALM, version.campaign_id, version.ref, "operator", "c",
-                                        world.tick(), tenant_id=TENANT, register=refuse)  # fmt: skip
+        world.campaigns.start_iteration(
+            REALM, version.campaign_id, version.ref, "operator", "c", world.tick(),
+            tenant_id=TENANT, register=refuse,
+        )  # fmt: skip
     state = world.campaigns.campaign(REALM, version.campaign_id)
     assert state is not None and state.iterations == () and state.head == version
 
@@ -185,7 +190,12 @@ def test_history_is_immutable_and_ordered() -> None:
     world.run(iteration.iteration_id)
     state = world.campaigns.campaign(REALM, version.campaign_id)
     assert state is not None
-    assert [e.action for e in state.events] == ["create", "iteration_start", "iteration_stop"]
+    assert [e.action.split(" ")[0] for e in state.events] == [
+        "create", "iteration_start", "iteration_stop",
+    ]  # fmt: skip
+    assert state.events[2].action.endswith(
+        "frontier_exhausted; unexpanded 1; failures 0; cells visited 1; skipped cells 0"
+    )
     assert [e.sequence for e in state.events] == [0, 1, 2]
     assert [v.number for v in state.versions] == ["1", "2", "3"]
     assert state.versions[0].document["state"] == "ready"

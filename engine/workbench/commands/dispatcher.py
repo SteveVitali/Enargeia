@@ -94,6 +94,23 @@ class AuthoredKinds(Protocol):
 
 
 @dataclass(frozen=True, slots=True)
+class StoredKinds:
+    """One ``AuthoredKinds`` answering for several in-process kind owners' stores: the first
+    owner that holds the artifact answers (artifact identifiers are opaque and unique per owner).
+    A runtime that connects more than one kind owner builds one and installs every owner with it,
+    so the registry keeps exactly one authored-artifact lookup (D-ADMIN01B-4)."""
+
+    lookups: tuple[AuthoredKinds, ...]
+
+    def __call__(self, tenant_id: str, realm: str, artifact_id: str) -> tuple[str, str] | None:
+        for lookup in self.lookups:
+            found = lookup(tenant_id, realm, artifact_id)
+            if found is not None:
+                return found
+        return None
+
+
+@dataclass(frozen=True, slots=True)
 class KindOwner:
     author: CommandHandler
     read: AuthoredReader

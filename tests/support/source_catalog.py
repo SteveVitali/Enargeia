@@ -34,6 +34,9 @@ from engine.workbench.commands import (
     ResultVisibility,
     TargetHead,
 )
+from engine.workbench.discovery import COMMANDS as DISCOVERY_COMMANDS
+from engine.workbench.discovery import DISCOVERY_PURPOSE
+from engine.workbench.discovery import READS as DISCOVERY_READS
 from engine.workbench.registration import GrantScope
 from engine.workbench.review_decisions import COMMAND as REVIEW_COMMAND
 from engine.workbench.review_decisions import REVIEW_PURPOSE
@@ -56,6 +59,10 @@ ADMISSION_OPERATIONS = (
     PROTOCOL_OPERATIONS | frozenset(ADMISSION_READS) | frozenset(ADMISSION_COMMANDS)
     | {"e201_authoring_read"}
 )  # fmt: skip
+DISCOVERY_OPERATIONS = (
+    PROTOCOL_OPERATIONS | frozenset(DISCOVERY_READS) | frozenset(DISCOVERY_COMMANDS)
+    | {"e201_authoring_read"}
+)  # fmt: skip
 FIXTURE_KIND = "FixtureProfile"
 FIXTURE_SCHEMA = "urn:enargeia:test:fixture-profile:1"
 FIXTURE_KIND_PERMISSION = "engine.meaning.read"
@@ -69,6 +76,7 @@ PERMISSIONS = (
     _permissions(CATALOG_OPERATIONS)
     | _permissions(REVIEW_OPERATIONS)
     | _permissions(ADMISSION_OPERATIONS)
+    | _permissions(DISCOVERY_OPERATIONS)
     | {FIXTURE_KIND_PERMISSION, "engine.catalog.read"}
 )
 
@@ -154,6 +162,7 @@ def grant(
         CATALOG_PURPOSE: CATALOG_OPERATIONS,
         REVIEW_PURPOSE: REVIEW_OPERATIONS,
         ADMISSION_PURPOSE: ADMISSION_OPERATIONS,
+        DISCOVERY_PURPOSE: DISCOVERY_OPERATIONS,
     }.get(purpose, frozenset())
     scope = GrantScope(
         principal_id=principal_id,

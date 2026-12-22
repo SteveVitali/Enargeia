@@ -87,7 +87,7 @@ def test_a_holder_behind_the_current_fence_changes_nothing() -> None:
         world.run(iteration.iteration_id, fence=1)
     world.run(iteration.iteration_id, fence=2)
     before = _outcome(world, iteration.iteration_id)
-    with pytest.raises(DiscoveryRefusal, match="^stale: stale_fence$"):
+    with pytest.raises(DiscoveryRefusal, match=r"^stale: stale_fence$"):
         world.run(iteration.iteration_id, fence=1)
     assert _outcome(world, iteration.iteration_id) == before
 
@@ -109,13 +109,13 @@ def test_a_commit_under_another_fence_is_refused_before_any_change() -> None:
     assert view is not None
     frontier.lease(view.entry_id, "job-a", 1)
     frontier.fetching(view.entry_id, "job-a", 1)
-    with pytest.raises(DiscoveryRefusal, match="^stale: stale_fence$"):
+    with pytest.raises(DiscoveryRefusal, match=r"^stale: stale_fence$"):
         frontier.stage(view.entry_id, "job-a", 2, "obs", "observed", (), T0, paused=False)
     frontier.claim_fence("job-a", 2)  # the newer claim returns the step to retry_wait
     assert frontier.view(view.entry_id).state == "retry_wait"
-    with pytest.raises(DiscoveryRefusal, match="^stale: stale_fence$"):
+    with pytest.raises(DiscoveryRefusal, match=r"^stale: stale_fence$"):
         frontier.stage(view.entry_id, "job-a", 1, "obs", "observed", (), T0, paused=False)
-    with pytest.raises(DiscoveryRefusal, match="^stale: stale_fence$"):
+    with pytest.raises(DiscoveryRefusal, match=r"^stale: stale_fence$"):
         frontier.claim_fence("job-a", 1)
 
 
@@ -130,7 +130,7 @@ def test_the_queue_admits_only_its_declared_moves(frm: str, to: str) -> None:
     frontier = _frontier()
     entry = frontier._entries[next(iter(frontier._entries))]  # the declared fault seam
     entry.state = frm
-    with pytest.raises(DiscoveryRefusal, match="^conflict: frontier_transition_unsupported$"):
+    with pytest.raises(DiscoveryRefusal, match=r"^conflict: frontier_transition_unsupported$"):
         frontier._move(entry, to)
 
 

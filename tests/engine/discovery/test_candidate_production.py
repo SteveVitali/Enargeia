@@ -119,13 +119,13 @@ def test_losing_the_campaigns_metadata_admission_stops_the_iteration() -> None:
 def test_a_seed_needs_a_current_permitting_metadata_use() -> None:
     """A seed cites a use review of the caller's tenant for a metadata read that permits now."""
     world = DiscoveryWorld()
-    with pytest.raises(DiscoveryRefusal, match="^invalid: metadata_use_unknown$"):
+    with pytest.raises(DiscoveryRefusal, match=r"^invalid: metadata_use_unknown$"):
         world.seed(use_review_id="no-such-review")
-    with pytest.raises(DiscoveryRefusal, match="^invalid: seed_locator_invalid$"):
+    with pytest.raises(DiscoveryRefusal, match=r"^invalid: seed_locator_invalid$"):
         world.seed(locator="ftp://portal.example.test/x")
     second, _ = world.second_use()
     world.withdraw_second_use()
-    with pytest.raises(DiscoveryRefusal, match="^forbidden: metadata_use_not_permitted$"):
+    with pytest.raises(DiscoveryRefusal, match=r"^forbidden: metadata_use_not_permitted$"):
         world.seed(use_review_id=second.evaluation.id)
 
 
