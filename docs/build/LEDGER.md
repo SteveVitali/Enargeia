@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B69 operator resume; B70 answers D-OPS02-8
-nextTicket:      DISC02             # 124
+nextTicket:      DISC02             # 124 dispatched
 lastCompleted:   DISC01B
 blockedOn:
 pauseRequested:  false
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-22T15:29:15Z
+updatedAt:       2026-12-22T15:31:16Z
 ```
 
 ## OPEN FINDINGS
@@ -1068,3 +1068,5 @@ updatedAt:       2026-12-22T15:29:15Z
 - 2026-12-22T14:59:40Z — repair — CI 51025862619 success on ee7c68b3 (#67; Python 6062, checker 356, Chromium 142; 31 min). Review: CHANGES REQUIRED (resumption needed no repair or new decision; first-element list checks). Audit: no unsafe route path; library-level MAJOR: activation was per version, so one use's activation permitted every use and a rejected use returned via another proposal; minors (stale epoch, held source, unknown outcome, version-keyed bindings). Repair round 1 (disc01b-fix1, ee7c68b3..9bf6d411; ADR-141) merged: per-use activation in the one evaluator; resumption needs a repair (new proposal, evidence, uncited decisions, current review); candidate_retired; every-element checks; expected_epoch compare-and-set, source_held, outcome_unknown, bindings by resource id; D-DISC01B-9..11 opened. Worker: make test 0 (6106/356/227/142), lint 0; reviewer mutants killed but X10, X18 (argued equivalent). Coordinator mutants on 25cf041f (sharing channels dropped from the per-use rule; any→all on the repair's old-decision check) SURVIVED; one test each added at 9bf6d411, both now killed on isolated copies. Next: CI, focused re-review, ready. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-22T15:29:15Z — ready — DISC01B PR #67 marked ready for the operator. Focused re-review of repair round 1 (ee7c68b3..442ed9a5): READY WITH MINORS; every review and audit finding closed; the per-use rule only adds deny reasons (1462 targeted tests incl. PostgreSQL). Minors recorded: D-DISC01B-9 consequences spelled out (renewal or field-policy revision ends an activated use; an acquired version can never be served or notify_correction permitted), D-DISC01B-6 correction (reviewer mutant X18 safety-equivalent only), D-DISC01B-8 note (lineage_incomplete unreachable), new D-DISC01B-12 (activation admissibility in a joint scope or after a dimension lapse; return through qualified skips the repair rule; platform-scope only, no permit). CI run 51089707191 success on 442ed9a5 (Python 6109, review checker 356, Chromium 142; 25 min). BUILD_INDEX row 123 stands. lastCompleted DISC01B, nextTicket DISC02 (124). · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-22T15:31:16Z — dispatch — DISC02 (124) dispatched after DISC01B was marked ready (PR #67, a780dd32). Branch stevenvitali/enargeia-v09-disc02 forks from the DISC01B tip with a dated dispatch note in the ticket contract (PR-Identity: DISC02; finite discovery campaigns and metadata freshness, C201-UI05/UI07; consumes use_policy, source_catalog, admission, provenance, the job kernel and scheduler, current control and the command protocol; tenant scope per ADR-139 §1; no grant until F-018; fixtures only, no network fetch). One fresh claude-opus-5-5 worker runs the full implement-spec in worktree /Users/stevenvitali/Enargeia-wt/disc02 (branch disc02-work). · harness: claude-code/claude-opus-5-5/coordinator
