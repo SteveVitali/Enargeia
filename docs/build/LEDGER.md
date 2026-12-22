@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B69 operator resume; B70 answers D-OPS02-8
-nextTicket:      DISC01B            # 123
+nextTicket:      DISC01B            # 123 dispatched
 lastCompleted:   DISC01A
 blockedOn:
 pauseRequested:  false
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-22T07:24:47Z
+updatedAt:       2026-12-22T07:25:38Z
 ```
 
 ## OPEN FINDINGS
@@ -1059,3 +1059,5 @@ updatedAt:       2026-12-22T07:24:47Z
 - 2026-12-22T06:44:18Z — repair — CI run 50980825963 success on 4880c510 (PR #66; Python 5937, review checker 356, Chromium 138; test step 36 min). Independent review of abec246d..4880c510: READY WITH MINORS (deferral coverage checked: D-REPAIR01A-2 the only owned row, correctly PARTIAL; minors: group members are catalog objects not member streams; history basis aliased by reads; resolver called under the catalog lock; review records not schema-checked in production; review panel under evaluation not meaning; an invented native epoch; deferral gaps). Adversarial audit: unsafe path (latent): MAJOR any tenant could revise or retire another tenant's or a shared catalog record and read its provenance; minors: producer_id links a principal across tenants; holds follow catalog objects, not real-world sources; review roles unchecked, repeated approvals, decisions unfiltered by tenant. DISC01A repair round 1 (disc01a-fix1, base 4880c510, tip 690fa39a; ADR-139) merged: records keep their creating tenant (another tenant 403 record_of_another_tenant, shared 403 platform_scope_required, D-OPS03-10 extended; groups 404 to other tenants, argued in ADR-139 §1); other tenants read objects with provenance withheld and a tenant-scoped producer pseudonym; frozen history basis; resolvers outside the lock with a head recheck; review targets checked and decisions validated by schema_validator() before recording; evidence roles; one decision per reviewer per candidate version; decisions filtered by tenant; review panel under meaning; operator-entered native epoch; D-DISC01A-9 opened (member streams, per-member admission/cost). Worker: make test exit 0 (Python 5987, review checker 356, unit 227, Chromium 139); 25 mutants killed. Coordinator mutants on 690fa39a (other tenants' authority claims not withheld; a second decision allowed by a different verdict) both killed. Next: push, CI, focused re-review, ready. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-22T07:24:47Z — ready — DISC01A PR #66 marked ready for the operator. Focused re-review of repair round 1 (4880c510..690fa39a): READY WITH MINORS; every earlier finding closed; groups 404 / objects 403 consistent and non-disclosing; new minors recorded (D-DISC01A-3: one decision per reviewer per version ignores new evidence, a principal in two tenants; D-DISC01A-9: the member resolver receives no tenant; new D-DISC01A-10: cross-tenant disclosure residuals). CI run 50993216876 success on 7def100d (Python 5987, review checker 356, Chromium 139; 30 min). BUILD_INDEX row 122 stands. lastCompleted DISC01A, nextTicket DISC01B (123). · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-22T07:25:38Z — dispatch — DISC01B (123) dispatched after DISC01A was marked ready (PR #66, 97bef58b). Branch stevenvitali/enargeia-v09-disc01b forks from the DISC01A tip with a dated dispatch note in the ticket contract (PR-Identity: DISC01B; candidate triage and exact per-use admission; consumes use_policy, source_catalog, provenance, current control and the command protocol; owns the production caller of bind_source (D-DISC01A-6, D-REPAIR01A-2); tenant scope per ADR-139 §1; no grant until F-018; fixtures only). One fresh claude-opus-5-5 worker runs the full implement-spec in worktree /Users/stevenvitali/Enargeia-wt/disc01b (branch disc01b-work). · harness: claude-code/claude-opus-5-5/coordinator
