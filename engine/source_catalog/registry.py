@@ -9,8 +9,9 @@ append-only, each record with the tenant that created it (below):
   names, URLs and bytes never collapse two objects (C201 I02, §4). A version's identity is the
   sole codec's digest of the recorded document without its own
   ``ref`` (``identity``). A revision names the exact head (``expected_prior_ref``, compare-and-
-  set); the kind never changes; readiness and health are not set here (a new object starts
-  ``discovered``/``unknown``; their transitions belong to admission and operations owners); a
+  set); the kind never changes; readiness and health are not set by a revision (a new object
+  starts ``discovered``/``unknown``; health belongs to the operations owner); the admission owner
+  advances readiness one metadata-review step at a time (``advance_readiness``, ADR-140); a
   retirement appends the ``retired`` version and keeps every earlier one.
 * **source groups** (C201 ``SourceGroup``): a purpose and explicit members, each an exact
   version of a resolvable kind. Every recorded version is a frozen membership manifest: its
@@ -63,6 +64,16 @@ from .vocabulary import (
 )
 
 MEMBER_STATES: Final = ("current", "superseded", "retired", "absent")
+# The readiness steps a catalog object takes by metadata review alone (C201 §5): its admission
+# owner advances them one at a time (``advance_readiness``). ``sampled`` and ``qualified`` need an
+# actual sample run and are not reachable here; ``retired`` is ``retire_object``'s.
+METADATA_REVIEW_STEPS: Final = MappingProxyType(
+    {
+        "discovered": "provenance_checked",
+        "provenance_checked": "access_reviewed",
+        "access_reviewed": "rights_reviewed",
+    }
+)
 
 
 class CatalogRefusal(CatalogError):
@@ -406,6 +417,41 @@ class SourceCatalog:
             version = self._append(state, realm, document, actor, command_id, now)
             state.retired = True
             self._event(state, now, actor, "retire", before, version.ref, basis, command_id)
+            return version
+
+    def advance_readiness(
+        self,
+        realm: str,
+        record_id: str,
+        target: CatalogRef,
+        to: str,
+        basis: tuple[Mapping[str, Any], ...],
+        actor: str,
+        command_id: str,
+        now: datetime,
+        *,
+        tenant_id: str | None,
+    ) -> CatalogVersion:
+        """Append the version at the next metadata-review readiness ``to`` of the object at its
+        exact head (``METADATA_REVIEW_STEPS``; anything else is ``readiness_step_unsupported``).
+        Only the readiness changes: health, names, identities and every earlier version stay. The
+        caller (the admission owner) decides whether the step is supported by its evidence; the
+        catalog grants nothing (C201 I01)."""
+        with self._lock:
+            state = self._object(realm, record_id)
+            self._may_change(state, tenant_id)
+            self._live(state)
+            self._exact_head(state, target)
+            document = state.head.body()
+            if METADATA_REVIEW_STEPS.get(document["readiness"]) != to:
+                raise CatalogRefusal("invalid", "readiness_step_unsupported")
+            if not basis:
+                raise CatalogRefusal("invalid", "readiness_basis_missing")
+            document["expected_prior_ref"] = document["ref"]
+            document["readiness"] = to
+            before = state.head.ref
+            version = self._append(state, realm, document, actor, command_id, now)
+            self._event(state, now, actor, "readiness", before, version.ref, basis, command_id)
             return version
 
     # --- source groups ----------------------------------------------------------------------

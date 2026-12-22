@@ -1,0 +1,237 @@
+"""Admission test support: a candidate over a synthetic catalog and policy world.
+
+``AdmissionWorld`` builds one source catalog with a candidate catalog object of ``TENANT``, the
+synthetic policy world of ``tests.support.use_policy`` (resources R1-R3 recorded by the discovery
+agent, their field policies, explicit appointments) and a ``CandidateAdmission`` desk over both,
+with an always-available test witness and the fixture purpose class. Every F1 lifecycle step is
+recorded through the registry's own write path by an appointed fixture actor (``walk``); nothing
+is inferred. Fixture times are illustrative, never observations.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+from datetime import datetime, timedelta
+from typing import Any
+
+from engine.admission import (
+    DECISION_KIND,
+    DECISION_SCHEMA,
+    RESOURCE_KIND,
+    RESOURCE_SCHEMA,
+    ActivationInput,
+    CandidateAdmission,
+    Cited,
+    ProposalBody,
+    ProposalVersion,
+    TriageInput,
+    UseReview,
+    UseReviewInput,
+    catalog_cited,
+)
+from engine.source_catalog import CatalogRef, SourceCatalog
+from engine.use_policy import RecordVersion, body_sha256
+from tests.support.source_catalog import catalog_object
+from tests.support.use_policy import (
+    FP_ID,
+    LIFECYCLE_PATH,
+    R1,
+    T0,
+    Available,
+    World,
+    ref,
+    scope_json,
+    transition_json,
+)
+
+REALM = "synthetic"
+TENANT = "tenant-a"
+OTHER = "tenant-b"
+PURPOSE = "reference-sync"
+PURPOSE_CLASSES = {PURPOSE: "general"}
+E201 = "urn:enargeia:phase2:E201:contracts:1"
+ZERO = "0" * 64
+
+
+def cited(kind: str, identifier: str) -> Cited:
+    """An opaque cited reference (a rubric, readout or impact the desk keeps as cited)."""
+    return Cited(f"{E201}#/$defs/{kind}", kind, identifier, "1", ZERO)
+
+
+def use_scope(
+    resources: Iterable[RecordVersion] = (R1,),
+    field_policies: Iterable[RecordVersion] = (FP_ID,),
+    **kw: Any,
+) -> dict[str, Any]:
+    """An exact F1 use scope: by default recurring acquisition of R1's identifier fields for
+    internal research (an operational act: the lifecycle admits it only once active)."""
+    kw.setdefault("act", "acquire_recurring")
+    kw.setdefault("channels", ("internal_research",))
+    kw.setdefault("purpose", PURPOSE)
+    return scope_json(resources, field_policies, **kw)
+
+
+class AdmissionWorld:
+    def __init__(self) -> None:
+        self.policy = World()
+        self.registry = self.policy.registry
+        self.catalog = SourceCatalog()
+        self.desk = CandidateAdmission(self.catalog, self.registry, Available(), PURPOSE_CLASSES)
+        created = self.catalog.create_object(
+            REALM, catalog_object(), "author", "cmd-create", T0, tenant_id=TENANT
+        )
+        self.candidate_id = created.ref.id
+        self.clock = T0
+        self.keys = 0
+
+    def tick(self) -> datetime:
+        self.clock += timedelta(minutes=1)
+        return self.clock
+
+    def head(self, candidate_id: str | None = None) -> CatalogRef:
+        state = self.catalog.record(REALM, candidate_id or self.candidate_id)
+        assert state is not None
+        return state.head.ref
+
+    def readiness(self) -> str:
+        state = self.catalog.record(REALM, self.candidate_id)
+        assert state is not None
+        return str(state.head.document["readiness"])
+
+    def lifecycle(self, resource: RecordVersion = R1) -> str:
+        snapshot = self.registry.snapshot()
+        assert snapshot is not None
+        return snapshot.lifecycle[resource]
+
+    def cite_resource(self, resource: RecordVersion = R1) -> Cited:
+        snapshot = self.registry.snapshot()
+        assert snapshot is not None
+        raw = snapshot.resources[resource].raw
+        return Cited(RESOURCE_SCHEMA, RESOURCE_KIND, resource.id, resource.version,
+                     body_sha256(raw))  # fmt: skip
+
+    def cite_decision(self, decision: RecordVersion) -> Cited:
+        snapshot = self.registry.snapshot()
+        assert snapshot is not None
+        raw = snapshot.decisions[decision].decision.raw
+        return Cited(DECISION_SCHEMA, DECISION_KIND, decision.id, decision.version,
+                     body_sha256(raw))  # fmt: skip
+
+    def walk(self, to: str, resource: RecordVersion = R1, decision: str = "D-anchor") -> None:
+        """Record the F1 lifecycle steps of ``resource`` up to ``to`` by appointed actors."""
+        for frm, nxt, actor, role, reviewer in LIFECYCLE_PATH:
+            if self.lifecycle(resource) != frm or frm == to:
+                continue
+            now = self.tick()
+            self.registry.record_transition(
+                transition_json(resource, frm, nxt, actor, role, now, decisions=[ref(decision)]),
+                now=now,
+                reviewer=reviewer,
+            )
+            if nxt == to:
+                return
+
+    def triage(
+        self,
+        decision: str = "approve",
+        resources: Iterable[RecordVersion] = (R1,),
+        *,
+        actor: str = "assessor",
+        tenant_id: str | None = TENANT,
+        candidate: CatalogRef | None = None,
+        citations: tuple[Cited, ...] | None = None,
+    ) -> Any:
+        given = TriageInput(
+            candidate or self.head(),
+            decision,
+            citations if citations is not None else tuple(self.cite_resource(r) for r in resources),
+            (cited("Rubric", "triage-rubric"), cited("Readout", "catalog-card-readout")),
+            (),
+        )
+        self.keys += 1
+        return self.desk.triage(
+            REALM, self.candidate_id, given, actor, f"cmd-{self.keys}", self.tick(),
+            tenant_id=tenant_id,
+        )  # fmt: skip
+
+    def review(
+        self,
+        scope: dict[str, Any] | None = None,
+        *,
+        actor: str = "assessor",
+        tenant_id: str = TENANT,
+        expected_epoch: int | None = None,
+        lineage: tuple[RecordVersion, ...] | None = None,
+        instruments: tuple[Cited, ...] | None = None,
+    ) -> UseReview:
+        scope = scope or use_scope()
+        order = tuple(RecordVersion(r["id"], r["version"]) for r in scope["resource_versions"])
+        snapshot = self.registry.snapshot()
+        assert snapshot is not None
+        given = UseReviewInput(
+            scope,
+            instruments if instruments is not None else (cited("Instrument", "terms-of-use"),),
+            lineage if lineage is not None else tuple(ref(f"LM-{r.id}") for r in order),
+            snapshot.epoch if expected_epoch is None else expected_epoch,
+        )
+        self.keys += 1
+        return self.desk.review_use(
+            REALM, given, actor, f"cmd-{self.keys}", self.tick(), tenant_id=tenant_id
+        )
+
+    def decide(self, scope: dict[str, Any] | None = None, object_id: str = "D-use") -> Cited:
+        """Record an effective exact-use decision over ``scope`` (no lifecycle walk)."""
+        value = self.policy.decide(object_id, scope=scope or use_scope(), activate=False)
+        return self.cite_decision(RecordVersion(object_id, value["version"]))
+
+    def propose(
+        self,
+        scope: dict[str, Any] | None = None,
+        *,
+        actor: str = "assessor",
+        tenant_id: str = TENANT,
+        previous: Cited | None = None,
+        disposition: str = "admit",
+        review_owner: str = "operator",
+        resource: RecordVersion = R1,
+    ) -> ProposalVersion:
+        body = ProposalBody(
+            "R1 recurring acquisition", "draft-1", previous, self.cite_resource(resource),
+            scope or use_scope(), (cited("Evidence", "licence-page"),), (), ("rate limit unknown",),
+            disposition, review_owner,
+        )  # fmt: skip
+        self.keys += 1
+        return self.desk.propose(
+            REALM, body, actor, f"cmd-{self.keys}", self.tick(), tenant_id=tenant_id
+        )
+
+    def activate(
+        self,
+        proposal: ProposalVersion,
+        decision: str = "approve",
+        *,
+        decisions: tuple[Cited, ...] = (),
+        evaluation: Cited | None = None,
+        actor: str = "operator",
+        tenant_id: str = TENANT,
+        now: datetime | None = None,
+    ) -> Any:
+        given = ActivationInput(
+            proposal.ref, decision, decisions, evaluation, (cited("Rubric", "activation"),), ()
+        )
+        self.keys += 1
+        return self.desk.activate(
+            REALM, given, actor, f"cmd-{self.keys}", now or self.tick(), tenant_id=tenant_id
+        )
+
+
+__all__ = [
+    "OTHER",
+    "PURPOSE",
+    "REALM",
+    "TENANT",
+    "AdmissionWorld",
+    "catalog_cited",
+    "cited",
+    "use_scope",
+]

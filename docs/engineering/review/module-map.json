@@ -49,6 +49,7 @@
   "engine.provenance": "provenance",
   "engine.source_catalog": "source_catalog",
   "engine.review_decisions": "review_decisions",
+  "engine.admission": "admission",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -89,7 +90,8 @@
    "execution",
    "provenance",
    "source_catalog",
-   "review_decisions"
+   "review_decisions",
+   "admission"
   ],
   "execution": [
    "control",
@@ -118,6 +120,12 @@
    "schemas",
    "codec"
   ],
+  "admission": [
+   "source_catalog",
+   "use_policy",
+   "control",
+   "codec"
+  ],
   "test_support": [
    "database",
    "security",
@@ -134,7 +142,8 @@
    "scheduling",
    "provenance",
    "source_catalog",
-   "review_decisions"
+   "review_decisions",
+   "admission"
   ]
  },
  "removed_edges": [
