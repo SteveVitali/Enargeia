@@ -2,13 +2,15 @@
 its use review's catalog object records and only on the campaign's routes; each step reads an entry
 only on the campaign's current routes, while its seed is the campaign's and under a current seed's
 review that covers it (a child or a recheck on another origin needs a seed on that origin); a seed
-whose locator its object no longer records is never read; a nameless page is never named by its
-locator in the catalog every tenant reads."""
+whose locator its object no longer records is never read, nor is any other page of its origin unless
+another current seed still admitted there covers it (ADR-145 §1); a nameless page is never named by
+its locator in the catalog every tenant reads."""
 
 from __future__ import annotations
 
 import json
 from datetime import timedelta
+from typing import Any
 
 import pytest
 
@@ -217,18 +219,29 @@ def test_a_check_draft_review_must_admit_its_own_object() -> None:
 
 
 def test_admitted_locators_are_the_objects_metadata_refs_only() -> None:
-    """A locator named anywhere else on the object (its names) admits nothing."""
+    """A locator named anywhere else on the object (its names, or a ``metadata_observation_refs``
+    entry of another kind) admits nothing, even on the exact version the independent approver
+    reviewed (ADR-145 §2): the version is triaged, so only the field and kind rule refuses it."""
     world = DiscoveryWorld()
     state = world.base.catalog.record(REALM, world.base.candidate_id)
     assert state is not None
     head = state.head.body()
     elsewhere = [evidence("source_observation", "card", PORTAL + "/elsewhere")]
-    world.base.catalog.revise_object(
+    decoyed = world.base.catalog.revise_object(
         REALM, world.base.candidate_id,
         revision(head, names=[PORTAL + "/named"], metadata_observation_refs=[
             *head["metadata_observation_refs"], *elsewhere]),
         "author", "cmd-names", world.tick(), tenant_id=TENANT,
     )  # fmt: skip
+    assert world.base.triage() is not None  # an approver who never authored it saw this version
+    reviewed = world.base.desk.reviewed_version(REALM, world.base.candidate_id)
+    current = world.base.catalog.record(REALM, world.base.candidate_id)
+    assert reviewed is not None and current is not None
+    assert reviewed.ref == decoyed.ref  # the decoys are on the reviewed version...
+    for body in (reviewed.body(), current.head.body()):  # ...and on the head
+        assert PORTAL + "/named" in body["names"]
+        assert elsewhere[0] in body["metadata_observation_refs"]
+    assert world.seed().locator == SEED_URL  # the reviewed version still admits its own locator
     for locator in (PORTAL + "/named", PORTAL + "/elsewhere"):
         assert _code(lambda locator=locator: world.seed(locator)) == "seed_locator_not_admitted"
 
@@ -311,6 +324,98 @@ def test_a_retired_object_admits_no_seed_and_its_seed_is_never_read() -> None:
     assert world.source.reads == []
     (entry,) = world.entries(iteration.iteration_id)
     assert (entry.state, entry.stop_reason) == ("terminal", "seed_locator_not_admitted")
+
+
+ARCHIVE = PORTAL + "/catalog/archive"
+
+
+def _withdraw(world: DiscoveryWorld, how: str, locator: str = SEED_URL) -> None:
+    """Stop ``locator`` being admitted on the reviewed object: ``retired`` retires the object,
+    ``removed_from_head`` drops the locator by an unreviewed revision of its own tenant, and
+    ``withdrawn_by_approval`` also has the independent approver triage that revision."""
+    catalog, object_id = world.base.catalog, world.base.candidate_id
+    state = catalog.record(REALM, object_id)
+    assert state is not None
+    if how == "retired":
+        catalog.retire_object(
+            REALM, object_id, state.head.ref,
+            ({"schema_uri": "urn:x", "kind": "Disposition", "id": "retire-basis"},), "assessor",
+            "cmd-retire", world.tick(), tenant_id=TENANT,
+        )  # fmt: skip
+        return
+    head = state.head.body()
+    kept = [r for r in head["metadata_observation_refs"] if r["locator_id"] != locator]
+    catalog.revise_object(
+        REALM, object_id, revision(head, metadata_observation_refs=kept), "author",
+        "cmd-withdraw", world.tick(), tenant_id=TENANT,
+    )  # fmt: skip
+    if how == "withdrawn_by_approval":
+        assert world.base.triage() is not None
+
+
+@pytest.mark.parametrize("how", ["retired", "withdrawn_by_approval", "removed_from_head"])
+def test_a_seed_no_longer_admitted_covers_no_page_of_its_origin(how: str) -> None:
+    """Retirement stops future scheduling (C201 §5), and a later approval of a version without
+    the seed's locator, or a head without it, withdraws it (ADR-144 §1): the next iteration reads
+    nothing of that origin, neither the seed nor the due rechecks of the candidates it found; each
+    is kept unexpanded ``seed_locator_not_admitted`` (ADR-145 §1)."""
+    world = DiscoveryWorld()
+    version = world.create()
+    world.run(world.start(version).iteration_id)
+    found = [r.locator for r in world.source.reads]
+    assert {SEED_URL, PORTAL + "/dataset/permits", PORTAL + "/dataset/inspections"} <= set(found)
+    _withdraw(world, how)
+    assert not world.campaigns._admitted_locator(REALM, world.base.candidate_id, SEED_URL)
+    world.base.clock += timedelta(days=2)
+    reads = len(world.source.reads)
+    second = world.start(world.head(version.campaign_id))
+    world.run(second.iteration_id, fence=2)
+    assert [r.locator for r in world.source.reads[reads:]] == []
+    on_portal = [e for e in world.entries(second.iteration_id) if e.locator.startswith(PORTAL)]
+    assert {e.locator for e in on_portal} >= {SEED_URL, PORTAL + "/dataset/permits"}
+    assert {(e.state, e.stop_reason) for e in on_portal} == {
+        ("terminal", "seed_locator_not_admitted")
+    }
+    assert any(e.tier == 0 for e in on_portal)  # the due rechecks were kept, not read
+
+
+def test_a_page_another_admitted_seed_on_its_origin_covers_is_still_read() -> None:
+    """Two seeds on one origin, each on its own use review: the first rests on a second use, the
+    second (``ARCHIVE``) on the world's. An entry is read under its own seed's review while that
+    seed is admitted, so once the second use is denied the first seed's pages are kept
+    ``policy_blocked`` while the second seed's are still read. Once the head also drops the first
+    seed's locator, that seed's page is never read (``seed_locator_not_admitted``), but the
+    rechecks of the candidates it found are read under the second seed's review, which still
+    covers the origin (ADR-145 §1)."""
+    world = DiscoveryWorld()
+    world.admit_locator(ARCHIVE)
+    use, _ = world.second_use()
+    first = world.seed(use_review_id=use.evaluation.id)
+    archive = world.seed(ARCHIVE)
+    version = world.create([first.seed_id, archive.seed_id])
+    world.run(world.start(version).iteration_id)
+    assert PORTAL + "/dataset/inspections" in [r.locator for r in world.source.reads]
+
+    def iterate(fence: int) -> tuple[list[str], dict[str, Any]]:
+        world.base.clock += timedelta(days=2)
+        reads = len(world.source.reads)
+        iteration = world.start(world.head(version.campaign_id))
+        world.run(iteration.iteration_id, fence=fence)
+        entries = {e.locator: e for e in world.entries(iteration.iteration_id)}
+        return [r.locator for r in world.source.reads[reads:]], entries
+
+    world.withdraw_second_use()  # both seeds still admitted; the first seed's use now denies
+    read, entries = iterate(2)
+    assert ARCHIVE in read and SEED_URL not in read
+    assert entries[SEED_URL].state == "policy_blocked"
+    assert entries[PORTAL + "/dataset/inspections"].state == "policy_blocked"
+    _withdraw(world, "removed_from_head")
+    read, entries = iterate(3)
+    assert SEED_URL not in read
+    assert {PORTAL + "/dataset/inspections", PORTAL + "/dataset/permits"} <= set(read)
+    seed_page = entries[SEED_URL]
+    assert (seed_page.state, seed_page.stop_reason) == ("terminal", "seed_locator_not_admitted")
+    assert entries[PORTAL + "/dataset/inspections"].seed_id == first.seed_id
 
 
 def test_a_removed_seeds_due_recheck_is_never_started() -> None:
