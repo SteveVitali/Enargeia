@@ -234,7 +234,8 @@ def _check_input(
         work.reasons.add("resource_unavailable")
     elif not lifecycle_admits(state, scope.act, sharing(scope.channels)):
         work.reasons.add("lifecycle_not_admitted")
-    if any(h.blocks(item.resource, scope.act, now) for h in snapshot.holds.values()):
+    identities = snapshot.same_source(item.resource.id)
+    if any(h.blocks(item.resource, scope.act, now, identities) for h in snapshot.holds.values()):
         work.reasons.add("source_hold")
     for case in snapshot.exceptions.values():
         if (

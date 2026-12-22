@@ -3,8 +3,9 @@
 ``PolicyRegistry`` is an in-process restricted store (fixture-level authority, like the security
 package's ``IdentityAuthority``). Its ``store`` (``durable_records``) keeps, in PostgreSQL, the
 records of each accepted write that the installed schema can hold; transitions, exceptions,
-delegations, holds, entitlements and the registry's own facts about a record have no installed
-home, so the authority itself stays in process (DEFERRALS D-FUND04-2, ADR-132). Every write:
+delegations, holds, entitlements, catalog source identities and the registry's own facts about a
+record have no installed home, so the authority itself stays in process (DEFERRALS D-FUND04-2,
+ADR-132). Every write:
 
 * comes from an actor holding a *supplied* appointment (``appointments``) or a current
   delegation from such an appointee; the registry never infers an appointment, so the default
@@ -120,6 +121,7 @@ class _State:
     current_delegation: dict[str, RecordVersion] = field(default_factory=dict)
     entitlements: dict[RecordVersion, CustomerEntitlement] = field(default_factory=dict)
     current_entitlement: dict[str, RecordVersion] = field(default_factory=dict)
+    source_identity: dict[str, str] = field(default_factory=dict)  # resource id -> source id
 
     def copy(self) -> _State:
         """An independent working copy (records are immutable; every container is copied)."""
@@ -551,6 +553,32 @@ class PolicyRegistry:
             history.append(replace(history[-1], released_at=now, released_by=actor))
             return self._commit(now)
 
+    # -- catalog source identity (ADR-136) -------------------------------------------------
+    def record_source_identity(
+        self, resource_id: str, source_id: str, *, actor: str, now: datetime
+    ) -> int:
+        """Record that ``resource_id`` is a recording of the source ``source_id``, as catalog
+        identity decided it: every hold naming any resource id of that source then binds this
+        one too. It only ever restricts, so any appointed worker may record it (like a hold);
+        a binding is final: an id identifies one source, and a recorded binding is never
+        changed or removed here."""
+        now = aware(now)
+        if type(resource_id) is not str or not resource_id:
+            raise HistoryError("a source identity names a resource id")
+        if type(source_id) is not str or not source_id:
+            raise HistoryError("a source identity names a source id")
+        with self._writing():
+            self._authority(actor, QUARANTINE_ROLES, now)
+            recorded = self._s.source_identity.get(resource_id)
+            if recorded is not None:
+                raise HistoryError(
+                    "a resource id identifies one source"
+                    if recorded != source_id
+                    else "this source identity is already recorded"
+                )
+            self._s.source_identity[resource_id] = source_id
+            return self._commit(now)
+
     # -- customer entitlements (REQ-POL-0009) --------------------------------------------
     def record_entitlement(
         self, entitlement: CustomerEntitlement, *, actor: str, now: datetime
@@ -653,6 +681,7 @@ class PolicyRegistry:
             entitlements=MappingProxyType(
                 {r: s.entitlements[r] for r in s.current_entitlement.values()}
             ),
+            source_identity=MappingProxyType(dict(s.source_identity)),
         )
 
 

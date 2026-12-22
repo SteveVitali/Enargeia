@@ -52,8 +52,9 @@ class SourceHold:
     A hold binds every version of each resource id it names, whether that version was recorded
     before or after the hold, so recording a new version never routes around it; ``resources``
     keeps the exact versions the installer named. ``acts`` empty means every act. A resource
-    recorded under a different id is a different resource here (catalog identity is not the
-    policy registry's; DEFERRALS D-REPAIR01A-2). See ADR-108 §1.
+    recorded again under a different id is bound too once catalog identity has recorded both ids
+    as one source (``PolicyRegistry.record_source_identity``): ``blocks`` is asked with every id
+    of the resource's source (``PolicySnapshot.same_source``). See ADR-108 §1 and ADR-136.
     """
 
     id: str
@@ -66,9 +67,18 @@ class SourceHold:
     released_at: datetime | None = None
     released_by: str | None = None
 
-    def blocks(self, resource: RecordVersion, act: str, now: datetime) -> bool:
+    def blocks(
+        self,
+        resource: RecordVersion,
+        act: str,
+        now: datetime,
+        identities: frozenset[str] = frozenset(),
+    ) -> bool:
+        """Whether the hold restricts ``act`` on ``resource`` at ``now``: it names the resource's
+        id or any other resource id of the same source (``identities``)."""
         active = self.installed_at <= now and (self.released_at is None or now < self.released_at)
-        named = any(held.id == resource.id for held in self.resources)
+        ids = identities | {resource.id}
+        named = any(held.id in ids for held in self.resources)
         return active and named and (not self.acts or act in self.acts)
 
 
@@ -116,6 +126,15 @@ class PolicySnapshot:
     holds: Mapping[str, SourceHold]
     delegations: Mapping[RecordVersion, Delegation]
     entitlements: Mapping[RecordVersion, CustomerEntitlement]
+    # Catalog source identity: resource id -> the source it was recorded as (ADR-136).
+    source_identity: Mapping[str, str]
+
+    def same_source(self, resource_id: str) -> frozenset[str]:
+        """Every resource id recorded as the same source as ``resource_id`` (itself included)."""
+        source = self.source_identity.get(resource_id)
+        if source is None:
+            return frozenset({resource_id})
+        return frozenset(r for r, s in self.source_identity.items() if s == source) | {resource_id}
 
 
 __all__ = [

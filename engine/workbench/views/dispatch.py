@@ -24,7 +24,9 @@ from . import (
     jobs,
     ontology_registry,
     operations,
+    review_decisions,
     shell,
+    source_catalog,
 )
 from .problems import problem
 
@@ -57,6 +59,10 @@ def route_view(route: str) -> View:
             return inventory.serve(request, runtime(), route)
         if route in containment.ROUTES:
             return containment.serve(request, runtime(), route)
+        if route in source_catalog.ROUTES:
+            return source_catalog.serve(request, runtime(), route)
+        if route in review_decisions.ROUTES:
+            return review_decisions.serve(request, runtime(), route)
         if route.startswith(commands.PREFIX):
             return commands.command(request, runtime(), route)
         if "HTTP_X_ENARGEIA_ENGINE_KEY" in request.META:

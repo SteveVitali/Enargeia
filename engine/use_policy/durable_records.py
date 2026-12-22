@@ -94,6 +94,7 @@ UNSTORED_WRITES: Final = (
     ("release_hold", "FUND04 SourceHold: no schema or catalog row"),
     ("record_entitlement", "FUND04 CustomerEntitlement: no schema or catalog row"),
     ("revoke_entitlement", "FUND04 CustomerEntitlement: no schema or catalog row"),
+    ("record_source_identity", "catalog source identity (ADR-136): no schema or catalog row"),
 )
 # The F1 view that checks a versioned record's body (the evaluation row comes only from a seal).
 _VIEWS: Final[
