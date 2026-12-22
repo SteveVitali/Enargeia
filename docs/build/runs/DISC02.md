@@ -93,10 +93,34 @@ catalog module. Browser server op `connect_discovery`. ADR-142. DEFERRALS rows D
 ## Progress
 
 - 2026-12-22T15:40:11Z: recovery reads done; plan recorded.
+- 34e4ecac: engine.discovery library + tests (checkpoint).
+- 61aad28e: workbench owner, panel, browser server ops, ADR-142, D-DISC02-1..6, AGENTS note.
+- In-run independent review (fresh context): NOT READY, 6 major, 7 minor, 2 nits.
+- 9c2a9bbd: repairs of M1-M6 and minors 1, 3-7 with tests; MINOR-2 recorded on D-DISC02-6.
 
 ## Gap table
 
-(pending)
+Re-read of the ticket and packet at gap closure (2026-12-22T16:3xZ): no extraction drift; the
+deliverables and AC list match the plan. Code follows architecture.md/conventions.md (new layer
+`discovery` added to the dependency-rules table, module map and review checker; names by
+responsibility; no assert in runtime code; tests mirror `engine/`).
+
+| item | required | achieved | status | evidence |
+|---|---|---|---|---|
+| D1 producer types + semantic validation over sole owners | engineered | fixture-verified | met | engine/discovery/documents.py `decode_campaign` (oracle differential, test_campaign_documents.py), campaigns.py `_checked`; reuse of `C201Reader`, `owner_digest`, `evaluate_use`, `create_object`, `register_job` |
+| D2 13 operation handlers + editor/inspector/history/error/recovery | staging-verified (AC-UI) | fixture-verified | met-engineered(D-DISC02-2) | engine/workbench/discovery/owner.py, projection.py; frontend/src/catalog/discovery-panel.tsx; test_discovery_routes.py (14), discovery-campaigns.spec.ts (2) |
+| D3 exact schema/URN/version/digest; operation/purpose guards; closed kind | engineered | fixture-verified | met | `DISCOVERY_PURPOSE` via `with_handler`, `with_kind(MetadataCheckDraft)`, exact-ref checks (`campaign_ref_not_exact`, `catalog_object_ref_not_exact`), test_discovery_routes.py |
+| D4 compound legs; downstream gates preserved | engineered | engineered | met | D-DISC02-2..6, ADR-142; no gate answered |
+| AC1 | fixture-verified | fixture-verified | met | test_candidate_production.py, test_recurring_iterations.py |
+| AC2 | fixture-verified | fixture-verified | met | test_frontier_crash_safety.py (5 boundaries × 3 visits + fence), test_recurring_iterations.py (cancel after commit) |
+| AC3 | fixture-verified | fixture-verified | met | test_metadata_freshness.py (exact validator, unconditional 304, expired body, unretained body, unknown not upgraded, row clock untouched, drift, failed check) |
+| AC-UI | staging-verified | fixture-verified | met-engineered(D-DISC02-2) | direct HTTP + headless Chromium with one handler; staging owed |
+| AC-AUTH | engineered | engineered | met | dependency rules; kernel bridge against the real kernel/scheduler (test_iteration_jobs_pg.py) |
+| REQ-P2-DISC-0002 | all layers at gates | fixture-verified | met-engineered(D-DISC02-4) | frontier + kernel bridge tests |
+| REQ-P2-DISC-0003 | all layers at gates | fixture-verified | met-engineered(D-DISC02-4) | freshness tests |
+| REQ-P2-ADMIN-0007 | design…human | fixture-verified (UI05 part) | met-engineered(D-DISC02-2, D-DISC02-4) | routes + panel; UI06 is DISC01B's, UI08 later |
+| Out of scope respected | — | — | met | no network (fixture `MetadataSource`), no source/held data, no grant, no writer, no acquisition handler |
+| Operating clauses (manifest) | — | — | met | clock from `date -u`; no living-record pins; append-only DEFERRALS/LEDGER; harness in header |
 
 ## Evidence log
 

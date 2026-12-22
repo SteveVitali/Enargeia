@@ -7,6 +7,7 @@ or blocks later attempts."""
 
 from __future__ import annotations
 
+import copy
 from collections import Counter
 from datetime import timedelta
 from types import SimpleNamespace
@@ -15,7 +16,7 @@ from typing import Any
 import pytest
 
 from engine.control import CONTROL_UNAVAILABLE
-from engine.discovery import DiscoveryRefusal, FieldValue, FrontierStepHandler
+from engine.discovery import Crash, DiscoveryRefusal, FieldValue, FrontierStepHandler
 from engine.execution import Claim
 from tests.support.admission import REALM, TENANT
 from tests.support.discovery import PORTAL, SEED_URL, DiscoveryWorld, FixtureSource, Page, site
@@ -218,3 +219,56 @@ def test_cancelling_records_the_candidates_already_committed(nth: int) -> None:
             if e.candidate_kind and e.observation_id is not None]  # fmt: skip
     assert read and all(e.catalog_id is not None for e in read)
     assert len(world.candidates()) == len(read)
+
+
+def test_a_304_lists_only_the_links_of_the_exact_representation_it_revalidated() -> None:
+    """Campaign A read the seed at v1; the portal adds a dataset (v2) and campaign B reads v2.
+    A's next conditional read carries v2's validator and gets a 304: it must expand v2's links
+    (here none it holds), never its own stale v1 copy, so A ends ``not_modified`` without
+    pretending v1's list is current."""
+    pages = site()
+    world = DiscoveryWorld(pages)
+    a = world.create(max_candidates=1)
+    world.run(world.start(a).iteration_id)
+    pages[SEED_URL].validator = "v2"
+    pages[SEED_URL].links += ((PORTAL + "/dataset/new-one", "dataset"),)
+    b = world.create(seeds=[world.campaigns.campaign(REALM, a.campaign_id).head.document[
+        "seed_refs"][0]["id"]])  # fmt: skip
+    world.run(world.start(b).iteration_id, fence=1, holder="job-b")
+    second = _next(world, a.campaign_id)
+    world.run(second.iteration_id, fence=2)
+    seed = next(e for e in world.entries(second.iteration_id) if e.locator == SEED_URL)
+    assert seed.stop_reason == "not_modified"
+
+
+def test_carried_entries_are_charged_to_the_children_budget() -> None:
+    """Two children allowed, one spent by iteration 1, the candidate cap then raised: iteration 2
+    admits exactly one carried entry and keeps the other ``children_budget``."""
+    world = DiscoveryWorld()
+    version = world.create(
+        max_candidates=1, limits={"requests": 50, "attempts": 5, "wire_bytes": 10**6, "children": 2}
+    )
+    world.run(world.start(version).iteration_id)
+    body = copy.deepcopy(dict(world.head(version.campaign_id).document))
+    body["max_candidates"] = 10
+    world.campaigns.revise(REALM, version.campaign_id, body, "operator", "c-rev", world.tick(),
+                           tenant_id=TENANT)  # fmt: skip
+    second = _next(world, version.campaign_id)
+    carried = [e for e in world.entries(second.iteration_id) if e.reason.startswith("carried")]
+    assert [e.state for e in carried if e.state == "queued"] == ["queued"]
+    assert any(e.stop_reason == "children_budget" for e in carried)
+
+
+def test_the_attempts_limit_stops_a_retried_attempt() -> None:
+    """One attempt allowed: after the first attempt died mid-read, the kernel's retry of the same
+    iteration stops ``budget_exhausted`` before any read."""
+    world = DiscoveryWorld()
+    version = world.create(limits={"requests": 50, "attempts": 1, "wire_bytes": 10**6,
+                                   "children": 50})  # fmt: skip
+    iteration = world.start(version)
+    world.crashes.at = "after_fetch"
+    with pytest.raises(Crash):
+        world.run(iteration.iteration_id, fence=1)
+    reads = len(world.source.reads)
+    report = world.run(iteration.iteration_id, fence=2)
+    assert report.stopped_reason == "budget_exhausted" and len(world.source.reads) == reads

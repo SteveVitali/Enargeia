@@ -168,8 +168,8 @@ def test_wrong_kind_inexact_and_malformed_inputs_are_refused(discovery_world) ->
 
 
 def test_an_iteration_is_charged_only_to_the_root_the_protocol_checked(discovery_world) -> None:
-    """A campaign recorded (by the library) against another root cannot be iterated or paused
-    under the checked root: 422 before any job is admitted."""
+    """A campaign recorded (by the library) against another root cannot be iterated under the
+    checked root: 422 before any job is admitted (a pause or cancel charges nothing)."""
     world = discovery_world
     seeded = world.ok("c201_ui05_11", world.seed_body())
     body = world.campaign_body([seeded["result_refs"][0]["id"]])
@@ -177,9 +177,8 @@ def test_an_iteration_is_charged_only_to_the_root_the_protocol_checked(discovery
     version = world.campaigns.create(REALM, body, world.principal("author"), "lib",
                                      world.base.tick(), tenant_id=world.tenant())  # fmt: skip
     state = world.json(f"{CAMPAIGNS}/{version.campaign_id}")["state"]
-    for operation in ("c201_ui05_6", "c201_ui05_7"):
-        response = world.command(operation, world.control(state), version.campaign_id)[0]
-        assert (response.status_code, _body(response)["code"]) == (422, "invalid_semantics")
+    response = world.command("c201_ui05_6", world.control(state), version.campaign_id)[0]
+    assert (response.status_code, _body(response)["code"]) == (422, "invalid_semantics")
     assert world.started == []
 
 
@@ -278,6 +277,22 @@ def test_pause_resume_and_cancel_through_http(discovery_world) -> None:
     assert cancelled["lifecycle"] == "cancelled"
     blocked = {a["operation_id"]: a["reason_code"] for a in cancelled["actions"]}
     assert blocked["c201_ui05_9"] == "campaign_cancelled"
+
+
+def test_an_exhausted_root_never_blocks_pause_or_cancel(discovery_world) -> None:
+    """A pause or cancellation charges nothing: it is admitted under any checked root, so a
+    campaign whose root ran out can still be stopped (a resume still needs the campaign's
+    root)."""
+    world = discovery_world
+    campaign_id, state = world.campaign()
+    world.ok("c201_ui05_6", world.control(state), campaign_id)
+    roots = {"catalog-root": "exhausted", "another-root": "admitted"}
+    world.provider.budget_root = lambda scope, root: roots.get(root, "absent")  # type: ignore
+    running = world.json(f"{CAMPAIGNS}/{campaign_id}")["state"]
+    response = world.command("c201_ui05_9", world.control(running), campaign_id,
+                             budget_root_id="another-root")[0]  # fmt: skip
+    assert response.status_code == 202, response.content
+    assert world.json(f"{CAMPAIGNS}/{campaign_id}")["state"]["lifecycle"] == "cancelled"
 
 
 def test_list_pages_are_bounded_and_cursor_checked(discovery_world) -> None:

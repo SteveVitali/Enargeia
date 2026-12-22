@@ -100,8 +100,8 @@ core contract schemas are locked.
    only once its own metadata was read under a permitted act; unexpanded and denied candidates
    stay frontier entries. A locator the campaign already recorded is the same candidate in every
    later iteration (its entry names the object; no second object is ever created). A 304 to the
-   exact retained representation lists that representation's retained links (it is unchanged);
-   without them the entry ends `not_modified`. A child is read only while its origin is still in
+   exact retained representation lists the links recorded for that representation's digest (it
+   is unchanged) only while its body is usable; otherwise the entry ends `not_modified`. A child is read only while its origin is still in
    the campaign's routes (checked at each step; a resume takes the current head's limits). A
    candidate the catalog refuses to record (for example a source name the codec refuses) keeps
    its entry with `candidate_not_recordable` and never blocks a later attempt.
@@ -125,7 +125,9 @@ core contract schemas are locked.
    runtime: typed 503). Tenant scope (ADR-133 §5, ADR-139 §1): campaigns, seeds, iterations,
    observations and check drafts belong to their tenant; another tenant's are absent (404), a
    grant without a tenant is 403 `platform_scope_required`; a campaign's budget root must be the
-   guard's (the root the shared protocol checked). Several in-process kind owners share one
+   guard's (the root the shared protocol checked) when it is created, revised, iterated or
+   resumed; a pause or cancellation charges nothing and is never refused for the campaign's
+   exhausted root. Several in-process kind owners share one
    authored-artifact lookup through `engine.workbench.commands.StoredKinds` (the registry keeps
    exactly one), and the admission owner's `install` takes it too.
 9. **In process.** Campaigns, frontiers, observations and drafts live in one in-process registry

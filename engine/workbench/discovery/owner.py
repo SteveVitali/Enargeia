@@ -264,7 +264,8 @@ class DiscoveryOwner:
         identifier = _identifier(invocation)
         target = _campaign_target(control.target_ref, identifier)
         action = _CONTROLS[invocation.operation_id]
-        self._campaign_root(invocation, identifier)
+        if action == "resume":  # only a resume charges the root (a pause or cancel never does)
+            self._campaign_root(invocation, identifier)
         register = self._register() if action == "resume" else None
         try:
             version = self.campaigns.control(

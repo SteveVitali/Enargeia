@@ -133,7 +133,7 @@ class _Campaign:
     known: dict[str, tuple[str, str, str]] = field(default_factory=dict)
     # cumulative spend in the campaign's own C201 budget dimensions (every iteration and attempt)
     spent: Counter[str] = field(default_factory=Counter)
-    # locator fingerprint -> the links of its latest retained representation (a 304 lists them)
+    # representation digest -> the links that exact representation listed (a 304 to it lists them)
     links: dict[str, tuple[Link, ...]] = field(default_factory=dict)
 
     @property
@@ -470,10 +470,11 @@ class DiscoveryCampaigns:
                 if iteration is not None:
                     if after != "ready" or register is None:
                         raise DiscoveryRefusal("invalid", "budget_execution_disabled")
-                    iteration.frontier.limits = _limits(head.document)
-                    iteration.reservation = self._reservation(
+                    reservation = self._reservation(
                         record, iteration.frontier.open_count() + iteration.frontier.paused_count()
                     )
+                    iteration.frontier.limits = _limits(head.document)
+                    iteration.reservation = reservation
                     job = register(self._start(realm, record, iteration))
                     iteration.frontier.resume()
                     iteration.iteration = replace(
@@ -603,6 +604,7 @@ class DiscoveryCampaigns:
         into the new one under its own caps: a recurrence never forgets a dangling candidate."""
         parent = self._iterations[(realm, previous)]
         seeds = {r["id"] for r in record.head.document["seed_refs"]}
+        admitted = 0
         for view in parent.frontier.views():
             if view.seed_id not in seeds or not (
                 view.state in CARRIED or view.stop_reason in CARRIED_REASONS
@@ -613,10 +615,15 @@ class DiscoveryCampaigns:
             validator = None if catalog_id is None else self.freshness.retained_validator(
                 realm, record.tenant_id, catalog_id
             )  # fmt: skip
-            frontier.insert_carried(
+            left = self._left(record, "children")
+            carried = frontier.insert_carried(
                 view, previous, now, paused=False, catalog_id=catalog_id, validator=validator,
-                children_left=self._left(record, "children"),
+                children_left=None if left is None else left - admitted,
             )  # fmt: skip
+            if carried is not None and carried.state == "queued":
+                admitted += 1
+        # A carried entry admitted for expansion is a child of this iteration's budget.
+        record.spent["children"] += admitted
 
     @staticmethod
     def _limit(record: _Campaign, name: str) -> float | None:
@@ -777,7 +784,7 @@ class DiscoveryCampaigns:
                 record.spent["requests"] += 1
                 record.spent["wire_bytes"] += read_bytes
                 outcome = _outcome(fetched, self.source.max_response_bytes)
-                links, leaf = self._links(record, view, fetched, validator)
+                links, leaf = self._links(realm, record, view, fetched, validator)
                 observation_id = self._new_id("frontier-observation")
                 known = {
                     fp: (catalog_id, self.freshness.retained_validator(
@@ -800,8 +807,12 @@ class DiscoveryCampaigns:
                     self._observe(realm, record, view.catalog_id, validator, fetched, started, now)
                 elif view.candidate_kind in OBJECT_KINDS and outcome == "observed":
                     found.pending[view.entry_id] = (fetched, started, now)
-                if fetched.http_result == "new_representation" and fetched.body_retained:
-                    record.links[view.fingerprint] = fetched.links
+                if (
+                    fetched.http_result == "new_representation"
+                    and fetched.body_retained
+                    and fetched.representation_digest is not None
+                ):
+                    record.links[fetched.representation_digest] = fetched.links
                 found.frontier.apply(staged)
                 record.spent["children"] += staged.expanded
                 if outcome != "observed":
@@ -812,16 +823,30 @@ class DiscoveryCampaigns:
                 self._reconcile_candidates(realm, record, found, now)
 
     def _links(
-        self, record: _Campaign, view: EntryView, fetched: Fetched, validator: str | None
+        self,
+        realm: str,
+        record: _Campaign,
+        view: EntryView,
+        fetched: Fetched,
+        validator: str | None,
     ) -> tuple[tuple[Link, ...], str]:
         """The links a read lists and the reason of a read that lists none: a new representation
-        lists its own; a 304 to the exact retained representation lists that representation's
-        retained links (it is unchanged), else none (``not_modified``)."""
+        lists its own; a 304 lists the links of the exact representation it revalidated (the
+        latest observation of the object, whose validator it carried and whose body is still
+        usable), else none (``not_modified``). Called before the 304 is recorded."""
         if fetched.http_result == "new_representation":
             return fetched.links, "no_links"
-        if fetched.http_result == "not_modified" and validator is not None:
-            return record.links.get(view.fingerprint, ()), "not_modified"
-        return (), "no_links"
+        if fetched.http_result != "not_modified" or validator is None or view.catalog_id is None:
+            return (), "no_links"
+        latest = self.freshness.latest(realm, record.tenant_id, view.catalog_id)
+        if (
+            latest is None
+            or latest.validator != validator
+            or latest.representation is None
+            or not self.freshness.body_usable(realm, record.tenant_id, latest.representation)
+        ):
+            return (), "not_modified"
+        return record.links.get(latest.representation, ()), "not_modified"
 
     def _end(
         self, realm: str, record: _Campaign, found: _Iteration, reason: str, command_id: str,
@@ -869,11 +894,11 @@ class DiscoveryCampaigns:
         if now >= parse_time(document["budget"]["absolute_deadline"]):
             return "deadline_reached"
         requests, wire = self._left(record, "requests"), self._left(record, "wire_bytes")
-        attempts = self._left(record, "attempts")
+        attempts = self._limit(record, "attempts")
         if (
             (requests is not None and requests < 1)
             or (wire is not None and wire < self.source.max_response_bytes)
-            or (attempts is not None and attempts < 0)
+            or (attempts is not None and record.spent["attempts"] > attempts)
         ):
             return "budget_exhausted"
         if usage["requests"] + 1 > found.reservation["requests"]:
