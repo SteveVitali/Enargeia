@@ -337,3 +337,12 @@ def test_an_unknown_policy_store_outcome_is_never_a_refusal(world) -> None:
     world.registry.record_transition = refused_write  # type: ignore[method-assign]
     with refused("unavailable", "policy_store_unavailable"):
         world.activate(proposal, decisions=(decision,), evaluation=review.ref)
+
+
+def test_an_activated_proposal_is_never_revised(world) -> None:
+    """A revision could otherwise shield the activated use from its own suspension."""
+    proposal, decision, review = admit(world)
+    world.activate(proposal, decisions=(decision,), evaluation=review.ref)
+    with refused("conflict", "proposal_activated"):
+        world.propose(previous=proposal.ref, disposition="deny")
+    assert world.activate(proposal, "reject").transition == ("active", "suspended")

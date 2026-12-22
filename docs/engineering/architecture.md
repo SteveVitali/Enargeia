@@ -426,6 +426,8 @@ codec      control     checkout          (depend on no engine package)
   ONT-REG owner `engine.workbench.ontology_registry` drives the registry);
   `execution → control, codec` (ADR-106: its transactions take a caller-owned connection);
   `ontology → codec` (ADR-122: the version identity and proposal refs are the codec's);
+  `admission → source_catalog, use_policy, control, codec` and `workbench → admission` (ADR-140: the
+  C201-UI06 owner `engine.workbench.admission` drives the admission desk);
   `scheduling → execution, control` (ADR-125: the one worker over the kernel);
   `provenance → use_policy, control` (ADR-130: the F6 authority; it calls the one gate and asks the
   one current-control witness); `workbench → provenance` (ADR-130: the UI17 owner);

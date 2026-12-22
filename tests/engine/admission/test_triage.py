@@ -192,3 +192,13 @@ def test_the_production_binding_makes_a_hold_follow_the_candidate(world) -> None
     assert "source_hold" not in serve_r2().record["reason_codes"]
     world.bind((R1, R2))
     assert "source_hold" in serve_r2().record["reason_codes"]
+
+
+def test_two_versions_of_one_resource_bind_in_one_call(world) -> None:
+    """The source identity is written once per resource id: a second version in the same call
+    never meets the registry's duplicate refusal after the first was stored."""
+    from tests.support.use_policy import ref, resource_json
+
+    world.registry.record_resource({**resource_json(R1.id, "2")}, actor="agent", now=world.tick())
+    bound = world.bind((R1, ref(R1.id, "2")))
+    assert bound == (R1, ref(R1.id, "2"))

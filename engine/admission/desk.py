@@ -35,8 +35,9 @@ use needs a new permitting evaluation and a new activation decision. A ``reject`
 version suspends it (an owner-declared F1 transition), preserving every prior record.
 
 **Tenant scope (ADR-139 §1, ADR-140).** A candidate is triaged only by the tenant that owns its
-catalog record: a shared (tenantless) candidate needs the platform scope of D-OPS03-10
-(``platform_scope_required``), another tenant's is ``record_of_another_tenant``. Every write of
+catalog record: a shared (tenantless) candidate is refused to every caller until D-OPS03-10
+defines platform scope (``platform_scope_required``), another tenant's is
+``record_of_another_tenant``. Every write of
 shared policy state (a binding, an F1 transition) is a platform-scope act (``tenant_id`` ``None``).
 Use reviews and proposals belong to their tenant; another tenant's are absent.
 
@@ -295,8 +296,11 @@ class CandidateAdmission:
                     raise AdmissionRefusal("conflict", "resource_bound_elsewhere")
             record = self._record(realm, candidate_id, state.tenant_id)
             source = self.catalog.source_id(realm, candidate_id)
+            recorded: set[str] = set()  # resource ids whose identity this call already wrote
             for citation, version in zip(citations, versions, strict=True):
-                if source not in snapshot.source_identity.get(version.id, frozenset()):
+                known = snapshot.source_identity.get(version.id, frozenset())
+                if source not in known and version.id not in recorded:
+                    recorded.add(version.id)
                     bind = partial(self.catalog.bind_source, realm, candidate_id, version.id,
                                    self.policy, actor=actor, now=now)  # fmt: skip
                     _registry(bind)
@@ -473,6 +477,15 @@ class CandidateAdmission:
                     raise AdmissionRefusal("conflict", "expected_previous_stale")
                 if lineage[-1].candidate_id != candidate_id:
                     raise AdmissionRefusal("invalid", "proposal_candidate_changed")
+                rests = self._candidates[(realm, candidate_id)].activations
+                if any(
+                    a.proposal.id == previous.id and a.transition is not None
+                    and a.transition[1] == "active"
+                    for a in rests
+                ):  # fmt: skip
+                    # An activated use rests on this version: a revision could shield it from
+                    # its own suspension. A changed use is a new proposal.
+                    raise AdmissionRefusal("conflict", "proposal_activated")
                 artifact_id = previous.id
             number = str(len(lineage) + 1)
             record = {
@@ -634,7 +647,7 @@ class CandidateAdmission:
         now: datetime,
     ) -> UseReview:
         """The use review an approval relies on, rechecked now: a sealed evaluation of the
-        caller's tenant over exactly the proposal's scope, at the current epoch (a permit also
+        proposal's own tenant over exactly the proposal's scope, at the current epoch (a permit also
         unexpired), whose result is a permit or whose only reasons are those the activation removes
         (the lifecycle step; for a paused version, its pause). A prior check is history, never
         authority for a later epoch: stale or revoked terms are refused (AC2)."""

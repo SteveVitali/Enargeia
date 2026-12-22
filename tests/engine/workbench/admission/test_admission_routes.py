@@ -260,7 +260,9 @@ def test_a_stale_epoch_is_412_and_reliance_must_be_current(admission_world) -> N
     )  # fmt: skip
     body = world.review_body(proposal, readouts=[decision, evaluation])
     response = world.command("c201_ui06_7", body, who="operator")[0]
-    assert (response.status_code, _body(response)["code"]) == (403, "forbidden")  # shared F1
+    # The Problem body names no guard: the guard (platform scope, before the stale review) is
+    # pinned in tests/engine/admission/test_activation.py.
+    assert (response.status_code, _body(response)["code"]) == (403, "forbidden")
     self_review = world.command("c201_ui06_7", body)[0]
     assert (self_review.status_code, _body(self_review)["code"]) == (403, "forbidden")
     assert world.base.lifecycle() == "qualified"

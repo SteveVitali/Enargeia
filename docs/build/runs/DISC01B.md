@@ -69,3 +69,45 @@ universal phase-gate AC.
   PYTHONDONTWRITEBYTECODE=1), all killed after three tests were added for the first-run survivors
   (admissible reasons, stored-kind tenant, candidate-ref differs)
   (docs/build/reports/DISC01B-proof/mutants.log).
+
+## Self-review
+
+Mechanical: make lint 0 (ruff, format, mypy strict, tsc, eslint, prettier, review checker
+inventory/map/live). Design pass by a fresh independent reviewer (below).
+
+## Independent review
+
+1. Fresh-context review of cf6665de..c9886385 (general-purpose subagent; self-reported effort
+   medium; static reading, no test runs): NOT READY — 0 blocker, 8 major, 6 minor, 2 nit.
+   Majors: cross-tenant ETag disclosure at the triage precondition; tenant commands writing
+   shared F1 state (bindings, transitions) and a disclosing `resource_bound_elsewhere`; reject
+   suspending the active use whatever proposal; multi-resource scopes passing the reasons check;
+   lost commits reported as refusals and partial triage bindings; no binding of new versions
+   after `rights_reviewed` and retired versions blocking; untested guards; missing deferral rows.
+   Repaired in c9cb2521 and 158afd69 (ADR-140 §§3-6, 9): binding is a platform-scope act
+   (`CandidateAdmission.bind`), F1 transitions need platform scope (403 `platform_scope_required`
+   to tenants, D-OPS03-10), the other tenant's head counts no admission events, reject suspends
+   only the proposal the activation rests on, every other scope resource must be active, unknown
+   store outcomes re-raise, retired versions are skipped, independent author/evaluator/approver,
+   a sealed-epoch check, exact field-policy digests, architecture.md rows, D-DISC01B-1..8, and a
+   test for every guard (39/39 mutants killed).
+
+## Gap table
+
+| item | required layer | achieved layer | status | evidence |
+|---|---|---|---|---|
+| Deliverable 1: producer types/protocol, semantic validation, sole registry/control/policy/writer | engineered | engineered | met | engine/admission/; dependency rules; `evaluate_use`, `record_transition`, `bind_source`, `body_sha256` reused |
+| Deliverable 2: seven handlers/reads with editor/inspector/history/error/recovery | staging-verified | fixture-verified | met-engineered(D-DISC01B-2) | engine/workbench/admission/; AdmissionPanel; route and browser tests |
+| Deliverable 3: exact schema/URN/version/digest, current operation/purpose guards; known-kind dispatch stays ADMIN01 | engineered | engineered | met | closed decoders (FieldReader, F1 UseScope validator), purpose `candidate admission`, `with_kind` for the read only |
+| Deliverable 4: owned compound legs; downstream gates preserved | per leg | fixture | met-engineered(D-DISC01B-4) | D-DISC01B-4 (staging suspend/resume, notification, source/human legs) |
+| AC1 | fixture-verified | fixture-verified | met | test_independent_axes.py, test_triage.py, route `rows_not_acquired` |
+| AC2 | fixture-verified | fixture-verified | met | test_use_review.py, test_activation.py |
+| AC-UI | staging-verified | fixture-verified | met-engineered(D-DISC01B-2) | test_admission_routes.py, candidate-admission.spec.ts; mounted activation refused by platform scope (D-OPS03-10), positive activation at the library's platform caller |
+| AC-AUTH | engineered | engineered | met | no second validator/evaluator/registry/codec; F1 refs by exact digest; unknown kinds 503 via ADMIN01 |
+| REQ-POL-0007 | engineered, fixture-verified, staging-verified | fixture-verified | met-engineered(D-DISC01B-4) | test_activation.py::test_a_policy_change_requires_review_before_resumed_use |
+| REQ-P2-DISC-0004 | per gate | engineered/fixture | met-engineered(D-DISC01B-4) | F1 lifecycle through the registry; readiness seam; no metadata-to-data shortcut |
+| Out of scope respected (no source, held data, paid call, other producers' writers, SEM05/PROOF04 passes) | — | — | met | no network, no new writer of F1 records beyond the registry API, no grant |
+| Cross-cutting: tenant scope / no disclosure | engineered | fixture-verified | met | test_admission_routes.py (outsider reads, head privacy, 403s), library tenant tests |
+| Cross-cutting: no grant/role/policy (F-018) | — | — | met | no SQL, no grant |
+| B45 layout: responsibility names, layer table, module map, review checker | — | — | met | `engine.admission`, `engine.workbench.admission`; check_review.py live PASS; architecture.md |
+| Operating rules (clock, CI, status, tests, harness, history, deferrals, reporting) | — | — | met | dates from `date -u`; ci pending (coordinator); layers stated; no living-record pins; appended records only |

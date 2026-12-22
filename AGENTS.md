@@ -984,7 +984,7 @@ Review-route tests are in `tests/engine/workbench/review_decisions/` (fixture `r
 `engine.admission` (layer `admission -> source_catalog, use_policy, control, codec`) is the one
 candidate triage and exact per-use admission desk: `CandidateAdmission(catalog, policy, control,
 purpose_classes)` over the source catalog and the sole policy registry and evaluator (in process,
-D-DISC01B-1). A candidate is a catalog object. `bind` (platform scope, `tenant_id=None`, no route until
+D-DISC01B-1). A candidate is a catalog object. `bind` (a platform-scope act: no tenant argument, no route until
 D-OPS03-10) binds exact F1 `SourceResource` versions with `bind_source`. Triage (`triage`) by a
 reviewer who did not author the candidate advances catalog readiness one metadata-review step
 through `SourceCatalog.advance_readiness` (the only readiness writer) behind the recorded F1 review;
@@ -996,7 +996,7 @@ write). `activate` executes F1 `qualified`/paused → `active` through `record_t
 scope (a tenant grant is 403 `platform_scope_required`) and only on current exact-scope decisions,
 every other scope resource active, and a current review whose only reasons the step removes; the
 review owner authored no proposal version and made no relied-on review; `reject` of the proposal an
-active use rests on suspends it; an unknown policy-store outcome is re-raised (outcome unknown); `reliance`
+active use rests on suspends it and such a proposal is never revised; an unknown policy-store outcome is re-raised (outcome unknown); `reliance`
 re-evaluates activated uses (REQ-POL-0007). F1 records are cited as E201 refs whose digest is
 `engine.use_policy.body_sha256` of the recorded body. The workbench owner is
 `engine.workbench.admission` (`c201_ui06_4`-`7` via `with_handler`, purpose `candidate admission`;

@@ -81,7 +81,9 @@ resource version, so an activation cannot rely on a permitting evaluation of tha
    paused version also `resource_unavailable`). The F1 transition's `use_scope_ref` is the
    proposal version, its decisions the cited ones, its evidence an `operator_decision` reference
    to the proposal's digest, its role `accountable_operator` (registry-checked). `reject` of the
-   `admit` proposal the current activation rests on suspends it; any other rejection is recorded.
+   `admit` proposal the current activation rests on suspends it; any other rejection is recorded;
+   a proposal an activation rests on is never revised (`proposal_activated`), so a revision cannot
+   shield the activated use from its suspension.
    The approver authored no version of the proposal and did not make the relied-on review
    (`self_review`: independent author, evaluator and approver). The F1 lifecycle is shared, so a
    transition is a platform-scope act: a tenant grant's approval or rejection that would execute
@@ -97,7 +99,8 @@ resource version, so an activation cannot rely on a permitting evaluation of tha
    its author permission is the owning command's, which the generic authoring create never grants.
    The proposal store answers the registry's stored-kind question for its own artifacts.
 9. **Tenant scope.** A candidate is triaged only by its catalog record's tenant: a shared one is
-   403 `platform_scope_required` (D-OPS03-10), another tenant's 403 `record_of_another_tenant`;
+   403 `platform_scope_required` to every caller until D-OPS03-10 defines platform scope, another
+   tenant's 403 `record_of_another_tenant`;
    every write of shared policy state (binding, F1 transitions) needs platform scope (§§4, 6). The
    transport head another tenant's precondition reads never counts this candidate's admission
    events.

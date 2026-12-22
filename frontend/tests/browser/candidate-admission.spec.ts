@@ -220,8 +220,9 @@ test("triage, use review and proposal keep the four axes apart, with view and AP
   ).json();
   await expect(history.getByRole("row")).toHaveCount(api.items.length + 1);
 
-  // Activation would change the shared F1 lifecycle: a tenant grant is refused
-  // (platform scope, D-OPS03-10), shown with the lifecycle unchanged.
+  // An activation by the proposal's own author is refused (self review; a
+  // non-author tenant grant is refused for platform scope, D-OPS03-10, in the
+  // route tests): the refusal is shown and the candidate's readiness stays.
   const proposalRow = api.items.find(
     (e: { action: string }) => e.action === "proposal",
   );
