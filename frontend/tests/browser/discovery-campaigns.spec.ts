@@ -128,10 +128,11 @@ const campaign = (
       root_id: BUDGET,
       revision: "0",
       absolute_deadline: new Date(Date.now() + 30 * 86_400_000).toISOString(),
+      // Each read reserves the source's whole byte bound (4096), so the byte limit admits 244.
       dimensions: ["requests", "attempts", "wire_bytes", "children"].map(
         (name) => ({
           name,
-          limit: 100,
+          limit: name === "wire_bytes" ? 1_000_000 : 100,
           spent: 0,
           reserved: 0,
           unit: "count",
