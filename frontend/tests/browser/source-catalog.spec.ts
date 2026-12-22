@@ -12,7 +12,7 @@ declare global {
 }
 
 // The mounted `/workbench/catalog` source catalog (C201-UI01 catalog inventory
-// and C201-UI04 source groups) and the `/workbench/evaluation` shared review
+// and C201-UI04 source groups) and the `/workbench/meaning` shared review
 // decision form, driven by the signed-in owner and an independent reviewer
 // (separate accounts) against the browser server's in-process catalog and
 // review owner (injected fixture current control and grants: engineered
@@ -153,7 +153,7 @@ test("without the catalog owner both views are blocked and every route refused",
   await expect(panel(page)).toContainText(
     "The source catalog is unavailable: its owner is not connected.",
   );
-  await page.goto(server.origin + "/workbench/evaluation");
+  await page.goto(server.origin + "/workbench/meaning");
   await expect(reviews(page)).toContainText(
     "the review-decision owner is not connected",
   );
@@ -231,6 +231,51 @@ test("equal names stay two objects; revise, history and retire with view and API
     panel(page).locator('[data-action="c201_ui01_6"]'),
   ).toContainText("blocked (record retired)");
   expect(await axeViolations(page)).toEqual([]);
+});
+
+test("a native identity carries the epoch the operator entered, never one the view invents", async ({
+  owner,
+  server,
+}) => {
+  const { page } = owner;
+  await connect(owner, server);
+  await page.goto(server.origin + "/workbench/catalog");
+  const form = panel(page).getByRole("group", {
+    name: "Record a catalog object",
+  });
+  await form.getByLabel("Kind").selectOption("dataset");
+  await form.getByLabel("Names (one per line)").fill("Permits");
+  await retention(form);
+  await form.getByLabel("Native identifier namespace").fill("portal");
+  await form.getByLabel("Native identifier", { exact: true }).fill("abcd-1234");
+  await form.getByLabel("Budget root").fill(BUDGET);
+  await form.getByLabel("Reason").fill("Synthetic catalog fixture");
+  // Without the source's epoch the identity is incomplete: nothing is sent.
+  await expect(
+    form.getByRole("button", { name: "Review the record command" }),
+  ).toBeDisabled();
+  await form
+    .getByLabel("Native identifier epoch (as the source states it)")
+    .fill("2019-rev");
+  await send(page, form, "Review the record command");
+  await expect(
+    panel(page).getByRole("region", { name: "Command receipt" }),
+  ).toBeVisible();
+  const [id] = await objectIds(page, server.origin);
+  const answer = await direct(
+    page,
+    server.origin,
+    "/v1/engine/catalog/objects/" + id,
+  );
+  const { document } = await answer.json();
+  expect(document.native_identities).toEqual([
+    {
+      namespace: "portal",
+      epoch: "2019-rev",
+      literal: "abcd-1234",
+      evidence_refs: [],
+    },
+  ]);
 });
 
 test("a group freezes exact members, reports a superseded member and grants nothing", async ({
@@ -378,7 +423,7 @@ test("an independent reviewer records a decision; the author's own review is ref
       id: "profile-1",
     });
     const fill = async (target: Page) => {
-      await target.goto(server.origin + "/workbench/evaluation");
+      await target.goto(server.origin + "/workbench/meaning");
       const form = reviews(target).getByRole("group", {
         name: "Record a review decision",
       });

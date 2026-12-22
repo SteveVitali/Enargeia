@@ -1,7 +1,7 @@
 """The source catalog: distinct catalog identities, frozen source groups and source binding.
 
-``SourceCatalog`` (in-process, per realm, tenantless: a catalog describes shared institutional
-sources, not a tenant's data; D-DISC01A-1 owes the durable store) keeps, append-only:
+``SourceCatalog`` (in-process, per realm; D-DISC01A-1 owes the durable store) keeps,
+append-only, each record with the tenant that created it (below):
 
 * **catalog objects** (C201 ``CatalogObject``: publisher, publishing system, catalog, catalog entry,
   dataset, distribution, data service). Each has an opaque internal identifier the catalog
@@ -25,7 +25,16 @@ sources, not a tenant's data; D-DISC01A-1 owes the durable store) keeps, append-
   ``SourceIdentityRecorder`` so a hold on any recording of the source binds every other
   (D-REPAIR01A-2). The catalog keeps no second hold or binding store.
 
-Every refusal is a ``CatalogRefusal`` raised before any change.
+**Who may change a record.** Every record keeps the tenant whose grant created it
+(``tenant_id``; ``None`` for a shared, platform-wide record, which only a platform-scope caller
+creates). A change (revise, retire, resolve) is accepted only from the record's own tenant: a
+tenant caller is refused ``platform_scope_required`` on a shared record and
+``record_of_another_tenant`` on another tenant's (ADR-139 §1; D-OPS03-10 owes the platform scope).
+Catalog objects describe shared institutional sources and are read across tenants; a source group
+is its creating tenant's control selection (``visible_to``).
+
+Every refusal is a ``CatalogRefusal`` raised before any change. A registered member kind's
+resolver is never called while the catalog's lock is held (it may read the catalog back).
 """
 
 from __future__ import annotations
@@ -39,6 +48,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from types import MappingProxyType
 from typing import Any, Final, Protocol
+
+from engine.codec import encode
 
 from .documents import CatalogError, Problem, decode_catalog_object, decode_source_group
 from .identity import CatalogRef, membership_digest, version_digest
@@ -109,7 +120,7 @@ class Event:
     action: str
     before: CatalogRef | None
     after: CatalogRef | None
-    basis: tuple[Mapping[str, Any], ...]  # the cited basis references, as cited
+    basis: tuple[Mapping[str, Any], ...]  # the cited basis references, frozen as cited
     command_id: str
 
 
@@ -123,10 +134,17 @@ class RecordState:
     versions: tuple[CatalogVersion, ...]
     events: tuple[Event, ...]
     retired: bool
+    tenant_id: str | None  # the creating tenant (``None``: a shared, platform-wide record)
 
     @property
     def head(self) -> CatalogVersion:
         return self.versions[-1]
+
+    def visible_to(self, tenant_id: str | None) -> bool:
+        """Whether a caller of ``tenant_id`` may read this record: every catalog object (it
+        describes a shared source), and a source group of the caller's own tenant or a shared
+        one."""
+        return _visible(self.kind, self.tenant_id, tenant_id)
 
     @property
     def etag(self) -> str:
@@ -143,6 +161,7 @@ class _Record:
 
     record_id: str
     kind: str
+    tenant_id: str | None
     versions: list[CatalogVersion] = field(default_factory=list)
     events: list[Event] = field(default_factory=list)
     retired: bool = False
@@ -156,7 +175,12 @@ class _Record:
 
     def snapshot(self) -> RecordState:
         return RecordState(
-            self.record_id, self.kind, tuple(self.versions), tuple(self.events), self.retired
+            self.record_id,
+            self.kind,
+            tuple(self.versions),
+            tuple(self.events),
+            self.retired,
+            self.tenant_id,
         )
 
 
@@ -203,20 +227,26 @@ class SourceCatalog:
                 if r == realm and s.kind != GROUP_KIND
             )
 
-    def groups(self, realm: str) -> tuple[RecordState, ...]:
+    def groups(self, realm: str, *, tenant_id: str | None) -> tuple[RecordState, ...]:
+        """The source groups a caller of ``tenant_id`` may read (its own and shared ones)."""
         with self._lock:
             return tuple(
                 s.snapshot()
                 for (r, _), s in self._records.items()
-                if r == realm and s.kind == GROUP_KIND
+                if r == realm and s.kind == GROUP_KIND and _visible(s.kind, s.tenant_id, tenant_id)
             )
 
-    def dependents(self, realm: str, record_id: str) -> tuple[CatalogRef, ...]:
-        """The current heads that name ``record_id``: objects as a parent, groups as a member."""
+    def dependents(
+        self, realm: str, record_id: str, *, tenant_id: str | None
+    ) -> tuple[CatalogRef, ...]:
+        """The current heads that name ``record_id`` and that a caller of ``tenant_id`` may read:
+        objects as a parent, groups (its own or shared) as a member."""
         with self._lock:
             out = []
             for (r, _), state in self._records.items():
                 if r != realm or state.retired or state.record_id == record_id:
+                    continue
+                if not _visible(state.kind, state.tenant_id, tenant_id):
                     continue
                 doc = state.head.document
                 named = (*doc.get("parent_refs", ()), *doc.get("members", ()))
@@ -226,17 +256,39 @@ class SourceCatalog:
 
     def member_state(self, realm: str, ref: CatalogRef) -> str | None:
         """A member's eligibility now, from its kind's resolver (``None``: no resolver)."""
-        with self._lock:
-            return self._member_state(realm, ref)
+        if ref.kind in OBJECT_KINDS:
+            with self._lock:
+                return self._object_member(realm, ref)
+        return self._external_states(realm, (ref,)).get(ref)
 
-    def _member_state(self, realm: str, ref: CatalogRef) -> str | None:
+    def _external_states(
+        self, realm: str, refs: Iterable[CatalogRef]
+    ) -> dict[CatalogRef, str | None]:
+        """Each non-object member's eligibility from its kind's resolver (``None``: no
+        resolver). Called **without** the lock: a resolver may read the catalog back (ADR-139
+        §4). Its answer is its owner's, as of the call; the catalog checks it again only by
+        calling it again."""
+        with self._lock:
+            resolvers = dict(self._resolvers)
+        found: dict[CatalogRef, str | None] = {}
+        for ref in refs:
+            if ref.kind in OBJECT_KINDS or ref in found:
+                continue
+            resolver = resolvers.get(ref.kind)
+            if resolver is None:
+                found[ref] = None
+                continue
+            state = resolver(realm, ref)
+            found[ref] = state if type(state) is str and state in MEMBER_STATES else "absent"
+        return found
+
+    def _member_state(
+        self, realm: str, ref: CatalogRef, external: Mapping[CatalogRef, str | None]
+    ) -> str | None:
+        """Under the lock: an object member from the catalog, any other from ``external``."""
         if ref.kind in OBJECT_KINDS:
             return self._object_member(realm, ref)
-        resolver = self._resolvers.get(ref.kind)
-        if resolver is None:
-            return None
-        state = resolver(realm, ref)
-        return state if state in MEMBER_STATES else "absent"
+        return external.get(ref)
 
     def _object_member(self, realm: str, ref: CatalogRef) -> str:
         state = self._records.get((realm, ref.id))
@@ -261,9 +313,17 @@ class SourceCatalog:
     # --- catalog objects --------------------------------------------------------------------
 
     def create_object(
-        self, realm: str, raw: object, actor: str, command_id: str, now: datetime
+        self,
+        realm: str,
+        raw: object,
+        actor: str,
+        command_id: str,
+        now: datetime,
+        *,
+        tenant_id: str | None,
     ) -> CatalogVersion:
-        """Record a new catalog object (its first version) under a new opaque identifier."""
+        """Record a new catalog object (its first version) under a new opaque identifier, owned
+        by ``tenant_id`` (``None``: a shared record, a platform-scope caller's only)."""
         document = decode_catalog_object(raw, "")
         with self._lock:
             problems: list[Problem] = []
@@ -277,19 +337,28 @@ class SourceCatalog:
             if problems:
                 raise CatalogRefusal("invalid", "catalog_object_invalid", problems)
             record_id = self._fresh_id(realm, "catalog-object")
-            state = _Record(record_id, document["kind"])
+            state = _Record(record_id, document["kind"], tenant_id)
             version = self._append(state, realm, document, actor, command_id, now)
             self._records[(realm, record_id)] = state
             self._event(state, now, actor, "create", None, version.ref, (), command_id)
             return version
 
     def revise_object(
-        self, realm: str, record_id: str, raw: object, actor: str, command_id: str, now: datetime
+        self,
+        realm: str,
+        record_id: str,
+        raw: object,
+        actor: str,
+        command_id: str,
+        now: datetime,
+        *,
+        tenant_id: str | None,
     ) -> CatalogVersion:
         """Append a revision whose ``expected_prior_ref`` is exactly the current head."""
         document = decode_catalog_object(raw, "")
         with self._lock:
             state = self._object(realm, record_id)
+            self._may_change(state, tenant_id)
             self._live(state)
             head = state.head.body()
             if document["expected_prior_ref"] != head["ref"]:
@@ -318,11 +387,14 @@ class SourceCatalog:
         actor: str,
         command_id: str,
         now: datetime,
+        *,
+        tenant_id: str | None,
     ) -> CatalogVersion:
         """Retire the object at its exact head: appends the ``retired`` version (every earlier
         version and every relation naming it stay), and stops new use as a group member."""
         with self._lock:
             state = self._object(realm, record_id)
+            self._may_change(state, tenant_id)
             self._live(state)
             self._exact_head(state, target)
             if not basis:
@@ -339,31 +411,49 @@ class SourceCatalog:
     # --- source groups ----------------------------------------------------------------------
 
     def create_group(
-        self, realm: str, raw: object, actor: str, command_id: str, now: datetime
+        self,
+        realm: str,
+        raw: object,
+        actor: str,
+        command_id: str,
+        now: datetime,
+        *,
+        tenant_id: str | None,
     ) -> CatalogVersion:
-        """Record a new source group whose members are exact current versions."""
+        """Record a new source group of ``tenant_id`` whose members are exact current versions."""
         document = decode_source_group(raw, "")
+        external = self._external_states(realm, _member_refs(document))
         with self._lock:
-            members = self._group_problems(realm, document)
+            members = self._group_problems(realm, document, external)
             record_id = self._fresh_id(realm, "source-group")
-            state = _Record(record_id, GROUP_KIND)
+            state = _Record(record_id, GROUP_KIND, tenant_id)
             version = self._append(state, realm, document, actor, command_id, now, members)
             self._records[(realm, record_id)] = state
             self._event(state, now, actor, "create", None, version.ref, (), command_id)
             return version
 
     def revise_group(
-        self, realm: str, record_id: str, raw: object, actor: str, command_id: str, now: datetime
+        self,
+        realm: str,
+        record_id: str,
+        raw: object,
+        actor: str,
+        command_id: str,
+        now: datetime,
+        *,
+        tenant_id: str | None,
     ) -> CatalogVersion:
         """Append a group version (a new frozen manifest) over exact current members. The
         submitted ``ref`` must name the current head (compare-and-set)."""
         document = decode_source_group(raw, "")
+        external = self._external_states(realm, _member_refs(document))
         with self._lock:
             state = self._group(realm, record_id)
+            self._may_change(state, tenant_id)
             self._live(state)
             if document["ref"] != state.head.body()["ref"]:
                 raise CatalogRefusal("conflict", "expected_prior_stale")
-            members = self._group_problems(realm, document)
+            members = self._group_problems(realm, document, external)
             before = state.head.ref
             version = self._append(state, realm, document, actor, command_id, now, members)
             self._event(state, now, actor, "revise", before, version.ref, (), command_id)
@@ -378,17 +468,28 @@ class SourceCatalog:
         actor: str,
         command_id: str,
         now: datetime,
+        *,
+        tenant_id: str | None,
     ) -> CatalogVersion:
         """Freeze the head's exact members again now, with each member's eligibility; no member
-        is upgraded, dropped or added, and nothing is granted."""
+        is upgraded, dropped or added, and nothing is granted. The members' resolvers are asked
+        outside the lock; the head is then checked again (a change meanwhile is
+        ``target_not_head``)."""
+        with self._lock:
+            state = self._group(realm, record_id)
+            self._may_change(state, tenant_id)
+            self._live(state)
+            self._exact_head(state, target)
+            refs = _member_refs(state.head.document)
+        external = self._external_states(realm, refs)
         with self._lock:
             state = self._group(realm, record_id)
             self._live(state)
             self._exact_head(state, target)
             document = state.head.body()
             members = tuple(
-                MemberState(ref, self._member_state(realm, ref) or "absent")
-                for ref in (CatalogRef.of(m) for m in document["members"])
+                MemberState(ref, self._member_state(realm, ref, external) or "absent")
+                for ref in refs
             )
             before = state.head.ref
             version = self._append(state, realm, document, actor, command_id, now, members)
@@ -406,10 +507,13 @@ class SourceCatalog:
         actor: str,
         command_id: str,
         now: datetime,
+        *,
+        tenant_id: str | None,
     ) -> RecordState:
         """Retire the group at its exact head: no new run selects it; its manifests stay."""
         with self._lock:
             state = self._group(realm, record_id)
+            self._may_change(state, tenant_id)
             self._live(state)
             self._exact_head(state, target)
             if not basis:
@@ -446,8 +550,12 @@ class SourceCatalog:
 
     # --- internals (called under the lock) --------------------------------------------------
 
-    def _producer(self, actor: str) -> str:
-        keyed = hmac.new(self._producer_key, actor.encode(), hashlib.sha256)
+    def _producer(self, tenant_id: str | None, realm: str, actor: str) -> str:
+        """The recorded ``producer_id``: a keyed pseudonym of the principal scoped to the
+        record's own tenant and realm, so it never links one principal's records across tenants
+        (ADR-139 §3; readers of another tenant see a reader-scoped pseudonym instead)."""
+        scoped = encode([tenant_id, realm, actor])
+        keyed = hmac.new(self._producer_key, scoped, hashlib.sha256)
         return "producer-" + keyed.hexdigest()[:32]
 
     def _fresh_id(self, realm: str, prefix: str) -> str:
@@ -468,6 +576,14 @@ class SourceCatalog:
         if state is None or state.kind != GROUP_KIND:
             raise CatalogRefusal("absent", "source_group_absent")
         return state
+
+    @staticmethod
+    def _may_change(state: _Record, tenant_id: str | None) -> None:
+        """Only the record's own tenant changes it; a shared record needs platform scope."""
+        if state.tenant_id is None and tenant_id is not None:
+            raise CatalogRefusal("forbidden", "platform_scope_required")
+        if state.tenant_id != tenant_id:
+            raise CatalogRefusal("forbidden", "record_of_another_tenant")
 
     @staticmethod
     def _live(state: _Record) -> None:
@@ -493,19 +609,26 @@ class SourceCatalog:
         return problems
 
     def _ancestors(self, realm: str, record_id: str) -> set[str]:
-        """``record_id`` and every object its current head names as a parent, transitively."""
+        """``record_id`` and every object any recorded version of it names as a parent,
+        transitively (a parent cited at an earlier version still counts, ADR-139 §9)."""
         found, frontier = {record_id}, [record_id]
         while frontier:
             state = self._records.get((realm, frontier.pop()))
             if state is None:
                 continue
-            for parent in state.head.document.get("parent_refs", ()):
-                if parent["id"] not in found:
-                    found.add(parent["id"])
-                    frontier.append(parent["id"])
+            for version in state.versions:
+                for parent in version.document.get("parent_refs", ()):
+                    if parent["id"] not in found:
+                        found.add(parent["id"])
+                        frontier.append(parent["id"])
         return found
 
-    def _group_problems(self, realm: str, document: Mapping[str, Any]) -> tuple[MemberState, ...]:
+    def _group_problems(
+        self,
+        realm: str,
+        document: Mapping[str, Any],
+        external: Mapping[CatalogRef, str | None],
+    ) -> tuple[MemberState, ...]:
         problems = []
         if document["selection_expression_ref"] is not None:
             problems.append(
@@ -519,7 +642,7 @@ class SourceCatalog:
             if ref.id in seen:
                 problems.append(Problem(pointer, "member_duplicate"))
             seen.add(ref.id)
-            state = self._member_state(realm, ref)
+            state = self._member_state(realm, ref, external)
             if state is None:
                 problems.append(Problem(pointer, "member_kind_unavailable"))
             elif state != "current":
@@ -545,7 +668,7 @@ class SourceCatalog:
             "id": f"{state.record_id}@{number}",
             "schema_version": C201_SCHEMA_VERSION,
             "recorded_at": recorded_time(now),
-            "producer_id": self._producer(actor),
+            "producer_id": self._producer(state.tenant_id, realm, actor),
         }
         if state.kind == GROUP_KIND:
             document["resolved_at"] = recorded_time(now)
@@ -569,9 +692,18 @@ class SourceCatalog:
         basis: Iterable[Mapping[str, Any]],
         command_id: str,
     ) -> None:
+        frozen = tuple(_freeze(b) for b in basis)  # never the caller's mutable values
         state.events.append(
-            Event(len(state.events) + 1, at, actor, action, before, after, tuple(basis), command_id)
+            Event(len(state.events) + 1, at, actor, action, before, after, frozen, command_id)
         )
+
+
+def _visible(kind: str, record_tenant: str | None, tenant_id: str | None) -> bool:
+    return kind != GROUP_KIND or record_tenant is None or record_tenant == tenant_id
+
+
+def _member_refs(document: Mapping[str, Any]) -> tuple[CatalogRef, ...]:
+    return tuple(CatalogRef.of(m) for m in document["members"])
 
 
 def _freeze(value: Any) -> Any:

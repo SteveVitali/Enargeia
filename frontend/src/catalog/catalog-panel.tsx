@@ -186,7 +186,12 @@ function ObjectEditor({
   const [names, setNames] = useState(base?.names.join("\n") ?? "");
   const [retention, setRetention] = useState<Retention>(NO_RETENTION);
   const [namespace, setNamespace] = useState("");
+  const [epoch, setEpoch] = useState("");
   const [literal, setLiteral] = useState("");
+  // A native identity is the source's own fact: all three parts are entered, or none.
+  const identityParts = [namespace, epoch, literal];
+  const partialIdentity =
+    identityParts.some(Boolean) && !identityParts.every(Boolean);
   const listed = names
     .split("\n")
     .map((n) => n.trim())
@@ -194,8 +199,8 @@ function ObjectEditor({
   const input = (): CommandJson => {
     const identities = base
       ? base.native_identities
-      : namespace && literal
-        ? [{ namespace, epoch: "1", literal, evidence_refs: [] }]
+      : namespace && epoch && literal
+        ? [{ namespace, epoch, literal, evidence_refs: [] }]
         : [];
     const body = base
       ? { ...base, names: listed, expected_prior_ref: base.ref }
@@ -250,6 +255,10 @@ function ObjectEditor({
             />
           </label>
           <label>
+            Native identifier epoch (as the source states it)
+            <input value={epoch} onChange={(e) => setEpoch(e.target.value)} />
+          </label>
+          <label>
             Native identifier
             <input
               value={literal}
@@ -261,7 +270,10 @@ function ObjectEditor({
       <CommandFields
         client={client}
         label={`Review the ${base ? "revision" : "record"} command`}
-        disabled={!listed.length || (!base && !retentionComplete(retention))}
+        disabled={
+          !listed.length ||
+          (!base && (!retentionComplete(retention) || partialIdentity))
+        }
         build={(reason, budgetRoot) =>
           prepare(
             client,

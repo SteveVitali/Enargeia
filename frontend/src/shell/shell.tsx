@@ -161,12 +161,9 @@ export function Shell({
   // sent command whose outcome is unresolved is the command client's pending
   // command, not the panel's: the remounted panel shows it again under the
   // same session, and a session change discards it (ADR-105 §2).
-  const commanding = [
-    "meaning",
-    "operations",
-    "catalog",
-    "evaluation",
-  ].includes(root.dataset.module ?? "");
+  const commanding = ["meaning", "operations", "catalog"].includes(
+    root.dataset.module ?? "",
+  );
   const commands = useMemo(
     () => (commanding ? client.commands() : null),
     [client, commanding],
@@ -284,7 +281,7 @@ export function Shell({
               purpose={root.dataset.catalogPurpose ?? ""}
             />
           )}
-          {commands && root.dataset.module === "evaluation" && (
+          {commands && root.dataset.module === "meaning" && (
             <ReviewDecisionPanel
               key={"review-" + mount.generation}
               client={commands}

@@ -21,6 +21,7 @@ from tests.support.source_catalog import c201_ref, catalog_object, revision, sou
 
 T0 = datetime(2030, 1, 1, tzinfo=UTC)
 REALM = "synthetic"
+TENANT = "tenant-a"
 
 
 class Spy:
@@ -32,14 +33,18 @@ class Spy:
 
 def _world() -> tuple[SourceCatalog, Any, Any]:
     catalog = SourceCatalog()
-    a = catalog.create_object(REALM, catalog_object("distribution", ["A"]), "alice", "c", T0)
-    b = catalog.create_object(REALM, catalog_object("data_service", ["B"]), "alice", "c", T0)
+    a = catalog.create_object(
+        REALM, catalog_object("distribution", ["A"]), "alice", "c", T0, tenant_id=TENANT
+    )
+    b = catalog.create_object(
+        REALM, catalog_object("data_service", ["B"]), "alice", "c", T0, tenant_id=TENANT
+    )
     return catalog, a, b
 
 
 def _group(catalog: SourceCatalog, *members: Any) -> Any:
     body = source_group([m.body()["ref"] for m in members])
-    return catalog.create_group(REALM, body, "alice", "g", T0)
+    return catalog.create_group(REALM, body, "alice", "g", T0, tenant_id=TENANT)
 
 
 def test_a_group_version_freezes_exact_members_and_their_digest() -> None:
@@ -66,9 +71,13 @@ def test_resolving_never_upgrades_a_member_and_reports_its_eligibility() -> None
     reports A superseded and B retired, with the same membership digest."""
     catalog, a, b = _world()
     group = _group(catalog, a, b)
-    catalog.revise_object(REALM, a.ref.id, revision(a.body()), "bob", "r", T0)
-    catalog.retire_object(REALM, b.ref.id, b.ref, ({"id": "basis"},), "bob", "r", T0)
-    resolved = catalog.resolve_group(REALM, group.ref.id, group.ref, (), "carol", "x", T0)
+    catalog.revise_object(REALM, a.ref.id, revision(a.body()), "bob", "r", T0, tenant_id=TENANT)
+    catalog.retire_object(
+        REALM, b.ref.id, b.ref, ({"id": "basis"},), "bob", "r", T0, tenant_id=TENANT
+    )
+    resolved = catalog.resolve_group(
+        REALM, group.ref.id, group.ref, (), "carol", "x", T0, tenant_id=TENANT
+    )
     assert resolved.body()["members"] == group.body()["members"]
     assert resolved.body()["membership_digest"] == group.body()["membership_digest"]
     assert resolved.members == (MemberState(a.ref, "superseded"), MemberState(b.ref, "retired"))
@@ -92,17 +101,22 @@ def test_a_member_must_be_an_exact_current_version_of_a_resolvable_kind(
 ) -> None:
     catalog, _, _ = _world()
     with pytest.raises(CatalogRefusal) as raised:
-        catalog.create_group(REALM, source_group([member]), "alice", "g", T0)
+        catalog.create_group(REALM, source_group([member]), "alice", "g", T0, tenant_id=TENANT)
     assert [(p.pointer, p.code) for p in raised.value.problems] == [("/members/0", code)]
-    assert catalog.groups(REALM) == ()
+    assert catalog.groups(REALM, tenant_id=TENANT) == ()
 
 
 def test_a_superseded_or_duplicated_member_is_refused_on_record() -> None:
     catalog, a, b = _world()
-    catalog.revise_object(REALM, a.ref.id, revision(a.body()), "bob", "r", T0)
+    catalog.revise_object(REALM, a.ref.id, revision(a.body()), "bob", "r", T0, tenant_id=TENANT)
     with pytest.raises(CatalogRefusal) as raised:
         catalog.create_group(
-            REALM, source_group([a.body()["ref"], b.body()["ref"], b.body()["ref"]]), "x", "g", T0
+            REALM,
+            source_group([a.body()["ref"], b.body()["ref"], b.body()["ref"]]),
+            "x",
+            "g",
+            T0,
+            tenant_id=TENANT,
         )
     assert {(p.pointer, p.code) for p in raised.value.problems} == {
         ("/members/0", "member_superseded"),
@@ -115,7 +129,7 @@ def test_a_selection_expression_is_not_evaluated_here() -> None:
     body = source_group([a.body()["ref"]])
     body["selection_expression_ref"] = c201_ref("FilterDraft", "f-1", "1")
     with pytest.raises(CatalogRefusal) as raised:
-        catalog.create_group(REALM, body, "alice", "g", T0)
+        catalog.create_group(REALM, body, "alice", "g", T0, tenant_id=TENANT)
     assert ("/selection_expression_ref", "selection_expression_unavailable") in {
         (p.pointer, p.code) for p in raised.value.problems
     }
@@ -131,7 +145,7 @@ def test_a_registered_member_kind_is_resolved_by_its_owner_only() -> None:
         return "current"
 
     catalog.register_member_kind("acquisition_stream", resolver)
-    group = catalog.create_group(REALM, source_group([stream]), "alice", "g", T0)
+    group = catalog.create_group(REALM, source_group([stream]), "alice", "g", T0, tenant_id=TENANT)
     assert group.members[0].state == "current" and seen == [CatalogRef.of(stream)]
     with pytest.raises(ValueError):
         catalog.register_member_kind("acquisition_stream", resolver)
@@ -143,16 +157,28 @@ def test_a_group_revision_names_its_head_and_a_retired_group_is_final() -> None:
     catalog, a, b = _world()
     group = _group(catalog, a)
     revised = catalog.revise_group(
-        REALM, group.ref.id, {**group.body(), "members": [b.body()["ref"]]}, "bob", "r", T0
+        REALM,
+        group.ref.id,
+        {**group.body(), "members": [b.body()["ref"]]},
+        "bob",
+        "r",
+        T0,
+        tenant_id=TENANT,
     )
     assert revised.body()["members"] == [b.body()["ref"]]
     with pytest.raises(CatalogRefusal, match="expected_prior_stale"):
-        catalog.revise_group(REALM, group.ref.id, group.body(), "bob", "r", T0)
+        catalog.revise_group(REALM, group.ref.id, group.body(), "bob", "r", T0, tenant_id=TENANT)
     with pytest.raises(CatalogRefusal, match="target_not_head"):
-        catalog.retire_group(REALM, group.ref.id, group.ref, ({"id": "b"},), "bob", "r", T0)
-    catalog.retire_group(REALM, group.ref.id, revised.ref, ({"id": "b"},), "bob", "r", T0)
+        catalog.retire_group(
+            REALM, group.ref.id, group.ref, ({"id": "b"},), "bob", "r", T0, tenant_id=TENANT
+        )
+    catalog.retire_group(
+        REALM, group.ref.id, revised.ref, ({"id": "b"},), "bob", "r", T0, tenant_id=TENANT
+    )
     with pytest.raises(CatalogRefusal, match="record_retired"):
-        catalog.resolve_group(REALM, group.ref.id, revised.ref, (), "bob", "r", T0)
+        catalog.resolve_group(
+            REALM, group.ref.id, revised.ref, (), "bob", "r", T0, tenant_id=TENANT
+        )
     state = catalog.record(REALM, group.ref.id)
     assert state is not None and len(state.versions) == 2 and state.events[-1].action == "retire"
 
@@ -161,9 +187,11 @@ def test_group_and_object_identifiers_are_not_interchangeable() -> None:
     catalog, a, _ = _world()
     group = _group(catalog, a)
     with pytest.raises(CatalogRefusal, match="source_group_absent"):
-        catalog.resolve_group(REALM, a.ref.id, a.ref, (), "x", "r", T0)
+        catalog.resolve_group(REALM, a.ref.id, a.ref, (), "x", "r", T0, tenant_id=TENANT)
     with pytest.raises(CatalogRefusal, match="catalog_object_absent"):
-        catalog.retire_object(REALM, group.ref.id, group.ref, ({"id": "b"},), "x", "r", T0)
+        catalog.retire_object(
+            REALM, group.ref.id, group.ref, ({"id": "b"},), "x", "r", T0, tenant_id=TENANT
+        )
 
 
 def test_nothing_a_group_does_reaches_the_policy_registry() -> None:
@@ -171,7 +199,9 @@ def test_nothing_a_group_does_reaches_the_policy_registry() -> None:
     as a source is refused."""
     catalog, a, b = _world()
     group = _group(catalog, a, b)
-    catalog.resolve_group(REALM, group.ref.id, group.ref, (), "carol", "x", T0)
+    catalog.resolve_group(REALM, group.ref.id, group.ref, (), "carol", "x", T0, tenant_id=TENANT)
     with pytest.raises(CatalogRefusal, match="catalog_object_absent"):
         catalog.bind_source(REALM, group.ref.id, "R1", Spy(), actor="collector", now=T0)
-    assert catalog.dependents(REALM, a.ref.id) == (catalog.groups(REALM)[0].head.ref,)
+    assert catalog.dependents(REALM, a.ref.id, tenant_id=TENANT) == (
+        catalog.groups(REALM, tenant_id=TENANT)[0].head.ref,
+    )

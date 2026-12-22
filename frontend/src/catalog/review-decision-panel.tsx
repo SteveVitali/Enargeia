@@ -1,4 +1,4 @@
-// The evaluation module's mounted form of the one shared semantic
+// The meaning module's mounted form of the one shared semantic
 // review-decision command. A reviewer cites the exact candidate (its schema,
 // kind, identifier, version and digest), the published rubric, one readout and
 // the exact impact, and chooses approve, reject or request changes; the server

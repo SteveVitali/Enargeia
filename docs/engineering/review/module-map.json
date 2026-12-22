@@ -115,6 +115,7 @@
    "codec"
   ],
   "review_decisions": [
+   "schemas",
    "codec"
   ],
   "test_support": [
