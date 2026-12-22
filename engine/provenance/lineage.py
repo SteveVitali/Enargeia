@@ -15,8 +15,10 @@ material lineage withholds; a staged manifest cannot authorize). ``impact`` is t
 traversal of the lineage graph from given roots; any bound reached, or an unknown root, makes it
 incomplete, never a claim of zero affected outputs. With ``visible`` it runs over one caller's
 view: a manifest the view hides is absent (never a root, never expanded, no edge and no omission),
-so a hidden manifest cannot be told from one that does not exist (ADR-133 §4). In-process store
-(a durable F6 store is owed).
+so a hidden manifest cannot be told from one that does not exist (ADR-133 §4). A book may be
+given an ``admit`` check that is asked about every manifest not yet recorded (the F6 authority
+refuses a new manifest that claims an erased, withdrawn or superseded output again, ADR-134 §1).
+In-process store (a durable F6 store is owed).
 """
 
 from __future__ import annotations
@@ -95,6 +97,10 @@ class Manifest:
         )
 
     @property
+    def output(self) -> ArtifactKey:
+        return artifact_key(self.record["output"])
+
+    @property
     def artifacts(self) -> frozenset[ArtifactKey]:
         """The output and every input this manifest names."""
         inputs = (artifact_key(i["artifact"]) for i in self.record["inputs"])
@@ -143,15 +149,24 @@ class Impact:
 class LineageBook:
     """The accepted lineage manifests, by exact ref (module docstring)."""
 
-    def __init__(self) -> None:
+    def __init__(self, admit: Callable[[Manifest], str | None] | None = None) -> None:
+        self._admit: Final = admit
         self._lock = Lock()
         self._manifests: dict[RecordVersion, Manifest] = {}
         self._children: dict[RecordVersion, set[RecordVersion]] = {}
         self._by_artifact: dict[ArtifactKey, set[RecordVersion]] = {}
 
     def record(self, raw: object) -> Manifest:
-        """Accept one manifest; the same ref with another body is refused (immutable)."""
+        """Accept one manifest; the same ref with another body is refused (immutable), and a new
+        manifest the book's ``admit`` check refuses is not recorded."""
         manifest = Manifest(accepted(LINEAGE_MANIFEST, raw, manifest_problems))
+        with self._lock:
+            known = self._manifests.get(manifest.ref)
+        if known is None and self._admit is not None:
+            # Asked outside the lock: the check reads this book.
+            refusal = self._admit(manifest)
+            if refusal is not None:
+                raise RecordRejected(refusal, [f"manifest {manifest.ref}"])
         with self._lock:
             known = self._manifests.get(manifest.ref)
             if known is not None:

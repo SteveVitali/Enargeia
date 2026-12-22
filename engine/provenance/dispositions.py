@@ -101,17 +101,22 @@ def accept_disposition(raw: object) -> Disposition:
 
 @dataclass(frozen=True, slots=True)
 class Residual:
-    """One representation a layer keeps after acting, under its own disposition."""
+    """One representation a layer keeps after acting, under its own disposition. ``manifest``
+    names the affected lineage manifest whose subject or selector it keeps (ADR-134 §4); only a
+    coarse residual resting on the barrier's own control disposition may name none."""
 
     kind: str
     disposition: RecordVersion
     description: str
+    manifest: RecordVersion | None = None
 
     def __post_init__(self) -> None:
         if self.kind not in RESIDUAL_KINDS:
             raise ValueError(f"unknown residual kind {self.kind!r}")
         if type(self.disposition) is not RecordVersion:
             raise TypeError("a residual names its disposition's exact RecordVersion")
+        if self.manifest is not None and type(self.manifest) is not RecordVersion:
+            raise TypeError("a residual names its manifest's exact RecordVersion")
 
 
 def _expiry_refusal(record: Mapping[str, Any], now: datetime) -> str | None:

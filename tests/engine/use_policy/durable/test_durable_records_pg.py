@@ -503,3 +503,154 @@ def test_an_interruption_at_commit_fails_the_store_and_registry_closed(
         else:
             refused = None
         assert isinstance(refused, StoreUnavailable) and "earlier write" in str(refused)
+
+
+class _FaultBeforeWriting(_CommitThenLose):
+    """Raises ``fault`` at the write's first statement: nothing has reached the store."""
+
+    def __init__(self, conn: Connection, fault: BaseException) -> None:
+        super().__init__(conn)
+        self.fault: BaseException | None = fault
+
+    def execute(self, *args: Any) -> Any:
+        if self.fault is not None:
+            fault, self.fault = self.fault, None
+            raise fault
+        return self._conn.execute(*args)
+
+    @contextmanager
+    def transaction(self) -> Iterator[None]:
+        with self._conn.transaction():
+            yield
+
+
+@pytest.mark.parametrize("fault", [RuntimeError("synthetic fault"), KeyboardInterrupt()])
+def test_a_fault_before_any_write_leaves_the_registry_serving(
+    writer: Connection, fault: BaseException
+) -> None:
+    """An exception the store says nothing about, raised before any statement could store a
+    record, is not an unknown outcome: the registry keeps serving and writes again (ADR-134 §6)."""
+    scope = new_scope(writer)
+    store = DatabaseRecordStore(
+        _FaultBeforeWriting(writer, fault),  # type: ignore[arg-type]
+        scope_id=scope, retention_disposition_ref="rd", nested=True,
+    )  # fmt: skip
+    registry = PolicyRegistry(APPOINTMENTS, store=store)
+    with pytest.raises(type(fault)):
+        registry.record_resource(resource_json("R1"), actor="agent", now=T0)
+    assert store.last_outcome_unknown is False
+    assert registry.snapshot() is not None
+    registry.record_resource(resource_json("R1"), actor="agent", now=T0)
+    assert [r.object_id for r in store_in(writer, scope).records()] == ["R1"]
+
+
+class _Opaque:
+    """A store that says nothing about its outcomes and fails: the registry fails closed."""
+
+    def persist(self, write: PolicyWrite) -> None:
+        raise RuntimeError("synthetic fault")
+
+
+def test_a_store_that_cannot_say_its_outcome_fails_the_registry_closed() -> None:
+    registry = PolicyRegistry(APPOINTMENTS, store=_Opaque())  # type: ignore[arg-type]
+    with pytest.raises(RuntimeError):
+        registry.record_resource(resource_json("R1"), actor="agent", now=T0)
+    assert registry.snapshot() is None
+
+
+class _DeadlockAtHead(_FaultBeforeWriting):
+    """Aborted by the deadlock detector at the head lock, as one of two cross-scope writers is."""
+
+    def execute(self, *args: Any) -> Any:
+        if "pg_advisory_xact_lock" in str(args[0]) and self.fault is not None:
+            fault, self.fault = self.fault, None
+            raise fault
+        return self._conn.execute(*args)
+
+
+def test_a_deadlock_abort_is_a_conflict_and_stores_nothing(writer: Connection) -> None:
+    scope = new_scope(writer)
+    store = DatabaseRecordStore(
+        _DeadlockAtHead(writer, psycopg.errors.DeadlockDetected("deadlock detected")),  # type: ignore[arg-type]
+        scope_id=scope, retention_disposition_ref="rd", nested=True,
+    )  # fmt: skip
+    registry = PolicyRegistry(APPOINTMENTS, store=store)
+    registry.record_resource(resource_json("R1"), actor="agent", now=T0)
+    with pytest.raises(StoreConflict, match="concurrent write"):
+        registry.record_field_policy(
+            field_policy_json("FP-D", [ref("R1")], ["F"]), actor="assessor", now=T0
+        )
+    assert registry.snapshot() is not None
+    assert [r.record_type for r in store_in(writer, scope).records()] == ["F1.SourceResource"]
+
+
+class _MeetAfterFirstLock(_CommitThenLose):
+    """Holds its first object's head lock until the other writer holds its own."""
+
+    def __init__(self, conn: Connection, meet: threading.Barrier) -> None:
+        super().__init__(conn)
+        self.meet = meet
+        self.locked = False
+
+    def execute(self, *args: Any) -> Any:
+        result = self._conn.execute(*args)
+        if "pg_advisory_xact_lock" in str(args[0]) and not self.locked:
+            self.locked = True
+            self.meet.wait(timeout=30)
+        return result
+
+    @contextmanager
+    def transaction(self) -> Iterator[None]:
+        with self._conn.transaction():
+            yield
+
+
+def test_two_scopes_writing_two_objects_in_opposite_order_conflict(
+    pg_cluster: PgCluster, committed_policy_db: PolicyStoreDb
+) -> None:
+    """A real deadlock between two scopes' writers: PostgreSQL aborts one, which is a
+    ``StoreConflict`` that stored nothing; the other commits (ADR-134 §6)."""
+    db = committed_policy_db
+    with pg_cluster.role_conn(db.name, db.writer) as setup:
+        scopes = (new_scope(setup), new_scope(setup))
+        setup.commit()
+
+    def head(object_id: str) -> StoredRecord:
+        return StoredRecord(
+            "F1.SourceResource", object_id, "1", resource_json(object_id), head=True
+        )
+
+    meet = threading.Barrier(2)
+    outcomes: dict[str, object] = {}
+    with (
+        pg_cluster.role_conn(db.name, db.writer) as one,
+        pg_cluster.role_conn(db.name, db.writer) as two,
+    ):
+        stores = {
+            name: DatabaseRecordStore(
+                _MeetAfterFirstLock(conn, meet),  # type: ignore[arg-type]
+                scope_id=scope,
+                retention_disposition_ref="rd",
+                nested=False,
+            )
+            for name, conn, scope in (("one", one, scopes[0]), ("two", two, scopes[1]))
+        }
+        order = {"one": ("RX", "RY"), "two": ("RY", "RX")}
+
+        def write(name: str) -> None:
+            try:
+                stores[name].persist(PolicyWrite(tuple(head(o) for o in order[name]), T0))
+                outcomes[name] = "stored"
+            except Exception as error:  # reported below
+                outcomes[name] = error
+
+        threads = [threading.Thread(target=write, args=(name,)) for name in order]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=60)
+        assert not any(t.is_alive() for t in threads)
+    conflicts = [o for o in outcomes.values() if isinstance(o, StoreConflict)]
+    assert len(conflicts) == 1 and "concurrent write" in str(conflicts[0]), outcomes
+    assert sorted(o for o in outcomes.values() if o == "stored") == ["stored"]
+    assert not any(s.last_outcome_unknown for s in stores.values())

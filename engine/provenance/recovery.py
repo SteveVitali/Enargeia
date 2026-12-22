@@ -6,9 +6,14 @@ policy source, the current lineage, the barriers effective now, each manifest's 
 retention disposition (the head of its disposition ID, not only the version the manifest pinned)
 and its withdrawal state (``CurrentRetention.withdrawal``: erased once any version of its
 disposition or any delete directive of a completed run erased it; withdrawn while a stop,
-restrict or delete directive names it, ADR-133 §3). Whatever the snapshot itself says about
-barriers, epochs or dispositions is not an input (``SnapshotItem`` carries none), so an old
-snapshot, a newer permission or a retired barrier cannot bring back an erased or withdrawn body.
+restrict or delete directive names it, ADR-133 §3; superseded once a correcting or replacing
+directive names it, ADR-134 §3), held per output artifact as well as per manifest version
+(``CurrentRetention.artifact_withdrawal``, ADR-134 §1). Whatever the snapshot itself says about
+barriers, epochs or dispositions is not an input (``SnapshotItem`` carries none), and its pairing
+of an artifact with a manifest is checked, never trusted: an item whose artifact is not its
+manifest's output is withheld (``artifact_not_the_manifests``). So an old snapshot, a newer
+permission, a retired barrier or another manifest's name cannot bring back an erased, withdrawn
+or superseded body.
 A tenant-private manifest anywhere in the closure binds the item to its tenant, as at release.
 An item is at most ``rebuild_eligible``: serving it still needs a rebuilt projection and a fresh
 current evaluation at the gate. Any missing current fact withholds.
@@ -48,7 +53,12 @@ class CurrentRetention(Protocol):
         ...
 
     def withdrawal(self, ref: RecordVersion) -> str | None:
-        """``"erased"``, ``"withdrawn"`` or ``None`` for one manifest."""
+        """``"erased"``, ``"withdrawn"``, ``"superseded_by_correction"`` or ``None`` for one
+        manifest (including the state of its output artifact)."""
+        ...
+
+    def artifact_withdrawal(self, artifact: ArtifactKey) -> str | None:
+        """The same states for one artifact: the strongest of the manifests whose output it is."""
         ...
 
 
@@ -93,12 +103,19 @@ def _current_reasons(
     artifacts = completeness.artifacts | ({artifact} if artifact is not None else set())
     if barriers.covering(gate, frozenset(artifacts), completeness.resources, tenant_id):
         reasons.append("serving_barrier")
+    found = lineage.get(manifest)
+    if artifact is not None and found is not None and artifact != found.output:
+        reasons.append("artifact_not_the_manifests")
     own = current.withdrawal(manifest)
     if own is not None:
         reasons.append(own)
-    if any(current.withdrawal(m.ref) for m in completeness.closure if m.ref != manifest):
+    inputs = {current.withdrawal(m.ref) for m in completeness.closure if m.ref != manifest}
+    own_output = None if found is None else found.output
+    inputs |= {current.artifact_withdrawal(a) for a in completeness.artifacts if a != own_output}
+    if inputs & {"erased", "withdrawn"}:
         reasons.append("input_withdrawn")
-    found = lineage.get(manifest)
+    if "superseded_by_correction" in inputs:
+        reasons.append("input_superseded")
     disposition = None if found is None else current.disposition_of(found)
     if disposition is None:
         reasons.append("retention_missing")
@@ -167,7 +184,7 @@ def replay_outcome(
         return ReplayOutcome("unavailable", "unavailable", ("tenant_scope",))
     if "erased" in reasons:
         return ReplayOutcome("erased", "unavailable", tuple(sorted(reasons)))
-    if manifest in corrected:
+    if manifest in corrected or "superseded_by_correction" in reasons:
         return ReplayOutcome("corrected", "unavailable", ("superseded_by_correction",))
     level = "unavailable" if disposition is None else disposition.replay_level
     if level == "unavailable":

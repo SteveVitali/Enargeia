@@ -7,6 +7,7 @@ import pytest
 from engine.control import CONTROL_UNAVAILABLE
 from engine.provenance import (
     ProvenanceAuthority,
+    RecordRejected,
     SemanticImpactReport,
     SnapshotItem,
     Withheld,
@@ -385,6 +386,33 @@ def test_the_current_disposition_head_decides_retention(
     result = _serve(provenance, rv("LM-A"), permit)
     assert isinstance(result, Binding) and not result.executable
     assert "retention_not_current" in provenance.replay(rv("LM-A"), None, T0).reasons
+
+
+def test_a_dispositions_head_is_its_highest_version(
+    provenance: ProvenanceAuthority, permit: Evaluation
+) -> None:
+    """An older version recorded after a newer one is refused, so the head never moves back to
+    a version that still retains (ADR-134 §2)."""
+    provenance.lineage.record(manifest("LM-A"))
+    stale = disposition("RD-keep", review_at=T0 - DAY) | {"ref": {"id": "RD-keep", "version": "3"}}
+    provenance.record_disposition(stale)
+    older = disposition("RD-keep") | {"ref": {"id": "RD-keep", "version": "2"}}
+    with pytest.raises(RecordRejected) as refused:
+        provenance.record_disposition(older)
+    assert refused.value.code == "version_not_newer"
+    assert provenance.disposition(rv("RD-keep", "2")) is None
+    assert provenance.disposition_of(provenance.lineage.get(rv("LM-A"))).ref == rv("RD-keep", "3")
+    result = _serve(provenance, rv("LM-A"), permit)
+    assert isinstance(result, Binding) and not result.executable
+    # Re-recording a known version is still the same record, not a new head.
+    assert provenance.record_disposition(disposition("RD-keep")).ref == rv("RD-keep")
+
+
+def test_a_disposition_version_must_be_ordered(provenance: ProvenanceAuthority) -> None:
+    unordered = disposition("RD-x") | {"ref": {"id": "RD-x", "version": "02"}}
+    with pytest.raises(RecordRejected) as refused:
+        provenance.record_disposition(unordered)
+    assert refused.value.code == "version_not_ordered"
 
 
 def test_a_withdrawn_input_withholds_what_was_derived_from_it(

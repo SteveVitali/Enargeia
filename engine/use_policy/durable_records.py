@@ -39,11 +39,13 @@ store adds no grant, role or policy, and refuses to write tenantless records und
 context.
 
 Outcomes: a write the database refuses before its commit is a ``StoreConflict`` (a history or
-identity conflict) or a ``StoreUnavailable`` (anything else), and nothing is stored. A write whose
-commit outcome is unknown (an error after the last statement) is a ``StoreUnavailable`` with
-``unknown`` set: the store refuses every later write, and the registry stops serving policy. Any
-other interruption after the last statement (a ``KeyboardInterrupt`` at COMMIT) also breaks the
-store; it propagates unchanged, and the registry fails closed on it (ADR-133 nits).
+identity conflict, or a deadlock abort between two scopes' writers: ADR-134 §6) or a
+``StoreUnavailable`` (anything else), and nothing is stored. A write whose commit outcome is
+unknown (an error after the last statement) is a ``StoreUnavailable`` with ``unknown`` set: the
+store refuses every later write, and the registry stops serving policy. Any other interruption
+propagates unchanged; ``last_outcome_unknown`` says whether it came after the last statement (a
+``KeyboardInterrupt`` at COMMIT: the store is broken and the registry fails closed) or before
+any write could be stored (nothing stored: the registry keeps serving, ADR-134 §6).
 """
 
 from __future__ import annotations
@@ -154,12 +156,20 @@ class PolicyWrite:
 
 
 class RecordStore(Protocol):
-    """Where the registry keeps the records of each accepted write (see the module docstring)."""
+    """Where the registry keeps the records of each accepted write (see the module docstring).
+
+    ``last_outcome_unknown`` is ``False`` only when the store knows its last ``persist`` that
+    raised stored nothing; a store that cannot say so leaves it ``True`` (or omits it), and the
+    registry then fails closed on any exception that is not a store refusal."""
+
+    last_outcome_unknown: bool
 
     def persist(self, write: PolicyWrite) -> None: ...
 
 
 class _InProcess:
+    last_outcome_unknown = False
+
     def persist(self, write: PolicyWrite) -> None:
         return None
 
@@ -221,9 +231,11 @@ class DatabaseRecordStore:
         self.retention_disposition_ref: Final = retention_disposition_ref
         self._nested: Final = nested
         self._broken = False
+        self.last_outcome_unknown = False
 
     # -- writes ----------------------------------------------------------------------------
     def persist(self, write: PolicyWrite) -> None:
+        self.last_outcome_unknown = False
         if not write.records:
             return
         for record in write.records:
@@ -268,6 +280,7 @@ class DatabaseRecordStore:
             state = "idle" if idle else "inside a transaction"
             raise StoreUnavailable(f"the connection is {state}", unknown=False)
         written = False
+        self.last_outcome_unknown = False
         try:
             with conn.transaction():
                 setting = conn.execute(
@@ -290,10 +303,17 @@ class DatabaseRecordStore:
         except psycopg.Error as error:
             if written and not self._nested:
                 self._broken = True
+                self.last_outcome_unknown = True
                 raise StoreUnavailable(f"commit outcome unknown: {error}", unknown=True) from error
+            if isinstance(error, psycopg.errors.DeadlockDetected):
+                # Two scopes' writers took two objects' locks in opposite order; this one was
+                # aborted and rolled back, so nothing is stored (ADR-134 §6).
+                raise StoreConflict(f"a concurrent write conflicts: {error}") from error
             raise StoreUnavailable(f"the write failed: {error}", unknown=False) from error
         except BaseException:
-            # Interrupted after the last statement (at COMMIT): the outcome is unknown.
+            # Interrupted after the last statement (at COMMIT, or a savepoint the caller's
+            # transaction may still commit): the outcome is unknown. Before it nothing is stored.
+            self.last_outcome_unknown = written
             if written and not self._nested:
                 self._broken = True
             raise

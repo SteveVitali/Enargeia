@@ -177,7 +177,9 @@ def test_a_residual_its_disposition_forbids_fails_the_layer() -> None:
     """A lookup hash kept under a coarse-only disposition is refused, not recorded (AC2). The
     disposition is LM-A's own, so the precision rule is what refuses it (ADR-133 §6)."""
     coarse = rv("RD-control")
-    hashed = ScriptedAdapter(residuals=(Residual("lookup_hash", coarse, "subject lookup hash"),))
+    hashed = ScriptedAdapter(
+        residuals=(Residual("lookup_hash", coarse, "subject lookup hash", rv("LM-A")),)
+    )
     found = _with(all_adapters(P10_logs_audit_lineage=hashed), retention="RD-control")
     run = found.advance("RUN-1", _started(found).revision, T0)
     limits = run.outcome("P10_logs_audit_lineage")["limitations"]
@@ -587,7 +589,9 @@ def test_every_step_rechecks_the_barrier_binding() -> None:
 def test_a_residual_under_another_subjects_disposition_fails_the_layer() -> None:
     """LM-A's own disposition keeps nothing (delete, precision none); a subject selector kept
     under an unrelated subject-precision disposition is refused."""
-    kept = ScriptedAdapter(residuals=(Residual("subject_selector", rv("RD-keep"), "selector"),))
+    kept = ScriptedAdapter(
+        residuals=(Residual("subject_selector", rv("RD-keep"), "selector", rv("LM-A")),)
+    )
     found = _with(all_adapters(P10_logs_audit_lineage=kept), retention="RD-none")
     found.record_disposition(disposition("RD-none", decision="delete", precision="none"))
     run = found.advance("RUN-1", _started(found, actions=("delete",)).revision, T0)
@@ -598,13 +602,55 @@ def test_a_residual_under_another_subjects_disposition_fails_the_layer() -> None
 
 def test_a_coarse_residual_may_rest_on_the_barriers_control_disposition_only() -> None:
     """The barrier's control disposition is a basis for a coarse residual, never a subject one."""
-    subject = ScriptedAdapter(residuals=(Residual("subject_selector", rv("RD-control"), "s"),))
+    subject = ScriptedAdapter(
+        residuals=(Residual("subject_selector", rv("RD-control"), "s", rv("LM-A")),)
+    )
     found = _with(all_adapters(P10_logs_audit_lineage=subject), retention="RD-other")
     found.record_disposition(disposition("RD-other"))
     run = found.advance("RUN-1", _started(found).revision, T0)
     assert run.outcome("P10_logs_audit_lineage")["limitations"] == [
         "report_rejected:residual_subject_selector:disposition_not_the_subjects"
     ]
+
+
+def _two_manifest_delete(*residuals: Residual) -> Run:
+    """A delete over LM-A (``RD-keep``: subject precision) and LM-B (``RD-none``: keeps
+    nothing), P10 keeping ``residuals`` (ADR-134 §4)."""
+    found = _with(all_adapters(P10_logs_audit_lineage=ScriptedAdapter(residuals=residuals)))
+    found.record_disposition(disposition("RD-none", decision="delete", precision="none"))
+    found.lineage.record(manifest("LM-B", resources=("R1",), retention="RD-none"))
+    _installed(found)
+    run = found.start_run(
+        "RUN-1", directive(actions=("delete",), affected=("LM-A", "LM-B")), "B", budget(), T0
+    )
+    return found.advance("RUN-1", run.revision, T0)
+
+
+@pytest.mark.parametrize(
+    ("owner", "refusal"),
+    [
+        # LM-B's selector kept under its sibling LM-A's disposition.
+        ("LM-B", "disposition_not_the_subjects"),
+        # A selector that says nothing about whose subject it keeps.
+        (None, "residual_names_no_manifest"),
+        # A manifest the directive does not affect.
+        ("LM-Z", "residual_manifest_not_affected"),
+    ],
+)
+def test_a_residual_rests_only_on_its_own_manifests_disposition(
+    owner: str | None, refusal: str
+) -> None:
+    named = None if owner is None else rv(owner)
+    run = _two_manifest_delete(Residual("subject_selector", rv("RD-keep"), "s", named))
+    limits = run.outcome("P10_logs_audit_lineage")["limitations"]
+    assert limits == [f"report_rejected:residual_subject_selector:{refusal}"]
+    assert run.state == "failed"
+
+
+def test_a_residual_naming_its_own_manifest_is_accepted_beside_a_sibling() -> None:
+    run = _two_manifest_delete(Residual("subject_selector", rv("RD-keep"), "s", rv("LM-A")))
+    assert run.outcome("P10_logs_audit_lineage")["state"] == "completed"
+    assert run.state == "completed_with_limits"
 
 
 def test_an_uncontrolled_cache_without_its_copy_inventory_never_completes() -> None:
