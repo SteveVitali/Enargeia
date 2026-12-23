@@ -24,6 +24,7 @@ export {
 export { AdmissionPanel } from "./catalog/admission-panel.tsx";
 export { CatalogPanel } from "./catalog/catalog-panel.tsx";
 export { DiscoveryPanel } from "./catalog/discovery-panel.tsx";
+export { NativeContractsPanel } from "./catalog/native-contracts-panel.tsx";
 export { ReviewDecisionPanel } from "./catalog/review-decision-panel.tsx";
 export { ContainmentPanel } from "./containment/containment-panel.tsx";
 export { InventoryPanel } from "./inventory/inventory-panel.tsx";

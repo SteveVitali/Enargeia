@@ -16,6 +16,7 @@ import {
   AuthoringPanel,
   AdmissionPanel,
   DiscoveryPanel,
+  NativeContractsPanel,
   CatalogPanel,
   ContainmentPanel,
   InventoryPanel,
@@ -297,6 +298,14 @@ export function Shell({
               client={commands}
               scope={commandScope}
               purpose={root.dataset.discoveryPurpose ?? ""}
+            />
+          )}
+          {commands && root.dataset.module === "catalog" && (
+            <NativeContractsPanel
+              key={"native-contracts-" + mount.generation}
+              client={commands}
+              scope={commandScope}
+              purpose={root.dataset.nativeContractsPurpose ?? ""}
             />
           )}
           {commands && root.dataset.module === "meaning" && (
