@@ -1326,3 +1326,36 @@ through `engine.scheduling.PayloadHandlers` (exact payload prefixes). The workbe
 `AcquisitionProvider`); the browser server adds `connect_acquisition`, `run_acquisition` and
 `lose_acquisition_answer` (mirrored in `ServerCommand`); spec `refresh-acquisition.spec.ts`. The shell bundle
 is 152,401 of 153,600 compressed bytes. No grant (F-018).
+
+## 2026-12-23T20:08:06Z — DISC04 engine.extraction and the C201-UI12 owner (ADR-158)
+
+`engine.extraction` (layer `extraction -> acquisition, admission, use_policy, parser_sandbox, security,
+codec`) owns document observations, extraction runs, page and segment observations, source locators
+and extraction reviews, in process (D-DISC04-1). `DocumentExtractions(evidence, desk)` reads retained
+evidence only through its `EvidenceSource` (production: `engine.acquisition.AcquisitionRuns`), by exact
+id and SHA-256, re-hashed at every read; it never fetches and keeps no second evidence store.
+`observe_document` records a C201 `DocumentObservation` (no invented page); `plan` appends a `planned`
+`ExtractionRun` (no start, times or events); `execute` (library only, the worker's act; D-DISC04-5)
+runs an `Extractor` seam outside the lock and refuses its whole report (`quarantined`) when a claim lacks
+its evidence (R3); `review` records an independent `ReviewInput` decision on the exact current version.
+Every act re-judges the processor admission: the plan cites one F1 `UseEvaluation` of the `extract` act
+in the guard's `authority_refs` (the shared client's `prepare` takes an optional `authority`). Locators
+resolve with `engine.extraction.resolve` against the exact retained representation (half-open code
+points after a named normalization, bytes, sandboxed JSON pointers, exact affine chains; never stronger
+than declared). Every parse is `engine.extraction.parse_evidence_json` (format admission, the sandboxed
+strict parse, the bounded read-back); `JsonPageReader(PageShape)` is acquisition's sandboxed
+`PageReader`. The sandbox bootstrap no longer reads or loads the base `site-packages` and makes
+`pwd`/`grp` unavailable (`UNAVAILABLE_IMPORTS`). Record ids are route-safe (`<run>-page-7-locator`).
+The workbench owner is `engine.workbench.extraction` (purpose `document extraction`; `c201_ui12_5`/`6`
+via `with_handler`, reads `c201_ui12_1`-`4`/`7`; routes `routes.EXTRACTION_ROUTES`; `Runtime.extraction`
+is `None` in the shipped runtime: typed 503; the shell serves `data-extraction-purpose`). The panel is a
+configuration of the shared catalog record view `frontend/src/catalog/record-panel.tsx` (the
+acquisition panel is one too; `frontend/src/api/extraction.ts`); the shell transfer is 152,912 of
+153,600 compressed bytes (D-DISC04-6). Tests: `tests/engine/extraction/` (fixtures `extraction`,
+`acquisition`; oracle in `support.py`), `tests/engine/workbench/extraction/` (fixture
+`extraction_routes`), `tests/engine/parser_sandbox/test_sandbox_host_data.py`; support
+`tests/support/extraction.py` (`extraction_world`, `ScriptedExtractor`, `ten_page_output`, `Withheld`,
+`ExtractionProvider`, `LosingExtractions`); `contract_world`/`acquisition_world` take
+`extract_processors=`; the browser server adds `connect_extraction` and `execute_extraction` (mirrored in
+`ServerCommand`); spec `document-extraction.spec.ts`. No grant (F-018); no PostgreSQL test (F-050 does
+not reach these files).
