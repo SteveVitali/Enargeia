@@ -28,7 +28,7 @@ job of the one kernel charged to the campaign's original budget root (``stepping
   cancelled, or authority is lost or unknown; a stop persists its reason, unexpanded count, cells
   visited, failures and skipped cells. Each step reads an entry only on the campaign's current
   routes, while its seed is the campaign's, under the review of a current seed that covers it
-  (``_covering``; ADR-143 §1, §4).
+  while its locator stays admitted (``_covering``; ADR-143 §1, §4, ADR-145 §1).
 * **Crash safety** (AC2): each step passes five named durable boundaries (``boundary`` seam:
   ``after_lease``, ``after_fetch``, ``inside_commit``, ``after_commit``,
   ``after_catalog_create``). The observation, the entry's disposition, its children and the
@@ -1015,26 +1015,35 @@ class DiscoveryCampaigns:
 
     def _covering(self, realm: str, record: _Campaign, view: EntryView) -> tuple[Seed | None, str]:
         """The current seed whose admitted use review covers reading the entry (ADR-143 §1),
-        or why none does. A review covers its seed's admitted locator while it stays admitted
-        (``_admitted_locator``, ADR-144 §1), and the other pages of that locator's origin (the
-        admitted portal): an entry is read under its own seed's review when on that seed's
-        origin, else under the review of the campaign's first current seed on the entry's origin;
-        an entry whose seed is no longer the campaign's is never read."""
+        or why none does. A seed covers its own locator and the other pages of that locator's
+        origin (the admitted portal) only while its locator stays admitted
+        (``_admitted_locator``, ADR-144 §1, ADR-145 §1); a seed whose object was retired, whose
+        latest independent review no longer saw its locator or whose head dropped it covers
+        nothing. An entry is read under its own seed's review when that seed is on the entry's
+        origin and still admitted, else under the review of the campaign's first current seed on
+        the entry's origin that is still admitted; it is never read when no current seed on its
+        origin is admitted, nor at its own seed's locator while that seed is no longer admitted
+        (the seed's page is its object's observation). An entry whose seed is no longer the
+        campaign's is never read."""
         seeds = [self._seeds[(realm, r["id"])] for r in record.head.document["seed_refs"]]
         own = next((s for s in seeds if s.seed_id == view.seed_id), None)
         if own is None:
             return None, "seed_removed"
         origin = origin_of(view.locator)
-        covering = own if origin_of(own.locator) == origin else next(
-            (s for s in seeds if origin_of(s.locator) == origin), None
-        )  # fmt: skip
-        if covering is None:
+        on_origin = [s for s in seeds if origin_of(s.locator) == origin]
+        if not on_origin:
             return None, "review_not_covering"
-        if normalized(view.locator) == normalized(covering.locator) and not (
-            self._admitted_locator(realm, covering.candidate_id, covering.locator)
-        ):
+        own_id = own.seed_id
+        # The entry's own seed first (when on its origin), then the campaign's seed order.
+        on_origin.sort(key=lambda s: s.seed_id != own_id)
+        admitted = {
+            s.seed_id for s in on_origin if self._admitted_locator(realm, s.candidate_id, s.locator)
+        }  # fmt: skip
+        # The seed's own page is its object's observation: only its own admission reads it.
+        own_page = normalized(view.locator) == normalized(own.locator)
+        if not admitted or (own_page and own_id not in admitted):
             return None, "seed_locator_not_admitted"
-        return covering, ""
+        return next(s for s in on_origin if s.seed_id in admitted), ""
 
     def _observe(
         self,

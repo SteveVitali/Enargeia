@@ -114,4 +114,25 @@ The focused re-review of round 1 (CHANGES REQUIRED) is repaired on `disc02-fix2`
   unit 231, headless Chromium 144); mutants 10 of 11
   killed, 1 argued equivalent (docs/build/runs/DISC02.md, "Repair round 2").
 
+## Repair round 3 (ADR-145)
+
+The focused re-review of round 2 (READY WITH MINORS) is repaired on `disc02-fix3`:
+
+- A seed whose locator is no longer admitted covers no page of its origin. This applies when the
+  object is retired, when a later independent approval drops the locator, or when the head drops
+  it. Before, only the seed page was refused; rechecks, carried entries and children of that
+  origin were still read.
+  - Every entry is now read under its own seed, or else under the campaign's first current seed on
+    its origin that is still admitted. A seed's own page needs its own admission.
+  - An entry that another still-admitted seed on the same origin covers is still read.
+- `test_admitted_locators_are_the_objects_metadata_refs_only` now triages its decoy revision, so
+  only the field and kind rule refuses the decoys. The re-review's two surviving mutants are
+  killed.
+- Recorded for the operator (D-DISC02-6): the independent approver is any other member of the
+  object's tenant who holds `engine.catalog.triage`. So two members of one tenant together can
+  admit a locator, which is intended under ADR-140. A locator that only another seed was withdrawn
+  at is read as an ordinary page of a covered origin.
+- Verification: `make lint` exit 0; focused discovery, admission and architecture tests 649 passed; the local full `make test` was stopped by the coordinator for disk space at about 87% of the Python suite (5533 passed, 0 failed) and was not rerun, so full-suite evidence is deferred to CI on the pushed head; mutants 12 of 13 killed, 1 equivalent
+  (docs/build/runs/DISC02.md, "Repair round 3").
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

@@ -320,3 +320,63 @@ Verification:
 - Build-memory validators: the tree check reports no violations (19 known reqindex/trace
   warnings). The history check over `--range $(git merge-base origin/main HEAD)..HEAD` reports no
   violations.
+
+## Repair round 3 (2026-12-22T23:40:00Z-2026-12-23T00:50:00Z; ADR-145)
+
+Harness: claude-code/claude-opus-5-5/subagent (fresh repair worker). Branch `disc02-fix3` from
+a0e57973, worktree /Users/stevenvitali/Enargeia-wt/disc02. Input: the focused re-review of repair
+round 2 (READY WITH MINORS: MINOR-1, MINOR-2, NIT-1, NIT-2).
+
+| finding | repair | test (fails on a0e57973 unless marked) |
+|---|---|---|
+| MINOR-1: a withdrawn or retired seed still lets the rest of its origin be read | `_covering` (engine/discovery/campaigns.py:1016-1046) asks `_admitted_locator` of every current seed on the entry's origin for every entry. The entry is read under its own seed when that seed is admitted, else under the campaign's first current seed on the origin that is admitted. A seed's own page needs its own admission. When no seed there is still admitted, the entry is kept `seed_locator_not_admitted` | `test_a_seed_no_longer_admitted_covers_no_page_of_its_origin[retired]`, `[withdrawn_by_approval]`, `[removed_from_head]` (the re-review probe's three scenarios); `test_a_page_another_admitted_seed_on_its_origin_covers_is_still_read` (the over-blocking guard; it also fails at a0e57973 because there the withdrawn own seed's review was judged) |
+| MINOR-2: `test_admitted_locators_are_the_objects_metadata_refs_only` vacuous | the test triages its decoy revision and asserts that the reviewed version is that revision and that it and the head carry the decoys; `SEED_URL` stays admitted | the same test (it passes at a0e57973; it bites through mutants M1 and M2 below) |
+| NIT-1: "independent approver" is any other member of the tenant | recorded, not changed: D-DISC02-6 note (4), ADR-145 §3 | n/a |
+| NIT-2 | already D-DISC02-8 (f); nothing new | n/a |
+
+Before the fix: this round's test file on a `git archive a0e57973` copy (`engine.__file__` inside
+the copy) gives 4 failed, 14 passed. The four failures are the three-way test (each reads
+`/dataset/permits`, `/dataset/inspections` and `/dataset/archive-permits` in the second iteration)
+and the two-seed test.
+
+The rule and why it is the narrowest that meets the contract are in ADR-145 §1. The re-review's
+one-line fix would have blocked an entry that another still-admitted seed on the same origin covers.
+One reading for the operator is recorded in D-DISC02-6 (5): a locator that only another seed was
+withdrawn at is read as an ordinary page of a covered origin.
+
+Mutants: single guard, on a `git archive` copy of the code commit (the round-3 test file included),
+with `engine.__file__` asserted inside the copy for every mutant. The script is
+/private/tmp/claude-501/s/242790496519/scratchpad/fix3/mutants.py, its log is `mutants.log` beside
+it, and the suites are `tests/engine/discovery tests/engine/workbench/discovery
+tests/engine/admission/test_triage.py -m "not pg" -x`. Result: 13 mutants, 12 killed, 1 equivalent.
+- M1 "any ref kind counts": killed by `test_admitted_locators_are_the_objects_metadata_refs_only`
+  (it survived at a0e57973).
+- M2 "locator anywhere on the version": killed by the same test (it survived at a0e57973).
+- M3 no retired check, M4 the approval's `after`, M5 any triage event, M6 a removed seed's recheck
+  started, M8 restriction read from the validated observation: each still killed.
+- M7 no digest compare in `reviewed_version`: survives, equivalent (re-review §1, round 2 P09).
+- M9, the round-2 `_covering` (only the seed page checked): killed by the three-way test.
+- M10 no own-page clause: killed by the two-seed test.
+- M11 no fallback to another admitted seed: killed by the two-seed test.
+- M12 the first seed on the origin covers whether admitted or not: killed by the two-seed test.
+- M13 the own seed not preferred: killed by the two-seed test.
+
+Deferrals: notes on D-DISC02-6 (the completed covering rule; (4) the independent approver is any
+other member of the tenant holding `engine.catalog.triage`; (5) the withdrawn-locator reading),
+D-DISC02-1 and D-DISC01B-1 (per-step admission check), D-OPS02-1 and D-AMEND01-2. No new row.
+
+Verification:
+- Focused: `tests/engine/discovery tests/engine/workbench/discovery tests/engine/admission
+  tests/engine/workbench/admission tests/engine/workbench/commands/test_exhausted_root_declaration.py
+  tests/architecture` (PostgreSQL included): 649 passed.
+- `make lint`: exit 0.
+- Full `make test` NOT completed locally. The first run started 2026-12-22T23:54:57Z at c8c145f8.
+  The coordinator stopped it (SIGINT to pytest) at 2026-12-23T00:40Z, at about 87% of the Python
+  suite, inside `tests/engine/workbench/operations/test_cross_scope_operations_pg.py`, because free
+  disk had fallen below the shared 12 GB line. At that point 5533 had passed and none had failed.
+  I started a second run, then stopped it during collection on the coordinator's instruction, and
+  it was not rerun. The frontend unit and headless Chromium suites did not run in this round.
+  Full-suite evidence is deferred to CI on the pushed head.
+- Build-memory validators: the tree check reports no violations (19 known reqindex/trace
+  warnings). The history check over `--range $(git merge-base origin/main HEAD)..HEAD` (1fe7117a..)
+  reports no violations (0 warnings).
