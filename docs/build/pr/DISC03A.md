@@ -105,4 +105,40 @@ findings, one UI finding) of 5ea43054 are repaired on `disc03a-fix1`:
 - **Verification:** see docs/build/runs/DISC03A.md, "Repair round 1": new tests fail on a copy of
   5ea43054 (42 of 53; the 11 others pin guards that held); 35/35 single-guard mutants killed.
 
+## Coordinator verification
+
+- **Coordinator mutants.** Each ran on a `git archive` copy, with `engine.__file__` checked inside
+  the copy, and every one was killed:
+  - **First run (acf1f447):** schema bound at another epoch; observation expiry ignored;
+    deployment currency ignored; the use review not re-judged.
+  - **Round 1 (f61e1811):** review covering only one catalog object; a future-dated observation
+    counted; a withdrawn claim counted; object currency ignored; origin digest ignored; the seal
+    copyable; the route's deployment ignored (7/7).
+- **Independent review: CHANGES REQUIRED.** F1 MAJOR: a stream's use review covered only one
+  catalog object; F2–F6 and N1–N6; 13 of 42 reviewer mutants survived.
+- **Adversarial audit:** no live bypass. Latent: a stale qualification could build a plan (L1),
+  the seal could be copied (L2), the origin policy was not bound (L4), plus L5–L7 and U1 (a
+  hard-coded retirement basis in the panel).
+- **Repair round 1 (ADR-151)** closed them: full coverage of every listed object; one
+  `egress_plan` path under one lock (`plan_egress` removed); an identity-keyed seal; an exact
+  versioned `OriginPolicy` per deployment; only `documented_only` claims count; observations exact
+  and never future-dated; an operator-entered retirement basis; NUL refused.
+- **Focused re-review: READY WITH MINORS.** Every finding fixed with a test that fails when
+  reverted, or deferred (F5 → D-DISC03A-7). Its minors are recorded on D-DISC03A-1, -2 and -3:
+  the route and observation seams are reassignable public attributes; a nested ref rewritten in
+  place keeps the seal; naive observation datetimes raise a TypeError; four NUL/tenant checks
+  untested; the retirement-basis allowlist lives only in the workbench owner.
+- **CI:**
+  - 51289118700 on 5ea43054 (first run): success (Python 7116 + 3 skipped, review checker 356,
+    Chromium 148).
+  - 51364278312 and 51375613556 on 61f0e860/957ed15a: not started (F-048, GitHub billing; B73).
+  - 51375613556 attempt 2 on 957ed15a, after the billing fix: success (Python 7167 + 3 skipped,
+    review checker 356, Chromium 149; 37 min).
+- **Rule slip in round 1:** the worker ran one read-only `git fetch origin`, which the brief
+  excluded. It is recorded in the ledger and had no effect on the tree.
+- **Ready for the operator.** These are held for you: D-DISC03A-1..7 (durable store, probe
+  execution, connected route and observation seams, the G-RUNTIME/SOURCE/NATIVE/HUMAN/AUTONOMY
+  legs of REQ-P2-DISC-0005, the bundle budget and dedicated draft forms), D-SEC01-2 legs (b) and
+  (c) (DISC03B and DISC04) and F-018/D-OPS02-1 (grants).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
