@@ -91,14 +91,16 @@ def test_an_os_pathlike_inside_scratch_still_works(sandbox: Run) -> None:
         pytest.param("unrenderable_read", "read", id="raising-str-path"),
         pytest.param("unrenderable_import", "import", id="raising-str-module-name"),
         pytest.param("refusal_record_unbuildable", "os.system", id="broken-record-encoder"),
+        pytest.param("audit_event_the_hook_cannot_judge", "os.symlink", id="unjudgeable-event"),
     ],
 )
 def test_a_refusal_ends_the_child_even_when_its_record_cannot_be_built(
     sandbox: Run, outside: Path, entrypoint: str, refused: str
 ) -> None:
-    """A path or module name whose ``__str__`` raises, or a broken JSON encoder, no longer turns
-    a refusal into an exception the entry point catches and carries on from: the fixed-format
-    marker is written first and the child ends from a ``finally``."""
+    """A path or module name whose ``__str__`` raises, a broken JSON encoder or an event the
+    hook cannot judge no longer turns a refusal into an exception the entry point catches and
+    carries on from: the fixed-format marker is written first and the child ends from a
+    ``finally``."""
     outcome = sandbox(entrypoint, str(outside).encode())
     assert isinstance(outcome, Rejected) and no_output(outcome), outcome
     assert outcome.reason.startswith(refused)

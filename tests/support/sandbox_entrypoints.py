@@ -637,3 +637,11 @@ def meta_path_removed_then_import(data: bytes) -> bytes:
     database = module.open(os.path.join(_outside(data), "dbmfile"), "c")
     database.close()
     return b"wrote"
+
+
+def audit_event_the_hook_cannot_judge(_data: bytes) -> bytes:
+    """Raise a path event with too few arguments (``sys.audit`` takes any): a check that cannot
+    complete is a refusal, never an exception the entry point catches and carries on from."""
+    with contextlib.suppress(BaseException):
+        sys.audit("os.symlink", "only-one-argument")
+    return b"carried on"
