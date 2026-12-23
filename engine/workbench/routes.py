@@ -177,6 +177,34 @@ NATIVE_CONTRACT_ROUTES = (
     ("/v1/engine/capability-probes", "POST", "c201_ui03_17"),
 )
 
+# The C201-UI08 refresh schedule, C201-UI09 run and C201-UI11 evidence routes (ADR-152).
+ACQUISITION_ROUTES = (
+    ("/v1/engine/refresh-schedules", "GET", "c201_ui08_1"),
+    ("/v1/engine/refresh-schedules", "POST", "c201_ui08_4"),
+    ("/v1/engine/refresh-schedules/{id}", "GET", "c201_ui08_2"),
+    ("/v1/engine/refresh-schedules/{id}/history", "GET", "c201_ui08_3"),
+    ("/v1/engine/refresh-schedules/{id}/revisions", "POST", "c201_ui08_5"),
+    ("/v1/engine/refresh-schedules/{id}/pause", "POST", "c201_ui08_6"),
+    ("/v1/engine/refresh-schedules/{id}/resume", "POST", "c201_ui08_7"),
+    ("/v1/engine/refresh-schedules/{id}/run-now", "POST", "c201_ui08_8"),
+    ("/v1/engine/runs", "GET", "c201_ui09_1"),
+    ("/v1/engine/runs/{id}", "GET", "c201_ui09_2"),
+    ("/v1/engine/runs/{id}/history", "GET", "c201_ui09_3"),
+    ("/v1/engine/runs/{id}/plan", "GET", "c201_ui09_4"),
+    ("/v1/engine/runs/{id}/partitions", "GET", "c201_ui09_5"),
+    ("/v1/engine/runs/{id}/attempts", "GET", "c201_ui09_6"),
+    ("/v1/engine/runs/{id}/checkpoints", "GET", "c201_ui09_7"),
+    ("/v1/engine/runs/{id}/cancel", "POST", "c201_ui09_8"),
+    ("/v1/engine/runs/{id}/resume", "POST", "c201_ui09_9"),
+    ("/v1/engine/runs/{id}/retry", "POST", "c201_ui09_10"),
+    ("/v1/engine/evidence", "GET", "c201_ui11_1"),
+    ("/v1/engine/evidence/{id}", "GET", "c201_ui11_2"),
+    ("/v1/engine/evidence/{id}/history", "GET", "c201_ui11_3"),
+    ("/v1/engine/evidence/{id}/availability", "GET", "c201_ui11_4"),
+    ("/v1/engine/replay-plans", "POST", "c201_ui11_5"),
+    ("/v1/engine/retention-actions", "POST", "c201_ui11_6"),
+)
+
 # The one shared semantic review-decision command (ADR-138).
 REVIEW_DECISION_ROUTES = (
     ("/v1/engine/semantic/review-decisions", "POST", "sem_review_decisions_create"),
@@ -241,6 +269,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *ADMISSION_ROUTES,
         *DISCOVERY_ROUTES,
         *NATIVE_CONTRACT_ROUTES,
+        *ACQUISITION_ROUTES,
     ):
         kind = RequestClass.UNSAFE_JSON if method == "POST" else RequestClass.SAFE_JSON
         add(path, method, kind, (operation,))

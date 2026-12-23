@@ -9,6 +9,7 @@ from engine.ontology import APPLICATIONS, HELD_HORIZONS, HORIZONS
 from engine.security import SafeFailure, SecurityContext
 
 from .. import account_forms
+from ..acquisition import ACQUISITION_PURPOSE
 from ..admission import ADMISSION_PURPOSE
 from ..capability_catalog import catalog
 from ..containment import CONTAINMENT_PURPOSE
@@ -112,6 +113,9 @@ def _module_page(
             # The native schema and stream contract purpose (empty while no native-contract
             # owner is connected).
             "native_contracts_purpose": NATIVE_CONTRACTS_PURPOSE if rt.native_contracts else "",
+            # The refresh schedule, run and evidence purpose (empty while no acquisition owner is
+            # connected).
+            "acquisition_purpose": ACQUISITION_PURPOSE if rt.acquisition else "",
             # The ontology registry's purpose (empty while no registry owner is connected) and its
             # one family table: the eight horizons and the separate application map.
             "meaning_purpose": MEANING_PURPOSE if rt.ontology else "",
