@@ -5,7 +5,7 @@ PR-Identity: DISC03B
 Implements docs/tickets/126_DISC03B__refresh-scheduling-acquisition-runs-and-exact-checkpoints.md
 (chain row 126), including the 2026-11-17 amendment (every fetch, redirect, read bound and
 classification through SEC01; D-SEC01-2 leg (b)) and the 2026-12-23T16:02:26Z dispatch note.
-Decision: ADR-152.
+Decisions: ADR-152; repair round 1 ADR-153 (amends ADR-152 by reference).
 
 Requirements (all legs beyond engineered/fixture stay at their gates):
 
@@ -54,6 +54,35 @@ The 24 C201-UI08/UI09/UI11 operations on the shared protocol (ten handlers under
 `ACQUISITION_ROUTES`, typed 503 in the shipped runtime; a compact catalog-module panel over the
 same handlers (152,401 of 153,600 compressed bytes).
 
+### Repair round 1 (ADR-153; review CHANGES REQUIRED and adversarial audit of d8f92c39)
+
+- **Denials suspend the route:** a 401, 403 or challenge suspends the run before any other
+  partition is fetched (exactly one request); a suspended run resumes only by `resume` after a
+  fresh qualification. (At d8f92c39 a denial failed one partition and the run went on; the run
+  ledger's REQ-POL-0008 claim is corrected there.)
+- **Per-act limits and route binding:** rows and retained bytes (per run) are judged against the
+  fresh plan fetched for the act; a fresh plan reaching another host or path is `route_changed`
+  before any request, so a cursor never leaves its route.
+- **Framing read once:** repeated `Content-Encoding` lines reach SEC01 as one list (refused);
+  repeated `Content-Type`/`Content-Range`/`Content-Length`/`ETag` refused; a 206 window must match
+  its `Content-Range` length, coding and the first window's variant; an unrequested 206 is refused;
+  page validators are per page; a mid-body timeout or reset is a recorded failed attempt.
+- **Retry-After honoured:** no request, retry, resume or continuation before it; the kernel job's
+  `not_before` is the wait's end.
+- **Linked recovery:** `partial`/`failed`/`suspended` are never re-entered; resume and retry of a
+  terminal run return a linked run (`parent_run_id`); a suspended run can be cancelled.
+- **Nothing changes before the kernel admits:** run now, tick, resume, retry and continuation take
+  the kernel admission; a refusal leaves no run, slot record or charged retry.
+- **Continuation:** runs continue past one attempt through the kernel (`continuations`,
+  `continue_run`, `AcquisitionOwner.tick`).
+- **Schedules:** bounded integers, integer slot arithmetic, no back-dated or re-triggered slots
+  after a revision, pause-time accounting, run-now refused while paused, cap overflow named.
+- **Readings, tenancy:** invalid page readings quarantined; a bad source cursor ends only its
+  partition; commit-time policy re-check; triggers and retained bytes keyed by tenant; keyed
+  cursor digests; the panel percent-encodes identifiers.
+- **CI (F-050):** the test harness pins the external DSN's host as `hostaddr` at session scope;
+  the network guard is unchanged.
+
 ## Acceptance layers
 
 | AC | Layer |
@@ -67,11 +96,15 @@ same handlers (152,401 of 153,600 compressed bytes).
 
 See docs/build/runs/DISC03B.md: `make lint`, Linux mypy, targeted pytest (incl. PostgreSQL),
 frontend unit, Playwright (refresh-acquisition, layout-accessibility), both build-memory
-validators, 22 worker mutants (21 killed, 1 equivalent). CI: pending (F-048).
+validators, 22 worker mutants (21 killed, 1 equivalent). Repair round 1: the review's mutant
+script on the tip 24 killed, 2 (near-)equivalent survivors, 6 no longer applicable; 53 adapted and
+repair mutants, all killed (one on PostgreSQL); `test_run_jobs_pg.py` passes through a DSN naming
+`localhost` (F-050). Bundle 152,452 of 153,600 compressed bytes. CI: pending (coordinator).
 
 ## Deferrals
 
 Opened D-DISC03B-1..9; notes on D-SEC01-2, D-DISC03A-2/-3/-5/-6/-7, D-ADMIN01A2-2, D-DISC01B-7,
-D-DISC02-3/-4/-8, D-FUND06-1, D-OPS02-1, D-AMEND01-2.
+D-DISC02-3/-4/-8, D-FUND06-1, D-OPS02-1, D-AMEND01-2. Repair round 1: opened D-DISC03B-10;
+notes on D-SEC01-2 (correction of the leg (b) note) and D-DISC03B-1/3/5/7/8/9.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

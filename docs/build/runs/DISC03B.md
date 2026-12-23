@@ -101,3 +101,69 @@ evaluator before the plan is built, so no input reaches the dropped branch. Copi
 - Crash atomicity is the in-process boundary model (D-DISC03B-1).
 - 1,199 compressed bytes of shell headroom remain (D-DISC03A-6, D-ADMIN01A2-2).
 - Schedule list items carry no identity in E201 (D-DISC03B-7).
+
+## Repair round 1 (ADR-153)
+
+Branch `disc03b-fix1` from 22f18626 (worktree /Users/stevenvitali/Enargeia-wt/disc03a). Harness:
+claude-code/claude-opus-5-5/subagent. Started 2026-12-23T19:27:31Z (`date -u` at start). Inputs:
+the independent review and the adversarial audit of d8f92c39, LEDGER F-049 and F-050.
+
+**Correction (2026-12-23T20:19:47Z), REQ-POL-0008 row above:** at d8f92c39 a 401, 403 or challenge
+failed one partition and the run went on fetching the same origin, and resume-after-requalification
+was untested (mutant A12), so "401/403/challenge suspend the run with no fallback; a suspended run
+resumes only after re-qualification (fixture-verified)" was not true then. It is true from this
+round (R2 below). The disposition stays MET-ENGINEERED(D-DISC03B-3, D-DISC03B-4).
+
+| item | change | test that fails when reverted (checked by mutant) |
+|---|---|---|
+| R1 F-050 | tests/support/postgres.py `pin_host_address` (session scope, `hostaddr=`, seam `_resolve`); guard unchanged; CI DSN unchanged (`localhost`, exercising the pin) | tests/harness/test_pinned_server_address.py (R1_pin_dropped); test_run_jobs_pg.py against a container reached as `localhost`: 6 errors "real network use ... getaddrinfo" with the pin off, 6 passed with it |
+| R2 M1 | runs.py `_commit` (`StopAct` → `route_denied:<reason>`, partition open, `_suspend`), `run_step` ends on suspension; corrected `test_a_denial_suspends_the_route_with_no_fallback` (it asserted `failed` on one partition) | test_run_steps.py denial test; test_route_suspension_and_recovery.py (R2_*, A12) |
+| R3 M2 | collector.py `act_limits`, `FetchResult.limits`; runs.py `_commit` minimum of fresh and frozen; retained bytes per run | test_act_limits_and_route_binding.py (R3_*); test_run_steps.py run-total test (A15, A15b) |
+| R4 A4 | collector.py `route_digest`, `fetch(route=)`; runs.py `_Run.route`, recovery check | test_act_limits_and_route_binding.py (R4_*, A30) |
+| R5 A1 | checkpoints.py `content_coding`; collector.py `SINGLE_HEADERS` refusal; one parse for representation, attempt, evidence, reader | test_response_framing.py (R5_*) |
+| R6 A2, A3, A10, m1, A9, 204 | checkpoints.py `range_problems(size=)`, `range_encoded`, non-206 2xx → `range_not_honoured`; runs.py window variant/validator check, `range_unrequested`, `same_representation=False` for pages | test_response_framing.py (R6_*, A06, A07) |
+| R7 A5 | runs.py `not_before`, `retry_after_pending` (step, retry, resume, continuation); stepping.py job `not_before`/deadline from the wait | test_retry_after_and_continuation.py (R7_*); test_run_jobs_pg.py continuation test (R7_kernel_not_before, pg run) |
+| R8 A6, A7, A8, m3, m4, m5 | schedules.py bounds, integer slot arithmetic, `first_slot`, `_close_pending` at pause/revision, `_record_missed` from the stored pause time, cap events, run-now paused; owner.py `decode_schedule` maximum, `admit` for run-now/tick/resume/retry; runs.py `_insert`/`_admit_existing` | test_refresh_schedules.py (R8_*, A28, A29); test_admission_and_tenancy_routes.py; test_crash_atomicity.py in-place refusal (R8_apply_before_admit) |
+| R9 m2 | collector.py mid-body exception → `failed exchange:<type>` with bytes counted | test_response_framing.py (R9) |
+| R10 m6 | runs.py `_recover` linked runs, `_recovery` idempotence/`run_recovered`, cancel of suspended; projection.py `recovered_from`/`recovered_by`, blocked reasons; corrected `test_a_retry_resumes_from_the_last_checkpoint_*` and the route retry test (they asserted in-place re-entry) | test_route_suspension_and_recovery.py, test_crash_atomicity.py (R10_*) |
+| R11 m7 | runs.py `next_attempt_due`, `continuations`, `continue_run`; owner.py `tick` continues | test_retry_after_and_continuation.py, test_admission_and_tenancy_routes.py tick test (R11) |
+| R12 A11-A15, panel | runs.py `_valid_reading`, `cursor_invalid`/`offset_invalid`, commit-time `_evaluation`, tenant-keyed `_triggers`/`_blobs`; acquisition-panel.tsx `encodeURIComponent` | test_page_reading_and_tenancy.py, test_route_suspension_and_recovery.py hold test (R12_*); refresh-acquisition.spec.ts "one path segment" (failed with the encoding reverted) |
+| R13 | tests for A06, A07, A11, A12, A14, A21, A22, A25, A26, A28, A32, F-049 | the mutant table below |
+| R14 | ADR-153; AGENTS note; DEFERRALS section (D-DISC03B-10 new; notes on D-SEC01-2, D-DISC03B-1/3/5/7/8/9); this section; PR body; PHASE LOG | validators |
+
+Test corrections, stated plainly (each asserted the behaviour the review or audit found wrong):
+`test_a_denial_suspends_the_route_with_no_fallback` (R2), `test_a_retry_after_is_charged_to_the_partitions_retries`
+and `test_retries_are_bounded_by_the_plan` (R7: they stepped again at the same instant),
+`test_a_retry_resumes_from_the_last_checkpoint_under_the_same_identity` (renamed `..._as_a_linked_run`)
+and `test_a_partial_run_is_retried_and_its_receipt_names_the_job` (R10),
+`test_a_page_whose_representation_changed_is_never_committed[validator]` removed (R6: per-page
+validators are legitimate; `test_each_page_keeps_its_own_validator` replaces it),
+`test_a_login_page_answered_200_is_never_a_committed_page` (a challenge now suspends), and the
+checkpoint tests' `cursor_reference`/`binding_problems` calls (the key argument).
+
+### Mutants (git archive copies of ab4553c9, 8384aac5 and 811ae315, engine from the copy, non-pg suites)
+
+The review's `mutants.py` on 8384aac5: 24 killed, 2 survived (A13 equivalent: `widened` is set only
+for mutable sweeps; A19 near-equivalent: the trigger dedupe returns the same run), 6 no longer apply
+(A06, A15, A25, A29, A30, A31: changed code). Adapted and repair mutants
+(scratchpad repair-mutants/mutants.py): 53 (49 on the first pass, then A15, A15b, A29 and A30
+adapted from the review's set), all 53 killed after three tests were added for the first-pass
+survivors (A06 first byte, R8_apply_before_admit, R10_retries_not_carried) and one mutant string
+corrected (R8_cap_silent was a syntax error on the first pass, so not a valid kill until re-run);
+R7_kernel_not_before survives the non-pg suites and is killed by test_run_jobs_pg.py (checked on
+PostgreSQL). The
+review's 11 real survivors and F-049 are all killed (F049 by `test_a_cancel_between_pages_*`).
+
+### Verification (local, on 811ae315 plus the records)
+
+| command | result |
+|---|---|
+| `make lint` | PASS (ruff, format, mypy strict, wire check, TypeScript, ESLint, Prettier, review checker inventory/map/live) |
+| `uv run mypy --platform linux` | Success, 314 source files |
+| pytest -m "not pg": acquisition, workbench acquisition, scheduling, discovery, native_contracts, egress, parser_sandbox, workbench native_contracts and discovery, architecture, harness, disabled kernel | 1665 passed, 1 skipped (RLIMIT_AS Linux only) |
+| pytest test_run_jobs_pg.py + tests/engine/scheduling (Docker harness) | 33 passed, 1 failed: `test_worker_release_gate_pg.py` is flaky on the base too (22f18626 archive copy: 2 of 3 runs passed; this tip: 1 of 2), and nothing it imports changed |
+| test_run_jobs_pg.py via `ENARGEIA_TEST_PG_DSN` naming `localhost` | 6 passed (6 errors with the pin reverted) |
+| `pytest docs/engineering/review/test_check_review.py` | 356 passed |
+| frontend unit | 242 passed |
+| Playwright refresh-acquisition + layout-accessibility | 17 passed; transfer 1,447 + 149,050 + 1,955 = 152,452 of 153,600 compressed bytes |
+| build-memory validators (tree and `--range`) | see the PR body |
