@@ -15,11 +15,13 @@ records describe the same real-world thing (C201 I01, I02, I11).
 from .documents import (
     CATALOG_OBJECT_MEMBERS,
     SOURCE_GROUP_MEMBERS,
+    C201Reader,
     CatalogError,
     Problem,
     ShapeError,
     decode_catalog_object,
     decode_source_group,
+    plain_copy,
 )
 from .identity import CatalogRef, membership_digest, version_digest
 from .registry import (
@@ -35,6 +37,7 @@ from .registry import (
     SourceIdentityRecorder,
 )
 from .vocabulary import (
+    C201_SCHEMA,
     CATALOG_OBJECT_SCHEMA,
     GROUP_KIND,
     HEALTH,
@@ -44,6 +47,7 @@ from .vocabulary import (
 )
 
 __all__ = [
+    "C201_SCHEMA",
     "CATALOG_OBJECT_MEMBERS",
     "CATALOG_OBJECT_SCHEMA",
     "GROUP_KIND",
@@ -54,6 +58,7 @@ __all__ = [
     "READINESS",
     "SOURCE_GROUP_MEMBERS",
     "SOURCE_GROUP_SCHEMA",
+    "C201Reader",
     "CatalogError",
     "CatalogRef",
     "CatalogRefusal",
@@ -69,5 +74,6 @@ __all__ = [
     "decode_catalog_object",
     "decode_source_group",
     "membership_digest",
+    "plain_copy",
     "version_digest",
 ]

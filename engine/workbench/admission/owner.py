@@ -52,6 +52,7 @@ from engine.source_catalog import CATALOG_OBJECT_SCHEMA, GROUP_KIND, OBJECT_KIND
 
 from ..capability_catalog import Catalog
 from ..commands import (
+    AuthoredKinds,
     CommandRefusal,
     CommandRegistry,
     CommandService,
@@ -140,9 +141,13 @@ class CandidateAdmissionOwner:
         # The history pseudonym key: process-local, like the desk it describes (ADR-124 §6).
         self.pseudonyms = pseudonyms or DigestKey.generate()
 
-    def install(self, registry: CommandRegistry) -> CommandRegistry:
+    def install(
+        self, registry: CommandRegistry, stored_kinds: AuthoredKinds | None = None
+    ) -> CommandRegistry:
         """``registry`` with this owner's four command handlers, each under the admission
-        purpose only, and the ``AdmissionProposalDraft`` kind's immutable read."""
+        purpose only, and the ``AdmissionProposalDraft`` kind's immutable read. A runtime with
+        several kind owners passes the one ``StoredKinds`` they share (default: this owner's
+        own lookup)."""
         handlers = {
             "c201_ui06_4": self.triage,
             "c201_ui06_5": self.review_use,
@@ -154,7 +159,7 @@ class CandidateAdmissionOwner:
                 operation_id, handlers[operation_id], purpose=ADMISSION_PURPOSE
             )
         kind = KindOwner(author=self._author_generic, read=self.read_proposal)
-        return registry.with_kind(PROPOSAL_KIND, kind, self.stored_kind)
+        return registry.with_kind(PROPOSAL_KIND, kind, stored_kinds or self.stored_kind)
 
     def stored_kind(self, tenant_id: str, realm: str, artifact_id: str) -> tuple[str, str] | None:
         """``(kind, purpose)`` of the caller's tenant's proposal (``None``: absent to it)."""

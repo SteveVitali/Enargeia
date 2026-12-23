@@ -318,9 +318,12 @@ def test_a_deep_invalid_ir_chain_completes_quickly(
 
 
 def test_a_valid_128_level_ir_chain_stays_fast(composed_validator: SchemaValidator) -> None:
-    """A valid 128-level chain validates in under a second (linear before the memo too)."""
+    """A valid 128-level chain validates within 3 s of process CPU time, inside a 5 s wall-clock
+    limit (linear before the memo too). CPU time, not wall time, so a slower shared CI runner does
+    not decide it; an exponential evaluation exceeds both bounds by far (operator decision B72,
+    ADR-146)."""
     instance = ir_chain(128, VALID_LEAF)
-    start = time.monotonic()
+    start = time.process_time()
     with time_limit(5):
         assert composed_validator.validate_entry(instance, c202_entry(composed_validator, IR)).valid
-    assert time.monotonic() - start < 1
+    assert time.process_time() - start < 3

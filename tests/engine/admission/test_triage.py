@@ -9,7 +9,7 @@ from engine.admission import AdmissionRefusal, Cited
 from engine.source_catalog import METADATA_REVIEW_STEPS
 from engine.use_policy import Evaluation, SourceHold, evaluate_use
 from tests.support.admission import OTHER, REALM, TENANT, AdmissionWorld
-from tests.support.source_catalog import catalog_object
+from tests.support.source_catalog import catalog_object, revision
 from tests.support.use_policy import FP_R2, R1, R2, T0, transition_json, value_input
 
 
@@ -35,6 +35,33 @@ def test_approve_waits_for_the_recorded_f1_review_then_advances_one_step(world) 
     state = world.desk.state(REALM, world.candidate_id)
     assert state is not None and state.resources == (R1,)
     assert [e.action for e in state.events] == ["bind_resource", "triage_approve"]
+
+
+def test_the_reviewed_version_is_the_head_the_latest_approval_saw(world) -> None:
+    """``reviewed_version`` (ADR-144 §1): none before an approval; the exact head an approval
+    reviewed (not the version it appended), unchanged by a later revision or a decision other
+    than ``approve``; the next approval's head replaces it."""
+    world.walk("rights_reviewed")
+    world.bind()
+    assert world.desk.reviewed_version(REALM, world.candidate_id) is None
+    seen = world.head()
+    world.triage()
+    reviewed = world.desk.reviewed_version(REALM, world.candidate_id)
+    assert reviewed is not None and reviewed.ref == seen and reviewed.ref != world.head()
+    state = world.catalog.record(REALM, world.candidate_id)
+    assert state is not None
+    world.catalog.revise_object(
+        REALM, world.candidate_id, revision(state.head.body(), names=["Renamed"]), "author",
+        "cmd-rename", world.tick(), tenant_id=TENANT,
+    )  # fmt: skip
+    revised = world.head()
+    world.triage("reject", resources=())
+    after = world.desk.reviewed_version(REALM, world.candidate_id)
+    assert after is not None and after.ref == seen
+    world.triage()
+    latest = world.desk.reviewed_version(REALM, world.candidate_id)
+    assert latest is not None and latest.ref == revised
+    assert world.desk.reviewed_version(REALM, "catalog-object-absent") is None
 
 
 def test_readiness_follows_the_metadata_review_path_and_stops_before_a_sample(world) -> None:

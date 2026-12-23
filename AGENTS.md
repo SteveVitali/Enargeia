@@ -1022,3 +1022,88 @@ activation; `CandidateAdmission.purpose_classes` is read-only (pass the map at c
 activation outcome is recorded (`Activation.outcome_unknown`); bindings are keyed by resource id alone.
 Fixture use reviews are made by `evaluator` (never an author); cited fixture refs carry non-zero digests
 (an all-zero digest is refused).
+
+## 2026-12-22T16:18:30Z — DISC02 engine.discovery and the C201-UI05/UI07 owner (ADR-142)
+
+`engine.discovery` (layer `discovery -> admission, source_catalog, use_policy, execution, control,
+codec`) is the one finite discovery campaign registry: `DiscoveryCampaigns(desk, source)` over the
+admission desk's catalog, policy registry and witness (in process, D-DISC02-1). Seeds and a
+campaign's `metadata_admission` cite desk use reviews of the caller's tenant for a metadata read
+(`access_document`); every fetch re-evaluates the seed's exact recorded request with `evaluate_use`
+(a non-permit keeps the entry `policy_blocked`). Campaigns are closed C201 `Campaign` proposals
+(`decode_campaign`, through the catalog's one C201 base reader, now public as
+`engine.source_catalog.C201Reader`/`plain_copy`); the server recomputes identity, state and spend;
+every state change appends a version. `start_iteration` admits the attempt as a kernel job
+**before** recording (`stepping.KernelIterations.register`: a child job of the job owning the
+campaign's budget root ledger, G4 kind `acquire`, payload `discovery-iteration:<realm>/<id>`, one
+lease key per iteration); `FrontierStepHandler` is its `JobHandler` for the one scheduler. The
+frontier (`frontier.Frontier`) checks every C201 queue move, applies caps before enqueue (kept
+unexpanded with a reason), ranks fairly with the exploration share and commits observation,
+disposition, children and pending candidate at once; candidates become catalog objects under the
+command id `discovery-candidate:<entry>` (recovery finds them). The boundary seam
+`DiscoveryCampaigns(boundary=)` names five crash points (`BOUNDARIES`). `MetadataFreshness` keeps
+per-field observations: a 304 renews only the exact retained representation, never row freshness
+(`record_row_observation` and `expire_body` are the acquisition and retention owners' seams);
+impactful drift records a `MetadataImpactEvent`. `MetadataSource` is a fixture seam (no network
+before SEC01). The workbench owner is `engine.workbench.discovery` (purpose `source discovery`;
+`c201_ui05_4`-`9`/`11` and `c201_ui07_2` via `with_handler`, reads `c201_ui05_1/2/3/10` and
+`c201_ui07_1`; kind `MetadataCheckDraft` via `with_kind`; routes `routes.DISCOVERY_ROUTES`;
+`Runtime.discovery` is `None` in the shipped runtime: typed 503; panel
+`frontend/src/catalog/discovery-panel.tsx`, wire `frontend/src/api/discovery.ts`). Several
+in-process kind owners share one authored-artifact lookup: `engine.workbench.commands.StoredKinds`
+(pass it to every owner's `install`). The workbench client sends safe integers only (D-DISC02-5).
+Tests: `tests/engine/discovery/` (fixtures `discovery_db`, `discovery_jobs`; PostgreSQL kernel test
+`test_iteration_jobs_pg.py`), `tests/engine/workbench/discovery/` (fixture `discovery_world`);
+support `tests/support/discovery.py` (`FixtureSource`, `DiscoveryWorld`, `DiscoveryProvider`,
+`metadata_admission`); the browser server adds `connect_discovery` and `run_discovery` (mirrored
+in `ServerCommand`); spec `discovery-campaigns.spec.ts`. No grant (F-018).
+
+## 2026-12-22T19:36:03Z — DISC02 repair round 1: reads bound to their admission (ADR-143)
+
+Read the DISC02 note above with these changes (kept as written). A seed is admitted only at a
+locator its use review's catalog object records for its metadata (a `metadata_observation_refs`
+entry of kind `metadata_observation` whose `locator_id` is the locator, normalized; refused
+`seed_locator_not_admitted`), and a campaign's seeds lie on its routes (`seed_route_not_allowed`).
+Each step reads an entry only on the current routes, while its seed is in the head, under the
+review of the current seed covering its origin (`DiscoveryCampaigns._covering`; else kept
+unexpanded `route_not_allowed`/`review_not_covering`/`seed_removed`/`seed_locator_not_admitted`).
+Tests admit a locator with `tests.support.discovery.admit_locator` (`DiscoveryWorld.admit_locator`;
+the worlds admit `SEED_URL`). `MetadataFreshness` keys every comparison by the read's locator
+fingerprint (`record(..., locator=, observation_id=)`, `latest_of`, `validated`,
+`retained_validator(..., locator)`, `due`); only a new representation or an exact revalidation
+carries a validator. Each attempt's reservation is frozen per job (`reservation(realm, iteration,
+job_id)`), `run_iteration(..., reservation=)` never reads past it, and a pause stops a running
+attempt at its next step. Pause and cancel accept the campaign's own exhausted root
+(`EXHAUSTED_ROOT_COMMANDS`); every control names the campaign's root. Campaign versions record the
+producer `discovery campaigns`; a nameless candidate is `unnamed discovered <kind>`. Discovery test
+helpers `HookedSource`/`hooked`, `revise`, `control` are in `tests/engine/discovery/support.py`.
+Owed: D-DISC02-7 (F6 lineage of discovered metadata), D-DISC02-8 (nits).
+
+## 2026-12-22T20:50:46Z — DISC02 repair round 2: seed locators bound to the reviewed catalog version (ADR-144)
+
+Read the round-1 note above with these changes (kept as written). A seed is admitted, and a seed
+entry is read, only at a locator recorded both on the exact catalog version the object's latest
+triage approval reviewed and on its current head. That approval is made by an approver who never
+created or revised the object. Read the version with `CandidateAdmission.reviewed_version(realm,
+candidate)`; it is the approval event's `before`, and the desk records nothing new. A locator
+the object's own tenant records later is admitted only by another independent approval of that
+version; a use review never vouches for one. Tests: `DiscoveryWorld.record_locator` revises
+unreviewed, `DiscoveryWorld.admit_locator` revises and triages (at most two more approvals
+after the world's own), and `DiscoveryWorld(triaged=False)` has no approval. The module-level
+`admit_locator(catalog, ...)` only revises: triage after it. An exact 304 keeps a field
+`restricted` that a restricted answer marked since the validated representation. Discovery's
+pause and cancel declaring `accepts_exhausted_root` amend ADR-128 §1 and the OPS02-r2 note's
+"Only the jobs owner declares". Ratification is owed (D-DISC02-6).
+
+## 2026-12-22T23:55:03Z — DISC02 repair round 3: a seed no longer admitted covers no page of its origin (ADR-145)
+
+Read the DISC02 notes above with this change (kept as written). `DiscoveryCampaigns._covering` asks
+`_admitted_locator` of every current seed on the entry's origin at every step. An entry is read under
+its own seed (when it is on that origin and still admitted), else under the campaign's first current
+seed on the origin that is still admitted. A seed's own page needs its own admission. When no seed on
+the origin is still admitted, the entry is kept `seed_locator_not_admitted`. This applies after the
+object is retired, after a later approval without the locator, or after a head without it, and it
+covers rechecks, carried entries and children too. A test that needs a version reviewed (so that only
+the locator rule refuses) calls `world.base.triage()` after its revision. Each world allows at most
+two more approvals. The approver is any other member of the tenant holding `engine.catalog.triage`
+(D-DISC02-6 note).

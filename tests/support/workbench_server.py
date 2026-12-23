@@ -30,6 +30,7 @@ from django.core.wsgi import get_wsgi_application
 from django.template.loader import render_to_string
 
 from engine.admission import CandidateAdmission
+from engine.discovery import RANKING_POLICY_REF, DiscoveryCampaigns
 from engine.review_decisions import ReviewDecisionBook
 from engine.security import SecurityContext
 from engine.security.identity.signup import _public_result_supported
@@ -52,6 +53,7 @@ from engine.workbench.commands import (
     TargetHead,
 )
 from engine.workbench.containment import ContainmentOwner
+from engine.workbench.discovery import DiscoveryOwner
 from engine.workbench.jobs import JOBS_PURPOSE
 from engine.workbench.ontology_registry import OntologyRegistryOwner
 from engine.workbench.operations import OPERATIONS_PURPOSE, OperationsOwner
@@ -68,6 +70,7 @@ from .admission import (
 )
 from .containment import ContainmentProvider, seed_world
 from .database.contract_rows import CoreContractRows
+from .discovery import DiscoveryProvider, FixtureSource, cell, metadata_admission, site
 from .jobs import (
     BUDGET_OWNER,
     FixtureEvidence,
@@ -98,6 +101,7 @@ from .source_catalog import (
     fixture_locator,
     rubric_ref,
 )
+from .source_catalog import REALM as CATALOG_REALM
 from .use_policy import Available
 from .use_policy import World as PolicyWorld
 from .work_items import WorkRows, job_ref
@@ -439,6 +443,8 @@ class Op(StrEnum):
     ADD_REVIEW_CANDIDATE = "add_review_candidate"
     CONNECT_ADMISSION = "connect_admission"
     LOSE_ADMISSION_ANSWER = "lose_admission_answer"
+    CONNECT_DISCOVERY = "connect_discovery"
+    RUN_DISCOVERY = "run_discovery"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -480,6 +486,8 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.ADVANCE_CATALOG_EPOCH: frozenset(),
     Op.ADD_REVIEW_CANDIDATE: frozenset({"id"}),
     Op.CONNECT_ADMISSION: frozenset({"mailbox", "password"}),
+    Op.CONNECT_DISCOVERY: frozenset({"mailbox", "password"}),
+    Op.RUN_DISCOVERY: frozenset(),
     Op.LOSE_ADMISSION_ANSWER: frozenset(),
 }
 
@@ -854,6 +862,51 @@ def main() -> None:
                         "epoch": registry.epoch,
                         "principal": principal,
                     }
+                elif op is Op.CONNECT_DISCOVERY:
+                    # One admission desk on this server's clock whose owner's tenant holds a
+                    # catalog object admitted for a metadata read (a permitting access_document
+                    # use review by the fixture evaluator), one discovery registry over it with
+                    # the synthetic portal, and the catalog and discovery owners; iteration
+                    # attempts are recorded, and run by ``run_discovery`` (the kernel's part).
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    principal = str(ctx.metadata["principal_id"])
+                    tenant = str(ctx.metadata["tenant_id"])
+                    assert isinstance(rt.provider, Provider)
+                    rt.provider.also.add((principal, tenant))
+                    rt.identity.control = Control()
+                    roles = frozenset({"source_assessor", "accountable_operator"})
+                    desk, seed_object, review = metadata_admission(
+                        rt.now(), tenant, {principal: roles}
+                    )
+                    catalog_owner = SourceCatalogOwner(desk.catalog, catalog())
+                    campaigns = DiscoveryCampaigns(desk, FixtureSource(site()))
+                    discovery = DiscoveryOwner(
+                        campaigns, catalog(), iterations=lambda start: f"job-{start.iteration_id}"
+                    )
+                    discovering = DiscoveryProvider(catalog_owner)
+                    discovering.discovery = discovery
+                    rt.command_provider = discovering
+                    rt.command_registry = discovery.install(
+                        catalog_owner.install(CommandRegistry(catalog()))
+                    )
+                    rt.source_catalog = catalog_owner
+                    rt.discovery = discovery
+                    reply = {"seed_object": seed_object, "use": review.ref.wire(), "cell": cell(),
+                             "ranking_policy": dict(RANKING_POLICY_REF)}  # fmt: skip
+                elif op is Op.RUN_DISCOVERY:
+                    # Run every open iteration to its stop under a newer fence (as the one
+                    # scheduler would run its kernel job).
+                    assert rt.discovery is not None and isinstance(rt.provider, Provider)
+                    discovering_now = rt.discovery.campaigns
+                    for _, tenant in sorted(rt.provider.also):
+                        for record in discovering_now.campaigns(CATALOG_REALM, tenant):
+                            if record.open_iteration is not None:
+                                discovering_now.run_iteration(
+                                    CATALOG_REALM, record.open_iteration, "fixture-job",
+                                    len(record.iterations) + 1, rt.now,
+                                )  # fmt: skip
+                    reply = {"ok": True}
                 elif op is Op.LOSE_ADMISSION_ANSWER:
                     # The desk's next use review applies its effect and then loses the answer.
                     assert rt.admission is not None

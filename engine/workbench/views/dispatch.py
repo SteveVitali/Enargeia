@@ -21,6 +21,7 @@ from . import (
     assets,
     commands,
     containment,
+    discovery,
     inventory,
     jobs,
     ontology_registry,
@@ -66,6 +67,8 @@ def route_view(route: str) -> View:
             return review_decisions.serve(request, runtime(), route)
         if route in admission.ROUTES:
             return admission.serve(request, runtime(), route)
+        if route in discovery.ROUTES:
+            return discovery.serve(request, runtime(), route)
         if route.startswith(commands.PREFIX):
             return commands.command(request, runtime(), route)
         if "HTTP_X_ENARGEIA_ENGINE_KEY" in request.META:

@@ -25,6 +25,9 @@ from .commands import (
 from .containment import COMMANDS as CONTAINMENT_COMMANDS
 from .containment import CONTAINMENT_PURPOSE, ContainmentOwner
 from .containment import READS as CONTAINMENT_READS
+from .discovery import COMMANDS as DISCOVERY_COMMANDS
+from .discovery import DISCOVERY_PURPOSE, DiscoveryOwner
+from .discovery import READS as DISCOVERY_READS
 from .inventory import INVENTORY_PURPOSE, CapabilityInventory, ComponentSource
 from .inventory import READS as INVENTORY_READS
 from .jobs import JOBS_PURPOSE, JobsOwner
@@ -55,6 +58,7 @@ OWNED_PURPOSES: Final = MappingProxyType(
         **dict.fromkeys((*CATALOG_READS, *CATALOG_COMMANDS), CATALOG_PURPOSE),
         REVIEW_COMMAND: REVIEW_PURPOSE,
         **dict.fromkeys((*ADMISSION_READS, *ADMISSION_COMMANDS), ADMISSION_PURPOSE),
+        **dict.fromkeys((*DISCOVERY_READS, *DISCOVERY_COMMANDS), DISCOVERY_PURPOSE),
     }
 )
 
@@ -87,6 +91,9 @@ class Runtime:
     # No candidate admission owner until its desk, the policy registry and current control are
     # connected (ADR-140).
     admission: CandidateAdmissionOwner | None = None
+    # No discovery campaign and metadata freshness owner until its registry, the admission desk,
+    # the kernel bridge and current control are connected (ADR-142).
+    discovery: DiscoveryOwner | None = None
     command_state: CommandState = field(
         default_factory=lambda: CommandState.started(DigestKey.generate(), datetime.now(UTC)),
         repr=False,
@@ -139,6 +146,8 @@ class Runtime:
             return False
         if operation_id in ADMISSION_COMMANDS and self.admission is None:
             return False
+        if operation_id in DISCOVERY_COMMANDS and self.discovery is None:
+            return False
         if operation_id in JOBS_OWNED and (
             self.jobs is None or not self.jobs.provides(operation_id)
         ):
@@ -159,6 +168,7 @@ class Runtime:
         connected |= dict.fromkeys(CONTAINMENT_READS, self.containment is not None)
         connected |= dict.fromkeys(CATALOG_READS, self.source_catalog is not None)
         connected |= dict.fromkeys(ADMISSION_READS, self.admission is not None)
+        connected |= dict.fromkeys(DISCOVERY_READS, self.discovery is not None)
         connected |= dict.fromkeys(JOBS_READS, True)  # the owner provides it (above)
         connected |= dict.fromkeys(INVENTORY_READS, self.components is not None)
         connected["arch_c01_4"] = True  # this read itself

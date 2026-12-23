@@ -136,6 +136,24 @@ ADMISSION_ROUTES = (
     ("/v1/engine/activation-commands", "POST", "c201_ui06_7"),
 )
 
+# The C201-UI05 discovery campaign and C201-UI07 metadata freshness routes: (route pattern,
+# method, E201 operation). Five reads and eight commands over one campaign registry (ADR-142).
+DISCOVERY_ROUTES = (
+    ("/v1/engine/discovery-campaigns", "GET", "c201_ui05_1"),
+    ("/v1/engine/discovery-campaigns", "POST", "c201_ui05_4"),
+    ("/v1/engine/discovery-campaigns/{id}", "GET", "c201_ui05_2"),
+    ("/v1/engine/discovery-campaigns/{id}/history", "GET", "c201_ui05_3"),
+    ("/v1/engine/discovery-campaigns/{id}/revisions", "POST", "c201_ui05_5"),
+    ("/v1/engine/discovery-campaigns/{id}/iterations", "POST", "c201_ui05_6"),
+    ("/v1/engine/discovery-campaigns/{id}/pause", "POST", "c201_ui05_7"),
+    ("/v1/engine/discovery-campaigns/{id}/resume", "POST", "c201_ui05_8"),
+    ("/v1/engine/discovery-campaigns/{id}/cancel", "POST", "c201_ui05_9"),
+    ("/v1/engine/discovery-campaigns/{id}/frontier", "GET", "c201_ui05_10"),
+    ("/v1/engine/seeds", "POST", "c201_ui05_11"),
+    ("/v1/engine/catalog/objects/{id}/freshness", "GET", "c201_ui07_1"),
+    ("/v1/engine/metadata-checks", "POST", "c201_ui07_2"),
+)
+
 # The one shared semantic review-decision command (ADR-138).
 REVIEW_DECISION_ROUTES = (
     ("/v1/engine/semantic/review-decisions", "POST", "sem_review_decisions_create"),
@@ -198,6 +216,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *SOURCE_CATALOG_ROUTES,
         *REVIEW_DECISION_ROUTES,
         *ADMISSION_ROUTES,
+        *DISCOVERY_ROUTES,
     ):
         kind = RequestClass.UNSAFE_JSON if method == "POST" else RequestClass.SAFE_JSON
         add(path, method, kind, (operation,))

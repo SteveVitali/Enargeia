@@ -15,6 +15,7 @@ import {
 import {
   AuthoringPanel,
   AdmissionPanel,
+  DiscoveryPanel,
   CatalogPanel,
   ContainmentPanel,
   InventoryPanel,
@@ -288,6 +289,14 @@ export function Shell({
               client={commands}
               scope={commandScope}
               purpose={root.dataset.admissionPurpose ?? ""}
+            />
+          )}
+          {commands && root.dataset.module === "catalog" && (
+            <DiscoveryPanel
+              key={"discovery-" + mount.generation}
+              client={commands}
+              scope={commandScope}
+              purpose={root.dataset.discoveryPurpose ?? ""}
             />
           )}
           {commands && root.dataset.module === "meaning" && (

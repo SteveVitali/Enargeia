@@ -50,6 +50,7 @@
   "engine.source_catalog": "source_catalog",
   "engine.review_decisions": "review_decisions",
   "engine.admission": "admission",
+  "engine.discovery": "discovery",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -91,7 +92,8 @@
    "provenance",
    "source_catalog",
    "review_decisions",
-   "admission"
+   "admission",
+   "discovery"
   ],
   "execution": [
    "control",
@@ -126,6 +128,14 @@
    "control",
    "codec"
   ],
+  "discovery": [
+   "admission",
+   "source_catalog",
+   "use_policy",
+   "execution",
+   "control",
+   "codec"
+  ],
   "test_support": [
    "database",
    "security",
@@ -143,7 +153,8 @@
    "provenance",
    "source_catalog",
    "review_decisions",
-   "admission"
+   "admission",
+   "discovery"
   ]
  },
  "removed_edges": [

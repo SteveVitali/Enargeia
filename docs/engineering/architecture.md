@@ -348,6 +348,10 @@ engine/
   admission/           candidate triage and exact per-use admission (library): records (inputs,
                        recorded values, refusal), desk (CandidateAdmission over the catalog and the
                        sole policy registry and evaluator)
+  discovery/           finite discovery campaigns (library): vocabulary, documents (closed C201
+                       Campaign decoder), records, sources (MetadataSource seam), frontier
+                       (crash-safe fair frontier), freshness (per-field metadata freshness, check
+                       drafts), campaigns (DiscoveryCampaigns), stepping (kernel bridge)
   ontology/            the operational ontology and type registry (library): vocabulary (H1-H8,
                        D1-D8 application map, lifecycle), signatures (E201 OntologyVersion,
                        identity), compatibility, registry, conformance (C202 proposals), profiles
@@ -389,6 +393,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.source_catalog` | catalog identities (opaque, never collapsed by equal names, URLs or bytes), closed C201 `CatalogObject`/`SourceGroup` decoders, version and membership digests, frozen source groups with per-member eligibility, the binding of policy resource ids to one catalog source (ADR-136) | `SourceCatalog`, `CatalogRef`, `decode_catalog_object`, `decode_source_group`, `CatalogRefusal` | wheel-owned |
 | `engine.review_decisions` | the one review-target registry (one owner per exact kind) and the append-only book of C202 `SemanticReviewDecision`s with independence, exactness, rubric, evidence and kind-permission checks (ADR-138), each decision validated by the one schema validator before it is recorded (ADR-139 §5) | `ReviewTargets`, `ReviewTarget`, `ReviewDecisionBook`, `ReviewRequest`, `ReviewRefusal`, `EVIDENCE_ROLES` | checkout-only since ADR-139 (it validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.admission` | candidate triage and exact per-use admission over the source catalog and the sole policy registry and evaluator: metadata-review readiness steps behind the recorded F1 review, platform-scope resource binding, exact use reviews, admission proposal drafts, activation on current decisions, reliance re-evaluation (in-process desk; ADR-140) | `CandidateAdmission`, `TriageInput`, `UseReviewInput`, `ProposalBody`, `ActivationInput`, `AdmissionRefusal` (all from `engine.admission`) | wheel-owned by construction (reads no checkout file; library only) |
+| `engine.discovery` | finite discovery campaigns over admitted seeds: closed C201 `Campaign` documents, seeds over desk use reviews, the crash-safe frontier (C201 queue, caps before enqueue, fair rank with an exploration share, fence-guarded leases, atomic observation + disposition + children commit), candidates recorded in the one catalog, per-field metadata freshness (exact-representation 304, drift events), metadata check drafts, and the kernel bridge (each iteration attempt a child job of the campaign's budget root, `FrontierStepHandler` for the one scheduler; in-process store; ADR-142) | `DiscoveryCampaigns`, `MetadataFreshness`, `KernelIterations`, `FrontierStepHandler`, `decode_campaign`, `DiscoveryRefusal` (all from `engine.discovery`) | wheel-owned by construction (reads no checkout file; library only) |
 | `engine.execution` | the one durable-execution kernel: job states and transitions, root budget ledgers, dependencies, lease scopes and fences, cancellation scopes, effect identity, retry decisions, the atomic transactions over the installed J1/G2 job rows, read-only snapshots and budget adoption (mounted by `engine.scheduling` and `engine.workbench.jobs`; nothing granted) | `register_job`, `claim`, `renew`, `finish`, `cancel`, `reclaim`, `reconcile`, `promote`, `require_effect_authority`, `root_budget_state`, `RootLedger`, `LeaseScope`, `CurrentContext` (all from `engine.execution`) | wheel-owned by construction (reads no checkout file; library only, no entry point; not yet measured by a wheel build) |
 
 The support modes were measured, not assumed: the wheel was built at `df428f29`, installed outside the
@@ -408,7 +413,7 @@ codec      control     checkout          (depend on no engine package)
         ^                            |
    synthetic -> schemas, codec, checkout
    workbench -> security, schemas, control, codec, checkout, current_control, ontology, execution,
-                provenance, source_catalog, review_decisions, admission
+                provenance, source_catalog, review_decisions, admission, discovery
    execution -> control, codec
    scheduling -> execution, control
    ontology -> codec
@@ -416,6 +421,7 @@ codec      control     checkout          (depend on no engine package)
    source_catalog -> codec
    review_decisions -> schemas, codec
    admission -> source_catalog, use_policy, control, codec
+   discovery -> admission, source_catalog, use_policy, execution, control, codec
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
@@ -435,7 +441,10 @@ codec      control     checkout          (depend on no engine package)
   recorder the policy registry implements, so no `source_catalog → use_policy` edge);
   `review_decisions → schemas, codec` (ADR-138: the review targets and decision book; ADR-139 §5:
   each decision is validated by the one schema validator before it is recorded);
-  `workbench → source_catalog, review_decisions` (ADR-137, ADR-138: their owners).
+  `workbench → source_catalog, review_decisions` (ADR-137, ADR-138: their owners);
+  `discovery → admission, source_catalog, use_policy, execution, control, codec` and
+  `workbench → discovery` (ADR-142: campaigns over the desk's use reviews, the one evaluator,
+  catalog and kernel; the C201-UI05/UI07 owner `engine.workbench.discovery`).
 - Forbidden examples: `security → database` (until CODEORG04 `fund03.isolation` imported the installers),
   `use_policy → security` (until CODEORG06 the evaluator imported `fund03.authorization`; it now
   imports `engine.control`), any production
@@ -525,8 +534,9 @@ codec      control     checkout          (depend on no engine package)
 | `engine/source_catalog/` (DISC01A) | the source catalog: `vocabulary`, `documents`, `identity`, `registry`; tests `tests/engine/source_catalog/` | unchanged |
 | `engine/review_decisions/` (DISC01A) | the shared review decisions: `targets`, `decisions`; tests `tests/engine/review_decisions/` | unchanged |
 | `engine/admission/` (DISC01B) | candidate triage and exact per-use admission: `records`, `desk`; tests `tests/engine/admission/`, support `tests/support/admission.py` | unchanged |
+| `engine/discovery/` (DISC02) | finite discovery campaigns: `vocabulary`, `documents`, `records`, `sources`, `frontier`, `freshness`, `campaigns`, `stepping`; tests `tests/engine/discovery/`, support `tests/support/discovery.py` | unchanged |
 | `engine/scheduling/` (OPS02) | the one job scheduler: `worker` (`JobWorker`), `handlers` (`JobHandler`); tests `tests/engine/scheduling/` (a separate worker process `tests/support/job_worker_process.py`) | unchanged |
-| `engine/workbench/` (CODEORG12A, ADMIN01B, OPS01, FUND05, OPS02, DISC01A, DISC01B) | workbench: `urls` (table only), `views/` (`dispatch`, `accounts`, `shell`, `assets`, `problems`, `commands`, `operations`, `jobs`, `ontology_registry`, `inventory`, `owned_routes`, `source_catalog`, `review_decisions`, `admission`), `commands/` (the shared HTTP command protocol, ADR-104), `operations/`, `jobs/` (the job and root-budget owner, ADR-125), `ontology_registry/`, `inventory/`, `source_catalog/` (C201-UI01/UI04 owner, ADR-137), `review_decisions/` (the shared review-decision handler, ADR-138), `admission/` (C201-UI06 owner, ADR-140), `resources`, `messages`, `account_forms`, `account_operations`, `capability_catalog`, `registration`, `documents`, `routes`, `runtime`, `terms`, `settings`, `__main__`; `templates/` (`account.html` layout, `account/` pages, password partials, `workbench.html`); checkout-only; tests `tests/engine/workbench/` | unchanged; tests regrouped CODEORG12B |
+| `engine/workbench/` (CODEORG12A, ADMIN01B, OPS01, FUND05, OPS02, DISC01A, DISC01B, DISC02) | workbench: `urls` (table only), `views/` (`dispatch`, `accounts`, `shell`, `assets`, `problems`, `commands`, `operations`, `jobs`, `ontology_registry`, `inventory`, `owned_routes`, `source_catalog`, `review_decisions`, `admission`, `discovery`), `commands/` (the shared HTTP command protocol, ADR-104), `operations/`, `jobs/` (the job and root-budget owner, ADR-125), `ontology_registry/`, `inventory/`, `source_catalog/` (C201-UI01/UI04 owner, ADR-137), `review_decisions/` (the shared review-decision handler, ADR-138), `admission/` (C201-UI06 owner, ADR-140), `discovery/` (C201-UI05/UI07 owner, ADR-142), `resources`, `messages`, `account_forms`, `account_operations`, `capability_catalog`, `registration`, `documents`, `routes`, `runtime`, `terms`, `settings`, `__main__`; `templates/` (`account.html` layout, `account/` pages, password partials, `workbench.html`); checkout-only; tests `tests/engine/workbench/` | unchanged; tests regrouped CODEORG12B |
 | `frontend/src/` (CODEORG13A) | workbench client and shell: `api/` (`errors`, `json`, `registration`, `client`), `polling/` (`schedule`, `visibility`, `pool`, `poll`), `shell/` (components, status copy), `workbench-client.ts` (the one public module), entry points `index.tsx`, `account.ts`; tests `frontend/tests/{unit,browser,browser/support}/`, unit tests by behaviour in `tests/unit/{api,polling}/` with `tests/unit/client-fakes.ts` (CODEORG13B), browser specs by feature over `browser/support/fixtures.ts` (CODEORG14) | unchanged |
 | `tests/engine/<area>/<ticket>/` | tests | `tests/engine/<package>/` with the package |
 | `tests/support/` (CODEORG02) | importable test support: `use_policy` (the policy `World` builder and `Available` control fake, CODEORG08), `single_objects` (the engine-module seal scan, CODEORG08), `paths` (`REPO_ROOT`, packet and design locations), `postgres` (harness types, server, builders; `PgCluster.role_conn`/`admin_execute`/`adopt_roles`, `CommittedStateGuard`, CODEORG05B), `database/base_fragment.py` (the test-only base applier, CODEORG04), `database/contract_rows.py` (the one core-contract row builder, CODEORG05B), `database/seams.py`, `contract_cases.py` (`case_row`, `case_assignment`, CODEORG11B), `schemas.py` (the provenance slices and `c202_entry`, CODEORG11A, CODEORG11B), `workbench_server.py` (the browser suite's workbench server, run as a module, CODEORG12A), `pytest_session.py` (separate sessions for wiring tests), `django` (the one test configuration), `codec_guard`, `imports` (the AST import scan the module-name guards share, CODEORG10A), `ticket_ids` (the one ticket-ID token the module-name rule and the copy check share, CODEORG12A), `deadlines` (the portable `time_limit` and `output_after_ready`, CODEORG11A) | unchanged |

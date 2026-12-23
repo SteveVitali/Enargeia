@@ -229,6 +229,26 @@ class CandidateAdmission:
         with self._lock:
             return self._reviews.get((realm, evaluation_id))
 
+    def reviewed_version(self, realm: str, candidate_id: str) -> CatalogVersion | None:
+        """The exact catalog version of the candidate its latest triage approval reviewed: the
+        head an approver who never created or revised the candidate saw (``triage``; the
+        approval event's ``before``), as the catalog keeps it. ``None``: no approval is recorded,
+        or the catalog no longer holds exactly that version. What a later revision records, no
+        independent step has seen (ADR-144 §1). Nothing is recorded."""
+        with self._lock:
+            record = self._candidates.get((realm, candidate_id))
+            events = () if record is None else tuple(record.events)
+            approved = next(
+                (e.before for e in reversed(events) if e.action == "triage_approve"), None
+            )
+            if approved is None:
+                return None
+            state = self.catalog.record(realm, candidate_id)
+            version = None if state is None else state.version(str(approved.version))
+            if version is None or catalog_cited(version.ref) != approved:
+                return None
+            return version
+
     def reliance(self, realm: str, candidate_id: str, now: datetime) -> tuple[Reliance, ...]:
         """Whether each activated use of the candidate still rests on current terms: the exact
         request its activation relied on is evaluated again now by the sole evaluator (module
