@@ -173,7 +173,8 @@ against tests/engine/parser_sandbox): 68 killed, 1 survived.
 | `pytest docs/engineering/review/test_check_review.py` | 356 passed |
 | frontend unit (`npm run test:unit`) | 244 passed |
 | Playwright document-extraction, refresh-acquisition, layout-accessibility | 19 passed; transfer at most 1,457 + 149,525 + 1,955 = 152,937 of 153,600 compressed bytes (budget unchanged; no frontend source changed this round) |
-| build-memory validator (tree, `--range`) | see the PHASE LOG worker-close entry |
+| build-memory validator (tree) on 6eefb60e | 0 violations, 19 warnings (the 18 pre-existing reqindex warnings and the BM-TRACE notice) |
+| build-memory validator (`--range "$(git merge-base origin/main HEAD)..HEAD"`) on 6eefb60e | 0 violations, 0 warnings (45 record dates, 1592 changed protected lines judged) |
 
 ### Rule slips
 
