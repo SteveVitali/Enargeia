@@ -55,6 +55,13 @@ const DOCUMENTS = [
   ["probe", "Capability probe plan (E201 CapabilityProbeDraft document)"],
 ] as const;
 type DocumentKind = (typeof DOCUMENTS)[number][0];
+// The E201 definitions a retirement may cite as its basis (the server's
+// RETIREMENT_BASIS_KINDS); the operator chooses one and enters its ID.
+const BASIS_KINDS = [
+  "DispositionRequest",
+  "RepairProposalDraft",
+  "DriftInspection",
+];
 
 export function NativeContractsPanel({
   client,
@@ -72,6 +79,8 @@ export function NativeContractsPanel({
   const [probe, setProbe] = useState("");
   const [reason, setReason] = useState("");
   const [budgetRoot, setBudgetRoot] = useState("");
+  const [basisKind, setBasisKind] = useState("");
+  const [basisId, setBasisId] = useState("");
   const [texts, setTexts] = useState<Record<DocumentKind, string>>({
     stream: "",
     schema: "",
@@ -625,10 +634,34 @@ export function NativeContractsPanel({
       {current && (
         <fieldset>
           <legend>Retire the stream contract</legend>
+          <label>
+            Retirement basis kind
+            <select
+              value={basisKind}
+              onChange={(e) => setBasisKind(e.target.value)}
+            >
+              <option value="">Choose the basis kind</option>
+              {BASIS_KINDS.map((k) => (
+                <option key={k}>{k}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Retirement basis ID
+            <input
+              value={basisId}
+              onChange={(e) => setBasisId(e.target.value)}
+            />
+          </label>
           <CommandReview
             client={client}
             label="Review: Retire the stream contract"
-            disabled={!ready || action("c201_ui03_6")?.state !== "available"}
+            disabled={
+              !ready ||
+              !basisKind ||
+              !basisId.trim() ||
+              action("c201_ui03_6")?.state !== "available"
+            }
             build={() =>
               command(
                 "c201_ui03_6",
@@ -639,10 +672,9 @@ export function NativeContractsPanel({
                   checkpoint_ref: null,
                   basis_refs: [
                     {
-                      schema_uri:
-                        "urn:enargeia:phase2:E201:contracts:1#/$defs/Disposition",
-                      kind: "Disposition",
-                      id: "operator-retirement",
+                      schema_uri: `urn:enargeia:phase2:E201:contracts:1#/$defs/${basisKind}`,
+                      kind: basisKind,
+                      id: basisId.trim(),
                     },
                   ],
                 } as unknown as CommandJson,

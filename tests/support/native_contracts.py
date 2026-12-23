@@ -2,11 +2,13 @@
 
 ``contract_world(now)`` builds one source catalog with a publisher, a publishing system, a dataset
 and a distribution of ``TENANT`` (created by a fixture discovery agent), the synthetic policy world
-of ``tests.support.use_policy`` with R1 bound to the dataset, walked to ``active`` by appointed
-fixture actors over two exact decisions (a recurring acquisition and a metadata read), two
-permitting use reviews by the fixture evaluator, and a ``NativeContracts`` registry over that desk
-with the fixture observation seam. Each step is a second after the previous one, all of them a
-minute before ``now``.
+of ``tests.support.use_policy`` with R1 bound to the dataset, R2 to the publisher and R3 to the
+distribution, each walked to ``active`` by appointed fixture actors over two exact decisions (a
+recurring acquisition of all three and a metadata read of R1), two permitting use reviews by the
+fixture evaluator (the acquisition review covers the dataset, the publisher and the distribution:
+every object a stream acquires from; the metadata review the dataset), and a ``NativeContracts``
+registry over that desk with the fixture observation and route seams. Each step is a second after
+the previous one, all of them a minute before ``now``.
 
 ``FixtureObservations`` stands in for the probe executor's recorded capability observations and
 ``FixtureRoutes`` for the route owner's admitted routes; both are engineered stand-ins, never
@@ -53,7 +55,20 @@ from engine.workbench.registration import GrantScope
 from .admission import PURPOSE, cited, resource_citation, seeded_registry, use_scope
 from .source_catalog import CatalogProvider, catalog_object
 from .source_catalog import grant as catalog_grant
-from .use_policy import LIFECYCLE_PATH, R1, Available, decision_json, ref, transition_json
+from .use_policy import (
+    FP_ID,
+    FP_R2,
+    LIFECYCLE_PATH,
+    R1,
+    R2,
+    R3,
+    Available,
+    decision_json,
+    field_policy_json,
+    ref,
+    resource_json,
+    transition_json,
+)
 
 Doc = dict[str, Any]
 REALM = "synthetic"
@@ -135,28 +150,47 @@ class FixtureObservations:
 
 @dataclass
 class FixtureRoutes:
-    """The route owner's admitted routes, keyed by the exact origin policy reference."""
+    """The route owner's admitted routes, keyed by the exact versioned origin policy reference and
+    the deployment (``answer``: return this value whatever is asked, as a faulty owner might)."""
 
     routes: list[AdmittedRoute] = field(default_factory=list)
-    calls: list[Doc] = field(default_factory=list)
+    calls: list[tuple[Doc, Doc]] = field(default_factory=list)
+    answer: object = None
 
     def route(
-        self, realm: str, tenant_id: str, origin_policy_ref: Mapping[str, Any]
+        self,
+        realm: str,
+        tenant_id: str,
+        origin_policy_ref: Mapping[str, Any],
+        deployment_ref: Mapping[str, Any],
     ) -> AdmittedRoute | None:
-        self.calls.append(dict(origin_policy_ref))
+        self.calls.append((dict(origin_policy_ref), dict(deployment_ref)))
+        if self.answer is not None:
+            return self.answer  # type: ignore[return-value]
         return next(
-            (r for r in self.routes if dict(r.origin_policy_ref) == dict(origin_policy_ref)), None
-        )
+            (
+                r for r in self.routes
+                if dict(r.origin_policy_ref) == dict(origin_policy_ref)
+                and dict(r.deployment_ref) == dict(deployment_ref)
+            ),
+            None,
+        )  # fmt: skip
 
 
-def admitted_route(host: str = HOST, **limits: int) -> AdmittedRoute:
+def admitted_route(
+    deployment_ref: Mapping[str, Any], host: str = HOST, **limits: int
+) -> AdmittedRoute:
+    """The route the fixture route owner admitted for ``deployment_ref`` under the fixture origin
+    policy (an engineered stand-in, never a route record)."""
     template = PathTemplate(
         "page", "/api/permits", ("offset",), {"offset": ParameterType("integer", 9)}
     )
     values = {"wire_bytes": 5_000_000, "decoded_bytes": 5_000_000, "request_seconds": 30,
               "connect_seconds": 5}  # fmt: skip
     admitted = AdmittedLimits(**(values | limits))
-    return AdmittedRoute(e201("OriginPolicy", ORIGIN_POLICY), host, (template,), admitted)
+    return AdmittedRoute(
+        e201("OriginPolicy", ORIGIN_POLICY), dict(deployment_ref), host, (template,), admitted
+    )
 
 
 @dataclass
@@ -172,6 +206,7 @@ class ContractWorld:
     acquisition_review: str
     metadata_review: str
     tenant: str = TENANT
+    routes: FixtureRoutes = field(default_factory=FixtureRoutes)
 
     @property
     def catalog(self) -> SourceCatalog:
@@ -181,6 +216,10 @@ class ContractWorld:
     def registry(self) -> PolicyRegistry:
         policy: PolicyRegistry = self.desk.policy
         return policy
+
+    def route(self, host: str = HOST, **limits: int) -> AdmittedRoute:
+        """The fixture route admitted for this world's publishing system."""
+        return admitted_route(self.system.body()["ref"], host, **limits)
 
     # --- document builders ----------------------------------------------------------------
 
@@ -390,10 +429,18 @@ def contract_world(
     appointments: Mapping[str, frozenset[str]] | None = None,
     observations: FixtureObservations | None = None,
     registry_class: type[NativeContracts] = NativeContracts,
+    routes: FixtureRoutes | None = None,
 ) -> ContractWorld:
     """The synthetic admission world and registry (module docstring)."""
     moments = iter(now - timedelta(seconds=60 - i) for i in range(60))
-    registry = seeded_registry(next(moments), appointments or {})
+    start = next(moments)
+    registry = seeded_registry(start, appointments or {})
+    for resource in (R2, R3):
+        registry.record_resource(resource_json(resource.id), actor="agent", now=start)
+    registry.record_field_policy(
+        field_policy_json(FP_R2.id, [R2, R3], ["PERMIT_NUM", "STATUS"]), actor="assessor",
+        now=start,
+    )  # fmt: skip
     catalog_ = SourceCatalog()
     desk = CandidateAdmission(catalog_, registry, Available(), {PURPOSE: "general"})
 
@@ -407,36 +454,43 @@ def contract_world(
     system = create("publishing_system", "Permits portal deployment")
     dataset = create("dataset", "Building permits")
     distribution = create("distribution", "Building permits JSON export")
-    desk.bind(REALM, dataset.ref.id, (resource_citation(registry),), "assessor",
-              "fixture-binding", next(moments))  # fmt: skip
+    for target, resource in ((dataset, R1), (publisher, R2), (distribution, R3)):
+        desk.bind(REALM, target.ref.id, (resource_citation(registry, resource),), "assessor",
+                  "fixture-binding", next(moments))  # fmt: skip
     at = next(moments)
-    acquisition = use_scope(valid_from=at)
+    acquisition = use_scope((R1, R2, R3), (FP_ID, FP_R2), valid_from=at)
     metadata = use_scope(act="access_document", valid_from=at)
     for name, scope in (("D-acq", acquisition), ("D-meta", metadata)):
         registry.record_decision(decision_json(name, scope, assessed_at=at), actor="assessor",
                                  purpose_class="general", now=at)  # fmt: skip
-    for frm, nxt, actor, role, reviewer in LIFECYCLE_PATH:
-        snapshot = registry.snapshot()
-        if snapshot is None or snapshot.lifecycle[R1] != frm:
-            continue
-        at = next(moments)
-        registry.record_transition(
-            transition_json(R1, frm, nxt, actor, role, at, decisions=[ref("D-acq"), ref("D-meta")]),
-            now=at, reviewer=reviewer,
-        )  # fmt: skip
+    decisions_of = {R1: [ref("D-acq"), ref("D-meta")], R2: [ref("D-acq")], R3: [ref("D-acq")]}
+    for resource, decisions in decisions_of.items():
+        for frm, nxt, actor, role, reviewer in LIFECYCLE_PATH:
+            snapshot = registry.snapshot()
+            if snapshot is None or snapshot.lifecycle[resource] != frm:
+                continue
+            at = next(moments)
+            registry.record_transition(
+                transition_json(resource, frm, nxt, actor, role, at, decisions=decisions),
+                now=at, reviewer=reviewer,
+            )  # fmt: skip
     snapshot = registry.snapshot()
     epoch = 0 if snapshot is None else snapshot.epoch
     reviews = []
-    for scope in (acquisition, metadata):
+    for scope, lineage in ((acquisition, ("LM-R1", "LM-R2", "LM-R3")), (metadata, ("LM-R1",))):
         given = UseReviewInput(
-            scope, (cited("Instrument", "terms-of-use"),), (ref("LM-R1"),), epoch
+            scope, (cited("Instrument", "terms-of-use"),), tuple(ref(n) for n in lineage), epoch
         )
         reviews.append(desk.review_use(REALM, given, "evaluator", "fixture-review",
                                        next(moments), tenant_id=tenant))  # fmt: skip
     seen = observations if observations is not None else FixtureObservations()
-    contracts = registry_class(desk, seen)
-    return ContractWorld(now, desk, contracts, seen, publisher, system, dataset, distribution,
-                         reviews[0].ref.id, reviews[1].ref.id, tenant)  # fmt: skip
+    routed = routes if routes is not None else FixtureRoutes()
+    contracts = registry_class(desk, seen, routed)
+    world = ContractWorld(now, desk, contracts, seen, publisher, system, dataset, distribution,
+                          reviews[0].ref.id, reviews[1].ref.id, tenant, routed)  # fmt: skip
+    if routes is None:
+        routed.routes.append(world.route())
+    return world
 
 
 def contract_grant(

@@ -17,9 +17,12 @@ A C201 document (``StreamContract``, ``NativeSchemaRevision``) is decoded by
 (malformed: 400 with every field pointer); the registry's refusal comes before any change: absent
 404 (another tenant's record is absent), stale head 409, invalid meaning 422 (with the pointers),
 an unanswered observation owner 503. A retirement takes the E201 ``ControlInput``: its
-``target_ref`` must be the stream's exact head, with at least one ``basis_refs`` entry and no
-checkpoint. ``target_head`` gives the shared admission each record's transport ETag and head
-reference, so a stale preview is 412. A grant with no tenant would act platform-wide, which no
+``target_ref`` must be the stream's exact head, with no checkpoint and at least one operator-entered
+``basis_refs`` entry, each of a kind E201 defines that can ground a retirement
+(``RETIREMENT_BASIS_KINDS``, under its E201 definition URI; any other kind is 422
+``retirement_basis_kind``). Text holding a NUL is 400 (the durable store cannot hold it).
+``target_head`` gives the shared admission each record's transport ETag and head reference, so a
+stale preview is 412. A grant with no tenant would act platform-wide, which no
 grant may (403 ``platform_scope_required``, D-OPS03-10).
 
 Nothing is connected in the shipped runtime (``Runtime.native_contracts`` is ``None``): every
@@ -121,6 +124,10 @@ MANIFEST_MEMBERS: Final = ("cases", "preserve_failures")
 CASE_MEMBERS: Final = (
     "case_id", "fixture_ref", "expected_schema_ref", "expected_verdict", "expected_codes",
 )  # fmt: skip
+# The E201 definitions a stream retirement may cite as its basis: a retention or legal
+# disposition, a repair proposal, a drift inspection (each is an E201 ``$defs`` entry; the tests
+# check it against the pinned contract). ADR-151 §9.
+RETIREMENT_BASIS_KINDS: Final = ("DispositionRequest", "RepairProposalDraft", "DriftInspection")
 _LIST_KIND: Final = {
     STREAM_KIND: "StreamContractPage",
     NATIVE_SCHEMA_KIND: "NativeSchemaPage",
@@ -352,11 +359,23 @@ class NativeContractsOwner:
         target = _exact(control.target_ref, STREAM_KIND, STREAM_SCHEMA, "target_ref_not_exact")
         if target.id != _identifier(invocation):
             raise CommandRefusal("invalid_semantics", 422, "target_ref_differs")
+        undefined = [
+            FieldError(f"/input/basis_refs/{index}/kind", "retirement_basis_kind")
+            for index, basis in enumerate(control.basis_refs)
+            if basis.kind not in RETIREMENT_BASIS_KINDS
+            or basis.schema_uri != f"{E201}#/$defs/{basis.kind}"
+        ]
+        if undefined:
+            raise CommandRefusal(
+                "invalid_semantics", 422, "retirement_basis_kind", field_errors=undefined
+            )
         try:
             self.contracts.retire_stream(
                 invocation.realm, target.id, target, tuple(r.wire() for r in control.basis_refs),
                 invocation.principal_id, invocation.command_id, invocation.now, tenant_id=tenant,
             )  # fmt: skip
+        except ContractShapeError as error:
+            raise _shape(error, "control_input_shape") from None
         except ContractRefusal as refusal:
             raise _refused(refusal) from None
         return self._result(invocation, wire(target), "stream contract retirement")

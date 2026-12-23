@@ -13,14 +13,16 @@ changes it (another tenant's record is absent to it; ADR-139 §1, ADR-133 §5):
   ``connector_ref`` when it names a connector profile version of the tenant; any other reference
   is recorded as cited and **unbound** (the read says so, and an unbound stream qualifies
   nothing). Its ``policy_evaluation`` must name a recorded admission use review of the tenant for
-  an acquisition act over the stream's catalog objects (it is judged again at qualification, never
-  trusted from authoring). A retirement keeps every version and stops new use.
+  an acquisition act whose candidates include **every** catalog object the stream acquires from:
+  its publisher, its dataset, each distribution and each data service (one uncovered object
+  refuses it; ADR-151 §1). The review is judged again at qualification, never trusted from
+  authoring. A retirement keeps every version and stops new use.
 * **native schemas** (C201 ``NativeSchemaRevision``): the declared and observed fields of one
   stream, recorded as the source states them. Unresolved meaning is permitted (no declared type,
   no units, no codebook, a candidate key, ``unknown`` drift) and nothing is coerced, inferred or
   installed as canonical semantics: a revision never changes its stream (the stream binds it by
   its own revision) and nothing here reaches an ontology or a mapping (AC2). A revision that
-  changes the fields cannot claim ``none`` drift.
+  changes the fields or the source epoch cannot claim ``none`` drift.
 * **connector profiles** (E201 ``ConnectorDraft``) and **capability probe plans** (E201
   ``CapabilityProbeDraft``): authored drafts with ``expected_previous`` compare-and-set. Their
   capability claims are documentation only (``documented_only``, ``unsupported``, ``unknown``,
@@ -29,10 +31,13 @@ changes it (another tenant's record is absent to it; ADR-139 §1, ADR-133 §5):
 
 Server-owned members (a C201 document's envelope ``id``, ``schema_version``, ``recorded_at`` and
 ``producer_id``, its ``ref`` and a stream's ``owner_id``) are replaced; the producer is a keyed
-pseudonym of the principal scoped to the record's tenant and realm. Every refusal is a
-``ContractRefusal`` raised before any change. ``qualify`` and ``egress_plan`` are described in
-``qualification`` and ``egress_planning``; ``register_stream_members`` makes acquisition streams
-resolvable source-group members of the one source catalog.
+pseudonym of the principal scoped to the record's tenant and realm. Every write acts for one
+tenant (``tenant_id=None`` would act platform-wide: ``platform_scope_required``, D-OPS03-10), and
+stored text never holds a NUL (``ContractShapeError`` ``nul_character``: the durable store cannot
+hold it, ADR-126). Every refusal is a ``ContractRefusal`` raised before any change. ``qualify``
+and ``egress_plan`` are described in ``qualification`` and ``egress_planning``;
+``register_stream_members`` makes acquisition streams resolvable source-group members of the one
+source catalog.
 """
 
 from __future__ import annotations
@@ -48,31 +53,33 @@ from types import MappingProxyType
 from typing import Any, Final
 
 from engine.admission import CandidateAdmission, UseReview
-from engine.codec import encode
+from engine.codec import encode, escape
 from engine.egress import EgressPlan
 from engine.source_catalog import CatalogRef, Problem, SourceCatalog
 from engine.use_policy import GateFailure, RecordError, evaluate_use, parse_time
 
-from .documents import decode_native_schema, decode_stream_contract
-from .egress_planning import AdmittedRoutes, plan_egress
+from .documents import ContractShapeError, decode_native_schema, decode_stream_contract
+from .egress_planning import AdmittedRoutes, _build_plan
 from .identity import ContractRef, version_digest
 from .qualification import (
-    _SEAL,
     CapabilityObservation,
     CapabilityObservations,
     ContractRefusal,
     Qualification,
     QualificationRefused,
+    _issue,
 )
 from .vocabulary import (
     ACQUISITION_ACTS,
     C201_SCHEMA_VERSION,
     CAPABILITY_NAMES,
+    CLAIMING_STATUS,
     CONNECTOR_KIND,
     DOCUMENTATION_STATUSES,
     ENABLING_STATUS,
     NATIVE_SCHEMA_KIND,
     OBSERVED_STATUSES,
+    ORIGIN_POLICY_KIND,
     PROBE_ACTS,
     PROBE_KIND,
     STREAM_KIND,
@@ -90,6 +97,10 @@ STREAM_OBJECT_LISTS: Final = (
     ("distribution_refs", "distribution"),
     ("service_refs", "data_service"),
 )
+# The single references whose objects the stream's use review must cover (with every listed
+# distribution and data service); the publishing system is the deployment the claims,
+# observations and admitted route are bound to (ADR-151 §1).
+COVERED_OBJECTS: Final = ("publisher_ref", "dataset_ref")
 # The cited references with no owner here: kept as cited, but never an all-zero placeholder.
 STREAM_CITED: Final = ("projection_ref", "parser_ref", "budget_ref", "retention_ref")
 DRAFT_CITED: Final = {
@@ -212,18 +223,25 @@ def _contract_ref(raw: Mapping[str, Any]) -> tuple[str, str, str, str, str]:
 
 class NativeContracts:
     """The in-process native-contract registry (module docstring). One lock serializes every
-    change; the catalog, the desk, the policy evaluator and the observation seam are read under
-    it (none of them calls back into this registry while holding its own lock)."""
+    change and every qualification; the catalog, the desk, the policy evaluator, the observation
+    seam and the route seam are read under it, so one qualification (and the plan built from
+    it) sees one state of this registry (ADR-151 §8). None of them may call back into this
+    registry from another thread while it waits (the catalog releases its own lock before it
+    calls a member resolver; the evaluator and the desk hold no lock of this registry); a call
+    back on the same thread re-enters the lock."""
 
     def __init__(
         self,
         desk: CandidateAdmission,
         observations: CapabilityObservations | None = None,
+        routes: AdmittedRoutes | None = None,
         new_id: Callable[[str], str] = _identifier,
     ) -> None:
         self.desk = desk
         self.catalog: SourceCatalog = desk.catalog
         self.observations = observations
+        # The route owner's seam: bound here by the runtime, never passed per call.
+        self.routes = routes
         self._lock = threading.RLock()
         self._new_id = new_id
         self._producer_key = secrets.token_bytes(32)
@@ -260,10 +278,12 @@ class NativeContracts:
         *, tenant_id: str,
     ) -> ContractVersion:  # fmt: skip
         """Record a new acquisition stream (its first version) under a new opaque identifier."""
+        _tenant_scope(tenant_id)
         document = decode_stream_contract(raw)
+        _no_nul(document)
         with self._lock:
             record_id = self._fresh_id(realm, "acquisition-stream")
-            bindings = self._stream_checks(realm, document, tenant_id, record_id, None)
+            bindings = self._stream_checks(realm, document, tenant_id, record_id, None, now)
             state = _Record(record_id, STREAM_KIND, tenant_id)
             document["owner_id"] = self._producer(tenant_id, realm, actor)
             version = self._append(state, realm, document, actor, command_id, now, bindings)
@@ -276,14 +296,16 @@ class NativeContracts:
         now: datetime, *, tenant_id: str,
     ) -> ContractVersion:  # fmt: skip
         """Append a stream revision whose ``ref`` names exactly the current head."""
+        _tenant_scope(tenant_id)
         document = decode_stream_contract(raw)
+        _no_nul(document)
         with self._lock:
             state = self._own(realm, record_id, STREAM_KIND, tenant_id)
             self._live(state)
             head = state.head
             if not head.ref.names(document["ref"]):
                 raise ContractRefusal("conflict", "expected_prior_stale")
-            bindings = self._stream_checks(realm, document, tenant_id, record_id, head)
+            bindings = self._stream_checks(realm, document, tenant_id, record_id, head, now)
             document["owner_id"] = head.document["owner_id"]
             version = self._append(state, realm, document, actor, command_id, now, bindings)
             self._event(state, now, actor, "revise", head.ref, version.ref, (), command_id)
@@ -295,6 +317,8 @@ class NativeContracts:
         *, tenant_id: str,
     ) -> ContractRecord:  # fmt: skip
         """Retire the stream at its exact head: no new use, every version stays."""
+        _tenant_scope(tenant_id)
+        _no_nul(list(basis), "/basis_refs")
         with self._lock:
             state = self._own(realm, record_id, STREAM_KIND, tenant_id)
             self._live(state)
@@ -313,13 +337,14 @@ class NativeContracts:
         tenant_id: str,
         record_id: str,
         head: ContractVersion | None,
+        now: datetime,
     ) -> dict[str, ContractRef]:
         """The stream's semantic problems (422) and, when none, its bindings."""
         problems: list[Problem] = []
         if head is not None and document["native_namespace"] != head.document["native_namespace"]:
             problems.append(Problem("/native_namespace", "native_namespace_changed"))
         for name, kind in STREAM_OBJECTS:
-            problems += self._object_problems(realm, document[name], f"/{name}", kind)
+            problems += self._object_problems(realm, document[name], f"/{name}", kind, tenant_id)
         for name, kind in STREAM_OBJECT_LISTS:
             seen: set[str] = set()
             for index, raw in enumerate(document[name]):
@@ -327,7 +352,7 @@ class NativeContracts:
                 if raw["id"] in seen:
                     problems.append(Problem(pointer, "reference_duplicate"))
                 seen.add(raw["id"])
-                problems += self._object_problems(realm, raw, pointer, kind)
+                problems += self._object_problems(realm, raw, pointer, kind, tenant_id)
         for name in STREAM_CITED:
             if document[name]["digest"]["hex"] == ZERO_HEX:
                 problems.append(Problem(f"/{name}", "reference_digest_placeholder"))
@@ -359,19 +384,19 @@ class NativeContracts:
         for name in ("key_selectors", "allowed_claims"):
             if len(set(document[name])) != len(document[name]):
                 problems.append(Problem(f"/{name}", "value_duplicate"))
-        problems += self._capability_problems(realm, document, tenant_id, record_id, connector)
+        problems += self._capability_problems(realm, document, tenant_id, record_id, connector, now)
         problems += self._policy_problems(realm, document, tenant_id)
         if problems:
             raise ContractRefusal("invalid", "stream_contract_invalid", tuple(problems))
         return bindings
 
     def _object_problems(
-        self, realm: str, raw: Mapping[str, Any], pointer: str, kind: str
+        self, realm: str, raw: Mapping[str, Any], pointer: str, kind: str, tenant_id: str
     ) -> list[Problem]:
         """An exact current catalog object of ``kind`` (C201 I02: a reference, never a name)."""
         if raw["kind"] != kind:
             return [Problem(pointer, "catalog_object_kind")]
-        state = self.catalog.member_state(realm, CatalogRef.of(raw), tenant_id=None)
+        state = self.catalog.member_state(realm, CatalogRef.of(raw), tenant_id=tenant_id)
         if state != "current":
             return [Problem(pointer, f"catalog_object_{state or 'absent'}")]
         return []
@@ -389,8 +414,7 @@ class NativeContracts:
         version = next((v for v in found.versions if v.ref.names(raw)), None)
         if version is None:
             return "reference_not_exact"
-        if found.retired:
-            return "reference_retired"
+        # Only streams retire: a bound native schema or connector profile is never retired.
         if version is not found.head:
             return "reference_superseded"
         return version.ref
@@ -402,6 +426,7 @@ class NativeContracts:
         tenant_id: str,
         record_id: str,
         connector: ContractRef | str | None,
+        now: datetime,
     ) -> list[Problem]:
         problems: list[Problem] = []
         seen: set[str] = set()
@@ -417,7 +442,7 @@ class NativeContracts:
             if capability["status"] == ENABLING_STATUS and capability["expires_at"] is None:
                 problems.append(Problem(f"{pointer}/expires_at", "capability_expiry_missing"))
             try:
-                found = self._observations_of(realm, tenant_id, capability)
+                found = self._observations_of(realm, tenant_id, capability, now)
             except QualificationRefused as refused:
                 if refused.kind == "unavailable":
                     raise ContractRefusal(refused.kind, refused.code) from None
@@ -441,10 +466,11 @@ class NativeContracts:
         return problems
 
     def _observations_of(
-        self, realm: str, tenant_id: str, capability: Mapping[str, Any]
+        self, realm: str, tenant_id: str, capability: Mapping[str, Any], now: datetime
     ) -> tuple[CapabilityObservation, ...]:
         """The actual observations a capability's ``capability_observation`` evidence names, as
-        their owner answers now (refused when none is cited or one does not resolve)."""
+        their owner answers now (refused when none is cited, one does not resolve to exactly the
+        cited observation of the caller's tenant, or one is dated after ``now``)."""
         cited = [
             e["id"] for e in capability["evidence_refs"] if e["kind"] == "capability_observation"
         ]
@@ -460,8 +486,14 @@ class NativeContracts:
                 raise QualificationRefused(
                     "unavailable", "capability_observations_unavailable"
                 ) from None
-            if type(observation) is not CapabilityObservation or observation.tenant_id != tenant_id:
+            if (
+                type(observation) is not CapabilityObservation
+                or observation.tenant_id != tenant_id
+                or observation.observation_id != observation_id
+            ):
                 raise QualificationRefused("invalid", "capability_observation_unresolved")
+            if observation.observed_at > now:
+                raise QualificationRefused("invalid", "capability_observation_in_future")
             found.append(observation)
         return tuple(found)
 
@@ -474,11 +506,18 @@ class NativeContracts:
             return [Problem(pointer, "policy_evaluation_unknown")]
         if review.request.scope.act not in ACQUISITION_ACTS:
             return [Problem(pointer, "policy_evaluation_not_acquisition")]
-        objects = {document["dataset_ref"]["id"]} | {
-            r["id"] for name, _ in STREAM_OBJECT_LISTS for r in document[name]
-        }
-        if not objects & set(review.candidates):
-            return [Problem(pointer, "policy_evaluation_not_covering")]
+        # Every object the stream acquires from is a candidate the review judged: a stream never
+        # broadens a member's authority (06 §3), so one uncovered object refuses it.
+        covered = set(review.candidates)
+        listed = [(f"/{name}", document[name]) for name in COVERED_OBJECTS] + [
+            (f"/{name}/{index}", raw)
+            for name, _ in STREAM_OBJECT_LISTS
+            for index, raw in enumerate(document[name])
+        ]
+        uncovered = [Problem(at, "catalog_object_not_covered")
+                     for at, raw in listed if raw["id"] not in covered]  # fmt: skip
+        if uncovered:
+            return [Problem(pointer, "policy_evaluation_not_covering"), *uncovered]
         return []
 
     # --- native schemas ---------------------------------------------------------------------
@@ -488,7 +527,9 @@ class NativeContracts:
         *, tenant_id: str,
     ) -> ContractVersion:  # fmt: skip
         """Record a new native schema (its first revision) of one of the tenant's streams."""
+        _tenant_scope(tenant_id)
         document = decode_native_schema(raw)
+        _no_nul(document)
         with self._lock:
             self._schema_checks(realm, document, tenant_id, None)
             record_id = self._fresh_id(realm, "native-schema")
@@ -503,7 +544,9 @@ class NativeContracts:
         now: datetime, *, tenant_id: str,
     ) -> ContractVersion:  # fmt: skip
         """Append a native schema revision whose ``ref`` names exactly the current head."""
+        _tenant_scope(tenant_id)
         document = decode_native_schema(raw)
+        _no_nul(document)
         with self._lock:
             state = self._own(realm, record_id, NATIVE_SCHEMA_KIND, tenant_id)
             head = state.head
@@ -530,9 +573,10 @@ class NativeContracts:
         if head is not None:
             if document["stream_id"] != head.document["stream_id"]:
                 problems.append(Problem("/stream_id", "stream_changed"))
-            if document["drift_class"] == "none" and _thaw(document["fields"]) != _thaw(
-                head.document["fields"]
-            ):
+            changed = _thaw(document["fields"]) != _thaw(head.document["fields"]) or (
+                document["source_epoch"] != head.document["source_epoch"]
+            )
+            if document["drift_class"] == "none" and changed:
                 problems.append(Problem("/drift_class", "drift_class_none_with_changes"))
         selectors = [f["selector"] for f in document["fields"]]
         for index, selector in enumerate(selectors):
@@ -561,10 +605,14 @@ class NativeContracts:
         *, tenant_id: str,
     ) -> ContractVersion:  # fmt: skip
         """Record a connector profile version: a new profile (``record_id`` and ``expected``
-        ``None``) or a revision of ``record_id`` whose ``expected`` is exactly its head."""
+        ``None``) or a revision of ``record_id`` whose ``expected`` is exactly its head. Its
+        ``origin_policy_ref`` names an exact versioned ``OriginPolicy`` (ADR-151 §4)."""
+        _tenant_scope(tenant_id)
+        _no_nul(body)
         with self._lock:
             problems = self._claim_problems(body["claimed_capabilities"], "/claimed_capabilities")
             problems += self._placeholder_problems(body, DRAFT_CITED[CONNECTOR_KIND])
+            problems += _origin_policy_problems(body["origin_policy_ref"])
             if problems:
                 raise ContractRefusal("invalid", "connector_profile_invalid", tuple(problems))
             return self._author(realm, CONNECTOR_KIND, record_id, body, expected, actor,
@@ -576,21 +624,23 @@ class NativeContracts:
         command_id: str, now: datetime, *, tenant_id: str,
     ) -> ContractVersion:  # fmt: skip
         """Record a capability probe plan version (a new plan when ``expected`` is ``None``, else
-        a revision of the plan ``expected`` names at its head). A plan contacts nothing."""
+        a revision of the plan ``expected`` names at its head). A plan contacts nothing. It probes
+        only what the connector documents (``documented_only``) for the same deployment."""
+        _tenant_scope(tenant_id)
+        _no_nul(body)
         with self._lock:
             problems: list[Problem] = []
-            if self.catalog.member_state(realm, catalog_object, tenant_id=None) != "current":
+            if self.catalog.member_state(realm, catalog_object, tenant_id=tenant_id) != "current":
                 problems.append(Problem("/catalog_object_ref", "catalog_object_not_current"))
             found = self._bound(realm, connector.document(), CONNECTOR_KIND, tenant_id)
-            claimed: set[str] = set()
+            claimed: set[tuple[str, str]] = set()
             if not isinstance(found, ContractRef):
                 problems.append(Problem("/connector_ref", "connector_not_current"))
             else:
-                head = self._records[(realm, found.id)].head
-                claimed = {c["name"] for c in head.document["claimed_capabilities"]}
+                claimed = _connector_claims(self._records[(realm, found.id)].head.document)
             problems += self._claim_problems(body["claimed_capabilities"], "/claimed_capabilities")
             for index, claim in enumerate(body["claimed_capabilities"]):
-                if isinstance(found, ContractRef) and claim["name"] not in claimed:
+                if isinstance(found, ContractRef) and _claim_key(claim) not in claimed:
                     problems.append(
                         Problem(f"/claimed_capabilities/{index}/name", "claim_not_in_connector")
                     )
@@ -629,7 +679,7 @@ class NativeContracts:
         problems: list[Problem] = []
         seen: set[tuple[str, str]] = set()
         for index, claim in enumerate(claims):
-            key = (claim["name"], encode(_thaw(claim["deployment_ref"])).decode())
+            key = _claim_key(claim)
             if key in seen:
                 problems.append(Problem(f"{pointer}/{index}/name", "capability_duplicate"))
             seen.add(key)
@@ -704,8 +754,9 @@ class NativeContracts:
             if claim["status"] != ENABLING_STATUS:
                 raise QualificationRefused("invalid", f"capability_{claim['status']}")
             system = CatalogRef.of(document["system_ref"])
-            if self.catalog.member_state(realm, system, tenant_id=None) != "current":
+            if self.catalog.member_state(realm, system, tenant_id=tenant_id) != "current":
                 raise QualificationRefused("conflict", "deployment_not_current")
+            self._objects_current(realm, document, tenant_id)
             expiry = _time(claim["expires_at"])
             if expiry is None or now >= expiry:
                 raise QualificationRefused("conflict", "capability_expired")
@@ -715,9 +766,9 @@ class NativeContracts:
                 raise QualificationRefused("conflict", "schema_epoch_mismatch")
             connector = self._current_binding(realm, head, "connector", "connector")
             profile = self._records[(realm, connector.id)].head.document
-            if capability not in {c["name"] for c in profile["claimed_capabilities"]}:
+            if (capability, _ref_key(document["system_ref"])) not in _connector_claims(profile):
                 raise QualificationRefused("invalid", "connector_claim_missing")
-            observations = self._observations_of(realm, tenant_id, claim)
+            observations = self._observations_of(realm, tenant_id, claim, now)
             for observation in observations:
                 code = _observation_mismatch(
                     observation, claim, stream_id, document["source_epoch"], connector.document()
@@ -729,7 +780,7 @@ class NativeContracts:
             review_id = document["policy_evaluation"]["id"]
             evaluation_until = self._permitted(realm, review_id, tenant_id, now)
             until = min(expiry, evaluation_until, *(o.valid_until for o in observations))
-            return Qualification(
+            return _issue(
                 stream=head.ref,
                 capability=capability,
                 deployment_ref=_freeze(_thaw(document["system_ref"])),
@@ -743,7 +794,6 @@ class NativeContracts:
                 policy_evaluation_id=review_id,
                 qualified_at=now,
                 valid_until=until,
-                seal=_SEAL,
             )
 
     def qualification_states(
@@ -768,22 +818,32 @@ class NativeContracts:
 
     def egress_plan(
         self, realm: str, stream_id: str, capability: str, now: datetime, *, tenant_id: str,
-        routes: AdmittedRoutes | None, expected: ContractRef | None = None,
+        expected: ContractRef | None = None,
     ) -> EgressPlan:  # fmt: skip
         """The ``EgressPlan`` of a fresh qualification of ``capability`` for the stream, over the
-        route its connector's exact origin policy was admitted under (``egress_planning``)."""
-        qualification = self.qualify(
-            realm, stream_id, capability, now, tenant_id=tenant_id, expected=expected
-        )
-        if routes is None:
-            raise ContractRefusal("unavailable", "admitted_routes_unavailable")
-        try:
-            route = routes.route(realm, tenant_id, _thaw(qualification.origin_policy_ref))
-        except Exception:  # any fault of the route owner's seam is no answer
-            raise ContractRefusal("unavailable", "admitted_routes_unavailable") from None
-        if route is None:
-            raise ContractRefusal("forbidden", "route_not_admitted")
-        return plan_egress(qualification, route, now)
+        route the bound route owner admitted under its connector's exact origin policy for the
+        stream's own deployment (``egress_planning``). The qualification, the route read and the
+        build happen under one acquisition of the registry lock, so no change to the stream, its
+        schema or its connector lands between them; the plan is a snapshot the collector asks for
+        again before each fetch (ADR-151 §3)."""
+        with self._lock:
+            qualification = self.qualify(
+                realm, stream_id, capability, now, tenant_id=tenant_id, expected=expected
+            )
+            if self.routes is None:
+                raise ContractRefusal("unavailable", "admitted_routes_unavailable")
+            try:
+                route = self.routes.route(
+                    realm,
+                    tenant_id,
+                    _thaw(qualification.origin_policy_ref),
+                    _thaw(qualification.deployment_ref),
+                )
+            except Exception:  # any fault of the route owner's seam is no answer
+                raise ContractRefusal("unavailable", "admitted_routes_unavailable") from None
+            if route is None:
+                raise ContractRefusal("forbidden", "route_not_admitted")
+            return _build_plan(qualification, route, now)
 
     def _current_binding(
         self, realm: str, head: ContractVersion, name: str, label: str
@@ -791,12 +851,22 @@ class NativeContracts:
         bound = head.bindings.get(name)
         if bound is None:
             raise QualificationRefused("invalid", f"{label}_unbound")
-        record = self._records[(realm, bound.id)]
-        if record.retired:
-            raise QualificationRefused("conflict", f"{label}_retired")
+        record = self._records[(realm, bound.id)]  # a native schema or connector never retires
         if record.head.ref != bound:
             raise QualificationRefused("conflict", f"{label}_superseded")
         return bound
+
+    def _objects_current(self, realm: str, document: Mapping[str, Any], tenant_id: str) -> None:
+        """Every catalog object the stream lists besides its deployment is still current: a
+        superseded or retired publisher, dataset, distribution or data service qualifies
+        nothing (``<kind>_not_current``)."""
+        listed = [(document[name], kind) for name, kind in STREAM_OBJECTS if name != "system_ref"]
+        listed += [(raw, kind) for name, kind in STREAM_OBJECT_LISTS for raw in document[name]]
+        for raw, kind in listed:
+            if self.catalog.member_state(realm, CatalogRef.of(raw), tenant_id=tenant_id) != (
+                "current"
+            ):
+                raise QualificationRefused("conflict", f"{kind}_not_current")
 
     def _permitted(self, realm: str, review_id: str, tenant_id: str, now: datetime) -> datetime:
         """The review's exact request judged now by the one evaluator: its evaluation's
@@ -922,6 +992,64 @@ class NativeContracts:
             ContractEvent(len(state.events) + 1, at, actor, action, before, after, frozen,
                           command_id)
         )  # fmt: skip
+
+
+def _tenant_scope(tenant_id: object) -> None:
+    """Every write acts for one tenant: none would act platform-wide (D-OPS03-10)."""
+    if type(tenant_id) is not str or not tenant_id:
+        raise ContractRefusal("forbidden", "platform_scope_required")
+
+
+def _nul_problems(value: Any, pointer: str) -> list[Problem]:
+    if isinstance(value, str):
+        return [Problem(pointer, "nul_character")] if "\x00" in value else []
+    if isinstance(value, Mapping):
+        found: list[Problem] = []
+        for key, item in value.items():
+            at = f"{pointer}/{escape(str(key))}"
+            if isinstance(key, str) and "\x00" in key:
+                found.append(Problem(at, "nul_character"))
+            found += _nul_problems(item, at)
+        return found
+    if isinstance(value, list | tuple):
+        return [p for i, item in enumerate(value) for p in _nul_problems(item, f"{pointer}/{i}")]
+    return []
+
+
+def _no_nul(value: Any, pointer: str = "") -> None:
+    """Stored text never holds a NUL: the durable store cannot hold it (400, as ADR-126)."""
+    problems = _nul_problems(value, pointer)
+    if problems:
+        raise ContractShapeError(problems)
+
+
+def _ref_key(raw: Mapping[str, Any]) -> str:
+    return encode(_thaw(raw)).decode()
+
+
+def _claim_key(claim: Mapping[str, Any]) -> tuple[str, str]:
+    """A claim's capability and deployment, compared exactly."""
+    return claim["name"], _ref_key(claim["deployment_ref"])
+
+
+def _connector_claims(profile: Mapping[str, Any]) -> set[tuple[str, str]]:
+    """The capabilities a connector profile documents for each deployment: only a
+    ``documented_only`` claim counts (``unsupported``, ``unknown`` and ``withdrawn`` say the
+    connector does not provide it; ADR-151 §5)."""
+    return {
+        _claim_key(c) for c in profile["claimed_capabilities"] if c["status"] == CLAIMING_STATUS
+    }
+
+
+def _origin_policy_problems(raw: Mapping[str, Any]) -> list[Problem]:
+    """A connector's ``origin_policy_ref`` names an exact versioned ``OriginPolicy`` (its routes
+    are admitted under exactly that version; ADR-151 §4)."""
+    problems: list[Problem] = []
+    if raw.get("kind") != ORIGIN_POLICY_KIND:
+        problems.append(Problem("/origin_policy_ref/kind", "origin_policy_kind"))
+    if raw.get("version") is None or raw.get("digest") is None:
+        problems.append(Problem("/origin_policy_ref", "origin_policy_not_exact"))
+    return problems
 
 
 def _time(text: object) -> datetime | None:

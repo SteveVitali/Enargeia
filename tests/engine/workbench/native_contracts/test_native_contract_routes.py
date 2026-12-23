@@ -19,7 +19,11 @@ from engine.native_contracts import CapabilityObservation
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.commands import command_fingerprint, read_body
 from engine.workbench.native_contracts import COMMANDS, READS
+from engine.workbench.native_contracts.owner import RETIREMENT_BASIS_KINDS
+from engine.workbench.native_contracts.projection import WITHHELD_OPERATION
 from engine.workbench.routes import BINDINGS, NATIVE_CONTRACT_ROUTES
+from tests.engine.native_contracts.support import e201_defs
+from tests.engine.workbench.admission.support import member_session
 from tests.engine.workbench.native_contracts.support import (
     ARTIFACTS,
     CONNECTORS,
@@ -30,7 +34,7 @@ from tests.engine.workbench.native_contracts.support import (
     command_target,
     context_body,
 )
-from tests.support.native_contracts import wire_time
+from tests.support.native_contracts import E201, wire_time
 
 
 def _body(response: Any) -> Any:
@@ -150,7 +154,8 @@ def test_the_full_lifecycle_through_http(contracts_routes: ContractsRouteWorld) 
     versions = world.json(f"{STREAMS}?filter_ref={stream['id']}")["items"]
     assert [v["ref"]["version"] for v in versions] == ["1", "2"]
 
-    basis = [{"schema_uri": "urn:x", "kind": "Disposition", "id": "d-1"}]
+    basis = [{"schema_uri": f"{E201}#/$defs/DispositionRequest", "kind": "DispositionRequest",
+              "id": "d-1"}]  # fmt: skip
     retire = {"target_ref": head, "checkpoint_ref": None, "basis_refs": basis}
     _accepted(world, "c201_ui03_6", retire, stream["id"])
     retired = world.json(f"{STREAMS}/{stream['id']}")["state"]
@@ -245,7 +250,7 @@ def test_the_generic_authoring_create_never_authors_a_draft(
             "input": {"kind": "ConnectorDraft", "body": lib.connector()}}  # fmt: skip
     response = session.post(PROBES.replace("capability-probes", "authoring-artifacts"), body,
                             HTTP_IDEMPOTENCY_KEY="g", HTTP_IF_MATCH=if_match)  # fmt: skip
-    assert response.status_code in (403, 400), response.content
+    assert (response.status_code, _body(response)["code"]) == (403, "forbidden"), response.content
     assert world.json(CONNECTORS)["items"] == []
 
 
@@ -313,7 +318,8 @@ def test_a_retirement_names_the_paths_own_stream(contracts_routes: ContractsRout
     world, lib = contracts_routes, contracts_routes.world
     first = _accepted(world, "c201_ui03_4", lib.stream_contract())
     second = _accepted(world, "c201_ui03_4", lib.stream_contract())
-    basis = [{"schema_uri": "urn:x", "kind": "Disposition", "id": "d-1"}]
+    basis = [{"schema_uri": f"{E201}#/$defs/DispositionRequest", "kind": "DispositionRequest",
+              "id": "d-1"}]  # fmt: skip
     control = {"target_ref": second, "checkpoint_ref": None, "basis_refs": basis}
     response, _, _ = world.command("c201_ui03_6", control, first["id"])
     assert (response.status_code, _body(response)["code"]) == (422, "invalid_semantics")
@@ -323,3 +329,95 @@ def test_a_retirement_names_the_paths_own_stream(contracts_routes: ContractsRout
                "checkpoint_ref": None, "basis_refs": basis}  # fmt: skip
     refused, _, _ = world.command("c201_ui03_6", unexact, first["id"])
     assert refused.status_code == 422, refused.content
+
+
+def test_the_retirement_basis_kinds_are_e201_definitions() -> None:
+    """Every kind a retirement may cite is an E201 ``$defs`` entry (audit U1)."""
+    assert set(RETIREMENT_BASIS_KINDS) <= set(e201_defs())
+    assert "Disposition" not in e201_defs()  # the panel's former constant named no definition
+
+
+def test_an_undefined_basis_or_a_checkpoint_refuses_a_retirement(
+    contracts_routes: ContractsRouteWorld,
+) -> None:
+    """Audit U1 and review o3: a basis of a kind E201 does not define (or under another URI) is
+    422 ``retirement_basis_kind``; a checkpoint is 422 ``checkpoint_unsupported``; the stream
+    stays active."""
+    world, lib = contracts_routes, contracts_routes.world
+    stream = _accepted(world, "c201_ui03_4", lib.stream_contract())
+    good = {"schema_uri": f"{E201}#/$defs/DispositionRequest", "kind": "DispositionRequest",
+            "id": "d-1"}  # fmt: skip
+    for basis, pointer in (
+        ({"schema_uri": f"{E201}#/$defs/Disposition", "kind": "Disposition",
+          "id": "operator-retirement"}, "/input/basis_refs/0/kind"),
+        (good | {"schema_uri": "urn:x"}, "/input/basis_refs/0/kind"),
+    ):  # fmt: skip
+        control = {"target_ref": stream, "checkpoint_ref": None, "basis_refs": [basis]}
+        response, _, _ = world.command("c201_ui03_6", control, stream["id"])
+        assert response.status_code == 422, response.content
+        assert {"pointer": pointer, "code": "retirement_basis_kind"} in _body(response)[
+            "field_errors"
+        ]
+    checkpoint = {"target_ref": stream, "checkpoint_ref": stream, "basis_refs": [good]}
+    response, _, _ = world.command("c201_ui03_6", checkpoint, stream["id"])
+    assert response.status_code == 422, response.content
+    assert {"pointer": "/input/checkpoint_ref", "code": "checkpoint_unsupported"} in _body(
+        response
+    )["field_errors"]
+    assert world.json(f"{STREAMS}/{stream['id']}")["state"]["lifecycle"] == "active"
+    retire = {"target_ref": stream, "checkpoint_ref": None, "basis_refs": [good]}
+    _accepted(world, "c201_ui03_6", retire, stream["id"])
+    assert world.json(f"{STREAMS}/{stream['id']}")["state"]["lifecycle"] == "retired"
+
+
+def test_probe_bounds_and_failure_preservation_are_enforced(
+    contracts_routes: ContractsRouteWorld,
+) -> None:
+    """Review o2 and o6: ``preserve_failures`` is the const true and each ``max_*`` is at least
+    one; otherwise 400 with the pointer, and nothing is recorded."""
+    world, lib = contracts_routes, contracts_routes.world
+    connector = _accepted(world, "c201_ui03_15", lib.connector())
+    manifest = lib.probe(connector)["test_manifest"] | {"preserve_failures": False}
+    cases: list[tuple[dict[str, Any], str, str]] = [
+        ({"test_manifest": manifest}, "/input/test_manifest/preserve_failures", "const"),
+        *(({name: 0}, f"/input/{name}", "minimum")
+          for name in ("max_requests", "max_bytes", "max_elapsed_ms")),
+    ]  # fmt: skip
+    for change, pointer, code in cases:
+        response, _, _ = world.command("c201_ui03_17", lib.probe(connector, **change))
+        assert response.status_code == 400, response.content
+        assert {"pointer": pointer, "code": code} in _body(response)["field_errors"]
+    assert world.contracts.records("synthetic", "CapabilityProbeDraft", tenant_id=lib.tenant) == ()
+
+
+def test_an_unversioned_origin_policy_and_nul_text_are_refused(
+    contracts_routes: ContractsRouteWorld,
+) -> None:
+    """Audit L4 and D1 through the route: 422 for an unversioned origin policy, 400 for NUL."""
+    world, lib = contracts_routes, contracts_routes.world
+    unversioned = {k: v for k, v in lib.connector()["origin_policy_ref"].items()
+                   if k not in ("version", "digest")}  # fmt: skip
+    response, _, _ = world.command("c201_ui03_15", lib.connector(origin_policy_ref=unversioned))
+    assert response.status_code == 422, response.content
+    assert {"pointer": "/input/origin_policy_ref", "code": "origin_policy_not_exact"} in _body(
+        response
+    )["field_errors"]
+    nul, _, _ = world.command("c201_ui03_15", lib.connector(name="bad\x00name"))
+    assert nul.status_code == 400, nul.content
+    assert {"pointer": "/input/name", "code": "nul_character"} in _body(nul)["field_errors"]
+    assert world.json(CONNECTORS)["items"] == []
+
+
+def test_history_shows_only_the_readers_own_receipts(contracts_routes: ContractsRouteWorld) -> None:
+    """Review o4: another principal of the same tenant reads the history without the author's
+    operation ids (a disclosure guard)."""
+    world, lib = contracts_routes, contracts_routes.world
+    stream = _accepted(world, "c201_ui03_4", lib.stream_contract())
+    path = f"{STREAMS}/{stream['id']}/history"
+    assert world.json(path)["items"][0]["operation_id"].startswith("op_")
+    _, context = world.sessions["author"]
+    world.sessions["member"] = member_session(world.mount, "member@example.invalid",
+                                              context.tenant_id)  # fmt: skip
+    shown = world.json(path, who="member")["items"]
+    assert [h["action"] for h in shown] == ["create"]
+    assert shown[0]["operation_id"] == WITHHELD_OPERATION

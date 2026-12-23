@@ -98,6 +98,28 @@ def test_a_revision_with_changed_fields_cannot_claim_no_drift(
                                              world.now, tenant_id=TENANT)  # fmt: skip
 
 
+def test_a_revision_with_a_new_source_epoch_cannot_claim_no_drift(
+    contracts_world: ContractWorld,
+) -> None:
+    """Audit D1: a new source epoch is a change of what the schema describes, so ``none`` drift is
+    refused; ``unknown`` drift records the same revision as the source states it."""
+    world = contracts_world
+    stream = world.create_stream()
+    schema = _record(world, stream.ref.id)
+    moved = schema.body() | {"source_epoch": "2031-portal-v3", "drift_class": "none"}
+    with pytest.raises(ContractRefusal) as raised:
+        world.contracts.revise_native_schema(REALM, schema.ref.id, moved, "e", "c", world.now,
+                                             tenant_id=TENANT)  # fmt: skip
+    assert {(p.pointer, p.code) for p in raised.value.problems} == {
+        ("/drift_class", "drift_class_none_with_changes")
+    }
+    revised = world.contracts.revise_native_schema(
+        REALM, schema.ref.id, moved | {"drift_class": "unknown"}, "e", "c", world.now,
+        tenant_id=TENANT,
+    )  # fmt: skip
+    assert revised.body()["source_epoch"] == "2031-portal-v3"
+
+
 @pytest.mark.parametrize(
     ("change", "code"),
     [

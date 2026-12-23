@@ -299,3 +299,190 @@ def test_an_observation_the_seam_answers_for_another_tenant_is_refused(
     monkeypatch.setattr(world.observations, "observation",
                         lambda realm, tenant, identifier: answer(found[identifier]))  # fmt: skip
     assert _refusal(world, head.ref.id) == "capability_observation_unresolved"
+
+
+def _bound_to(world: ContractWorld, connector: Any) -> str:
+    """A stream bound to ``connector`` and its native schema, claiming ``bulk`` qualified with an
+    actual observation of that connector version; its identifier."""
+    stream = world.create_stream(connector_ref=connector.ref.document())
+    schema = world.contracts.create_native_schema(
+        REALM, world.native_schema(stream.ref.id), "engineer", "c-schema", world.now,
+        tenant_id=TENANT,
+    )  # fmt: skip
+    observation = world.observe(stream, connector)
+    claim = world.capability("bulk", "qualified", observations=[observation],
+                             expires_at=wire_time(world.now + timedelta(days=7)))  # fmt: skip
+    body = stream.body() | {"schema_ref": schema.ref.document(), "capabilities": [claim]}
+    world.contracts.revise_stream(REALM, stream.ref.id, body, "engineer", "c-q", world.now,
+                                  tenant_id=TENANT)  # fmt: skip
+    return stream.ref.id
+
+
+@pytest.mark.parametrize("status", ["unsupported", "unknown", "withdrawn"])
+def test_a_connector_stating_the_capability_absent_does_not_claim_it(
+    contracts_world: ContractWorld, status: str
+) -> None:
+    """Review F2, audit L6: only ``documented_only`` claims a capability; the connector's own
+    ``unsupported``, ``unknown`` or ``withdrawn`` says it does not provide it."""
+    world = contracts_world
+    connector = world.create_connector(claimed_capabilities=[world.capability("bulk", status)])
+    assert _refusal(world, _bound_to(world, connector)) == "connector_claim_missing"
+
+
+def test_a_connector_claim_counts_only_for_the_streams_deployment(
+    contracts_world: ContractWorld,
+) -> None:
+    world = contracts_world
+    elsewhere = world.capability() | {"deployment_ref": world.distribution.body()["ref"]}
+    connector = world.create_connector(claimed_capabilities=[elsewhere])
+    assert _refusal(world, _bound_to(world, connector)) == "connector_claim_missing"
+    both = world.create_connector(claimed_capabilities=[elsewhere, world.capability()])
+    found = world.contracts.qualify(REALM, _bound_to(world, both), "bulk", world.now,
+                                    tenant_id=TENANT)  # fmt: skip
+    assert found.connector == both.ref
+
+
+@pytest.mark.parametrize(
+    ("which", "change", "code"),
+    [
+        pytest.param("distribution", "retire", "distribution_not_current", id="retired-dist"),
+        pytest.param("distribution", "revise", "distribution_not_current", id="revised-dist"),
+        pytest.param("dataset", "revise", "dataset_not_current", id="revised-dataset"),
+        pytest.param("publisher", "revise", "publisher_not_current", id="revised-publisher"),
+        pytest.param("publisher", "retire", "publisher_not_current", id="retired-publisher"),
+    ],
+)
+def test_every_listed_catalog_object_is_current_at_qualification(
+    contracts_world: ContractWorld, which: str, change: str, code: str
+) -> None:
+    """Review F3, audit L5: an object superseded or retired after authoring qualifies nothing,
+    not only the publishing system."""
+    world = contracts_world
+    head, _ = world.qualified_stream()
+    target = getattr(world, which)
+    if change == "retire":
+        world.catalog.retire_object(
+            REALM, target.ref.id, target.ref,
+            ({"kind": "evidence_object", "id": "x", "locator_id": None},), "fixture-discovery",
+            "r", world.now, tenant_id=TENANT,
+        )  # fmt: skip
+    else:
+        body = target.body()
+        world.catalog.revise_object(
+            REALM, target.ref.id, body | {"expected_prior_ref": body["ref"], "names": ["New"]},
+            "fixture-discovery", "c", world.now, tenant_id=TENANT,
+        )  # fmt: skip
+    assert _refusal(world, head.ref.id) == code
+
+
+def test_the_caller_tenant_is_passed_to_every_catalog_currency_check(
+    contracts_world: ContractWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review N4: every catalog read of the qualification asks for the caller's own tenant."""
+    world = contracts_world
+    head, _ = world.qualified_stream()
+    asked: list[object] = []
+    original = world.catalog.member_state
+
+    def member_state(realm: str, ref: Any, *, tenant_id: str | None) -> str:
+        asked.append(tenant_id)
+        return original(realm, ref, tenant_id=tenant_id)
+
+    monkeypatch.setattr(world.catalog, "member_state", member_state)
+    world.contracts.qualify(REALM, head.ref.id, "bulk", world.now, tenant_id=TENANT)
+    assert len(asked) == 4 and set(asked) == {TENANT}
+
+
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        pytest.param({"observation_id": "some-other-id"}, "capability_observation_unresolved",
+                     id="another-observation"),
+        pytest.param({"observed_at": "future"}, "capability_observation_in_future",
+                     id="future-dated"),
+    ],
+)  # fmt: skip
+def test_the_seams_answer_is_exactly_the_cited_observation_and_not_in_the_future(
+    contracts_world: ContractWorld, change: dict[str, Any], code: str
+) -> None:
+    """Audit L7, review N1: the owner's answer must be the cited observation, recorded no later
+    than now; at qualification and at authoring alike."""
+    world = contracts_world
+    head, _ = world.qualified_stream()
+    observation = next(iter(world.observations.found))
+    if change.get("observed_at") == "future":
+        change = {"observed_at": world.now + timedelta(days=3)}
+    world.observations.found[observation] = replace(world.observations.found[observation], **change)
+    assert _refusal(world, head.ref.id) == code
+    with pytest.raises(ContractRefusal) as raised:
+        world.contracts.revise_stream(REALM, head.ref.id, head.body(), "engineer", "c", world.now,
+                                      tenant_id=TENANT)  # fmt: skip
+    assert ("/capabilities/0/evidence_refs", code) in {
+        (p.pointer, p.code) for p in raised.value.problems
+    }
+
+
+def test_an_observation_of_another_connector_version_is_refused(
+    contracts_world: ContractWorld,
+) -> None:
+    """Review r9: a stream bound to connector version 2 citing an observation of version 1 is
+    refused at authoring, and an observation re-read as another version's refuses qualification."""
+    world = contracts_world
+    head, connector = world.qualified_stream()
+    revised = world.contracts.author_connector(
+        REALM, connector.ref.id, world.connector(), connector.ref, "engineer", "c2", world.now,
+        tenant_id=TENANT,
+    )  # fmt: skip
+    with pytest.raises(ContractRefusal) as raised:
+        world.contracts.revise_stream(
+            REALM, head.ref.id, head.body() | {"connector_ref": revised.ref.document()},
+            "engineer", "c3", world.now, tenant_id=TENANT,
+        )  # fmt: skip
+    assert ("/capabilities/0/evidence_refs", "observation_connector_mismatch") in {
+        (p.pointer, p.code) for p in raised.value.problems
+    }
+    other, again = world.qualified_stream()
+    observation = other.body()["capabilities"][0]["evidence_refs"][-1]["id"]
+    world.observations.found[observation] = replace(
+        world.observations.found[observation], connector_ref=revised.ref.document()
+    )
+    assert again.ref != revised.ref
+    assert _refusal(world, other.ref.id) == "observation_connector_mismatch"
+
+
+def test_a_qualification_ends_no_later_than_its_observations(
+    contracts_world: ContractWorld,
+) -> None:
+    """Review r10: the qualification's ``valid_until`` is the earliest of the claim's expiry, the
+    evaluation's validity and every observation's ``valid_until``."""
+    world = contracts_world
+    head, _ = world.qualified_stream()
+    observation = next(iter(world.observations.found))
+    soon = world.now + timedelta(days=1)
+    world.observations.found[observation] = replace(
+        world.observations.found[observation], valid_until=soon
+    )
+    found = world.contracts.qualify(REALM, head.ref.id, "bulk", world.now, tenant_id=TENANT)
+    assert found.valid_until == soon
+
+
+def test_the_library_acts_for_one_tenant_only(contracts_world: ContractWorld) -> None:
+    """Audit D1: a write with no tenant would act platform-wide; the library refuses it (the
+    route refuses it as 403 before the library, D-OPS03-10)."""
+    world = contracts_world
+    stream = world.create_stream()
+    calls = [
+        lambda: world.contracts.author_connector(REALM, None, world.connector(), None, "e", "c",
+                                                 world.now, tenant_id=None),  # type: ignore[arg-type]
+        lambda: world.contracts.create_stream(REALM, world.stream_contract(), "e", "c",
+                                              world.now, tenant_id=None),  # type: ignore[arg-type]
+        lambda: world.contracts.create_native_schema(REALM, world.native_schema(stream.ref.id),
+                                                     "e", "c", world.now, tenant_id=None),  # type: ignore[arg-type]
+        lambda: world.contracts.retire_stream(REALM, stream.ref.id, stream.ref, ({"id": "d"},),
+                                              "e", "r", world.now, tenant_id=None),  # type: ignore[arg-type]
+    ]  # fmt: skip
+    for call in calls:
+        with pytest.raises(ContractRefusal) as raised:
+            call()
+        assert (raised.value.kind, raised.value.code) == ("forbidden", "platform_scope_required")
+    assert world.contracts.records(REALM, "ConnectorDraft", tenant_id=TENANT) == ()

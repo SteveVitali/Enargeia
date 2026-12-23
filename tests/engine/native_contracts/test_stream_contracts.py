@@ -240,3 +240,31 @@ def test_a_malformed_stream_is_a_shape_error_before_any_change(
     with pytest.raises(ContractShapeError):
         contracts_world.create_stream(capabilities="bulk")
     assert contracts_world.contracts.records(REALM, "acquisition_stream", tenant_id=TENANT) == ()
+
+
+@pytest.mark.parametrize("member", ["key_selectors", "allowed_claims"])
+def test_selectors_and_claims_are_listed_once(contracts_world: ContractWorld, member: str) -> None:
+    """Review r29: a repeated key selector or allowed claim is refused."""
+    assert (f"/{member}", "value_duplicate") in _problems(
+        contracts_world, **{member: ["complete_for_declared_frame"] * 2}
+    )
+
+
+def test_stored_stream_and_basis_text_never_holds_a_nul(contracts_world: ContractWorld) -> None:
+    """Audit D1: a NUL in any stored string (or member name) is refused before any change."""
+    world = contracts_world
+    with pytest.raises(ContractShapeError) as raised:
+        world.create_stream(grain_statement="one row\x00")
+    assert [(p.pointer, p.code) for p in raised.value.problems] == [
+        ("/grain_statement", "nul_character")
+    ]
+    stream = world.create_stream()
+    with pytest.raises(ContractShapeError) as raised:
+        world.contracts.retire_stream(REALM, stream.ref.id, stream.ref, ({"id": "d\x00"},), "e",
+                                      "r", world.now, tenant_id=TENANT)  # fmt: skip
+    assert [(p.pointer, p.code) for p in raised.value.problems] == [
+        ("/basis_refs/0/id", "nul_character")
+    ]
+    record = world.contracts.record(REALM, stream.ref.id, tenant_id=TENANT)
+    assert record is not None and not record.retired
+    assert len(world.contracts.records(REALM, "acquisition_stream", tenant_id=TENANT)) == 1

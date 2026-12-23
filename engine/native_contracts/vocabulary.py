@@ -73,6 +73,12 @@ OBSERVED_STATUSES: Final = ("observed", "qualified")
 # The statuses a connector profile or a probe plan may claim: documentation and its absence only
 # (C201 §7: documentation alone may propose but never activates a capability).
 DOCUMENTATION_STATUSES: Final = ("documented_only", "unsupported", "unknown", "withdrawn")
+# The one documentation status that claims a capability: ``unsupported``, ``unknown`` and
+# ``withdrawn`` are the connector's own statement that it does not (ADR-151 §5).
+CLAIMING_STATUS: Final = "documented_only"
+# The kind a connector profile's ``origin_policy_ref`` names: the exact versioned origin policy
+# its routes are admitted under (E201 defines no body for it; ADR-151 §4).
+ORIGIN_POLICY_KIND: Final = "OriginPolicy"
 
 DRIFT_CLASSES: Final = (
     "none",
