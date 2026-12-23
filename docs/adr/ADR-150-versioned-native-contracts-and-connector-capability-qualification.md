@@ -133,3 +133,10 @@ for these records, no probe executor and no route owner.
   change the stream; the stream binds it by its own revision).
 - Keeping the catalog's tenant-blind `MemberResolver`: refused (another tenant's stream could be
   probed or frozen into a group).
+
+## Revisit trigger
+- The probe executor that records actual capability observations (DISC03B, D-DISC03A-2).
+- The admitted-route owner and the first fetch through SEC01 (DISC03B, D-DISC03A-3, D-SEC01-2 (b)).
+- The durable authored-artifact store (D-DISC03A-1) and the native acceptance owner that records
+  preservation profiles (DISC03C, D-DISC03A-5).
+- A platform-scope authority for shared native contracts (D-OPS03-10).
