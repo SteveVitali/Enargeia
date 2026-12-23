@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B69 operator resume; B70 answers D-OPS02-8
-nextTicket:      SEC01              # 124a
+nextTicket:      SEC01              # 124a dispatched
 lastCompleted:   DISC02
 blockedOn:
 pauseRequested:  false
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-disc02  # PR #68 → stevenvitali/enargeia-v09-disc01b (#67 ready), ready
+chainTip:        stevenvitali/enargeia-v09-sec01  # forks from …disc02 (#68 ready); worker running
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-23T03:28:14Z
+updatedAt:       2026-12-23T03:29:12Z
 ```
 
 ## OPEN FINDINGS
@@ -1089,3 +1089,5 @@ updatedAt:       2026-12-23T03:28:14Z
 - 2026-12-23T02:13:32Z — repair — Operator B72 (F-046: fix the budget). Coordinator-directed test change (ADR-146): test_a_valid_128_level_ir_chain_stays_fast measures process CPU time against 3 s inside its unchanged 5 s wall-clock time_limit; nothing else changes. Local: the file passes 17/17, ruff clean. CI 51225482655 on 52fa556a is superseded by this push. Next: CI green, then mark #68 ready and dispatch SEC01. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-23T03:28:14Z — ready — DISC02 PR #68 marked ready for the operator. CI 51226025106 on f3b98505: attempt 1 failed only frontend/tests/browser/poll-refresh-races.spec.ts:188 (30 s timeout in its slowed reload; untouched by DISC02 rounds 2-3, which changed no frontend, test-server registration or registration-read code; watch), attempt 2 success (Python 6296, checker 356, Chromium 144; 25 min). F-046 resolved (B72, ADR-146). Held for the operator: D-DISC02-6 (ratify the exhausted-root pause/cancel amending ADR-128 §1; same-tenant independent approver; withdrawn-locator reading), D-DISC02-4 (no networked MetadataSource before SEC01), F-018/D-OPS02-1 (grants). Next: SEC01 # 124a. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-23T03:29:12Z — dispatch — SEC01 # 124a dispatched to a fresh worker on stevenvitali/enargeia-v09-sec01 (forked from DISC02 tip 4b181d5d, #68 ready). The dated dispatch note in its ticket covers: name the code by responsibility (the engine/foundation anchors are superseded); renamed Load paths; ADRs from 147; consume engine.codec/engine.security; the deliverable 13 audit including DISC02's MetadataSource seam (D-DISC02-4); no grant; offline only; targeted tests only (shared 12 GB disk line; CI carries the full suite). · harness: claude-code/claude-opus-5-5/coordinator

@@ -187,3 +187,32 @@ None operational. This is a disabled security library; DISC03A, DISC03B and DISC
 - Method and measurement deviation are as in the plan (`docs/build/planning/v09/CONTEXT.md`), with byte-proxy tokens (prose bytes/4.0, code/JSON bytes/3.6) because `tiktoken` was not available offline. The worker re-measures at preflight. Profile: `docs/build/planning/v09/context-profiles/SEC01.json`.
 - **Plan-method total 114,163** at insert time, made up of fixed 47,377 + companions 14,441 + ticket ×2 13,246 + work reserves 36,500 + reread 1,444 + uncertainty 1,155. The work reserves are the standard 24,500 plus 12,000 for writing about 1,000 lines of new code and about 1,000 lines of tests. This is above the 89,600 target and only about 1,000 below the 115,200 screen; the fixed pool grows with the ledger and DEFERRALS.
 - Empirical calibration: landed Opus 5.5 runs peaked at about 1.9–2.9× their plan estimates. Expect about 200k–300k actual. Per B14 this row runs on Devin SWE-2 (256k), where that is at risk. The coordinator should preflight it and, if needed, apply the pre-identified split above before dispatch, never compact.
+
+## 2026-12-23T03:29:12Z — coordinator dispatch note (after DISC02)
+
+PR-Identity: SEC01
+
+**Branch.** Branch stevenvitali/enargeia-v09-sec01 forks from the DISC02 tip (PR #68, 4b181d5d, ready for the operator). Its ancestors DISC01B #67, DISC01A #66, OPS03 #65 and OPS02 #64 are also ready, and none is merged. Its PR targets stevenvitali/enargeia-v09-disc02 while #68 is open, else the next open ancestor or main.
+
+**Paths.** The header's `base_branch: current checkout` is historical. The proposed anchors are superseded: `engine/foundation/sec01/` and `tests/engine/foundation/sec01/`. Name new code by responsibility, never by ticket (docs/engineering/architecture.md and conventions.md). For example, use one package for the fetch guard, archive bounds and parser sandbox, or a small set of them. In the same change, add its layer to the dependency-rules table, the module map and the review checker.
+
+**Renamed references.** Read the Load list through the dated CODEORG notes in AGENTS.md:
+- `fund03/catalog.py` `Limits`/`LIMITS` is now `engine.security.limits`;
+- `fund03/services.py` `Capability`/`CAPABILITIES` is now `engine.security.service_credentials`;
+- `fund02/cjson.py` `parse` is now `engine.codec` (`canonical_json`);
+- FUND03's `test_threat_coverage.py` is now `tests/engine/security/test_threat_coverage.py`, and its `packet_contracts` fixture is in `tests/engine/security/conftest.py`/`support.py`.
+
+ADRs start at ADR-147.
+
+**Interfaces to consume, never duplicate:** `engine.codec` (the one strict JSON parser), `engine.security` (limits and capability envelopes) and `engine.control`.
+
+**Deliverable 13, the landed-code audit.** It covers DISC01A (`engine.source_catalog`, `engine.review_decisions`), DISC01B (`engine.admission`) and DISC02 (`engine.discovery`, `engine.workbench.discovery`). DISC02's `MetadataSource` is a fixture seam with no network (D-DISC02-4). Its guard obligation is D-DISC02-4: no networked `MetadataSource` may be connected before this guard exists, and the guard must refuse non-public hosts. Note that row with what SEC01 provides, and with what a networked `MetadataSource` must still call. Do not connect one.
+
+**DEFERRALS.** Read DEFERRALS in full, as the common brief requires. Close or note every row naming SEC01, egress, the fetch guard, archives, the parser sandbox or G3-SEC-01..09.
+
+**Scope and isolation:**
+- **Grants** follow F-018, which is still open (D-OPS02-1): add no grant, role or policy.
+- **Offline only:** no real DNS, socket or source fetch (the ticket's network-free harness), no paid call, and no new third-party dependency.
+- **Tests:** pass explicit test paths to pytest, never shell globs. Disk is shared, and other sessions stop their runs below 12 GB free. Run targeted test files locally, and do not run the full `make test`: CI on the pushed head carries the full suite. Check `df -g /` before any PostgreSQL run.
+- **Context:** the plan estimate is about 114k, and landed runs took about 2-3 times their estimate. Keep reads selective.
+- **CI** has a 60-minute job limit (ADR-129). Recent runs took 20-40 minutes.
