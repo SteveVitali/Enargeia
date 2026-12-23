@@ -32,14 +32,14 @@ checkpoint.
 
 Each committed page is checked first, against the per-act limits of the fresh plan it was read
 under (the minimum with the frozen plan's): rows above ``json_page_rows`` quarantine the
-partition with safe counts (never truncated); retained bytes above ``retained_bytes`` stop it
-``partial``; a reading the page reader returns that is not a count, a flag and cursors is
-quarantined; a repeated cursor or a page that makes no progress while the source says more is
-``partial``; a cursor or offset the source supplied that the plan cannot request ends that
-partition ``partial`` (``cursor_invalid``/``offset_invalid``: nothing is sent); a response that
-departs from the kept variant or cursor, an unrequested ``206``, or a byte-range window that is
-not exactly the ``206`` asked for with exactly its bytes (a ``200`` is never concatenated) stops
-the partition before anything is committed.
+partition with safe counts (never truncated); retained bytes above ``retained_bytes`` (the run's
+partitions together) stop it ``partial``; a reading the page reader returns that is not a count,
+a flag and cursors is quarantined; a repeated cursor or a page that makes no progress while the
+source says more is ``partial``; a cursor or offset the source supplied that the plan cannot
+request ends that partition ``partial`` (``cursor_invalid``/``offset_invalid``: nothing is
+sent); a response that departs from the kept variant or cursor, an unrequested ``206``, or a
+byte-range window that is not exactly the ``206`` asked for with exactly its bytes (a ``200`` is
+never concatenated) stops the partition before anything is committed.
 
 When every required partition is ``validated`` the run is ``staged`` (acceptance into a native
 head is the acceptance owner's, DISC03C); a required partition that failed, was quarantined or is
@@ -932,7 +932,8 @@ class AcquisitionRuns:
                 status, reason = "quarantined", problems[0]
             elif reading is not None and reading.rows > rows_limit:
                 status, reason = "quarantined", "page_rows_exceeded"
-            elif partition.retained + len(body) > retained_limit:
+            elif sum(p.retained for p in run.partitions.values()) + len(body) > retained_limit:
+                # the plan's retained bytes bound the whole run (every partition together)
                 status, reason = "partial", "retained_bytes_exceeded"
             elif reading is not None:
                 rows = reading.rows

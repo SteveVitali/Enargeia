@@ -116,6 +116,23 @@ def test_retained_bytes_are_bounded_by_the_plan() -> None:
     assert kept <= 300
 
 
+def test_retained_bytes_bound_the_whole_run_not_each_partition() -> None:
+    """Two partitions of one run share the plan's retained-byte bound: the second partition's
+    page that would cross the run's total is not retained."""
+    body = page(3, more=False)
+    world = acquisition_world(T0, templates=(PAGE, EXPORT), retained_bytes=len(body) + 10)
+    world.exchange.script["/api/permits?offset=0"] = [ok(body)]
+    world.exchange.script["/exports/permits.json"] = [ok(body)]
+    run = world.plan()
+    world.step(run.run_id)
+    view = world.view(run.run_id)
+    assert [s[1:] for s in view.partition_states] == [
+        ("validated", None),
+        ("partial", "retained_bytes_exceeded"),
+    ]
+    assert len(world.runs.evidence_list(REALM, tenant_id=world.tenant)) == 1
+
+
 def test_a_repeated_cursor_is_partial_never_a_loop() -> None:
     """A source returning a cursor already followed stops the partition ``partial``."""
     world = acquisition_world(T0, templates=(FEED_FIRST, FEED))
