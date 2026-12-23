@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA02A            # 128 dispatched 2026-12-23T21:10:10Z; inFlight: DISC04 #72 round 1 (CI, coordinator mutants, re-review), DATA02A worker (B74 O1/O6)
+nextTicket:      DATA02A            # 128 dispatched 2026-12-23T21:10:10Z; inFlight: DATA02A worker (B74 O1)
 lastCompleted:   DISC04
 blockedOn:
 pauseRequested:  false            # B77
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-data02a  # DATA02A in progress (not pushed); #72 → …disc03b (draft, round 1 merged); #71 ready
+chainTip:        stevenvitali/enargeia-v09-data02a  # DATA02A worker done (not pushed); #72 → …disc03b (ready); #71 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-23T21:32:44Z
+updatedAt:       2026-12-23T22:22:58Z
 ```
 
 ## OPEN FINDINGS
@@ -1140,3 +1140,7 @@ updatedAt:       2026-12-23T21:32:44Z
 - 2026-12-23T21:30:10Z — worker-close — DISC04 # 127 repair round 1 (fresh worker; disc04-fix1 aa61e6b6..HEAD; ADR-159) · PR #72 (draft, not pushed) · Fixed review MAJOR-1/-2, MINOR-1..6 and audit F1-F12: no extracted text outlives its evidence (F6 ArtifactRetention seam; text, labels and locators unavailable/restricted with the document); reports checked whole and committed in one step or nothing; the extractor gets the sandbox's parse or its sandboxed renderer's output, never the bytes (D-SEC01-2 leg (c) note corrected); literals equal their spans, fields only from their planned regions; cited observations stored, byte facts held; times judged at recording; exact extractor and citation, admission at commit and review; tenant command keys; no parse under the lock; bootstrap pwd/grp factories and case-folded site-packages closed. F-052 m5/m7/m8/m12 pinned. Mutants 69: 68 killed (r14 equivalent). 1062 passed/1 skipped (incl. acquisition pg), lint and Linux mypy clean, frontend 244, Playwright 19, bundle 152,937/153,600. New D-DISC04-8/-9; notes D-DISC04-1/3/4/5/7, D-SEC01-1/-2, D-DISC03B-8, D-DISC01A-8. · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-23T21:32:59Z — repair — DISC04 # 127 round 1 (fresh worker; disc04-fix1 aa61e6b6..3283132c; ADR-159) merged at 6f323ae2, then the DISC03B ready record (3e1aaf7a) merged forward. Inputs: review CHANGES REQUIRED (MAJOR-1 a malformed report not refused whole, non-atomic execute; MAJOR-2 extracted text served after its evidence is gone; minors; 18 of 32 mutants survived incl. F-052); audit (F1 unsafe = MAJOR-2; F2-F6 latent: non-atomic execute, the sandbox parse only a gate, a literal unmatched to its span, unrecorded observation evidence, honest real-clock runs quarantined; F7-F12). CI on 4cbd1d07 cancelled by the merge-forward push; aa61e6b6 run superseded. Fixed: one retention test consulting F6 through a seam, text withheld everywhere when the bytes go; closed whole-report check and one-step commit; the extractor sees only the sandbox's parse or its sandboxed renderer's output; literal equals its located span, segments inside the planned region; stored resolvable observations; times judged at recording; exact extractor identity, admission re-checked at commit and review; tenant-scoped keys; no sandbox spawn under the lock; pwd/grp module factories and case-folded site-packages refused. D-DISC04-8 (F6 lineage producer) and -9 (report size bounds) opened. Worker: lint 0, Linux mypy 0, pytest 1062 (+1 skip, pg on Docker), checker 356, unit 244, Playwright 19, validators 0; mutants 68/69 (r14 equivalent); bundle 152,937 B. Four tests that asserted the faulty behaviour corrected (runs/DISC04.md). Rule slips: a mutant child hung (stopped by PID); a guessed DEFERRALS heading time corrected before commit. Next: CI, coordinator mutants, focused re-review, merge forward into …data02a. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-23T21:58:04Z — re-review — DISC04 # 127 focused re-review of round 1 (read-only, f3724c6c): READY WITH MINORS. MAJOR-1/F2 and MAJOR-2/F1 fixed; F3-F12 fixed or deferred; every real survivor of the review's mutants.log killed, incl. F-052. New minors: N1 the literal check covers only locatable spans (not regions, so not critical fields; ADR-159 §4 overstated); N2 a critical field usable with an ambiguous locator; N3 withheld text still leaks as segment digests in the run-versions read (mounted fixture), a stale `exact` in the segment read, and unguarded library reads (ADR-159 §1 overstated); N4 the sandbox extension factory loads a refused module under an alias (fixture tripwire, predates DISC04); N5 seven untested parts of the round; NITs. Recorded as DEFERRALS notes on D-DISC04-3/-4/-8/-9 and D-SEC01-1. Reviewer: 231 + 642 (+1 skip) tests, 39 mutants (30 killed). Coordinator mutants on 3283132c 9/9 killed (control 224). CI 51433378701 on aa61e6b6: tests green (7499 + 3 skipped, 356, Chromium 155) but the history check failed against the PR base (merge-forward put DISC04 entries before the base's tail); fixed by 5dd6d3f7 (entries reordered, none dropped). · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-23T22:22:58Z — ready — DISC04 PR #72 marked ready for the operator. CI 51444289680 on 5dd6d3f7: success (Python 7604 + 3 skipped, checker 356, Chromium 155; 41 min). Held for the operator: D-DISC04-1..9 (durable stores, staging layer, beyond-fixture requirement legs, readings incl. the region-literal gap, execution as a kernel job, dedicated views, SEC01 test gaps, the F6 lineage producer and its digest leak, report bounds), D-SEC01-1/-2, F-018/D-OPS02-1, F-051. The chain continues on …data02a (DATA02A). · harness: claude-code/claude-opus-5-5/coordinator

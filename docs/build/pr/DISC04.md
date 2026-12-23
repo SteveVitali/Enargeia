@@ -92,4 +92,45 @@ Opened D-DISC04-1..7; notes on D-SEC01-2 (leg (c) met at fixture), D-SEC01-1, D-
 reader met at fixture), D-FUND05-7, D-ADMIN01A2-2/D-DISC03A-6/-7/D-DISC03B-6, D-DISC02-5,
 D-DISC01A-5/-8, D-OPS02-1, D-AMEND01-2.
 
+## Coordinator verification
+
+- **Coordinator mutants.** Each ran on a `git archive` copy, with `engine.__file__` checked inside
+  the copy:
+  - **First run (4cbd1d07):** 8 of 12 killed (range off-by-one, text range in bytes, original-bytes
+    re-hash in locators, transform-chain mismatch, coverage subset, availability, missing-page
+    observation, unexpected page member). Four survived (F-052: the observe-time re-hash, a
+    `needs_review` evaluation admitted, the admission review's tenant check, the run-not-started
+    check); round 1 pins them.
+  - **Round 1 (3283132c):** 9/9 killed (F6 withdrawal in the retention test, the re-hash,
+    availability, the text and byte literal comparisons, region containment, the planned
+    extractor, the byte-facts rule, the tenant in the command key). The unmutated control passed
+    all 224 tests.
+- **Independent review: CHANGES REQUIRED.** MAJOR-1: a malformed extractor report was not refused
+  whole, and `execute` was not atomic. MAJOR-2: extracted text was served after its evidence was
+  gone. Plus minors; 18 of 32 mutants survived.
+- **Adversarial audit:** F1 was reachable through the mounted routes (= MAJOR-2). Latent: F2–F6 (a
+  non-atomic execute, the sandbox parse used only as a gate, a literal never matched to its span,
+  unrecorded observation evidence, honest runs quarantined under a real clock), plus F7–F12.
+- **Repair round 1 (ADR-159)** closed them: one retention test through an F6 seam; a closed
+  whole-report check and a one-step commit; the extractor sees only the sandbox's parse or its
+  sandboxed renderer's output; a literal equals its located span; stored observations; admission
+  re-checked at commit and review; no sandbox spawn under the lock.
+- **Focused re-review: READY WITH MINORS.** Its minors are recorded on D-DISC04-3, -4, -8 and -9 and
+  D-SEC01-1:
+  - the literal check covers only locatable spans, not regions, so ADR-159 §4 is overstated for
+    critical fields;
+  - withheld text still leaks as segment digests in the run-versions read (mounted fixture only);
+  - library reads skip the retention test, so ADR-159 §1 is overstated;
+  - the sandbox extension factory loads a refused module under an alias;
+  - seven parts of the round are untested.
+- **CI:**
+  - On aa61e6b6, the merge-forward: tests green (7499 + 3 skipped, 356, Chromium 155). The ledger
+    history check against the PR base failed: the merge-forward had put DISC04's entries before
+    the base's tail. 5dd6d3f7 reorders them; none was dropped.
+  - 51444289680 on 5dd6d3f7: success (Python 7604 + 3 skipped, review checker 356, Chromium 155).
+- **Rule slips:** round 1: a mutant child hung and was stopped by PID; a guessed DEFERRALS heading
+  time was corrected before the commit.
+- **Ready for the operator.** Held for you: D-DISC04-1..9, D-SEC01-1/-2, F-018/D-OPS02-1 (grants)
+  and F-051.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
