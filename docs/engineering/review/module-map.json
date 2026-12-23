@@ -53,6 +53,7 @@
   "engine.discovery": "discovery",
   "engine.egress": "egress",
   "engine.parser_sandbox": "parser_sandbox",
+  "engine.native_contracts": "native_contracts",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -95,7 +96,8 @@
    "source_catalog",
    "review_decisions",
    "admission",
-   "discovery"
+   "discovery",
+   "native_contracts"
   ],
   "execution": [
    "control",
@@ -146,6 +148,13 @@
    "security",
    "codec"
   ],
+  "native_contracts": [
+   "admission",
+   "source_catalog",
+   "use_policy",
+   "egress",
+   "codec"
+  ],
   "test_support": [
    "database",
    "security",
@@ -166,7 +175,8 @@
    "admission",
    "discovery",
    "egress",
-   "parser_sandbox"
+   "parser_sandbox",
+   "native_contracts"
   ]
  },
  "removed_edges": [

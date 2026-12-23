@@ -138,15 +138,15 @@ def test_a_selection_expression_is_not_evaluated_here() -> None:
 def test_a_registered_member_kind_is_resolved_by_its_owner_only() -> None:
     catalog, _, _ = _world()
     stream = c201_ref("acquisition_stream", "s-1", "1")
-    seen: list[CatalogRef] = []
+    seen: list[tuple[str | None, CatalogRef]] = []
 
-    def resolver(realm: str, ref: CatalogRef) -> str:
-        seen.append(ref)
+    def resolver(realm: str, tenant_id: str | None, ref: CatalogRef) -> str:
+        seen.append((tenant_id, ref))
         return "current"
 
     catalog.register_member_kind("acquisition_stream", resolver)
     group = catalog.create_group(REALM, source_group([stream]), "alice", "g", T0, tenant_id=TENANT)
-    assert group.members[0].state == "current" and seen == [CatalogRef.of(stream)]
+    assert group.members[0].state == "current" and seen == [(TENANT, CatalogRef.of(stream))]
     with pytest.raises(ValueError):
         catalog.register_member_kind("acquisition_stream", resolver)
     with pytest.raises(ValueError):

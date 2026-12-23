@@ -14,6 +14,7 @@ from ..capability_catalog import catalog
 from ..containment import CONTAINMENT_PURPOSE
 from ..discovery import DISCOVERY_PURPOSE
 from ..jobs import JOBS_PURPOSE
+from ..native_contracts import NATIVE_CONTRACTS_PURPOSE
 from ..ontology_registry import MEANING_PURPOSE
 from ..operations import OPERATIONS_PURPOSE
 from ..registration import ReadFailure, read_registration
@@ -108,6 +109,9 @@ def _module_page(
             # The discovery campaign and metadata freshness purpose (empty while no discovery
             # owner is connected).
             "discovery_purpose": DISCOVERY_PURPOSE if rt.discovery else "",
+            # The native schema and stream contract purpose (empty while no native-contract
+            # owner is connected).
+            "native_contracts_purpose": NATIVE_CONTRACTS_PURPOSE if rt.native_contracts else "",
             # The ontology registry's purpose (empty while no registry owner is connected) and its
             # one family table: the eight horizons and the separate application map.
             "meaning_purpose": MEANING_PURPOSE if rt.ontology else "",
