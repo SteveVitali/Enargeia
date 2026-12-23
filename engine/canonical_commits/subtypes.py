@@ -8,7 +8,9 @@ acceptance owners) installs exactly one ``SubtypeValidator`` per validator ident
 registry). The transaction dispatches by the effect's exact ``validator_version`` reference
 (kind, id, version and digest) and calls the validator inside its own pinned, locked
 transaction; the validator returns the complete allocation and head changes, which the
-transaction then validates itself.
+transaction then validates itself (the result must be exactly a ``ValidatedChange`` of exact
+``Allocation``/``HeadChange`` tuples with ``str`` members; the allocation is compared with the
+stored manifest the transaction resolves and reads itself).
 
 * A change whose ``validator_version`` names no installed validator is refused
   (``subtype_unavailable``): it is never executed, and there is no generic fallback.
@@ -102,8 +104,10 @@ class HeadState:
 
 @dataclass(frozen=True, slots=True)
 class PendingChange:
-    """What a validator sees: the decoded proposal, its exact resolved references, the locked
-    expected heads, the acting tenant and the transaction clock."""
+    """What a validator sees: its own fresh decoding of the proposal, deep copies of its exact
+    resolved references (each stored in an owning or read scope of the change), the locked
+    expected heads, the acting tenant and the transaction clock. They are the validator's copies:
+    changing them changes nothing the transaction checks, stores or fingerprints (ADR-164 §5)."""
 
     proposal: ChangeProposal
     references: Mapping[str, StoredArtifact]

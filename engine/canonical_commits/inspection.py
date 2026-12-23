@@ -128,11 +128,20 @@ def group_history(view: GroupView) -> tuple[tuple[str, Mapping[str, Any], dateti
 
 def group_dependencies(conn: Connection, view: GroupView) -> list[Any] | None:
     """The lineage edges of the group's accepted lineage manifest (``edges`` of the exact stored
-    body), or ``None`` when that body is not retained here as a stored body with edges."""
-    effect = artifacts.resolve(conn, VersionRef.from_json(view.receipt["effect_ref"]))
-    if effect is None or effect.body is None:
+    body), or ``None`` when that body is not retained here as a stored body with edges. The effect
+    resolves only in the group's member scopes and its lineage only in the effect's own owning
+    and read scopes (the scopes its acceptance checked), never in any other scope."""
+    members = [scope for scope, _ in view.members]
+    effect = artifacts.resolve(
+        conn, VersionRef.from_json(view.receipt["effect_ref"]), scopes=members
+    )
+    if effect is None or not isinstance(effect.body, dict):
         return None
-    lineage = artifacts.resolve(conn, VersionRef.from_json(effect.body["lineage_manifest"]))
+    declared = effect.body.get("owning_scope_ids", []), effect.body.get("read_scope_ids", [])
+    readable = sorted({str(s) for listed in declared if isinstance(listed, list) for s in listed})
+    lineage = artifacts.resolve(
+        conn, VersionRef.from_json(effect.body["lineage_manifest"]), scopes=readable
+    )
     if lineage is None or lineage.body is None:
         return None
     edges = lineage.body.get("edges")

@@ -109,6 +109,49 @@ def test_the_input_vector_has_a_cut_for_every_owning_and_read_scope() -> None:
     assert refused(refingerprint(body)).code == "input_vector_scope"
 
 
+def test_the_input_vector_has_no_cut_of_a_scope_the_change_neither_owns_nor_reads() -> None:
+    """Audit F1: an extra cut used to be consumed without that scope's lock, control, barrier
+    or read policy (ADR-164 §1)."""
+    body = accepted_proposal()
+    body["effect"]["input_vector"].append({"scope_id": "Z", "sequence": 1})
+    refusal = refused(refingerprint(body))
+    assert (refusal.code, refusal.pointers) == ("input_vector_scope", ("/effect/input_vector",))
+
+
+@pytest.mark.parametrize(
+    ("change", "pointer"),
+    [
+        pytest.param(lambda b: b["attempt"].update(attempt_id="attempt\x00"),
+                     "/attempt/attempt_id", id="value"),
+        pytest.param(lambda b: b["effect"].update(group_id="G\x002"), "/effect/group_id",
+                     id="identifier"),
+    ],
+)  # fmt: skip
+def test_text_holding_a_nul_is_refused(change: Any, pointer: str) -> None:
+    """Audit F11: no stored text can hold a NUL; it was a 503 from the database driver."""
+    body = accepted_proposal()
+    change(body)
+    refusal = refused(refingerprint(body))
+    assert (refusal.code, refusal.pointers) == ("nul_character", (pointer,))
+
+
+def test_derived_member_identities_never_collide() -> None:
+    """Audit F8: ``X`` + ``A-B`` and ``X-A`` + ``B`` both derived ``X-A-B`` and ``outbox-X-A-B``."""
+    from engine.canonical_commits.proposal import derived_identifiers
+
+    pairs = [("X", "A-B"), ("X-A", "B"), ("X:A", "B"), ("X", "A:B"), ("X%2DA", "B"), ("G2", "A")]
+    derived = [derived_identifiers(group, scope) for group, scope in pairs]
+    flat = [identity for identities in derived for identity in identities]
+    assert len(set(flat)) == len(flat)
+    assert derived[-1] == ("G2:A", "G2-A", "outbox-G2-A", "canonical-commit:G2:A")
+
+
+def test_a_group_id_whose_escaped_identities_are_too_long_is_refused() -> None:
+    body = accepted_proposal()
+    body["effect"]["group_id"] = "-" * 200  # 600 octets once escaped
+    assert refused(refingerprint(body)).code == "identifier_too_long"
+
+
 def test_a_group_id_too_long_for_its_member_identities_is_refused() -> None:
     body = accepted_proposal()
     body["effect"]["group_id"] = "g" * 511

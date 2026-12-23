@@ -168,14 +168,22 @@ class FixtureUse:
     denied: set[str] = field(default_factory=set)
     unknown: set[str] = field(default_factory=set)
     judged: list[tuple[str, str | None]] = field(default_factory=list)
+    # evaluation id -> the exception the gate raises when it judges that binding
+    raising: dict[str, BaseException] = field(default_factory=dict)
+    # (evaluation id, scope) pairs denied only in that scope
+    denied_in: set[tuple[str, str]] = field(default_factory=set)
 
     def judge(
         self, binding: Mapping[str, Any], scope_id: str | None, tenant_id: str, now: datetime
     ) -> bool | None:
         evaluation = str(binding["f1_evaluation"]["id"])
         self.judged.append((evaluation, scope_id))
+        if evaluation in self.raising:
+            raise self.raising[evaluation]
         if evaluation in self.unknown:
             return None
+        if scope_id is not None and (evaluation, scope_id) in self.denied_in:
+            return False
         return evaluation not in self.denied
 
 
@@ -199,8 +207,10 @@ class TrustedHandler:
         if self.refusal is not None:
             raise self.refusal
         body = change.references["allocation_manifest_ref"].body or {}
+        listed = body.get("allocations")  # an inline manifest's (a shape may give any other)
         allocations = tuple(
-            Allocation(a["effect_key"], a["owning_scope_id"]) for a in body["allocations"]
+            Allocation(a["effect_key"], a["owning_scope_id"])
+            for a in (listed if isinstance(listed, list) else [])
         )
         owning = set(change.proposal.owning_scopes)
         heads = tuple(
@@ -304,6 +314,20 @@ class CommitWorld:
             self.claim(job)
         return self
 
+    def scope(self, scope: str, *, available: bool = True, epoch: int = EPOCH) -> None:
+        """Another control scope with its first retained commit (``<scope>:1``): available and
+        unbarriered at ``epoch``, or left at the installation default (unavailable, barrier
+        installed) when ``available`` is false."""
+        CoreContractRows(self.conn, integrated=True, seed=False).scope(scope)
+        if available:
+            self.x(
+                "UPDATE g2_contract.control_scope SET control_available = true,"
+                " barrier_installed = false, policy_epoch = %s WHERE scope_id = %s",
+                epoch,
+                scope,
+            )
+        self.base_commit(scope, 1)
+
     def base_commit(self, scope: str, sequence: int) -> None:
         """A retained commit with its frontier (it requires itself), as an earlier accepted
         group would have left it, advancing the scope's high-water mark."""
@@ -318,9 +342,9 @@ class CommitWorld:
             scope, sequence, scope, sequence,
         )  # fmt: skip
 
-    def root(self, job_id: str, scope: str, cancellation: str) -> None:
+    def root(self, job_id: str, scope: str, cancellation: str, ledger: str = ROOT) -> None:
         job = plan(
-            job_id, scope_id=scope, tenant_id=self.tenant, ledger_id=ROOT,
+            job_id, scope_id=scope, tenant_id=self.tenant, ledger_id=ledger,
             cancellation=cancellation, lease_key=f"lease-{job_id}", approved=limits(),
         )  # fmt: skip
         job = replace(job, created_at=self.now(), not_before=self.now())
@@ -385,16 +409,42 @@ class CommitWorld:
         )  # fmt: skip
         return ref
 
-    def stage_sealed(self, kind: str, artifact_id: str, body: Mapping[str, Any]) -> dict[str, Any]:
-        """Stage a new logical artifact in scope ``A`` (its digest by the one codec); its ref."""
+    def stage_sealed(
+        self, kind: str, artifact_id: str, body: Mapping[str, Any], scope: str = "A"
+    ) -> dict[str, Any]:
+        """Stage a new logical artifact in ``scope`` (its digest by the one codec); its ref."""
         record = copy.deepcopy(dict(body))
         record["artifact"] = {"kind": kind, "id": artifact_id, "version": "1", "digest": "0" * 64}
         record["artifact"]["digest"] = owner_digest("logical-artifact/1", record).hex
-        self.stage(record, "A", D201_SCHEMA_ID)
+        self.stage(record, scope, D201_SCHEMA_ID)
         return dict(record["artifact"])
 
-    def claim(self, job_id: str, *, attempt_id: str | None = None) -> Claim:
-        scope = "A" if job_id == "job-A" else "B"
+    def stage_in_object(self, kind: str, artifact_id: str, object_id: str) -> dict[str, Any]:
+        """A registered artifact of ``kind`` in scope ``A`` whose body is held in an (erased)
+        object representation, not inline; its ref."""
+        digest = "ab" * 32
+        self.x(
+            "INSERT INTO engine_p2.object_representation VALUES (%s, 'A', %s, 'manifest', 10,"
+            " 'application/json', %s, clock_timestamp(), 'erased')",
+            object_id, digest, RETENTION,
+        )  # fmt: skip
+        self.x(
+            "INSERT INTO engine_p2.artifact_version VALUES ('A', %s, %s, '1', %s, '1', NULL, %s,"
+            " %s, 'logical-artifact/1', 'engine-cjson/1', '{}'::jsonb, %s, clock_timestamp(),"
+            " 'fixture staging')",
+            kind, artifact_id, D201_SCHEMA_ID, object_id, digest, RETENTION,
+        )  # fmt: skip
+        return {"kind": kind, "id": artifact_id, "version": "1", "digest": digest}
+
+    def move_artifact(self, kind: str, scope: str) -> None:
+        """Re-place every staged artifact of ``kind`` in ``scope`` (as if its owner staged it
+        there)."""
+        self.x("UPDATE engine_p2.artifact_version SET scope_id = %s WHERE kind = %s", scope, kind)
+
+    def claim(
+        self, job_id: str, *, attempt_id: str | None = None, scope: str | None = None
+    ) -> Claim:
+        scope = scope or ("A" if job_id == "job-A" else "B")
         made = claim(
             self.conn, job_id, attempt_id or f"{job_id}-attempt-{len(self.claims)}",
             attempt(), context(scope, self.tenant), lease_seconds=3600,
@@ -456,15 +506,24 @@ def single_owner_proposal(world: CommitWorld, read_scopes: list[str]) -> dict[st
     effect["input_vector"] = [{"scope_id": s, "sequence": 1} for s in sorted({"A", *read_scopes})]
     effect["expected_heads"] = effect["expected_heads"][:1]
     body["attempt"]["participants"] = body["attempt"]["participants"][:1]
-    effect["allocation_manifest_ref"] = world.stage_sealed(
-        "EffectAllocationManifest",
-        "allocation-A",
-        {
-            "form": "inline",
-            "complete": True,
-            "allocations": [{"effect_key": STATUS_KEY, "owning_scope_id": "A"}],
-        },
+    allocation = {
+        "form": "inline",
+        "complete": True,
+        "allocations": [{"effect_key": STATUS_KEY, "owning_scope_id": "A"}],
+    }
+    staged = world.value(
+        "SELECT body->'artifact' FROM engine_p2.artifact_version WHERE kind ="
+        " 'EffectAllocationManifest' AND artifact_id = 'allocation-A'"
     )
+    effect["allocation_manifest_ref"] = staged or world.stage_sealed(
+        "EffectAllocationManifest", "allocation-A", allocation
+    )
+    return refingerprint(body)
+
+
+def with_vector(body: dict[str, Any], cuts: list[tuple[str, int]]) -> dict[str, Any]:
+    """``body`` with exactly the input vector ``cuts`` (ascending), refingerprinted."""
+    body["effect"]["input_vector"] = [{"scope_id": s, "sequence": n} for s, n in sorted(cuts)]
     return refingerprint(body)
 
 

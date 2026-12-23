@@ -52,8 +52,9 @@ def committed_world(
 
 
 def commit(conn: Connection, **options: Any) -> Any:
+    chosen = options.pop("validators", None) or validators()
     return commit_change(
-        conn, decoded(accepted_proposal()), tenant_id=TENANT, validators=validators(),
+        conn, decoded(accepted_proposal()), tenant_id=TENANT, validators=chosen,
         gates=gates(), retention_ref=RETENTION, **options,
     )  # fmt: skip
 
@@ -134,4 +135,30 @@ def test_a_commit_with_no_answer_is_outcome_unknown_and_reconciles(
     again = commit(conn)
     assert again.replayed
     assert conn.execute("SELECT count(*) FROM engine_p2.commit_group").fetchone() == (1,)
+    conn.close()
+
+
+def test_a_commit_the_database_refuses_is_a_definite_refusal(
+    committed_world: Callable[[], Connection],
+) -> None:
+    """Review NIT-1: a COMMIT the server answers with an error on a live connection (here a
+    deferred foreign key a validator's own row breaks) rolled everything back: it is the typed
+    ``commit_refused``, never an unknown outcome, and nothing is accepted."""
+    from engine.canonical_commits import PendingChange, ValidatedChange
+    from tests.support.canonical_commits import trusted_handler
+
+    class DeferredBreak:
+        identity = trusted_handler().identity
+
+        def validate(self, conn: Connection, change: PendingChange) -> ValidatedChange:
+            conn.execute("INSERT INTO engine_p2.commit_requirement VALUES ('A', 1, 'Q', 99)")
+            return trusted_handler().validate(conn, change)
+
+    conn = committed_world()
+    with pytest.raises(CommitRefusal) as caught:
+        commit(conn, validators=validators(DeferredBreak()))
+    assert (caught.value.code, caught.value.disposition) == ("commit_refused", "unavailable")
+    assert conn.execute("SELECT count(*) FROM engine_p2.commit_group").fetchone() == (0,)
+    conn.rollback()
+    assert commit(conn).members == (("A", 2), ("B", 2))  # the connection is still usable
     conn.close()

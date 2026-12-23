@@ -107,11 +107,34 @@ def test_without_an_installed_subtype_the_inspectors_mount_and_the_commit_is_uni
     assert (response.status_code, problem(response)["code"]) == (503, "dependency_unavailable")
 
 
-def test_the_shipped_runtime_serves_every_route_as_a_typed_503(workbench_mount: Any) -> None:
+def test_the_shipped_runtime_serves_every_route_as_a_typed_503(
+    workbench_mount: Any, workbench_client: Any
+) -> None:
+    """Nothing connected (review NIT-4): every ARCH-C03 route answers a typed 503 over HTTP,
+    the commit POST included, and none is reported installed."""
+    from engine.workbench.routes import COMMIT_ROUTES
+    from tests.engine.workbench.commands.support import Session
+    from tests.engine.workbench.support import ORIGIN, Fields, active
+    from tests.support.commit_routes import context_body
+
     assert workbench_mount.commits is None
-    for operation in ("arch_c03_1", "arch_c03_2", "arch_c03_3", "arch_c03_4",
-                      "e201_canonical_commit"):  # fmt: skip
+    active(workbench_mount, workbench_client)
+    token = Fields(workbench_client.get("/workbench").content).csrf
+    session = Session(workbench_client, token, ORIGIN)
+    workbench_mount.command_provider = None
+    seen = {}
+    for path, method, operation in COMMIT_ROUTES:
+        target = path.replace("{id}", "G2")
+        if method == "GET":
+            response = session.get(target)
+        else:
+            sent = {"context": context_body(None), "input": accepted_proposal()}
+            response = session.post(target, sent, HTTP_IDEMPOTENCY_KEY="k", HTTP_IF_MATCH="m")
+        seen[operation] = (response.status_code, problem(response)["code"])
         assert not workbench_mount.installed(operation)
+    assert {status for status, _ in seen.values()} == {503}, seen
+    assert set(seen) == {"arch_c03_1", "arch_c03_2", "arch_c03_3", "arch_c03_4",
+                         "e201_canonical_commit"}  # fmt: skip
 
 
 def test_a_missing_or_stale_precondition_is_428_or_412(commit_routes: CommitRouteWorld) -> None:
@@ -231,3 +254,100 @@ def test_a_lost_acknowledgement_is_outcome_unknown_and_the_same_proposal_reconci
     assert problem(again)["producer_state"] == "succeeded"
     assert [r["id"] for r in problem(again)["result_refs"]] == ["receipt:G2"]
     assert len(commit_routes.json(COMMITS)["items"]) == 1
+
+
+def test_a_list_cursor_that_is_not_a_visible_group_is_400(commit_routes: CommitRouteWorld) -> None:
+    """Review mutant R12: a cursor naming no group, or another tenant's group, is refused (it
+    would otherwise key the page on a group the caller cannot see)."""
+    commit_routes.command(accepted_proposal())
+    for who, cursor in (("author", "no-such-group"), ("other", "G2")):
+        response = commit_routes.get(f"{COMMITS}?cursor={cursor}", who=who)
+        assert (response.status_code, problem(response)["code"]) == (400, "invalid_request")
+    assert commit_routes.json(f"{COMMITS}?cursor=G2")["items"] == []
+
+
+def test_a_receipt_identity_beyond_an_e201_ref_is_422(commit_routes: CommitRouteWorld) -> None:
+    """Review mutant R16: ``receipt:<group>`` must fit an E201 ``Ref`` id (256 octets)."""
+    body = accepted_proposal()
+    body["effect"]["group_id"] = "g" * 250
+    response, _, _ = commit_routes.command(refingerprint(body))
+    assert (response.status_code, reasons(response)) == (422, {"identifier_too_long"})
+    assert problem(response)["field_errors"][0]["pointer"] == "/input/effect/group_id"
+
+
+def test_a_done_outbox_is_no_longer_owed(commit_routes: CommitRouteWorld) -> None:
+    """Review mutant R17: only member outboxes not done are outstanding."""
+    commit_routes.command(accepted_proposal())
+    world = commit_routes.world()
+    world.x("UPDATE g2_contract.outbox SET state = 'done' WHERE outbox_id = 'outbox-G2-A'")
+    world.conn.commit()
+    world.conn.close()
+    (entry,) = commit_routes.json(f"{COMMITS}/G2/history")["items"]
+    assert [r["id"] for r in entry["outstanding_obligation_refs"]] == ["outbox-G2-B"]
+    world = commit_routes.world()
+    world.x("UPDATE g2_contract.outbox SET state = 'done'")
+    world.conn.commit()
+    world.conn.close()
+    assert commit_routes.json(f"{COMMITS}/G2")["state"]["omissions"] == []
+
+
+def test_a_lineage_body_with_an_invalid_edge_is_an_unknown_page(
+    commit_routes: CommitRouteWorld,
+) -> None:
+    """Review mutant R19: every edge is a validated D201 ``LineageEdge``, or the page is unknown."""
+    commit_routes.command(accepted_proposal())
+    world = commit_routes.world()
+    world.x(
+        "UPDATE engine_p2.artifact_version SET body = jsonb_set(body, '{edges,0}', '{}'::jsonb)"
+        " WHERE kind = 'DependencyManifest'"
+    )
+    world.conn.commit()
+    world.conn.close()
+    page = commit_routes.json(f"{COMMITS}/G2/dependencies")
+    assert (page["items"], page["completeness"]) == ([], "unknown")
+    assert page["omission_codes"] == ["lineage_unavailable"]
+
+
+@pytest.mark.parametrize(
+    ("path", "answer"),
+    [
+        pytest.param(f"{COMMITS}?cursor=G%002", (400, "invalid_request"), id="cursor"),
+        pytest.param(f"{COMMITS}?filter_ref=A%00", (400, "invalid_request"), id="filter"),
+        pytest.param(f"{COMMITS}/G2/history?cursor=%00", (400, "invalid_request"),
+                     id="history-cursor"),
+        # The route table never matches a path segment holding a NUL (no owner is reached).
+        pytest.param(f"{COMMITS}/G%002", (404, "not_found"), id="identifier"),
+    ],
+)  # fmt: skip
+def test_a_read_naming_a_nul_is_refused_before_the_database(
+    commit_routes: CommitRouteWorld, path: str, answer: tuple[int, str]
+) -> None:
+    """Audit F11: a NUL reached the database driver, a 503 ``dependency_unavailable``."""
+    response = commit_routes.get(path)
+    assert (response.status_code, problem(response)["code"]) == answer
+
+
+def test_a_proposal_holding_a_nul_is_400_with_its_pointer(commit_routes: CommitRouteWorld) -> None:
+    body = accepted_proposal()
+    body["attempt"]["attempt_id"] = "attempt\x00"
+    response, _, _ = commit_routes.command(body)
+    assert (response.status_code, problem(response)["code"]) == (400, "invalid_request")
+    assert problem(response)["field_errors"] == [
+        {"pointer": "/input/attempt/attempt_id", "code": "nul_character"}
+    ]
+
+
+def test_a_missing_requirement_points_into_the_input_vector(
+    commit_routes: CommitRouteWorld,
+) -> None:
+    """Review NIT-4: the field error is a JSON pointer to the vector entry (index, not scope)."""
+    world = commit_routes.world()
+    world.base_commit("B", 2)
+    world.x("INSERT INTO engine_p2.commit_requirement VALUES ('A', 1, 'B', 2)")
+    world.conn.commit()
+    world.conn.close()
+    response, _, _ = commit_routes.command(accepted_proposal())
+    assert response.status_code == 422
+    assert problem(response)["field_errors"] == [
+        {"pointer": "/input/effect/input_vector/1/sequence", "code": "requires:2"}
+    ]
