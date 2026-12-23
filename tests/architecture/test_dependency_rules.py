@@ -109,6 +109,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.native_contracts": "native_contracts",
         # refresh schedules, acquisition runs and exact checkpoints (ADR-152)
         "engine.acquisition": "acquisition",
+        # document extraction and evidence locator resolution (ADR-158)
+        "engine.extraction": "extraction",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
@@ -117,7 +119,7 @@ PRODUCTION_LAYERS = frozenset(
     {"root", "codec", "control", "checkout", "database", "security", "use_policy", "schemas",
      "synthetic", "workbench", "execution", "current_control", "ontology", "scheduling",
      "provenance", "source_catalog", "review_decisions", "admission", "discovery", "egress",
-     "parser_sandbox", "native_contracts", "acquisition"}
+     "parser_sandbox", "native_contracts", "acquisition", "extraction"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -148,6 +150,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "discovery",
                 "native_contracts",
                 "acquisition",
+                "extraction",
             }
         ),
         "execution": frozenset({"control", "codec"}),
@@ -177,6 +180,9 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "security",
                 "codec",
             }
+        ),
+        "extraction": frozenset(
+            {"acquisition", "admission", "use_policy", "parser_sandbox", "security", "codec"}
         ),
         "test_support": PRODUCTION_LAYERS - {"root"},
     }

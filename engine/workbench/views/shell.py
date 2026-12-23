@@ -14,6 +14,7 @@ from ..admission import ADMISSION_PURPOSE
 from ..capability_catalog import catalog
 from ..containment import CONTAINMENT_PURPOSE
 from ..discovery import DISCOVERY_PURPOSE
+from ..extraction import EXTRACTION_PURPOSE
 from ..jobs import JOBS_PURPOSE
 from ..native_contracts import NATIVE_CONTRACTS_PURPOSE
 from ..ontology_registry import MEANING_PURPOSE
@@ -116,6 +117,8 @@ def _module_page(
             # The refresh schedule, run and evidence purpose (empty while no acquisition owner is
             # connected).
             "acquisition_purpose": ACQUISITION_PURPOSE if rt.acquisition else "",
+            # The document extraction purpose (empty while no extraction owner is connected).
+            "extraction_purpose": EXTRACTION_PURPOSE if rt.extraction else "",
             # The ontology registry's purpose (empty while no registry owner is connected) and its
             # one family table: the eight horizons and the separate application map.
             "meaning_purpose": MEANING_PURPOSE if rt.ontology else "",

@@ -31,6 +31,9 @@ from .containment import READS as CONTAINMENT_READS
 from .discovery import COMMANDS as DISCOVERY_COMMANDS
 from .discovery import DISCOVERY_PURPOSE, DiscoveryOwner
 from .discovery import READS as DISCOVERY_READS
+from .extraction import COMMANDS as EXTRACTION_COMMANDS
+from .extraction import EXTRACTION_PURPOSE, ExtractionOwner
+from .extraction import READS as EXTRACTION_READS
 from .inventory import INVENTORY_PURPOSE, CapabilityInventory, ComponentSource
 from .inventory import READS as INVENTORY_READS
 from .jobs import JOBS_PURPOSE, JobsOwner
@@ -69,6 +72,7 @@ OWNED_PURPOSES: Final = MappingProxyType(
             (*NATIVE_CONTRACT_READS, *NATIVE_CONTRACT_COMMANDS), NATIVE_CONTRACTS_PURPOSE
         ),
         **dict.fromkeys((*ACQUISITION_READS, *ACQUISITION_COMMANDS), ACQUISITION_PURPOSE),
+        **dict.fromkeys((*EXTRACTION_READS, *EXTRACTION_COMMANDS), EXTRACTION_PURPOSE),
     }
 )
 
@@ -111,6 +115,9 @@ class Runtime:
     # contracts, the collector's egress seams, the kernel bridge and current control are
     # connected (ADR-152).
     acquisition: AcquisitionOwner | None = None
+    # No document, extraction and locator owner until its registry, the acquisition evidence
+    # owner, the admission desk and current control are connected (ADR-158).
+    extraction: ExtractionOwner | None = None
     command_state: CommandState = field(
         default_factory=lambda: CommandState.started(DigestKey.generate(), datetime.now(UTC)),
         repr=False,
@@ -169,6 +176,8 @@ class Runtime:
             return False
         if operation_id in ACQUISITION_COMMANDS and self.acquisition is None:
             return False
+        if operation_id in EXTRACTION_COMMANDS and self.extraction is None:
+            return False
         if operation_id in JOBS_OWNED and (
             self.jobs is None or not self.jobs.provides(operation_id)
         ):
@@ -192,6 +201,7 @@ class Runtime:
         connected |= dict.fromkeys(DISCOVERY_READS, self.discovery is not None)
         connected |= dict.fromkeys(NATIVE_CONTRACT_READS, self.native_contracts is not None)
         connected |= dict.fromkeys(ACQUISITION_READS, self.acquisition is not None)
+        connected |= dict.fromkeys(EXTRACTION_READS, self.extraction is not None)
         connected |= dict.fromkeys(JOBS_READS, True)  # the owner provides it (above)
         connected |= dict.fromkeys(INVENTORY_READS, self.components is not None)
         connected["arch_c01_4"] = True  # this read itself

@@ -65,6 +65,7 @@ from .use_policy import (
     Available,
     decision_json,
     field_policy_json,
+    kv,
     ref,
     resource_json,
     transition_json,
@@ -207,6 +208,7 @@ class ContractWorld:
     metadata_review: str
     tenant: str = TENANT
     routes: FixtureRoutes = field(default_factory=FixtureRoutes)
+    extraction_review: str | None = None
 
     @property
     def catalog(self) -> SourceCatalog:
@@ -430,8 +432,11 @@ def contract_world(
     observations: FixtureObservations | None = None,
     registry_class: type[NativeContracts] = NativeContracts,
     routes: FixtureRoutes | None = None,
+    extract_processors: Sequence[str] = (),
 ) -> ContractWorld:
-    """The synthetic admission world and registry (module docstring)."""
+    """The synthetic admission world and registry (module docstring). With
+    ``extract_processors``, the world also decides and reviews the ``extract`` act over the
+    acquired resources for exactly those processors (``extraction_review``)."""
     moments = iter(now - timedelta(seconds=60 - i) for i in range(60))
     start = next(moments)
     registry = seeded_registry(start, appointments or {})
@@ -460,10 +465,22 @@ def contract_world(
     at = next(moments)
     acquisition = use_scope((R1, R2, R3), (FP_ID, FP_R2), valid_from=at)
     metadata = use_scope(act="access_document", valid_from=at)
-    for name, scope in (("D-acq", acquisition), ("D-meta", metadata)):
+    extraction = use_scope(
+        (R1, R2, R3), (FP_ID, FP_R2), act="extract", valid_from=at,
+        processors=[kv(p) for p in extract_processors],
+    )  # fmt: skip
+    scopes = [("D-acq", acquisition), ("D-meta", metadata)]
+    if extract_processors:
+        scopes.append(("D-extract", extraction))
+    for name, scope in scopes:
         registry.record_decision(decision_json(name, scope, assessed_at=at), actor="assessor",
                                  purpose_class="general", now=at)  # fmt: skip
-    decisions_of = {R1: [ref("D-acq"), ref("D-meta")], R2: [ref("D-acq")], R3: [ref("D-acq")]}
+    extra = [ref("D-extract")] if extract_processors else []
+    decisions_of = {
+        R1: [ref("D-acq"), ref("D-meta"), *extra],
+        R2: [ref("D-acq"), *extra],
+        R3: [ref("D-acq"), *extra],
+    }
     for resource, decisions in decisions_of.items():
         for frm, nxt, actor, role, reviewer in LIFECYCLE_PATH:
             snapshot = registry.snapshot()
@@ -477,7 +494,10 @@ def contract_world(
     snapshot = registry.snapshot()
     epoch = 0 if snapshot is None else snapshot.epoch
     reviews = []
-    for scope, lineage in ((acquisition, ("LM-R1", "LM-R2", "LM-R3")), (metadata, ("LM-R1",))):
+    reviewed = [(acquisition, ("LM-R1", "LM-R2", "LM-R3")), (metadata, ("LM-R1",))]
+    if extract_processors:
+        reviewed.append((extraction, ("LM-R1", "LM-R2", "LM-R3")))
+    for scope, lineage in reviewed:
         given = UseReviewInput(
             scope, (cited("Instrument", "terms-of-use"),), tuple(ref(n) for n in lineage), epoch
         )
@@ -487,7 +507,8 @@ def contract_world(
     routed = routes if routes is not None else FixtureRoutes()
     contracts = registry_class(desk, seen, routed)
     world = ContractWorld(now, desk, contracts, seen, publisher, system, dataset, distribution,
-                          reviews[0].ref.id, reviews[1].ref.id, tenant, routed)  # fmt: skip
+                          reviews[0].ref.id, reviews[1].ref.id, tenant, routed,
+                          reviews[2].ref.id if extract_processors else None)  # fmt: skip
     if routes is None:
         routed.routes.append(world.route())
     return world
