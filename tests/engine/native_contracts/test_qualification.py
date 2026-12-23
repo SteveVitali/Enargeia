@@ -279,3 +279,23 @@ def test_a_bound_schema_at_another_epoch_qualifies_nothing(contracts_world: Cont
     world.contracts.revise_stream(REALM, stream.ref.id, body, "e", "c", world.now,
                                   tenant_id=TENANT)  # fmt: skip
     assert _refusal(world, stream.ref.id) == "schema_epoch_mismatch"
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        pytest.param(lambda o: replace(o, tenant_id="tenant-b"), id="another-tenants"),
+        pytest.param(lambda o: {"observation_id": o.observation_id}, id="not-an-observation"),
+    ],
+)
+def test_an_observation_the_seam_answers_for_another_tenant_is_refused(
+    contracts_world: ContractWorld, answer: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The owner's answer is checked, never trusted: only an observation of the caller's own
+    tenant supports its claim."""
+    world = contracts_world
+    head, _ = world.qualified_stream()
+    found = dict(world.observations.found)
+    monkeypatch.setattr(world.observations, "observation",
+                        lambda realm, tenant, identifier: answer(found[identifier]))  # fmt: skip
+    assert _refusal(world, head.ref.id) == "capability_observation_unresolved"
