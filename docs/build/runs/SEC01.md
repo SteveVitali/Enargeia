@@ -279,3 +279,97 @@ macOS run until the report unit test was added; it was rerun and killed.
   through Docker.
 - `make lint`: exit 0.
 - The full `make test` was not run locally (shared disk). CI carries it.
+
+## Repair round 2 (2026-12-23T06:23:55Z)
+
+Worker: fresh build worker, branch `sec01-fix2` from 7930ef51, checkout
+`/Users/stevenvitali/Enargeia-wt/sec01`. Input: the re-review of repair round 1 (verdict CHANGES
+REQUIRED: M1 and M2 MAJOR; m1–m4 MINOR; n1–n8), with its probes reused. The decision record is
+ADR-149; ADR-147 and ADR-148 are unchanged. Deferrals were read in full. D-SEC01-1 and D-SEC01-2
+gain dated notes. No row is opened or closed: nothing new is deferred beyond the OS sandbox
+D-SEC01-1 already owns.
+
+### Findings → disposition
+| finding | disposition | code | test (fails at 7930ef51) |
+|---|---|---|---|
+| M1 subclass paths | fixed: exact `str`/`bytes` (exact `int` fd where allowed; `os.PathLike` via `os.fspath` to an exact type); wrappers pass the converted value; `bytes` decoded directly | `bootstrap.main` `exact`, `absolute`, `check_open`, `check_path_event`, `guarded`, `scratch_only` | `test_a_path_argument_that_is_not_exactly_text_is_refused` (write, read, bytes read, list, bytes list, rename, bytes rename, stat, symlink target; the `PathLike` case is a control that passes at the base) |
+| M2 stdlib allowlist | fixed: strict `STDLIB_IMPORTS`; `_imp` factories wrapped (name, and the extension file's place); `posix` aliases, `statvfs`, `pathconf` wrapped; `sqlite3.`, `mmap.`, interpreter events denied | `bootstrap.STDLIB_IMPORTS`, `MODULE_FACTORIES`, `from_spec`/`from_file`/`from_name` | `test_unaudited_standard_library_primitives_are_refused` (sqlite3, readline, `_dbm`, posix.mkfifo, posix.mknod, posix.stat, statvfs, pathconf, `_imp.create_builtin`, `_imp.create_dynamic`, extension from scratch, rebound globals and builtins, meta-path finder removed; `dbm` passes at the base, which denied it), `test_a_shared_memory_object_cannot_be_created` (teardown error at the base: the object was left and then removed), `test_the_allowlist_admits_no_known_unaudited_module` |
+| found while fixing M2: `import __main__` and rebound built-ins | fixed: the hook reads only locals of `main()` | `bootstrap.main` | `rebound-globals-and-builtins` case above |
+| m1 silent refusal | fixed: fixed-format marker first, exit in `finally`, catch-all around every check, unparseable report line is a refusal | `bootstrap.refuse`, `hook`; `runner._records`, `_outcome` | `test_a_refusal_ends_the_child_even_when_its_record_cannot_be_built` (raising `__str__` path and module name, broken encoder, unjudgeable event), `test_a_report_line_that_cannot_be_parsed_is_a_refusal` |
+| m2 ZIP64 locator | fixed: followed as `zipfile` does, record right before it, end record must agree, `start_dir` and header offsets compared | `archives._central_directory`, `_inspect_zip` | `test_a_zip64_locator_hidden_in_a_comment_is_followed_as_zipfile_follows_it`, `test_a_directory_flood_behind_a_hidden_locator_never_reaches_zipfile`, `test_an_end_record_naming_another_directory_than_its_zip64_record_is_refused`, `test_zipfile_must_have_parsed_the_directory_the_guard_walked` |
+| m3 redirect chain | fixed: the chain holds the original headers and origin; once crossed, only the allowlist; the stateless decision forwards only the allowlist after hop 1 | `redirects.RedirectChain`, `_decide`; `connection.same_origin_headers` | `test_credentials_never_come_back_once_a_chain_has_left_the_origin` (the cdn-to-cdn shape), `test_a_chain_that_returns_to_the_origin_does_not_restore_credentials`, `test_a_chain_on_the_original_origin_keeps_its_headers_but_host`, `test_a_later_hop_decided_without_its_chain_forwards_only_allowlisted_headers` |
+| m4 test gaps | tests added; the completion record now carries a per-run token | `runner._run` (token pipe), `_outcome` | N4: `test_completion_needs_the_bootstrap_record_with_the_runs_token` (forged record fails at the base; the early exit is the N4 killer and passes there); N10: `test_a_member_the_directory_never_lists_is_never_passed_on`; N11: `test_a_local_header_name_must_equal_the_central_name` (both mutant killers; they pass at the base) |
+| n1 seal by content | fixed: identity-keyed registry, fields compared by identity | `resolution.PinnedPeer.sealed`, `_seal` | `test_no_copy_of_a_sealed_peer_is_sealed`, `test_a_field_replaced_by_an_equal_looking_object_unseals_the_peer` |
+| n2 activation scan | stated in ADR-149 §10 and on D-SEC01-2 (c) | — | — |
+| n3 C1 controls and separators | fixed (both header paths) | `connection._safe_value` | `test_no_hop_forwards_a_value_with_a_control_or_separator` |
+| n4 lazy import | documented as a DISC04 duty | — | `test_the_shipped_parsers_still_run_under_the_allowlist` (positive control) |
+| n5 output ceiling | fixed: `OUTPUT_CEILING` = parser memory bound | `runner._SANDBOX_CEILINGS`, `SandboxLimits.effective` | `test_the_output_bound_has_a_ceiling` |
+| n6 TLS handshake bound | fixed: socket timeout = connect bound before the wrap | `connection.open_connection` | `test_the_tls_handshake_is_bounded_by_the_connect_bound`, `test_a_socket_that_cannot_take_a_handshake_timeout_is_refused` |
+| n7 relative `Location` | documented and tested (refused, never resolved); the other n7 residue is noted on D-SEC01-2 | `redirects` docstring | `test_a_relative_location_is_refused_never_resolved` (passes at the base: documents behaviour) |
+| n8 records | the UDP incident is recorded in ADR-149 and the PR body; the counts below are this round's | — | — |
+| claims | rewritten: ADR-149 corrects ADR-148 §1, §2, §6 and §9; `FIXTURE_CONTROLS` says what each control judges; `FIXTURE_BYPASSES` lists the bypass classes; the bootstrap, runner and package docstrings agree | `runner.FIXTURE_CONTROLS`, `FIXTURE_BYPASSES` | `test_the_report_states_what_the_controls_judge_and_what_they_do_not` |
+
+### Base-failure proof
+- **Setup.** `git archive 7930ef51 engine tests pyproject.toml uv.lock docs/build/planning/v09/packets`
+  was extracted to a scratch copy. This branch's changed and new test files were laid over it:
+  the four test modules, `tests/engine/parser_sandbox/support.py`, `tests/support/egress.py`,
+  `tests/support/sandbox_entrypoints.py` and `tests/support/sandbox_imports/`. Then
+  `engine.__file__` was confirmed to be inside the copy.
+- **Run.** `test_dial_time_checks.py`, `test_redirect_chain.py`,
+  `test_archive_directory_agreement.py` and `test_sandbox_exact_controls.py`.
+- **Result.** 54 failed, 1 error, 27 passed.
+  - The error is the shared-memory teardown: the base left the object, and the fixture removed
+    it.
+  - The failures are behavioural: `Completed(...)` where a refusal is due, archives inspected
+    through the other directory, credentials forwarded, `sealed` true for copies and no
+    handshake timeout. Three are missing-API errors: `same_origin_headers`, `OUTPUT_CEILING`
+    and `FIXTURE_BYPASSES`.
+- **The 27 that pass** are all expected:
+  - pre-existing tests in the same modules;
+  - the positive controls (`PathLike` in scratch, an honest ZIP64 archive, the shipped
+    parsers);
+  - the `PathLike`-outside control;
+  - the `dbm` case, which the base also denied;
+  - the three mutant-killer tests (early exit, orphan local member, local-name mismatch);
+  - the relative-`Location` documentation test.
+
+### Mutants (35, on a `git archive HEAD` copy; each runs `tests/engine/egress tests/engine/parser_sandbox`)
+33 of 35 are killed. Every fix has at least one killed mutant:
+- **M1:** R2-01 (subclasses accepted).
+- **M2:**
+  - R2-04 (whole-stdlib allowlist);
+  - R2-05, R2-05b and R2-05c (`posix` aliases and `statvfs`/`pathconf` unwrapped);
+  - R2-06 (`_imp` unwrapped);
+  - R2-07 and R2-07b (globals and built-ins read by name);
+  - R2-08 (extension origin unchecked).
+- **m1:** R2-09 (no marker), R2-10 (no `finally`), R2-11 (unparseable lines ignored) and R2-12
+  (no catch-all; killed after the unjudgeable-event test was added).
+- **Token:** R2-13.
+- **m4:** N4, N10 and N11.
+- **m2:** R2-14 to R2-18.
+- **m3:** R2-19 to R2-22.
+- **Nits:** R2-23 and R2-24 (n3), R2-25 (n6), R2-26 and R2-27 (n1), R2-28 (n5).
+- **Double mutant:** R2-02+12 is killed.
+
+The two survivors are defence in depth with no reachable path:
+- R2-02, the symlink target's type check alone. The hook's catch-all refuses the same shape,
+  because decoding a subclass raises.
+- R2-08b, the `sqlite3.*`, `mmap.*` and interpreter events. Their modules are off the
+  allowlist, and the `_imp` factories are wrapped.
+
+### Network and held data
+- No real network. Every egress test ran under `forbid_network`. The sandbox entry points open
+  no socket, at this head or at the base. The only sockets were `socketpair` doubles.
+- No held data was read. The "outside" directories are synthetic (`tmp_path`, and the scratch
+  dir for the outcome print). The one shared-memory object the base run made was removed by the
+  test's own teardown.
+
+### Verification
+- `pytest tests/engine/egress tests/engine/parser_sandbox`: **660 passed, 1 skipped** (the
+  Linux-only memory probe). Round 1 had 597 passed and 1 skipped.
+- `pytest -m "not pg" tests/engine/security tests/architecture docs/engineering/review/test_check_review.py`:
+  **1100 passed**.
+- `make lint`: exit 0.
+- `uv run mypy --platform linux`: no issues in 288 files.
+- `uv run mypy --platform linux tools tests/support`: no issues in 42 files.
+- The full `make test` was not run locally (shared disk). CI carries it.

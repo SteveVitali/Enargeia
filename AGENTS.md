@@ -1187,3 +1187,50 @@ New tests by behaviour:
 - `tests/engine/egress/test_dial_time_checks.py` and `test_redirect_chain.py`;
 - the entry points they run are in `tests/support/sandbox_entrypoints.py`.
 
+
+## 2026-12-23T06:23:55Z — SEC01 repair round 2: exact paths, strict imports, honest claims (ADR-149)
+
+Read the SEC01 notes, ADR-147 and ADR-148 with ADR-149. ADR-149 wins where they differ.
+
+The sandbox audit hook is a fixture tripwire, not containment. It judges only audited events
+and wrapped calls. `runner.FIXTURE_BYPASSES` lists what code in the child can still do, and no
+record may claim that writes outside scratch or reads outside the roots are impossible
+in-process.
+
+In `engine/parser_sandbox/bootstrap.py`:
+- path arguments must be exactly `str` or `bytes` (an exact `int` descriptor where allowed;
+  `os.PathLike` only via `os.fspath` to an exact type), and the hook never calls a subclass
+  method;
+- imports are a strict allowlist, `STDLIB_IMPORTS`, by exact names that cover the standard
+  library. Add a module there only if a shipped entry point imports it, and never a module
+  whose file access raises no refused event;
+- the `_imp` factories, the `posix` aliases of the wrapped `os` functions, `statvfs` and
+  `pathconf` are wrapped;
+- the hook reads only locals of `main()`. Never make it look up a module attribute, a global
+  or a built-in by name;
+- a refusal writes the fixed marker `{"refused": "<event>"}` first, then exits in a `finally`.
+
+A parser entry point imports every module and codec at module level: a lazy import during the
+parse is refused.
+
+In `engine.parser_sandbox.runner`:
+- `Completed` needs the completion record with the run's token (from the `token_fd` pipe);
+- a report line it cannot parse is `Rejected("report_unreadable")`;
+- `OUTPUT_CEILING` caps `output_bytes`.
+
+Archives: `inspect_archive` follows a ZIP64 locator as `zipfile` does and refuses directories
+that disagree (`directory_mismatch`).
+
+In `engine.egress`:
+- build `RedirectChain(plan, request, headers=...)`; `follow(response, resolver)` takes no
+  headers;
+- `same_origin_headers` and `forwarded_headers` drop C0/C1 controls and U+2028/U+2029;
+- a `DialedSocket` needs `settimeout`, which bounds the TLS handshake;
+- the `PinnedPeer` seal is identity-keyed: never copy or pickle a peer.
+
+Tests:
+- `tests/engine/parser_sandbox/test_sandbox_exact_controls.py` and
+  `test_archive_directory_agreement.py`;
+- entry points: `tests/support/sandbox_entrypoints.py`, plus `tests/support/sandbox_imports/`
+  for module-level imports;
+- raw ZIP builders: `tests/engine/parser_sandbox/support.py`.
