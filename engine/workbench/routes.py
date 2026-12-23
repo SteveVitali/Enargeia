@@ -205,6 +205,17 @@ ACQUISITION_ROUTES = (
     ("/v1/engine/retention-actions", "POST", "c201_ui11_6"),
 )
 
+# The C201-UI12 document, page, segment, extraction and locator routes (ADR-158).
+EXTRACTION_ROUTES = (
+    ("/v1/engine/documents/{id}", "GET", "c201_ui12_1"),
+    ("/v1/engine/documents/{id}/pages", "GET", "c201_ui12_2"),
+    ("/v1/engine/documents/{id}/segments", "GET", "c201_ui12_3"),
+    ("/v1/engine/documents/{id}/extractions", "GET", "c201_ui12_4"),
+    ("/v1/engine/extraction-plans", "POST", "c201_ui12_5"),
+    ("/v1/engine/extraction-reviews", "POST", "c201_ui12_6"),
+    ("/v1/engine/locators/{id}/resolve", "GET", "c201_ui12_7"),
+)
+
 # The one shared semantic review-decision command (ADR-138).
 REVIEW_DECISION_ROUTES = (
     ("/v1/engine/semantic/review-decisions", "POST", "sem_review_decisions_create"),
@@ -270,6 +281,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *DISCOVERY_ROUTES,
         *NATIVE_CONTRACT_ROUTES,
         *ACQUISITION_ROUTES,
+        *EXTRACTION_ROUTES,
     ):
         kind = RequestClass.UNSAFE_JSON if method == "POST" else RequestClass.SAFE_JSON
         add(path, method, kind, (operation,))

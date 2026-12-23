@@ -58,6 +58,8 @@ export type ServerCommand =
   | { op: "connect_acquisition"; mailbox: string; password: string }
   | { op: "run_acquisition" }
   | { op: "lose_acquisition_answer" }
+  | { op: "connect_extraction"; mailbox: string; password: string }
+  | { op: "execute_extraction" }
   | { op: "lose_catalog_answer" }
   | { op: "revoke_catalog"; permission: string }
   | { op: "advance_catalog_epoch" }
@@ -135,6 +137,13 @@ type Replies = {
   connect_acquisition: { schedule: Record<string, unknown> };
   run_acquisition: { ok: true };
   lose_acquisition_answer: { ok: true };
+  connect_extraction: {
+    document: string;
+    run: string;
+    plan: Record<string, unknown>;
+    authority: Record<string, unknown>[];
+  };
+  execute_extraction: { ok: true };
   lose_catalog_answer: { ok: true };
   revoke_catalog: { ok: true };
   advance_catalog_epoch: { ok: true };
