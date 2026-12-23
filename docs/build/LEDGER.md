@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA02B            # 129 (not yet dispatched); inFlight: DATA02A #73 (CI, review + audit; B74 O1/O6)
+nextTicket:      DATA02B            # 129 dispatched 2026-12-23T23:15:59Z; inFlight: DATA02A #73 repair round 1, DATA02B worker (B74 O1/O6)
 lastCompleted:   DATA02A
 blockedOn:
 pauseRequested:  false            # B77
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-data02a  # PR #73 → stevenvitali/enargeia-v09-disc04 (#72 ready); draft
+chainTip:        stevenvitali/enargeia-v09-data02b  # DATA02B in progress (not pushed); #73 → …disc04 (draft, repair round 1); #72 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-23T22:24:03Z
+updatedAt:       2026-12-23T23:15:59Z
 ```
 
 ## OPEN FINDINGS
@@ -1150,3 +1150,5 @@ updatedAt:       2026-12-23T22:24:03Z
 - 2026-12-23T22:20:44Z — worker-close — DATA02A # 128 (fresh worker; data02a-work 80fc1357..; ADR-162, ADR-163). engine.canonical_commits: the sole TX-A writer (decoder with exact participant set before locks; one subtype-validator dispatch port, none installed: never executed; sorted scope locks, require_effect_authority per participant, current-use gate seam, effect identity before any shortcut, exact references, heads, transaction-checked allocation; one transaction for commits, effect, outboxes, receipt, group, members, manifest, change sets, frontiers, heads, outcome; SERIALIZABLE retry; lost COMMIT outcome unknown); validate_vector (R33 future, R34 torn, missing frontier unavailable). engine.workbench.commits: e201_canonical_commit (only with a subtype) and arch_c03_1-4; operations panel as a RecordPanel configuration. Nine cases: 8 implemented, R36 supersession leg schema-only (D-DATA02A-7). **Verify:** make lint 0; Linux mypy 0 (343); 1020 passed (new suites, inventory, commands, architecture, checker); workbench offline 1089; frontend unit 244; Playwright 4 + 22; mutants 22/22 killed (M21 after added tests); bundle 153,071/153,600; tree check 0; history 80fc1357..HEAD 0 (merge-base range: 6 pre-existing ancestor violations). **Deferrals:** D-DATA02A-1..9 opened (D-DATA02A-1 cross-scope participants: operator decision); notes D-DATA00F1-1/-2, D-FUND06-4, D-AMEND01-2, D-OPS02-1, D-ADMIN01B-1/-3, D-OPS03-10. No grant, no pinned SQL change. chainTip → unchanged · next → coordinator review · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-23T22:24:22Z — DATA02A done — # 128 worker (fresh; data02a-work 80fc1357..09a85da6; ADR-162, ADR-163) merged at 63f4b1a3, then DISC04 (ready, 87ca246e) merged forward. engine.canonical_commits (layer -> execution, schemas, control, codec): the sole writer of the commit tables; one subtype-validator registry (an uninstalled subtype is refused before any statement); decode, fingerprint and exact participant set before any lock; require_effect_authority per participant; a UseGate seam (unconnected: every commit refused shipped); one serializable transaction for commits, effect reservation, outboxes, receipt, group, members, manifest, change sets, frontiers, heads and outcome; a lost COMMIT is CommitOutcomeUnknown; validate_vector. engine.workbench.commits (4 reads, `e201_canonical_commit` only with an installed subtype; typed 503 shipped); panel on the shared record panel. All nine named fixture cases implemented (the 'records supersedes' leg schema-only, D-DATA02A-7). No pinned SQL, schema object, grant, role or policy added. Worker: lint 0, Linux mypy 0 (343), 1020 + 1089 + 15 pg passed, unit 244, Playwright 4 + 22, validators 0; 22/22 mutants; bundle 153,071 of 153,600 B. D-DATA02A-1..9 opened; D-DATA02A-1 needs an operator decision before DATA02F/DATA08: the kernel refuses a child job outside its parent's scope (ADR-107), so a multi-owner commit cannot be set up through it; the two-scope tests reassign a root job with direct SQL. Rule slips: a guessed DEFERRALS heading time corrected before commit. Next: push, draft PR #73, CI, coordinator mutants, review and audit. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-23T23:15:59Z — dispatch — DATA02B # 129 dispatched to a fresh worker on stevenvitali/enargeia-v09-data02b (forked from the DATA02A tip 2909fe1b while #73 is in repair round 1: B74 O1). Closure audit: no unresolved edges; every schema.sql object already installed. ADR-164..165 reserved for DATA02A rounds; DATA02B ADRs from 166. The dispatch note lists the kernel fixes in flight (ADR-164) so the subtype validator stays compatible. Progress: 51/126 rows (50 merged, #73 draft), 75 outstanding. · harness: claude-code/claude-opus-5-5/coordinator
