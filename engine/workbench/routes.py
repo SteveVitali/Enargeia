@@ -154,6 +154,29 @@ DISCOVERY_ROUTES = (
     ("/v1/engine/metadata-checks", "POST", "c201_ui07_2"),
 )
 
+# The C201-UI03 native schema, stream contract, connector profile and capability probe routes:
+# (route pattern, method, E201 operation). Nine reads and eight commands over one native-contract
+# registry (ADR-150).
+NATIVE_CONTRACT_ROUTES = (
+    ("/v1/engine/stream-contracts", "GET", "c201_ui03_1"),
+    ("/v1/engine/stream-contracts", "POST", "c201_ui03_4"),
+    ("/v1/engine/stream-contracts/{id}", "GET", "c201_ui03_2"),
+    ("/v1/engine/stream-contracts/{id}/history", "GET", "c201_ui03_3"),
+    ("/v1/engine/stream-contracts/{id}/revisions", "POST", "c201_ui03_5"),
+    ("/v1/engine/stream-contracts/{id}/retire", "POST", "c201_ui03_6"),
+    ("/v1/engine/native-schemas", "GET", "c201_ui03_7"),
+    ("/v1/engine/native-schemas", "POST", "c201_ui03_10"),
+    ("/v1/engine/native-schemas/{id}", "GET", "c201_ui03_8"),
+    ("/v1/engine/native-schemas/{id}/history", "GET", "c201_ui03_9"),
+    ("/v1/engine/native-schemas/{id}/revisions", "POST", "c201_ui03_11"),
+    ("/v1/engine/connector-profiles", "GET", "c201_ui03_12"),
+    ("/v1/engine/connector-profiles", "POST", "c201_ui03_15"),
+    ("/v1/engine/connector-profiles/{id}", "GET", "c201_ui03_13"),
+    ("/v1/engine/connector-profiles/{id}/history", "GET", "c201_ui03_14"),
+    ("/v1/engine/connector-profiles/{id}/revisions", "POST", "c201_ui03_16"),
+    ("/v1/engine/capability-probes", "POST", "c201_ui03_17"),
+)
+
 # The one shared semantic review-decision command (ADR-138).
 REVIEW_DECISION_ROUTES = (
     ("/v1/engine/semantic/review-decisions", "POST", "sem_review_decisions_create"),
@@ -217,6 +240,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *REVIEW_DECISION_ROUTES,
         *ADMISSION_ROUTES,
         *DISCOVERY_ROUTES,
+        *NATIVE_CONTRACT_ROUTES,
     ):
         kind = RequestClass.UNSAFE_JSON if method == "POST" else RequestClass.SAFE_JSON
         add(path, method, kind, (operation,))

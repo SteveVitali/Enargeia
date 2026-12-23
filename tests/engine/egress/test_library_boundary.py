@@ -23,7 +23,10 @@ NETWORK_MODULES = frozenset(
 )
 # Modules allowed one network-adjacent import, with why: the TLS context is built here.
 ALLOWED_NETWORK_IMPORTS = {("engine/egress/connection.py", "ssl")}
-ADOPTERS: frozenset[str] = frozenset()
+# The connector planner builds every EgressPlan from a qualified stream plan (ADR-150 §8).
+ADOPTERS: frozenset[str] = frozenset(
+    {"engine/native_contracts/egress_planning.py", "engine/native_contracts/registry.py"}
+)
 
 
 def module_files(root: Path) -> list[Path]:
