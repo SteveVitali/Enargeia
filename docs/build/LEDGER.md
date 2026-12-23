@@ -18,9 +18,9 @@
 ## CURRENT STATE
 
 ```
-projectStatus:   IN_PROGRESS        # B69 operator resume; B70 answers D-OPS02-8
-nextTicket:      DISC03B            # 126 dispatched
-lastCompleted:   DISC03A
+projectStatus:   PAUSED             # B75: paused after the DISC03B worker; B74 rulings apply on resume
+nextTicket:      DISC04             # 127 (not dispatched: paused, B75)
+lastCompleted:   DISC03B
 blockedOn:
 pauseRequested:  true             # B75: finish the DISC03B worker, then pause
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-disc03b  # forks from …disc03a (#70 draft; CI blocked F-048, B73); worker running
+chainTip:        stevenvitali/enargeia-v09-disc03b  # PR #71 → stevenvitali/enargeia-v09-disc03a (#70 draft; CI blocked F-048), draft
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-23T16:48:22Z
+updatedAt:       2026-12-23T17:37:05Z
 ```
 
 ## OPEN FINDINGS
@@ -168,6 +168,7 @@ updatedAt:       2026-12-23T16:48:22Z
 - 2026-12-23T03:28:14Z · F-046 · resolution · B72/ADR-146 (f3b98505, PR #68): the test measures process CPU time against 3 s inside its 5 s time_limit; CI 51226025106 attempt 2 passed it (6296/356/144). · RESOLVED
 - 2026-12-23T07:47:26Z · F-047 · from SEC01 (coordinator) · `frontend/tests/browser/poll-refresh-races.spec.ts:188` ("a previous document's refusal is not the reloaded document's response") timed out at 30 s twice in about six recent CI runs: 51226025106 attempt 1 (DISC02, f3b98505) and 51266630007 attempt 1 (SEC01, 3319004b). Both re-runs passed. Neither ticket touched frontend/, the browser test server or engine/workbench. The test holds the reload until it sees the outgoing document's 403 registration fetch finish (`page.waitForEvent("requestfinished", …)`); when that event is missed or lands before the wait, it waits out the timeout. Owner: the browser-suite area (CODEORG14 spec); a fix must keep the race it proves. Until then, a failure of only this test is re-run once and recorded here. · OPEN
 - 2026-12-23T15:55:52Z · F-048 · from DISC03A (coordinator) · GitHub Actions did not start CI run 51364278312 on 61f0e860 (PR #70): the check job ended in 2 s with zero steps and the annotation "The job was not started because recent account payments have failed or your spending limit needs to be increased." Account billing is the operator's (B73). Until it is fixed no PR gets a CI result; no PR is marked ready without one. Resolve by re-running the blocked runs once billing is fixed. · OPEN
+- 2026-12-23T17:37:05Z · F-049 · from DISC03B (coordinator) · coordinator mutant m4 on 8b93eb4c survives the acquisition suites (non-pg): removing the cancellation-generation check at the top of the step loop (`engine/acquisition/runs.py`, the `if run.generation != generation:` before the next partition is chosen) fails no test. The check before commit still makes cancel win over an in-flight commit, but no test pins that a cancel landing between pages stops the step before another fetch or a finish. For the DISC03B review on resume. · OPEN
 
 ## GATE DECISIONS
 
@@ -1125,3 +1126,5 @@ updatedAt:       2026-12-23T16:48:22Z
 - 2026-12-23T16:51:35Z — closeout — B76 applied: one empty commit `close <ID> — ready for the operator; closeout record for the merge loop (B76)` on each ready PR head, built with commit-tree (no file changes) and checked against the merge loop's closeout_check.evaluate (all six pass): #64 OPS02 d7efabde→02804ee0, #65 OPS03 559859ea→e411ad5e, #66 DISC01A 97bef58b→9b575f92, #67 DISC01B a780dd32→2597d9fd, #68 DISC02 4b181d5d→78a37681, #69 SEC01 304223da→1f7c2be0. Their CI waits on F-048 (billing). · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-23T17:25:20Z — worker-close — DISC03B # 126 (fresh worker; disc03b-work 6e5f9a94..HEAD; ADR-152). engine.acquisition (refresh schedules separate from discovery, runs of qualified streams, atomic fenced checkpoints, resume bindings, every request through SEC01 with a fresh egress_plan and an origin token; kernel child jobs, PayloadHandlers) and the C201-UI08/UI09/UI11 owner (24 ops, typed 503 shipped) plus a compact catalog panel. Requirements REQ-POL-0008, REQ-ACQ-0001, REQ-ACQ-0002, REQ-P2-DISC-0006, REQ-P2-DISC-0010: MET-ENGINEERED (D-DISC03B-1..4, -8; acceptance DISC03C). AC1/AC2 fixture-verified, AC-UI mounted fixture (D-DISC03B-2), AC-AUTH engineered. Opened D-DISC03B-1..9; notes D-SEC01-2 (leg b met at fixture), D-DISC02-3 (a), D-DISC02-8 (e) done, D-DISC03A-2/-3/-5/-6/-7, D-DISC01B-7, D-FUND06-1. Verification: lint 0, Linux mypy 0, new pytest 130 (5 pg), non-pg sweep 2260 passed + 2 codec-guard timing failures under load (pass alone), frontend unit 242, Playwright 3 new + 29 catalog/layout, validators 0/0; 22 mutants 21 killed, 1 equivalent; bundle 152,401 of 153,600 B. Rule slip: DEFERRALS lines 1-486 read by index and keyword scan, not in full. · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-12-23T17:37:05Z — DISC03B done — # 126 worker (fresh; disc03b-work 6e5f9a94..8b93eb4c; ADR-152) merged at 0d3206fa (one LEDGER conflict with the B76 closeout entry, both kept in time order): engine.acquisition (refresh schedules separate from discovery, coalesced missed slots; runs of one exact qualified stream version, each page committed atomically under the kernel fence, cancel wins before commit; resume refused on any checkpoint binding mismatch, a 200 never joined to a kept prefix; every request through SEC01 with a fresh NativeContracts.egress_plan; run attempts as child jobs; engine.scheduling.PayloadHandlers) and engine.workbench.acquisition (24 c201_ui08/09/11 operations, typed 503 shipped; inline panel; bundle 152,401 of 153,600 B). All five requirements MET-ENGINEERED; D-DISC03B-1..9 opened; D-SEC01-2 leg (b) met at fixture by note; D-DISC02-3 (a) and D-DISC02-8 (e) met. Worker: lint 0, Linux mypy 0, 130 new tests (5 pg), non-pg sweep 2260 passed plus 2 codec-guard timing failures under load (the file passes alone, 72), review checker 356, frontend 242, Playwright 3+13+16, validators 0; 21/22 mutants (1 argued equivalent). Rule slips (worker): DEFERRALS rows before OPS02 read by scan, not in full; no `date -u` at start. Coordinator mutants on 8b93eb4c: 7/8 killed (validator, encoding, cursor, coalescing, 206 window, epoch, 200-for-206); m4 survived (F-049). Draft PR #71 (base …disc03a); its CI cannot start (F-048). Paused per B75: no review, audit or dispatch until the operator resumes. · harness: claude-code/claude-opus-5-5/coordinator
