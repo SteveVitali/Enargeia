@@ -108,6 +108,8 @@ COVERAGE: dict[str, tuple[tuple[str, ...], str]] = {
                    "test_a_report_line_that_cannot_be_parsed_is_a_refusal",
                    "test_completion_needs_the_bootstrap_record_with_the_runs_token",
                    "test_unaudited_standard_library_primitives_are_refused",
+                   "test_an_installed_package_file_is_not_readable",
+                   "test_the_user_and_group_databases_are_unavailable",
                    "test_a_shared_memory_object_cannot_be_created",
                    "test_the_output_bound_has_a_ceiling"), OWNER),
     "G3-SEC-09": (("test_a_bounded_safe_archive_is_inspected_and_written_to_scratch_only",
