@@ -282,3 +282,26 @@ def test_the_same_key_and_body_replays_the_receipt(contracts_routes: ContractsRo
     changed, _, _ = world.command("c201_ui03_15", lib.connector(name="Other"), key=key,
                                   if_match=if_match)  # fmt: skip
     assert changed.status_code == 409, changed.content
+
+
+def test_a_command_without_its_admission_etag_is_refused(
+    contracts_routes: ContractsRouteWorld,
+) -> None:
+    world, lib = contracts_routes, contracts_routes.world
+    session, context = world.sessions["author"]
+    body = {"context": context_body(context.tenant_id), "input": lib.connector()}
+    response = session.post(CONNECTORS, body, HTTP_IDEMPOTENCY_KEY="no-if-match")
+    assert response.status_code == 428, response.content
+    assert world.json(CONNECTORS)["items"] == []
+
+
+def test_a_completed_receipt_is_not_replayed_after_a_current_denial(
+    contracts_routes: ContractsRouteWorld,
+) -> None:
+    """Receipt replay rechecks current authority: a revoked permission refuses the replay."""
+    world, lib = contracts_routes, contracts_routes.world
+    first, if_match, key = world.command("c201_ui03_15", lib.connector())
+    assert first.status_code == 202
+    world.provider.removed = frozenset({"engine.catalog.configure"})
+    again, _, _ = world.command("c201_ui03_15", lib.connector(), key=key, if_match=if_match)
+    assert again.status_code == 403, again.content

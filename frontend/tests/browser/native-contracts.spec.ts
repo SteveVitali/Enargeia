@@ -213,3 +213,76 @@ test("a lost answer is outcome unknown and never resent as new", async ({
   ).json();
   expect(listed.items).toHaveLength(1); // the effect happened once
 });
+
+test("a changed epoch, a stale head and revoked rights are refused visibly", async ({
+  owner,
+  server,
+}) => {
+  const { page } = owner;
+  const seeded = await server.command({
+    op: "connect_native_contracts",
+    mailbox: owner.mailbox,
+    password: owner.password,
+  });
+  await page.goto(server.origin + "/workbench/catalog");
+  const view = panel(page);
+  await view.getByLabel(STREAM_DOCUMENT).fill(JSON.stringify(seeded.stream));
+  await send(page, "Review the create stream contract command");
+  await expect(
+    view.getByRole("region", { name: "Command receipt" }),
+  ).toBeVisible();
+  await page.reload();
+  await view
+    .getByRole("button", { name: "permits-portal/building-permits" })
+    .click();
+  await view
+    .getByRole("button", { name: "Load the selected stream's current version" })
+    .click();
+
+  // A preview prepared before the policy epoch changed is stale (412).
+  await view.getByLabel("Native contract budget root").fill(BUDGET);
+  await view.getByLabel("Native contract reason").fill("Stale preview");
+  await view
+    .getByRole("button", { name: "Review the revise stream contract command" })
+    .click();
+  const review = view.getByRole("region", { name: "Review the command" });
+  await expect(review).toContainText("admit-");
+  await server.command({ op: "advance_catalog_epoch" });
+  await review
+    .getByRole("button", { name: "Send exactly this command" })
+    .click();
+  await expect(
+    view.getByRole("region", { name: "Command refused" }),
+  ).toContainText("412 stale_version");
+
+  // The loaded version is the head; once revised, the same body conflicts (409).
+  await page.reload();
+  await view
+    .getByRole("button", { name: "permits-portal/building-permits" })
+    .click();
+  await view
+    .getByRole("button", { name: "Load the selected stream's current version" })
+    .click();
+  const loaded = await view.getByLabel(STREAM_DOCUMENT).inputValue();
+  await send(page, "Review the revise stream contract command");
+  await expect(
+    view.getByRole("region", { name: "Command receipt" }),
+  ).toBeVisible();
+  await view.getByLabel(STREAM_DOCUMENT).fill(loaded);
+  await send(page, "Review the revise stream contract command");
+  await expect(
+    view.getByRole("region", { name: "Command refused" }),
+  ).toContainText("409 conflict");
+
+  await server.command({
+    op: "revoke_catalog",
+    permission: "engine.catalog.retire",
+  });
+  await page.reload();
+  await view
+    .getByRole("button", { name: "permits-portal/building-permits" })
+    .click();
+  await expect(view.locator('[data-action="c201_ui03_6"]')).toContainText(
+    "disabled (permission denied)",
+  );
+});

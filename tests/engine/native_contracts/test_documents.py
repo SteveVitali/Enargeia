@@ -11,6 +11,8 @@ exact definitions. ADR-150 §2.
 from __future__ import annotations
 
 import copy
+import json
+import re
 from datetime import UTC, datetime
 from typing import Any
 
@@ -52,6 +54,8 @@ from tests.engine.native_contracts.support import (
     oracle_valid,
 )
 from tests.support.native_contracts import ContractWorld, contract_world, schema_field
+
+C201_URI = re.compile(r"urn:enargeia:phase2:c201:candidate:1#/\$defs/(\w+)")
 
 
 def test_the_member_sets_and_enums_are_the_pinned_contracts() -> None:
@@ -248,3 +252,51 @@ def test_capability_claims_are_read_by_the_c201_definition(
         ("/c/0/status", "enum_value")
     ]
     assert [p.code for p in capability_problems([claim, claim], "/c", 1)] == ["max_items"]
+
+
+# The C201 definitions the closed readers interpret: decoded here, or by the one C201 base reader
+# of the source catalog (``Envelope``, ``Ref``, ``Digest``, ``EvidenceRef``, ``Id``, ``Time``).
+DECODED_HERE = {"StreamContract", "Capability", "UseEvaluationRef", "NativeSchemaRevision",
+                "NativeSchemaField", "NativePreservationProfile"}  # fmt: skip
+DECODED_BY_THE_C201_READER = {"Envelope", "Ref", "Digest", "EvidenceRef", "Id", "Time"}
+
+
+def _local_refs(node: Any) -> set[str]:
+    found: set[str] = set()
+    if isinstance(node, dict):
+        target = node.get("$ref")
+        if isinstance(target, str) and target.startswith("#/$defs/"):
+            found.add(target.removeprefix("#/$defs/"))
+        for value in node.values():
+            found |= _local_refs(value)
+    elif isinstance(node, list):
+        for value in node:
+            found |= _local_refs(value)
+    return found
+
+
+def test_the_materialized_closure_of_every_interpreted_body_is_complete() -> None:
+    """AC-AUTH: the transitive ``$ref`` closure of every C201 definition these decoders
+    interpret is exactly the definitions decoded here or by the one C201 base reader (nothing is
+    summarized or left unread), and the E201 drafts reach C201 only through ``Capability``."""
+    defs = c201_defs()
+    closure: set[str] = set()
+    frontier = list(DECODED_HERE)
+    while frontier:
+        name = frontier.pop()
+        if name in closure:
+            continue
+        closure.add(name)
+        frontier += sorted(_local_refs(defs[name]))
+    assert closure == DECODED_HERE | DECODED_BY_THE_C201_READER
+    external: set[str] = set()
+    for draft in ("ConnectorDraft", "CapabilityProbeDraft", "ConnectorTestManifest"):
+        text = json.dumps(e201_defs()[draft])
+        external |= {m for m in C201_URI.findall(text)}
+    assert external == {"Capability"}
+
+
+def test_the_closure_check_reports_a_seeded_unread_definition() -> None:
+    """Seeded control: a definition outside the decoded set is reported by the walk."""
+    seeded = {"$ref": "#/$defs/NativeObservationV2", "items": [{"$ref": "#/$defs/Clock"}]}
+    assert _local_refs(seeded) == {"NativeObservationV2", "Clock"}

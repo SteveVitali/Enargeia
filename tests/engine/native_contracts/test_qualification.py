@@ -261,3 +261,21 @@ def test_qualification_states_say_why_each_claim_is_or_is_not_usable(
                                                   tenant_id=TENANT)  # fmt: skip
     assert states == (("bulk", None), ("delta", "capability_documented_only"))
     assert wire_time(world.now).endswith("Z")
+
+
+def test_a_bound_schema_at_another_epoch_qualifies_nothing(contracts_world: ContractWorld) -> None:
+    """The stream's native schema revision must describe the stream's own source epoch."""
+    world = contracts_world
+    connector = world.create_connector()
+    stream = world.create_stream(connector_ref=connector.ref.document())
+    schema = world.contracts.create_native_schema(
+        REALM, world.native_schema(stream.ref.id, source_epoch="2029-portal-v1"), "e", "c",
+        world.now, tenant_id=TENANT,
+    )  # fmt: skip
+    observation = world.observe(stream, connector)
+    claim = world.capability("bulk", "qualified", observations=[observation],
+                             expires_at=wire_time(world.now + timedelta(days=7)))  # fmt: skip
+    body = stream.body() | {"schema_ref": schema.ref.document(), "capabilities": [claim]}
+    world.contracts.revise_stream(REALM, stream.ref.id, body, "e", "c", world.now,
+                                  tenant_id=TENANT)  # fmt: skip
+    assert _refusal(world, stream.ref.id) == "schema_epoch_mismatch"
