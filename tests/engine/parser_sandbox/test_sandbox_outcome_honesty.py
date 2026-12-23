@@ -177,3 +177,29 @@ def test_a_single_file_entry_point_may_read_its_own_module(tmp_path: Path) -> No
     outcome = run_sandboxed("flat_parser:run", b"abc", limits, roots=(str(tmp_path),))
     assert isinstance(outcome, Completed) and outcome.output == b"cba"
     assert time.monotonic() - started < SANDBOX_DEFAULTS["wall_seconds"]
+
+
+@pytest.mark.parametrize(
+    ("platform", "probe", "enforced"),
+    [
+        pytest.param("linux", "refused", {"cpu_seconds", "memory_bytes", "process_count"},
+                     id="linux"),
+        pytest.param("darwin", "refused", {"cpu_seconds", "process_count"}, id="darwin"),
+        pytest.param("linux", "forked", {"cpu_seconds", "memory_bytes"}, id="probe-forked"),
+        pytest.param("sunos5", "refused", set(), id="unknown-platform"),
+    ],
+)  # fmt: skip
+def test_the_report_claims_only_what_was_read_back_probed_and_known(
+    monkeypatch: pytest.MonkeyPatch, platform: str, probe: str, enforced: set[str]
+) -> None:
+    """``enforced`` needs the read-back value, a platform known to enforce the limit and, for
+    the process limit, a refused fork probe: macOS never claims memory, an unknown platform
+    claims nothing, and an unrefused probe leaves descendants reported as not contained."""
+    requested = {"cpu_seconds": 5, "memory_bytes": 2**29, "process_count": 0}
+    read_back = {name: (value, value) for name, value in requested.items()}
+    monkeypatch.setattr(sys, "platform", platform)
+    report = sandbox_runner._report(
+        requested, read_back, {"process_count": probe}, sandbox_runner._NO_COUNTERS
+    )
+    assert report.enforced == enforced
+    assert ("descendants" in report.not_enforced) == ("process_count" not in enforced)
