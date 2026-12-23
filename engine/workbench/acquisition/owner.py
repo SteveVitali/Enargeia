@@ -18,7 +18,12 @@ stale head 409, invalid meaning 422, a refused budget or origin 429, unknown cur
 own root; a pause or a cancellation (``EXHAUSTED_ROOT_COMMANDS``) is admitted when that root is
 recorded but exhausted (they stop spending; ADR-128 §1 as read by ADR-152). A run's attempts are
 admitted as kernel jobs through ``jobs`` (the kernel bridge); without one, run now, resume and
-retry are a typed 503 before anything is planned or changed.
+retry are a typed 503 before anything is planned or changed. The admission is the library's
+``admit`` callback: run now, resume and retry change nothing (no run, no reopened partition, no
+charged retry, no triggered slot) unless the kernel admits the attempt; a refused admission is
+the kernel's typed refusal (ADR-153 §9). ``tick`` (the refresh wake-up) admits each due slot's
+first attempt the same way and continues every run whose last attempt ended with work left, no
+earlier than its ``Retry-After``.
 
 Nothing is connected in the shipped runtime (``Runtime.acquisition`` is ``None``): every
 UI08/UI09/UI11 route refuses with a typed 503 (ADR-152).
@@ -33,6 +38,7 @@ from typing import Any, Final, Protocol
 
 from engine.acquisition import (
     EVIDENCE_KIND,
+    MAX_SCHEDULE_SECONDS,
     REPLAY_KIND,
     RETENTION_KIND,
     RUN_KIND,
@@ -220,9 +226,13 @@ def decode_schedule(plain: object) -> ScheduleInput:
     interval = got.get("interval_seconds")
     if "interval_seconds" in got and (type(interval) is not int or interval < 60):
         reader.fail("/input/interval_seconds", "minimum")
+    elif type(interval) is int and interval > MAX_SCHEDULE_SECONDS:
+        reader.fail("/input/interval_seconds", "maximum")
     lag = got.get("max_lag_seconds")
     if "max_lag_seconds" in got and (type(lag) is not int or lag < 0):
         reader.fail("/input/max_lag_seconds", "minimum")
+    elif type(lag) is int and lag > MAX_SCHEDULE_SECONDS:
+        reader.fail("/input/max_lag_seconds", "maximum")
     if "coalesce_missed" in got and got["coalesce_missed"] is not True:
         reader.fail("/input/coalesce_missed", "const")
     root = reader.text(got.get("budget_root_id"), "/input/budget_root_id", 256)
@@ -464,13 +474,14 @@ class AcquisitionOwner:
 
     def run_now(self, invocation: Invocation) -> OwnerResult:
         """``c201_ui08_8``: plan one run of the schedule's stream outside the cadence and admit
-        its first attempt as a kernel job."""
+        its first attempt as a kernel job (nothing is triggered or planned unless admitted)."""
         tenant = _tenant(invocation)
         control = decode_control_input(invocation.input)
         identifier = _identifier(invocation)
         target = _exact(control.target_ref, SCHEDULE_KIND, identifier, "schedule_ref")
         self._schedule_root(invocation, identifier, tenant)
         jobs = self._jobs()
+        admitted: list[str] = []
         try:
             slot = self.schedules.run_now(
                 invocation.realm,
@@ -482,6 +493,9 @@ class AcquisitionOwner:
                     invocation.principal_id,
                     invocation.command_id,
                     invocation.now,
+                    jobs,
+                    lambda _slot: invocation.command_id,
+                    admitted,
                 ),
                 invocation.principal_id,
                 invocation.command_id,
@@ -491,25 +505,69 @@ class AcquisitionOwner:
         except AcquisitionRefusal as refusal:
             raise _refused(refusal) from None
         run = self._run(invocation.realm, str(slot.run_id), tenant)
-        job = self._admit(jobs, run, invocation)
-        return self._job_result(invocation, run, job)
+        return self._job_result(invocation, run, self._job_of(run, admitted))
 
     def tick(self, realm: str, tenant_id: str, actor: str, now: datetime) -> tuple[str, ...]:
-        """Trigger every due refresh slot of the tenant and admit each run's first attempt (the
-        refresh scheduler's wake-up; not a route). Returns the admitted job IDs."""
+        """Trigger every due refresh slot of the tenant and admit each run's first attempt, then
+        continue every run whose last attempt ended with work left (the refresh scheduler's
+        wake-up; not a route). A refused admission leaves the slot pending, or the run due.
+        Returns the admitted job IDs."""
         jobs = self._jobs()
-        slots = self.schedules.tick(
-            realm, now, self._starter(realm, tenant_id, actor, "tick", now), tenant_id=tenant_id
+        admitted: list[str] = []
+        self.schedules.tick(
+            realm,
+            now,
+            self._starter(
+                realm,
+                tenant_id,
+                actor,
+                "tick",
+                now,
+                jobs,
+                lambda slot: f"refresh:{slot.identity}",
+                admitted,
+            ),
+            tenant_id=tenant_id,
         )
-        admitted = []
-        for slot in slots:
-            run = self._run(realm, str(slot.run_id), tenant_id)
-            if not run.job_ids:
-                admitted.append(jobs.register(realm, run.run_id, 1, f"refresh:{slot.identity}"))
+        for view in self.runs.continuations(realm, tenant_id=tenant_id, now=now):
+            got: list[str] = []
+            try:
+                self.runs.continue_run(
+                    realm,
+                    view.run_id,
+                    now,
+                    self._admission(jobs, realm, f"continue:{view.run_id}", got),
+                    tenant_id=tenant_id,
+                )
+            except AcquisitionRefusal:
+                continue  # still due: asked again on the next tick
+            admitted += got
         return tuple(admitted)
 
+    @staticmethod
+    def _admission(
+        jobs: RunJobs, realm: str, authority: str, admitted: list[str]
+    ) -> Callable[[RunView], str]:
+        """The library's ``admit``: the run's next attempt as a kernel job (its ordinal follows
+        the run's admitted jobs), recorded in ``admitted``."""
+
+        def admit(view: RunView) -> str:
+            job = jobs.register(realm, view.run_id, len(view.job_ids) + 1, authority)
+            admitted.append(job)
+            return job
+
+        return admit
+
     def _starter(
-        self, realm: str, tenant_id: str, actor: str, command_id: str, now: datetime
+        self,
+        realm: str,
+        tenant_id: str,
+        actor: str,
+        command_id: str,
+        now: datetime,
+        jobs: RunJobs,
+        authority: Callable[[SlotRecord], str],
+        admitted: list[str],
     ) -> Callable[[ScheduleVersion, SlotRecord], str]:
         def start(version: ScheduleVersion, slot: SlotRecord) -> str:
             given = version.given
@@ -532,6 +590,7 @@ class AcquisitionOwner:
                 trigger=slot.identity,
                 schedule_id=version.schedule_id,
                 expected=expected,
+                admit=self._admission(jobs, realm, authority(slot), admitted),
             )
             return run.run_id
 
@@ -563,6 +622,7 @@ class AcquisitionOwner:
         tenant, identifier, target, control = self._run_control(invocation)
         jobs = self._jobs()
         checkpoint = None if control.checkpoint_ref is None else control.checkpoint_ref.id
+        admitted: list[str] = []
         try:
             run = self.runs.resume(
                 invocation.realm,
@@ -574,16 +634,17 @@ class AcquisitionOwner:
                 invocation.now,
                 tenant_id=tenant,
                 basis=tuple(r.wire() for r in control.basis_refs),
+                admit=self._admission(jobs, invocation.realm, invocation.command_id, admitted),
             )
         except AcquisitionRefusal as refusal:
             raise _refused(refusal) from None
-        job = self._admit(jobs, run, invocation)
-        return self._job_result(invocation, run, job)
+        return self._job_result(invocation, run, self._job_of(run, admitted))
 
     def retry_run(self, invocation: Invocation) -> OwnerResult:
         """``c201_ui09_10``: a bounded new attempt of the failed partitions, same identity."""
         tenant, identifier, target, control = self._run_control(invocation)
         jobs = self._jobs()
+        admitted: list[str] = []
         try:
             run = self.runs.retry(
                 invocation.realm,
@@ -594,11 +655,11 @@ class AcquisitionOwner:
                 invocation.now,
                 tenant_id=tenant,
                 basis=tuple(r.wire() for r in control.basis_refs),
+                admit=self._admission(jobs, invocation.realm, invocation.command_id, admitted),
             )
         except AcquisitionRefusal as refusal:
             raise _refused(refusal) from None
-        job = self._admit(jobs, run, invocation)
-        return self._job_result(invocation, run, job)
+        return self._job_result(invocation, run, self._job_of(run, admitted))
 
     def _run_control(self, invocation: Invocation) -> tuple[str, str, tuple[str, str, str], Any]:
         tenant = _tenant(invocation)
@@ -702,13 +763,14 @@ class AcquisitionOwner:
             raise CommandRefusal("outcome_unknown", 503, "run_unreadable")
         return run
 
-    def _admit(self, jobs: RunJobs, run: RunView, invocation: Invocation) -> str:
-        try:
-            return jobs.register(
-                invocation.realm, run.run_id, len(run.job_ids) + 1, invocation.command_id
-            )
-        except AcquisitionRefusal as refusal:
-            raise _refused(refusal) from None
+    @staticmethod
+    def _job_of(run: RunView, admitted: Sequence[str]) -> str:
+        """The job this command admitted, or (the same command again) the run's latest one."""
+        if admitted:
+            return admitted[-1]
+        if run.job_ids:
+            return run.job_ids[-1]
+        raise CommandRefusal("outcome_unknown", 503, "run_job_unknown")
 
     def _job_result(self, invocation: Invocation, run: RunView, job: str) -> OwnerResult:
         head = projection.run_ref(run)

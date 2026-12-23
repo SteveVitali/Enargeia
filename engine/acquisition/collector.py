@@ -20,6 +20,17 @@ that refuses (nothing falls back: no other host, credential, method, browser or 
    from the request and the headers it was sent with (a qualified plan admits no hop yet, so the
    chain refuses).
 
+The fresh plan must still be the route the run was planned under (``route_digest``: host,
+scheme, port, typed templates and admitted codings; ``route_changed`` otherwise), so a cursor or
+offset is never sent to another host or path; the per-act limits the run enforces itself (rows
+and retained bytes) are those of the fresh plan, returned with the result (``FetchResult.limits``).
+The framing headers the collector reads are read once: a repeated ``Content-Type``,
+``Content-Range``, ``Content-Length`` or ``ETag`` is refused before the body is read, and every
+``Content-Encoding`` line goes to ``read_bounded`` joined as the one list RFC 9110 makes of them
+(so a repeated coding is SEC01's ``encoding_not_measurable``, never read as identity). A read that
+fails mid-body (a timeout or a reset) is a ``failed`` result with the bytes counted so far, never
+an escaping exception.
+
 Retry accounting stays with the run (``retries_left`` is the partition's remaining retries; a
 ``RetryAfter`` within the plan is returned, never waited for here). The resolver, dialer, TLS
 wrapper and exchange are injected: fixtures in tests; the real ones are qualified with the
@@ -28,12 +39,14 @@ runtime (H101, OPS04; D-SEC01-1).
 
 from __future__ import annotations
 
+import hashlib
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Final
 
+from engine.codec import encode
 from engine.egress import (
     BodyRefused,
     BoundedBody,
@@ -62,7 +75,7 @@ from engine.egress import (
 )
 from engine.native_contracts import ContractRef, ContractRefusal, NativeContracts
 
-from .checkpoints import header
+from .checkpoints import content_coding
 from .documents import text_digest
 from .records import AcquisitionRefusal, Exchange, OriginBudget
 
@@ -77,6 +90,35 @@ KEPT_HEADERS: Final = (
     "last-modified",
     "retry-after",
 )
+# The framing headers the collector and the run read as one value each: repeated, refused.
+SINGLE_HEADERS: Final = ("content-type", "content-range", "content-length", "etag")
+
+
+def route_digest(plan: EgressPlan) -> str:
+    """The identity of the admitted route a plan reaches: its scheme, host, port, typed path
+    templates and admitted content codings (never its limits, which the act's fresh plan may
+    tighten, nor its ``plan_ref``). A run binds it at planning; a later fetch whose fresh plan
+    reaches another route is refused ``route_changed`` before any request."""
+    document = {
+        "scheme": plan.scheme,
+        "host": plan.host,
+        "port": plan.port,
+        "templates": [t.document() for t in plan.templates],
+        "encodings": sorted(plan.encodings),
+    }
+    return hashlib.sha256(encode(document)).hexdigest()  # type: ignore[arg-type]
+
+
+def act_limits(plan: EgressPlan) -> dict[str, int]:
+    """The per-act bounds of a fresh plan the run enforces itself (rows per page and retained
+    bytes) and the read bounds a byte-range window is cut to."""
+    effective = plan.effective
+    return {
+        "rows": effective.rows,
+        "retained_bytes": effective.retained_bytes,
+        "wire_bytes": effective.wire_bytes,
+        "decoded_bytes": effective.decoded_bytes,
+    }
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,6 +141,7 @@ class FetchResult:
     plan_digest: str | None
     retry_after: int | None = None
     redirect_chain: tuple[str, ...] = ()
+    limits: Mapping[str, int] = field(default_factory=dict)  # the fresh plan's ``act_limits``
 
 
 def _refused(kind: str, code: str) -> AcquisitionRefusal:
@@ -158,10 +201,15 @@ class Collector:
         extra_headers: tuple[tuple[str, str], ...],
         retries_left: int,
         now: datetime,
+        route: str | None = None,
     ) -> FetchResult:
         """One request (module docstring). Refusals before any request raise
-        ``AcquisitionRefusal``; everything after the origin token is a ``FetchResult``."""
+        ``AcquisitionRefusal``; everything after the origin token is a ``FetchResult``.
+        ``route`` is the ``route_digest`` the run was planned under (``None``: not bound)."""
         plan = self.plan(realm, stream_id, capability, now, tenant_id, expected)
+        if route is not None and route_digest(plan) != route:
+            raise AcquisitionRefusal("conflict", "route_changed")
+        limits = act_limits(plan)
         try:
             request = build_request(plan, template, params)
         except EgressRefusal as refusal:
@@ -189,6 +237,7 @@ class Collector:
                 request_digest=digest,
                 plan_digest=plan.digest,
                 retry_after=values.get("retry_after"),
+                limits=limits,
             )
 
         try:
@@ -232,20 +281,33 @@ class Collector:
             return result("failed", f"exchange:{type(exc).__name__}")
         status, headers = start.status, tuple(start.headers)
         kept = tuple((k.lower(), v) for k, v in headers if k.lower() in KEPT_HEADERS)
+        names = [k.lower() for k, _ in headers]
+        repeated = next((n for n in SINGLE_HEADERS if names.count(n) > 1), None)
+        if repeated is not None:  # never one value chosen of several
+            return result(
+                "refused_body",
+                f"body:header_repeated:{repeated}",
+                status=status,
+                headers=kept,
+                elapsed_seconds=self._clock() - started,
+            )
+        read_so_far = [0]
 
         def reads() -> Iterator[bytes]:
             chunks = iter(start.chunks)
             while True:
                 connection.limit_next_read(remaining())
                 try:
-                    yield next(chunks)
+                    chunk = next(chunks)
                 except StopIteration:
                     return
+                read_so_far[0] += len(chunk) if type(chunk) is bytes else 0
+                yield chunk
 
         try:
             read = read_bounded(
                 reads(),
-                header(headers, "content-encoding"),
+                content_coding(headers),
                 effective,
                 self._clock,
                 started_at=started,
@@ -256,6 +318,16 @@ class Collector:
                 f"egress:{refusal.code}",
                 status=status,
                 headers=kept,
+                wire_bytes=read_so_far[0],
+                elapsed_seconds=self._clock() - started,
+            )
+        except Exception as exc:  # a timeout or reset mid-body: a failed attempt, never escaping
+            return result(
+                "failed",
+                f"exchange:{type(exc).__name__}",
+                status=status,
+                headers=kept,
+                wire_bytes=read_so_far[0],
                 elapsed_seconds=self._clock() - started,
             )
         counters = read.counters

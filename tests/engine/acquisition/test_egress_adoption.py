@@ -202,14 +202,17 @@ def test_a_login_page_answered_200_is_never_a_committed_page(
     acquisition: AcquisitionWorld, body: bytes
 ) -> None:
     """SEC01's classification residue (D-SEC01-2 note): whether or not the classifier names a
-    200 login page a challenge, it is failed ingestion here: stopped, or quarantined as an
-    unreadable page; nothing of it is retained as evidence or checkpointed."""
+    200 login page a challenge, it is never ingested here: a challenge suspends the route
+    (owner-sections §57; the partition stays open at no checkpoint), an unreadable page is
+    quarantined; nothing of it is retained as evidence or checkpointed."""
     world = acquisition
     world.exchange.script["/api/permits?offset=0"] = [ok(body, media="text/html")]
     run = world.plan()
     world.step(run.run_id)
     view = world.view(run.run_id)
-    assert view.partition_states[0][1] in ("failed", "quarantined")
+    assert view.partition_states[0][1] == "quarantined" or (
+        view.state == "suspended" and str(view.reason).startswith("route_denied:")
+    )
     assert view.checkpoints == ()
     assert world.runs.evidence_list("synthetic", tenant_id=world.tenant) == ()
 

@@ -1359,3 +1359,36 @@ acquisition panel is one too; `frontend/src/api/extraction.ts`); the shell trans
 `extract_processors=`; the browser server adds `connect_extraction` and `execute_extraction` (mirrored in
 `ServerCommand`); spec `document-extraction.spec.ts`. No grant (F-018); no PostgreSQL test (F-050 does
 not reach these files).
+
+## 2026-12-23T20:06:59Z — DISC03B repair round 1: suspended routes, linked recovery, act limits, admission before change (ADR-153)
+
+Read the DISC03B note above with these changes (kept as written). A 401, 403 or challenge suspends
+the run before any other partition is fetched (`route_denied:<reason>`); a suspended run resumes
+only by `resume` after a fresh qualification. `partial`, `failed` and `suspended` are never
+re-entered: `resume` of a suspended run and `retry` of a partial or failed one return a **linked
+run** (`RunView.parent_run_id`; the parent's `children`; a recovered parent refuses
+`run_recovered`); a non-terminal run still continues in place. A suspended run can be cancelled.
+`plan_run`, `resume`, `retry` and `continue_run` take `admit=` (the kernel admission, called under
+the registry lock): a refusal changes nothing (no run, no slot record, no charged retry); an
+unknown answer keeps the change and re-raises. `Collector.fetch(..., route=)` refuses
+`route_changed` when the fresh plan's `route_digest` differs from the run's; `FetchResult.limits`
+carries the fresh plan's rows/retained bounds, judged at the commit (minimum with the frozen plan;
+retained bytes per run). Framing headers are read once (`content_coding` joins every
+`Content-Encoding` line for `read_bounded`; a repeated `Content-Type`/`Content-Range`/
+`Content-Length`/`ETag` is `body:header_repeated:<name>`). A 206 window must match its
+`Content-Range` length, coding (`range_encoded`), the first window's variant and validator; an
+unrequested 206 is `range_unrequested`; page validators are per page. A `Retry-After` sets the
+run's `not_before`: no request, retry, resume or continuation before it (`retry_after_pending`),
+and `KernelRuns` sets the job's `not_before` to it. `continuations`/`continue_run` continue a run
+past one attempt; `AcquisitionOwner.tick` does slots then continuations. Commits re-judge the use
+review (a hold during a read is never committed). Schedules: `MAX_SCHEDULE_SECONDS`, slots owned
+from a version's recording, pause/revision record due-without-a-run slots, run-now refused while
+paused, `SLOT_RECORD_CAP` overflow named in history. `cursor_reference(cursor, key)` and
+`binding_problems(..., cursor_key)` take the registry key (`AcquisitionRuns.cursor_reference`).
+Triggers and retained bytes are keyed by tenant. Test harness: `tests/support/postgres.py` pins the
+external DSN's host as `hostaddr` at session scope (`pin_host_address`, seam `_resolve`; F-050);
+the network guard is unchanged. New tests: `tests/engine/acquisition/test_route_suspension_and_recovery.py`,
+`test_act_limits_and_route_binding.py`, `test_response_framing.py`,
+`test_retry_after_and_continuation.py`, `test_page_reading_and_tenancy.py`,
+`tests/engine/workbench/acquisition/test_admission_and_tenancy_routes.py`,
+`tests/harness/test_pinned_server_address.py`. Owed: D-DISC03B-10 (schedule last success).
