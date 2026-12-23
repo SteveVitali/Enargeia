@@ -1,6 +1,6 @@
 """Over direct HTTP, the acquisition commands change nothing unless the kernel admits their
 attempt, their affordances agree with their handlers, and evidence stays the tenant's (AC-UI;
-ADR-153 §§8-10, 13).
+ADR-153 §§8-10, 12).
 
 A refused admission of run now, resume or retry is the kernel's typed refusal and leaves no run,
 no triggered slot, no reopened partition and no charged retry, so the same command succeeds once

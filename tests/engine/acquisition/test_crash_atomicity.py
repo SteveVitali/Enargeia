@@ -159,6 +159,26 @@ def test_the_claim_is_renewed_after_every_commit() -> None:
     assert beats == [1, 2, 3]  # once after each committed page, never before it
 
 
+def test_a_refused_admission_of_an_in_place_resume_changes_nothing() -> None:
+    """A non-terminal run resumed in place keeps every field as it was when the kernel refuses
+    the attempt (a mutable sweep is not widened, no event, no revision)."""
+    world = _world()
+    run = world.plan()
+    world.step(run.run_id, pages=1)
+    before = world.view(run.run_id)
+
+    def refuse(_view: Any) -> str:
+        raise AcquisitionRefusal("exhausted", "budget_exhausted")
+
+    with pytest.raises(AcquisitionRefusal):
+        world.runs.resume(
+            REALM, run.run_id, before.ref(), None, "o", "c", world.now,
+            tenant_id=world.tenant, admit=refuse,
+        )  # fmt: skip
+    after = world.view(run.run_id)
+    assert (after.widened, after.revision, after.events) == (False, before.revision, before.events)
+
+
 def test_a_resume_names_only_a_latest_checkpoint() -> None:
     world = _world()
     run = world.plan()
@@ -180,21 +200,25 @@ def test_a_resume_names_only_a_latest_checkpoint() -> None:
 def test_a_partitions_retries_are_spent_across_linked_runs() -> None:
     """Each retry spends one of the partition's retries, and a linked run carries the count: a
     retry chain can never exceed the plan's ``retries``."""
-    world = acquisition_world(T0, retries=1)
+    world = acquisition_world(T0, retries=2)
     world.exchange.script["/api/permits?offset=0"] = [Scripted(503, (), (b"",))]
     run = world.plan()
     world.step(run.run_id)
-    linked = world.runs.retry(
-        REALM, run.run_id, run.ref(), "o", "c-1", world.now, tenant_id=world.tenant
-    )
-    world.step(linked.run_id, fence=2, holder="job-b")
-    failed = world.view(linked.run_id)
-    assert failed.state == "failed"
+    failed = world.view(run.run_id)
+    for number in (1, 2):  # two retries, each a linked run that fails again
+        linked = world.runs.retry(
+            REALM, failed.run_id, failed.ref(), "o", f"c-{number}", world.now,
+            tenant_id=world.tenant,
+        )  # fmt: skip
+        world.step(linked.run_id, fence=number + 1, holder=f"job-{number}")
+        failed = world.view(linked.run_id)
+        assert failed.state == "failed"
     with pytest.raises(AcquisitionRefusal) as refused:
         world.runs.retry(
-            REALM, linked.run_id, failed.ref(), "o", "c-2", world.now, tenant_id=world.tenant
+            REALM, failed.run_id, failed.ref(), "o", "c-3", world.now, tenant_id=world.tenant
         )
     assert (refused.value.kind, refused.value.code) == ("exhausted", "retries_exhausted")
+    assert len(world.exchange.sent) == 3
 
 
 def test_a_retry_resumes_from_the_last_checkpoint_as_a_linked_run() -> None:

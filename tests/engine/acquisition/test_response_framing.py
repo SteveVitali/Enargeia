@@ -1,5 +1,5 @@
 """The response the collector reads is read once and exactly (G3 §6, EX3; C201 §7.2; ADR-153
-§§5-6, 9).
+§§5-6).
 
 A repeated framing header is refused, never resolved to one of its values; every
 ``Content-Encoding`` line reaches SEC01's bounded read as the one list RFC 9110 makes of them, so
@@ -151,6 +151,8 @@ def test_a_first_window_without_a_strong_validator_is_never_kept() -> None:
     ("headers", "size", "code"),
     [
         pytest.param((("Content-Range", "bytes 1-10/100"),), 10, "content_range_mismatch",
+                     id="other-window"),
+        pytest.param((("Content-Range", "bytes 1-9/100"),), 9, "content_range_mismatch",
                      id="other-first-byte"),
         pytest.param((("Content-Range", "bytes 0-9/100"),), 9, "content_range_mismatch",
                      id="short"),
