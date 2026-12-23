@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B69 operator resume; B70 answers D-OPS02-8
-nextTicket:      DISC03B            # 126
+nextTicket:      DISC03B            # 126 dispatched
 lastCompleted:   DISC03A
 blockedOn:
 pauseRequested:  false
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-disc03a  # PR #70 → stevenvitali/enargeia-v09-sec01 (#69 ready), draft
+chainTip:        stevenvitali/enargeia-v09-disc03b  # forks from …disc03a (#70 draft; CI blocked F-048, B73); worker running
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-23T15:55:52Z
+updatedAt:       2026-12-23T16:02:26Z
 ```
 
 ## OPEN FINDINGS
@@ -1116,3 +1116,5 @@ updatedAt:       2026-12-23T15:55:52Z
 - 2026-12-23T15:03:59Z — repair — DISC03A # 125 round 1 (fresh worker; disc03a-fix1 5ea43054..f61e1811; ADR-151) merged at the merge commit after this entry's parent. Inputs: CI 51289118700 on 5ea43054 success (Python 7116 passed/3 skipped, review checker 356, Chromium 148); review CHANGES REQUIRED (F1 major: the use review covered only one catalog object; F2-F6, N1-N6; 42 mutants, 13 survived); adversarial audit no live bypass (L1 stale qualification builds a plan, L2 copyable seal, L3=F1, L4 origin-policy binding, L5-L7, U1 hard-coded retirement basis). Fixed: every listed catalog object must be a review candidate; one egress_plan path qualifies, reads the route seam and builds under one lock (plan_egress removed); identity-keyed qualification seal; exact versioned OriginPolicy per deployment; only documented_only connector claims count; every object re-checked current; observations exact and not future-dated; operator-entered retirement basis; NUL refused; tests for the review's nine survivors. D-DISC03A-7 opened (dedicated draft forms); notes on D-SEC01-2, D-DISC03A-1/2/3/6, D-ADMIN01A2-2. Worker: targeted 1381 passed, frontend unit 234, Playwright 18, lint 0, Linux mypy 0, validators 0, 35/35 mutants, 42 of 53 new tests fail on 5ea43054; bundle 151,320 of 153,600 B. Rule slip: the worker ran one read-only `git fetch origin` (network use the brief excluded); recorded, no effect on the tree. Coordinator mutants on f61e1811 (coverage of one object, future observation, withdrawn claim counted, object currency, origin digest, seal, route deployment) 7/7 killed. Next: CI, focused re-review. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-23T15:55:52Z — re-review — DISC03A # 125 focused re-review of repair round 1 (read-only, 61f0e860): READY WITH MINORS. Every review/audit finding fixed with a reverting-fails test (F1/L3, F2/L6, F3/L5, F4/L1, L2, L4, L7/N1, U1, N2-N5) or acceptably deferred (F5 → D-DISC03A-7; N6 argued in ADR-151 §8, no lock-order cycle). New: M1 minor (`NativeContracts.routes`/`.observations` are reassignable public attributes, so an in-process holder can swap the route seam; same in-process class as audit L2), nits N-a (in-place rewrite of a nested frozen ref keeps the seal), N-b (naive observation datetimes raise TypeError, a 500), N-c (four new NUL/tenant checks untested), N-d (retirement-basis allowlist only in the workbench owner). Recorded as DEFERRALS notes (D-DISC03A-3, -1, -2). Reviewer: 220 tests, 13 probes, 40 mutants (26/31 on the round's checks; survivors s2 equivalent plus N-c). CI 51364278312 did not start (F-048, billing; B73). Next: dispatch DISC03B from the DISC03A tip; #70 ready after CI passes. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-23T16:02:26Z — dispatch — DISC03B # 126 dispatched to a fresh worker on stevenvitali/enargeia-v09-disc03b (forked from DISC03A tip 957ed15a, #70 draft: re-review READY WITH MINORS, CI blocked by billing, B73). The dated dispatch note in its ticket covers: responsibility naming (old anchors superseded); ADRs from 152; consume the sole owners, including NativeContracts.egress_plan before each fetch and SEC01 for every fetch, redirect, read bound and classification (D-SEC01-2 leg b); kernel jobs on the one scheduler; in-process store behind a seam if no durable home; bundle budget; tenant scope; no grant; no network of any kind; targeted tests plus Linux mypy; CI unavailable (F-048). · harness: claude-code/claude-opus-5-5/coordinator

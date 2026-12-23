@@ -77,3 +77,39 @@ REQ-ACQ-0001: complete original definition, original acceptance/layer/gate body 
 ## 2026-11-18T18:10:07Z — ADMIN01A reviewed successor routing (B42/B43)
 
 Shared-HTTP producer/common-component references to historical ADMIN01A now route shell/identity/read client to ADMIN01A1, §7 common inspection/accessibility to ADMIN01A2, commands/receipts to ADMIN01B. Domain handler/writer and all other dependencies remain unchanged. See manifest Plan extensions and docs/build/planning/v09/admin01a-split/review3.md. Frozen companion packets and original source requirements remain unchanged.
+
+## 2026-12-23T16:02:26Z — coordinator dispatch note (after DISC03A)
+
+PR-Identity: DISC03B
+
+**Branch.** Branch stevenvitali/enargeia-v09-disc03b forks from the DISC03A tip (PR #70, 957ed15a; focused re-review READY WITH MINORS; not yet ready because GitHub Actions cannot start CI, F-048, operator decision B73). Its ancestors SEC01 #69, DISC02 #68, DISC01B #67, DISC01A #66, OPS03 #65 and OPS02 #64 are ready, and none is merged. Its PR targets stevenvitali/enargeia-v09-disc03a while #70 is open, else the next open ancestor or main.
+
+**Paths.** The header's `base_branch: current checkout` is historical. The Notes' proposed anchors are superseded: `engine/discovery/disc03b/`, `workbench/sources/` and `tests/engine/disc03b/`. Name new code by responsibility, never by ticket (docs/engineering/architecture.md and conventions.md). In the same change, add its layer to the dependency-rules table, the module map and the review checker. New ADRs start at ADR-152.
+
+**Reading the contract's paths.** Read them through the dated CODEORG and later notes in AGENTS.md: OPS02 `engine.execution`/`engine.scheduling`/the jobs owner, OPS03 `engine.provenance`, DISC01A `engine.source_catalog`/`engine.review_decisions`, DISC01B `engine.admission`, DISC02 `engine.discovery`, SEC01 `engine.egress`/`engine.parser_sandbox` and DISC03A `engine.native_contracts` (ADR-125..151).
+
+**Interfaces to consume, never duplicate:**
+- `engine.codec` and `engine.schemas` (the one registry and validator; no second validator, and no packet registered at a source schema URI);
+- `engine.security` and `engine.control`;
+- `engine.use_policy` (the one policy registry, evaluator and gate; every act judged at the act);
+- `engine.source_catalog`, `engine.admission` and `engine.discovery` (refresh is scheduled separately from discovery but shares the origin and root budget; `MetadataFreshness.record_row_observation`/`expire_body` are the acquisition and retention seams DISC02 left for this ticket);
+- `engine.execution`/`engine.scheduling` (the one kernel, the one scheduler and the original-root budget; acquisition runs are kernel jobs with their own `JobHandler`, leases and fences; never a second scheduler, ledger or effect writer);
+- `engine.provenance`;
+- `engine.native_contracts`: an acquisition run fetches only a stream qualified for the capability, and calls `NativeContracts.egress_plan(...)` again before each fetch (ADR-151 §3; a plan is a snapshot). Never build an `EgressPlan` another way, never construct or copy a `Qualification`, and never assign `NativeContracts.routes` or `.observations` after construction (re-review M1, D-DISC03A-3 note);
+- `engine.egress` and `engine.parser_sandbox`, per the 2026-11-17 amendment above and D-SEC01-2 leg (b): every fetch, redirect, subrequest, streaming budget and response classification goes through SEC01 (`resolve_and_pin`, `open_connection`, `Connection.limit_next_read` before every read, `read_bounded`, `RedirectChain`, `classify_response`); retry and budget accounting stay here. Read every D-SEC01-2 note in DEFERRALS (ADR-148/149 duties on DISC03B included). Add the new adopter to `ADOPTERS` in `tests/engine/egress/test_library_boundary.py`;
+- `engine.workbench.commands` and the inspection/command frontend libraries.
+
+**State storage.** If schedule, run or checkpoint state has no installed durable home, keep an in-process store behind a seam, record the owed durable store as a deferral, and argue the reading in an ADR. Never add objects to the locked core-contract schemas.
+
+**Bundle.** The shell bundle is at 151,320 of 153,600 compressed bytes (D-DISC03A-6, D-ADMIN01A2-2). If the C201-UI08/UI09/UI11 panels do not fit, they load only when selected (10 §7), or the dedicated forms are recorded as a deferral with the budget measured; never raise the budget.
+
+**DEFERRALS.** Read DEFERRALS in full, as the common brief requires. Close or note every row naming DISC03B, refresh scheduling, acquisition runs, checkpoints or resume, C201-UI08/UI09/UI11, D-SEC01-2 leg (b), D-DISC02-3 (the `acquire` handler), D-DISC01B-7 (readiness past `rights_reviewed` from an actual sample run, if this ticket owns it) and the DISC03A rows that name the acquisition owner (D-DISC03A-2, -3), where this ticket owns them.
+
+**Scope and isolation:**
+- **Tenant scope:** ADR-133 §5 and ADR-139 §1. A tenant changes only its own records; shared records need the platform scope of D-OPS03-10 and are refused 403 until it exists.
+- **Grants** follow F-018, which is still open (D-OPS02-1): add no grant, role or policy.
+- **Fixtures only:** no network of any kind (no git fetch, no DNS, no UDP, no package download), no source contact, no held data or metadata, and no paid call. Use the existing `uv`/npm caches in the worktree; if a dependency is missing, stop and report.
+- **Tests:** pass explicit test paths to pytest, never shell globs. Disk is shared, and other sessions stop their runs below 12 GB free; check `df -g /` before any PostgreSQL test and stop below 12 GB. Run targeted test files locally, and do not run the full `make test`. Run `uv run mypy --platform linux` as well as `make lint`, because CI is Linux.
+- **CI** cannot start right now (F-048: GitHub billing). Do not wait for it or retry it; the coordinator re-runs it when the operator fixes billing.
+- **Context:** the packet is about 160 KB (context profile docs/build/planning/v09/context-profiles/DISC03B.json). Earlier workers peaked between 420k and 780k tokens, so keep reads selective.
+
