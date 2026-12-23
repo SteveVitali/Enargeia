@@ -233,6 +233,17 @@ def symlink_relative_to_its_own_directory(data: bytes) -> bytes:
         return handle.read()
 
 
+def symlink_inside_from_its_own_directory(_data: bytes) -> bytes:
+    """A relative target that leaves scratch from the working directory but, resolved from
+    the link's own directory (as the kernel does), stays inside: allowed."""
+    os.makedirs("a/b")
+    with open("a/c.json", "wb") as handle:
+        handle.write(b'{"inside": true}')
+    os.symlink("../c.json", "a/b/lnk")
+    with open("a/b/lnk", "rb") as handle:
+        return handle.read()
+
+
 def symlink_moved_out_by_a_rename(_data: bytes) -> bytes:
     """A link that points inside scratch where it was made, moved so that it points out of it
     (three levels above scratch), then read."""

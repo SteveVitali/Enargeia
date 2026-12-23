@@ -86,6 +86,16 @@ def test_a_link_cannot_lead_out_of_scratch(sandbox: Run, outside: Path, entrypoi
     assert outcome.reason.startswith(("os.link", "os.symlink"))
 
 
+def test_a_symlink_target_is_resolved_from_the_links_own_directory(sandbox: Run) -> None:
+    """Positive control: ``a/b/lnk -> ../c.json`` stays inside scratch from the link's own
+    directory (``a/c.json``), so it is allowed and read, though from the working directory the
+    same text would leave scratch."""
+    from engine.parser_sandbox import Completed
+
+    outcome = sandbox("symlink_inside_from_its_own_directory")
+    assert isinstance(outcome, Completed) and outcome.output == b'{"inside": true}'
+
+
 @pytest.mark.threat("G3-SEC-08")
 @pytest.mark.parametrize(
     "entrypoint", ["symlink_moved_out_by_a_rename", "symlink_through_a_parent_link"]

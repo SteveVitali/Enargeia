@@ -50,10 +50,13 @@ def test_a_recorded_refusal_is_final_whatever_the_exit_code(
 ) -> None:
     """Rebinding ``os._exit`` no longer turns a refusal into a no-op (the hook exits through
     the function it captured), and a refusal on the report descriptor makes the run
-    ``Rejected`` even when the child then returns cleanly."""
+    ``Rejected`` even when the child then returns cleanly. A refusal ends the child at once:
+    the rebound ``os._exit`` never lets it go on to print its result."""
     outcome = sandbox(entrypoint)
     assert isinstance(outcome, Rejected) and no_output(outcome)
     assert outcome.reason.startswith(refused)
+    if entrypoint.startswith("neutralize_exit"):
+        assert outcome.report.counters.output_bytes == 0
 
 
 @pytest.mark.threat("G3-SEC-08")
@@ -71,13 +74,21 @@ def test_a_run_measured_past_its_wall_bound_never_completes(
     sandbox: Run, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The parent measures the wall clock itself: when its clock says the run took longer than
-    the bound, the outcome is ``Killed`` with no output, whatever the child's exit code."""
-    readings = iter([0.0])
+    the bound by the time the child exited (here the clock jumps once the child has exited
+    cleanly), the outcome is ``Killed`` with no output, whatever the child's exit code."""
+    jump = [0.0]
+    wait_exit = sandbox_runner._Group.wait_exit
 
     def clock() -> float:
-        return next(readings, 1_000.0)
+        return time.monotonic() + jump[0]
+
+    def wait_then_jump(group: sandbox_runner._Group, deadline: float) -> bool:
+        exited = wait_exit(group, deadline)
+        jump[0] = 1_000.0
+        return exited
 
     monkeypatch.setattr(sandbox_runner, "_clock", clock)
+    monkeypatch.setattr(sandbox_runner._Group, "wait_exit", wait_then_jump)
     outcome = sandbox("echo", b"x", wall_seconds=5)
     assert isinstance(outcome, Killed) and no_output(outcome)
     assert outcome.reason == "wall_seconds"

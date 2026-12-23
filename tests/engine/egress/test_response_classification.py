@@ -151,8 +151,8 @@ def test_a_429_never_retries_when_the_plan_admits_no_wait() -> None:
 @pytest.mark.parametrize(
     ("status", "headers", "body", "reason"),
     [
-        pytest.param(200, (("cf-mitigated", "none"), ("CF-Mitigated", "challenge")), b"{}",
-                     "challenge", id="second-cf-mitigated"),
+        pytest.param(200, (("cf-mitigated", "challenge"), ("CF-Mitigated", "none")), b"{}",
+                     "challenge", id="first-of-two-cf-mitigated"),
         pytest.param(200, JSON, b'{"error": "login_required"}', "login", id="json-login"),
         pytest.param(200, JSON, b'{"code": "unauthenticated"}', "login", id="json-unauthenticated"),
         pytest.param(200, (), b"\xef\xbb\xbf<html><form>Sign in</form>", "login", id="bom-html"),
@@ -163,8 +163,8 @@ def test_a_429_never_retries_when_the_plan_admits_no_wait() -> None:
 def test_login_and_challenge_shapes_that_evaded_detection_stop_the_act(
     plan: EgressPlan, status: int, headers: tuple[tuple[str, str], ...], body: bytes, reason: str
 ) -> None:
-    """A second ``cf-mitigated`` value, a JSON login answer, a BOM before a login page and a
-    UTF-16 login page each stop the act."""
+    """A ``cf-mitigated: challenge`` followed by a second value, a JSON login answer, a BOM
+    before a login page and a UTF-16 login page each stop the act."""
     decision = classify_response(plan, status, headers, body, 0)
     assert isinstance(decision, StopAct) and decision.reason == reason
 

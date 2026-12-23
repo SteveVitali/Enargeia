@@ -110,6 +110,7 @@ COVERAGE: dict[str, tuple[tuple[str, ...], str]] = {
                    "test_a_symlink_mode_is_refused_whatever_host_system_wrote_it",
                    "test_a_zip_behind_a_prefix_is_never_passed_on",
                    "test_an_overstated_compressed_size_does_not_hide_a_ratio_bomb",
+                   "test_an_understated_size_is_stopped_at_the_member_bound_while_streaming",
                    "test_collisions_and_overlong_names_are_refusals_not_errors",
                    "test_executable_names_are_refused_in_any_case_or_trailing_form",
                    "test_the_member_ratio_counts_actual_bytes_not_the_whole_archive",

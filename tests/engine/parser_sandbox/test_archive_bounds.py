@@ -242,6 +242,17 @@ def test_the_member_ratio_counts_actual_bytes_not_the_whole_archive() -> None:
 
 
 @pytest.mark.threat("G3-SEC-09")
+def test_an_understated_size_is_stopped_at_the_member_bound_while_streaming() -> None:
+    """A stored member of 70,000 bytes whose central directory declares 50,000 passes the
+    declared-size check under a 60,000-byte bound; the bytes actually streamed stop it."""
+    data = bytearray(build_zip(Member("big.dat", noise(70_000), compression=zipfile.ZIP_STORED)))
+    central = data.rfind(b"PK\x01\x02")
+    data[central + 24 : central + 28] = (50_000).to_bytes(4, "little")
+    outcome = inspect_archive(bytes(data), ArchivePolicy.fixture_enabled(member_bytes=60_000))
+    assert outcome == ArchiveRefused("member_too_large", "big.dat")
+
+
+@pytest.mark.threat("G3-SEC-09")
 def test_an_overstated_compressed_size_does_not_hide_a_ratio_bomb() -> None:
     """8,000,000 zero bytes deflated to about 7.8 KB, with the central directory claiming
     420 KB more compressed bytes (padding that ``zipfile`` accepts): the ratio is counted on
