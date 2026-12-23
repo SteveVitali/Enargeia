@@ -1234,3 +1234,62 @@ Tests:
 - entry points: `tests/support/sandbox_entrypoints.py`, plus `tests/support/sandbox_imports/`
   for module-level imports;
 - raw ZIP builders: `tests/engine/parser_sandbox/support.py`.
+
+## 2026-12-23T08:28:12Z — DISC03A engine.native_contracts and the C201-UI03 owner (ADR-150)
+
+`engine.native_contracts` (layer `native_contracts -> admission, source_catalog, use_policy, egress,
+codec`) is the one registry of versioned native contracts: `NativeContracts(desk, observations)`
+(in process, tenant-private, D-DISC03A-1) records stream contracts (C201 `StreamContract`; catalog
+references exact and current, revision CAS by `ref`, native namespace fixed, `schema_ref`/
+`connector_ref` bound only to a native schema of this stream or the tenant's connector version,
+else cited and unbound), native schemas (C201 `NativeSchemaRevision`, recorded as the source states
+it: unresolved meaning kept, nothing coerced; `none` drift refused when fields change), connector
+profiles (E201 `ConnectorDraft`) and capability probe plans (E201 `CapabilityProbeDraft`; recorded
+only, never executed, D-DISC03A-2); their capability claims are documentation only. Decoders:
+`decode_stream_contract`, `decode_native_schema`, `decode_preservation_profile` (refuses any
+canonical predicate) and `capability_problems`, over the catalog's one `C201Reader`. AC1:
+`NativeContracts.qualify(realm, stream_id, capability, now, tenant_id=, expected=)` returns a sealed
+`Qualification` only for a `qualified` claim of the stream's own deployment whose cited observations
+(the `CapabilityObservations` seam; fixture `FixtureObservations`) match the exact capability,
+deployment, API version, stream, epoch and connector, with the schema and connector bound at their
+current versions and the desk use review permitting now; otherwise `QualificationRefused(code)`
+(`qualification_states` lists each claim's code). `NativeContracts.egress_plan(..., routes=)` and
+`plan_egress(qualification, route, now)` build SEC01's `EgressPlan` from a qualification only, over
+the `AdmittedRoutes` seam (none connected, D-DISC03A-3); it is the first production adopter of
+`engine.egress` (`ADOPTERS` in the egress boundary test). `register_stream_members()` makes
+`acquisition_stream` versions source-group members: the catalog's `MemberResolver` now takes
+`(realm, tenant_id, ref)` and `SourceCatalog.member_state(realm, ref, tenant_id=)`. The workbench
+owner is `engine.workbench.native_contracts` (purpose `native contracts`; `c201_ui03_4`/`5`/`6`/
+`10`/`11`/`15`/`16`/`17` via `with_handler`, reads `c201_ui03_1`-`3`/`7`-`9`/`12`-`14`; kinds
+`ConnectorDraft` and `CapabilityProbeDraft` via `with_kind` for their reads; routes
+`routes.NATIVE_CONTRACT_ROUTES`; `Runtime.native_contracts` is `None` in the shipped runtime: typed
+503; panel `frontend/src/catalog/native-contracts-panel.tsx`, wire `frontend/src/api/native-contracts.ts`;
+the shell serves `data-native-contracts-purpose`). Tests: `tests/engine/native_contracts/` (fixture
+`contracts_world`), `tests/engine/workbench/native_contracts/` (fixture `contracts_routes`); support
+`tests/support/native_contracts.py` (`contract_world`, `ContractWorld`, `FixtureObservations`,
+`FixtureRoutes`, `admitted_route`, `ContractsProvider`, `LosingContracts`); the browser server adds
+`connect_native_contracts`, `observe_capability` and `lose_native_contracts_answer` (mirrored in
+`ServerCommand`); spec `native-contracts.spec.ts`. The shell bundle has about 2.3 KB of transfer
+headroom left (D-DISC03A-6). No grant (F-018).
+
+## 2026-12-23T14:51:15Z — DISC03A repair round 1: full coverage, fresh plans, identity seals (ADR-151)
+
+Read the DISC03A note above with these changes (kept as written). A stream's use review must
+cover its publisher, dataset, every distribution and every data service (`catalog_object_not_covered`
+at each uncovered pointer); the fixture world binds R1 to the dataset, R2 to the publisher and R3
+to the distribution and its acquisition review covers all three, so a test that adds an object to
+a stream must cover it too. `plan_egress` is gone: `NativeContracts.egress_plan(realm, stream_id,
+capability, now, *, tenant_id, expected=None)` is the only path to an `EgressPlan` (qualify, route
+seam and the private `egress_planning._build_plan` under one lock; the egress boundary test pins
+that). The route seam is bound at construction, `NativeContracts(desk, observations, routes)`, and
+answers `route(realm, tenant_id, origin_policy_ref, deployment_ref)`; `AdmittedRoute` gains
+`deployment_ref` (test worlds: `ContractWorld.route()`, `world.routes`, `FixtureRoutes.answer`).
+A plan is a snapshot: the collector asks `egress_plan` again before each fetch (D-SEC01-2 (b)).
+`Qualification` is sealed by identity (`sealed`; no `seal` field): never copy, replace or pickle
+one. A connector's `origin_policy_ref` is an exact versioned `OriginPolicy`; only a
+`documented_only` connector claim for the stream's own deployment counts; every listed catalog
+object must be current at qualification (`<kind>_not_current`); an observation answer must be the
+cited id and not in the future. A retirement basis is operator-entered, of a kind in
+`engine.workbench.native_contracts.owner.RETIREMENT_BASIS_KINDS` under its E201 `$defs` URI (422
+`retirement_basis_kind`). Stored text never holds a NUL (`nul_character`, 400); library writes
+need a tenant. Owed: D-DISC03A-7 (the dedicated draft forms, bundle budget).

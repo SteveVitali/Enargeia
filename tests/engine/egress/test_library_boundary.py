@@ -23,7 +23,20 @@ NETWORK_MODULES = frozenset(
 )
 # Modules allowed one network-adjacent import, with why: the TLS context is built here.
 ALLOWED_NETWORK_IMPORTS = {("engine/egress/connection.py", "ssl")}
-ADOPTERS: frozenset[str] = frozenset()
+# The connector planner builds every EgressPlan from a qualified stream plan (ADR-150 §8).
+ADOPTERS: frozenset[str] = frozenset(
+    {"engine/native_contracts/egress_planning.py", "engine/native_contracts/registry.py"}
+)
+# Where a production module may construct an ``EgressPlan`` or call the one private builder:
+# (module, enclosing function). Only the planner's builder constructs a plan, and only
+# ``NativeContracts.egress_plan`` calls it, with the qualification it just issued and the route
+# its bound seam answered (ADR-151 §8): no caller-built route or held qualification reaches one.
+PLAN_CONSTRUCTORS: frozenset[tuple[str, str]] = frozenset(
+    {("engine/native_contracts/egress_planning.py", "_build_plan")}
+)
+PLAN_BUILDER_CALLERS: frozenset[tuple[str, str]] = frozenset(
+    {("engine/native_contracts/registry.py", "egress_plan")}
+)
 
 
 def module_files(root: Path) -> list[Path]:
@@ -129,3 +142,77 @@ def test_no_production_module_grants_a_fixture_activation() -> None:
         "fixture_activation"
     }
     assert activation_uses("ArchivePolicy.fixture_enabled()\n") == {"fixture_enabled"}
+
+
+def named_uses(relative: str, source: str, names: frozenset[str]) -> set[tuple[str, str, str]]:
+    """``(module, enclosing function, name)`` of every call of, or reference to, ``names``
+    (an import or an attribute counts too, so an alias cannot hide a use)."""
+    found: set[tuple[str, str, str]] = set()
+
+    def walk(node: ast.AST, function: str) -> None:
+        for child in ast.iter_child_nodes(node):
+            inside = function
+            if isinstance(child, ast.FunctionDef | ast.AsyncFunctionDef):
+                inside = child.name
+            if isinstance(child, ast.Name) and child.id in names:
+                found.add((relative, function, child.id))
+            elif isinstance(child, ast.Attribute) and child.attr in names:
+                found.add((relative, function, child.attr))
+            elif isinstance(child, ast.alias) and child.name in names:
+                found.add((relative, function, child.name))
+            walk(child, inside)
+
+    walk(ast.parse(source), "<module>")
+    return found
+
+
+def plan_constructions(relative: str, source: str) -> set[tuple[str, str]]:
+    """``(module, enclosing function)`` of every call whose callee is named ``EgressPlan``."""
+    found: set[tuple[str, str]] = set()
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+            for call in ast.walk(node):
+                if isinstance(call, ast.Call) and (
+                    (isinstance(call.func, ast.Name) and call.func.id == "EgressPlan")
+                    or (isinstance(call.func, ast.Attribute) and call.func.attr == "EgressPlan")
+                ):
+                    found.add((relative, node.name))
+    return found
+
+
+def test_only_the_planners_builder_makes_a_plan_and_only_egress_plan_calls_it() -> None:
+    """D-SEC01-2 leg (a), review F4: outside the guard, ``EgressPlan`` is constructed only in the
+    planner's private builder; only the registry names the builder, and only
+    ``NativeContracts.egress_plan`` calls it."""
+    engine_root = REPO_ROOT / "engine"
+    constructed: set[tuple[str, str]] = set()
+    naming: set[str] = set()
+    callers: set[tuple[str, str]] = set()
+    for path in module_files(engine_root):
+        if any(root in path.parents for root in PACKAGES):
+            continue
+        relative = path.relative_to(REPO_ROOT).as_posix()
+        source = path.read_text(encoding="utf-8")
+        constructed |= plan_constructions(relative, source)
+        for module, function, _ in named_uses(relative, source, frozenset({"_build_plan"})):
+            naming.add(module)
+            if function != "<module>":
+                callers.add((module, function))
+    assert constructed == PLAN_CONSTRUCTORS
+    # Only the registry imports the builder (an alias would be found at its import).
+    assert naming == {module for module, _ in PLAN_BUILDER_CALLERS}
+    assert callers == PLAN_BUILDER_CALLERS
+
+
+def test_the_builder_scan_reports_a_seeded_second_builder() -> None:
+    """Seeded controls: a plan built in another function, and the builder called from one, are
+    both found."""
+    seeded = (
+        "from engine.egress import EgressPlan\n"
+        "from engine.native_contracts.egress_planning import _build_plan as b\n"
+        "def shortcut(q, r):\n    return EgressPlan('x', 'h.example', (), None)\n"
+        "def caller(q, r, now):\n    return b(q, r, now)\n"
+    )
+    assert plan_constructions("x.py", seeded) == {("x.py", "shortcut")}
+    uses = named_uses("x.py", seeded, frozenset({"_build_plan"}))
+    assert ("x.py", "<module>", "_build_plan") in uses  # the alias is found at its import

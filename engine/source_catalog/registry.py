@@ -86,10 +86,11 @@ class CatalogRefusal(CatalogError):
 
 
 class MemberResolver(Protocol):
-    """A member kind's owner: the eligibility of an exact member version in ``realm`` now (one of
-    ``MEMBER_STATES``)."""
+    """A member kind's owner: the eligibility of an exact member version in ``realm`` now for a
+    group of ``tenant_id`` (one of ``MEMBER_STATES``; a member another tenant owns is ``absent``
+    to it, so it can neither be probed nor frozen into the group, ADR-150 §6)."""
 
-    def __call__(self, realm: str, ref: CatalogRef) -> str: ...
+    def __call__(self, realm: str, tenant_id: str | None, ref: CatalogRef) -> str: ...
 
 
 class SourceIdentityRecorder(Protocol):
@@ -265,15 +266,16 @@ class SourceCatalog:
                     out.append(state.head.ref)
             return tuple(out)
 
-    def member_state(self, realm: str, ref: CatalogRef) -> str | None:
-        """A member's eligibility now, from its kind's resolver (``None``: no resolver)."""
+    def member_state(self, realm: str, ref: CatalogRef, *, tenant_id: str | None) -> str | None:
+        """A member's eligibility now for a group of ``tenant_id``, from its kind's resolver
+        (``None``: no resolver). A catalog object's does not depend on the tenant."""
         if ref.kind in OBJECT_KINDS:
             with self._lock:
                 return self._object_member(realm, ref)
-        return self._external_states(realm, (ref,)).get(ref)
+        return self._external_states(realm, (ref,), tenant_id).get(ref)
 
     def _external_states(
-        self, realm: str, refs: Iterable[CatalogRef]
+        self, realm: str, refs: Iterable[CatalogRef], tenant_id: str | None
     ) -> dict[CatalogRef, str | None]:
         """Each non-object member's eligibility from its kind's resolver (``None``: no
         resolver). Called **without** the lock: a resolver may read the catalog back (ADR-139
@@ -289,7 +291,7 @@ class SourceCatalog:
             if resolver is None:
                 found[ref] = None
                 continue
-            state = resolver(realm, ref)
+            state = resolver(realm, tenant_id, ref)
             found[ref] = state if type(state) is str and state in MEMBER_STATES else "absent"
         return found
 
@@ -468,7 +470,7 @@ class SourceCatalog:
     ) -> CatalogVersion:
         """Record a new source group of ``tenant_id`` whose members are exact current versions."""
         document = decode_source_group(raw, "")
-        external = self._external_states(realm, _member_refs(document))
+        external = self._external_states(realm, _member_refs(document), tenant_id)
         with self._lock:
             members = self._group_problems(realm, document, external)
             record_id = self._fresh_id(realm, "source-group")
@@ -492,7 +494,7 @@ class SourceCatalog:
         """Append a group version (a new frozen manifest) over exact current members. The
         submitted ``ref`` must name the current head (compare-and-set)."""
         document = decode_source_group(raw, "")
-        external = self._external_states(realm, _member_refs(document))
+        external = self._external_states(realm, _member_refs(document), tenant_id)
         with self._lock:
             state = self._group(realm, record_id)
             self._may_change(state, tenant_id)
@@ -527,7 +529,7 @@ class SourceCatalog:
             self._live(state)
             self._exact_head(state, target)
             refs = _member_refs(state.head.document)
-        external = self._external_states(realm, refs)
+        external = self._external_states(realm, refs, tenant_id)
         with self._lock:
             state = self._group(realm, record_id)
             self._live(state)

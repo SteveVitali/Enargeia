@@ -33,6 +33,9 @@ from .inventory import READS as INVENTORY_READS
 from .jobs import JOBS_PURPOSE, JobsOwner
 from .jobs import OWNED as JOBS_OWNED
 from .jobs import READS as JOBS_READS
+from .native_contracts import COMMANDS as NATIVE_CONTRACT_COMMANDS
+from .native_contracts import NATIVE_CONTRACTS_PURPOSE, NativeContractsOwner
+from .native_contracts import READS as NATIVE_CONTRACT_READS
 from .ontology_registry import COMMANDS as ONTOLOGY_COMMANDS
 from .ontology_registry import MEANING_PURPOSE, OntologyRegistryOwner
 from .ontology_registry import READS as ONTOLOGY_READS
@@ -59,6 +62,9 @@ OWNED_PURPOSES: Final = MappingProxyType(
         REVIEW_COMMAND: REVIEW_PURPOSE,
         **dict.fromkeys((*ADMISSION_READS, *ADMISSION_COMMANDS), ADMISSION_PURPOSE),
         **dict.fromkeys((*DISCOVERY_READS, *DISCOVERY_COMMANDS), DISCOVERY_PURPOSE),
+        **dict.fromkeys(
+            (*NATIVE_CONTRACT_READS, *NATIVE_CONTRACT_COMMANDS), NATIVE_CONTRACTS_PURPOSE
+        ),
     }
 )
 
@@ -94,6 +100,9 @@ class Runtime:
     # No discovery campaign and metadata freshness owner until its registry, the admission desk,
     # the kernel bridge and current control are connected (ADR-142).
     discovery: DiscoveryOwner | None = None
+    # No native schema and stream contract owner until its registry, the admission desk, the
+    # capability observation owner and current control are connected (ADR-150).
+    native_contracts: NativeContractsOwner | None = None
     command_state: CommandState = field(
         default_factory=lambda: CommandState.started(DigestKey.generate(), datetime.now(UTC)),
         repr=False,
@@ -148,6 +157,8 @@ class Runtime:
             return False
         if operation_id in DISCOVERY_COMMANDS and self.discovery is None:
             return False
+        if operation_id in NATIVE_CONTRACT_COMMANDS and self.native_contracts is None:
+            return False
         if operation_id in JOBS_OWNED and (
             self.jobs is None or not self.jobs.provides(operation_id)
         ):
@@ -169,6 +180,7 @@ class Runtime:
         connected |= dict.fromkeys(CATALOG_READS, self.source_catalog is not None)
         connected |= dict.fromkeys(ADMISSION_READS, self.admission is not None)
         connected |= dict.fromkeys(DISCOVERY_READS, self.discovery is not None)
+        connected |= dict.fromkeys(NATIVE_CONTRACT_READS, self.native_contracts is not None)
         connected |= dict.fromkeys(JOBS_READS, True)  # the owner provides it (above)
         connected |= dict.fromkeys(INVENTORY_READS, self.components is not None)
         connected["arch_c01_4"] = True  # this read itself

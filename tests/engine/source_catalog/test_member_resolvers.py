@@ -50,10 +50,10 @@ def _world() -> tuple[SourceCatalog, Any, list[str]]:
     )
     seen: list[str] = []
 
-    def resolver(realm: str, ref: CatalogRef) -> str:
+    def resolver(realm: str, tenant_id: str | None, ref: CatalogRef) -> str:
         # The stream's owner reads the catalog back: the distribution its stream reads.
         state = catalog.record(realm, distribution.ref.id)
-        eligibility = catalog.member_state(realm, distribution.ref)
+        eligibility = catalog.member_state(realm, distribution.ref, tenant_id=tenant_id)
         seen.append(f"{state is not None}:{eligibility}")
         return "current"
 
@@ -77,7 +77,10 @@ def test_a_resolver_that_reads_the_catalog_back_never_deadlocks() -> None:
             REALM, group.ref.id, revised.ref, (), "a", "x", T0, tenant_id=TENANT
         )
     )
-    assert _finishes(lambda: catalog.member_state(REALM, CatalogRef.of(stream))) == "current"
+    assert (
+        _finishes(lambda: catalog.member_state(REALM, CatalogRef.of(stream), tenant_id=TENANT))
+        == "current"
+    )
     assert resolved.members == (MemberState(CatalogRef.of(stream), "current"),)
     assert seen == ["True:current"] * 4
 
@@ -86,7 +89,7 @@ def test_a_head_changed_while_the_resolver_ran_is_refused() -> None:
     catalog = SourceCatalog()
     racing: dict[str, Any] = {}
 
-    def changing(realm: str, ref: CatalogRef) -> str:
+    def changing(realm: str, tenant_id: str | None, ref: CatalogRef) -> str:
         group = racing.pop("group", None)
         if group is not None:  # another command re-freezes the group meanwhile
             catalog.revise_group(REALM, group.ref.id, group.body(), "b", "r", T0, tenant_id=TENANT)

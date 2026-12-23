@@ -21,7 +21,7 @@ import threading
 from collections.abc import Callable, Iterable
 from contextlib import ExitStack, contextmanager
 from dataclasses import replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import StrEnum
 from typing import Any
 from wsgiref.simple_server import make_server
@@ -55,6 +55,7 @@ from engine.workbench.commands import (
 from engine.workbench.containment import ContainmentOwner
 from engine.workbench.discovery import DiscoveryOwner
 from engine.workbench.jobs import JOBS_PURPOSE
+from engine.workbench.native_contracts import NativeContractsOwner
 from engine.workbench.ontology_registry import OntologyRegistryOwner
 from engine.workbench.operations import OPERATIONS_PURPOSE, OperationsOwner
 from engine.workbench.review_decisions import ReviewDecisionsOwner
@@ -83,6 +84,15 @@ from .jobs import (
     jobs_grant,
     origin_record,
 )
+from .native_contracts import REALM as CONTRACT_REALM
+from .native_contracts import (
+    ContractsProvider,
+    ContractWorld,
+    LosingContracts,
+    contract_world,
+    exact_e201,
+)
+from .native_contracts import wire_time as contract_time
 from .ontology import FixtureComponents, LosingRegistry, MeaningProvider, component
 from .operations import (
     BUDGET_ROOT,
@@ -445,6 +455,9 @@ class Op(StrEnum):
     LOSE_ADMISSION_ANSWER = "lose_admission_answer"
     CONNECT_DISCOVERY = "connect_discovery"
     RUN_DISCOVERY = "run_discovery"
+    CONNECT_NATIVE_CONTRACTS = "connect_native_contracts"
+    OBSERVE_CAPABILITY = "observe_capability"
+    LOSE_NATIVE_CONTRACTS_ANSWER = "lose_native_contracts_answer"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -488,6 +501,9 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.CONNECT_ADMISSION: frozenset({"mailbox", "password"}),
     Op.CONNECT_DISCOVERY: frozenset({"mailbox", "password"}),
     Op.RUN_DISCOVERY: frozenset(),
+    Op.CONNECT_NATIVE_CONTRACTS: frozenset({"mailbox", "password"}),
+    Op.OBSERVE_CAPABILITY: frozenset(),
+    Op.LOSE_NATIVE_CONTRACTS_ANSWER: frozenset(),
     Op.LOSE_ADMISSION_ANSWER: frozenset(),
 }
 
@@ -594,6 +610,7 @@ def main() -> None:
         worker.start()
         print(json.dumps({"origin": f"http://localhost:{http.server_port}"}), flush=True)
         stack = ExitStack()  # the jobs PostgreSQL server, removed when the pipe closes
+        contract_worlds: list[ContractWorld] = []  # the connected native-contract world
         try:
             for line in sys.stdin:
                 req = json.loads(line)
@@ -906,6 +923,71 @@ def main() -> None:
                                     CATALOG_REALM, record.open_iteration, "fixture-job",
                                     len(record.iterations) + 1, rt.now,
                                 )  # fmt: skip
+                    reply = {"ok": True}
+                elif op is Op.CONNECT_NATIVE_CONTRACTS:
+                    # One admission world of the named principal's tenant on this server's clock
+                    # (a publisher, a publishing system, a dataset admitted for recurring
+                    # acquisition and a metadata read, a distribution), a native-contract registry
+                    # over it with the fixture observation seam, and one connector profile the
+                    # principal authored; it also passes the registration read.
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    principal = str(ctx.metadata["principal_id"])
+                    tenant = str(ctx.metadata["tenant_id"])
+                    assert isinstance(rt.provider, Provider)
+                    rt.provider.also.add((principal, tenant))
+                    rt.identity.control = Control()
+                    native_world = contract_world(rt.now(), tenant, registry_class=LosingContracts)
+                    contract_worlds[:] = [native_world]
+                    connector = native_world.contracts.author_connector(
+                        CONTRACT_REALM, None, native_world.connector(), None, principal,
+                        "fixture-connector", rt.now(), tenant_id=tenant,
+                    )  # fmt: skip
+                    contracts_owner = NativeContractsOwner(native_world.contracts, catalog())
+                    contracting = ContractsProvider(None)
+                    contracting.contracts = contracts_owner
+                    rt.command_provider = contracting
+                    rt.command_registry = contracts_owner.install(CommandRegistry(catalog()))
+                    rt.native_contracts = contracts_owner
+                    reply = {
+                        "connector": exact_e201(connector),
+                        "stream": native_world.stream_contract(
+                            connector_ref=connector.ref.document()
+                        ),
+                        "probe": native_world.probe(exact_e201(connector)),
+                    }
+                elif op is Op.OBSERVE_CAPABILITY:
+                    # As the probe executor would: a native schema of the tenant's latest stream
+                    # recorded by the library and an actual qualifying ``bulk`` observation of
+                    # that stream, its deployment, epoch and connector.
+                    native_world = contract_worlds[0]
+                    streams = native_world.contracts.records(CONTRACT_REALM, "acquisition_stream",
+                                                      tenant_id=native_world.tenant)  # fmt: skip
+                    head = streams[-1].head
+                    profile = native_world.contracts.record(
+                        CONTRACT_REALM, head.document["connector_ref"]["id"],
+                        tenant_id=native_world.tenant,
+                    )  # fmt: skip
+                    assert profile is not None
+                    native_world.now = rt.now()
+                    schema = native_world.contracts.create_native_schema(
+                        CONTRACT_REALM, native_world.native_schema(head.ref.id), "fixture-engineer",
+                        "fixture-schema", rt.now(), tenant_id=native_world.tenant,
+                    )  # fmt: skip
+                    observation = native_world.observe(head, profile.head)
+                    reply = {
+                        "schema_ref": schema.ref.document(),
+                        "capability": native_world.capability(
+                            "bulk", "qualified", observations=[observation],
+                            expires_at=contract_time(rt.now() + timedelta(days=7)),
+                        ),
+                    }  # fmt: skip
+                elif op is Op.LOSE_NATIVE_CONTRACTS_ANSWER:
+                    # The registry's next stream or connector change applies and loses its answer.
+                    assert rt.native_contracts is not None
+                    losing = rt.native_contracts.contracts
+                    assert isinstance(losing, LosingContracts)
+                    losing.lose_next()
                     reply = {"ok": True}
                 elif op is Op.LOSE_ADMISSION_ANSWER:
                     # The desk's next use review applies its effect and then loses the answer.

@@ -64,3 +64,36 @@ Final measured companion, ticket-reread and full-run allowances are in analysis/
 - Final full-run context record: docs/build/planning/v09/context-profiles/DISC03A.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
 
 > Amended 2026-11-17: [run-time insert SEC01, row 124a; manifest Plan extensions 2026-11-17; operator decision B13] build every `EgressPlan` only from the qualified connector/stream plan, using SEC01's type. No customer, HTML, document or model URL becomes a request capability, and no second URL/egress guard is written here (D-SEC01-2 leg).
+
+## 2026-12-23T07:48:34Z — coordinator dispatch note (after SEC01)
+
+PR-Identity: DISC03A
+
+**Branch.** Branch stevenvitali/enargeia-v09-disc03a forks from the SEC01 tip (PR #69, 304223da, ready for the operator). Its ancestors DISC02 #68, DISC01B #67, DISC01A #66, OPS03 #65 and OPS02 #64 are also ready, and none is merged. Its PR targets stevenvitali/enargeia-v09-sec01 while #69 is open, else the next open ancestor or main.
+
+**Paths.** The header's `base_branch: current checkout` is historical. The Notes' proposed anchors are superseded: `engine/discovery/disc03a/`, `workbench/sources/` and `tests/engine/disc03a/`. Name new code by responsibility, never by ticket (docs/engineering/architecture.md and conventions.md). In the same change, add its layer to the dependency-rules table, the module map and the review checker. ADRs start at ADR-150.
+
+**Reading the contract's paths.** Read them through the dated CODEORG and later notes in AGENTS.md: OPS02 `engine.execution`/`engine.scheduling`/the jobs owner, OPS03 `engine.provenance`, DISC01A `engine.source_catalog`/`engine.review_decisions`, DISC01B `engine.admission`, DISC02 `engine.discovery`, and SEC01 `engine.egress`/`engine.parser_sandbox` (ADR-125..149).
+
+**Interfaces to consume, never duplicate:**
+- `engine.codec` and `engine.schemas` (the one registry and validator; no second validator, and no packet registered at a source schema URI);
+- `engine.security` and `engine.control`;
+- `engine.use_policy` (the one policy registry, evaluator and gate);
+- `engine.source_catalog` (catalog objects, streams, readiness; `register_member_kind` if this ticket owns a stream member kind);
+- `engine.admission`;
+- `engine.execution`/`engine.scheduling` (the one kernel and scheduler, and the original-root budget);
+- `engine.provenance`;
+- `engine.workbench.commands` and the inspection/command frontend libraries;
+- **`engine.egress`:** per the 2026-11-17 amendment and D-SEC01-2 leg (a), every `EgressPlan` is built only from the qualified connector/stream plan with SEC01's type, never from customer, HTML, document or model text, and with no second URL or egress guard.
+
+**State storage.** If qualification or native-contract state has no installed durable home, keep an in-process store behind a seam, record the owed durable store as a deferral, and argue the reading in an ADR. Never add objects to the locked core-contract schemas.
+
+**DEFERRALS.** Read DEFERRALS in full, as the common brief requires. Close or note every row naming DISC03A, connector qualification, native contracts, C201-UI03, `EgressPlan` construction (D-SEC01-2 leg a), or catalog streams and readiness past `rights_reviewed` (D-DISC01B-7) where this ticket owns them.
+
+**Scope and isolation:**
+- **Tenant scope:** ADR-133 §5 and ADR-139 §1. A tenant changes only its own records; shared records need the platform scope of D-OPS03-10 and are refused 403 until it exists.
+- **Grants** follow F-018, which is still open (D-OPS02-1): add no grant, role or policy.
+- **Fixtures only:** no network, DNS or source contact, no held data or metadata, and no paid call.
+- **Tests:** pass explicit test paths to pytest, never shell globs. Disk is shared, and other sessions stop their runs below 12 GB free. Run targeted test files locally, and do not run the full `make test`; CI carries the full suite. Run `uv run mypy --platform linux` as well as `make lint`, because CI is Linux.
+- **Context:** the packet is about 155 KB (context profile docs/build/planning/v09/context-profiles/DISC03A.json). Earlier workers peaked between 470k and 780k tokens, so keep reads selective.
+- **CI** has a 60-minute job limit (ADR-129); recent runs took 25-40 minutes. Known CI timing finding: F-047 (the browser race test, re-run once).

@@ -87,6 +87,24 @@ export {
   type MetadataObservation,
 } from "./api/discovery.ts";
 export {
+  CAPABILITY_NAMES,
+  CAPABILITY_STATUSES,
+  contractRoutes,
+  isConnectorInspection,
+  isConnectorPage,
+  isContractHistory,
+  isProbeInspection,
+  isSchemaInspection,
+  isSchemaPage,
+  isStreamInspection,
+  isStreamPage,
+  qualificationOf,
+  type Capability,
+  type ConnectorDraft,
+  type NativeSchemaRevision,
+  type StreamContract,
+} from "./api/native-contracts.ts";
+export {
   isWorkPage,
   type OriginRef,
   type WorkInspection,
