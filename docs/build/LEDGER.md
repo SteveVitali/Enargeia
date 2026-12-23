@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DISC04             # 127 (not yet dispatched); inFlight: DISC03B #71 review + audit (B74 O1/O6); #70 CI re-run
+nextTicket:      DISC04             # 127 dispatched 2026-12-23T19:11:22Z; inFlight: DISC03B #71 review + audit, DISC04 worker (B74 O1/O6)
 lastCompleted:   DISC03B
 blockedOn:
 pauseRequested:  false            # B77
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-disc03b  # PR #71 → stevenvitali/enargeia-v09-disc03a (#70 draft, CI re-run; #64–#69 merged by the operator), draft
+chainTip:        stevenvitali/enargeia-v09-disc04  # DISC04 in progress (not pushed); #71 → …disc03a (draft, in review); #70 draft, CI re-run
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-23T19:04:16Z
+updatedAt:       2026-12-23T19:11:22Z
 ```
 
 ## OPEN FINDINGS
@@ -1133,3 +1133,5 @@ updatedAt:       2026-12-23T19:04:16Z
 - 2026-12-23T17:37:05Z — DISC03B done — # 126 worker (fresh; disc03b-work 6e5f9a94..8b93eb4c; ADR-152) merged at 0d3206fa (one LEDGER conflict with the B76 closeout entry, both kept in time order): engine.acquisition (refresh schedules separate from discovery, coalesced missed slots; runs of one exact qualified stream version, each page committed atomically under the kernel fence, cancel wins before commit; resume refused on any checkpoint binding mismatch, a 200 never joined to a kept prefix; every request through SEC01 with a fresh NativeContracts.egress_plan; run attempts as child jobs; engine.scheduling.PayloadHandlers) and engine.workbench.acquisition (24 c201_ui08/09/11 operations, typed 503 shipped; inline panel; bundle 152,401 of 153,600 B). All five requirements MET-ENGINEERED; D-DISC03B-1..9 opened; D-SEC01-2 leg (b) met at fixture by note; D-DISC02-3 (a) and D-DISC02-8 (e) met. Worker: lint 0, Linux mypy 0, 130 new tests (5 pg), non-pg sweep 2260 passed plus 2 codec-guard timing failures under load (the file passes alone, 72), review checker 356, frontend 242, Playwright 3+13+16, validators 0; 21/22 mutants (1 argued equivalent). Rule slips (worker): DEFERRALS rows before OPS02 read by scan, not in full; no `date -u` at start. Coordinator mutants on 8b93eb4c: 7/8 killed (validator, encoding, cursor, coalescing, 206 window, epoch, 200-for-206); m4 survived (F-049). Draft PR #71 (base …disc03a); its CI cannot start (F-048). Paused per B75: no review, audit or dispatch until the operator resumes. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-23T19:04:16Z — resume — Operator B77 ("resume"). The operator merged #64–#69 into main (closeout commits passed the merge loop); billing is fixed (F-048 resolved; main run 51404394236 green). #70 CI 51375613556 re-run on 957ed15a. #71 CI 51396679972 failed only test_run_jobs_pg.py (5 setup errors, network guard vs localhost DSN: F-050). Next: #71 review + audit with F-049/F-050; DISC04 (127) per B74 O1. Progress: 49/126 rows (47 merged, #70 and #71 draft), 77 outstanding. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-23T19:11:22Z — dispatch — DISC04 # 127 dispatched to a fresh worker on stevenvitali/enargeia-v09-disc04 (forked from the DISC03B tip 22f18626 while #71 is under review and audit: B74 O1, pipeline depth 2; DISC03B repairs merged forward). ADR-153..157 reserved for DISC03B repairs; DISC04 ADRs from 158. The dated dispatch note in its ticket covers responsibility naming, the sole owners (engine.acquisition evidence by identity, SEC01 leg (c)), state storage, bundle (152,401/153,600), DEFERRALS, isolation and F-050. Progress: 49/126 rows, 77 outstanding; in flight DISC03B (review) and DISC04 (worker). · harness: claude-code/claude-opus-5-5/coordinator
