@@ -16,7 +16,19 @@ latest, which alone triggers; nothing is observed for a coalesced slot (no fake 
 clock). A slot that passed while the schedule was paused is recorded ``missed`` on resume and
 never triggers. A pending slot later than ``max_lag_seconds`` still triggers and the schedule
 shows itself ``overdue`` (lag is visible, never hidden). **Run now** triggers a slot named by
-its command, outside the cadence (the cadence does not move).
+its command, outside the cadence (the cadence does not move); a paused schedule refuses it
+(``schedule_paused``).
+
+Slot accounting (ADR-153 §8). A version owns only the slots that come due at or after it was
+recorded: a revision never back-dates a slot, so a revision that changes only the lag bound never
+triggers the instant its predecessor just ran again. When a version stops triggering (a pause, or
+a revision replacing it), its slots that came due without a run are recorded then: the earlier
+ones ``coalesced`` into the latest, the latest ``missed``. A resume records ``missed`` only the
+slots due from the stored pause time on. One accounting pass records at most ``SLOT_RECORD_CAP``
+slots; what it leaves unrecorded is named in the schedule's history (``slots unrecorded``). Every
+integer of a schedule is bounded (``MAX_SCHEDULE_SECONDS``) and every slot computation is integer
+arithmetic, so no stored value can make a read or a tick raise. A slot whose run the kernel
+refuses stays pending (nothing is recorded for it) and its lag stays visible.
 
 In process (D-DISC03B-1): one lock, no database object, no grant.
 """
@@ -28,13 +40,52 @@ import threading
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
-from typing import Any, cast
+from typing import Any, Final, cast
 
 from engine.codec import JsonValue, owner_digest
 from engine.native_contracts import STREAM_KIND, NativeContracts
 
 from .records import AcquisitionRefusal, ScheduleInput, SlotRecord
-from .vocabulary import SCHEDULE_KIND, SCHEMA_OF
+from .vocabulary import PRODUCER, SCHEDULE_KIND, SCHEMA_OF
+
+# The largest cadence and lag a schedule may name: ten 365-day years, in seconds.
+MAX_SCHEDULE_SECONDS: Final = 315_360_000
+MIN_INTERVAL_SECONDS: Final = 60
+# The most slots one accounting pass records; the rest are named in the history.
+SLOT_RECORD_CAP: Final = 1000
+
+
+def _step(given: ScheduleInput) -> timedelta:
+    return timedelta(seconds=given.interval_seconds)
+
+
+def slot_index(given: ScheduleInput, now: datetime) -> int:
+    """The latest slot due at ``now`` (``-1``: none yet), in integer arithmetic."""
+    if now < given.start_at:
+        return -1
+    return (now - given.start_at) // _step(given)
+
+
+def due_at(given: ScheduleInput, index: int) -> datetime:
+    return given.start_at + _step(given) * index
+
+
+def first_slot(version: ScheduleVersion) -> int:
+    """The first slot a version owns: the first due at or after it was recorded (no back-dated
+    slot; ADR-153 §8)."""
+    given = version.given
+    if version.recorded_at <= given.start_at:
+        return 0
+    return -((given.start_at - version.recorded_at) // _step(given))
+
+
+def check_bounds(given: ScheduleInput) -> None:
+    """Refuse a schedule integer outside its bounds (``invalid``)."""
+    interval, lag = given.interval_seconds, given.max_lag_seconds
+    if type(interval) is not int or not MIN_INTERVAL_SECONDS <= interval <= MAX_SCHEDULE_SECONDS:
+        raise AcquisitionRefusal("invalid", "interval_out_of_range")
+    if type(lag) is not int or not 0 <= lag <= MAX_SCHEDULE_SECONDS:
+        raise AcquisitionRefusal("invalid", "max_lag_out_of_range")
 
 
 def schedule_digest(schedule_id: str, version: str, body: Mapping[str, Any]) -> str:
@@ -111,15 +162,15 @@ class ScheduleState:
 
     def lag_seconds(self, now: datetime) -> int | None:
         """How long the latest due slot has waited without a run (``None``: none is waiting)."""
-        given = self.head.given
-        if self.state != "active" or now < given.start_at:
+        head = self.head
+        given = head.given
+        index = slot_index(given, now)
+        if self.state != "active" or index < first_slot(head):
             return None
-        index = int((now - given.start_at).total_seconds() // given.interval_seconds)
-        seen = [s for s in self.slots if s.version == self.head.version and s.index == index]
+        seen = [s for s in self.slots if s.version == head.version and s.index == index]
         if seen:
             return None
-        due = given.start_at + timedelta(seconds=index * given.interval_seconds)
-        return int((now - due).total_seconds())
+        return (now - due_at(given, index)) // timedelta(seconds=1)
 
 
 def _ids(prefix: str) -> str:
@@ -192,6 +243,7 @@ class RefreshSchedules:
     ) -> ScheduleVersion:
         if given.expected_previous is not None:
             raise AcquisitionRefusal("invalid", "expected_previous_on_create")
+        check_bounds(given)
         with self._lock:
             self._stream_current(realm, given, tenant_id)
             schedule_id = _ids("refresh-schedule")
@@ -217,10 +269,13 @@ class RefreshSchedules:
             head = found.versions[-1]
             if given.expected_previous != (schedule_id, head.version, head.digest):
                 raise AcquisitionRefusal("conflict", "expected_previous_stale")
+            check_bounds(given)
             self._stream_current(realm, given, tenant_id)
             version = self._version(
                 schedule_id, str(len(found.versions) + 1), given, actor, command_id, now
             )
+            if found.state == "active":
+                self._close_pending(found, now)  # the replaced head triggers no more
             found.versions.append(version)
             self._event(found, now, actor, "revise", head, version, command_id)
             return version
@@ -248,6 +303,7 @@ class RefreshSchedules:
             if action == "pause":
                 if found.state == "paused":
                     raise AcquisitionRefusal("conflict", "schedule_already_paused")
+                self._close_pending(found, now)
                 found.state, found.paused_at = "paused", now
             elif action == "resume":
                 if found.state != "paused":
@@ -275,13 +331,17 @@ class RefreshSchedules:
             for (r, _), found in list(self._schedules.items()):
                 if r != realm or found.tenant_id != tenant_id or found.state != "active":
                     continue
-                slot = self._due(found, now)
-                if slot is None:
+                due = self._due(found, now)
+                if due is None:
                     continue
+                slot, earlier, dropped = due
                 try:
                     run_id = start(found.versions[-1], slot)
                 except AcquisitionRefusal:
-                    continue  # the slot stays pending; the next tick asks again
+                    continue  # the slot stays pending, nothing recorded; the next tick asks again
+                for record in earlier:  # coalesced into the slot that triggered, recorded now
+                    found.slots[record.identity] = record
+                self._dropped(found, now, "coalesced", dropped)
                 done = replace(slot, state="triggered", run_id=run_id)
                 found.slots[done.identity] = done
                 found.last_index[slot.version] = cast(int, slot.index)
@@ -306,6 +366,8 @@ class RefreshSchedules:
             head = found.versions[-1]
             if target != (schedule_id, head.version, head.digest):
                 raise AcquisitionRefusal("conflict", "schedule_not_head")
+            if found.state == "paused":
+                raise AcquisitionRefusal("conflict", "schedule_paused")
             slot = SlotRecord(
                 schedule_id,
                 head.version,
@@ -364,72 +426,112 @@ class RefreshSchedules:
             command_id,
         )
 
-    def _due(self, found: _Schedule, now: datetime) -> SlotRecord | None:
-        """The one slot to trigger now, recording every earlier pending slot as coalesced."""
+    def _due(
+        self, found: _Schedule, now: datetime
+    ) -> tuple[SlotRecord, tuple[SlotRecord, ...], tuple[int, int] | None] | None:
+        """The one slot of the head to trigger now, the earlier pending slots it coalesces (to
+        record once it triggered) and the range left unrecorded beyond the cap."""
         head = found.versions[-1]
         given = head.given
-        if now < given.start_at:
-            return None
-        latest = int((now - given.start_at).total_seconds() // given.interval_seconds)
-        first = found.last_index.get(head.version, -1) + 1
+        latest = slot_index(given, now)
+        first = max(found.last_index.get(head.version, -1) + 1, first_slot(head))
         if latest < first:
             return None
         stream_id = str(given.stream["id"])
-        for index in range(max(first, latest - 1000), latest):
-            due = given.start_at + timedelta(seconds=index * given.interval_seconds)
-            record = SlotRecord(
+        kept_from = max(first, latest - SLOT_RECORD_CAP)
+        earlier = tuple(
+            SlotRecord(
                 found.schedule_id,
                 head.version,
                 stream_id,
                 found.tenant_id,
                 index,
-                due,
+                due_at(given, index),
                 "coalesced",
                 None,
                 latest,
                 now,
             )
-            found.slots[record.identity] = record
-        due = given.start_at + timedelta(seconds=latest * given.interval_seconds)
-        return SlotRecord(
+            for index in range(kept_from, latest)
+        )
+        slot = SlotRecord(
             found.schedule_id,
             head.version,
             stream_id,
             found.tenant_id,
             latest,
-            due,
+            due_at(given, latest),
             "pending",
             None,
             None,
             now,
         )
+        return slot, earlier, ((first, kept_from) if kept_from > first else None)
+
+    def _close_pending(self, found: _Schedule, now: datetime) -> None:
+        """The head stops triggering (a pause or a revision): its slots that came due without a
+        run are recorded now, the earlier ones coalesced into the latest, the latest missed."""
+        due = self._due(found, now)
+        if due is None:
+            return
+        slot, earlier, dropped = due
+        for record in earlier:
+            found.slots[record.identity] = record
+        self._dropped(found, now, "coalesced", dropped)
+        missed = replace(slot, state="missed")
+        found.slots[missed.identity] = missed
+        found.last_index[slot.version] = cast(int, slot.index)
 
     def _record_missed(self, found: _Schedule, now: datetime) -> None:
-        """Every slot of the head version that passed while paused is ``missed``."""
+        """Every slot of the head version due from the stored pause time to now is ``missed``
+        (the slots due before the pause were recorded at the pause)."""
         head = found.versions[-1]
         given = head.given
-        if now < given.start_at:
+        latest = slot_index(given, now)
+        first = max(found.last_index.get(head.version, -1) + 1, first_slot(head))
+        if found.paused_at is not None:
+            paused = slot_index(given, found.paused_at)
+            if paused >= 0 and due_at(given, paused) < found.paused_at:
+                paused += 1  # the first slot due at or after the pause
+            first = max(first, paused, 0)
+        if latest < first:
             return
-        latest = int((now - given.start_at).total_seconds() // given.interval_seconds)
-        first = found.last_index.get(head.version, -1) + 1
         stream_id = str(given.stream["id"])
-        for index in range(max(first, latest - 1000), latest + 1):
-            due = given.start_at + timedelta(seconds=index * given.interval_seconds)
+        kept_from = max(first, latest + 1 - SLOT_RECORD_CAP)
+        for index in range(kept_from, latest + 1):
             record = SlotRecord(
                 found.schedule_id,
                 head.version,
                 stream_id,
                 found.tenant_id,
                 index,
-                due,
+                due_at(given, index),
                 "missed",
                 None,
                 None,
                 now,
             )
             found.slots[record.identity] = record
-        if latest >= first:
-            found.last_index[head.version] = latest
+        self._dropped(found, now, "missed", (first, kept_from) if kept_from > first else None)
+        found.last_index[head.version] = latest
+
+    def _dropped(
+        self, found: _Schedule, now: datetime, state: str, dropped: tuple[int, int] | None
+    ) -> None:
+        """Name in the history the slots one pass left unrecorded (beyond ``SLOT_RECORD_CAP``)."""
+        if dropped is None:
+            return
+        first, end = dropped
+        head = found.versions[-1]
+        self._event(
+            found,
+            now,
+            PRODUCER,
+            f"slots unrecorded ({state}): {first}..{end - 1} ({end - first} slots)",
+            head,
+            head,
+            f"slots:{found.schedule_id}:{now.isoformat()}",
+        )
 
     @staticmethod
     def _event(

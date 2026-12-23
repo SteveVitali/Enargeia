@@ -8,7 +8,7 @@ engineered and fixture-verified only (ADR-152)."""
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -22,7 +22,7 @@ from engine.acquisition import (
 from engine.discovery import FrontierStepHandler
 from engine.execution import Appointment
 from engine.scheduling import JobWorker, PayloadHandlers
-from tests.support.acquisition import AcquisitionWorld, acquisition_world, ok, page
+from tests.support.acquisition import AcquisitionWorld, Scripted, acquisition_world, ok, page
 from tests.support.admission import REALM
 from tests.support.discovery import DiscoveryWorld
 from tests.support.execution import AvailableWitness
@@ -187,3 +187,52 @@ def test_a_crash_mid_attempt_is_an_unknown_effect(acquisition_jobs) -> None:
     assert state not in ("succeeded", "ready")
     _, outstanding = _ledger(acquisition_jobs, ledger)
     assert outstanding != {}
+
+
+def test_a_continuation_is_never_claimable_before_its_retry_after(acquisition_jobs) -> None:
+    """A run stopped by a ``Retry-After`` continues as a new child job of the same root whose
+    earliest claim time is the wait's end (G3: never an earlier retry): the one scheduler does
+    not dispatch it before then (ADR-153 §§7, 11)."""
+    _, ledger = _root(acquisition_jobs)
+    now = datetime.now(UTC).replace(microsecond=0)
+    world = acquisition_world(now)
+    world.exchange.script["/api/permits?offset=0"] = [
+        Scripted(429, (("Retry-After", "60"),), (b"",)),
+        ok(page(2, more=False)),
+    ]
+    kernel = KernelRuns(
+        world.runs,
+        acquisition_jobs.connect,
+        lambda conn, scope: AvailableWitness(),
+        acquisition_jobs.scope_id,
+        acquisition_jobs.authority,
+    )
+    run = world.runs.plan_run(
+        REALM, world.stream.ref.id, tenant_id=world.tenant, budget_root_id=ledger,
+        actor="operator", command_id="c-run", now=world.now, trigger="manual:c-run",
+    )  # fmt: skip
+    kernel.register(REALM, run.run_id, 1, "c-run")
+    worker = _worker(acquisition_jobs, AcquisitionRunHandler(world.runs, world.clock))
+    assert worker.run_once().dispatched
+    waiting = world.view(run.run_id)
+    assert waiting.not_before == now + timedelta(seconds=60)
+    world.tick(60)
+
+    def admit(view: Any) -> str:
+        return kernel.register(REALM, view.run_id, len(view.job_ids) + 1, "continue")
+
+    continued = world.runs.continue_run(REALM, run.run_id, world.now, admit, tenant_id=world.tenant)
+    (_, second) = continued.job_ids
+    not_before, parent = acquisition_jobs.value(
+        "SELECT d.body->>'not_before', j.parent_job_id FROM j1_contract.job j"
+        " JOIN j1_contract.document d ON d.document_id = j.job_document_id WHERE job_id=%s",
+        second,
+    )
+    assert datetime.fromisoformat(not_before) >= waiting.not_before
+    assert parent == acquisition_jobs.value(
+        "SELECT parent_job_id FROM j1_contract.job WHERE job_id=%s", continued.job_ids[0]
+    )
+    assert not worker.run_once().dispatched  # held by the kernel until the wait has passed
+    assert acquisition_jobs.value("SELECT state FROM j1_contract.job WHERE job_id=%s", second) == (
+        "ready"
+    )

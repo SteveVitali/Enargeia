@@ -9,8 +9,10 @@ until a run is staged (then a ``last_success`` link to that run), the ``budget_r
 charged to and each run it triggered. A **run**'s state names the exact plan (F2 ``RunPlan``),
 its F2 run state as lifecycle, each partition's state and reason, the coverage it supports
 (``completeness:<...>``, ``absence:<...>``, ``denominator_unknown``), an attempt held with an
-unknown outcome (``outcome_unknown``) and a resumed sweep's ``widened_interval``; links reach the
-plan, every partition, attempt, checkpoint and evidence object. An **evidence object**'s state
+unknown outcome (``outcome_unknown``), a resumed sweep's ``widened_interval`` and a wait for a
+``Retry-After`` (``retry_after_pending``); links reach the plan, every partition, attempt,
+checkpoint and evidence object, and a linked run's predecessor (``recovered_from``) and successor
+(``recovered_by``). An **evidence object**'s state
 is ``available`` while its bytes are retained (``not_retained`` otherwise) and links its run and
 availability. No source bytes, cursor or validator value is ever projected.
 """
@@ -136,20 +138,31 @@ def schedule_state(
     }
 
 
-def run_blocked(run: RunView) -> dict[str, str | None]:
-    """Why each run control is blocked now (``None``: not blocked)."""
+def run_blocked(run: RunView, now: datetime) -> dict[str, str | None]:
+    """Why each run control is blocked now (``None``: not blocked): the library's own refusals.
+    A suspended run can be cancelled and resumed; a recovered run is controlled through its
+    linked successor; nothing continues before a ``Retry-After``."""
     unknown = "outcome_unknown" if run.open_attempts else None
+    recovered = "run_recovered" if run.children else None
     finished = run.state in FINISHED
     retryable = run.state in ("partial", "failed")
+    waiting = (
+        "retry_after_pending"
+        if run.not_before is not None and now < run.not_before and run.state != "suspended"
+        else None
+    )
     return {
-        "c201_ui09_8": "run_finished" if finished or run.state == "suspended" else None,
-        "c201_ui09_9": unknown or ("run_finished" if finished else None),
-        "c201_ui09_10": unknown or (None if retryable else f"run_{run.state}"),
+        "c201_ui09_8": recovered or ("run_finished" if finished else None),
+        "c201_ui09_9": unknown or recovered or ("run_finished" if finished else None) or waiting,
+        "c201_ui09_10": unknown
+        or recovered
+        or (None if retryable else f"run_{run.state}")
+        or waiting,
     }
 
 
 def run_state(run: RunView, grant: GrantScope, catalog: Catalog, now: datetime) -> dict[str, Any]:
-    blocked = run_blocked(run)
+    blocked = run_blocked(run, now)
     actions = [
         action(catalog, grant, op, blocked[op], OWNER_ROLE, [run_ref(run)]) for op in RUN_ACTIONS
     ]
@@ -168,6 +181,8 @@ def run_state(run: RunView, grant: GrantScope, catalog: Catalog, now: datetime) 
         omissions.append("widened_interval")
     if run.reason:
         omissions.append(f"stopped:{run.reason}")
+    if run.not_before is not None and now < run.not_before:
+        omissions.append("retry_after_pending")
     links = [
         _link("history", "c201_ui09_3", run.run_id),
         _link("plan", "c201_ui09_4", run.run_id),
@@ -176,6 +191,9 @@ def run_state(run: RunView, grant: GrantScope, catalog: Catalog, now: datetime) 
     ]
     if run.schedule_id is not None:
         links.append(_link("schedule", "c201_ui08_2", run.schedule_id))
+    if run.parent_run_id is not None:
+        links.append(_link("recovered_from", "c201_ui09_2", run.parent_run_id))
+    links += [_link("recovered_by", "c201_ui09_2", child) for child in run.children]
     links += [
         _link(f"partition:{p['id'].rsplit('/', 1)[-1]}", "c201_ui09_5", p["id"])
         for p in run.partitions

@@ -153,6 +153,32 @@ test("a schedule's run is read through its checkpoints and the API answers the s
   expect(await axeViolations(page)).toEqual([]);
 });
 
+test("an entered identifier is one path segment of every read", async ({
+  owner,
+  server,
+}) => {
+  const { page } = owner;
+  await server.command({
+    op: "connect_acquisition",
+    mailbox: owner.mailbox,
+    password: owner.password,
+  });
+  await page.goto(server.origin + "/workbench/catalog");
+  const view = panel(page);
+  await expect(view).toContainText("No records");
+  const paths: string[] = [];
+  page.on("request", (r) => paths.push(new URL(r.url()).pathname));
+  const encoded = page.waitForRequest((r) =>
+    r.url().endsWith("/v1/engine/refresh-schedules/a%2F..%2Fb%3Fc%3Dd"),
+  );
+  await view.getByLabel("Identifier").fill("a/../b?c=d");
+  await encoded;
+  // never another path of the caller's own session
+  expect(paths.filter((p) => p.includes("/a/") || p.endsWith("/b"))).toEqual(
+    [],
+  );
+});
+
 test("a lost answer is shown as an unknown outcome, never replayed as new", async ({
   owner,
   server,
