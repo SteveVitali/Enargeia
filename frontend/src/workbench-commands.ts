@@ -21,6 +21,7 @@ export {
   useRead,
   type Read,
 } from "./commands/owned-resource.tsx";
+export { AcquisitionPanel } from "./catalog/acquisition-panel.tsx";
 export { AdmissionPanel } from "./catalog/admission-panel.tsx";
 export { CatalogPanel } from "./catalog/catalog-panel.tsx";
 export { DiscoveryPanel } from "./catalog/discovery-panel.tsx";
