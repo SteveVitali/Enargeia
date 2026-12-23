@@ -21,6 +21,7 @@ from . import (
     admission,
     assets,
     commands,
+    commits,
     containment,
     discovery,
     extraction,
@@ -78,6 +79,8 @@ def route_view(route: str) -> View:
             return acquisition.serve(request, runtime(), route)
         if route in extraction.ROUTES:
             return extraction.serve(request, runtime(), route)
+        if route in commits.ROUTES:
+            return commits.serve(request, runtime(), route)
         if route.startswith(commands.PREFIX):
             return commands.command(request, runtime(), route)
         if "HTTP_X_ENARGEIA_ENGINE_KEY" in request.META:

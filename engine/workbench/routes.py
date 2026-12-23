@@ -177,6 +177,15 @@ NATIVE_CONTRACT_ROUTES = (
     ("/v1/engine/capability-probes", "POST", "c201_ui03_17"),
 )
 
+# The ARCH-C03 commit group reads and the canonical commit command (ADR-163).
+COMMIT_ROUTES = (
+    ("/v1/engine/commits", "GET", "arch_c03_1"),
+    ("/v1/engine/commits", "POST", "e201_canonical_commit"),
+    ("/v1/engine/commits/{id}", "GET", "arch_c03_2"),
+    ("/v1/engine/commits/{id}/history", "GET", "arch_c03_3"),
+    ("/v1/engine/commits/{id}/dependencies", "GET", "arch_c03_4"),
+)
+
 # The C201-UI08 refresh schedule, C201-UI09 run and C201-UI11 evidence routes (ADR-152).
 ACQUISITION_ROUTES = (
     ("/v1/engine/refresh-schedules", "GET", "c201_ui08_1"),
@@ -282,6 +291,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *NATIVE_CONTRACT_ROUTES,
         *ACQUISITION_ROUTES,
         *EXTRACTION_ROUTES,
+        *COMMIT_ROUTES,
     ):
         kind = RequestClass.UNSAFE_JSON if method == "POST" else RequestClass.SAFE_JSON
         add(path, method, kind, (operation,))

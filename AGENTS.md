@@ -1392,3 +1392,32 @@ the network guard is unchanged. New tests: `tests/engine/acquisition/test_route_
 `test_retry_after_and_continuation.py`, `test_page_reading_and_tenancy.py`,
 `tests/engine/workbench/acquisition/test_admission_and_tenancy_routes.py`,
 `tests/harness/test_pinned_server_address.py`. Owed: D-DISC03B-10 (schedule last success).
+
+## 2026-12-23T22:13:50Z — DATA02A engine.canonical_commits and the ARCH-C03 owner (ADR-162, ADR-163)
+
+`engine.canonical_commits` (layer `canonical_commits -> execution, schemas, control, codec`) is the
+sole TX-A writer of the installed `engine_p2` commit tables (commit groups and members, change sets,
+`canonical_change` effects and outcomes, accepted manifests, canonical heads, commit requirements):
+`decode_proposal` (the D201 `CanonicalChangeProposal` v2: one validator, the codec's fingerprint,
+exact participant set, all before any lock), `accept_change(conn, proposal, *, tenant_id, validators,
+gates, retention_ref)` inside the caller's transaction and `commit_change` (its own SERIALIZABLE
+transaction, whole retry, `CommitOutcomeUnknown` on a lost COMMIT), `validate_vector`/`check_vector`
+(cumulative frontiers; a future dependency or torn group is inconsistent, a missing frontier
+unavailable; an accepted commit always requires itself), `list_groups`/`read_group` (a tenant's groups
+only) and `CommitRefusal` (code, disposition, pointers, cuts). Subtype owners install exactly one
+`SubtypeValidator` per validator id with `SubtypeValidators.with_validator` (dispatch by the exact
+`validator_version`; none installed: `subtype_unavailable`, never executed) and never copy the
+transaction; the `UseGate` seam judges each policy binding at the act (none connected: every change
+refused). TX-A consumes `require_effect_authority` per participant and requires the D201
+`schema_revision` row (it registers none). No grant (F-018). The kernel admits no cross-scope child
+job (D-DATA02A-1): tests rebind `job-B` (`tests/support/canonical_commits.py` `CommitWorld`, seeded in
+one rolled-back transaction; fixtures `commit_world`, `committed_commits_db`). The workbench owner is
+`engine.workbench.commits` (`CommitStore`, `CommitsOwner`; purpose `canonical commits`;
+`e201_canonical_commit` installed only with a subtype validator, `arch_c03_1`-`4` always; routes
+`routes.COMMIT_ROUTES`; `Runtime.commits` is `None` in the shipped runtime: typed 503; panel
+`frontend/src/operations/commits-panel.tsx`, a `RecordPanel` configuration; the shell serves
+`data-commits-purpose`). Tests: `tests/engine/canonical_commits/`, `tests/engine/workbench/commits/`
+(fixtures `commit_routes`, `commit_routes_factory`); shared support `tests/support/commit_routes.py`;
+the browser server adds `connect_commits`, `lose_commits_answer` and `stale_commit_head` (mirrored in
+`ServerCommand`); spec `canonical-commits.spec.ts`. The shell bundle is 153,071 of 153,600 compressed
+bytes.
