@@ -123,8 +123,8 @@ def test_the_occurrence_subject_and_observation_rows_are_the_traces(
         "SELECT source_record_id, registered_type, type_version, identity_scope"
         " FROM engine_p2.source_subject ORDER BY source_record_id DESC",
     )
-    assert [dict(zip(("source_record_id", "registered_type", "type_version", "identity_scope"),
-                     r, strict=True)) for r in subjects] == trace["source_subject_rows"]  # fmt: skip
+    names = ("source_record_id", "registered_type", "type_version", "identity_scope")
+    assert [dict(zip(names, r, strict=True)) for r in subjects] == trace["source_subject_rows"]
     bindings = rows(
         native_world,
         "SELECT binding_body FROM engine_p2.observation_subject ORDER BY observation_id DESC",
@@ -176,7 +176,8 @@ def test_the_attachments_are_the_schema_examples_at_the_registration_cuts(
         "SELECT v.body, a.source_record_id, a.observation_id, a.batch_id, a.scope_id,"
         " a.accepted_sequence FROM engine_p2.native_handle_attachment a"
         " JOIN engine_p2.artifact_version v ON v.scope_id = a.scope_id"
-        " AND v.kind = a.artifact_kind AND v.artifact_id = a.attachment_id AND v.version = a.version"
+        " AND v.kind = a.artifact_kind AND v.artifact_id = a.attachment_id"
+        " AND v.version = a.version"
         " ORDER BY a.scope_id",
     )
     for (body, handle, observation, batch, scope, sequence), index in zip(

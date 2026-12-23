@@ -319,6 +319,37 @@ class NativeWorld(CommitWorld):
         )  # fmt: skip
         self.stage(copy.deepcopy(_e201()["records"][148]["body"]), "A", D202_SCHEMA_ID)
 
+    def refence(self, job_id: str) -> Any:
+        """A lost acknowledgement: the holder records a transient failure, then the job is
+        claimed again at the next fence."""
+        from engine.execution import AttemptOutcome, finish
+
+        from .execution import attempt
+
+        scope = JOBS_BY_ID.get(job_id) or next(s for s, (j, _) in JOBS.items() if j == job_id)
+        held = self.claims[job_id]
+        outcome = AttemptOutcome(held.attempt_id, "known_no_effect", "transient", attempt())
+        finish(self.conn, job_id, held.fence, outcome, context(scope, self.tenant),
+               uniform=lambda a, b: 0.0)  # fmt: skip
+        self.x("UPDATE g2_contract.worker_lease SET next_attempt_at = NULL WHERE job_id = %s",
+               job_id)  # fmt: skip
+        return self.claim(job_id, attempt_id=f"{job_id}-refenced")
+
+    def claim_of(self, job_id: str) -> Any:
+        """The seed's claim of ``job_id`` read back in a later connection (the seed claims the
+        scopes' jobs in order, attempt ``<job>-attempt-<index>``)."""
+        from engine.execution import Claim
+
+        fence, until = self.value(
+            "SELECT fence, lease_until FROM g2_contract.worker_lease WHERE job_id = %s", job_id
+        )
+        index = [j for j, _ in JOBS.values()].index(job_id)
+        return Claim(job_id, f"{job_id}-attempt-{index}", int(fence), until, 1)
+
+    def batch_scope(self, batch_id: str) -> str:
+        return str(self.value("SELECT scope_id FROM engine_p2.native_batch WHERE batch_id = %s",
+                              batch_id))  # fmt: skip
+
     def native_counts(self) -> dict[str, int]:
         return {
             t: self.count(t)
@@ -360,7 +391,10 @@ def register(
     current: CurrentGates | None = None,
     tenant: str = TENANT,
 ) -> Registration:
-    """``register_native_handles`` on the idle ``conn`` with the fixture witness and use gate."""
+    """``register_native_handles`` on the idle ``conn`` (acting for ``tenant``, as a caller sets
+    ``app.tenant_id``) with the fixture witness and use gate."""
+    conn.execute(b"SELECT set_config('app.tenant_id', %s, false)", (tenant,))
+    conn.commit()
     return register_native_handles(
         conn, copy.deepcopy(dict(proposal or registration_proposal())), tenant_id=tenant,
         validator=validator(), gates=current or gates(use), retention_ref=RETENTION,
@@ -374,3 +408,103 @@ def writer_database(cluster: PgCluster, factory: RowSecurityFactory) -> RowSecur
     writer = db.binding.role("validated_writer")
     cluster.admin_execute(f'GRANT "{writer}" TO "{db.migrator}"')
     return db
+
+
+def seeds() -> list[dict[str, Any]]:
+    """Deep copies of the registry plan's two seeds (permit, licence)."""
+    return copy.deepcopy(d201_registry(1)["seeds"])
+
+
+def native_proposal(
+    world: NativeWorld,
+    plan_seeds: list[dict[str, Any]],
+    *,
+    name: str,
+    owning: list[str],
+    read: list[str] | None = None,
+    vector: list[tuple[str, int]] | None = None,
+    heads: list[dict[str, Any]] | None = None,
+    new_handles: list[str] | None = None,
+    impact: dict[str, Any] | None = None,
+    lineage: dict[str, Any] | None = None,
+    batches: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """A registration command over freshly staged plan, allocation, impact and lineage artifacts
+    named after ``name`` (refingerprinted; the attempt keeps the trace's participants of
+    ``owning``)."""
+    plan_body = sealed("NativeHandlePlan", f"plan-{name}", {"seeds": plan_seeds})
+    plan_ref = plan_body["artifact"]
+    batch_refs = batches if batches is not None else [
+        {"contract_owner": "C201.NativeAcceptedBatchV2", "id": b["id"],
+         "evidence_locator": b["evidence_locator"]}
+        for s in plan_seeds for b in s["accepted_batch_refs"]
+    ]  # fmt: skip
+    scope_of = {"A": "A", "B": "B"}
+    allocations = sorted(
+        (
+            {"effect_key": encode(["native_handles", s["id"]]).decode(),
+             "owning_scope_id": scope_of[world.batch_scope(s["accepted_batch_refs"][0]["id"])]}
+            for s in plan_seeds
+        ),
+        key=lambda a: a["effect_key"].encode(),
+    )  # fmt: skip
+    staged = {
+        "proposed_content_manifest": plan_body,
+        "allocation_manifest_ref": sealed(
+            "EffectAllocationManifest", f"allocation-{name}",
+            {"form": "inline", "allocations": allocations, "complete": True},
+        ),
+        "impact_manifest": sealed("NativeHandleImpact", f"impact-{name}", impact or {
+            "complete": True,
+            "new_handles": (
+                new_handles if new_handles is not None else [s["id"] for s in plan_seeds]
+            ),
+            "tuple_collisions": [],
+        }),
+        "lineage_manifest": sealed("NativeHandleDependencies", f"lineage-{name}", lineage or {
+            "seeds": plan_ref, "native_batches": batch_refs, "complete": True,
+            "observation_ids": [o["id"] for s in plan_seeds for o in s["observation_refs"]],
+        }),
+    }  # fmt: skip
+    body = registration_proposal()
+    effect = body["effect"]
+    for role, record in staged.items():
+        world.stage(record, "A", D201_SCHEMA_ID)
+        effect[role] = record["artifact"]
+    effect["group_id"], effect["effect_key"] = f"G-{name}", f"native-register-{name}"
+    effect["owning_scope_ids"], effect["read_scope_ids"] = list(owning), list(read or owning)
+    effect["input_vector"] = [
+        {"scope_id": s, "sequence": n}
+        for s, n in (vector or [(s, 0) for s in sorted({*owning, *(read or [])})])
+    ]
+    effect["expected_heads"] = heads if heads is not None else [
+        {"scope_id": s, "kind": "scope_manifest", "object_id": s, "version": None, "revision": 0}
+        for s in owning
+    ]  # fmt: skip
+    effect["native_batches"] = batch_refs
+    body["attempt"]["participants"] = [
+        p for p in body["attempt"]["participants"] if p["scope_id"] in owning
+    ]
+    return refingerprint(body)
+
+
+def legacy_handle(
+    world: NativeWorld, handle_id: str, seed: Mapping[str, Any], *, scope: str = "A"
+) -> str:
+    """A genuine legacy F3 handle holding ``seed``'s tuple, at an earlier commit of ``scope``
+    (installation-owner rows: the legacy F3 writer's)."""
+    storage = f"legacy-{handle_id}"
+    world.base_commit(scope, 1)
+    body: dict[str, object] = {"id": handle_id, "legacy": "F3 body kept unchanged"}
+    CoreContractRows(world.conn, integrated=True, seed=False).validated_record(
+        storage, "F3.SourceRecordHandle", body=body, object_id=handle_id, tenant_id=None,
+        scope_id=scope,
+    )  # fmt: skip
+    world.x(
+        "INSERT INTO g2_contract.native_occurrence VALUES (%s, %s, %s, %s, %s, %s, %s::text[],"
+        " %s::text[], %s, %s)",
+        handle_id, storage, seed["resource_ref"]["id"], seed["resource_epoch"], seed["namespace"],
+        seed["record_kind"], seed["native_key_fields"], seed["native_key_values"],
+        seed["occurrence_discriminator"], seed["continuity"],
+    )  # fmt: skip
+    return storage
