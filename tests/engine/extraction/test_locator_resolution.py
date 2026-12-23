@@ -205,6 +205,9 @@ def locator(selector: dict[str, Any], subject: str = "original_bytes", **changes
                      ("ambiguous", ("hash_subject_absent",)), id="no-hash-subject"),
         pytest.param(locator(byte_range(0, 4), resolution="ambiguous"), sources(),
                      ("ambiguous", ("declared_ambiguous",)), id="never-upgraded"),
+        pytest.param(locator(byte_range(0, 4), hash_subject=None, resolution="unavailable"),
+                     sources(), ("unavailable", ("hash_subject_absent",)),
+                     id="the-weaker-answer-is-kept"),
         pytest.param(locator(text_range(0, 4), "extraction"),
                      sources(representation="0010"),
                      ("unavailable", ("hash_subject_differs",)), id="representation-rewritten"),
@@ -298,3 +301,22 @@ def test_a_calibrated_usable_field_is_usable(extraction: ExtractionWorld) -> Non
     done = world.execute(run, ScriptedExtractor(replace(output, segments=(key,))))
     (field,) = world.extractions.field_states(REALM, done.run_id, tenant_id=world.tenant)
     assert field.state == "usable" and field.literals == ("0010",)
+
+
+def test_an_uncalibrated_usable_recognition_still_abstains(extraction: ExtractionWorld) -> None:
+    """A raw score its engine calls usable is not truth: an uncalibrated recognition keeps the
+    field abstaining."""
+    world = extraction
+    run = world.plan(world.observe(world.acquire(PDF)))
+    output = ten_page_output(world, run)
+    key = replace(output.segments[0], scores=(
+        {"dimension": "recognition", "engine_score": 0.99, "score_scale": "engine 0..1",
+         "calibration_ref": None, "calibration_status": "uncalibrated", "verdict": "usable",
+         "reason": "engine says usable"},
+        {"dimension": "field_validation", "engine_score": None, "score_scale": None,
+         "calibration_ref": None, "calibration_status": "unavailable", "verdict": "usable",
+         "reason": "pattern matched"},
+    ))  # fmt: skip
+    done = world.execute(run, ScriptedExtractor(replace(output, segments=(key,))))
+    (field,) = world.extractions.field_states(REALM, done.run_id, tenant_id=world.tenant)
+    assert (field.state, field.reasons) == ("abstain", ("recognition_uncalibrated",))

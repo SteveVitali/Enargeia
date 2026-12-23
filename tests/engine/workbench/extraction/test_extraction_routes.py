@@ -295,6 +295,10 @@ def test_the_processor_admission_must_be_cited(extraction_routes: ExtractionRout
     document = world.document()
     response, _, _, _ = world.command("c201_ui12_5", _plan(document), admission=None)
     assert (response.status_code, _body(response)["code"]) == (422, "invalid_semantics")
+    authority = [e201_ref("Rubric", world.world.review)]
+    wrong, _, _, _ = world.command("c201_ui12_5", _plan(document), authority=authority)
+    assert (wrong.status_code, _body(wrong)["code"]) == (422, "invalid_semantics")
+    assert world.json(f"{DOCUMENTS}/{document.document_id}/extractions")["items"] == []
     other = world.world.acquisition.contracts.acquisition_review
     response, _, _, _ = world.command("c201_ui12_5", _plan(document), admission=other)
     assert (response.status_code, _body(response)["code"]) == (422, "invalid_semantics")

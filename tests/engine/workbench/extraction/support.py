@@ -118,6 +118,7 @@ class ExtractionRouteWorld:
         key: str | None = None,
         if_match: str | None = None,
         admission: str | None = "",
+        authority: list[dict[str, Any]] | None = None,
         **guard: Any,
     ) -> Any:
         """``(response, if_match, key, sent)`` of one command sent as a client sends it."""
@@ -132,6 +133,8 @@ class ExtractionRouteWorld:
             if_match = json.loads(pre.content)["admission_etag"]
         cited = self.world.review if admission == "" else admission
         sent = {"context": context_body(context.tenant_id, cited, **guard), "input": body}
+        if authority is not None:
+            sent["context"]["guard"]["authority_refs"] = authority
         key = key or f"key-{self.keys}"
         response = session.post(
             POSTS[operation_id], sent, HTTP_IDEMPOTENCY_KEY=key, HTTP_IF_MATCH=if_match

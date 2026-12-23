@@ -221,3 +221,36 @@ def test_another_tenants_evidence_cannot_be_observed() -> None:
         command_id="other", now=world.now,
     )  # fmt: skip
     assert refused(call) == ("absent", "evidence_absent")
+
+
+def test_evidence_no_longer_identical_is_not_retained(extraction: ExtractionWorld) -> None:
+    """Retained bytes that no longer hash to the observed digest are not the evidence: the plan
+    is refused and the document reads as not retained."""
+    world = extraction
+    document = world.observe(world.acquire(PDF))
+    world.source.altered.add(document.evidence_id)
+    assert refused(lambda: world.plan(document)) == ("invalid", "evidence_not_retained")
+    assert world.extractions.evidence_state(REALM, document.document_id,
+                                            tenant_id=world.tenant) == (False, True)  # fmt: skip
+
+
+def test_the_admission_must_cover_every_acquired_resource(extraction: ExtractionWorld) -> None:
+    """Evidence acquired under a resource the extract review does not name is not admitted."""
+    world = extraction
+    document = world.observe(world.acquire(PDF))
+    world.source.widened.add(document.evidence_id)
+    assert refused(lambda: world.plan(document)) == ("invalid", "admission_not_covering_evidence")
+
+
+def test_a_report_of_an_unplanned_page_is_refused(extraction: ExtractionWorld) -> None:
+    from dataclasses import replace
+
+    from engine.extraction import PageOutput
+    from tests.support.extraction import known
+
+    world = extraction
+    run = world.plan(world.observe(world.acquire(PDF)))
+    output = replace(ten_page_output(world, run), segments=(),
+                     pages=(PageOutput(6, None, "present", known("page-render-9")),))  # fmt: skip
+    head = world.execute(run, ScriptedExtractor(output)).head
+    assert head["start_reason"] == "output_refused:page_not_planned"

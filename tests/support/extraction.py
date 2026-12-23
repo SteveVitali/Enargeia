@@ -164,11 +164,18 @@ class Withheld:
     runs: Any
     withdrawn: set[str] = field(default_factory=set)
     restricted: set[str] = field(default_factory=set)
+    altered: set[str] = field(default_factory=set)  # retained, but no longer the same bytes
+    widened: set[str] = field(default_factory=set)  # acquired under one more resource
 
     def evidence(self, realm: str, evidence_id: str, *, tenant_id: str) -> Any:
         found = self.runs.evidence(realm, evidence_id, tenant_id=tenant_id)
         if found is not None and evidence_id in self.restricted:
             document = dict(found.document) | {"availability": "restricted"}
+            return replace(found, document=document)
+        if found is not None and evidence_id in self.widened:
+            document = json.loads(json.dumps(dict(found.document)))
+            scope = document["policy_binding"]["f1_evaluation"]["request_scope"]
+            scope["resource_versions"].append({"id": "R9", "version": "1"})
             return replace(found, document=document)
         return found
 
@@ -176,6 +183,8 @@ class Withheld:
         if evidence.evidence_id in self.withdrawn:
             return None
         body: bytes | None = self.runs.retained_bytes(evidence)
+        if body is not None and evidence.evidence_id in self.altered:
+            return body + b"!"
         return body
 
 
