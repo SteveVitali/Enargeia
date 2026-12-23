@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DISC04             # 127 dispatched 2026-12-23T19:11:22Z; inFlight: DISC03B #71 review + audit, DISC04 worker (B74 O1/O6)
-lastCompleted:   DISC03B
+nextTicket:      DATA02A            # 128 (not yet dispatched); inFlight: DISC03B #71 repair round 1, DISC04 #72 review + audit (B74 O1/O6)
+lastCompleted:   DISC04
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-disc04  # DISC04 in progress (not pushed); #71 → …disc03a (draft, in review); #70 draft, CI re-run
+chainTip:        stevenvitali/enargeia-v09-disc04  # PR #72 → stevenvitali/enargeia-v09-disc03b (#71 draft, repair round 1); #70 ready, draft
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-23T19:11:22Z
+updatedAt:       2026-12-23T20:19:08Z
 ```
 
 ## OPEN FINDINGS
@@ -1137,3 +1137,5 @@ updatedAt:       2026-12-23T19:11:22Z
 - 2026-12-23T19:11:22Z — dispatch — DISC04 # 127 dispatched to a fresh worker on stevenvitali/enargeia-v09-disc04 (forked from the DISC03B tip 22f18626 while #71 is under review and audit: B74 O1, pipeline depth 2; DISC03B repairs merged forward). ADR-153..157 reserved for DISC03B repairs; DISC04 ADRs from 158. The dated dispatch note in its ticket covers responsibility naming, the sole owners (engine.acquisition evidence by identity, SEC01 leg (c)), state storage, bundle (152,401/153,600), DEFERRALS, isolation and F-050. Progress: 49/126 rows, 77 outstanding; in flight DISC03B (review) and DISC04 (worker). · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-23T20:14:35Z — worker-close — DISC04 # 127 (fresh worker; disc04-work af1893b6..HEAD; ADR-158). engine.extraction (documents of retained acquisition evidence by exact id and re-hashed digest; planned runs claim no execution; extractor reports refused whole when a claim lacks evidence, R3; critical fields abstain, 001O never coerced; locators resolved against the exact retained representation; independent reviews; the one sandboxed parse; JsonPageReader) and engine.workbench.extraction (7 c201_ui12 ops, typed 503 shipped); record panel shared with acquisition; sandbox bootstrap: no base site-packages, pwd/grp unavailable. REQ-P2-DISC-0008/0009 MET-ENGINEERED (D-DISC04-1..3, -5). AC1/AC2 fixture-verified, AC-UI mounted fixture (D-DISC04-2), AC-AUTH engineered. Opened D-DISC04-1..7; notes D-SEC01-2 (leg c met at fixture), D-SEC01-1, D-DISC03B-8 (reader), D-FUND05-7, D-ADMIN01A2-2 group, D-DISC02-5, D-DISC01A-5/-8. Verification: lint 0, Linux mypy 0, 123 new-area tests, non-pg sweep 2807 (+1 threat-map fix), sandbox 284, frontend 244, Playwright 2+16+16, validators 0/0; 24/24 mutants; bundle 152,912 of 153,600 B. No PostgreSQL test (F-050 n/a). · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-12-23T20:19:08Z — DISC04 done — # 127 worker (fresh; disc04-work af1893b6..f1a05cf3; ADR-158) merged: engine.extraction (reads retained evidence from AcquisitionRuns only, by exact id, re-hashing the bytes; never fetches; locators resolve only against the exact retained bytes or the run's own text; every parse through admit_format → run_sandboxed(STRICT_JSON) → bounded_json; JsonPageReader is DISC03B's sandboxed page reader; processor admission judged at plan, execute and every segment read; a report with an unsupported claim is refused and the run quarantined) and engine.workbench.extraction (7 c201_ui12 operations, purpose `document extraction`, typed 503 shipped). Shared changes: commands `prepare(authority=)`; acquisition panel on a shared record-panel.tsx; fixture worlds gain `extract_processors=`; sandbox bootstrap reads no base site-packages and no pwd/grp (D-SEC01-1 minors). Worker: lint 0, Linux mypy 0, new areas 123, sandbox+egress 284 (+1 skip), non-pg affected 2807 (one threat-map miss fixed), architecture 357, checker 356, frontend unit 244, Playwright 2+16+16, validators 0; 24/24 mutants; bundle 152,912 of 153,600 B. D-DISC04-1..7 opened (D-DISC04-7: two SEC01 sandbox test gaps left); D-SEC01-2 leg (c) met by note. Depends on DISC03B details listed in runs/DISC04.md; DISC03B repair round 1 (running) merges forward. Next: push, draft PR #72, CI, coordinator mutants, review and audit (B74 O0/O6). · harness: claude-code/claude-opus-5-5/coordinator
