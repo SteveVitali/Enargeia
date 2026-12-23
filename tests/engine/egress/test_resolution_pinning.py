@@ -91,8 +91,8 @@ EXPECTED_IPV6 = (
 
 def test_the_deny_lists_are_exactly_the_specified_ranges() -> None:
     """The explicit IPv4 and IPv6 deny lists are exactly the specified ranges, in order."""
-    assert DENIED_IPV4 == tuple(ipaddress.IPv4Network(n) for n in EXPECTED_IPV4)
-    assert DENIED_IPV6 == tuple(ipaddress.IPv6Network(n) for n in EXPECTED_IPV6)
+    assert tuple(ipaddress.IPv4Network(n) for n in EXPECTED_IPV4) == DENIED_IPV4
+    assert tuple(ipaddress.IPv6Network(n) for n in EXPECTED_IPV6) == DENIED_IPV6
 
 
 @pytest.mark.threat("G3-SEC-05")
