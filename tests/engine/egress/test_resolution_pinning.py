@@ -76,12 +76,29 @@ def test_every_prohibited_answer_refuses_and_quarantines(plan: EgressPlan, answe
     assert (refused.value.code, refused.value.quarantine) == ("prohibited_answer", True)
 
 
+# The ticket's deny-range list (SEC01 deliverable 3), copied independently as the oracle.
+EXPECTED_IPV4 = (
+    "0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16", "172.16.0.0/12",
+    "192.0.0.0/24", "192.0.2.0/24", "192.168.0.0/16", "198.18.0.0/15", "198.51.100.0/24",
+    "203.0.113.0/24", "192.88.99.0/24", "192.52.193.0/24", "224.0.0.0/4", "240.0.0.0/4",
+)  # fmt: skip
+EXPECTED_IPV6 = (
+    "::/96", "::ffff:0:0/96", "64:ff9b::/96", "64:ff9b:1::/48", "100::/64", "2001::/32",
+    "2001:3::/32", "2001:20::/28", "2001:30::/28", "2001:db8::/32", "2002::/16", "fc00::/7",
+    "fe80::/10", "fec0::/10", "ff00::/8", "3fff::/20",
+)  # fmt: skip
+
+
+def test_the_deny_lists_are_exactly_the_specified_ranges() -> None:
+    """The explicit IPv4 and IPv6 deny lists are exactly the specified ranges, in order."""
+    assert DENIED_IPV4 == tuple(ipaddress.IPv4Network(n) for n in EXPECTED_IPV4)
+    assert DENIED_IPV6 == tuple(ipaddress.IPv6Network(n) for n in EXPECTED_IPV6)
+
+
 @pytest.mark.threat("G3-SEC-05")
-@pytest.mark.parametrize(
-    "network", [pytest.param(str(n), id=str(n)) for n in (*DENIED_IPV4, *DENIED_IPV6)]
-)
+@pytest.mark.parametrize("network", [pytest.param(n, id=n) for n in EXPECTED_IPV4 + EXPECTED_IPV6])
 def test_each_listed_range_is_denied_at_its_first_and_last_address(network: str) -> None:
-    """Every explicit deny range refuses its first and last address by the range itself, so a
+    """Every specified deny range refuses its first and last address by the range itself, so a
     change in the ``ipaddress`` flags cannot reopen it."""
     parsed = ipaddress.ip_network(network)
     for address in (parsed.network_address, parsed.broadcast_address):
