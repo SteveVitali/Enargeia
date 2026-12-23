@@ -101,3 +101,81 @@ None known. Tests/support: `contract_world` and `acquisition_world` gained an `e
 parameter (an extract use review in the fixture world); the shared client's `prepare` gained an
 optional `authority` argument; the acquisition panel became a configuration of the shared record view
 (its spec passes unchanged).
+
+## Repair round 1 (ADR-159)
+
+Branch `disc04-fix1` from aa61e6b6 (worktree /Users/stevenvitali/Enargeia-wt/disc04; the DISC04 branch with
+DISC03B repair round 1 merged forward, so `engine.acquisition` is ADR-153's). Harness:
+claude-code/claude-opus-5-5/subagent. Started 2026-12-23T20:41:54Z (`date -u` at start). Inputs: the
+independent review of 4cbd1d07 (CHANGES REQUIRED; probes and mutants.py), the adversarial audit of 4cbd1d07
+(F1-F12), LEDGER F-052, ADR-158, ADR-149, DEFERRALS D-DISC04-*, D-SEC01-1/-2.
+
+**Correction (2026-12-23T21:29:32Z), ADR-158 and this ledger's AC rows above:** at 4cbd1d07 extracted text was still
+served after its evidence was withdrawn, altered or restricted (review MAJOR-2, audit F1), a malformed report
+could be half recorded or recorded schema-invalid (MAJOR-1, F2), and the extractor took the raw bytes in
+process (F3), so ADR-158 §§2, 3, 5 and the AC1/AC-AUTH evidence above overstated what held. The dispositions
+stay MET-ENGINEERED; from this round the statements hold as ADR-159 states them.
+
+| item | finding | change | test that fails when reverted (mutant) |
+|---|---|---|---|
+| R1 | review MAJOR-2, audit F1 | records.py `ArtifactRetention`, `evidence_artifact`; registry.py `_evidence_bytes` (F6), `text_access`, observe refusal; locators.py retained check for every kind; owner.py `_pages`/`_segments`, `_omit`; projection.py `withheld_ref` | test_text_outlives_no_evidence.py, test_text_access_and_inputs.py (f-R1a..f) |
+| R2 | review MAJOR-1, audit F2, r27 | registry.py `_report_problems`/`_page_problems`/`_segment_problems`/`_report_value`, `_Staged`, `_stage`, `_version`, one-step commit in `execute` | test_whole_report_refusal.py (f-R2a..h, r27) |
+| R3 | audit F3 | records.py `ExtractionInput.parsed/rendered`, `Extractor.renderer`; parsing.py `render_evidence`; registry.py input preparation | test_sandboxed_extractor_input.py (f-R3a, f-R3b) |
+| R4 | audit F4 | locators.py `located_span`, `literal_matches`; geometry.py `original_box`, `region_within`; registry.py `_stage` | test_literals_match_their_spans.py (f-R4a, f-R4b) |
+| R5 | audit F5, review MINOR-1 | registry.py `_Run.observations`, `observation`, `_resolves`, `_byte_facts` | test_recorded_evidence_and_clock.py (f-R5a..c) |
+| R6 | audit F6 | registry.py `execute(clock=)`, deadline and future checks at the recording instant | test_recorded_evidence_and_clock.py (f-R6a, f-R6b) |
+| R7 | audit F10, F11; review MINOR-3 | records.py `processor_value`; registry.py exact processor, `extractor_not_planned`, commit-time and review-time admission, `_field_states` `read`; owner.py `processor_admission_not_exact` | test_admission_at_every_act.py, test_text_access_and_inputs.py (f-R7a..f, c-m7, c-m8) |
+| R8 | audit F9, review NIT | registry.py tenant-scoped `_commands` keys | test_admission_at_every_act.py `test_command_keys_are_the_tenants_own` (f-R8) |
+| R9 | audit F8, review MINOR-5 | registry.py `resolve` outside the lock; one pointer parse per execution outside it | `test_no_sandboxed_parse_runs_under_the_registry_lock` (f-R9a, f-R9b) |
+| R10 | audit F7, review MINOR-4/r25 | bootstrap.py `factory_allowed`, `fold`, case-folded `installed`; sandbox_imports/module_factories.py | test_sandbox_host_data.py three G3-SEC-08 tests (f-R10a, f-R10b, r25) |
+| R11 | audit F12, review MINOR-6, r23 | owner.py `_nul_pointers`, selector 400; page_reading.py `_ABSENT`; record-panel encoding confirmed (refresh-acquisition.spec.ts "one path segment") | test_text_access_and_inputs.py, test_sandboxed_parsing.py (f-R11a..c, r20, r23) |
+| R12 | F-052, review survivors | tests for m5, m7, m8, m12, r01, r07, r08, r09, r10, r15, r22, r23, r24, r25, r26, r27 | mutant table below |
+| R13 | records | ADR-159; AGENTS note; DEFERRALS section (D-DISC04-8, D-DISC04-9; notes); this section; PR body; PHASE LOG | validators |
+
+Not addressed (review NITs, recorded): the locator and review ref digests use `digest_of` rather than
+`logical-artifact/1`; the public `locators.resolve` does not itself refuse a range bound to the other hash
+subject (registry-built locators never mix them). Audit F5's smaller points (a planned run's deadline is the
+planning instant; the declared page count is the caller's word) are readings in the D-DISC04-4 note.
+
+Test corrections, stated plainly (each asserted behaviour this round makes wrong):
+`test_byte_ranges_are_half_open_over_the_exact_bytes` and
+`test_text_ranges_count_code_points_after_the_named_normalization` recorded the literal `"x"` at exact
+ranges whose span differs (R4: the literal is now the span, `None` where unlocatable);
+`test_missing_old_evidence_never_resolves_against_a_later_capture` likewise (`"%PDF"`);
+`test_native_text_of_admitted_json_reaches_the_extractor` asserted the extractor received the raw bytes
+(R3: it now asserts the strict parse). Fixture support changed with the semantics, not to pass a test:
+`extraction_world` admits the exact extractor value (`EXTRACTOR_VALUE`), `ScriptedExtractor` carries
+`identity` and a stand-in `renderer`, the world has a `FixtureRetention`; the route builders moved into the
+route `support.py` unchanged.
+
+### Mutants (git archive copy of 01c00e5a, engine from the copy, asserted; scratchpad disc04-fix1/probes/mutants.py)
+
+69 mutants, each against tests/engine/extraction + tests/engine/workbench/extraction (the bootstrap ones
+against tests/engine/parser_sandbox): 68 killed, 1 survived.
+
+- The review's and the coordinator's 32 (c-m5, c-m7, c-m8, c-m12, r01-r28), adapted to the repaired text: 31
+  killed, including every real survivor of the review's log (c-m5, c-m7, c-m8, c-m12, r01, r07, r08, r09,
+  r10, r15, r22, r23, r24, r25, r26, r27). r14 survives and is equivalent: a run has at most two versions and
+  a review of the planned version is refused, so every recorded review is of the current version.
+- 37 repair mutants, each reverting one repair (f-R1a..f, f-R2a..h, f-R3a/b, f-R4a/b, f-R5a..c, f-R6a/b,
+  f-R7a..f, f-R8, f-R9a/b, f-R10a/b, f-R11a..c): all 37 killed. f-R9b (the locator read holding the lock)
+  first failed its test and then kept the pytest child alive through a non-daemon reader thread; that child
+  (my own, by PID) was stopped, the reader made a daemon thread, and the re-run killed it in 10.9 s. f-R7c's
+  0.1 s kill was checked by hand (the version-2 extractor is admitted, `DID NOT RAISE`).
+
+### Verification (local, on 01c00e5a plus the daemon-thread test fix and the records)
+
+| command | result |
+|---|---|
+| `make lint` | exit 0 (ruff, format, mypy strict, wire check, TypeScript, ESLint, Prettier, review checker inventory/map/live) |
+| `uv run mypy --platform linux` | Success, 330 source files |
+| pytest extraction, workbench extraction, parser_sandbox, egress boundary + threat coverage, acquisition (with its 6 PostgreSQL tests on the Docker harness), workbench acquisition, architecture | 1062 passed, 1 skipped (RLIMIT_AS Linux only) |
+| `pytest docs/engineering/review/test_check_review.py` | 356 passed |
+| frontend unit (`npm run test:unit`) | 244 passed |
+| Playwright document-extraction, refresh-acquisition, layout-accessibility | 19 passed; transfer at most 1,457 + 149,525 + 1,955 = 152,937 of 153,600 compressed bytes (budget unchanged; no frontend source changed this round) |
+| build-memory validator (tree, `--range`) | see the PHASE LOG worker-close entry |
+
+### Rule slips
+
+None known. A `sleep` in a foreground command was moved to the background by the harness once (it only read
+the mutants log); no other process was started or stopped but the mutant runner and its one hung child.
