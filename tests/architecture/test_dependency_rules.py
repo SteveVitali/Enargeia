@@ -107,6 +107,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.parser_sandbox": "parser_sandbox",
         # versioned native contracts and connector capability qualification (ADR-150)
         "engine.native_contracts": "native_contracts",
+        # refresh schedules, acquisition runs and exact checkpoints (ADR-152)
+        "engine.acquisition": "acquisition",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
@@ -115,7 +117,7 @@ PRODUCTION_LAYERS = frozenset(
     {"root", "codec", "control", "checkout", "database", "security", "use_policy", "schemas",
      "synthetic", "workbench", "execution", "current_control", "ontology", "scheduling",
      "provenance", "source_catalog", "review_decisions", "admission", "discovery", "egress",
-     "parser_sandbox", "native_contracts"}
+     "parser_sandbox", "native_contracts", "acquisition"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -145,6 +147,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "admission",
                 "discovery",
                 "native_contracts",
+                "acquisition",
             }
         ),
         "execution": frozenset({"control", "codec"}),
@@ -162,6 +165,18 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
         "parser_sandbox": frozenset({"security", "codec"}),
         "native_contracts": frozenset(
             {"admission", "source_catalog", "use_policy", "egress", "codec"}
+        ),
+        "acquisition": frozenset(
+            {
+                "native_contracts",
+                "admission",
+                "use_policy",
+                "egress",
+                "execution",
+                "control",
+                "security",
+                "codec",
+            }
         ),
         "test_support": PRODUCTION_LAYERS - {"root"},
     }

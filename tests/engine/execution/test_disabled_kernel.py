@@ -108,7 +108,7 @@ def test_the_package_grants_no_privilege_and_installs_no_object() -> None:
 def _importers(prefix: str, skip: tuple[Path, ...]) -> list[Path]:
     found = []
     for path in sorted((REPO_ROOT / "engine").rglob("*.py")):
-        if any(package in path.parents for package in skip):
+        if any(path == allowed or allowed in path.parents for allowed in skip):
             continue
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
@@ -120,22 +120,26 @@ def _importers(prefix: str, skip: tuple[Path, ...]) -> list[Path]:
 
 
 def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
-    """Exactly four production packages import ``engine.execution``: the current-control
+    """Exactly these production modules import ``engine.execution``: the current-control
     controller (its restrictive budget read and the G5/G4 integration, ADR-110 §4), the one
     scheduler (``engine.scheduling``), the job owner (``engine.workbench.jobs``) that mounts
-    the kernel on the shared command protocol (ADR-125) and the discovery kernel bridge
-    (``engine.discovery``: iteration attempts admitted as child jobs and their ``JobHandler``,
-    ADR-142); no production module imports the controller but its one command owner
-    (``engine.workbench.operations``). The shipped runtime connects none of these owners
-    (``Runtime.operations``, ``Runtime.jobs`` and ``Runtime.discovery`` are ``None``) and starts
-    no worker, so no headless scheduler or admission exists outside tests. Intent kept from
-    ADR-106; the permitted importers are flagged in ADR-110, ADR-112, ADR-125 and ADR-142."""
+    the kernel on the shared command protocol (ADR-125), and the two kernel bridges, each one
+    module: discovery's (``engine/discovery/stepping.py``: iteration attempts admitted as child
+    jobs and their ``JobHandler``, ADR-142) and acquisition's (``engine/acquisition/stepping.py``:
+    run attempts, ADR-152); no production module imports the controller but its one command
+    owner (``engine.workbench.operations``). The shipped runtime connects none of these owners
+    (``Runtime.operations``, ``Runtime.jobs``, ``Runtime.discovery`` and ``Runtime.acquisition``
+    are ``None``) and starts no worker, so no headless scheduler or admission exists outside
+    tests. Intent kept from ADR-106; the permitted importers are flagged in ADR-110, ADR-112,
+    ADR-125, ADR-142 and ADR-152 (the bridges named by file: D-DISC02-8 (e))."""
     controller = REPO_ROOT / "engine" / "current_control"
     operations = REPO_ROOT / "engine" / "workbench" / "operations"
     scheduler = REPO_ROOT / "engine" / "scheduling"
     jobs = REPO_ROOT / "engine" / "workbench" / "jobs"
-    discovery = REPO_ROOT / "engine" / "discovery"
-    assert _importers("engine.execution", (PACKAGE, controller, scheduler, jobs, discovery)) == []
+    discovery = REPO_ROOT / "engine" / "discovery" / "stepping.py"
+    acquisition = REPO_ROOT / "engine" / "acquisition" / "stepping.py"
+    allowed = (PACKAGE, controller, scheduler, jobs, discovery, acquisition)
+    assert _importers("engine.execution", allowed) == []
     assert _importers("engine.current_control", (controller, operations)) == []
     assert _importers("engine.scheduling", (scheduler,)) == []
     from engine.workbench.runtime import Runtime
@@ -143,6 +147,7 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     assert Runtime.__dataclass_fields__["operations"].default is None
     assert Runtime.__dataclass_fields__["jobs"].default is None
     assert Runtime.__dataclass_fields__["discovery"].default is None
+    assert Runtime.__dataclass_fields__["acquisition"].default is None
 
 
 _IMPORT_PROBE = """

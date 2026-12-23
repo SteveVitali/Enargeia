@@ -3,7 +3,9 @@ test databases. ``tests/conftest.py`` declares the fixtures; everything they use
 
 One server per pytest session (``session_server``):
 
-* ``ENARGEIA_TEST_PG_DSN`` set (CI service container): use that superuser DSN as is.
+* ``ENARGEIA_TEST_PG_DSN`` set (CI service container): use that superuser DSN, its host name
+  resolved once here, at session scope, and pinned as ``hostaddr`` (``pin_host_address``), so no
+  later connection resolves a name in Python (a test's network guard refuses every lookup).
 * otherwise: start a throwaway ``PG_IMAGE`` container on a random loopback port and
   remove it at session end (``docker rm --force --volumes``; the container also runs with ``--rm``).
 
@@ -25,8 +27,9 @@ storage objects (``build_storage_database``); ``RowSecurityDb`` adds the runtime
 ``isolation.apply_isolation`` and the AM-02 row-security policies (``build_row_security_database``;
 ``with_policies=False`` stops at the isolated state before row security).
 
-``_docker`` and ``_wait_ready`` are the harness's declared fault-injection seams: the harness
-tests in ``tests/harness/`` replace them on this module to observe the teardown decision.
+``_docker``, ``_wait_ready`` and ``_resolve`` are the harness's declared fault-injection seams:
+the harness tests in ``tests/harness/`` replace them on this module to observe the teardown
+decision and the pinned server address.
 
 A killed run can leave a container behind; remove it with
 ``docker rm -f $(docker ps -q --filter label=enargeia-test=1)``.
@@ -36,9 +39,11 @@ from __future__ import annotations
 
 import functools
 import hashlib
+import ipaddress
 import os
 import secrets
 import shutil
+import socket
 import subprocess
 import time
 import warnings
@@ -50,7 +55,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 import psycopg
 import pytest
 from psycopg import sql
-from psycopg.conninfo import make_conninfo
+from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
 if TYPE_CHECKING:
     from engine.database.core_contract import InstallationEvidence
@@ -304,6 +309,41 @@ def _wait_ready(dsn: str) -> None:
             time.sleep(0.5)
 
 
+def _resolve(host: str, port: int) -> list[str]:
+    """The addresses of ``host`` (the harness's one name lookup; a seam for its tests)."""
+    found = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    ipv4 = [str(a[4][0]) for a in found if a[0] == socket.AF_INET]
+    return ipv4 + [str(a[4][0]) for a in found if a[0] != socket.AF_INET]
+
+
+def pin_host_address(dsn: str) -> str:
+    """``dsn`` with its host name resolved once and pinned as ``hostaddr`` (an IPv4 address
+    first). psycopg resolves a non-numeric ``host`` with Python's ``socket.getaddrinfo`` at every
+    connect unless ``hostaddr`` is set, and the offline tests' network guard refuses that lookup
+    (F-050), so the harness resolves the test server's name before any test-level guard is
+    installed and every later connection reaches the same address without a lookup. A numeric
+    host, a UNIX socket directory, an explicit ``hostaddr``, a multi-host DSN and a string that is
+    no conninfo are unchanged (the guard never sees a lookup for the first three; the fourth is
+    the operator's; psycopg refuses the fifth at its first connect)."""
+    try:
+        params = conninfo_to_dict(dsn)
+    except psycopg.ProgrammingError:
+        return dsn  # not a conninfo: psycopg refuses it itself at the first connect
+    host = str(params.get("host") or "")
+    if not host or params.get("hostaddr") or host.startswith("/") or "," in host:
+        return dsn
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        pass
+    else:
+        return dsn
+    addresses = _resolve(host, int(str(params.get("port") or 5432)))
+    if not addresses:
+        raise psycopg.OperationalError(f"the test server host {host!r} resolves to no address")
+    return make_conninfo(dsn, hostaddr=addresses[0])
+
+
 def session_server() -> Iterator[str]:
     """Yield the superuser DSN of the session's isolated PostgreSQL 18 server, then clean up.
 
@@ -313,6 +353,7 @@ def session_server() -> Iterator[str]:
     """
     external = os.environ.get(DSN_ENV)
     if external:
+        external = pin_host_address(external)
         _wait_ready(external)
         yield external
         return

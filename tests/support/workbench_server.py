@@ -37,6 +37,7 @@ from engine.security.identity.signup import _public_result_supported
 from engine.source_catalog import SourceCatalog
 from engine.workbench import Evidence, GrantScope, Subject, catalog
 from engine.workbench.__main__ import SETTINGS_MODULE, PrivateRequestHandler
+from engine.workbench.acquisition import AcquisitionOwner
 from engine.workbench.admission import CandidateAdmissionOwner
 from engine.workbench.commands import (
     Absence,
@@ -62,6 +63,14 @@ from engine.workbench.review_decisions import ReviewDecisionsOwner
 from engine.workbench.runtime import runtime
 from engine.workbench.source_catalog import SourceCatalogOwner
 
+from .acquisition import (
+    AcquisitionProvider,
+    AcquisitionWorld,
+    FixtureJobs,
+    acquisition_world,
+)
+from .acquisition import ok as acquisition_ok
+from .acquisition import page as acquisition_page
 from .admission import (
     PURPOSE,
     AdmissionProvider,
@@ -458,6 +467,9 @@ class Op(StrEnum):
     CONNECT_NATIVE_CONTRACTS = "connect_native_contracts"
     OBSERVE_CAPABILITY = "observe_capability"
     LOSE_NATIVE_CONTRACTS_ANSWER = "lose_native_contracts_answer"
+    CONNECT_ACQUISITION = "connect_acquisition"
+    RUN_ACQUISITION = "run_acquisition"
+    LOSE_ACQUISITION_ANSWER = "lose_acquisition_answer"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -504,6 +516,9 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.CONNECT_NATIVE_CONTRACTS: frozenset({"mailbox", "password"}),
     Op.OBSERVE_CAPABILITY: frozenset(),
     Op.LOSE_NATIVE_CONTRACTS_ANSWER: frozenset(),
+    Op.CONNECT_ACQUISITION: frozenset({"mailbox", "password"}),
+    Op.RUN_ACQUISITION: frozenset(),
+    Op.LOSE_ACQUISITION_ANSWER: frozenset(),
     Op.LOSE_ADMISSION_ANSWER: frozenset(),
 }
 
@@ -611,6 +626,7 @@ def main() -> None:
         print(json.dumps({"origin": f"http://localhost:{http.server_port}"}), flush=True)
         stack = ExitStack()  # the jobs PostgreSQL server, removed when the pipe closes
         contract_worlds: list[ContractWorld] = []  # the connected native-contract world
+        acquisition_worlds: list[AcquisitionWorld] = []  # the connected acquisition world
         try:
             for line in sys.stdin:
                 req = json.loads(line)
@@ -988,6 +1004,51 @@ def main() -> None:
                     losing = rt.native_contracts.contracts
                     assert isinstance(losing, LosingContracts)
                     losing.lose_next()
+                    reply = {"ok": True}
+                elif op is Op.CONNECT_ACQUISITION:
+                    # One stream of the named principal's tenant qualified for ``bulk`` over a
+                    # fixture route (scripted two-page source, fixture resolver, dialer and TLS),
+                    # the refresh schedule, run and evidence registries over it and the fixture
+                    # kernel bridge; it also passes the registration read.
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    principal = str(ctx.metadata["principal_id"])
+                    tenant = str(ctx.metadata["tenant_id"])
+                    assert isinstance(rt.provider, Provider)
+                    rt.provider.also.add((principal, tenant))
+                    rt.identity.control = Control()
+                    acquiring = acquisition_world(rt.now(), tenant=tenant)
+                    acquiring.exchange.script["/api/permits?offset=0"] = [
+                        acquisition_ok(acquisition_page(10, more=True))
+                    ]
+                    acquiring.exchange.script["/api/permits?offset=10"] = [
+                        acquisition_ok(acquisition_page(2, more=False, start=10))
+                    ]
+                    acquisition_worlds[:] = [acquiring]
+                    acquisition_owner = AcquisitionOwner(
+                        acquiring.schedules, acquiring.runs, catalog(), FixtureJobs(acquiring.runs)
+                    )
+                    acquiring_provider = AcquisitionProvider(None)
+                    acquiring_provider.acquisition = acquisition_owner
+                    rt.command_provider = acquiring_provider
+                    rt.command_registry = acquisition_owner.install(CommandRegistry(catalog()))
+                    rt.acquisition = acquisition_owner
+                    reply = {"schedule": acquiring.schedule_body()}
+                elif op is Op.RUN_ACQUISITION:
+                    # As the one scheduler would: step every admitted run of the tenant once.
+                    acquiring = acquisition_worlds[0]
+                    acquiring.clock_at[0] = rt.now()
+                    for run in acquiring.runs.runs(CONTRACT_REALM, tenant_id=acquiring.tenant):
+                        if run.job_ids:
+                            acquiring.step(run.run_id, fence=len(run.job_ids),
+                                           holder=run.job_ids[-1])  # fmt: skip
+                    reply = {"ok": True}
+                elif op is Op.LOSE_ACQUISITION_ANSWER:
+                    # The kernel bridge's next admission happens and then loses its answer.
+                    assert rt.acquisition is not None and rt.acquisition.jobs is not None
+                    bridge = rt.acquisition.jobs
+                    assert isinstance(bridge, FixtureJobs)
+                    bridge.armed = True
                     reply = {"ok": True}
                 elif op is Op.LOSE_ADMISSION_ANSWER:
                     # The desk's next use review applies its effect and then loses the answer.
