@@ -847,3 +847,26 @@ The rows below carry 2026-12-02 already and this pass is dated 2026-12-02, so no
 - D-SEC01-1 → status unchanged (OPEN). Added (review F1, audit S1/S2): the fixture controls now judge every path argument where the kernel resolves it, refuse `dir_fd` arguments, directory opens, `chdir` and listing or `os.stat` outside the readable roots, make any recorded refusal final whatever the exit code, measure the wall clock in the parent, kill the group before the leader is reaped, and set `RLIMIT_NPROC = 0` with a fork probe (enforced on Linux and macOS for an unprivileged user only). Still not enforceable in process, and owed to the OS sandbox here: a hook bypass through `gc` or frame objects, a race from a second thread (macOS lets one start), `posix.stat` called directly (existence of a guessed path), and a `setsid` descendant where `RLIMIT_NPROC` is not enforced (root). The runner's report states each (`fixture_controls`, `not_enforced["descendants"]`); a descendant that keeps the child's pipes makes the run `Killed`, a path with no fixture test because no descendant can be created under the enforced limit.
 - D-SEC01-2 → status unchanged (OPEN). Added for leg (b) (audit E3, review F7): `read_bounded` checks the request bound between chunks only. `open_connection` now sets the stream's per-read timeout to the request bound, and DISC03B must call `Connection.limit_next_read(remaining)` with the time left of the whole request before each read, follow redirects only through `RedirectChain` (hops are counted by the chain, never the caller), and send its own `Host` per hop (`FollowRedirect.headers` never carries one). A `PinnedPeer` is dialled only as `resolve_and_pin` sealed it: never build, cache across connections or deserialize one. `classify_response` takes the first 64 KiB of the decoded body (a compressed head is `Failed`). For leg (c): no consumer may name `ArchivePolicy.fixture_enabled` or `fixture_activation` (tests/engine/egress/test_library_boundary.py).
 - D-DISC02-4 → status unchanged (OPEN). Added: a networked `MetadataSource` must also use `RedirectChain` and `Connection.limit_next_read` as above (ADR-148 §§6–7).
+
+## 2026-12-23T06:23:55Z — SEC01 repair round 2 (ADR-149): notes
+
+- D-SEC01-1 → status unchanged (OPEN). Correction to the 2026-12-23T05:14:57Z note: the fixture controls do not judge "every path argument where the kernel resolves it" in general. They judge each audited event's and each wrapped call's path arguments, only when they are exactly `str` or `bytes` (an exact `int` descriptor where allowed; an `os.PathLike` only through `os.fspath` to an exact type), and refuse every other type (re-review M1). The import check is now a strict allowlist covering the standard library (`bootstrap.STDLIB_IMPORTS`), with the `_imp` module factories, the `posix` aliases of the wrapped `os` functions, `statvfs` and `pathconf` wrapped (re-review M2). A refusal now ends the child even when its record cannot be built (m1), and completion needs a per-run token. Still owed to the OS sandbox here, because code in the child can do it (`runner.FIXTURE_BYPASSES`, ADR-149):
+  - reaching the hook's state through closures, frames, generator frames or tracebacks (rewriting its tables, reading the completion token);
+  - a second-thread race (macOS);
+  - patching a standard-library function or class a parser module relies on;
+  - removing the meta-path finder before the parse to load an unlisted pure-Python module;
+  - using a module loaded before the hook without an event;
+  - an unwrapped primitive with no audit event, or an unaudited call on a descriptor the child holds;
+  - a judged path that changes before the kernel resolves it.
+
+  Writes outside scratch and reads outside the roots are not impossible in-process, and no record may say they are.
+- D-SEC01-2 → status unchanged (OPEN). Added for leg (b) (re-review m3, n6):
+  - DISC03B builds `RedirectChain(plan, request, headers=<the request's own headers>)` and calls `follow(response, resolver)`, which takes no headers. The chain derives each hop's headers from the original ones, judges "same origin" against the original request and never forwards a credential again once a hop has left that origin.
+  - `redirect_decision` alone forwards only `FORWARDED_HEADERS` after hop 1.
+  - The TLS handshake is now bounded by the connect bound, set by `open_connection` before the wrap; that duty is done.
+  - A relative `Location` is refused, never resolved.
+  - The re-review's unchanged classification residue (unquoted `type=password`, HTML-entity login pages) and `foo.0x7f` as a plan host stay with DISC03B's adoption tests; no new row.
+
+  Added for leg (c) (re-review n4, n2):
+  - a DISC04 entry point imports every module and codec it needs at module level; a lazy import during the parse is new code and is refused;
+  - the fixture-activation boundary test scans names only (a `getattr` with a built string passes it), so DISC03B and DISC04 must not obtain `fixture_activation()` or `ArchivePolicy.fixture_enabled()` by any means, and their reviews check for it.

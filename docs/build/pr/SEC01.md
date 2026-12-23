@@ -199,4 +199,87 @@ Behaviour changes for later consumers:
 
 No production module adopts either package yet.
 
+## Repair round 2 (ADR-149)
+
+The re-review found that repair round 1 still claimed more than the audit hook does. A `str`
+or `bytes` subclass path, and standard-library modules that act on files with no refused audit
+event, both reached writes and reads outside scratch, and each run still ended `Completed`.
+This round closes those holes and states exactly what the hook guarantees. ADR-149 corrects
+ADR-148 §1, §2, §6 and §9; ADR-147 and ADR-148 are unchanged.
+
+- **Exact path types (M1).**
+  - Path arguments are judged only when they are exactly `str` or `bytes`. An exact `int`
+    descriptor is allowed where the event takes one, and an `os.PathLike` is admitted only
+    through `os.fspath` to an exact type.
+  - Every other type is refused, and no method of a caller's subclass is ever called.
+- **A strict import allowlist (M2).**
+  - `STDLIB_IMPORTS` lists exactly the standard-library modules the strict-JSON and XML entry
+    points import. `sqlite3`, `dbm`, `readline`, `mmap`, `ctypes`, `_posixshmem` and the rest
+    are refused by omission.
+  - The `_imp` module factories are wrapped, so `create_builtin` and `create_dynamic` cannot
+    skip the check.
+  - So are the `posix` aliases of the `os` wrappers, `statvfs` and `pathconf`.
+  - The hook reads only state it captured before the entry point loaded, so rebinding
+    `__main__` globals or built-ins changes nothing.
+  - DISC04 entry points must import everything up front.
+- **Final refusals (m1).**
+  - A refusal writes a fixed-format marker first and exits from a `finally`. A check that
+    raises is a refusal.
+  - A report line the runner cannot parse is a refusal.
+  - Completion needs a per-run token, read from a pipe that is closed before the entry point
+    loads. Reading it by frame introspection is a listed bypass, not a guarantee.
+- **Archives (m2).**
+  - A ZIP64 locator is followed exactly as `zipfile` follows it, and its record must sit right
+    before it.
+  - The end record must agree with the ZIP64 record.
+  - `zipfile`'s `start_dir` and header offsets must equal the walked directory.
+- **Redirects (m3).**
+  - `RedirectChain(plan, request, headers=...)` holds the original headers and origin.
+    Credentials never come back once a hop has left that origin.
+  - `redirect_decision` alone forwards only the allowlist after hop 1.
+- **Tests for round-1 guarantees (m4).** The completion record, the first local-header offset
+  and the local-versus-central name match now have tests that fail without them.
+- **Nits.**
+  - No forwarded header value carries a C1 control, U+2028 or U+2029.
+  - `output_bytes` is capped at `OUTPUT_CEILING`.
+  - The TLS handshake gets the connect bound.
+  - The `PinnedPeer` seal is identity-keyed, so no copy or pickle is sealed. The dial-time
+    re-check remains the guard.
+  - A relative `Location` is documented as refused.
+  - The activation boundary test is stated to guard names only.
+
+**What the hook does not guarantee.** It does not make writes outside scratch or reads outside
+the roots impossible in-process. `runner.FIXTURE_BYPASSES` and ADR-149 list the known bypass
+classes:
+- hook state reached through closures, frames or tracebacks;
+- thread races;
+- patched standard-library functions or classes;
+- a removed meta-path finder;
+- modules loaded before the hook;
+- unwrapped primitives with no audit event;
+- calls on held descriptors;
+- paths that change before the kernel resolves them.
+
+Stopping these is OPS04's job (D-SEC01-1).
+
+**Correction to the record (repair round 1).** The base-failure run of the datagram control sent
+one real UDP datagram to 192.0.2.1:53 (TEST-NET-1), because the base network guard did not
+intercept `sendto`. The test now uses loopback (127.0.0.1:9). This round used no network.
+
+**Verification (repair round 2):**
+- egress and parser_sandbox: 660 passed, 1 skipped;
+- security, architecture and the review checker (not pg): 1100 passed;
+- `make lint`: exit 0;
+- `mypy --platform linux`: no issues;
+- 54 new node ids fail at 7930ef51 (the proof is in the run ledger);
+- 33 of 35 mutants are killed; the two survivors are defence in depth with no reachable path;
+- build-memory validators: tree and range both pass.
+
+Behaviour changes for later consumers:
+- `RedirectChain.follow` takes no `headers`, and `RedirectChain` takes `headers=`;
+- `DialedSocket` needs `settimeout`;
+- `SandboxLimits` refuses `output_bytes` above `OUTPUT_CEILING`;
+- the parser child refuses any standard-library module not in `STDLIB_IMPORTS`;
+- an archive whose directories disagree is `directory_mismatch`.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

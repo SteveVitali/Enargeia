@@ -13,10 +13,15 @@ needs the module's fixture activation, which no production module uses
 (``tests/engine/egress/test_library_boundary.py``). Under it only ZIP is inspected (every other
 archive format is unsupported):
 
-* before ``zipfile`` reads anything, the end-of-central-directory record (and its ZIP64 form)
-  is parsed and the central directory walked entry by entry, so more than ``members`` entries
-  are refused after at most ``members + 1`` entries; data before the first entry or after the
-  record (a prefix or a concatenation) is refused too;
+* before ``zipfile`` reads anything, the end-of-central-directory record is found as
+  ``zipfile`` finds it, and a ZIP64 locator right before it is followed whatever the record's
+  markers (as ``zipfile`` does), with its ZIP64 record required immediately before the locator
+  (no extensible data, one disk) and the end record's count, size and offset either equal to its
+  values or the ZIP64 markers; the central directory is then walked entry by entry, so more
+  than ``members`` entries are refused after at most ``members + 1`` entries, and data before
+  the first entry or after the record (a prefix or a concatenation) is refused too;
+* after ``zipfile`` has parsed it, its directory must be the one walked: the same entry count,
+  the same directory offset (``start_dir``) and each entry's local-header offset;
 * the central directory is then refused when it lists any member that is an absolute,
   drive-letter, backslash, colon, parent-traversal or empty-segment path, a raw name holding a
   NUL byte, a name longer than ``MAX_NAME_BYTES`` (or a segment longer than
@@ -223,9 +228,20 @@ def _u64(data: bytes, at: int) -> int:
     return int.from_bytes(data[at : at + 8], "little")
 
 
-def _central_names(data: bytes, members: int) -> list[bytes]:
-    """The raw member names of the central directory, read before ``zipfile`` parses it: the
-    end record bounds the entry count, the walk stops after ``members + 1`` entries, and the
+@dataclass(frozen=True, slots=True)
+class _Directory:
+    """The central directory as walked here: its offset, each entry's raw name and local-header
+    offset (``None`` when the entry defers it to a ZIP64 extra field)."""
+
+    offset: int
+    names: tuple[bytes, ...]
+    local_offsets: tuple[int | None, ...]
+
+
+def _central_directory(data: bytes, members: int) -> _Directory:
+    """The central directory, read before ``zipfile`` parses it (module docstring): the end
+    record is the one ``zipfile`` finds, a ZIP64 locator before it is followed whatever the
+    markers, the entry count is bounded, the walk stops after ``members + 1`` entries, and the
     directory must sit exactly before the end record with no prefix or concatenation."""
     end = data.rfind(_END, max(0, len(data) - 22 - 65535))
     if end < 0:
@@ -236,24 +252,42 @@ def _central_names(data: bytes, members: int) -> list[bytes]:
     if end + 22 + _u16(data, end + 20) != len(data):
         raise _Refusal("corrupt_archive")
     directory_end = end
-    if 0xFFFF in (count, _u16(data, end + 8)) or 0xFFFFFFFF in (size, offset):
-        locator = end - 20
-        if data[locator : locator + 4] != _ZIP64_LOCATOR:
-            raise _Refusal("corrupt_archive")
+    locator = end - 20
+    if locator >= 0 and data[locator : locator + 4] == _ZIP64_LOCATOR:
+        # ``zipfile`` follows a locator here whatever the end record's markers say.
+        if _u32(data, locator + 4) != 0 or _u32(data, locator + 16) > 1:
+            raise _Refusal("unsupported_archive")
         record = _u64(data, locator + 8)
-        if data[record : record + 4] != _ZIP64_END or record + 56 > locator:
+        if record != locator - 56 or data[record : record + 4] != _ZIP64_END:
+            raise _Refusal("corrupt_archive")  # extensible data or a misplaced record
+        if _u64(data, record + 4) != 44:
             raise _Refusal("corrupt_archive")
-        count, size, offset = (
-            _u64(data, record + 32),
-            _u64(data, record + 40),
-            _u64(data, record + 48),
-        )
+        if _u32(data, record + 16) or _u32(data, record + 20):
+            raise _Refusal("unsupported_archive")
+        count64, total = _u64(data, record + 24), _u64(data, record + 32)
+        size64, offset64 = _u64(data, record + 40), _u64(data, record + 48)
+        if count64 != total:
+            raise _Refusal("corrupt_archive")
+        # The end record names the same directory or defers to the ZIP64 record: never a
+        # second directory that a reader of the end record alone would see instead.
+        for small, large, marker in (
+            (count, count64, 0xFFFF),
+            (_u16(data, end + 8), count64, 0xFFFF),
+            (size, size64, 0xFFFFFFFF),
+            (offset, offset64, 0xFFFFFFFF),
+        ):
+            if small not in (marker, large):
+                raise _Refusal("directory_mismatch")
+        count, size, offset = count64, size64, offset64
         directory_end = record
+    elif 0xFFFF in (count, _u16(data, end + 8)) or 0xFFFFFFFF in (size, offset):
+        raise _Refusal("corrupt_archive")  # ZIP64 markers with no locator
     if count > members:
         raise _Refusal("too_many_members")
     if offset + size != directory_end:
         raise _Refusal("archive_prefix")
     names: list[bytes] = []
+    local_offsets: list[int | None] = []
     at = offset
     while at < directory_end:
         if len(names) >= members:
@@ -262,18 +296,28 @@ def _central_names(data: bytes, members: int) -> list[bytes]:
             raise _Refusal("corrupt_archive")
         name_length = _u16(data, at + 28)
         names.append(data[at + 46 : at + 46 + name_length])
+        local = _u32(data, at + 42)
+        local_offsets.append(None if local == 0xFFFFFFFF else local)
         at += 46 + name_length + _u16(data, at + 30) + _u16(data, at + 32)
     if at != directory_end or len(names) != count:
         raise _Refusal("corrupt_archive")
-    return names
+    return _Directory(offset, tuple(names), tuple(local_offsets))
 
 
 def _inspect_zip(data: bytes, policy: ArchivePolicy, scratch: Path | None) -> ArchiveOutcome:
-    raw_names = _central_names(data, policy.members)
+    directory = _central_directory(data, policy.members)
+    raw_names = directory.names
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         infos = archive.infolist()
+        start = archive.start_dir
     if len(infos) != len(raw_names) or len(infos) > policy.members:
         raise _Refusal("corrupt_archive")
+    # ``zipfile`` must have read the directory walked here, not another one.
+    if start != directory.offset or any(
+        walked is not None and walked != info.header_offset
+        for walked, info in zip(directory.local_offsets, infos, strict=True)
+    ):
+        raise _Refusal("directory_mismatch")
     if infos and infos[0].header_offset != 0:
         raise _Refusal("archive_prefix")
     seen: set[str] = set()

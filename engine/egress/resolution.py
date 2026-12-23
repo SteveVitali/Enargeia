@@ -9,8 +9,13 @@ set is a rebinding or split-horizon signal, not a choice. A host resolving to a 
 address is marked for quarantine.
 
 The ``PinnedPeer`` is what a connection dials and what its retries reuse. Only
-``resolve_and_pin`` (and ``pin_url``) seal one: a peer built or rewritten anywhere else is
-unsealed, and ``open_connection`` refuses it and re-checks every peer it is given anyway. A new
+``resolve_and_pin`` (and ``pin_url``) seal one, and the seal is the object's identity: a peer
+built anywhere else, any copy (``dataclasses.replace``, ``copy``, ``deepcopy``, a pickle round
+trip, a peer rebuilt from the same fields) and a peer with any field rewritten in place
+(compared by identity, so an equal-looking replacement does not pass) is unsealed, and
+``open_connection`` refuses it. The seal is a tripwire inside one process, not a capability:
+``open_connection`` re-checks every peer it is given at the dial anyway (deny ranges, port,
+host, bounds), and that re-check is the guard. A new
 connection calls ``resolve_and_pin`` again and revalidates; there is no other lookup path in
 this package, so a second, unchecked lookup cannot happen here. The resolver is the
 deployment's (OPS04 qualifies the approved resolver); tests inject stubs.
@@ -54,17 +59,16 @@ class PinnedPeer:
 
     @property
     def sealed(self) -> bool:
-        try:
-            return _SEALED.get(self) == _content(self)
-        except TypeError:  # an unhashable rewritten field
+        entry = _SEALED.get(id(self))
+        if entry is None or entry[0]() is not self:
             return False
+        return all(now is then for now, then in zip(_content(self), entry[1], strict=True))
 
 
-# Sealed peers -> the exact content they were produced with. A peer built elsewhere, a
-# ``dataclasses.replace`` copy with another field or a rewritten instance no longer matches.
-_SEALED: Final[weakref.WeakKeyDictionary[PinnedPeer, tuple[object, ...]]] = (
-    weakref.WeakKeyDictionary()
-)
+# id(sealed peer) -> (a weak reference to that very object, the field objects it was sealed
+# with). Keyed by identity, never by equality, so no copy or look-alike matches; an entry goes
+# when its peer does.
+_SEALED: Final[dict[int, tuple[weakref.ref[PinnedPeer], tuple[object, ...]]]] = {}
 
 
 def _content(peer: PinnedPeer) -> tuple[object, ...]:
@@ -79,7 +83,14 @@ def _content(peer: PinnedPeer) -> tuple[object, ...]:
 
 
 def _seal(peer: PinnedPeer) -> PinnedPeer:
-    _SEALED[peer] = _content(peer)
+    key = id(peer)
+
+    def forget(reference: weakref.ref[PinnedPeer]) -> None:
+        entry = _SEALED.get(key)
+        if entry is not None and entry[0] is reference:
+            del _SEALED[key]
+
+    _SEALED[key] = (weakref.ref(peer, forget), _content(peer))
     return peer
 
 

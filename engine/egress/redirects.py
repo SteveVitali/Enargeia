@@ -6,11 +6,21 @@ a plan lists hops only under the fixture activation, so hop 1 is refused before 
 ``Location`` is even read), only as the hop after ``current`` (hop 1 from a plan request, hop
 ``n + 1`` from hop ``n``'s own target, both re-checked against the plan), and then revalidates
 the target completely: the URL through the same character and parser rules, exact hop scheme,
-host, port and path, then a fresh resolution and pin of the hop host. Across origins only
-``connection.FORWARDED_HEADERS`` are forwarded (never ``Host``, a credential, a cookie or a
-custom header); on the same origin every header but ``Host`` is. TLS is never downgraded (a hop
-is ``https`` only). ``RedirectChain`` keeps the count itself: each hop of one planned request
-is followed once, in order, and the chain closes at its first refusal.
+host, port and path, then a fresh resolution and pin of the hop host. A ``Location`` must be
+an absolute ``https`` URL: a relative one is refused (``unparseable``), never resolved against
+the current URL. Across origins only ``connection.FORWARDED_HEADERS`` are forwarded (never
+``Host``, a credential, a cookie or a custom header); on the same origin every header but
+``Host`` is, and no value holding a control character, a line or paragraph separator is ever
+forwarded. TLS is never downgraded (a hop is ``https`` only).
+
+``RedirectChain`` is how a request follows redirects: it keeps the count itself (each hop of one
+planned request is followed once, in order), closes at its first refusal and holds the original
+request's headers and origin. Every hop's headers are derived from those original headers, never
+from the caller on each hop; "same origin" means the original request's origin; and once any hop
+has left it, only ``FORWARDED_HEADERS`` are forwarded for the rest of the chain, so credentials
+never come back. ``redirect_decision`` alone cannot know the chain's history: it keeps the
+caller's headers only for hop 1 on the current (the original) origin, and forwards only
+``FORWARDED_HEADERS`` for any later hop.
 
 ``authorize_subrequest`` applies the plan URL check and a fresh pin to each subrequest a
 browser or renderer asks for, recording every decision in a ``SubrequestLog``: a denied
@@ -22,7 +32,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Final
 
-from .connection import forwarded_headers
+from .connection import forwarded_headers, same_origin_headers
 from .plans import EgressPlan
 from .refusals import EgressRefusal, RedirectRefused
 from .resolution import PinnedPeer, Resolver, pin_url, resolve_and_pin
@@ -64,7 +74,27 @@ def redirect_decision(
     headers: tuple[tuple[str, str], ...] = (),
 ) -> FollowRedirect:
     """Whether the redirect ``response`` to the request for ``current`` may be followed as
-    hop number ``hop`` (1-based), and how (module docstring). Refusals raise."""
+    hop number ``hop`` (1-based), and how (module docstring). Refusals raise. Without the
+    chain's history, only hop 1 on ``current``'s origin keeps the caller's headers; a request
+    that follows redirects uses ``RedirectChain``."""
+    origin = (current.host, current.port) if isinstance(current, CheckedUrl) else None
+    return _decide(plan, response, hop, resolver, current, headers, origin, crossed=hop != 1)
+
+
+def _decide(
+    plan: EgressPlan,
+    response: ResponseHead,
+    hop: int,
+    resolver: Resolver,
+    current: CheckedUrl,
+    headers: tuple[tuple[str, str], ...],
+    origin: tuple[str, int] | None,
+    *,
+    crossed: bool,
+) -> FollowRedirect:
+    """The decision for hop ``hop``. ``origin`` is the original request's origin and
+    ``crossed`` whether an earlier hop left it: the caller's headers (all but ``Host``) are kept
+    only on that origin and only if no hop has left it."""
     if response.status not in REDIRECT_STATUSES:
         raise RedirectRefused("not_a_redirect", f"status {response.status}")
     if type(hop) is not int or not 1 <= hop <= plan.effective.redirects:
@@ -77,13 +107,8 @@ def redirect_decision(
         raise RedirectRefused("ambiguous_location", f"{len(locations)} Location headers")
     target = check_hop(plan, locations[0], hop)
     peer = resolve_and_pin(plan, resolver, target)
-    same_origin = (target.host, target.port) == (current.host, current.port)
-    if same_origin:
-        forwarded = tuple(
-            (name, value)
-            for name, value in headers
-            if not (type(name) is str and name.strip().lower() == "host")
-        )
+    if not crossed and (target.host, target.port) == origin:
+        forwarded = same_origin_headers(headers)
     else:
         forwarded = forwarded_headers(headers)
     return FollowRedirect(target, peer, forwarded, hop)
@@ -112,18 +137,34 @@ class RedirectChain:
     """The redirects of one planned request, followed once each and in order.
 
     Built from the request as planned (``build_request``'s ``PlannedRequest`` or a plan
-    ``CheckedUrl``). ``follow`` decides the next hop with ``redirect_decision`` from the last
-    target followed; the hop number is the chain's, never the caller's. The chain closes at its
-    first refusal (``chain_closed`` afterwards)."""
+    ``CheckedUrl``) and the headers that request was sent with. ``follow`` decides the next hop
+    from the last target followed; the hop number is the chain's, never the caller's, and so
+    are the headers: each hop's are derived from the original ``headers``, kept (all but
+    ``Host``) only while every hop has stayed on the original request's origin, and limited to
+    ``FORWARDED_HEADERS`` from the first hop that leaves it. The chain closes at its first
+    refusal (``chain_closed`` afterwards)."""
 
-    __slots__ = ("_closed", "_current", "_hops", "plan")
+    __slots__ = ("_closed", "_crossed", "_current", "_headers", "_hops", "_origin", "plan")
 
-    def __init__(self, plan: EgressPlan, request: PlannedRequest | CheckedUrl) -> None:
+    def __init__(
+        self,
+        plan: EgressPlan,
+        request: PlannedRequest | CheckedUrl,
+        *,
+        headers: tuple[tuple[str, str], ...] = (),
+    ) -> None:
         start = request.target if isinstance(request, PlannedRequest) else request
         if not isinstance(start, CheckedUrl) or start.hop is not None:
             raise RedirectRefused("hop_not_in_chain", "a chain starts from a planned request")
+        if type(headers) is not tuple or not all(
+            type(pair) is tuple and len(pair) == 2 for pair in headers
+        ):
+            raise RedirectRefused("invalid_headers", "headers are a tuple of (name, value) pairs")
         self.plan = plan
         self._current = start
+        self._origin = (start.host, start.port)
+        self._headers = headers
+        self._crossed = False
         self._hops = 0
         self._closed = False
 
@@ -135,26 +176,28 @@ class RedirectChain:
     def current(self) -> CheckedUrl:
         return self._current
 
-    def follow(
-        self,
-        response: ResponseHead,
-        resolver: Resolver,
-        *,
-        headers: tuple[tuple[str, str], ...] = (),
-    ) -> FollowRedirect:
-        """The next hop, revalidated (``redirect_decision``); a refusal closes the chain."""
+    @property
+    def crossed_origin(self) -> bool:
+        """Whether a hop has left the original request's origin."""
+        return self._crossed
+
+    def follow(self, response: ResponseHead, resolver: Resolver) -> FollowRedirect:
+        """The next hop, revalidated as ``redirect_decision`` does, with the headers derived
+        from the chain's original ones; a refusal closes the chain."""
         if self._closed:
             raise RedirectRefused("chain_closed", "this chain refused a redirect already")
         try:
-            decision = redirect_decision(
-                self.plan, response, self._hops + 1, resolver, current=self._current,
-                headers=headers,
+            decision = _decide(
+                self.plan, response, self._hops + 1, resolver, self._current, self._headers,
+                self._origin, crossed=self._crossed,
             )  # fmt: skip
         except BaseException:
             self._closed = True
             raise
         self._hops = decision.hop
         self._current = decision.target
+        if (decision.target.host, decision.target.port) != self._origin:
+            self._crossed = True
         return decision
 
 

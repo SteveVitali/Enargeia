@@ -68,6 +68,7 @@ from .connection import (
     forwarded_headers,
     open_connection,
     request_headers,
+    same_origin_headers,
     tls_context,
     without_credentials,
 )
@@ -190,6 +191,7 @@ __all__ = [
     "redirect_decision",
     "request_headers",
     "resolve_and_pin",
+    "same_origin_headers",
     "tls_context",
     "without_credentials",
 ]

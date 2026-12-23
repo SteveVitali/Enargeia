@@ -99,9 +99,15 @@ class PeerSocket:
         self.sock = sock
         self.peer = peer
         self.closed = False
+        self.timeouts: list[float | None] = []
 
     def getpeername(self) -> tuple[str, int]:
         return self.peer
+
+    def settimeout(self, value: float | None) -> None:
+        """Recorded, then applied to the real socket (it bounds the TLS handshake)."""
+        self.timeouts.append(value)
+        self.sock.settimeout(value)
 
     def close(self) -> None:
         self.closed = True
