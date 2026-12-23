@@ -117,3 +117,128 @@ def test_a_same_origin_hop_never_forwards_the_old_host_header() -> None:
         headers=(("Host", HOST), ("Authorization", "Bearer t")),
     )  # fmt: skip
     assert follow.headers == (("Authorization", "Bearer t"),)
+
+
+REQUEST_HEADERS = (
+    ("Host", HOST),
+    ("Authorization", "Bearer t"),
+    ("X-Api-Key", "K"),
+    ("Cookie", "c"),
+    ("User-Agent", "ua\r\nX-Injected: 1"),
+    ("Accept", "application/json"),
+)
+CDN_F = RedirectHop(host="cdn.example.net", path="/f")
+CDN_G = RedirectHop(host="cdn.example.net", path="/g")
+
+
+@pytest.mark.threat("G3-SEC-03")
+def test_credentials_never_come_back_once_a_chain_has_left_the_origin() -> None:
+    """The re-review's shape: hop 1 leaves the plan host for the CDN, hop 2 stays on the CDN.
+    The chain holds the original request's headers and origin, so hop 2 is not "same origin"
+    (the CDN is not the original origin) and forwards only the allowlisted headers; there is no
+    way to hand the chain the original headers again for a later hop."""
+    from engine.egress import RedirectChain
+
+    plan = egress_plan(redirects=(CDN_F, CDN_G))
+    resolver = StubResolver([[PUBLIC_V4]])
+    chain = RedirectChain(
+        plan, build_request(plan, "package_show", {"id": "a"}), headers=REQUEST_HEADERS
+    )
+    first = chain.follow(found("https://cdn.example.net/f"), resolver)
+    second = chain.follow(found("https://cdn.example.net/g"), resolver)
+    assert chain.crossed_origin
+    assert first.headers == second.headers == (("Accept", "application/json"),)
+    with pytest.raises(TypeError):
+        chain.follow(found("https://cdn.example.net/g"), resolver, headers=REQUEST_HEADERS)  # type: ignore[call-arg]
+
+
+@pytest.mark.threat("G3-SEC-03")
+def test_a_chain_that_returns_to_the_origin_does_not_restore_credentials() -> None:
+    """Out to a mirror and back to the plan host: the return hop is on the original origin, but
+    the chain has crossed it already, so credentials stay stripped."""
+    from engine.egress import RedirectChain
+
+    back = RedirectHop(host=HOST, path="/api/3/action/package_show_v2")
+    plan = egress_plan(redirects=(MIRROR, back))
+    resolver = StubResolver([[PUBLIC_V4]])
+    chain = RedirectChain(
+        plan, build_request(plan, "package_show", {"id": "a"}), headers=REQUEST_HEADERS
+    )
+    chain.follow(found("https://mirror.example.net/v1/package"), resolver)
+    home = chain.follow(found(f"https://{HOST}/api/3/action/package_show_v2"), resolver)
+    assert home.headers == (("Accept", "application/json"),)
+
+
+def test_a_chain_on_the_original_origin_keeps_its_headers_but_host() -> None:
+    """Positive control: two hops that never leave the plan host keep the original headers
+    (never ``Host``, never a value holding a line break)."""
+    from engine.egress import RedirectChain
+
+    first_hop = RedirectHop(host=HOST, path="/api/3/action/package_show_v2")
+    second_hop = RedirectHop(host=HOST, path="/api/3/action/package_show_v3")
+    plan = egress_plan(redirects=(first_hop, second_hop))
+    resolver = StubResolver([[PUBLIC_V4]])
+    chain = RedirectChain(
+        plan, build_request(plan, "package_show", {"id": "a"}), headers=REQUEST_HEADERS
+    )
+    chain.follow(found(f"https://{HOST}/api/3/action/package_show_v2"), resolver)
+    second = chain.follow(found(f"https://{HOST}/api/3/action/package_show_v3"), resolver)
+    assert not chain.crossed_origin
+    assert second.headers == (
+        ("Authorization", "Bearer t"),
+        ("X-Api-Key", "K"),
+        ("Cookie", "c"),
+        ("Accept", "application/json"),
+    )
+
+
+@pytest.mark.threat("G3-SEC-03")
+def test_a_later_hop_decided_without_its_chain_forwards_only_allowlisted_headers() -> None:
+    """``redirect_decision`` alone does not know whether an earlier hop left the origin: for any
+    hop after the first it forwards only the allowlisted headers, even when the target shares
+    the current hop's host."""
+    plan = egress_plan(redirects=(CDN_F, CDN_G))
+    resolver = StubResolver([[PUBLIC_V4]])
+    first = redirect_decision(
+        plan, found("https://cdn.example.net/f"), 1, resolver, current=check_url(plan, CURRENT),
+        headers=REQUEST_HEADERS,
+    )  # fmt: skip
+    second = redirect_decision(
+        plan, found("https://cdn.example.net/g"), 2, resolver, current=first.target,
+        headers=REQUEST_HEADERS,
+    )  # fmt: skip
+    assert second.headers == (("Accept", "application/json"),)
+
+
+@pytest.mark.threat("G3-SEC-03")
+@pytest.mark.parametrize(
+    "value",
+    [
+        pytest.param("a\x85b", id="C1-NEL"),
+        pytest.param("a\x9bb", id="C1-CSI"),
+        pytest.param("en\u2028X: y", id="line-separator"),
+        pytest.param("en\u2029X: y", id="paragraph-separator"),
+        pytest.param("a\r\nX-Injected: 1", id="CRLF"),
+    ],
+)
+def test_no_hop_forwards_a_value_with_a_control_or_separator(value: str) -> None:
+    """Neither across origins nor on the same origin is a header value with a C0 or C1 control
+    character or a Unicode line or paragraph separator forwarded."""
+    from engine.egress import forwarded_headers
+
+    headers = (("Accept", value), ("Accept-Language", "en"))
+    assert forwarded_headers(headers) == (("Accept-Language", "en"),)
+    from engine.egress import same_origin_headers
+
+    assert same_origin_headers(headers) == (("Accept-Language", "en"),)
+
+
+def test_a_relative_location_is_refused_never_resolved() -> None:
+    """A relative ``Location`` is refused (``unparseable``) before any resolution: hop targets
+    are exact absolute plan URLs, never resolved against the current URL."""
+    plan = egress_plan(redirects=(MIRROR,))
+    resolver = StubResolver([[PUBLIC_V4]])
+    with pytest.raises(UrlRefused) as refused:
+        redirect_decision(plan, found("/v1/package"), 1, resolver, current=check_url(plan, CURRENT))
+    assert refused.value.code == "unparseable"
+    assert resolver.calls == []

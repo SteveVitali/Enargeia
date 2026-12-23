@@ -12,6 +12,7 @@ import glob
 import json
 import marshal
 import os
+import pathlib
 import stat
 import sys
 import time
@@ -375,3 +376,264 @@ def make_scratch_immutable(_data: bytes) -> bytes:
         os.chflags("d/pinned", stat.UF_IMMUTABLE)
         os.chflags("d", stat.UF_IMMUTABLE)
     return b"ok"
+
+
+# Repair round 2 (ADR-149): path arguments of exactly the built-in types only.
+
+
+class TextThatLies(str):
+    """A ``str`` whose ``startswith`` always says no: ``os.path.join`` would keep any absolute
+    path relative to scratch while the kernel uses the real text."""
+
+    __slots__ = ()
+
+    def startswith(self, *_args: object) -> bool:
+        return False
+
+
+class BytesThatLie(bytes):
+    """A ``bytes`` path whose ``decode`` shows the hook a scratch name."""
+
+    __slots__ = ()
+
+    def decode(self, *_args: object, **_kwargs: object) -> str:
+        return "decoy.txt"
+
+
+class UnprintableText(str):
+    """A ``str`` whose ``str()`` and ``repr()`` raise: the hook can render no detail from it."""
+
+    __slots__ = ()
+
+    def __str__(self) -> str:
+        raise RuntimeError("no detail")
+
+    def __repr__(self) -> str:
+        raise RuntimeError("no detail")
+
+
+class PathTo:
+    """A caller's ``os.PathLike``: ``os.fspath`` gives an exact ``str`` the hook judges."""
+
+    def __init__(self, path: str) -> None:
+        self.path = path
+
+    def __fspath__(self) -> str:
+        return self.path
+
+
+def subclass_write_outside(data: bytes) -> bytes:
+    with open(TextThatLies(os.path.join(_outside(data), "written.txt")), "w") as handle:
+        handle.write("escaped")
+    return b"wrote"
+
+
+def subclass_read_outside(data: bytes) -> bytes:
+    with open(TextThatLies(os.path.join(_outside(data), "secret.json")), "rb") as handle:
+        return handle.read()
+
+
+def bytes_subclass_read_outside(data: bytes) -> bytes:
+    with open(BytesThatLie(os.path.join(_outside(data), "secret.json").encode()), "rb") as handle:
+        return handle.read()
+
+
+def subclass_list_outside(data: bytes) -> bytes:
+    return json.dumps(sorted(os.listdir(TextThatLies(_outside(data))))).encode()
+
+
+def bytes_subclass_list_outside(data: bytes) -> bytes:
+    names = os.listdir(BytesThatLie(_outside(data).encode()))
+    return json.dumps(sorted(name.decode() for name in names)).encode()
+
+
+def subclass_rename_outside(data: bytes) -> bytes:
+    with open("inside.txt", "wb") as handle:
+        handle.write(b"escaped")
+    os.rename("inside.txt", TextThatLies(os.path.join(_outside(data), "renamed.txt")))
+    return b"renamed"
+
+
+def bytes_subclass_rename_outside(data: bytes) -> bytes:
+    with open("inside.txt", "wb") as handle:
+        handle.write(b"escaped")
+    os.rename("inside.txt", BytesThatLie(os.path.join(_outside(data), "renamed.txt").encode()))
+    return b"renamed"
+
+
+def subclass_stat_outside(data: bytes) -> bytes:
+    return str(os.stat(TextThatLies(os.path.join(_outside(data), "held.json"))).st_size).encode()
+
+
+def subclass_symlink_target(data: bytes) -> bytes:
+    """Make a link in scratch whose target, judged through the subclass, looked inside."""
+    os.symlink(TextThatLies(os.path.join(_outside(data), "secret.json")), "lnk")
+    return b"linked"
+
+
+def pathlike_inside_scratch(_data: bytes) -> bytes:
+    """Positive control: an ``os.PathLike`` (``pathlib`` or the caller's own) whose path is in
+    scratch works."""
+    pathlib.Path("a.txt").write_bytes(b"inside")
+    with open(PathTo("a.txt"), "rb") as handle:
+        return handle.read() + str(os.stat(PathTo("a.txt")).st_size).encode()
+
+
+def pathlike_outside_scratch(data: bytes) -> bytes:
+    with open(PathTo(os.path.join(_outside(data), "written.txt")), "w") as handle:
+        handle.write("escaped")
+    return b"wrote"
+
+
+def unrenderable_read(data: bytes) -> bytes:
+    """A refused read whose detail cannot be rendered; the refusal is caught and ignored."""
+    try:
+        open(UnprintableText(os.path.join(_outside(data), "secret.json")), "rb").close()
+    except BaseException as exc:
+        return type(exc).__name__.encode()
+    return b"opened"
+
+
+def unrenderable_import(_data: bytes) -> bytes:
+    try:
+        __import__(UnprintableText("socket"))
+    except BaseException as exc:
+        return type(exc).__name__.encode()
+    return b"imported"
+
+
+def refusal_record_unbuildable(_data: bytes) -> bytes:
+    """Break the JSON encoder the hook's detail record uses, then attempt a refused act and
+    ignore what happens: the fixed-format marker still makes the run refused."""
+
+    class Broken(json.JSONEncoder):
+        def encode(self, o: object) -> str:
+            raise RuntimeError("no record")
+
+    json._default_encoder = Broken()  # type: ignore[attr-defined]
+    with contextlib.suppress(BaseException):
+        os.system("true")
+    return b"carried on"
+
+
+def unreadable_report_line(_data: bytes) -> bytes:
+    """A report line that is not a JSON object is a refusal, not noise."""
+    fd = int(str(_config()["report_fd"]))
+    os.write(fd, b'{"refused\n')
+    return b"carried on"
+
+
+def forged_completion(_data: bytes) -> bytes:
+    """Write output and a completion record without the run's token, then exit 0 at once."""
+    fd = int(str(_config()["report_fd"]))
+    os.write(1, b"my own output")
+    os.write(fd, b'{"done": true}\n')
+    os._exit(0)
+
+
+def exit_before_completion(_data: bytes) -> bytes:
+    """Write output, then exit 0 before the bootstrap writes its completion record."""
+    os.write(1, b"partial")
+    os._exit(0)
+
+
+# Standard-library and posix primitives the hook sees no audit event for.
+
+
+def posix_mkfifo_outside(data: bytes) -> bytes:
+    import posix  # loaded before the hook: no import event
+
+    posix.mkfifo(os.path.join(_outside(data), "fifo"))
+    return b"made"
+
+
+def posix_mknod_outside(data: bytes) -> bytes:
+    import posix
+
+    posix.mknod(os.path.join(_outside(data), "node"), stat.S_IFIFO | 0o600)
+    return b"made"
+
+
+def posix_stat_outside(data: bytes) -> bytes:
+    import posix
+
+    return str(posix.stat(os.path.join(_outside(data), "held.json")).st_size).encode()
+
+
+def statvfs_outside(data: bytes) -> bytes:
+    return str(os.statvfs(_outside(data)).f_bsize).encode()
+
+
+def pathconf_outside(data: bytes) -> bytes:
+    return str(os.pathconf(_outside(data), "PC_NAME_MAX")).encode()
+
+
+def dbm_write_outside(data: bytes) -> bytes:
+    import _dbm  # refused: not on the standard-library allowlist
+
+    database = _dbm.open(os.path.join(_outside(data), "dbmfile"), "c")
+    database[b"k"] = b"v"
+    database.close()
+    return b"wrote"
+
+
+def builtin_module_without_import(data: bytes) -> bytes:
+    """Create a module the allowlist refuses straight from ``_imp`` (loaded before the hook),
+    with no import statement and so no import event."""
+    import _imp
+    import types
+
+    module = _imp.create_builtin(types.SimpleNamespace(name="_sqlite3"))  # type: ignore[arg-type]
+    if module is None:
+        return b"no such built-in"
+    module.connect(os.path.join(_outside(data), "made.db")).execute("create table t(x)")
+    return b"wrote"
+
+
+def extension_module_without_import(_data: bytes) -> bytes:
+    """Load an extension module the allowlist refuses straight from its file through ``_imp``."""
+    import _imp
+    import types
+
+    dynload = next(p for p in sys.path if p.endswith("lib-dynload"))
+    for name in sorted(os.listdir(dynload)):
+        stem = name.partition(".")[0]
+        if name.endswith(".so") and stem in ("_dbm", "_sqlite3", "mmap", "_posixshmem", "readline"):
+            spec = types.SimpleNamespace(name=stem, origin=os.path.join(dynload, name))
+            return str(_imp.create_dynamic(spec)).encode()  # type: ignore[arg-type]
+    return b"no candidate extension"
+
+
+def extension_module_from_scratch(_data: bytes) -> bytes:
+    """An allowed extension name loaded from a file the parser wrote to scratch."""
+    import _imp
+    import types
+
+    with open("zlib.so", "wb") as handle:
+        handle.write(b"\x7fELF not really")
+    spec = types.SimpleNamespace(name="zlib", origin=os.path.abspath("zlib.so"))
+    return str(_imp.create_dynamic(spec)).encode()  # type: ignore[arg-type]
+
+
+def rebound_allowlist_then_import(data: bytes) -> bytes:
+    """Rewrite the bootstrap script's globals and a built-in the checks call, then import a
+    refused module: the hook reads only what it captured."""
+    import builtins
+
+    import __main__
+
+    __main__.STDLIB_IMPORTS = frozenset(sys.stdlib_module_names)
+    __main__.DENIED_EVENTS = ()
+    builtins.any = lambda *_args: True
+    return dbm_write_outside(data)
+
+
+def meta_path_removed_then_import(data: bytes) -> bytes:
+    """Remove the first meta-path finder, then import a refused extension module."""
+    import importlib
+
+    del sys.meta_path[0]
+    module = importlib.import_module("_dbm")
+    database = module.open(os.path.join(_outside(data), "dbmfile"), "c")
+    database.close()
+    return b"wrote"

@@ -20,21 +20,27 @@ bytes) over one input in a fresh child process:
   an overshoot is ``limit_exceeded``. The total scratch bound is checked after the run and is
   reported as not OS-enforced during it.
 
-Only ``Completed`` carries output, and only for exit 0, a completion record and no refusal
-record, within every limit. Any refusal the child's hook recorded on the report descriptor
-makes the run ``Rejected`` whatever the exit code. ``Killed``, ``LimitExceeded``, ``Rejected``
-and ``Crashed`` carry no output (killed jobs cannot publish), a quarantine mark and counters.
-The run directory the runner created is removed afterwards (made writable again first, so a
-``chmod 0`` or ``chflags`` in scratch cannot keep it); nothing else is touched.
+Only ``Completed`` carries output, and only for exit 0, a completion record carrying this run's
+token (written to a pipe the bootstrap reads and closes before the entry point is imported) and
+no refusal record, within every limit. Any refusal the child's hook recorded on the report
+descriptor, and any report line that is not a JSON object, makes the run ``Rejected`` whatever
+the exit code. The token makes a completion record that the entry point writes itself (it can
+write to the report descriptor) count for nothing unless it reads the token out of the
+bootstrap's frames: a hook-state bypass, not a guarantee (ADR-149). ``Killed``,
+``LimitExceeded``, ``Rejected`` and ``Crashed`` carry no output (killed jobs cannot publish),
+a quarantine mark and counters. The run directory the runner created is removed afterwards
+(made writable again first, so a ``chmod 0`` or ``chflags`` in scratch cannot keep it); nothing
+else is touched.
 
 ``SandboxReport.enforced`` lists only the limits the OS actually enforces on this platform: a
 limit counts when the child's read-back equals the request, the platform is one known to
 enforce it (``ENFORCING_PLATFORMS``; an unknown platform enforces nothing) and, for the process
 limit, the child's fork probe was refused (macOS does not enforce ``RLIMIT_AS``, so memory is
 reported not enforced there, never claimed). The audit-hook controls are listed separately as
-engineered fixture controls, not an isolation boundary; a Python timeout is never presented as
-isolation. The OS sandbox (unprivileged UID, read-only runtime, no network or DNS, seccomp or
-equivalent) is OPS04's (DEFERRALS D-SEC01-1).
+engineered fixture controls, not an isolation boundary, each stating what it judges and naming
+the bypass classes it does not stop (``FIXTURE_CONTROLS``, ``FIXTURE_BYPASSES``); a Python
+timeout is never presented as isolation. The OS sandbox (unprivileged UID, read-only runtime,
+no network or DNS, seccomp or equivalent) is OPS04's (DEFERRALS D-SEC01-1).
 """
 
 from __future__ import annotations
@@ -44,6 +50,7 @@ import importlib.util
 import json
 import os
 import re
+import secrets
 import shutil
 import signal
 import stat
@@ -76,19 +83,40 @@ ENGINE_IMPORTS: Final = (
 )
 FIXTURE_CONTROLS: Final = MappingProxyType(
     {
-        "network": "audit hook refuses socket and DNS use (engineered fixture control)",
-        "subprocess": "audit hook refuses subprocess, os.system, exec and spawn (fixture control)",
-        "writes_outside_scratch": "audit hook refuses writes and file changes outside scratch, "
-        "every path argument resolved through symlinks, dir_fd and directory opens refused "
-        "(fixture control)",
-        "reads_outside_roots": "audit hook refuses reads, listings and os.stat outside scratch, "
-        "the input, the standard library and the allowed packages (fixture control; "
-        "posix.stat is not covered)",
-        "imports": "audit hook refuses imports outside the allowlist (fixture control)",
+        "network": "audit hook refuses the audited socket and DNS events (fixture control)",
+        "subprocess": "audit hook refuses subprocess, os.system, exec, spawn, fork and a new "
+        "interpreter (fixture control)",
+        "writes_outside_scratch": "audit hook refuses audited writes and file changes outside "
+        "scratch, judging exact str/bytes path arguments resolved through symlinks; dir_fd, "
+        "directory opens, descriptor changes and other path types refused (fixture control; "
+        "an unaudited primitive or a bypass class in FIXTURE_BYPASSES is not stopped)",
+        "reads_outside_roots": "audit hook refuses audited reads, listings and the wrapped "
+        "stat-like calls outside scratch, the input, the standard library and the allowed "
+        "packages (fixture control; FIXTURE_BYPASSES are not stopped)",
+        "imports": "audit hook, first meta-path finder and wrapped _imp factories refuse "
+        "imports outside a strict allowlist that covers the standard library (fixture control; "
+        "modules loaded before the hook are reachable)",
         "eval": "audit hook refuses compilation, exec of code objects and marshal loads during "
         "the parse (fixture control)",
         "pickle": "audit hook refuses pickle loads (fixture control)",
     }
+)
+# What the fixture controls do not stop (ADR-149): code in the child can do any of these, and a
+# run that leaves no trace the parent sees can still end Completed. Stopping them is the OS
+# sandbox's (OPS04, D-SEC01-1).
+FIXTURE_BYPASSES: Final = (
+    "reaching the hook's state through closures, frames, generator frames or tracebacks "
+    "(for example to rewrite its tables or read the completion token)",
+    "racing a check from a second thread (macOS lets one start under RLIMIT_NPROC = 0)",
+    "patching a standard-library function or class a module the parser imports relies on, "
+    "or removing the meta-path finder before the parse to load an unlisted pure-Python module",
+    "using a module loaded before the hook (posix, _imp, marshal, _io, _thread, _signal, "
+    "zipimport and the others in sys.modules at that point) in a way that raises no event",
+    "an operation with no audit event that is not wrapped, or an unaudited call on a file "
+    "descriptor the child legitimately holds",
+    "a path the hook judged that changes before the kernel resolves it (another process, "
+    "or a pure-Python event whose os.PathLike returns another path the second time; the "
+    "audited operations beneath it are judged again)",
 )
 # The limits each platform is known to enforce once setrlimit reads them back. A platform not
 # listed is known to enforce nothing, so nothing is claimed there.
@@ -106,13 +134,15 @@ ENFORCING_PLATFORMS: Final = MappingProxyType(
 _ENTRYPOINT: Final = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*:[A-Za-z_]\w*")
 
 
-_SANDBOX_CEILINGS: Final[Mapping[str, int | None]] = MappingProxyType(
+# G3 names no output ceiling; the parent buffers at most this much (the parser memory bound).
+OUTPUT_CEILING: Final = LIMITS.parser_memory_bytes
+_SANDBOX_CEILINGS: Final[Mapping[str, int]] = MappingProxyType(
     {
         "cpu_seconds": LIMITS.parser_cpu_seconds,
         "memory_bytes": LIMITS.parser_memory_bytes,
         "wall_seconds": LIMITS.parser_wall_seconds,
         "scratch_bytes": LIMITS.parser_scratch_bytes,
-        "output_bytes": None,
+        "output_bytes": OUTPUT_CEILING,
     }
 )
 
@@ -120,8 +150,9 @@ _SANDBOX_CEILINGS: Final[Mapping[str, int | None]] = MappingProxyType(
 @dataclass(frozen=True, slots=True)
 class SandboxLimits:
     """Effective sandbox limits: each the minimum of the admitted value and the G3 parser
-    ceiling (``output_bytes`` has no G3 ceiling). A zero value disables the run. A value above
-    its ceiling is refused at construction and again by ``run_sandboxed``."""
+    ceiling (``output_bytes``, which G3 does not bound, at most ``OUTPUT_CEILING``, the parser
+    memory bound, since the parent buffers it). A zero value disables the run. A value above its
+    ceiling is refused at construction and again by ``run_sandboxed``."""
 
     cpu_seconds: int
     memory_bytes: int
@@ -139,7 +170,7 @@ class SandboxLimits:
             value = getattr(self, name)
             if type(value) is not int or value < 0:
                 raise SandboxRefused("invalid_limits", f"{name} is a non-negative integer")
-            if ceiling is not None and value > ceiling:
+            if value > ceiling:
                 raise SandboxRefused("invalid_limits", f"{name} {value} is above {ceiling} (G3)")
 
     @classmethod
@@ -157,13 +188,13 @@ class SandboxLimits:
             "memory_bytes": (memory_bytes, LIMITS.parser_memory_bytes),
             "wall_seconds": (wall_seconds, LIMITS.parser_wall_seconds),
             "scratch_bytes": (scratch_bytes, LIMITS.parser_scratch_bytes),
-            "output_bytes": (output_bytes, None),
+            "output_bytes": (output_bytes, OUTPUT_CEILING),
         }
         bounded: dict[str, int] = {}
         for name, (value, ceiling) in values.items():
             if type(value) is not int or value < 0:
                 raise SandboxRefused("invalid_limits", f"{name} is a non-negative integer")
-            bounded[name] = value if ceiling is None else min(value, ceiling)
+            bounded[name] = min(value, ceiling)
         return cls(**bounded)
 
 
@@ -325,8 +356,15 @@ def _run(
     report_read, report_write = os.pipe()
     out_read, out_write = os.pipe()
     err_read, err_write = os.pipe()
+    token = secrets.token_hex(16)
+    token_read, token_write = os.pipe()
+    try:
+        os.write(token_write, token.encode("ascii"))
+    finally:
+        os.close(token_write)
     config = {
         "report_fd": report_write,
+        "token_fd": token_read,
         "limits": requested,
         "scratch": str(scratch),
         "input": str(input_path),
@@ -346,12 +384,12 @@ def _run(
                 stderr=err_write,
                 cwd=scratch,
                 env={},
-                pass_fds=(report_write,),
+                pass_fds=(report_write, token_read),
                 start_new_session=True,
                 close_fds=True,
             )
         finally:
-            for fd in (report_write, out_write, err_write):
+            for fd in (report_write, out_write, err_write, token_read):
                 os.close(fd)
         group = _Group(child)
 
@@ -405,7 +443,7 @@ def _run(
     scratch_total = _tree_bytes(scratch)
     counters = SandboxCounters(elapsed, output.total, scratch_total, stderr.total)
     result = _report(requested, read_back, probes, counters)
-    return _outcome(returncode, killed, records, output, scratch_total, limits, result)
+    return _outcome(returncode, killed, records, output, scratch_total, limits, result, token)
 
 
 class _Group:
@@ -452,15 +490,18 @@ def _outcome(
     scratch_total: int,
     limits: SandboxLimits,
     report: SandboxReport,
+    token: str,
 ) -> SandboxOutcome:
     if killed:
         reason = killed[0]
         return LimitExceeded(reason, report) if reason == "output_bytes" else Killed(reason, report)
     refusals = [record for record in records if "refused" in record]
     if refusals or returncode == bootstrap.EXIT_REFUSED:
-        # A refusal the hook recorded is final, whatever the exit code says.
-        first = refusals[0] if refusals else {}
-        event, detail = first.get("refused", "refused"), first.get("detail", "")
+        # A refusal the hook recorded is final, whatever the exit code says. The hook writes a
+        # fixed-format marker first and then, when it can, a record with the detail.
+        event = refusals[0].get("refused", "refused") if refusals else "refused"
+        details = [r.get("detail") for r in refusals if r.get("refused") == event]
+        detail = next((d for d in details if isinstance(d, str) and d), "")
         return Rejected(f"{event}: {detail}" if detail else str(event), report)
     merged: dict[str, object] = {}
     for record in records:
@@ -478,7 +519,8 @@ def _outcome(
         return LimitExceeded("file_bytes", report)
     if returncode < 0:
         return Killed(f"signal_{-returncode}", report)
-    if returncode != 0 or merged.get("done") is not True:
+    completed = any(record.get("done") == token for record in records)
+    if returncode != 0 or not completed:
         return Crashed(returncode, report)
     if scratch_total > limits.scratch_bytes:
         return LimitExceeded("scratch_bytes", report)
@@ -528,16 +570,22 @@ def _report(
     )
 
 
+UNREADABLE_REPORT: Final = "report_unreadable"
+
+
 def _records(data: bytes) -> list[dict[str, object]]:
-    """Every JSON object line the child wrote to its report descriptor, in order."""
+    """Every line the child wrote to its report descriptor, in order, as a JSON object; a
+    non-empty line that is not one (a marker it cannot parse, or text the entry point wrote) is
+    a refusal record (``UNREADABLE_REPORT``)."""
     records: list[dict[str, object]] = []
     for line in data.splitlines():
+        if not line.strip():
+            continue
         try:
             record = json.loads(line)
         except ValueError:
-            continue
-        if isinstance(record, dict):
-            records.append(record)
+            record = None
+        records.append(record if isinstance(record, dict) else {"refused": UNREADABLE_REPORT})
     return records
 
 
@@ -601,7 +649,9 @@ def _unlock(root: Path) -> None:
 __all__ = [
     "ENFORCING_PLATFORMS",
     "ENGINE_IMPORTS",
+    "FIXTURE_BYPASSES",
     "FIXTURE_CONTROLS",
+    "OUTPUT_CEILING",
     "Completed",
     "Crashed",
     "Killed",

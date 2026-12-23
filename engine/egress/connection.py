@@ -5,7 +5,9 @@ anyway: the address against the deny-range list, the port (443), the host (canon
 bounds (positive, at most the G3 ceilings). It hands the injected dialer the pinned address
 (never a host name, so the dialer cannot resolve), the port and the connect bound (at most
 ``min(plan, 10 s)``) as its timeout. After connecting it checks that the socket's actual peer is
-the pinned address and port, then wraps it in TLS through the injected wrapper with
+the pinned address and port, bounds the TLS handshake by the same connect bound (the socket's
+timeout is set to it before the wrap; a socket that cannot take a timeout is refused), then
+wraps it in TLS through the injected wrapper with
 ``server_hostname`` set to the original host and the context from ``tls_context`` (certificate
 required, host name checked, TLS 1.2 minimum); a negotiated version below the floor is refused,
 never downgraded. Finally it sets the stream's per-read timeout to the whole-request bound, so
@@ -42,9 +44,12 @@ _TOKEN: Final = frozenset("!#$%&'*+-.^_`|~0123456789abcdefghijklmnopqrstuvwxyz")
 
 
 class DialedSocket(Protocol):
-    """What a dialer returns: a connected stream that reports its actual peer."""
+    """What a dialer returns: a connected stream that reports its actual peer and takes a
+    timeout (which bounds the TLS handshake)."""
 
     def getpeername(self) -> Any: ...
+
+    def settimeout(self, value: float | None) -> None: ...
 
     def close(self) -> None: ...
 
@@ -138,6 +143,10 @@ def open_connection(pinned: PinnedPeer, dialer: Dialer, tls: TlsWrapper) -> Conn
                 "peer_mismatch", f"connected to {peer!r}, pinned {pinned.address}"
             )
         try:
+            sock.settimeout(connect_seconds)  # the handshake gets the connect bound, no more
+        except (AttributeError, OSError, ValueError) as exc:
+            raise ConnectionRefused("handshake_timeout_unset", type(exc).__name__) from exc
+        try:
             stream = tls.wrap(sock, context=tls_context(), server_hostname=pinned.host)
         except (ssl.SSLError, ssl.CertificateError, OSError) as exc:
             raise ConnectionRefused("tls_failed", type(exc).__name__) from exc
@@ -186,11 +195,21 @@ def without_credentials(headers: tuple[tuple[str, str], ...]) -> tuple[tuple[str
     )
 
 
+def _safe_value(value: str) -> bool:
+    """No C0 control but tab, no DEL, no C1 control (U+0080..U+009F, ``U+0085`` NEL among
+    them) and no line or paragraph separator (U+2028, U+2029)."""
+    return not any(
+        (ord(c) < 0x20 and c != "\t") or 0x7F <= ord(c) <= 0x9F or c in "\u2028\u2029"
+        for c in value
+    )
+
+
 def forwarded_headers(headers: tuple[tuple[str, str], ...]) -> tuple[tuple[str, str], ...]:
     """The headers a request may carry to another origin: only ``FORWARDED_HEADERS``, each name
     compared case-insensitively with surrounding whitespace ignored (and forwarded stripped).
     Never ``Host``, a credential, a cookie or any custom (``X-Api-Key``-style) header, and
-    never a value holding a line break or another control character."""
+    never a value holding a line break, a C0 or C1 control character (``\\x85`` included) or a
+    line or paragraph separator."""
     forwarded: list[tuple[str, str]] = []
     for name, value in headers:
         if type(name) is not str or type(value) is not str:
@@ -198,10 +217,27 @@ def forwarded_headers(headers: tuple[tuple[str, str], ...]) -> tuple[tuple[str, 
         key = name.strip()
         if not set(key.lower()) <= _TOKEN or key.lower() not in FORWARDED_HEADERS:
             continue
-        if any((ord(c) < 0x20 and c != "\t") or ord(c) == 0x7F for c in value):
+        if not _safe_value(value):
             continue
         forwarded.append((key, value))
     return tuple(forwarded)
+
+
+def same_origin_headers(headers: tuple[tuple[str, str], ...]) -> tuple[tuple[str, str], ...]:
+    """The headers a hop on the original request's origin keeps: every header but ``Host``,
+    each an exact ``str`` name that is an HTTP token (surrounding whitespace ignored) with a
+    value ``forwarded_headers`` would also accept."""
+    kept: list[tuple[str, str]] = []
+    for name, value in headers:
+        if type(name) is not str or type(value) is not str:
+            continue
+        key = name.strip()
+        if not key or not set(key.lower()) <= _TOKEN or key.lower() == "host":
+            continue
+        if not _safe_value(value):
+            continue
+        kept.append((name, value))
+    return tuple(kept)
 
 
 __all__ = [
@@ -217,6 +253,7 @@ __all__ = [
     "forwarded_headers",
     "open_connection",
     "request_headers",
+    "same_origin_headers",
     "tls_context",
     "without_credentials",
 ]
