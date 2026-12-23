@@ -138,8 +138,9 @@ class KernelRuns:
                 parent_job_id=root.job_id,
                 cancellation_scope_id=root.cancellation_scope_id,
             )
-            self.runs.register_job(realm, run_id, job_id)
             registration = register_job(conn, plan, self.authority, context)
+            # The attempt's worst case is frozen before the job becomes claimable (the commit).
+            self.runs.register_job(realm, run_id, registration.job_id)
             conn.commit()
             return registration.job_id
         except ExecutionRefusal as refusal:

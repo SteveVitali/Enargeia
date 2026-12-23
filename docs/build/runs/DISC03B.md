@@ -57,13 +57,14 @@ acceptance stays DISC03C's; parsing DISC04's.
 | `make lint` | PASS (ruff, format, mypy strict engine/tools/tests/support, TypeScript, ESLint, Prettier, wire check, review checker inventory/map/live) |
 | `uv run mypy --platform linux` | Success, 314 source files |
 | pytest acquisition library + routes + payload handlers (incl. 5 PostgreSQL) | 130 passed |
-| pytest -m "not pg" over tests/engine/workbench, native_contracts, discovery, egress, scheduling, architecture, disabled kernel, acquisition | see the worker-close entry |
+| pytest -m "not pg" over tests/engine/workbench, native_contracts, discovery, egress, scheduling, architecture, disabled kernel, acquisition | 2260 passed, 2 failed, 398 deselected (pg). The two failures are timing bounds in tests/architecture/test_codec_sole_owner.py ("stays fast") under that 5-minute loaded run; the file alone: 72 passed, and an earlier tests/architecture run passed whole |
+| Playwright catalog-module specs (native-contracts, discovery-campaigns, source-catalog, candidate-admission) | 16 passed (the new panel shares their page) |
 | `pytest docs/engineering/review/test_check_review.py` | 356 passed |
 | frontend unit (`npm run test:unit`) | 242 passed |
 | Playwright `refresh-acquisition.spec.ts` | 3 passed |
 | Playwright `layout-accessibility.spec.ts` | 13 passed; transfer 1,450 + 148,996 + 1,955 = 152,401 of 153,600 compressed bytes |
 | build-memory validator (tree) | 0 violations (19 warnings; 18 at base: one more BM-TRACE warning for this ledger until the trace is recorded) |
-| build-memory validator (`--range "$(git merge-base origin/main HEAD)..HEAD"`) | see the worker-close entry |
+| build-memory validator (`--range "$(git merge-base origin/main HEAD)..HEAD"`) | 0 violations, 0 warnings (206 record dates, 16003 changed protected lines judged) |
 | full `make test` | not run (shared disk; CI carries it) |
 
 ## Mutants (worker; git archive copies, engine from the copy, asserted)
