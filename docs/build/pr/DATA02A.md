@@ -1,0 +1,68 @@
+PR-Identity: DATA02A
+
+# DATA02A — single canonical transaction, effect and frontier kernel (ARCH-C03)
+
+Implements docs/tickets/128_DATA02A__single-canonical-transaction-effect-and-frontier-kernel.md
+(chain row 128), including the 2026-12-23T21:10:10Z dispatch note. Decisions: ADR-162 (the kernel),
+ADR-163 (the ARCH-C03 owner, routes and panel).
+
+Requirements (contributor only; no sole requirement ownership):
+
+- **Original slice DATA02** — contributor: TX-A, operation effects, commit groups and frontiers; the full
+  A-stateful composed acceptance is DATA08's.
+- **REQ-P2-ARCH-0001** — consumer only (owner DATA03B)
+- **REQ-P2-RES-0001** — consumer only (owner RES01B)
+- **REQ-P2-RES-0005** — consumer only (owner RES03)
+- **REQ-P2-RES-0010** — consumer only (owner RES04C)
+
+Acceptance layers: AC1 engineered; AC2 fixture-verified (D202 R36's supersession record schema-only,
+D-DATA02A-7); AC3 staging-verified layer as the mounted fixture run only (direct HTTP and keyboard
+headless Chromium against a real PostgreSQL store with fixture providers; D-DATA02A-9); AC4
+fixture-verified (staging leg D-DATA02A-9); AC5 engineered. Synthetic fixture success supplies no actual
+J01, independent truth, cost, public or commercial claim.
+
+## What changes
+
+- `engine/canonical_commits/` (layer `canonical_commits -> execution, schemas, control, codec`), the
+  sole TX-A writer of the installed `engine_p2` commit tables: the D201 `CanonicalChangeProposal` v2
+  decoder (one validator, the codec's `canonical-change/2` fingerprint, exact participant set, all before
+  any lock); the one subtype-validator dispatch port (exact `validator_version`, one current revision;
+  none installed: never executed); `accept_change`/`commit_change` (sorted scope locks, the kernel's
+  `require_effect_authority` per participant, current-use gate seam, effect identity before any
+  shortcut, exact references, expected heads, the validator's allocation checked by the transaction; one
+  transaction writes commits, effect, outboxes, receipt, group, members, accepted manifest, change sets,
+  frontiers, heads and outcome; SERIALIZABLE whole retry; a lost COMMIT is outcome unknown); cumulative
+  frontiers and `validate_vector` (future dependency and torn group inconsistent, missing frontier
+  unavailable); tenant snapshots.
+- `engine/workbench/commits/`: `e201_canonical_commit` (installed only with a subtype validator) and
+  `arch_c03_1`-`4` on the shared protocol (purpose `canonical commits`; typed 503 in the shipped
+  runtime); routes, view, runtime and shell wiring.
+- `frontend/src/operations/commits-panel.tsx`: the ARCH-C03 panel as a configuration of the shared
+  record view, in the operations module (shell 153,071 of 153,600 compressed bytes).
+- Tests: `tests/engine/canonical_commits/` (102), `tests/engine/workbench/commits/` (16),
+  `frontend/tests/browser/canonical-commits.spec.ts` (4); support `tests/support/canonical_commits.py`,
+  `tests/support/commit_routes.py`; browser server ops `connect_commits`, `lose_commits_answer`,
+  `stale_commit_head`.
+- Architecture: dependency-rules layer table, module map, Django-free list, architecture.md.
+
+No pinned SQL, fixture, digest or schema object is edited or added; no grant, role or policy (F-018).
+
+## Verification
+
+`make lint` exit 0; Linux mypy 0 issues (343 files); 1020 passed across the new suites, workbench
+inventory/commands, architecture, the review checker and the server union; workbench offline 1089
+passed; frontend unit 244; Playwright canonical-commits 4, layout-accessibility + common-inspection 22;
+22/22 own mutants killed; build-memory tree check exit 0; history check of this branch's range exit 0
+(the merge-base range reports 6 pre-existing ancestor violations). Details: docs/build/runs/DATA02A.md.
+
+## Deferrals
+
+Opened D-DATA02A-1 (cross-scope participants: the kernel admits no cross-scope child; operator decision),
+-2 (the current-use gate over the sole evaluator), -3 (the D201 schema revision row's writer), -4
+(runtime grants, F-018), -5 (dedicated ARCH-C03 views, bundle), -6 (KnowledgeVectorValidation records and
+the group-membership digest subject), -7 (canonical replan supersession record), -8 (durable command
+identity and principal-attributed history), -9 (staging and composed layers). Notes: D-DATA00F1-1,
+D-DATA00F1-2, D-FUND06-4, D-AMEND01-2, D-OPS02-1, D-ADMIN01B-1, D-ADMIN01B-3, D-OPS03-10 (status
+unchanged).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
