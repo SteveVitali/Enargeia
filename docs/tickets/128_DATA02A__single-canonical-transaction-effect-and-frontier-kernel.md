@@ -115,3 +115,39 @@ The exact30-record shared static fixture factory DATA00F1 supplies the complete 
 - Sole operation handlers: arch_c03_1, arch_c03_2, arch_c03_3, arch_c03_4, e201_canonical_commit. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/DATA02A.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+## 2026-12-23T21:10:10Z — coordinator dispatch note (after DISC04)
+
+PR-Identity: DATA02A
+
+**Branch.** Branch stevenvitali/enargeia-v09-data02a forks from the DISC04 tip (PR #72, aa61e6b6), which is in repair round 1 (operator decision B74 O1: pipeline depth 2). DATA02A depends on none of DISC03A/DISC03B/DISC04; the coordinator merges later DISC04 rounds forward into this branch, and nothing here may depend on `engine.extraction` or `engine.acquisition`. Ancestors through #70 are merged into main; #71 (DISC03B) is ready; #72 (DISC04) is a draft. The PR targets stevenvitali/enargeia-v09-disc04 while #72 is open, else the next open ancestor or main.
+
+**Paths.** The header's `base_branch: current checkout` is historical, and the contract's runtime anchors were never inspected. Name new code by responsibility, never by ticket (docs/engineering/architecture.md and conventions.md); in the same change add its layer to the dependency-rules table, the module map and the review checker.
+
+**ADR numbers.** ADR-159 to ADR-161 are reserved for DISC04 repair rounds; ADR-154 to ADR-157 stay unused. DATA02A's ADRs start at ADR-162.
+
+**Closure audit (coordinator, before dispatch).** `closure.json` has no unresolved edges. Every object in the packet's `schema.sql` (`assertion_closure`, `assertion_dependency`, `accepted_artifact`, `canonical_head`, `change_set`, `commit_group`, `commit_group_member`, `commit_requirement`, `operation_effect`, `operation_effect_outcome`, `resolution_view_version`) is already installed by the byte-pinned storage SQL (`engine/database/storage/sql/engine_storage.sql`, FUND02.1, ADR-005/079). Read `schema.sql` as the documentary anchor of the installed objects: never edit the pinned SQL, never re-create or alter those objects, and never add objects to the locked core-contract schemas (`g2_contract`/`j1_contract`). If a writer function, policy or grant the contract needs is missing from the installed definition, stop at an ADR and a deferral; do not install it silently.
+
+**Interfaces to consume, never duplicate** (read through the dated CODEORG and later AGENTS.md notes):
+- `engine.codec` and `engine.schemas` (the one registry and validator; digests through `engine.codec`, hashing the original bytes before JSONB storage);
+- `engine.database` (`storage`, `row_security`, `isolation`, `migration.run_migration`; tenant-serving SQL inside `isolation.tenant_transaction` with a fresh allowed ReleaseCheck; the `validated_writer` path and its writer-only tenantless policy);
+- `engine.security` and `engine.control`/`engine.current_control` (the one current-control witness; OPS01 is its sole writer);
+- `engine.execution`/`engine.scheduling` (OPS02: the one original-root budget ledger, fences and effects; `require_effect_authority` inside the writer's open transaction; never a second effect writer);
+- `engine.use_policy` (durable records ADR-132; every act judged at the act), `engine.provenance` where retention applies;
+- `engine.synthetic.corpus` only from tests (the DATA00F1 fixture factory supplies the static bodies; production code may not import `engine.synthetic`);
+- `engine.workbench.commands` (the shared HTTP command protocol, ADR-104: `CommandRegistry.with_handler`, `CommandProvider`, receipts, outcome-unknown lookups) and the frontend inspection/command libraries.
+
+Install exactly one registered subtype-validator dispatch port: a commit whose subtype has no installed validator is refused, never executed. The generic commit inspectors mount now; the commit action is usable only with an installed subtype.
+
+**Grants.** F-018 is still open (D-OPS02-1): add no grant, role or policy to the shipped installation. Tests may grant the writer only in throwaway databases (see `tests/support/policy_store.py` for the pattern).
+
+**Bundle.** The shell bundle is about 152,500 of 153,600 compressed bytes after DISC04. The ARCH-C03 panel loads only when selected (10 §7), or its dedicated forms are recorded as a deferral with the budget measured; never raise the budget.
+
+**DEFERRALS.** Read DEFERRALS in full. Close or note every row naming DATA02A, DATA02, the canonical transaction, effects, commit groups or frontiers, ARCH-C03 or `e201_canonical_commit`, D-DATA00F1-* where this ticket consumes them, D-FUND06-* and D-OPS02-* legs this ticket owns, and D-AMEND01-2 (writer grants; hold, F-018).
+
+**Scope and isolation:**
+- **Tenant scope:** ADR-133 §5 and ADR-139 §1; shared records need the platform scope of D-OPS03-10 and are refused 403 until it exists.
+- **Fixtures only:** no network of any kind (no git fetch, no DNS, no UDP, no package download), no source contact, no held data or metadata, no paid or model call.
+- **PostgreSQL tests:** use the shared fixtures (`storage_db`, `storage_factory`, `row_security_db`/`_factory`, `tests.support.database.contract_rows.CoreContractRows`, `pg_cluster.role_conn`); never commit to the shared `storage_db`. Check `df -g /` before any PostgreSQL or browser test and stop below 12 GB. Do not run the full `make test`. Run `uv run mypy --platform linux` as well as `make lint`.
+- **Known flake F-051:** `tests/engine/scheduling/test_worker_release_gate_pg.py` can fail under load (a frozen fixture clock against the database clock); not yours to fix, and do not loosen the gate.
+- **Context:** the packet is about 200 KB (context profile docs/build/planning/v09/context-profiles/DATA02A.json). Earlier workers peaked between 420k and 780k tokens, so keep reads selective.

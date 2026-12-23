@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA02A            # 128 (not yet dispatched); inFlight: DISC03B #71 round 1 focused re-review, DISC04 #72 repair round 1 (B74 O1/O6)
+nextTicket:      DATA02A            # 128 dispatched 2026-12-23T21:10:10Z; inFlight: DISC04 #72 repair round 1, DATA02A worker (B74 O1/O6)
 lastCompleted:   DISC04
 blockedOn:
 pauseRequested:  false            # B77
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-disc04  # PR #72 → stevenvitali/enargeia-v09-disc03b (#71 draft, round 1 in re-review); #70 merged, draft
+chainTip:        stevenvitali/enargeia-v09-data02a  # DATA02A in progress (not pushed); #72 → …disc03b (draft, repair round 1); #71 ready
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-23T20:35:40Z
+updatedAt:       2026-12-23T21:10:10Z
 ```
 
 ## OPEN FINDINGS
@@ -1128,3 +1128,5 @@ updatedAt:       2026-12-23T20:35:40Z
 - 2026-12-23T20:26:37Z — repair — DISC03B # 126 round 1 (fresh worker; disc03b-fix1 22f18626..c9508822; ADR-153) merged in this entry's commit. Inputs: CI 51396679972 on d8f92c39 failed (7292 passed, 5 errors: F-050); review CHANGES REQUIRED (M1 a denial failed one partition instead of suspending the route; M2 ceilings from the frozen plan only; M3 F-050; 9 minors; 11 real mutant survivors); audit A7/A8 reachable in the caller's own tenant (unbounded interval; run-now while paused), A1-A6 latent, A9-A15. Fixed: test DSN host pinned with hostaddr at session scope (guard unchanged); denials suspend, resume only after requalification; per-act limits from the fresh plan; route_digest binding; framing, 206 and window checks; Retry-After; bounded schedules and slot accounting; linked recovery runs; continuations; policy re-checked at commit; tenant keys; panel encoding. D-DISC03B-10 opened. Worker: lint/mypy 0, non-pg 1665, pg 33/34 (F-051), unit 242, Playwright 17; mutants: review's 24 killed (2 equivalent), own 53/53; bundle 152,452 B. Six tests that asserted the faulty behaviour corrected (runs/DISC03B.md). Rule slip: a temp file in /tmp (removed). Next: CI, coordinator mutants, re-review, merge forward into …disc04. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-23T20:40:03Z — merge-forward — DISC03B repair round 1 (…disc03b 9109cb09) merged into …disc04 (B74 O1). Conflicts: AGENTS.md, DEFERRALS, LEDGER (both kept), ADR index (regenerated), acquisition-panel.tsx (DISC04's shared RecordPanel kept; the repair's encodeURIComponent of the entered identifier moved into record-panel.tsx, also closing audit F12's path half). On the merge: extraction + acquisition + architecture suites 676 passed, make lint 0, Linux mypy 0 (329 files), frontend unit 244, Playwright refresh-acquisition + document-extraction + layout-accessibility 19 (bundle budget held). Next: DISC04 repair round 1. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-23T21:10:10Z — dispatch — DATA02A # 128 dispatched to a fresh worker on stevenvitali/enargeia-v09-data02a (forked from the DISC04 tip aa61e6b6 while #72 is in repair round 1: B74 O1). Closure audit: no unresolved edges; every schema.sql object is already in the pinned storage SQL (no new schema). ADR-159..161 reserved for DISC04 rounds, 154..157 unused; DATA02A ADRs from 162. Progress: 50/126 rows (48 merged, #71 ready, #72 draft), 76 outstanding. · harness: claude-code/claude-opus-5-5/coordinator
