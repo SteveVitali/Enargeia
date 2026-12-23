@@ -443,6 +443,36 @@ class CommitWorld:
         return found  # type: ignore[no-any-return]
 
 
+STATUS_KEY = '["assertion_effects","expected-status"]'
+
+
+def single_owner_proposal(world: CommitWorld, read_scopes: list[str]) -> dict[str, Any]:
+    """The accepted proposal narrowed to one owner, ``A`` (job-A, a kernel-registered job), that
+    reads ``read_scopes``: its own group, effect key, allocation (staged now) and A's head."""
+    body = accepted_proposal()
+    effect = body["effect"]
+    effect["group_id"], effect["effect_key"] = "G-A", "accept-A"
+    effect["owning_scope_ids"], effect["read_scope_ids"] = ["A"], list(read_scopes)
+    effect["input_vector"] = [{"scope_id": s, "sequence": 1} for s in sorted({"A", *read_scopes})]
+    effect["expected_heads"] = effect["expected_heads"][:1]
+    body["attempt"]["participants"] = body["attempt"]["participants"][:1]
+    effect["allocation_manifest_ref"] = world.stage_sealed(
+        "EffectAllocationManifest",
+        "allocation-A",
+        {
+            "form": "inline",
+            "complete": True,
+            "allocations": [{"effect_key": STATUS_KEY, "owning_scope_id": "A"}],
+        },
+    )
+    return refingerprint(body)
+
+
+def only_a(change: PendingChange, result: ValidatedChange) -> ValidatedChange:
+    """A trusted-handler shape: the single owner A's one allocation."""
+    return ValidatedChange((Allocation(STATUS_KEY, "A"),), result.head_changes)
+
+
 def decoded(body: Mapping[str, Any]) -> ChangeProposal:
     from engine.canonical_commits import decode_proposal
 

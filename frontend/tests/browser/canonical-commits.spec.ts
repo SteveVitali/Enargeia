@@ -179,9 +179,13 @@ test("a lost answer is an unknown outcome, never a second acceptance", async ({
   const view = panel(page);
   await server.command({ op: "lose_commits_answer" });
   await send(page, seeded.proposal, seeded.root);
-  await expect(
-    view.getByRole("region", { name: "Outcome unknown" }),
-  ).toBeVisible();
+  const unknown = view.getByRole("region", { name: "Outcome unknown" });
+  await expect(unknown).toBeVisible();
+  // The exact lookup of the original command: still unknown (its namespace was
+  // marked unknown), never a retry license.
+  await unknown.getByRole("button", { name: "Look up the outcome" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(unknown).toContainText("The outcome is unknown");
   const listed = await (
     await direct(page, server.origin, "/v1/engine/commits")
   ).json();

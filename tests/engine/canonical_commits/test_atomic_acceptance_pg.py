@@ -21,6 +21,8 @@ from tests.support.canonical_commits import (
     d202_scenario,
     decoded,
     gates,
+    only_a,
+    single_owner_proposal,
     trusted_handler,
     two_scope_trace,
     validators,
@@ -192,32 +194,38 @@ def test_a_change_with_no_installed_subtype_is_never_executed(commit_world: Comm
 def test_a_single_scope_change_on_kernel_registered_jobs(commit_world: CommitWorld) -> None:
     """A single-owner group needs no cross-scope participant: job-A, registered and claimed
     through the kernel, accepts A:2 alone, and its frontier requires only A."""
-    body = accepted_proposal()
-    effect = body["effect"]
-    effect["group_id"], effect["effect_key"] = "G-A", "accept-A"
-    effect["owning_scope_ids"], effect["read_scope_ids"] = ["A"], ["A"]
-    effect["input_vector"] = [{"scope_id": "A", "sequence": 1}]
-    effect["expected_heads"] = effect["expected_heads"][:1]
-    body["attempt"]["participants"] = body["attempt"]["participants"][:1]
-    effect["allocation_manifest_ref"] = commit_world.stage_sealed(
-        "EffectAllocationManifest", "allocation-A", {
-            "form": "inline", "complete": True,
-            "allocations": [{"effect_key": '["assertion_effects","expected-status"]',
-                             "owning_scope_id": "A"}],
-        },
-    )  # fmt: skip
-
-    def only_a(change: Any, result: Any) -> Any:
-        from engine.canonical_commits import Allocation, ValidatedChange
-
-        return ValidatedChange((Allocation('["assertion_effects","expected-status"]', "A"),),
-                               result.head_changes)  # fmt: skip
-
-    from tests.support.canonical_commits import refingerprint
-
-    accepted = accept(
-        commit_world, refingerprint(body), validators=validators(trusted_handler(shape=only_a))
-    )
+    body = single_owner_proposal(commit_world, ["A"])
+    accepted = accept(commit_world, body, validators=validators(trusted_handler(shape=only_a)))
     assert accepted.members == (("A", 2),)
     assert stored_frontier(commit_world.conn, ("A", 2)) == {"A": 2}
     assert commit_world.head("B") == ("native-registration-1", 1)
+
+
+def test_a_read_only_scope_needs_current_control_but_no_job(commit_world: CommitWorld) -> None:
+    """B is read, not owned: no participant job is invented for it and it gets no commit, but
+    its frontier is consumed (A:2 requires B:1) and its control must be current."""
+    body = single_owner_proposal(commit_world, ["A", "B"])
+    accepted = accept(commit_world, body, validators=validators(trusted_handler(shape=only_a)))
+    assert accepted.members == (("A", 2),)
+    assert stored_frontier(commit_world.conn, ("A", 2)) == {"A": 2, "B": 1}
+    assert commit_world.value("SELECT knowledge_high_water FROM g2_contract.control_scope"
+                              " WHERE scope_id = 'B'") == 1  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        pytest.param("barrier_installed = true", id="barrier"),
+        pytest.param("control_available = false", id="unavailable"),
+    ],
+)
+def test_a_read_only_scope_without_current_control_refuses(
+    commit_world: CommitWorld, fault: str
+) -> None:
+    body = single_owner_proposal(commit_world, ["A", "B"])
+    commit_world.x(f"UPDATE g2_contract.control_scope SET {fault} WHERE scope_id = 'B'")
+    before = commit_world.written()
+    with pytest.raises(CommitRefusal) as caught:
+        accept(commit_world, body, validators=validators(trusted_handler(shape=only_a)))
+    assert (caught.value.code, caught.value.detail) == ("control_unavailable", "B")
+    assert commit_world.written() == before
