@@ -377,5 +377,6 @@ Verification:
   I started a second run, then stopped it during collection on the coordinator's instruction, and
   it was not rerun. The frontend unit and headless Chromium suites did not run in this round.
   Full-suite evidence is deferred to CI on the pushed head.
-- Build-memory validators: see the round-3 commit message's verification lines and the worker's
-  report (run after this section was written, on the final tip).
+- Build-memory validators: the tree check reports no violations (19 known reqindex/trace
+  warnings). The history check over `--range $(git merge-base origin/main HEAD)..HEAD` (1fe7117a..)
+  reports no violations (0 warnings).
