@@ -9,7 +9,9 @@ The sole F1 UseEvaluation evaluator and F6 all-input policy composition (REQ-POL
   dimensions, U01-U06 guards, lifecycle authority, safe reason codes; ADR-009);
 * ``records``: typed F1 views parsed after validation, with the F1 semantic invariants;
 * ``registry`` and ``registry_records``: the append-only versioned policy registry and its
-  value types (delegation, holds, lifecycle, customer entitlements; in-process store);
+  value types (delegation, holds, lifecycle, customer entitlements; in-process authority);
+* ``durable_records``: the registry's durable sink for the records the installed schema holds
+  (F1 resources, field policies, decisions and evaluations as validated records; ADR-132);
 * ``scope_rules`` and ``entitlement``: exact scope matching, mandatory dimensions and the
   upstream-bounded entitlement comparison;
 * ``evaluation``: ``evaluate_use`` (real permit/deny/needs_review or the exact F3
@@ -39,6 +41,17 @@ from importlib import import_module
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Final
 
+from .durable_records import (
+    DURABLE_TYPES,
+    IN_PROCESS,
+    UNSTORED_WRITES,
+    DatabaseRecordStore,
+    PersistedRecord,
+    PolicyWrite,
+    RecordStore,
+    StoreConflict,
+    StoredRecord,
+)
 from .entitlement import (
     entitlement_excess,
 )
@@ -68,6 +81,7 @@ from .gate import (
     gate,
     gate_failure,
     release_policy,
+    sealable_epoch,
 )
 from .record_schemas import (
     F1_URI,
@@ -205,6 +219,7 @@ __all__ = [
     "DERIVATIVE_DIMENSION",
     "DIMENSIONS",
     "DIMENSION_STATUSES",
+    "DURABLE_TYPES",
     "EXCEPTION_STATES",
     "F1_SCHEMA_CONTRACT_VERSION",
     "F1_URI",
@@ -215,6 +230,7 @@ __all__ = [
     "FORWARD_TRANSITIONS",
     "GENERAL",
     "INTERNAL_CHANNELS",
+    "IN_PROCESS",
     "LIFECYCLE_STATES",
     "NEEDS_REVIEW_REASONS",
     "NON_DELEGABLE_ROLES",
@@ -234,6 +250,7 @@ __all__ = [
     "SUSPEND_ROLES",
     "UNAVAILABLE_POLICY",
     "UNRESOLVED_USES",
+    "UNSTORED_WRITES",
     "USE_EVALUATION",
     "AdmissionDecision",
     "AuthorityError",
@@ -241,6 +258,7 @@ __all__ = [
     "Condition",
     "ContributingInput",
     "CustomerEntitlement",
+    "DatabaseRecordStore",
     "DecisionEntry",
     "Delegation",
     "DimensionDecision",
@@ -251,16 +269,21 @@ __all__ = [
     "HistoryError",
     "KnownValue",
     "LifecycleTransition",
+    "PersistedRecord",
     "PolicyRegistry",
     "PolicySnapshot",
     "PolicySource",
+    "PolicyWrite",
     "Projection",
     "RecordError",
+    "RecordStore",
     "RecordVersion",
     "ReleaseAudience",
     "SchemaError",
     "SourceHold",
     "SourceResource",
+    "StoreConflict",
+    "StoredRecord",
     "UnresolvedUse",
     "UseRequest",
     "UseScope",
@@ -283,6 +306,7 @@ __all__ = [
     "parse_time",
     "release_policy",
     "scope_covers",
+    "sealable_epoch",
     "sharing",
     "sources",
     "storage_identity",

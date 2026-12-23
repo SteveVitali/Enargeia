@@ -10,6 +10,7 @@ from engine.security import SafeFailure, SecurityContext
 
 from .. import account_forms
 from ..capability_catalog import catalog
+from ..containment import CONTAINMENT_PURPOSE
 from ..jobs import JOBS_PURPOSE
 from ..ontology_registry import MEANING_PURPOSE
 from ..operations import OPERATIONS_PURPOSE
@@ -91,6 +92,9 @@ def _module_page(
             # The fixed purpose of the job and budget reads and commands (empty while no job
             # owner is connected).
             "jobs_purpose": JOBS_PURPOSE if rt.jobs else "",
+            # The fixed purpose of the suppression and recovery operations (empty while no
+            # containment owner is connected).
+            "containment_purpose": CONTAINMENT_PURPOSE if rt.containment else "",
             # The ontology registry's purpose (empty while no registry owner is connected) and its
             # one family table: the eight horizons and the separate application map.
             "meaning_purpose": MEANING_PURPOSE if rt.ontology else "",

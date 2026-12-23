@@ -5,9 +5,10 @@ The gate seals every Evaluation and Binding through the codec's canonical ``enco
 ``MAX_NUMERIC_TOKEN`` and a value nested deeper than ``MAX_NESTING_DEPTH``. These tests pin what
 the evaluator does then:
 
-* an over-long number is reachable (a ``PolicySource`` may report any integer epoch): sealing
-  raises ``CodecError`` (``reject_numeric_token_limit``), never a crash or another error, and no
-  evaluation is returned;
+* an over-long number is reachable (a ``PolicySource`` may report any integer epoch): the
+  evaluator and the gate treat that source as unavailable and return the exact F3
+  ``PolicyGateFailure`` (``policy_service_unavailable``) before sealing anything, never a crash
+  (ADR-131; before it, sealing raised ``CodecError``);
 * over-deep nesting is not reachable: every record the gate seals is validated first against a
   closed schema whose deepest admitted value is far below the bound, and the sealing encoder
   itself refuses such a value with ``CodecError`` (``reject_nesting_depth``).
@@ -22,7 +23,16 @@ from typing import Any
 import pytest
 
 from engine.codec.canonical_json import MAX_NESTING_DEPTH, MAX_NUMERIC_TOKEN, CodecError
-from engine.use_policy import POLICY_BINDING, Evaluation, evaluate_use
+from engine.use_policy import (
+    POLICY_BINDING,
+    Evaluation,
+    GateFailure,
+    RecordVersion,
+    ReleaseAudience,
+    evaluate_use,
+    gate,
+    sealable_epoch,
+)
 from engine.use_policy.gate import _canonical
 from engine.use_policy.record_schemas import _resolve
 from engine.use_policy.records import USE_EVALUATION
@@ -58,11 +68,47 @@ def test_an_ordinary_epoch_still_seals(ready: World) -> None:
     assert isinstance(outcome, Evaluation) and outcome.sealed
 
 
-def test_an_over_long_epoch_makes_sealing_raise_codec_error(ready: World) -> None:
+def test_an_over_long_epoch_is_an_unavailable_policy_source(ready: World) -> None:
+    """A source whose epoch cannot be sealed is unavailable: the exact F3 failure, no evaluation
+    and no exception (D-REPAIR01A-3)."""
     source = _EpochSource(ready, LONG_EPOCH)
-    with pytest.raises(CodecError) as caught:
-        evaluate_use(ready.request(), source, ready.control, T1)
-    assert caught.value.code == "reject_numeric_token_limit"
+    outcome = evaluate_use(ready.request(), source, ready.control, T1)
+    assert isinstance(outcome, GateFailure)
+    assert outcome.record["reason_code"] == "policy_service_unavailable"
+    assert outcome.record["payload"] is None and outcome.record["execution_eligible"] is False
+
+
+# The boundary: an all-nines integer of k digits encodes as ``9.9…9e<k-1>`` (k + 6 characters
+# for k of four digits), so 4090 nines is the longest such token within the 4096 bound.
+LONGEST_SEALABLE = 10 ** (MAX_NUMERIC_TOKEN - 6) - 1
+
+
+@pytest.mark.parametrize(
+    ("epoch", "sealable"),
+    [
+        pytest.param(LONGEST_SEALABLE, True, id="4090-nines-token-at-the-bound"),
+        pytest.param(LONGEST_SEALABLE * 10 + 9, False, id="4091-nines-token-past-the-bound"),
+        pytest.param(LONG_EPOCH, False, id="4097-significant-digits"),
+        pytest.param(-1, False, id="negative"),
+        pytest.param(True, False, id="bool-is-not-an-epoch"),
+    ],
+)
+def test_the_epoch_bound_is_the_codec_bound(epoch: Any, sealable: bool) -> None:
+    assert sealable_epoch(epoch) is sealable
+
+
+def test_the_gate_refuses_an_unsealable_current_epoch(ready: World) -> None:
+    evaluation = evaluate_use(ready.request(), ready.registry, ready.control, T1)
+    assert isinstance(evaluation, Evaluation)
+    result = gate(
+        evaluation, act="serve", stage="serve", policy=_EpochSource(ready, LONG_EPOCH),
+        control=ready.control, retention_ref=RecordVersion("RD-1", "1"), retention_allowed=True,
+        evidence_locator="synthetic://evaluation",
+        release=ReleaseAudience("tenant-a", frozenset({"tenant-a"}), frozenset({"pull_api"})),
+        now=T1,
+    )  # fmt: skip
+    assert isinstance(result, GateFailure)
+    assert result.record["reason_code"] == "policy_service_unavailable"
 
 
 def _nested(depth: int) -> Any:

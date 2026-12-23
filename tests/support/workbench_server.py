@@ -47,11 +47,13 @@ from engine.workbench.commands import (
     ResultVisibility,
     TargetHead,
 )
+from engine.workbench.containment import ContainmentOwner
 from engine.workbench.jobs import JOBS_PURPOSE
 from engine.workbench.ontology_registry import OntologyRegistryOwner
 from engine.workbench.operations import OPERATIONS_PURPOSE, OperationsOwner
 from engine.workbench.runtime import runtime
 
+from .containment import ContainmentProvider, seed_world
 from .database.contract_rows import CoreContractRows
 from .jobs import (
     BUDGET_OWNER,
@@ -73,6 +75,8 @@ from .operations import (
     operations_grant,
 )
 from .postgres import build_core_contract_database, open_cluster, session_server
+from .provenance import authority as provenance_authority
+from .use_policy import World as PolicyWorld
 from .work_items import WorkRows, job_ref
 
 
@@ -403,6 +407,8 @@ class Op(StrEnum):
     CONNECT_JOB_PRODUCERS = "connect_job_producers"
     ADMIT_JOBS = "admit_jobs"
     HOLD_EXHAUSTED_JOB = "hold_exhausted_job"
+    CONNECT_CONTAINMENT = "connect_containment"
+    REVOKE_CONTAINMENT = "revoke_containment"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -436,6 +442,8 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.CONNECT_JOB_PRODUCERS: frozenset(),
     Op.ADMIT_JOBS: frozenset({"count"}),
     Op.HOLD_EXHAUSTED_JOB: frozenset(),
+    Op.CONNECT_CONTAINMENT: frozenset({"mailbox", "password"}),
+    Op.REVOKE_CONTAINMENT: frozenset({"permission"}),
 }
 
 # Statuses whose response has no body, so it declares no length (RFC 9110 §8.6).
@@ -696,6 +704,25 @@ def main() -> None:
                     rt.command_provider = jobs
                     rt.command_registry = install(world.owner)
                     rt.jobs = world.owner
+                    reply = {"ok": True}
+                elif op is Op.CONNECT_CONTAINMENT:
+                    # The signed-in owner's UI17 grant over one F6 authority seeded with
+                    # synthetic lineage, a proposed barrier ``B-1`` and a run ``RUN-1`` behind an
+                    # installed barrier; no layer consumer and no semantic impact owner.
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    rt.identity.control = Control()
+                    found = provenance_authority(PolicyWorld().registry)
+                    seed_world(found, ctx.metadata["tenant_id"], rt.now())
+                    containment = ContainmentOwner(found, catalog())
+                    rt.command_provider = ContainmentProvider(containment)
+                    rt.command_registry = containment.install(CommandRegistry(catalog()))
+                    rt.containment = containment
+                    reply = {"ok": True}
+                elif op is Op.REVOKE_CONTAINMENT:
+                    held = rt.command_provider
+                    assert isinstance(held, ContainmentProvider)
+                    held.removed = held.removed | {str(req["permission"])}
                     reply = {"ok": True}
                 elif op is Op.REVOKE_JOBS:
                     commands = rt.command_provider

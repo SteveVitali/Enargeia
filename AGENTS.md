@@ -837,3 +837,98 @@ never add another over-limit path. `JobsOwner` keeps permanently refused lookup 
 `STRANDED_SECONDS`). Frontend overspend and result words: `frontend/src/jobs/budget-words.ts`.
 The browser test server adds `hold_exhausted_job` (mirrored in `ServerCommand`). Owed:
 D-OPS02-18 (expired or overspent roots' holds).
+
+## 2026-12-21T19:51:43Z — OPS03 engine.provenance and the C201-UI17 owner (ADR-130, ADR-131)
+
+`engine.provenance` (layer `provenance → use_policy, control`) is the sole F6 lawful-retention,
+policy-lineage and propagation-run authority: `ProvenanceAuthority` composes `LineageBook`
+(completeness to admitted roots, bounded impact), `BarrierBook` (a proposed barrier is installed
+only under the current-control witness; versions append), retention dispositions (`Residual`,
+`residual_refusal`), `PropagationRuns` (exactly the twelve F6 layers, `LAYERS`; each layer's work
+is its consumer's registered `LayerAdapter` through `AdapterRegistry.with_adapter`; a missing
+adapter or an incomplete impact never completes a run), `accept_repair` (recipient duties with a
+real sealed `notify_correction` evaluation) and restore/replay from current state only. F6 records
+are checked by `engine.use_policy.validate` (never a second validator) plus their invariants;
+`release` withholds on incomplete lineage or a covering barrier, then calls the one gate. Physical
+copy/disposition and semantic impact/recompute owners register adapters (and the `SemanticImpact`
+seam); they are never second F6 writers. In-process store (D-OPS03-1); no grant. The UI17 owner is
+`engine.workbench.containment` (purpose `operations containment`; `c201_ui17_1/3/4` via
+`with_handler`, read `c201_ui17_2`; routes `routes.CONTAINMENT_ROUTES`; `Runtime.containment` is
+`None` in the shipped runtime, so every route is a typed 503). The RecoveryPlanDraft decoder is
+`engine.workbench.operations.decode_recovery_plan` (shared with rehearsals). `engine.use_policy`
+gains `sealable_epoch`: an epoch the codec cannot seal is `policy_service_unavailable`. Tests:
+`tests/engine/provenance/`, `tests/engine/workbench/containment/`, support
+`tests/support/provenance.py` and `tests/support/containment.py`; the browser server adds
+`connect_containment` and `revoke_containment` (mirrored in `ServerCommand`); browser spec
+`suppression-recovery.spec.ts`.
+
+## 2026-12-21T21:21:46Z — OPS03 continuation: the durable policy records (ADR-132)
+
+`engine.use_policy.durable_records` is the policy registry's durable sink: `PolicyRegistry(appointments,
+store=...)` runs its unchanged rules on a working copy of its state and commits it only after the store
+accepted the write's records. `IN_PROCESS` (default) stores nothing; `DatabaseRecordStore(conn, scope_id=,
+retention_disposition_ref=)` writes each write's F1 SourceResource/FieldPolicy/AdmissionDecision versions
+as tenantless `g2_contract.validated_record` rows (bodies checked against their F1 type and identity; one
+`commit_point` per write, its sequence the registry control scope's advanced `knowledge_high_water`;
+`supersedes` edges; `semantic_head` compare-and-set; deterministic storage ids; inserts only) and
+`record_evaluation(evaluation)` stores a sealed evaluation as its unversioned `F1.UseEvaluation` row of its
+own tenant. Pass it an idle connection acting as `validated_writer` (`nested=True` only when the caller owns
+the transaction, as the tests do); tenantless writes are refused under a tenant context; a conflicting
+stored history raises `StoreConflict`; a lost commit outcome raises `StoreUnavailable(unknown=True)` and
+the registry fails closed (no further writes, `snapshot()` is `None`). Transitions, exceptions, delegations,
+holds, entitlements and the registry's record facts have no installed home (`UNSTORED_WRITES`; D-OPS03-9),
+so the authority stays in process (D-FUND04-2 PARTIAL). No grant is shipped (F-018): tests grant the
+writer only in throwaway databases (`tests/support/policy_store.py`: `build_policy_store_database`,
+`store_in`, `new_scope`, `store_factory`). Every test in `tests/engine/use_policy/` runs on both backends
+through the autouse `policy_backend` fixture; build registries with `tests.support.use_policy.new_registry`
+(never `PolicyRegistry(...)` directly) so they follow the backend; a test may make at most two independent
+registries (one database each). Durable-only cases are in `tests/engine/use_policy/durable/` (fixtures
+`shared_policy_db`, `committed_policy_db`). The suite's postgres run compares every store with its
+registry at teardown (`tests.support.policy_store.mirror_problems`).
+
+## 2026-12-21T23:56:54Z — OPS03 repair round 1: bound barriers, bound evaluations, erasure that stays (ADR-133)
+
+`ProvenanceAuthority.start_run`/`advance` refuse `barrier_scope_mismatch` unless `barrier_binding` holds:
+the barrier names the directive and withholds every affected manifest (with its closure) at `serve`
+from every audience; a tenant barrier fronts only its tenant's manifests; a product barrier never
+fronts. `PropagationRuns.start`/`advance` take that `binding` (and `residual_bases`) as required
+arguments: never pass a stub outside a test. `release` withholds `evaluation_inputs` unless the
+evaluation names exactly the output and covers its closure's resources, field policies and (permit)
+decisions; release tests build that evaluation with `tests.support.provenance.permit_for(world,
+manifest, *resources)`. Erasure and withdrawal are `ProvenanceAuthority.withdrawal(ref)` (every
+disposition version plus the runs naming the manifest; retention follows `disposition_of`, the ID's
+current head) and release, restore and replay consult it over the closure. `impact_for` traverses the
+caller's view (`LineageBook.impact(visible=)`); there is no `outside_caller_scope`. The UI17 owner
+refuses tenantless barriers and runs with 403 `platform_scope_required` (D-OPS03-10) and counts only
+the caller's barriers and dispositions; `seed_world(found, tenant_id, now)` seeds the caller's tenant.
+The durable store refuses a head current in another registry scope (advisory lock class
+`HEAD_LOCK_CLASS`). The containment view sends only operator-entered values (no default digest).
+
+## 2026-12-22T01:21:03Z — OPS03 repair round 2: erasure by artifact, ordered heads, superseding corrections (ADR-134)
+
+Erasure, withdrawal and supersession hold for the output bytes: `ProvenanceAuthority.withdrawal(ref)`
+returns `erased` > `withdrawn` > `superseded_by_correction` (any run correcting or replacing it) and
+includes its output artifact's state; `artifact_withdrawal(artifact)` is the strongest state of every
+manifest whose output is that artifact. Release (`Withheld` `erased`/`withdrawn`/`superseded`),
+restore and replay check every closure manifest and artifact; a restore item whose artifact is not its
+manifest's output is `artifact_not_the_manifests`. The authority's `LineageBook(admit=)` refuses a new
+manifest whose output is already withheld (`RecordRejected` `output_<state>`): a re-release is a new
+artifact version. A disposition version is a canonical decimal above the ID's head (`version_not_ordered`,
+`version_not_newer`); `disposition_versions` is ascending. `Residual(kind, disposition, description,
+manifest)` names the affected manifest it keeps (only a coarse residual on the barrier's control
+disposition may omit it); `ResidualBases.subject` maps manifest → head. A `RecordStore` exposes
+`last_outcome_unknown` (the registry fails closed on a non-store exception unless it is exactly `False`);
+a deadlock abort is a `StoreConflict`.
+
+## 2026-12-22T02:22:53Z — OPS03 repair round 3: any-order disposition versions, tenant-scoped withdrawal (ADR-135)
+
+`ProvenanceAuthority.record_disposition` accepts any unseen canonical decimal version (at most
+`MAX_VERSION_DIGITS` = 64 digits, else `version_too_long`; `version_not_newer` is gone), keeps each ID's
+versions in version order and takes the highest as the head. `withdrawal(ref, tenant_id=None)` and
+`artifact_withdrawal(artifact, tenant_id=None)` answer for a viewer (`CurrentRetention` has the same
+signatures): erasure (`ARTIFACT_WIDE`) counts from any manifest of the bytes, a withdrawal or supersession
+only from a shared manifest or one of the viewer's tenant (a tenant-private manifest is viewed as its own
+tenant). Release passes the audience's tenant, restore/replay the caller's, recording the new manifest's.
+Replay is `corrected` only when no withdrawal holds for the manifest or its closure. `ResidualBases` gains
+`affected`: a residual naming a manifest outside the directive fails (`residual_manifest_not_affected`),
+coarse ones included.

@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Final, Protocol
 
-from engine.codec import encode
+from engine.codec import CodecError, encode
 from engine.control import CurrentControl, is_available
 
 from .record_schemas import F2_URI, F3_URI, definition_uri, validate
@@ -181,6 +181,19 @@ def _seal[T: (Evaluation, Binding)](value: T) -> T:
     return value
 
 
+def sealable_epoch(epoch: object) -> bool:
+    """Whether a policy source's reported epoch can be sealed: a non-negative ``int`` whose
+    canonical token the codec encodes (ADR-022 §2). A source reporting any other epoch is
+    treated as unavailable, never a crash (D-REPAIR01A-3, ADR-131)."""
+    if type(epoch) is not int or epoch < 0:
+        return False
+    try:
+        encode(epoch)
+    except CodecError:
+        return False
+    return True
+
+
 def gate_failure(reason_code: str, stage: str, *, evaluated: bool = False) -> GateFailure:
     record = {
         "kind": "PolicyGateFailure",
@@ -230,7 +243,7 @@ def gate(
     if not is_available(control, tenant, now):
         return gate_failure("current_epoch_unavailable", stage)
     snapshot = policy.snapshot()
-    if snapshot is None:
+    if snapshot is None or not sealable_epoch(snapshot.epoch):
         return gate_failure("policy_service_unavailable", stage)
     current_epoch = snapshot.epoch
     if evaluation is None or not evaluation.sealed:
@@ -285,4 +298,5 @@ __all__ = [
     "gate",
     "gate_failure",
     "release_policy",
+    "sealable_epoch",
 ]

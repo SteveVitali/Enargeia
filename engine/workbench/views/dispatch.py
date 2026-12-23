@@ -15,7 +15,17 @@ from django.urls import resolve
 
 from ..routes import ACCOUNT, BINDINGS
 from ..runtime import runtime
-from . import accounts, assets, commands, inventory, jobs, ontology_registry, operations, shell
+from . import (
+    accounts,
+    assets,
+    commands,
+    containment,
+    inventory,
+    jobs,
+    ontology_registry,
+    operations,
+    shell,
+)
 from .problems import problem
 
 View = Callable[[HttpRequest], HttpResponse]
@@ -45,6 +55,8 @@ def route_view(route: str) -> View:
             return ontology_registry.serve(request, runtime(), route)
         if route in inventory.ROUTES:
             return inventory.serve(request, runtime(), route)
+        if route in containment.ROUTES:
+            return containment.serve(request, runtime(), route)
         if route.startswith(commands.PREFIX):
             return commands.command(request, runtime(), route)
         if "HTTP_X_ENARGEIA_ENGINE_KEY" in request.META:
