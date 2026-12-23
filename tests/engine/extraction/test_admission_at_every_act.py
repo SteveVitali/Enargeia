@@ -250,13 +250,14 @@ def _pointer_run(world: ExtractionWorld) -> tuple[Any, Any]:
 
 def _reads_while_parsing(world: ExtractionWorld, document: Any, monkeypatch: Any) -> list[Any]:
     """Patch the registry's sandboxed parse so that, while it runs, another thread reads the
-    registry: the read completes only if no registry lock is held across the parse."""
+    registry: the read completes only if no registry lock is held across the parse (a daemon
+    thread, so a held lock fails the test instead of keeping the process alive)."""
     original = registry_module.parse_evidence_json
     reads: list[Any] = []
 
     def parse(body: bytes, media: str | None) -> Any:
         reader = threading.Thread(target=lambda: reads.append(world.extractions.document(
-            REALM, document.document_id, tenant_id=world.tenant)))  # fmt: skip
+            REALM, document.document_id, tenant_id=world.tenant)), daemon=True)  # fmt: skip
         reader.start()
         reader.join(timeout=10)
         assert not reader.is_alive(), "a registry read waited for the sandboxed parse"
