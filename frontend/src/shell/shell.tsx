@@ -14,10 +14,12 @@ import {
 } from "../workbench-inspection.ts";
 import {
   AuthoringPanel,
+  CatalogPanel,
   ContainmentPanel,
   InventoryPanel,
   JobsPanel,
   OntologyPanel,
+  ReviewDecisionPanel,
   OperationsPanel,
   RecoveryPanel,
 } from "../workbench-commands.ts";
@@ -159,8 +161,9 @@ export function Shell({
   // sent command whose outcome is unresolved is the command client's pending
   // command, not the panel's: the remounted panel shows it again under the
   // same session, and a session change discards it (ADR-105 §2).
-  const commanding =
-    root.dataset.module === "meaning" || root.dataset.module === "operations";
+  const commanding = ["meaning", "operations", "catalog"].includes(
+    root.dataset.module ?? "",
+  );
   const commands = useMemo(
     () => (commanding ? client.commands() : null),
     [client, commanding],
@@ -268,6 +271,22 @@ export function Shell({
               client={commands}
               scope={commandScope}
               purpose={root.dataset.meaningPurpose ?? ""}
+            />
+          )}
+          {commands && root.dataset.module === "catalog" && (
+            <CatalogPanel
+              key={"catalog-" + mount.generation}
+              client={commands}
+              scope={commandScope}
+              purpose={root.dataset.catalogPurpose ?? ""}
+            />
+          )}
+          {commands && root.dataset.module === "meaning" && (
+            <ReviewDecisionPanel
+              key={"review-" + mount.generation}
+              client={commands}
+              scope={commandScope}
+              purpose={root.dataset.reviewPurpose ?? ""}
             />
           )}
           {commands && root.dataset.module === "operations" && (

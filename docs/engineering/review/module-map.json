@@ -47,6 +47,8 @@
   "engine.ontology": "ontology",
   "engine.scheduling": "scheduling",
   "engine.provenance": "provenance",
+  "engine.source_catalog": "source_catalog",
+  "engine.review_decisions": "review_decisions",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -85,7 +87,9 @@
    "current_control",
    "ontology",
    "execution",
-   "provenance"
+   "provenance",
+   "source_catalog",
+   "review_decisions"
   ],
   "execution": [
    "control",
@@ -107,6 +111,13 @@
    "use_policy",
    "control"
   ],
+  "source_catalog": [
+   "codec"
+  ],
+  "review_decisions": [
+   "schemas",
+   "codec"
+  ],
   "test_support": [
    "database",
    "security",
@@ -121,7 +132,9 @@
    "current_control",
    "ontology",
    "scheduling",
-   "provenance"
+   "provenance",
+   "source_catalog",
+   "review_decisions"
   ]
  },
  "removed_edges": [

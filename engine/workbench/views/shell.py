@@ -15,8 +15,10 @@ from ..jobs import JOBS_PURPOSE
 from ..ontology_registry import MEANING_PURPOSE
 from ..operations import OPERATIONS_PURPOSE
 from ..registration import ReadFailure, read_registration
+from ..review_decisions import REVIEW_PURPOSE
 from ..routes import MODULES
 from ..runtime import Runtime
+from ..source_catalog import CATALOG_PURPOSE
 from .problems import problem
 
 REGISTRATION = "/workbench/registration"
@@ -95,6 +97,10 @@ def _module_page(
             # The fixed purpose of the suppression and recovery operations (empty while no
             # containment owner is connected).
             "containment_purpose": CONTAINMENT_PURPOSE if rt.containment else "",
+            # The source catalog's purpose and the review-decision purpose (each empty while its
+            # owner is not connected).
+            "catalog_purpose": CATALOG_PURPOSE if rt.source_catalog else "",
+            "review_purpose": REVIEW_PURPOSE if rt.review_decisions else "",
             # The ontology registry's purpose (empty while no registry owner is connected) and its
             # one family table: the eight horizons and the separate application map.
             "meaning_purpose": MEANING_PURPOSE if rt.ontology else "",

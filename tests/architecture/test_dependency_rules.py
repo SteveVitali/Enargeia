@@ -93,6 +93,10 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.scheduling": "scheduling",
         # the F6 provenance, retention and propagation authority (ADR-130)
         "engine.provenance": "provenance",
+        # the source catalog: catalog identities, frozen source groups (ADR-137)
+        "engine.source_catalog": "source_catalog",
+        # the shared review-decision targets and book (ADR-138)
+        "engine.review_decisions": "review_decisions",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
@@ -100,7 +104,7 @@ LAYERS: Mapping[str, str] = MappingProxyType(
 PRODUCTION_LAYERS = frozenset(
     {"root", "codec", "control", "checkout", "database", "security", "use_policy", "schemas",
      "synthetic", "workbench", "execution", "current_control", "ontology", "scheduling",
-     "provenance"}
+     "provenance", "source_catalog", "review_decisions"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -125,6 +129,8 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "ontology",
                 "execution",
                 "provenance",
+                "source_catalog",
+                "review_decisions",
             }
         ),
         "execution": frozenset({"control", "codec"}),
@@ -132,6 +138,8 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
         "ontology": frozenset({"codec"}),
         "scheduling": frozenset({"execution", "control"}),
         "provenance": frozenset({"use_policy", "control"}),
+        "source_catalog": frozenset({"codec"}),
+        "review_decisions": frozenset({"schemas", "codec"}),
         "test_support": PRODUCTION_LAYERS - {"root"},
     }
 )
