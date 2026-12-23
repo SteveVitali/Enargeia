@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import pytest
 
-from engine.native_contracts import ContractRefusal, ContractVersion
+from engine.native_contracts import ContractRefusal, ContractShapeError, ContractVersion
 from tests.support.native_contracts import (
     OTHER,
     REALM,
@@ -173,3 +173,80 @@ def test_probe_cases_are_distinct(contracts_world: ContractWorld) -> None:
     assert ("/test_manifest/cases/1/case_id", "case_duplicate") in {
         (p.pointer, p.code) for p in raised.value.problems
     }
+
+
+@pytest.mark.parametrize(
+    ("origin", "expected"),
+    [
+        pytest.param(e201("OriginPolicy", "any", version=None),
+                     {("/origin_policy_ref", "origin_policy_not_exact")}, id="unversioned"),
+        pytest.param(e201("Fixture", "anything"),
+                     {("/origin_policy_ref/kind", "origin_policy_kind")}, id="wrong-kind"),
+        pytest.param({k: v for k, v in e201("OriginPolicy", "p").items() if k != "digest"},
+                     {("/origin_policy_ref", "origin_policy_not_exact")}, id="no-digest"),
+    ],
+)  # fmt: skip
+def test_the_origin_policy_is_an_exact_versioned_origin_policy(
+    contracts_world: ContractWorld, origin: dict[str, object], expected: set[tuple[str, str]]
+) -> None:
+    """Audit L4: the routes a plan may use are admitted under the connector's exact origin
+    policy version, so an unversioned or wrong-kind reference is refused."""
+    with pytest.raises(ContractRefusal) as raised:
+        contracts_world.create_connector(origin_policy_ref=origin)
+    assert {(p.pointer, p.code) for p in raised.value.problems} == expected
+
+
+def test_a_connector_or_probe_claims_each_capability_and_deployment_once(
+    contracts_world: ContractWorld,
+) -> None:
+    """Review r27: a repeated (capability, deployment) claim is refused; the same capability
+    for another deployment is a distinct claim."""
+    world = contracts_world
+    with pytest.raises(ContractRefusal) as raised:
+        world.create_connector(claimed_capabilities=[world.capability(), world.capability()])
+    assert {(p.pointer, p.code) for p in raised.value.problems} == {
+        ("/claimed_capabilities/1/name", "capability_duplicate")
+    }
+    elsewhere = world.capability() | {"deployment_ref": world.distribution.body()["ref"]}
+    connector = world.create_connector(claimed_capabilities=[world.capability(), elsewhere])
+    with pytest.raises(ContractRefusal) as raised:
+        _probe(world, connector, claimed_capabilities=[world.capability(), world.capability()])
+    assert ("/claimed_capabilities/1/name", "capability_duplicate") in {
+        (p.pointer, p.code) for p in raised.value.problems
+    }
+
+
+@pytest.mark.parametrize("status", ["unsupported", "withdrawn"])
+def test_a_probe_probes_only_what_its_connector_documents_for_that_deployment(
+    contracts_world: ContractWorld, status: str
+) -> None:
+    """Review F2 for probe plans: a capability the connector states absent, or documents only for
+    another deployment, is not the connector's to probe."""
+    world = contracts_world
+    absent = world.create_connector(claimed_capabilities=[world.capability("bulk", status)])
+    with pytest.raises(ContractRefusal) as raised:
+        _probe(world, absent)
+    assert ("/claimed_capabilities/0/name", "claim_not_in_connector") in {
+        (p.pointer, p.code) for p in raised.value.problems
+    }
+    elsewhere = world.capability() | {"deployment_ref": world.distribution.body()["ref"]}
+    other = world.create_connector(claimed_capabilities=[elsewhere])
+    with pytest.raises(ContractRefusal) as raised:
+        _probe(world, other)
+    assert ("/claimed_capabilities/0/name", "claim_not_in_connector") in {
+        (p.pointer, p.code) for p in raised.value.problems
+    }
+
+
+def test_stored_draft_text_never_holds_a_nul(contracts_world: ContractWorld) -> None:
+    """Audit D1: the durable store cannot hold a NUL, so it is refused before any change (400 at
+    the route, as ADR-126)."""
+    world = contracts_world
+    with pytest.raises(ContractShapeError) as raised:
+        world.create_connector(name="bad\x00name")
+    assert [(p.pointer, p.code) for p in raised.value.problems] == [("/name", "nul_character")]
+    connector = world.create_connector()
+    with pytest.raises(ContractShapeError) as raised:
+        _probe(world, connector, name="probe\x00")
+    assert [(p.pointer, p.code) for p in raised.value.problems] == [("/name", "nul_character")]
+    assert len(world.contracts.records(REALM, "ConnectorDraft", tenant_id=TENANT)) == 1

@@ -228,6 +228,7 @@ def test_the_preservation_corrections_keep_their_declared_validity(identifier: s
         pytest.param("semantic_code_coercion_allowed", True, id="semantic-coercion"),
         pytest.param("purpose", "canonical_mapping", id="purpose"),
         pytest.param("preserve_literal_type_state_precision", False, id="literal-precision"),
+        pytest.param("preserve_source_locator_and_clocks", False, id="locator-and-clocks"),
         pytest.param("schema_version", "2", id="schema-version"),
     ],
 )

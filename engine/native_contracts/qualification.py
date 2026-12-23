@@ -15,16 +15,26 @@ empty result):
   source epoch, and its connector is bound to that connector profile's current version, which
   claims the capability (a claim, never the proof);
 * the stream's policy evaluation, the recorded admission use review of the caller's tenant for an
-  acquisition act over the stream's catalog objects, permits that act now under the one evaluator
-  (current control included).
+  acquisition act, covers every catalog object the stream acquires from (its publisher, dataset,
+  distributions and data services; ADR-151 §1) and permits that act now under the one evaluator
+  (current control included);
+* every catalog object the stream lists is still current, and the connector profile's current
+  version documents the capability (``documented_only``) for the stream's own deployment.
 
-The result is a sealed ``Qualification``: only the registry issues one (``_SEAL``), and the egress
-plan is built from nothing else (``egress_planning``). The ``CapabilityObservations`` seam is the
-probe executor's (none exists yet: D-DISC03A-2); without it no capability is ever qualified.
+The result is a sealed ``Qualification``. Only the registry issues one, and the seal is the
+object's identity (``_ISSUED``, as SEC01's ``PinnedPeer``): a value built any other way is refused
+at construction, and a copy (``dataclasses.replace``, ``copy``, ``deepcopy``, a pickle round trip)
+or an issued value with any field rewritten in place is not ``sealed``. The seal is a tripwire
+inside one process: the egress plan is built only inside ``NativeContracts.egress_plan`` from the
+qualification it has just issued under its own lock (``egress_planning``), never from a
+qualification a caller holds. The ``CapabilityObservations`` seam is the probe executor's (none
+exists yet: D-DISC03A-2); without it no capability is ever qualified.
 """
 
 from __future__ import annotations
 
+import threading
+import weakref
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -32,8 +42,6 @@ from typing import Any, Final, Protocol
 
 from .documents import NativeContractError
 from .identity import ContractRef
-
-_SEAL: Final = object()
 
 
 class ContractRefusal(NativeContractError):
@@ -75,12 +83,12 @@ class CapabilityObservations(Protocol):
     ) -> CapabilityObservation | None: ...
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, weakref_slot=True)
 class Qualification:
     """A capability qualified for one exact stream version, deployment and epoch, at one time.
 
-    Only ``NativeContracts.qualify`` issues one; a value built any other way is refused at
-    construction (``TypeError``)."""
+    Only ``NativeContracts.qualify`` issues one (``_issue``); a value built any other way is
+    refused at construction (``TypeError``) and a copy or a rewritten value is not ``sealed``."""
 
     stream: ContractRef
     capability: str
@@ -95,14 +103,56 @@ class Qualification:
     policy_evaluation_id: str
     qualified_at: datetime
     valid_until: datetime
-    seal: object = field(default=None, repr=False, compare=False)
 
     def __post_init__(self) -> None:
-        if self.seal is not _SEAL:
+        if not getattr(_ISSUING, "active", False):
             raise TypeError("a Qualification is issued only by NativeContracts.qualify")
+
+    @property
+    def sealed(self) -> bool:
+        """Whether this very object was issued by the registry and is unchanged since."""
+        entry = _ISSUED.get(id(self))
+        if entry is None or entry[0]() is not self:
+            return False
+        return all(now is then for now, then in zip(_content(self), entry[1], strict=True))
 
     @property
     def plan_ref(self) -> str:
         """The name of the qualified plan an ``EgressPlan`` is built from."""
         s = self.stream
         return f"qualified-stream:{s.id}@{s.version}:{self.capability}:{s.digest[:16]}"[:512]
+
+
+# The construction permit: set only while ``_issue`` builds a value, on its own thread.
+_ISSUING: Final = threading.local()
+# id(issued qualification) -> (a weak reference to that very object, the field objects it was
+# issued with). Keyed by identity, never by equality, so no copy or look-alike matches; an entry
+# goes when its qualification does.
+_ISSUED: Final[dict[int, tuple[weakref.ref[Qualification], tuple[object, ...]]]] = {}
+_FIELDS: Final = (
+    "stream", "capability", "deployment_ref", "api_version", "source_epoch", "schema",
+    "connector", "origin_policy_ref", "max_response_bytes", "observation_ids",
+    "policy_evaluation_id", "qualified_at", "valid_until",
+)  # fmt: skip
+
+
+def _content(value: Qualification) -> tuple[object, ...]:
+    return tuple(getattr(value, name) for name in _FIELDS)
+
+
+def _issue(**fields: Any) -> Qualification:
+    """A new sealed ``Qualification`` (the registry's only constructor)."""
+    _ISSUING.active = True
+    try:
+        issued = Qualification(**fields)
+    finally:
+        _ISSUING.active = False
+    key = id(issued)
+
+    def forget(reference: weakref.ref[Qualification]) -> None:
+        entry = _ISSUED.get(key)
+        if entry is not None and entry[0] is reference:
+            del _ISSUED[key]
+
+    _ISSUED[key] = (weakref.ref(issued, forget), _content(issued))
+    return issued

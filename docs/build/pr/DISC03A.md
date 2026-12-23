@@ -72,4 +72,37 @@ D-DISC01B-7, D-DISC02-3, D-DISC02-4 (unchanged).
 
 No grant, role or policy (F-018); no network, source, held data or paid call.
 
+## Repair round 1 (ADR-151)
+
+The independent review (CHANGES REQUIRED: F1 MAJOR) and the adversarial audit (seven latent
+findings, one UI finding) of 5ea43054 are repaired on `disc03a-fix1`:
+
+- **Coverage (F1, L3):** a stream's use review must cover its publisher, dataset, every
+  distribution and every data service; each uncovered object is named.
+- **Fresh plans only (L1, F4):** `plan_egress` is gone. `NativeContracts.egress_plan` qualifies
+  afresh, asks the route seam bound with the registry and builds the plan with a private builder,
+  all under one lock; the egress boundary test pins that only that builder makes a plan and only
+  `egress_plan` calls it. SEC01's `EgressPlan` is unchanged and carries no validity: the
+  collector asks again before each fetch (D-SEC01-2 (b)).
+- **Forgery (L2):** `Qualification` is sealed by identity (copies, replacements, rebuilt and
+  rewritten values are not sealed); the route comes only from the bound seam and must be exactly an
+  `AdmittedRoute`.
+- **Origin policy (L4):** a connector's `origin_policy_ref` is an exact versioned `OriginPolicy`;
+  the route is asked for and checked against that reference and the stream's deployment
+  (`AdmittedRoute.deployment_ref`).
+- **Claims, currency, observations (F2/L6, F3/L5/N4, L7/N1):** only a `documented_only` connector
+  claim for the stream's deployment counts (also for probe plans); every listed catalog object must
+  be current at qualification, read for the caller's tenant; an observation answer must be the
+  cited id and not dated in the future.
+- **Retirement basis (U1):** the panel sends only the operator's chosen E201 kind and entered ID;
+  the server refuses any other kind (422 `retirement_basis_kind`).
+- **Smaller:** NUL text refused (400); a new source epoch cannot claim `none` drift; library writes
+  need a tenant; dead retired branches removed; the generic authoring test asserts 403 exactly;
+  tests for the review's survivors r9, r10, r27, r29, d2, o2, o3, o4, o6; ADR-150 §2 narrowed to
+  the C201 decoders.
+- **Deferrals:** new D-DISC03A-7 (dedicated draft forms with a version diff; bundle budget); notes
+  on D-SEC01-2, D-DISC03A-1/-2/-3/-6 and D-ADMIN01A2-2 (cross-referenced).
+- **Verification:** see docs/build/runs/DISC03A.md, "Repair round 1": new tests fail on a copy of
+  5ea43054 (42 of 53; the 11 others pin guards that held); 35/35 single-guard mutants killed.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

@@ -91,3 +91,69 @@ observation answered for another tenant (m22).
   (D-DISC03A-2, D-DISC03A-3).
 - `qualification_states` re-judges the policy per claimed capability on every stream read
   (bounded by the claims list; no cache by design).
+
+## Repair round 1 (first `date -u` read 2026-12-23T14:49:55Z; ADR-151)
+
+Harness: claude-code/claude-opus-5-5/subagent (fresh repair worker). Branch `disc03a-fix1` from
+5ea43054 (PR #70 head), worktree /Users/stevenvitali/Enargeia-wt/disc03a. Inputs: the independent
+review (CHANGES REQUIRED: F1 MAJOR, F2-F6 MINOR, N1-N7) and the adversarial audit (no unsafe
+finding; latent L1-L7, U1, D1) of 5ea43054; their probes were reused as tests.
+
+| finding | repair (file) | test (fails on 5ea43054 unless marked "pin") |
+|---|---|---|
+| F1, L3 coverage | every publisher, dataset, distribution and data service must be a candidate of the use review (registry.py `_policy_problems`, `COVERED_OBJECTS`) | test_policy_coverage.py (6; the fixture check is a pin) |
+| L1 stale plans, F4 public builder | `plan_egress` removed; `egress_plan` qualifies, asks the bound route seam and builds with private `_build_plan` under one lock; no validity on SEC01's plan: consumer re-asks (registry.py `egress_plan`, egress_planning.py) | test_egress_plans.py: four stale cases (connector revised, stream retired, source hold, deployment superseded), the lock race, the API shape; test_library_boundary.py builder scan (+ seeded control, a pin) |
+| L2 forgery, F4 route | `Qualification` sealed by identity (`_issue`, `_ISSUED`, `sealed`); route seam bound at construction; exact-type route check (qualification.py, egress_planning.py) | test_egress_plans.py forgeries (replace, copy, deepcopy, pickle, rebuilt slots, setattr) and the route-answer checks (5) |
+| L4 origin policy | exact versioned `OriginPolicy` (registry.py `_origin_policy_problems`); route keyed by origin and deployment, `AdmittedRoute.deployment_ref` | test_drafts.py (3), test_egress_plans.py (another origin / deployment), routes `test_an_unversioned_origin_policy_and_nul_text_are_refused` |
+| F2, L6 connector claims | only `documented_only` for the stream's deployment counts, in qualify and probe plans (registry.py `_connector_claims`) | test_qualification.py (4), test_drafts.py (2) |
+| F3, L5, N4 currency | every listed object current at qualification; caller's tenant passed (registry.py `_objects_current`) | test_qualification.py (6) |
+| L7, N1 observations | exact cited id, `observed_at` not after now (registry.py `_observations_of`) | test_qualification.py (2) |
+| U1 retirement basis | panel: operator-chosen E201 kind + entered ID, disabled until both; server: `RETIREMENT_BASIS_KINDS` under its E201 URI (owner.py `retire_stream`, native-contracts-panel.tsx) | routes `test_an_undefined_basis_or_a_checkpoint_refuses_a_retirement`, `test_the_retirement_basis_kinds_are_e201_definitions` (pin); browser `a retirement sends only the operator's basis, of an E201 kind` |
+| F6 survivors | tests only | r9 `test_an_observation_of_another_connector_version_is_refused` (pin), r10 `test_a_qualification_ends_no_later_than_its_observations` (pin), d2 `[locator-and-clocks]` (pin), r27 `test_a_connector_or_probe_claims_each_capability_and_deployment_once` (pin), r29 `test_selectors_and_claims_are_listed_once` (pin), o2/o6 `test_probe_bounds_and_failure_preservation_are_enforced` (pin), o3 (in the retirement test), o4 `test_history_shows_only_the_readers_own_receipts` (pin) |
+| F6 E201 oracle | ADR-150 §2 narrowed to C201 (ADR-151 §2); no second validator | — |
+| D1 NUL, drift, tenant | NUL refused in the registry (`_no_nul`); a new source epoch cannot claim `none` drift; library writes need a tenant | test_drafts.py, test_stream_contracts.py (NUL), test_native_preservation.py (epoch), test_qualification.py `test_the_library_acts_for_one_tenant_only` |
+| N2 dead branches | removed (`reference_retired`, `{label}_retired`) | — |
+| N3 | asserts 403 `forbidden` exactly | changed test |
+| F5 dedicated forms | deferred: D-DISC03A-7 (bundle budget) | — |
+| N5 | D-DISC03A-6 and D-ADMIN01A2-2 cross-referenced | — |
+| N6 seams under the lock | kept and argued (ADR-151 §8: releasing it reopens the TOCTOU) | the lock-race test |
+
+Proof on a `git archive` of 5ea43054 (engine from the copy, asserted) with the repair's tests and
+three marked proof shims (the base takes no route seam, has no `AdmittedRoute.deployment_ref` and
+names neither `_build_plan` nor `RETIREMENT_BASIS_KINDS`): of the 53 added test ids, 42 fail and
+11 pass (the pins above). The fixes' failures are behavioural ("DID NOT RAISE", a 202 where 422 was
+due, one currency read instead of four), except the egress-plan tests, which fail because the base
+API requires a caller-passed route (the repair removes it). A separate base probe shows the
+forgeries and the stale plan the repair closes: `dataclasses.replace` and `copy.copy` plus
+`object.__setattr__` qualifications built plans, a caller route built a plan for
+`attacker.example.invalid`, and a qualification issued before a connector revision still built one
+(scratchpad fix1-proof/probes/base_forgery.out).
+
+Mutants (one at a time on a `git archive` of the repair head d8ed1fb9, engine from the copy, suites
+tests/engine/native_contracts, tests/engine/workbench/native_contracts and the egress boundary
+test): 35/35 killed: 26 of this round's guards (at least one per must-fix item: coverage x3, lock,
+expiry, seals x4, origin kind/version, route deployment/origin/type, connector status/deployment,
+probe claims, object currency, tenant passed, observation id/future, basis kind/URI, NUL, epoch
+drift, tenant scope) and the review's survivors r9, r10, r27, r29, d2, o2, o3, o4, o6. The review's
+equivalents r11/r13 no longer exist (the branches are removed); o1 and o5 stay equivalent.
+
+Records: ADR-151 (ADR-150 kept as written; its §§2, 3, 8 corrected there); DEFERRALS dated section
+2026-12-23T14:51:15Z (new D-DISC03A-7; notes on D-SEC01-2, D-DISC03A-1/-2/-3/-6, D-ADMIN01A2-2);
+AGENTS.md dated note. No grant, role or policy; no network or source contact; no held data.
+
+Verification (repair head; local):
+- `make lint` exit 0 (ruff check and format, mypy strict 300 files, wire check, tsc/eslint,
+  Prettier, review checker inventory/map/live PASS); `uv run mypy --platform linux`: Success, 300
+  source files.
+- pytest tests/engine/native_contracts, tests/engine/workbench/native_contracts,
+  tests/engine/egress, tests/engine/source_catalog, tests/architecture,
+  docs/engineering/review/test_check_review.py: 1381 passed (220 in the three DISC03A suites, 53
+  added this round).
+- Frontend unit: 234 passed. Playwright native-contracts.spec.ts and layout-accessibility.spec.ts:
+  18 passed (5 native-contracts, one new). Transfer budget 1,445 + 147,920 + 1,955 = 151,320 of
+  153,600 compressed bytes.
+- Full `make test` not run (shared disk; CI carries it).
+- Build-memory validators at 6ce24d48: tree no violations (19 known reqindex warnings); history
+  `--range 1fe7117a..HEAD` (the merge base with origin/main) no violations (191 record dates).
+  To compute that merge base the worker ran one `git fetch -q origin` (a read of the GitHub
+  remote's refs; no source, push or PR action).

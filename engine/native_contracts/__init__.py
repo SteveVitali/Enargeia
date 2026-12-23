@@ -10,7 +10,8 @@
 * ``qualification``: the sealed ``Qualification`` of a capability for one exact stream, deployment
   and epoch, and the ``CapabilityObservations`` seam of the probe executor;
 * ``egress_planning``: the ``EgressPlan`` of a qualified stream plan over its independently
-  admitted route (``AdmittedRoutes`` seam), built with SEC01's type and no second guard.
+  admitted route (``AdmittedRoutes`` seam, bound with the registry), built with SEC01's type and
+  no second guard, only inside ``NativeContracts.egress_plan`` (no builder is exported).
 
 A library (layer ``native_contracts -> admission, source_catalog, use_policy, egress, codec``): no
 HTTP, no Django, no database, no network. Native preservation precedes semantic interpretation:
@@ -32,7 +33,7 @@ from .documents import (
     decode_preservation_profile,
     decode_stream_contract,
 )
-from .egress_planning import AdmittedRoute, AdmittedRoutes, plan_egress
+from .egress_planning import AdmittedRoute, AdmittedRoutes
 from .identity import ContractRef, version_digest
 from .qualification import (
     CapabilityObservation,
@@ -110,6 +111,5 @@ __all__ = [
     "decode_native_schema",
     "decode_preservation_profile",
     "decode_stream_contract",
-    "plan_egress",
     "version_digest",
 ]

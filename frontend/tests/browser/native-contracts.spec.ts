@@ -286,3 +286,69 @@ test("a changed epoch, a stale head and revoked rights are refused visibly", asy
     "disabled (permission denied)",
   );
 });
+
+test("a retirement sends only the operator's basis, of an E201 kind", async ({
+  owner,
+  server,
+}) => {
+  const { page } = owner;
+  const seeded = await server.command({
+    op: "connect_native_contracts",
+    mailbox: owner.mailbox,
+    password: owner.password,
+  });
+  await page.goto(server.origin + "/workbench/catalog");
+  const view = panel(page);
+  await view.getByLabel(STREAM_DOCUMENT).fill(JSON.stringify(seeded.stream));
+  await send(page, "Review the create stream contract command");
+  await expect(
+    view.getByRole("region", { name: "Command receipt" }),
+  ).toBeVisible();
+  await page.reload();
+  await view
+    .getByRole("button", { name: "permits-portal/building-permits" })
+    .click();
+  await view.getByLabel("Native contract budget root").fill(BUDGET);
+  await view.getByLabel("Native contract reason").fill("Retire the fixture");
+  const retire = view.getByRole("button", {
+    name: "Review: Retire the stream contract",
+  });
+  // No basis entered: nothing can be reviewed or sent.
+  await expect(retire).toBeDisabled();
+  await view
+    .getByLabel("Retirement basis kind")
+    .selectOption("DispositionRequest");
+  await expect(retire).toBeDisabled();
+  await view.getByLabel("Retirement basis ID").fill("disposition-7");
+  const posted = page.waitForRequest(
+    (r) => r.method() === "POST" && r.url().endsWith("/retire"),
+  );
+  await retire.click();
+  const review = view.getByRole("region", { name: "Review the command" });
+  await expect(review).toContainText("admit-");
+  await review
+    .getByRole("button", { name: "Send exactly this command" })
+    .click();
+  const body = (await posted).postDataJSON() as {
+    input: { basis_refs: unknown[] };
+  };
+  expect(body.input.basis_refs).toEqual([
+    {
+      schema_uri:
+        "urn:enargeia:phase2:E201:contracts:1#/$defs/DispositionRequest",
+      kind: "DispositionRequest",
+      id: "disposition-7",
+    },
+  ]);
+  await expect(
+    view.getByRole("region", { name: "Command receipt" }),
+  ).toBeVisible();
+  const listed = await (
+    await direct(page, server.origin, "/v1/engine/stream-contracts")
+  ).json();
+  const id = listed.items[0].ref.id as string;
+  const read = await (
+    await direct(page, server.origin, "/v1/engine/stream-contracts/" + id)
+  ).json();
+  expect(read.state.lifecycle).toBe("retired");
+});
