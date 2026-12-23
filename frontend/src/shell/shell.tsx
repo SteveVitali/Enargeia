@@ -19,6 +19,7 @@ import {
   NativeContractsPanel,
   AcquisitionPanel,
   ExtractionPanel,
+  CommitsPanel,
   CatalogPanel,
   ContainmentPanel,
   InventoryPanel,
@@ -362,6 +363,14 @@ export function Shell({
               client={commands}
               scope={commandScope}
               purpose={root.dataset.containmentPurpose ?? ""}
+            />
+          )}
+          {commands && root.dataset.module === "operations" && (
+            <CommitsPanel
+              key={"commits-" + mount.generation}
+              client={commands}
+              scope={commandScope}
+              purpose={root.dataset.commitsPurpose ?? ""}
             />
           )}
           {commands && root.dataset.module === "operations" && (

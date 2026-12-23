@@ -60,6 +60,9 @@ export type ServerCommand =
   | { op: "lose_acquisition_answer" }
   | { op: "connect_extraction"; mailbox: string; password: string }
   | { op: "execute_extraction" }
+  | { op: "connect_commits"; mailbox: string; password: string }
+  | { op: "lose_commits_answer" }
+  | { op: "stale_commit_head" }
   | { op: "lose_catalog_answer" }
   | { op: "revoke_catalog"; permission: string }
   | { op: "advance_catalog_epoch" }
@@ -144,6 +147,9 @@ type Replies = {
     authority: Record<string, unknown>[];
   };
   execute_extraction: { ok: true };
+  connect_commits: { proposal: Record<string, unknown>; root: string };
+  lose_commits_answer: { ok: true };
+  stale_commit_head: { ok: true };
   lose_catalog_answer: { ok: true };
   revoke_catalog: { ok: true };
   advance_catalog_epoch: { ok: true };

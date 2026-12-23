@@ -23,6 +23,7 @@ export {
 } from "./commands/owned-resource.tsx";
 export { AcquisitionPanel } from "./catalog/acquisition-panel.tsx";
 export { ExtractionPanel } from "./catalog/extraction-panel.tsx";
+export { CommitsPanel } from "./operations/commits-panel.tsx";
 export { AdmissionPanel } from "./catalog/admission-panel.tsx";
 export { CatalogPanel } from "./catalog/catalog-panel.tsx";
 export { DiscoveryPanel } from "./catalog/discovery-panel.tsx";

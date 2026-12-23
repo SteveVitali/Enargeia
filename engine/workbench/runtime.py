@@ -25,6 +25,9 @@ from .commands import (
     CommandService,
     CommandState,
 )
+from .commits import COMMAND as COMMIT_COMMAND
+from .commits import COMMITS_PURPOSE, CommitsOwner
+from .commits import READS as COMMIT_READS
 from .containment import COMMANDS as CONTAINMENT_COMMANDS
 from .containment import CONTAINMENT_PURPOSE, ContainmentOwner
 from .containment import READS as CONTAINMENT_READS
@@ -73,6 +76,7 @@ OWNED_PURPOSES: Final = MappingProxyType(
         ),
         **dict.fromkeys((*ACQUISITION_READS, *ACQUISITION_COMMANDS), ACQUISITION_PURPOSE),
         **dict.fromkeys((*EXTRACTION_READS, *EXTRACTION_COMMANDS), EXTRACTION_PURPOSE),
+        **dict.fromkeys((*COMMIT_READS, COMMIT_COMMAND), COMMITS_PURPOSE),
     }
 )
 
@@ -118,6 +122,9 @@ class Runtime:
     # No document, extraction and locator owner until its registry, the acquisition evidence
     # owner, the admission desk and current control are connected (ADR-158).
     extraction: ExtractionOwner | None = None
+    # No canonical commit owner until its store, current control, a current-use gate and the
+    # subtype validators are connected (ADR-163).
+    commits: CommitsOwner | None = None
     command_state: CommandState = field(
         default_factory=lambda: CommandState.started(DigestKey.generate(), datetime.now(UTC)),
         repr=False,
@@ -178,6 +185,10 @@ class Runtime:
             return False
         if operation_id in EXTRACTION_COMMANDS and self.extraction is None:
             return False
+        if operation_id == COMMIT_COMMAND and (
+            self.commits is None or not self.commits.provides(operation_id)
+        ):
+            return False  # the commit action is usable only with an installed subtype
         if operation_id in JOBS_OWNED and (
             self.jobs is None or not self.jobs.provides(operation_id)
         ):
@@ -202,6 +213,7 @@ class Runtime:
         connected |= dict.fromkeys(NATIVE_CONTRACT_READS, self.native_contracts is not None)
         connected |= dict.fromkeys(ACQUISITION_READS, self.acquisition is not None)
         connected |= dict.fromkeys(EXTRACTION_READS, self.extraction is not None)
+        connected |= dict.fromkeys(COMMIT_READS, self.commits is not None)
         connected |= dict.fromkeys(JOBS_READS, True)  # the owner provides it (above)
         connected |= dict.fromkeys(INVENTORY_READS, self.components is not None)
         connected["arch_c01_4"] = True  # this read itself

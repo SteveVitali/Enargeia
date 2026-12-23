@@ -79,6 +79,9 @@ from .admission import (
     resource_citation,
     seeded_registry,
 )
+from .canonical_commits import ROOT as COMMIT_ROOT
+from .canonical_commits import accepted_proposal
+from .commit_routes import CommitsProvider, LosingStore, mount_commits
 from .containment import ContainmentProvider, seed_world
 from .database.contract_rows import CoreContractRows
 from .discovery import DiscoveryProvider, FixtureSource, cell, metadata_admission, site
@@ -119,7 +122,14 @@ from .operations import (
     OperationsProvider,
     operations_grant,
 )
-from .postgres import build_core_contract_database, open_cluster, session_server
+from .postgres import (
+    PgCluster,
+    StorageDb,
+    build_core_contract_database,
+    build_storage_database,
+    open_cluster,
+    session_server,
+)
 from .provenance import authority as provenance_authority
 from .source_catalog import (
     FIXTURE_KIND,
@@ -482,6 +492,9 @@ class Op(StrEnum):
     LOSE_ACQUISITION_ANSWER = "lose_acquisition_answer"
     CONNECT_EXTRACTION = "connect_extraction"
     EXECUTE_EXTRACTION = "execute_extraction"
+    CONNECT_COMMITS = "connect_commits"
+    LOSE_COMMITS_ANSWER = "lose_commits_answer"
+    STALE_COMMIT_HEAD = "stale_commit_head"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -533,6 +546,9 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.LOSE_ACQUISITION_ANSWER: frozenset(),
     Op.CONNECT_EXTRACTION: frozenset({"mailbox", "password"}),
     Op.EXECUTE_EXTRACTION: frozenset(),
+    Op.CONNECT_COMMITS: frozenset({"mailbox", "password"}),
+    Op.LOSE_COMMITS_ANSWER: frozenset(),
+    Op.STALE_COMMIT_HEAD: frozenset(),
     Op.LOSE_ADMISSION_ANSWER: frozenset(),
 }
 
@@ -643,6 +659,7 @@ def main() -> None:
         acquisition_worlds: list[AcquisitionWorld] = []  # the connected acquisition world
         extraction_worlds: list[ExtractionWorld] = []  # the connected extraction world
         extraction_documents: list[str] = []  # and its observed document
+        commit_worlds: list[tuple[LosingStore, PgCluster, StorageDb]] = []  # the commit store
         try:
             for line in sys.stdin:
                 req = json.loads(line)
@@ -1115,6 +1132,43 @@ def main() -> None:
                         "plan": plan,
                         "authority": authority,
                     }
+                elif op is Op.CONNECT_COMMITS:
+                    # Connects the canonical commit owner for the signed-in owner's tenant over a
+                    # throwaway PostgreSQL storage installation (Docker, or
+                    # ``ENARGEIA_TEST_PG_DSN``) holding the D201 two-scope starting state, with the
+                    # trusted-handler subtype validator, the fixture witness and use gate. The
+                    # reply carries the accepted two-scope proposal and its root. It also passes
+                    # the registration read.
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    principal = str(ctx.metadata["principal_id"])
+                    tenant = str(ctx.metadata["tenant_id"])
+                    assert isinstance(rt.provider, Provider)
+                    rt.provider.also.add((principal, tenant))
+                    rt.identity.control = Control()
+                    dsn = stack.enter_context(contextmanager(session_server)())
+                    cluster = stack.enter_context(contextmanager(open_cluster)(dsn))
+                    database = build_storage_database(cluster, "commits")
+                    commits_owner, commit_store = mount_commits(cluster, database, tenant)
+                    commit_worlds[:] = [(commit_store, cluster, database)]
+                    rt.command_provider = CommitsProvider(None)
+                    rt.command_registry = commits_owner.install(CommandRegistry(catalog()))
+                    rt.commits = commits_owner
+                    reply = {"ok": True, "proposal": accepted_proposal(), "root": COMMIT_ROOT}
+                elif op is Op.LOSE_COMMITS_ANSWER:
+                    # The store's next commit lands and then loses its acknowledgement.
+                    commit_worlds[0][0].armed = True
+                    reply = {"ok": True}
+                elif op is Op.STALE_COMMIT_HEAD:
+                    # Another writer moved scope B's head since the proposal was staged.
+                    _, cluster, database = commit_worlds[0]
+                    with cluster.role_conn(database.name, database.migrator) as conn:
+                        conn.execute(
+                            "UPDATE engine_p2.canonical_head SET revision = revision + 1"
+                            " WHERE scope_id = 'B'"
+                        )
+                        conn.commit()
+                    reply = {"ok": True}
                 elif op is Op.EXECUTE_EXTRACTION:
                     # As the worker would: execute every planned run of the tenant once.
                     extracting = extraction_worlds[0]

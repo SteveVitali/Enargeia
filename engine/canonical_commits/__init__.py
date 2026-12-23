@@ -1,0 +1,131 @@
+"""The single canonical transaction, effect and frontier kernel (D201 TX-A).
+
+The sole writer of canonical commit groups, their members, change sets, the
+``canonical_change`` operation effects and outcomes, the accepted content manifests, canonical
+heads and the cumulative dependency frontiers (``engine_p2`` tables installed by the storage
+schema). Modules by responsibility:
+
+* ``proposal``: the D201 ``CanonicalChangeProposal`` v2 decoder (schema, canonical order,
+  stable effect fingerprint, exact participant set, before any lock);
+* ``frontier``: cumulative frontiers and knowledge-vector validation (future dependencies and
+  torn atomic groups are inconsistent; a missing retained frontier is unavailable);
+* ``subtypes``: the one registered subtype-validator dispatch port (a change with no installed
+  validator is refused, never executed);
+* ``artifacts``: exact artifact resolution and the transaction's own logical artifacts;
+* ``acceptance``: ``accept_change``, the TX-A transaction, and same-effect reconciliation;
+* ``inspection``: read-only snapshots of commit groups, their history and dependencies.
+
+Library only and Django-free: it takes the caller's connection and transaction, consumes the
+execution kernel's effect guard (``require_effect_authority``), the current-control witness, the
+one codec and the one schema validator, and grants nothing. With the shipped witness
+``engine.control.CONTROL_UNAVAILABLE``, no current-use gate and no installed subtype validator,
+every change is refused. See ADR-162.
+"""
+
+from .acceptance import (
+    ACCEPTED_OUTCOME,
+    OPERATION_KIND,
+    OUTBOX_KIND,
+    RECEIPT_KIND,
+    Acceptance,
+    CommitOutcomeUnknown,
+    CurrentGates,
+    UseGate,
+    Witness,
+    accept_change,
+    commit_change,
+)
+from .artifacts import D201_SCHEMA_VERSION, require_schema_revision, resolve
+from .frontier import (
+    Cut,
+    VectorCheck,
+    check_vector,
+    member_frontier,
+    merge,
+    stored_frontier,
+    validate_vector,
+)
+from .inspection import (
+    GroupView,
+    group_dependencies,
+    group_history,
+    list_groups,
+    read_group,
+)
+from .proposal import (
+    FINGERPRINT_PROFILE,
+    REFERENCE_ROLES,
+    ChangeProposal,
+    ExpectedHead,
+    Participant,
+    allocation_key,
+    decode_proposal,
+)
+from .refusals import DISPOSITIONS, CommitRefusal, Disposition
+from .subtypes import (
+    F1_ACTS,
+    MANIFEST_KINDS,
+    NO_VALIDATORS,
+    OPERATIONS,
+    Allocation,
+    HeadChange,
+    HeadState,
+    PendingChange,
+    StoredArtifact,
+    SubtypeValidator,
+    SubtypeValidators,
+    ValidatedChange,
+    ValidatorIdentity,
+)
+
+__all__ = [
+    "ACCEPTED_OUTCOME",
+    "D201_SCHEMA_VERSION",
+    "DISPOSITIONS",
+    "F1_ACTS",
+    "FINGERPRINT_PROFILE",
+    "MANIFEST_KINDS",
+    "NO_VALIDATORS",
+    "OPERATIONS",
+    "OPERATION_KIND",
+    "OUTBOX_KIND",
+    "RECEIPT_KIND",
+    "REFERENCE_ROLES",
+    "Acceptance",
+    "Allocation",
+    "ChangeProposal",
+    "CommitOutcomeUnknown",
+    "CommitRefusal",
+    "CurrentGates",
+    "Cut",
+    "Disposition",
+    "ExpectedHead",
+    "GroupView",
+    "HeadChange",
+    "HeadState",
+    "Participant",
+    "PendingChange",
+    "StoredArtifact",
+    "SubtypeValidator",
+    "SubtypeValidators",
+    "UseGate",
+    "ValidatedChange",
+    "ValidatorIdentity",
+    "VectorCheck",
+    "Witness",
+    "accept_change",
+    "allocation_key",
+    "check_vector",
+    "commit_change",
+    "decode_proposal",
+    "group_dependencies",
+    "group_history",
+    "list_groups",
+    "member_frontier",
+    "merge",
+    "read_group",
+    "require_schema_revision",
+    "resolve",
+    "stored_frontier",
+    "validate_vector",
+]
