@@ -135,4 +135,45 @@ The focused re-review of round 2 (READY WITH MINORS) is repaired on `disc02-fix3
 - Verification: `make lint` exit 0; focused discovery, admission and architecture tests 649 passed; the local full `make test` was stopped by the coordinator for disk space at about 87% of the Python suite (5533 passed, 0 failed) and was not rerun, so full-suite evidence is deferred to CI on the pushed head; mutants 12 of 13 killed, 1 equivalent
   (docs/build/runs/DISC02.md, "Repair round 3").
 
+## Coordinator verification
+
+- **Coordinator mutants.** Each ran on a `git archive` copy, with `engine.__file__` checked inside
+  the copy, and every one was killed:
+  - **First run (2799f6ca):** a 304 under another validator renews; a 304 with an expired body
+    renews; any evaluation result permits.
+  - **Round 1 (2cc0d705):** the seed locator is unchecked; a 304 at one locator renews another's;
+    the latest reservation is read instead of the frozen one.
+  - **Round 2 (f03a9504):** the locator is checked on the head only; on the reviewed version only;
+    the earliest approval is used; no restriction carries over a 304.
+  - **Round 3 (0bf01f0b):** a seed's admission is judged by the entry's own seed; retirement is
+    ignored; a seed's own page is misidentified.
+- **Independent review and adversarial audit** of the first run: CHANGES REQUIRED, and an unsafe
+  path that was latent only, because nothing is connected in the shipped runtime. Seeds could fetch
+  any URL, including 169.254.169.254; a 304 renewed across locators; reads went uncharged; a raw
+  locator was shown to other tenants. All were repaired in round 1 (ADR-143).
+- **Focused re-reviews:**
+  - **Of round 1: CHANGES REQUIRED.** The seed binding was self-attested; fixed in round 2
+    (ADR-144).
+  - **Of round 2: READY WITH MINORS.** A withdrawn seed still covered its origin; a test had become
+    vacuous; fixed in round 3 (ADR-145).
+  - **Of round 3: READY WITH MINORS.** The remaining minors are recorded on D-DISC02-6 and -8.
+- **CI:**
+  - 51142821018 on ef774113: success.
+  - 51161122993 on f7824964: success, and success again as a control re-run.
+  - 51198942413 and 51211607801: failed only F-046. That is a wall-clock budget in an older schema
+    test, decided by the runner's speed.
+  - Operator decision B72 changed that test to CPU time (ADR-146).
+  - 51226025106 on f3b98505: attempt 1 failed only one browser race test, a 30 s timeout untouched by DISC02 (watch); attempt 2 succeeded (Python 6296, review checker 356, Chromium 144).
+- **Ready for the operator.** These are held for you:
+  - **D-DISC02-6:**
+    - ratify discovery's exhausted-root pause and cancel, which amend ADR-128 §1;
+    - whether any other same-tenant holder of `engine.catalog.triage` counts as the independent
+      approver;
+    - whether a withdrawn locator may be read as an ordinary page under another admitted seed on
+      its origin.
+
+    Withdrawing a locator never makes its page unreadable; only campaign routes exclude pages.
+  - **D-DISC02-4:** no networked `MetadataSource` before SEC01's egress guard.
+  - **F-018 / D-OPS02-1:** grants.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
