@@ -68,7 +68,8 @@ D-ADMIN01A2-2 with D-DISC03A-6/-7 and D-DISC03B-6 (bundle), D-DISC02-5 (fraction
 | Playwright `document-extraction.spec.ts` | 2 passed |
 | Playwright `refresh-acquisition.spec.ts`, `layout-accessibility.spec.ts` | 16 passed; transfer [1,459, 149,498, 1,955] = 152,912 of 153,600 |
 | Playwright `source-catalog`, `candidate-admission`, `discovery-campaigns`, `native-contracts` | 16 passed |
-| `check-build-memory.sh .` and `--range "$(git merge-base origin/main HEAD)..HEAD"` | see the PHASE LOG worker-close entry |
+| `check-build-memory.sh .` | exit 0, no violations (19 warnings, all pre-existing reqindex warnings of other tickets) |
+| `check-build-memory.sh . --range "$(git merge-base origin/main HEAD)..HEAD"` | exit 0, no violations (0 warnings; 52 record dates, 1541 protected lines judged) |
 | PostgreSQL tests | none added or run; no new file reaches the server (F-050 does not affect them) |
 
 ## Mutants
