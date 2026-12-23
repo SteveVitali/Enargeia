@@ -273,6 +273,22 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > layer unchanged). Transitions, exceptions, delegations, holds and entitlements have no installed
 > home and stay in process. Support `tests/support/policy_store.py`; the use-policy conftest runs
 > every test on both backends; durable cases in `tests/engine/use_policy/durable/`.
+> **Update (SEC01, ADR-147; 2026-12-23):** two new library packages, both `-> security, codec`
+> (the G3 ceilings come from `engine.security.LIMITS`, plan digests and strict JSON from the
+> codec). `engine/egress/` is the fetch egress guard: `plans` (`EgressPlan`, `EffectiveLimits`),
+> `urls` (`build_request`, `check_url`, two parsers that must agree), `addresses` (the deny-range
+> list), `resolution` (`resolve_and_pin`, `PinnedPeer`), `connection` (`open_connection`,
+> `tls_context`), `redirects` (`redirect_decision`, `authorize_subrequest`), `budget`
+> (`read_bounded`) and `classification` (`classify_response`). `engine/parser_sandbox/` is format
+> admission (`formats.admit_format`), strict bounded JSON (`strict_json.bounded_json`), the
+> hardened XML parser (`xml_parsing`), archive bounds (`archives.inspect_archive`, disabled) and
+> the child-process runner (`runner.run_sandboxed`, the stdlib-only `bootstrap` script it runs,
+> `entrypoints`); the root resolves the runner names lazily so a sandbox child never imports
+> `subprocess`. Neither package is imported by production code yet (the connector planner,
+> collector and extractor adopt them, D-SEC01-2). Tests `tests/engine/egress/`,
+> `tests/engine/parser_sandbox/`; support `tests/support/egress.py`,
+> `tests/support/network_guard.py`, `tests/support/sandbox_entrypoints.py`,
+> `tests/support/threat_marks.py`.
 > Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
@@ -352,6 +368,13 @@ engine/
                        Campaign decoder), records, sources (MetadataSource seam), frontier
                        (crash-safe fair frontier), freshness (per-field metadata freshness, check
                        drafts), campaigns (DiscoveryCampaigns), stepping (kernel bridge)
+  egress/              the fetch egress guard (library): plans (EgressPlan, effective limits), urls
+                       (build_request, check_url), addresses (deny ranges), resolution (pinning),
+                       connection (pinned peer, TLS), redirects and subrequests, budget
+                       (streaming read), classification (bounded response decisions)
+  parser_sandbox/      untrusted-content parsing (library): formats (admission), strict_json,
+                       xml_parsing (hardened, unreachable), archives (bounds; disabled), runner
+                       (sandboxed child process), bootstrap (the child script), entrypoints
   ontology/            the operational ontology and type registry (library): vocabulary (H1-H8,
                        D1-D8 application map, lifecycle), signatures (E201 OntologyVersion,
                        identity), compatibility, registry, conformance (C202 proposals), profiles
@@ -394,6 +417,8 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.review_decisions` | the one review-target registry (one owner per exact kind) and the append-only book of C202 `SemanticReviewDecision`s with independence, exactness, rubric, evidence and kind-permission checks (ADR-138), each decision validated by the one schema validator before it is recorded (ADR-139 §5) | `ReviewTargets`, `ReviewTarget`, `ReviewDecisionBook`, `ReviewRequest`, `ReviewRefusal`, `EVIDENCE_ROLES` | checkout-only since ADR-139 (it validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.admission` | candidate triage and exact per-use admission over the source catalog and the sole policy registry and evaluator: metadata-review readiness steps behind the recorded F1 review, platform-scope resource binding, exact use reviews, admission proposal drafts, activation on current decisions, reliance re-evaluation (in-process desk; ADR-140) | `CandidateAdmission`, `TriageInput`, `UseReviewInput`, `ProposalBody`, `ActivationInput`, `AdmissionRefusal` (all from `engine.admission`) | wheel-owned by construction (reads no checkout file; library only) |
 | `engine.discovery` | finite discovery campaigns over admitted seeds: closed C201 `Campaign` documents, seeds over desk use reviews, the crash-safe frontier (C201 queue, caps before enqueue, fair rank with an exploration share, fence-guarded leases, atomic observation + disposition + children commit), candidates recorded in the one catalog, per-field metadata freshness (exact-representation 304, drift events), metadata check drafts, and the kernel bridge (each iteration attempt a child job of the campaign's budget root, `FrontierStepHandler` for the one scheduler; in-process store; ADR-142) | `DiscoveryCampaigns`, `MetadataFreshness`, `KernelIterations`, `FrontierStepHandler`, `decode_campaign`, `DiscoveryRefusal` (all from `engine.discovery`) | wheel-owned by construction (reads no checkout file; library only) |
+| `engine.egress` | the fetch egress guard: the immutable admitted network plan and its effective limits, request URLs from the plan only, the two-parser URL check, the deny-range list, resolution through an injected approved resolver with whole-set refusal and destination pinning, the pinned-peer TLS connection, redirect and subrequest revalidation, the streaming wire/decoded/ratio/time budget and the bounded response decision (ADR-147) | `EgressPlan`, `build_request`, `check_url`, `resolve_and_pin`, `open_connection`, `redirect_decision`, `authorize_subrequest`, `read_bounded`, `classify_response` (all from `engine.egress`) | wheel-owned by construction (reads no checkout file; library only, no real resolver or dialer) |
+| `engine.parser_sandbox` | untrusted-content parsing: strict-JSON-only format admission against media type and magic, the bounded strict JSON parse over the codec, the hardened XML parser (no admitted plan reaches it), archive bounds (disabled; the future ZIP path inspected while streaming) and the sandboxed child-process runner with platform-honest limit reporting (ADR-147) | `admit_format`, `bounded_json`, `hardened_xml`, `inspect_archive`, `ArchivePolicy`, `run_sandboxed`, `SandboxLimits`, `STRICT_JSON` (all from `engine.parser_sandbox`) | wheel-owned by construction (the child script is packaged and read through `importlib.resources`) |
 | `engine.execution` | the one durable-execution kernel: job states and transitions, root budget ledgers, dependencies, lease scopes and fences, cancellation scopes, effect identity, retry decisions, the atomic transactions over the installed J1/G2 job rows, read-only snapshots and budget adoption (mounted by `engine.scheduling` and `engine.workbench.jobs`; nothing granted) | `register_job`, `claim`, `renew`, `finish`, `cancel`, `reclaim`, `reconcile`, `promote`, `require_effect_authority`, `root_budget_state`, `RootLedger`, `LeaseScope`, `CurrentContext` (all from `engine.execution`) | wheel-owned by construction (reads no checkout file; library only, no entry point; not yet measured by a wheel build) |
 
 The support modes were measured, not assumed: the wheel was built at `df428f29`, installed outside the
@@ -422,6 +447,8 @@ codec      control     checkout          (depend on no engine package)
    review_decisions -> schemas, codec
    admission -> source_catalog, use_policy, control, codec
    discovery -> admission, source_catalog, use_policy, execution, control, codec
+   egress -> security, codec
+   parser_sandbox -> security, codec
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
@@ -444,7 +471,10 @@ codec      control     checkout          (depend on no engine package)
   `workbench → source_catalog, review_decisions` (ADR-137, ADR-138: their owners);
   `discovery → admission, source_catalog, use_policy, execution, control, codec` and
   `workbench → discovery` (ADR-142: campaigns over the desk's use reviews, the one evaluator,
-  catalog and kernel; the C201-UI05/UI07 owner `engine.workbench.discovery`).
+  catalog and kernel; the C201-UI05/UI07 owner `engine.workbench.discovery`);
+  `egress -> security, codec` and `parser_sandbox -> security, codec` (ADR-147: the fetch
+  egress guard and the parser sandbox take the G3 ceilings from `engine.security.LIMITS` and
+  the canonical bytes and strict parse from the codec; no second limits table or parser).
 - Forbidden examples: `security → database` (until CODEORG04 `fund03.isolation` imported the installers),
   `use_policy → security` (until CODEORG06 the evaluator imported `fund03.authorization`; it now
   imports `engine.control`), any production

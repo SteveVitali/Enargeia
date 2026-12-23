@@ -1107,3 +1107,130 @@ covers rechecks, carried entries and children too. A test that needs a version r
 the locator rule refuses) calls `world.base.triage()` after its revision. Each world allows at most
 two more approvals. The approver is any other member of the tenant holding `engine.catalog.triage`
 (D-DISC02-6 note).
+
+## 2026-12-23T04:08:58Z — SEC01 engine.egress and engine.parser_sandbox (ADR-147)
+
+Two libraries own G3 section 6 (G3-SEC-01..09 at the fixture layer). Both are layered
+`-> security, codec` and take every ceiling from `engine.security.LIMITS` (minimum with the
+admitted value; zero or unset disables). Never add a second guard, limits table or parser.
+
+- `engine.egress`, the fetch egress guard:
+  - `EgressPlan` is built by the plan owner only (`plan_ref`, one canonical host, https/443,
+    typed `PathTemplate`s, at most 3 exact `RedirectHop`s, `AdmittedLimits`, denied networks);
+    `.effective` gives the `EffectiveLimits`.
+  - `build_request`/`check_url`: two parsers must agree; the check is pure, so a refused URL
+    makes zero resolver calls.
+  - `resolve_and_pin(plan, resolver)` refuses the whole answer set if any answer is prohibited
+    (`prohibition`, `DENIED_IPV4`/`DENIED_IPV6`) and returns a `PinnedPeer`.
+  - `open_connection(pinned, dialer, tls)` dials the pinned address only; SNI is the original
+    host and the floor is TLS 1.2.
+  - `redirect_decision` (zero hops by default), `authorize_subrequest` with `SubrequestLog`.
+  - `read_bounded` returns `BudgetExceeded`, never a truncated body.
+  - `classify_response` returns `StopAct`, `RetryAfter`, `Redirect`, `NotModified`, `Proceed`
+    or `Failed`.
+- `engine.parser_sandbox`:
+  - `admit_format` admits strict JSON only.
+  - `bounded_json` pre-scans, then calls the codec's `parse`.
+  - `hardened_xml` is not reachable from any plan.
+  - `inspect_archive` with `ArchivePolicy()` is disabled; `ArchivePolicy.fixture_enabled()` is
+    for tests only.
+  - `run_sandboxed(entrypoint, input_bytes, SandboxLimits.effective(...))` runs a
+    `"module:function"` entry point (bytes to bytes; `STRICT_JSON` is the shipped one) in a
+    `-I -B` child. The child's audit hook is a fixture control, not an isolation boundary. Only
+    `Completed` carries output. The runner names resolve lazily, so a child never imports
+    `subprocess`.
+
+No production module imports either package yet. Adopters (DISC03A/B, DISC04, any networked
+`MetadataSource`) add themselves to `ADOPTERS` in `tests/engine/egress/test_library_boundary.py`
+(D-SEC01-2).
+
+Tests live in `tests/engine/egress/` and `tests/engine/parser_sandbox/`:
+- an autouse network-free harness, `tests/support/network_guard.py`;
+- doubles in `tests/support/egress.py`;
+- child entry points in `tests/support/sandbox_entrypoints.py`;
+- the threat-mark collector in `tests/support/threat_marks.py`;
+- the G3-SEC-01..09 map in `test_fetch_and_parse_threat_coverage.py`.
+
+Runtime evidence is D-SEC01-1 (H101, OPS04); the mounted G3-SEC-01 half is D-SEC01-3 (CAP.2).
+
+## 2026-12-23T05:21:06Z — SEC01 repair round 1: what the fixture controls enforce (ADR-148)
+
+Read the SEC01 note and ADR-147 with ADR-148. In `engine.parser_sandbox`:
+- the sandbox hook judges every path argument where the kernel resolves it;
+- it refuses `dir_fd`, directory opens, `chdir`, and listing or `os.stat` outside the readable
+  roots;
+- the runner treats any recorded refusal as `Rejected`, measures the wall clock itself and sets
+  `RLIMIT_NPROC = 0` with a fork probe;
+- `SandboxReport` gains `probes`, and `ENFORCING_PLATFORMS` (an allowlist) replaces
+  `KNOWN_UNENFORCED`;
+- the clock seam is `runner._clock`.
+
+Limits:
+- `SandboxLimits`, `ParseLimits` and `EffectiveLimits` refuse values above the G3 ceilings;
+- an enabled `ArchivePolicy` comes only from `ArchivePolicy.fixture_enabled(**bounds)`;
+- an `EgressPlan` lists redirect hops only with `activation=fixture_activation()`, because
+  `LIMITS.redirects_initial` is 0. Test plans use `tests.support.egress.egress_plan`, which
+  passes it. No production module may name either activation (`test_library_boundary.py`).
+
+In `engine.egress`:
+- only a `PinnedPeer` that `resolve_and_pin` sealed is dialled. It carries `request_seconds`, so
+  `resolve_and_pin` needs a request bound;
+- `Connection.limit_next_read(remaining)` bounds each read, and DISC03B calls it before every
+  read;
+- follow redirects with `RedirectChain`. Cross-origin headers are `forwarded_headers` (an
+  allowlist), and `FollowRedirect.headers` never carries `Host`;
+- test TLS fakes need `settimeout`.
+
+New tests by behaviour:
+- `tests/engine/parser_sandbox/test_sandbox_path_controls.py` and
+  `test_sandbox_outcome_honesty.py`;
+- `tests/engine/egress/test_dial_time_checks.py` and `test_redirect_chain.py`;
+- the entry points they run are in `tests/support/sandbox_entrypoints.py`.
+
+
+## 2026-12-23T06:23:55Z — SEC01 repair round 2: exact paths, strict imports, honest claims (ADR-149)
+
+Read the SEC01 notes, ADR-147 and ADR-148 with ADR-149. ADR-149 wins where they differ.
+
+The sandbox audit hook is a fixture tripwire, not containment. It judges only audited events
+and wrapped calls. `runner.FIXTURE_BYPASSES` lists what code in the child can still do, and no
+record may claim that writes outside scratch or reads outside the roots are impossible
+in-process.
+
+In `engine/parser_sandbox/bootstrap.py`:
+- path arguments must be exactly `str` or `bytes` (an exact `int` descriptor where allowed;
+  `os.PathLike` only via `os.fspath` to an exact type), and the hook never calls a subclass
+  method;
+- imports are a strict allowlist, `STDLIB_IMPORTS`, by exact names that cover the standard
+  library. Add a module there only if a shipped entry point imports it, and never a module
+  whose file access raises no refused event;
+- the `_imp` factories, the `posix` aliases of the wrapped `os` functions, `statvfs` and
+  `pathconf` are wrapped;
+- the hook reads only locals of `main()`. Never make it look up a module attribute, a global
+  or a built-in by name;
+- a refusal writes the fixed marker `{"refused": "<event>"}` first, then exits in a `finally`.
+
+A parser entry point imports every module and codec at module level: a lazy import during the
+parse is refused.
+
+In `engine.parser_sandbox.runner`:
+- `Completed` needs the completion record with the run's token (from the `token_fd` pipe);
+- a report line it cannot parse is `Rejected("report_unreadable")`;
+- `OUTPUT_CEILING` caps `output_bytes`.
+
+Archives: `inspect_archive` follows a ZIP64 locator as `zipfile` does and refuses directories
+that disagree (`directory_mismatch`).
+
+In `engine.egress`:
+- build `RedirectChain(plan, request, headers=...)`; `follow(response, resolver)` takes no
+  headers;
+- `same_origin_headers` and `forwarded_headers` drop C0/C1 controls and U+2028/U+2029;
+- a `DialedSocket` needs `settimeout`, which bounds the TLS handshake;
+- the `PinnedPeer` seal is identity-keyed: never copy or pickle a peer.
+
+Tests:
+- `tests/engine/parser_sandbox/test_sandbox_exact_controls.py` and
+  `test_archive_directory_agreement.py`;
+- entry points: `tests/support/sandbox_entrypoints.py`, plus `tests/support/sandbox_imports/`
+  for module-level imports;
+- raw ZIP builders: `tests/engine/parser_sandbox/support.py`.
