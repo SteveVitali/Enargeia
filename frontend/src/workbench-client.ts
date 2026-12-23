@@ -56,6 +56,14 @@ export {
   type Limits,
 } from "./api/jobs.ts";
 export { listPath, type Link } from "./api/resources.ts";
+export {
+  ACQUISITION_COMMANDS,
+  ACQUISITION_FAMILIES,
+  isAcquisitionHistory,
+  isAcquisitionInspection,
+  isAcquisitionPage,
+  type AcquisitionFamily,
+} from "./api/acquisition.ts";
 export { isRatePage, isRateState, type RateInspection } from "./api/origins.ts";
 export { isCostPage, type CostReadout } from "./api/cost-readouts.ts";
 export {

@@ -32,7 +32,7 @@ from tests.support.paths import REPO_ROOT
 # read (domain logic builds no HTTP response; the views do, conventions rule 20, ADR-094), and
 # the durable-execution kernel (ADR-106) and the current-control controller (ADR-110), the
 # ontology registry and the workbench's ONT-REG and ARCH-C01 owners over the shared read shapes
-# (ADR-122, ADR-123).
+# (ADR-122, ADR-123), and the acquisition library and its workbench owner (ADR-152).
 DJANGO_FREE_MODULES = (
     "engine.database",
     "engine.database.core_contract",
@@ -60,6 +60,8 @@ DJANGO_FREE_MODULES = (
     "engine.scheduling",
     "engine.provenance",
     "engine.workbench.containment",
+    "engine.acquisition",
+    "engine.workbench.acquisition",
 )
 
 _CHILD = """

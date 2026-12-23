@@ -55,6 +55,9 @@ export type ServerCommand =
   | { op: "connect_native_contracts"; mailbox: string; password: string }
   | { op: "observe_capability" }
   | { op: "lose_native_contracts_answer" }
+  | { op: "connect_acquisition"; mailbox: string; password: string }
+  | { op: "run_acquisition" }
+  | { op: "lose_acquisition_answer" }
   | { op: "lose_catalog_answer" }
   | { op: "revoke_catalog"; permission: string }
   | { op: "advance_catalog_epoch" }
@@ -129,6 +132,9 @@ type Replies = {
     capability: Record<string, unknown>;
   };
   lose_native_contracts_answer: { ok: true };
+  connect_acquisition: { schedule: Record<string, unknown> };
+  run_acquisition: { ok: true };
+  lose_acquisition_answer: { ok: true };
   lose_catalog_answer: { ok: true };
   revoke_catalog: { ok: true };
   advance_catalog_epoch: { ok: true };

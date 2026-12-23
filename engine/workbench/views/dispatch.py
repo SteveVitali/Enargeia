@@ -17,6 +17,7 @@ from ..routes import ACCOUNT, BINDINGS
 from ..runtime import runtime
 from . import (
     accounts,
+    acquisition,
     admission,
     assets,
     commands,
@@ -72,6 +73,8 @@ def route_view(route: str) -> View:
             return discovery.serve(request, runtime(), route)
         if route in native_contracts.ROUTES:
             return native_contracts.serve(request, runtime(), route)
+        if route in acquisition.ROUTES:
+            return acquisition.serve(request, runtime(), route)
         if route.startswith(commands.PREFIX):
             return commands.command(request, runtime(), route)
         if "HTTP_X_ENARGEIA_ENGINE_KEY" in request.META:

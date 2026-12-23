@@ -1293,3 +1293,36 @@ cited id and not in the future. A retirement basis is operator-entered, of a kin
 `engine.workbench.native_contracts.owner.RETIREMENT_BASIS_KINDS` under its E201 `$defs` URI (422
 `retirement_basis_kind`). Stored text never holds a NUL (`nul_character`, 400); library writes
 need a tenant. Owed: D-DISC03A-7 (the dedicated draft forms, bundle budget).
+
+## 2026-12-23T17:13:18Z — DISC03B engine.acquisition and the C201-UI08/UI09/UI11 owner (ADR-152)
+
+`engine.acquisition` (layer `acquisition -> native_contracts, admission, use_policy, egress, execution,
+control, security, codec`) owns known-stream refresh schedules, acquisition runs and exact checkpoints, in
+process (D-DISC03B-1). `RefreshSchedules` records versioned E201 `ScheduleDraft`s of an exact current stream
+version (CAS at the head), triggers one run per due slot `(schedule, version, stream, tenant, slot)`, records
+earlier pending slots `coalesced` and slots passed while paused `missed` (never observed), and run-now slots
+by command; it is separate from discovery and admits nothing. `AcquisitionRuns.plan_run` freezes an F2
+`RunPlan` of one qualified stream version (capability order `RUN_CAPABILITIES`, one required
+`PartitionPlan` per pageable admitted template: `offset`, a `cursor` template with its same-path first page,
+one page, or byte-range windows with `range_resume`). `run_step` reads outside the lock and commits each
+read (attempt, evidence object, counters, checkpoint) atomically under the claim's fence; cancel wins
+before commit; the boundary seam names `BOUNDARIES`. Every request goes through `Collector.fetch`: a fresh
+`NativeContracts.egress_plan` each time, one token from the `OriginBudget` seam, SEC01's request, pin,
+connection, `limit_next_read` before every read, `read_bounded`, `classify_response`, `RedirectChain`;
+the HTTP framing is the `Exchange` seam and page rows/cursors come from the `PageReader` seam (both
+fixtures only; D-DISC03B-4, -8). Resume checks every checkpoint binding (`binding_problems`) and the first
+response (`response_problems`, `range_problems`: a `200` to a range window is never concatenated). Never
+add a second guard, scheduler, ledger or validator: attempts are kernel child jobs of the run's budget root
+(`KernelRuns`), run by `AcquisitionRunHandler`; one worker runs discovery and acquisition `acquire` jobs
+through `engine.scheduling.PayloadHandlers` (exact payload prefixes). The workbench owner is
+`engine.workbench.acquisition` (purpose `source acquisition`; ten handlers via `with_handler`, pause
+`c201_ui08_6` and cancel `c201_ui09_8` accept the record's own exhausted root; fourteen reads; routes
+`routes.ACQUISITION_ROUTES`; `Runtime.acquisition` is `None` in the shipped runtime: typed 503; panel
+`frontend/src/catalog/acquisition-panel.tsx`, wire `frontend/src/api/acquisition.ts`; the shell serves
+`data-acquisition-purpose`). The disabled-kernel test names the two kernel bridges by file. Tests:
+`tests/engine/acquisition/` (fixtures `acquisition`, `acquisition_jobs`; PostgreSQL `test_run_jobs_pg.py`),
+`tests/engine/workbench/acquisition/` (fixture `acquisition_routes`); support `tests/support/acquisition.py`
+(`acquisition_world`, `ScriptedExchange`, `RangeFile`, `FixturePages`, `FixtureOrigins`, `FixtureJobs`,
+`AcquisitionProvider`); the browser server adds `connect_acquisition`, `run_acquisition` and
+`lose_acquisition_answer` (mirrored in `ServerCommand`); spec `refresh-acquisition.spec.ts`. The shell bundle
+is 152,401 of 153,600 compressed bytes. No grant (F-018).
