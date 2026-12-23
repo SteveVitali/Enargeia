@@ -185,3 +185,49 @@ def test_an_unknown_template_or_parameter_never_becomes_a_request(
         )
     assert refused.value.code.startswith("request_refused")
     assert world.origins.taken == []
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        pytest.param(b'<html><form><input type=password name="p"></form></html>',
+                     id="unquoted-password"),
+        pytest.param(b"<html><p>Sign&#32;in</p><input type=&quot;password&quot;></html>",
+                     id="entity-login"),
+        pytest.param(b'<html><form action="/login"><input type="password"></form></html>',
+                     id="quoted-password"),
+    ],
+)  # fmt: skip
+def test_a_login_page_answered_200_is_never_a_committed_page(
+    acquisition: AcquisitionWorld, body: bytes
+) -> None:
+    """SEC01's classification residue (D-SEC01-2 note): whether or not the classifier names a
+    200 login page a challenge, it is failed ingestion here: stopped, or quarantined as an
+    unreadable page; nothing of it is retained as evidence or checkpointed."""
+    world = acquisition
+    world.exchange.script["/api/permits?offset=0"] = [ok(body, media="text/html")]
+    run = world.plan()
+    world.step(run.run_id)
+    view = world.view(run.run_id)
+    assert view.partition_states[0][1] in ("failed", "quarantined")
+    assert view.checkpoints == ()
+    assert world.runs.evidence_list("synthetic", tenant_id=world.tenant) == ()
+
+
+def test_a_numeric_label_plan_host_is_never_resolved() -> None:
+    """A route whose host is ``foo.0x7f`` (a label a WHATWG parser reads as an address; the
+    D-SEC01-2 residue) builds a plan, but SEC01's request check refuses it as an IP literal
+    before any lookup: the run is suspended, nothing is resolved or dialled."""
+    from tests.support.acquisition import PAGE, route
+
+    world = acquisition_world(T0)
+    admitted = route(world.contracts, (PAGE,))
+    world.contracts.routes.routes[:] = [
+        type(admitted)(admitted.origin_policy_ref, admitted.deployment_ref, "foo.0x7f",
+                       admitted.templates, admitted.limits)
+    ]  # fmt: skip
+    run = world.plan()
+    world.step(run.run_id)
+    view = world.view(run.run_id)
+    assert (view.state, view.reason) == ("suspended", "request_refused:ip_literal")
+    assert world.resolver.calls == [] and world.dialer.calls == []

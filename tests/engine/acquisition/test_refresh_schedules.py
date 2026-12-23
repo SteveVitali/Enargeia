@@ -226,3 +226,36 @@ def test_a_triggered_run_fetches_only_the_streams_admitted_route(
     assert [u for u, _ in world.exchange.sent] == [
         "https://data.example.invalid/api/permits?offset=0"
     ]
+
+
+def test_a_refused_slot_stays_pending_and_other_schedules_still_trigger(
+    acquisition: AcquisitionWorld,
+) -> None:
+    """A slot whose run cannot be planned now is not recorded as triggered (nothing is
+    pretended) and does not stop another schedule's slot."""
+    world = acquisition
+    first, second = _create(world), _create(world)
+    world.tick(5)
+    planned = _start(world)
+
+    def start(version: Any, slot: Any) -> str:
+        if version.schedule_id == first.schedule_id:
+            raise AcquisitionRefusal("forbidden", "use_deny")
+        return planned(version, slot)
+
+    triggered = world.schedules.tick(REALM, world.now, start, tenant_id=world.tenant)
+    assert [s.schedule_id for s in triggered] == [second.schedule_id]
+    state = world.schedules.schedule(REALM, first.schedule_id, tenant_id=world.tenant)
+    assert state is not None and not [s for s in state.slots if s.state == "triggered"]
+    assert [s.index for s in world.schedules.tick(REALM, world.now, planned,
+                                                  tenant_id=world.tenant)] == [0]  # fmt: skip
+
+
+def test_retry_needs_something_to_retry(acquisition: AcquisitionWorld) -> None:
+    """A run with nothing failed and nothing waiting for a retry refuses a retry."""
+    world = acquisition
+    run = world.plan()
+    with pytest.raises(AcquisitionRefusal) as refused:
+        world.runs.retry(REALM, run.run_id, run.ref(), "o", "c", world.now,
+                         tenant_id=world.tenant)  # fmt: skip
+    assert refused.value.code == "run_planned"

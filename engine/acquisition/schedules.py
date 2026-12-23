@@ -278,7 +278,10 @@ class RefreshSchedules:
                 slot = self._due(found, now)
                 if slot is None:
                     continue
-                run_id = start(found.versions[-1], slot)
+                try:
+                    run_id = start(found.versions[-1], slot)
+                except AcquisitionRefusal:
+                    continue  # the slot stays pending; the next tick asks again
                 done = replace(slot, state="triggered", run_id=run_id)
                 found.slots[done.identity] = done
                 found.last_index[slot.version] = cast(int, slot.index)

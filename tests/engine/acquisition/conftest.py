@@ -15,7 +15,6 @@ from tests.support.network_guard import forbid_network
 from tests.support.postgres import CoreContractDb, PgCluster, build_core_contract_database
 
 
-
 @pytest.fixture(autouse=True)
 def offline(monkeypatch: pytest.MonkeyPatch) -> None:
     """Every acquisition test runs with real DNS and non-UNIX connects failing the test."""

@@ -1094,8 +1094,9 @@ class AcquisitionRuns:
         basis: tuple[Mapping[str, Any], ...] = (),
     ) -> RunView:
         """Reopen every failed required partition whose reason a retry may answer, from its
-        last checkpoint, under the run's same effect identity (refused when any attempt's
-        outcome is unknown, a partition's stop is final, or its retries are spent)."""
+        last checkpoint, under the run's same effect identity, or continue a partition left open
+        by a ``Retry-After`` (refused when any attempt's outcome is unknown, a partition's stop
+        is final, its retries are spent, or nothing waits for a retry)."""
         with self._lock:
             run = self._owned(realm, run_id, tenant_id, target)
             if run.open_attempts:
@@ -1103,15 +1104,19 @@ class AcquisitionRuns:
             if run.state not in ("partial", "failed", "fetching", "leased"):
                 raise AcquisitionRefusal("conflict", f"run_{run.state}")
             reopened = []
+            waiting = False  # a partition still open after a Retry-After
             for partition in run.partitions.values():
-                if partition.state in ("validated", "planned", "requesting"):
+                if partition.state in ("planned", "requesting"):
+                    waiting = waiting or partition.reason == "retry_after"
+                    continue
+                if partition.state == "validated":
                     continue
                 if not _retryable(partition.reason):
                     raise AcquisitionRefusal("conflict", "incompatible_checkpoint")
                 if _retries(run, partition) <= 0:
                     raise AcquisitionRefusal("exhausted", "retries_exhausted")
                 reopened.append(partition)
-            if not reopened and run.state in ("partial", "failed"):
+            if not reopened and not waiting:
                 raise AcquisitionRefusal("conflict", "nothing_to_retry")
             for partition in reopened:
                 partition.retries += 1
