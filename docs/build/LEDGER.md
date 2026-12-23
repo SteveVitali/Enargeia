@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA02A            # 128 (not yet dispatched); inFlight: DISC03B #71 round 1 (CI, coordinator mutants, focused re-review), DISC04 #72 review + audit (B74 O1/O6)
+nextTicket:      DATA02A            # 128 (not yet dispatched); inFlight: DISC04 #72 repair round 1 (B74 O1/O6)
 lastCompleted:   DISC04
 blockedOn:
 pauseRequested:  false            # B77
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-disc04  # PR #72 → stevenvitali/enargeia-v09-disc03b (#71 draft, repair round 1 merged); #70 ready, draft
+chainTip:        stevenvitali/enargeia-v09-disc04  # PR #72 → stevenvitali/enargeia-v09-disc03b (#71 ready); #70 merged, draft
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-23T20:26:37Z
+updatedAt:       2026-12-23T21:07:09Z
 ```
 
 ## OPEN FINDINGS
@@ -172,6 +172,9 @@ updatedAt:       2026-12-23T20:26:37Z
 - 2026-12-23T19:04:16Z · F-048 · resolution · Billing fixed by the operator (B73): CI runs again. The operator merged #64–#69 into main; push run 51404394236 on aa067b17 (main after #69) succeeded. #70's blocked run 51375613556 (957ed15a) is re-run. · RESOLVED
 - 2026-12-23T19:04:16Z · F-050 · from DISC03B (coordinator) · CI 51396679972 on d8f92c39 (PR #71) failed with 7292 passed, 3 skipped, 5 errors: every test in `tests/engine/acquisition/test_run_jobs_pg.py` errors at setup with "real network use in an offline test: getaddrinfo('localhost')". CI reaches PostgreSQL through ENARGEIA_TEST_PG_DSN at localhost, and the network guard refuses that name resolution; local runs use the Docker harness and pass. The guard must allow the harness's database connection without weakening what it refuses for code under test. For the DISC03B repair round. · OPEN
 - 2026-12-23T20:26:37Z · F-051 · from DISC03B (repair worker) · `tests/engine/scheduling/test_worker_release_gate_pg.py` fails intermittently: 1 of 3 runs on a 22f18626 archive copy (before repair round 1) and 1 of 2 on its tip; nothing it imports changed in DISC03B. Not yet seen in CI. Investigate and fix (never by weakening the check), or quarantine with a reason per B74 O0, if it shows in CI. · OPEN
+- 2026-12-23T21:07:09Z · F-049 · resolution · DISC03B round 1 (ADR-153) pins a cancel between pages: exactly one request and `stopped_reason == "cancelled"`; the review, audit and re-review rate the mutant near-equivalent (cancel marks every open partition cancelled). · RESOLVED
+- 2026-12-23T21:07:09Z · F-050 · resolution · DISC03B round 1: `tests/support/postgres.py` resolves the test DSN host once at session scope and connects with `hostaddr=` (guard unchanged; CI keeps its localhost DSN). CI 51431554014 on 9109cb09: success (Python 7373 + 3 skipped, checker 356, Chromium 153). · RESOLVED
+- 2026-12-23T21:07:09Z · F-051 · note · Cause found by the DISC03B re-review: the test's control clock is frozen at creation while `register_job` uses the database clock, and the release gate refuses when they differ by more than its 1 s uncertainty (`engine/current_control/release.py:126-127`); under load more than 1 s passes before the third admission. It passed 5/5 alone and failed 1/3 inside the scheduling directory run. Fix: a fixture clock that follows real time, never a looser gate. · OPEN
 
 ## GATE DECISIONS
 
@@ -1119,3 +1122,7 @@ updatedAt:       2026-12-23T20:26:37Z
 - 2026-12-23T20:20:35Z — worker-close — DISC03B # 126 repair round 1 (fresh worker; disc03b-fix1 22f18626..HEAD; ADR-153) · PR #71 (draft, not pushed) · Fixed review M1-M3, m1-m9 and audit A1-A15: a denial suspends the route (one request) and resumes only after requalification; per-act rows/retained (per run) from the fresh plan; runs bound to their route_digest; framing headers read once; exact 206 windows, unrequested 206 refused, per-page validators; Retry-After honoured (kernel not_before); terminal runs recover as linked runs, suspended runs cancellable; nothing changes before the kernel admits; continuation past one attempt; bounded schedules, slot accounting fixed; reading, cursor, commit-time authority and tenant keys; panel identifiers encoded; F-050 fixed in the harness (hostaddr pinned at session scope; guard unchanged). **Verify:** make lint PASS; Linux mypy 0 (314); non-pg 1665 passed/1 skipped; pg run_jobs 6 passed (also via a localhost DSN); review checker 356; frontend 242; Playwright 17; review mutants 24 killed/2 equivalent/6 n/a; 53 repair mutants killed; F-049 killed; bundle 152,452/153,600. **Deferrals:** D-DISC03B-10 opened; notes D-SEC01-2, D-DISC03B-1/3/5/7/8/9. **Deviations:** six tests corrected that asserted the wrong behaviour (listed in the run ledger); test_worker_release_gate_pg.py flaky on the base too (not touched). chainTip → unchanged · next → coordinator review · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-23T20:26:37Z — repair — DISC03B # 126 round 1 (fresh worker; disc03b-fix1 22f18626..c9508822; ADR-153) merged in this entry's commit. Inputs: CI 51396679972 on d8f92c39 failed (7292 passed, 5 errors: F-050); review CHANGES REQUIRED (M1 a denial failed one partition instead of suspending the route; M2 ceilings from the frozen plan only; M3 F-050; 9 minors; 11 real mutant survivors); audit A7/A8 reachable in the caller's own tenant (unbounded interval; run-now while paused), A1-A6 latent, A9-A15. Fixed: test DSN host pinned with hostaddr at session scope (guard unchanged); denials suspend, resume only after requalification; per-act limits from the fresh plan; route_digest binding; framing, 206 and window checks; Retry-After; bounded schedules and slot accounting; linked recovery runs; continuations; policy re-checked at commit; tenant keys; panel encoding. D-DISC03B-10 opened. Worker: lint/mypy 0, non-pg 1665, pg 33/34 (F-051), unit 242, Playwright 17; mutants: review's 24 killed (2 equivalent), own 53/53; bundle 152,452 B. Six tests that asserted the faulty behaviour corrected (runs/DISC03B.md). Rule slip: a temp file in /tmp (removed). Next: CI, coordinator mutants, re-review, merge forward into …disc04. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-23T21:07:09Z — re-review — DISC03B # 126 focused re-review of round 1 (read-only, 9109cb09): READY WITH MINORS. M1, M2 and F-050/M3 fixed and checked end to end (localhost DSN: 6 passed with the pin, 6 errors reverted); every other review/audit finding fixed or recorded; the review's 11 survivors and F-049 killed. New minors, all behind fixture seams: N1 a denial or 429 with an unreadable body is not classified; N2 an integer `more` accepted; N3 runs stopped by the origin budget never continue; N4 an unrecorded request when authority is unknown at commit; N6 four untested behaviours; N7 linked runs re-freeze limits from the fresh route (vs ADR-153 §3/§10); NITs. Recorded as DEFERRALS notes on D-DISC03B-4/-8/-9. Reviewer: 209 non-pg, pg 6+6, 47 mutants (38 killed, 4 real survivors = N6, 4 equivalent). Coordinator mutants on c9508822 (route binding, per-act rows and retained bytes, unrequested 206, 206 length, denial suspend, Retry-After, run-now while paused, interval bound, repeated framing headers) 10/10 killed; the unmutated control passed 196. CI 51431554014 on 9109cb09: success (7373 + 3 skipped, 356, Chromium 153; 38 min). · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-23T21:07:09Z — ready — DISC03B PR #71 marked ready for the operator. Held for the operator: D-DISC03B-1..10 (durable stores, staging layer, beyond-fixture requirement legs, the HTTP Exchange, replay and retention execution, dedicated forms, the E201 list gap, seams without producers, readings to confirm), D-SEC01-2, F-018/D-OPS02-1, F-051 (flaky test, cause known). The chain continues on …disc04 (#72, repair round 1). · harness: claude-code/claude-opus-5-5/coordinator
