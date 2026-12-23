@@ -305,3 +305,21 @@ def test_a_completed_receipt_is_not_replayed_after_a_current_denial(
     world.provider.removed = frozenset({"engine.catalog.configure"})
     again, _, _ = world.command("c201_ui03_15", lib.connector(), key=key, if_match=if_match)
     assert again.status_code == 403, again.content
+
+
+def test_a_retirement_names_the_paths_own_stream(contracts_routes: ContractsRouteWorld) -> None:
+    """The control's exact target must be the path's stream: another stream's head is refused
+    and neither stream is retired."""
+    world, lib = contracts_routes, contracts_routes.world
+    first = _accepted(world, "c201_ui03_4", lib.stream_contract())
+    second = _accepted(world, "c201_ui03_4", lib.stream_contract())
+    basis = [{"schema_uri": "urn:x", "kind": "Disposition", "id": "d-1"}]
+    control = {"target_ref": second, "checkpoint_ref": None, "basis_refs": basis}
+    response, _, _ = world.command("c201_ui03_6", control, first["id"])
+    assert (response.status_code, _body(response)["code"]) == (422, "invalid_semantics")
+    for stream in (first, second):
+        assert world.json(f"{STREAMS}/{stream['id']}")["state"]["lifecycle"] == "active"
+    unexact = {"target_ref": {k: v for k, v in first.items() if k not in ("version", "digest")},
+               "checkpoint_ref": None, "basis_refs": basis}  # fmt: skip
+    refused, _, _ = world.command("c201_ui03_6", unexact, first["id"])
+    assert refused.status_code == 422, refused.content
