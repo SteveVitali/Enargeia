@@ -369,6 +369,9 @@ def make_scratch_immutable(_data: bytes) -> bytes:
     os.mkdir("d")
     with open("d/pinned", "wb") as handle:
         handle.write(b"x")
-    os.chflags("d/pinned", stat.UF_IMMUTABLE)
-    os.chflags("d", stat.UF_IMMUTABLE)
+    if sys.platform == "linux":  # no BSD file flags; the test that uses this is skipped there
+        raise OSError("BSD file flags are unavailable on this platform")
+    else:
+        os.chflags("d/pinned", stat.UF_IMMUTABLE)
+        os.chflags("d", stat.UF_IMMUTABLE)
     return b"ok"
