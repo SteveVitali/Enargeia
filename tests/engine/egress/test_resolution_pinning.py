@@ -191,3 +191,28 @@ def test_resolution_is_disabled_without_a_connect_bound() -> None:
     with pytest.raises(LimitDisabled):
         resolve_and_pin(plan, resolver)
     assert resolver.calls == []
+
+
+@pytest.mark.threat("G3-SEC-05")
+@pytest.mark.parametrize(
+    "answer",
+    [
+        pytest.param("2600:1f00::5efe:7f00:1", id="isatap-loopback"),
+        pytest.param("2600:1f00::200:5efe:a9fe:a9fe", id="isatap-global-bit-metadata"),
+        pytest.param("2600:1f00::5efe:a00:5", id="isatap-private"),
+    ],
+)
+def test_an_isatap_address_embedding_a_prohibited_ipv4_is_refused(
+    plan: EgressPlan, answer: str
+) -> None:
+    """An ISATAP interface identifier embeds an IPv4 address; when that address is
+    prohibited the whole answer is refused and quarantined."""
+    with pytest.raises(ResolutionRefused) as refused:
+        resolve_and_pin(plan, StubResolver([[answer]]))
+    assert refused.value.quarantine and "isatap" in refused.value.detail
+
+
+def test_an_isatap_address_embedding_a_public_ipv4_is_allowed(plan: EgressPlan) -> None:
+    """Positive control: a global ISATAP address whose embedded IPv4 is public is pinned."""
+    pinned = resolve_and_pin(plan, StubResolver([["2600:1f00::5efe:808:808"]]))
+    assert str(pinned.address) == "2600:1f00::5efe:808:808"

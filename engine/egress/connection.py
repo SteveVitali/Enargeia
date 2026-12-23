@@ -1,11 +1,16 @@
 """Dialling the pinned peer only, with TLS bound to the original host (G3 section 6).
 
-``open_connection`` hands the injected dialer the pinned address (never a host name, so the
-dialer cannot resolve), the pinned port and the connect bound (the plan's, at most the G3
-ceiling) as its timeout. After connecting it checks that the socket's actual peer is the pinned
-address and port, then wraps it in TLS through the injected wrapper with ``server_hostname`` set
-to the original host and the context from ``tls_context`` (certificate required, host name
-checked, TLS 1.2 minimum); a negotiated version below the floor is refused, never downgraded.
+``open_connection`` dials only a peer ``resolve_and_pin`` sealed, and re-checks it at the dial
+anyway: the address against the deny-range list, the port (443), the host (canonical) and both
+bounds (positive, at most the G3 ceilings). It hands the injected dialer the pinned address
+(never a host name, so the dialer cannot resolve), the port and the connect bound (at most
+``min(plan, 10 s)``) as its timeout. After connecting it checks that the socket's actual peer is
+the pinned address and port, then wraps it in TLS through the injected wrapper with
+``server_hostname`` set to the original host and the context from ``tls_context`` (certificate
+required, host name checked, TLS 1.2 minimum); a negotiated version below the floor is refused,
+never downgraded. Finally it sets the stream's per-read timeout to the whole-request bound, so
+no single read can block past it; ``Connection.limit_next_read`` narrows that to what is left
+of the request before each read (the collector's duty, ADR-148).
 
 Nothing here reads proxy environment variables or installs a proxy handler: the only route is
 the dialer the caller passes. The real dialer, approved resolver, network namespace and TLS
@@ -19,14 +24,21 @@ import ssl
 from dataclasses import dataclass
 from typing import Any, Final, Protocol
 
-from .plans import EgressPlan
-from .refusals import ConnectionRefused
+from engine.security import LIMITS
+
+from .addresses import prohibition
+from .plans import PORT, EgressPlan, canonical_host
+from .refusals import ConnectionRefused, PlanRefused
 from .resolution import PinnedPeer
 
 TLS_MINIMUM: Final = ssl.TLSVersion.TLSv1_2
 ACCEPTED_TLS_VERSIONS: Final = frozenset({"TLSv1.2", "TLSv1.3"})
 # Headers that carry credentials; they never cross an origin.
 CREDENTIAL_HEADERS: Final = frozenset({"authorization", "cookie", "proxy-authorization"})
+# The only headers a request may carry to another origin (compared case-insensitively, with
+# surrounding whitespace ignored). ``Host`` is never forwarded: the next request names its own.
+FORWARDED_HEADERS: Final = frozenset({"accept", "accept-encoding", "accept-language", "user-agent"})
+_TOKEN: Final = frozenset("!#$%&'*+-.^_`|~0123456789abcdefghijklmnopqrstuvwxyz")
 
 
 class DialedSocket(Protocol):
@@ -38,9 +50,11 @@ class DialedSocket(Protocol):
 
 
 class TlsStream(Protocol):
-    """A TLS-wrapped stream: its negotiated protocol version."""
+    """A TLS-wrapped stream: its negotiated protocol version and a per-read timeout."""
 
     def version(self) -> str | None: ...
+
+    def settimeout(self, value: float | None) -> None: ...
 
     def close(self) -> None: ...
 
@@ -72,19 +86,49 @@ def tls_context() -> ssl.SSLContext:
 
 @dataclass(frozen=True, slots=True)
 class Connection:
-    """An open TLS connection to exactly the pinned peer."""
+    """An open TLS connection to exactly the pinned peer. Its stream's per-read timeout is the
+    whole-request bound; ``limit_next_read`` narrows it to what remains of the request."""
 
     peer: PinnedPeer
     stream: TlsStream
     tls_version: str
+    read_seconds: float
+
+    def limit_next_read(self, remaining_seconds: float) -> None:
+        """Bound the next blocking read by ``remaining_seconds`` (never above the request
+        bound). Call it before each read with the time left of the whole request; a request
+        with no time left is refused rather than read."""
+        if type(remaining_seconds) not in (int, float) or not remaining_seconds > 0:
+            raise ConnectionRefused("request_time_spent", "no time is left for another read")
+        self.stream.settimeout(min(float(remaining_seconds), self.read_seconds))
+
+
+def _recheck(pinned: object) -> tuple[PinnedPeer, float, float]:
+    """The pin is ``resolve_and_pin``'s, and still within every rule, at the dial."""
+    if not isinstance(pinned, PinnedPeer) or not pinned.sealed:
+        raise ConnectionRefused("not_pinned", "only a peer resolve_and_pin sealed is dialled")
+    try:
+        canonical_host(pinned.host)
+    except PlanRefused as exc:
+        raise ConnectionRefused("not_pinned", "the pinned host is not canonical") from exc
+    reason = prohibition(pinned.address)
+    if reason is not None:
+        raise ConnectionRefused("prohibited_peer", f"{pinned.address} ({reason})")
+    if type(pinned.port) is not int or pinned.port != PORT:
+        raise ConnectionRefused("not_pinned", f"port {pinned.port!r}; only {PORT}")
+    bounds = (pinned.connect_seconds, pinned.request_seconds)
+    if any(type(bound) is not int or bound <= 0 for bound in bounds):
+        raise ConnectionRefused("not_pinned", "a connection needs positive bounds")
+    connect = float(min(pinned.connect_seconds, LIMITS.connect_seconds))
+    request = float(min(pinned.request_seconds, LIMITS.request_seconds))
+    return pinned, connect, request
 
 
 def open_connection(pinned: PinnedPeer, dialer: Dialer, tls: TlsWrapper) -> Connection:
     """Dial ``pinned`` through ``dialer`` and wrap it in TLS through ``tls`` (module docstring)."""
-    if not isinstance(pinned, PinnedPeer) or pinned.connect_seconds <= 0:
-        raise ConnectionRefused("not_pinned", "a connection needs a pinned peer and a bound")
+    pinned, connect_seconds, request_seconds = _recheck(pinned)
     try:
-        sock = dialer.dial(str(pinned.address), pinned.port, float(pinned.connect_seconds))
+        sock = dialer.dial(str(pinned.address), pinned.port, connect_seconds)
     except Exception as exc:  # a failed dial is a refused connection, never a fallback route
         raise ConnectionRefused("dial_failed", type(exc).__name__) from exc
     try:
@@ -101,10 +145,15 @@ def open_connection(pinned: PinnedPeer, dialer: Dialer, tls: TlsWrapper) -> Conn
         if version not in ACCEPTED_TLS_VERSIONS:
             stream.close()
             raise ConnectionRefused("tls_below_floor", f"negotiated {version!r}")
+        try:
+            stream.settimeout(request_seconds)
+        except (AttributeError, OSError, ValueError) as exc:
+            stream.close()
+            raise ConnectionRefused("read_timeout_unset", type(exc).__name__) from exc
     except BaseException:
         sock.close()
         raise
-    return Connection(pinned, stream, str(version))
+    return Connection(pinned, stream, str(version), request_seconds)
 
 
 def _is_peer(peer: object, pinned: PinnedPeer) -> bool:
@@ -127,19 +176,45 @@ def request_headers(plan: EgressPlan) -> tuple[tuple[str, str], ...]:
 
 
 def without_credentials(headers: tuple[tuple[str, str], ...]) -> tuple[tuple[str, str], ...]:
-    """``headers`` with every credential-bearing header removed (cross-origin forwarding)."""
-    return tuple((name, value) for name, value in headers if name.lower() not in CREDENTIAL_HEADERS)
+    """``headers`` with every credential-bearing header removed, by name in any case and with
+    surrounding whitespace ignored (``"Authorization "`` is a credential too). Cross-origin
+    forwarding uses the stricter ``forwarded_headers``."""
+    return tuple(
+        (name, value)
+        for name, value in headers
+        if not (type(name) is str and name.strip().lower() in CREDENTIAL_HEADERS)
+    )
+
+
+def forwarded_headers(headers: tuple[tuple[str, str], ...]) -> tuple[tuple[str, str], ...]:
+    """The headers a request may carry to another origin: only ``FORWARDED_HEADERS``, each name
+    compared case-insensitively with surrounding whitespace ignored (and forwarded stripped).
+    Never ``Host``, a credential, a cookie or any custom (``X-Api-Key``-style) header, and
+    never a value holding a line break or another control character."""
+    forwarded: list[tuple[str, str]] = []
+    for name, value in headers:
+        if type(name) is not str or type(value) is not str:
+            continue
+        key = name.strip()
+        if not set(key.lower()) <= _TOKEN or key.lower() not in FORWARDED_HEADERS:
+            continue
+        if any((ord(c) < 0x20 and c != "\t") or ord(c) == 0x7F for c in value):
+            continue
+        forwarded.append((key, value))
+    return tuple(forwarded)
 
 
 __all__ = [
     "ACCEPTED_TLS_VERSIONS",
     "CREDENTIAL_HEADERS",
+    "FORWARDED_HEADERS",
     "TLS_MINIMUM",
     "Connection",
     "DialedSocket",
     "Dialer",
     "TlsStream",
     "TlsWrapper",
+    "forwarded_headers",
     "open_connection",
     "request_headers",
     "tls_context",

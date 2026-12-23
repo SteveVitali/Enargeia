@@ -18,6 +18,7 @@ class Member:
     mode: int | None = None
     flag_bits: int = 0
     compression: int = zipfile.ZIP_DEFLATED
+    create_system: int = 3
 
 
 def build_zip(*members: Member) -> bytes:
@@ -27,7 +28,7 @@ def build_zip(*members: Member) -> bytes:
             info = zipfile.ZipInfo(member.name, date_time=(2026, 1, 1, 0, 0, 0))
             info.compress_type = member.compression
             if member.mode is not None:
-                info.create_system = 3
+                info.create_system = member.create_system
                 info.external_attr = member.mode << 16
             archive.writestr(info, member.body)
     data = bytearray(buffer.getvalue())
@@ -40,6 +41,38 @@ def build_zip(*members: Member) -> bytes:
                 data[at + offset] |= flags[0]
                 at = data.find(signature, at + 4)
     return bytes(data)
+
+
+def with_raw_name(data: bytes, written: str, raw: bytes) -> bytes:
+    """``data`` with member name ``written`` replaced by the same-length ``raw`` bytes in both
+    the local and the central header (``zipfile`` cannot write a NUL in a name)."""
+    encoded = written.encode()
+    assert len(encoded) == len(raw) and data.count(encoded) == 2
+    return data.replace(encoded, raw)
+
+
+def overstate_compressed_size(data: bytes, extra: int) -> bytes:
+    """``data`` (one deflated member) with ``extra`` zero bytes of padding inserted before the
+    central directory and the central directory's compressed size grown by ``extra``: the
+    declared size lies, the archive still opens with ``zipfile``."""
+    central = data.rfind(b"PK\x01\x02")
+    end = data.rfind(b"PK\x05\x06")
+    record = bytearray(data[central:end])
+    size = int.from_bytes(record[20:24], "little") + extra
+    record[20:24] = size.to_bytes(4, "little")
+    trailer = bytearray(data[end:])
+    offset = int.from_bytes(trailer[16:20], "little") + extra
+    trailer[16:20] = offset.to_bytes(4, "little")
+    return data[:central] + b"\x00" * extra + bytes(record) + bytes(trailer)
+
+
+def lie_about_member_count(data: bytes, count: int) -> bytes:
+    """``data`` with its end-of-central-directory entry counts set to ``count``."""
+    end = data.rfind(b"PK\x05\x06")
+    trailer = bytearray(data[end:])
+    trailer[8:10] = count.to_bytes(2, "little")
+    trailer[10:12] = count.to_bytes(2, "little")
+    return data[:end] + bytes(trailer)
 
 
 def noise(size: int, seed: str = "noise") -> bytes:

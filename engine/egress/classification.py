@@ -8,8 +8,9 @@
   ``Alt-Svc``, ``Refresh`` or URLs in the body that are not the plan host) are ignored and
   recorded, never followed.
 * ``RetryAfter(seconds)`` for 429 with a valid delta-seconds ``Retry-After`` no longer than the
-  plan admits, only while ``retries_left > 0``; a longer wait is a failure, never an earlier
-  retry, and an HTTP-date form is not honoured.
+  plan admits, only while ``retries_left > 0`` and only when the plan admits a wait at all (an
+  unset wait bound disables the retry, even for ``Retry-After: 0``); a longer wait is a
+  failure, never an earlier retry, and an HTTP-date form is not honoured.
 * ``Redirect`` for 301/302/303/307/308 (decided by ``redirect_decision``), ``NotModified`` for
   304 (a conditional revalidation), ``Proceed`` for 2xx.
 * ``Failed`` for every other status, with the status as its safe counter. Whether a 5xx is
@@ -17,6 +18,10 @@
 
 Retry and budget accounting stay with the acquisition owner and the job owner; this returns the
 decision only. Login and challenge recognition is deliberately broad: a false stop fails closed.
+It reads the first ``BODY_HEAD_BYTES`` of the **decoded** body: a head that is still
+compressed is a ``Failed`` (``body_head_not_decoded``), a byte-order mark or UTF-16 NUL bytes
+are ignored for matching, every ``cf-mitigated`` value counts, and a JSON login answer
+(``login_required``, ``unauthenticated``, ...) stops too. A marker past the head is not seen.
 """
 
 from __future__ import annotations
@@ -38,6 +43,16 @@ CHALLENGE_MARKERS: Final = (
     b"unusual traffic",
 )
 LOGIN_MARKERS: Final = (b'type="password"', b"type='password'", b"sign in", b"log in", b"login")
+# Login answers in any body (JSON APIs answer a missing session without HTML).
+API_LOGIN_MARKERS: Final = (
+    b"login_required",
+    b"login required",
+    b"unauthenticated",
+    b"not_authenticated",
+    b"authentication required",
+    b"authentication_required",
+)
+COMPRESSED_MAGIC: Final = (b"\x1f\x8b", b"\x28\xb5\x2f\xfd", b"BZh", b"\xfd7zXZ\x00")
 ALTERNATE_HEADERS: Final = ("location", "content-location", "link", "alt-svc", "refresh")
 _URL_HOST: Final = re.compile(rb"(?i)\b(?:https?|wss?|ftp)://([a-z0-9.\-\[\]:]+)")
 _ALT_SVC_HOST: Final = re.compile(rb'="([^":]*):[0-9]+"')
@@ -94,6 +109,8 @@ def classify_response(
     if type(status) is not int or not 100 <= status <= 599:
         return Failed(0, "invalid_status")
     head = bytes(body_head[:BODY_HEAD_BYTES])
+    if head.startswith(COMPRESSED_MAGIC):
+        return Failed(status, "body_head_not_decoded")
     alternates = _alternates(plan, headers, head)
     if status in (401, 403):
         return StopAct(status, f"status_{status}", alternates)
@@ -120,6 +137,8 @@ def _retry(
     effective = plan.effective
     if type(retries_left) is not int or not 0 < retries_left <= effective.retries:
         return Failed(429, "no_retry_budget", alternates)
+    if effective.retry_after_seconds <= 0:
+        return Failed(429, "retry_wait_not_admitted", alternates)
     values = [v.strip() for k, v in headers if k.lower() == "retry-after"]
     if len(values) != 1 or not _DELTA_SECONDS.fullmatch(values[0]):
         return Failed(429, "retry_after_invalid", alternates)
@@ -130,15 +149,22 @@ def _retry(
 
 
 def _challenge(headers: tuple[tuple[str, str], ...], head: bytes) -> str | None:
-    names = {k.lower(): v.lower() for k, v in headers}
-    if "www-authenticate" in names or "proxy-authenticate" in names:
+    values: dict[str, list[str]] = {}
+    for key, value in headers:
+        values.setdefault(key.strip().lower(), []).append(value.strip().lower())
+    if "www-authenticate" in values or "proxy-authenticate" in values:
         return "authentication_challenge"
-    if names.get("cf-mitigated") == "challenge":
+    if "challenge" in values.get("cf-mitigated", []):
         return "challenge"
-    folded = head.lower()
+    folded = head.lower().replace(b"\x00", b"")
+    for bom in (b"\xef\xbb\xbf", b"\xff\xfe", b"\xfe\xff"):
+        folded = folded.removeprefix(bom)
     if any(marker in folded for marker in CHALLENGE_MARKERS):
         return "challenge"
-    html = names.get("content-type", "").startswith(("text/html", "application/xhtml"))
+    if any(marker in folded for marker in API_LOGIN_MARKERS):
+        return "login"
+    content_types = values.get("content-type", [])
+    html = any(t.startswith(("text/html", "application/xhtml")) for t in content_types)
     if (html or folded.lstrip().startswith(b"<")) and any(m in folded for m in LOGIN_MARKERS):
         return "login"
     return None
@@ -162,8 +188,10 @@ def _alternates(
 
 __all__ = [
     "ALTERNATE_HEADERS",
+    "API_LOGIN_MARKERS",
     "BODY_HEAD_BYTES",
     "CHALLENGE_MARKERS",
+    "COMPRESSED_MAGIC",
     "LOGIN_MARKERS",
     "Failed",
     "NotModified",

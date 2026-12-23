@@ -197,3 +197,85 @@ All of the following are met at the fixture-verified layer.
 **AC-DISABLED: met.** **AC-LAYERS: met-engineered** (D-SEC01-1, D-SEC01-2, D-SEC01-3). No
 requirement id is stamped. Deviations: ADR-147 §11 (extra arguments) and §5 (304 →
 `NotModified`, 305 fails).
+
+## Repair round 1 (2026-12-23T05:20:35Z)
+
+Worker: fresh build worker, branch `sec01-fix1` from 04342170, checkout
+`/Users/stevenvitali/Enargeia-wt/sec01`. Inputs: the independent review (verdict CHANGES
+REQUIRED: F1 MAJOR, F2–F10) and the adversarial audit (S1, S2, R1, E1–E3, A1–A4, C1, nits).
+Decision record: ADR-148 (ADR-147 unchanged). Deferrals read in full; D-SEC01-1, D-SEC01-2 and
+D-DISC02-4 gain dated notes, and no row is opened or closed (nothing new is deferred).
+
+### Findings → disposition
+| finding | disposition | code | test (fails at 04342170) |
+|---|---|---|---|
+| F1, S1(a) every path argument | fixed | `engine/parser_sandbox/bootstrap.py` `PATH_EVENTS`, `check_path_event` | `test_every_path_argument_must_stay_in_scratch` (rename, replace, hard link, symlink placed, FIFO) |
+| S1(b) `dir_fd` | fixed: `dir_fd` arguments, directory opens and `chdir` refused | `check_open`, `check_path_event`, `DENIED_EVENTS` | `test_no_descriptor_or_working_directory_can_move_a_relative_path` |
+| S1(c) symlink target | fixed: kernel-order resolution (`_realpath`), target from the link's directory | `_realpath`, `in_scratch` | `test_a_read_is_judged_where_the_kernel_resolves_it`, `test_a_symlink_target_is_resolved_from_the_links_own_directory`, `test_a_link_cannot_lead_out_of_scratch` |
+| S1(d), F1 related: listing and `stat` | fixed (listing by the hook; `stat` family wrapped in `os`, `posix.stat` bypass recorded) | `LISTING_EVENTS`, `STAT_FUNCTIONS` | `test_names_outside_the_readable_roots_are_not_visible` |
+| S2 exit-code trust | fixed: captured `os.write`/`os._exit`; any refusal record is final | bootstrap `refuse`; `runner._outcome` | `test_a_recorded_refusal_is_final_whatever_the_exit_code` |
+| S2 wall bound | fixed: parent clock and post-exit check | `runner._run`, `_Group` | `test_a_run_measured_past_its_wall_bound_never_completes` |
+| S2 group / setsid | fixed where the OS enforces `RLIMIT_NPROC`; group killed before the leader is reaped; held pipes → `Killed`; reported otherwise | `_Group`, `_probe_process_limit`, `_report` | `test_the_process_limit_is_read_back_and_probed`, `test_the_report_claims_only_what_was_read_back_probed_and_known` |
+| R1 cleanup | fixed: unlock then remove; never raises | `runner._remove_owned`, `_unlock` | `test_a_scratch_the_child_locked_is_still_removed`, `test_a_scratch_directory_made_unreadable_is_still_removed` |
+| F3, E1 forged pin | fixed: seal plus dial-time re-check | `resolution.PinnedPeer.sealed`, `connection._recheck` | `test_only_a_peer_resolve_and_pin_sealed_is_dialled`, `test_a_sealed_peer_rewritten_in_place_is_refused`, `test_even_a_sealed_peer_is_rechecked_at_the_dial`, `test_the_dial_timeout_is_cut_to_the_g3_connect_ceiling` |
+| F6, E2 headers | fixed: allowlist across origins; `Host` never forwarded | `connection.forwarded_headers`, `redirects.redirect_decision` | `test_a_cross_origin_hop_carries_only_allowlisted_headers`, `test_a_same_origin_hop_never_forwards_the_old_host_header` |
+| F7 hop state, `redirects_initial` | fixed: `_require_in_chain`, `RedirectChain`, `fixture_activation()` | `redirects.py`, `plans.EgressPlan.redirect_allowance` | `test_a_hop_number_must_follow_the_request_it_answers`, `test_a_redirect_chain_counts_its_own_hops_and_closes_at_a_refusal`, `test_a_plan_lists_hops_only_under_the_fixture_activation` |
+| E3 blocking read | fixed in part: per-read timeout = request bound, `Connection.limit_next_read`; the per-read narrowing is DISC03B's duty (D-SEC01-2 note) | `connection.open_connection` | `test_every_read_is_bounded_by_what_is_left_of_the_request`, `test_a_stream_without_a_read_timeout_is_refused` |
+| F2 ceilings | fixed: construction and consumer re-check | `plans.EffectiveLimits.check`, `runner.SandboxLimits.check`, `strict_json.ParseLimits.check`, `budget._coding` | `test_effective_limits_above_the_g3_ceilings_cannot_be_built_or_read`, `test_sandbox_limits_above_the_g3_ceilings_cannot_be_built_or_run`, `test_parse_limits_above_the_g3_ceilings_cannot_be_built_or_used` |
+| A1, F9 ratio | fixed: own decompression, ratio on consumed bytes | `archives._member_bytes` | `test_an_overstated_compressed_size_does_not_hide_a_ratio_bomb`; `test_the_member_ratio_counts_actual_bytes_not_the_whole_archive` (kills M28; passes at the base, which checked the honest declared size) |
+| A2 member count | fixed: EOCD and a bounded walk before `zipfile` | `archives._central_names` | `test_too_many_members_are_refused_before_zipfile_reads_the_directory` |
+| F4, A3 collisions, long names | fixed | `_inspect_zip`, `_check_entry` | `test_collisions_and_overlong_names_are_refusals_not_errors` |
+| F5, A3 partial writes | fixed: buffer, then write; removal listed | `_write_all` | `test_a_later_refusal_leaves_no_member_in_scratch`, `test_a_failed_write_removes_and_lists_what_was_written` |
+| A4 symlink host codes, NUL, prefix, executables, activation | fixed | `_check_entry`, `inspect_archive`, `ArchivePolicy.check` | `test_a_symlink_mode_is_refused_whatever_host_system_wrote_it`, `test_a_nul_in_a_raw_member_name_is_refused`, `test_a_zip_behind_a_prefix_is_never_passed_on`, `test_a_member_hiding_a_zip_behind_junk_is_a_nested_archive`, `test_executable_names_are_refused_in_any_case_or_trailing_form`, `test_an_enabled_policy_needs_the_fixture_activation`, `test_no_production_module_grants_a_fixture_activation` |
+| F10 (M29) streamed bound | made testable by the own decompression | `_member_bytes` | `test_an_understated_size_is_stopped_at_the_member_bound_while_streaming` (kills M29) |
+| raw exceptions | fixed | `plans.ParameterType.text`, `xml_parsing.hardened_xml` | `test_a_huge_integer_parameter_is_refused_not_raised`, `test_an_encoding_expat_cannot_decode_is_a_refusal_not_a_raw_error` |
+| C1 detection gaps | fixed (JSON login, BOM, UTF-16, compressed head, first of several `cf-mitigated`); markers past 64 KiB are by design (ADR-148) | `classification._challenge` | `test_login_and_challenge_shapes_that_evaded_detection_stop_the_act`, `test_a_head_that_is_still_compressed_is_not_classified` |
+| ISATAP | fixed | `addresses.isatap_ipv4` | `test_an_isatap_address_embedding_a_prohibited_ipv4_is_refused` |
+| `-S`, marshal/exec | fixed | runner argv; `CALL_PHASE_EVENTS` | `test_no_site_code_runs_before_the_limits`, `test_no_new_code_runs_during_the_parse` |
+| harness UDP | fixed | `tests/support/network_guard.py` | `test_a_datagram_send_fails_the_test` (fails with the base guard) |
+| F8 `Retry-After: 0` | fixed | `classification._retry` | `test_a_429_never_retries_when_the_plan_admits_no_wait` |
+| single-file entry points | fixed | bootstrap `readable_files` | `test_a_single_file_entry_point_may_read_its_own_module` |
+| darwin `KNOWN_UNENFORCED`, ADR §7 | replaced by the `ENFORCING_PLATFORMS` allowlist | `runner.ENFORCING_PLATFORMS` | `test_the_report_claims_only_what_was_read_back_probed_and_known` |
+| docstring overclaims | corrected in every touched module (runner, bootstrap, archives, connection, resolution, redirects, plans, budget, classification, addresses) | — | — |
+| EgressPlan `object.__setattr__`, `SubrequestLog` mutability | recorded (ADR-148: consumers re-check; no Python-level tamper evidence) | — | — |
+
+### Base-failure proof
+`git archive 04342170` into a scratch copy, with this branch's `tests/` tree laid over it
+(`engine.__file__` inside the copy). Two proof-only shims let the old code collect: the support
+plan helper tolerates the missing `fixture_activation`, and two archive parameters use the old
+`ArchivePolicy(enabled=True, …)` spelling. Result: of the new tests, 104 node ids failed and 9
+passed. The 9 that passed are:
+- the positive ISATAP control;
+- the M28-killing ratio test, because the base checked the honest declared size;
+- the Unix-host symlink parameter, because the base handled host 3;
+- the three link-creation shapes the base's first-argument check already refused;
+- the activation scan, because no activation exists at the base;
+- the reordered `cf-mitigated` case, which was rerun in the audit's order and then failed;
+- the datagram control, which was rerun with the base guard and then failed.
+
+Failures are assertion failures or missing-API errors (`sealed`, `_seal`, `RedirectChain`,
+`_clock`, `removed`, `process_count`).
+
+Three tests were added after that run and each fails at the base:
+- the link-directory positive control (Rejected at the base);
+- the understated-size streaming bound (`corrupt_archive` at the base, not `member_too_large`);
+- the report unit test (4 node ids; the base `_report` has no probes argument).
+
+Correction to the record: the datagram control's base run sent one real UDP datagram to
+192.0.2.1:53 (TEST-NET-1), because the base guard does not intercept `sendto`. The test now
+uses loopback (127.0.0.1:9), so a regressed guard sends nowhere real.
+
+### Mutants (43, on `git archive` copies; each runs `tests/engine/egress tests/engine/parser_sandbox`)
+43/43 were killed. They cover every must-fix item, as listed in the PR body. The review's M28
+and M29 were re-expressed on the rewritten archive code, because their old anchors no longer
+exist, and both are killed. N10b (the process limit claimed without the probe) survived the
+macOS run until the report unit test was added; it was rerun and killed.
+
+### Verification
+- Targeted tests:
+  `pytest tests/engine/egress tests/engine/parser_sandbox tests/engine/security tests/architecture docs/engineering/review/test_check_review.py`
+  gave **1697 passed, 1 skipped** (the Linux-only memory probe). Of these, egress and the parser
+  sandbox gave 594 passed and 1 skipped (the base had 478 and 1); the PostgreSQL harness ran
+  through Docker.
+- `make lint`: exit 0.
+- The full `make test` was not run locally (shared disk). CI carries it.

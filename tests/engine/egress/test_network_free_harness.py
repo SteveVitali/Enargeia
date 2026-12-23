@@ -37,3 +37,13 @@ def test_socketpair_peers_still_work() -> None:
     with ours, theirs:
         ours.sendall(b"ping")
         assert theirs.recv(4) == b"ping"
+
+
+def test_a_datagram_send_fails_the_test() -> None:
+    """Seeded control: a UDP ``sendto`` or addressed ``sendmsg`` (a DNS query, say) to a
+    non-UNIX address is a test failure (loopback here, so a regression sends nowhere real)."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        with pytest.raises(pytest.fail.Exception, match="real network use"):
+            sock.sendto(b"\x00", ("127.0.0.1", 9))
+        with pytest.raises(pytest.fail.Exception, match="real network use"):
+            sock.sendmsg([b"\x00"], [], 0, ("127.0.0.1", 9))

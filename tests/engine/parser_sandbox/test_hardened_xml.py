@@ -54,3 +54,18 @@ def test_no_plan_routes_xml_to_the_parser() -> None:
         admit_format({"xml"}, "application/xml", b"<a/>")
     with pytest.raises(FormatRefused):
         admit_format({"json"}, "application/json", b"<a/>")
+
+
+@pytest.mark.threat("G3-SEC-08")
+@pytest.mark.parametrize(
+    "body",
+    [
+        pytest.param(b'<?xml version="1.0" encoding="x-no-such-codec"?><a/>', id="unknown"),
+        pytest.param(b'<?xml version="1.0" encoding="utf-7"?><a>+AGEAYgBj-</a>', id="utf-7"),
+    ],
+)
+def test_an_encoding_expat_cannot_decode_is_a_refusal_not_a_raw_error(body: bytes) -> None:
+    """An unknown or undecodable declared encoding is ``XmlRefused``, never a ``LookupError``
+    escaping the outcome type."""
+    with pytest.raises(XmlRefused):
+        hardened_xml(body, max_bytes=1024)

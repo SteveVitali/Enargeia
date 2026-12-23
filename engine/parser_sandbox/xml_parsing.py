@@ -36,7 +36,7 @@ def hardened_xml(data: bytes, *, max_bytes: int) -> XmlElement:
     """The root element of ``data`` (module docstring). ``max_bytes`` bounds the body."""
     if type(data) is not bytes:
         raise XmlRefused("not_bytes", "XML parses original bytes")
-    if max_bytes <= 0 or len(data) > max_bytes:
+    if type(max_bytes) is not int or max_bytes <= 0 or len(data) > max_bytes:
         raise XmlRefused("body_too_large", f"{len(data)} bytes; bound {max_bytes}")
     parser = expat.ParserCreate()
     parser.SetParamEntityParsing(expat.XML_PARAM_ENTITY_PARSING_NEVER)
@@ -92,6 +92,8 @@ def hardened_xml(data: bytes, *, max_bytes: int) -> XmlElement:
         parser.Parse(data, True)
     except expat.ExpatError as exc:
         raise XmlRefused("malformed_xml", str(exc)) from exc
+    except (LookupError, ValueError) as exc:  # a declared encoding expat cannot decode
+        raise XmlRefused("unsupported_encoding", type(exc).__name__) from exc
     if len(roots) != 1:
         raise XmlRefused("malformed_xml", "exactly one root element")
     return roots[0]

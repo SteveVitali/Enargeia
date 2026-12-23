@@ -207,3 +207,12 @@ def test_parser_disagreement_is_a_refusal_even_when_both_parse() -> None:
     with pytest.raises(UrlRefused) as refused:
         read_url(f"https://{HOST}/a^b")
     assert refused.value.code == "parser_disagreement"
+
+
+@pytest.mark.threat("G3-SEC-02")
+def test_a_huge_integer_parameter_is_refused_not_raised(plan: EgressPlan) -> None:
+    """An integer past the interpreter's digit limit is a typed refusal, never a raw
+    ``ValueError`` from rendering it."""
+    with pytest.raises(UrlRefused) as refused:
+        build_request(plan, "datastore_rows", {"resource": "r", "limit": 10**5000, "offset": 0})
+    assert refused.value.code == "invalid_parameters"

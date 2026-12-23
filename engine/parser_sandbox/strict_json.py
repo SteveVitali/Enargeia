@@ -21,11 +21,26 @@ from .refusals import JsonRefused
 
 @dataclass(frozen=True, slots=True)
 class ParseLimits:
-    """Effective strict-JSON bounds; ``0`` disables parsing."""
+    """Effective strict-JSON bounds; ``0`` disables parsing. A value above its G3 ceiling is
+    refused at construction and again by ``bounded_json``."""
 
     body_bytes: int
     depth: int
     string_bytes: int
+
+    def __post_init__(self) -> None:
+        self.check()
+
+    def check(self) -> None:
+        ceilings = {
+            "body_bytes": LIMITS.fetch_decoded_bytes,
+            "depth": LIMITS.json_depth,
+            "string_bytes": LIMITS.json_string_bytes,
+        }
+        for name, ceiling in ceilings.items():
+            value = getattr(self, name)
+            if type(value) is not int or not 0 <= value <= ceiling:
+                raise JsonRefused("invalid_limits", f"{name} is in 0..{ceiling} (G3 ceiling)")
 
     @classmethod
     def effective(
@@ -48,6 +63,9 @@ def bounded_json(data: bytes, limits: ParseLimits) -> Json:
     """Parse ``data`` as strict JSON within ``limits`` (module docstring)."""
     if type(data) is not bytes:
         raise JsonRefused("not_bytes", "strict JSON parses original bytes")
+    if not isinstance(limits, ParseLimits):
+        raise JsonRefused("invalid_limits", "limits are ParseLimits")
+    limits.check()
     if limits.body_bytes <= 0 or limits.depth <= 0 or limits.string_bytes <= 0:
         raise JsonRefused("operation_disabled", "a JSON bound is zero or unset")
     if len(data) > limits.body_bytes:
