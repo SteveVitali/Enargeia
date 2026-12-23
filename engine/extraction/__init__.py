@@ -13,8 +13,10 @@
 
 A library (layer ``extraction -> acquisition, admission, use_policy, parser_sandbox, codec``): no
 HTTP, no Django, no database object of its own, no network. Evidence is read only from the
-acquisition owner, by exact identity and digest; every parse goes through the parser sandbox. In
-process (D-DISC04-1). See ADR-158.
+acquisition owner, by exact identity and digest, and is retained only while F6 has not erased,
+withdrawn or superseded it (the ``ArtifactRetention`` seam); every parse and render of its bytes
+runs in the parser sandbox, and an extractor is given only the sandbox's result. In process
+(D-DISC04-1). See ADR-158 and ADR-159.
 """
 
 from .documents import (
@@ -26,10 +28,12 @@ from .documents import (
     version_digest,
 )
 from .geometry import Affine, GeometryError, chain_to_original, observation_problems
-from .locators import LocatorSources, Resolution, resolve
+from .locators import LocatorSources, Resolution, literal_matches, located_span, resolve
 from .page_reading import JsonPageReader, PageShape
-from .parsing import parse_evidence_json, sandbox_limits
+from .parsing import parse_evidence_json, render_evidence, sandbox_limits
 from .records import (
+    EVIDENCE_OWNER,
+    ArtifactRetention,
     EvidenceSource,
     ExtractionError,
     ExtractionInput,
@@ -41,8 +45,17 @@ from .records import (
     PreprocessingStep,
     ReviewRecord,
     SegmentOutput,
+    evidence_artifact,
+    processor_value,
 )
-from .registry import DocumentExtractions, DocumentView, ExtractionView, FieldState, LocatorView
+from .registry import (
+    TEXT_ACCESS,
+    DocumentExtractions,
+    DocumentView,
+    ExtractionView,
+    FieldState,
+    LocatorView,
+)
 from .vocabulary import (
     C201_SCHEMA,
     DOCUMENT_KIND,
@@ -58,6 +71,7 @@ from .vocabulary import (
 __all__ = [
     "C201_SCHEMA",
     "DOCUMENT_KIND",
+    "EVIDENCE_OWNER",
     "EXTRACTION_METHODS",
     "LOCATOR_KIND",
     "PAGE_KIND",
@@ -65,7 +79,9 @@ __all__ = [
     "RUN_KIND",
     "SCHEMA_OF",
     "SEGMENT_KIND",
+    "TEXT_ACCESS",
     "Affine",
+    "ArtifactRetention",
     "DocumentExtractions",
     "DocumentView",
     "EvidenceSource",
@@ -88,10 +104,15 @@ __all__ = [
     "ReviewRecord",
     "SegmentOutput",
     "chain_to_original",
+    "evidence_artifact",
+    "literal_matches",
+    "located_span",
     "locator_problems",
     "observation_problems",
     "parse_evidence_json",
+    "processor_value",
     "ref_problems",
+    "render_evidence",
     "resolve",
     "run_problems",
     "sandbox_limits",

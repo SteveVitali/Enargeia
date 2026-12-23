@@ -13,6 +13,7 @@ from engine.extraction import (
     PageOutput,
     locator_problems,
     observation_problems,
+    parse_evidence_json,
     run_problems,
 )
 from tests.engine.extraction.support import c201_document, problems
@@ -223,7 +224,7 @@ def test_native_text_of_an_unadmitted_format_fails_before_the_extractor(
 
 def test_native_text_of_admitted_json_reaches_the_extractor(extraction: ExtractionWorld) -> None:
     """Strict JSON evidence passes the sandboxed format gate and the extractor receives the
-    exact retained bytes."""
+    sandbox's strict parse of the exact retained bytes, never the bytes themselves."""
     world = extraction
     body = json_body({"title": "Permit 001O", "pages": 1})
     document = world.observe(world.acquire(body, media="application/json"), pages=None)
@@ -231,7 +232,9 @@ def test_native_text_of_admitted_json_reaches_the_extractor(extraction: Extracti
                      max_pages=1)  # fmt: skip
     extractor = ScriptedExtractor(error=RuntimeError("no layout engine is connected"))
     world.execute(run, extractor)
-    assert [g.body for g in extractor.given] == [body]
+    # The extractor is given the sandbox's strict parse, never the bytes (ADR-159 §3).
+    assert [g.parsed for g in extractor.given] == [parse_evidence_json(body, "application/json")]
+    assert [g.rendered for g in extractor.given] == [None]
 
 
 def test_a_document_counts_only_evidenced_pages(extraction: ExtractionWorld) -> None:

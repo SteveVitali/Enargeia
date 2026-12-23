@@ -70,3 +70,17 @@ def problems(instance: Any, definition: str) -> list[str]:
 def json_instance_of(value: Any) -> Any:
     """``value`` as plain JSON (the registry's documents hold floats only as written)."""
     return value
+
+
+def recorded_problems(view: Any) -> list[str]:
+    """The oracle's issues of every document a run recorded: each version, page and segment (its
+    locator included) against its pinned C201 definition (empty: all conform)."""
+    found: list[str] = []
+    for kind, documents in (
+        ("ExtractionRun", view.versions),
+        ("PageObservation", view.pages),
+        ("Segment", view.segments),
+    ):
+        for document in documents:
+            found += [f"{kind}: {issue}" for issue in problems(document, kind)]
+    return found

@@ -34,6 +34,40 @@ AC-AUTH engineered.
   `prepare` takes an optional `authority` argument. Shell transfer 152,912 of 153,600 compressed
   bytes.
 
+## Repair round 1 (ADR-159)
+
+The independent review (CHANGES REQUIRED: MAJOR-1, MAJOR-2, MINOR-1..6) and the adversarial audit
+(F1 reachable; F2-F12 latent or defence in depth) of 4cbd1d07, and LEDGER F-052, are addressed on
+`disc04-fix1`:
+
+- **No extracted text outlives its evidence** (review MAJOR-2, audit F1). Evidence is retained only
+  while present, unaltered and not withheld under F6 (a new `ArtifactRetention` seam with
+  `ProvenanceAuthority.artifact_withdrawal`'s signature). Segment literals and page labels are
+  withheld (`text_unavailable`/`text_withheld`, a projection digest), and every locator is
+  `unavailable` once the bytes are gone. The F6 lineage producer is D-DISC04-8.
+- **A report is refused whole** (review MAJOR-1, audit F2). Every member is type-checked and
+  checked encodable before anything is recorded, and the execution commits in one step or records
+  nothing of the report. Every recorded run, page and segment is checked against the pinned C201
+  definitions in the tests.
+- **The extractor is given the sandbox's result, never the bytes** (audit F3; the D-SEC01-2 leg (c)
+  note is corrected): a strict parse, or its renderer's output run in the parser sandbox. An
+  unadmitted format never reaches an in-process extractor.
+- **A literal equals its located span**, and a critical field is read only inside its planned
+  region (audit F4): `001O` is never recorded as `0010`.
+- **Cited observations are stored and resolvable**, and page facts of the same bytes hold (audit
+  F5, review MINOR-1).
+- **Times are judged at recording** (`clock=`; audit F6).
+- **Admission is exact and is judged at commit and at review** (audit F10, F11; review MINOR-3):
+  the exact extractor version and the exact citation are matched, and a field that was never
+  extracted is never `reviewed`.
+- **Isolation and inputs:** command keys are per tenant (F9), and no sandboxed parse runs under the
+  registry lock (F8, MINOR-5). The bootstrap's `pwd`/`grp` factory route and the case-variant
+  `SITE-PACKAGES` are closed, and the r25 extension check has a test (F7, MINOR-4). A NUL or a
+  malformed region selector is 400, `max_pages` is range-tested, and a `null` more flag is refused
+  (F12, MINOR-6).
+- **New rows:** D-DISC04-8 (F6 lineage) and D-DISC04-9 (report size bounds). Notes on
+  D-DISC04-1/3/4/5/7, D-SEC01-1/-2, D-DISC03B-8, D-DISC01A-8, D-OPS02-1 and D-AMEND01-2.
+
 ## Verification
 
 See docs/build/runs/DISC04.md: `make lint`, Linux mypy, targeted pytest (no PostgreSQL test added),
@@ -41,7 +75,18 @@ the review checker self-test, frontend unit, Playwright (document-extraction, re
 layout-accessibility and the other catalog specs), both build-memory validators, 24 worker mutants
 (24 killed). CI: pending.
 
+Repair round 1 (docs/build/runs/DISC04.md "Repair round 1"): `make lint` and Linux mypy (330 files) clean;
+1062 passed, 1 skipped across extraction, workbench extraction, parser_sandbox, egress boundary and threat
+coverage, acquisition (with its PostgreSQL tests), workbench acquisition and architecture; review checker
+356; frontend unit 244; Playwright document-extraction, refresh-acquisition and layout-accessibility 19
+(transfer at most 152,937 of 153,600 compressed bytes, budget unchanged); 69 mutants on an archive copy,
+68 killed (r14 equivalent), every real survivor of the review's run killed. CI: pending.
+
 ## Deferrals
+
+Repair round 1: opened D-DISC04-8 (F6 lineage and retention of extraction) and D-DISC04-9 (report size
+bounds); notes on D-DISC04-1/3/4/5/7, D-SEC01-2 (leg (c) note corrected), D-SEC01-1, D-DISC03B-8,
+D-DISC01A-8, D-OPS02-1, D-AMEND01-2.
 
 Opened D-DISC04-1..7; notes on D-SEC01-2 (leg (c) met at fixture), D-SEC01-1, D-DISC03B-8 (page
 reader met at fixture), D-FUND05-7, D-ADMIN01A2-2/D-DISC03A-6/-7/D-DISC03B-6, D-DISC02-5,

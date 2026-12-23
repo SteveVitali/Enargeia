@@ -8,8 +8,10 @@ omissions: ``evidence_not_retained``, ``evidence_restricted``, ``page_set_unknow
 ``page_count_undeclared``; links reach its pages, segments, extraction runs and the evidence
 object. A **locator**'s state is its current resolution (``exact`` available, ``ambiguous``
 partial, ``unavailable``, ``restricted``) with each reason as an omission. No source byte, quote
-or raw cursor is ever projected; extracted text appears only in a segment whose run's extraction
-is permitted now.
+or raw cursor is ever projected; extracted text (segment literals, page labels) appears only while
+its run's ``text_access`` permits now, and a segment shown without its text names the projection
+it is (``withheld_ref``: a ``selected_projection`` digest of what is shown, never the recorded
+version's digest; ADR-159 §1).
 """
 
 from __future__ import annotations
@@ -22,11 +24,13 @@ from engine.extraction import (
     LOCATOR_KIND,
     RUN_KIND,
     SCHEMA_OF,
+    SEGMENT_KIND,
     DocumentView,
     ExtractionView,
     LocatorView,
     Resolution,
     ReviewRecord,
+    version_digest,
 )
 
 from ..capability_catalog import Catalog
@@ -67,6 +71,17 @@ def review_ref(review: ReviewRecord) -> Ref:
         "obligations": [dict(o) for o in review.obligations],
     }
     return Ref(REVIEW_SCHEMA, REVIEW_KIND, review.review_id, "1", digest_of(body))
+
+
+def withheld_ref(segment: dict[str, Any]) -> dict[str, Any]:
+    """The C201 ``Ref`` of a segment shown without its text: the same id and version, digesting
+    the shown projection (subject ``selected_projection``), so it never vouches for the
+    recorded literal."""
+    recorded = segment["ref"]
+    digest = version_digest(SEGMENT_KIND, recorded["id"], recorded["version"], segment)
+    return dict(recorded) | {
+        "digest": {"algorithm": "sha256", "hex": digest, "subject": "selected_projection"}
+    }
 
 
 def document_state(

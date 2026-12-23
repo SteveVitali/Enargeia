@@ -2,10 +2,13 @@
 
 ``ExtractionRefusal`` carries a kind (``absent``, ``conflict``, ``forbidden``, ``invalid``,
 ``stale``, ``unavailable``) and a stable code; the workbench maps the kind to its HTTP status
-and never sends caller data back. The extractor seam (``Extractor``) receives only the exact
-retained evidence bytes of one document and the planned run; what it returns
-(``ExtractionOutput``) is checked before anything is recorded (``DocumentExtractions.execute``):
-an extractor proposes observations, it never writes them.
+and never sends caller data back. The extractor seam (``Extractor``) never receives the retained
+evidence bytes: it is given the planned run and either the sandbox's strict parse of the bytes
+(``parsed``) or the bounded output of its own renderer run in the parser sandbox (``rendered``),
+ADR-159 §3. What it returns (``ExtractionOutput``) is checked whole before anything is recorded
+(``DocumentExtractions.execute``): an extractor proposes observations, it never writes them. The
+F6 retention seam (``ArtifactRetention``) is how the registry learns that the evidence's bytes
+were erased, withdrawn or superseded (ADR-159 §1).
 """
 
 from __future__ import annotations
@@ -13,9 +16,24 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, Literal, Protocol
+from typing import Any, Final, Literal, Protocol
+
+from engine.codec import JsonValue
 
 RefusalKind = Literal["absent", "conflict", "forbidden", "invalid", "stale", "unavailable"]
+# The F6 ``ArtifactRef`` owner type of an acquisition evidence object (an unversioned F2 record).
+EVIDENCE_OWNER: Final = "F2.EvidenceObject"
+
+
+def evidence_artifact(evidence_id: str) -> tuple[str, ...]:
+    """The F6 artifact key (``engine.provenance.ArtifactKey``) of one evidence object."""
+    return ("unversioned_owned_record", EVIDENCE_OWNER, evidence_id)
+
+
+def processor_value(identifier: str, version: str, digest: str) -> str:
+    """The F1 ``processors`` value that admits exactly one extractor version: its id, version
+    and digest (ADR-159 §7); an admission naming only the id admits no version."""
+    return f"{identifier}@{version}#{digest}"
 
 
 class ExtractionError(Exception):
@@ -120,22 +138,44 @@ class ExtractionOutput:
 @dataclass(frozen=True, slots=True)
 class ExtractionInput:
     """What an extractor is given: the planned run document, the document observation, the
-    exact retained evidence bytes and their media type, and the planned critical fields
-    (identifier → region selector)."""
+    evidence's media type, the planned critical fields (identifier → region selector) and
+    exactly one of ``parsed`` (the sandbox's strict parse of admitted bytes) and ``rendered``
+    (the bounded output of the extractor's own renderer run in the parser sandbox). The
+    retained bytes themselves never reach the extractor's process (ADR-159 §3)."""
 
     run: Mapping[str, Any] = field(repr=False)
     document: Mapping[str, Any] = field(repr=False)
-    body: bytes = field(repr=False)
     media_type: str
     fields: Mapping[str, Mapping[str, Any]] = field(repr=False)
+    parsed: JsonValue | None = field(default=None, repr=False)
+    rendered: bytes | None = field(default=None, repr=False)
 
 
 class Extractor(Protocol):
-    """A document extractor (an admitted processor's adapter; fixtures in tests). It reads only
-    the bytes it is given and reports what it observed; any exception is a failed run with an
-    unknown start, never an invented time."""
+    """A document extractor (an admitted processor's adapter; fixtures in tests). ``identity``
+    is its exact ``(id, version, digest)``: the run's planned ``engine_ref`` and the processor
+    its admission names. ``renderer`` is the ``"module:function"`` entry point that renders the
+    retained bytes in the parser sandbox (``None``: the extractor takes only the strict parse of
+    an admitted format). It reads only what it is given and reports what it observed; any
+    exception is a failed run with an unknown start, never an invented time."""
+
+    @property
+    def identity(self) -> tuple[str, str, str]: ...
+
+    @property
+    def renderer(self) -> str | None: ...
 
     def extract(self, given: ExtractionInput) -> ExtractionOutput: ...
+
+
+class ArtifactRetention(Protocol):
+    """The F6 retention facts of an artifact (``engine.provenance.ProvenanceAuthority`` has this
+    signature, ``CurrentRetention.artifact_withdrawal``): ``"erased"``, ``"withdrawn"``,
+    ``"superseded_by_correction"`` or ``None`` as ``tenant_id`` sees it."""
+
+    def artifact_withdrawal(
+        self, artifact: tuple[str, ...], tenant_id: str | None = None
+    ) -> str | None: ...
 
 
 class EvidenceView(Protocol):
