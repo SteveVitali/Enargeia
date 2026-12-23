@@ -153,3 +153,7 @@ Verification (repair head; local):
   18 passed (5 native-contracts, one new). Transfer budget 1,445 + 147,920 + 1,955 = 151,320 of
   153,600 compressed bytes.
 - Full `make test` not run (shared disk; CI carries it).
+- Build-memory validators at 6ce24d48: tree no violations (19 known reqindex warnings); history
+  `--range 1fe7117a..HEAD` (the merge base with origin/main) no violations (191 record dates).
+  To compute that merge base the worker ran one `git fetch -q origin` (a read of the GitHub
+  remote's refs; no source, push or PR action).
