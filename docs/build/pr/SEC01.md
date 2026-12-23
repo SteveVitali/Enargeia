@@ -282,4 +282,43 @@ Behaviour changes for later consumers:
 - the parser child refuses any standard-library module not in `STDLIB_IMPORTS`;
 - an archive whose directories disagree is `directory_mismatch`.
 
+## Coordinator verification
+
+- **Coordinator mutants.** Each ran on a `git archive` copy, with `engine.__file__` checked inside
+  the copy, and every one was killed:
+  - **First run (7bbc7773):** any connected peer accepted; credentials sent across origins; the
+    expansion-ratio budget off; a 403 not stopping the act; the TLS floor off.
+  - **Round 1 (af405aac):** a recorded refusal ignored on exit 0; no deny re-check at the dial; only
+    the first path argument checked; every header forwarded.
+  - **Round 2 (69a54627):** subclass paths accepted; `sqlite3` allowlisted; the chain forgets a
+    crossing; a completion without the token counts.
+- **Independent review: CHANGES REQUIRED.** Sandbox writes outside scratch through rename, link and
+  symlink, plus six minors.
+- **Adversarial audit:** no live bypass, because nothing consumes either package. But four claims
+  were false:
+  - the hook could be bypassed by rename, `dir_fd` and symlink;
+  - an `os._exit` override hid refusals;
+  - the wall bound was not parent-enforced;
+  - the archive ratio and count came from declared data.
+- **Repair rounds:**
+  - **Round 1 (ADR-148)** closed the review and audit findings. Its focused re-review was CHANGES
+    REQUIRED: `str` subclass paths, stdlib modules writing outside scratch, refusals that were not
+    final, a ZIP64 locator, and per-hop headers.
+  - **Round 2 (ADR-149)** closed those and states the hook as a fixture tripwire, with its bypass
+    classes listed (`runner.FIXTURE_BYPASSES`). The OS sandbox is OPS04's (D-SEC01-1).
+  - **The last focused check: READY WITH MINORS.** Its minors are recorded on D-SEC01-1 and
+    D-SEC01-2: base `site-packages` readable; `pwd`/`grp` read the user database; two
+    load-bearing controls untested.
+- **CI:**
+  - 51246556939 on 04342170: success; the Linux memory kill ran.
+  - 51255830227 on 073176d4: failed at lint (`os.chflags` under Linux mypy), fixed by the
+    coordinator in 7930ef51.
+  - 51256258197 on 7930ef51: success.
+  - 51266630007 on 3319004b: attempt 1 failed only one browser race test (F-047, untouched by SEC01); attempt 2 succeeded (Python 6954, review checker 356, Chromium 144).
+- **Rule breach in round 1:** one real UDP datagram was sent to 192.0.2.1:53 (TEST-NET-1, not routed
+  on the internet). It is recorded in ADR-149 and the ledger.
+- **Ready for the operator.** These are held for you: D-SEC01-1 (staging and live egress, and the OS
+  sandbox: HUMAN-H101 and OPS04), D-SEC01-2 (consumer adoption: DISC03A, DISC03B and DISC04),
+  D-SEC01-3 (CAP.2) and F-018/D-OPS02-1 (grants).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
