@@ -249,6 +249,7 @@ def main(argv: list[str]) -> None:
     kind_of, text, raw, integer, sequence = type, str, bytes, int, tuple
     atoms = (str, bytes, int, float, bool, type(None))
     every, some, length, attribute, render_repr = all, any, len, getattr, repr
+    fold = str.casefold  # called only on exact ``str`` paths the hook itself produced
     oserror = OSError
     write, exit_now, dumps, suppress = os.write, os._exit, json.dumps, contextlib.suppress
     lstat, stat_now, readlink, fspath = os.lstat, os.stat, os.readlink, os.fspath
@@ -355,9 +356,14 @@ def main(argv: list[str]) -> None:
         for tree in (real(os.path.join(root, top)) for root in config["path"] for top in tops)
         if tree is not None
     )
+    # Compared case-folded: on a case-insensitive volume ``SITE-PACKAGES`` is the same
+    # directory, and a case-sensitive one only refuses more (ADR-159 §10).
     installed_trees = tuple(
-        tree for tree in (real(os.path.join(p, "site-packages")) for p in stdlib_paths) if tree
+        fold(tree)
+        for tree in (real(os.path.join(p, "site-packages")) for p in stdlib_paths)
+        if tree
     )
+    folded_packages = tuple(fold(tree) for tree in package_trees)
     listable_dirs = frozenset(
         path for path in (*map(real, config["path"]), *map(real, stdlib_paths)) if path
     )
@@ -448,8 +454,11 @@ def main(argv: list[str]) -> None:
         return under(located, scratch) and under(resolved(path), scratch)
 
     def installed(target: str | None) -> bool:
-        return some(under(target, tree) for tree in installed_trees) and not some(
-            under(target, tree) for tree in package_trees
+        if target is None:
+            return False
+        folded = fold(target)
+        return some(under(folded, tree) for tree in installed_trees) and not some(
+            under(folded, tree) for tree in folded_packages
         )
 
     def readable(path: object) -> bool:
@@ -574,10 +583,16 @@ def main(argv: list[str]) -> None:
 
         return created_in_scratch
 
+    def factory_allowed(name: Any) -> bool:
+        """A module factory never creates an unavailable module: the meta path answers its
+        ``import`` with ``ModuleNotFoundError``, and a direct ``find_spec``/``module_from_spec``
+        reaches the factory, which refuses it (ADR-159 §10)."""
+        return import_allowed(name) and name not in unavailable_imports
+
     def from_spec(original: Any) -> Any:
         def create(spec: Any, *args: Any) -> Any:
             name: Any = attribute(spec, "name", None)
-            if not import_allowed(name):
+            if not factory_allowed(name):
                 refuse("import", name)
             return original(Spec(name), *args)
 
@@ -587,7 +602,7 @@ def main(argv: list[str]) -> None:
         def create(spec: Any, *args: Any) -> Any:
             name: Any = attribute(spec, "name", None)
             origin: Any = attribute(spec, "origin", None)
-            if not import_allowed(name):
+            if not factory_allowed(name):
                 refuse("import", name)
             located = resolved(origin) if kind_of(origin) is text else None
             stem = (located or "").rpartition("/")[2].partition(".")[0]
@@ -603,7 +618,7 @@ def main(argv: list[str]) -> None:
 
     def from_name(original: Any) -> Any:
         def create(name: Any, *args: Any, **kwargs: Any) -> Any:
-            if not import_allowed(name):
+            if not factory_allowed(name):
                 refuse("import", name)
             return original(name, *args, **kwargs)
 

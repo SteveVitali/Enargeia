@@ -8,15 +8,20 @@ policy-epoch, control-generation and budget-root checks and the browser and API 
 same handler. ``read_extraction`` serves the five reads (``c201_ui12_1``-``4``, ``7``) after the
 same current-scope check.
 
-Each handler decodes its closed E201 input (malformed: 400 with every field pointer) and hands it,
+Each handler decodes its closed E201 input (malformed, a region that is not a closed C201
+``Selector`` or any stored text holding a NUL: 400 with every field pointer) and hands it,
 with the caller's realm and server-derived principal and tenant, to ``engine.extraction``, whose
 refusal comes before any change: absent 404 (another tenant's record is absent), forbidden 403,
 stale head or changed artifact 409, invalid meaning 422, unknown current authority 503. A plan's
-processor admission is the one F1 ``UseEvaluation`` the guard's ``authority_refs`` cites (the use
-review of the ``extract`` act, judged again by the one evaluator); its budget root is the guard's.
-A segment read withholds the extracted text of a run whose processor admission no longer permits
-(``text_withheld``, a partial page). Nothing is connected in the shipped runtime
-(``Runtime.extraction`` is ``None``): every UI12 route refuses with a typed 503 (ADR-158).
+processor admission is the one F1 ``UseEvaluation`` the guard's ``authority_refs`` cites, as the
+unversioned reference an F1 evaluation is (the use review of the ``extract`` act, judged again by
+the one evaluator); its budget root is the guard's. Segment and page reads serve extracted text
+(segment literals, page labels) only while ``DocumentExtractions.text_access`` permits: evidence
+no longer retained, altered or withheld under F6 makes it ``unavailable`` (``text_unavailable``),
+restricted access or an admission that no longer permits ``policy_omitted``
+(``text_withheld``), each a partial page whose withheld documents carry a projection digest
+(ADR-159 §1). Nothing is connected in the shipped runtime (``Runtime.extraction`` is ``None``):
+every UI12 route refuses with a typed 503 (ADR-158).
 """
 
 from __future__ import annotations
@@ -26,6 +31,7 @@ from datetime import datetime
 from typing import Any, Final
 
 from engine.admission import EVALUATION_KIND, EVALUATION_SCHEMA
+from engine.codec import escape
 from engine.extraction import (
     DOCUMENT_KIND,
     RUN_KIND,
@@ -33,6 +39,7 @@ from engine.extraction import (
     DocumentExtractions,
     ExtractionRefusal,
     PlanInput,
+    selector_problems,
 )
 from engine.security import SecurityContext
 
@@ -111,10 +118,30 @@ def _exact(value: Ref, kind: str, code: str) -> tuple[str, str, str]:
     return (value.id, value.version, value.digest)
 
 
+def _nul_pointers(value: object, pointer: str) -> list[str]:
+    """Every pointer of ``value`` at which a string or member name holds a NUL (the stored text
+    of every owner never does: ADR-151)."""
+    if type(value) is str:
+        return [pointer] if "\x00" in value else []
+    found: list[str] = []
+    if type(value) is dict:
+        for name, item in value.items():
+            if type(name) is str and "\x00" in name:
+                found.append(pointer)
+            found += _nul_pointers(item, f"{pointer}/{escape(str(name))}")
+    elif type(value) is list:
+        for index, item in enumerate(value):
+            found += _nul_pointers(item, f"{pointer}/{index}")
+    return found
+
+
 def decode_plan(plain: object) -> tuple[PlanInput, Ref]:
-    """A closed E201 ``ExtractionPlanRequest`` at ``/input`` (400 with every field error); the
+    """A closed E201 ``ExtractionPlanRequest`` at ``/input`` (400 with every field error, a
+    region selector that is not a closed C201 ``Selector`` and a NUL in any text included); the
     document reference must be an exact C201 ``DocumentObservation`` version (422)."""
     reader = FieldReader()
+    for at in _nul_pointers(plain, "/input"):
+        reader.fail(at, "nul_character")
     got = reader.members(plain, "/input", PLAN_MEMBERS)
     document = reader.ref(got.get("document_ref"), "/input/document_ref")
     extractor = reader.ref(got.get("extractor_ref"), "/input/extractor_ref")
@@ -129,6 +156,8 @@ def decode_plan(plain: object) -> tuple[PlanInput, Ref]:
     for index, value in enumerate(regions):
         if type(value) is not dict:
             reader.fail(f"/input/region_selectors/{index}", "type")
+        elif selector_problems(value):
+            reader.fail(f"/input/region_selectors/{index}", "selector")
     method = got.get("method")
     if "method" in got and method not in PLAN_METHODS:
         reader.fail("/input/method", "enum")
@@ -162,6 +191,8 @@ def decode_review(plain: object) -> dict[str, Any]:
     """A closed E201 ``ReviewInput`` at ``/input`` (400 with every field error); its candidate
     must be an exact C201 ``ExtractionRun`` version (422)."""
     reader = FieldReader()
+    for at in _nul_pointers(plain, "/input"):
+        reader.fail(at, "nul_character")
     got = reader.members(plain, "/input", REVIEW_MEMBERS)
     candidate = reader.ref(got.get("candidate_ref"), "/input/candidate_ref")
     rubric = reader.ref(got.get("rubric_ref"), "/input/rubric_ref")
@@ -185,7 +216,9 @@ def decode_review(plain: object) -> dict[str, Any]:
 
 
 def processor_admission(invocation: Invocation) -> str:
-    """The one F1 ``UseEvaluation`` the guard's ``authority_refs`` cites (422 otherwise)."""
+    """The one F1 ``UseEvaluation`` the guard's ``authority_refs`` cites (422 otherwise), cited
+    exactly as it is: an F1 evaluation is unversioned, so a citation with a version or digest
+    names no recorded evaluation (422 ``processor_admission_not_exact``; ADR-159 §7)."""
     cited = [
         r
         for r in invocation.context.guard.authority_refs
@@ -193,6 +226,8 @@ def processor_admission(invocation: Invocation) -> str:
     ]
     if len(cited) != 1:
         raise CommandRefusal("invalid_semantics", 422, "processor_admission_missing")
+    if cited[0].version is not None or cited[0].digest is not None:
+        raise CommandRefusal("invalid_semantics", 422, "processor_admission_not_exact")
     return cited[0].id
 
 
@@ -316,7 +351,7 @@ class ExtractionOwner:
         items: list[tuple[str, dict[str, Any]]] = []
         for run in runs:
             if operation_id == "c201_ui12_2":
-                items += [(p["envelope"]["id"], dict(p)) for p in run.pages]
+                items += self._pages(realm, tenant, run, now, omissions)
             elif operation_id == "c201_ui12_3":
                 items += self._segments(realm, tenant, run, now, omissions)
             else:
@@ -326,23 +361,42 @@ class ExtractionOwner:
         )
         return _list(items, cursor, limit, only, grant, kind, omissions)
 
+    def _access(self, realm: str, tenant: str, run: Any, now: datetime) -> str:
+        try:
+            return self.extractions.text_access(realm, run.run_id, tenant_id=tenant, now=now)
+        except ExtractionRefusal as refusal:
+            raise _refused(refusal) from None
+
+    def _pages(
+        self, realm: str, tenant: str, run: Any, now: datetime, omissions: list[str]
+    ) -> list[tuple[str, dict[str, Any]]]:
+        """The run's pages; a printed label is extracted text, withheld like a literal."""
+        if not run.pages:
+            return []
+        access = self._access(realm, tenant, run, now)
+        shown: list[tuple[str, dict[str, Any]]] = []
+        for page_document in run.pages:
+            document = dict(page_document)
+            if access != "permitted" and document["publisher_page_label"] is not None:
+                document["publisher_page_label"] = None
+                _omit(omissions, access)
+            shown.append((document["envelope"]["id"], document))
+        return shown
+
     def _segments(
         self, realm: str, tenant: str, run: Any, now: datetime, omissions: list[str]
     ) -> list[tuple[str, dict[str, Any]]]:
         if not run.segments:
             return []
-        try:
-            permitted = self.extractions.text_permitted(realm, run.run_id, tenant_id=tenant,
-                                                        now=now)  # fmt: skip
-        except ExtractionRefusal as refusal:
-            raise _refused(refusal) from None
+        access = self._access(realm, tenant, run, now)
         shown: list[tuple[str, dict[str, Any]]] = []
         for segment in run.segments:
             document = dict(segment)
-            if not permitted and document["text"] is not None:
-                document["text"], document["text_state"] = None, "policy_omitted"
-                if "text_withheld" not in omissions:
-                    omissions.append("text_withheld")
+            if access != "permitted" and document["text"] is not None:
+                state = "unavailable" if access == "unavailable" else "policy_omitted"
+                document["text"], document["text_state"] = None, state
+                document["ref"] = projection.withheld_ref(document)
+                _omit(omissions, access)
             shown.append((document["envelope"]["id"], document))
         return shown
 
@@ -361,6 +415,12 @@ class ExtractionOwner:
             "state": projection.locator_state(found, resolution, grant, now),
             "document": document,
         }
+
+
+def _omit(omissions: list[str], access: str) -> None:
+    name = "text_unavailable" if access == "unavailable" else "text_withheld"
+    if name not in omissions:
+        omissions.append(name)
 
 
 def _list(

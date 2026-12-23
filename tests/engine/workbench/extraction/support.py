@@ -15,6 +15,7 @@ from datetime import timedelta
 from typing import Any
 
 from engine.admission import EVALUATION_KIND, EVALUATION_SCHEMA
+from engine.extraction import DOCUMENT_KIND, RUN_KIND, SCHEMA_OF
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.commands import CommandRegistry
 from engine.workbench.extraction import EXTRACTION_PURPOSE, ExtractionOwner
@@ -28,7 +29,9 @@ from tests.support.extraction import (
     ExtractionWorld,
     LosingExtractions,
     ScriptedExtractor,
+    e201_ref,
     extraction_world,
+    region,
     ten_page_output,
 )
 from tests.support.source_catalog import BUDGET_ROOT, REALM
@@ -37,6 +40,46 @@ OTHER_MAILBOX = "other-tenant@example.invalid"
 POSTS = {op: path for path, method, op in EXTRACTION_ROUTES if method == "POST"}
 DOCUMENTS = "/v1/engine/documents"
 LOCATORS = "/v1/engine/locators"
+
+
+def document_ref(document: Any, **changes: Any) -> dict[str, Any]:
+    return {
+        "schema_uri": SCHEMA_OF[DOCUMENT_KIND],
+        "kind": DOCUMENT_KIND,
+        "id": document.document_id,
+        "version": "1",
+        "digest": document.digest,
+    } | changes
+
+
+def plan_body(document: Any, **changes: Any) -> dict[str, Any]:
+    return {
+        "document_ref": document_ref(document),
+        "page_indices": [7, 8, 9],
+        "region_selectors": [region()],
+        "extractor_ref": e201_ref("ExtractorContract", "fixture-ocr"),
+        "output_schema_ref": e201_ref("ExtractionOutputSchema", "segments-v1"),
+        "method": "ocr",
+        "expected_representation_digest": document.evidence_sha256,
+        "max_pages": 3,
+    } | changes
+
+
+def review_body(run: Any, **changes: Any) -> dict[str, Any]:
+    return {
+        "candidate_ref": {
+            "schema_uri": SCHEMA_OF[RUN_KIND],
+            "kind": RUN_KIND,
+            "id": run.run_id,
+            "version": run.version,
+            "digest": run.digest,
+        },
+        "decision": "approve",
+        "rubric_ref": e201_ref("Rubric", "key-review"),
+        "readout_refs": [e201_ref("Readout", "second-read")],
+        "impact_ref": e201_ref("Impact", "none"),
+        "remaining_obligation_refs": [],
+    } | changes
 
 
 def context_body(tenant_id: str, admission: str | None, **guard: Any) -> dict[str, Any]:

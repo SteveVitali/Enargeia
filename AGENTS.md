@@ -1393,6 +1393,33 @@ the network guard is unchanged. New tests: `tests/engine/acquisition/test_route_
 `tests/engine/workbench/acquisition/test_admission_and_tenancy_routes.py`,
 `tests/harness/test_pinned_server_address.py`. Owed: D-DISC03B-10 (schedule last success).
 
+## 2026-12-23T21:13:28Z — DISC04 repair round 1: text retention, whole reports, sandboxed input, exact admission (ADR-159)
+
+Read the DISC04 note above with these changes (kept as written). `DocumentExtractions(evidence, desk,
+retention)` takes an F6 `ArtifactRetention` seam (`artifact_withdrawal(artifact, tenant_id)`, the
+signature of `ProvenanceAuthority.artifact_withdrawal`; the evidence's artifact is
+`evidence_artifact(id)`); evidence is retained only while present, not withheld under F6 and
+re-hashing to the observed digest (`_evidence_bytes`). `text_access` (`permitted`/`restricted`/
+`unavailable`) governs segment literals, page labels and the representation; the routes withhold them
+(`text_unavailable`/`text_withheld`, a withheld segment's ref digests the shown projection) and every
+locator is `unavailable` once the bytes are gone. `execute` checks the report as one closed value and
+commits it in one step or nothing (`quarantined`); `execute(..., clock=)` judges times at recording;
+admission is re-judged at commit (`restricted`) and at review. `ExtractionInput` has no bytes: `parsed`
+(the sandbox's strict parse) or `rendered` (the extractor's `renderer` entry point run by
+`render_evidence` in the sandbox); `Extractor` has `identity` (exact; the F1 processor value is
+`processor_value(id, version, digest)`) and `renderer`. A literal must equal its located span
+(`literal_matches`); a critical field is read only inside its planned region (`region_within`); cited
+observations are stored (`observation(...)`); page facts of the same bytes hold. Command keys are per
+tenant; no sandboxed parse runs under the registry lock. The bootstrap's module factories refuse
+`pwd`/`grp`; installed-tree paths compare case-folded. Plan/review inputs refuse a NUL (400) and a
+malformed region selector (400); `JsonPageReader` refuses a `null` more flag. Tests: the fixture world
+has `retention` (`FixtureRetention`) and `ScriptedExtractor(identity=, renderer=)` (default renderer
+`tests.support.sandbox_entrypoints:render_document`; `renderer=None` for strict parse only);
+`tests/engine/extraction/support.py::recorded_problems` checks every recorded document against C201;
+route builders `plan_body`/`review_body`/`document_ref` are in the route `support.py`; module-factory
+probes in `tests/support/sandbox_imports/module_factories.py`. Owed: D-DISC04-8 (F6 lineage), D-DISC04-9
+(report size bounds).
+
 ## 2026-12-23T22:13:50Z — DATA02A engine.canonical_commits and the ARCH-C03 owner (ADR-162, ADR-163)
 
 `engine.canonical_commits` (layer `canonical_commits -> execution, schemas, control, codec`) is the

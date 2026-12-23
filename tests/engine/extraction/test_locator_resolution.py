@@ -4,6 +4,7 @@ transform chains resolve exactly to the original page, and ``001O`` never become
 
 from __future__ import annotations
 
+import unicodedata
 from dataclasses import replace
 from typing import Any
 
@@ -68,8 +69,11 @@ def segment(key: str, selector: dict[str, Any], text: str | None = "x") -> Segme
 def test_byte_ranges_are_half_open_over_the_exact_bytes(
     extraction: ExtractionWorld, bounds: tuple[int, int], expected: str
 ) -> None:
-    """``0 <= start <= end <= len(bytes)`` of the exact retained evidence object (I13)."""
-    done = executed(extraction, segment("b", byte_range(*bounds)))
+    """``0 <= start <= end <= len(bytes)`` of the exact retained evidence object (I13). The
+    literal of a locatable range is its span (ADR-159 §4)."""
+    start, end = bounds
+    text = PDF[start:end].decode() if end <= len(PDF) and end > start else None
+    done = executed(extraction, segment("b", byte_range(*bounds), text))
     assert resolution(extraction, done, 3)[0] == expected
 
 
@@ -102,7 +106,14 @@ def test_text_ranges_count_code_points_after_the_named_normalization(
     """Text offsets are Unicode code points after an explicitly named normalization, never
     UTF-16 units or bytes; a compatibility mapping is not an admitted normalization."""
     selector = text_range(*bounds, normalization=normalization)
-    done = executed(extraction, segment("t", selector), representation=representation)
+    forms = {"unicode-none": None, "unicode-nfc": "NFC"}
+    form = forms.get(normalization, "absent")
+    text = "x"  # an unlocatable span has no literal to compare
+    if form != "absent":
+        located = representation if form is None else unicodedata.normalize("NFC", representation)
+        if bounds[1] <= len(located):
+            text = located[bounds[0] : bounds[1]]  # the literal is the located span (ADR-159 §4)
+    done = executed(extraction, segment("t", selector, text), representation=representation)
     assert resolution(extraction, done, 3)[0] == expected
 
 
@@ -156,7 +167,7 @@ def test_missing_old_evidence_never_resolves_against_a_later_capture(
     ``unavailable`` even though a later capture of the same stream is retained: nothing
     resolves against the latest page."""
     world = extraction
-    done = executed(world, segment("b", byte_range(0, 4)))
+    done = executed(world, segment("b", byte_range(0, 4), "%PDF"))
     later = world.acquire(PDF + b" corrected")
     assert later != done.head["input_evidence_refs"][0]["id"]
     world.source.withdrawn.add(done.head["input_evidence_refs"][0]["id"])

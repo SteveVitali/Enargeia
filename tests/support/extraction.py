@@ -4,7 +4,9 @@ document extraction registry over it, a scripted extractor and the R3 ten-page d
 Everything here is an engineered stand-in. Evidence is acquired by ``engine.acquisition`` from a
 scripted exchange behind SEC01's fixture doubles (no source is contacted); the extractor is a
 script returning what an admitted processor would report (no OCR or model service exists, so an
-OCR result is a fixture input); nothing here is source, runtime, human or production evidence.
+OCR result is a fixture input), and its renderer is a stand-in entry point run in the parser
+sandbox (``tests.support.sandbox_entrypoints:render_document``); F6 retention is the fixture
+``FixtureRetention``; nothing here is source, runtime, human or production evidence.
 """
 
 from __future__ import annotations
@@ -27,6 +29,8 @@ from engine.extraction import (
     PlanInput,
     PreprocessingStep,
     SegmentOutput,
+    evidence_artifact,
+    processor_value,
 )
 
 from .acquisition import AcquisitionWorld, acquisition_world, ok
@@ -35,6 +39,7 @@ from .source_catalog import CatalogProvider
 
 Doc = dict[str, Any]
 EXTRACTOR = "fixture-ocr"
+RENDERER = "tests.support.sandbox_entrypoints:render_document"
 PAGE_PATH = "/api/permits?offset=0"
 PDF = b"%PDF-1.7\n% synthetic ten-page scan, not a real document\n" + bytes(range(32, 127))
 
@@ -91,6 +96,12 @@ def unobserved(state: str, reason: str, evidence: str) -> Doc:
     }
 
 
+EXTRACTOR_REF = e201_ref("ExtractorContract", EXTRACTOR)
+EXTRACTOR_IDENTITY = (EXTRACTOR, "1", str(EXTRACTOR_REF["digest"]))
+# The F1 processor value admitting exactly that extractor version (ADR-159 §7).
+EXTRACTOR_VALUE = processor_value(*EXTRACTOR_IDENTITY)
+
+
 # A crop of the rendered page 9 by (100, 50): original-to-processed is a translation.
 CROP = (1, 0, 0, 1, -100, -50)
 # A region in the cropped space maps back by the inverse crop, then the page's halving.
@@ -135,11 +146,14 @@ def text_range(start: int, end: int, normalization: str = "unicode-none") -> Doc
 @dataclass
 class ScriptedExtractor:
     """An extractor that returns its scripted output (or raises), recording what it was
-    given: the stand-in for an admitted processor's adapter."""
+    given: the stand-in for an admitted processor's adapter, with the admitted identity and a
+    stand-in sandboxed renderer (``renderer=None``: it takes only an admitted strict parse)."""
 
     output: ExtractionOutput | None = None
     error: Exception | None = None
     given: list[ExtractionInput] = field(default_factory=list)
+    identity: tuple[str, str, str] = EXTRACTOR_IDENTITY
+    renderer: str | None = RENDERER
 
     def extract(self, given: ExtractionInput) -> ExtractionOutput:
         self.given.append(given)
@@ -189,10 +203,29 @@ class Withheld:
 
 
 @dataclass
+class FixtureRetention:
+    """The F6 retention seam of the tests: the evidence objects F6 erased, withdrawn or
+    superseded (``states``: evidence id → state), as every tenant sees them."""
+
+    states: dict[str, str] = field(default_factory=dict)
+    asked: list[tuple[tuple[str, ...], str | None]] = field(default_factory=list)
+
+    def artifact_withdrawal(
+        self, artifact: tuple[str, ...], tenant_id: str | None = None
+    ) -> str | None:
+        self.asked.append((artifact, tenant_id))
+        for evidence_id, state in self.states.items():
+            if evidence_artifact(evidence_id) == artifact:
+                return state
+        return None
+
+
+@dataclass
 class ExtractionWorld:
     acquisition: AcquisitionWorld
     source: Withheld
     extractions: DocumentExtractions
+    retention: FixtureRetention = field(default_factory=FixtureRetention)
 
     @property
     def now(self) -> datetime:
@@ -240,7 +273,7 @@ class ExtractionWorld:
             "document": document.ref,
             "page_indices": (7, 8, 9),
             "region_selectors": (region(),),
-            "extractor": e201_ref("ExtractorContract", EXTRACTOR),
+            "extractor": EXTRACTOR_REF,
             "output_schema": e201_ref("ExtractionOutputSchema", "segments-v1"),
             "method": "ocr",
             "expected_representation_digest": document.evidence_sha256,
@@ -342,14 +375,15 @@ def extraction_world(
 ) -> ExtractionWorld:
     """A qualified-stream acquisition world whose stream may be extracted by ``fixture-ocr``,
     with document streams read as single representations, and the registry over its runs."""
-    kwargs: dict[str, Any] = {"extract_processors": (EXTRACTOR,)}
+    kwargs: dict[str, Any] = {"extract_processors": (EXTRACTOR_VALUE,)}
     if tenant is not None:
         kwargs["tenant"] = tenant
     acquisition = acquisition_world(now, **kwargs)
     acquisition.runs.reader = DocumentPages()
     source = Withheld(acquisition.runs)
-    extractions = registry(source, acquisition.contracts.desk)
-    return ExtractionWorld(acquisition, source, extractions)
+    retention = FixtureRetention()
+    extractions = registry(source, acquisition.contracts.desk, retention)
+    return ExtractionWorld(acquisition, source, extractions, retention)
 
 
 def json_body(value: Mapping[str, Any]) -> bytes:
