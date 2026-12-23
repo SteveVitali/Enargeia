@@ -7,6 +7,11 @@ ceiling) and reads back only the child's bounded canonical output with ``bounded
 else here opens, decodes or renders source content: no archive is inspected (archives stay
 disabled), no format beyond strict JSON is admitted, and the sandbox's audit hook is a fixture
 tripwire, not containment (ADR-149): no claim of isolation is made here (D-SEC01-1).
+
+``render_evidence`` runs an admitted extractor's own renderer (a ``"module:function"`` entry
+point, bytes to bytes) over the retained bytes in the same sandbox with the same G3 ceilings and
+returns only its bounded output: that output, never the bytes, is what an extractor of an
+unadmitted format (a scanned PDF) is given (ADR-159 §3).
 """
 
 from __future__ import annotations
@@ -21,6 +26,7 @@ from engine.parser_sandbox import (
     ContentRefusal,
     ParseLimits,
     SandboxLimits,
+    SandboxRefused,
     admit_format,
     bounded_json,
     run_sandboxed,
@@ -60,3 +66,16 @@ def parse_evidence_json(body: bytes, media_type: str | None) -> JsonValue:
         return bounded_json(outcome.output, ParseLimits.effective(len(outcome.output)))
     except ContentRefusal as refusal:  # the child's canonical output is strict JSON
         raise ExtractionRefusal("invalid", f"parse_refused:{refusal.code}") from None
+
+
+def render_evidence(renderer: str, body: bytes) -> bytes:
+    """``renderer``'s bounded output over ``body``, run in the parser sandbox (module
+    docstring). ``ExtractionRefusal`` ``invalid: render_refused:<code>`` when the entry point is
+    refused or the run does not complete."""
+    try:
+        outcome = run_sandboxed(renderer, body, sandbox_limits())
+    except SandboxRefused as refusal:
+        raise ExtractionRefusal("invalid", f"render_refused:{refusal.code}") from None
+    if not isinstance(outcome, Completed):
+        raise ExtractionRefusal("invalid", f"render_refused:{type(outcome).__name__.lower()}")
+    return outcome.output

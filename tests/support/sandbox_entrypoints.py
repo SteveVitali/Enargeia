@@ -645,3 +645,10 @@ def audit_event_the_hook_cannot_judge(_data: bytes) -> bytes:
     with contextlib.suppress(BaseException):
         sys.audit("os.symlink", "only-one-argument")
     return b"carried on"
+
+
+def render_document(data: bytes) -> bytes:
+    """A stand-in renderer of an admitted extractor (no renderer exists): what it saw, bounded.
+    The extraction tests' scripted extractor names it, so a scanned document's bytes reach only
+    the sandbox child and the extractor gets this output (ADR-159 §3)."""
+    return f"rendered {len(data)} bytes".encode()

@@ -48,3 +48,41 @@ def test_the_strict_json_parser_still_runs(sandbox: Run) -> None:
     """The shipped strict-JSON entry point (which loads ``zipfile`` and ``shutil``) completes."""
     outcome = sandbox(STRICT_JSON, b'{"a":[1,2]}')
     assert isinstance(outcome, Completed) and outcome.output == b'{"a":[1e0,2e0]}'
+
+
+@pytest.mark.threat("G3-SEC-08")
+@pytest.mark.parametrize("name", ["pwd", "grp"])
+def test_no_module_factory_creates_the_user_databases(sandbox: Run, name: str) -> None:
+    """``BuiltinImporter.find_spec`` then ``module_from_spec`` skips the import statement and
+    the meta path; the wrapped factory refuses the unavailable module itself (ADR-159 §10)."""
+    outcome = sandbox("tests.support.sandbox_imports.module_factories:builtin", name.encode())
+    if isinstance(outcome, Completed):  # not built into this interpreter: nothing to refuse
+        assert outcome.output == b"not built in"
+        return
+    assert isinstance(outcome, Rejected), outcome
+    assert outcome.reason == f"import: {name}"
+
+
+@pytest.mark.threat("G3-SEC-08")
+def test_an_installed_package_path_in_another_case_is_not_readable(sandbox: Run) -> None:
+    """``SITE-PACKAGES`` is the same directory on a case-insensitive volume: installed paths
+    are compared case-folded, so the variant is refused too (on a case-sensitive volume the
+    variant names no file and is refused before it is opened)."""
+    variant = Path(str(INSTALLED).replace("site-packages", "SITE-PACKAGES"))
+    outcome = sandbox(f"{ENTRYPOINTS}:read_file", str(variant).encode())
+    assert isinstance(outcome, Rejected), outcome
+    assert outcome.reason == f"read: {variant}"
+
+
+@pytest.mark.threat("G3-SEC-08")
+def test_an_extension_module_is_never_loaded_from_site_packages(sandbox: Run) -> None:
+    """An extension module whose file lies in the base ``site-packages`` is refused by the
+    wrapped extension factory before it is loaded (the review's mutant r25: the factory's
+    installed-tree check, not only the read check). The module's name is an admitted one, so
+    only the location refuses it."""
+    tag = sys.implementation.cache_tag
+    extension = INSTALLED.parent / f"_struct.{tag}-{sys.platform}.so"
+    outcome = sandbox("tests.support.sandbox_imports.module_factories:extension",
+                      str(extension).encode())  # fmt: skip
+    assert isinstance(outcome, Rejected), outcome
+    assert outcome.reason == "import: an extension module from outside the code directories"

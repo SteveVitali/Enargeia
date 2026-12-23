@@ -64,6 +64,8 @@ def test_a_page_is_read_through_the_sandbox() -> None:
                      id="cursor"),
         pytest.param(b'{"rows":[],"more":"yes"}', "application/json", None, "more_not_boolean",
                      id="more"),
+        pytest.param(b'{"rows":[],"more":null}', "application/json", None, "more_not_boolean",
+                     id="a-present-null-more-flag"),
         pytest.param(b'{"rows":[1,2,]}', "application/json", None,
                      "parse_refused:rejected", id="malformed-json"),
         pytest.param(b'[1]', "application/json", None, "page_not_object", id="array-page"),
@@ -74,6 +76,20 @@ def test_a_page_the_reader_cannot_read_exactly_is_refused(
 ) -> None:
     """A refusal raises (the acquisition run quarantines the page); nothing is guessed."""
     assert refused(lambda: READER.read(body, media, encoding)) == code
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        pytest.param(b'{"rows":[]}', PageReading(0, None, None, None), id="all-absent"),
+        pytest.param(b'{"rows":[],"cursor":null,"next":null,"more":false}',
+                     PageReading(0, None, None, False), id="null-cursors-are-none"),
+    ],
+)  # fmt: skip
+def test_absent_and_present_members_are_read_apart(body: bytes, expected: PageReading) -> None:
+    """An absent more flag says nothing (``None``) while a present ``null`` one is refused
+    (above); a cursor that is absent or ``null`` is none (ADR-159 §11)."""
+    assert READER.read(body, "application/json", None) == expected
 
 
 def test_the_parse_runs_in_the_sandbox(monkeypatch: pytest.MonkeyPatch) -> None:

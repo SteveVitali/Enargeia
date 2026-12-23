@@ -199,3 +199,30 @@ def observation_problems(observation: object, page_state: str | None = None) -> 
     if page_state == "missing" and state != "not_observed":
         problems.append("missing_page_geometry_observed")
     return problems
+
+
+def original_box(geometry: Mapping[str, Any]) -> tuple[Fraction, Fraction, Fraction, Fraction]:
+    """The smallest axis-aligned box on the original page holding a ``Geometry``'s bbox corners
+    mapped by its ``transform_to_original`` (``GeometryError`` for an unreadable value)."""
+    x0, y0, x1, y1 = (number(v) for v in geometry["bbox"])
+    transform = Affine.of(geometry["transform_to_original"])
+    points = [transform.apply(x, y) for x, y in ((x0, y0), (x0, y1), (x1, y0), (x1, y1))]
+    xs, ys = [p[0] for p in points], [p[1] for p in points]
+    return (min(xs), min(ys), max(xs), max(ys))
+
+
+def region_within(inner: Mapping[str, Any], outer: Mapping[str, Any]) -> bool:
+    """Whether region ``inner`` lies inside region ``outer`` on the same original page: the same
+    unit, origin and original size, and ``inner``'s original box inside ``outer``'s (ADR-159
+    §4: a field takes segments only from its planned region)."""
+    try:
+        same = all(inner[n] == outer[n] for n in ("coordinate_unit", "origin")) and (
+            number(inner["original_width"]),
+            number(inner["original_height"]),
+        ) == (number(outer["original_width"]), number(outer["original_height"]))
+        if not same:
+            return False
+        a, b = original_box(inner), original_box(outer)
+    except (GeometryError, KeyError, TypeError):
+        return False
+    return b[0] <= a[0] and b[1] <= a[1] and a[2] <= b[2] and a[3] <= b[3]

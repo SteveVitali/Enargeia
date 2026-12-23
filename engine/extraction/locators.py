@@ -5,9 +5,10 @@
 producer declared (the weaker of the two answers is kept) and never resolves against anything but
 the exact representation the locator's hash subject names:
 
-* an evidence object that is absent or no longer retained is ``unavailable`` (missing old
-  evidence never resolves against a later capture or the latest page), and one whose access is
-  not available is ``restricted``;
+* an evidence object that is absent, no longer retained, no longer the same bytes or erased,
+  withdrawn or superseded under F6 is ``unavailable`` whatever the selector (missing old
+  evidence never resolves against a later capture or the latest page, and a text range never
+  outlives its evidence: ADR-159 §1), and one whose access is not available is ``restricted``;
 * a hash subject must equal the retained representation's actual SHA-256 (``original_bytes``:
   the evidence bytes; ``extraction``: the run's text representation); none is at most
   ``ambiguous``;
@@ -31,7 +32,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Final, Literal, cast
 
-from engine.codec import JsonValue, PointerError, resolve_pointer
+from engine.codec import JsonValue, PointerError, encode, resolve_pointer
 
 from .geometry import Affine, GeometryError, chain_to_original, region_problems
 from .records import ExtractionRefusal
@@ -174,6 +175,63 @@ def _located(
     return _region(selector, sources)
 
 
+def _normalized(text: str, normalization: object) -> str | None:
+    if normalization not in NORMALIZATIONS:
+        return None
+    form = NORMALIZATIONS[str(normalization)]
+    if form is None:
+        return text
+    return unicodedata.normalize(cast(Literal["NFC", "NFD"], form), text)
+
+
+def located_span(selector: Mapping[str, Any], sources: LocatorSources) -> tuple[str, Any] | None:
+    """What a ``text_range``, ``byte_range`` or ``json_pointer`` selector names in the exact
+    representation it is bound to: ``("text", str)`` (code points after the normalization),
+    ``("bytes", bytes)`` or ``("json", value)``; ``None`` when it names nothing locatable (an
+    unknown normalization, a range out of bounds, an absent pointer, no representation)."""
+    kind = selector.get("kind")
+    if kind == "byte_range":
+        if sources.retained is None or _range(selector, len(sources.retained)):
+            return None
+        return ("bytes", sources.retained[selector["start_inclusive"] : selector["end_exclusive"]])
+    if kind == "text_range":
+        if sources.representation is None:
+            return None
+        text = _normalized(sources.representation, selector["normalization_ref"].get("id"))
+        if text is None or _range(selector, len(text)):
+            return None
+        return ("text", text[selector["start_inclusive"] : selector["end_exclusive"]])
+    if kind == "json_pointer":
+        if sources.retained is None or sources.parse_json is None:
+            return None
+        try:
+            parsed = sources.parse_json(sources.retained, sources.media_type)
+            return ("json", resolve_pointer(parsed, selector["pointer"]))
+        except (ExtractionRefusal, PointerError):
+            return None
+    return None
+
+
+def literal_matches(
+    selector: Mapping[str, Any], literal: str, sources: LocatorSources
+) -> bool | None:
+    """Whether ``literal`` is exactly what ``selector`` locates (ADR-159 §4): a text range's
+    span after its normalization equals the literal after the same normalization (never a
+    compatibility mapping: ``001O`` is never ``0010``), a byte range's bytes are the literal's
+    UTF-8 bytes, a JSON pointer's string is the literal (another value: its canonical
+    encoding). ``None`` when the selector locates no comparable span (a region: an image)."""
+    span = located_span(selector, sources)
+    if span is None:
+        return None
+    kind, value = span
+    if kind == "bytes":
+        return bool(literal.encode("utf-8") == value)
+    if kind == "text":
+        return bool(_normalized(literal, selector["normalization_ref"].get("id")) == value)
+    expected = value if type(value) is str else encode(value).decode("utf-8")
+    return bool(literal == expected)
+
+
 def resolve(locator: Mapping[str, Any], sources: LocatorSources) -> Resolution:
     """The current resolution of ``locator`` (module docstring)."""
     declared = str(locator.get("resolution", "unavailable"))
@@ -181,6 +239,8 @@ def resolve(locator: Mapping[str, Any], sources: LocatorSources) -> Resolution:
         declared = "unavailable"
     if sources.evidence_sha256 is None:
         return Resolution("unavailable", ("evidence_absent",))
+    if sources.retained is None:
+        return Resolution("unavailable", ("evidence_not_retained",))
     if not sources.evidence_available:
         return Resolution(weakest(declared, "restricted"), ("evidence_restricted",))
     selector = locator["selector"]

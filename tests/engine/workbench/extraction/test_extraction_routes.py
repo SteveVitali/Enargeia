@@ -17,7 +17,7 @@ from typing import Any
 
 import pytest
 
-from engine.extraction import DOCUMENT_KIND, RUN_KIND, SCHEMA_OF
+from engine.extraction import RUN_KIND
 from engine.use_policy import SourceHold
 from engine.workbench.commands import command_fingerprint, read_body
 from engine.workbench.extraction import COMMANDS, READS
@@ -29,53 +29,16 @@ from tests.engine.workbench.extraction.support import (
     command_target,
     context_body,
 )
-from tests.support.extraction import e201_ref, region
+from tests.engine.workbench.extraction.support import document_ref as _document_ref
+from tests.engine.workbench.extraction.support import plan_body as _plan
+from tests.engine.workbench.extraction.support import review_body as _review
+from tests.support.extraction import e201_ref
 from tests.support.source_catalog import BUDGET_ROOT
 from tests.support.use_policy import R1
 
 
 def _body(response: Any) -> Any:
     return json.loads(response.content)
-
-
-def _document_ref(document: Any, **changes: Any) -> dict[str, Any]:
-    return {
-        "schema_uri": SCHEMA_OF[DOCUMENT_KIND],
-        "kind": DOCUMENT_KIND,
-        "id": document.document_id,
-        "version": "1",
-        "digest": document.digest,
-    } | changes
-
-
-def _plan(document: Any, **changes: Any) -> dict[str, Any]:
-    return {
-        "document_ref": _document_ref(document),
-        "page_indices": [7, 8, 9],
-        "region_selectors": [region()],
-        "extractor_ref": e201_ref("ExtractorContract", "fixture-ocr"),
-        "output_schema_ref": e201_ref("ExtractionOutputSchema", "segments-v1"),
-        "method": "ocr",
-        "expected_representation_digest": document.evidence_sha256,
-        "max_pages": 3,
-    } | changes
-
-
-def _review(run: Any, **changes: Any) -> dict[str, Any]:
-    return {
-        "candidate_ref": {
-            "schema_uri": SCHEMA_OF[RUN_KIND],
-            "kind": RUN_KIND,
-            "id": run.run_id,
-            "version": run.version,
-            "digest": run.digest,
-        },
-        "decision": "approve",
-        "rubric_ref": e201_ref("Rubric", "key-review"),
-        "readout_refs": [e201_ref("Readout", "second-read")],
-        "impact_ref": e201_ref("Impact", "none"),
-        "remaining_obligation_refs": [],
-    } | changes
 
 
 def test_the_routes_are_the_capability_bindings() -> None:

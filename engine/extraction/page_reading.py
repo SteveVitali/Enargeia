@@ -6,19 +6,26 @@
 each at its RFC 6901 pointer. A page whose top-level members are not exactly within the shape's
 declared projection is refused (D-SEC01-2 leg (c): unexpected fields outside the selected
 projection), as is a content-coded body (only the identity coding is parsed), a non-array rows
-member, a cursor that is not a string and a more flag that is not a boolean. A refusal raises, and
-the acquisition run quarantines the page; nothing is guessed or truncated.
+member, a cursor that is not a string or ``null`` and a more flag that is not a boolean. Absent
+and present members are read apart (ADR-159 §11): an absent more flag says nothing (``None``),
+while a present one must be a boolean, so a JSON ``null`` more flag is refused, never read as
+absent; a cursor is a string, or ``null`` or absent for none (``PageReading``'s ``None``). A
+refusal raises, and the acquisition run quarantines the page; nothing is guessed or truncated.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Final
 
 from engine.acquisition import PageReading
 from engine.codec import PointerError, resolve_pointer
 
 from .parsing import parse_evidence_json
 from .records import ExtractionRefusal
+
+# A declared member the page does not hold (distinct from a present JSON ``null``).
+_ABSENT: Final = object()
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,9 +66,9 @@ class JsonPageReader:
         more = None
         if self.shape.more is not None:
             flag = self._member(page, self.shape.more)
-            if flag is not None and type(flag) is not bool:
+            if flag is not _ABSENT and type(flag) is not bool:
                 raise ExtractionRefusal("invalid", "more_not_boolean")
-            more = flag
+            more = None if flag is _ABSENT else bool(flag)
         return PageReading(len(rows), echoed, following, more)
 
     @staticmethod
@@ -69,12 +76,14 @@ class JsonPageReader:
         try:
             return resolve_pointer(page, pointer)
         except PointerError:
-            return None
+            return _ABSENT
 
     def _text(self, page: object, pointer: str | None) -> str | None:
         if pointer is None:
             return None
         value = self._member(page, pointer)
-        if value is not None and type(value) is not str:
+        if value is _ABSENT or value is None:  # absent, or the source's explicit none
+            return None
+        if type(value) is not str:
             raise ExtractionRefusal("invalid", "cursor_not_string")
         return value
