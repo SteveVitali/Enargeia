@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B69 operator resume; B70 answers D-OPS02-8
-nextTicket:      SEC01              # 124a dispatched
-lastCompleted:   DISC02
+nextTicket:      DISC03A            # 125
+lastCompleted:   SEC01
 blockedOn:
 pauseRequested:  false
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-sec01  # forks from …disc02 (#68 ready); worker running
+chainTip:        stevenvitali/enargeia-v09-sec01  # PR #69 → stevenvitali/enargeia-v09-disc02 (#68 ready), draft
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-23T03:29:12Z
+updatedAt:       2026-12-23T04:23:00Z
 ```
 
 ## OPEN FINDINGS
@@ -1093,3 +1093,5 @@ updatedAt:       2026-12-23T03:29:12Z
 - 2026-12-23T03:29:12Z — dispatch — SEC01 # 124a dispatched to a fresh worker on stevenvitali/enargeia-v09-sec01 (forked from DISC02 tip 4b181d5d, #68 ready). The dated dispatch note in its ticket covers: name the code by responsibility (the engine/foundation anchors are superseded); renamed Load paths; ADRs from 147; consume engine.codec/engine.security; the deliverable 13 audit including DISC02's MetadataSource seam (D-DISC02-4); no grant; offline only; targeted tests only (shared 12 GB disk line; CI carries the full suite). · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-23T04:19:35Z — worker-close — SEC01 # 124a worker run closed on sec01-work (bec99b57..HEAD; ADR-147): engine.egress (fetch egress guard) and engine.parser_sandbox (formats, strict JSON, hardened XML, archive bounds, sandbox runner), both -> security, codec; G3-SEC-01..09 fixture-verified; deliverable 13 audit: no outbound HTTP/DNS path in DISC01A/DISC01B/DISC02. D-SEC01-1 (P), -2 (H), -3 (H) opened; notes on D-DISC02-4/-3, D-FUND03-1. Worker: make lint 0; new suites 478 passed 1 skipped; security+architecture+review 1100 passed; own mutants 8/8 killed; validators tree and range no violations; full make test left to CI. No grant, no network, no dependency. Next: coordinator push, PR, CI, independent review. · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-12-23T04:23:00Z — done — SEC01 # 124a worker (fresh; sec01-work bec99b57..7bbc7773; ADR-147) merged: engine.egress (EgressPlan, check_url with two-parser agreement, resolve_and_pin rejecting the whole answer set on any prohibited address, open_connection to the pinned peer only with TLS ≥1.2, redirect_decision/authorize_subrequest, read_bounded, classify_response) and engine.parser_sandbox (admit_format, bounded_json over engine.codec, hardened_xml, run_sandboxed child with rlimits and an audit hook, which is a fixture control and not an isolation boundary, and inspect_archive with archives off by default); stdlib only; FUND03 threat map now names SEC01/OPS04 for G3-SEC-01..09; D-SEC01-1..3 opened. Audit (deliverable 13): no outbound HTTP/DNS path in DISC01A/DISC01B/DISC02. Worker: lint 0; egress+parser_sandbox 478 passed, 1 skipped (Linux-only memory kill); security/architecture/review 1100 passed; validators 0; 8/8 mutants; local full make test not run (CI carries it). Coordinator mutants on 7bbc7773 (any peer accepted; credentials cross origins; ratio budget off; 403 not stopping; TLS floor off) all killed. Next: draft PR #69, CI, independent review and adversarial audit. · harness: claude-code/claude-opus-5-5/coordinator
