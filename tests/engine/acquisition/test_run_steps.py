@@ -7,12 +7,13 @@ charged to the partition's retries. Isolated synthetic fixtures: fixture-verifie
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
 from engine.acquisition import AcquisitionRefusal
 from tests.support.acquisition import (
+    EXPORT,
     FEED,
     FEED_FIRST,
     PAGE,
@@ -127,24 +128,34 @@ def test_a_repeated_cursor_is_partial_never_a_loop() -> None:
 
 
 @pytest.mark.parametrize("status", [401, 403])
-def test_a_denial_suspends_the_route_with_no_fallback(
-    acquisition: AcquisitionWorld, status: int
-) -> None:
-    """401/403 stop the partition; no other host, credential or route is tried (one request)."""
-    world = acquisition
+def test_a_denial_suspends_the_route_with_no_fallback(status: int) -> None:
+    """A 401 or 403 suspends that route (owner-sections §57): the run is ``suspended`` (not
+    ``failed``) before any other partition of the same origin is fetched, the denied partition
+    stays open at its checkpoint, and no other host, credential or route is tried (exactly one
+    request). Corrected in ADR-153: this test asserted ``failed`` on a one-partition run."""
+    world = acquisition_world(T0, templates=(PAGE, EXPORT))
     world.exchange.script["/api/permits?offset=0"] = [Scripted(status, (), (b"",))]
+    world.exchange.script["/exports/permits.json"] = [ok(page(3, more=False))]
     run = world.plan()
-    world.step(run.run_id)
+    report = world.step(run.run_id)
     view = world.view(run.run_id)
-    assert view.partition_states[0][1:] == ("failed", f"status_{status}")
+    assert (view.state, view.reason) == ("suspended", f"route_denied:status_{status}")
+    assert report.stopped_reason == f"route_denied:status_{status}"
+    assert [state for _, state, _ in view.partition_states] == ["planned", "planned"]
+    assert [a["status"] for a in view.attempts] == ["failed"]
     assert len(world.exchange.sent) == 1 and world.resolver.calls == ["data.example.invalid"]
+    # A suspended run does nothing on another attempt, and never continues by itself.
+    assert world.step(run.run_id, fence=2, holder="job-b").stopped_reason == "suspended"
+    assert world.runs.continuations(REALM, tenant_id=world.tenant, now=world.tick(3600)) == ()
+    assert len(world.exchange.sent) == 1
 
 
 def test_a_retry_after_is_charged_to_the_partitions_retries(
     acquisition: AcquisitionWorld,
 ) -> None:
     """A 429 with a valid ``Retry-After`` within the plan ends the step and spends one of the
-    partition's retries; the partition stays open (its checkpoint is unchanged)."""
+    partition's retries; the partition stays open (its checkpoint is unchanged), and no request
+    of the run is sent before the wait has passed (G3: never an earlier retry)."""
     world = acquisition
     world.exchange.script["/api/permits?offset=0"] = [
         Scripted(429, (("Retry-After", "30"),), (b"",)),
@@ -154,6 +165,11 @@ def test_a_retry_after_is_charged_to_the_partitions_retries(
     report = world.step(run.run_id)
     assert report.stopped_reason == "retry_after"
     assert world.view(run.run_id).partition_states[0][1] == "planned"
+    assert world.view(run.run_id).not_before == T0 + timedelta(seconds=30)
+    world.tick(29)
+    assert world.step(run.run_id).stopped_reason == "retry_after_pending"
+    assert len(world.exchange.sent) == 1
+    world.tick(1)
     world.step(run.run_id)
     assert world.view(run.run_id).state == "staged"
 
@@ -166,6 +182,7 @@ def test_retries_are_bounded_by_the_plan() -> None:
     ]
     run = world.plan()
     world.step(run.run_id)
+    world.tick(1)
     world.step(run.run_id)
     assert world.view(run.run_id).partition_states[0][1:] == ("failed", "status:no_retry_budget")
 

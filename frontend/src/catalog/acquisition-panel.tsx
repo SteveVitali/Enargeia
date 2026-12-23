@@ -78,7 +78,9 @@ export function AcquisitionPanel({
     () => client.pending(),
   );
   const on = Boolean(scope.realm && purpose);
-  const item = on && selected ? `${BASE}${family}/${selected}` : null;
+  // An operator-entered identifier is one path segment, never a path of its own.
+  const id = encodeURIComponent(selected);
+  const item = on && selected ? `${BASE}${family}/${id}` : null;
   const list = useRead(
     client,
     on ? BASE + family : null,
@@ -255,7 +257,7 @@ export function AcquisitionPanel({
               scope,
               purpose,
               operation,
-              BASE + route.replace("{id}", selected),
+              BASE + route.replace("{id}", id),
               route.includes("{id}") ? selected : null,
               body ?? {},
               reason,

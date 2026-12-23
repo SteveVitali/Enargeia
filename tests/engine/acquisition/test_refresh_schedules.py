@@ -259,3 +259,166 @@ def test_retry_needs_something_to_retry(acquisition: AcquisitionWorld) -> None:
         world.runs.retry(REALM, run.run_id, run.ref(), "o", "c", world.now,
                          tenant_id=world.tenant)  # fmt: skip
     assert refused.value.code == "run_planned"
+
+
+def _control(world: AcquisitionWorld, version: Any, action: str, command: str) -> Any:
+    key = (version.schedule_id, version.version, version.digest)
+    return world.schedules.control(
+        REALM, version.schedule_id, action, key, "operator", command, world.now,
+        tenant_id=world.tenant,
+    )  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("changes", "code"),
+    [
+        pytest.param({"interval_seconds": 10**400}, "interval_out_of_range", id="huge-interval"),
+        pytest.param({"interval_seconds": 59}, "interval_out_of_range", id="short-interval"),
+        pytest.param({"max_lag_seconds": 10**30}, "max_lag_out_of_range", id="huge-lag"),
+    ],
+)
+def test_every_schedule_integer_is_bounded(
+    acquisition: AcquisitionWorld, changes: dict[str, Any], code: str
+) -> None:
+    with pytest.raises(AcquisitionRefusal) as refused:
+        _create(acquisition, **changes)
+    assert refused.value.code == code
+
+
+def test_the_longest_cadence_reads_and_ticks_without_raising(
+    acquisition: AcquisitionWorld,
+) -> None:
+    from engine.acquisition import MAX_SCHEDULE_SECONDS
+
+    world = acquisition
+    version = _create(world, interval_seconds=MAX_SCHEDULE_SECONDS, max_lag_seconds=0)
+    world.tick(86400)
+    state = world.schedules.schedule(REALM, version.schedule_id, tenant_id=world.tenant)
+    assert state is not None and state.lag_seconds(world.now) == 86400
+    assert [s.index for s in world.schedules.tick(REALM, world.now, _start(world),
+                                                  tenant_id=world.tenant)] == [0]  # fmt: skip
+
+
+def test_run_now_on_a_paused_schedule_is_refused(acquisition: AcquisitionWorld) -> None:
+    world = acquisition
+    version = _create(world)
+    _control(world, version, "pause", "c-p")
+    with pytest.raises(AcquisitionRefusal) as refused:
+        world.schedules.run_now(
+            REALM, version.schedule_id, (version.schedule_id, "1", version.digest),
+            _start(world), "operator", "c-n", world.now, tenant_id=world.tenant,
+        )  # fmt: skip
+    assert refused.value.code == "schedule_paused"
+    assert world.runs.runs(REALM, tenant_id=world.tenant) == ()
+
+
+def test_a_pause_or_resume_names_the_exact_head(acquisition: AcquisitionWorld) -> None:
+    world = acquisition
+    version = _create(world)
+    head = (version.schedule_id, version.version, version.digest)
+    world.schedules.revise(
+        REALM, version.schedule_id, world.schedule_input(expected_previous=head),
+        "o", "c-r", world.now, tenant_id=world.tenant,
+    )  # fmt: skip
+    with pytest.raises(AcquisitionRefusal) as refused:
+        _control(world, version, "pause", "c-p")
+    assert refused.value.code == "schedule_not_head"
+
+
+def test_slots_due_before_a_pause_are_never_recorded_as_missed_while_paused(
+    acquisition: AcquisitionWorld,
+) -> None:
+    """Slots 1-3 come due while active (no tick), 4-5 while paused: at the pause 1-2 are
+    coalesced into 3 and 3 is missed (it came due and never ran); at the resume only 4-5, due
+    from the stored pause time on, are recorded missed while paused."""
+    world = acquisition
+    version = _create(world)
+    world.schedules.tick(REALM, world.now, _start(world), tenant_id=world.tenant)  # slot 0
+    world.tick(3 * 3600 + 600)
+    paused_at = world.now
+    _control(world, version, "pause", "c-p")
+    world.tick(2 * 3600)
+    state = _control(world, version, "resume", "c-q")
+    records = sorted((s.index, s.state, s.into, s.recorded_at) for s in state.slots)
+    assert records == [
+        (0, "triggered", None, version.recorded_at),
+        (1, "coalesced", 3, paused_at),
+        (2, "coalesced", 3, paused_at),
+        (3, "missed", None, paused_at),
+        (4, "missed", None, world.now),
+        (5, "missed", None, world.now),
+    ]
+
+
+def test_a_revision_never_retriggers_or_back_dates_a_slot(acquisition: AcquisitionWorld) -> None:
+    """A revision changing only the lag bound owns only the slots due from its own recording:
+    the slot its predecessor just ran is not run again and no earlier slot is recorded for it."""
+    world = acquisition
+    version = _create(world)
+    world.tick(5 * 3600 + 60)
+    assert [s.index for s in world.schedules.tick(REALM, world.now, _start(world),
+                                                  tenant_id=world.tenant)] == [5]  # fmt: skip
+    head = (version.schedule_id, version.version, version.digest)
+    world.schedules.revise(
+        REALM, version.schedule_id,
+        world.schedule_input(
+            expected_previous=head, max_lag_seconds=700, start_at=version.given.start_at
+        ),
+        "o", "c-r", world.now, tenant_id=world.tenant,
+    )  # fmt: skip
+    world.tick(1)
+    assert world.schedules.tick(REALM, world.now, _start(world), tenant_id=world.tenant) == ()
+    state = world.schedules.schedule(REALM, version.schedule_id, tenant_id=world.tenant)
+    assert state is not None and [s for s in state.slots if s.version == "2"] == []
+    world.tick(3600)
+    (slot,) = world.schedules.tick(REALM, world.now, _start(world), tenant_id=world.tenant)
+    assert (slot.version, slot.index) == ("2", 6)
+    assert len(world.runs.runs(REALM, tenant_id=world.tenant)) == 2
+
+
+def test_a_pass_beyond_the_record_cap_names_what_it_left_unrecorded(
+    acquisition: AcquisitionWorld,
+) -> None:
+    from engine.acquisition.schedules import SLOT_RECORD_CAP
+
+    world = acquisition
+    version = _create(world, interval_seconds=60)
+    world.tick(60 * (SLOT_RECORD_CAP + 500) + 5)
+    (slot,) = world.schedules.tick(REALM, world.now, _start(world), tenant_id=world.tenant)
+    state = world.schedules.schedule(REALM, version.schedule_id, tenant_id=world.tenant)
+    assert state is not None and slot.index == SLOT_RECORD_CAP + 500
+    assert sum(1 for s in state.slots if s.state == "coalesced") == SLOT_RECORD_CAP
+    assert [e.action for e in state.events][
+        -1
+    ] == "slots unrecorded (coalesced): 0..499 (500 slots)"
+
+
+def test_a_slot_the_kernel_refuses_stays_pending_with_no_run(acquisition: AcquisitionWorld) -> None:
+    """The kernel refusing the first attempt leaves no run, no slot record and the lag visible;
+    the next tick that is admitted triggers the slot."""
+    world = acquisition
+    version = _create(world)
+    world.tick(700)
+    refusing = [True]
+
+    def start(found: Any, slot: Any) -> str:
+        def admit(_view: Any) -> str:
+            if refusing[0]:
+                raise AcquisitionRefusal("exhausted", "budget_exhausted")
+            return "job-1"
+
+        return str(
+            world.runs.plan_run(
+                REALM, world.stream.ref.id, tenant_id=world.tenant, budget_root_id="root",
+                actor="refresh", command_id="tick", now=world.now, trigger=slot.identity,
+                schedule_id=found.schedule_id, admit=admit,
+            ).run_id
+        )  # fmt: skip
+
+    assert world.schedules.tick(REALM, world.now, start, tenant_id=world.tenant) == ()
+    state = world.schedules.schedule(REALM, version.schedule_id, tenant_id=world.tenant)
+    assert state is not None and state.slots == () and state.lag_seconds(world.now) == 700
+    assert world.runs.runs(REALM, tenant_id=world.tenant) == ()
+    refusing[0] = False
+    assert [s.index for s in world.schedules.tick(REALM, world.now, start,
+                                                  tenant_id=world.tenant)] == [0]  # fmt: skip

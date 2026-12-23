@@ -1,9 +1,11 @@
 """Crash, retry, fence and cancellation safety of acquisition runs (C201 §§3 D, 7.2-7.3, EX5;
 REQ-ACQ-0001; AC2): a checkpoint, its counters, the evidence manifest and the attempt are
 committed together or not at all, at every durable boundary; a holder behind the run's fence
-never commits; a cancellation moves the generation before the commit and wins; a retry resumes
-from the last checkpoint under the same effect identity and a duplicate fetch keeps its distinct
-observation. Isolated synthetic fixtures: fixture-verified only (ADR-152)."""
+never commits; a cancellation moves the generation before the commit and wins, and one landing
+between pages stops the step before another fetch; the claim is renewed after every commit; a
+retry resumes from the last checkpoint as a linked run of the same root (ADR-153) and a duplicate
+fetch keeps its distinct observation. Isolated synthetic fixtures: fixture-verified only
+(ADR-152, ADR-153)."""
 
 from __future__ import annotations
 
@@ -124,9 +126,83 @@ def test_cancellation_wins_before_the_commit() -> None:
     assert refused.value.code == "run_finished"
 
 
-def test_a_retry_resumes_from_the_last_checkpoint_under_the_same_identity() -> None:
-    """A failed partition (a transient status) is reopened at its checkpoint: the run keeps its
-    plan digest and identity, earlier pages are not fetched again."""
+def test_a_cancel_between_pages_stops_the_step_before_another_fetch() -> None:
+    """F-049: a cancel committed after page 1 ends the step with ``cancelled`` (exactly one
+    request), not as a run with no work left."""
+    world = _world()
+    run = world.plan()
+
+    def cancel(boundary: str) -> None:
+        if boundary == "after_commit" and not world.view(run.run_id).generation:
+            world.runs.cancel(
+                REALM, run.run_id, run.ref(), "operator", "c-x", world.now, tenant_id=world.tenant
+            )
+
+    world.crashes.hook = cancel
+    report = world.step(run.run_id)
+    assert report.stopped_reason == "cancelled" and len(world.exchange.sent) == 1
+    assert [e.action for e in world.view(run.run_id).events] == ["plan", "cancel"]
+
+
+def test_the_claim_is_renewed_after_every_commit() -> None:
+    world = _world()
+    run = world.plan()
+    beats: list[int] = []
+
+    def heartbeat() -> datetime:
+        beats.append(len(world.view(run.run_id).attempts))
+        return world.now
+
+    world.runs.run_step(
+        REALM, run.run_id, "job-a", 1, world.clock, heartbeat, reservation={"requests": 8}
+    )
+    assert beats == [1, 2, 3]  # once after each committed page, never before it
+
+
+def test_a_resume_names_only_a_latest_checkpoint() -> None:
+    world = _world()
+    run = world.plan()
+    world.step(run.run_id, pages=1)
+    world.step(run.run_id, pages=1, fence=2, holder="job-b")
+    older, latest = (c["envelope"]["id"] for c in world.view(run.run_id).checkpoints)
+    view = world.view(run.run_id)
+    with pytest.raises(AcquisitionRefusal) as refused:
+        world.runs.resume(
+            REALM, run.run_id, view.ref(), older, "o", "c", world.now, tenant_id=world.tenant
+        )
+    assert refused.value.code == "checkpoint_not_latest"
+    resumed = world.runs.resume(
+        REALM, run.run_id, view.ref(), latest, "o", "c", world.now, tenant_id=world.tenant
+    )
+    assert resumed.run_id == run.run_id  # a non-terminal run continues in place
+
+
+def test_a_partitions_retries_are_spent_across_linked_runs() -> None:
+    """Each retry spends one of the partition's retries, and a linked run carries the count: a
+    retry chain can never exceed the plan's ``retries``."""
+    world = acquisition_world(T0, retries=1)
+    world.exchange.script["/api/permits?offset=0"] = [Scripted(503, (), (b"",))]
+    run = world.plan()
+    world.step(run.run_id)
+    linked = world.runs.retry(
+        REALM, run.run_id, run.ref(), "o", "c-1", world.now, tenant_id=world.tenant
+    )
+    world.step(linked.run_id, fence=2, holder="job-b")
+    failed = world.view(linked.run_id)
+    assert failed.state == "failed"
+    with pytest.raises(AcquisitionRefusal) as refused:
+        world.runs.retry(
+            REALM, linked.run_id, failed.ref(), "o", "c-2", world.now, tenant_id=world.tenant
+        )
+    assert (refused.value.kind, refused.value.code) == ("exhausted", "retries_exhausted")
+
+
+def test_a_retry_resumes_from_the_last_checkpoint_as_a_linked_run() -> None:
+    """A failed partition (a transient status) is reopened at its checkpoint by a linked run
+    (F2: ``failed`` is terminal and recovery appends a linked version): the parent keeps its
+    terminal state and links its successor, the successor names its parent and continues under
+    the same stream version, budget root and route, and earlier pages are not fetched again.
+    Corrected in ADR-153: this test asserted the retry re-entered the parent in place."""
     world = _world()
     world.exchange.script["/api/permits?offset=10"] = [
         Scripted(503, (), (b"",)),
@@ -139,10 +215,17 @@ def test_a_retry_resumes_from_the_last_checkpoint_under_the_same_identity() -> N
     retried = world.runs.retry(
         REALM, run.run_id, run.ref(), "operator", "c-retry", world.now, tenant_id=world.tenant
     )
-    assert retried.digest == run.digest and retried.state == "fetching"
-    world.step(run.run_id, fence=2, holder="job-b")
-    view = world.view(run.run_id)
+    assert retried.run_id != run.run_id and retried.parent_run_id == run.run_id
+    assert retried.plan["parent_run_id"] == run.run_id and retried.state == "planned"
+    assert (retried.stream_ref, retried.budget_root_id) == (run.stream_ref, run.budget_root_id)
+    parent = world.view(run.run_id)
+    assert (parent.state, parent.children) == ("failed", (retried.run_id,))
+    # the reopened partition continues from a checkpoint bound to the linked run's own plan
+    assert retried.checkpoints[-1]["plan_digest"]["hex"] == retried.digest
+    world.step(retried.run_id, fence=2, holder="job-b")
+    view = world.view(retried.run_id)
     assert view.state == "staged"
+    assert world.view(run.run_id).state == "failed"  # never re-entered
     urls = [u for u, _ in world.exchange.sent]
     assert urls.count("https://data.example.invalid/api/permits?offset=0") == 1
 

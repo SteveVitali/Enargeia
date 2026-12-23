@@ -12,12 +12,19 @@ binding still holds:
   epoch (a changed epoch is ``rebaseline_required``: the cursor or snapshot is never silently
   reset), the connector, parser and projection, the budget root and the cancellation generation;
   the cursor the run kept must still hash to the checkpoint's reference (``cursor_mismatch``);
-* **on the first response** (``response_problems``): the representation's validator and variant
-  (``validator_changed``, ``encoding_changed``, ``media_type_changed``), the cursor the page says
-  it answers (``cursor_mismatch``), and for a byte-range continuation the exact ``206`` and
-  ``Content-Range`` of the requested window (``range_not_honoured``: a ``200`` body is never
-  concatenated to the retained prefix, EX3; ``content_range_mismatch``; a changed total is
-  ``representation_changed``).
+* **on the first response** (``response_problems``): the representation's variant
+  (``encoding_changed``, ``media_type_changed``), its strong validator where the continuation
+  re-reads the same representation (``validator_changed``: every byte-range window of one object;
+  a paged partition's pages are distinct resources, each with its own validator, ADR-153 §6), the
+  cursor the page says it answers (``cursor_mismatch``), and for a byte-range continuation the
+  exact ``206`` and ``Content-Range`` of the requested window with a body of exactly that length
+  (``range_not_honoured``: any other 2xx, so a ``200`` body is never concatenated to the retained
+  prefix, EX3; ``content_range_mismatch``; a changed total is ``representation_changed``; a
+  window in a content coding other than ``identity`` is ``range_encoded``, since the range counts
+  encoded bytes).
+
+A cursor is never kept in a checkpoint: ``cursor_reference`` names it by a keyed digest (HMAC
+with the registry's own key), so a low-entropy cursor cannot be recovered from its reference.
 
 The most specific binding is named first (a changed stream version alone is ``stream_changed``).
 A problem stops the resume before anything is committed: the next page is committed only after
@@ -26,6 +33,8 @@ the bytes are durable, never because they arrived in memory.
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -58,6 +67,13 @@ def header(headers: tuple[tuple[str, str], ...], name: str) -> str | None:
     return values[0] if len(values) == 1 else None
 
 
+def content_coding(headers: tuple[tuple[str, str], ...]) -> str | None:
+    """Every ``Content-Encoding`` line as the one comma-separated list RFC 9110 makes of them
+    (``None``: none sent); a repeated or listed coding is SEC01's to refuse, never identity."""
+    values = [v.strip() for k, v in headers if k.lower() == "content-encoding"]
+    return ", ".join(values).lower() if values else None
+
+
 def strong_validator(headers: tuple[tuple[str, str], ...]) -> str | None:
     """The response's strong entity tag (a weak ``W/`` tag is no validator for a range)."""
     tag = header(headers, "etag")
@@ -69,15 +85,17 @@ def representation_of(headers: tuple[tuple[str, str], ...], total: int | None) -
     return Representation(
         strong_validator(headers),
         None if media is None else media.split(";", 1)[0].strip().lower(),
-        (header(headers, "content-encoding") or "identity").lower(),
+        content_coding(headers) or "identity",
         total,
     )
 
 
-def binding_problems(checkpoint: Mapping[str, Any], current: Mapping[str, Any]) -> tuple[str, ...]:
+def binding_problems(
+    checkpoint: Mapping[str, Any], current: Mapping[str, Any], cursor_key: bytes
+) -> tuple[str, ...]:
     """The bindings of ``checkpoint`` that ``current`` no longer holds (module docstring).
     ``current`` carries the same members as the checkpoint for the bindings checked here, plus
-    ``cursor`` (the cursor the run kept, or ``None``)."""
+    ``cursor`` (the cursor the run kept, or ``None``); ``cursor_key`` keys the cursor digest."""
     problems: list[str] = []
     if checkpoint["source_epoch"] != current["source_epoch"]:
         problems.append("rebaseline_required")
@@ -94,7 +112,7 @@ def binding_problems(checkpoint: Mapping[str, Any], current: Mapping[str, Any]) 
     reference = checkpoint["next_cursor_ref"]
     cursor = current.get("cursor")
     if (reference is None) != (cursor is None) or (
-        reference is not None and reference["id"] != cursor_reference(str(cursor))
+        reference is not None and reference["id"] != cursor_reference(str(cursor), cursor_key)
     ):
         problems.append("cursor_mismatch")
     # Any binding above changes the stream version too: the version alone is named last.
@@ -103,9 +121,11 @@ def binding_problems(checkpoint: Mapping[str, Any], current: Mapping[str, Any]) 
     return tuple(problems)
 
 
-def cursor_reference(cursor: str) -> str:
-    """The safe reference of an opaque source cursor: its digest, never its value."""
-    return f"cursor:{text_digest(cursor)}"
+def cursor_reference(cursor: str, key: bytes) -> str:
+    """The safe reference of an opaque source cursor: its HMAC-SHA-256 under ``key`` (the
+    registry's own), never its value nor an unkeyed digest a guess could be checked against."""
+    mac = hmac.new(key, cursor.encode("utf-8", "surrogatepass"), hashlib.sha256)
+    return f"cursor:{mac.hexdigest()}"
 
 
 def response_problems(
@@ -114,12 +134,14 @@ def response_problems(
     *,
     requested_cursor: str | None,
     echoed_cursor: str | None,
+    same_representation: bool = True,
 ) -> tuple[str, ...]:
     """The response's departures from the representation a resume continues (module
-    docstring); ``kept`` is ``None`` on a partition's first page (nothing to continue)."""
+    docstring); ``kept`` is ``None`` on a partition's first page (nothing to continue).
+    ``same_representation`` false (a paged partition's next page) compares the variant only."""
     problems: list[str] = []
     if kept is not None:
-        if kept.validator is not None and seen.validator != kept.validator:
+        if same_representation and kept.validator is not None and seen.validator != kept.validator:
             problems.append("validator_changed")
         if seen.encoding != kept.encoding:
             problems.append("encoding_changed")
@@ -136,14 +158,14 @@ def range_problems(
     start: int,
     end: int,
     total: int | None,
+    size: int | None = None,
 ) -> tuple[str, ...]:
     """The departures of a byte-range response from the window ``start``-``end`` it was asked
-    for (and the representation's ``total`` once known): a ``200`` is ``range_not_honoured``,
-    whatever it carries (never concatenated); a ``206`` must carry exactly that window."""
-    if status == 200:
-        return ("range_not_honoured",)
+    for (and the representation's ``total`` once known): any 2xx other than ``206`` is
+    ``range_not_honoured``, whatever it carries (never concatenated); a ``206`` must carry
+    exactly that window, in ``identity`` coding, with a body of ``size`` bytes equal to it."""
     if status != 206:
-        return ("range_status",)
+        return ("range_not_honoured",) if 200 <= status <= 299 else ("range_status",)
     found = _CONTENT_RANGE.fullmatch(header(headers, "content-range") or "")
     if found is None:
         return ("content_range_mismatch",)
@@ -151,8 +173,15 @@ def range_problems(
     problems: list[str] = []
     if total is not None and whole != total:
         problems.append("representation_changed")
-    if first != start or last != min(end, whole - 1) or last < first:
+    if (
+        first != start
+        or last != min(end, whole - 1)
+        or last < first
+        or (size is not None and size != last - first + 1)
+    ):
         problems.append("content_range_mismatch")
+    if (content_coding(headers) or "identity") != "identity":
+        problems.append("range_encoded")
     return tuple(problems)
 
 

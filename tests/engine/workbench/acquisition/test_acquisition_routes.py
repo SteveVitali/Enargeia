@@ -210,9 +210,18 @@ def test_a_partial_run_is_retried_and_its_receipt_names_the_job(
     state = world.json(f"{RUNS}/{run['id']}")["state"]
     assert state["lifecycle"] == "failed" and state["availability"] == "partial"
     retry = _accepted(world, "c201_ui09_10", _control(run), run["id"])
-    assert retry["job_id"] == f"job-{run['id']}-2"
-    lib.step(run["id"], fence=2, holder="job-b")
-    assert world.json(f"{RUNS}/{run['id']}")["state"]["lifecycle"] == "staged"
+    linked = retry["target_ref"]
+    # the retry of a failed (terminal) run is a linked run; its first attempt is the job
+    assert linked["id"] != run["id"] and retry["job_id"] == f"job-{linked['id']}-1"
+    lib.step(linked["id"], fence=2, holder="job-b")
+    assert world.json(f"{RUNS}/{linked['id']}")["state"]["lifecycle"] == "staged"
+    parent = world.json(f"{RUNS}/{run['id']}")["state"]
+    assert parent["lifecycle"] == "failed"
+    assert {"rel": "recovered_by", "operation_id": "c201_ui09_2", "resource_id": linked["id"]} in (
+        parent["links"]
+    )
+    blocked = {a["operation_id"]: a.get("reason_code") for a in parent["actions"]}
+    assert blocked["c201_ui09_10"] == blocked["c201_ui09_8"] == "run_recovered"
 
 
 def test_a_resume_after_a_parser_change_is_refused(
@@ -301,6 +310,8 @@ def test_a_removed_permission_is_denied(acquisition_routes: AcquisitionRouteWorl
     ("changes", "pointer"),
     [
         pytest.param({"interval_seconds": 59}, "/input/interval_seconds", id="interval"),
+        pytest.param({"interval_seconds": 10**400}, "/input/interval_seconds", id="huge-interval"),
+        pytest.param({"max_lag_seconds": 10**30}, "/input/max_lag_seconds", id="huge-lag"),
         pytest.param({"coalesce_missed": False}, "/input/coalesce_missed", id="coalesce"),
         pytest.param({"start_at": "yesterday"}, "/input/start_at", id="start"),
         pytest.param({"extra": 1}, "/input/extra", id="extra-member"),

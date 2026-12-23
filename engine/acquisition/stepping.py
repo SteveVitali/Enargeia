@@ -10,7 +10,8 @@ kernel, charged to the run's original budget root (C201 I03/I04, §7.3; G4; AC2)
   most one active writer per stream. The effect key is the run and its attempt ordinal: an
   admission repeated after a lost answer returns the same job. The G4 kind is ``acquire`` with
   the payload ``acquisition-run:<realm>/<run>`` (composed with discovery's ``acquire`` handler by
-  payload, ``engine.scheduling.PayloadHandlers``; D-DISC02-3 (a)).
+  payload, ``engine.scheduling.PayloadHandlers``; D-DISC02-3 (a)). The job is not claimable before
+  the run's ``Retry-After`` (``RunView.not_before``).
 * ``AcquisitionRunHandler`` is the ``JobHandler`` the one scheduler runs for such a job: its
   reservation is the worst case frozen per job at admission and reserved in the root before any
   read; ``run`` steps the run under the claim's fence within that reservation and reports the
@@ -116,6 +117,7 @@ class KernelRuns:
             conn.commit()  # a rollback would also undo the tenant setting above
             now: datetime = row[0]
             limits = ledger.ledger.limits
+            start = now if view.not_before is None else max(now, view.not_before)
             job_id = scoped_ref("acquisition-run", realm, run_id, str(ordinal))
             payload = payload_of(realm, run_id)
             plan = JobPlan(
@@ -132,8 +134,9 @@ class KernelRuns:
                 budget_ledger_id=ledger.ledger.ledger_id,
                 limits=limits,
                 created_at=now,
-                not_before=now,
-                deadline_at=min(limits.expires_at, now + ATTEMPT_WINDOW),
+                # G3: never an earlier request than the run's Retry-After (the kernel holds it).
+                not_before=start,
+                deadline_at=min(limits.expires_at, start + ATTEMPT_WINDOW),
                 lease_key=scoped_ref("acquisition-lease", realm, view.stream_id),
                 parent_job_id=root.job_id,
                 cancellation_scope_id=root.cancellation_scope_id,

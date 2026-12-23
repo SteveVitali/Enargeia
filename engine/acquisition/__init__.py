@@ -20,18 +20,20 @@
 
 A library (layer ``acquisition -> native_contracts, admission, use_policy, egress, execution,
 control, security, codec``): no HTTP, no Django, no database object of its own, no network of its
-own (every request goes through ``engine.egress``). In process (D-DISC03B-1). See ADR-152.
+own (every request goes through ``engine.egress``). In process (D-DISC03B-1). See ADR-152 and
+ADR-153.
 """
 
 from .checkpoints import (
     Representation,
     binding_problems,
+    content_coding,
     cursor_reference,
     range_problems,
     representation_of,
     response_problems,
 )
-from .collector import KEPT_HEADERS, Collector, FetchResult
+from .collector import KEPT_HEADERS, Collector, FetchResult, route_digest
 from .records import (
     AcquisitionError,
     AcquisitionRefusal,
@@ -46,7 +48,13 @@ from .records import (
     StepReport,
 )
 from .runs import BOUNDARIES, AcquisitionRuns, Evidence, Proposal, RunEvent, RunView, coverage
-from .schedules import RefreshSchedules, ScheduleEvent, ScheduleState, ScheduleVersion
+from .schedules import (
+    MAX_SCHEDULE_SECONDS,
+    RefreshSchedules,
+    ScheduleEvent,
+    ScheduleState,
+    ScheduleVersion,
+)
 from .stepping import AcquisitionRunHandler, KernelRuns, payload_of, run_of
 from .vocabulary import (
     ATTEMPT_KIND,
@@ -72,6 +80,7 @@ __all__ = [
     "EVIDENCE_KIND",
     "JOB_KIND",
     "KEPT_HEADERS",
+    "MAX_SCHEDULE_SECONDS",
     "PARTITION_KIND",
     "PAYLOAD_PREFIX",
     "REPLAY_KIND",
@@ -106,11 +115,13 @@ __all__ = [
     "SlotRecord",
     "StepReport",
     "binding_problems",
+    "content_coding",
     "coverage",
     "cursor_reference",
     "payload_of",
     "range_problems",
     "representation_of",
     "response_problems",
+    "route_digest",
     "run_of",
 ]

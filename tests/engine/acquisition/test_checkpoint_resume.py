@@ -5,6 +5,7 @@ retained prefix. Isolated synthetic fixtures: fixture-verified only (ADR-152).""
 
 from __future__ import annotations
 
+import hashlib
 from datetime import UTC, datetime
 from typing import Any
 
@@ -31,6 +32,7 @@ from tests.support.acquisition import (
 from tests.support.native_contracts import REALM, c201
 
 T0 = datetime(2030, 1, 1, 12, tzinfo=UTC)
+KEY = b"k" * 32  # the registry's cursor key (each registry draws its own)
 FILE = b'{"rows":[' + b",".join(b'{"PERMIT_NUM":"P-%d"}' % i for i in range(400)) + b"]}"
 
 
@@ -57,7 +59,7 @@ def _checkpoint(**changes: Any) -> dict[str, Any]:
         "cancellation_generation": 0,
         "next_cursor_ref": {
             "kind": "evidence_object",
-            "id": cursor_reference("c2"),
+            "id": cursor_reference("c2", KEY),
             "locator_id": None,
         },
     }
@@ -98,8 +100,8 @@ def test_every_binding_a_checkpoint_holds_is_checked_before_a_resume(
     """A checkpoint resumes only when every binding still holds; each changed binding is named
     (a changed epoch is ``rebaseline_required``, never a silently reset cursor)."""
     current = _checkpoint() | {"cursor": "c2"}
-    assert binding_problems(_checkpoint(), current) == ()
-    assert binding_problems(_checkpoint(), current | {member: value}) == (code,)
+    assert binding_problems(_checkpoint(), current, KEY) == ()
+    assert binding_problems(_checkpoint(), current | {member: value}, KEY) == (code,)
 
 
 @pytest.mark.parametrize(
@@ -277,7 +279,10 @@ def test_a_cursor_page_that_echoes_another_cursor_is_quarantined() -> None:
     view = world.view(run.run_id)
     assert view.partition_states[0][1:] == ("quarantined", "cursor_mismatch")
     assert len(view.checkpoints) == 1
-    assert view.checkpoints[0]["next_cursor_ref"]["id"] == cursor_reference("opaque-cursor-2")
+    named = view.checkpoints[0]["next_cursor_ref"]["id"]
+    assert named == world.runs.cursor_reference("opaque-cursor-2")
+    # keyed: never the bare digest a guessed cursor could be checked against
+    assert named != "cursor:" + hashlib.sha256(b"opaque-cursor-2").hexdigest()
     assert "opaque-cursor-2" not in repr(view.checkpoints)  # the cursor itself is never projected
 
 
@@ -292,16 +297,14 @@ def test_a_cursor_page_that_echoes_another_cursor_is_quarantined() -> None:
         pytest.param(
             ok(page(10, more=True, start=10), encoding="gzip"), "body:", id="content-coding"
         ),
-        pytest.param(
-            ok(page(10, more=True, start=10), etag='"v2"'), "validator_changed", id="validator"
-        ),
     ],
 )
 def test_a_page_whose_representation_changed_is_never_committed(
     acquisition: AcquisitionWorld, second: Any, reason: str
 ) -> None:
-    """A later page in another media type, content coding (refused by the egress guard's bounded
-    read before anything is decoded) or under another strong validator is not committed."""
+    """A later page in another media type or content coding (refused by the egress guard's
+    bounded read before anything is decoded) is not committed. (A page's own strong validator is
+    not compared with another page's: ADR-153 §6, ``test_each_page_keeps_its_own_validator``.)"""
     world = acquisition
     world.exchange.script["/api/permits?offset=0"] = [ok(page(10, more=True))]
     world.exchange.script["/api/permits?offset=10"] = [second]
