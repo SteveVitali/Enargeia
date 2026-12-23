@@ -5,7 +5,8 @@ exists yet (D-OPS03-10), so a tenant reads exactly the handles its own registrat
 handle is visible when the commit group whose member cut created it is visible to the tenant
 under the kernel's own rule (every member job is that tenant's; ``read_group``). Any other handle,
 and every legacy F3 handle (its own contract), is absent. The body is served only when its stored
-``native-handle/1`` digest still verifies; otherwise the read is unavailable, never a substitute.
+body digest (``documents.handle_digest``) still verifies; otherwise the read is unavailable,
+never a substitute.
 """
 
 from __future__ import annotations
