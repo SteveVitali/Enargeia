@@ -107,4 +107,35 @@ Opened D-DISC03B-1..9; notes on D-SEC01-2, D-DISC03A-2/-3/-5/-6/-7, D-ADMIN01A2-
 D-DISC02-3/-4/-8, D-FUND06-1, D-OPS02-1, D-AMEND01-2. Repair round 1: opened D-DISC03B-10;
 notes on D-SEC01-2 (correction of the leg (b) note) and D-DISC03B-1/3/5/7/8/9.
 
+## Coordinator verification
+
+- **Coordinator mutants.** Each ran on a `git archive` copy, with `engine.__file__` checked inside
+  the copy:
+  - **First run (8b93eb4c):** 7 of 8 killed (validator, encoding, cursor, coalescing, the 206
+    window, epoch, 200-for-206). The survivor, the cancellation check at the top of the step
+    loop (F-049), proved near-equivalent and is pinned by round 1.
+  - **Round 1 (c9508822):** 10/10 killed: route binding, per-act rows and retained-bytes limits,
+    an unrequested 206, the 206 length, denial suspends, Retry-After, run-now while paused, the
+    interval bound, repeated framing headers. The unmutated control passed all 196 tests.
+- **Independent review: CHANGES REQUIRED.** M1: a 401, 403 or challenge failed one partition
+  instead of suspending the route. M2: row and retained-byte ceilings came from the frozen plan
+  only. M3: red CI (F-050). Plus 9 minors and 11 real mutant survivors.
+- **Adversarial audit:** nothing crossed tenants or reached a real network. Reachable in the
+  caller's own tenant: an unbounded refresh interval (A7) and run-now on a paused schedule (A8).
+  Latent: A1–A6 (duplicate Content-Encoding, 206 length, range media type, an unbound route,
+  Retry-After ignored, an orphan slot) and A9–A15.
+- **Repair round 1 (ADR-153)** closed them. It also pins the test DSN host with `hostaddr=` at
+  session scope; the network guard is unchanged (F-050).
+- **Focused re-review: READY WITH MINORS.** The new minors are recorded on D-DISC03B-4, -8 and
+  -9: a denial with an unreadable body; an integer `more` flag; runs stopped by the origin budget
+  never continuing; an unrecorded request; four untested behaviours; linked runs re-freezing their
+  limits.
+- **CI:**
+  - 51396679972 on d8f92c39: failed (5 setup errors, F-050).
+  - 51431554014 on 9109cb09: success (Python 7373 + 3 skipped, review checker 356, Chromium 153).
+- **Rule slips:** first run: older DEFERRALS rows were read by scan, not in full, and there was no
+  `date -u` at the start. Round 1: one temporary file was written to `/tmp` and removed at once.
+- **Ready for the operator.** Held for you: D-DISC03B-1..10, D-SEC01-2, F-018/D-OPS02-1 (grants)
+  and F-051 (a flaky scheduling test whose cause is known).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
