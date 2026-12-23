@@ -1152,3 +1152,38 @@ Tests live in `tests/engine/egress/` and `tests/engine/parser_sandbox/`:
 - the G3-SEC-01..09 map in `test_fetch_and_parse_threat_coverage.py`.
 
 Runtime evidence is D-SEC01-1 (H101, OPS04); the mounted G3-SEC-01 half is D-SEC01-3 (CAP.2).
+
+## 2026-12-23T05:21:06Z — SEC01 repair round 1: what the fixture controls enforce (ADR-148)
+
+Read the SEC01 note and ADR-147 with ADR-148. In `engine.parser_sandbox`:
+- the sandbox hook judges every path argument where the kernel resolves it;
+- it refuses `dir_fd`, directory opens, `chdir`, and listing or `os.stat` outside the readable
+  roots;
+- the runner treats any recorded refusal as `Rejected`, measures the wall clock itself and sets
+  `RLIMIT_NPROC = 0` with a fork probe;
+- `SandboxReport` gains `probes`, and `ENFORCING_PLATFORMS` (an allowlist) replaces
+  `KNOWN_UNENFORCED`;
+- the clock seam is `runner._clock`.
+
+Limits:
+- `SandboxLimits`, `ParseLimits` and `EffectiveLimits` refuse values above the G3 ceilings;
+- an enabled `ArchivePolicy` comes only from `ArchivePolicy.fixture_enabled(**bounds)`;
+- an `EgressPlan` lists redirect hops only with `activation=fixture_activation()`, because
+  `LIMITS.redirects_initial` is 0. Test plans use `tests.support.egress.egress_plan`, which
+  passes it. No production module may name either activation (`test_library_boundary.py`).
+
+In `engine.egress`:
+- only a `PinnedPeer` that `resolve_and_pin` sealed is dialled. It carries `request_seconds`, so
+  `resolve_and_pin` needs a request bound;
+- `Connection.limit_next_read(remaining)` bounds each read, and DISC03B calls it before every
+  read;
+- follow redirects with `RedirectChain`. Cross-origin headers are `forwarded_headers` (an
+  allowlist), and `FollowRedirect.headers` never carries `Host`;
+- test TLS fakes need `settimeout`.
+
+New tests by behaviour:
+- `tests/engine/parser_sandbox/test_sandbox_path_controls.py` and
+  `test_sandbox_outcome_honesty.py`;
+- `tests/engine/egress/test_dial_time_checks.py` and `test_redirect_chain.py`;
+- the entry points they run are in `tests/support/sandbox_entrypoints.py`.
+

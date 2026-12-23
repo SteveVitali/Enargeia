@@ -130,4 +130,73 @@ D-DISC02-4 now records what a networked source must call.
 - Build-memory validators: tree ✓ and history range ✓, with no violations.
 - Full `make test` was not run locally (shared disk). CI carries it.
 
+## Repair round 1 (ADR-148)
+
+The independent review and the security audit found guarantees the code did not keep. Each one
+is now true at the fixture layer, or is narrowed and recorded in ADR-148. ADR-147 is unchanged.
+
+- **Sandbox paths (F1, S1).**
+  - Every path argument is checked, both ends of a rename or link included.
+  - Paths resolve through symlinks in kernel order, and a link target resolves from the link's
+    own directory.
+  - `dir_fd` arguments, directory opens, `chdir` and changes through a descriptor are refused.
+  - Listing and `os.stat` outside the readable roots are refused; `posix.stat` called directly
+    is a recorded bypass.
+- **Honest outcomes (S2, R1).**
+  - A refusal goes out through the captured `os.write`/`os._exit`, and any recorded refusal is
+    `Rejected` whatever the exit code.
+  - The parent measures the wall clock and kills the group before it reaps the leader. A run
+    whose pipes are still held after exit is `Killed`.
+  - The child sets `RLIMIT_NPROC = 0` and runs a fork probe.
+  - The child runs with `-S`, and new code is refused during the parse.
+  - Cleanup undoes `chmod 0` and `chflags` and never raises.
+  - `ENFORCING_PLATFORMS` (an allowlist) replaces `KNOWN_UNENFORCED`.
+- **Dial and redirects (F3, F6, F7, E1–E3).**
+  - Only a `PinnedPeer` that `resolve_and_pin` sealed is dialled, and every peer is re-checked:
+    the deny ranges, port 443, and a connect bound of at most 10 s.
+  - The stream's per-read timeout is the request bound. `Connection.limit_next_read` narrows it,
+    and calling it is DISC03B's duty.
+  - Headers cross origins by allowlist only, and `Host` is never forwarded.
+  - Hops are bound to the chain (`RedirectChain`). A plan lists hops only under
+    `fixture_activation()`, because `LIMITS.redirects_initial` is 0.
+- **Ceilings and raw exceptions (F2).** `EffectiveLimits`, `SandboxLimits` and `ParseLimits`
+  refuse values above G3, and their consumers re-check. A huge integer parameter is `UrlRefused`;
+  an unknown XML encoding is `XmlRefused`.
+- **Archives (F4, F5, F9, A1–A4).**
+  - The EOCD record and a bounded walk of the central directory run before `zipfile`.
+  - A prefixed or embedded ZIP is refused.
+  - Each member is decompressed here, with the ratio on the compressed bytes actually consumed.
+  - Path conflicts, long names, raw NULs, symlink modes for any host, and executable names in
+    any case or with trailing dots and spaces are refused.
+  - Writes are buffered, and a failed write removes what was written.
+  - An enabled policy comes only from `fixture_enabled()`.
+- **Also:**
+  - JSON, BOM and UTF-16 login pages, compressed heads and repeated `cf-mitigated` headers are
+    caught;
+  - ISATAP-embedded IPv4 is checked;
+  - `Retry-After` is refused when the plan admits no wait;
+  - single-file entry points work;
+  - the test guard covers UDP.
+
+What stays unenforceable in process is listed in ADR-148, on D-SEC01-1 and on D-SEC01-2. That
+covers hook bypasses through `gc`, frames or thread races, `posix.stat`, `setsid` descendants
+where `RLIMIT_NPROC` is not enforced, and the per-read narrowing. The runner never returns
+`Completed` where it can see a refusal or a limit overrun.
+
+**Verification (repair round 1):**
+- targeted tests (egress, parser_sandbox, security, architecture, review checker):
+  1697 passed, 1 skipped;
+- `make lint`: exit 0;
+- each fix's test fails at 04342170 (the base proof is in the run ledger);
+- 43/43 own mutants killed, including the review's M28 and M29 re-expressed on the new code;
+- build-memory validators: tree and range both pass.
+
+Behaviour changes for later consumers:
+- `ArchivePolicy(enabled=True)` and a plan listing hops without the activation are now refused;
+- `KNOWN_UNENFORCED` is gone;
+- `PinnedPeer` and `Connection` gain fields;
+- `resolve_and_pin` now also needs a request bound.
+
+No production module adopts either package yet.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
