@@ -1094,3 +1094,16 @@ after the world's own), and `DiscoveryWorld(triaged=False)` has no approval. The
 `restricted` that a restricted answer marked since the validated representation. Discovery's
 pause and cancel declaring `accepts_exhausted_root` amend ADR-128 §1 and the OPS02-r2 note's
 "Only the jobs owner declares". Ratification is owed (D-DISC02-6).
+
+## 2026-12-22T23:55:03Z — DISC02 repair round 3: a seed no longer admitted covers no page of its origin (ADR-145)
+
+Read the DISC02 notes above with this change (kept as written). `DiscoveryCampaigns._covering` asks
+`_admitted_locator` of every current seed on the entry's origin at every step. An entry is read under
+its own seed (when it is on that origin and still admitted), else under the campaign's first current
+seed on the origin that is still admitted. A seed's own page needs its own admission. When no seed on
+the origin is still admitted, the entry is kept `seed_locator_not_admitted`. This applies after the
+object is retired, after a later approval without the locator, or after a head without it, and it
+covers rechecks, carried entries and children too. A test that needs a version reviewed (so that only
+the locator rule refuses) calls `world.base.triage()` after its revision. Each world allows at most
+two more approvals. The approver is any other member of the tenant holding `engine.catalog.triage`
+(D-DISC02-6 note).
