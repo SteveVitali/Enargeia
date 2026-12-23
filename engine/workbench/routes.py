@@ -124,6 +124,18 @@ SOURCE_CATALOG_ROUTES = (
     ("/v1/engine/source-groups/{id}/resolve-members", "POST", "c201_ui04_7"),
 )
 
+# The C201-UI06 candidate triage and exact per-use admission routes: (route pattern, method, E201
+# operation). Three reads and four commands over one admission desk (ADR-140).
+ADMISSION_ROUTES = (
+    ("/v1/engine/candidates", "GET", "c201_ui06_1"),
+    ("/v1/engine/candidates/{id}", "GET", "c201_ui06_2"),
+    ("/v1/engine/candidates/{id}/history", "GET", "c201_ui06_3"),
+    ("/v1/engine/candidates/{id}/triage", "POST", "c201_ui06_4"),
+    ("/v1/engine/use-evaluations", "POST", "c201_ui06_5"),
+    ("/v1/engine/admission-proposals", "POST", "c201_ui06_6"),
+    ("/v1/engine/activation-commands", "POST", "c201_ui06_7"),
+)
+
 # The one shared semantic review-decision command (ADR-138).
 REVIEW_DECISION_ROUTES = (
     ("/v1/engine/semantic/review-decisions", "POST", "sem_review_decisions_create"),
@@ -185,6 +197,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *CONTAINMENT_ROUTES,
         *SOURCE_CATALOG_ROUTES,
         *REVIEW_DECISION_ROUTES,
+        *ADMISSION_ROUTES,
     ):
         kind = RequestClass.UNSAFE_JSON if method == "POST" else RequestClass.SAFE_JSON
         add(path, method, kind, (operation,))

@@ -313,8 +313,9 @@ ENT = ref("ENT-a")
 class World:
     """A registry with three synthetic resources and a permitting serve decision on R1/R2."""
 
-    def __init__(self) -> None:
-        self.registry = new_registry(APPOINTMENTS)
+    def __init__(self, appointments: Mapping[str, frozenset[str]] | None = None) -> None:
+        # ``appointments`` adds explicitly appointed principals (never inferred) to the fixture's.
+        self.registry = new_registry({**APPOINTMENTS, **(appointments or {})})
         self.control = Available()
         r = self.registry
         for res in (R1, R2, R3):

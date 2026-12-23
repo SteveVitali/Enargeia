@@ -13,5 +13,17 @@ connects no catalog owner, so every UI01/UI04 route refuses with a typed 503 (AD
 """
 
 from .owner import CATALOG_PURPOSE, COMMANDS, READS, SourceCatalogOwner, read_source_catalog
+from .projection import change_refusal
+from .projection import document as catalog_document
+from .projection import wire as catalog_wire
 
-__all__ = ["CATALOG_PURPOSE", "COMMANDS", "READS", "SourceCatalogOwner", "read_source_catalog"]
+__all__ = [
+    "CATALOG_PURPOSE",
+    "COMMANDS",
+    "READS",
+    "SourceCatalogOwner",
+    "catalog_document",
+    "catalog_wire",
+    "change_refusal",
+    "read_source_catalog",
+]

@@ -51,6 +51,8 @@ from .durable_records import (
     RecordStore,
     StoreConflict,
     StoredRecord,
+    StoreUnavailable,
+    body_sha256,
 )
 from .entitlement import (
     entitlement_excess,
@@ -119,6 +121,7 @@ from .records import (
 from .registry import (
     NON_DELEGABLE_ROLES,
     AuthorityError,
+    EpochChanged,
     HistoryError,
     PolicyRegistry,
 )
@@ -262,6 +265,7 @@ __all__ = [
     "DecisionEntry",
     "Delegation",
     "DimensionDecision",
+    "EpochChanged",
     "Evaluation",
     "ExceptionCase",
     "FieldPolicy",
@@ -283,12 +287,14 @@ __all__ = [
     "SourceHold",
     "SourceResource",
     "StoreConflict",
+    "StoreUnavailable",
     "StoredRecord",
     "UnresolvedUse",
     "UseRequest",
     "UseScope",
     "artifact_ref",
     "aware",
+    "body_sha256",
     "decision_problems",
     "definition_uri",
     "dimension_problems",

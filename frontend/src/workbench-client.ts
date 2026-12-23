@@ -60,6 +60,7 @@ export { isRatePage, isRateState, type RateInspection } from "./api/origins.ts";
 export { isCostPage, type CostReadout } from "./api/cost-readouts.ts";
 export {
   OBJECT_KINDS,
+  admissionRoutes,
   catalogRoutes,
   isCatalogHistory,
   isCatalogInspection,

@@ -17,6 +17,7 @@ from ..routes import ACCOUNT, BINDINGS
 from ..runtime import runtime
 from . import (
     accounts,
+    admission,
     assets,
     commands,
     containment,
@@ -63,6 +64,8 @@ def route_view(route: str) -> View:
             return source_catalog.serve(request, runtime(), route)
         if route in review_decisions.ROUTES:
             return review_decisions.serve(request, runtime(), route)
+        if route in admission.ROUTES:
+            return admission.serve(request, runtime(), route)
         if route.startswith(commands.PREFIX):
             return commands.command(request, runtime(), route)
         if "HTTP_X_ENARGEIA_ENGINE_KEY" in request.META:

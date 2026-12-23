@@ -97,6 +97,11 @@ class HistoryError(ValueError):
     """The write would rewrite, fork or backdate history (nothing is recorded)."""
 
 
+class EpochChanged(HistoryError):
+    """The write named the policy epoch it was judged at and policy has moved on since
+    (``expected_epoch``; nothing is recorded)."""
+
+
 @dataclass
 class _State:
     epoch: int = 0
@@ -314,11 +319,21 @@ class PolicyRegistry:
             return self._commit(now, _stored("F1.SourceResource", resource.ref, resource.raw))
 
     def record_transition(
-        self, value: Mapping[str, Any], *, now: datetime, reviewer: str | None = None
+        self,
+        value: Mapping[str, Any],
+        *,
+        now: datetime,
+        reviewer: str | None = None,
+        expected_epoch: int | None = None,
     ) -> int:
+        """Record one lifecycle transition. ``expected_epoch`` (optional) makes the write a
+        compare-and-set: it is refused (``EpochChanged``) unless policy still stands at the epoch
+        the caller judged it at (ADR-141 §5)."""
         now = aware(now)
         t = LifecycleTransition.from_json(value)
         with self._writing():
+            if expected_epoch is not None and self._s.epoch != expected_epoch:
+                raise EpochChanged("policy changed since the epoch this transition was judged at")
             state = self._s.lifecycle.get(t.resource_ref)
             if state is None:
                 raise HistoryError("unknown resource version")
@@ -679,6 +694,13 @@ class PolicyRegistry:
                 {r: s.entitlements[r] for r in s.current_entitlement.values()}
             ),
             source_identity=MappingProxyType(dict(s.source_identity)),
+            activations=MappingProxyType(
+                {
+                    r: tuple(s.transitions[r][-1].decision_versions)
+                    for r, state in s.lifecycle.items()
+                    if state == "active"
+                }
+            ),
         )
 
 

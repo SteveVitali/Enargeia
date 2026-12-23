@@ -66,11 +66,14 @@ from .vocabulary import (
     CUSTOMER_ACTS,
     CUSTOMER_CHANNELS,
     INTERNAL_CHANNELS,
+    OPERATIONAL_ACTS,
     PURPOSE_CLASSES,
     REASONS,
     lifecycle_admits,
 )
 
+# The reasons a lifecycle step (activation, resumption) removes: never a projection's.
+_LIFECYCLE_STEP: Final = frozenset({"lifecycle_not_admitted", "resource_unavailable"})
 ARTIFACT_REF: Final = definition_uri(F6_URI, "ArtifactRef")
 NEEDS_REVIEW_REASONS: Final = frozenset(
     {"conflicting_decisions", "open_exception", "lineage_incomplete"}
@@ -145,7 +148,9 @@ def evaluate_use(
         for item in request.inputs:
             _check_input(request, item, snapshot, now, work)
         _check_entitlement(request, snapshot, now, work)
-        if not work.included and not work.reasons:
+        if not work.included and not work.reasons - _LIFECYCLE_STEP:
+            # Also beside a lifecycle reason alone: what would remain after the lifecycle step
+            # (an activation's own) is reported, never hidden behind it (ADR-141 §5).
             work.reasons.add("empty_projection")
     return _record(request, snapshot.epoch, snapshot.authority_id, now, work)
 
@@ -270,6 +275,14 @@ def _check_input(
         purpose_class=request.purpose_class,
     )
     refs = frozenset(p.ref for p in policies.values())
+    if (
+        state == "active"
+        and (scope.act in OPERATIONAL_ACTS or sharing(scope.channels))
+        and not _activated_use(snapshot, item.resource, scope, refs, now)
+    ):
+        # The version is active for the uses its activation's decisions name, never for
+        # every use of it (ADR-141 §1): another use needs its own activation.
+        work.reasons.add("lifecycle_not_admitted")
     matches = [
         entry
         for entry in snapshot.decisions.values()
@@ -322,6 +335,23 @@ def _check_input(
         work.boundaries.extend(
             e.decision.dimensions["contact_personal"].valid_until() for e in matches
         )
+
+
+def _activated_use(
+    snapshot: PolicySnapshot,
+    resource: RecordVersion,
+    scope: UseScope,
+    refs: frozenset[RecordVersion],
+    now: datetime,
+) -> bool:
+    """Whether the activation of an active version admits this use: a decision version the
+    activation transition cited covers the exact requested tuple (its recorded scope, even if a
+    later version superseded it: a superseding version never widens what was activated)."""
+    for cited in snapshot.activations.get(resource, ()):
+        entry = snapshot.decisions.get(cited)
+        if entry is not None and scope_covers(entry.decision.scope, scope, resource, refs, now):
+            return True
+    return False
 
 
 def _current_entry(entry: DecisionEntry, snapshot: PolicySnapshot, purpose_class: str) -> bool:

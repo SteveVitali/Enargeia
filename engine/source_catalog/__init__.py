@@ -24,6 +24,7 @@ from .documents import (
 from .identity import CatalogRef, membership_digest, version_digest
 from .registry import (
     MEMBER_STATES,
+    METADATA_REVIEW_STEPS,
     CatalogRefusal,
     CatalogVersion,
     Event,
@@ -48,6 +49,7 @@ __all__ = [
     "GROUP_KIND",
     "HEALTH",
     "MEMBER_STATES",
+    "METADATA_REVIEW_STEPS",
     "OBJECT_KINDS",
     "READINESS",
     "SOURCE_GROUP_MEMBERS",

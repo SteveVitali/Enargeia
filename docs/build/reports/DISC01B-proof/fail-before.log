@@ -1,0 +1,7 @@
+ERROR tests/engine/admission/test_use_review.py
+ERROR tests/engine/source_catalog/test_readiness_steps.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 5 errors during collection !!!!!!!!!!!!!!!!!!!!
+5 errors in 0.08s
+FAILED tests/engine/admission/test_activation.py::test_an_activated_proposal_is_never_revised
+FAILED tests/engine/admission/test_triage.py::test_two_versions_of_one_resource_bind_in_one_call
+2 failed in 0.45s

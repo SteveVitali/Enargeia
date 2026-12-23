@@ -48,6 +48,8 @@ export type ServerCommand =
   | { op: "connect_containment"; mailbox: string; password: string }
   | { op: "revoke_containment"; permission: string }
   | { op: "connect_catalog"; mailbox: string; password: string }
+  | { op: "connect_admission"; mailbox: string; password: string }
+  | { op: "lose_admission_answer" }
   | { op: "lose_catalog_answer" }
   | { op: "revoke_catalog"; permission: string }
   | { op: "advance_catalog_epoch" }
@@ -81,6 +83,19 @@ type Replies = {
   connect_containment: { ok: true };
   revoke_containment: { ok: true };
   connect_catalog: { ok: true };
+  connect_admission: {
+    candidate: string;
+    resource: {
+      schema_uri: string;
+      kind: string;
+      id: string;
+      version: string;
+      digest: string;
+    };
+    epoch: number;
+    principal: string;
+  };
+  lose_admission_answer: { ok: true };
   lose_catalog_answer: { ok: true };
   revoke_catalog: { ok: true };
   advance_catalog_epoch: { ok: true };

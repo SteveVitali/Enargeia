@@ -14,6 +14,7 @@ import {
 } from "../workbench-inspection.ts";
 import {
   AuthoringPanel,
+  AdmissionPanel,
   CatalogPanel,
   ContainmentPanel,
   InventoryPanel,
@@ -279,6 +280,14 @@ export function Shell({
               client={commands}
               scope={commandScope}
               purpose={root.dataset.catalogPurpose ?? ""}
+            />
+          )}
+          {commands && root.dataset.module === "catalog" && (
+            <AdmissionPanel
+              key={"admission-" + mount.generation}
+              client={commands}
+              scope={commandScope}
+              purpose={root.dataset.admissionPurpose ?? ""}
             />
           )}
           {commands && root.dataset.module === "meaning" && (

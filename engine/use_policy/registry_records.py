@@ -128,6 +128,9 @@ class PolicySnapshot:
     entitlements: Mapping[RecordVersion, CustomerEntitlement]
     # Catalog source identity: resource id -> every source it was recorded as (ADR-136).
     source_identity: Mapping[str, frozenset[str]]
+    # Each active resource version -> the decision versions its activation transition (the
+    # latest transition, into ``active``) cited: the uses that activation admits (ADR-141 §1).
+    activations: Mapping[RecordVersion, tuple[RecordVersion, ...]]
 
     def same_source(self, resource_id: str) -> frozenset[str]:
         """Every resource id joined to ``resource_id`` through recorded sources (itself
