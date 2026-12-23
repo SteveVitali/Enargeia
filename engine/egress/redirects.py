@@ -1,11 +1,16 @@
 """Redirects and browser or renderer subrequests (G3 section 6).
 
 A redirect is never followed automatically. ``redirect_decision`` admits hop ``n`` only when
-the plan lists at least ``n`` exact hops (none by default, so hop 1 is refused before the
-``Location`` is even read), and then revalidates the target completely: the URL through the
-same character and parser rules, exact hop scheme, host, port and path, then a fresh resolution
-and pin of the hop host. ``Authorization``, ``Cookie`` and ``Proxy-Authorization`` never cross
-an origin, and TLS is never downgraded (a hop is ``https`` only).
+the plan lists at least ``n`` exact hops (none by default: ``LIMITS.redirects_initial`` is 0 and
+a plan lists hops only under the fixture activation, so hop 1 is refused before the
+``Location`` is even read), only as the hop after ``current`` (hop 1 from a plan request, hop
+``n + 1`` from hop ``n``'s own target, both re-checked against the plan), and then revalidates
+the target completely: the URL through the same character and parser rules, exact hop scheme,
+host, port and path, then a fresh resolution and pin of the hop host. Across origins only
+``connection.FORWARDED_HEADERS`` are forwarded (never ``Host``, a credential, a cookie or a
+custom header); on the same origin every header but ``Host`` is. TLS is never downgraded (a hop
+is ``https`` only). ``RedirectChain`` keeps the count itself: each hop of one planned request
+is followed once, in order, and the chain closes at its first refusal.
 
 ``authorize_subrequest`` applies the plan URL check and a fresh pin to each subrequest a
 browser or renderer asks for, recording every decision in a ``SubrequestLog``: a denied
@@ -17,11 +22,11 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Final
 
-from .connection import without_credentials
+from .connection import forwarded_headers
 from .plans import EgressPlan
 from .refusals import EgressRefusal, RedirectRefused
 from .resolution import PinnedPeer, Resolver, pin_url, resolve_and_pin
-from .urls import CheckedUrl, check_hop
+from .urls import CheckedUrl, PlannedRequest, check_hop, check_url
 
 REDIRECT_STATUSES: Final = frozenset({301, 302, 303, 307, 308})
 
@@ -66,14 +71,91 @@ def redirect_decision(
         raise RedirectRefused(
             "redirect_not_admitted", f"hop {hop}; the plan admits {plan.effective.redirects}"
         )
+    _require_in_chain(plan, current, hop)
     locations = response.values("location")
     if len(locations) != 1:
         raise RedirectRefused("ambiguous_location", f"{len(locations)} Location headers")
     target = check_hop(plan, locations[0], hop)
     peer = resolve_and_pin(plan, resolver, target)
     same_origin = (target.host, target.port) == (current.host, current.port)
-    forwarded = headers if same_origin else without_credentials(headers)
+    if same_origin:
+        forwarded = tuple(
+            (name, value)
+            for name, value in headers
+            if not (type(name) is str and name.strip().lower() == "host")
+        )
+    else:
+        forwarded = forwarded_headers(headers)
     return FollowRedirect(target, peer, forwarded, hop)
+
+
+def _require_in_chain(plan: EgressPlan, current: object, hop: int) -> None:
+    """``current`` is a request of this plan and ``hop`` is the next hop after it."""
+    if not isinstance(current, CheckedUrl):
+        raise RedirectRefused("hop_not_in_chain", "current is the CheckedUrl just requested")
+    previous = 0 if current.hop is None else current.hop
+    if hop != previous + 1:
+        raise RedirectRefused("hop_not_in_chain", f"hop {hop} cannot follow hop {previous}")
+    try:
+        again = (
+            check_url(plan, current.url)
+            if current.hop is None
+            else check_hop(plan, current.url, current.hop)
+        )
+    except EgressRefusal as refusal:
+        raise RedirectRefused("hop_not_in_chain", refusal.code) from refusal
+    if again != current:
+        raise RedirectRefused("hop_not_in_chain", "current is not what the plan admits")
+
+
+class RedirectChain:
+    """The redirects of one planned request, followed once each and in order.
+
+    Built from the request as planned (``build_request``'s ``PlannedRequest`` or a plan
+    ``CheckedUrl``). ``follow`` decides the next hop with ``redirect_decision`` from the last
+    target followed; the hop number is the chain's, never the caller's. The chain closes at its
+    first refusal (``chain_closed`` afterwards)."""
+
+    __slots__ = ("_closed", "_current", "_hops", "plan")
+
+    def __init__(self, plan: EgressPlan, request: PlannedRequest | CheckedUrl) -> None:
+        start = request.target if isinstance(request, PlannedRequest) else request
+        if not isinstance(start, CheckedUrl) or start.hop is not None:
+            raise RedirectRefused("hop_not_in_chain", "a chain starts from a planned request")
+        self.plan = plan
+        self._current = start
+        self._hops = 0
+        self._closed = False
+
+    @property
+    def hops(self) -> int:
+        return self._hops
+
+    @property
+    def current(self) -> CheckedUrl:
+        return self._current
+
+    def follow(
+        self,
+        response: ResponseHead,
+        resolver: Resolver,
+        *,
+        headers: tuple[tuple[str, str], ...] = (),
+    ) -> FollowRedirect:
+        """The next hop, revalidated (``redirect_decision``); a refusal closes the chain."""
+        if self._closed:
+            raise RedirectRefused("chain_closed", "this chain refused a redirect already")
+        try:
+            decision = redirect_decision(
+                self.plan, response, self._hops + 1, resolver, current=self._current,
+                headers=headers,
+            )  # fmt: skip
+        except BaseException:
+            self._closed = True
+            raise
+        self._hops = decision.hop
+        self._current = decision.target
+        return decision
 
 
 @dataclass
@@ -105,6 +187,7 @@ def authorize_subrequest(
 __all__ = [
     "REDIRECT_STATUSES",
     "FollowRedirect",
+    "RedirectChain",
     "ResponseHead",
     "SubrequestLog",
     "authorize_subrequest",

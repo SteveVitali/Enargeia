@@ -21,6 +21,7 @@ from engine.egress import (
     ParameterType,
     PathTemplate,
     RedirectHop,
+    fixture_activation,
 )
 
 HOST = "data.example.org"
@@ -61,7 +62,8 @@ def egress_plan(
     encodings: frozenset[str] = frozenset({"identity"}),
     denied_networks: tuple[str, ...] = (),
 ) -> EgressPlan:
-    """The fixture plan: one exact host, two templates, admitted limits below the G3 ceilings."""
+    """The fixture plan: one exact host, two templates, admitted limits below the G3 ceilings.
+    A plan with redirect hops takes the test-only fixture activation (the future hop path)."""
     return EgressPlan(
         plan_ref="fixture:qualified-stream-plan/1",
         host=HOST,
@@ -70,6 +72,7 @@ def egress_plan(
         redirects=redirects,
         denied_networks=denied_networks,  # type: ignore[arg-type]
         encodings=encodings,
+        activation=fixture_activation() if redirects else None,
     )
 
 
@@ -135,9 +138,13 @@ class SocketpairDialer:
 class FakeTlsStream:
     negotiated: str | None
     closed: bool = False
+    timeouts: list[float | None] = field(default_factory=list)
 
     def version(self) -> str | None:
         return self.negotiated
+
+    def settimeout(self, value: float | None) -> None:
+        self.timeouts.append(value)
 
     def close(self) -> None:
         self.closed = True

@@ -72,3 +72,27 @@ def test_the_limits_never_exceed_the_g3_ceilings() -> None:
     """Requested depth or string bounds above the G3 values are cut to 32 and 64 KiB."""
     limits = ParseLimits.effective(body_bytes=2**40, depth=99, string_bytes=2**30)
     assert (limits.depth, limits.string_bytes, limits.body_bytes) == (32, 65536, 32 * 2**20)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        pytest.param({"body_bytes": 10**12}, id="body"),
+        pytest.param({"depth": 10_000}, id="depth"),
+        pytest.param({"string_bytes": 2**30}, id="string"),
+    ],
+)
+def test_parse_limits_above_the_g3_ceilings_cannot_be_built_or_used(
+    changes: dict[str, int],
+) -> None:
+    """``ParseLimits`` refuses a value above its G3 ceiling at construction, and
+    ``bounded_json`` re-checks one rewritten afterwards."""
+    values = {"body_bytes": 1024, "depth": 32, "string_bytes": 65536}
+    with pytest.raises(JsonRefused):
+        ParseLimits(**{**values, **changes})
+    limits = ParseLimits(**values)
+    ((name, value),) = changes.items()
+    object.__setattr__(limits, name, value)
+    with pytest.raises(JsonRefused) as refused:
+        bounded_json(b"[]", limits)
+    assert refused.value.code == "invalid_limits"

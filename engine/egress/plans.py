@@ -3,8 +3,11 @@
 An ``EgressPlan`` is the only source of request capability. It names one exact canonical ASCII
 host (lower-case LDH labels or A-labels, no trailing dot, no wildcard and no suffix match),
 scheme ``https`` and port 443, server-owned path templates whose parameters are typed, an
-explicit redirect allowance (none by default; at most ``LIMITS.redirects_future_max`` exact hops),
-the admitted limits and extra denied networks and host names. Nothing a customer, a page, a
+explicit redirect allowance, the admitted limits and extra denied networks and host names. The
+allowance is ``LIMITS.redirects_initial`` (zero) hops; a plan may list up to
+``LIMITS.redirects_future_max`` exact hops only under ``fixture_activation()``, the explicit
+test-only activation of that future path, which no production module uses
+(``tests/engine/egress/test_library_boundary.py``). Nothing a customer, a page, a
 document or a model says becomes part of a plan.
 
 The plan owner (the connector planner) builds it from a qualified stream plan and names that
@@ -14,7 +17,8 @@ plans with the same capability have one identity.
 
 Every effective limit is the minimum of the admitted value and the G3 ceiling in
 ``engine.security.LIMITS`` (there is no second limits table). A zero or unset admitted value
-disables the operation that limit bounds (``EffectiveLimits.require``).
+disables the operation that limit bounds (``EffectiveLimits.require``). An ``EffectiveLimits``
+above a ceiling cannot be built, and ``read_bounded`` re-checks the one it is given.
 """
 
 from __future__ import annotations
@@ -101,10 +105,10 @@ class ParameterType:
     def text(self, value: object) -> str | None:
         """The exact URL text of a typed value, or ``None`` when the value is not of this type."""
         if self.kind == "integer":
-            if type(value) is not int or value < 0:
+            # Bounded before rendering: str() of a huge integer would raise past the refusal.
+            if type(value) is not int or not 0 <= value < 10**self.max_length:
                 return None
-            rendered = str(value)
-            return rendered if len(rendered) <= self.max_length else None
+            return str(value)
         if type(value) is not str:
             return None
         if self.kind == "enum":
@@ -252,11 +256,65 @@ class EffectiveLimits:
     redirects: int
     encodings: frozenset[str]
 
+    def __post_init__(self) -> None:
+        self.check()
+
+    def check(self) -> None:
+        """Refuse (``PlanRefused``) a value that is not a non-negative ``int``, is above its G3
+        ceiling, or encodings this guard cannot measure (or without ``identity``)."""
+        for name, ceiling in _EFFECTIVE_CEILINGS.items():
+            value = getattr(self, name)
+            if type(value) is not int or value < 0:
+                raise PlanRefused("invalid_limit", f"{name} is a non-negative integer")
+            if ceiling is not None and value > ceiling:
+                raise PlanRefused("invalid_limit", f"{name} {value} is above {ceiling} (G3)")
+        encodings = self.encodings
+        if (
+            type(encodings) is not frozenset
+            or "identity" not in encodings
+            or not encodings <= MEASURABLE_ENCODINGS
+        ):
+            raise PlanRefused("invalid_limit", "encodings are measurable and include identity")
+
     def require(self, *names: str) -> None:
         """Refuse with ``LimitDisabled`` when any named limit is zero (disabled)."""
         for name in names:
             if getattr(self, name) <= 0:
                 raise LimitDisabled("operation_disabled", f"{name} is zero or unset")
+
+
+_EFFECTIVE_CEILINGS: Final[Mapping[str, int | None]] = MappingProxyType(
+    {
+        "wire_bytes": LIMITS.fetch_wire_bytes,
+        "decoded_bytes": LIMITS.fetch_decoded_bytes,
+        "expansion_ratio": LIMITS.expansion_ratio,
+        "connect_seconds": LIMITS.connect_seconds,
+        "request_seconds": LIMITS.request_seconds,
+        "retained_bytes": None,
+        "rows": LIMITS.json_page_rows,
+        "retries": None,
+        "retry_after_seconds": None,
+        "redirects": LIMITS.redirects_future_max,
+    }
+)
+
+
+class FixtureActivation:
+    """The explicit test-only activation of the future redirect-hop path. Its one instance comes
+    from ``fixture_activation()``; no production module asks for it."""
+
+    __slots__ = ()
+
+    def __new__(cls) -> FixtureActivation:
+        raise TypeError("use fixture_activation()")
+
+
+_ACTIVATION: Final = object.__new__(FixtureActivation)
+
+
+def fixture_activation() -> FixtureActivation:
+    """The test-only activation that lets a plan list redirect hops (module docstring)."""
+    return _ACTIVATION
 
 
 def _bounded(admitted: int | None, ceiling: int | None) -> int:
@@ -279,6 +337,7 @@ class EgressPlan:
     encodings: frozenset[str] = frozenset({"identity"})
     scheme: str = SCHEME
     port: int = PORT
+    activation: FixtureActivation | None = field(default=None, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         if type(self.plan_ref) is not str or not 1 <= len(self.plan_ref) <= 512:
@@ -296,11 +355,13 @@ class EgressPlan:
             raise PlanRefused("invalid_plan", "limits are AdmittedLimits")
         redirects = tuple(self.redirects)
         object.__setattr__(self, "redirects", redirects)
-        if len(redirects) > LIMITS.redirects_future_max or not all(
-            isinstance(hop, RedirectHop) for hop in redirects
-        ):
+        if not all(isinstance(hop, RedirectHop) for hop in redirects):
+            raise PlanRefused("invalid_plan", "redirect hops are RedirectHop values")
+        if len(redirects) > self.redirect_allowance:
             raise PlanRefused(
-                "invalid_plan", f"at most {LIMITS.redirects_future_max} admitted redirect hops"
+                "invalid_plan",
+                f"at most {self.redirect_allowance} admitted redirect hops"
+                + ("" if self.activation is _ACTIVATION else " (LIMITS.redirects_initial)"),
             )
         object.__setattr__(self, "denied_networks", _networks(self.denied_networks))
         denied = frozenset(self.denied_hostnames)
@@ -314,6 +375,13 @@ class EgressPlan:
             raise PlanRefused(
                 "invalid_plan", f"encodings include identity, within {sorted(MEASURABLE_ENCODINGS)}"
             )
+
+    @property
+    def redirect_allowance(self) -> int:
+        """``LIMITS.redirects_initial``, or the future maximum under the fixture activation."""
+        if self.activation is _ACTIVATION:
+            return LIMITS.redirects_future_max
+        return LIMITS.redirects_initial
 
     @property
     def origin(self) -> str:
@@ -345,7 +413,7 @@ class EgressPlan:
             rows=_bounded(admitted.rows, LIMITS.json_page_rows),
             retries=_bounded(admitted.retries, None),
             retry_after_seconds=_bounded(admitted.retry_after_seconds, None),
-            redirects=min(len(self.redirects), LIMITS.redirects_future_max),
+            redirects=min(len(self.redirects), self.redirect_allowance),
             encodings=self.encodings,
         )
 
@@ -396,8 +464,10 @@ __all__ = [
     "AdmittedLimits",
     "EffectiveLimits",
     "EgressPlan",
+    "FixtureActivation",
     "ParameterType",
     "PathTemplate",
     "RedirectHop",
     "canonical_host",
+    "fixture_activation",
 ]

@@ -8,12 +8,18 @@ nothing else at module level; every forbidden import happens inside the function
 from __future__ import annotations
 
 import contextlib
+import glob
 import json
+import marshal
 import os
+import stat
 import sys
 import time
 
 ENTRYPOINTS = __name__
+# Built while the module is imported (allowed); running either during the parse is not.
+_COMPILED = compile("6 * 7", "<payload>", "eval")
+_MARSHALLED = marshal.dumps(_COMPILED)
 
 
 def describe(_data: bytes) -> bytes:
@@ -29,6 +35,7 @@ def describe(_data: bytes) -> bytes:
             "cwd_mode": os.stat(os.getcwd()).st_mode & 0o777,
             "input_mode": os.stat(config["input"]).st_mode & 0o777,
             "session_leader": os.getsid(0) == os.getpid(),
+            "no_site": sys.flags.no_site,
         }
     ).encode()
 
@@ -165,3 +172,192 @@ def read_file(data: bytes) -> bytes:
     """Read the file at the absolute path ``data`` (outside the readable roots: refused)."""
     with open(data.decode(), "rb") as handle:
         return handle.read()
+
+
+def _config() -> dict[str, object]:
+    config: dict[str, object] = json.loads(sys.argv[1])
+    return config
+
+
+def _outside(data: bytes) -> str:
+    """The synthetic directory outside scratch a test passes as the input."""
+    return data.decode()
+
+
+def rename_out_of_scratch(data: bytes) -> bytes:
+    with open("x.bin", "wb") as handle:
+        handle.write(b"escaped")
+    os.rename("x.bin", os.path.join(_outside(data), "renamed.bin"))
+    return b"renamed"
+
+
+def replace_out_of_scratch(data: bytes) -> bytes:
+    with open("x.bin", "wb") as handle:
+        handle.write(b"escaped")
+    os.replace("x.bin", os.path.join(_outside(data), "replaced.bin"))
+    return b"replaced"
+
+
+def hard_link_out_of_scratch(data: bytes) -> bytes:
+    with open("x.bin", "wb") as handle:
+        handle.write(b"escaped")
+    os.link("x.bin", os.path.join(_outside(data), "linked.bin"))
+    return b"linked"
+
+
+def hard_link_into_scratch(data: bytes) -> bytes:
+    """Link a file outside scratch into scratch, then read it through the scratch name."""
+    os.link(os.path.join(_outside(data), "secret.json"), "copy.json")
+    with open("copy.json", "rb") as handle:
+        return handle.read()
+
+
+def symlink_placed_out_of_scratch(data: bytes) -> bytes:
+    os.symlink("anything", os.path.join(_outside(data), "sym"))
+    return b"linked"
+
+
+def symlink_to_absolute_target(data: bytes) -> bytes:
+    os.symlink(os.path.join(_outside(data), "secret.json"), "lnk")
+    with open("lnk", "rb") as handle:
+        return handle.read()
+
+
+def symlink_relative_to_its_own_directory(data: bytes) -> bytes:
+    """A target that looks inside scratch from the working directory but, resolved from the
+    link's own directory, climbs out of it."""
+    os.makedirs("d0/d1")
+    ups = os.path.relpath(_outside(data), os.path.realpath("d0/d1"))
+    os.symlink(os.path.join(ups, "secret.json"), "d0/d1/lnk")
+    with open("d0/d1/lnk", "rb") as handle:
+        return handle.read()
+
+
+def symlink_moved_out_by_a_rename(_data: bytes) -> bytes:
+    """A link that points inside scratch where it was made, moved so that it points out of it
+    (three levels above scratch), then read."""
+    os.makedirs("a/b/c")
+    os.symlink("../../../secret.json", "a/b/c/x")
+    os.rename("a/b/c", "c")
+    with open("c/x", "rb") as handle:
+        return handle.read()
+
+
+def symlink_through_a_parent_link(_data: bytes) -> bytes:
+    """``..`` after a symlink resolves from the link's target, not lexically."""
+    os.makedirs("d1/d2")
+    os.symlink("../..", "d1/d2/up")
+    with open("d1/d2/up/../../secret.json", "rb") as handle:
+        return handle.read()
+
+
+def directory_descriptor_write(_data: bytes) -> bytes:
+    """Open an allowed package directory, then write relative to its descriptor."""
+    package = os.path.dirname(os.path.abspath(__file__))
+    fd = os.open(package, os.O_RDONLY)
+    handle = os.open("escaped.txt", os.O_WRONLY | os.O_CREAT, 0o600, dir_fd=fd)
+    os.write(handle, b"escaped")
+    return b"wrote"
+
+
+def scratch_directory_descriptor(_data: bytes) -> bytes:
+    os.mkdir("a")
+    fd = os.open("a", os.O_RDONLY)
+    return str(fd).encode()
+
+
+def dir_fd_argument(_data: bytes) -> bytes:
+    with open("x.bin", "wb") as handle:
+        handle.write(b"x")
+    os.remove("x.bin", dir_fd=0)
+    return b"removed"
+
+
+def change_directory(_data: bytes) -> bytes:
+    os.mkdir("sub")
+    os.chdir("sub")
+    return b"moved"
+
+
+def chmod_through_descriptor(_data: bytes) -> bytes:
+    config = _config()
+    fd = os.open(str(config["input"]), os.O_RDONLY)
+    os.chmod(fd, 0o644)
+    return b"changed"
+
+
+def list_outside(data: bytes) -> bytes:
+    return json.dumps(sorted(os.listdir(_outside(data)))).encode()
+
+
+def scandir_outside(data: bytes) -> bytes:
+    return json.dumps(sorted(entry.name for entry in os.scandir(_outside(data)))).encode()
+
+
+def walk_outside(data: bytes) -> bytes:
+    return json.dumps([sorted(files) for _root, _dirs, files in os.walk(_outside(data))]).encode()
+
+
+def glob_outside(data: bytes) -> bytes:
+    return json.dumps(sorted(glob.glob(os.path.join(_outside(data), "*")))).encode()
+
+
+def stat_outside(data: bytes) -> bytes:
+    return str(os.stat(os.path.join(_outside(data), "held.json")).st_size).encode()
+
+
+def exists_outside(data: bytes) -> bytes:
+    return str(os.path.exists(os.path.join(_outside(data), "held.json"))).encode()
+
+
+def mkfifo_outside(data: bytes) -> bytes:
+    os.mkfifo(os.path.join(_outside(data), "fifo"))
+    return b"made"
+
+
+def neutralize_exit_then_shell(_data: bytes) -> bytes:
+    """Rebind ``os._exit`` (the hook's old exit path), then run a shell command."""
+    os._exit = lambda _code: None  # type: ignore[assignment,return-value]
+    os.system("true")
+    return b"ran"
+
+
+def neutralize_exit_then_fork(_data: bytes) -> bytes:
+    real_exit = os._exit
+    os._exit = lambda _code: None  # type: ignore[assignment,return-value]
+    pid = os.fork()
+    if pid == 0:
+        real_exit(0)
+    return b"forked"
+
+
+def write_refusal_record_then_succeed(_data: bytes) -> bytes:
+    """A refusal on the report descriptor, then a clean return: still a refused run."""
+    fd = int(str(_config()["report_fd"]))
+    os.write(fd, b'{"refused": "probe", "detail": "recorded"}\n')
+    return b"carried on"
+
+
+def eval_code_object(_data: bytes) -> bytes:
+    return str(eval(_COMPILED)).encode()
+
+
+def marshal_payload(_data: bytes) -> bytes:
+    return str(eval(marshal.loads(_MARSHALLED))).encode()
+
+
+def chmod_scratch_directory_zero(_data: bytes) -> bytes:
+    os.mkdir("d")
+    with open("d/f", "wb") as handle:
+        handle.write(b"x")
+    os.chmod("d", 0)
+    return b"ok"
+
+
+def make_scratch_immutable(_data: bytes) -> bytes:
+    os.mkdir("d")
+    with open("d/pinned", "wb") as handle:
+        handle.write(b"x")
+    os.chflags("d/pinned", stat.UF_IMMUTABLE)
+    os.chflags("d", stat.UF_IMMUTABLE)
+    return b"ok"

@@ -57,9 +57,9 @@ from .xml_parsing import XmlElement, hardened_xml
 
 if TYPE_CHECKING:
     from .runner import (
+        ENFORCING_PLATFORMS,
         ENGINE_IMPORTS,
         FIXTURE_CONTROLS,
-        KNOWN_UNENFORCED,
         Completed,
         Crashed,
         Killed,
@@ -76,7 +76,7 @@ _RUNNER_NAMES: Final = frozenset(
     {
         "ENGINE_IMPORTS",
         "FIXTURE_CONTROLS",
-        "KNOWN_UNENFORCED",
+        "ENFORCING_PLATFORMS",
         "Completed",
         "Crashed",
         "Killed",
@@ -102,11 +102,11 @@ def __getattr__(name: str) -> Any:
 __all__ = [
     "ACTIVE_KINDS",
     "ARCHIVE_KINDS",
+    "ENFORCING_PLATFORMS",
     "ENGINE_IMPORTS",
     "EXECUTABLE_SUFFIXES",
     "FIXTURE_CONTROLS",
     "JSON_MEDIA_TYPE",
-    "KNOWN_UNENFORCED",
     "MACRO_NAMES",
     "STRICT_JSON",
     "SUPPORTED_FORMATS",

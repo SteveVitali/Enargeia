@@ -134,3 +134,46 @@ def test_every_other_status_has_one_bounded_decision(
     """2xx proceeds, 304 is a revalidation, the five redirect statuses go to the redirect
     decision, everything else fails with its status (retryability is the acquisition owner's)."""
     assert classify_response(plan, status, JSON, b"{}", retries_left=2) == expected
+
+
+@pytest.mark.threat("G3-SEC-07")
+def test_a_429_never_retries_when_the_plan_admits_no_wait() -> None:
+    """With the wait bound unset (effective 0, disabled), even ``Retry-After: 0`` fails."""
+    plan = egress_plan(
+        limits=AdmittedLimits(wire_bytes=1, decoded_bytes=1, connect_seconds=1, request_seconds=1,
+                              retries=2)
+    )  # fmt: skip
+    decision = classify_response(plan, 429, (("Retry-After", "0"),), b"", 1)
+    assert decision == Failed(429, "retry_wait_not_admitted")
+
+
+@pytest.mark.threat("G3-SEC-07")
+@pytest.mark.parametrize(
+    ("status", "headers", "body", "reason"),
+    [
+        pytest.param(200, (("cf-mitigated", "none"), ("CF-Mitigated", "challenge")), b"{}",
+                     "challenge", id="second-cf-mitigated"),
+        pytest.param(200, JSON, b'{"error": "login_required"}', "login", id="json-login"),
+        pytest.param(200, JSON, b'{"code": "unauthenticated"}', "login", id="json-unauthenticated"),
+        pytest.param(200, (), b"\xef\xbb\xbf<html><form>Sign in</form>", "login", id="bom-html"),
+        pytest.param(200, HTML, "<html>Sign in</html>".encode("utf-16-le"), "login",
+                     id="utf-16-html"),
+    ],
+)  # fmt: skip
+def test_login_and_challenge_shapes_that_evaded_detection_stop_the_act(
+    plan: EgressPlan, status: int, headers: tuple[tuple[str, str], ...], body: bytes, reason: str
+) -> None:
+    """A second ``cf-mitigated`` value, a JSON login answer, a BOM before a login page and a
+    UTF-16 login page each stop the act."""
+    decision = classify_response(plan, status, headers, body, 0)
+    assert isinstance(decision, StopAct) and decision.reason == reason
+
+
+@pytest.mark.threat("G3-SEC-07")
+def test_a_head_that_is_still_compressed_is_not_classified(plan: EgressPlan) -> None:
+    """The head must be the decoded body: a gzip head (which could hide a challenge page) is a
+    failure, never ``Proceed``."""
+    import gzip
+
+    head = gzip.compress(b"<html>verify you are human</html>")
+    assert classify_response(plan, 200, JSON, head, 0) == Failed(200, "body_head_not_decoded")

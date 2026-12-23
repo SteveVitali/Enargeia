@@ -96,3 +96,36 @@ def test_no_production_module_uses_the_guard_or_the_sandbox_yet() -> None:
             users.add(path.relative_to(REPO_ROOT).as_posix())
     assert users == ADOPTERS
     assert imported_modules("from engine.egress import check_url\n") & owned == {"engine.egress"}
+
+
+# The test-only activations of future paths: redirect hops and archive inspection.
+ACTIVATION_NAMES = frozenset({"fixture_activation", "fixture_enabled", "_ACTIVATION"})
+
+
+def activation_uses(source: str) -> set[str]:
+    used: set[str] = set()
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Name) and node.id in ACTIVATION_NAMES:
+            used.add(node.id)
+        elif isinstance(node, ast.Attribute) and node.attr in ACTIVATION_NAMES:
+            used.add(node.attr)
+        elif isinstance(node, ast.alias) and node.name in ACTIVATION_NAMES:
+            used.add(node.name)
+    return used
+
+
+def test_no_production_module_grants_a_fixture_activation() -> None:
+    """Nothing outside the two packages names a fixture activation, so production never
+    lists a redirect hop or enables archive inspection (ADR-148)."""
+    engine_root = REPO_ROOT / "engine"
+    users = sorted(
+        path.relative_to(REPO_ROOT).as_posix()
+        for path in module_files(engine_root)
+        if not any(root in path.parents for root in PACKAGES)
+        and activation_uses(path.read_text(encoding="utf-8"))
+    )
+    assert users == []
+    assert activation_uses("from engine.egress import fixture_activation\n") == {
+        "fixture_activation"
+    }
+    assert activation_uses("ArchivePolicy.fixture_enabled()\n") == {"fixture_enabled"}

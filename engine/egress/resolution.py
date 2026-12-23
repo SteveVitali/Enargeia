@@ -8,14 +8,17 @@ ambiguous (an entry that is not exactly one address, a zone index, a repeated en
 set is a rebinding or split-horizon signal, not a choice. A host resolving to a prohibited
 address is marked for quarantine.
 
-The ``PinnedPeer`` is what a connection dials and what its retries reuse. A new connection calls
-``resolve_and_pin`` again and revalidates; there is no other lookup path in this package, so a
-second, unchecked lookup cannot happen here. The resolver is the deployment's (OPS04 qualifies
-the approved resolver); tests inject stubs.
+The ``PinnedPeer`` is what a connection dials and what its retries reuse. Only
+``resolve_and_pin`` (and ``pin_url``) seal one: a peer built or rewritten anywhere else is
+unsealed, and ``open_connection`` refuses it and re-checks every peer it is given anyway. A new
+connection calls ``resolve_and_pin`` again and revalidates; there is no other lookup path in
+this package, so a second, unchecked lookup cannot happen here. The resolver is the
+deployment's (OPS04 qualifies the approved resolver); tests inject stubs.
 """
 
 from __future__ import annotations
 
+import weakref
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Final, Protocol
@@ -35,16 +38,49 @@ class Resolver(Protocol):
     def resolve(self, host: str) -> Sequence[str]: ...
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, weakref_slot=True)
 class PinnedPeer:
     """One validated destination: the original host (for SNI and certificate checks), the
-    address the connection must reach, the port, the connect bound and the plan it serves."""
+    address the connection must reach, the port, the connect bound, the whole-request bound
+    (the longest any one read may block) and the plan it serves. ``sealed`` is true only for
+    a peer ``resolve_and_pin`` produced, unchanged."""
 
     host: str
     address: Address
     port: int
     connect_seconds: int
     plan_digest: str
+    request_seconds: int = 0
+
+    @property
+    def sealed(self) -> bool:
+        try:
+            return _SEALED.get(self) == _content(self)
+        except TypeError:  # an unhashable rewritten field
+            return False
+
+
+# Sealed peers -> the exact content they were produced with. A peer built elsewhere, a
+# ``dataclasses.replace`` copy with another field or a rewritten instance no longer matches.
+_SEALED: Final[weakref.WeakKeyDictionary[PinnedPeer, tuple[object, ...]]] = (
+    weakref.WeakKeyDictionary()
+)
+
+
+def _content(peer: PinnedPeer) -> tuple[object, ...]:
+    return (
+        peer.host,
+        peer.address,
+        peer.port,
+        peer.connect_seconds,
+        peer.plan_digest,
+        peer.request_seconds,
+    )
+
+
+def _seal(peer: PinnedPeer) -> PinnedPeer:
+    _SEALED[peer] = _content(peer)
+    return peer
 
 
 def resolve_and_pin(
@@ -52,7 +88,7 @@ def resolve_and_pin(
 ) -> PinnedPeer:
     """Resolve the plan host (or ``target``'s admitted host) once and pin it (module docstring)."""
     effective = plan.effective
-    effective.require("connect_seconds")
+    effective.require("connect_seconds", "request_seconds")
     host = plan.host if target is None else target.host
     if host != plan.host and host not in {hop.host for hop in plan.redirects}:
         raise ResolutionRefused("host_not_in_plan", f"{host!r} is not a plan or hop host")
@@ -80,7 +116,16 @@ def resolve_and_pin(
             raise ResolutionRefused(
                 "prohibited_answer", f"{host!r} resolved to {address} ({reason})", quarantine=True
             )
-    return PinnedPeer(host, addresses[0], PORT, effective.connect_seconds, plan.digest)
+    return _seal(
+        PinnedPeer(
+            host,
+            addresses[0],
+            PORT,
+            effective.connect_seconds,
+            plan.digest,
+            effective.request_seconds,
+        )
+    )
 
 
 def pin_url(plan: EgressPlan, text: object, resolver: Resolver) -> PinnedPeer:

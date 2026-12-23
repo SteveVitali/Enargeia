@@ -8,6 +8,8 @@ already cover them, because the flags change between Python versions (Python 3.1
 ``::7f00:1``, an IPv4-compatible loopback, as global) and because transition and translation
 forms (IPv4-compatible, mapped, NAT64, 6to4, Teredo, AMT, ORCHID) must never let an IPv4
 destination evade the IPv4 checks: every mapped address is refused outright, whatever it maps.
+An ISATAP address (interface identifier ``0:5efe`` or ``200:5efe``) embeds an IPv4 address in
+its last 32 bits; it is prohibited whenever that IPv4 address is.
 
 The application check is one layer; the deployment's network policy must deny internal and
 metadata routes too (OPS04, DEFERRALS D-SEC01-1).
@@ -100,6 +102,11 @@ def prohibition(address: Address, extra: Iterable[Network] = ()) -> str | None:
                 return f"denied_range {network6}"
         if address.is_site_local:
             return "site_local"
+        embedded = isatap_ipv4(address)
+        if embedded is not None:
+            inner = prohibition(embedded)
+            if inner is not None:
+                return f"isatap {embedded} ({inner})"
     else:
         for network4 in DENIED_IPV4:
             if address in network4:
@@ -122,6 +129,14 @@ def prohibition(address: Address, extra: Iterable[Network] = ()) -> str | None:
     return None
 
 
+def isatap_ipv4(address: ipaddress.IPv6Address) -> ipaddress.IPv4Address | None:
+    """The IPv4 address an ISATAP interface identifier (``[02]00:5efe:a.b.c.d``) embeds."""
+    marker = (int(address) >> 32) & 0xFDFFFFFF
+    if marker != 0x00005EFE:
+        return None
+    return ipaddress.IPv4Address(int(address) & 0xFFFFFFFF)
+
+
 def host_denied(host: str) -> bool:
     """Whether ``host`` is a local, metadata or infrastructure name no plan may target."""
     return host in DENIED_HOSTNAMES or host.endswith(DENIED_HOST_SUFFIXES)
@@ -135,6 +150,7 @@ __all__ = [
     "Address",
     "Network",
     "host_denied",
+    "isatap_ipv4",
     "parse_address",
     "prohibition",
 ]

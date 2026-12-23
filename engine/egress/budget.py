@@ -5,8 +5,10 @@ chunked bodies are bounded the same way) and counts wire bytes and decoded bytes
 ``gzip`` and ``deflate`` are decoded through ``zlib.decompressobj`` with ``max_length`` set to
 what the decoded and ratio budgets still allow, so a decompression bomb is never inflated past
 its bound. It enforces the effective wire, decoded, expansion-ratio and whole-request time
-limits (``EffectiveLimits``) with an injected monotonic clock; the connect bound is the
-connection's.
+limits (``EffectiveLimits``, re-checked against the G3 ceilings) with an injected monotonic
+clock; the connect bound is the connection's. The time bound is checked between chunks: a read
+that blocks is bounded by the connection's per-read timeout, which the collector narrows to
+the time left before each read (``Connection.limit_next_read``, ADR-148).
 
 Exceeding any limit yields ``BudgetExceeded`` with safe counters and the limit hit; the bytes
 read so far are dropped. A truncated body is never a success and an empty or partial read never
@@ -22,6 +24,7 @@ from dataclasses import dataclass
 from typing import Final
 
 from .plans import MEASURABLE_ENCODINGS, EffectiveLimits
+from .refusals import PlanRefused
 
 _WBITS: Final = {"gzip": 16 + zlib.MAX_WBITS, "deflate": zlib.MAX_WBITS}
 
@@ -138,6 +141,12 @@ def read_bounded(
 
 
 def _coding(content_encoding: str | None, limits: EffectiveLimits) -> str:
+    if not isinstance(limits, EffectiveLimits):
+        raise _Refused("invalid_limits")
+    try:
+        limits.check()  # never above the G3 ceilings, whoever built or rewrote the value
+    except PlanRefused as exc:
+        raise _Refused("invalid_limits") from exc
     for name in ("wire_bytes", "decoded_bytes", "request_seconds", "expansion_ratio"):
         if getattr(limits, name) <= 0:
             raise _Refused("operation_disabled")

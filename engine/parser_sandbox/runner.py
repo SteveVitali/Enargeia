@@ -3,30 +3,38 @@
 ``run_sandboxed`` runs one entry point (``"package.module:function"``, a function from bytes to
 bytes) over one input in a fresh child process:
 
-* ``sys.executable -I -B`` running the stdlib-only ``bootstrap`` script, with an explicit
-  ``sys.path`` (the configured roots plus the standard library, never site packages), an empty
-  environment (no secrets), a new session (its own process group) and, as working directory, a
-  fresh 0700 scratch directory; the input is a separate read-only (0400) file;
-* the child sets its own ``RLIMIT_CPU``, ``RLIMIT_AS``, ``RLIMIT_FSIZE``, ``RLIMIT_NOFILE`` and
-  ``RLIMIT_CORE = 0`` before importing the entry point (no ``preexec_fn``, which is unsafe in a
-  threaded parent) and reports what ``getrlimit`` reads back;
-* the parent kills the whole process group at the wall-clock bound or when the output exceeds
-  its cap, reads every pipe with a cap, and after exit measures the scratch directory's total
-  size: an overshoot is ``limit_exceeded``. The total scratch bound is checked after the run and
-  is reported as not OS-enforced during it.
+* ``sys.executable -I -B -S`` running the stdlib-only ``bootstrap`` script, with an explicit
+  ``sys.path`` (the configured roots plus the standard library, never site packages, and no
+  ``site`` or ``.pth`` code), an empty environment (no secrets), a new session (its own process
+  group) and, as working directory, a fresh 0700 scratch directory; the input is a separate
+  read-only (0400) file;
+* the child sets its own ``RLIMIT_CPU``, ``RLIMIT_AS``, ``RLIMIT_FSIZE``, ``RLIMIT_NOFILE``,
+  ``RLIMIT_CORE = 0`` and ``RLIMIT_NPROC = 0`` before importing the entry point (no
+  ``preexec_fn``, which is unsafe in a threaded parent), reports what ``getrlimit`` reads back
+  and probes the process limit with one ``fork`` attempt;
+* the parent measures the wall clock itself: it kills the whole process group at the bound (or
+  when the output exceeds its cap) while the exited leader is still unreaped, so the group id
+  cannot be reused; a run measured past its bound is ``Killed`` whatever its exit code, and so
+  is a run whose pipes are still held after the child exited (a descendant escaped the group).
+  It reads every pipe with a cap and, after exit, measures the scratch directory's total size:
+  an overshoot is ``limit_exceeded``. The total scratch bound is checked after the run and is
+  reported as not OS-enforced during it.
 
-Only ``Completed`` carries output, and only for exit 0 within every limit. ``Killed``,
-``LimitExceeded``, ``Rejected`` and ``Crashed`` carry no output (killed jobs cannot publish), a
-quarantine mark and counters. The run directory the runner created is removed afterwards;
-nothing else is touched.
+Only ``Completed`` carries output, and only for exit 0, a completion record and no refusal
+record, within every limit. Any refusal the child's hook recorded on the report descriptor
+makes the run ``Rejected`` whatever the exit code. ``Killed``, ``LimitExceeded``, ``Rejected``
+and ``Crashed`` carry no output (killed jobs cannot publish), a quarantine mark and counters.
+The run directory the runner created is removed afterwards (made writable again first, so a
+``chmod 0`` or ``chflags`` in scratch cannot keep it); nothing else is touched.
 
 ``SandboxReport.enforced`` lists only the limits the OS actually enforces on this platform: a
-limit counts when the child's read-back equals the request and the platform is not known to
-ignore it (macOS does not enforce ``RLIMIT_AS``, so memory is reported not enforced there,
-never claimed). The audit-hook controls are listed separately as engineered fixture controls,
-not an isolation boundary; a Python timeout is never presented as isolation. The OS sandbox
-(unprivileged UID, read-only runtime, no network or DNS, seccomp or equivalent) is OPS04's
-(DEFERRALS D-SEC01-1).
+limit counts when the child's read-back equals the request, the platform is one known to
+enforce it (``ENFORCING_PLATFORMS``; an unknown platform enforces nothing) and, for the process
+limit, the child's fork probe was refused (macOS does not enforce ``RLIMIT_AS``, so memory is
+reported not enforced there, never claimed). The audit-hook controls are listed separately as
+engineered fixture controls, not an isolation boundary; a Python timeout is never presented as
+isolation. The OS sandbox (unprivileged UID, read-only runtime, no network or DNS, seccomp or
+equivalent) is OPS04's (DEFERRALS D-SEC01-1).
 """
 
 from __future__ import annotations
@@ -38,6 +46,7 @@ import os
 import re
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import tempfile
@@ -69,27 +78,69 @@ FIXTURE_CONTROLS: Final = MappingProxyType(
     {
         "network": "audit hook refuses socket and DNS use (engineered fixture control)",
         "subprocess": "audit hook refuses subprocess, os.system, exec and spawn (fixture control)",
-        "writes_outside_scratch": "audit hook refuses writes outside scratch (fixture control)",
+        "writes_outside_scratch": "audit hook refuses writes and file changes outside scratch, "
+        "every path argument resolved through symlinks, dir_fd and directory opens refused "
+        "(fixture control)",
+        "reads_outside_roots": "audit hook refuses reads, listings and os.stat outside scratch, "
+        "the input, the standard library and the allowed packages (fixture control; "
+        "posix.stat is not covered)",
         "imports": "audit hook refuses imports outside the allowlist (fixture control)",
-        "eval": "audit hook refuses source compilation during the parse (fixture control)",
+        "eval": "audit hook refuses compilation, exec of code objects and marshal loads during "
+        "the parse (fixture control)",
         "pickle": "audit hook refuses pickle loads (fixture control)",
     }
 )
-# (platform, limit) pairs the OS is known not to enforce even when setrlimit reads back.
-KNOWN_UNENFORCED: Final = frozenset({("darwin", "memory_bytes")})
+# The limits each platform is known to enforce once setrlimit reads them back. A platform not
+# listed is known to enforce nothing, so nothing is claimed there.
+ENFORCING_PLATFORMS: Final = MappingProxyType(
+    {
+        "linux": frozenset(
+            {"cpu_seconds", "memory_bytes", "file_bytes", "open_files", "core_bytes",
+             "process_count"}
+        ),
+        "darwin": frozenset(
+            {"cpu_seconds", "file_bytes", "open_files", "core_bytes", "process_count"}
+        ),
+    }
+)  # fmt: skip
 _ENTRYPOINT: Final = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*:[A-Za-z_]\w*")
+
+
+_SANDBOX_CEILINGS: Final[Mapping[str, int | None]] = MappingProxyType(
+    {
+        "cpu_seconds": LIMITS.parser_cpu_seconds,
+        "memory_bytes": LIMITS.parser_memory_bytes,
+        "wall_seconds": LIMITS.parser_wall_seconds,
+        "scratch_bytes": LIMITS.parser_scratch_bytes,
+        "output_bytes": None,
+    }
+)
 
 
 @dataclass(frozen=True, slots=True)
 class SandboxLimits:
     """Effective sandbox limits: each the minimum of the admitted value and the G3 parser
-    ceiling (``output_bytes`` has no G3 ceiling). A zero value disables the run."""
+    ceiling (``output_bytes`` has no G3 ceiling). A zero value disables the run. A value above
+    its ceiling is refused at construction and again by ``run_sandboxed``."""
 
     cpu_seconds: int
     memory_bytes: int
     wall_seconds: int
     scratch_bytes: int
     output_bytes: int
+
+    def __post_init__(self) -> None:
+        self.check()
+
+    def check(self) -> None:
+        """Refuse (``SandboxRefused``) a value that is not a non-negative ``int`` or is above
+        its G3 ceiling."""
+        for name, ceiling in _SANDBOX_CEILINGS.items():
+            value = getattr(self, name)
+            if type(value) is not int or value < 0:
+                raise SandboxRefused("invalid_limits", f"{name} is a non-negative integer")
+            if ceiling is not None and value > ceiling:
+                raise SandboxRefused("invalid_limits", f"{name} {value} is above {ceiling} (G3)")
 
     @classmethod
     def effective(
@@ -136,6 +187,7 @@ class SandboxReport:
     parent_enforced: frozenset[str]
     fixture_controls: Mapping[str, str]
     counters: SandboxCounters
+    probes: Mapping[str, str]
 
 
 @dataclass(frozen=True, slots=True)
@@ -209,35 +261,49 @@ def run_sandboxed(
     """Run ``entrypoint`` over ``input_bytes`` within ``limits`` (module docstring).
 
     ``allowed_imports`` names the packages (besides the standard library) the child may import;
-    the entry point's own module is always allowed. The child's ``sys.path`` is the directory
-    the engine package is imported from, then ``roots``, then the standard library."""
+    the entry point's own module is always importable, and so readable, whether it is a package
+    module or a single-file module directly under a path root. The child's ``sys.path`` is the
+    directory the engine package is imported from, then ``roots``, then the standard library.
+    It never raises for anything the child did: a run directory the child made impossible to
+    remove is reported as ``Rejected("cleanup_failed: ...")``."""
     if type(entrypoint) is not str or not _ENTRYPOINT.fullmatch(entrypoint):
         raise SandboxRefused("invalid_entrypoint", "an entry point is 'package.module:function'")
     if type(input_bytes) is not bytes:
         raise SandboxRefused("not_bytes", "the input is bytes")
     if not isinstance(limits, SandboxLimits):
         raise SandboxRefused("invalid_limits", "limits are SandboxLimits")
+    limits.check()
     requested = {
         "cpu_seconds": limits.cpu_seconds,
         "memory_bytes": limits.memory_bytes,
         "file_bytes": limits.scratch_bytes,
         "open_files": OPEN_FILES,
         "core_bytes": 0,
+        "process_count": 0,
     }
     if (
         min(limits.cpu_seconds, limits.memory_bytes, limits.wall_seconds) <= 0
         or min(limits.scratch_bytes, limits.output_bytes) <= 0
     ):
-        return Rejected("operation_disabled", _report(requested, {}, SandboxCounters(0, 0, 0, 0)))
+        return Rejected("operation_disabled", _report(requested, {}, {}, _NO_COUNTERS))
     module = entrypoint.partition(":")[0]
     run_dir = Path(tempfile.mkdtemp(prefix="enargeia-sandbox-"))
     try:
         path = [_engine_root(), *roots]
-        return _run(
+        outcome = _run(
             entrypoint, module, input_bytes, limits, requested, allowed_imports, path, run_dir
         )
     finally:
-        _remove_owned(run_dir)
+        left = _remove_owned(run_dir)
+    if left is not None:
+        return Rejected(f"cleanup_failed: {left}", outcome.report)
+    return outcome
+
+
+_NO_COUNTERS: Final = SandboxCounters(0, 0, 0, 0)
+# Seams: the parent's clock and how long it waits for a reader after the child exits.
+_clock: Callable[[], float] = time.monotonic
+READER_GRACE_SECONDS: Final = 2.0
 
 
 def _run(
@@ -268,11 +334,13 @@ def _run(
         "allowed_imports": [*allowed_imports, module],
         "path": path,
     }
-    started = time.monotonic()
+    started = _clock()
+    killed: list[str] = []
+    exited_at = started
     with resources.as_file(resources.files(__package__) / "bootstrap.py") as script:
         try:
             child = subprocess.Popen(
-                [sys.executable, "-I", "-B", str(script), json.dumps(config)],
+                [sys.executable, "-I", "-B", "-S", str(script), json.dumps(config)],
                 stdin=subprocess.DEVNULL,
                 stdout=out_write,
                 stderr=err_write,
@@ -285,49 +353,101 @@ def _run(
         finally:
             for fd in (report_write, out_write, err_write):
                 os.close(fd)
-        killed: list[str] = []
+        group = _Group(child)
 
         def kill(reason: str) -> None:
             if not killed:
                 killed.append(reason)
-            _kill_group(child.pid)
+            group.kill()
 
         output = _Capped(limits.output_bytes, lambda: kill("output_bytes"))
         stderr, report = _Capped(STDERR_CAP), _Capped(REPORT_CAP)
         readers = [
-            threading.Thread(target=output.drain, args=(out_read,)),
-            threading.Thread(target=stderr.drain, args=(err_read,)),
-            threading.Thread(target=report.drain, args=(report_read,)),
+            threading.Thread(target=output.drain, args=(out_read,), daemon=True),
+            threading.Thread(target=stderr.drain, args=(err_read,), daemon=True),
+            threading.Thread(target=report.drain, args=(report_read,), daemon=True),
         ]
         for reader in readers:
-            reader.daemon = True
             reader.start()
-        try:
-            returncode = child.wait(timeout=limits.wall_seconds)
-        except subprocess.TimeoutExpired:
+        deadline = started + limits.wall_seconds
+        if not group.wait_exit(deadline):
             kill("wall_seconds")
-            returncode = child.wait()
-        _kill_group(child.pid)
+        exited_at = _clock()
+        # The group leader has exited but is not yet reaped, so its group id cannot be reused:
+        # every process left in its group is killed before the leader is reaped.
+        group.kill()
+        returncode = group.reap()
+        finish = max(_clock(), deadline) + READER_GRACE_SECONDS
         for reader in readers:
-            reader.join(timeout=5)
-    elapsed = time.monotonic() - started
+            reader.join(timeout=max(0.0, finish - _clock()))
+        if any(reader.is_alive() for reader in readers):
+            # Something outside the child's group still holds its pipes: a descendant escaped
+            # the group kill. Nothing it wrote is published.
+            kill("descendant_held_pipes")
+    elapsed = exited_at - started
+    if elapsed > limits.wall_seconds and not killed:
+        # Measured by the parent: a run that took longer than its bound never completes.
+        killed.append("wall_seconds")
     records = _records(bytes(report.data))
-    limits_record = records.get("limits")
+    first = records[0] if records else {}
+    limits_record = first.get("limits")
     read_back = (
         {str(k): (int(v[0]), int(v[1])) for k, v in limits_record.items()}
         if isinstance(limits_record, dict)
         else {}
     )
+    probes_record = first.get("probes")
+    probes = (
+        {str(k): str(v) for k, v in probes_record.items()}
+        if isinstance(probes_record, dict)
+        else {}
+    )
     scratch_total = _tree_bytes(scratch)
     counters = SandboxCounters(elapsed, output.total, scratch_total, stderr.total)
-    result = _report(requested, read_back, counters)
+    result = _report(requested, read_back, probes, counters)
     return _outcome(returncode, killed, records, output, scratch_total, limits, result)
+
+
+class _Group:
+    """The child's session and process group, waited on without reaping the leader (so its
+    group id stays reserved until every member is killed), then reaped."""
+
+    def __init__(self, child: subprocess.Popen[bytes]) -> None:
+        self.child = child
+        self.exited = False
+
+    def wait_exit(self, deadline: float) -> bool:
+        """Whether the child exited before ``deadline`` (it is left unreaped)."""
+        pid = self.child.pid
+        pause = 0.001
+        while True:
+            try:
+                status = os.waitid(os.P_PID, pid, os.WEXITED | os.WNOWAIT | os.WNOHANG)
+            except ChildProcessError:
+                status = None
+                self.exited = True
+            if status is not None:
+                self.exited = True
+            if self.exited:
+                return True
+            remaining = deadline - _clock()
+            if remaining <= 0:
+                return False
+            time.sleep(min(pause, remaining))
+            pause = min(pause * 2, 0.05)
+
+    def kill(self) -> None:
+        with contextlib.suppress(ProcessLookupError, PermissionError):
+            os.killpg(self.child.pid, signal.SIGKILL)
+
+    def reap(self) -> int:
+        return self.child.wait()
 
 
 def _outcome(
     returncode: int,
     killed: list[str],
-    records: dict[str, object],
+    records: list[dict[str, object]],
     output: _Capped,
     scratch_total: int,
     limits: SandboxLimits,
@@ -336,11 +456,18 @@ def _outcome(
     if killed:
         reason = killed[0]
         return LimitExceeded(reason, report) if reason == "output_bytes" else Killed(reason, report)
-    if returncode == bootstrap.EXIT_REFUSED:
-        event, detail = records.get("refused", "refused"), records.get("detail", "")
+    refusals = [record for record in records if "refused" in record]
+    if refusals or returncode == bootstrap.EXIT_REFUSED:
+        # A refusal the hook recorded is final, whatever the exit code says.
+        first = refusals[0] if refusals else {}
+        event, detail = first.get("refused", "refused"), first.get("detail", "")
         return Rejected(f"{event}: {detail}" if detail else str(event), report)
+    merged: dict[str, object] = {}
+    for record in records:
+        for key, value in record.items():
+            merged.setdefault(key, value)
     if returncode == bootstrap.EXIT_CONTENT_REFUSED:
-        return Rejected(f"content_refused: {records.get('content_refused', '')}", report)
+        return Rejected(f"content_refused: {merged.get('content_refused', '')}", report)
     if returncode == bootstrap.EXIT_BAD_RESULT:
         return Rejected("result_not_bytes", report)
     if returncode in (bootstrap.EXIT_MEMORY, bootstrap.EXIT_FILE_SIZE):
@@ -351,7 +478,7 @@ def _outcome(
         return LimitExceeded("file_bytes", report)
     if returncode < 0:
         return Killed(f"signal_{-returncode}", report)
-    if returncode != 0 or records.get("done") is not True:
+    if returncode != 0 or merged.get("done") is not True:
         return Crashed(returncode, report)
     if scratch_total > limits.scratch_bytes:
         return LimitExceeded("scratch_bytes", report)
@@ -363,9 +490,11 @@ def _outcome(
 def _report(
     requested: Mapping[str, int],
     read_back: Mapping[str, tuple[int, int]],
+    probes: Mapping[str, str],
     counters: SandboxCounters,
 ) -> SandboxReport:
     platform = sys.platform
+    known = ENFORCING_PLATFORMS.get(platform, frozenset())
     enforced: set[str] = set()
     not_enforced: dict[str, str] = {}
     for name, value in requested.items():
@@ -374,11 +503,18 @@ def _report(
             not_enforced[name] = "not read back by the child"
         elif got[0] != value:
             not_enforced[name] = f"read back {got[0]}, requested {value}"
-        elif (platform, name) in KNOWN_UNENFORCED:
-            not_enforced[name] = f"{platform} does not enforce this limit"
+        elif name not in known:
+            not_enforced[name] = f"{platform} is not known to enforce this limit"
+        elif name == "process_count" and probes.get(name) != "refused":
+            not_enforced[name] = f"the fork probe was not refused ({probes.get(name, 'absent')})"
         else:
             enforced.add(name)
     not_enforced["scratch_bytes"] = "total checked by the runner after exit, not during the run"
+    if "process_count" not in enforced:
+        not_enforced["descendants"] = (
+            "the process limit is not enforced: a descendant in a new session survives the "
+            "group kill (a descendant still holding the child's pipes makes the run Killed)"
+        )
     return SandboxReport(
         platform=platform,
         requested=MappingProxyType(dict(requested)),
@@ -388,20 +524,21 @@ def _report(
         parent_enforced=frozenset({"wall_seconds", "output_bytes", "scratch_bytes"}),
         fixture_controls=FIXTURE_CONTROLS,
         counters=counters,
+        probes=MappingProxyType(dict(probes)),
     )
 
 
-def _records(data: bytes) -> dict[str, object]:
-    merged: dict[str, object] = {}
+def _records(data: bytes) -> list[dict[str, object]]:
+    """Every JSON object line the child wrote to its report descriptor, in order."""
+    records: list[dict[str, object]] = []
     for line in data.splitlines():
         try:
             record = json.loads(line)
         except ValueError:
             continue
         if isinstance(record, dict):
-            for key, value in record.items():
-                merged.setdefault(key, value)
-    return merged
+            records.append(record)
+    return records
 
 
 def _engine_root() -> str:
@@ -410,11 +547,6 @@ def _engine_root() -> str:
     if spec is None or spec.origin is None:
         raise SandboxRefused("engine_not_found", "the engine package has no file location")
     return os.path.dirname(os.path.dirname(spec.origin))
-
-
-def _kill_group(pid: int) -> None:
-    with contextlib.suppress(ProcessLookupError, PermissionError):
-        os.killpg(pid, signal.SIGKILL)
 
 
 def _tree_bytes(root: Path) -> int:
@@ -426,22 +558,50 @@ def _tree_bytes(root: Path) -> int:
     return total
 
 
-def _remove_owned(run_dir: Path) -> None:
-    """Remove the run directory this runner created (never follows a symlink out of it)."""
+def _remove_owned(run_dir: Path) -> str | None:
+    """Remove the run directory this runner created; ``None`` when it is gone, else why not.
 
-    def writable_then_retry(
-        function: Callable[..., object], path: str, _exc: BaseException
-    ) -> None:
-        os.chmod(os.path.dirname(path), 0o700)
-        function(path)
+    Never follows a symlink out of it and never raises: every directory is first made
+    traversable and writable again and every BSD file flag cleared (the child may have run
+    ``chmod 0`` or ``chflags`` inside scratch), then the tree is removed."""
+    problems: list[str] = []
+    _unlock(run_dir)
 
-    shutil.rmtree(run_dir, onexc=writable_then_retry)
+    def record(_function: Callable[..., object], path: str, exc: BaseException) -> None:
+        problems.append(f"{type(exc).__name__} at {os.path.basename(path)}")
+
+    with contextlib.suppress(OSError):
+        shutil.rmtree(run_dir, onexc=record)
+    if os.path.lexists(run_dir):
+        return problems[0] if problems else "the run directory remains"
+    return None
+
+
+def _unlock(root: Path) -> None:
+    pending = [str(root)]
+    while pending:
+        current = pending.pop()
+        try:
+            info = os.lstat(current)
+        except OSError:
+            continue
+        if getattr(info, "st_flags", 0) and hasattr(os, "lchflags"):
+            with contextlib.suppress(OSError):
+                os.lchflags(current, 0)
+        if stat.S_ISDIR(info.st_mode):
+            with contextlib.suppress(OSError):
+                os.chmod(current, 0o700)
+            try:
+                names = os.listdir(current)
+            except OSError:
+                continue
+            pending.extend(os.path.join(current, name) for name in names)
 
 
 __all__ = [
+    "ENFORCING_PLATFORMS",
     "ENGINE_IMPORTS",
     "FIXTURE_CONTROLS",
-    "KNOWN_UNENFORCED",
     "Completed",
     "Crashed",
     "Killed",

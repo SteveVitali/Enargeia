@@ -30,7 +30,10 @@ from tests.engine.parser_sandbox.support import (
     SYMLINK,
     Member,
     build_zip,
+    lie_about_member_count,
     noise,
+    overstate_compressed_size,
+    with_raw_name,
 )
 
 ENABLED = ArchivePolicy.fixture_enabled()
@@ -123,10 +126,10 @@ def test_unsafe_members_are_rejected_and_quarantined(
     ("members", "policy", "reason"),
     [
         pytest.param((Member("big.json", noise(70_000), compression=zipfile.ZIP_STORED),),
-                     ArchivePolicy(enabled=True, member_bytes=60_000), "member_too_large",
+                     ArchivePolicy.fixture_enabled(member_bytes=60_000), "member_too_large",
                      id="member-over-bound"),
         pytest.param(tuple(Member(f"p{i}.json", noise(40_000, str(i))) for i in range(3)),
-                     ArchivePolicy(enabled=True, expanded_bytes=100_000), "expanded_too_large",
+                     ArchivePolicy.fixture_enabled(expanded_bytes=100_000), "expanded_too_large",
                      id="total-over-bound"),
         pytest.param((Member("bomb.json", b"\x00" * (9 * 1024 * 1024)),), ENABLED,
                      "member_too_large", id="nine-mib-bomb"),
@@ -220,6 +223,167 @@ def test_contained_path_admits_only_targets_strictly_inside(
 def test_the_policy_cannot_exceed_the_g3_ceilings() -> None:
     """An archive policy above the G3 proposed ceilings is refused."""
     with pytest.raises(SandboxRefused):
-        ArchivePolicy(enabled=True, members=101)
+        ArchivePolicy.fixture_enabled(members=101)
     with pytest.raises(SandboxRefused):
-        ArchivePolicy(enabled=True, depth=2)
+        ArchivePolicy.fixture_enabled(depth=2)
+
+
+@pytest.mark.threat("G3-SEC-09")
+def test_the_member_ratio_counts_actual_bytes_not_the_whole_archive() -> None:
+    """A stored 400 KB pad keeps the whole-archive ratio low while a 3 MiB zero member
+    expands about 1000:1: the per-member ratio on the bytes actually consumed refuses it."""
+    data = build_zip(
+        Member("pad.dat", noise(400_000), compression=zipfile.ZIP_STORED),
+        Member("zeros.dat", b"\x00" * (3 * 1024 * 1024)),
+    )
+    assert LIMITS.expansion_ratio * len(data) > 3 * 1024 * 1024
+    outcome = inspect_archive(data, ENABLED)
+    assert outcome == ArchiveRefused("expansion_ratio", "zeros.dat")
+
+
+@pytest.mark.threat("G3-SEC-09")
+def test_an_overstated_compressed_size_does_not_hide_a_ratio_bomb() -> None:
+    """8,000,000 zero bytes deflated to about 7.8 KB, with the central directory claiming
+    420 KB more compressed bytes (padding that ``zipfile`` accepts): the ratio is counted on
+    the compressed bytes actually consumed, so the member is refused."""
+    data = overstate_compressed_size(build_zip(Member("z.dat", b"\x00" * 8_000_000)), 420_000)
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        assert archive.read("z.dat") == b"\x00" * 8_000_000
+    outcome = inspect_archive(data, ENABLED)
+    assert isinstance(outcome, ArchiveRefused) and outcome.reason == "expansion_ratio"
+
+
+@pytest.mark.threat("G3-SEC-09")
+@pytest.mark.parametrize(
+    "data",
+    [
+        pytest.param(build_zip(*(Member(f"m{i}.json") for i in range(150))), id="150-members"),
+        pytest.param(lie_about_member_count(build_zip(*(Member(f"m{i}.json") for i in range(150))),
+                                            1), id="end-record-understates"),
+    ],
+)  # fmt: skip
+def test_too_many_members_are_refused_before_zipfile_reads_the_directory(
+    data: bytes, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The member bound is applied from the end record and an entry-by-entry walk that stops
+    after 101 entries, before ``zipfile`` parses the central directory."""
+
+    def never(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("zipfile parsed an over-long central directory")
+
+    monkeypatch.setattr(zipfile, "ZipFile", never)
+    assert inspect_archive(data, ENABLED) == ArchiveRefused("too_many_members")
+
+
+@pytest.mark.threat("G3-SEC-09")
+@pytest.mark.parametrize("with_scratch", [False, True])
+@pytest.mark.parametrize(
+    ("members", "reason"),
+    [
+        pytest.param((Member("a"), Member("a/b.json")), "path_conflict", id="file-then-child"),
+        pytest.param((Member("a/b.json"), Member("A")), "path_conflict", id="child-then-file"),
+        pytest.param((Member("x" * 300 + ".json"),), "name_too_long", id="long-segment"),
+        pytest.param((Member("/".join(["d" * 200] * 6) + ".json"),), "name_too_long",
+                     id="long-name"),
+    ],
+)  # fmt: skip
+def test_collisions_and_overlong_names_are_refusals_not_errors(
+    tmp_path: Path, members: tuple[Member, ...], reason: str, with_scratch: bool
+) -> None:
+    """A file that is also another member's directory, and a name the file system cannot
+    hold, are ``ArchiveRefused`` with or without a scratch (never an ``OSError``), and
+    nothing is written."""
+    scratch = tmp_path / "scratch"
+    scratch.mkdir()
+    outcome = inspect_archive(
+        build_zip(*members), ENABLED, scratch=scratch if with_scratch else None
+    )
+    assert isinstance(outcome, ArchiveRefused) and outcome.reason == reason
+    assert list(scratch.iterdir()) == []
+
+
+@pytest.mark.threat("G3-SEC-09")
+def test_a_later_refusal_leaves_no_member_in_scratch(tmp_path: Path) -> None:
+    """Nothing is written until every member has passed: a nested archive after two good
+    members leaves scratch empty."""
+    data = build_zip(
+        Member("ok1.json"), Member("ok2.json"), Member("inner.json", build_zip(Member("x.json")))
+    )
+    outcome = inspect_archive(data, ENABLED, scratch=tmp_path)
+    assert outcome == ArchiveRefused("nested_archive", "inner.json")
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_a_failed_write_removes_and_lists_what_was_written(tmp_path: Path) -> None:
+    """When a write fails after others succeeded (here ``ok2.json`` already exists in scratch),
+    the members and directories written are removed again and listed in the refusal."""
+    (tmp_path / "ok2.json").mkdir()
+    data = build_zip(Member("rows/ok1.json"), Member("ok2.json"))
+    outcome = inspect_archive(data, ENABLED, scratch=tmp_path)
+    assert isinstance(outcome, ArchiveRefused) and outcome.reason == "duplicate_path"
+    root = tmp_path.resolve()
+    assert outcome.removed == (root / "rows" / "ok1.json", root / "rows")
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["ok2.json"]
+
+
+@pytest.mark.threat("G3-SEC-09")
+@pytest.mark.parametrize("system", [0, 19, 3, 11])
+def test_a_symlink_mode_is_refused_whatever_host_system_wrote_it(system: int) -> None:
+    """Extractors honour Unix mode bits for several host systems: a symlink mode is refused
+    for MS-DOS (0), OS X (19), Unix (3) and NTFS (11) entries alike."""
+    data = build_zip(Member("link.json", b"/etc/passwd", mode=SYMLINK, create_system=system))
+    assert inspect_archive(data, ENABLED) == ArchiveRefused("symlink_member", "link.json")
+
+
+@pytest.mark.threat("G3-SEC-09")
+def test_a_nul_in_a_raw_member_name_is_refused() -> None:
+    """``zipfile`` truncates a name at a NUL (``safe.txt\\0../../evil`` reads as
+    ``safe.txt``); the raw central-directory name is checked instead."""
+    data = with_raw_name(build_zip(Member("safe.txtX../../evil")), "safe.txtX../../evil",
+                         b"safe.txt\x00../../evil")  # fmt: skip
+    outcome = inspect_archive(data, ENABLED)
+    assert isinstance(outcome, ArchiveRefused) and outcome.reason == "invalid_path"
+
+
+@pytest.mark.threat("G3-SEC-09")
+@pytest.mark.parametrize("policy", [None, ENABLED], ids=["disabled", "enabled"])
+@pytest.mark.parametrize(
+    "data",
+    [
+        pytest.param(b'{"x": 1}' + build_zip(Member("../../evil.sh")), id="json-then-zip"),
+        pytest.param(b"junk" * 10 + build_zip(Member("a.json")), id="prefixed-zip"),
+    ],
+)
+def test_a_zip_behind_a_prefix_is_never_passed_on(
+    data: bytes, policy: ArchivePolicy | None
+) -> None:
+    """Content that is not a ZIP at offset 0 but carries one (``zipfile`` opens it) is refused
+    as an embedded archive, whatever the policy."""
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        assert archive.namelist()
+    assert inspect_archive(data, policy) == ArchiveRefused("embedded_archive")
+
+
+@pytest.mark.threat("G3-SEC-09")
+def test_a_member_hiding_a_zip_behind_junk_is_a_nested_archive() -> None:
+    """A member whose bytes carry a ZIP signature anywhere (not only at its start) is nested."""
+    data = build_zip(Member("inner.json", b"junk" + build_zip(Member("x.json"))))
+    assert inspect_archive(data, ENABLED) == ArchiveRefused("nested_archive", "inner.json")
+
+
+@pytest.mark.threat("G3-SEC-09")
+@pytest.mark.parametrize("name", ["run.EXE.", "run.exe ", "x.hta", "y.lnk", "Z.Hta", "s.PiF"])
+def test_executable_names_are_refused_in_any_case_or_trailing_form(name: str) -> None:
+    """Executable and shortcut extensions are matched case-insensitively, with the trailing
+    dots and spaces Windows ignores removed first."""
+    outcome = inspect_archive(build_zip(Member(name)), ENABLED)
+    assert outcome == ArchiveRefused("executable_member", name)
+
+
+def test_an_enabled_policy_needs_the_fixture_activation() -> None:
+    """``ArchivePolicy(enabled=True)`` is refused: only ``fixture_enabled`` (which no
+    production module calls) enables the future path."""
+    with pytest.raises(SandboxRefused) as refused:
+        ArchivePolicy(enabled=True)
+    assert refused.value.code == "archives_not_active"
+    assert ArchivePolicy.fixture_enabled().enabled is True

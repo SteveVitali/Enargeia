@@ -163,3 +163,34 @@ def test_the_effective_limits_are_the_minimum_of_admitted_and_g3() -> None:
     assert (effective.expansion_ratio, effective.connect_seconds) == (20, 10)
     assert (effective.request_seconds, effective.rows) == (30, 1000)
     assert (effective.retained_bytes, effective.retries, effective.retry_after_seconds) == (7, 3, 9)
+
+
+@pytest.mark.threat("G3-SEC-06")
+@pytest.mark.parametrize(
+    "changes",
+    [
+        pytest.param({"wire_bytes": 10**12}, id="wire"),
+        pytest.param({"decoded_bytes": 2**40}, id="decoded"),
+        pytest.param({"expansion_ratio": 1000}, id="ratio"),
+        pytest.param({"request_seconds": 3600}, id="request"),
+        pytest.param({"connect_seconds": 60}, id="connect"),
+        pytest.param({"rows": 10**6}, id="rows"),
+        pytest.param({"encodings": frozenset({"identity", "br"})}, id="unmeasurable-encoding"),
+    ],
+)
+def test_effective_limits_above_the_g3_ceilings_cannot_be_built_or_read(
+    changes: dict[str, object],
+) -> None:
+    """``EffectiveLimits`` refuses a value above its G3 ceiling at construction, and
+    ``read_bounded`` re-checks one rewritten afterwards: a 40 MiB identity body is never
+    accepted under a forged 1 TB wire bound."""
+    from engine.egress import PlanRefused
+
+    good = limits()
+    values = {name: getattr(good, name) for name in good.__slots__}
+    with pytest.raises(PlanRefused):
+        EffectiveLimits(**{**values, **changes})  # type: ignore[arg-type]
+    ((name, value),) = changes.items()
+    object.__setattr__(good, name, value)
+    outcome = read_bounded(chunked(b"x" * (40 * 2**20), 2**20), None, good, FakeClock())
+    assert isinstance(outcome, BodyRefused) and outcome.reason == "invalid_limits"
