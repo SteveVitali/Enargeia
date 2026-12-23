@@ -16,6 +16,7 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
+from decimal import Decimal
 from typing import Any, Final
 
 from engine.codec import encode
@@ -35,8 +36,20 @@ def wire_time(moment: datetime) -> str:
     return moment.astimezone(UTC).isoformat().replace("+00:00", "Z")
 
 
+def _exact(value: Any) -> Any:
+    """``value`` with each binary float as the decimal it is written as (the codec encodes no
+    float)."""
+    if isinstance(value, float):
+        return Decimal(repr(value))
+    if isinstance(value, Mapping):
+        return {name: _exact(member) for name, member in value.items()}
+    if isinstance(value, list | tuple):
+        return [_exact(member) for member in value]
+    return value
+
+
 def digest_of(value: Any) -> str:
-    return hashlib.sha256(encode(value)).hexdigest()
+    return hashlib.sha256(encode(_exact(value))).hexdigest()
 
 
 def page(

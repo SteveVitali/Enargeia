@@ -756,3 +756,84 @@ The shell serves `#workbench-ontology-families` (owner `engine.ontology`) and
 inventory}/`, support `tests/support/ontology.py`; the browser server adds `connect_ontology`,
 `lose_ontology_answer`, `revoke_meaning` and `advance_meaning_epoch` (mirrored in `ServerCommand`).
 Nothing is connected in the shipped runtime: every ONT-REG and ARCH-C01 route is a typed 503.
+
+## 2026-12-02T09:29:25Z — OPS02 the mounted execution kernel (ADR-125)
+
+The one durable-execution kernel is mounted, never duplicated. `engine.execution` adds read-only
+snapshots (`read_job`, `list_jobs`, `read_attempts`, `read_journal`, `read_ledger`,
+`list_ledgers`, `read_ledger_journal`, `due_jobs`, `expired_claims`, `stored_policy_epoch`) and
+budget adoption (`budget_adoption`, `require_adopted`: a root is adopted only by an appointed
+budget owner's current `J1.BudgetDecision` of exactly its limits; the appointed set is passed in,
+never inferred, and is empty in the shipped runtime). `engine.scheduling.JobWorker` is the one
+scheduler (layer `scheduling → execution, control`): reclaim expired claims, claim adopted due jobs
+of installed kinds, heartbeat, record the outcome (a stop without an observed outcome is an unknown
+effect). A job kind's owner supplies a `JobHandler` (and a `Reconciler` for the job owner); none is
+installed yet. `engine.workbench.jobs.JobsOwner` (edge `workbench → execution`) owns the 26
+ARCH-C11/C12 and C201-UI10/UI16 operations under the purpose `operations execution`
+(`routes.JOB_ROUTES`, view `views/jobs.py`, panel `frontend/src/jobs/jobs-panel.tsx`); `Runtime.jobs`
+is `None` in the shipped runtime, so every route is a typed 503. Pause/resume are refused
+(`g4_transition_unapproved`); budget decisions never change limits and are refused until a budget
+owner and a source gate exist. No grant is added: runtime grants wait for the operator's F-018
+decision (D-OPS02-1). Tests: `tests/engine/workbench/jobs/` (fixtures `jobs_db`, `jobs_session`,
+`jobs_world`, `jobs_http`), `tests/engine/scheduling/` (`scheduling_db`, `scheduling_world`),
+builders `tests/support/jobs.py`; the browser server's `connect_jobs` starts a throwaway PostgreSQL
+installation (Docker or `ENARGEIA_TEST_PG_DSN`) and mounts the real owner.
+
+## 2026-12-02T23:44:36Z — OPS02 continuation: work, decisions, origins, rates, costs, signed cursors (ADR-126)
+
+All 26 job operations are mounted. `engine.workbench.jobs` adds `work_items` (`c201_ui16_5`),
+`work_assignment` (`c201_ui16_7`), `budget_decisions` (`arch_c12_5`, `c201_ui16_6`), `origins`
+(`c201_ui10_1/2`, the circuit `c201_ui10_4` refused 422 `circuit_transition_undeclared`),
+`rate_policies` (`c201_ui10_3`, in-process proposals, no read route), `cost_readouts`
+(`c201_ui16_4`) and `list_pages`. `JobsOwner` seams, all absent in the shipped runtime (every route
+a typed 503): `decision_evidence` (`DecisionEvidence`), `origin_source` (`OriginSource`),
+`rate_references` (`RateReferences`), `allocation_policy` (an exact versioned Ref), with
+`budget_owners`, `reconcilers` and `wake`; `JobsOwner.provides(op)` decides `Runtime.installed`
+and the capability GET. List cursors are opaque, HMAC-signed per process and bound to caller and
+query: never build or parse one; an unverifiable cursor is 400, a changed manifest or epoch is 410
+`expired` (start the list again); pages stop below 1 MiB. Kernel additions (`engine.execution`):
+`lock_jobs`, `lock_root`, `record_decision`, `HeldRoot`, `charge_lookup`, `ChargedLookup` (the
+caller's word, like `Usage`), `document_identity`, `read_attempts_of`, `lane_load`,
+`list_job_ids`, `list_ledger_ids`, `CASH_UNIT`, `DECISION_CURRENCIES`; adoption enforces the G6
+decision invariant and needs a JSON integer `revision`; `JobWorker(on_fault=)` reports faults. A
+reconciliation lookup is charged in its own act; a witness factory that raises is unavailable
+control. Text a column cannot hold (a NUL) is 400 `invalid_request`. `require_owner_result` is
+public in `engine.workbench.commands`. Fixtures in `tests/support/jobs.py`: `FixtureEvidence`,
+`FixtureOrigins`, `FixtureReferences`, `origin_record`, `decision_body`, `JobsWorld.admit(changes=)`;
+work rows `tests/support/work_items.py`; the browser server adds `connect_job_producers` and
+`admit_jobs`. Holds stay: D-OPS02-1 (no grant), -2 (pause/resume 422), -8 (`_require_budget_root`).
+
+## 2026-12-07T07:34:42Z — OPS02 repair round 1 (ADR-127)
+
+Budget owners are appointed per tenant: `JobsOwner(budget_owners=...)` and `JobWorker(budget_owners=...)`
+take `engine.execution.Appointment(tenant_id, principal_id)` values (validated by `appointments`; a bare
+principal set raises `TypeError`, on construction and on assignment). Adoption (`budget_adoption`,
+`require_adopted`) needs the decision's authority appointed for the root's own tenant and an active
+principal with an active membership there (`is_member`; reason `authority_not_member`). Test worlds
+appoint with `world.appointed(...)` and seed a member with `world.member(...)` (`adopt` seeds its
+authority; `budget_member` for other connections). A reconciler's `Lookup` settles only with an exact
+`Usage` within the held attempt's reservation (kernel `settles_held`, `RootLedger.can_settle`), else
+it is an unanswered lookup (202 hold). A lookup charge waits out lock contention
+(`JobStore` guard `LOCK_WAIT`, `JobsOwner.charge_patience`) and one still unwritten is kept stranded
+and charged by the next reconcile of the tenant or `JobsOwner.charge_stranded_lookups()`. Every kernel
+refusal code has an explicit Problem status in `engine/workbench/jobs/store.py` (an unlisted one is 503):
+add a row there with any new kernel code.
+
+## 2026-12-21T17:08:25Z — OPS02 repair round 2 (ADR-128)
+
+An owner may declare that an operation accepts a recorded but exhausted budget root:
+`CommandRegistry.with_handler(op, handler, accepts_exhausted_root=True)` (read with
+`registry.accepts_exhausted_root(op)`). The shared protocol then passes `exhausted` to that owner;
+`absent` (422) and unknown control (503) are unchanged, and every undeclared operation and every
+authoring kind keeps the 429. Only the jobs owner declares, for `arch_c11_6` cancel and
+`arch_c11_8` reconcile (`jobs.owner.EXHAUSTED_ROOT_COMMANDS`, operator decision B70). A reconcile
+lookup past the root's counted limits goes through the one kernel path
+`RootLedger.reserve_past_limit` (`reserve_lookup(..., past_limit=True)`; default `False` keeps
+`reconciliation_exhausted`); expiry, wall time, the outstanding bound and cash still refuse.
+`RootLedger.past_limit()` / `overspent` are the recorded excess (`remaining()` clamps at zero);
+never add another over-limit path. `JobsOwner` keeps permanently refused lookup charges as
+`unchargeable_lookups()` and bounds each reconcile's stranded pass
+(`charge_stranded_lookups(tenant, scopes=, limit=, seconds=)`; `STRANDED_PER_RECONCILE`,
+`STRANDED_SECONDS`). Frontend overspend and result words: `frontend/src/jobs/budget-words.ts`.
+The browser test server adds `hold_exhausted_job` (mirrored in `ServerCommand`). Owed:
+D-OPS02-18 (expired or overspent roots' holds).

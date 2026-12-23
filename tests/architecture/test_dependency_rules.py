@@ -89,13 +89,15 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.current_control": "current_control",
         # the ontology and type registry (ADR-122)
         "engine.ontology": "ontology",
+        # the one job scheduler over the execution kernel (ADR-125)
+        "engine.scheduling": "scheduling",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
 )
 PRODUCTION_LAYERS = frozenset(
     {"root", "codec", "control", "checkout", "database", "security", "use_policy", "schemas",
-     "synthetic", "workbench", "execution", "current_control", "ontology"}
+     "synthetic", "workbench", "execution", "current_control", "ontology", "scheduling"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -110,11 +112,21 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
         "schemas": frozenset({"codec", "checkout"}),
         "synthetic": frozenset({"schemas", "codec", "checkout"}),
         "workbench": frozenset(
-            {"security", "schemas", "control", "codec", "checkout", "current_control", "ontology"}
+            {
+                "security",
+                "schemas",
+                "control",
+                "codec",
+                "checkout",
+                "current_control",
+                "ontology",
+                "execution",
+            }
         ),
         "execution": frozenset({"control", "codec"}),
         "current_control": frozenset({"execution", "control", "codec"}),
         "ontology": frozenset({"codec"}),
+        "scheduling": frozenset({"execution", "control"}),
         "test_support": PRODUCTION_LAYERS - {"root"},
     }
 )

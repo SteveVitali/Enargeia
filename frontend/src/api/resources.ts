@@ -34,6 +34,47 @@ export const all = <T>(
 ): v is T[] => Array.isArray(v) && v.length <= max && v.every(is);
 export const texts = (v: unknown): v is string[] =>
   all(v, (x): x is string => text(x));
+const INSTANT = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/;
+/** A zoned date-time. */
+export const instant = (v: unknown): v is string =>
+  typeof v === "string" && INSTANT.test(v) && !Number.isNaN(Date.parse(v));
+export const sha256 = (v: unknown): v is string =>
+  typeof v === "string" && /^[a-f0-9]{64}$/.test(v);
+export const flag = (v: unknown): v is boolean => typeof v === "boolean";
+export const positive = (v: unknown): v is number => count(v) && v >= 1;
+export const nullable =
+  <T>(is: (v: unknown) => v is T) =>
+  (v: unknown): v is T | null =>
+    v === null || is(v);
+export const oneOf =
+  <const V extends readonly string[]>(values: V) =>
+  (v: unknown): v is V[number] =>
+    values.includes(v as string);
+/** A closed record: exactly the members of `shape`, each of its own kind. */
+export const closed =
+  <T extends object>(shape: {
+    readonly [K in keyof T]-?: (v: unknown) => boolean;
+  }) =>
+  (v: unknown): v is T =>
+    exact(v, Object.keys(shape)) &&
+    Object.entries(shape).every(([name, is]) =>
+      (is as (x: unknown) => boolean)(v[name]),
+    );
+
+/**
+ * The path of one page of a list. A cursor is opaque: it is sent back exactly
+ * as the server gave it, never built, read or kept past its frame.
+ */
+export function listPath(
+  path: string,
+  query: { readonly cursor?: string | null; readonly filter?: string },
+): string {
+  const parameters = new URLSearchParams();
+  if (query.filter) parameters.set("filter_ref", query.filter);
+  if (query.cursor) parameters.set("cursor", query.cursor);
+  const text = parameters.toString();
+  return text ? path + "?" + text : path;
+}
 
 export type Link = { rel: string; operation_id: string; resource_id: string };
 export type ResourceState = {

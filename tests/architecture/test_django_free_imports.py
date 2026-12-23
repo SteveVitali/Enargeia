@@ -56,6 +56,8 @@ DJANGO_FREE_MODULES = (
     "engine.workbench.resources",
     "engine.workbench.ontology_registry",
     "engine.workbench.inventory",
+    "engine.workbench.jobs",
+    "engine.scheduling",
 )
 
 _CHILD = """

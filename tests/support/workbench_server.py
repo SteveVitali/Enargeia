@@ -19,6 +19,7 @@ import socket
 import sys
 import threading
 from collections.abc import Callable, Iterable
+from contextlib import ExitStack, contextmanager
 from dataclasses import replace
 from datetime import datetime
 from enum import StrEnum
@@ -46,10 +47,24 @@ from engine.workbench.commands import (
     ResultVisibility,
     TargetHead,
 )
+from engine.workbench.jobs import JOBS_PURPOSE
 from engine.workbench.ontology_registry import OntologyRegistryOwner
 from engine.workbench.operations import OPERATIONS_PURPOSE, OperationsOwner
 from engine.workbench.runtime import runtime
 
+from .database.contract_rows import CoreContractRows
+from .jobs import (
+    BUDGET_OWNER,
+    FixtureEvidence,
+    FixtureOrigins,
+    FixtureReferences,
+    JobsProvider,
+    JobsWorld,
+    build_world,
+    install,
+    jobs_grant,
+    origin_record,
+)
 from .ontology import FixtureComponents, LosingRegistry, MeaningProvider, component
 from .operations import (
     BUDGET_ROOT,
@@ -57,6 +72,8 @@ from .operations import (
     OperationsProvider,
     operations_grant,
 )
+from .postgres import build_core_contract_database, open_cluster, session_server
+from .work_items import WorkRows, job_ref
 
 
 class Control:
@@ -259,6 +276,102 @@ class OperationsCommands(OperationsProvider):
         return grant
 
 
+class JobsCommands(JobsProvider):
+    """The job fixture provider: the signed-in principal's job grant (without the permissions a
+    test ``revoke_jobs`` removed) over the real job owner and kernel."""
+
+    def __init__(self, ids: dict[str, Any], world: JobsWorld) -> None:
+        super().__init__(
+            jobs_grant(ids["principal_id"], ids["tenant_id"], "", datetime.now()), world.owner
+        )
+        self.ids = ids
+        self.world = world
+        self.admitted = 0
+        self.removed: frozenset[str] = frozenset()
+
+    def current(
+        self, context: SecurityContext, realm: str, purpose: str, now: datetime
+    ) -> GrantScope | None:
+        if purpose != JOBS_PURPOSE or context.principal_id != self.ids["principal_id"]:
+            return None
+        grant = jobs_grant(
+            context.principal_id, context.tenant_id, context.principal_scope_ref, now
+        )
+        return replace(grant, permissions=grant.permissions - self.removed)
+
+
+def jobs_world(stack: ExitStack, tenant_id: str) -> JobsWorld:
+    """A throwaway PostgreSQL installation (Docker, or ``ENARGEIA_TEST_PG_DSN``) with the job
+    owner over it and three fixture jobs: ``job-held`` (an unknown hand-off, held for
+    reconciliation), ``job-ready`` (an unadopted root, queued) and its child ``job-child``."""
+    dsn = stack.enter_context(contextmanager(session_server)())
+    cluster = stack.enter_context(contextmanager(open_cluster)(dsn))
+    database = build_core_contract_database(cluster)
+    with cluster.role_conn(database.name, database.migrator) as conn:
+        CoreContractRows(conn, integrated=True)
+        conn.commit()
+    world = build_world(cluster, database, tenant_id=tenant_id)
+    world.admit("job-held")
+    world.adopt("ledger-job-held")
+    world.handler.script["job-held"] = ["unknown"]
+    world.worker.run_once()
+    world.admit("job-ready")
+    world.admit("job-child", parent="job-ready")
+    return world
+
+
+RATE_EVIDENCE = Ref("urn:test:evidence", "SourceLimit", "limit-1")
+CANARY_PLAN = Ref("urn:test:plans", "CanaryPlan", "canary-1", "1", "d" * 64)
+ALLOCATION_POLICY = Ref("urn:test:policies", "AllocationPolicy", "policy-1", "1", "e" * 64)
+WORK_OWNER = "principal-work-owner"
+
+
+def connect_producers(world: JobsWorld, principal_id: str) -> None:
+    """Connect a fixture for every other owner's seam of the job owner and the rows its reads
+    show: an appointed budget owner (``principal_id``) with a source gate, two origins with their
+    rate references, an exact allocation policy, a root with known cash (``job-cash``), a
+    succeeded job (``job-done``) with its cost and work, an unresolved work item of ``job-ready``
+    and an eligible work owner. Synthetic stand-ins: no appointment or gate is claimed."""
+    owner = world.owner
+    origin = origin_record(
+        world.scope_id, world.tenant_id, "origin-a", lease_keys=("lease-job-ready",)
+    )
+    other = origin_record(world.scope_id, world.tenant_id, "origin-b", unknown_codes=())
+    owner.origin_source = FixtureOrigins((origin, other))
+    owner.rate_references = FixtureReferences(
+        {
+            ("origin", origin.origin_ref),
+            ("source_limit_evidence", RATE_EVIDENCE),
+            ("canary_plan", CANARY_PLAN),
+        }
+    )
+    owner.allocation_policy = ALLOCATION_POLICY
+    owner.decision_evidence = FixtureEvidence()
+    owner.budget_owners = world.appointed(world.member(principal_id), BUDGET_OWNER)
+    world.admit("job-cash", cash_minor_units=500, cash_currency="USD")
+    world.admit("job-done")
+    world.adopt("ledger-job-done")
+    world.worker.run_once()
+    work = WorkRows(world)
+    work.principal(WORK_OWNER)
+    work.item("work-done", "job-done")
+    work.entry("work-done", job_ref(world, "job-done"), root="ledger-job-done", budget_ref=None)
+    work.entry(
+        "work-done",
+        job_ref(world, "job-done"),
+        root="ledger-job-done",
+        row_active=None,
+        active_seconds=None,
+        missing_reason="not timed",
+        start="2026-11-12T12:30:00Z",
+        end=None,
+        budget_ref=None,
+    )
+    work.wait("work-done")
+    work.cash("cash-done", "ledger-job-done")
+    work.item("work-ready", "job-ready")
+
+
 class Op(StrEnum):
     """The test server's commands: the ``op`` member of each stdin line."""
 
@@ -285,6 +398,11 @@ class Op(StrEnum):
     LOSE_ONTOLOGY_ANSWER = "lose_ontology_answer"
     REVOKE_MEANING = "revoke_meaning"
     ADVANCE_MEANING_EPOCH = "advance_meaning_epoch"
+    CONNECT_JOBS = "connect_jobs"
+    REVOKE_JOBS = "revoke_jobs"
+    CONNECT_JOB_PRODUCERS = "connect_job_producers"
+    ADMIT_JOBS = "admit_jobs"
+    HOLD_EXHAUSTED_JOB = "hold_exhausted_job"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -313,6 +431,11 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.LOSE_ONTOLOGY_ANSWER: frozenset(),
     Op.REVOKE_MEANING: frozenset({"permission"}),
     Op.ADVANCE_MEANING_EPOCH: frozenset(),
+    Op.CONNECT_JOBS: frozenset({"mailbox", "password"}),
+    Op.REVOKE_JOBS: frozenset({"permission"}),
+    Op.CONNECT_JOB_PRODUCERS: frozenset(),
+    Op.ADMIT_JOBS: frozenset({"count"}),
+    Op.HOLD_EXHAUSTED_JOB: frozenset(),
 }
 
 # Statuses whose response has no body, so it declares no length (RFC 9110 §8.6).
@@ -417,6 +540,7 @@ def main() -> None:
         worker = threading.Thread(target=http.serve_forever, daemon=True)
         worker.start()
         print(json.dumps({"origin": f"http://localhost:{http.server_port}"}), flush=True)
+        stack = ExitStack()  # the jobs PostgreSQL server, removed when the pipe closes
         try:
             for line in sys.stdin:
                 req = json.loads(line)
@@ -563,6 +687,46 @@ def main() -> None:
                     assert isinstance(rt.command_provider, MeaningProvider)
                     rt.command_provider.epoch = str(int(rt.command_provider.epoch) + 1)
                     reply = {"ok": True}
+                elif op is Op.CONNECT_JOBS:
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    rt.identity.control = Control()
+                    world = jobs_world(stack, ctx.metadata["tenant_id"])
+                    jobs = JobsCommands(ctx.metadata, world)
+                    rt.command_provider = jobs
+                    rt.command_registry = install(world.owner)
+                    rt.jobs = world.owner
+                    reply = {"ok": True}
+                elif op is Op.REVOKE_JOBS:
+                    commands = rt.command_provider
+                    assert isinstance(commands, JobsCommands)
+                    commands.removed = commands.removed | {str(req["permission"])}
+                    reply = {"ok": True}
+                elif op is Op.CONNECT_JOB_PRODUCERS:
+                    commands = rt.command_provider
+                    assert isinstance(commands, JobsCommands)
+                    connect_producers(commands.world, commands.ids["principal_id"])
+                    rt.command_registry = install(commands.world.owner)
+                    reply = {"ok": True}
+                elif op is Op.ADMIT_JOBS:
+                    # More queued root jobs, so a list read pages (or its frame changes).
+                    commands = rt.command_provider
+                    assert isinstance(commands, JobsCommands)
+                    for _ in range(int(req["count"])):
+                        commands.world.admit(f"job-page-{commands.admitted:03d}")
+                        commands.admitted += 1
+                    reply = {"ok": True}
+                elif op is Op.HOLD_EXHAUSTED_JOB:
+                    # ``job-spent``: its one attempt lost (held) and its one request reserved,
+                    # so its adopted root has no attempt and no request left (ADR-128).
+                    commands = rt.command_provider
+                    assert isinstance(commands, JobsCommands)
+                    world = commands.world
+                    world.admit("job-spent", attempts=1, requests=1)
+                    world.adopt("ledger-job-spent")
+                    world.handler.script["job-spent"] = ["unknown"]
+                    world.worker.run_once()
+                    reply = {"ok": True}
                 elif op is Op.DISABLE:
                     rt.provider = None
                     reply = {"ok": True}
@@ -573,6 +737,7 @@ def main() -> None:
             stall.release.set()
             http.shutdown()
             worker.join()
+            stack.close()
 
 
 if __name__ == "__main__":

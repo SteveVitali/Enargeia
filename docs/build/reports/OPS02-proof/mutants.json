@@ -1,0 +1,198 @@
+{
+ "copy_of": "f4cf200a61a9cb7454034c2f1e0b202f8143d963",
+ "engine_file": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/mcopy/engine/__init__.py",
+ "selection": [
+  "tests/engine/scheduling",
+  "tests/engine/workbench/jobs"
+ ],
+ "baseline": "48 passed in 55.21s",
+ "mutants": [
+  {
+   "mutant": "adoption-at-claim",
+   "file": "engine/scheduling/worker.py",
+   "removed": "require_adopted(conn, view.root_ledger_id, self.budget_owners)",
+   "replacement": "",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/scheduling/test_worker_liveness_pg.py::test_one_faulty_job_and_many_refused_ones_never_hide_a_due_job"
+   ],
+   "summary": "1 failed, 2 passed in 9.82s"
+  },
+  {
+   "mutant": "abandoned-cancellation-sweep",
+   "file": "engine/scheduling/worker.py",
+   "removed": "*self._settle_abandoned(conn)",
+   "replacement": "",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/scheduling/test_worker_liveness_pg.py::test_a_cancelled_job_whose_holder_died_is_held_for_reconciliation"
+   ],
+   "summary": "1 failed in 8.08s"
+  },
+  {
+   "mutant": "late-outcome-after-cancel",
+   "file": "engine/scheduling/worker.py",
+   "removed": "state = complete_cancellation(conn, view.job_id, claimed.fence, outcome, context)",
+   "replacement": "raise",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/scheduling/test_worker_liveness_pg.py::test_an_outcome_reported_after_a_cancellation_is_held"
+   ],
+   "summary": "1 failed, 1 passed in 9.39s"
+  },
+  {
+   "mutant": "faulty-handler-isolation",
+   "file": "engine/scheduling/worker.py",
+   "removed": "except Exception:  # one kind",
+   "replacement": "except KeyError:  # one kind",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/scheduling/test_worker_liveness_pg.py::test_one_faulty_job_and_many_refused_ones_never_hide_a_due_job"
+   ],
+   "summary": "1 failed, 2 passed in 9.27s"
+  },
+  {
+   "mutant": "outcome-type",
+   "file": "engine/scheduling/worker.py",
+   "removed": "if not isinstance(outcome, AttemptOutcome)",
+   "replacement": "if False",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/scheduling/test_worker_liveness_pg.py::test_a_handler_returning_no_outcome_leaves_the_effect_unknown"
+   ],
+   "summary": "1 failed, 3 passed in 9.59s"
+  },
+  {
+   "mutant": "expired-claims",
+   "file": "engine/scheduling/worker.py",
+   "removed": "*self._reclaim(conn),",
+   "replacement": "",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/scheduling/test_worker_pg.py::test_a_killed_worker_is_reclaimed_and_its_reservation_survives_restart"
+   ],
+   "summary": "1 failed, 7 passed in 27.82s"
+  },
+  {
+   "mutant": "head-check",
+   "file": "engine/workbench/jobs/owner.py",
+   "removed": "if request.target_ref != projection.job_ref(view)",
+   "replacement": "if False",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_job_routes_pg.py::test_pause_and_resume_are_refused_after_resolving_the_job"
+   ],
+   "summary": "1 failed, 32 passed in 43.71s"
+  },
+  {
+   "mutant": "root-binding",
+   "file": "engine/workbench/jobs/owner.py",
+   "removed": "if invocation.context.guard.budget_root_id != view.root_ledger_id",
+   "replacement": "if False",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_reconciliation_charges_pg.py::test_a_job_command_runs_only_under_its_own_original_root"
+   ],
+   "summary": "1 failed, 45 passed in 58.97s"
+  },
+  {
+   "mutant": "limit-change",
+   "file": "engine/workbench/jobs/owner.py",
+   "removed": "if not same or type(limit) is not int",
+   "replacement": "if False",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_budget_and_capacity_routes_pg.py::test_a_budget_decision_never_changes_the_approved_limits"
+   ],
+   "summary": "1 failed, 15 passed in 37.84s"
+  },
+  {
+   "mutant": "unappointed-owner",
+   "file": "engine/workbench/jobs/owner.py",
+   "removed": "if invocation.principal_id not in self.budget_owners",
+   "replacement": "if False",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_budget_and_capacity_routes_pg.py::test_no_budget_decision_is_recorded_without_an_owner_and_a_source_gate"
+   ],
+   "summary": "1 failed, 17 passed in 50.31s"
+  },
+  {
+   "mutant": "not-due",
+   "file": "engine/workbench/jobs/owner.py",
+   "removed": "if due is not None and due >",
+   "replacement": "if False and due >",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_job_routes_pg.py::test_retry_dispatches_a_due_job_and_never_one_early"
+   ],
+   "summary": "1 failed, 33 passed in 53.58s"
+  },
+  {
+   "mutant": "expected-attempt",
+   "file": "engine/execution/transactions.py",
+   "removed": "if expected_attempt_id is not None and held != expected_attempt_id",
+   "replacement": "if False",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/scheduling/test_worker_liveness_pg.py::test_a_finding_never_settles_another_attempt"
+   ],
+   "summary": "1 failed, 5 passed in 11.51s"
+  },
+  {
+   "mutant": "lookup-reserved-first",
+   "file": "engine/execution/transactions.py",
+   "removed": "ledger = ledger.reserve(scoped_ref(\"lookup\", job.job_id, lookup_id), lookup, now)\n        except ExecutionRefusal as refusal:\n            ra",
+   "replacement": "pass\n        except ExecutionRefusal as refusal:\n            raise ExecutionRefu",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_reconciliation_charges_pg.py::test_no_lookup_runs_without_a_request_left"
+   ],
+   "summary": "1 failed, 44 passed in 54.75s"
+  },
+  {
+   "mutant": "authority",
+   "file": "engine/execution/adoption.py",
+   "removed": "if body.get(\"authority_ref\") not in authorities",
+   "replacement": "if False",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_job_routes_pg.py::test_an_invalid_budget_decision_never_adopts_a_root[unappointed-authority]"
+   ],
+   "summary": "1 failed, 27 passed in 38.96s"
+  },
+  {
+   "mutant": "expiry",
+   "file": "engine/execution/adoption.py",
+   "removed": "if expires <= now:",
+   "replacement": "if False:",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_job_routes_pg.py::test_an_invalid_budget_decision_never_adopts_a_root[expired-decision]"
+   ],
+   "summary": "1 failed, 26 passed in 38.23s"
+  },
+  {
+   "mutant": "limits-ref",
+   "file": "engine/execution/adoption.py",
+   "removed": "if body.get(\"limits_ref\") != limits_id",
+   "replacement": "if False",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_job_routes_pg.py::test_an_invalid_budget_decision_never_adopts_a_root[other-limits]"
+   ],
+   "summary": "1 failed, 28 passed in 49.32s"
+  },
+  {
+   "mutant": "job-tenant-scope",
+   "file": "engine/execution/inspection.py",
+   "removed": "WHERE j.scope_id = ANY(%s) AND j.tenant_id = %s\"\n)\n\n\ndef _view",
+   "replacement": "WHERE (j.scope_id = ANY(%s) OR true) AND j.tenant_id = %s\"\n)\n\n\ndef _view",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/scheduling/test_worker_release_gate_pg.py::test_the_worker_dispatches_only_while_the_real_release_gate_allows"
+   ],
+   "summary": "1 failed, 13 passed in 48.99s"
+  }
+ ]
+}

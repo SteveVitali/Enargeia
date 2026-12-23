@@ -11,7 +11,12 @@ declare the one purpose its operation runs under (``with_handler(..., purpose=..
 precondition, command or outcome lookup naming another purpose is then refused (403
 ``purpose_differs``) before any grant scope or permission is consulted, so a grant under another
 purpose never reaches the handler (ADR-124 §3). An operation installed without a declared
-purpose keeps the protocol's original reading (any purpose the caller's grant names). Every
+purpose keeps the protocol's original reading (any purpose the caller's grant names). An owner
+may also declare that its operation accepts a recorded but exhausted budget root
+(``with_handler(..., accepts_exhausted_root=True)``; ADR-128 §1): the shared admission then lets
+``exhausted`` through to that owner, while ``absent`` and an unanswerable root keep their
+refusals; every operation not so declared, and every authoring kind, refuses an exhausted root
+(429). Every
 operation or kind without an installed owner refuses with a typed 503 ``dependency_unavailable``
 (the honest disabled state), at every dispatch, including a same-key replay of a completed
 command: no generic, legacy or idempotent shortcut bypasses an uninstalled owner.
@@ -111,6 +116,7 @@ class CommandRegistry:
 
     __slots__ = (
         "_catalog",
+        "_exhausted_root",
         "_handlers",
         "_kinds",
         "_mutations",
@@ -126,6 +132,7 @@ class CommandRegistry:
         kinds: Mapping[str, KindOwner] | None = None,
         stored_kinds: AuthoredKinds | None = None,
         purposes: Mapping[str, str] | None = None,
+        exhausted_root: frozenset[str] = frozenset(),
     ) -> None:
         self._catalog = catalog
         self._mutations = frozenset(
@@ -138,6 +145,7 @@ class CommandRegistry:
         self._kinds = MappingProxyType(dict(kinds or {}))
         self._stored_kinds = stored_kinds
         self._purposes = MappingProxyType(dict(purposes or {}))
+        self._exhausted_root = frozenset(exhausted_root)
 
     @property
     def catalog(self) -> Catalog:
@@ -152,12 +160,22 @@ class CommandRegistry:
         return tuple(self._catalog.kind_permissions())
 
     def with_handler(
-        self, operation_id: str, handler: CommandHandler, *, purpose: str | None = None
+        self,
+        operation_id: str,
+        handler: CommandHandler,
+        *,
+        purpose: str | None = None,
+        accepts_exhausted_root: bool = False,
     ) -> CommandRegistry:
         """A registry with ``handler`` installed as the owner of ``operation_id`` (and, when
-        given, ``purpose`` the only purpose it runs under)."""
+        given, ``purpose`` the only purpose it runs under). ``accepts_exhausted_root``: the
+        owner declares that the operation spends nothing the limit bounds or records its own
+        spending past it, so a recorded but exhausted budget root reaches the handler instead of
+        the protocol's 429 (an absent or unanswerable root is still refused)."""
         if purpose is not None and (type(purpose) is not str or not purpose):
             raise ValueError("a declared purpose is a non-empty string")
+        if type(accepts_exhausted_root) is not bool:
+            raise ValueError("accepts_exhausted_root is a bool")
         if operation_id not in self._mutations:
             raise ValueError(f"{operation_id!r} is not an admitted catalog mutation")
         if operation_id == "e201_authoring_create":
@@ -167,12 +185,14 @@ class CommandRegistry:
         purposes = dict(self._purposes)
         if purpose is not None:
             purposes[operation_id] = purpose
+        exhausted = self._exhausted_root | ({operation_id} if accepts_exhausted_root else set())
         return CommandRegistry(
             self._catalog,
             {**self._handlers, operation_id: handler},
             self._kinds,
             self._stored_kinds,
             purposes,
+            exhausted,
         )
 
     def with_kind(
@@ -186,7 +206,14 @@ class CommandRegistry:
         if self._stored_kinds is not None and stored_kinds is not self._stored_kinds:
             raise ValueError("one authored-artifact store owns every stored kind")
         kinds = {**self._kinds, kind: owner}
-        return CommandRegistry(self._catalog, self._handlers, kinds, stored_kinds, self._purposes)
+        return CommandRegistry(
+            self._catalog,
+            self._handlers,
+            kinds,
+            stored_kinds,
+            self._purposes,
+            self._exhausted_root,
+        )
 
     def require_mutation(self, operation_id: str) -> None:
         """Refuse (404) an operation that is not an admitted catalog mutation."""
@@ -197,6 +224,11 @@ class CommandRegistry:
         """The one purpose ``operation_id``'s installed owner runs it under (``None``: none
         declared)."""
         return self._purposes.get(operation_id)
+
+    def accepts_exhausted_root(self, operation_id: str) -> bool:
+        """Whether ``operation_id``'s installed owner declared that it accepts a recorded but
+        exhausted budget root (``False`` for every operation not so declared)."""
+        return operation_id in self._exhausted_root and operation_id in self._handlers
 
     def require_purpose(self, operation_id: str, purpose: str) -> None:
         """Refuse (403) a purpose other than the one ``operation_id``'s owner declared."""

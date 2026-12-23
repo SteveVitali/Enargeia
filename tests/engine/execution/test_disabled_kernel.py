@@ -120,20 +120,25 @@ def _importers(prefix: str, skip: tuple[Path, ...]) -> list[Path]:
 
 
 def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
-    """No engine package but the disabled current-control controller imports
-    ``engine.execution`` (its restrictive budget read and the G5/G4 integration, ADR-110 §4), and
-    no production module imports that controller but its one command owner, the recovery and
-    barrier operations (``engine.workbench.operations``), which the shipped runtime never
-    connects (``Runtime.operations`` is ``None``), so no headless scheduler or admission exists
-    outside tests. Intent kept from ADR-106; the permitted importers are flagged in ADR-110 and
-    ADR-112."""
+    """Exactly three production packages import ``engine.execution``: the current-control
+    controller (its restrictive budget read and the G5/G4 integration, ADR-110 §4), the one
+    scheduler (``engine.scheduling``) and the job owner (``engine.workbench.jobs``) that mounts
+    the kernel on the shared command protocol (ADR-125); no production module imports the
+    controller but its one command owner (``engine.workbench.operations``). The shipped runtime
+    connects neither owner (``Runtime.operations`` and ``Runtime.jobs`` are ``None``) and starts
+    no worker, so no headless scheduler or admission exists outside tests. Intent kept from
+    ADR-106; the permitted importers are flagged in ADR-110, ADR-112 and ADR-125."""
     controller = REPO_ROOT / "engine" / "current_control"
     operations = REPO_ROOT / "engine" / "workbench" / "operations"
-    assert _importers("engine.execution", (PACKAGE, controller)) == []
+    scheduler = REPO_ROOT / "engine" / "scheduling"
+    jobs = REPO_ROOT / "engine" / "workbench" / "jobs"
+    assert _importers("engine.execution", (PACKAGE, controller, scheduler, jobs)) == []
     assert _importers("engine.current_control", (controller, operations)) == []
+    assert _importers("engine.scheduling", (scheduler,)) == []
     from engine.workbench.runtime import Runtime
 
     assert Runtime.__dataclass_fields__["operations"].default is None
+    assert Runtime.__dataclass_fields__["jobs"].default is None
 
 
 _IMPORT_PROBE = """

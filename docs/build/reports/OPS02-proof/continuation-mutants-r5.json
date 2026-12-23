@@ -1,0 +1,95 @@
+{
+ "copy_of": "44c24c7f plus the review-5 working diff (review5/work.diff)",
+ "bytecode": "PYTHONDONTWRITEBYTECODE=1 and python -B",
+ "verdict_rule": "killed = exit 1 with a FAILED line; an ERROR or any other exit is inconclusive",
+ "baseline": {
+  "R5-1 a failed rollback closes before the report": {
+   "rc": 0,
+   "seconds": 67.8,
+   "summary": "1 passed, 14 deselected in 61.33s (0:01:01)",
+   "failures": [],
+   "module_proof": {
+    "modules_checked": 97,
+    "outside_copy": []
+   }
+  },
+  "R5-2 a NUL is refused before any connection": {
+   "rc": 0,
+   "seconds": 30.4,
+   "summary": "1 passed, 12 deselected in 24.94s",
+   "failures": [],
+   "module_proof": {
+    "modules_checked": 168,
+    "outside_copy": []
+   }
+  },
+  "rerun e: E charged once": {
+   "rc": 0,
+   "seconds": 22.2,
+   "summary": "1 passed, 62 deselected in 18.17s",
+   "failures": [],
+   "module_proof": {
+    "modules_checked": 60,
+    "outside_copy": []
+   }
+  }
+ },
+ "mutants": [
+  {
+   "mutant": "R5-1 a failed rollback closes before the report",
+   "file": "engine/scheduling/worker.py",
+   "removed": "                try:\n                    conn.rollback()\n                except BaseException:\n                    with contextlib.suppress(Exception):\n                        conn.close()\n                    raise\n                finally:\n                    self._report(fault)",
+   "replacement": "                try:\n                    conn.rollback()\n                finally:\n                    self._report(fault)",
+   "selection": "tests/engine/scheduling/test_worker_liveness_pg.py -k failed_rollback",
+   "rc": 1,
+   "seconds": 27.5,
+   "summary": "1 failed, 14 deselected in 21.88s",
+   "failures": [
+    "FAILED tests/engine/scheduling/test_worker_liveness_pg.py::test_a_failed_rollback_closes_the_connection_before_the_fault_is_reported"
+   ],
+   "module_proof": {
+    "modules_checked": 97,
+    "outside_copy": []
+   },
+   "result": "killed"
+  },
+  {
+   "mutant": "R5-2 a NUL is refused before any connection",
+   "file": "engine/workbench/jobs/owner.py",
+   "removed": "        if \"\\x00\" in identifier or any(",
+   "replacement": "        self.store._connect()\n        if \"\\x00\" in identifier or any(",
+   "selection": "tests/engine/workbench/jobs/test_read_selection_pg.py -k before_any_statement",
+   "rc": 1,
+   "seconds": 29.8,
+   "summary": "1 failed, 12 deselected in 22.37s",
+   "failures": [
+    "FAILED tests/engine/workbench/jobs/test_read_selection_pg.py::test_an_identifier_no_row_can_hold_is_refused_before_any_statement"
+   ],
+   "module_proof": {
+    "modules_checked": 168,
+    "outside_copy": []
+   },
+   "result": "killed"
+  },
+  {
+   "mutant": "rerun e: E charged once",
+   "file": "engine/execution/transactions.py",
+   "removed": "        if isinstance(lookup, Usage):\n            try:",
+   "replacement": "        if True:\n            lookup = Usage.of(requests=1)\n            try:",
+   "selection": "tests/engine/execution/test_transactions_pg.py -k until_it_is_charged",
+   "rc": 1,
+   "seconds": 22.0,
+   "summary": "1 failed, 62 deselected in 19.42s",
+   "failures": [
+    "FAILED tests/engine/execution/test_transactions_pg.py::test_a_reserved_lookup_is_unknown_until_it_is_charged"
+   ],
+   "module_proof": {
+    "modules_checked": 60,
+    "outside_copy": []
+   },
+   "result": "killed"
+  }
+ ],
+ "copy_restored": "engine/ of the copy equals the worktree's engine/ after the run",
+ "module_proof_rule": "each pytest run lists every loaded engine.* / tests.* module file or package path; outside_copy must be empty"
+}

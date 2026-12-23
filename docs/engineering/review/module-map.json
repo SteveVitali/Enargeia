@@ -45,6 +45,7 @@
   "engine.execution": "execution",
   "engine.current_control": "current_control",
   "engine.ontology": "ontology",
+  "engine.scheduling": "scheduling",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -81,7 +82,8 @@
    "codec",
    "checkout",
    "current_control",
-   "ontology"
+   "ontology",
+   "execution"
   ],
   "execution": [
    "control",
@@ -95,6 +97,10 @@
   "ontology": [
    "codec"
   ],
+  "scheduling": [
+   "execution",
+   "control"
+  ],
   "test_support": [
    "database",
    "security",
@@ -107,7 +113,8 @@
    "workbench",
    "execution",
    "current_control",
-   "ontology"
+   "ontology",
+   "scheduling"
   ]
  },
  "removed_edges": [

@@ -1,0 +1,35 @@
+"""Mutants for OPS02 repair round 2: (name, file, old, new, tests)."""
+J = "tests/engine/workbench/jobs/"
+REC = J + "test_exhausted_root_recovery_pg.py"
+DECL = "tests/engine/workbench/commands/test_exhausted_root_declaration.py"
+STR = J + "test_stranded_lookup_charges.py"
+LEDGER = "tests/engine/execution/test_root_ledger.py"
+TX = "tests/engine/execution/test_transactions_pg.py::test_a_lookup_passes_the_roots_requests_only_when_asked"
+SUB = "engine/workbench/commands/submission.py"
+BUD = "engine/execution/budget.py"
+OWN = "engine/workbench/jobs/owner.py"
+MUTANTS = [
+    ("M1 declared bypass removed", SUB, "        if accepts_exhausted:\n            return\n", "", [DECL, REC]),
+    ("M2 bypass widened to all operations", SUB, "operation_id != AUTHORING_CREATE and registry.accepts_exhausted_root(operation_id)", "True", [DECL, REC]),
+    ("M3a over-limit excess not recorded (past_limit zero)", BUD, "n: max(0, committed.counts[n] - self.limits.counts[n]) for n in BUDGET_DIMENSIONS", "n: 0 for n in BUDGET_DIMENSIONS", [LEDGER, J + "test_overspent_root_decisions.py", REC]),
+    ("M3b over-limit reservation dropped", BUD, "        refusal = self._refusal(amount, now, counted_limits=False)\n        if refusal is not None:\n            raise refusal\n        return replace(\n            self, reservations={**self.reservations, reservation_id: amount}, updated_at=now\n        )", "        refusal = self._refusal(amount, now, counted_limits=False)\n        if refusal is not None:\n            raise refusal\n        return self", [LEDGER, TX, REC]),
+    ("M4a over-limit for every reserve", BUD, "self, amount: Usage, now: datetime, *, counted_limits: bool = True", "self, amount: Usage, now: datetime, *, counted_limits: bool = False", [LEDGER]),
+    ("M4b reserve_lookup past limit by default", "engine/execution/transactions.py", "    past_limit: bool = False,\n) -> str:", "    past_limit: bool = True,\n) -> str:", [TX]),
+    ("M4c over-limit ignores expiry/wall", BUD, '        if _aware("now", now) >= self.limits.expires_at:', '        if counted_limits and _aware("now", now) >= self.limits.expires_at:', [LEDGER]),
+    ("M5 jobs owner declares nothing", OWN, "accepts_exhausted_root=operation_id in EXHAUSTED_ROOT_COMMANDS,", "accepts_exhausted_root=False,", [REC]),
+    ("M6 owner reconcile not past limit", OWN, "past_limit=True,  # B70", "past_limit=False,  # B70", [REC]),
+    ("M7 cancel blocked under exhausted root", OWN, '            else "already_cancelled" if view.cancellation.cancelled\n            else None', '            else "already_cancelled" if view.cancellation.cancelled\n            else exhausted', [REC, J + "test_job_actions_pg.py"]),
+    ("M8 hold failure by root state", "engine/workbench/jobs/projection.py", "        if not root.admits_past_limit(LOOKUP_CHARGE, now):", '        if root.state(now) == "exhausted":', [REC, J + "test_job_actions_pg.py"]),
+    ("M9 overspent decision block removed", "engine/workbench/jobs/budget_decisions.py", '    if view.ledger.overspent:', '    if False:', [J + "test_overspent_root_decisions.py"]),
+    ("Mp first-charge refusal not kept", OWN, "        except ExecutionRefusal as refusal:\n            self._refused(lookup, refusal)\n            raise", "        except ExecutionRefusal as refusal:\n            raise", [STR]),
+    ("Mq1 pass count bound removed", OWN, "(limit is not None and tried >= limit)", "(False)", [STR]),
+    ("Mq2 pass time bound removed", OWN, "ends is not None and time.monotonic() >= ends", "False", [STR]),
+    ("Mq3 permanent refusal retried", OWN, "        if refusal.code in TRANSIENT_CHARGE_REFUSALS:", "        if True:", [STR]),
+    ("Mq4 scope filter removed", OWN, "                and (scopes is None or lookup.scope_id in scopes)\n", "", [STR]),
+    ("Mq5 no rotation", OWN, "            self._stranded.pop(key, None)\n            self._stranded[key] = lookup", "            self._stranded[key] = lookup", [STR]),
+    ("Mq6 reconcile pass unbounded", OWN, "            limit=STRANDED_PER_RECONCILE,\n", "", [STR]),
+    ("Mr1 tenant filter removed", OWN, "                if (tenant_id is None or lookup.tenant_id == tenant_id)\n                and", "                if", [STR]),
+    ("Mr2 deadlock not contention", "engine/workbench/jobs/store.py", "    psycopg.errors.DeadlockDetected,\n", "", [STR]),
+    ("Mr3 serialization not contention", "engine/workbench/jobs/store.py", "    psycopg.errors.SerializationFailure,\n", "", [STR]),
+    ("Ms tenant_required back to 422", "engine/workbench/jobs/store.py", '    "tenant_required": _UNKNOWN,', '    "tenant_required": _SEMANTICS,', [J + "test_refusal_statuses.py"]),
+]

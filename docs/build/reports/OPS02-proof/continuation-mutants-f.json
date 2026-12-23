@@ -1,0 +1,180 @@
+{
+ "copy_of": "8f2664df59e535a5a3912bad4159d21d2d50e2c6",
+ "engine_file": "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/ops02/slice-f/copy/engine/__init__.py",
+ "selection": "per mutant (see each mutant's selection); set f",
+ "baseline": {
+  "python": "432 passed in 373.04s (tests/engine/scheduling tests/engine/workbench/jobs tests/engine/execution/test_transactions_pg.py tests/engine/workbench/commands/test_closed_dispatch.py; per file in baseline-py-counts.json)",
+  "python_per_file": {
+   "tests.engine.execution.test_transactions_pg": 62,
+   "tests.engine.scheduling.test_worker_liveness_pg": 14,
+   "tests.engine.scheduling.test_worker_pg": 8,
+   "tests.engine.scheduling.test_worker_release_gate_pg": 1,
+   "tests.engine.workbench.commands.test_closed_dispatch": 40,
+   "tests.engine.workbench.jobs.test_bounded_references_pg": 5,
+   "tests.engine.workbench.jobs.test_budget_adoption_invariants_pg": 20,
+   "tests.engine.workbench.jobs.test_budget_and_capacity_routes_pg": 8,
+   "tests.engine.workbench.jobs.test_budget_decision_recording_pg": 24,
+   "tests.engine.workbench.jobs.test_contract_cases_pg": 10,
+   "tests.engine.workbench.jobs.test_cost_readouts_pg": 18,
+   "tests.engine.workbench.jobs.test_history_and_failure_pg": 6,
+   "tests.engine.workbench.jobs.test_job_actions_pg": 7,
+   "tests.engine.workbench.jobs.test_job_command_heads_pg": 15,
+   "tests.engine.workbench.jobs.test_job_routes_pg": 16,
+   "tests.engine.workbench.jobs.test_jobs_routes_fail_closed": 5,
+   "tests.engine.workbench.jobs.test_list_pages_pg": 27,
+   "tests.engine.workbench.jobs.test_origin_rate_routes_pg": 27,
+   "tests.engine.workbench.jobs.test_provided_operations_pg": 3,
+   "tests.engine.workbench.jobs.test_read_selection_pg": 12,
+   "tests.engine.workbench.jobs.test_reconciliation_charges_pg": 15,
+   "tests.engine.workbench.jobs.test_tenant_separation_pg": 4,
+   "tests.engine.workbench.jobs.test_work_assignment_pg": 50,
+   "tests.engine.workbench.jobs.test_work_items_pg": 35
+  },
+  "node": [
+   "tests/unit/api/cost-readouts.test.ts rc=0 ℹ tests 1 ℹ pass 1 ℹ fail 0",
+   "tests/unit/api/jobs.test.ts rc=0 ℹ tests 6 ℹ pass 6 ℹ fail 0",
+   "tests/unit/api/resources.test.ts rc=0 ℹ tests 1 ℹ pass 1 ℹ fail 0",
+   "tests/unit/api/work-items.test.ts rc=0 ℹ tests 4 ℹ pass 4 ℹ fail 0",
+   "tests/unit/commands/rendering.test.ts rc=0 ℹ tests 5 ℹ pass 5 ℹ fail 0",
+   "tests/unit/jobs/work-words.test.ts rc=0 ℹ tests 7 ℹ pass 7 ℹ fail 0"
+  ],
+  "playwright": "21 passed (2.6m): budget-decisions, job-lists, job-operations, origin-rates, work-and-costs specs",
+  "selections": "every mutant selection collects >= 1 test unmutated (baseline-selections.json)"
+ },
+ "mutants": [
+  {
+   "mutant": "F1 covered needs every receipt known",
+   "file": "engine/workbench/jobs/work_assignment.py",
+   "removed": "covered = known and bool(effects) and {",
+   "replacement": "covered = bool(effects) and {",
+   "selection": "tests/engine/workbench/jobs/test_work_assignment_pg.py -k other-failed",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_work_assignment_pg.py::test_a_completion_without_its_exact_receipts_keeps_the_work_waiting[other-failed]"
+   ],
+   "summary": "1 failed, 49 deselected in 2.95s",
+   "seconds": 3.4
+  },
+  {
+   "mutant": "F2 cancel lock order (transactions.py at 361f84b7)",
+   "file": "engine/execution/transactions.py",
+   "removed": "(whole file at 8f2664df, sha256 e00b080df11d1b3a32f7afad758c4fffff22f5ec8b7ef974eae14b4e05e62b78)",
+   "replacement": "(whole file at 361f84b7, sha256 f7e6e081571dc75dea906a689f9cd15c89f8b3a7c9aa888b5c8c34c8a7625f34)",
+   "selection": "tests/engine/workbench/jobs/test_job_command_heads_pg.py -k waiting_cancellation",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_job_command_heads_pg.py::test_a_waiting_cancellation_holds_no_record_lock"
+   ],
+   "summary": "1 failed, 14 deselected in 1.85s",
+   "seconds": 2.2
+  },
+  {
+   "mutant": "F3 charge needs no witness",
+   "file": "engine/workbench/jobs/owner.py",
+   "removed": "context = CurrentContext(CONTROL_UNAVAILABLE, view.scope_id, epoch, tenant)",
+   "replacement": "context = self.store.context(conn, view.scope_id, tenant)",
+   "selection": "tests/engine/workbench/jobs/test_reconciliation_charges_pg.py -k needs_no_witness",
+   "result": "survived",
+   "first_failure": [],
+   "summary": "1 passed, 14 deselected in 2.65s",
+   "seconds": 3.1
+  },
+  {
+   "mutant": "F4 charge tried once more",
+   "file": "engine/workbench/jobs/owner.py",
+   "removed": "            try:\n                charged = self.store.act(tenant, charge)\n            except CommandRefusal:  # nothing was written (a lock wait): once more\n                charged = self.store.act(tenant, charge)\n",
+   "replacement": "            charged = self.store.act(tenant, charge)\n",
+   "selection": "tests/engine/workbench/jobs/test_reconciliation_charges_pg.py -k needs_no_witness",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_reconciliation_charges_pg.py::test_a_charge_needs_no_witness_and_is_tried_again"
+   ],
+   "summary": "1 failed, 14 deselected in 2.44s",
+   "seconds": 2.8
+  },
+  {
+   "mutant": "F5 worker reports a faulty handler",
+   "file": "engine/scheduling/worker.py",
+   "removed": "            except Exception as fault:  # a faulty handler or witness never stops the other jobs\n                self._report(fault)\n",
+   "replacement": "            except Exception as fault:  # a faulty handler or witness never stops the other jobs\n",
+   "selection": "tests/engine/scheduling/test_worker_liveness_pg.py -k one_faulty_job",
+   "note": "adapted: `self._report(fault)` occurs 4 times in worker.py; the line added by 8f2664df (handler loop, `except Exception as fault:  # a faulty handler or witness ...`) is the one removed",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/scheduling/test_worker_liveness_pg.py::test_one_faulty_job_and_many_refused_ones_never_hide_a_due_job"
+   ],
+   "summary": "1 failed, 13 deselected in 1.97s",
+   "seconds": 2.3
+  },
+  {
+   "mutant": "F6 revision is a JSON integer",
+   "file": "engine/execution/adoption.py",
+   "removed": "        or type(body.get(\"revision\")) is not int  # JSON true and 1.0 equal 1\n",
+   "replacement": "",
+   "selection": "tests/engine/workbench/jobs/test_budget_adoption_invariants_pg.py -k revision_as_an_integer",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_budget_adoption_invariants_pg.py::test_a_decision_states_its_revision_as_an_integer[true]"
+   ],
+   "summary": "1 failed, 18 deselected in 2.08s",
+   "seconds": 2.4
+  },
+  {
+   "mutant": "F7 a witness that cannot be built is unavailable",
+   "file": "engine/workbench/jobs/store.py",
+   "removed": "        except Exception:\n            control = CONTROL_UNAVAILABLE\n",
+   "replacement": "",
+   "selection": "tests/engine/workbench/jobs/test_job_command_heads_pg.py -k cannot_be_built",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_job_command_heads_pg.py::test_a_witness_that_cannot_be_built_is_unavailable_control"
+   ],
+   "summary": "1 failed, 14 deselected in 2.35s",
+   "seconds": 2.7
+  },
+  {
+   "mutant": "F8 NUL in a read parameter is 400",
+   "file": "engine/workbench/jobs/store.py",
+   "removed": "if isinstance(error, psycopg.DataError) and error.sqlstate is None:",
+   "replacement": "if False:",
+   "selection": "tests/engine/workbench/jobs/test_read_selection_pg.py -k text_no_row",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_read_selection_pg.py::test_text_no_row_can_hold_is_the_requests_fault"
+   ],
+   "summary": "1 failed, 11 deselected in 1.54s",
+   "seconds": 1.9
+  },
+  {
+   "mutant": "F9 a slash links the route pattern",
+   "file": "engine/workbench/jobs/projection.py",
+   "removed": " and \"/\" not in job_id",
+   "replacement": "",
+   "selection": "tests/engine/workbench/jobs/test_bounded_references_pg.py -k status_link",
+   "result": "killed",
+   "first_failure": [
+    "FAILED tests/engine/workbench/jobs/test_bounded_references_pg.py::test_the_status_link_is_an_encoded_path_or_its_pattern"
+   ],
+   "summary": "1 failed, 4 deselected in 1.92s",
+   "seconds": 2.3
+  }
+ ],
+ "totals": {
+  "defined": 9,
+  "killed": 8,
+  "survived": 1,
+  "not_run": 0
+ },
+ "engine_file_proof": [
+  "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/ops02/slice-f/copy/engine/__init__.py",
+  "None",
+  "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/ops02/slice-f/copy/engine/workbench/jobs/owner.py",
+  "tests.__path__ ['/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/ops02/slice-f/copy/tests', '/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/ops02/slice-f/copy/tests', '/Users/stevenvitali/Enargeia-wt/ops02/tests']",
+  "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/ops02/slice-f/copy/tests/support/postgres.py",
+  "/private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/ops02/slice-f/copy/tests/support/workbench_server.py",
+  "playwright server pid 21860",
+  "21860 /Users/stevenvitali/Enargeia-wt/ops02/.venv/bin/python -u -m tests.support.workbench_server",
+  "python3.1 21860 stevenvitali  cwd    DIR   1,16      512 1443137415 /private/tmp/claude-501/-Users-stevenvitali-Enargeia/c3f9b190-d2f6-4576-b9a3-437b09f5e6b9/scratchpad/ops02/slice-f/copy"
+ ],
+ "copy_restored": "every mutated file was restored and compared byte-exactly with `git show 8f2664df:<file>`; at the end all 5195 blobs of 8f2664df matched the copy (git hash-object)"
+}

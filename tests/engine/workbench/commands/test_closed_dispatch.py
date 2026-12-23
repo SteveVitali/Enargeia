@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import pytest
 
+from engine.execution.vocabulary import JOB_STATES
 from engine.workbench import catalog
 from engine.workbench.commands import (
     G4_PRESENTATION,
@@ -13,6 +14,9 @@ from engine.workbench.commands import (
     CommandRefusal,
     CommandRegistry,
     KindOwner,
+    Operation,
+    Progress,
+    Ref,
     presentation_state,
 )
 
@@ -119,6 +123,47 @@ def test_presentation_state(producer, shown):
     """G4 suspended/reconciliation_hold/blocked_dependency map to paused/outcome_unknown/
     blocked; any other unknown producer state has no presentation."""
     assert presentation_state(producer) == shown
+
+
+def test_every_job_state_has_exactly_its_contracted_presentation():
+    """The literal map over the kernel's whole state table (ADR-125 section 5): queued states are
+    waiting, never running or succeeded; a dead letter failed; a quarantine blocked. A job
+    state added without a presentation fails here."""
+    assert {state: presentation_state(state) for state in JOB_STATES} == {
+        "waiting": "waiting",
+        "ready": "waiting",
+        "retry_wait": "waiting",
+        "running": "running",
+        "cancel_requested": "cancel_requested",
+        "cancelled": "cancelled",
+        "succeeded": "succeeded",
+        "reconciliation_hold": "outcome_unknown",
+        "suspended": "paused",
+        "blocked_dependency": "blocked",
+        "quarantined": "blocked",
+        "dead_letter": "failed",
+    }
+
+
+@pytest.mark.parametrize(
+    ("producer", "shown"),
+    [
+        ("ready", "waiting"),
+        ("retry_wait", "waiting"),
+        ("dead_letter", "failed"),
+        ("quarantined", "blocked"),
+    ],
+)
+def test_a_receipt_in_an_added_state_keeps_the_exact_producer_state(producer, shown):
+    """The four states the job owner's reading added: the receipt shows the presentation and
+    keeps the owner's G4 state beside it."""
+    ref = Ref("urn:test", "Record", "one")
+    receipt = Operation(
+        "arch_c11_7", "command", ref, "job", producer, Progress(0, 1, "attempt", None), "root",
+        (), ref,
+    )  # fmt: skip
+    wire = receipt.wire()
+    assert (wire["state"], wire["producer_state"], wire["failure"]) == (shown, producer, None)
 
 
 def test_every_mutation_names_its_own_canonical_route_and_the_one_bootstrap():

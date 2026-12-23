@@ -49,6 +49,41 @@ OPERATION_ROUTES = (
 )
 
 
+# The job, original-root budget, capacity and work routes (ARCH-C11, ARCH-C12, C201-UI10,
+# C201-UI16): (route pattern, method, E201 operation). Every one is mounted. An operation whose
+# producer is not connected (rate state, rate policies, decision evidence, reconcilers) answers a
+# typed 503 or an unknown frame from its owner or the shared protocol; pause, resume and circuit
+# actions are refused (no transition is declared), and work assignment is the owner's (ADR-125).
+JOB_ROUTES = (
+    ("/v1/engine/jobs", "GET", "arch_c11_1"),
+    ("/v1/engine/jobs/{id}", "GET", "arch_c11_2"),
+    ("/v1/engine/jobs/{id}/history", "GET", "arch_c11_3"),
+    ("/v1/engine/jobs/{id}/pause", "POST", "arch_c11_4"),
+    ("/v1/engine/jobs/{id}/resume", "POST", "arch_c11_5"),
+    ("/v1/engine/jobs/{id}/cancel", "POST", "arch_c11_6"),
+    ("/v1/engine/jobs/{id}/retry", "POST", "arch_c11_7"),
+    ("/v1/engine/jobs/{id}/reconcile", "POST", "arch_c11_8"),
+    ("/v1/engine/jobs/{id}/attempts", "GET", "arch_c11_9"),
+    ("/v1/engine/jobs/{id}/effects", "GET", "arch_c11_10"),
+    ("/v1/engine/budgets", "GET", "arch_c12_1"),
+    ("/v1/engine/budgets/{id}", "GET", "arch_c12_2"),
+    ("/v1/engine/budgets/{id}/history", "GET", "arch_c12_3"),
+    ("/v1/engine/budgets/{id}/ledger", "GET", "arch_c12_4"),
+    ("/v1/engine/budget-decisions", "POST", "arch_c12_5"),
+    ("/v1/engine/origins/{id}/rate-state", "GET", "c201_ui10_1"),
+    ("/v1/engine/stage-capacity", "GET", "c201_ui10_2"),
+    ("/v1/engine/rate-policy-proposals", "POST", "c201_ui10_3"),
+    ("/v1/engine/circuit-actions", "POST", "c201_ui10_4"),
+    ("/v1/engine/budget-roots", "GET", "c201_ui16_1"),
+    ("/v1/engine/budget-roots/{id}", "GET", "c201_ui16_2"),
+    ("/v1/engine/budget-roots/{id}/history", "GET", "c201_ui16_3"),
+    ("/v1/engine/cost-readouts", "GET", "c201_ui16_4"),
+    ("/v1/engine/work-items", "GET", "c201_ui16_5"),
+    ("/v1/engine/budget-revisions", "POST", "c201_ui16_6"),
+    ("/v1/engine/work-assignments", "POST", "c201_ui16_7"),
+)
+
+
 # The ONT-REG module registry routes: (route pattern, method, E201 operation).
 ONTOLOGY_ROUTES = (
     ("/v1/engine/ontology/modules", "GET", "ont_reg_1"),
@@ -112,6 +147,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
     for path, method, operation in (
         *COMMAND_ROUTES,
         *OPERATION_ROUTES,
+        *JOB_ROUTES,
         *ONTOLOGY_ROUTES,
         *INVENTORY_ROUTES,
     ):

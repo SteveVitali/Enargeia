@@ -39,7 +39,8 @@ class FieldError:
 class CommandRefusal(Exception):
     """A typed refusal of the command protocol: the closed E201 ``Problem`` fields it carries.
 
-    ``guard`` names the check that refused (internal diagnostics; never sent to the client)."""
+    ``guard`` names the check that refused (internal diagnostics; never sent to the client).
+    ``detail`` replaces the code's shared detail text (fixed safe copy only, no caller data)."""
 
     def __init__(
         self,
@@ -51,6 +52,7 @@ class CommandRefusal(Exception):
         field_errors: Sequence[FieldError] = (),
         retryable: bool = False,
         next_operation_ids: Sequence[str] = (),
+        detail: str | None = None,
     ) -> None:
         super().__init__(f"{status} {code}: {guard}")
         self.code, self.status, self.guard = code, status, guard
@@ -58,6 +60,7 @@ class CommandRefusal(Exception):
         self.field_errors = tuple(field_errors)
         self.retryable = retryable
         self.next_operation_ids = tuple(next_operation_ids)
+        self.detail = detail
 
 
 @dataclass(frozen=True, slots=True)

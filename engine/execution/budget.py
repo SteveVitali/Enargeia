@@ -20,6 +20,12 @@ same root ledger, and ``spent + reserved <= approved`` holds in every dimension 
 * Cash: an unknown cash maximum (``None``) blocks a paid reservation; a reservation with an
   unknown cash amount is refused outright. Nothing can raise the approved limits: there is no
   increase operation (``authority_to_increase`` is ``false`` in the G4 BudgetLedger).
+* The one exception to ``spent + reserved <= approved`` (operator decision B70, ADR-128 §2):
+  ``reserve_past_limit`` admits a reconciliation lookup past the counted limits. Every other
+  rule still holds for it (expiry, wall time, the outstanding bound and cash, which is never
+  passed), and the excess is never hidden: ``past_limit`` is exactly what ``spent + reserved``
+  holds above the approved counts, and only that method can make it non-zero. ``remaining``
+  is then zero in that dimension, so nothing else is admitted there.
 """
 
 from __future__ import annotations
@@ -28,7 +34,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from types import MappingProxyType
-from typing import Final, Literal
+from typing import Any, Final, Literal
 
 from .refusals import ExecutionRefusal
 from .vocabulary import (
@@ -152,6 +158,18 @@ class Limits:
             raise ExecutionRefusal("invalid_budget", "limits need an adoption reference")
         _aware("expires_at", self.expires_at)
 
+    @classmethod
+    def from_json(cls, value: Mapping[str, Any]) -> Limits:
+        """The approved limits of a stored ``G4.Limits`` document body (``to_json``'s inverse)."""
+        return cls(
+            {name: value[name] for name in BUDGET_DIMENSIONS},
+            value[CASH_DIMENSION],
+            value["cash_currency"],
+            value["wall_seconds"],
+            value["adoption_ref"],
+            datetime.fromisoformat(value["expires_at"]),
+        )
+
     def to_json(self) -> dict[str, object]:
         return {
             **self.counts,
@@ -206,13 +224,28 @@ class RootLedger:
         return "unresolved" if self.unknown else "known"
 
     def remaining(self) -> Usage:
-        """What can still be reserved in each dimension (cash ``None``: no paid use)."""
+        """What can still be reserved in each dimension (cash ``None``: no paid use); zero in a
+        dimension already past its limit (``past_limit``)."""
         committed = _add(self.spent, self.reserved)
-        counts = {n: self.limits.counts[n] - committed.counts[n] for n in BUDGET_DIMENSIONS}
+        counts = {n: max(0, self.limits.counts[n] - committed.counts[n]) for n in BUDGET_DIMENSIONS}
         cap = self.limits.cash_minor_units
         used = committed.cash_minor_units
         cash = None if cap is None or used is None else cap - used
         return Usage(counts, cash)
+
+    def past_limit(self) -> Usage:
+        """How far ``spent + reserved`` is above the approved counts in each dimension: the
+        recorded overspend of reconciliation lookups admitted past the limit
+        (``reserve_past_limit``, operator decision B70), zero everywhere else. Cash is never
+        passed (always 0)."""
+        committed = _add(self.spent, self.reserved)
+        counts = {n: max(0, committed.counts[n] - self.limits.counts[n]) for n in BUDGET_DIMENSIONS}
+        return Usage(counts, 0)
+
+    @property
+    def overspent(self) -> bool:
+        """Whether any dimension is past its approved limit (``past_limit`` is not zero)."""
+        return self.past_limit() != ZERO
 
     def state(self, now: datetime) -> RootState:
         """``admitted`` exactly when the minimum next reservation would be admitted at ``now``
@@ -233,9 +266,33 @@ class RootLedger:
             self, reservations={**self.reservations, reservation_id: amount}, updated_at=now
         )
 
-    def _refusal(self, amount: Usage, now: datetime) -> ExecutionRefusal | None:
+    def reserve_past_limit(self, reservation_id: str, amount: Usage, now: datetime) -> RootLedger:
+        """Reserve a reconciliation lookup even past the approved counts (operator decision B70;
+        only ``transactions.reserve_lookup`` asked with ``past_limit`` calls it). Every other
+        admission rule of ``reserve`` still refuses: expiry, wall time, the outstanding bound,
+        unknown or unauthorized cash and any cash above the cap. The excess stays visible as
+        ``past_limit``."""
+        if type(reservation_id) is not str or not 1 <= len(reservation_id) <= 256:
+            raise ExecutionRefusal("invalid_budget", "a reservation needs a 1-256 identifier")
+        if reservation_id in self.reservations:
+            raise ExecutionRefusal("reservation_exists", "a reservation identifier is never reused")
+        refusal = self._refusal(amount, now, counted_limits=False)
+        if refusal is not None:
+            raise refusal
+        return replace(
+            self, reservations={**self.reservations, reservation_id: amount}, updated_at=now
+        )
+
+    def admits_past_limit(self, amount: Usage, now: datetime) -> bool:
+        """Whether ``reserve_past_limit`` would admit ``amount`` at ``now``. Changes nothing."""
+        return self._refusal(amount, now, counted_limits=False) is None
+
+    def _refusal(
+        self, amount: Usage, now: datetime, *, counted_limits: bool = True
+    ) -> ExecutionRefusal | None:
         """Why ``amount`` cannot be reserved at ``now``, or ``None``: the one admission rule
-        that ``reserve`` and ``state`` share."""
+        that ``reserve`` and ``state`` share (``counted_limits`` false: the counted dimensions
+        may pass their limits, ``reserve_past_limit``)."""
         if _aware("now", now) >= self.limits.expires_at:
             return ExecutionRefusal("budget_expired", "the approved limits have expired")
         if now >= self.wall_ends_at:
@@ -251,7 +308,9 @@ class RootLedger:
             self.limits.cash_minor_units is None or left.cash_minor_units is None
         ):
             return ExecutionRefusal("cash_cap_unset", "no authorized currency and amount")
-        over = [n for n in BUDGET_DIMENSIONS if amount.counts[n] > left.counts[n]]
+        over = [
+            n for n in BUDGET_DIMENSIONS if counted_limits and amount.counts[n] > left.counts[n]
+        ]
         if left.cash_minor_units is not None and amount.cash_minor_units > left.cash_minor_units:
             over.append(CASH_DIMENSION)
         if over:
@@ -263,6 +322,19 @@ class RootLedger:
         return self.reserve(reservation_id, amount, now).settle(
             reservation_id, "committed", amount, now
         )
+
+    def can_settle(self, reservation_id: str, actual: object) -> bool:
+        """Whether ``settle`` accepts ``actual`` as the known use of the outstanding reservation
+        ``reservation_id``: an exact ``Usage`` (never a subclass) of known cash, never more than
+        reserved in any dimension. Changes nothing."""
+        reserved = self.reservations.get(reservation_id)
+        if reserved is None or type(actual) is not Usage or actual.cash_minor_units is None:
+            return False
+        try:
+            _sub(reserved, actual)
+        except ExecutionRefusal:
+            return False
+        return True
 
     def settle(
         self, reservation_id: str, effect: EffectState, actual: Usage | None, now: datetime

@@ -17,7 +17,12 @@ import pytest
 
 from engine import execution as ex
 from engine.execution import AttemptOutcome, ExecutionRefusal
-from tests.engine.execution.support import job_rows, ledger_columns, make_control_available
+from tests.engine.execution.support import (
+    bind_outbox,
+    job_rows,
+    ledger_columns,
+    make_control_available,
+)
 from tests.support.database.contract_rows import CoreContractRows
 from tests.support.execution import AUTHORITY, attempt, context, limits, plan
 from tests.support.postgres import Connection, CoreContractDb, PgCluster
@@ -490,3 +495,54 @@ def test_a_budget_root_read_never_waits_for_a_ledger_writer(
         )
         assert not waited
         assert got == "admitted"
+
+
+def test_a_cancellation_waiting_for_an_outbox_effect_holds_no_record_lock(
+    pg_cluster: PgCluster, committed_execution_db: CoreContractDb
+) -> None:
+    """A cancellation waiting for a member's outbox effect has not yet share-locked the records
+    its document cites, so an act holding the effect and locking those records never deadlocks
+    with it; once the effect is free the cancellation completes."""
+    db = committed_execution_db
+    with session(pg_cluster, db) as setup:
+        ex.register_job(setup, plan("dl-out", lease_key="dl-out"), AUTHORITY, context())
+        bind_outbox(setup, "outbox-dl-out", "dl-out")
+        setup.commit()
+    failures: list[BaseException] = []
+
+    def cancelling() -> None:
+        try:
+            with session(pg_cluster, db) as canceller:
+                ex.cancel(canceller, "cancel-dl-out", "authority:dl-out", context())
+        except BaseException as error:  # reported below
+            failures.append(error)
+
+    thread = threading.Thread(target=cancelling)
+    with session(pg_cluster, db) as holder, pg_cluster.role_conn(db.name, None) as probe:
+        holder.execute(
+            b"SELECT 1 FROM g2_contract.outbox WHERE outbox_id='outbox-dl-out' FOR UPDATE"
+        )
+        thread.start()
+        waiting, deadline = 0, time.monotonic() + 20
+        while not waiting and time.monotonic() < deadline:
+            row = probe.execute(
+                b"SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'"
+                b" AND datname = current_database()"
+            ).fetchone()
+            probe.rollback()
+            waiting = row[0] if row else 0
+            time.sleep(0.02)
+        free = probe.execute(
+            b"SELECT storage_id FROM g2_contract.validated_record WHERE storage_id IN (SELECT"
+            b" d.policy_binding_id FROM j1_contract.document d"
+            b" JOIN j1_contract.cancellation_scope c ON c.authority_id = d.document_id"
+            b" WHERE c.cancellation_scope_id='cancel-dl-out')"
+            b" FOR UPDATE SKIP LOCKED"
+        ).fetchall()
+        probe.rollback()
+        holder.rollback()
+        thread.join(timeout=30)
+    assert waiting == 1 and len(free) == 1
+    assert not thread.is_alive() and failures == []
+    with session(pg_cluster, db) as conn:
+        assert committed(conn, job_rows, "dl-out").state == "cancelled"

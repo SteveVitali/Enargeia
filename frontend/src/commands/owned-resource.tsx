@@ -23,28 +23,33 @@ export type Read<T> =
   | { readonly kind: "current"; readonly value: T }
   | Refusal;
 
+const LOADING = { kind: "loading" } as const;
+
 export function useRead<T>(
   client: CommandClient,
   path: string | null,
   accepts: (v: unknown) => v is T,
   generation: number,
 ): Read<T> | null {
-  const [read, setRead] = useState<Read<T> | null>(null);
+  // An answer belongs to the path it was read from: until another path's own
+  // answer arrives, that path is loading, never shown with this one's record.
+  const [answer, setAnswer] = useState<{ path: string; read: Read<T> }>();
   useEffect(() => {
     if (path === null) {
-      setRead(null);
+      setAnswer(undefined);
       return;
     }
     let live = true;
-    setRead({ kind: "loading" });
-    void client.inspect(path, accepts).then((answer) => {
-      if (live) setRead(answer);
+    setAnswer({ path, read: LOADING });
+    void client.inspect(path, accepts).then((read) => {
+      if (live) setAnswer({ path, read });
     });
     return () => {
       live = false;
     };
   }, [client, path, accepts, generation]);
-  return read;
+  if (path === null) return null;
+  return answer?.path === path ? answer.read : LOADING;
 }
 
 export function ReadNotice<T>({ read }: { read: Read<T> }) {
@@ -160,12 +165,16 @@ export function CommandReview({
   client,
   label,
   disabled,
+  check,
   build,
   onSent,
 }: {
   client: CommandClient;
   label: string;
+  /** Neither a review nor the sending of one already prepared is permitted now. */
   disabled: boolean;
+  /** Whether the draft is complete; the form shows its own error summary. */
+  check?: () => boolean;
   build: () => Promise<PreparedCommand | Refusal>;
   onSent: () => void;
 }) {
@@ -177,6 +186,10 @@ export function CommandReview({
   );
   const busy = pending?.step === "sending" || pending?.step === "unknown";
   const review = async () => {
+    if (check && !check()) {
+      setShown(undefined);
+      return;
+    }
     const authority = client.authority;
     setShown("preparing");
     let prepared: PreparedCommand | Refusal;
@@ -213,7 +226,7 @@ export function CommandReview({
           <CommandIdentity command={shown} />
           <button
             type="button"
-            disabled={busy}
+            disabled={disabled || busy}
             onClick={() => void send(shown)}
           >
             Send exactly this command
