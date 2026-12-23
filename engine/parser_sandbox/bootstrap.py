@@ -108,14 +108,18 @@ STDLIB_IMPORTS = frozenset(
         "_pydatetime", "_pydecimal", "_random", "_sha1", "_sha2", "_sha3", "_struct", "_tokenize",
         "_typing", "_weakrefset", "_winapi", "ast", "base64", "binascii", "bisect", "bz2",
         "contextvars", "copy", "dataclasses", "datetime", "decimal", "dis", "fnmatch", "glob",
-        "grp", "hashlib", "hmac", "importlib._abc", "importlib.machinery", "importlib.util",
+        "hashlib", "hmac", "importlib._abc", "importlib.machinery", "importlib.util",
         "inspect", "ipaddress", "linecache", "lzma", "math", "nt", "ntpath", "numbers", "opcode",
-        "pathlib", "pathlib._abc", "pathlib._local", "pwd", "pyexpat", "random", "secrets",
+        "pathlib", "pathlib._abc", "pathlib._local", "pyexpat", "random", "secrets",
         "shutil", "struct", "threading", "token", "tokenize", "typing", "unicodedata", "urllib",
         "urllib.parse", "warnings", "weakref", "xml", "xml.parsers", "xml.parsers.expat", "zipfile",
         "zipfile._path", "zipfile._path.glob", "zlib",
     }
 )  # fmt: skip
+# The standard-library modules a shipped module imports optionally (``shutil``: the user and
+# group databases) and which read host data with no audit event: they reach their
+# ``ImportError`` in the child, never load (DEFERRALS D-SEC01-2 leg (c)).
+UNAVAILABLE_IMPORTS = frozenset({"grp", "pwd"})
 DENIED_EVENTS = (
     "socket.",
     "subprocess.",
@@ -245,6 +249,7 @@ def main(argv: list[str]) -> None:
     kind_of, text, raw, integer, sequence = type, str, bytes, int, tuple
     atoms = (str, bytes, int, float, bool, type(None))
     every, some, length, attribute, render_repr = all, any, len, getattr, repr
+    fold = str.casefold  # called only on exact ``str`` paths the hook itself produced
     oserror = OSError
     write, exit_now, dumps, suppress = os.write, os._exit, json.dumps, contextlib.suppress
     lstat, stat_now, readlink, fspath = os.lstat, os.stat, os.readlink, os.fspath
@@ -256,6 +261,7 @@ def main(argv: list[str]) -> None:
     exit_refused, exit_memory, exit_file_size = EXIT_REFUSED, EXIT_MEMORY, EXIT_FILE_SIZE
     # The tables, copied into objects only this function holds.
     stdlib_imports, denied_events, call_phase = STDLIB_IMPORTS, DENIED_EVENTS, CALL_PHASE_EVENTS
+    unavailable_imports = UNAVAILABLE_IMPORTS
     path_events = MappingProxyType(dict(PATH_EVENTS))
     fd_changes, listing_events, marker_characters = FD_CHANGES, LISTING_EVENTS, _MARKER_CHARACTERS
 
@@ -343,6 +349,21 @@ def main(argv: list[str]) -> None:
     ]
     readable_trees = (scratch, *code_trees)
     readable_files = frozenset(path for path in files if path is not None)
+    # The installed packages under the standard library (its ``site-packages``) are not the
+    # standard library: nothing there is read or loaded, except an allowed package itself.
+    package_trees = tuple(
+        tree
+        for tree in (real(os.path.join(root, top)) for root in config["path"] for top in tops)
+        if tree is not None
+    )
+    # Compared case-folded: on a case-insensitive volume ``SITE-PACKAGES`` is the same
+    # directory, and a case-sensitive one only refuses more (ADR-159 §10).
+    installed_trees = tuple(
+        fold(tree)
+        for tree in (real(os.path.join(p, "site-packages")) for p in stdlib_paths)
+        if tree
+    )
+    folded_packages = tuple(fold(tree) for tree in package_trees)
     listable_dirs = frozenset(
         path for path in (*map(real, config["path"]), *map(real, stdlib_paths)) if path
     )
@@ -432,11 +453,21 @@ def main(argv: list[str]) -> None:
             located = None if parent is None else f"{parent.rstrip('/')}/{name}"
         return under(located, scratch) and under(resolved(path), scratch)
 
+    def installed(target: str | None) -> bool:
+        if target is None:
+            return False
+        folded = fold(target)
+        return some(under(folded, tree) for tree in installed_trees) and not some(
+            under(folded, tree) for tree in folded_packages
+        )
+
     def readable(path: object) -> bool:
         if kind_of(path) is integer:
             return True
         target = resolved(path)
-        return target in readable_files or some(under(target, tree) for tree in readable_trees)
+        if target in readable_files:
+            return True
+        return not installed(target) and some(under(target, tree) for tree in readable_trees)
 
     def listable(path: object) -> bool:
         if path is None or kind_of(path) is integer:
@@ -454,8 +485,8 @@ def main(argv: list[str]) -> None:
     def import_allowed(module: Any) -> bool:
         if kind_of(module) is not text:
             return False
-        if module in stdlib_imports:
-            return True
+        if module in stdlib_imports or module in unavailable_imports:
+            return True  # an unavailable module reaches its ImportError at the meta path
         return some(
             module == name or module.startswith(name + ".") or name.startswith(module + ".")
             for name in allowed
@@ -552,10 +583,16 @@ def main(argv: list[str]) -> None:
 
         return created_in_scratch
 
+    def factory_allowed(name: Any) -> bool:
+        """A module factory never creates an unavailable module: the meta path answers its
+        ``import`` with ``ModuleNotFoundError``, and a direct ``find_spec``/``module_from_spec``
+        reaches the factory, which refuses it (ADR-159 §10)."""
+        return import_allowed(name) and name not in unavailable_imports
+
     def from_spec(original: Any) -> Any:
         def create(spec: Any, *args: Any) -> Any:
             name: Any = attribute(spec, "name", None)
-            if not import_allowed(name):
+            if not factory_allowed(name):
                 refuse("import", name)
             return original(Spec(name), *args)
 
@@ -565,12 +602,14 @@ def main(argv: list[str]) -> None:
         def create(spec: Any, *args: Any) -> Any:
             name: Any = attribute(spec, "name", None)
             origin: Any = attribute(spec, "origin", None)
-            if not import_allowed(name):
+            if not factory_allowed(name):
                 refuse("import", name)
             located = resolved(origin) if kind_of(origin) is text else None
             stem = (located or "").rpartition("/")[2].partition(".")[0]
-            if not some(under(located, tree) for tree in code_trees) or (
-                stem != name.rpartition(".")[2]
+            if (
+                installed(located)
+                or not some(under(located, tree) for tree in code_trees)
+                or (stem != name.rpartition(".")[2])
             ):
                 refuse("import", "an extension module from outside the code directories")
             return original(Spec(name, origin), *args)
@@ -579,7 +618,7 @@ def main(argv: list[str]) -> None:
 
     def from_name(original: Any) -> Any:
         def create(name: Any, *args: Any, **kwargs: Any) -> Any:
-            if not import_allowed(name):
+            if not factory_allowed(name):
                 refuse("import", name)
             return original(name, *args, **kwargs)
 
@@ -593,6 +632,8 @@ def main(argv: list[str]) -> None:
         def find_spec(name: str, path: object = None, target: object = None) -> None:
             if not import_allowed(name):
                 refuse("import", name)
+            if name in unavailable_imports:
+                raise ModuleNotFoundError(name)
 
     for name in STAT_FUNCTIONS:
         if hasattr(posix_module, name):

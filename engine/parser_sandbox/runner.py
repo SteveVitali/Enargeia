@@ -91,11 +91,12 @@ FIXTURE_CONTROLS: Final = MappingProxyType(
         "directory opens, descriptor changes and other path types refused (fixture control; "
         "an unaudited primitive or a bypass class in FIXTURE_BYPASSES is not stopped)",
         "reads_outside_roots": "audit hook refuses audited reads, listings and the wrapped "
-        "stat-like calls outside scratch, the input, the standard library and the allowed "
-        "packages (fixture control; FIXTURE_BYPASSES are not stopped)",
+        "stat-like calls outside scratch, the input, the standard library (never its "
+        "site-packages) and the allowed packages (fixture control; FIXTURE_BYPASSES are not "
+        "stopped)",
         "imports": "audit hook, first meta-path finder and wrapped _imp factories refuse "
-        "imports outside a strict allowlist that covers the standard library (fixture control; "
-        "modules loaded before the hook are reachable)",
+        "imports outside a strict allowlist that covers the standard library; pwd and grp reach "
+        "their ImportError (fixture control; modules loaded before the hook are reachable)",
         "eval": "audit hook refuses compilation, exec of code objects and marshal loads during "
         "the parse (fixture control)",
         "pickle": "audit hook refuses pickle loads (fixture control)",

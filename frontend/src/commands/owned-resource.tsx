@@ -128,6 +128,9 @@ export async function prepare(
   input: CommandJson,
   reason: string,
   budgetRoot: string,
+  // The exact authority records the command cites (an act's use review), as the operator gave
+  // them; the server resolves and judges each one.
+  authority: CommandContext["guard"]["authority_refs"] = [],
 ): Promise<PreparedCommand | Refusal> {
   const target = {
     operation_id: operation,
@@ -153,7 +156,7 @@ export async function prepare(
         module_refs: [],
       },
       budget_root_id: budgetRoot,
-      authority_refs: [],
+      authority_refs: authority,
     },
     evidence_refs: [],
   };

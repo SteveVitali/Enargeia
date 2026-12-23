@@ -55,6 +55,7 @@ from engine.workbench.commands import (
 )
 from engine.workbench.containment import ContainmentOwner
 from engine.workbench.discovery import DiscoveryOwner
+from engine.workbench.extraction import ExtractionOwner
 from engine.workbench.jobs import JOBS_PURPOSE
 from engine.workbench.native_contracts import NativeContractsOwner
 from engine.workbench.ontology_registry import OntologyRegistryOwner
@@ -81,6 +82,15 @@ from .admission import (
 from .containment import ContainmentProvider, seed_world
 from .database.contract_rows import CoreContractRows
 from .discovery import DiscoveryProvider, FixtureSource, cell, metadata_admission, site
+from .extraction import PDF as EXTRACTION_PDF
+from .extraction import (
+    ExtractionProvider,
+    ExtractionWorld,
+    ScriptedExtractor,
+    extraction_world,
+    ten_page_output,
+)
+from .extraction import e201_ref as extraction_ref
 from .jobs import (
     BUDGET_OWNER,
     FixtureEvidence,
@@ -470,6 +480,8 @@ class Op(StrEnum):
     CONNECT_ACQUISITION = "connect_acquisition"
     RUN_ACQUISITION = "run_acquisition"
     LOSE_ACQUISITION_ANSWER = "lose_acquisition_answer"
+    CONNECT_EXTRACTION = "connect_extraction"
+    EXECUTE_EXTRACTION = "execute_extraction"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -519,6 +531,8 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.CONNECT_ACQUISITION: frozenset({"mailbox", "password"}),
     Op.RUN_ACQUISITION: frozenset(),
     Op.LOSE_ACQUISITION_ANSWER: frozenset(),
+    Op.CONNECT_EXTRACTION: frozenset({"mailbox", "password"}),
+    Op.EXECUTE_EXTRACTION: frozenset(),
     Op.LOSE_ADMISSION_ANSWER: frozenset(),
 }
 
@@ -627,6 +641,8 @@ def main() -> None:
         stack = ExitStack()  # the jobs PostgreSQL server, removed when the pipe closes
         contract_worlds: list[ContractWorld] = []  # the connected native-contract world
         acquisition_worlds: list[AcquisitionWorld] = []  # the connected acquisition world
+        extraction_worlds: list[ExtractionWorld] = []  # the connected extraction world
+        extraction_documents: list[str] = []  # and its observed document
         try:
             for line in sys.stdin:
                 req = json.loads(line)
@@ -1042,6 +1058,79 @@ def main() -> None:
                         if run.job_ids:
                             acquiring.step(run.run_id, fence=len(run.job_ids),
                                            holder=run.job_ids[-1])  # fmt: skip
+                    reply = {"ok": True}
+                elif op is Op.CONNECT_EXTRACTION:
+                    # Connects the document extraction owner for the signed-in owner's tenant:
+                    # a ten-page scanned document retained by a real acquisition run, observed;
+                    # its OCR run planned and executed by the worker (a scripted report: page 7
+                    # missing, page 8 encrypted, the key 001O uncalibrated). It also passes the
+                    # registration read.
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    principal = str(ctx.metadata["principal_id"])
+                    tenant = str(ctx.metadata["tenant_id"])
+                    assert isinstance(rt.provider, Provider)
+                    rt.provider.also.add((principal, tenant))
+                    rt.identity.control = Control()
+                    extracting = extraction_world(rt.now() - timedelta(minutes=5), tenant=tenant)
+                    extraction_worlds[:] = [extracting]
+                    document = extracting.observe(extracting.acquire(EXTRACTION_PDF))
+                    extraction_documents[:] = [document.document_id]
+                    planned = extracting.plan(document)
+                    report = ten_page_output(extracting, planned)
+                    done = extracting.execute(planned, ScriptedExtractor(report))
+                    extraction_owner = ExtractionOwner(extracting.extractions, catalog())
+                    rt.command_provider = ExtractionProvider(None)
+                    rt.command_registry = extraction_owner.install(CommandRegistry(catalog()))
+                    rt.extraction = extraction_owner
+                    plan = {
+                        "document_ref": {
+                            "schema_uri": "urn:enargeia:phase2:c201:candidate:1"
+                            "#/$defs/DocumentObservation",
+                            "kind": "DocumentObservation",
+                            "id": document.document_id,
+                            "version": "1",
+                            "digest": document.digest,
+                        },
+                        "page_indices": [7, 8, 9],
+                        # The workbench client sends safe integers only (D-DISC02-5), so the
+                        # form's plan selects no fractional region.
+                        "region_selectors": [],
+                        "extractor_ref": extraction_ref("ExtractorContract", "fixture-ocr"),
+                        "output_schema_ref": extraction_ref("ExtractionOutputSchema", "v1"),
+                        "method": "ocr",
+                        "expected_representation_digest": document.evidence_sha256,
+                        "max_pages": 3,
+                    }
+                    authority = [
+                        {
+                            "schema_uri": "urn:enargeia:schema:F1:1.0.0#/$defs/UseEvaluation",
+                            "kind": "F1.UseEvaluation",
+                            "id": extracting.review,
+                        }
+                    ]
+                    reply = {
+                        "document": document.document_id,
+                        "run": done.run_id,
+                        "plan": plan,
+                        "authority": authority,
+                    }
+                elif op is Op.EXECUTE_EXTRACTION:
+                    # As the worker would: execute every planned run of the tenant once.
+                    extracting = extraction_worlds[0]
+                    extracting.acquisition.clock_at[0] = rt.now()
+                    for planned_run in extracting.extractions.runs_of(
+                        CONTRACT_REALM, extraction_documents[0], tenant_id=extracting.tenant
+                    ):
+                        if planned_run.head["status"] == "planned":
+                            output = ten_page_output(extracting, planned_run)
+                            if not planned_run.head["critical_field_selector_refs"]:
+                                unbound = tuple(replace(s, field_id=None) for s in output.segments)
+                                output = replace(output, segments=unbound)
+                            root = planned_run.budget_root_id
+                            extracting.execute(
+                                planned_run, ScriptedExtractor(output), budget_root_id=root
+                            )
                     reply = {"ok": True}
                 elif op is Op.LOSE_ACQUISITION_ANSWER:
                     # The kernel bridge's next admission happens and then loses its answer.

@@ -1,0 +1,322 @@
+// The catalog module's record view over one owner's closed E201 reads and
+// commands: a collection (listed with its history when the owner lists it), a
+// record found by identifier, and its parts (each a record or a bounded page).
+// Each read shows the producer's whole document and its state (omissions,
+// actions); every command is a closed E201 body sent through the shared
+// protocol, and the server decides. The refresh, acquisition and extraction
+// panels are configurations of it.
+import { Fragment, useState, useSyncExternalStore } from "react";
+import {
+  isAcquisitionHistory,
+  isAcquisitionInspection,
+  isAcquisitionPage,
+  type AcquisitionInspection,
+  type AcquisitionPage,
+  type CommandClient,
+  type CommandJson,
+} from "../workbench-client.ts";
+import type { CommandContext } from "../wire.generated.ts";
+import { StateNotice } from "../workbench-inspection.ts";
+import {
+  CommandReview,
+  History,
+  PendingView,
+  PageNotice,
+  ReadNotice,
+  prepare,
+  useRead,
+  type CommandScope,
+} from "../workbench-commands.ts";
+
+const BASE = "/v1/engine/";
+
+export type RecordConfig = {
+  readonly title: string;
+  readonly intro: string;
+  // What the blocked state says while the owner is not connected, and who owns it.
+  readonly unavailable: string;
+  readonly service: string;
+  // Each collection's parts; "" is the record itself.
+  readonly families: Readonly<Record<string, readonly string[]>>;
+  // The command routes by operation ("{id}" is the selected record).
+  readonly commands: Readonly<Record<string, string>>;
+  // Whether each collection has a list and a history read.
+  readonly listed: boolean;
+  // The input a command starts from, given the selected record.
+  readonly template: (
+    operation: string,
+    current: AcquisitionInspection | null,
+  ) => unknown;
+};
+
+function cited(text: string): unknown[] | null {
+  try {
+    const value: unknown = JSON.parse(text || "[]");
+    return Array.isArray(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function parsed(text: string): CommandJson | null {
+  try {
+    const value: unknown = JSON.parse(text);
+    return value !== null && typeof value === "object" && !Array.isArray(value)
+      ? (value as CommandJson)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function Members({ value }: { value: Record<string, unknown> }) {
+  return (
+    <dl>
+      {Object.entries(value).map(([name, member]) => (
+        <Fragment key={name}>
+          <dt>{name}</dt>
+          <dd>
+            <code>{JSON.stringify(member)}</code>
+          </dd>
+        </Fragment>
+      ))}
+    </dl>
+  );
+}
+
+const isPart = (v: unknown): v is AcquisitionInspection | AcquisitionPage =>
+  isAcquisitionInspection(v) || isAcquisitionPage(v);
+
+export function RecordPanel({
+  client,
+  scope,
+  purpose,
+  config,
+}: {
+  client: CommandClient;
+  scope: CommandScope;
+  purpose: string;
+  config: RecordConfig;
+}) {
+  const names = Object.keys(config.families);
+  const operations = Object.keys(config.commands);
+  const [family, setFamily] = useState(names[0] ?? "");
+  const [selected, setSelected] = useState("");
+  const [sub, setSub] = useState(config.families[family]?.[0] ?? "");
+  const [generation, setGeneration] = useState(0);
+  const [operation, setOperation] = useState(operations[0] ?? "");
+  const [input, setInput] = useState("");
+  const [reason, setReason] = useState("");
+  const [root, setRoot] = useState("");
+  const [authority, setAuthority] = useState("");
+  const pending = useSyncExternalStore(
+    (listener) => client.subscribe(listener),
+    () => client.pending(),
+    () => client.pending(),
+  );
+  const on = Boolean(scope.realm && purpose);
+  // An operator-entered identifier is one path segment, never a path of its own.
+  const id = encodeURIComponent(selected);
+  const item = on && selected ? `${BASE}${family}/${id}` : null;
+  const list = useRead(
+    client,
+    on && config.listed ? BASE + family : null,
+    isAcquisitionPage,
+    generation,
+  );
+  const detail = useRead(
+    client,
+    item && (sub ? `${item}/${sub}` : item),
+    isPart,
+    generation,
+  );
+  const history = useRead(
+    client,
+    item && config.listed ? `${item}/history` : null,
+    isAcquisitionHistory,
+    generation,
+  );
+  if (!on)
+    return (
+      <section className="panel" aria-label={config.title}>
+        <h2>{config.title}</h2>
+        <StateNotice
+          state={{
+            kind: "blocked",
+            reason: config.unavailable,
+            owner: config.service,
+          }}
+        />
+      </section>
+    );
+  const value = detail?.kind === "current" ? detail.value : null;
+  const current = value && "state" in value ? value : null;
+  const route = config.commands[operation] ?? "";
+  const body = parsed(input);
+  const refs = cited(authority);
+  const fill = (op: string) => {
+    setOperation(op);
+    setInput(JSON.stringify(config.template(op, current)));
+  };
+  return (
+    <section className="panel command-panel" aria-label={config.title}>
+      <h2>{config.title}</h2>
+      <p>{config.intro}</p>
+      {pending && <PendingView client={client} pending={pending} />}
+      <label>
+        Collection
+        <select
+          value={family}
+          onChange={(e) => {
+            setFamily(e.target.value);
+            setSelected("");
+            setSub(config.families[e.target.value]?.[0] ?? "");
+          }}
+        >
+          {names.map((f) => (
+            <option key={f}>{f}</option>
+          ))}
+        </select>
+      </label>
+      {list && list.kind !== "current" && <ReadNotice read={list} />}
+      {list?.kind === "current" && (
+        <>
+          <PageNotice page={list.value} />
+          {!list.value.items.length && (
+            <StateNotice state={{ kind: "empty", frame: "this collection" }} />
+          )}
+          <ul>
+            {list.value.items.map((d, i) => (
+              <li key={i}>
+                {typeof d.id === "string" ? (
+                  <button
+                    type="button"
+                    onClick={() => setSelected(d.id as string)}
+                  >
+                    {d.id}
+                  </button>
+                ) : (
+                  <Members value={d} />
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <label>
+        Identifier
+        <input
+          value={selected}
+          onChange={(e) => setSelected(e.target.value.trim())}
+        />
+      </label>
+      {selected && (
+        <label>
+          Part
+          <select value={sub} onChange={(e) => setSub(e.target.value)}>
+            {(config.families[family] ?? []).map((s) => (
+              <option key={s} value={s}>
+                {s || "record"}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {detail && detail.kind !== "current" && <ReadNotice read={detail} />}
+      {value && "items" in value && (
+        <section aria-label="Listed records">
+          <PageNotice page={value} />
+          {!value.items.length && (
+            <StateNotice state={{ kind: "empty", frame: "this part" }} />
+          )}
+          {value.items.map((d, i) => (
+            <Members key={i} value={d} />
+          ))}
+        </section>
+      )}
+      {current && (
+        <section aria-label="Selected record">
+          <h3>
+            {current.state.lifecycle} ({current.state.availability})
+          </h3>
+          {current.state.omissions.length > 0 && (
+            <ul aria-label="Omissions">
+              {current.state.omissions.map((o) => (
+                <li key={o}>{o.replaceAll("_", " ")}</li>
+              ))}
+            </ul>
+          )}
+          <Members value={current.document} />
+          {current.state.actions.map((a) => (
+            <button
+              key={a.operation_id}
+              type="button"
+              disabled={a.state !== "available"}
+              onClick={() => fill(a.operation_id)}
+            >
+              {a.operation_id}
+              {a.reason_code && ` (${a.reason_code.replaceAll("_", " ")})`}
+            </button>
+          ))}
+        </section>
+      )}
+      <History read={history} />
+      <fieldset>
+        <legend>Command</legend>
+        <label>
+          Operation
+          <select value={operation} onChange={(e) => fill(e.target.value)}>
+            {operations.map((op) => (
+              <option key={op}>{op}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Input (closed E201 document)
+          <textarea value={input} onChange={(e) => setInput(e.target.value)} />
+        </label>
+        <label>
+          Reason
+          <input value={reason} onChange={(e) => setReason(e.target.value)} />
+        </label>
+        <label>
+          Budget root
+          <input value={root} onChange={(e) => setRoot(e.target.value)} />
+        </label>
+        <label>
+          Authority references (E201 Ref array, optional)
+          <input
+            value={authority}
+            onChange={(e) => setAuthority(e.target.value)}
+          />
+        </label>
+        <CommandReview
+          client={client}
+          label="Review the command"
+          disabled={
+            !body ||
+            !refs ||
+            !reason ||
+            !root ||
+            (route.includes("{id}") && !selected)
+          }
+          build={() =>
+            prepare(
+              client,
+              scope,
+              purpose,
+              operation,
+              BASE + route.replace("{id}", id),
+              route.includes("{id}") ? selected : null,
+              body ?? {},
+              reason,
+              root,
+              refs as CommandContext["guard"]["authority_refs"],
+            )
+          }
+          onSent={() => setGeneration((g) => g + 1)}
+        />
+      </fieldset>
+    </section>
+  );
+}

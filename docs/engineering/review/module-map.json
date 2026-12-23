@@ -55,6 +55,7 @@
   "engine.parser_sandbox": "parser_sandbox",
   "engine.native_contracts": "native_contracts",
   "engine.acquisition": "acquisition",
+  "engine.extraction": "extraction",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -99,7 +100,8 @@
    "admission",
    "discovery",
    "native_contracts",
-   "acquisition"
+   "acquisition",
+   "extraction"
   ],
   "execution": [
    "control",
@@ -167,6 +169,14 @@
    "security",
    "codec"
   ],
+  "extraction": [
+   "acquisition",
+   "admission",
+   "use_policy",
+   "parser_sandbox",
+   "security",
+   "codec"
+  ],
   "test_support": [
    "database",
    "security",
@@ -189,7 +199,8 @@
    "egress",
    "parser_sandbox",
    "native_contracts",
-   "acquisition"
+   "acquisition",
+   "extraction"
   ]
  },
  "removed_edges": [
