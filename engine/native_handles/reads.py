@@ -1,0 +1,91 @@
+"""Read-only views of registered V2 native handles for one tenant.
+
+A handle is a shared (``tenant_private=false``) native identity record, but no platform scope
+exists yet (D-OPS03-10), so a tenant reads exactly the handles its own registrations created: a
+handle is visible when the commit group whose member cut created it is visible to the tenant
+under the kernel's own rule (every member job is that tenant's; ``read_group``). Any other handle,
+and every legacy F3 handle (its own contract), is absent. The body is served only when its stored
+``native-handle/1`` digest still verifies; otherwise the read is unavailable, never a substitute.
+"""
+
+from __future__ import annotations
+
+import copy
+from dataclasses import dataclass
+from typing import Any
+
+import psycopg
+
+from engine.canonical_commits import read_group
+
+from .documents import handle_digest
+
+Connection = psycopg.Connection[Any]
+
+
+@dataclass(frozen=True, slots=True)
+class Attachment:
+    attachment_id: str
+    observation_id: str
+    batch_id: str
+    scope_id: str
+    sequence: int
+
+
+@dataclass(frozen=True, slots=True)
+class HandleView:
+    """One visible handle: its exact stored body and identity, its registration group and every
+    attachment in acceptance order."""
+
+    source_record_id: str
+    storage_id: str
+    scope_id: str
+    created_sequence: int
+    body_sha256: str
+    group_id: str
+    verified: bool
+    attachments: tuple[Attachment, ...]
+    _body: dict[str, Any]
+
+    def body(self) -> dict[str, Any]:
+        return copy.deepcopy(self._body)
+
+
+def read_handle(conn: Connection, tenant_id: str, source_record_id: str) -> HandleView | None:
+    """The tenant's handle ``source_record_id``, or ``None`` (absent or not the tenant's)."""
+    row = conn.execute(
+        b"SELECT h.storage_id, h.scope_id, h.created_sequence, v.body, v.body_sha256"
+        b" FROM engine_p2.native_handle_v2 h JOIN g2_contract.validated_record v"
+        b" ON v.storage_id = h.storage_id AND v.record_type = h.record_type"
+        b" AND v.object_id = h.source_record_id AND v.version_key = h.version_key"
+        b" WHERE h.source_record_id = %s",
+        (source_record_id,),
+    ).fetchone()
+    if row is None or not isinstance(row[3], dict):
+        return None
+    storage, scope, sequence, body, stored = row
+    member = conn.execute(
+        b"SELECT group_id FROM engine_p2.commit_group_member WHERE scope_id = %s"
+        b" AND knowledge_sequence = %s",
+        (scope, sequence),
+    ).fetchone()
+    if member is None or read_group(conn, tenant_id, str(member[0])) is None:
+        return None
+    try:
+        verified = handle_digest(body) == stored
+    except ValueError:
+        verified = False
+    rows = conn.execute(
+        b"SELECT attachment_id, observation_id, batch_id, scope_id, accepted_sequence"
+        b" FROM engine_p2.native_handle_attachment WHERE source_record_id = %s"
+        b" ORDER BY accepted_sequence, scope_id, attachment_id",
+        (source_record_id,),
+    ).fetchall()
+    return HandleView(
+        source_record_id=source_record_id, storage_id=str(storage), scope_id=str(scope),
+        created_sequence=int(sequence), body_sha256=str(stored), group_id=str(member[0]),
+        verified=verified,
+        attachments=tuple(Attachment(str(a), str(o), str(b), str(s), int(n))
+                          for a, o, b, s, n in rows),
+        _body=body,
+    )  # fmt: skip
