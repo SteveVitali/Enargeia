@@ -166,4 +166,5 @@ review's 11 real survivors and F-049 are all killed (F049 by `test_a_cancel_betw
 | `pytest docs/engineering/review/test_check_review.py` | 356 passed |
 | frontend unit | 242 passed |
 | Playwright refresh-acquisition + layout-accessibility | 17 passed; transfer 1,447 + 149,050 + 1,955 = 152,452 of 153,600 compressed bytes |
-| build-memory validators (tree and `--range`) | see the PR body |
+| build-memory validator (tree) | 0 violations, 19 warnings (the base's 18 reqindex warnings and the BM-TRACE notice for 43 earlier ledgers) |
+| build-memory validator (`--range "$(git merge-base origin/main HEAD)..HEAD"`) | 0 violations, 0 warnings (44 record dates, 1471 changed protected lines judged) |
