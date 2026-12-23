@@ -301,6 +301,18 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > view `views/native_contracts.py`. The catalog's `MemberResolver` takes the group's tenant.
 > Tests `tests/engine/native_contracts/`, `tests/engine/workbench/native_contracts/`; support
 > `tests/support/native_contracts.py`.
+> **Update (DISC03B, ADR-152; 2026-12-23):** a new library package `engine/acquisition/`
+> (`-> native_contracts, admission, use_policy, egress, execution, control, security, codec`):
+> `vocabulary`, `records` (the `Exchange`, `PageReader` and `OriginBudget` seams, the refusal),
+> `documents` (F2 `RunPlan`/`PartitionPlan`/`FetchAttempt`/`EvidenceObject`/
+> `TemporalAvailability` and C201 `Checkpoint` builders), `checkpoints` (resume bindings and
+> response checks), `collector` (one request through `engine.egress`, a fresh egress plan each
+> time; D-SEC01-2 leg (b)), `schedules` (`RefreshSchedules`), `runs` (`AcquisitionRuns`) and
+> `stepping` (`KernelRuns`, `AcquisitionRunHandler`). `engine.scheduling` gains
+> `PayloadHandlers` (one kind's owners by payload prefix). The workbench owner is
+> `engine/workbench/acquisition/` (`owner`, `projection`; `workbench -> acquisition`), view
+> `views/acquisition.py`. Tests `tests/engine/acquisition/`,
+> `tests/engine/workbench/acquisition/`; support `tests/support/acquisition.py`.
 > Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
@@ -392,6 +404,11 @@ engine/
                        registry (NativeContracts, stream member resolver), qualification (sealed
                        Qualification, observation seam), egress_planning (EgressPlan from a
                        qualification over an admitted route)
+  acquisition/         refresh schedules, acquisition runs and exact checkpoints (library):
+                       vocabulary, records (seams, refusal), documents (F2/C201 run documents),
+                       checkpoints (resume bindings), collector (one request through egress),
+                       schedules (RefreshSchedules), runs (AcquisitionRuns), stepping (kernel
+                       bridge)
   ontology/            the operational ontology and type registry (library): vocabulary (H1-H8,
                        D1-D8 application map, lifecycle), signatures (E201 OntologyVersion,
                        identity), compatibility, registry, conformance (C202 proposals), profiles
@@ -437,6 +454,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.egress` | the fetch egress guard: the immutable admitted network plan and its effective limits, request URLs from the plan only, the two-parser URL check, the deny-range list, resolution through an injected approved resolver with whole-set refusal and destination pinning, the pinned-peer TLS connection, redirect and subrequest revalidation, the streaming wire/decoded/ratio/time budget and the bounded response decision (ADR-147) | `EgressPlan`, `build_request`, `check_url`, `resolve_and_pin`, `open_connection`, `redirect_decision`, `authorize_subrequest`, `read_bounded`, `classify_response` (all from `engine.egress`) | wheel-owned by construction (reads no checkout file; library only, no real resolver or dialer) |
 | `engine.parser_sandbox` | untrusted-content parsing: strict-JSON-only format admission against media type and magic, the bounded strict JSON parse over the codec, the hardened XML parser (no admitted plan reaches it), archive bounds (disabled; the future ZIP path inspected while streaming) and the sandboxed child-process runner with platform-honest limit reporting (ADR-147) | `admit_format`, `bounded_json`, `hardened_xml`, `inspect_archive`, `ArchivePolicy`, `run_sandboxed`, `SandboxLimits`, `STRICT_JSON` (all from `engine.parser_sandbox`) | wheel-owned by construction (the child script is packaged and read through `importlib.resources`) |
 | `engine.native_contracts` | versioned native contracts and connector capability qualification: closed C201 stream contract, native schema and preservation decoders, the in-process registry of stream contracts, native schemas, connector profiles and capability probe plans (tenant-private, head compare-and-set), qualification against one exact stream, deployment and epoch (sealed; observations re-read; the use review judged again), the `EgressPlan` of a qualified stream plan over its admitted route, and the source-group stream member resolver (ADR-150) | `NativeContracts`, `Qualification`, `QualificationRefused`, `ContractRefusal`, `plan_egress`, `AdmittedRoute`, `CapabilityObservation`, `decode_stream_contract`, `decode_native_schema`, `decode_preservation_profile` (all from `engine.native_contracts`) | wheel-owned by construction (reads no checkout file; library only, no network) |
+| `engine.acquisition` | known-stream refresh schedules separate from discovery (versioned E201 `ScheduleDraft`, due-slot identity, coalesced and missed slots recorded, run-now), acquisition runs of one exact qualified stream version (F2 plans, partitions, attempts and evidence; C201 checkpoints committed atomically with counters and the evidence manifest under the claim's fence; resume bindings; coverage with an unknown denominator), every request through the egress guard with a fresh egress plan and one origin token, and the kernel bridge (each run attempt a child job of its budget root; in-process store; ADR-152) | `RefreshSchedules`, `AcquisitionRuns`, `Collector`, `KernelRuns`, `AcquisitionRunHandler`, `AcquisitionRefusal` (all from `engine.acquisition`) | wheel-owned by construction (reads no checkout file; library only, no network of its own) |
 | `engine.execution` | the one durable-execution kernel: job states and transitions, root budget ledgers, dependencies, lease scopes and fences, cancellation scopes, effect identity, retry decisions, the atomic transactions over the installed J1/G2 job rows, read-only snapshots and budget adoption (mounted by `engine.scheduling` and `engine.workbench.jobs`; nothing granted) | `register_job`, `claim`, `renew`, `finish`, `cancel`, `reclaim`, `reconcile`, `promote`, `require_effect_authority`, `root_budget_state`, `RootLedger`, `LeaseScope`, `CurrentContext` (all from `engine.execution`) | wheel-owned by construction (reads no checkout file; library only, no entry point; not yet measured by a wheel build) |
 
 The support modes were measured, not assumed: the wheel was built at `df428f29`, installed outside the
@@ -457,7 +475,7 @@ codec      control     checkout          (depend on no engine package)
    synthetic -> schemas, codec, checkout
    workbench -> security, schemas, control, codec, checkout, current_control, ontology, execution,
                 provenance, source_catalog, review_decisions, admission, discovery,
-                native_contracts
+                native_contracts, acquisition
    execution -> control, codec
    scheduling -> execution, control
    ontology -> codec
@@ -469,6 +487,8 @@ codec      control     checkout          (depend on no engine package)
    egress -> security, codec
    parser_sandbox -> security, codec
    native_contracts -> admission, source_catalog, use_policy, egress, codec
+   acquisition -> native_contracts, admission, use_policy, egress, execution, control,
+                  security, codec
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
@@ -498,7 +518,12 @@ codec      control     checkout          (depend on no engine package)
   `native_contracts -> admission, source_catalog, use_policy, egress, codec` and
   `workbench -> native_contracts` (ADR-150: stream contracts over exact catalog objects and the
   desk's use reviews judged again by the one evaluator, the `EgressPlan` built with SEC01's type
-  from a qualification only; the C201-UI03 owner `engine.workbench.native_contracts`).
+  from a qualification only; the C201-UI03 owner `engine.workbench.native_contracts`);
+  `acquisition -> native_contracts, admission, use_policy, egress, execution, control, security,
+  codec` and `workbench -> acquisition` (ADR-152: runs of qualified streams fetched only through
+  `NativeContracts.egress_plan` and SEC01's guard, the plan's use review judged by the one
+  evaluator, attempts as kernel child jobs of the run's root; the C201-UI08/UI09/UI11 owner
+  `engine.workbench.acquisition`).
 - Forbidden examples: `security → database` (until CODEORG04 `fund03.isolation` imported the installers),
   `use_policy → security` (until CODEORG06 the evaluator imported `fund03.authorization`; it now
   imports `engine.control`), any production
@@ -590,8 +615,9 @@ codec      control     checkout          (depend on no engine package)
 | `engine/admission/` (DISC01B) | candidate triage and exact per-use admission: `records`, `desk`; tests `tests/engine/admission/`, support `tests/support/admission.py` | unchanged |
 | `engine/discovery/` (DISC02) | finite discovery campaigns: `vocabulary`, `documents`, `records`, `sources`, `frontier`, `freshness`, `campaigns`, `stepping`; tests `tests/engine/discovery/`, support `tests/support/discovery.py` | unchanged |
 | `engine/native_contracts/` (DISC03A) | versioned native contracts: `vocabulary`, `documents`, `identity`, `registry`, `qualification`, `egress_planning`; tests `tests/engine/native_contracts/`, support `tests/support/native_contracts.py` | unchanged |
-| `engine/scheduling/` (OPS02) | the one job scheduler: `worker` (`JobWorker`), `handlers` (`JobHandler`); tests `tests/engine/scheduling/` (a separate worker process `tests/support/job_worker_process.py`) | unchanged |
-| `engine/workbench/` (CODEORG12A, ADMIN01B, OPS01, FUND05, OPS02, DISC01A, DISC01B, DISC02, DISC03A) | workbench: `urls` (table only), `views/` (`dispatch`, `accounts`, `shell`, `assets`, `problems`, `commands`, `operations`, `jobs`, `ontology_registry`, `inventory`, `owned_routes`, `source_catalog`, `review_decisions`, `admission`, `discovery`, `native_contracts`), `commands/` (the shared HTTP command protocol, ADR-104), `operations/`, `jobs/` (the job and root-budget owner, ADR-125), `ontology_registry/`, `inventory/`, `source_catalog/` (C201-UI01/UI04 owner, ADR-137), `review_decisions/` (the shared review-decision handler, ADR-138), `admission/` (C201-UI06 owner, ADR-140), `discovery/` (C201-UI05/UI07 owner, ADR-142), `native_contracts/` (C201-UI03 owner, ADR-150), `resources`, `messages`, `account_forms`, `account_operations`, `capability_catalog`, `registration`, `documents`, `routes`, `runtime`, `terms`, `settings`, `__main__`; `templates/` (`account.html` layout, `account/` pages, password partials, `workbench.html`); checkout-only; tests `tests/engine/workbench/` | unchanged; tests regrouped CODEORG12B |
+| `engine/acquisition/` (DISC03B) | refresh schedules, acquisition runs and exact checkpoints: `vocabulary`, `records`, `documents`, `checkpoints`, `collector`, `schedules`, `runs`, `stepping`; tests `tests/engine/acquisition/`, support `tests/support/acquisition.py` | unchanged |
+| `engine/scheduling/` (OPS02) | the one job scheduler: `worker` (`JobWorker`), `handlers` (`JobHandler`, `PayloadHandlers`); tests `tests/engine/scheduling/` (a separate worker process `tests/support/job_worker_process.py`) | unchanged |
+| `engine/workbench/` (CODEORG12A, ADMIN01B, OPS01, FUND05, OPS02, DISC01A, DISC01B, DISC02, DISC03A, DISC03B) | workbench: `urls` (table only), `views/` (`dispatch`, `accounts`, `shell`, `assets`, `problems`, `commands`, `operations`, `jobs`, `ontology_registry`, `inventory`, `owned_routes`, `source_catalog`, `review_decisions`, `admission`, `discovery`, `native_contracts`, `acquisition`), `commands/` (the shared HTTP command protocol, ADR-104), `operations/`, `jobs/` (the job and root-budget owner, ADR-125), `ontology_registry/`, `inventory/`, `source_catalog/` (C201-UI01/UI04 owner, ADR-137), `review_decisions/` (the shared review-decision handler, ADR-138), `admission/` (C201-UI06 owner, ADR-140), `discovery/` (C201-UI05/UI07 owner, ADR-142), `native_contracts/` (C201-UI03 owner, ADR-150), `acquisition/` (C201-UI08/UI09/UI11 owner, ADR-152), `resources`, `messages`, `account_forms`, `account_operations`, `capability_catalog`, `registration`, `documents`, `routes`, `runtime`, `terms`, `settings`, `__main__`; `templates/` (`account.html` layout, `account/` pages, password partials, `workbench.html`); checkout-only; tests `tests/engine/workbench/` | unchanged; tests regrouped CODEORG12B |
 | `frontend/src/` (CODEORG13A) | workbench client and shell: `api/` (`errors`, `json`, `registration`, `client`), `polling/` (`schedule`, `visibility`, `pool`, `poll`), `shell/` (components, status copy), `workbench-client.ts` (the one public module), entry points `index.tsx`, `account.ts`; tests `frontend/tests/{unit,browser,browser/support}/`, unit tests by behaviour in `tests/unit/{api,polling}/` with `tests/unit/client-fakes.ts` (CODEORG13B), browser specs by feature over `browser/support/fixtures.ts` (CODEORG14) | unchanged |
 | `tests/engine/<area>/<ticket>/` | tests | `tests/engine/<package>/` with the package |
 | `tests/support/` (CODEORG02) | importable test support: `use_policy` (the policy `World` builder and `Available` control fake, CODEORG08), `single_objects` (the engine-module seal scan, CODEORG08), `paths` (`REPO_ROOT`, packet and design locations), `postgres` (harness types, server, builders; `PgCluster.role_conn`/`admin_execute`/`adopt_roles`, `CommittedStateGuard`, CODEORG05B), `database/base_fragment.py` (the test-only base applier, CODEORG04), `database/contract_rows.py` (the one core-contract row builder, CODEORG05B), `database/seams.py`, `contract_cases.py` (`case_row`, `case_assignment`, CODEORG11B), `schemas.py` (the provenance slices and `c202_entry`, CODEORG11A, CODEORG11B), `workbench_server.py` (the browser suite's workbench server, run as a module, CODEORG12A), `pytest_session.py` (separate sessions for wiring tests), `django` (the one test configuration), `codec_guard`, `imports` (the AST import scan the module-name guards share, CODEORG10A), `ticket_ids` (the one ticket-ID token the module-name rule and the copy check share, CODEORG12A), `deadlines` (the portable `time_limit` and `output_after_ready`, CODEORG11A) | unchanged |
