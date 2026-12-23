@@ -63,7 +63,7 @@ acceptance stays DISC03C's; parsing DISC04's.
 | frontend unit (`npm run test:unit`) | 242 passed |
 | Playwright `refresh-acquisition.spec.ts` | 3 passed |
 | Playwright `layout-accessibility.spec.ts` | 13 passed; transfer 1,450 + 148,996 + 1,955 = 152,401 of 153,600 compressed bytes |
-| build-memory validator (tree) | 0 violations (19 warnings; 18 at base: one more BM-TRACE warning for this ledger until the trace is recorded) |
+| build-memory validator (tree) | 0 violations (19 warnings: the 18 reqindex warnings of the base, plus the BM-TRACE notice about 43 earlier run ledgers without a trace file, none of them this ticket's; this run records docs/build/runs/DISC03B.trace.jsonl) |
 | build-memory validator (`--range "$(git merge-base origin/main HEAD)..HEAD"`) | 0 violations, 0 warnings (206 record dates, 16003 changed protected lines judged) |
 | full `make test` | not run (shared disk; CI carries it) |
 
