@@ -1107,3 +1107,48 @@ covers rechecks, carried entries and children too. A test that needs a version r
 the locator rule refuses) calls `world.base.triage()` after its revision. Each world allows at most
 two more approvals. The approver is any other member of the tenant holding `engine.catalog.triage`
 (D-DISC02-6 note).
+
+## 2026-12-23T04:08:58Z — SEC01 engine.egress and engine.parser_sandbox (ADR-147)
+
+Two libraries own G3 section 6 (G3-SEC-01..09 at the fixture layer). Both are layered
+`-> security, codec` and take every ceiling from `engine.security.LIMITS` (minimum with the
+admitted value; zero or unset disables). Never add a second guard, limits table or parser.
+
+- `engine.egress`, the fetch egress guard:
+  - `EgressPlan` is built by the plan owner only (`plan_ref`, one canonical host, https/443,
+    typed `PathTemplate`s, at most 3 exact `RedirectHop`s, `AdmittedLimits`, denied networks);
+    `.effective` gives the `EffectiveLimits`.
+  - `build_request`/`check_url`: two parsers must agree; the check is pure, so a refused URL
+    makes zero resolver calls.
+  - `resolve_and_pin(plan, resolver)` refuses the whole answer set if any answer is prohibited
+    (`prohibition`, `DENIED_IPV4`/`DENIED_IPV6`) and returns a `PinnedPeer`.
+  - `open_connection(pinned, dialer, tls)` dials the pinned address only; SNI is the original
+    host and the floor is TLS 1.2.
+  - `redirect_decision` (zero hops by default), `authorize_subrequest` with `SubrequestLog`.
+  - `read_bounded` returns `BudgetExceeded`, never a truncated body.
+  - `classify_response` returns `StopAct`, `RetryAfter`, `Redirect`, `NotModified`, `Proceed`
+    or `Failed`.
+- `engine.parser_sandbox`:
+  - `admit_format` admits strict JSON only.
+  - `bounded_json` pre-scans, then calls the codec's `parse`.
+  - `hardened_xml` is not reachable from any plan.
+  - `inspect_archive` with `ArchivePolicy()` is disabled; `ArchivePolicy.fixture_enabled()` is
+    for tests only.
+  - `run_sandboxed(entrypoint, input_bytes, SandboxLimits.effective(...))` runs a
+    `"module:function"` entry point (bytes to bytes; `STRICT_JSON` is the shipped one) in a
+    `-I -B` child. The child's audit hook is a fixture control, not an isolation boundary. Only
+    `Completed` carries output. The runner names resolve lazily, so a child never imports
+    `subprocess`.
+
+No production module imports either package yet. Adopters (DISC03A/B, DISC04, any networked
+`MetadataSource`) add themselves to `ADOPTERS` in `tests/engine/egress/test_library_boundary.py`
+(D-SEC01-2).
+
+Tests live in `tests/engine/egress/` and `tests/engine/parser_sandbox/`:
+- an autouse network-free harness, `tests/support/network_guard.py`;
+- doubles in `tests/support/egress.py`;
+- child entry points in `tests/support/sandbox_entrypoints.py`;
+- the threat-mark collector in `tests/support/threat_marks.py`;
+- the G3-SEC-01..09 map in `test_fetch_and_parse_threat_coverage.py`.
+
+Runtime evidence is D-SEC01-1 (H101, OPS04); the mounted G3-SEC-01 half is D-SEC01-3 (CAP.2).

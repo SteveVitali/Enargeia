@@ -101,6 +101,10 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.admission": "admission",
         # finite discovery campaigns, their frontier and metadata freshness (ADR-142)
         "engine.discovery": "discovery",
+        # the fetch egress guard (ADR-147)
+        "engine.egress": "egress",
+        # format admission, strict parsing, archive bounds and the parser sandbox (ADR-147)
+        "engine.parser_sandbox": "parser_sandbox",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
@@ -108,7 +112,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
 PRODUCTION_LAYERS = frozenset(
     {"root", "codec", "control", "checkout", "database", "security", "use_policy", "schemas",
      "synthetic", "workbench", "execution", "current_control", "ontology", "scheduling",
-     "provenance", "source_catalog", "review_decisions", "admission", "discovery"}
+     "provenance", "source_catalog", "review_decisions", "admission", "discovery", "egress",
+     "parser_sandbox"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -150,6 +155,8 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
         "discovery": frozenset(
             {"admission", "source_catalog", "use_policy", "execution", "control", "codec"}
         ),
+        "egress": frozenset({"security", "codec"}),
+        "parser_sandbox": frozenset({"security", "codec"}),
         "test_support": PRODUCTION_LAYERS - {"root"},
     }
 )

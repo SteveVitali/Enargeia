@@ -51,6 +51,8 @@
   "engine.review_decisions": "review_decisions",
   "engine.admission": "admission",
   "engine.discovery": "discovery",
+  "engine.egress": "egress",
+  "engine.parser_sandbox": "parser_sandbox",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -136,6 +138,14 @@
    "control",
    "codec"
   ],
+  "egress": [
+   "security",
+   "codec"
+  ],
+  "parser_sandbox": [
+   "security",
+   "codec"
+  ],
   "test_support": [
    "database",
    "security",
@@ -154,7 +164,9 @@
    "source_catalog",
    "review_decisions",
    "admission",
-   "discovery"
+   "discovery",
+   "egress",
+   "parser_sandbox"
   ]
  },
  "removed_edges": [

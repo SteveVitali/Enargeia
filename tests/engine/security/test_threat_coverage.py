@@ -25,16 +25,18 @@ MARKED_PATHS = ("tests/engine/security", "tests/engine/database/test_isolation_p
 
 # case -> (security test functions exercising its boundary, owner of the remaining evidence)
 COVERAGE: dict[str, tuple[tuple[str, ...], str]] = {
-    "G3-SEC-01": ((), "G4 fetch/collector owner (DISC03) with OPS04"),
-    "G3-SEC-02": ((), "G4 fetch/collector owner (DISC03) with OPS04"),
-    "G3-SEC-03": ((), "G4 fetch/collector owner (DISC03) with OPS04"),
-    "G3-SEC-04": ((), "G4 fetch/collector owner (DISC03) with OPS04"),
-    "G3-SEC-05": ((), "G4 fetch/collector owner (DISC03) with OPS04"),
-    "G3-SEC-06": ((), "G4 fetch/collector owner (DISC03) with OPS04"),
-    "G3-SEC-07": ((), "G4 fetch/collector owner (DISC03) with OPS04"),
+    "G3-SEC-01": ((), "SEC01 fixture layer; OPS04 runtime (D-SEC01-1); "
+                  "mounted reference half: CAP.2 (D-SEC01-3)"),
+    "G3-SEC-02": ((), "SEC01 fixture layer; OPS04 runtime (D-SEC01-1)"),
+    "G3-SEC-03": ((), "SEC01 fixture layer; OPS04 runtime (D-SEC01-1)"),
+    "G3-SEC-04": ((), "SEC01 fixture layer; OPS04 runtime (D-SEC01-1)"),
+    "G3-SEC-05": ((), "SEC01 fixture layer; OPS04 runtime (D-SEC01-1)"),
+    "G3-SEC-06": ((), "SEC01 fixture layer; OPS04 runtime (D-SEC01-1)"),
+    "G3-SEC-07": ((), "SEC01 fixture layer; OPS04 runtime (D-SEC01-1)"),
     "G3-SEC-08": (("test_capability_envelopes_keep_functions_apart",
-                   "test_no_database_functions_cannot_connect"), "G4 parser owner with OPS04"),
-    "G3-SEC-09": ((), "G4 parser owner; archives disabled initially"),
+                   "test_no_database_functions_cannot_connect"),
+                  "SEC01 fixture layer; OPS04 runtime (D-SEC01-1)"),
+    "G3-SEC-09": ((), "SEC01 fixture layer; OPS04 runtime (D-SEC01-1)"),
     "G3-SEC-10": (("test_every_response_has_the_exact_security_headers",
                    "test_csrf_meta_token_is_html_escaped_and_not_in_url"), "ADMIN01A mounted UI"),
     "G3-SEC-11": (("test_untrusted_content_cannot_grant_agent_tools",), "agent task owner, OPS04"),
