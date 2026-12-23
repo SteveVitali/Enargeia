@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B69 operator resume; B70 answers D-OPS02-8
-nextTicket:      DISC03A            # 125
+nextTicket:      DISC03A            # 125 dispatched
 lastCompleted:   SEC01
 blockedOn:
 pauseRequested:  false
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-sec01  # PR #69 → stevenvitali/enargeia-v09-disc02 (#68 ready), ready
+chainTip:        stevenvitali/enargeia-v09-disc03a  # forks from …sec01 (#69 ready); worker running
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-23T07:47:26Z
+updatedAt:       2026-12-23T07:48:34Z
 ```
 
 ## OPEN FINDINGS
@@ -1104,3 +1104,5 @@ updatedAt:       2026-12-23T07:47:26Z
 - 2026-12-23T06:30:52Z — repair — CI 51256258197 success on 7930ef51 (#69; Python 6891 + 3 skipped, 2 BSD-flag cases and the macOS RLIMIT_AS case; checker 356, Chromium 144; 37 min). Focused re-review of round 1: CHANGES REQUIRED (M1 a str/bytes subclass path defeated every path check; M2 allowed stdlib modules (_dbm, sqlite3 ATTACH, readline, posix.mkfifo, shm) wrote outside scratch, all Completed; m1 a refusal was not final if its record failed; m2 a ZIP64 locator bypassed the pre-check; m3 RedirectChain took headers per hop; m4 3 untested guards; every round-1 shape closed). Repair round 2 (fresh worker; sec01-fix2, 7930ef51..69a54627; ADR-149) merged: exact-type paths; a strict stdlib import allowlist with _imp and posix aliases wrapped; hook state captured as locals; a fixed-format refusal marker and exit in a finally; completion needs a per-run token; ZIP64-faithful EOCD and directory agreement; chain-held headers and origin; nits (header controls, output ceiling, handshake bound, identity-keyed seal). The hook is stated as a fixture tripwire with its bypass classes listed (runner.FIXTURE_BYPASSES); the round-1 UDP datagram is recorded in the PR body and ADR-149. Worker: 54 new tests fail at the base; 33/35 mutants (2 unreachable backup checks); egress+parser_sandbox 660 passed, 1 skipped; security/architecture/review 1100; lint, Linux mypy and validators 0. Coordinator mutants on 69a54627 (subclass paths accepted; sqlite3 allowlisted; chain forgets crossing; untokened completion counts) all killed. Next: CI, short focused check. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-23T07:47:26Z — ready — SEC01 PR #69 marked ready for the operator. Last focused check of round 2 (3319004b): READY WITH MINORS (every earlier item closed or recorded; no cheap bypass of a stated claim; minors recorded on D-SEC01-1 (base site-packages readable; pwd/grp read the user database) and D-SEC01-2 (two load-bearing controls untested; ZIP64 sub-checks; unstripped header names)). CI 51266630007 on 3319004b: attempt 1 failed only the F-047 browser race test; attempt 2 success (Python 6954 + 3 skipped, checker 356, Chromium 144; 37 min); the Linux import allowlist ran clean. Held for the operator: D-SEC01-1 (staging and live egress and the OS sandbox: HUMAN-H101, OPS04), D-SEC01-2 (consumer adoption), D-SEC01-3 (CAP.2), F-018/D-OPS02-1, F-047. Next: DISC03A # 125. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-23T07:48:34Z — dispatch — DISC03A # 125 dispatched to a fresh worker on stevenvitali/enargeia-v09-disc03a (forked from SEC01 tip 304223da, #69 ready). The dated dispatch note in its ticket covers: responsibility naming (the old anchors are superseded); ADRs from 150; consume the sole owners, including engine.egress for EgressPlan construction (D-SEC01-2 leg a); in-process store behind a seam if no durable home; tenant scope; no grant; fixtures only; targeted tests plus Linux mypy (CI carries the full suite). · harness: claude-code/claude-opus-5-5/coordinator
