@@ -1271,3 +1271,25 @@ the shell serves `data-native-contracts-purpose`). Tests: `tests/engine/native_c
 `connect_native_contracts`, `observe_capability` and `lose_native_contracts_answer` (mirrored in
 `ServerCommand`); spec `native-contracts.spec.ts`. The shell bundle has about 2.3 KB of transfer
 headroom left (D-DISC03A-6). No grant (F-018).
+
+## 2026-12-23T14:51:15Z — DISC03A repair round 1: full coverage, fresh plans, identity seals (ADR-151)
+
+Read the DISC03A note above with these changes (kept as written). A stream's use review must
+cover its publisher, dataset, every distribution and every data service (`catalog_object_not_covered`
+at each uncovered pointer); the fixture world binds R1 to the dataset, R2 to the publisher and R3
+to the distribution and its acquisition review covers all three, so a test that adds an object to
+a stream must cover it too. `plan_egress` is gone: `NativeContracts.egress_plan(realm, stream_id,
+capability, now, *, tenant_id, expected=None)` is the only path to an `EgressPlan` (qualify, route
+seam and the private `egress_planning._build_plan` under one lock; the egress boundary test pins
+that). The route seam is bound at construction, `NativeContracts(desk, observations, routes)`, and
+answers `route(realm, tenant_id, origin_policy_ref, deployment_ref)`; `AdmittedRoute` gains
+`deployment_ref` (test worlds: `ContractWorld.route()`, `world.routes`, `FixtureRoutes.answer`).
+A plan is a snapshot: the collector asks `egress_plan` again before each fetch (D-SEC01-2 (b)).
+`Qualification` is sealed by identity (`sealed`; no `seal` field): never copy, replace or pickle
+one. A connector's `origin_policy_ref` is an exact versioned `OriginPolicy`; only a
+`documented_only` connector claim for the stream's own deployment counts; every listed catalog
+object must be current at qualification (`<kind>_not_current`); an observation answer must be the
+cited id and not in the future. A retirement basis is operator-entered, of a kind in
+`engine.workbench.native_contracts.owner.RETIREMENT_BASIS_KINDS` under its E201 `$defs` URI (422
+`retirement_basis_kind`). Stored text never holds a NUL (`nul_character`, 400); library writes
+need a tenant. Owed: D-DISC03A-7 (the dedicated draft forms, bundle budget).
