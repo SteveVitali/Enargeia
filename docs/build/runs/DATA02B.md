@@ -191,3 +191,12 @@ D-DISC01B-10).
   dispatch note, ADR-167 and the LEDGER head were read by search or tail only.
 - The AGENTS note reuses the 03:24:58Z `date -u` value of the DEFERRALS heading (written a few minutes
   later).
+
+### Validators (at 19ca8f51)
+
+| command | result |
+|---|---|
+| `check-build-memory.sh .` | exit 0, no violations (pre-existing reqindex warnings of other tickets) |
+| `check-build-memory.sh . --range 87ca246e..HEAD` (merge base with origin/main) | exit 0, no violations (45 record dates) |
+| `check-build-memory.sh . --range "$(git rev-parse stevenvitali/enargeia-v09-data02a)..HEAD"` (f586a2b1) | exit 1, 6 violations, none from this round: the base ref moved past this branch's fork point (f586a2b1, the coordinator's DATA02A close commit, is not an ancestor of HEAD), so its new DEFERRALS section (D-DATA02A-12) and LEDGER entries read as removed; they arrive when the coordinator merges f586a2b1 forward |
+| `check-build-memory.sh . --range 5a2e8c87..HEAD` (the fork point, the merge base with f586a2b1) | exit 0, no violations (19 record dates) |
