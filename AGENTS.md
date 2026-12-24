@@ -1448,3 +1448,26 @@ one rolled-back transaction; fixtures `commit_world`, `committed_commits_db`). T
 the browser server adds `connect_commits`, `lose_commits_answer` and `stale_commit_head` (mirrored in
 `ServerCommand`); spec `canonical-commits.spec.ts`. The shell bundle is 153,071 of 153,600 compressed
 bytes.
+
+## 2026-12-23T23:45:22Z — DATA02A repair round 1: exact read scopes, one savepoint, the transaction's own reads (ADR-164)
+
+Read the DATA02A note above with these changes (kept as written). A proposal's input vector names
+exactly its owning and read scopes (`input_vector_scope`); an inconsistent vector's `cuts` are only in
+those scopes (a requirement elsewhere is the pointer `/effect/read_scope_ids`). A read binding stands
+for each read scope at its `current_policy_epoch_at_gate` and is judged for that scope (the `UseGate`
+always gets a scope); a read scope with no binding at its epoch is `policy_epoch_changed`. Every
+referenced artifact (and every `AllocationPartition`) must be staged in an owning or read scope:
+`artifacts.resolve(conn, ref, *, scopes)` (required keyword). `accept_change` re-decodes the proposal
+it is given (a `dataclasses.replace` value is `proposal_shape`) and runs under one savepoint: a refusal
+at any step leaves the caller's transaction unchanged; a held derived identity is
+`identifier_conflict`. The validator gets its own decoding (`change.proposal`) and read-only deep
+copies (`change.references`); its result must be exact `ValidatedChange`/`Allocation`/`HeadChange`
+tuples; the transaction reads the stored allocation itself (inline, or partitioned with every partition
+resolved; held in an object: `allocation_unavailable`) and recomputes the fingerprint. Member identities
+escape `%`, `-` and `:` in each component (`ChangeProposal.change_set_id`/`outbox_id`/`commit_id`;
+`outbox-G2-A` unchanged). New codes: `read_binding_scope`, `current_use_failed` (a gate that fails),
+`nul_character` (400), `commit_refused` (a COMMIT the database refused; nothing accepted). The group-ID
+check runs after the gates, among the tenant's groups only. TX-A is the third named kernel bridge in
+`tests/engine/execution/test_disabled_kernel.py`. Test support: `CommitWorld.scope`, `stage_in_object`,
+`move_artifact`, `root(..., ledger=)`, `claim(..., scope=)`, `with_vector`, `FixtureUse(raising=,
+denied_in=)`. Owed: D-DATA02A-10 (participant job binding), D-DATA02A-11 (commit-order paging).
