@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM01A             # 131; DISC03C worker closed partial 2026-12-24T06:42:53Z (D-DISC03C-3 outbox consumer open); inFlight: DATA02B #74 focused re-review
-lastCompleted:   DISC03C
+nextTicket:      DISC03C            # 130 partial (D-DISC03C-3 outbox consumer open): coordinator merge, PR, CI, review + audit; then SEM01A (131)
+lastCompleted:   DATA02B
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-24T06:42:53Z
+updatedAt:       2026-12-24T06:58:33Z
 ```
 
 ## OPEN FINDINGS
@@ -177,6 +177,8 @@ updatedAt:       2026-12-24T06:42:53Z
 - 2026-12-23T21:07:09Z · F-051 · note · Cause found by the DISC03B re-review: the test's control clock is frozen at creation while `register_job` uses the database clock, and the release gate refuses when they differ by more than its 1 s uncertainty (`engine/current_control/release.py:126-127`); under load more than 1 s passes before the third admission. It passed 5/5 alone and failed 1/3 inside the scheduling directory run. Fix: a fixture clock that follows real time, never a looser gate. · OPEN
 - 2026-12-23T20:40:03Z · F-052 · from DISC04 (coordinator) · 4 of 12 coordinator mutants on 4cbd1d07 survive the extraction suites (123 tests): m5 the observe-time re-hash of retained bytes; m7 `!= "permit"` → `== "deny"` (a needs_review evaluation admitted as processor admission); m8 the admission review's tenant check; m12 the run_not_started status check (`engine/extraction/registry.py`, `documents.py`). The code is right; nothing pins it. The independent review confirmed all four. For the DISC04 repair round. · OPEN
 - 2026-12-23T21:32:59Z · F-052 · resolution · DISC04 round 1 (ADR-159) adds tests that kill m5, m7, m8 and m12 (and every real survivor in the review's mutants.log); checked by the round's repair worker on an archive copy. · RESOLVED
+- 2026-12-24T05:47:16Z · F-053 · from DATA02B (coordinator) · CI 51509309324 on 676bfba1 failed twice (attempt 1: 8007 passed, 3 skipped, 4 errors; attempt 2: 8008 passed, 3 skipped, 3 errors): every error is a database setup late in the session (`tests/harness/test_storage_db_guard_pg.py`) refused `DiskFull: could not resize shared memory segment … to 33554432 bytes` — the PostgreSQL service's default 64 MB `/dev/shm` is exhausted as the suite grows. Fixed by ADR-169 (`--shm-size 1g` on the CI service and the local harness container; no test, setting or selection changed). Attempt 3 cancelled. · OPEN (until CI on the ADR-169 head passes)
+- 2026-12-24T06:58:33Z · F-053 · resolution · ADR-169 (`--shm-size 1g` on the CI PostgreSQL service and the local harness container): CI 51520805477 on dc4a8c43 (PR #74): success (Python 8011 + 3 skipped, review checker 356, Chromium 162; 35.5 min). · RESOLVED
 
 ## GATE DECISIONS
 
@@ -1177,4 +1179,10 @@ updatedAt:       2026-12-24T06:42:53Z
 
 - 2026-12-24T04:42:55Z — dispatch — DISC03C # 130 dispatched to a fresh worker on stevenvitali/enargeia-v09-disc03c (forked from the DATA02B tip 676bfba1 while #74 is in its focused re-review: B74 O1). No closure.json (closure inside the contract companions, as DISC04). ADR-169 reserved for a DATA02B round 2; DISC03C ADRs from 170. Progress: 52/126 rows (51 merged, #74 draft), 74 outstanding. · harness: claude-code/claude-opus-5-5/coordinator
 
+- 2026-12-24T05:47:16Z — coordinator — DATA02B # 129 after the focused re-review (READY WITH MINORS; report outside the repo). Coordinator mutants on 8a22d744: 7/7 killed (control passed). Re-review: every original finding fixed or argued; its mutants 18/21 killed (n16, n17 equivalent; n03, the observation row lock, killed only by its race probe → M2). New: M1 (D-DATA02B-4's grant list lacks the UPDATE privilege that FOR SHARE / FOR NO KEY UPDATE need), M2 (no race test; lock wording wrong under SERIALIZABLE), M3 (`accept_registration` does not refuse a non-SERIALIZABLE caller; at REPEATABLE READ one observation forked into two identities), N1-N3. Recorded: new D-DATA02B-10 (M2+M3, owner DISC03C as its first composer) and notes on D-DATA02B-4/-5. CI 51509309324 failed twice on shared memory (F-053) → ADR-169. Session interrupted ~05:28Z (host memory spike; Docker Desktop down locally — not restarted by the coordinator); DISC03C continues with a fresh worker in its worktree. · harness: claude-code/claude-opus-5-5/coordinator
+
 - 2026-12-24T06:42:53Z — worker-close (partial) — DISC03C # 130 (two fresh workers; disc03c-work 3cb60f85..HEAD; ADR-170, ADR-171). engine.native_acceptance (-> acquisition, native_contracts, extraction, use_policy, execution, control, schemas, codec): profiles of exact stream versions (D-DISC03A-5); finished runs staged as NativeObservationV2 under extract (duplicates kept, conflicts conflicting, re-extraction keeps the capture clock); coverage; proposals checked against the store sidecar; one accept job per proposal under the run's root; accept_batch writes the native rows and NativeBatchReady outbox row under the fence, the comparable head moving only for a complete comparable frame. engine.workbench.native_acceptance: c201_ui13_1..8, e201_native_intake_inspect (typed 503 shipped; tenantless 403); RecordPanel view. D-DATA02B-10: accept_registration refuses below SERIALIZABLE (ADR-171 corrects ADR-168 §4's wording). Worker: lint 0, Linux mypy 0 (369), 1266 passed + test_disabled_kernel fixed (8/8), unit 246, Playwright 29; mutants 6/6; bundle 153,354 of 153,600 B. D-DISC03C-1..7 opened; D-DISC03A-5 DONE; D-DATA02B-3 PARTIAL: no outbox consumer stages a NativeHandlePlan (D-DISC03C-3), hence partial. BUILD_INDEX PR cell #75 assumed. No grant, policy, pinned SQL, fixture or digest change. Rule slips: some DEFERRALS rows read by grep; ACTIVE_WORK.md and EXECUTION_PROTOCOL §2 not read; disk fell to 11 GB during one PostgreSQL run. ci: pending (coordinator records at push). Next: coordinator review, push, draft PR. · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-12-24T06:58:33Z — ready — DATA02B PR #74 marked ready for the operator (head dc4a8c43). CI 51520805477: success (Python 8011 + 3 skipped, review checker 356, Chromium 162; 35.5 min, under ADR-129's 50-minute revisit trigger). Held for the operator: D-DATA02B-1..9 (D-DATA02B-10 delivered by DISC03C), D-DATA02A-1/-10 and the MINOR-2 liveness reading (before DATA02F/DATA08), the readings D-DATA02B-5 and -9, F-018/D-OPS02-1, F-051. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-24T06:58:33Z — coordinator — DISC03C # 130 first run merged into stevenvitali/enargeia-v09-disc03c (disc03c-work 3cb60f85..5e8b5ab8; ADR-170, ADR-171), then DATA02B's readiness (dc4a8c43) merged forward; D-DATA02B-10 → DONE (ADR-171). Two workers: the first died with the session at the ~05:28Z host interruption (library committed, workbench owner uncommitted); a fresh continuation worker reviewed and finished it (fixed the rebaseline checkpoint match, exact rebaseline identities and schema URIs). Closed **partial**: D-DISC03C-3 (no `NativeBatchReady` outbox consumer, so acceptance does not trigger registration). Coordinator mutants on 5e8b5ab8 (archive copies, `engine.__file__` checked; native acceptance library + route suites, control 91 passed): 4 of 6 killed (incomplete frame comparable, widened frame comparable, head compare-and-set, store evaluation differs); **survived:** m3 the store evaluation may be the extract evaluation (`store_evaluation_is_extract` removed), m4 a store review of another tenant (tenant check removed) → given to the review and audit. Next: PR, CI, review + audit. · harness: claude-code/claude-opus-5-5/coordinator
