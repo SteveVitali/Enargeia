@@ -27,17 +27,21 @@ REBASELINE_KIND: Final = "RebaselineDraft"
 EXTRACTION_KIND: Final = "NativeIntakeExtraction"
 BATCH_OWNER: Final = "C201.NativeAcceptedBatchV2"
 EVALUATION_OWNER: Final = "F1.UseEvaluation"
+# The E201 ``Ref.schema_uri`` of each record kind: its owning document's URI and the exact
+# definition (as every other owner names it). The parse manifest has no registered definition
+# (C201 R2 names a "parse/coverage manifest" and defines none): its refs name the C201 document
+# only (D-DISC03C-2; ADR-170 §2).
 SCHEMA_OF: Final = MappingProxyType(
     {
-        OBSERVATION_KIND: C201_SCHEMA,
-        BATCH_KIND: C201_SCHEMA,
-        BINDING_KIND: C201_SCHEMA,
-        ADAPTER_KIND: C201_SCHEMA,
-        PROFILE_KIND: C201_SCHEMA,
-        COVERAGE_KIND: C201_SCHEMA,
+        OBSERVATION_KIND: f"{C201_SCHEMA}#/$defs/{OBSERVATION_KIND}",
+        BATCH_KIND: f"{C201_SCHEMA}#/$defs/{BATCH_KIND}",
+        BINDING_KIND: f"{C201_SCHEMA}#/$defs/{BINDING_KIND}",
+        ADAPTER_KIND: f"{C201_SCHEMA}#/$defs/{ADAPTER_KIND}",
+        PROFILE_KIND: f"{C201_SCHEMA}#/$defs/{PROFILE_KIND}",
+        COVERAGE_KIND: f"{C201_SCHEMA}#/$defs/{COVERAGE_KIND}",
         EXTRACTION_KIND: C201_SCHEMA,
-        DECISION_KIND: F2_SCHEMA,
-        REBASELINE_KIND: E201_SCHEMA,
+        DECISION_KIND: f"{F2_SCHEMA}#/$defs/{DECISION_KIND}",
+        REBASELINE_KIND: f"{E201_SCHEMA}#/$defs/{REBASELINE_KIND}",
     }
 )
 

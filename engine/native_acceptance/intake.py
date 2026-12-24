@@ -39,11 +39,13 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Any
 
-from engine.acquisition import AcquisitionRuns, RunView, policy_binding
+from engine.acquisition import CHECKPOINT_KIND, AcquisitionRuns, RunView, policy_binding
+from engine.acquisition import SCHEMA_OF as ACQUISITION_SCHEMA_OF
 from engine.codec import PointerError, encode, escape, resolve_pointer
 from engine.extraction import ExtractionRefusal, parse_evidence_json
 from engine.native_contracts import (
     STREAM_KIND,
+    STREAM_SCHEMA,
     ContractVersion,
     NativeContractError,
     NativeContracts,
@@ -740,13 +742,20 @@ class NativeIntake:
         ``expected_previous`` the draft's current head (``null`` creates a draft)."""
         stream_ref = body["stream_ref"]
         record = self.contracts.record(realm, str(stream_ref["id"]), tenant_id=tenant_id)
-        if record is None or record.kind != STREAM_KIND or stream_ref["kind"] != STREAM_KIND:
+        if (
+            record is None
+            or record.kind != STREAM_KIND
+            or (stream_ref["schema_uri"], stream_ref["kind"]) != (STREAM_SCHEMA, STREAM_KIND)
+        ):
             raise AcceptanceRefusal("invalid", "rebaseline_stream_unknown")
         head = record.head.ref
         if (stream_ref["version"], stream_ref["digest"]) != (head.version, head.digest):
             raise AcceptanceRefusal("stale", "rebaseline_stream_not_current")
         checkpoint = body["previous_checkpoint_ref"]
-        if not self._checkpoint_known(realm, record.record_id, checkpoint, tenant_id):
+        if (checkpoint["schema_uri"], checkpoint["kind"]) != (
+            ACQUISITION_SCHEMA_OF[CHECKPOINT_KIND],
+            CHECKPOINT_KIND,
+        ) or not self._checkpoint_known(realm, record.record_id, checkpoint, tenant_id):
             raise AcceptanceRefusal("invalid", "rebaseline_checkpoint_unknown")
         expected = body["expected_previous"]
         with self._lock:
@@ -799,7 +808,7 @@ class NativeIntake:
             if run.stream_id != stream_id:
                 continue
             for checkpoint in run.checkpoints:
-                if str(checkpoint.get("id")) == ref.get("id") and docs.content_digest(
+                if str(checkpoint["envelope"]["id"]) == ref.get("id") and docs.content_digest(
                     dict(checkpoint)
                 ) == ref.get("digest"):
                     return True

@@ -13,7 +13,7 @@ from __future__ import annotations
 import copy
 import json
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from functools import cache
 from typing import Any
@@ -29,10 +29,13 @@ from engine.native_acceptance import (
 )
 from engine.schemas import C201, F2, SELECTIONS, SchemaValidator, Selection, schema_registry
 from engine.use_policy import body_sha256
+from engine.workbench.capability_catalog import catalog
+from engine.workbench.native_acceptance import COMMANDS, NATIVE_ACCEPTANCE_PURPOSE, READS
 
 from .acquisition import AcquisitionWorld, Scripted, acquisition_world, ok
 from .canonical_commits import context
 from .native_contracts import REALM, TENANT
+from .source_catalog import CatalogProvider, grant
 from .use_policy import FP_ID, R1
 
 Doc = dict[str, Any]
@@ -263,3 +266,47 @@ def native_counts(rows: Any) -> dict[str, int]:
             "g2_contract.outbox",
         )
     }
+
+
+class LosingIntake(NativeIntake):
+    """The intake whose next proposal is recorded and then loses its answer (a lost
+    acknowledgement after the effect: the shared protocol records the outcome unknown)."""
+
+    lose_next: bool = False
+
+    def propose(self, *args: Any, **kwargs: Any) -> Proposal:
+        recorded = super().propose(*args, **kwargs)
+        if self.lose_next:
+            self.lose_next = False
+            raise ConnectionResetError("the native intake's answer was lost after its effect")
+        return recorded
+
+
+def acceptance_grant(
+    principal_id: str, tenant_id: str, scope_ref: str, now: datetime, purpose: str, **changes: Any
+) -> Any:
+    """The fixture grant of the native acceptance purpose: its own operations and permissions."""
+    scope = grant(principal_id, tenant_id, scope_ref, now, purpose)
+    if purpose == NATIVE_ACCEPTANCE_PURPOSE:
+        operations = frozenset(
+            {"e201_precondition_read", "e201_ops_1", "e201_ops_2", "e201_authoring_read",
+             *READS, *COMMANDS}
+        )  # fmt: skip
+        permissions = frozenset(catalog().operation(op).permission for op in operations)
+        scope = replace(scope, operations=operations, permissions=scope.permissions | permissions)
+    return replace(scope, **changes)
+
+
+@dataclass
+class AcceptanceProvider(CatalogProvider):
+    """The fixture provider of the native acceptance route tests: the catalog provider with the
+    native acceptance purpose's own operations and permissions."""
+
+    def current(self, context: Any, realm: str, purpose: str, now: datetime) -> Any:
+        if self.unknown:
+            return None
+        scope = acceptance_grant(
+            context.principal_id, context.tenant_id, context.principal_scope_ref, now, purpose,
+            policy_epoch=self.epoch,
+        )  # fmt: skip
+        return replace(scope, permissions=scope.permissions - self.removed)
