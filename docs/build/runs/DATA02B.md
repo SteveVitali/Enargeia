@@ -69,7 +69,7 @@ the installed file (b6b6855f…, the registry's pin) holds byte-equal journey bo
 | `pytest tests/engine/workbench -m "not pg"` | 1107 passed |
 | `npm run test:unit` | 244 passed |
 | Playwright source-records, layout-accessibility, canonical-commits, refresh-acquisition, document-extraction | 3 + 23 passed (bundle 1,470 + 149,772 + 1,955 = 153,197 of 153,600) |
-| build-memory validator, tree and history (`--range "$(git merge-base origin/main HEAD)..HEAD"`, `--range 2909fe1b..HEAD`) | VALIDATOR_RESULT |
+| build-memory validator, tree and history (`--range "$(git merge-base origin/main HEAD)..HEAD"`, `--range 2909fe1b..HEAD`) | tree 0 violations (19 warnings, pre-existing reqindex notes); history 0 violations on both ranges (87ca246e..HEAD: 30 record dates; 2909fe1b..HEAD: 14) |
 
 ## Mutants
 
