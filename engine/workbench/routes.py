@@ -275,6 +275,28 @@ SEMANTIC_KNOWLEDGE_ROUTES = (
     ("/v1/engine/semantic/packages/{id}/retrieve", "POST", "sem_c03_8"),
 )
 
+# The SEM-C06 task policy, model program, prompt and model routes (ADR-182).
+TASK_CONFIGURATION_ROUTES = (
+    ("/v1/engine/semantic/task-policies", "GET", "sem_c06_7"),
+    ("/v1/engine/semantic/task-policies", "POST", "sem_c06_10"),
+    ("/v1/engine/semantic/task-policies/{id}", "GET", "sem_c06_8"),
+    ("/v1/engine/semantic/task-policies/{id}/history", "GET", "sem_c06_9"),
+    ("/v1/engine/semantic/task-policies/{id}/revisions", "POST", "sem_c06_11"),
+    ("/v1/engine/semantic/model-programs", "GET", "sem_c06_12"),
+    ("/v1/engine/semantic/model-programs", "POST", "sem_c06_15"),
+    ("/v1/engine/semantic/model-programs/{id}", "GET", "sem_c06_13"),
+    ("/v1/engine/semantic/model-programs/{id}/history", "GET", "sem_c06_14"),
+    ("/v1/engine/semantic/model-programs/{id}/revisions", "POST", "sem_c06_16"),
+    ("/v1/engine/semantic/prompts", "GET", "sem_c06_17"),
+    ("/v1/engine/semantic/prompts", "POST", "sem_c06_20"),
+    ("/v1/engine/semantic/prompts/{id}", "GET", "sem_c06_18"),
+    ("/v1/engine/semantic/prompts/{id}/history", "GET", "sem_c06_19"),
+    ("/v1/engine/semantic/prompts/{id}/revisions", "POST", "sem_c06_21"),
+    ("/v1/engine/semantic/models", "GET", "sem_c06_22"),
+    ("/v1/engine/semantic/models/{id}", "GET", "sem_c06_23"),
+    ("/v1/engine/semantic/models/{id}/history", "GET", "sem_c06_24"),
+)
+
 # The one shared semantic review-decision command (ADR-138).
 REVIEW_DECISION_ROUTES = (
     ("/v1/engine/semantic/review-decisions", "POST", "sem_review_decisions_create"),
@@ -346,6 +368,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *NATIVE_ACCEPTANCE_ROUTES,
         *SEMANTIC_INTAKE_ROUTES,
         *SEMANTIC_KNOWLEDGE_ROUTES,
+        *TASK_CONFIGURATION_ROUTES,
     ):
         kind = RequestClass.UNSAFE_JSON if method == "POST" else RequestClass.SAFE_JSON
         add(path, method, kind, (operation,))
