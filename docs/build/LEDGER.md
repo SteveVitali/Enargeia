@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM02A             # 134 (not yet dispatched); inFlight: SEM03A #78 repair round 1 (CI, focused re-review) (B74 O1/O6)
+nextTicket:      SEM02A             # 134 dispatched 2026-12-24T17:28:20Z; inFlight: SEM03A #78 (repair round 1 CI + re-review), SEM02A worker (B74 O1/O6)
 lastCompleted:   SEM03A             # partial (D-SEM03A-1..7 owed; AC-UI direct HTTP only)
 blockedOn:
 pauseRequested:  false            # B77
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-sem03a  # PR #78 → …sem01b (draft, partial); #77, #76, #75, #74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-sem02a  # SEM02A in progress (dispatch only pushed); #78 → …sem01b (draft, repair round 1); #77, #76, #75, #74 ready; #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-24T17:26:05Z
+updatedAt:       2026-12-24T17:28:20Z
 ```
 
 ## OPEN FINDINGS
@@ -1237,3 +1237,5 @@ updatedAt:       2026-12-24T17:26:05Z
 - 2026-12-24T17:20:27Z — worker-close — SEM03A # 133 repair round 1 (fresh worker; sem03a-fix1 444743cd..HEAD; ADR-183) · PR #78 (not pushed) · CI 51616753631: budget.py a named kernel importer, its four vocabulary names pinned. Review MAJOR-1/F3: a required receipt stays with the record until a version answers every outstanding one. MAJOR-2/F1: judge takes the program; the desk review names the provider and an operator-declared task purpose (none in production), evaluate_use permits now (hold denies, unavailable 503). F2: a typed expected head compared in the lock kills the coordinator's survivor; HTTP owner half stopped per the brief (no C202 member, no admitted head reaches a handler) → D-SEM03A-8. MINOR-1..5, F4-F14: in-lock revalidation recheck, dependencies re-judged at read and citation, dropped observables required, ResourceState unavailable/partial, own-version receipts, byte-bounded model page, receipt order and dedup, exact decimals stored and hashed (serving: equal float or 503; transport half for F-056), RFC 3339, prompt cursor names its last item. Fail-before 47 tests on 444743cd; mutants 29/29 killed. make test exit 0 (Python 8631 + 1 skipped, checker 356, unit 246, Chromium 165). Changed assertions flagged in ADR-183. · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-24T17:26:05Z — coordinator — SEM03A # 133 repair round 1 merged (sem03a-fix1 444743cd..6836c073 → stevenvitali/enargeia-v09-sem03a, --no-ff; ADR-183). First-run CI 51616753631 on 444743cd: FAILURE, 1 of 8573 (tests/engine/execution/test_disabled_kernel.py: `engine/task_configuration/budget.py` imported `engine.execution` unlisted; the worker had not run that suite) — the repair lists it by file with a pinned-import test, and ran the full `make test` (Python 8631 + 1 skipped, checker 356, frontend unit 246, Chromium 165). First-run coordinator mutants: 10 of 11 killed (survivor: the revise head compare-and-set). Review CHANGES REQUIRED (MAJOR-1 a no-op revise cleared revalidation; MAJOR-2 the desk processor authority untested; MINOR-1..5) and audit (14; HIGH: processor not bound to the provider, lost update with no typed head) handed to the repair. F-056 opened (the shared transport refuses non-binary decimals for every owner). D-SEM03A-8 opened: over HTTP the owner cannot receive the admitted head (no body member, no `Invocation` field); operator choice (a) shared protocol passes `owner_head_refs`, (b) a revision's `artifact` member names its base. Repair coordinator mutants on 6836c073 (control 166 passed): 11 of 11 killed — head compare-and-set, in-lock recheck at create and at revise (the revise test added at the coordinator's request), carried revalidation, provider reviewed, task purpose, evaluator result, gate failure, dependency stale, expected head missing. Next: push, CI, focused re-review. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-24T17:28:20Z — dispatch — SEM02A # 134 dispatched to a fresh worker on stevenvitali/enargeia-v09-sem02a (forked from the SEM03A tip 2c71b95d while #78's repair CI and re-review run: B74 O1). ADR-184 reserved for a SEM03A round 2; SEM02A ADRs from 185. Bundle 6 B left (F-054); 16 KiB bodies (F-055); non-binary decimals refused by the shared transport (F-056). Progress: 55/126 rows (51 merged, #74–#77 ready, #78 in repair review), 71 outstanding. · harness: claude-code/claude-opus-5-5/coordinator
