@@ -1676,3 +1676,33 @@ History names each entry's own operation. `projection.record_ref` refuses a kind
 New tests: `tests/engine/semantic_intake/test_admission_binding.py`, `test_view_identity_and_needs.py`
 and `tests/engine/workbench/semantic_intake/test_currency_and_guards.py`. The omitted producer bodies are
 listed in `test_materialized_closure.py::OMITTED_PRODUCER_BODIES`.
+
+## 2026-12-24T13:18:35Z — SEM01B engine.semantic_knowledge and the SEM-C02/SEM-C03 owner (ADR-178)
+
+`engine.semantic_knowledge` (layer `semantic_knowledge -> semantic_intake, review_decisions, ontology,
+schemas, codec`) owns source meaning profiles and knowledge packages, in process and tenant-private
+(D-SEM01B-1):
+
+- `SourceProfiles(evidence, book)` records C202 `SemanticMappingProfile` versions (validated by the one
+  `schema_validator()`; unresolved, hypothesis and contradicted claims kept; `active` never authored).
+  Each cited evidence item must be in the cited view, read only through the `EvidenceSource` seam
+  (`IntakeEvidence(intake, views)` over SEM01A; never re-read a packet). The lifecycle is `draft` ->
+  `proposed` -> the latest review decision on the head, apart from the authored `review_state`.
+- `ProfileReviewTarget(profiles)` is the profile kind's `ReviewTarget`: register it with
+  `ReviewDecisionsOwner.with_target("SemanticMappingProfile", ...)`, never a second review handler.
+- `KnowledgePackages(artifacts, ontology)` records C202 `DomainKnowledgePackage` versions (closed decoder;
+  tests check it against `schema_registry().extend("SEMANTIC-KNOWLEDGE-TEST-ORACLE", ...)`, never the
+  production registry). Ontology refs resolve and are served at their exact version; artifacts resolve at
+  exact version and digest through the `KnowledgeArtifacts` seam (fixture only, D-SEM01B-4).
+- `retrieve` takes typed concept ids (E201 `OntologyType` refs over HTTP), returns hits in C202 precedence
+  with counterexamples kept and `instruction_authority: false`, and a `RetrievalTrace` naming the
+  unsearched space (`embedding_not_executed`: no model runs), concepts without a candidate and truncation.
+
+The workbench owner is `engine.workbench.semantic_knowledge` (purpose `semantic knowledge`; `sem_c02_4`-`6`
+and `sem_c03_4`-`8` via `with_handler`, reads `sem_c02_1`-`3` and `sem_c03_1`-`3`; routes
+`routes.SEMANTIC_KNOWLEDGE_ROUTES`; no authoring kind). `Runtime.semantic_knowledge` is `None` in the
+shipped runtime: typed 503. There is no panel (bundle budget, D-SEM01B-2): AC-UI is direct HTTP only.
+Tests: `tests/engine/semantic_knowledge/` (fixture `knowledge`), `tests/engine/workbench/semantic_knowledge/`
+(fixture `knowledge_routes`); support `tests/support/semantic_knowledge.py` (`knowledge_world`,
+`KnowledgeWorld`, `FixtureEvidence`, `FixtureArtifacts`, `KnowledgeProvider`, `knowledge_grant`). No grant
+(F-018).
