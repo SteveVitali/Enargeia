@@ -4,7 +4,10 @@ A handle is a shared (``tenant_private=false``) native identity record, but no p
 exists yet (D-OPS03-10), so a tenant reads exactly the handles its own registrations created: a
 handle is visible when the commit group whose member cut created it is visible to the tenant
 under the kernel's own rule (every member job is that tenant's; ``read_group``). Any other handle,
-and every legacy F3 handle (its own contract), is absent. The body is served only when its stored
+and every legacy F3 handle (its own contract), is absent. Another tenant's registration may attach
+its own observations to the shared handle (one identity per native tuple, ADR-168 §5); the view
+lists only the attachments whose registration group the reader may read, so it never shows one
+tenant another tenant's observations, batches or scopes. The body is served only when its stored
 body digest (``documents.handle_digest``) still verifies; otherwise the read is unavailable,
 never a substitute.
 """
@@ -36,7 +39,7 @@ class Attachment:
 @dataclass(frozen=True, slots=True)
 class HandleView:
     """One visible handle: its exact stored body and identity, its registration group and every
-    attachment in acceptance order."""
+    attachment the reader's tenant registered, in acceptance order."""
 
     source_record_id: str
     storage_id: str
@@ -77,16 +80,23 @@ def read_handle(conn: Connection, tenant_id: str, source_record_id: str) -> Hand
     except ValueError:
         verified = False
     rows = conn.execute(
-        b"SELECT attachment_id, observation_id, batch_id, scope_id, accepted_sequence"
-        b" FROM engine_p2.native_handle_attachment WHERE source_record_id = %s"
-        b" ORDER BY accepted_sequence, scope_id, attachment_id",
+        b"SELECT a.attachment_id, a.observation_id, a.batch_id, a.scope_id, a.accepted_sequence,"
+        b" m.group_id FROM engine_p2.native_handle_attachment a"
+        b" JOIN engine_p2.commit_group_member m ON m.scope_id = a.scope_id"
+        b" AND m.knowledge_sequence = a.accepted_sequence WHERE a.source_record_id = %s"
+        b" ORDER BY a.accepted_sequence, a.scope_id, a.attachment_id",
         (source_record_id,),
     ).fetchall()
+    visible: dict[str, bool] = {str(member[0]): True}
+    for attached in rows:
+        group = str(attached[5])
+        if group not in visible:
+            visible[group] = read_group(conn, tenant_id, group) is not None
     return HandleView(
         source_record_id=source_record_id, storage_id=str(storage), scope_id=str(scope),
         created_sequence=int(sequence), body_sha256=str(stored), group_id=str(member[0]),
         verified=verified,
         attachments=tuple(Attachment(str(a), str(o), str(b), str(s), int(n))
-                          for a, o, b, s, n in rows),
+                          for a, o, b, s, n, g in rows if visible[str(g)]),
         _body=body,
     )  # fmt: skip

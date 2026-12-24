@@ -204,6 +204,10 @@ def decode_plan(body: Mapping[str, Any] | None, ref: VersionRef) -> Plan:
     tuples = [encode(list(s.occurrence)) for s in decoded]
     if len(set(tuples)) != len(tuples):
         raise CommitRefusal("tuple_collision", "conflict", "two seeds share one native tuple")
+    observations = [o for s in decoded for o in s.observations]
+    if len(set(observations)) != len(observations):
+        # one accepted observation is the subject of one native identity (ADR-168 §4)
+        raise _refuse("observation_repeated", "an observation is cited by one seed", "/seeds")
     return Plan(ref, decoded)
 
 

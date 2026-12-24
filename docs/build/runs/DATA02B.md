@@ -112,3 +112,91 @@ rows (the native validator refuses outside its owner; a kernel rule would make t
 `artifacts.store`/`sealed` are internal, so the attachment artifacts are inserted by this owner (producer
 `native handles`). K4 (audit F5, being repaired) `PendingChange` bodies were mutable; this validator copies
 every input with `plain()`, which also accepts frozen views.
+
+## Repair round 1 (ADR-168)
+
+Branch `data02b-fix1` from a522622b (DATA02B with DATA02A repair rounds 1 and 2 merged forward). Fresh
+worker; harness claude-code/claude-opus-5-5/subagent. Started 2026-12-24T03:01:13Z (the round's first
+`date -u`). Inputs: the independent review (CHANGES REQUIRED: MAJOR F1, MINOR F2-F4, NIT F5-F9 and its
+mutants.py/mutants.log) and the adversarial audit (F1-F9 and its probes); AGENTS.md DATA02A and DATA02B
+notes through ADR-165; DEFERRALS D-DATA02B-1..8, D-DATA02A-*, D-DISC01B-10, D-OPS03-10 and the DATA02A
+round-2 notes; ADR-165, ADR-166 (whole), ADR-167 (tenant passages); this ledger; the PR body; the LEDGER
+tail; the packet's owning sections and schema.sql by search (`tenant_private=false`).
+
+### Findings and repairs
+
+| item | finding(s) | change | killing test (revert checked: mutant id) |
+|---|---|---|---|
+| R1 | review F1 MAJOR, audit F1, K1 | copied retry loop deleted; `register_native_handles` = `commit_change(..., then=_phase(...))`, `accept_registration` = `accept_change(..., then=...)` (registration.py `_phase`, `accept_registration`, `register_native_handles`); a replay reads the stored rows | test_commit_classification_pg.py: definite refusal is `commit_refused` (f1a), 40001/40P01 inside the writes retry and re-run them (f1b, f1c), exhaustion, busy connection (r15), a raising phase leaves no kernel or handle row, outside a transaction `transaction_required`; lost COMMIT reconciles (existing test) |
+| R2 | audit F5, review F5, K2 | `install_validator` (validator.py) = `with_validator(..., exclusive={OPERATION})`; the registration installs through it | test_registration_identity_pg.py::test_a_second_validator_declaring_the_operation_is_refused_at_installation (f2), ::test_the_registration_installs_its_validator_exclusively |
+| R3 | review F4, K3 | attachments through `store_artifact` (producer `native handles`, `producer_ref` the validator's VersionRef) | ::test_attachment_artifacts_record_the_native_owner_and_its_validator (r18, f3) |
+| R4 | audit F2 | plan-wide `observation_repeated` (documents.py `decode_plan`); `observation_registered` across plans (validator.py `_seed`, `registry.observation_holders`, observation row locked FOR NO KEY UPDATE) | ::test_one_plan_citing_one_observation_for_two_identities_is_refused (f4a), ::test_an_observation_registered_under_one_identity_is_refused_for_another[2] (f4b), ::test_an_observation_bound_only_as_a_subject_is_also_held (f4c) |
+| R5 | audit F3, review F3 | decided: attachment to another tenant's shared handle allowed (tenant_private=false, one identity per tuple; refusing repeats D-DISC01B-10's lock-in); `read_handle` lists only attachments of groups the reader may read (reads.py) | test_cross_tenant_pg.py: t2 attaches (documented reading), ::test_each_tenant_reads_only_what_its_own_registrations_made (f5), the held-tuple refusal names no holder |
+| R6 | audit F4, review F7 | only the seven-column unique tuple is `tuple_collision`, the PK `handle_id_collision` (registration.py `_occurrence`, catalog lookup of the violated constraint); validator refuses `handle_storage_held` / `attachment_identity_held` before writes; a race at the write is the raw unique violation | ::test_a_held_attachment_identity_is_refused_as_what_it_is[A,B] (f6b), ::test_a_held_attachment_identity_at_the_write_is_the_database_error_it_is, ::test_a_held_handle_storage_id_is_refused_as_what_it_is (f6c), ::test_an_identity_taken_at_the_write_is_a_handle_id_collision (f6a); competing tuple still `tuple_collision` (r16) |
+| R7 | audit F6 | batch member read only with batch and observation in readable scopes (registry.py `member`) | ::test_an_observation_stored_outside_the_readable_scopes_answers_as_absent (f7); batch scope (r25) |
+| R8 | audit F7, review F6 | replay reads the plan by exact ref (kernel `resolve`) and reports in plan order (registration.py `_stored`) | ::test_a_replay_returns_the_handles_in_the_original_plan_order (r11) |
+| R9 | audit F9 | `registry.legacy_adapters` + `_legacy_adapter`: two adapters `legacy_adapter_ambiguous` | ::test_two_matching_legacy_intake_adapters_are_refused (f9), ::test_a_legacy_attachment_without_an_adapter_records_none |
+| R10 | review F2, F8, F9 | single-field tests: lineage observation ids (r03), store binding alone (r06), source subject type / identity scope (r08), observation namespace, resource ref, epoch, key fields (r10); owner identifier bounds unit test (r21); D-DISC01B-10 cited (DEFERRALS) | as listed |
+| R11 | records | ADR-168; AGENTS note; DEFERRALS section (new D-DATA02B-9, notes); this section; PR body; PHASE LOG | n/a |
+
+Audit F8 (the spurious `BEGIN` warning): the explicit `BEGIN ISOLATION LEVEL SERIALIZABLE` is now only
+the kernel's (`commit_change`); not changed here (kernel owner; cosmetic, the level holds). Review's
+pre-existing `RecordPanel` `..` note: frontend, outside this round, untouched. No existing test asserted
+the faulty behaviour, so no test was corrected; no fixture, digest, pinned SQL or expected value was
+edited. No frontend source changed (bundle unchanged at 153,197 of 153,600).
+
+### Commands and results
+
+| command | result |
+|---|---|
+| `make lint` (after the code commit 7165302d) | exit 0 |
+| `uv run mypy --platform linux` | 0 issues, 355 files |
+| `pytest tests/engine/native_handles tests/engine/workbench/native_handles tests/engine/canonical_commits tests/engine/execution/test_disabled_kernel.py tests/architecture` (PostgreSQL; 20 GB free) | 737 passed |
+| `pytest -m "not pg"` native handles, workbench native handles, architecture | 453 passed, 85 deselected |
+| `pytest -m "not pg"` test_disabled_kernel.py, canonical_commits | 62 passed, 137 deselected |
+| first run of the existing native suite on the new production code (before the new tests) | 145 passed |
+| first run of the three new PG files | 10 failed, 24 passed: test bugs (`.kind` for `.disposition`; counts taken before staging; a squat row that broke a CHECK), fixed, then green in the 737 run |
+| frontend unit, `source-records.spec.ts`, `layout-accessibility` | not run: no frontend change |
+
+Disk: `df -g /` before every PostgreSQL run; for about 30 minutes after the new tests were written it read
+11 GB and no PostgreSQL run was started (only non-PG tests and records); runs resumed at 14-20 GB; the mutant runner checks the
+12 GB floor before each mutant.
+
+### Mutants
+
+The review's mutants.py adapted (`/private/tmp/claude-501/s/226171940502/scratchpad/data02b-fix1/mutants.py`)
+on a `git archive` of 7165302d (`PYTHONPATH` the copy, run inside it, `engine.__file__` inside it; copy
+deleted), each against its named killing files: 37 run, 36 killed, 1 equivalent. r12, r13, r14 (the copied
+loop) have no target: the loop is deleted; r15, r11, r25 are re-anchored (r15 and f1a-c mutate the
+kernel's `commit_change` and are killed through the native owner). r05 survives as the review found
+(equivalent: the kernel's `_check_allocations`). r01 survived its first run because it was given the wrong
+file; rerun against test_documents.py it is killed.
+
+| ids | result |
+|---|---|
+| r01-r04, r06-r11, r15-r26 | killed (r01 on rerun) |
+| r05 | equivalent |
+| f1a, f1b, f1c, f2, f3, f4a, f4b, f4c, f5, f6a, f6b, f6c, f7, f9 | killed |
+
+### Deferred
+
+D-DATA02B-9 (new: artifact-kind ownership; a squatted attachment identity still refuses that attachment,
+now by name). D-DATA02B-1 keeps the in-TX-A `apply` phase (DATA02C). D-DATA02B-5 gains the readings of
+ADR-168 §§4-9. The held-tuple existence answer of the one registry stays (ADR-168 §5; D-OPS03-10,
+D-DISC01B-10).
+
+### Rule slips
+
+- Reads were selective: DEFERRALS rows by id and search, not the whole file; the ticket file and its
+  dispatch note, ADR-167 and the LEDGER head were read by search or tail only.
+- The AGENTS note reuses the 03:24:58Z `date -u` value of the DEFERRALS heading (written a few minutes
+  later).
+
+### Validators (at 19ca8f51)
+
+| command | result |
+|---|---|
+| `check-build-memory.sh .` | exit 0, no violations (pre-existing reqindex warnings of other tickets) |
+| `check-build-memory.sh . --range 87ca246e..HEAD` (merge base with origin/main) | exit 0, no violations (45 record dates) |
+| `check-build-memory.sh . --range "$(git rev-parse stevenvitali/enargeia-v09-data02a)..HEAD"` (f586a2b1) | exit 1, 6 violations, none from this round: the base ref moved past this branch's fork point (f586a2b1, the coordinator's DATA02A close commit, is not an ancestor of HEAD), so its new DEFERRALS section (D-DATA02A-12) and LEDGER entries read as removed; they arrive when the coordinator merges f586a2b1 forward |
+| `check-build-memory.sh . --range 5a2e8c87..HEAD` (the fork point, the merge base with f586a2b1) | exit 0, no violations (19 record dates) |

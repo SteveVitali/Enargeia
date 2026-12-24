@@ -4,9 +4,9 @@ registered source-record types, inside the caller's transaction.
 ``g2_contract.native_occurrence`` is the one tuple registry (D201 §4.4): a tuple resolves to one
 ``source_record_id`` and one storage row; nothing here keeps a second index. Batches and
 observations are the native acceptance owner's rows (``engine_p2.native_batch``,
-``native_batch_member``, ``native_observation``), read by exact identity only. Every read is
-bounded by the scopes the change may read: a batch outside them answers as absent, never as
-existing elsewhere.
+``native_batch_member``, ``native_observation``), read by exact identity only. Every batch and
+observation read is bounded by the scopes the change may read: a batch or observation outside them
+answers as absent, never as existing elsewhere.
 """
 
 from __future__ import annotations
@@ -79,19 +79,55 @@ def occurrence_of_id(conn: Connection, source_record_id: str) -> Occurrence | No
 def member(
     conn: Connection, batch_id: str, observation_id: str, readable: Collection[str]
 ) -> Member | None:
-    """The accepted member ``(batch, observation)`` when its batch is in a readable scope."""
+    """The accepted member ``(batch, observation)`` when both its batch and its observation are
+    stored in scopes the change may read (either elsewhere: absent, never existing elsewhere)."""
     row = conn.execute(
-        b"SELECT b.scope_id, b.body, o.body FROM engine_p2.native_batch_member m"
+        b"SELECT b.scope_id, o.scope_id, b.body, o.body FROM engine_p2.native_batch_member m"
         b" JOIN engine_p2.native_batch b ON b.batch_id = m.batch_id"
         b" JOIN engine_p2.native_observation o ON o.observation_id = m.observation_id"
         b" WHERE m.batch_id = %s AND m.observation_id = %s FOR SHARE OF m",
         (batch_id, observation_id),
     ).fetchone()
-    if row is None or row[0] not in readable:
+    if row is None or row[0] not in readable or row[1] not in readable:
         return None
-    if not isinstance(row[1], dict) or not isinstance(row[2], dict):
+    if not isinstance(row[2], dict) or not isinstance(row[3], dict):
         return None
-    return Member(str(row[0]), row[1], row[2])
+    return Member(str(row[0]), row[2], row[3])
+
+
+def observation_holders(conn: Connection, observation_id: str) -> frozenset[str]:
+    """Every handle identity ``observation_id`` is already attached or subject-bound to. The
+    observation row is locked first (``FOR NO KEY UPDATE``: foreign-key checks still pass), so two
+    registrations of one observation are ordered and the later one reads the earlier one's rows
+    (one accepted observation is the subject of one native identity, ADR-168 §4)."""
+    conn.execute(
+        b"SELECT 1 FROM engine_p2.native_observation WHERE observation_id = %s FOR NO KEY UPDATE",
+        (observation_id,),
+    )
+    rows = conn.execute(
+        b"SELECT source_record_id FROM engine_p2.native_handle_attachment"
+        b" WHERE observation_id = %s UNION"
+        b" SELECT source_record_id FROM engine_p2.observation_subject WHERE observation_id = %s",
+        (observation_id, observation_id),
+    ).fetchall()
+    return frozenset(str(r[0]) for r in rows)
+
+
+def artifact_held(conn: Connection, kind: str, artifact_id: str, version: str) -> bool:
+    """Whether a logical artifact already holds the identity (the key is global: any scope)."""
+    row = conn.execute(
+        b"SELECT 1 FROM engine_p2.artifact_version WHERE kind = %s AND artifact_id = %s"
+        b" AND version = %s",
+        (kind, artifact_id, version),
+    ).fetchone()
+    return row is not None
+
+
+def storage_held(conn: Connection, storage_id: str) -> bool:
+    row = conn.execute(
+        b"SELECT 1 FROM g2_contract.validated_record WHERE storage_id = %s", (storage_id,)
+    ).fetchone()
+    return row is not None
 
 
 def source_type_version(conn: Connection, type_id: str) -> tuple[str, ...]:
@@ -106,15 +142,17 @@ def source_type_version(conn: Connection, type_id: str) -> tuple[str, ...]:
     return tuple(str(r[0]) for r in rows)
 
 
-def legacy_adapter(conn: Connection, observation_id: str, legacy_storage_id: str) -> str | None:
-    """The actual ``NativeIntakeAdapterRecord`` binding a V2 observation to a legacy storage row,
-    or ``None`` (none exists; nothing is invented)."""
+def legacy_adapters(
+    conn: Connection, observation_id: str, legacy_storage_id: str
+) -> tuple[str, ...]:
+    """Every actual ``NativeIntakeAdapterRecord`` binding a V2 observation to a legacy storage
+    row (the caller refuses more than one; none is ``null``, nothing is invented)."""
     rows = conn.execute(
         b"SELECT adapter_id FROM engine_p2.native_intake_adapter"
         b" WHERE target_observation_id = %s AND legacy_storage_id = %s ORDER BY adapter_id",
         (observation_id, legacy_storage_id),
     ).fetchall()
-    return None if len(rows) != 1 else str(rows[0][0])
+    return tuple(str(r[0]) for r in rows)
 
 
 def attached(conn: Connection, source_record_id: str, observation_id: str, batch_id: str) -> bool:

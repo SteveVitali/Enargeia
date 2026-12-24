@@ -9,22 +9,32 @@ references and the expected heads, and before any write. It reads only what the 
 the exact references the kernel resolved, the sole occurrence registry, and accepted V2 batches of
 the change's own owning and read scopes. It never changes its inputs (every value is copied).
 
-It checks, refusing with ``CommitRefusal``:
+It is installed with ``install_validator`` (the operation reserved to it, ADR-165 §2). It checks,
+refusing with ``CommitRefusal``:
 
-* that the call is the native owner's registration (``register_native_handles``): the kernel's
-  generic commit path has no phase in which this subtype could write its handle rows at the
-  actual commits, so any other caller is refused (``native_registration_owner_required``);
+* that the call is the native owner's registration (``register_native_handles`` or
+  ``accept_registration``, which pass the kernel their handle writes as its post-assignment
+  phase): any other caller of the kernel would accept the plan without its handle rows, so it is
+  refused (``native_registration_owner_required``);
 * no semantic activation (``activation_refs`` empty: native-only registration needs none);
 * the closed plan, the impact (complete, exactly the new handles, no tuple collision) and the
   dependencies (the plan, exactly the effect's native batches and every cited observation);
-* every seed's observations are accepted members of its cited V2 batches, in one owning scope,
-  with the same resource, epoch, namespace and ordered native key as the seed;
+* every seed's observations are accepted members of its cited V2 batches, batch and observation
+  stored in scopes the change reads, in one owning scope, with the same resource, epoch,
+  namespace and ordered native key as the seed;
+* an accepted observation is the subject of one native identity: one cited by two seeds of a plan
+  is refused by the decoder, and one already attached or subject-bound to another identity is
+  ``observation_registered`` (ADR-168 §4);
 * the seed's complete tuple against the sole registry: another identity holding the tuple, or
   this identity holding another tuple, conflicts (the caller replans; nothing is overwritten). A
   genuine legacy F3 handle already holding the tuple keeps its identity and storage and gains V2
   attachments; an already registered V2 handle gains attachments for new observations;
 * the owning participant's current derive and store bindings name the seed's resource;
-* the source-record type of the seed's record kind is registered exactly once.
+* the source-record type of the seed's record kind is registered exactly once;
+* no other row holds an identity the writes need: a held handle storage id
+  (``handle_storage_held``) or attachment artifact identity (``attachment_identity_held``) is
+  refused as what it is, never as a tuple collision; a legacy attachment names the one real intake
+  adapter (two are ``legacy_adapter_ambiguous``).
 
 It returns one ``native_handles`` allocation per seed and moves each owning scope's expected
 ``scope_manifest`` head to ``native-registration-<plan version>`` (the D201 two-scope trace's
@@ -44,6 +54,7 @@ from engine.canonical_commits import (
     CommitRefusal,
     HeadChange,
     PendingChange,
+    SubtypeValidators,
     ValidatedChange,
     ValidatorIdentity,
     allocation_key,
@@ -52,6 +63,7 @@ from engine.codec import VersionRef, encode
 
 from . import registry
 from .documents import (
+    ATTACHMENT_KIND,
     HANDLE_RECORD_TYPE,
     LEGACY_RECORD_TYPE,
     PLAN_KIND,
@@ -120,6 +132,24 @@ _ACTIVE: contextvars.ContextVar[_Slot | None] = contextvars.ContextVar(
 
 def _invalid(code: str, detail: str) -> CommitRefusal:
     return CommitRefusal(code, "invalid", detail)
+
+
+def install_validator(
+    validators: SubtypeValidators, validator: NativeRegistrationValidator
+) -> SubtypeValidators:
+    """``validators`` with ``validator`` installed and ``native_handle_registration`` reserved to
+    it (ADR-165 §2): a second validator declaring the operation is refused at installation, so no
+    other installed validator can accept a registration without its handle rows."""
+    return validators.with_validator(validator, exclusive={OPERATION})
+
+
+def _legacy_adapter(conn: Any, seed: Seed, observation: str, storage: str) -> str | None:
+    """The one real intake adapter of (observation, legacy storage), ``None`` when none exists;
+    two are ambiguous and refused, never recorded as no adapter."""
+    adapters = registry.legacy_adapters(conn, observation, storage)
+    if len(adapters) > 1:
+        raise CommitRefusal("legacy_adapter_ambiguous", "unavailable", seed.handle_id)
+    return adapters[0] if adapters else None
 
 
 def _binding(change: PendingChange, scope: str, act: str, seed: Seed) -> dict[str, Any]:
@@ -262,15 +292,25 @@ class NativeRegistrationValidator:
         if mode == "legacy":
             pairs = [
                 Pairing(p.observation_id, p.batch, p.native_grain,
-                        registry.legacy_adapter(conn, p.observation_id, storage))
+                        _legacy_adapter(conn, seed, p.observation_id, storage))
                 for p in pairs
             ]  # fmt: skip
+        elif mode == "new" and registry.storage_held(conn, storage):
+            raise CommitRefusal("handle_storage_held", "conflict", seed.handle_id)
+        for observation in dict.fromkeys(p.observation_id for p in pairs):
+            if registry.observation_holders(conn, observation) - {seed.handle_id}:
+                raise CommitRefusal(
+                    "observation_registered", "conflict",
+                    f"{seed.handle_id}: {observation} is another identity's subject",
+                )  # fmt: skip
         for p in pairs:
             ident = attachment_id(seed.handle_id, p.observation_id, p.batch.batch_id)
             if not fits(ident) or not fits(storage):
                 raise _invalid("identifier_too_long", seed.handle_id)
             if registry.attached(conn, seed.handle_id, p.observation_id, p.batch.batch_id):
                 raise CommitRefusal("attachment_exists", "conflict", seed.handle_id)
+            if registry.artifact_held(conn, ATTACHMENT_KIND, ident, "1"):
+                raise CommitRefusal("attachment_identity_held", "conflict", seed.handle_id)
         versions = registry.source_type_version(conn, seed.record_kind)
         if not versions:
             raise _invalid("source_type_unregistered", seed.record_kind)
