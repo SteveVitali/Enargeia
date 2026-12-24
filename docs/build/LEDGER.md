@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM01B             # 132 (not yet dispatched); inFlight: SEM01A #76 repair round 1 (CI, focused re-review) (B74 O1/O6)
+nextTicket:      SEM01B             # 132 (not yet dispatched); inFlight: SEM01A #76 re-review READY WITH MINORS, final CI then ready (B74 O1/O6)
 lastCompleted:   SEM01A             # partial (D-SEM01A-1..7 owed; D-DISC03C-3 open)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-24T12:09:20Z
+updatedAt:       2026-12-24T12:45:06Z
 ```
 
 ## OPEN FINDINGS
@@ -1204,3 +1204,5 @@ updatedAt:       2026-12-24T12:09:20Z
 - 2026-12-24T11:54:43Z — worker-close — SEM01A # 131 repair round 1 (fresh worker; sem01a-fix1 975fd85e..HEAD; ADR-176) · PR #76 (not pushed) · Fixed review MAJOR-1 / audit 2: redelivery and repeated delivery of an accepted packet re-judge use and refs (403/412, nothing recorded); the redeliver precondition is 403 like the item read. Audit 1: the admission must cover the packet's catalog objects and stream sources (References.stream_sources), so a hold on any source blocks it; a native packet's admission is exactly the stored batch's store evaluation (epochs, observation resources, source epoch), re-checked at assembly and validation; stream kind pinned. Audit 3: envelope version, policy epoch and locator rejected; NUL refused. Audit 4-6, 8: views never replaced, need ids command-free, coverage consumed, MAX_SELECTORS with truncation named. MINOR-1/NIT-1/NIT-2: tests kill R2, R3, R5-R10 and s9. MINOR-2 omitted producer bodies named; MINOR-3 no invented schema URI; MINOR-5 ADR-175 corrected by ADR-176. Mutants 37/37 killed; fail-before on 975fd85e: 35 new tests failed. Worker: lint 0, Linux mypy 0 (380), pytest semantic_intake+workbench+native_acceptance+architecture 2140 passed + 1 (codec guard: NUL pointer escaped by hand → engine.codec.escape; architecture+semantic_intake rerun 506 passed), unit 246; no frontend change. No new row; notes on D-SEM01A-1..5, -7, D-OPS03-10. No existing assertion changed. Rule slips: selective reads (full DEFERRALS, packet companions, manifest global rules not reread) · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-24T12:09:20Z — coordinator — SEM01A # 131 repair round 1 merged (sem01a-fix1 975fd85e..6b8b3ec7 → stevenvitali/enargeia-v09-sem01a, --no-ff; ADR-176). First-run CI 51573325060 on 975fd85e: success (Python 8240 + 3 skipped, checker 356, Chromium 165; validator tree 0, history 0 at ca89962). First-run coordinator mutants (975fd85e): 9 of 10 killed; s9 (view parent-fingerprint re-check) survived, equivalent today per the review, tamper test owed. Review CHANGES REQUIRED (MAJOR-1 redeliver and duplicate skip current use; MINOR-1..5) and audit (1 HIGH admission not bound to the packet's sources; 2-9; none reachable in the shipped runtime) handed to the repair. Repair coordinator mutants on 6b8b3ec7 (control 158 passed): 9 of 9 killed — duplicate re-judges use, catalog coverage, stream sources, admission is the batch store evaluation, batch resources covered, view reuse, policy epoch, batch epoch, view fingerprint (s9). Next: push, CI, focused re-review. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-24T12:45:06Z — coordinator — SEM01A # 131 focused re-review of repair round 1 (c9e34651): READY WITH MINORS. Review MAJOR-1, MINOR-1..5 and audit 1-8, 9a fixed with tests that fail without them; 9b is D-SEM01A-3. Reviewer mutants 14 of 17 killed (survivors are NITs: two unreachable guards and the owner's older NUL-identifier check). New minors → D-SEM01A-8 (an accepted batch under a store review covering only the stored resource is rejected for ever; operator reading), D-SEM01A-9 (a same-key replay through the shared protocol answers 202 after a denial), D-SEM01A-10 (need bodies change on retry). CI 51582032565 on c9e34651: success (Python 8298 + 3 skipped, checker 356, Chromium 165; validator tree 0, history 0 at ca89962; 35 min). Next: final CI, mark #76 ready, dispatch SEM01B. · harness: claude-code/claude-opus-5-5/coordinator

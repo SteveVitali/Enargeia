@@ -41,6 +41,22 @@ supplies no source, runtime, human or production evidence.
 See docs/build/runs/SEM01A.md (commands, test counts, 23/23 mutants killed on an isolated copy, gap
 table). No grant, role, policy, schema object or pinned SQL is added (F-018).
 
+## Coordinator verification
+
+- **Coordinator mutants** (each on a `git archive` copy, `engine.__file__` checked inside it; semantic intake library and route suites):
+  - first run (975fd85e): 9 of 10 killed. s9, the view parent-fingerprint re-check, survived; the review found it equivalent today and asked for a tamper test.
+  - repair round 1 (6b8b3ec7): 9 of 9 killed. They covered the duplicate path re-judging use, catalog and stream-source coverage, admission being the batch store evaluation, batch resources, view reuse, policy and batch epochs, and s9.
+- **Independent review: CHANGES REQUIRED.** MAJOR-1: redeliver and duplicate skipped current use. MINOR-1..5.
+- **Adversarial audit:** nine findings. The HIGH one was that the admission was not bound to the packet's own sources. None is reachable in the shipped runtime (typed 503).
+- **Repair round 1 (ADR-176)** fixed them, except 9b, which is D-SEM01A-3.
+- **Focused re-review: READY WITH MINORS.** Its mutants: 14 of 17 killed. New rows:
+  - D-SEM01A-8: a batch DISC03C accepted under a store review that covers only the stored resource is rejected for good. This needs an operator reading.
+  - D-SEM01A-9: a same-key replay through the shared protocol still answers 202 after a denial.
+  - D-SEM01A-10: need bodies change on retry.
+- **CI:**
+  - 51573325060 on 975fd85e: success (Python 8240 + 3 skipped, checker 356, Chromium 165; validator 0 and 0).
+  - Repair-round CI: see the ledger.
+
 ## Deferrals
 
 Opened D-SEM01A-1 (durable store), -2 (production `References`), -3 (admission evidence inbox), -4
