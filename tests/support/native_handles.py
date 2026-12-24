@@ -31,6 +31,8 @@ from dataclasses import dataclass, replace
 from functools import cache
 from typing import Any
 
+import psycopg
+
 from engine.canonical_commits import CurrentGates
 from engine.codec import D201_CONTRACTS_SHA256, D201_SCHEMA_ID, VersionRef, encode, owner_digest
 from engine.execution import register_job
@@ -156,6 +158,14 @@ class NativeWorld(CommitWorld):
     """The seeded native-trace starting state of one transaction."""
 
     def seed(self, *, scopes: tuple[str, ...] = ("A", "B")) -> NativeWorld:
+        # ``accept_registration`` runs only in a SERIALIZABLE transaction (ADR-171): the world's
+        # one transaction is opened at that level, as a production caller opens its own.
+        # A test that chooses another level sets it first.
+        if (
+            self.conn.isolation_level is None
+            and self.conn.info.transaction_status == psycopg.pq.TransactionStatus.IDLE
+        ):
+            self.conn.isolation_level = psycopg.IsolationLevel.SERIALIZABLE
         rows = CoreContractRows(self.conn, integrated=True, seed=False)
         rows.tenant_context(self.tenant)
         self.x("INSERT INTO g2_contract.tenant VALUES (%s, 0, 0, 'active')", self.tenant)
@@ -431,10 +441,12 @@ def native_proposal(
     lineage: dict[str, Any] | None = None,
     batches: list[dict[str, Any]] | None = None,
     observation_ids: list[str] | None = None,
+    stage_scope: str = "A",
 ) -> dict[str, Any]:
     """A registration command over freshly staged plan, allocation, impact and lineage artifacts
     named after ``name`` (refingerprinted; the attempt keeps the trace's participants of
-    ``owning``; ``observation_ids`` replaces only the lineage's observation list)."""
+    ``owning``; ``observation_ids`` replaces only the lineage's observation list; the artifacts
+    are staged in ``stage_scope``)."""
     plan_body = sealed("NativeHandlePlan", f"plan-{name}", {"seeds": plan_seeds})
     plan_ref = plan_body["artifact"]
     batch_refs = batches if batches is not None else [
@@ -475,7 +487,7 @@ def native_proposal(
     body = registration_proposal()
     effect = body["effect"]
     for role, record in staged.items():
-        world.stage(record, "A", D201_SCHEMA_ID)
+        world.stage(record, stage_scope, D201_SCHEMA_ID)
         effect[role] = record["artifact"]
     effect["group_id"], effect["effect_key"] = f"G-{name}", f"native-register-{name}"
     effect["owning_scope_ids"], effect["read_scope_ids"] = list(owning), list(read or owning)

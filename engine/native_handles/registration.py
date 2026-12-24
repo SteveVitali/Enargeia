@@ -258,6 +258,20 @@ def _phase(
     return then
 
 
+def _require_serializable(conn: Connection) -> None:
+    """Refuse a registration in a transaction below SERIALIZABLE (``accept_registration``). Outside
+    a transaction nothing is read: the kernel refuses it (``transaction_required``)."""
+    if conn.info.transaction_status != psycopg.pq.TransactionStatus.INTRANS:
+        return
+    row = conn.execute(b"SHOW transaction_isolation").fetchone()
+    if row is None or row[0] != "serializable":
+        raise CommitRefusal(
+            "serializable_required",
+            "invalid",
+            "a native registration runs only in a SERIALIZABLE transaction",
+        )
+
+
 def _precheck(body: Mapping[str, Any], validator: NativeRegistrationValidator) -> None:
     if type(validator) is not NativeRegistrationValidator:
         raise CommitRefusal("subtype_unavailable", "unavailable", "not the native validator")
@@ -286,7 +300,16 @@ def accept_registration(
     this owner's writes as its phase, all in the kernel's one savepoint, so a refusal (the
     kernel's, the validator's or a competing registration's unique tuple) leaves nothing behind in
     the caller's transaction (outside one: the kernel's ``transaction_required``). The caller
-    commits."""
+    commits.
+
+    The caller's transaction must be SERIALIZABLE (``serializable_required`` otherwise, before
+    anything is read): at REPEATABLE READ two registrations of one observation each read the
+    other's rows as absent from their snapshot and fork it into two native identities (D201
+    §4.4, D-DATA02B-10). Under SERIALIZABLE the later one fails with a serialization failure
+    (40001); ``register_native_handles`` retries it whole and the retry reads the earlier one's
+    rows and refuses it (``observation_registered``); a caller of this function rolls back and
+    submits again (ADR-171)."""
+    _require_serializable(conn)
     proposal, validators = _prepared(body, validator)
     slot = _Slot(proposal.fingerprint)
     token = _ACTIVE.set(slot)
