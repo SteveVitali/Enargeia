@@ -1775,3 +1775,41 @@ HTTP only. Tests: `tests/engine/task_configuration/` (fixture `tasks`),
 `tests/engine/workbench/task_configuration/` (fixture `task_routes`); support
 `tests/support/task_configuration.py` (`task_world`, `TaskWorld`, `FixtureBudgets`, `FixtureReferences`,
 `FixtureProcessor`, `TaskConfigurationProvider`, `task_grant`). No grant (F-018).
+
+## 2026-12-24T16:28:55Z — SEM03A repair round 1: carried revalidation, provider-bound processors, expected heads (ADR-183)
+
+Read the SEM03A note above with these changes (kept as written).
+
+- `TaskConfigurations.revise(..., expected=)` is required: a policy's or program's exact C202 `ArtifactRef`
+  of the head being revised (`None` for a prompt, whose `expected_previous` is its expected head). It is
+  compared inside the lock (409 `<kind>_head_changed`). The workbench owner can pass only the head it reads
+  at handler start (no admitted head reaches a handler): D-SEM03A-8. `TaskWorld.revise` passes the previewed
+  head.
+- `ProcessorAuthority.judge(realm, tenant_id, program, now)` takes the program body.
+  `DeskProcessorAuthority(desk, task_purposes)` also needs the review's `processors` to name the program's
+  `provider` and its `purpose` to be in `task_purposes`, which the operator declares and production does not
+  yet have. Test it over the real desk (`contract_world(native_acts=("process_external",))`, purpose
+  `tests.support.admission.PURPOSE`).
+- A `required` receipt stays with the record. A new version is disabled too unless it answers every outstanding
+  requiring receipt: the same provider, and `observe` of that receipt against it is
+  `same_observable_identity`. A declared revision or fingerprint reported null is `unknown`/`required`.
+- A receipt is never `observed_before_version`. One provider response per version is one receipt, and a
+  replay returns it. Build observations with `TaskWorld.observation` (`observed_at` defaults to the world
+  clock; route tests pass the mount's time).
+- `program_problems` judges a program's prompt, retrieval packages and cited refs at recording, at every
+  `availability`, in `policy_omissions` and when a policy cites it (409 `model_program_dependency_stale`).
+  Policy citations are judged at every read.
+- Decimals are stored and hashed exact (`documents.exact_number`: `JsonNumber`/`Decimal` as given, a float as
+  its own value). The owner serves the equal float, or refuses 503 `exact_number_unservable`.
+  `TaskWorld.create` copies through `json`, so call the library directly to pass a `Decimal`.
+- The `ResourceState` availability is `unavailable` for an expired policy or a disabled program, and
+  `partial` for any other omission or unknown authority.
+- A model view lists its own version's receipts. The model page stops before
+  `engine.workbench.task_configuration.owner.PAGE_BYTES` and names item truncations. A prompt page's cursor
+  always names its last item.
+- `engine/task_configuration/budget.py` is a permitted kernel importer, named by file in
+  `tests/engine/execution/test_disabled_kernel.py`, which pins its four names.
+- New tests: `tests/engine/task_configuration/test_revalidation_carried_to_challengers.py`,
+  `test_expected_heads_and_races.py`, `test_dependency_currentness.py`,
+  `test_exact_numbers_and_instants.py`, and
+  `tests/engine/workbench/task_configuration/test_resource_states_and_pages.py`.

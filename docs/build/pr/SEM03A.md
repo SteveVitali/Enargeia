@@ -63,4 +63,44 @@ the gap table. No grant, role, policy, schema object, pinned SQL or frontend byt
   - D-SEM03A-7: E201 prompt list items carry no identity.
 - Notes on D-FUND06-5, D-ADMIN01A2-2, D-ADMIN01B-4 and D-SEM01B-8. No row named SEM03A, and none was closed.
 
+## Repair round 1 (ADR-183)
+
+Fixes the review's MAJOR-1, MAJOR-2 and MINOR-1..5, the audit's F1-F14, the CI failure and the coordinator's
+surviving mutant. Each fix has a test that fails on 444743cd; 29 of 29 removal mutants are killed.
+
+- **CI:** `engine/task_configuration/budget.py` is now a named kernel importer in
+  `test_disabled_kernel.py`. A new test pins its four vocabulary names (`BUDGET_DIMENSIONS`,
+  `DECISION_CURRENCIES`, `Limits`, `Usage`); the guard's intent is unchanged.
+- **Revalidation:** a required receipt stays with the program record. A new version stays disabled unless it
+  answers every outstanding receipt: the same provider, and the receipt matches its declared identity. An
+  unchanged or unrelated revision keeps the block.
+- **Processor authority:** `judge` takes the program. The desk review must name the program's provider and an
+  operator-declared task purpose; none is declared in production (D-SEM03A-4). `evaluate_use` must permit now:
+  a later hold denies, and unavailable control answers 503.
+- **Expected heads:** policy and program revisions need an exact typed `expected` head, which the library
+  compares inside its lock.
+  - **Stopped, as the brief requires:** C202 has no expected-head member, and the shared protocol gives a
+    handler no admitted head. So over HTTP the owner passes the head it reads when the handler starts
+    (D-SEM03A-8, for the coordinator).
+- **Under the lock:** the revalidation of cited programs is judged again before the append.
+- **Currentness:** dependencies are judged again at read, in policy omissions and at citation
+  (`model_program_dependency_stale`).
+- **Observations:** a dropped revision or fingerprint means revalidation is required.
+- **Resource state:** availability is `unavailable` or `partial` as appropriate.
+- **Smaller fixes:** model reads refuse a query. Tools and tokens must agree with the policy. A policy that
+  swaps provider or model is a substitution. A model view shows only its own receipts, and its page is
+  byte-bounded. Receipts are ordered and deduplicated. A prompt page's cursor names its last item, and a
+  reported revision is marked "declared, not observed". Program integers are uncapped, and instants must be
+  RFC 3339.
+- **Exact decimals:** they are stored and hashed exactly. Over HTTP they are served as the equal float, or
+  refused 503 `exact_number_unservable`. The transport half is cross-ticket finding F-056 (ADMIN01B line,
+  including DISC02 `exploration_share`).
+- **Changed existing assertions** (flagged in ADR-183): two observation cases, the prompt-paging cursor, and
+  the fixture default `observed_at`.
+
+Deferrals:
+
+- Opened: D-SEM03A-8.
+- Notes on D-SEM03A-2, -4, -5, -6 and -7.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

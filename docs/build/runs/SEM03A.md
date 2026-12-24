@@ -99,3 +99,57 @@ not exist), so their assertion-level evidence is these removal mutants.
 | Executor revalidation, fallback, paid dispatch | D-SEM03A-6 (SEM03B) |
 | Prompt list items carry no identity | D-SEM03A-7 |
 | Budget adoption | D-FUND06-5 (unchanged; the budget owner) |
+
+## Repair round 1 (ADR-183)
+
+Branch: sem03a-fix1 (worktree /Users/stevenvitali/Enargeia-wt/sem03a), round diff base 444743cd (the PR #78 head).
+Harness: claude-code/claude-opus-5-5/subagent (one fresh worker; its context was summarized once mid-round; the
+obligations carried forward).
+Inputs: the independent review (CHANGES REQUIRED: MAJOR-1, MAJOR-2, MINOR-1..5), the adversarial audit (F1-F14
+and its probes), the CI failure of run 51616753631 on 444743cd and the coordinator's mutant survivor (the head
+compare-and-set in `revise`). Read: the repair brief and the common brief, ADR-182, the SEM03A AGENTS note and
+DEFERRALS rows, C202 `TaskPolicyVersion`/`ModelProgramVersion`/`ModelCallReceipt`/`BudgetProfile`, E201
+`PromptVersion`/`ResourceState`, F1 `UseScope`, the shared command protocol (`Invocation`, `AdmissionBook`), the
+admission desk and `evaluate_use`. Rule slips: the full DEFERRALS file, SETUP.md, worker-context.md and the
+manifest's global rules were not reread (selective reads for a bounded repair).
+
+### Requirements (amended by this round)
+
+| id | disposition |
+|---|---|
+| REQ-P2-ADMIN-0012 | unchanged: MET-ENGINEERED / fixture-verified at the library and direct-HTTP layers; the HTTP expected-head leg of policy and program revisions is D-SEM03A-8 (the library compares a typed head inside its lock) |
+
+### Repair table
+
+| finding | fix | test (fails before the fix) | mutant |
+|---|---|---|---|
+| CI 51616753631 | `budget.py` a permitted kernel importer by file; its four names pinned | test_disabled_kernel.py::test_the_task_budget_reader_takes_kernel_vocabulary_only | CI-pin killed |
+| review MAJOR-1 / audit F3 (R1) | a required receipt stays with the record; a version is released only if it answers every outstanding receipt | test_revalidation_carried_to_challengers.py (5 of 8) | R1-carry killed |
+| review MAJOR-2 / audit F1 (R2) | `judge` takes the program; desk review must name the provider and a declared task purpose; `evaluate_use` permit, GateFailure unavailable | test_processor_authority.py (8, the real desk) | R2-provider, R2-purpose, R2-M1, R2-M2 killed |
+| audit F2 / coordinator survivor (R3) | required typed `expected` head compared inside the lock (`<kind>_head_changed`); owner half stopped (D-SEM03A-8) | test_expected_heads_and_races.py (two-thread program and policy races, wrong and missing heads) | R3-head killed |
+| review MINOR-1 (R4) | cited programs' revalidation re-judged inside the lock before the append | ::test_a_receipt_recorded_during_a_policy_check_is_never_missed | R4-recheck killed |
+| audit F4 (R5) | `program_problems` at recording, read, policy omissions and citation; policy citations at read | test_dependency_currentness.py (3) | R5-read, R5-adopt, R5-policy killed |
+| review MINOR-2 (R6) | a dropped revision or fingerprint is unknown/required | test_model_observations.py (cases changed, flagged ADR-183), ::test_a_dropped_revision_requires_revalidation | R6-dropped killed |
+| review MINOR-3 / audit F11 (R7) | `ResourceState` availability unavailable/partial | test_resource_states_and_pages.py (2) | R7-state killed |
+| M7, M10, F10, F9 (R8) | currency, model query, tools and tokens, policy substitution | test_dependency_currentness.py (4), ::test_a_model_read_refuses_a_query | R8-M7, R8-M10, R8-F10-tools, R8-F10-tokens, R8-F9 killed |
+| audit F6, F8, F12 (R8) | own-version receipts; byte-bounded model page with item truncations; receipt order and dedup | test_resource_states_and_pages.py (2), test_revalidation_carried_to_challengers.py (2) | R8-F6, R8-F8-bytes, R8-F8-omit, R8-F12-order, R8-F12-dedup killed |
+| review MINOR-5 / audit F5 (R9) | exact decimals stored and hashed; served as the equal float or 503 `exact_number_unservable` | test_exact_numbers_and_instants.py, ::test_an_exactly_binary_decimal_is_recorded_exactly, ::test_a_decimal_with_no_equal_float_is_never_served_as_another | R9-exact, R9-serve killed |
+| audit F7, F13, F14 (R10) | prompt cursor names its last item; declared-not-observed revision; uncapped program ints; RFC 3339 instants | test_configuration_routes.py::test_read_refusals_and_paging (changed, flagged), test_resource_states_and_pages.py, test_exact_numbers_and_instants.py | R10-F7, R10-F13a, R10-F13b, R10-F14 killed |
+
+Fail-before: on a `git archive 444743cd` copy with the round's test files overlaid
+(/private/tmp/claude-501/s/634250339942/scratchpad/sem03a-fix1/base, engine.__file__ inside it), 47 tests fail and
+128 pass (failbefore.txt beside it): every new test above, plus the changed observation cases and paging test.
+Mutants: 29 of 29 killed, each on its own copy of the head archive with engine.__file__ checked inside the copy
+(runner /private/tmp/claude-501/s/634250339942/scratchpad/sem03a-fix1/mutants.py, log mutants.out).
+The audit's admission-race probe is not shipped: it fails until D-SEM03A-8.
+
+### Repair round 1 commands and results
+
+| command | result |
+|---|---|
+| `make lint` | exit 0 (ruff, format, strict mypy, wire check, tsc/ESLint/Prettier, review checker inventory/map/live) |
+| `uv run mypy --platform linux` | 0 issues, 406 files |
+| `pytest tests/engine/task_configuration tests/engine/workbench/task_configuration tests/engine/execution tests/engine/admission tests/architecture tests/engine/workbench/commands` | 1048 passed, 0 skipped |
+| `make test` (PostgreSQL via Docker, 25 GB free at start) | exit 0: Python 8631 passed, 1 skipped (`RLIMIT_AS is enforced on Linux only`, macOS), review checker 356 passed, frontend unit 246 passed, Chromium 165 passed |
+| frontend | unchanged (no file under `frontend/`) |
+| build-memory validator (pin ca89962), tree and `--range 62c8ea6f..HEAD` | see the PHASE LOG entry and the hand-back |
