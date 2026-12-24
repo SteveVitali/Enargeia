@@ -86,4 +86,30 @@ D-DISC01B-10, D-OPS03-10;
 notes on D-DATA02A-1/-2/-4/-5, D-ADMIN01A2-2, D-FUND06-4, D-FUND05-1, D-DISC03A-5, D-OPS03-10,
 D-AMEND01-2, D-OPS02-1, D-DATA00F1-1..6.
 
+## Coordinator verification
+
+- **Coordinator mutants** (each on a `git archive` copy, `engine.__file__` checked inside it): round 1
+  (8a22d744): 7 of 7 killed; the unmutated control passed.
+- **Independent review: CHANGES REQUIRED.** MAJOR F1: a copied `commit_change` retry loop that had already
+  drifted (a definite COMMIT refusal reported as unknown); minors F2-F9 and 11 surviving mutants.
+- **Adversarial audit:** one observation registrable under several identities; another tenant's attachment
+  listed with a hint; every unique violation reported as a tuple collision; a second validator could run the
+  subtype; replay order.
+- **Repair round 1 (ADR-168)** closed them: registration runs through the kernel (`commit_change(then=)`,
+  `accept_change(then=)`), the subtype is reserved, attachments go through `store_artifact` with provenance,
+  one identity per observation, tenant-bounded reads, typed refusals.
+- **Focused re-review: READY WITH MINORS.** Its mutants: 18 of 21 killed (two equivalent; the observation
+  row lock is killed only by a two-connection race probe). New minors: M1 the deferred grant list lacks the
+  UPDATE privilege the row locks need (note on D-DATA02B-4); M2 no race test and the lock's wording is wrong
+  under SERIALIZABLE, M3 `accept_registration` does not refuse a non-SERIALIZABLE caller (new D-DATA02B-10,
+  owned by DISC03C, its first composer); N1-N3 (notes on D-DATA02B-5).
+- **CI:**
+  - 51476322252 on b35b8f64: success.
+  - 51509309324 on 676bfba1: failed twice, both on PostgreSQL shared memory late in the suite (`/dev/shm`
+    64 MB; 8007-8008 passed, 3-4 setup errors), F-053. ADR-169 gives the CI service and the local harness a
+    1 GB `/dev/shm`; no test, setting or selection changed. The run on this head is recorded in the ledger.
+- **Ready for the operator** once that run passes. Held for you: D-DATA02B-1..10, D-DATA02A-1/-10 and the
+  MINOR-2 liveness reading (before DATA02F/DATA08), the readings D-DATA02B-5 and -9, F-018/D-OPS02-1 (grants)
+  and F-051.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
