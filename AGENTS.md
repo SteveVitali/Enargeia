@@ -1611,3 +1611,30 @@ act=, **scope)` records another use review of the world's tenant. New tests:
 `tests/engine/native_acceptance/test_store_scope.py`, `test_interpretation_order_pg.py`,
 `test_head_isolation_pg.py`. Owed: D-DISC03C-8 (stranded `proposed` intake), -9 (F6 retention at
 acceptance), -10 (production stager), -11 (`NativeBatchReady` packet), -12 (REQ-ACQ-0001/0002 legs).
+
+## 2026-12-24T10:46:57Z — SEM01A engine.semantic_intake and the C201-UI14/SEM-C01 owner (ADR-175)
+
+`engine.semantic_intake` (layer `semantic_intake -> admission, use_policy, schemas, codec`) is the one
+C201 -> C202 seam owner, in process (D-SEM01A-1): `SemanticIntake(desk, references, batches)` consumes
+closed C201 `SemanticPacket`s (`deliver`, `redeliver`) into `ConsumerReceipt`s that never claim
+activation, and `EvidenceViews(intake, inbox)` assembles task-scoped C202 `SemanticEvidenceView`s
+(`assemble`, one source packet per view; `profile_ref`/`knowledge_package_refs` refused) with a
+selection receipt and `EvidenceNeed` proposals, and validates them (`validate`). Seams: `References`
+(checked C201 ref resolution; fixture only, D-SEM01A-2), `NativeBatches` (production
+`engine.workbench.semantic_intake.StoredBatches` over `read_native_batch`) and `EvidenceInbox` (the
+admission owner's, D-SEM01A-3). A packet's admission is a desk use review of the caller's tenant
+whose act is the kind's (`ACT_OF`) and whose purpose is the packet's, re-judged now by the one
+evaluator; a batch is resolved by exact ID, locator, stream version and coverage. It imports no
+fetching package (`test_no_fetch_boundary.py`): an evidence need never fetches. The workbench owner
+is `engine.workbench.semantic_intake` (purpose `semantic intake`; `c201_ui14_5`, `sem_c01_5`,
+`sem_c01_6` via `with_handler`, reads `c201_ui14_1`-`4`, `sem_c01_1`-`3`; routes
+`routes.SEMANTIC_INTAKE_ROUTES`; `Runtime.semantic_intake` is `None` in the shipped runtime: typed
+503; tenantless 403). Frontend: the acquisition, extraction and native acceptance panels are now
+`RecordPanel` configurations (`frontend/src/catalog/*-records.ts`, mounted by the shell), as is
+`SEMANTIC_INTAKE_RECORDS` in the meaning module (`data-semantic-intake-purpose`); the bundle is
+153,594 of 153,600 compressed bytes. Tests: `tests/engine/semantic_intake/` (fixture `world`; PG
+`test_native_batch_ready_pg.py`; AC-AUTH `test_materialized_closure.py`),
+`tests/engine/workbench/semantic_intake/` (fixture `semantic_routes`); support
+`tests/support/semantic_intake.py` (`intake_world`, `IntakeWorld`, `FixtureReferences`,
+`FixtureBatches`, `FixtureInbox`, `SemanticIntakeProvider`). Owed: D-SEM01A-1..7; D-DISC03C-3 open.
+No grant (F-018).

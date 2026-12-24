@@ -26,6 +26,7 @@ from ..registration import ReadFailure, read_registration
 from ..review_decisions import REVIEW_PURPOSE
 from ..routes import MODULES
 from ..runtime import Runtime
+from ..semantic_intake import SEMANTIC_INTAKE_PURPOSE
 from ..source_catalog import CATALOG_PURPOSE
 from .problems import problem
 
@@ -130,6 +131,8 @@ def _module_page(
             "native_acceptance_purpose": (
                 NATIVE_ACCEPTANCE_PURPOSE if rt.native_acceptance else ""
             ),
+            # The semantic intake purpose (empty while no semantic intake owner is connected).
+            "semantic_intake_purpose": SEMANTIC_INTAKE_PURPOSE if rt.semantic_intake else "",
             # The ontology registry's purpose (empty while no registry owner is connected) and its
             # one family table: the eight horizons and the separate application map.
             "meaning_purpose": MEANING_PURPOSE if rt.ontology else "",

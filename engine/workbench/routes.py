@@ -242,6 +242,21 @@ NATIVE_ACCEPTANCE_ROUTES = (
     ("/v1/engine/native-batches/{id}", "GET", "e201_native_intake_inspect"),
 )
 
+# The C201-UI14 semantic input and SEM-C01 evidence-view routes (ADR-175). Literal segments
+# (``assemble``) are matched before ``{id}``.
+SEMANTIC_INTAKE_ROUTES = (
+    ("/v1/engine/semantic-inputs", "GET", "c201_ui14_1"),
+    ("/v1/engine/semantic-inputs/{id}", "GET", "c201_ui14_2"),
+    ("/v1/engine/semantic-inputs/{id}/history", "GET", "c201_ui14_3"),
+    ("/v1/engine/semantic-inputs/{id}/receipts", "GET", "c201_ui14_4"),
+    ("/v1/engine/semantic-inputs/{id}/redeliver", "POST", "c201_ui14_5"),
+    ("/v1/engine/semantic/evidence-packets", "GET", "sem_c01_1"),
+    ("/v1/engine/semantic/evidence-packets/assemble", "POST", "sem_c01_5"),
+    ("/v1/engine/semantic/evidence-packets/{id}", "GET", "sem_c01_2"),
+    ("/v1/engine/semantic/evidence-packets/{id}/history", "GET", "sem_c01_3"),
+    ("/v1/engine/semantic/evidence-packets/{id}/validate", "POST", "sem_c01_6"),
+)
+
 # The one shared semantic review-decision command (ADR-138).
 REVIEW_DECISION_ROUTES = (
     ("/v1/engine/semantic/review-decisions", "POST", "sem_review_decisions_create"),
@@ -311,6 +326,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *COMMIT_ROUTES,
         *NATIVE_HANDLE_ROUTES,
         *NATIVE_ACCEPTANCE_ROUTES,
+        *SEMANTIC_INTAKE_ROUTES,
     ):
         kind = RequestClass.UNSAFE_JSON if method == "POST" else RequestClass.SAFE_JSON
         add(path, method, kind, (operation,))
