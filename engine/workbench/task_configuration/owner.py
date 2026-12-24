@@ -36,7 +36,6 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping, Sequence
 from datetime import datetime
-from decimal import Decimal
 from typing import Any, Final
 
 from engine.security import DigestKey, SecurityContext
@@ -64,7 +63,7 @@ from ..commands import (
     TargetHead,
 )
 from ..registration import GrantScope
-from ..resources import E201, history_page, page, query_parameters
+from ..resources import E201, history_page, page, query_parameters, servable
 from . import projection
 
 TASK_CONFIGURATION_PURPOSE: Final = "task configuration"
@@ -238,7 +237,7 @@ class TaskConfigurationOwner:
             body = self._read(realm, tenant, kind, shape, grant, identifier, query, now)
         except ConfigurationRefusal as refusal:
             raise _refused(refusal) from None
-        served: dict[str, Any] = _servable(body)
+        served: dict[str, Any] = servable(body)
         return served
 
     def _read(
@@ -373,28 +372,13 @@ def _paged(
     shown: list[tuple[str, dict[str, Any]]] = []
     size = 0
     for key, document in kept[start : start + limit]:
-        size += len(json.dumps(_servable(document), separators=(",", ":")).encode())
+        size += len(json.dumps(servable(document), separators=(",", ":")).encode())
         if shown and size >= PAGE_BYTES:
             break
         shown.append((key, document))
     more = shown[-1][0] if shown and (name_last or start + len(shown) < len(kept)) else None
     omissions = [f"{o}:{k}" for k, _ in shown for o in (item_omissions or {}).get(k, ())]
     return page([d for _, d in shown], more, omissions, grant, kind)
-
-
-def _servable(value: Any) -> Any:
-    """``value`` with each exact decimal as the JSON float exactly equal to it (the shared JSON
-    response encoder has no exact decimal), refused when there is none (module docstring)."""
-    if type(value) is Decimal:
-        converted = float(value)
-        if Decimal(converted) != value:
-            raise CommandRefusal("dependency_unavailable", 503, "exact_number_unservable")
-        return converted
-    if isinstance(value, Mapping):
-        return {k: _servable(v) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_servable(v) for v in value]
-    return value
 
 
 def read_task_configuration(

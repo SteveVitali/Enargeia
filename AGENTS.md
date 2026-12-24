@@ -1813,3 +1813,32 @@ Read the SEM03A note above with these changes (kept as written).
   `test_expected_heads_and_races.py`, `test_dependency_currentness.py`,
   `test_exact_numbers_and_instants.py`, and
   `tests/engine/workbench/task_configuration/test_resource_states_and_pages.py`.
+
+## 2026-12-24T18:13:33Z — SEM02A engine.semantic_rules and the SEM-C05 owner (ADR-185)
+
+`engine.semantic_rules` (layer `semantic_rules -> schemas, codec`) is the one in-process registry of C202
+typed semantic rules, transform rules and pinned operator registry versions (`SemanticRules`, per tenant;
+D-SEM02A-1). Nothing in it compiles, activates or executes an operator, rule or transform. Each create
+records one immutable version under a server identity (`scoped_id` from the command; `seal`: the C202
+`ArtifactRef` plus its `logical-artifact/1` digest; the client's `artifact` is replaced). `SemanticRule`
+and `OperatorRegistryVersion` are decoded by the one `schema_validator()`; `TransformRule` by the closed
+`decode_transform` (tests check it against `schema_registry().extend("SEMANTIC-RULES-TEST-ORACLE", ...)`;
+never extend the production registry). Operators are the closed 23 of `OPERATORS` (IR, condition and
+emission; no SQL, Python, shell or network), each once per version; `model_extract`/`model_classify` are
+never deterministic and all others always are; contract and implementation must be reviewed. A transform's
+`operator_contract_ref` must be exactly a recorded registry entry's contract for its operator in the same
+tenant, and its config the operator's own variant. A condition is bounded (`MAX_EXPRESSION_DEPTH` 32,
+`MAX_EXPRESSION_NODES` 1024) and the `$source_record` handle never feeds a deriving operator. Every
+reference resolves exactly (kind, id, version, digest and, when carried, schema version; never a latest
+fallback): this owner's kinds in the registry itself, everything else through the `PinnedArtifacts` seam
+(fixture `tests.support.semantic_rules.FixtureArtifacts`; none in production, D-SEM02A-2); `currentness`
+re-judges citations at every read. The workbench owner is `engine.workbench.semantic_rules` (purpose
+`semantic rules`; the three `e201_semantic_*_post` creates via `with_handler` (catalog mutations with
+`collection_admission`, not authoring kinds), the three item reads; routes `routes.SEMANTIC_RULES_ROUTES`;
+`Runtime.semantic_rules` is `None` in the shipped runtime: typed 503). No panel is mounted (179 gzip bytes
+needed, 6 left; D-SEM02A-3). The JSON form of an exact decimal is the shared
+`engine.workbench.resources.servable` (SEM03A's private copy removed). Tests: `tests/engine/semantic_rules/`
+(fixture `rules`), `tests/engine/workbench/semantic_rules/` (fixture `rule_routes`); support
+`tests/support/semantic_rules.py` (`rules_world`, `FixtureArtifacts`, `registry_body`, `transform_body`,
+`rule_body`, `condition`, `SemanticRulesProvider`). Transport: a 23-operator registry version is 20,137 bytes
+and exceeds the 16 KiB body limit (D-SEM02A-5). No grant (F-018).

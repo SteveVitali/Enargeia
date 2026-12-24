@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM02A             # 134 dispatched 2026-12-24T17:28:20Z; inFlight: SEM03A #78 (repair round 1 CI + re-review), SEM02A worker (B74 O1/O6)
-lastCompleted:   SEM03A             # partial (D-SEM03A-1..7 owed; AC-UI direct HTTP only)
+nextTicket:      SEM01C             # 135; SEM02A worker closed (D-SEM02A-1..5 owed)
+lastCompleted:   SEM02A             # partial (D-SEM02A-1..5 owed; AC-UI direct HTTP only)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-sem02a  # SEM02A in progress (dispatch only pushed); #78 → …sem01b (draft, repair round 1); #77, #76, #75, #74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-sem02a  # SEM02A worker closed on sem02a-work (not pushed); #78 → …sem01b; #77 → …sem01a; #76, #75, #74 ready; #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-24T17:28:20Z
+updatedAt:       2026-12-24T19:52:56Z
 ```
 
 ## OPEN FINDINGS
@@ -1239,3 +1239,4 @@ updatedAt:       2026-12-24T17:28:20Z
 - 2026-12-24T17:26:05Z — coordinator — SEM03A # 133 repair round 1 merged (sem03a-fix1 444743cd..6836c073 → stevenvitali/enargeia-v09-sem03a, --no-ff; ADR-183). First-run CI 51616753631 on 444743cd: FAILURE, 1 of 8573 (tests/engine/execution/test_disabled_kernel.py: `engine/task_configuration/budget.py` imported `engine.execution` unlisted; the worker had not run that suite) — the repair lists it by file with a pinned-import test, and ran the full `make test` (Python 8631 + 1 skipped, checker 356, frontend unit 246, Chromium 165). First-run coordinator mutants: 10 of 11 killed (survivor: the revise head compare-and-set). Review CHANGES REQUIRED (MAJOR-1 a no-op revise cleared revalidation; MAJOR-2 the desk processor authority untested; MINOR-1..5) and audit (14; HIGH: processor not bound to the provider, lost update with no typed head) handed to the repair. F-056 opened (the shared transport refuses non-binary decimals for every owner). D-SEM03A-8 opened: over HTTP the owner cannot receive the admitted head (no body member, no `Invocation` field); operator choice (a) shared protocol passes `owner_head_refs`, (b) a revision's `artifact` member names its base. Repair coordinator mutants on 6836c073 (control 166 passed): 11 of 11 killed — head compare-and-set, in-lock recheck at create and at revise (the revise test added at the coordinator's request), carried revalidation, provider reviewed, task purpose, evaluator result, gate failure, dependency stale, expected head missing. Next: push, CI, focused re-review. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-24T17:28:20Z — dispatch — SEM02A # 134 dispatched to a fresh worker on stevenvitali/enargeia-v09-sem02a (forked from the SEM03A tip 2c71b95d while #78's repair CI and re-review run: B74 O1). ADR-184 reserved for a SEM03A round 2; SEM02A ADRs from 185. Bundle 6 B left (F-054); 16 KiB bodies (F-055); non-binary decimals refused by the shared transport (F-056). Progress: 55/126 rows (51 merged, #74–#77 ready, #78 in repair review), 71 outstanding. · harness: claude-code/claude-opus-5-5/coordinator
+- 2026-12-24T19:52:56Z — SEM02A done — # 134 worker (fresh; sem02a-work 79a431a1..HEAD; ADR-185) · engine.semantic_rules (-> schemas, codec; in process; nothing compiled, activated or executed): C202 OperatorRegistryVersion versions bind each of the closed 23 operators (IR, condition, emission; no SQL, Python, shell or network) once to exact reviewed contract and implementation artifacts and pinned schemas, model operators never deterministic; C202 TransformRule versions (closed decoder checked against a test-only extended registry) bind exactly the contract a recorded registry version of the tenant binds for their operator, with its own parameter variant and consistent lookup, decimal, date, unit and key configuration; C202 SemanticRule conditions bounded (depth 32, 1024 nodes), typed reference slots, the $source_record handle never derived, extents never invent a known interval; exact resolution only (never latest), citations re-judged at every read; server identity and logical-artifact/1 digest; exact decimals. engine.workbench.semantic_rules: e201_semantic_{rules,transforms,operator_registries}_{post,get} (typed 503 shipped; tenantless 403; stale 412; lost answer outcome_unknown). servable moved to engine.workbench.resources (shared with SEM03A). No panel (179 gzip bytes needed, 6 left; D-SEM02A-3): AC-UI direct HTTP only. Verify: make lint 0; mypy linux 0/417; make test once: pytest 8857 passed, 1 skipped (RLIMIT_AS Linux-only), review 356, frontend unit 246, browser 165; 53/53 mutants killed on an isolated copy; closure 75 bodies, 0 missing. D-SEM02A-1..5 opened; notes on D-ADMIN01A2-2/-3, D-REPAIR01B-1, D-ADMIN01B-4, D-SEM01B-6/-8, D-SEM03A-5, D-DATA00F1-1 (coordinator leg: reference-form policy flagged). BUILD_INDEX PR #79 assumed. ci: pending (coordinator records at push) · harness: claude-code/claude-opus-5-5/subagent

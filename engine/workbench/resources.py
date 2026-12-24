@@ -3,12 +3,12 @@
 One place for what the owners' reads share: the wire time, the content digest of a projected
 document, the bounded E201 page (``items``, ``next_cursor``, ``snapshot_ref``, ``completeness``,
 ``omission_codes``, ``policy_epoch``), the closed ``cursor``/``limit``/``filter_ref`` query of a
-list or history read, a history page by sequence, and one ``ActionAvailability`` under the
-caller's exact scoped permission (``disabled``/``permission_denied`` when the grant lacks the
-operation or its permission), and the history pseudonym of another principal (``actor_display``:
-keyed by a process-local secret and scoped to the reader's tenant and realm, so it neither
-discloses nor confirms a principal ID and never links one across tenants, ADR-124 §6).
-Django-free.
+list or history read, a history page by sequence, and one ``ActionAvailability`` under the caller's
+exact scoped permission (``disabled``/``permission_denied`` when the grant lacks the operation or
+its permission), the JSON form of an exact decimal (``servable``), and the history pseudonym of
+another principal (``actor_display``: keyed by a process-local secret and scoped to the reader's
+tenant and realm, so it neither discloses nor confirms a principal ID and never links one across
+tenants, ADR-124 §6). Django-free.
 """
 
 from __future__ import annotations
@@ -45,6 +45,22 @@ def _exact(value: Any) -> Any:
         return {name: _exact(member) for name, member in value.items()}
     if isinstance(value, list | tuple):
         return [_exact(member) for member in value]
+    return value
+
+
+def servable(value: Any) -> Any:
+    """``value`` with each exact decimal as the JSON float exactly equal to it (the shared JSON
+    response encoder has no exact decimal), refused 503 ``exact_number_unservable`` when there is
+    none: never a different number (ADR-183 §9, ADR-185)."""
+    if type(value) is Decimal:
+        converted = float(value)
+        if Decimal(converted) != value:
+            raise CommandRefusal("dependency_unavailable", 503, "exact_number_unservable")
+        return converted
+    if isinstance(value, Mapping):
+        return {k: servable(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [servable(v) for v in value]
     return value
 
 
