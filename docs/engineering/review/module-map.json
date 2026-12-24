@@ -57,6 +57,7 @@
   "engine.acquisition": "acquisition",
   "engine.extraction": "extraction",
   "engine.canonical_commits": "canonical_commits",
+  "engine.native_handles": "native_handles",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -103,7 +104,8 @@
    "native_contracts",
    "acquisition",
    "extraction",
-   "canonical_commits"
+   "canonical_commits",
+   "native_handles"
   ],
   "execution": [
    "control",
@@ -185,6 +187,11 @@
    "control",
    "codec"
   ],
+  "native_handles": [
+   "canonical_commits",
+   "schemas",
+   "codec"
+  ],
   "test_support": [
    "database",
    "security",
@@ -209,7 +216,8 @@
    "native_contracts",
    "acquisition",
    "extraction",
-   "canonical_commits"
+   "canonical_commits",
+   "native_handles"
   ]
  },
  "removed_edges": [
