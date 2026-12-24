@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM01C             # 135 (not yet dispatched); inFlight: SEM02A #79 first run (CI, coordinator mutants, review + audit) (B74 O1/O6)
+nextTicket:      SEM01C             # 135 (not yet dispatched); inFlight: SEM02A #79 repair round 1 (CI, focused re-review) (B74 O1/O6)
 lastCompleted:   SEM02A             # partial (D-SEM02A-1..5 owed; AC-UI direct HTTP only)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-24T20:01:16Z
+updatedAt:       2026-12-24T22:15:53Z
 ```
 
 ## OPEN FINDINGS
@@ -1250,3 +1250,5 @@ updatedAt:       2026-12-24T20:01:16Z
 - 2026-12-24T20:01:16Z — coordinator — SEM02A # 134 first run merged (sem02a-work 79a431a1..b817a8ee → stevenvitali/enargeia-v09-sem02a, --no-ff; ADR-185), then the SEM03A tip 48cedfae merged forward (conflicts in AGENTS, DEFERRALS, LEDGER and the ADR index resolved by keeping both sides, the base's first; `engine/workbench/task_configuration/owner.py` list pages now call the shared `resources.servable` SEM02A moved there; task_configuration, semantic_rules, execution and architecture suites 1018 passed). Closed partial: AC-UI direct HTTP only, panels deferred (D-SEM02A-3: +179 gzip bytes needed, 6 left; F-054). Worker's full `make test` exit 0. Transport: a 23-operator registry version is 20,137 bytes (F-055) and 0.7 is refused (F-056) (D-SEM02A-5). D-DATA00F1-1 names SEM02A as trigger but SEM02A owns neither kind: the reference-form policy stays the operator's. Next: PR #79, CI, coordinator mutants, review + audit. Progress: 56/126 done (51 merged, #74–#78 ready), 70 outstanding; SEM02A in review. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-24T22:13:28Z — worker-close — SEM02A # 134 repair round 1 (fresh worker; sem02a-fix1 55842ad8..HEAD; ADR-186) · PR #79 (not pushed) · R1 (MAJOR-1, F1): a transform's contract and binding registry version judged at create and every read; citers of stale records refused; Currentness.disabled reads unavailable (E201 has no disabled). R2 (MAJOR-2, F3): structural parse_selector in reads, key components, extent endpoints, evidence selectors. R3 (F2, F8, NIT-1): non-integers only as their float's shortest form (served bytes re-hash, re-send round-trips); 64-digit bound (1e4000 refused). R4 (MINOR-1, F4): measure/uncertainty slots pinned; M16 killed. R5 (F5, F6), R6 (F7: require_plain, time-bounded). R7: D-DATA00F1-1 leg moved to SEM02B (138), policy stays the operator's. NIT-2 tested, NIT-3 commented. 3 existing assertions changed (ADR-186). Fail-before 166 failed + 6 errors on a 55842ad8 archive; mutants 23/24 killed on isolated copies (survivor equivalent). make lint 0; mypy linux 0/417; suites 987 passed; make test exit 0 (Python 9073 passed, 1 skipped; checker 356; unit 246; Chromium 165). · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-24T22:15:53Z — coordinator — SEM02A # 134 repair round 1 merged (sem02a-fix1 55842ad8..9a02d120 → stevenvitali/enargeia-v09-sem02a, --no-ff; ADR-186). First-run CI 51657862537 on 55842ad8: success (Python 8863 + 3 skipped, checker 356, Chromium 165; validator tree 0, history 0 at ca89962). First-run coordinator mutants: 12 of 12 killed. Review CHANGES REQUIRED (MAJOR-1 a transform's operator contract never re-judged; MAJOR-2 the `$source_record` handle reached deriving and key operators through nested paths, whitespace, `compose_key` components; MINOR-1 an untested slot guard; MINOR-2 the D-DATA00F1-1 leg) and audit (F1-F8: also served bytes not re-hashing to the digest, `1e4000` expansion, untyped `cited` slots, grammar disagreement, fail-open library input guards) handed to the repair. The worker's one full `make test` (21:10-22:13Z; Python 9073 + 1 skipped, checker 356, frontend unit 246, Chromium 165) ran with a coordinator disk guard (SIGINT below 12 GiB; not fired) after the factory poller session flagged its 8 GB PostGIS volume; the volume was removed at teardown. D-DATA00F1-1's coordinator leg moves to SEM02B (138); the reference-form policy stays the operator's. Repair coordinator mutants on 9a02d120 (control 433 passed): 12 of 12 killed — handle inside a pointer, alias form, cited stale at create, binding at read, binding omission, float servable, digit bound first, decimal servable, shared and cyclic input, every date format, codebook unknown behaviour. Next: push, CI, focused re-review. · harness: claude-code/claude-opus-5-5/coordinator
