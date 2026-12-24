@@ -25,8 +25,10 @@ this order, refusing with ``CommitRefusal``:
    the scope's stored policy epoch, the bindings cover the subtype's required acts and the
    current-use gate permits each now for that scope; then every read scope, in scope order: the
    read bindings at that scope's stored policy epoch (at least one; a read binding at no read
-   scope's epoch is stale) are each judged for that scope. A gate that cannot answer is
-   ``current_use_unknown``; one that fails otherwise is ``current_use_failed`` (nothing written);
+   scope's epoch is stale) are each judged for that scope (a stale answer comes only after the
+   bindings are judged, so a denied caller never learns an epoch). The gate judges deep copies.
+   A gate that cannot answer is ``current_use_unknown``; one that fails otherwise is
+   ``current_use_failed`` (nothing written);
 6. a group ID already used by another effect of the acting tenant conflicts (``group_conflict``,
    asked only now, after every current gate);
 7. a same-fingerprint effect already accepted returns its original receipt here, unchanged and
@@ -34,18 +36,22 @@ this order, refusing with ``CommitRefusal``:
    effect; only the current gates above are);
 8. the input vector is coherent (``inconsistent_knowledge_vector`` naming only the missing or
    future requirements in the change's own owning and read scopes, a requirement in any other
-   scope only as the pointer ``/effect/read_scope_ids``; or ``knowledge_vector_unavailable``);
-   every referenced artifact resolves exactly and only in an owning or read scope; the content
-   manifest is placed in an owning scope and not yet accepted;
+   scope only as the pointer ``/effect/read_scope_ids``; or ``knowledge_vector_unavailable``),
+   and every owning scope's previous prefix requires only owning and read scopes (else
+   ``inconsistent_knowledge_vector`` with only that pointer, ADR-165 §3; the prefixes' and the
+   consumed parents' frontiers are read now, before the validator); every referenced artifact
+   resolves exactly and only in an owning or read scope; the content manifest is placed in an
+   owning scope and not yet accepted;
 9. every expected head, locked for update in key order, is exactly as expected (``stale_head``);
+   the stored allocation manifest is read (an inline one's list, or a partitioned one's resolved
+   partitions in order, their counts and bounds; a manifest not retained inline is
+   ``allocation_unavailable``), before the validator runs;
 10. the subtype validator validates the body on its own copies (a fresh decoding of the proposal
     and deep copies of the resolved bodies) and returns the complete allocation and head
     changes, which are checked here: every key the codec's exact canonical ``[category,
     identity]`` string, unique, in ascending byte order, each owned by an owning scope, every
-    owning scope allocated, equal to the stored allocation manifest (an inline one's list, or a
-    partitioned one's resolved partitions in order, their counts and bounds; a manifest not
-    retained inline is ``allocation_unavailable``); every head change expected and in an owning
-    scope; and the proposal's fingerprint is recomputed.
+    owning scope allocated, equal to the stored allocation read above; every head change
+    expected and in an owning scope; and the proposal's fingerprint is recomputed.
 
 Then it writes, all in the caller's one transaction: one commit point per owning scope (the
 scope's high-water mark advanced by a row update), the effect and attempt as logical artifacts,
@@ -53,8 +59,12 @@ the ``operation_effect`` reservation, one pending publish outbox per member, the
 ``CommitGroupReceipt``, the ``commit_group`` and its members, the content manifest's acceptance at
 its scope's new commit, one ``change_set`` per member, each member's complete cumulative frontier,
 the moved heads (compare-and-set on the expected revision) and the ``accepted`` outcome. A
-derived identity some other row already holds is ``identifier_conflict``, never a raw database
-error.
+derived identity some other row already holds (a
+unique violation of these kernel writes) is ``identifier_conflict``, never a raw database error;
+a validator's or ``then``'s own database error propagates unchanged.
+
+Then, if the caller passed ``then`` (ADR-165 §1), the subtype owner's own writes run in the same
+savepoint, at the assigned commits.
 
 Objects and partitions are staged before this transaction by their owners; nothing here writes an
 object store or claims a distributed transaction with one.
@@ -67,7 +77,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from types import MappingProxyType
-from typing import Any, Final, Protocol
+from typing import Any, Final, Protocol, overload
 
 import psycopg
 
@@ -202,8 +212,8 @@ def _judge(
 ) -> None:
     if gates.use is None:
         raise CommitRefusal("current_use_unavailable", "unavailable", "no current-use gate")
-    try:
-        answer = gates.use.judge(binding, scope_id, tenant_id, now)
+    try:  # a deep copy: nothing the gate does changes the stored attempt (ADR-165 §4)
+        answer = gates.use.judge(copy.deepcopy(dict(binding)), scope_id, tenant_id, now)
     except (TimeoutError, ConnectionError):
         answer = None
     except Exception:  # the gate failed: nothing is written, so this is no unknown outcome
@@ -284,10 +294,14 @@ def _check_read_bindings(
         raise CommitRefusal("read_binding_missing", "invalid", "read scopes need a read binding")
     for binding in bindings:
         if all(binding["current_policy_epoch_at_gate"] != epochs[s] for s in reading):
+            for scope in reading:  # judged first: a denial never reveals an epoch (ADR-165 §6)
+                _judge(gates, binding, scope, tenant_id, now)
             raise CommitRefusal("policy_epoch_changed", "stale", "a read binding of no read scope")
     for scope in reading:
         current = [b for b in bindings if b["current_policy_epoch_at_gate"] == epochs[scope]]
         if not current:
+            for binding in bindings:  # judged first, as above
+                _judge(gates, binding, scope, tenant_id, now)
             raise CommitRefusal("policy_epoch_changed", "stale", scope)
         for binding in current:
             _judge(gates, binding, scope, tenant_id, now)
@@ -308,6 +322,37 @@ def _require_group_free(conn: Connection, proposal: ChangeProposal, tenant_id: s
     )
     if used is not None and tuple(used) != (proposal.root_budget_id, proposal.effect_key):
         raise CommitRefusal("group_conflict", "conflict", "the group ID names another effect")
+
+
+def _prior_frontiers(
+    conn: Connection, proposal: ChangeProposal
+) -> dict[str, tuple[int, Mapping[str, int] | None]]:
+    """Each owning scope's high-water mark (locked) and its previous prefix's stored frontier,
+    read before the validator runs. A prefix that requires a scope the change neither owns nor
+    reads is refused: the new member's frontier, and so the receipt, would carry that scope's cut
+    although the change holds none of its locks, control or read policy (ADR-165 §3); like any
+    requirement outside the readable scopes it is named only by the pointer
+    ``/effect/read_scope_ids``. A prefix with no retained frontier is unavailable."""
+    readable = set(proposal.readable_scopes)
+    prior: dict[str, tuple[int, Mapping[str, int] | None]] = {}
+    for scope in proposal.owning_scopes:
+        row = _one(
+            conn, "SELECT knowledge_high_water FROM g2_contract.control_scope WHERE scope_id = %s",
+            scope,
+        )  # fmt: skip
+        if row is None:
+            raise CommitRefusal("control_unavailable", "unavailable", scope)
+        high = int(row[0])
+        prefix = frontier.stored_frontier(conn, (scope, high)) if high > 0 else None
+        if high > 0 and prefix is None:
+            raise CommitRefusal("frontier_unavailable", "unavailable", f"no frontier for {scope}")
+        if prefix is not None and not set(prefix) <= readable:
+            raise CommitRefusal(
+                "inconsistent_knowledge_vector", "invalid", "a prefix requires an unread scope",
+                pointers=("/effect/read_scope_ids",),
+            )  # fmt: skip
+        prior[scope] = (high, prefix)
+    return prior
 
 
 def _receipt_of(conn: Connection, root: str, effect_key: str) -> tuple[dict[str, Any], str]:
@@ -535,6 +580,14 @@ def _wire_time(moment: datetime) -> str:
     return moment.isoformat().replace("+00:00", "Z")
 
 
+type SubtypeWrites[T] = Callable[[Connection, Acceptance], T]
+"""A subtype owner's post-assignment phase (ADR-165 §1): called with the transaction's
+connection and the ``Acceptance`` (its member cuts assigned, ``replayed`` visible) inside the
+kernel's savepoint, after every kernel write and before the caller's COMMIT; its result is the
+call's result."""
+
+
+@overload
 def accept_change(
     conn: Connection,
     proposal: ChangeProposal,
@@ -543,20 +596,48 @@ def accept_change(
     validators: SubtypeValidators,
     gates: CurrentGates,
     retention_ref: str,
-) -> Acceptance:
+    then: None = None,
+) -> Acceptance: ...
+
+
+@overload
+def accept_change[T](
+    conn: Connection,
+    proposal: ChangeProposal,
+    *,
+    tenant_id: str,
+    validators: SubtypeValidators,
+    gates: CurrentGates,
+    retention_ref: str,
+    then: SubtypeWrites[T],
+) -> T: ...
+
+
+def accept_change[T](
+    conn: Connection,
+    proposal: ChangeProposal,
+    *,
+    tenant_id: str,
+    validators: SubtypeValidators,
+    gates: CurrentGates,
+    retention_ref: str,
+    then: SubtypeWrites[T] | None = None,
+) -> Acceptance | T:
     """Accept ``proposal`` atomically, or return its original receipt (module docstring). Every
-    refusal leaves the caller's transaction as it was before the call (one savepoint)."""
+    refusal leaves the caller's transaction as it was before the call (one savepoint).
+
+    ``then`` (ADR-165 §1), when given, runs inside the same savepoint after the kernel's writes
+    (or after a replay's receipt is resolved, with ``replayed`` true), so a subtype owner writes its
+    own rows at the assigned commits in this transaction; anything it raises (a ``CommitRefusal``,
+    a database error) rolls the whole acceptance back with it and propagates unchanged, and its
+    result is returned instead of the ``Acceptance``."""
     if conn.info.transaction_status != psycopg.pq.TransactionStatus.INTRANS:
         raise CommitRefusal("transaction_required", "unavailable", "run inside the transaction")
     proposal = redecode(proposal)
     validator = validators.dispatch(proposal)
-    try:
-        with conn.transaction():
-            return _accept_change(conn, proposal, tenant_id, validator, gates, retention_ref)
-    except psycopg.errors.UniqueViolation:
-        raise CommitRefusal(
-            "identifier_conflict", "conflict", "a derived identity is already in use"
-        ) from None
+    with conn.transaction():
+        accepted = _accept_change(conn, proposal, tenant_id, validator, gates, retention_ref)
+        return accepted if then is None else then(conn, accepted)
 
 
 def _accept_change(
@@ -620,6 +701,8 @@ def _accept(
         )  # fmt: skip
     if not check.coherent:
         raise CommitRefusal("knowledge_vector_unavailable", "unavailable", cuts=check.unavailable)
+    prior = _prior_frontiers(conn, proposal)
+    parents = [frontier.stored_frontier(conn, cut) for cut in check.vector if cut[1] > 0]
     references = {}
     for role, ref in proposal.references.items():
         found = artifacts.resolve(conn, ref, scopes=readable)
@@ -637,15 +720,22 @@ def _accept(
     ):  # fmt: skip
         raise CommitRefusal("manifest_accepted", "conflict", "the manifest is already accepted")
     heads = _lock_heads(conn, proposal)
+    # Read before the validator runs, so nothing it writes changes the allocation (ADR-165 §6).
+    stored = _stored_allocation(conn, references["allocation_manifest_ref"], readable)
     pending = _pending(proposal, references, heads, tenant_id, now)
     validated = _require_result(validator.validate(conn, pending))
-    stored = _stored_allocation(conn, references["allocation_manifest_ref"], readable)
     _check_allocations(proposal, validated, stored)
     _check_heads(proposal, validated)
     if owner_digest(FINGERPRINT_PROFILE, proposal.body()).hex != proposal.fingerprint:
         raise CommitRefusal("fingerprint_mismatch", "unavailable", "the proposal changed")
-    return _write(conn, proposal, tenant_id, validator, retention_ref, root_scope, now,
-                  validated, check, manifest.scope_id)  # fmt: skip
+    try:  # only the kernel's own writes: a validator's or a hook's violation is its own
+        return _write(conn, proposal, tenant_id, validator, retention_ref, root_scope, now,
+                      validated, prior, [p for p in parents if p is not None],
+                      manifest.scope_id)  # fmt: skip
+    except psycopg.errors.UniqueViolation:
+        raise CommitRefusal(
+            "identifier_conflict", "conflict", "a derived identity is already in use"
+        ) from None
 
 
 def _write(
@@ -657,7 +747,8 @@ def _write(
     root_scope: str,
     now: datetime,
     validated: ValidatedChange,
-    check: frontier.VectorCheck,
+    prior: Mapping[str, tuple[int, Mapping[str, int] | None]],
+    parents: Sequence[Mapping[str, int]],
     manifest_scope: str,
 ) -> Acceptance:
     accepted_at = _now(conn)
@@ -676,6 +767,8 @@ def _write(
         if row is None:
             raise CommitRefusal("control_unavailable", "unavailable", scope)
         sequences[scope] = int(row[0])
+        if sequences[scope] != prior[scope][0] + 1:  # moved since its prefix was read
+            raise CommitRefusal("frontier_unavailable", "unavailable", scope)
         conn.execute(
             b"INSERT INTO g2_contract.commit_point (scope_id, sequence, commit_id, committed_at,"
             b" clock_basis, transaction_acknowledged_at, visibility_observed_at,"
@@ -686,30 +779,25 @@ def _write(
              proposal.participant_effect_key(scope)),
         )  # fmt: skip
     members = tuple(sorted(sequences.items()))
-    parents = [frontier.stored_frontier(conn, cut) for cut in check.vector if cut[1] > 0]
     frontiers = {
-        cut: frontier.member_frontier(
-            cut,
-            frontier.stored_frontier(conn, (cut[0], cut[1] - 1)) if cut[1] > 1 else None,
-            [p for p in parents if p is not None],
-            members,
-        )
-        for cut in members
+        cut: frontier.member_frontier(cut, prior[cut[0]][1], parents, members) for cut in members
     }
     group_frontier = frontier.merge(*frontiers.values())
     producer = validator.identity.validator.to_json()
 
     def store(record: Mapping[str, Any]) -> VersionRef:
-        return artifacts.store(
-            conn, receipt_scope, record, producer_ref=producer, retention_ref=retention_ref,
-            recorded_at=accepted_at,
+        return artifacts.store_artifact(
+            conn, receipt_scope, record, producer=artifacts.PRODUCER, producer_ref=producer,
+            retention_ref=retention_ref, recorded_at=accepted_at,
         )  # fmt: skip
 
     receipt_scope = proposal.owning_scopes[0]
-    effect = artifacts.sealed(
+    effect = artifacts.seal_artifact(
         proposal.effect(), "CanonicalChangeEffect", f"effect:{proposal.group_id}"
     )
-    attempt = artifacts.sealed(proposal.attempt(), "ChangeAttempt", f"attempt:{proposal.group_id}")
+    attempt = artifacts.seal_artifact(
+        proposal.attempt(), "ChangeAttempt", f"attempt:{proposal.group_id}"
+    )
     effect_ref = store(effect)
     attempt_ref = store(attempt)
     conn.execute(
@@ -732,7 +820,7 @@ def _write(
              proposal.commit_id(scope), OUTBOX_MAX_ATTEMPTS, deadline),
         )  # fmt: skip
         member_rows.append((scope, sequence, participant, outbox))
-    receipt = artifacts.sealed(
+    receipt = artifacts.seal_artifact(
         {
             "group_id": proposal.group_id,
             "root_budget_id": proposal.root_budget_id,
@@ -837,6 +925,7 @@ class CommitOutcomeUnknown(Exception):
 _RETRIED: Final = (psycopg.errors.SerializationFailure, psycopg.errors.DeadlockDetected)
 
 
+@overload
 def commit_change(
     conn: Connection,
     proposal: ChangeProposal,
@@ -846,14 +935,46 @@ def commit_change(
     gates: CurrentGates,
     retention_ref: str,
     attempts: int = 3,
-) -> Acceptance:
-    """``accept_change`` in its own SERIALIZABLE transaction on the idle ``conn``, committed.
+    then: None = None,
+) -> Acceptance: ...
 
-    A serialization failure or deadlock retries the whole transaction under the same immutable
-    proposal (at most ``attempts`` times, then ``serialization_exhausted``); a refusal rolls back
-    and propagates. A COMMIT the server answered with an error on a live connection (a deferred
-    constraint) rolled the transaction back: ``commit_refused``, nothing accepted. Any other error
-    of the COMMIT (a lost connection, an operational error) is ``CommitOutcomeUnknown``."""
+
+@overload
+def commit_change[T](
+    conn: Connection,
+    proposal: ChangeProposal,
+    *,
+    tenant_id: str,
+    validators: SubtypeValidators,
+    gates: CurrentGates,
+    retention_ref: str,
+    attempts: int = 3,
+    then: SubtypeWrites[T],
+) -> T: ...
+
+
+def commit_change[T](
+    conn: Connection,
+    proposal: ChangeProposal,
+    *,
+    tenant_id: str,
+    validators: SubtypeValidators,
+    gates: CurrentGates,
+    retention_ref: str,
+    attempts: int = 3,
+    then: SubtypeWrites[T] | None = None,
+) -> Acceptance | T:
+    """``accept_change`` (with ``then``, if given) in its own SERIALIZABLE transaction on the idle
+    ``conn``, committed; the result of ``then``, else the ``Acceptance``.
+
+    A serialization failure or deadlock, in the kernel or in ``then``, retries the whole
+    transaction under the same immutable proposal, running ``then`` again (at most ``attempts``
+    times, then ``serialization_exhausted``); a refusal or any other exception rolls back and
+    propagates. A COMMIT the server answered with an error on a live connection that is not an
+    operational error (a deferred constraint, the kernel's or ``then``'s) rolled the transaction
+    back: ``commit_refused``, nothing accepted. Any other error of the COMMIT (a lost connection,
+    an operational error such as a cancellation or an administrator shutdown) is
+    ``CommitOutcomeUnknown``."""
     if conn.info.transaction_status != psycopg.pq.TransactionStatus.IDLE:
         raise CommitRefusal("connection_busy", "unavailable", "the connection is not idle")
     for _ in range(attempts):
@@ -861,7 +982,7 @@ def commit_change(
             conn.execute(b"BEGIN ISOLATION LEVEL SERIALIZABLE")
             accepted = accept_change(
                 conn, proposal, tenant_id=tenant_id, validators=validators, gates=gates,
-                retention_ref=retention_ref,
+                retention_ref=retention_ref, then=then,
             )  # fmt: skip
         except _RETRIED:
             conn.rollback()

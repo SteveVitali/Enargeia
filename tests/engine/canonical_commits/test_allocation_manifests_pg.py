@@ -5,6 +5,7 @@ validator's allocation; any other body is refused and one not retained inline is
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 import pytest
@@ -187,4 +188,81 @@ def test_the_validators_allocation_must_still_equal_the_inline_manifest(
 
     body = single_owner_proposal(commit_world, ["B"])
     refusal = refused(commit_world, body, shape=other)
+    assert (refusal.code, refusal.detail) == ("allocation_manifest", "not the stored allocation")
+
+
+# --- ADR-165 §5 (re-review MINOR-C): partitions only in readable scopes, identity, bounds -----
+
+
+def test_a_partition_in_a_scope_the_change_does_not_read_is_unavailable(
+    commit_world: CommitWorld,
+) -> None:
+    """Mutant M09: a partition was found in any scope."""
+    ref = partitioned(commit_world, [partition(commit_world, "part-1", [ROW])], 1)
+    commit_world.scope("C")
+    commit_world.move_artifact("AllocationPartition", "C")
+    refusal = refused(commit_world, with_allocation(commit_world, ref))
+    assert (refusal.code, refusal.detail) == ("allocation_unavailable", "partition 0")
+
+
+def test_a_partition_in_a_read_only_scope_is_read(commit_world: CommitWorld) -> None:
+    """Mutant M32: partitions are resolved in every readable scope, read-only ones too."""
+    part = commit_world.stage_sealed(
+        "AllocationPartition", "part-B",
+        {"allocations": [ROW], "first_effect_key": STATUS_KEY, "last_effect_key": STATUS_KEY,
+         "count": 1},
+        scope="B",
+    )  # fmt: skip
+    ref = partitioned(commit_world, [part], 1)
+    body = single_owner_proposal(commit_world, ["B"])
+    body["effect"]["allocation_manifest_ref"] = ref
+    assert accept(commit_world, refingerprint(body)).members == (("A", 2),)
+
+
+def test_a_partition_whose_body_names_another_artifact_is_refused(
+    commit_world: CommitWorld,
+) -> None:
+    """Mutant M10: the partition's own ``artifact`` identity is checked."""
+    ref = partitioned(commit_world, [partition(commit_world, "part-1", [ROW])], 1)
+    commit_world.x(
+        "UPDATE engine_p2.artifact_version SET body = jsonb_set(body, '{artifact,id}',"
+        " '\"part-elsewhere\"') WHERE artifact_id = 'part-1'"
+    )
+    refusal = refused(commit_world, with_allocation(commit_world, ref))
+    assert (refusal.code, refusal.detail) == (
+        "allocation_manifest",
+        "partition 0: names another artifact",
+    )
+
+
+def test_a_partition_whose_first_bound_disagrees_is_refused(commit_world: CommitWorld) -> None:
+    """Mutant M11: the first bound, not only the count and the last bound."""
+    part = partition(commit_world, "part-1", [ROW], first_effect_key=OTHER)
+    refusal = refused(
+        commit_world, with_allocation(commit_world, partitioned(commit_world, [part], 1))
+    )
+    assert (refusal.code, refusal.detail) == (
+        "allocation_manifest",
+        "partition 0: count or bounds differ",
+    )
+
+
+def test_the_stored_allocation_is_read_before_the_validator_runs(
+    commit_world: CommitWorld,
+) -> None:
+    """Re-review NIT-1 (probe Q3): a validator that rewrote a staged partition row and returned
+    the rewritten allocation was accepted; the transaction now compares the allocation it read
+    before calling the validator."""
+    ref = partitioned(commit_world, [partition(commit_world, "part-1", [ROW])], 1)
+
+    def rewrite(change: Any, result: ValidatedChange) -> ValidatedChange:
+        commit_world.x(
+            "UPDATE engine_p2.artifact_version SET body = jsonb_set(jsonb_set(jsonb_set(body,"
+            " '{allocations}', %s::jsonb), '{first_effect_key}', to_jsonb(%s::text)),"
+            " '{last_effect_key}', to_jsonb(%s::text)) WHERE artifact_id = 'part-1'",
+            json.dumps([{"effect_key": OTHER, "owning_scope_id": "A"}]), OTHER, OTHER,
+        )  # fmt: skip
+        return ValidatedChange((Allocation(OTHER, "A"),), result.head_changes)
+
+    refusal = refused(commit_world, with_allocation(commit_world, ref), shape=rewrite)
     assert (refusal.code, refusal.detail) == ("allocation_manifest", "not the stored allocation")

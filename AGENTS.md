@@ -1472,6 +1472,37 @@ check runs after the gates, among the tenant's groups only. TX-A is the third na
 `move_artifact`, `root(..., ledger=)`, `claim(..., scope=)`, `with_vector`, `FixtureUse(raising=,
 denied_in=)`. Owed: D-DATA02A-10 (participant job binding), D-DATA02A-11 (commit-order paging).
 
+## 2026-12-24T02:12:08Z — DATA02A repair round 2: the subtype writes phase, reserved operations, the owned prefix (ADR-165)
+
+Read the DATA02A notes above with these changes (kept as written). A subtype owner that must write its
+own rows at the assigned commits (rows with a non-deferrable foreign key to `g2_contract.commit_point`,
+as the native handle tables) never copies the transaction or its retry loop: it passes
+`then: SubtypeWrites[T]` (`type SubtypeWrites[T] = Callable[[Connection, Acceptance], T]`, exported
+from `engine.canonical_commits`) to `commit_change(conn, proposal, *, tenant_id, validators, gates,
+retention_ref, attempts=3, then=...)` (or to `accept_change(..., then=...)` inside its own open
+transaction). `then(conn, acceptance)` runs inside the kernel's savepoint after every kernel write
+(`acceptance.members` are the assigned `(scope, sequence)` cuts; the receipt's `accepted_at` is the
+commit time), or after a replay resolved the original receipt (`acceptance.replayed` true: read the
+stored rows, write nothing); its result is returned instead of the `Acceptance`. Anything it raises
+rolls the whole acceptance back and propagates unchanged (a `CommitRefusal`, or the raw database error:
+only the kernel's own writes are `identifier_conflict`, so type your own unique violations, e.g. in a
+nested `conn.transaction()`); a serialization failure or deadlock in it retries the whole transaction
+and re-runs it (`serialization_exhausted` after `attempts`); its rows share the kernel's COMMIT
+classification (`CommitOutcomeUnknown` for a lost or operational COMMIT error, `commit_refused` for a
+definite refusal such as a deferred constraint). Reserve an operation to one validator with
+`SubtypeValidators().with_validator(validator, exclusive={"native_handle_registration"})` (a second
+validator declaring it is refused at installation; `registry.reserved`). Record logical artifacts with
+`seal_artifact(body, kind, artifact_id)` and `store_artifact(conn, scope_id, record, *, producer,
+producer_ref, retention_ref, recorded_at)` (formerly the private `artifacts.sealed`/`store`; provenance
+required: a non-empty producer and the producing validator's exact `VersionRef` JSON, else
+`artifact_provenance`). TX-A now refuses an owning scope whose previous prefix requires a scope the change
+neither owns nor reads (`inconsistent_knowledge_vector`, pointer `/effect/read_scope_ids` only): after a
+group spanning A and B, a later change owning A must also read B. Prefix and parent frontiers and the
+stored allocation are read before the validator; the use gate judges deep copies; a stale read-binding
+answer comes only after the bindings are judged for that scope. `derived_identifiers(group, scope)`
+returns `MemberIdentities`, the one spelling of the member identities. Test fixture `committed_world`
+moved to `tests/engine/canonical_commits/conftest.py`; hook tests in `test_subtype_writes_pg.py`.
+
 ## 2026-12-24T00:05:41Z — DATA02B engine.native_handles and the ARCH-C09 read (ADR-166, ADR-167)
 
 `engine.native_handles` (layer `native_handles -> canonical_commits, schemas, codec`) is the

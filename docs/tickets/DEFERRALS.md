@@ -1047,6 +1047,16 @@ The rows below carry 2026-12-02 already and this pass is dated 2026-12-02, so no
 - D-FUND06-4 → status unchanged (OPEN). Owner unchanged (the TX-A writer, `engine.canonical_commits`); new single trigger: DATA02C (136), the partition stager whose staged objects and partitions need `g2_contract.staging_bundle` recovery (if DATA02B, 129, stages a bundle first, it closes the row instead). TX-A writes no staging bundle yet, so there is nothing to rebind (review NIT-5).
 - D-DISC02-8 → status unchanged (OPEN). Part (e) extended: `tests/engine/execution/test_disabled_kernel.py` names a third kernel bridge by file, `engine/canonical_commits/acceptance.py` (TX-A reads participant jobs and the root ledger and runs `require_effect_authority`; it registers, claims or schedules nothing), and asserts `Runtime.commits` is `None`; no other module of the package may import the kernel.
 
+## 2026-12-24T02:12:20Z — DATA02A repair round 2 (ADR-165): notes
+
+No new rows: every round-2 item (the re-review's MINOR-A/B/C and NIT-1..3, DATA02B review F1/K1, F5/K2 and F4/K3) is fixed in this round.
+
+- D-DATA02A-2 → status unchanged (OPEN). The `UseGate` now receives a deep copy of each binding (ADR-165 §4), and a read binding is judged for a read scope before any stale answer about that scope's epoch (§6): the real gate may be asked to judge a read binding whose epoch is not the scope's, and its denial is then the answer.
+- D-DATA02A-5 → status unchanged (OPEN). Repair round 2 changes no frontend source.
+- D-DATA00F1-2 → status unchanged (OPEN). ADR-165 §6: the stored `EffectAllocationManifest` (and every partition) is read before the subtype validator runs; still the transaction's own closed reading, no schema-validity claim.
+- D-DATA02A-1 → status unchanged (OPEN). ADR-165 §3 adds a producer obligation the operator's participant decision must respect: after a group spanning several scopes, a later change owning one of them must read the others (its prefix frontier requires them), so its participants and read bindings follow.
+- D-DATA02B-1 (recorded on the DATA02B branch, not in this tree; for the coordinator to carry when this round merges forward) → the kernel half asked of DATA02A is delivered: `commit_change(..., then=)` / `accept_change(..., then=)` run a subtype owner's writes at the assigned commits inside the kernel's savepoint, SERIALIZABLE transaction, retry loop and COMMIT classification (ADR-165 §1), `with_validator(..., exclusive=)` reserves an operation to one validator (§2) and `store_artifact` records an artifact with producer provenance (§7). DATA02B's copied loop can be deleted. The in-TX-A `SubtypeValidator.apply` phase (writes on the generic route too) stays that row's DATA02C choice.
+
 ## 2026-12-24T00:05:41Z — DATA02B native handle registration and explicit legacy attachment, the ARCH-C09 read (ADR-166, ADR-167): new rows and notes
 
 | id | item | why deferred | unblocked by | how to verify | proxy now | status |

@@ -263,3 +263,58 @@ def test_dependencies_are_read_only_in_the_effects_own_scopes(commit_world: Comm
     other_history(commit_world)
     commit_world.move_artifact("DependencyManifest", "Z")
     assert group_dependencies(commit_world.conn, view) is None
+
+
+# --- ADR-165 §3: no unread scope reaches a member frontier through an owned prefix ------------
+
+
+def test_a_prefix_requiring_a_scope_the_change_does_not_read_is_refused(
+    commit_world: CommitWorld,
+) -> None:
+    """Re-review MINOR-A (probe Q1): A:1 (an earlier change that read Z) requires Z:1, and Z is
+    neither owned nor read. The coherent empty prefix A:0 was accepted and the new member A:2 and
+    the receipt named Z:1; now the change must read Z itself."""
+    commit_world.scope("Z", available=False)
+    commit_world.x("INSERT INTO engine_p2.commit_requirement VALUES ('A', 1, 'Z', 1)")
+    body = single_owner_proposal(commit_world, [])
+    body["attempt"]["read_policy_bindings"] = []
+    refusal = refused(commit_world, with_vector(body, [("A", 0)]))
+    assert (refusal.code, refusal.cuts, refusal.pointers) == (
+        "inconsistent_knowledge_vector",
+        (),
+        ("/effect/read_scope_ids",),
+    )
+    assert "Z" not in str(refusal)
+
+
+def test_a_prefix_requirement_in_a_declared_read_scope_is_kept(commit_world: CommitWorld) -> None:
+    commit_world.scope("Z")
+    commit_world.x("INSERT INTO engine_p2.commit_requirement VALUES ('A', 1, 'Z', 1)")
+    accepted = accept(commit_world, single_owner_proposal(commit_world, ["Z"]))
+    assert accepted.receipt["dependency_frontier"] == [
+        {"scope_id": "A", "sequence": 2},
+        {"scope_id": "Z", "sequence": 1},
+    ]
+
+
+# --- ADR-165 §6 (re-review NIT-2): a denied read scope never reveals its policy epoch ---------
+
+
+@pytest.mark.parametrize(
+    "reading",
+    [
+        pytest.param(["B"], id="a-binding-of-no-read-scope"),
+        pytest.param(["A", "B"], id="a-read-scope-without-a-binding-at-its-epoch"),
+    ],
+)
+def test_a_denied_read_scope_never_reveals_its_policy_epoch(
+    commit_world: CommitWorld, reading: list[str]
+) -> None:
+    """B's epoch moved to 4 and the read binding (epoch 3) is denied in B: the answer is the
+    denial, the same as at the right epoch, never ``policy_epoch_changed``."""
+    commit_world.x("UPDATE g2_contract.control_scope SET policy_epoch = 4 WHERE scope_id = 'B'")
+    use = FixtureUse(denied_in={(DERIVE, "B")})
+    refusal = refused(commit_world, single_owner_proposal(commit_world, reading), gates=gates(use))
+    assert (refusal.code, refusal.detail) == ("use_denied", "B")
+    permitted = refused(commit_world, single_owner_proposal(commit_world, reading))
+    assert permitted.code == "policy_epoch_changed"  # a permitted reader learns the epoch moved

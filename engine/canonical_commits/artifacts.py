@@ -12,6 +12,11 @@ form): the owner body plus an ``artifact`` member ``{kind, id, version, digest}`
 digest is ``logical-artifact/1`` over the body minus only that digest, computed by the one codec.
 They are registered under the D201 contract schema revision, which must already be registered
 with the pinned D201 digest (the transaction never registers a schema).
+
+``seal_artifact`` and ``store_artifact`` are the one sealing and insert path for such records,
+public so a subtype owner records its own logical artifacts (in its ``then`` phase) through them
+with its producer provenance: a producer name and the exact ``VersionRef`` of the validator that
+produced it (ADR-165 §7); an empty or malformed provenance is refused.
 """
 
 from __future__ import annotations
@@ -27,6 +32,7 @@ from engine.codec import (
     CODEC_ID,
     D201_CONTRACTS_SHA256,
     D201_SCHEMA_ID,
+    CodecError,
     VersionRef,
     encode,
     owner_digest,
@@ -74,7 +80,7 @@ def resolve(conn: Connection, ref: VersionRef, *, scopes: Sequence[str]) -> Stor
     return StoredArtifact(scope, ref, uri, version, body, object_id)
 
 
-def sealed(body: Mapping[str, Any], kind: str, artifact_id: str) -> dict[str, Any]:
+def seal_artifact(body: Mapping[str, Any], kind: str, artifact_id: str) -> dict[str, Any]:
     """``body`` as a logical artifact: its ``artifact`` member carries the logical digest."""
     record = copy.deepcopy(dict(body))
     record["artifact"] = {"kind": kind, "id": artifact_id, "version": "1", "digest": "0" * 64}
@@ -86,16 +92,25 @@ def ref_of(record: Mapping[str, Any]) -> VersionRef:
     return VersionRef.from_json(record["artifact"])
 
 
-def store(
+def store_artifact(
     conn: Connection,
     scope_id: str,
     record: Mapping[str, Any],
     *,
+    producer: str,
     producer_ref: Mapping[str, Any],
     retention_ref: str,
     recorded_at: datetime,
 ) -> VersionRef:
-    """Insert one sealed logical artifact (an existing identity is refused by the key)."""
+    """Insert one sealed logical artifact (an existing identity is refused by the key) with its
+    provenance: ``producer`` (a non-empty name) and ``producer_ref`` (the exact ``VersionRef`` of
+    the producing validator, as JSON)."""
+    try:
+        VersionRef.from_json(dict(producer_ref))
+    except (CodecError, KeyError, TypeError, ValueError):
+        raise CommitRefusal("artifact_provenance", "invalid", "no producer reference") from None
+    if type(producer) is not str or not producer.strip():
+        raise CommitRefusal("artifact_provenance", "invalid", "no producer")
     ref = ref_of(record)
     if owner_digest(ARTIFACT_PROFILE, record).hex != ref.digest:
         raise CommitRefusal("artifact_digest", "invalid", "not a sealed logical artifact")
@@ -107,7 +122,7 @@ def store(
         (
             scope_id, ref.kind, ref.id, ref.version, D201_SCHEMA_ID, D201_SCHEMA_VERSION,
             jsonb(record), ref.digest, ARTIFACT_PROFILE, CODEC_ID,
-            jsonb(dict(producer_ref)), retention_ref, recorded_at, PRODUCER,
+            jsonb(dict(producer_ref)), retention_ref, recorded_at, producer,
         ),
     )  # fmt: skip
     return ref
