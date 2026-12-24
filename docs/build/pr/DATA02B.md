@@ -5,7 +5,8 @@ PR-Identity: DATA02B
 Implements docs/tickets/129_DATA02B__native-handle-registration-and-explicit-legacy-attachment.md
 (chain row 129), including the 2026-12-23T23:15:59Z dispatch note. Decisions: ADR-166 (the
 `native_handle_registration` subtype and explicit legacy attachment), ADR-167 (the ARCH-C09 read
-owner and the source-record drawer).
+owner and the source-record drawer), ADR-168 (repair round 1: the kernel's writes phase, one
+identity per observation, tenant-bounded attachments; amends ADR-166/167 by reference).
 
 Requirements (contributor only; no additional sole requirement ownership):
 
@@ -41,9 +42,29 @@ success supplies no actual J01, independent truth, cost, public or commercial cl
 - Dependency-rules table, module map, Django-free list and architecture guide gain the layer.
 - No pinned SQL, fixture, digest, grant, role or policy changes; no new schema object.
 
+## Repair round 1 (ADR-168)
+
+- `register_native_handles` is the kernel's `commit_change(..., then=)` and `accept_registration`
+  its `accept_change(..., then=)` (ADR-165): the copied retry loop is deleted, so retries,
+  `serialization_exhausted`, `connection_busy`, `commit_refused` and `CommitOutcomeUnknown` are the
+  kernel's (review MAJOR F1, audit F1, K1).
+- `install_validator` installs the validator with `exclusive={"native_handle_registration"}` (K2,
+  review F5, audit F5); attachments are recorded with `store_artifact`, producer `native handles`,
+  `producer_ref` the validator's `VersionRef` (K3, review F4).
+- One native identity per accepted observation: `observation_repeated` within a plan,
+  `observation_registered` across plans (audit F2).
+- A second tenant may attach its own observation to the shared handle; `read_handle` lists only
+  the reader's attachments (audit F3, review F3; D-DISC01B-10, D-OPS03-10 cited).
+- Only the unique tuple is `tuple_collision`; the id is `handle_id_collision`; held storage ids and
+  attachment identities are `handle_storage_held` / `attachment_identity_held` (audit F4, review F7).
+- Observations are read only in readable scopes (audit F6); a replay keeps plan order (audit F7,
+  review F6); two legacy intake adapters are `legacy_adapter_ambiguous` (audit F9).
+- Tests for every rule the review's mutants found unprotected (review F2, F8).
+
 ## Kernel (engine.canonical_commits) symbols consumed
 
-`accept_change`, `decode_proposal`, `SubtypeValidators.with_validator`, `CurrentGates`,
+`accept_change` and `commit_change` (with `then=`), `SubtypeWrites`, `store_artifact`, `resolve`,
+`decode_proposal`, `SubtypeValidators.with_validator` (with `exclusive=`), `CurrentGates`,
 `Acceptance` (`receipt`, `members`, `replayed`), `CommitOutcomeUnknown`, `CommitRefusal`,
 `Allocation`, `HeadChange`, `PendingChange` (`proposal`, `references[*].body/.ref`, `heads`),
 `ValidatedChange`, `ValidatorIdentity`, `allocation_key`, `read_group`; `ChangeProposal`
@@ -58,7 +79,10 @@ See docs/build/runs/DATA02B.md (commands, test counts, mutants, gap table).
 
 D-DATA02B-1 (kernel post-assignment subtype phase), -2 (plan/attachment schemas not registered),
 -3 (native batches from DISC03C), -4 (grants, F-018), -5 (readings to confirm), -6 (staging and
-composed layers), -7 (dedicated ARCH-C09 panels), -8 (registration through the command protocol);
+composed layers), -7 (dedicated ARCH-C09 panels), -8 (registration through the command protocol),
+-9 (artifact-kind ownership in the kernel store, round 1); D-DATA02B-1's kernel half delivered by
+ADR-165 (the in-TX-A `apply` phase stays DATA02C's); round-1 notes on D-DATA02B-1/-2..8,
+D-DISC01B-10, D-OPS03-10;
 notes on D-DATA02A-1/-2/-4/-5, D-ADMIN01A2-2, D-FUND06-4, D-FUND05-1, D-DISC03A-5, D-OPS03-10,
 D-AMEND01-2, D-OPS02-1, D-DATA00F1-1..6.
 

@@ -1534,3 +1534,24 @@ member of the validated-writer role, test-only), `tests/engine/workbench/native_
 `legacy_handle`, `writer_database`, `oracle`) and `tests/support/native_handle_routes.py`; the
 browser server adds `connect_native_handles`; spec `source-records.spec.ts`. Native batches are
 installation-owner fixture rows until DISC03C (D-DATA02B-3). No grant (F-018, D-DATA02B-4).
+
+## 2026-12-24T03:24:58Z — DATA02B repair round 1: the kernel's writes phase, one identity per observation (ADR-168)
+
+Read the DATA02B note above with these changes (kept as written). `register_native_handles` is the
+kernel's `commit_change(..., then=...)` and `accept_registration` its `accept_change(..., then=...)`:
+the handle rows are the kernel's post-assignment phase (`registration._phase`, a replay reads the
+stored rows in plan order), and retries, `serialization_exhausted`, `connection_busy`,
+`transaction_required`, `commit_refused` and `CommitOutcomeUnknown` are the kernel's; never add a
+retry loop here. Install the native validator only with `engine.native_handles.install_validator(validators,
+validator)` (`exclusive={"native_handle_registration"}`). Attachments are recorded with the kernel's
+`store_artifact` (producer `native handles`, `producer_ref` the validator's `VersionRef`). One accepted
+observation is the subject of one identity (`observation_repeated` in one plan, `observation_registered`
+across plans; `registry.observation_holders` locks the observation row). Only the seven-column unique
+tuple is `tuple_collision`; the id is `handle_id_collision`; a held storage id or attachment identity is
+`handle_storage_held`/`attachment_identity_held` (a race at the write is the raw unique violation). A batch
+member needs its batch and observation in readable scopes. Two legacy intake adapters are
+`legacy_adapter_ambiguous`. A second tenant may attach its own observation to a shared handle;
+`read_handle` lists only attachments of groups the reader may read. Tests: `test_commit_classification_pg.py`,
+`test_registration_identity_pg.py`, `test_cross_tenant_pg.py` (support `SecondTenant`, `permit_observation`,
+`native_proposal(..., observation_ids=)`), `tests/engine/workbench/native_handles/test_identifier_bounds.py`.
+Owed: D-DATA02B-9 (artifact-kind ownership).
