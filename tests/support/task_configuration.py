@@ -134,10 +134,11 @@ class FixtureProcessor:
     def set(self, ref: Mapping[str, Any], outcome: str, *, tenant: str = TENANT) -> None:
         self.outcomes[(tenant, FixtureReferences._key(ref))] = outcome
 
-    def judge(self, realm: str, tenant_id: str, ref: Mapping[str, Any], now: datetime) -> str:
+    def judge(self, realm: str, tenant_id: str, program: Mapping[str, Any], now: datetime) -> str:
         if self.unknown:
             raise ConfigurationRefusal("unavailable", "policy_service_unavailable")
-        return self.outcomes.get((tenant_id, FixtureReferences._key(ref)), "processor_unknown")
+        key = FixtureReferences._key(program["processor_authority_ref"])
+        return self.outcomes.get((tenant_id, key), "processor_unknown")
 
 
 def budget_body(**changes: Any) -> Doc:
@@ -278,6 +279,7 @@ class TaskWorld:
             state.kind,
             state.record_id,
             unshared(body),
+            expected=None if state.kind == PROMPT_KIND else unshared(state.head.ref),
             tenant_id=tenant,
             actor=actor,
             command_id=self.command(),
@@ -302,7 +304,8 @@ class TaskWorld:
             "returned_model_id": "synthetic-model",
             "reported_revision": None,
             "reported_fingerprint": None,
-            "observed_at": "2026-01-01T00:00:00Z",
+            # Observed now: never before the version was recorded (observed_before_version).
+            "observed_at": self.clock.isoformat().replace("+00:00", "Z"),
             "output_digest": "c" * 64,
         }
         return body | changes

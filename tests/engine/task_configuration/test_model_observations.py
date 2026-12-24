@@ -22,9 +22,19 @@ DECLARED = {"model_id": "m", "resolved_provider_version": "v1", "provider_finger
             {"returned_model_id": "m", "reported_revision": "v1", "reported_fingerprint": "fp"},
             ("same_observable_identity", "not_due"),
         ),
+        # A declared revision or fingerprint no longer reported never matches (ADR-183 §6; this
+        # case read same_observable_identity/not_due before repair round 1).
         (
             {"returned_model_id": "m", "reported_revision": None, "reported_fingerprint": None},
-            ("same_observable_identity", "not_due"),
+            ("unknown", "required"),
+        ),
+        (
+            {"returned_model_id": "m", "reported_revision": "v1", "reported_fingerprint": None},
+            ("unknown", "required"),
+        ),
+        (
+            {"returned_model_id": "m", "reported_revision": None, "reported_fingerprint": "fp"},
+            ("unknown", "required"),
         ),
         (
             {"returned_model_id": "m2", "reported_revision": "v1", "reported_fingerprint": "fp"},
@@ -38,9 +48,11 @@ DECLARED = {"model_id": "m", "resolved_provider_version": "v1", "provider_finger
             {"returned_model_id": "m", "reported_revision": "v1", "reported_fingerprint": "fp2"},
             ("changed", "required"),
         ),
+        # Nothing reported of a declared revision and fingerprint: dropped, so required (this
+        # case read unknown/unavailable before repair round 1).
         (
             {"returned_model_id": None, "reported_revision": None, "reported_fingerprint": None},
-            ("unknown", "unavailable"),
+            ("unknown", "required"),
         ),
     ],
 )
@@ -48,6 +60,14 @@ def test_the_observables_are_compared_with_the_declared_identity(
     observed: dict[str, Any], expected: tuple[str, str]
 ) -> None:
     assert observe(observed, DECLARED) == expected
+
+
+def test_nothing_comparable_is_unknown_and_unavailable() -> None:
+    model_only = DECLARED | {"resolved_provider_version": None, "provider_fingerprint": None}
+    nothing = {"returned_model_id": None, "reported_revision": None, "reported_fingerprint": None}
+    assert observe(nothing, model_only) == ("unknown", "unavailable")
+    same = {"returned_model_id": "m", "reported_revision": None, "reported_fingerprint": None}
+    assert observe(same, model_only) == ("same_observable_identity", "not_due")
 
 
 def test_an_observable_the_version_never_declared_requires_revalidation() -> None:

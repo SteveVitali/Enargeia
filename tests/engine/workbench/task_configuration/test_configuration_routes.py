@@ -23,6 +23,7 @@ from engine.workbench.commands import (
     command_fingerprint,
     read_body,
 )
+from engine.workbench.resources import wire_time
 from engine.workbench.routes import BINDINGS, TASK_CONFIGURATION_ROUTES
 from engine.workbench.task_configuration import COMMANDS, READS, TASK_CONFIGURATION_PURPOSE
 from tests.engine.workbench.task_configuration.support import (
@@ -265,9 +266,12 @@ def test_a_changed_observable_is_visible_and_blocks_new_policies(
         "synthetic", "ModelProgramVersion", program["id"], tenant_id=world.tenant
     )
     assert state is not None
+    observed = wire_time(world.mount.now())
     world.world.configurations.record_receipt(
         "synthetic",
-        world.world.observation(state, returned_model_id="synthetic-model-next"),
+        world.world.observation(
+            state, returned_model_id="synthetic-model-next", observed_at=observed
+        ),
         tenant_id=world.tenant,
         actor="executor",
         command_id="receipt-1",
@@ -310,13 +314,19 @@ def test_read_refusals_and_paging(task_routes: TaskRouteWorld) -> None:
     assert world.get(f"{POLICIES}/absent").status_code == 404
     assert world.get(f"{POLICIES}?cursor=nope").status_code == 410
     assert world.get(f"{POLICIES}?colour=red").status_code == 400
-    # A PromptVersion carries no identity of its own (E201): the page cursor is the record ID.
-    first, _ = world.prompt(name="first"), world.prompt(name="second")
+    # A PromptVersion carries no identity of its own (E201): the page cursor is the record ID,
+    # and a prompt page names its last item too (ADR-183 §10; the last page's cursor was null
+    # before repair round 1), so following it reaches an empty page.
+    first, second = world.prompt(name="first"), world.prompt(name="second")
     page = world.json(f"{PROMPTS}?limit=1")
     assert len(page["items"]) == 1 and page["next_cursor"] is not None
     rest = world.json(f"{PROMPTS}?limit=1&cursor={page['next_cursor']}")
-    assert len(rest["items"]) == 1 and rest["next_cursor"] is None
-    assert {page["items"][0]["name"], rest["items"][0]["name"]} == {"first", "second"}
+    assert len(rest["items"]) == 1 and rest["next_cursor"] is not None
+    assert {page["next_cursor"], rest["next_cursor"]} == {first["id"], second["id"]}
+    names = {page["next_cursor"]: page["items"][0], rest["next_cursor"]: rest["items"][0]}
+    assert (names[first["id"]]["name"], names[second["id"]]["name"]) == ("first", "second")
+    end = world.json(f"{PROMPTS}?limit=1&cursor={rest['next_cursor']}")
+    assert (end["items"], end["next_cursor"]) == ([], None)
     assert world.get(f"{PROMPTS}/{first['id']}?limit=1").status_code == 400
 
 

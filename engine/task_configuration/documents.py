@@ -13,8 +13,10 @@ Identity is the server's. ``seal`` sets a C202 body's ``ArtifactRef`` (opaque ID
 the C202 schema version) and its ``logical-artifact/1`` digest over the whole body; a prompt (an
 E201 body without an ``artifact`` member) is identified by the ``logical-artifact/1`` digest of
 its owner record ``{artifact: {kind, id, version}, schema_uri, document}`` (``prompt_digest``). A
-JSON number that is not an integer (a model's ``temperature``) is hashed as the exact decimal it
-was written as, never as a binary float.
+JSON number that is not an integer (a model's ``temperature``) is stored and hashed as the exact
+decimal it was written as (``exact_number``): an exact codec ``JsonNumber`` or ``Decimal`` as
+given, and a binary float as its own exact value (the shared transport only passes a float that is
+exactly the decimal written, ADR-029), never as ``repr(float)`` (ADR-183 §9).
 """
 
 from __future__ import annotations
@@ -27,7 +29,7 @@ from decimal import Decimal
 from types import MappingProxyType
 from typing import Any, Final, cast
 
-from engine.codec import JsonValue, encode, escape, owner_digest
+from engine.codec import CodecError, JsonNumber, JsonValue, encode, escape, owner_digest
 from engine.schemas import C202, InstanceError, schema_validator
 
 from .records import ConfigurationRefusal
@@ -50,6 +52,10 @@ from .vocabulary import (
 )
 
 _DIGEST: Final = re.compile(r"^[a-f0-9]{64}$")
+# RFC 3339 ``date-time`` (section 5.6): full-date "T" full-time with a numeric offset or "Z".
+_DATE_TIME: Final = re.compile(
+    r"^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?([Zz]|[+-][0-9]{2}:[0-9]{2})$"
+)
 _SHORT: Final = 256
 SAFE_INTEGER: Final = 2**53 - 1
 
@@ -72,11 +78,28 @@ def freeze(value: Any) -> Any:
     return value
 
 
+def exact_number(value: Any) -> Decimal | None:
+    """The exact finite decimal of a non-integer JSON number: a codec ``JsonNumber`` or a
+    ``Decimal`` as written, a binary float as its own exact value (never ``repr``), else
+    ``None``."""
+    try:
+        if type(value) is JsonNumber:
+            number = value.as_decimal()
+        elif type(value) is Decimal:
+            number = value
+        elif type(value) is float:
+            number = Decimal(value)
+        else:
+            return None
+    except CodecError:
+        return None
+    return number if number.is_finite() else None
+
+
 def exact(value: Any) -> Any:
-    """``value`` with each binary float as the decimal it was written as (the codec hashes no
-    float; ``json_instance`` only ever yields a float that is exactly its decimal)."""
-    if type(value) is float:
-        return Decimal(repr(value))
+    """``value`` with each non-integer number as its exact decimal (the codec hashes no float)."""
+    if type(value) in (float, JsonNumber):
+        return exact_number(value)
     if isinstance(value, Mapping):
         return {k: exact(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
@@ -113,8 +136,8 @@ def refuse_text(value: Any) -> None:
 
 
 def parse_time(value: Any) -> datetime | None:
-    """The instant of an RFC 3339 ``date-time`` with an offset, else ``None``."""
-    if type(value) is not str or len(value) > 64 or "T" not in value.upper():
+    """The instant of an RFC 3339 ``date-time`` (``_DATE_TIME``), else ``None``."""
+    if type(value) is not str or len(value) > 64 or not _DATE_TIME.match(value):
         return None
     try:
         moment = datetime.fromisoformat(value.replace("z", "Z").replace("Z", "+00:00"))
@@ -213,7 +236,8 @@ class _Shape:
             self.fail(pointer)
 
     def count(self, value: Any, pointer: str) -> None:
-        if type(value) is not int or not 0 <= value <= SAFE_INTEGER:
+        """A non-negative JSON integer (C202 sets no maximum: any the codec holds)."""
+        if type(value) is not int or value < 0:
             self.fail(pointer)
 
     def artifact_ref(self, value: Any, pointer: str) -> None:
@@ -267,7 +291,8 @@ def decode_program(raw: Any) -> dict[str, Any]:
     shape.nullable_text(body.get("provider_fingerprint"), "/provider_fingerprint")
     generation = shape.members(body.get("generation"), "/generation", GENERATION_MEMBERS)
     temperature: Any = generation.get("temperature")
-    if type(temperature) not in (int, float) or not temperature >= 0:
+    number = temperature if type(temperature) is int else exact_number(temperature)
+    if number is None or not number >= 0:
         shape.fail("/generation/temperature")
     shape.count(generation.get("max_output_tokens"), "/generation/max_output_tokens")
     if generation.get("seed") is not None:
@@ -281,6 +306,8 @@ def decode_program(raw: Any) -> dict[str, Any]:
     shape.time(body.get("revision_observed_at"), "/revision_observed_at", nullable=True)
     shape.done()
     copy: dict[str, Any] = plain(body)
+    if type(temperature) is not int:
+        copy["generation"]["temperature"] = number  # stored as its exact decimal
     refuse_text(copy)
     return copy
 

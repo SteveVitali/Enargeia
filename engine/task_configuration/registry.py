@@ -8,7 +8,10 @@ revision of a model program or task policy is a **challenger** version, recorded
 version it would replace, and inherits none of its assurance (the inspection's ``assurance_refs``
 are always empty here: evaluation is SEM03B's and the independent evaluator's). Item commands are
 also guarded by the shared protocol's If-Match (the record's transport ETag), so a stale preview
-is 412; the head is checked again at the append (409 ``<kind>_head_changed``).
+is 412. Every revision carries an exact typed expected head (``expected``: the head's C202
+``ArtifactRef``; a prompt's is its E201 ``expected_previous``), compared with the head inside the
+lock at the append (409 ``<kind>_head_changed``); the admission token never substitutes for it
+(packet ``b97``, ADR-183 §3).
 
 **Prompts** (E201 ``PromptVersion``): ``expected_previous`` is null on create
 (``expected_previous_on_create``) and exactly the head's E201 ref on revise (409
@@ -40,9 +43,19 @@ never proves unchanged behaviour or calibration.
 current ``BudgetProfile`` (``kernel_ceiling`` reads it in the kernel's dimensions); a method that
 calls no model has no model program and zero model calls and tokens, one that does has a model
 program and at least one model call; tools listed need tool calls and no tools need zero; each
-model program is an exact recorded version, not awaiting revalidation, whose input and output
-schemas are the policy's input and result schemas, whose output tokens fit the budget and whose
-processor permission is current now. Every cited ref resolves exactly (``CitedReferences``).
+model program is an exact recorded version, not awaiting revalidation and with no stale
+dependency, whose input and output schemas are the policy's input and result schemas, whose output
+tokens fit the budget, whose tool schemas are present exactly when the policy allows tools, and
+whose processor permission is current now; a model method needs input and output tokens. Every
+cited ref resolves exactly (``CitedReferences``). The revalidation of each cited program version is
+judged again inside the lock at the append, so a receipt recorded meanwhile is never missed
+(ADR-183 §4). A policy revision whose cited programs change provider or model is recorded as a
+substitution.
+
+**Currentness.** A program's prompt, retrieval packages and cited refs, and a policy's citations,
+are judged again at every read and at every citation (``program_problems``,
+``policy_omissions``): a stale dependency disables the program with a named reason and nothing
+stale is adopted (ADR-183 §5).
 """
 
 from __future__ import annotations
@@ -78,9 +91,11 @@ from .records import (
     ConfigurationRefusal,
     Event,
     ProcessorAuthority,
+    RefusalKind,
     RetrievalPackages,
 )
 from .vocabulary import (
+    DROPPABLE,
     E201_SCHEMA,
     E201_VERSION,
     MODEL_METHODS,
@@ -159,6 +174,28 @@ class _Record:
     events: list[Event] = field(default_factory=list)
     receipts: list[Receipt] = field(default_factory=list)
     revalidation: dict[str, Mapping[str, Any]] = field(default_factory=dict)
+    # The requiring receipts a later version answered (no longer carried to new versions).
+    answered: set[str] = field(default_factory=set)
+
+    def version(self, number: str) -> RecordedVersion | None:
+        return next((v for v in self.versions if v.version == number), None)
+
+    def outstanding(self) -> list[Receipt]:
+        """The requiring receipts no later version has answered (ADR-183 §1)."""
+        return [
+            r
+            for r in self.receipts
+            if r._document["revalidation_state"] == "required" and r.ref["id"] not in self.answered
+        ]
+
+    def answers(self, receipt: Receipt, challenger: Mapping[str, Any]) -> bool:
+        """Whether ``challenger``'s declared identity answers what ``receipt`` observed: the
+        same provider the receipt was observed from, and the receipt judged against the
+        challenger is ``same_observable_identity`` (nothing changed, dropped or undeclared)."""
+        observed = self.version(str(receipt._document["model_program_ref"]["version"]))
+        if observed is None or observed.document()["provider"] != challenger["provider"]:
+            return False
+        return observe(receipt.document(), challenger) == ("same_observable_identity", "not_due")
 
     def event(
         self,
@@ -191,11 +228,17 @@ def prompt_e201_ref(ref: Mapping[str, Any]) -> dict[str, Any]:
 
 def observe(observation: Mapping[str, Any], program: Mapping[str, Any]) -> tuple[str, str]:
     """``(change_status, revalidation_state)`` of one call's observables against the program
-    version's declared identity (module docstring)."""
+    version's declared identity (module docstring). A declared revision or fingerprint the call
+    no longer reports never matches (``DROPPABLE``)."""
     pairs = [(observation[got], program[declared]) for got, declared in OBSERVABLES]
     if any(a is not None and b is not None and a != b for a, b in pairs):
         return "changed", "required"
-    if any(a is not None and b is None for a, b in pairs):
+    dropped = [
+        observation[got] is None and program[declared] is not None
+        for got, declared in OBSERVABLES
+        if got in DROPPABLE
+    ]
+    if any(dropped) or any(a is not None and b is None for a, b in pairs):
         return "unknown", "required"
     if not any(a is not None and b is not None for a, b in pairs):
         return "unknown", "unavailable"
@@ -267,18 +310,67 @@ class TaskConfigurations:
     def processor_judgement(
         self, realm: str, tenant_id: str, program: Mapping[str, Any], now: datetime
     ) -> str:
-        """``permit`` or why the program's processor authority does not permit now (unknown
-        control raises ``unavailable``)."""
-        return self.processor.judge(realm, tenant_id, program["processor_authority_ref"], now)
+        """``permit`` or why the program's processor authority does not permit sending task
+        inputs to its provider now (unknown control raises ``unavailable``)."""
+        return self.processor.judge(realm, tenant_id, program, now)
 
-    def availability(self, realm: str, state: RecordState, now: datetime) -> tuple[str, list[str]]:
-        """The E201 ``ModelInspection`` availability of a program's head and why."""
-        head = state.head
+    def program_problems(
+        self, realm: str, tenant_id: str, body: Mapping[str, Any]
+    ) -> list[tuple[RefusalKind, str, str]]:
+        """What no longer holds for a program version's dependencies now, as ``(kind, code,
+        pointer)``: its prompt (an exact recorded prompt version with the same schemas), each
+        retrieval package (an exact recorded, unretired version) and every other cited ref."""
+        found: list[tuple[RefusalKind, str, str]] = []
+        prompt = self.resolve(realm, PROMPT_KIND, body["prompt_artifact_ref"], tenant_id=tenant_id)
+        if prompt is None:
+            found.append(("invalid", "prompt_unresolved", "/prompt_artifact_ref"))
+        else:
+            document = prompt[1].document()
+            for name in ("input_schema_ref", "output_schema_ref"):
+                if not same(body[name], document[name]):
+                    found.append(("invalid", "prompt_schema_mismatch", f"/{name}"))
+        for i, ref in enumerate(body["retrieval_package_refs"]):
+            pointer = f"/retrieval_package_refs/{i}"
+            package = (
+                None
+                if ref["kind"] != PACKAGE_KIND
+                else self.packages.package(realm, str(ref["id"]), tenant_id=tenant_id)
+            )
+            versions = () if package is None else package.versions
+            if not any(same(ref, v.ref) and ref == dict(v.ref) for v in versions):
+                found.append(("invalid", "retrieval_package_unresolved", pointer))
+            elif package is not None and package.lifecycle == "retired":
+                found.append(("conflict", "retrieval_package_retired", pointer))
+        cited = [
+            (f"/{n}", body[n])
+            for n in ("input_schema_ref", "output_schema_ref", "change_policy_ref")
+        ]
+        for member in ("demonstration_refs", "tool_schema_refs"):
+            cited += [(f"/{member}/{i}", r) for i, r in enumerate(body[member])]
+        found += self._unresolved(realm, tenant_id, cited)
+        return found
+
+    def availability(
+        self,
+        realm: str,
+        state: RecordState,
+        now: datetime,
+        version: RecordedVersion | None = None,
+    ) -> tuple[str, list[str]]:
+        """The E201 ``ModelInspection`` availability of a program version (its head by default)
+        and why: awaiting revalidation, a stale dependency (``<code>:<pointer>``) or processor
+        permission not current; unknown control is ``unknown``."""
+        chosen = state.head if version is None else version
         reasons = []
-        if head.version in state.revalidation:
+        if chosen.version in state.revalidation:
             reasons.append("revalidation_required")
+        document = chosen.document()
+        reasons += [
+            f"{code}:{pointer}"
+            for _, code, pointer in self.program_problems(realm, state.tenant_id, document)
+        ]
         try:
-            judged = self.processor_judgement(realm, state.tenant_id, head.document(), now)
+            judged = self.processor_judgement(realm, state.tenant_id, document, now)
         except ConfigurationRefusal as refusal:
             if refusal.kind != "unavailable":
                 raise
@@ -318,8 +410,9 @@ class TaskConfigurations:
         return kernel_ceiling(self.budget(realm, tenant_id, policy["budget_ref"], now))
 
     def policy_omissions(self, realm: str, state: RecordState, now: datetime) -> list[str]:
-        """What no longer holds for a policy's head now: its expiry, its budget and each model
-        program's revalidation and processor permission (judged again at every read)."""
+        """What no longer holds for a policy's head now: its expiry, its budget, its cited refs
+        and each model program's revalidation, dependencies and processor permission (judged
+        again at every read)."""
         body = state.head.document()
         tenant = state.tenant_id
         omissions = []
@@ -335,6 +428,10 @@ class TaskConfigurations:
         else:
             if ceiling.paid_blocked is not None:
                 omissions.append(f"paid_dispatch_blocked:{ceiling.paid_blocked}")
+        omissions += [
+            f"{code}:{pointer}"
+            for _, code, pointer in self._unresolved(realm, tenant, _policy_citations(body))
+        ]
         for ref in body["allowed_model_program_refs"]:
             found = self.resolve(realm, PROGRAM_KIND, ref, tenant_id=tenant)
             if found is None:
@@ -343,18 +440,28 @@ class TaskConfigurations:
             program, version = found
             if version.version in program.revalidation:
                 omissions.append(f"model_program_revalidation_required:{ref['id']}")
-            judged = self.processor_judgement(realm, tenant, version.document(), now)
+            document = version.document()
+            for _, code, _ in self.program_problems(realm, tenant, document):
+                omissions.append(f"model_program_stale:{ref['id']}:{code}")
+            judged = self.processor_judgement(realm, tenant, document, now)
             if judged != "permit":
                 omissions.append(f"processor_not_current:{ref['id']}")
         return omissions
 
     # --- checks ---------------------------------------------------------------------------
 
+    def _unresolved(
+        self, realm: str, tenant_id: str, refs: Sequence[tuple[str, Any]]
+    ) -> list[tuple[RefusalKind, str, str]]:
+        return [
+            ("invalid", "reference_unresolved", pointer)
+            for pointer, ref in refs
+            if not self.references.resolves(realm, tenant_id, pointer.split("/")[1], ref)
+        ]
+
     def _cited(self, realm: str, tenant_id: str, refs: Sequence[tuple[str, Any]]) -> None:
-        for pointer, ref in refs:
-            member = pointer.split("/")[1]
-            if not self.references.resolves(realm, tenant_id, member, ref):
-                raise ConfigurationRefusal("invalid", "reference_unresolved", pointer)
+        for kind, code, pointer in self._unresolved(realm, tenant_id, refs)[:1]:
+            raise ConfigurationRefusal(kind, code, pointer)
 
     def _check_prompt(self, realm: str, tenant_id: str, body: Mapping[str, Any]) -> None:
         names = body["variable_names"]
@@ -393,35 +500,8 @@ class TaskConfigurations:
             raise ConfigurationRefusal(
                 "invalid", "revision_observed_in_future", "/revision_observed_at"
             )
-        found = self.resolve(realm, PROMPT_KIND, body["prompt_artifact_ref"], tenant_id=tenant_id)
-        if found is None:
-            raise ConfigurationRefusal("invalid", "prompt_unresolved", "/prompt_artifact_ref")
-        prompt = found[1].document()
-        for mine, theirs in (
-            ("input_schema_ref", "input_schema_ref"),
-            ("output_schema_ref", "output_schema_ref"),
-        ):
-            if not same(body[mine], prompt[theirs]):
-                raise ConfigurationRefusal("invalid", "prompt_schema_mismatch", f"/{mine}")
-        for i, ref in enumerate(body["retrieval_package_refs"]):
-            pointer = f"/retrieval_package_refs/{i}"
-            package = (
-                None
-                if ref["kind"] != PACKAGE_KIND
-                else self.packages.package(realm, str(ref["id"]), tenant_id=tenant_id)
-            )
-            versions = () if package is None else package.versions
-            if not any(same(ref, v.ref) and ref == dict(v.ref) for v in versions):
-                raise ConfigurationRefusal("invalid", "retrieval_package_unresolved", pointer)
-            if package is not None and package.lifecycle == "retired":
-                raise ConfigurationRefusal("conflict", "retrieval_package_retired", pointer)
-        cited = [
-            (f"/{n}", body[n])
-            for n in ("input_schema_ref", "output_schema_ref", "change_policy_ref")
-        ]
-        for member in ("demonstration_refs", "tool_schema_refs"):
-            cited += [(f"/{member}/{i}", r) for i, r in enumerate(body[member])]
-        self._cited(realm, tenant_id, cited)
+        for kind, code, pointer in self.program_problems(realm, tenant_id, body)[:1]:
+            raise ConfigurationRefusal(kind, code, pointer)
         judged = self.processor_judgement(realm, tenant_id, body, now)
         if judged != "permit":
             raise ConfigurationRefusal(
@@ -445,8 +525,9 @@ class TaskConfigurations:
                 raise ConfigurationRefusal(
                     "invalid", "model_program_missing", "/allowed_model_program_refs"
                 )
-            if budget["model_calls"] < 1:
-                raise ConfigurationRefusal("invalid", "model_calls_zero", "/budget_ref")
+            for name in ("model_calls", "input_tokens", "output_tokens"):
+                if budget[name] < 1:
+                    raise ConfigurationRefusal("invalid", f"{name}_zero", "/budget_ref")
         else:
             if programs:
                 raise ConfigurationRefusal(
@@ -471,19 +552,19 @@ class TaskConfigurations:
                     "conflict", "model_program_revalidation_required", pointer
                 )
             document = version.document()
+            if self.program_problems(realm, tenant_id, document):
+                raise ConfigurationRefusal("conflict", "model_program_dependency_stale", pointer)
             if not same(document["input_schema_ref"], body["input_schema_ref"]) or not same(
                 document["output_schema_ref"], body["result_schema_ref"]
             ):
                 raise ConfigurationRefusal("invalid", "model_program_schema_mismatch", pointer)
             if document["generation"]["max_output_tokens"] > budget["output_tokens"]:
                 raise ConfigurationRefusal("invalid", "model_output_exceeds_budget", pointer)
+            if bool(document["tool_schema_refs"]) != bool(tools):
+                raise ConfigurationRefusal("invalid", "model_program_tools_mismatch", pointer)
             if self.processor_judgement(realm, tenant_id, document, now) != "permit":
                 raise ConfigurationRefusal("forbidden", "processor_not_current", pointer)
-        scope = body["scope"]
-        cited = [(f"/{n}", body[n]) for n in ("input_schema_ref", "result_schema_ref")]
-        cited.append(("/scope/population_ref", scope["population_ref"]))
-        cited += [(f"/scope/source_refs/{i}", r) for i, r in enumerate(scope["source_refs"])]
-        self._cited(realm, tenant_id, cited)
+        self._cited(realm, tenant_id, _policy_citations(body))
 
     # --- acts -----------------------------------------------------------------------------
 
@@ -499,6 +580,23 @@ class TaskConfigurations:
             self._check_program(realm, tenant_id, body, now)
         else:
             self._check_policy(realm, tenant_id, body, now)
+
+    def _recheck(self, kind: str, realm: str, tenant_id: str, body: Mapping[str, Any]) -> None:
+        """Under the lock, just before the append: no cited program version awaits revalidation
+        now (a receipt recorded after the checks is never missed, ADR-183 §4)."""
+        if kind != POLICY_KIND:
+            return
+        for i, ref in enumerate(body["allowed_model_program_refs"]):
+            pointer = f"/allowed_model_program_refs/{i}"
+            entry = self._records.get((realm, tenant_id, PROGRAM_KIND, str(ref["id"])))
+            if entry is None:
+                raise ConfigurationRefusal("invalid", "model_program_unresolved", pointer)
+            if str(ref["version"]) in entry.revalidation:
+                raise ConfigurationRefusal(
+                    "conflict",
+                    "model_program_revalidation_required",
+                    pointer,
+                )
 
     @staticmethod
     def _version(
@@ -547,6 +645,7 @@ class TaskConfigurations:
             key = (realm, tenant_id, kind, record_id)
             if key in self._records:
                 raise ConfigurationRefusal("conflict", "identifier_exhausted")
+            self._recheck(kind, realm, tenant_id, body)
             entry = _Record([version])
             entry.event(now, actor, "created", operation_id, None, version.ref)
             self._records[key] = entry
@@ -559,33 +658,85 @@ class TaskConfigurations:
         record_id: str,
         raw: Any,
         *,
+        expected: Mapping[str, Any] | None,
         tenant_id: str,
         actor: str,
         command_id: str,
         operation_id: str,
         now: datetime,
     ) -> RecordState:
-        """Record the next immutable (challenger) version (``sem_c06_11``/``16``/``21``)."""
+        """Record the next immutable (challenger) version (``sem_c06_11``/``16``/``21``) over
+        exactly the ``expected`` head: a policy's or program's C202 ``ArtifactRef`` (``None``
+        for a prompt, whose expected head is its body's ``expected_previous``)."""
         body = self._decoded(kind, raw)
         current = self._require(realm, kind, tenant_id, record_id)
         if kind == PROMPT_KIND:
             self._expected(current, body["expected_previous"])
+            head: Mapping[str, Any] = body["expected_previous"]
+        elif expected is None:
+            raise ConfigurationRefusal("conflict", "expected_head_missing")
+        else:
+            head = expected
         self._check(kind, realm, tenant_id, body, now)
         with self._lock:
             entry = self._records[(realm, tenant_id, kind, record_id)]
             before = entry.versions[-1]
-            if before.ref != current.head.ref:
+            at = prompt_e201_ref(before.ref) if kind == PROMPT_KIND else dict(before.ref)
+            if dict(head) != at:
                 raise ConfigurationRefusal("conflict", f"{_NAME[kind]}_head_changed")
+            self._recheck(kind, realm, tenant_id, body)
             number = str(len(entry.versions) + 1)
             version = self._version(kind, record_id, number, body, actor, command_id, now)
             action = "revised"
-            if kind == PROGRAM_KIND and any(
-                before.document()[m] != body[m] for m in ("provider", "model_id")
-            ):
+            if self._substitutes(realm, tenant_id, kind, before.document(), body):
                 action = "revised:substitution"
+            carried: list[Receipt] = []
+            if kind == PROGRAM_KIND:
+                outstanding = entry.outstanding()
+                challenger = version.document()
+                carried = [r for r in outstanding if not entry.answers(r, challenger)]
+                if carried:
+                    entry.revalidation[version.version] = carried[0].ref
+                else:
+                    entry.answered.update(str(r.ref["id"]) for r in outstanding)
             entry.versions.append(version)
-            entry.event(now, actor, action, operation_id, before.ref, version.ref)
+            entry.event(
+                now,
+                actor,
+                action,
+                operation_id,
+                before.ref,
+                version.ref,
+                tuple(r.ref for r in carried),
+            )
         return self._require(realm, kind, tenant_id, record_id)
+
+    def _substitutes(
+        self,
+        realm: str,
+        tenant_id: str,
+        kind: str,
+        before: Mapping[str, Any],
+        after: Mapping[str, Any],
+    ) -> bool:
+        """A revision that changes the provider or model a program calls, or (a policy) the set
+        of providers and models its cited programs call, is a substitution (07 §6.1)."""
+        if kind == PROGRAM_KIND:
+            return any(before[m] != after[m] for m in ("provider", "model_id"))
+        if kind != POLICY_KIND:
+            return False
+
+        def called(body: Mapping[str, Any]) -> set[tuple[str, str]]:
+            found = set()
+            for ref in body["allowed_model_program_refs"]:
+                entry = self._records.get((realm, tenant_id, PROGRAM_KIND, str(ref["id"])))
+                version = None if entry is None else entry.version(str(ref["version"]))
+                if version is not None:
+                    document = version.document()
+                    found.add((str(document["provider"]), str(document["model_id"])))
+            return found
+
+        return called(before) != called(after)
 
     @staticmethod
     def _expected(current: RecordState, expected: Mapping[str, Any] | None) -> None:
@@ -625,6 +776,8 @@ class TaskConfigurations:
         if observed is None or observed > now:
             raise ConfigurationRefusal("invalid", "observed_in_future", "/observed_at")
         program, version = found
+        if observed < version.recorded_at:
+            raise ConfigurationRefusal("invalid", "observed_before_version", "/observed_at")
         document = version.document()
         status, revalidation = observe(provisional, document)
         body = decode_receipt(
@@ -639,10 +792,22 @@ class TaskConfigurations:
             "digest": body_digest(body),
         }
         receipt = Receipt(freeze(ref), now, freeze(body))
+        response = body["provider_response_id"]
         with self._lock:
             entry = self._records[(realm, tenant_id, PROGRAM_KIND, program.record_id)]
             if any(r.ref["id"] == receipt_id for r in entry.receipts):
                 raise ConfigurationRefusal("conflict", "receipt_recorded")
+            if response is not None:
+                for recorded in entry.receipts:
+                    seen = recorded._document
+                    if seen["provider_response_id"] == response and same(
+                        seen["model_program_ref"], version.ref
+                    ):
+                        if recorded.document() == body:
+                            return recorded  # the same provider response: one receipt
+                        raise ConfigurationRefusal(
+                            "conflict", "receipt_identity_conflict", "/provider_response_id"
+                        )
             entry.receipts.append(receipt)
             if revalidation == "required":
                 entry.revalidation.setdefault(version.version, freeze(ref))
@@ -656,3 +821,13 @@ class TaskConfigurations:
         if state is None:
             raise ConfigurationRefusal("absent", f"{_NAME[kind]}_absent")
         return state
+
+
+def _policy_citations(body: Mapping[str, Any]) -> list[tuple[str, Any]]:
+    """Every ref a policy cites through ``CitedReferences`` (its budget and programs are judged
+    by their own owners)."""
+    scope = body["scope"]
+    cited = [(f"/{n}", body[n]) for n in ("input_schema_ref", "result_schema_ref")]
+    cited.append(("/scope/population_ref", scope["population_ref"]))
+    cited += [(f"/scope/source_refs/{i}", r) for i, r in enumerate(scope["source_refs"])]
+    return cited

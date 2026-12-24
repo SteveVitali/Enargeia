@@ -24,9 +24,19 @@ from tests.support.task_configuration import (
     policy_body,
 )
 
+TOOL_SCHEMA = artifact_ref("ArtifactDescriptor", "lookup-definition-tool")
 
-def model_policy(tasks: TaskWorld, **budget: Any) -> tuple[RecordState, dict[str, Any]]:
-    program = tasks.program()
+
+def model_policy(
+    tasks: TaskWorld, *, tooled: bool = False, **budget: Any
+) -> tuple[RecordState, dict[str, Any]]:
+    """A fixed-model policy over a new program (``tooled``: the program declares a tool schema,
+    as a policy allowing tools needs, ADR-183 §8)."""
+    changes: dict[str, Any] = {}
+    if tooled:
+        tasks.references.add(TOOL_SCHEMA)
+        changes["tool_schema_refs"] = [TOOL_SCHEMA]
+    program = tasks.program(**changes)
     body = policy_body(tasks.budget(**budget), [program.head.ref])
     return program, body
 
@@ -45,7 +55,7 @@ def test_the_pinned_deterministic_policy_is_recorded_with_a_server_identity(
 
 
 def test_a_policy_budget_is_exactly_the_kernel_dimensions(tasks: TaskWorld) -> None:
-    _, body = model_policy(tasks, tool_calls=3, cash_minor_units=0)
+    _, body = model_policy(tasks, tooled=True, tool_calls=3, cash_minor_units=0)
     state = tasks.create(POLICY_KIND, body | {"allowed_tools": ["lookup_definition"]})
     ceiling = tasks.configurations.ceiling(REALM, TENANT, state.head.document(), tasks.tick())
     assert set(ceiling.usage.counts) == set(BUDGET_DIMENSIONS)
