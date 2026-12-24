@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DISC03C            # 130 partial (D-DISC03C-3 outbox consumer open): coordinator merge, PR, CI, review + audit; then SEM01A (131)
+nextTicket:      DISC03C            # 130 partial (D-DISC03C-3 outbox consumer, trigger SEM01A 131): repair round 1 merged; CI, focused re-review; then SEM01A (131)
 lastCompleted:   DATA02B
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-24T08:43:31Z
+updatedAt:       2026-12-24T09:02:45Z
 ```
 
 ## OPEN FINDINGS
@@ -1188,3 +1188,5 @@ updatedAt:       2026-12-24T08:43:31Z
 - 2026-12-24T06:58:33Z — coordinator — DISC03C # 130 first run merged into stevenvitali/enargeia-v09-disc03c (disc03c-work 3cb60f85..5e8b5ab8; ADR-170, ADR-171), then DATA02B's readiness (dc4a8c43) merged forward; D-DATA02B-10 → DONE (ADR-171). Two workers: the first died with the session at the ~05:28Z host interruption (library committed, workbench owner uncommitted); a fresh continuation worker reviewed and finished it (fixed the rebaseline checkpoint match, exact rebaseline identities and schema URIs). Closed **partial**: D-DISC03C-3 (no `NativeBatchReady` outbox consumer, so acceptance does not trigger registration). Coordinator mutants on 5e8b5ab8 (archive copies, `engine.__file__` checked; native acceptance library + route suites, control 91 passed): 4 of 6 killed (incomplete frame comparable, widened frame comparable, head compare-and-set, store evaluation differs); **survived:** m3 the store evaluation may be the extract evaluation (`store_evaluation_is_extract` removed), m4 a store review of another tenant (tenant check removed) → given to the review and audit. Next: PR, CI, review + audit. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-24T08:43:31Z — worker-close — DISC03C # 130 repair round 1 (fresh worker; disc03c-fix1 078fa0c7..HEAD; ADR-172) · PR #75 (draft, not pushed) · Fixed review MAJOR-1 / audit 1: the store evaluation must cover the intake's resource and every projected field policy (proposal and act); audit 2 capture_not_after_head; audit 4 one live interpretation per run (run_already_staged; stored batches refuse run_already_accepted); audit 3/5 a re-extraction keeps the run's epoch, namespace and key and supersedes the current interpretation only; MINOR-6 accept_batch only at READ COMMITTED or SERIALIZABLE (two-root-job race test); retired stream, retention re-check, write savepoint, closed rebaseline Frame, tenant-keyed profiles, stable seeds with continuity from the key status. Tests pin m4, A4, A7, A9, A16, N1. Mutants 34 runs: 31 killed, r3-namespace and m3 equivalent, r1-route killed by the library suite only. Fail-before on 078fa0c7: 23 of the new tests failed. Worker: lint 0, Linux mypy 0 (369), pytest 1278 passed (pg on Docker), unit 246, Playwright native-acceptance 3; no frontend change. New D-DISC03C-8..12; D-DISC03C-3 trigger SEM01A (131) / DATA08 (198). No existing assertion changed. Rule slips: selective reads (full DEFERRALS, ticket contract and manifest global rules not reread). ci: pending (coordinator records at push). · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-12-24T09:02:45Z — coordinator — DISC03C # 130 repair round 1 merged (disc03c-fix1 → stevenvitali/enargeia-v09-disc03c, --no-ff 650f44f3; ADR-172). First-run CI 51532157507 on fd6c3227: tests green (Python 8106 + 3 skipped, checker 356, Chromium 165; 39 min) but the history check failed on three coordinator record edits (BUILD_INDEX row 129 rewritten, a PHASE LOG insert before the base's last entry, two untimestamped status flips): validated against merge-base(origin/main) instead of the PR base; fixed in 078fa0c7, range dc4a8c43..HEAD now 0 violations. Review CHANGES REQUIRED (MAJOR-1 store gate ignores the batch's resource and field policies) and audit (10 items, none reachable in the shipped runtime) handed to the repair. Coordinator mutants on 12aef3e9 (archive copies, engine.__file__ checked; native acceptance library + route suites, control 122 passed): 9 of 9 killed — m4 store review of another tenant (survived on 5e8b5ab8), store resource scope, store field-policy scope, capture order, re-extraction keeps its origin, run already staged, run already accepted, isolation pin, retired stream. Next: push, CI, focused re-review. · harness: claude-code/claude-opus-5-5/coordinator
