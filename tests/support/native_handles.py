@@ -430,10 +430,11 @@ def native_proposal(
     impact: dict[str, Any] | None = None,
     lineage: dict[str, Any] | None = None,
     batches: list[dict[str, Any]] | None = None,
+    observation_ids: list[str] | None = None,
 ) -> dict[str, Any]:
     """A registration command over freshly staged plan, allocation, impact and lineage artifacts
     named after ``name`` (refingerprinted; the attempt keeps the trace's participants of
-    ``owning``)."""
+    ``owning``; ``observation_ids`` replaces only the lineage's observation list)."""
     plan_body = sealed("NativeHandlePlan", f"plan-{name}", {"seeds": plan_seeds})
     plan_ref = plan_body["artifact"]
     batch_refs = batches if batches is not None else [
@@ -465,7 +466,10 @@ def native_proposal(
         }),
         "lineage_manifest": sealed("NativeHandleDependencies", f"lineage-{name}", lineage or {
             "seeds": plan_ref, "native_batches": batch_refs, "complete": True,
-            "observation_ids": [o["id"] for s in plan_seeds for o in s["observation_refs"]],
+            "observation_ids": (
+                observation_ids if observation_ids is not None
+                else [o["id"] for s in plan_seeds for o in s["observation_refs"]]
+            ),
         }),
     }  # fmt: skip
     body = registration_proposal()
@@ -510,3 +514,150 @@ def legacy_handle(
         seed["occurrence_discriminator"], seed["continuity"],
     )  # fmt: skip
     return storage
+
+
+def permit_observation(
+    world: NativeWorld, observation_id: str, batch_id: str, key_value: str, *, scope: str = "A"
+) -> dict[str, Any]:
+    """Another accepted permit observation in its own batch of ``scope`` (key ``key_value``), as
+    the native acceptance owner leaves it, and a permit seed citing it (handle id still the
+    trace's: callers rename it)."""
+    obs = journey("primary_native_observation")
+    obs.update(id=observation_id, native_key_values=[key_value])
+    obs["fields"]["record_id"]["native_value"] = key_value
+    batch = journey("primary_native_batch")
+    batch.update(id=batch_id, observation_refs=[observation_id],
+                 publication_idempotency_key=f"native-intake:{batch_id}")  # fmt: skip
+    world.observation(obs, scope)
+    world.native_batch(batch, scope)
+    seed = seeds()[0]
+    seed["native_key_values"] = [key_value]
+    seed["observation_refs"] = [{"kind": "C201.NativeObservationV2", "id": observation_id}]
+    seed["accepted_batch_refs"] = [
+        {"contract_owner": "C201.NativeAcceptedBatchV2", "id": batch_id,
+         "evidence_locator": f"synthetic://{batch_id}"}
+    ]  # fmt: skip
+    return seed
+
+
+SECOND_TENANT = "t2"
+
+
+@dataclass
+class SecondTenant:
+    """A second tenant ``t2`` in the same transaction: its own control scope ``C`` (first retained
+    commit ``C:1``), root ``t2-root`` with its job ``t2-job-C`` claimed at fence 1, its own staged
+    validator artifact and one accepted permit observation ``native-v2-t2`` in batch ``t2-batch``
+    whose native tuple equals the trace's permit row (installation-owner rows, as the seed's)."""
+
+    world: NativeWorld
+    validator_artifact: dict[str, Any]
+
+    @classmethod
+    def seed(cls, first: NativeWorld) -> SecondTenant:
+        from engine.execution import RecordAuthority
+
+        world = NativeWorld(first.conn, tenant=SECOND_TENANT)
+        world.x("SELECT set_config('app.tenant_id', %s, true)", SECOND_TENANT)
+        world.x("INSERT INTO g2_contract.tenant VALUES (%s, 0, 0, 'active')", SECOND_TENANT)
+        world.scope("C")
+        authority = RecordAuthority("vr-policy-t2", "vr-retention-t2")
+        rows = CoreContractRows(world.conn, integrated=True, seed=False)
+        for storage, record_type in (
+            ("vr-policy-t2", "F1.UseEvaluation"),
+            ("vr-retention-t2", "F6.RetentionDisposition"),
+        ):
+            rows.validated_record(
+                storage, record_type, body={"id": storage}, tenant_id=SECOND_TENANT,
+                scope_id="authority-scope",
+            )  # fmt: skip
+        job = plan(
+            "t2-job-C", scope_id="C", tenant_id=SECOND_TENANT, ledger_id="t2-root",
+            cancellation="cancel-C", lease_key="lease-t2-job-C", approved=limits(),
+        )  # fmt: skip
+        job = replace(job, created_at=world.now(), not_before=world.now())
+        job = replace(job, deadline_at=world.now().replace(year=world.now().year + 5))
+        register_job(world.conn, job, authority, context("C", SECOND_TENANT))
+        world.x(
+            "UPDATE j1_contract.cancellation_scope SET generation = %s"
+            " WHERE cancellation_scope_id = 'cancel-C'",
+            GENERATION,
+        )
+        obs = journey("primary_native_observation")
+        obs["id"] = "native-v2-t2"
+        batch = journey("primary_native_batch")
+        batch.update(id="t2-batch", observation_refs=["native-v2-t2"],
+                     publication_idempotency_key="native-intake:t2")  # fmt: skip
+        world.observation(obs, "C")
+        world.native_batch(batch, "C")
+        record = {k: v for k, v in d201_registry(4).items() if k != "artifact"}
+        artifact = sealed("Validator", "validator-t2", record)
+        world.stage(artifact, "C", D201_SCHEMA_ID)
+        world.claim("t2-job-C", scope="C")
+        return cls(world, artifact)
+
+    @staticmethod
+    def permit_seed(handle_id: str) -> dict[str, Any]:
+        seed = seeds()[0]
+        seed["id"] = handle_id
+        seed["observation_refs"] = [{"kind": "C201.NativeObservationV2", "id": "native-v2-t2"}]
+        seed["accepted_batch_refs"] = [
+            {"contract_owner": "C201.NativeAcceptedBatchV2", "id": "t2-batch",
+             "evidence_locator": "synthetic://t2"}
+        ]  # fmt: skip
+        return seed
+
+    def proposal(self, seed: dict[str, Any], name: str, *, new: bool) -> dict[str, Any]:
+        """A registration of ``seed`` owning ``C`` alone (``new``: the impact names it new)."""
+        plan_body = sealed("NativeHandlePlan", f"plan-{name}", {"seeds": [seed]})
+        batch_refs = [
+            {"contract_owner": "C201.NativeAcceptedBatchV2", "id": b["id"],
+             "evidence_locator": b["evidence_locator"]}
+            for b in seed["accepted_batch_refs"]
+        ]  # fmt: skip
+        allocations = [
+            {"effect_key": encode(["native_handles", seed["id"]]).decode(), "owning_scope_id": "C"}
+        ]
+        staged = {
+            "proposed_content_manifest": plan_body,
+            "allocation_manifest_ref": sealed(
+                "EffectAllocationManifest", f"allocation-{name}",
+                {"form": "inline", "allocations": allocations, "complete": True},
+            ),
+            "impact_manifest": sealed("NativeHandleImpact", f"impact-{name}", {
+                "complete": True, "new_handles": [seed["id"]] if new else [],
+                "tuple_collisions": [],
+            }),
+            "lineage_manifest": sealed("NativeHandleDependencies", f"lineage-{name}", {
+                "seeds": plan_body["artifact"], "native_batches": batch_refs, "complete": True,
+                "observation_ids": [o["id"] for o in seed["observation_refs"]],
+            }),
+        }  # fmt: skip
+        body = registration_proposal()
+        effect = body["effect"]
+        for role, record in staged.items():
+            self.world.stage(record, "C", D201_SCHEMA_ID)
+            effect[role] = record["artifact"]
+        effect.update(
+            group_id=f"G-{name}", effect_key=f"native-register-{name}", root_budget_id="t2-root",
+            owning_scope_ids=["C"], read_scope_ids=["C"],
+            input_vector=[{"scope_id": "C", "sequence": 1}],
+            expected_heads=[{"scope_id": "C", "kind": "scope_manifest", "object_id": "C",
+                             "version": None, "revision": 0}],
+            native_batches=batch_refs, validator_version=self.validator_artifact["artifact"],
+        )  # fmt: skip
+        participant = copy.deepcopy(body["attempt"]["participants"][0])
+        participant.update(
+            scope_id="C", job_id="t2-job-C", fence=self.world.claims["t2-job-C"].fence,
+            cancellation_scope_id="cancel-C", cancellation_generation=GENERATION,
+        )  # fmt: skip
+        body["attempt"]["participants"] = [participant]
+        return refingerprint(body)
+
+    def accept(self, body: Mapping[str, Any]) -> Registration:
+        """``accept_registration`` for ``t2`` with its own validator, in the open transaction."""
+        own = NativeRegistrationValidator(VersionRef.from_json(self.validator_artifact["artifact"]))
+        return accept_registration(
+            self.world.conn, copy.deepcopy(dict(body)), tenant_id=SECOND_TENANT, validator=own,
+            gates=gates(), retention_ref=RETENTION,
+        )  # fmt: skip

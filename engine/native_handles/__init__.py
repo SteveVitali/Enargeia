@@ -11,13 +11,14 @@ any semantic execution, with no semantic activation. Modules by responsibility:
   source-record types;
 * ``validator``: ``NativeRegistrationValidator``, installed in the kernel's one subtype-validator
   registry for exactly ``NativeHandlePlan`` / ``native_handle_registration``;
-* ``registration``: ``register_native_handles``, the kernel's TX-A plus the handle rows at the
-  actual commits in one transaction;
+* ``registration``: ``register_native_handles`` (the kernel's ``commit_change``) and
+  ``accept_registration`` (its ``accept_change``), each with the handle rows as the kernel's
+  post-assignment phase at the actual commits;
 * ``reads``: the tenant's handle views.
 
 Library only and Django-free: it takes the caller's connection, consumes the kernel, the one codec
 and the one schema validator, and grants nothing. Nothing is connected in the shipped runtime.
-See ADR-166.
+See ADR-166 and ADR-168.
 """
 
 from .documents import (
@@ -35,7 +36,13 @@ from .documents import (
 )
 from .reads import Attachment, HandleView, read_handle
 from .registration import Registration, accept_registration, register_native_handles
-from .validator import CATEGORY, OPERATION, REQUIRED_ACTS, NativeRegistrationValidator
+from .validator import (
+    CATEGORY,
+    OPERATION,
+    REQUIRED_ACTS,
+    NativeRegistrationValidator,
+    install_validator,
+)
 
 __all__ = [
     "ATTACHMENT_KIND",
@@ -57,6 +64,7 @@ __all__ = [
     "decode_plan",
     "handle_body",
     "handle_digest",
+    "install_validator",
     "read_handle",
     "register_native_handles",
 ]
