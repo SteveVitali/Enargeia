@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM03A             # 133 (not yet dispatched); inFlight: SEM01B #77 repair round 2 (CI, then ready) (B74 O1/O6)
+nextTicket:      SEM03A             # 133 dispatched 2026-12-24T14:52:41Z; inFlight: SEM01B #77 (round 2 CI, then ready), SEM03A worker (B74 O1/O6)
 lastCompleted:   SEM01B             # partial (D-SEM01B-1..5 owed; AC-UI direct HTTP only; D-DISC01A-3 PARTIAL)
 blockedOn:
 pauseRequested:  false            # B77
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-sem01b  # PR #77 → …sem01a (draft, partial); #76 → …disc03c (ready); #75 → …data02b (ready); #74 → …data02a (ready); #73 merged
+chainTip:        stevenvitali/enargeia-v09-sem03a  # SEM03A in progress (dispatch only pushed); #77 → …sem01a (draft, round 2 CI); #76 → …disc03c, #75 → …data02b, #74 → …data02a (ready); #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-24T14:51:39Z
+updatedAt:       2026-12-24T14:52:41Z
 ```
 
 ## OPEN FINDINGS
@@ -1224,3 +1224,5 @@ updatedAt:       2026-12-24T14:51:39Z
 - 2026-12-24T14:48:39Z — worker-close — SEM01B # 132 repair round 2 (narrow; fresh worker; sem01b-fix2 8a701f74..HEAD; ADR-180) · PR #77 (not pushed) · Re-review MINOR-1: every declared counterexample needs a tagged manifest entry covering the concept of each citing definition (counterexample_unindexed / counterexample_concept_mismatch); at retrieval an unindexed one is named unindexed_contrary and contrary_complete is false. MINOR-2: DeskEntryUse resolves use_scope_ref exactly (use_scope_ref(review): id, version 1, body_sha256 of the recorded UseScope; else use_scope_not_exact); artifact/source/act coverage recorded as a D-SEM01B-5 reading. MINOR-3: the profile precondition read re-judges use (403). MINOR-4: profile scope within the view's and workload equal (scope_beyond_view, workload_binding_differs); D-SEM01B-7 corrected by note, stays OPEN. Changed test inputs flagged (ADR-180 §5). Verify: make lint 0; mypy linux 0/394; pytest 658 passed 0 skipped (in process, no pg test selected); 11/11 removal mutants killed on isolated copies. No row opened or closed. NIT-1..7 not addressed · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-24T14:51:39Z — coordinator — SEM01B # 132 focused re-review of repair round 1 (8a701f74): READY WITH MINORS; review MAJOR-1, MINOR-1..5 and audit 1-7, 9-13 fixed, 14 deferred (D-SEM01B-8, F-055), 8 partly; reviewer mutants 24 of 24 killed. Its four minors (an unindexed counterexample read as contrary-complete, the MAJOR's subject; entry use scope by id only; the precondition read leaked a withdrawn head; scope binding deferred to the wrong owner) went to a narrow repair round 2 (sem01b-fix2 8a701f74..f5f5788a, merged --no-ff c4e93149; ADR-180). CI 51603949626 on 8a701f74: success (Python 8445 + 3 skipped, checker 356, Chromium 165; validator tree 0, history 0 at ca89962). Round-2 coordinator mutants on f5f5788a (control 199 passed): 5 of 5 killed — counterexample unindexed, exact use scope, precondition read re-judges use, workload binding, scope subset. Next: push, CI, mark #77 ready, dispatch SEM03A. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-24T14:52:41Z — dispatch — SEM03A # 133 dispatched to a fresh worker on stevenvitali/enargeia-v09-sem03a (forked from the SEM01B tip 62c8ea6f while #77's round-2 CI runs: B74 O1). ADR-181 reserved for a SEM01B round 3; SEM03A ADRs from 182. Bundle 6 B left (F-054); 16 KiB request bodies (F-055). No model call. Progress: 54/126 rows (51 merged, #74–#76 ready, #77 in CI), 72 outstanding. · harness: claude-code/claude-opus-5-5/coordinator
