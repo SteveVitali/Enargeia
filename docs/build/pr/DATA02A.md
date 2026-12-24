@@ -99,4 +99,33 @@ the review's 25 (24 killed, R07 equivalent) and 29 of the round's own (all kille
 subtype owners are listed in ADR-164 Consequences. No pinned SQL, fixture, digest, schema object, grant,
 role or policy changed.
 
+## Repair round 2 (ADR-165)
+
+Fixes the round-1 re-review's MINOR-A/B/C and NIT-1..3 and the kernel gaps DATA02B's review found
+(MAJOR F1/K1, F5/K2, F4/K3). ADR-165 amends ADR-162/163/164 by reference.
+
+- **The subtype writes phase (K1):** `commit_change(..., then=)` and `accept_change(..., then=)` take a
+  `then(conn, acceptance)` callable that runs inside the kernel's savepoint after every kernel write (or
+  after a replay, `acceptance.replayed`), is re-run on every SERIALIZABLE retry, rolls everything back
+  with anything it raises, and shares the one COMMIT classification (`CommitOutcomeUnknown` /
+  `commit_refused`); its result is the call's result. DATA02B deletes its copied retry loop.
+- **Reserved operations (K2):** `SubtypeValidators.with_validator(validator, exclusive={...})`; a second
+  validator declaring a reserved operation is refused at installation.
+- **The owned prefix (MINOR-A):** an owning scope whose previous prefix requires a scope the change neither
+  owns nor reads is `inconsistent_knowledge_vector` (pointer `/effect/read_scope_ids` only), checked
+  before the validator; prefix and parent frontiers are read there.
+- **Copies and order (MINOR-B, NIT-1, NIT-2):** the use gate judges deep copies; the stored allocation is
+  read before the validator; a denied read scope never reveals its policy epoch.
+- **Smaller items (NIT-3, K3):** operational COMMIT errors pinned unknown (M30); only the kernel's own
+  writes are `identifier_conflict`; one spelling of the member identities (`MemberIdentities`);
+  `seal_artifact`/`store_artifact` public with required producer provenance.
+- **Tests:** `tests/engine/canonical_commits/` 191 (new `test_subtype_writes_pg.py`: a fixture subtype
+  whose rows reference the commit row with a non-deferrable foreign key; a raising, a refusing, a unique
+  violation, a real serialization failure, retry exhaustion, a lost COMMIT and a definite COMMIT
+  refusal), `tests/engine/workbench/commits/` 26. No landed assertion changed; the `committed_world`
+  fixture moved into the package conftest.
+
+Verification (round 2): see docs/build/runs/DATA02A.md (Repair round 2). No pinned SQL, fixture, digest,
+schema object, grant, role, policy or frontend source changed.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

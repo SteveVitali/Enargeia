@@ -7,7 +7,12 @@ from typing import Any
 import pytest
 
 from engine.canonical_commits import CommitRefusal, allocation_key, decode_proposal
-from tests.support.canonical_commits import accepted_proposal, d201_example, refingerprint
+from tests.support.canonical_commits import (
+    accepted_proposal,
+    d201_example,
+    decoded,
+    refingerprint,
+)
 
 
 def refused(body: Any) -> CommitRefusal:
@@ -168,3 +173,20 @@ def test_the_allocation_key_is_the_engine_cjson_string_of_category_and_identity(
     assert allocation_key("membership_plans", ["MembershipPlan", "p", "1"]) == (
         '["membership_plans",["MembershipPlan","p","1"]]'
     )
+
+
+def test_the_written_member_identities_are_the_bounded_ones() -> None:
+    """Re-review NIT-3: the identities decoding bounds are the ones the transaction writes."""
+    from engine.canonical_commits.proposal import derived_identifiers
+
+    body = accepted_proposal()
+    body["effect"]["group_id"] = "G-2:x%"
+    proposal = decoded(refingerprint(body))
+    for scope in proposal.owning_scopes:
+        assert derived_identifiers(proposal.group_id, scope) == (
+            proposal.participant_effect_key(scope),
+            proposal.change_set_id(scope),
+            proposal.outbox_id(scope),
+            proposal.commit_id(scope),
+        )
+    assert proposal.outbox_id("A") == "outbox-G%2D2%3Ax%25-A"

@@ -48,7 +48,7 @@ import copy
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
-from typing import Any, Final
+from typing import Any, Final, NamedTuple
 
 from engine.codec import (
     D201_CONTRACTS_SHA256,
@@ -151,19 +151,19 @@ class ChangeProposal:
     def participant_effect_key(self, scope_id: str) -> str:
         """The member's own effect key (``<group>:<scope>``, as the D201 receipt fixture; each
         component escaped, module docstring)."""
-        return f"{_component(self.group_id)}:{_component(scope_id)}"
+        return derived_identifiers(self.group_id, scope_id).participant_effect_key
 
     def change_set_id(self, scope_id: str) -> str:
         """The member's change set (``<group>-<scope>``, the D201 trace's identities)."""
-        return f"{_component(self.group_id)}-{_component(scope_id)}"
+        return derived_identifiers(self.group_id, scope_id).change_set_id
 
     def outbox_id(self, scope_id: str) -> str:
         """The member's publish outbox (``outbox-<group>-<scope>``)."""
-        return f"outbox-{self.change_set_id(scope_id)}"
+        return derived_identifiers(self.group_id, scope_id).outbox_id
 
     def commit_id(self, scope_id: str) -> str:
-        """The member's commit point identity."""
-        return f"canonical-commit:{self.participant_effect_key(scope_id)}"
+        """The member's commit point identity (``canonical-commit:<group>:<scope>``)."""
+        return derived_identifiers(self.group_id, scope_id).commit_id
 
 
 def _component(value: str) -> str:
@@ -171,14 +171,24 @@ def _component(value: str) -> str:
     return value.replace("%", "%25").replace("-", "%2D").replace(":", "%3A")
 
 
-def derived_identifiers(group_id: str, scope_id: str) -> tuple[str, ...]:
-    """Every identity a member of ``group_id`` in ``scope_id`` derives (decoding bounds them)."""
+class MemberIdentities(NamedTuple):
+    """The identities one member derives; the one spelling of each (decoding bounds them, the
+    transaction writes them)."""
+
+    participant_effect_key: str
+    change_set_id: str
+    outbox_id: str
+    commit_id: str
+
+
+def derived_identifiers(group_id: str, scope_id: str) -> MemberIdentities:
+    """Every identity a member of ``group_id`` in ``scope_id`` derives."""
     group, scope = _component(group_id), _component(scope_id)
-    return (
-        f"{group}:{scope}",
-        f"{group}-{scope}",
-        f"outbox-{group}-{scope}",
-        f"canonical-commit:{group}:{scope}",
+    return MemberIdentities(
+        participant_effect_key=f"{group}:{scope}",
+        change_set_id=f"{group}-{scope}",
+        outbox_id=f"outbox-{group}-{scope}",
+        commit_id=f"canonical-commit:{group}:{scope}",
     )
 
 

@@ -4,7 +4,7 @@ x-designed-fixtures/13, V14: cancel/fence/stale-head/unknown-commit races)."""
 from __future__ import annotations
 
 import threading
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from typing import Any
 
 import pytest
@@ -18,7 +18,6 @@ from engine.execution import cancel
 from tests.support.canonical_commits import (
     RETENTION,
     TENANT,
-    CommitWorld,
     accepted_proposal,
     context,
     d201_designed_fixture,
@@ -27,28 +26,9 @@ from tests.support.canonical_commits import (
     validators,
 )
 from tests.support.deadlines import time_limit
-from tests.support.postgres import Connection, PgCluster, StorageDb
+from tests.support.postgres import Connection
 
 pytestmark = pytest.mark.pg
-
-
-@pytest.fixture
-def committed_world(
-    pg_cluster: PgCluster, committed_commits_db: StorageDb
-) -> Iterator[Callable[[], Connection]]:
-    """The two-scope starting state committed in a fresh database; a connection factory."""
-
-    def connect() -> Connection:
-        conn = pg_cluster.connect(committed_commits_db.name, role=committed_commits_db.migrator)
-        conn.execute("SELECT set_config('app.tenant_id', %s, false)", (TENANT,))
-        conn.commit()
-        return conn
-
-    seed = connect()
-    CommitWorld(seed).seed()
-    seed.commit()
-    seed.close()
-    yield connect
 
 
 def commit(conn: Connection, **options: Any) -> Any:
@@ -161,4 +141,32 @@ def test_a_commit_the_database_refuses_is_a_definite_refusal(
     assert conn.execute("SELECT count(*) FROM engine_p2.commit_group").fetchone() == (0,)
     conn.rollback()
     assert commit(conn).members == (("A", 2), ("B", 2))  # the connection is still usable
+    conn.close()
+
+
+def test_an_operational_commit_error_on_a_live_connection_is_outcome_unknown(
+    committed_world: Callable[[], Connection], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Re-review NIT-3 (mutant M30): a COMMIT answered by an operational error with a SQLSTATE
+    (here a cancellation, 57014) on a connection still alive is no definite refusal: the outcome
+    is unknown (the COMMIT may have happened), and the same proposal reconciles it."""
+    import psycopg
+
+    conn = committed_world()
+    real = type(conn).commit
+    calls = {"n": 0}
+
+    def cancelled(self: Any) -> None:
+        real(self)
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise psycopg.errors.QueryCanceled("canceling statement due to user request")
+
+    monkeypatch.setattr(type(conn), "commit", cancelled)
+    with pytest.raises(CommitOutcomeUnknown):
+        commit(conn)
+    assert not conn.broken
+    monkeypatch.undo()
+    assert commit(conn).replayed
+    assert conn.execute("SELECT count(*) FROM engine_p2.commit_group").fetchone() == (1,)
     conn.close()
