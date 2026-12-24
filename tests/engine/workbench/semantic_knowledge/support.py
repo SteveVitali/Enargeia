@@ -25,7 +25,12 @@ from tests.engine.workbench.admission.support import member_session
 from tests.engine.workbench.commands.support import Session
 from tests.engine.workbench.ontology_registry.support import _second_session
 from tests.engine.workbench.support import ORIGIN, T0, ControlWitness, Fields, active
-from tests.support.semantic_knowledge import KnowledgeProvider, KnowledgeWorld, knowledge_world
+from tests.support.semantic_knowledge import (
+    KnowledgeProvider,
+    KnowledgeWorld,
+    admit_pinned_references,
+    knowledge_world,
+)
 from tests.support.source_catalog import BUDGET_ROOT, REALM
 
 OTHER_MAILBOX = "other-tenant@example.invalid"
@@ -92,8 +97,13 @@ class KnowledgeRouteWorld:
         self.tenant: str = signed.tenant_id
         self.world: KnowledgeWorld = knowledge_world(T0)
         self.world.tenant = self.tenant
+        for tenant in (self.tenant, self.sessions["other"][1].tenant_id):
+            admit_pinned_references(self.world.references, tenant)
         self.world.profiles = LosingProfiles(
-            self.world.evidence, self.world.book, clock=lambda: mount.now()
+            self.world.evidence,
+            self.world.book,
+            references=self.world.references,
+            clock=lambda: mount.now(),
         )
         self.world.packages.ontology = self.world.ontology
         target = ProfileReviewTarget(self.world.profiles)

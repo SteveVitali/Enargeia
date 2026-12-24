@@ -9,7 +9,7 @@ import json
 from typing import Any
 
 from engine.semantic_intake import VIEW_SCHEMA_URI
-from engine.semantic_knowledge import C202_SCHEMA, PROFILE_SCHEMA_URI
+from engine.semantic_knowledge import C202_SCHEMA, CLAIM_KIND, CLAIM_SCHEMA_URI, PROFILE_SCHEMA_URI
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.commands import CommandRegistry, command_fingerprint, read_body
 from engine.workbench.routes import BINDINGS, SEMANTIC_KNOWLEDGE_ROUTES
@@ -46,7 +46,9 @@ def _created(world: KnowledgeRouteWorld, lifecycle: str = "valid") -> dict[str, 
     return target
 
 
-def _review(world: KnowledgeRouteWorld, ref: dict[str, Any], who: str = "reviewer") -> Any:
+def _review(
+    world: KnowledgeRouteWorld, ref: dict[str, Any], who: str = "reviewer", *, owed: bool = True
+) -> Any:
     document = world.json(f"{PROFILES}/{ref['id']}")["document"]
     members = ("kind", "id", "version", "digest")
     rubric = {"schema_uri": C202_SCHEMA} | {k: document["assurance_policy_ref"][k] for k in members}
@@ -57,7 +59,12 @@ def _review(world: KnowledgeRouteWorld, ref: dict[str, Any], who: str = "reviewe
         "rubric_ref": rubric,
         "readout_refs": [readout],
         "impact_ref": ref,
-        "remaining_obligation_refs": [],
+        # An approval names every required unresolved claim it leaves (ADR-179 §5).
+        "remaining_obligation_refs": [
+            {"schema_uri": CLAIM_SCHEMA_URI, "kind": CLAIM_KIND, "id": claim_id}
+            | {k: ref[k] for k in ("version", "digest")}
+            for claim_id in (document["required_unresolved_claims"] if owed else [])
+        ],
     }
     response, _, _, _ = world.command("sem_review_decisions_create", review, who=who)
     return response

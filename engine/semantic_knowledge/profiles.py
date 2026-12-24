@@ -6,24 +6,35 @@ changes. A version is checked before it is recorded (AC1, C202 §4):
 
 * its claims keep exactly what the source states and what is not known: an ``unresolved``,
   ``hypothesis`` or ``contradicted`` claim, its alternatives and unknowns are kept as authored;
-  a ``documented`` or ``observed_pattern`` claim needs support, and a documented one at least
-  one item that is not a model hypothesis; a ``contradicted`` claim needs its contrary evidence;
+  a ``documented`` or ``observed_pattern`` claim needs support, and at least one item of its
+  basis's evidence classes (``BASIS_CLASSES``: documentation or a human adjudication for
+  ``documented``, publisher data for ``observed_pattern``; a model hypothesis never counts);
+  one item never both supports and contradicts a claim (``evidence_both_ways``); a
+  ``contradicted`` claim needs its contrary evidence;
   every required unresolved claim names a claim that is still unresolved, a hypothesis or
   contradicted (a profile never resolves one by listing it);
 * every support and contrary item is an evidence item of the exact current evidence view the
   profile cites as ``packet_ref`` (``EvidenceSource``; never a packet read again);
+* its ``assurance_policy_ref`` (the review rubric: a published assurance policy), mapping and
+  joinability proposal refs and workload binding resolve exactly through the reference seam
+  (``ProfileReferences``; ``reference_unresolved`` at the member, 503 with no seam);
 * ``review_state`` is an authored snapshot: ``reviewed`` or ``rejected`` only with a
   ``review_decision_ref`` naming a recorded decision of that value on an earlier version of the
-  same profile (SEAM-REVIEW-UNSUPPORTED); an ``activation_binding_ref`` is never authored here
-  (active status comes only from an activation binding, which this owner never writes).
+  same profile (SEAM-REVIEW-UNSUPPORTED) whose body equals the new one but for its identity and
+  snapshot (``review_snapshot_changed``: a decision never carries over to a rewrite); an
+  ``activation_binding_ref`` is never authored here (active status comes only from an
+  activation binding, which this owner never writes).
 
 The owner's lifecycle of a version is separate from the snapshot (C202 state transition 9):
 ``draft`` -> ``proposed`` by the declared ``propose`` transition (the evidence view resolves
 exactly and is current), then ``reviewed``, ``needs_evidence`` or ``rejected`` by the latest
 independent decision on exactly that version in the one review-decision book.
 ``ProfileReviewTarget`` is the profile kind's review target: a ``reviewed`` decision needs the
-version proposed, its evidence view validated (``valid``) and current, and every cited item still
-in it (complete reviewed evidence, AC1).
+version proposed, its evidence view validated (``valid``) and current, every cited item still in
+it (complete reviewed evidence, AC1), its rubric still resolving, and a remaining obligation
+naming each required unresolved claim (``claim_obligation``); a version takes one decision (the
+book refuses a second under its lock: ``single_decision``). Reads of a profile judge its view's
+use again (``current_use``).
 """
 
 from __future__ import annotations
@@ -44,9 +55,10 @@ from engine.review_decisions import (
 )
 
 from .documents import decode_profile, freeze, plain, same_ref, scoped_id, seal
-from .records import Event, EvidenceSource, KnowledgeRefusal
+from .records import Event, EvidenceSource, KnowledgeRefusal, ProfileReferences
 from .vocabulary import (
     AUTHORABLE_STATES,
+    BASIS_CLASSES,
     C202_SCHEMA,
     DECISION_OF_STATE,
     HYPOTHESIS_CLASSES,
@@ -58,7 +70,30 @@ from .vocabulary import (
 
 VIEW_KIND: Final = "SemanticEvidenceView"
 REVIEW_PERMISSION: Final = "engine.meaning.review"
+CLAIM_KIND: Final = "MeaningClaim"
+CLAIM_SCHEMA_URI: Final = f"{C202_SCHEMA}#/$defs/{CLAIM_KIND}"
 _STILL_OPEN: Final = ("unresolved", "hypothesis", "contradicted")
+# The members a profile cites besides its evidence view, resolved through ``ProfileReferences``.
+REFERENCE_MEMBERS: Final = (
+    "assurance_policy_ref",
+    "mapping_proposal_refs",
+    "joinability_proposal_refs",
+    "workload_binding",
+)
+# What a reviewed or rejected snapshot may change against the decided version's body.
+_SNAPSHOT_MEMBERS: Final = ("artifact", "review_state", "review_decision_ref")
+
+
+def claim_obligation(state_ref: Mapping[str, Any], claim_id: str) -> Locator:
+    """The remaining obligation an approval cites for a required unresolved claim: the claim of
+    exactly the reviewed version (``MeaningClaim``, ID the claim ID)."""
+    return Locator(
+        CLAIM_SCHEMA_URI,
+        CLAIM_KIND,
+        claim_id,
+        str(state_ref["version"]),
+        str(state_ref["digest"]),
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -125,12 +160,13 @@ def _claim_problems(body: Mapping[str, Any]) -> list[tuple[str, str]]:
         basis = claim["basis"]
         if basis in SUPPORTED_BASES and not claim["support"]:
             found.append(("claim_unsupported", f"{here}/support"))
-        if (
-            basis == "documented"
-            and claim["support"]
-            and all(e["evidence_class"] in HYPOTHESIS_CLASSES for e in claim["support"])
-        ):
+        classes = [e["evidence_class"] for e in claim["support"]]
+        if basis == "documented" and classes and all(c in HYPOTHESIS_CLASSES for c in classes):
             found.append(("hypothesis_as_documentation", f"{here}/support"))
+        elif basis in BASIS_CLASSES and classes and not set(classes) & set(BASIS_CLASSES[basis]):
+            found.append((f"{basis}_without_its_evidence_class", f"{here}/support"))
+        if any(plain(e) == plain(c) for e in claim["support"] for c in claim["contrary"]):
+            found.append(("evidence_both_ways", f"{here}/contrary"))
         if basis == "contradicted" and not claim["contrary"]:
             found.append(("contradiction_without_contrary", f"{here}/contrary"))
     for i, claim_id in enumerate(body["required_unresolved_claims"]):
@@ -142,6 +178,11 @@ def _claim_problems(body: Mapping[str, Any]) -> list[tuple[str, str]]:
     if body["activation_binding_ref"] is not None:
         found.append(("activation_not_authorable", "/activation_binding_ref"))
     return found
+
+
+def _content(body: Mapping[str, Any]) -> dict[str, Any]:
+    """A profile body without the members a re-snapshot may change."""
+    return {k: plain(v) for k, v in body.items() if k not in _SNAPSHOT_MEMBERS}
 
 
 def _citations(body: Mapping[str, Any]) -> list[tuple[str, Mapping[str, Any]]]:
@@ -161,10 +202,13 @@ class SourceProfiles:
         evidence: EvidenceSource,
         book: ReviewDecisionBook,
         *,
+        references: ProfileReferences | None = None,
         clock: Callable[[], datetime] | None = None,
     ) -> None:
         self.evidence = evidence
         self.book = book
+        # No reference seam: nothing resolves, so no profile is recorded (503).
+        self.references = references
         # The review target judges evidence currency at this clock (the book passes none).
         self.clock = clock or (lambda: datetime.now(UTC))
         self._lock = threading.Lock()
@@ -261,6 +305,7 @@ class SourceProfiles:
         problems = _claim_problems(body)
         if problems:
             raise KnowledgeRefusal("invalid", problems[0][0], problems[0][1])
+        self._resolve_references(realm, tenant_id, body)
         decision_ref = body["review_decision_ref"]
         if decision_ref is not None or body["review_state"] not in AUTHORABLE_STATES:
             self._check_snapshot(realm, tenant_id, profile_id, body, prior)
@@ -269,6 +314,33 @@ class SourceProfiles:
         for pointer, item in _citations(body):
             if not any(plain(item) == plain(e) for e in items):
                 raise KnowledgeRefusal("invalid", "evidence_not_in_view", pointer)
+
+    def resolves(self, realm: str, tenant_id: str, member: str, value: Mapping[str, Any]) -> bool:
+        """Whether one cited reference resolves now (``False`` with no seam)."""
+        if self.references is None:
+            return False
+        return self.references.resolves(realm, tenant_id, member, plain(value))
+
+    def _resolve_references(self, realm: str, tenant_id: str, body: Mapping[str, Any]) -> None:
+        if self.references is None:
+            raise KnowledgeRefusal("unavailable", "references_unavailable")
+        for member in REFERENCE_MEMBERS:
+            value = body[member]
+            cited = [(f"/{member}/{i}", v) for i, v in enumerate(value)]
+            for pointer, item in cited if isinstance(value, list) else [(f"/{member}", value)]:
+                if not self.resolves(realm, tenant_id, member, item):
+                    raise KnowledgeRefusal("invalid", "reference_unresolved", pointer)
+
+    def current_use(self, realm: str, tenant_id: str, state: ProfileState, now: datetime) -> None:
+        """Judge the head's evidence view's use again now (a read serves a profile's claims
+        and evidence only while that use is current): ``forbidden`` ``use_not_current`` or
+        ``evidence_view_unresolved``, ``unavailable`` for unknown control."""
+        try:
+            self._view(realm, tenant_id, state.head.document(), now)
+        except KnowledgeRefusal as refusal:
+            if refusal.kind in ("unavailable", "forbidden"):
+                raise
+            raise KnowledgeRefusal("forbidden", refusal.code) from None
 
     def _check_snapshot(
         self,
@@ -288,18 +360,20 @@ class SourceProfiles:
         )
         if ref is None or profile_id is None:
             raise KnowledgeRefusal("invalid", code, "/review_state")
-        earlier = {v.version: v.ref for v in prior}
         for record in self.book.decisions(realm, tenant_id):
             subject = record.document["subject_ref"]
             if not same_ref(record.document["artifact"], ref) or subject["id"] != profile_id:
                 continue
-            if not same_ref(subject, earlier.get(str(subject["version"]), {})):
+            decided = next((v for v in prior if same_ref(subject, v.ref)), None)
+            if decided is None:
                 continue
-            if (
-                state in AUTHORABLE_STATES
-                or record.document["decision"] == DECISION_OF_STATE[state]
-            ):
+            if state in AUTHORABLE_STATES:
                 return
+            if record.document["decision"] != DECISION_OF_STATE[state]:
+                continue
+            if _content(decided.document()) != _content(body):
+                raise KnowledgeRefusal("invalid", "review_snapshot_changed", "/review_state")
+            return
         raise KnowledgeRefusal("invalid", code, "/review_decision_ref")
 
     def evidence_problems(
@@ -319,6 +393,10 @@ class SourceProfiles:
         if any(not any(plain(i) == plain(e) for e in items) for _, i in _citations(body)):
             problems.append("evidence_not_in_view")
         problems += [code for code, _ in _claim_problems(body)]
+        if not self.resolves(
+            realm, tenant_id, "assurance_policy_ref", body["assurance_policy_ref"]
+        ):
+            problems.append("assurance_policy_unresolved")
         return problems
 
     # --- acts -----------------------------------------------------------------------------
@@ -427,6 +505,8 @@ class ProfileReviewTarget:
     readout the head's exact evidence view and its impact the head itself."""
 
     permission: Final = REVIEW_PERMISSION
+    # One decision per exact version: the book refuses a second under its own lock (ADR-179 §6).
+    single_decision: Final = True
 
     def __init__(self, profiles: SourceProfiles) -> None:
         self.profiles = profiles
@@ -467,8 +547,13 @@ class ProfileReviewTarget:
         for state in self.profiles.profiles(realm, tenant_id=tenant_id):
             body = state.head.document()
             found = body[member] if member is not None else plain(state.head.ref)
-            if _locates(found, cited):
-                return {k: str(v) for k, v in found.items()}
+            if not _locates(found, cited):
+                continue
+            if role == "rubric" and not self.profiles.resolves(
+                realm, tenant_id, "assurance_policy_ref", found
+            ):
+                return None  # the rubric is a published assurance policy, never an unresolved ref
+            return {k: str(v) for k, v in found.items()}
         return None
 
     def check(self, subject: ReviewSubject, decision: str, review: Any) -> Sequence[str]:
@@ -487,6 +572,10 @@ class ProfileReviewTarget:
             return ["readout_not_profile_evidence"]
         if not _locates(plain(state.head.ref), request.impact):
             return ["impact_not_profile"]
+        required = state.head.document()["required_unresolved_claims"]
+        owed = {claim_obligation(state.head.ref, c) for c in required}
+        if decision == "reviewed" and not owed <= set(request.remaining):
+            return ["required_unresolved_not_recorded"]
         if decision == "reviewed":
             return self.profiles.evidence_problems(realm, tenant, state.head, self.profiles.clock())
         return []

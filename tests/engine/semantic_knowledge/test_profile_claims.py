@@ -22,6 +22,7 @@ from tests.support.semantic_knowledge import (
 
 DOC = evidence_item("/title")
 CONTRA = evidence_item("/notes")
+DATA = evidence_item("/rows/0", "publisher_observation")
 
 
 def refused(knowledge: KnowledgeWorld, body: Any) -> KnowledgeRefusal:
@@ -33,13 +34,14 @@ def refused(knowledge: KnowledgeWorld, body: Any) -> KnowledgeRefusal:
 def test_unresolved_and_contradicted_claims_are_kept_exactly_as_authored(
     knowledge: KnowledgeWorld,
 ) -> None:
-    view = knowledge.evidence.add([DOC, CONTRA])
+    view = knowledge.evidence.add([DOC, CONTRA, DATA])
     claims = [
         claim("grain", "unresolved"),
         claim("key", "contradicted", "key", support=[DOC], contrary=[CONTRA]),
         claim("codebook", "hypothesis", "codebook"),
         claim("time", "documented", "time_role", support=[DOC], contrary=[CONTRA]),
-        claim("population", "observed_pattern", "source_population", support=[DOC]),
+        # ADR-179 §3: an observed pattern rests on the publisher's data (was ``support=[DOC]``).
+        claim("population", "observed_pattern", "source_population", support=[DATA]),
     ]
     claims[0]["alternatives"] = ["one row per permit", "one row per revision"]
     body = profile_body(view, claims=claims, required_unresolved_claims=["grain", "key"])

@@ -94,6 +94,11 @@ def test_precedence_is_declared_scope_never_rank(knowledge: KnowledgeWorld) -> N
 def test_entries_past_a_bound_are_named_truncated(
     knowledge: KnowledgeWorld, limits: dict[str, int], kept: int
 ) -> None:
+    # Corrected in SEM01B repair round 1 (ADR-179 §1): the bound used to keep the definition and
+    # truncate the counterexample; a counterexample is now charged first, so ``max_entries=1``
+    # keeps it and truncates the definition, and a counterexample that cannot fit is named
+    # ``truncated_contrary`` with the contrary space marked incomplete. Intent kept: every entry
+    # past a bound is named truncated, never silently dropped.
     body = knowledge.package_body()
     entries = [
         manifest_entry(body["definition_refs"][0], ["permits/permit"]),
@@ -104,6 +109,9 @@ def test_entries_past_a_bound_are_named_truncated(
     assert len(trace.hits) == kept and len(trace.truncated) == 2 - kept
     assert trace.no_candidate == ()  # a truncated match is a candidate, not a missing one
     assert any(o.startswith("truncated:") for o in trace.omissions())
+    assert [h.precedence for h in trace.hits] == ["counterexample"] * kept
+    assert trace.contrary_complete is bool(kept)
+    assert len(trace.truncated_contrary) == 1 - kept
 
 
 def test_unsearched_space_and_no_candidate_are_reported(knowledge: KnowledgeWorld) -> None:
