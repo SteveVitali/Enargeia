@@ -23,6 +23,7 @@ from contextlib import ExitStack, contextmanager
 from dataclasses import replace
 from datetime import datetime, timedelta
 from enum import StrEnum
+from functools import partial
 from typing import Any
 from wsgiref.simple_server import make_server
 
@@ -115,6 +116,8 @@ from .native_contracts import (
     exact_e201,
 )
 from .native_contracts import wire_time as contract_time
+from .native_handle_routes import NativeHandlesProvider, mount_native_handles
+from .native_handles import writer_database
 from .ontology import FixtureComponents, LosingRegistry, MeaningProvider, component
 from .operations import (
     BUDGET_ROOT,
@@ -126,6 +129,7 @@ from .postgres import (
     PgCluster,
     StorageDb,
     build_core_contract_database,
+    build_row_security_database,
     build_storage_database,
     open_cluster,
     session_server,
@@ -495,6 +499,7 @@ class Op(StrEnum):
     CONNECT_COMMITS = "connect_commits"
     LOSE_COMMITS_ANSWER = "lose_commits_answer"
     STALE_COMMIT_HEAD = "stale_commit_head"
+    CONNECT_NATIVE_HANDLES = "connect_native_handles"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -549,6 +554,7 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.CONNECT_COMMITS: frozenset({"mailbox", "password"}),
     Op.LOSE_COMMITS_ANSWER: frozenset(),
     Op.STALE_COMMIT_HEAD: frozenset(),
+    Op.CONNECT_NATIVE_HANDLES: frozenset({"mailbox", "password"}),
     Op.LOSE_ADMISSION_ANSWER: frozenset(),
 }
 
@@ -1169,6 +1175,28 @@ def main() -> None:
                         )
                         conn.commit()
                     reply = {"ok": True}
+                elif op is Op.CONNECT_NATIVE_HANDLES:
+                    # Connects the native handle read owner for the signed-in owner's tenant over
+                    # a throwaway PostgreSQL row-security installation (Docker, or
+                    # ``ENARGEIA_TEST_PG_DSN``) where the D201 native trace's two V2 handles were
+                    # registered through the library (the fixture witness and use gate). The
+                    # reply names the registered handles. It also passes the registration read.
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    principal = str(ctx.metadata["principal_id"])
+                    tenant = str(ctx.metadata["tenant_id"])
+                    assert isinstance(rt.provider, Provider)
+                    rt.provider.also.add((principal, tenant))
+                    rt.identity.control = Control()
+                    dsn = stack.enter_context(contextmanager(session_server)())
+                    cluster = stack.enter_context(contextmanager(open_cluster)(dsn))
+                    handles_db = writer_database(
+                        cluster, partial(build_row_security_database, cluster)
+                    )
+                    handles_owner, registration = mount_native_handles(cluster, handles_db, tenant)
+                    rt.command_provider = NativeHandlesProvider(None)
+                    rt.native_handles = handles_owner
+                    reply = {"ok": True, "handles": [h[0] for h in registration.handles]}
                 elif op is Op.EXECUTE_EXTRACTION:
                     # As the worker would: execute every planned run of the tenant once.
                     extracting = extraction_worlds[0]
