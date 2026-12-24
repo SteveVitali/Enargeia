@@ -17,9 +17,9 @@ import {
   AdmissionPanel,
   DiscoveryPanel,
   NativeContractsPanel,
-  AcquisitionPanel,
-  ExtractionPanel,
-  NativeAcceptancePanel,
+  ACQUISITION_RECORDS,
+  EXTRACTION_RECORDS,
+  NATIVE_ACCEPTANCE_RECORDS,
   CommitsPanel,
   SourceRecordsPanel,
   CatalogPanel,
@@ -28,6 +28,8 @@ import {
   JobsPanel,
   OntologyPanel,
   ReviewDecisionPanel,
+  SEMANTIC_INTAKE_RECORDS,
+  RecordPanel,
   OperationsPanel,
   RecoveryPanel,
 } from "../workbench-commands.ts";
@@ -314,27 +316,39 @@ export function Shell({
             />
           )}
           {commands && root.dataset.module === "catalog" && (
-            <AcquisitionPanel
+            <RecordPanel
               key={"acquisition-" + mount.generation}
+              config={ACQUISITION_RECORDS}
               client={commands}
               scope={commandScope}
               purpose={root.dataset.acquisitionPurpose ?? ""}
             />
           )}
           {commands && root.dataset.module === "catalog" && (
-            <ExtractionPanel
+            <RecordPanel
               key={"extraction-" + mount.generation}
+              config={EXTRACTION_RECORDS}
               client={commands}
               scope={commandScope}
               purpose={root.dataset.extractionPurpose ?? ""}
             />
           )}
           {commands && root.dataset.module === "catalog" && (
-            <NativeAcceptancePanel
+            <RecordPanel
               key={"acceptance-" + mount.generation}
+              config={NATIVE_ACCEPTANCE_RECORDS}
               client={commands}
               scope={commandScope}
               purpose={root.dataset.nativeAcceptancePurpose ?? ""}
+            />
+          )}
+          {commands && root.dataset.module === "meaning" && (
+            <RecordPanel
+              key={"intake-" + mount.generation}
+              config={SEMANTIC_INTAKE_RECORDS}
+              client={commands}
+              scope={commandScope}
+              purpose={root.dataset.semanticIntakePurpose ?? ""}
             />
           )}
           {commands && root.dataset.module === "meaning" && (

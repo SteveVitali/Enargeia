@@ -7,12 +7,10 @@
 import {
   ACQUISITION_COMMANDS,
   ACQUISITION_FAMILIES,
-  type CommandClient,
 } from "../workbench-client.ts";
-import type { CommandScope } from "../workbench-commands.ts";
-import { RecordPanel, type RecordConfig } from "./record-panel.tsx";
+import type { RecordConfig } from "./record-panel.tsx";
 
-const ACQUISITION: RecordConfig = {
+export const ACQUISITION_RECORDS: RecordConfig = {
   title: "Refresh and acquisition",
   intro: "Refresh schedules are separate from discovery campaigns.",
   unavailable:
@@ -34,11 +32,3 @@ const ACQUISITION: RecordConfig = {
           }
         : {},
 };
-
-export function AcquisitionPanel(props: {
-  client: CommandClient;
-  scope: CommandScope;
-  purpose: string;
-}) {
-  return <RecordPanel {...props} config={ACQUISITION} />;
-}

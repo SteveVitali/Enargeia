@@ -8,12 +8,10 @@ import {
   NATIVE_ACCEPTANCE_COMMANDS,
   NATIVE_ACCEPTANCE_FAMILIES,
   NATIVE_ACCEPTANCE_LISTED,
-  type CommandClient,
 } from "../workbench-client.ts";
-import type { CommandScope } from "../workbench-commands.ts";
-import { RecordPanel, type RecordConfig } from "./record-panel.tsx";
+import type { RecordConfig } from "./record-panel.tsx";
 
-const NATIVE_ACCEPTANCE: RecordConfig = {
+export const NATIVE_ACCEPTANCE_RECORDS: RecordConfig = {
   title: "Coverage and native acceptance",
   intro: "A missing required partition never advances the comparable head.",
   unavailable:
@@ -24,11 +22,3 @@ const NATIVE_ACCEPTANCE: RecordConfig = {
   listed: NATIVE_ACCEPTANCE_LISTED,
   template: () => ({}),
 };
-
-export function NativeAcceptancePanel(props: {
-  client: CommandClient;
-  scope: CommandScope;
-  purpose: string;
-}) {
-  return <RecordPanel {...props} config={NATIVE_ACCEPTANCE} />;
-}
