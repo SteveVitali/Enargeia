@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM03A             # 133 (not yet dispatched); inFlight: SEM01B #77 repair round 1 (CI, focused re-review) (B74 O1/O6)
+nextTicket:      SEM03A             # 133 (not yet dispatched); inFlight: SEM01B #77 repair round 2 (CI, then ready) (B74 O1/O6)
 lastCompleted:   SEM01B             # partial (D-SEM01B-1..5 owed; AC-UI direct HTTP only; D-DISC01A-3 PARTIAL)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-24T14:23:07Z
+updatedAt:       2026-12-24T14:51:39Z
 ```
 
 ## OPEN FINDINGS
@@ -1222,3 +1222,5 @@ updatedAt:       2026-12-24T14:23:07Z
 - 2026-12-24T14:23:07Z — coordinator — SEM01B # 132 repair round 1 merged (sem01b-fix1 aa381c46..870c0947 → stevenvitali/enargeia-v09-sem01b, --no-ff; ADR-179). First-run CI 51596351222 on aa381c46: success (Python 8378 + 3 skipped, checker 356, Chromium 165; validator tree 0, history 0 at ca89962). First-run coordinator mutants (aa381c46): 11 of 11 killed. Review CHANGES REQUIRED (MAJOR-1 retrieval truncated contrary hits first; MINOR-1..5) and audit (14; HIGH: contrary truncation, counterexample served non-contrary, member kinds, concept tags; none reachable in the shipped runtime) handed to the repair. F-055 opened (16 KiB shared transport body limit). Repair coordinator mutants on 870c0947 (control 182 passed): 10 of 10 killed — contrary first, truncated contrary named, entry use withheld, single decision, snapshot changed, served ontology, member kind, concept tag, basis class, evidence both ways. Next: push, CI, focused re-review. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-24T14:48:39Z — worker-close — SEM01B # 132 repair round 2 (narrow; fresh worker; sem01b-fix2 8a701f74..HEAD; ADR-180) · PR #77 (not pushed) · Re-review MINOR-1: every declared counterexample needs a tagged manifest entry covering the concept of each citing definition (counterexample_unindexed / counterexample_concept_mismatch); at retrieval an unindexed one is named unindexed_contrary and contrary_complete is false. MINOR-2: DeskEntryUse resolves use_scope_ref exactly (use_scope_ref(review): id, version 1, body_sha256 of the recorded UseScope; else use_scope_not_exact); artifact/source/act coverage recorded as a D-SEM01B-5 reading. MINOR-3: the profile precondition read re-judges use (403). MINOR-4: profile scope within the view's and workload equal (scope_beyond_view, workload_binding_differs); D-SEM01B-7 corrected by note, stays OPEN. Changed test inputs flagged (ADR-180 §5). Verify: make lint 0; mypy linux 0/394; pytest 658 passed 0 skipped (in process, no pg test selected); 11/11 removal mutants killed on isolated copies. No row opened or closed. NIT-1..7 not addressed · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-24T14:51:39Z — coordinator — SEM01B # 132 focused re-review of repair round 1 (8a701f74): READY WITH MINORS; review MAJOR-1, MINOR-1..5 and audit 1-7, 9-13 fixed, 14 deferred (D-SEM01B-8, F-055), 8 partly; reviewer mutants 24 of 24 killed. Its four minors (an unindexed counterexample read as contrary-complete, the MAJOR's subject; entry use scope by id only; the precondition read leaked a withdrawn head; scope binding deferred to the wrong owner) went to a narrow repair round 2 (sem01b-fix2 8a701f74..f5f5788a, merged --no-ff c4e93149; ADR-180). CI 51603949626 on 8a701f74: success (Python 8445 + 3 skipped, checker 356, Chromium 165; validator tree 0, history 0 at ca89962). Round-2 coordinator mutants on f5f5788a (control 199 passed): 5 of 5 killed — counterexample unindexed, exact use scope, precondition read re-judges use, workload binding, scope subset. Next: push, CI, mark #77 ready, dispatch SEM03A. · harness: claude-code/claude-opus-5-5/coordinator
