@@ -61,14 +61,24 @@ def test_a_native_batch_ready_packet_resolves_its_batch_by_exact_identity(
     ("change", "status", "reason"),
     [
         pytest.param({}, "blocked", "batch_unresolved", id="batch-not-stored"),
-        pytest.param({"locator": "native-batch:other"}, "rejected", "batch_locator_mismatch",
-                     id="locator-differs"),  # fmt: skip
-        pytest.param({"contract_ref": "stream-2"}, "rejected", "batch_stream_mismatch",
-                     id="another-stream"),  # fmt: skip
-        pytest.param({"coverage_ref": "coverage-2"}, "rejected", "batch_coverage_mismatch",
-                     id="another-coverage"),  # fmt: skip
-        pytest.param({"id": "batch-2"}, "rejected", "batch_identity_mismatch",
-                     id="answered-another-batch"),  # fmt: skip
+        pytest.param(
+            {"locator": "native-batch:other"},
+            "rejected",
+            "batch_locator_mismatch",
+            id="locator-differs",
+        ),
+        pytest.param(
+            {"contract_ref": "stream-2"}, "rejected", "batch_stream_mismatch", id="another-stream"
+        ),
+        pytest.param(
+            {"coverage_ref": "coverage-2"},
+            "rejected",
+            "batch_coverage_mismatch",
+            id="another-coverage",
+        ),
+        pytest.param(
+            {"id": "batch-2"}, "rejected", "batch_identity_mismatch", id="answered-another-batch"
+        ),
     ],
 )
 def test_a_batch_that_is_not_exactly_the_packets_is_never_consumed(
@@ -98,8 +108,11 @@ def test_a_metadata_packet_that_names_a_batch_is_rejected(world: IntakeWorld) ->
 @pytest.mark.parametrize(
     ("change", "pointer"),
     [
-        pytest.param({"kind": "native_batch_ready", "accepted_batch": None}, "/accepted_batch",
-                     id="SEAM-BATCH-NEG"),  # fmt: skip
+        pytest.param(
+            {"kind": "native_batch_ready", "accepted_batch": None},
+            "/accepted_batch",
+            id="SEAM-BATCH-NEG",
+        ),
         pytest.param({"semantic_truth_claim": True}, "/semantic_truth_claim", id="truth-claim"),
         pytest.param({"packet_schema_version": "2"}, "/packet_schema_version", id="version"),
         pytest.param({"surplus": 1}, "/", id="unknown-member"),
@@ -148,8 +161,8 @@ def test_a_packet_for_another_purpose_is_rejected(world: IntakeWorld) -> None:
 
 def test_another_tenants_review_never_admits_a_packet(world: IntakeWorld) -> None:
     state = world.deliver(world.packet(), tenant_id="tenant-b")
-    assert (state.status, state.receipts[-1].document["reason"]) == ("blocked",
-                                                                     "admission_unknown")  # fmt: skip
+    reason = state.receipts[-1].document["reason"]
+    assert (state.status, reason) == ("blocked", "admission_unknown")
     assert world.intake.packet(REALM, "packet-1", tenant_id=TENANT) is None
 
 
@@ -229,8 +242,10 @@ def test_the_same_packet_again_is_a_duplicate_naming_the_first(world: IntakeWorl
     [
         pytest.param({"fingerprint": fingerprint("other")}, id="effect-key-other-fingerprint"),
         pytest.param({"effect_key": "semantic-packet:other"}, id="packet-id-other-effect"),
-        pytest.param({"packet_id": "packet-2", "effect_key": "semantic-packet:packet-1"},
-                     id="effect-key-other-packet"),  # fmt: skip
+        pytest.param(
+            {"packet_id": "packet-2", "effect_key": "semantic-packet:packet-1"},
+            id="effect-key-other-packet",
+        ),
     ],
 )
 def test_another_packet_under_a_known_identity_is_a_conflict(

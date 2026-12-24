@@ -11,11 +11,11 @@ from __future__ import annotations
 import copy
 import hashlib
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from engine.schemas import C202
+from engine.schemas import C202, schema_validator
 from engine.semantic_intake import (
     AssembleRequest,
     EvidenceViews,
@@ -25,7 +25,10 @@ from engine.semantic_intake import (
     ViewState,
 )
 from engine.use_policy import SourceHold
+from engine.workbench.capability_catalog import catalog
+from engine.workbench.semantic_intake import COMMANDS, READS, SEMANTIC_INTAKE_PURPOSE
 from tests.support.native_contracts import REALM, TENANT, ContractWorld, contract_world
+from tests.support.source_catalog import CatalogProvider, grant
 from tests.support.use_policy import R1
 
 Doc = dict[str, Any]
@@ -68,10 +71,14 @@ class FixtureReferences:
         return tenant_id, repr(sorted((k, repr(v)) for k, v in exact.items()))
 
     def add(self, ref: Mapping[str, Any], *, tenant_id: str = TENANT, schema: str = "1") -> None:
+        """Register ``ref`` exactly (its tenant's record now verified)."""
         self.known[self.key(tenant_id, ref)] = schema
 
-    def drop(self, ref: Mapping[str, Any], *, tenant_id: str = TENANT) -> None:
-        self.known.pop(self.key(tenant_id, ref), None)
+    def drop(self, ref: Mapping[str, Any], *, tenant_id: str | None = None) -> None:
+        """Forget ``ref`` (for every tenant when none is named)."""
+        for key in [k for k in self.known if k[1] == self.key("", ref)[1]]:
+            if tenant_id is None or key[0] == tenant_id:
+                del self.known[key]
 
     def schema_version(self, realm: str, tenant_id: str, ref: Mapping[str, Any]) -> str | None:
         self.calls += 1
@@ -115,6 +122,7 @@ class IntakeWorld:
     intake: SemanticIntake
     views: EvidenceViews
     clock: datetime
+    tenant: str = TENANT
     commands: int = 0
 
     def tick(self) -> datetime:
@@ -200,10 +208,10 @@ class IntakeWorld:
         packet.update(changes)
         if register:
             for name in ("stream_ref", "schema_ref", "projection_ref", "coverage_ref"):
-                self.refs.add(packet[name])
-            self.refs.add(packet["envelope"]["retention_ref"])
+                self.refs.add(packet[name], tenant_id=self.tenant)
+            self.refs.add(packet["envelope"]["retention_ref"], tenant_id=self.tenant)
             for ref in [*packet["catalog_refs"], *packet["extraction_refs"]]:
-                self.refs.add(ref)
+                self.refs.add(ref, tenant_id=self.tenant)
         return packet
 
     def store_batch(self, packet: Mapping[str, Any], batch_id: str, **changes: Any) -> Doc:
@@ -213,11 +221,12 @@ class IntakeWorld:
                 "contract_ref": packet["stream_ref"]["id"],
                 "coverage_ref": packet["coverage_ref"]["id"]} | changes  # fmt: skip
         document = {"batch": body, "observations": [], "completeness": "complete_in_frame"}
-        self.batches.stored[TENANT, batch_id] = document
+        self.batches.stored[self.tenant, batch_id] = document
         return document
 
-    def deliver(self, packet: Mapping[str, Any], *, tenant_id: str = TENANT) -> PacketState:
-        return self.intake.deliver(REALM, copy.deepcopy(dict(packet)), tenant_id=tenant_id,
+    def deliver(self, packet: Mapping[str, Any], *, tenant_id: str | None = None) -> PacketState:
+        return self.intake.deliver(REALM, copy.deepcopy(dict(packet)),
+                                   tenant_id=tenant_id or self.tenant,
                                    actor="producer", command_id=self.command(),
                                    now=self.tick())  # fmt: skip
 
@@ -233,7 +242,7 @@ class IntakeWorld:
         return AssembleRequest(**(values | changes))
 
     def assemble(self, packet: PacketState | Mapping[str, Any], **changes: Any) -> ViewState:
-        return self.views.assemble(REALM, self.request(packet, **changes), tenant_id=TENANT,
+        return self.views.assemble(REALM, self.request(packet, **changes), tenant_id=self.tenant,
                                    actor="author", command_id=self.command(),
                                    now=self.tick())  # fmt: skip
 
@@ -244,22 +253,58 @@ class IntakeWorld:
                                        "operator", self.tick()), now=self.tick())  # fmt: skip
 
 
-def intake_world(now: datetime | None = None, *, inbox: bool = True) -> IntakeWorld:
-    """A contract world (``access_document`` and ``store`` reviewed) with the intake and views
-    over the fakes."""
+def intake_world(
+    now: datetime | None = None, *, tenant: str = TENANT, inbox: bool = True
+) -> IntakeWorld:
+    """A contract world of ``tenant`` (``access_document`` and ``store`` reviewed) with the
+    intake and views over the fakes."""
     start = now or datetime.now(UTC)
-    contracts = contract_world(start, native_acts=("store",))
+    contracts = contract_world(start, tenant, native_acts=("store",))
     refs, batches, needs = FixtureReferences(), FixtureBatches(), FixtureInbox()
     intake = SemanticIntake(contracts.desk, refs, batches)
     views = EvidenceViews(intake, needs if inbox else None)
-    return IntakeWorld(contracts, refs, batches, needs, intake, views, start)
+    return IntakeWorld(contracts, refs, batches, needs, intake, views, start, tenant)
 
 
 def c202_problems(instance: Any, definition: str) -> list[str]:
     """The one validator's issues against a pinned C202 definition (an independent check)."""
-    from engine.schemas import schema_validator
-
     result = schema_validator().validate(copy.deepcopy(instance), C202.uri,
                                          f"/$defs/{definition}", version=C202.version,
                                          digest=C202.sha256)  # fmt: skip
     return [str(i) for i in result.issues]
+
+
+def semantic_grant(
+    principal_id: str, tenant_id: str, scope_ref: str, now: datetime, purpose: str, **changes: Any
+) -> Any:
+    """The fixture grant of the semantic intake purpose: its own operations and permissions."""
+    scope = grant(principal_id, tenant_id, scope_ref, now, purpose)
+    if purpose == SEMANTIC_INTAKE_PURPOSE:
+        operations = frozenset(
+            {"e201_precondition_read", "e201_ops_1", "e201_ops_2", *READS, *COMMANDS}
+        )
+        permissions = frozenset(catalog().operation(op).permission for op in operations)
+        scope = replace(scope, operations=operations, permissions=scope.permissions | permissions)
+    return replace(scope, **changes)
+
+
+@dataclass
+class SemanticIntakeProvider(CatalogProvider):
+    """The fixture provider of the semantic intake route tests: the catalog provider with the
+    semantic intake purpose's own operations and permissions and the owner's item heads."""
+
+    intake_owner: Any = None
+
+    def current(self, context: Any, realm: str, purpose: str, now: datetime) -> Any:
+        if self.unknown:
+            return None
+        scope = semantic_grant(
+            context.principal_id, context.tenant_id, context.principal_scope_ref, now, purpose,
+            policy_epoch=self.epoch,
+        )  # fmt: skip
+        return replace(scope, permissions=scope.permissions - self.removed)
+
+    def target_head(self, operation_id: str, path_parameters: Any, scope: Any) -> Any:
+        if self.intake_owner is None:
+            return None
+        return self.intake_owner.target_head(operation_id, path_parameters, scope)

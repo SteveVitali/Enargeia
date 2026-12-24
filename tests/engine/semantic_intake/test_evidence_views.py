@@ -87,9 +87,7 @@ def test_a_metadata_only_packet_proposes_bounded_needs_and_never_fetches(
         assert 1 <= len(need["selectors"]) <= 64
         budget = world.views.budget(REALM, need["proposed_budget_ref"]["id"], tenant_id=TENANT)
         assert budget is not None and budget["auto_fetch_authority"] is False
-    assert sorted(n["envelope"]["id"] for _, _, n in world.inbox.received) == sorted(
-        view.need_ids
-    )
+    assert sorted(n["envelope"]["id"] for _, _, n in world.inbox.received) == sorted(view.need_ids)
     receipt = world.intake.packet(REALM, "packet-1", tenant_id=TENANT).receipts[-1]  # type: ignore[union-attr]
     assert len(receipt.document["evidence_need_refs"]) == 3
     assert world.batches.calls == []
@@ -154,11 +152,17 @@ def test_a_wrong_kind_or_version_is_refused(
     ("change", "code"),
     [
         pytest.param({"profile_ref": {"id": "p"}}, "profile_not_supported", id="profile"),
-        pytest.param({"knowledge_package_refs": ({"id": "k"},)},
-                     "knowledge_packages_not_supported", id="knowledge"),  # fmt: skip
+        pytest.param(
+            {"knowledge_package_refs": ({"id": "k"},)},
+            "knowledge_packages_not_supported",
+            id="knowledge",
+        ),
         pytest.param({"requested_sections": ()}, "requested_sections_invalid", id="none"),
-        pytest.param({"requested_sections": ("sample", "sample")}, "requested_sections_invalid",
-                     id="repeated"),  # fmt: skip
+        pytest.param(
+            {"requested_sections": ("sample", "sample")},
+            "requested_sections_invalid",
+            id="repeated",
+        ),
         pytest.param({"requested_sections": ("rows",)}, "requested_sections_invalid", id="other"),
         pytest.param({"max_bytes": 0}, "max_bytes_invalid", id="zero-bytes"),
         pytest.param({"max_bytes": 2048}, "max_bytes_exceeded", id="too-small"),
