@@ -112,3 +112,97 @@ accepted once.
   `manifest_accepted`, checked before the heads; the Operation state of a completed commit is
   `succeeded`, and the owner's `producer_state` was changed from `accepted`, which the shared protocol
   reads as "admitted only", to `succeeded`). No fixture, digest, pinned value or landed test was edited.
+
+## Repair round 1
+
+Spec: the coordinator's repair brief (audit /private/tmp/…/audit-data02a/report.md F1-F12, review
+/private/tmp/…/review-data02a/report.md MINOR-1..5, NIT-1..5 and its mutants, the CI failure of
+`test_nothing_in_production_mounts_or_imports_the_kernel`). Branch `data02a-fix1` from 2909fe1b (worktree
+/Users/stevenvitali/Enargeia-wt/data02a). Decision: ADR-164 (amends ADR-162/163 by reference).
+Started: 2026-12-23T23:15:08Z (the round's first `date -u`). Harness: claude-code/claude-opus-5-5/subagent.
+
+Inputs read: AGENTS.md (the engineering notes named in the brief and the DATA02A note), worker-context.md,
+DEFERRALS (D-DATA02A-*, DATA02A's section, D-FUND06-4, D-DISC02-8 in full, D-DATA00F1-2), the LEDGER tail,
+the ticket, ADR-162/163, this run ledger and the PR body, both reports in full with the audit probes and the
+review's `mutants.py`/`mutants.log`, and the packet's owning-sections.md (D201 §4.5 read scopes, permitted
+diagnostics, allocation and partitions) and the D201/F2 definitions (`ChangeAttempt`, `PolicyBinding`,
+`EffectAllocationManifest`, `AllocationPartition`).
+
+### Findings and repairs
+
+| finding | repair (ADR-164) | test that fails when reverted (mutant) |
+|---|---|---|
+| CI: TX-A imports the kernel | §8: `engine/canonical_commits/acceptance.py` named as the third kernel bridge by file; `Runtime.commits` asserted `None` (test_disabled_kernel.py) | the CI failure itself (the test without the bridge) |
+| audit F1 (high) | §1: decode refuses a vector whose scopes are not exactly owning ∪ read (proposal.py `decode_proposal`); inconsistent-vector cuts only in readable scopes, others as `/effect/read_scope_ids` (acceptance.py `_accept`); owner pointers `/input/effect/input_vector/<i>/sequence` (owner.py `refusal`) | test_proposal_decoding.py::…neither_owns_nor_reads (N01); test_read_scope_boundaries_pg.py::…before_any_lookup[3 cases], …withheld_from_the_diagnostics (N02) |
+| audit F2, review MINOR-4 | §2: `_check_read_bindings` (acceptance.py): each read scope's bindings at its epoch, judged with that scope; stray binding stale; binding without read scope refused | …at_no_read_scopes_epoch_is_stale, …stray_read_binding… (N03), …policy_moved_is_stale (N04), test_effect_identity_pg.py example 23 judged list (N05), …without_a_read_scope (N06), …denied_in_one_read_scope |
+| audit F3, review MINOR-1 | §3: one savepoint around everything after dispatch (`accept_change` → `_accept_change`); unique violations typed `identifier_conflict`; head insert `ON CONFLICT DO NOTHING` + row count | test_refusal_isolation_pg.py::…after_the_writes_began… (N07), …validators_own_writes…, …identifier_conflict (N08), …new_head_written_meanwhile_is_stale (N28, N29) |
+| audit F4, review MINOR-2 | §4: `_stored_allocation`/`_partition` (acceptance.py): closed inline and partitioned shapes, partitions resolved, counts/bounds, object-held `allocation_unavailable` | test_allocation_manifests_pg.py (N09-N13, R02) |
+| audit F5 | §5: `_pending` gives the validator its own decoding and deep copies; `_require_result` exact types; fingerprint recomputed | test_refusal_isolation_pg.py::…allocation_copy… (N14), …proposal_copy…, …fingerprint_is_recomputed… (N15), …mutable_containers (N16) |
+| audit F6 | §6: `artifacts.resolve(…, scopes=)` (required); TX-A passes the readable scopes; `group_dependencies` scoped | test_read_scope_boundaries_pg.py::…does_not_read_is_unresolved[3], …allocation_in_a_scope… (N17), …dependencies_are_read_only… (N18); test_transaction_guards_pg.py::…does_not_read_is_unresolved |
+| audit F7 | §7: `proposal.redecode` | …replaced_proposal_is_refused (N19), …body_changed_after_decoding… |
+| audit F8, review MINOR-3 (ids) | §7: escaped components (`_component`, `derived_identifiers`, `ChangeProposal.change_set_id/outbox_id/commit_id`) | test_proposal_decoding.py::…never_collide (N20), …escaped_identities_are_too_long; test_refusal_isolation_pg.py::…member_identities_are_escaped |
+| audit F9, review MINOR-3 (oracle) | §7: `_require_group_free` after the gates, tenant-scoped | …answered_only_after_the_current_gates (N21), …another_tenants_group_id_is_never_looked_up (N22) |
+| audit F10 | §7: `_judge` maps any other gate exception to `current_use_failed` | …gate_that_fails… (N23); …gate_that_times_out_is_unknown (R09) |
+| audit F11 | §7: `nul_character` at decode (400); `_no_nul` in reads (owner.py) | test_proposal_decoding.py::…nul… (N24); route …nul… (N25), …proposal_holding_a_nul_is_400… |
+| audit F12, review NIT-3 | recorded: D-DATA02A-10 (operator, with D-DATA02A-1) | none (not changed) |
+| review NIT-1 | §7: `_definite` → `commit_refused` | test_commit_races_pg.py::…database_refuses_is_a_definite_refusal (N26) |
+| review NIT-2 | recorded: D-DATA02A-11 | none (not changed) |
+| review NIT-4 | owner cut pointers (§1); the shipped-runtime test now posts and gets over HTTP and asserts 503 for all five routes | route …points_into_the_input_vector (N27); …shipped_runtime_serves_every_route_as_a_typed_503 |
+| review NIT-5 | D-FUND06-4 note with a new single trigger (DATA02C, 136) | records only |
+| review MINOR-5 / mutant gaps | tests added for R01, R02, R03, R06, R09, R12, R16, R17, R19, R25 | see the mutant table |
+
+Test corrections (a landed assertion of the old behaviour, corrected because the behaviour was the fault):
+
+- test_effect_identity_pg.py::test_schema_example_23_… asserted the read binding judged with no scope
+  (`None`); it now asserts the exact judged list, the read binding once in A and once in B.
+- test_transaction_guards_pg.py::test_the_content_manifest_must_be_placed_in_an_owning_scope moved the
+  manifest to a scope C the change does not read and expected `manifest_scope`; that resolution is the
+  F6 fault (now `reference_unresolved`, kept as the new test
+  `test_a_manifest_in_a_scope_the_change_does_not_read_is_unresolved`), and the owning-scope rule is
+  now tested with C as a declared read scope.
+- Support only (no fixture or pinned value): `TrustedHandler` tolerates a non-inline allocation body
+  (its shape supplies the allocation), `single_owner_proposal` reuses an already staged `allocation-A`,
+  and `CommitWorld` gains `scope`, `stage_in_object`, `move_artifact`, `root(ledger=)`, `claim(scope=)`;
+  `FixtureUse` gains `raising` and `denied_in`; `with_vector` moved into the support module.
+
+### Mutants (round 1)
+
+The review's 25 mutants (adapted to the repaired code where their text moved) plus 29 of this round's own
+(each a revert of one repair), on `git archive` copies of 522ba781 and then 44559ee0, `PYTHONPATH=<copy>`,
+run inside the copy with `engine.__file__` checked inside it, one pytest at a time, copies deleted after.
+Script: /private/tmp/claude-501/s/226171940502/scratchpad/data02a-fix1/mutants.py.
+
+| set | killed | survived |
+|---|---|---|
+| review R01-R25 | 24 (R01, R02, R03, R06, R09, R12, R16, R17, R19, R25 newly killed) | R07 (equivalent, as the review found: `member_frontier` always includes the cut) |
+| round N01-N29 | 29 | none (N03 survived on 522ba781 and was killed by the stray-binding test on 44559ee0; N22 and N28 were rewritten after their first versions were killed only by a SQL or syntax error, and the rewritten versions were killed by their intended tests) |
+
+### Verification (round 1)
+
+| command | result |
+|---|---|
+| `make lint` (ruff, format, mypy strict, tsc, eslint, prettier, wire check, review checker inventory/map/live) | exit 0 |
+| `uv run mypy --platform linux` | 0 issues (344 files) |
+| `pytest tests/engine/canonical_commits tests/engine/workbench/commits tests/engine/execution tests/architecture` (tip 44559ee0) | 804 passed (161 + 26 + 269 + 348) |
+| frontend unit (`npm run test:unit`) | 244 passed |
+| `make workbench-build`, then Playwright `canonical-commits.spec.ts` + `layout-accessibility.spec.ts` | 17 passed (4 + 13); transfer [1,457-1,462, 149,653, 1,955]: at most 153,070 of 153,600 compressed (no frontend source changed; JS SHA-256 2108456d…) |
+| mutants (table above) | review set 24/25 killed (R07 equivalent); round set 29/29 killed |
+| `check-build-memory.sh .` (at ef77cdac) | exit 0, no violations (19 warnings, all pre-existing reqindex warnings of other tickets) |
+| `check-build-memory.sh . --range "$(git merge-base origin/main HEAD)..HEAD"` (merge base 87ca246e) and `--range 87ca246e..HEAD` (at ef77cdac) | both exit 0, no violations (0 warnings) |
+| Disk | 15-22 GB free at each check (floor 12) |
+
+### Deferrals (round 1)
+
+New rows D-DATA02A-10 (participant job binding, with D-DATA02A-1) and D-DATA02A-11 (commit-order paging);
+notes on D-DATA02A-1, -2, -5, D-DATA00F1-2, D-FUND06-4 (new trigger DATA02C) and D-DISC02-8 (e) (all
+status unchanged). Interface changes for subtype owners: ADR-164 Consequences.
+
+### Rule slips (round 1)
+
+- Several PostgreSQL pytest runs (the first runs of the three new test files, the `-k stray` run) were
+  started without a `df -g /` immediately before them; the previous check, minutes earlier, showed 15-22 GB
+  free and every later check stayed above 15 GB.
+- Two of this round's own mutants (N22, N28) were first written so that they broke the SQL or the Python
+  syntax rather than the rule; they were rewritten and re-run, and only the rewritten results are counted.
+- No fixture, digest, pinned value, pinned SQL or expected fixture value was edited; the two corrected
+  landed assertions are listed above.

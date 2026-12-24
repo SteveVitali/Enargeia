@@ -23,13 +23,23 @@ scope/generation and current-use bindings, and the read-scope bindings).
    ``participant_order``;
 5. expected heads that repeat an object, name a scope the change neither owns nor reads, or
    pair a null version with a non-zero revision (or a version with revision 0):
-   ``expected_heads``; an input vector without a cut for every owning and read scope:
-   ``input_vector_scope``; identifiers the derived member identities cannot hold:
-   ``identifier_too_long``.
+   ``expected_heads``; an input vector whose scopes are not exactly the owning and read scopes
+   (a cut the change neither owns nor reads would be consumed without that scope's lock,
+   current control, barrier and read policy, ADR-164 §1): ``input_vector_scope``; identifiers
+   the derived member identities cannot hold: ``identifier_too_long``.
+
+A string (or member name) holding a NUL is refused right after the schema (``nul_character``,
+with its pointers): no stored text can hold one.
 
 Schema conformance does not establish current authorization, correct ownership, digest validity
 of the referenced bodies or complete partitions (D201 x-semantic-rules/30): the transaction checks
-those itself.
+those itself, and it re-decodes every proposal it is handed (``redecode``), so a value built or
+changed any other way (``dataclasses.replace``) is never accepted as decoded.
+
+Derived identities are unambiguous: each component (the group and scope IDs) is escaped
+(``%`` as ``%25``, ``-`` as ``%2D``, ``:`` as ``%3A``) before it is joined, so two different
+``(group, scope)`` pairs never derive the same identity (an ID without those characters is
+unchanged: ``outbox-G2-A``, ``G2:A`` as the D201 fixtures).
 """
 
 from __future__ import annotations
@@ -47,6 +57,7 @@ from engine.codec import (
     SubjectError,
     VersionRef,
     encode,
+    escape,
     owner_digest,
 )
 from engine.schemas import InstanceError, schema_validator
@@ -131,9 +142,61 @@ class ChangeProposal:
         owning = set(self.owning_scopes)
         return tuple(s for s in self.read_scopes if s not in owning)
 
+    @property
+    def readable_scopes(self) -> tuple[str, ...]:
+        """The owning and read scopes, ascending: exactly the input vector's scopes, and the only
+        scopes whose artifacts the change may resolve."""
+        return tuple(sorted(set(self.owning_scopes) | set(self.read_scopes)))
+
     def participant_effect_key(self, scope_id: str) -> str:
-        """The member's own effect key (``<group>:<scope>``, as the D201 receipt fixture)."""
-        return f"{self.group_id}:{scope_id}"
+        """The member's own effect key (``<group>:<scope>``, as the D201 receipt fixture; each
+        component escaped, module docstring)."""
+        return f"{_component(self.group_id)}:{_component(scope_id)}"
+
+    def change_set_id(self, scope_id: str) -> str:
+        """The member's change set (``<group>-<scope>``, the D201 trace's identities)."""
+        return f"{_component(self.group_id)}-{_component(scope_id)}"
+
+    def outbox_id(self, scope_id: str) -> str:
+        """The member's publish outbox (``outbox-<group>-<scope>``)."""
+        return f"outbox-{self.change_set_id(scope_id)}"
+
+    def commit_id(self, scope_id: str) -> str:
+        """The member's commit point identity."""
+        return f"canonical-commit:{self.participant_effect_key(scope_id)}"
+
+
+def _component(value: str) -> str:
+    """One identity component with the separators escaped (``%`` first, so it is injective)."""
+    return value.replace("%", "%25").replace("-", "%2D").replace(":", "%3A")
+
+
+def derived_identifiers(group_id: str, scope_id: str) -> tuple[str, ...]:
+    """Every identity a member of ``group_id`` in ``scope_id`` derives (decoding bounds them)."""
+    group, scope = _component(group_id), _component(scope_id)
+    return (
+        f"{group}:{scope}",
+        f"{group}-{scope}",
+        f"outbox-{group}-{scope}",
+        f"canonical-commit:{group}:{scope}",
+    )
+
+
+def _nul_pointers(value: Any, pointer: str = "") -> list[str]:
+    """The JSON pointers of every string or member name holding a NUL."""
+    if isinstance(value, str):
+        return [pointer] if "\x00" in value else []
+    if isinstance(value, dict):
+        found: list[str] = []
+        for key, item in value.items():
+            at = f"{pointer}/{escape(str(key))}"
+            if "\x00" in str(key):
+                found.append(at)
+            found += _nul_pointers(item, at)
+        return found
+    if isinstance(value, list):
+        return [p for i, item in enumerate(value) for p in _nul_pointers(item, f"{pointer}/{i}")]
+    return []
 
 
 def allocation_key(category: str, identity: Any) -> str:
@@ -159,6 +222,9 @@ def decode_proposal(plain: object) -> ChangeProposal:
         raise CommitRefusal("proposal_shape", "invalid", "schema-invalid", pointers=pointers)
     if type(plain) is not dict:  # unreachable for a schema-valid proposal; never trusted
         raise CommitRefusal("proposal_shape", "invalid", "not an object")
+    nul = _nul_pointers(plain)
+    if nul:
+        raise CommitRefusal("nul_character", "invalid", "text holds a NUL", pointers=tuple(nul))
     body = copy.deepcopy(plain)
     try:
         computed = owner_digest(FINGERPRINT_PROFILE, body).hex
@@ -203,10 +269,13 @@ def decode_proposal(plain: object) -> ChangeProposal:
     ):
         raise CommitRefusal("expected_heads", "invalid", "repeated, foreign or malformed head")
     vector = tuple((c["scope_id"], c["sequence"]) for c in effect["input_vector"])
-    if not known <= {scope for scope, _ in vector}:
-        raise CommitRefusal("input_vector_scope", "invalid", "a cut for every owning/read scope")
+    if {scope for scope, _ in vector} != known:
+        raise CommitRefusal(
+            "input_vector_scope", "invalid", "cuts of exactly the owning and read scopes",
+            pointers=("/effect/input_vector",),
+        )  # fmt: skip
     group = effect["group_id"]
-    longest = max(_octets(f"{group}:{s}") for s in owning)
+    longest = max(_octets(i) for s in owning for i in derived_identifiers(group, s))
     if longest > _MAX_ID_OCTETS or _octets(f"receipt:{group}") > _MAX_ID_OCTETS:
         raise CommitRefusal("identifier_too_long", "invalid", "group id too long for members")
     references = {role: VersionRef.from_json(effect[role]) for role in REFERENCE_ROLES}
@@ -226,3 +295,15 @@ def decode_proposal(plain: object) -> ChangeProposal:
         participants=participants,
         read_bindings=tuple(attempt["read_policy_bindings"]),
     )
+
+
+def redecode(proposal: object) -> ChangeProposal:
+    """A fresh decoding of ``proposal``'s own body, refused unless ``proposal`` is exactly that
+    decoding (a value built or changed without ``decode_proposal`` is ``proposal_shape``). The
+    caller's object is never used again, so nothing that holds it changes what is checked."""
+    if type(proposal) is not ChangeProposal:
+        raise CommitRefusal("proposal_shape", "invalid", "decode the proposal first")
+    fresh = decode_proposal(proposal.body())
+    if fresh != proposal:
+        raise CommitRefusal("proposal_shape", "invalid", "not the decoding of its own body")
+    return fresh

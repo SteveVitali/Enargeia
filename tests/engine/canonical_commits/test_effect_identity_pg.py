@@ -60,8 +60,11 @@ def test_schema_example_23_refenced_same_effect_returns_the_original_receipt(
     assert again.replayed and again.receipt == first.receipt
     assert again.receipt_ref == first.receipt_ref and again.members == first.members
     assert commit_world.written() == before
-    judged = {scope for _, scope in use.judged}
-    assert {"A", "B", None} <= judged  # every participant and the read binding judged now
+    # Every participant binding in its own scope, then the read binding in each read scope it
+    # stands for (A and B, both at epoch 3): all judged now (ADR-164 §2).
+    derive, store = "correction-fixture-use-derive", "correction-fixture-use-store"
+    assert use.judged == [(derive, "A"), (store, "A"), (derive, "B"), (store, "B"),
+                          (derive, "A"), (derive, "B")]  # fmt: skip
 
 
 def test_a_retry_still_at_the_old_fence_is_refused_after_refencing(

@@ -25,9 +25,12 @@ from tests.support.canonical_commits import (
     available_witness,
     decoded,
     gates,
+    only_a,
     refingerprint,
+    single_owner_proposal,
     trusted_handler,
     validators,
+    with_vector,
 )
 
 pytestmark = pytest.mark.pg
@@ -122,14 +125,24 @@ def test_a_reference_whose_digest_differs_is_unresolved(commit_world: CommitWorl
 
 
 def test_the_content_manifest_must_be_placed_in_an_owning_scope(commit_world: CommitWorld) -> None:
-    commit_world.x(
-        "INSERT INTO g2_contract.control_scope (scope_id, policy_epoch, control_basis_ref,"
-        " review_at) VALUES ('C', 3, 'basis', now())"
-    )
-    commit_world.x(
-        "UPDATE engine_p2.artifact_version SET scope_id = 'C' WHERE kind = 'ContentManifest'"
-    )
-    assert refused(commit_world).code == "manifest_scope"
+    """In a read-only scope C (locked, current, read under its own policy) the manifest resolves
+    but is in no owning scope."""
+    commit_world.scope("C")
+    commit_world.move_artifact("ContentManifest", "C")
+    body = with_vector(single_owner_proposal(commit_world, ["C"]), [("A", 1), ("C", 1)])
+    vs = validators(trusted_handler(shape=only_a))
+    assert refused(commit_world, body, validators=vs).code == "manifest_scope"
+
+
+def test_a_manifest_in_a_scope_the_change_does_not_read_is_unresolved(
+    commit_world: CommitWorld,
+) -> None:
+    """A scope the change neither owns nor reads is never searched: its artifact is answered as
+    unresolved, not as existing elsewhere (ADR-164 §6)."""
+    commit_world.scope("C")
+    commit_world.move_artifact("ContentManifest", "C")
+    refusal = refused(commit_world)
+    assert (refusal.code, refusal.detail) == ("reference_unresolved", "proposed_content_manifest")
 
 
 def test_an_inconsistent_input_vector_names_its_missing_requirement(

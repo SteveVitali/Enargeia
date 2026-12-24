@@ -214,12 +214,14 @@ class NativeWorld(CommitWorld):
             cancellation,
         )
 
-    def claim(self, job_id: str, *, attempt_id: str | None = None) -> Any:
+    def claim(self, job_id: str, *, attempt_id: str | None = None, scope: str | None = None) -> Any:
         from engine.execution import claim
 
         from .execution import attempt
 
-        scope = JOBS_BY_ID.get(job_id) or next(s for s, (j, _) in JOBS.items() if j == job_id)
+        scope = (
+            scope or JOBS_BY_ID.get(job_id) or next(s for s, (j, _) in JOBS.items() if j == job_id)
+        )
         made = claim(
             self.conn, job_id, attempt_id or f"{job_id}-attempt-{len(self.claims)}",
             attempt(), context(scope, self.tenant), lease_seconds=3600,

@@ -1,10 +1,14 @@
 """Exact artifact resolution and the transaction's own logical artifacts in
 ``engine_p2.artifact_version``.
 
-A referenced artifact resolves only by its exact ``(kind, id, version)`` (globally unique) and
-only when the stored digest equals the reference's: never a kind/id match, a latest version or a
-guessed body. The transaction stores its own records as D201 logical artifacts (the D201 fixture
-registry form): the owner body plus an ``artifact`` member ``{kind, id, version, digest}`` whose
+A referenced artifact resolves only by its exact ``(kind, id, version)`` (globally unique), only
+when the stored digest equals the reference's and only when it is stored in one of the scopes the
+caller may read (the commit's owning and read scopes, each locked and checked for current control
+and barriers first; ADR-164 §6): never a kind/id match, a latest version, a guessed body or an
+artifact of another scope (that is answered as unresolved, never as existing elsewhere).
+
+The transaction stores its own records as D201 logical artifacts (the D201 fixture registry
+form): the owner body plus an ``artifact`` member ``{kind, id, version, digest}`` whose
 digest is ``logical-artifact/1`` over the body minus only that digest, computed by the one codec.
 They are registered under the D201 contract schema revision, which must already be registered
 with the pinned D201 digest (the transaction never registers a schema).
@@ -13,7 +17,7 @@ with the pinned D201 digest (the transaction never registers a schema).
 from __future__ import annotations
 
 import copy
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any, Final
 
@@ -55,12 +59,14 @@ def require_schema_revision(conn: Connection) -> None:
         )
 
 
-def resolve(conn: Connection, ref: VersionRef) -> StoredArtifact | None:
-    """The registered artifact of exactly ``ref``, or ``None`` (absent, or another digest)."""
+def resolve(conn: Connection, ref: VersionRef, *, scopes: Sequence[str]) -> StoredArtifact | None:
+    """The registered artifact of exactly ``ref`` stored in one of ``scopes``, or ``None``
+    (absent, another digest or another scope)."""
     row = conn.execute(
         b"SELECT scope_id, schema_uri, schema_version, body, body_object_id, digest"
-        b" FROM engine_p2.artifact_version WHERE kind = %s AND artifact_id = %s AND version = %s",
-        (ref.kind, ref.id, ref.version),
+        b" FROM engine_p2.artifact_version WHERE kind = %s AND artifact_id = %s AND version = %s"
+        b" AND scope_id = ANY(%s)",
+        (ref.kind, ref.id, ref.version, list(scopes)),
     ).fetchone()
     if row is None or row[5] != ref.digest:
         return None

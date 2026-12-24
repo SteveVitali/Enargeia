@@ -381,7 +381,8 @@ def test_the_validator_never_changes_what_it_reads(native_world: NativeWorld) ->
     input exactly as it was (the transaction checks, stores and fingerprints them itself)."""
     proposal = decode_proposal(registration_proposal())
     references = {
-        role: resolve(native_world.conn, ref) for role, ref in proposal.references.items()
+        role: resolve(native_world.conn, ref, scopes=proposal.readable_scopes)
+        for role, ref in proposal.references.items()
     }
     heads = (HeadState("A", "scope_manifest", "A", None, 0),
              HeadState("B", "scope_manifest", "B", None, 0))  # fmt: skip
@@ -457,7 +458,7 @@ def test_the_validator_reads_frozen_references_unchanged(native_world: NativeWor
     references = {
         role: replace(found, body=_frozen(found.body))
         for role, ref in proposal.references.items()
-        if (found := resolve(native_world.conn, ref)) is not None
+        if (found := resolve(native_world.conn, ref, scopes=proposal.readable_scopes)) is not None
     }
     heads = (HeadState("A", "scope_manifest", "A", None, 0),
              HeadState("B", "scope_manifest", "B", None, 0))  # fmt: skip

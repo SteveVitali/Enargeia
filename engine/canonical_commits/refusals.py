@@ -13,13 +13,15 @@ DISPOSITIONS: Final = ("invalid", "conflict", "stale", "unavailable", "absent", 
 
 
 class CommitRefusal(Exception):
-    """A canonical change refused before any write: the caller's transaction is rolled back to
-    before the change (nothing was accepted, no head moved, no outbox owed).
+    """A refused canonical change: whatever ``accept_change`` did is rolled back to its savepoint,
+    so the caller's transaction is as it was before the call (nothing was accepted, no head
+    moved, no outbox owed), whether the refusal came before or after the first write.
 
     ``code`` is a stable machine reason (``participant_set``, ``stale_head``,
     ``inconsistent_knowledge_vector`` ...), ``disposition`` the class of resolution it needs and
     ``detail`` is for people. ``cuts`` lists the missing or future requirements of a rejected
-    knowledge vector; ``pointers`` the JSON pointers of a refused proposal's failing members.
+    knowledge vector, only in the change's own owning and read scopes (the permitted
+    diagnostics); ``pointers`` the JSON pointers (into the proposal) of its failing members.
     """
 
     def __init__(
