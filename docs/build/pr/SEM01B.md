@@ -5,7 +5,8 @@ PR-Identity: SEM01B
 Implements docs/tickets/132_SEM01B__source-meaning-profiles-and-evidence-backed-knowledge-packages.md
 (chain row 132), including the 2026-12-24T12:46:32Z dispatch note. Decision: ADR-178 (source meaning
 profiles and evidence-backed knowledge packages) and, for repair round 1, ADR-179 (contrary-first
-retrieval, member kinds, evidence classes and references).
+retrieval, member kinds, evidence classes and references) and, for repair round 2, ADR-180 (indexed
+counterexamples, exact use scope refs, precondition use and profile scope).
 
 Requirements:
 
@@ -77,6 +78,20 @@ Synthetic fixture success supplies no source, runtime, human or production evide
   claims test's `observed_pattern` cites publisher data.
 - The 16 KiB shared transport limit is recorded, not changed (D-SEM01B-8).
 
+## Repair round 2 (ADR-180)
+
+- Every declared counterexample needs a manifest entry with a concept tag (`counterexample_unindexed`)
+  covering the concept of each package definition that cites it (`counterexample_concept_mismatch`). At
+  retrieval, a counterexample the re-read manifest no longer indexes for a queried concept is named
+  `unindexed_contrary` and the contrary space is incomplete.
+- `DeskEntryUse` resolves a manifest entry's `use_scope_ref` exactly (`use_scope_ref(review)`: id, version
+  `"1"`, `body_sha256` of the recorded F1 `UseScope`); any other ref is withheld `use_scope_not_exact`.
+  Coverage of the entry's artifact, source and act is a reading on D-SEM01B-5.
+- The profile precondition read is 403 once the view's use is withdrawn.
+- A profile's `scope` lies within its cited view's and its `workload_binding` is the view's
+  (`scope_beyond_view`, `workload_binding_differs`); D-SEM01B-7 now owes only the production reference source.
+- Flagged changed test inputs (ADR-180 §5); no pinned fixture or digest changed.
+
 ## Evidence
 
 See docs/build/runs/SEM01B.md for the commands, test counts, mutants on an isolated copy and the gap
@@ -93,6 +108,8 @@ table. No grant, role, policy, schema object, pinned SQL or frontend byte is add
 - Opened in repair round 1: D-SEM01B-6 (join-contract legs of REQ-P2-SEM-0004), D-SEM01B-7 (production
   reference source and scope binding), D-SEM01B-8 (shared 16 KiB body limit, measured 17,727-byte profile
   and 22,112-byte retrieval; owner the shared HTTP command protocol line).
+- Repair round 2: no row opened or closed; dated notes on D-SEM01B-4, -5 (readings) and -7 (corrected: the scope
+  binding is done here).
 - D-DISC01A-3 is PARTIAL: the first kind is registered and consumed; the durable book is still owed.
 - Notes on D-SEM01A-1, -5, -8, -9, D-FUND05-5, -7, D-OPS03-10, D-ADMIN01A2-2 and D-ADMIN01B-4.
 

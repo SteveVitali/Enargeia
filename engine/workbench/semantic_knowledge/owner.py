@@ -203,7 +203,8 @@ class SemanticKnowledgeOwner:
     def target_head(
         self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope
     ) -> TargetHead | None:
-        """The profile's or package's current transport head for an item command."""
+        """The profile's or package's current transport head for an item command. A profile
+        whose evidence view's use is not current is 403, as its item read is (ADR-180 §3)."""
         identifier = {p.name: p.value for p in path_parameters}.get("id", "")
         tenant = scope.tenant_id
         if tenant is None:
@@ -212,6 +213,10 @@ class SemanticKnowledgeOwner:
             profile = self.profiles.profile(scope.realm, identifier, tenant_id=tenant)
             if profile is None:
                 return None
+            try:
+                self.profiles.current_use(scope.realm, tenant, profile, self.profiles.clock())
+            except KnowledgeRefusal as refusal:
+                raise _refused(refusal) from None
             return TargetHead(projection.profile_etag(profile), (profile_ref(profile),))
         if operation_id in _PACKAGE_ITEMS:
             package = self.packages.package(scope.realm, identifier, tenant_id=tenant)

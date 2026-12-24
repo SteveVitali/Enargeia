@@ -18,6 +18,9 @@ entry's artifact is declared in, the queried typed concepts and the full bodies,
 * entries past a bound are ``truncated`` (named, never silently dropped); a truncated
   counterexample is also named in ``truncated_contrary``, and the trace then says its contrary
   space is incomplete (``contrary_complete`` false, omission ``contrary_incomplete``);
+* a declared counterexample the manifest does not index for a searched concept it is about (no
+  tagged entry, or none tagged with a concept a definition citing it defines: ``unbound``) is
+  named in ``unindexed_contrary`` and the contrary space is incomplete (ADR-180 §1);
 * an entry whose ``use_scope_ref`` is not permitted now (``uses[i]``: ``permit`` or the reason)
   is ``withheld`` with that reason, its body never returned (a withheld counterexample also
   makes the contrary space incomplete);
@@ -89,6 +92,8 @@ class RetrievalTrace:
     truncated_contrary: tuple[Mapping[str, Any], ...] = field(repr=False, default=())
     # ``(artifact_ref, reason, contrary)`` of every matching entry whose use is not permitted.
     withheld: tuple[tuple[Mapping[str, Any], str, bool], ...] = field(repr=False, default=())
+    # Declared counterexamples the manifest does not index for a searched concept.
+    unindexed_contrary: tuple[Mapping[str, Any], ...] = field(repr=False, default=())
 
     @property
     def contrary(self) -> tuple[Hit, ...]:
@@ -96,13 +101,20 @@ class RetrievalTrace:
 
     @property
     def contrary_complete(self) -> bool:
-        """Whether every matching counterexample is returned (none truncated or withheld)."""
-        return not self.truncated_contrary and not any(c for _, _, c in self.withheld)
+        """Whether every matching counterexample is returned (none truncated, withheld or
+        unindexed)."""
+        return (
+            not self.truncated_contrary
+            and not self.unindexed_contrary
+            and not any(c for _, _, c in self.withheld)
+        )
 
     @property
     def contrary_missing(self) -> int:
-        """How many matching counterexamples are not returned (truncated or withheld)."""
-        return len(self.truncated_contrary) + sum(1 for _, _, c in self.withheld if c)
+        """How many matching counterexamples are not returned (truncated, withheld or
+        unindexed)."""
+        withheld = sum(1 for _, _, c in self.withheld if c)
+        return len(self.truncated_contrary) + withheld + len(self.unindexed_contrary)
 
     def omissions(self) -> list[str]:
         """Every searched-space limit, as ResourceState omission codes."""
@@ -112,6 +124,7 @@ class RetrievalTrace:
             *(f"truncated:{r['id']}@{r.get('version')}" for r in self.truncated),
             *(f"truncated_contrary:{r['id']}@{r.get('version')}" for r in self.truncated_contrary),
             *(f"withheld:{r['id']}@{r.get('version')}:{why}" for r, why, _ in self.withheld),
+            *(f"unindexed_contrary:{r['id']}@{r.get('version')}" for r in self.unindexed_contrary),
             *([] if self.contrary_complete else ["contrary_incomplete"]),
         ]
 
@@ -134,6 +147,7 @@ class RetrievalTrace:
                 {"artifact_ref": plain(r), "reason": why, "contrary": contrary}
                 for r, why, contrary in self.withheld
             ],
+            "unindexed_contrary_entries": [plain(r) for r in self.unindexed_contrary],
             "contrary_complete": self.contrary_complete,
             "unsearched": [{"concept_id": c, "reason": why} for c, why in self.unsearched],
             "no_candidate": list(self.no_candidate),
@@ -151,10 +165,13 @@ def retrieve_entries(
     concepts: Sequence[str],
     in_scope: Sequence[bool],
     uses: Sequence[str] | None = None,
+    unbound: Sequence[tuple[Mapping[str, Any], frozenset[str] | None]] = (),
 ) -> RetrievalTrace:
     """The trace (module docstring). ``declared[i]``, ``bodies[i]``, ``uses[i]``: entry ``i``'s
     precedence name, full body and current use (``permit`` or the reason; all permitted when
-    ``None``); ``in_scope[j]``: whether concept ``j`` is in the package's modules."""
+    ``None``); ``in_scope[j]``: whether concept ``j`` is in the package's modules; ``unbound``:
+    each declared counterexample the manifest does not index, with the concepts it is not
+    indexed for (``None``: unknown, so any)."""
     executed = manifest.search_method in EXECUTED_METHODS
     unsearched: list[tuple[str, str]] = []
     searchable: list[str] = []
@@ -209,6 +226,11 @@ def retrieve_entries(
         )
         for _, _, index, named, precedence in sorted(admitted)
     ]
+    unindexed = tuple(
+        ref
+        for ref, missing in unbound
+        if searchable and (missing is None or not missing.isdisjoint(searchable))
+    )
     found = {c for _, _, _, named, _ in matches for c in named}
     no_candidate = tuple(c for c in searchable if c not in found)
     return RetrievalTrace(
@@ -226,4 +248,5 @@ def retrieve_entries(
         no_candidate,
         tuple(truncated_contrary),
         tuple(withheld),
+        unindexed,
     )

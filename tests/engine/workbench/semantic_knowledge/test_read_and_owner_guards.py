@@ -20,6 +20,7 @@ from tests.engine.workbench.semantic_knowledge.support import (
     PACKAGES,
     PROFILES,
     KnowledgeRouteWorld,
+    command_target,
 )
 from tests.support.semantic_knowledge import (
     claim,
@@ -67,6 +68,23 @@ def test_profile_reads_are_403_once_the_views_use_is_withdrawn(
     listed = world.json(PROFILES)
     assert [i["artifact"]["id"] for i in listed["items"]] == [kept["id"]]
     assert (listed["completeness"], listed["omission_codes"]) == ("partial", ["use_not_current"])
+
+
+def test_a_withdrawn_profiles_precondition_read_is_403_not_its_head(
+    knowledge_routes: KnowledgeRouteWorld,
+) -> None:
+    """ADR-180 §3: the precondition read judges the view's use again, as the item read does."""
+    world = knowledge_routes
+    ref, view = _profile(world)
+    session, signed = world.sessions["author"]
+    for operation_id in ("sem_c02_5", "sem_c02_6"):
+        pre = session.precondition(command_target(signed.tenant_id, operation_id, ref["id"]))
+        assert pre.status_code == 200, pre.content
+    world.world.evidence.set(view, tenant=world.tenant, current=False)
+    for operation_id in ("sem_c02_5", "sem_c02_6"):
+        pre = session.precondition(command_target(signed.tenant_id, operation_id, ref["id"]))
+        assert (pre.status_code, _body(pre)["code"]) == (403, "forbidden"), pre.content
+        assert ref["digest"] not in pre.content.decode()
 
 
 def test_an_item_read_takes_no_query(knowledge_routes: KnowledgeRouteWorld) -> None:

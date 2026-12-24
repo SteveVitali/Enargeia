@@ -11,10 +11,13 @@ declared in exactly one member (``artifact_declared_twice``); definitions and ov
 closed E201 ``KnowledgeDefinition``s and the manifest a closed ``RetrievalManifest`` whose every
 entry names a member of this package, tags only types of the cited modules
 (``manifest_concept_unknown``) and, for a definition or overlay, exactly the body's concept
-(``manifest_concept_mismatch``). Two domain definitions of one concept whose meaning differs
-(any ``MEANING_MEMBERS`` member) are a conflict (409 ``definition_conflict``: a declared
-refinement or module change is needed). A source overlay is scoped (07 §3: inherited domain
-definitions plus explicit jurisdiction differences): it states its jurisdiction scope
+(``manifest_concept_mismatch``); every declared counterexample has a manifest entry with a
+concept tag (``counterexample_unindexed``) whose tags include the concept of each definition or
+overlay of the package that cites it in its E201 ``counterexample_refs``, what it is about
+(``counterexample_concept_mismatch``; ADR-180 §1). Two domain definitions of one concept whose
+meaning differs (any ``MEANING_MEMBERS`` member) are a conflict (409 ``definition_conflict``: a
+declared refinement or module change is needed). A source overlay is scoped (07 §3: inherited
+domain definitions plus explicit jurisdiction differences): it states its jurisdiction scope
 (``overlay_unscoped``), refines a domain definition of its concept in the package
 (``overlay_without_definition``), and two overlays of one concept whose scopes overlap and whose
 meaning differs conflict (409 ``overlay_conflict``).
@@ -25,7 +28,9 @@ retirement stops new use (no revision, transition or retrieval) while every reco
 retrieval and history stays readable. ``retrieve`` re-reads the exact manifest and bodies and
 records a ``RetrievalTrace`` (``engine.semantic_knowledge.retrieval``) after checking again
 that every pinned ontology version is still served (409 ``ontology_version_not_current``) and
-judging each entry's ``use_scope_ref`` now (``EntryUse``; an entry not permitted is withheld).
+judging each entry's ``use_scope_ref`` now (``EntryUse``; an entry not permitted is withheld);
+a declared counterexample the re-read manifest no longer indexes for a queried concept it is
+about makes the contrary space incomplete (``unindexed_contrary``), never "complete".
 The queried concepts are deduplicated; a concept of a cited module that is not one of its types
 is refused (422 ``concept_unknown``), one of another module is ``unsearched``.
 """
@@ -139,6 +144,33 @@ def _key(ref: Mapping[str, Any]) -> tuple[str, str, str, str]:
         str(ref.get(n)) for n in ("kind", "id", "version", "digest")
     )
     return kind, identifier, version, digest
+
+
+def unbound_counterexamples(
+    body: Mapping[str, Any], manifest: Manifest, definitions: Sequence[Definition]
+) -> list[tuple[int, Mapping[str, Any], str, frozenset[str] | None]]:
+    """``(index, ref, code, missing)`` of each declared counterexample the manifest does not
+    index: ``counterexample_unindexed`` (no entry with a concept tag; ``missing`` is what it is
+    about, ``None`` when no definition says) or ``counterexample_concept_mismatch`` (``missing``:
+    the concepts of the citing definitions its tags leave out)."""
+    found: list[tuple[int, Mapping[str, Any], str, frozenset[str] | None]] = []
+    for index, ref in enumerate(body["counterexample_refs"]):
+        about = frozenset(
+            d.concept_id
+            for d in definitions
+            if any(same_ref(c, ref) for c in d.counterexample_refs)
+        )
+        tags = {
+            concept
+            for entry in manifest.entries
+            if same_ref(entry.artifact_ref, ref)
+            for concept in entry.concept_ids
+        }
+        if not tags:
+            found.append((index, ref, "counterexample_unindexed", about or None))
+        elif not about <= tags:
+            found.append((index, ref, "counterexample_concept_mismatch", about - tags))
+    return found
 
 
 def _ontology(ref: Mapping[str, Any]) -> ContractRef:
@@ -257,6 +289,7 @@ class KnowledgePackages:
     def _check(self, realm: str, tenant_id: str, body: Mapping[str, Any]) -> None:
         modules = self._modules(realm, body, "invalid")
         definitions: dict[str, list[tuple[str, Definition, str]]] = {}
+        decoded: list[Definition] = []
         concept_of: dict[tuple[str, str, str, str], str] = {}
         seen: list[Mapping[str, Any]] = []
         for name in _CITED:
@@ -272,6 +305,7 @@ class KnowledgePackages:
                     except KnowledgeRefusal as refusal:
                         raise KnowledgeRefusal("invalid", refusal.code, here) from None
                     definitions.setdefault(found.concept_id, []).append((name, found, here))
+                    decoded.append(found)
                     concept_of[_key(ref)] = found.concept_id
         for entries in definitions.values():
             domain = [(d, here) for name, d, here in entries if name == "definition_refs"]
@@ -301,6 +335,10 @@ class KnowledgePackages:
             defined = concept_of.get(_key(entry.artifact_ref))
             if defined is not None and entry.concept_ids != (defined,):
                 raise KnowledgeRefusal("invalid", "manifest_concept_mismatch", here)
+        unbound = unbound_counterexamples(body, manifest, decoded)
+        if unbound:
+            index, _, code, _ = unbound[0]
+            raise KnowledgeRefusal("invalid", code, f"/counterexample_refs/{index}")
 
     @staticmethod
     def _declared(body: Mapping[str, Any], ref: Mapping[str, Any]) -> str | None:
@@ -474,6 +512,7 @@ class KnowledgePackages:
                 raise KnowledgeRefusal("unavailable", "artifact_unavailable")
             bodies.append(plain(found))
         uses = [self.use.use(realm, tenant_id, e.use_scope_ref, now) for e in manifest.entries]
+        unbound = unbound_counterexamples(body, manifest, self._definitions(realm, tenant_id, body))
         in_scope = [kind is True for kind in scoped]
         trace = retrieve_entries(
             scoped_id("retrieval", realm, tenant_id, command_id),
@@ -486,6 +525,7 @@ class KnowledgePackages:
             concepts,
             in_scope,
             uses,
+            [(ref, missing) for _, ref, _, missing in unbound],
         )
         with self._lock:
             entry = self._packages[(realm, tenant_id, package_id)]
@@ -503,6 +543,21 @@ class KnowledgePackages:
                 [h.artifact_ref for h in trace.hits],
             )
         return trace
+
+    def _definitions(self, realm: str, tenant_id: str, body: Mapping[str, Any]) -> list[Definition]:
+        """Every definition and overlay the package cites, read again (``unavailable``
+        ``artifact_unavailable`` when one no longer reads as a closed definition)."""
+        found = []
+        for name in DEFINITION_MEMBERS:
+            for ref in body[name]:
+                raw = self.artifacts.artifact(realm, tenant_id, ref)
+                if raw is None or plain_json_problem(raw) is not None:
+                    raise KnowledgeRefusal("unavailable", "artifact_unavailable")
+                try:
+                    found.append(decode_definition(plain(raw)))
+                except KnowledgeRefusal:
+                    raise KnowledgeRefusal("unavailable", "artifact_unavailable") from None
+        return found
 
     def _require(self, realm: str, tenant_id: str, package_id: str) -> PackageState:
         state = self.package(realm, package_id, tenant_id=tenant_id)

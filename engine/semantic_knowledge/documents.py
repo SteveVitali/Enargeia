@@ -218,6 +218,8 @@ class Definition:
     jurisdiction_scope: tuple[str, ...]
     # The canonical bytes of every meaning member (``MEANING_MEMBERS``): equal meaning only.
     meaning: bytes = b""
+    # The E201 refs of the counterexamples this definition cites (what they are about).
+    counterexample_refs: tuple[Mapping[str, Any], ...] = ()
 
 
 def decode_definition(raw: Any) -> Definition:
@@ -280,6 +282,7 @@ def decode_definition(raw: Any) -> Definition:
         tuple(body["roles"]),
         tuple(body["jurisdiction_scope"]),
         encode([plain(body[name]) for name in MEANING_MEMBERS]),
+        tuple(freeze(ref) for ref in body["counterexample_refs"]),
     )
 
 

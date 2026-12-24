@@ -77,6 +77,8 @@ def test_precedence_is_declared_scope_never_rank(knowledge: KnowledgeWorld) -> N
             [
                 manifest_entry(overlay, ["permits/permit"], priority=99),
                 manifest_entry(body["definition_refs"][0], ["permits/permit"], priority=0),
+                # Every declared counterexample is indexed (ADR-180 §1); this one elsewhere.
+                manifest_entry(body["counterexample_refs"][0], ["permits/permit_revision"]),
             ]
         ),
     )
@@ -126,7 +128,10 @@ def test_unsearched_space_and_no_candidate_are_reported(knowledge: KnowledgeWorl
 
 def test_an_embedding_manifest_is_never_executed(knowledge: KnowledgeWorld) -> None:
     body = knowledge.package_body()
-    entries = [manifest_entry(body["definition_refs"][0], ["permits/permit"])]
+    entries = [
+        manifest_entry(body["definition_refs"][0], ["permits/permit"]),
+        manifest_entry(body["counterexample_refs"][0], ["permits/permit"]),  # ADR-180 §1
+    ]
     listed = knowledge.artifacts.add(MANIFEST_KIND, manifest(entries, method="approved_embedding"))
     trace = retrieve(knowledge, body | {"retrieval_manifest_ref": listed}, ["permits/permit"])
     assert trace.executed is False and trace.hits == () and trace.searched == ()
