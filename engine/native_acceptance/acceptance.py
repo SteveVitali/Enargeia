@@ -90,6 +90,37 @@ def comparable_head(conn: Connection, scope_id: str, contract_id: str, epoch: st
     return None if not rows else str(rows[0][0])
 
 
+_RUN_ACCEPTED = b"SELECT 1 FROM engine_p2.native_batch WHERE body ->> 'run_id' = %s LIMIT 1"
+_LATEST_CAPTURE = (
+    b"SELECT max((o.body #>> '{observation_clock,upper}')::timestamptz)"
+    b" FROM engine_p2.native_batch_member m"
+    b" JOIN engine_p2.native_observation o ON o.observation_id = m.observation_id"
+    b" WHERE m.batch_id = %s"
+)
+# The isolation levels at which the head compare-and-set holds: READ COMMITTED reads the head
+# after its advisory lock is granted; SERIALIZABLE fails the later of two racing deciders. At
+# REPEATABLE READ the snapshot predates the lock, so two deciders would both read the old head.
+ISOLATION_LEVELS: Final = frozenset({"read committed", "serializable"})
+
+
+def _require_isolation(conn: Connection) -> None:
+    row = conn.execute(b"SHOW transaction_isolation").fetchone()
+    if row is None or str(row[0]) not in ISOLATION_LEVELS:
+        raise AcceptanceRefusal("invalid", "isolation_level_unsupported")
+
+
+def _require_later_capture(conn: Connection, staged: StagedBatch, head: str) -> None:
+    """A comparable frame advances the head only when it was captured after the head's latest
+    capture (an older capture accepted late never becomes the current view); a re-extraction of
+    the head itself keeps its capture clock and is exempt."""
+    row = conn.execute(_LATEST_CAPTURE, (head,)).fetchone()
+    latest: datetime | None = None if row is None else row[0]
+    ends = [docs.parse_time(str(o["observation_clock"]["upper"])) for o in staged.observations]
+    captured = max((e for e in ends if e is not None), default=None)
+    if latest is None or captured is None or captured <= latest:
+        raise AcceptanceRefusal("conflict", "capture_not_after_head")
+
+
 def _now(conn: Connection) -> datetime:
     row = conn.execute(b"SELECT clock_timestamp()").fetchone()
     if row is None:  # a SELECT of one value always answers one row
@@ -109,6 +140,7 @@ def accept_batch(
     context: CurrentContext,
 ) -> Prepared:
     """Decide one acceptance proposal inside the caller's transaction (module docstring)."""
+    _require_isolation(conn)
     proposal, staged = intake.work(realm, proposal_id)
     if proposal.state == "outcome_unknown":
         found = _reconciled(conn, intake, realm, proposal)
@@ -125,9 +157,13 @@ def accept_batch(
     now = _now(conn)
     intake.check_store_binding(realm, staged, proposal.binding, now)
     intake.check_extract(realm, staged, now)
+    intake.check_retained(realm, staged)
     run = intake.runs.run(realm, staged.run_id, tenant_id=staged.tenant_id)
-    if run is None or run.ref() != staged.run_ref:
+    if run is None or run.ref() != staged.run_ref:  # unreachable: the plan digest is frozen
         raise AcceptanceRefusal("conflict", "run_changed")
+    accepted_before = conn.execute(_RUN_ACCEPTED, (staged.run_id,)).fetchone()
+    if staged.supersedes_batch_id is None and accepted_before is not None:
+        raise AcceptanceRefusal("conflict", "run_already_accepted")
     stream = staged.stream_ref
     epoch = (
         str(staged.observations[0]["resource_epoch"])
@@ -137,6 +173,12 @@ def accept_batch(
     head = comparable_head(conn, context.scope_id, str(stream["id"]), epoch)
     if head != proposal.expected_head:
         raise AcceptanceRefusal("stale", "native_head_changed")
+    if (
+        staged.decision_class == "accept_comparable"
+        and head is not None
+        and staged.supersedes_batch_id != head
+    ):
+        _require_later_capture(conn, staged, head)
     accepting = staged.decision_class in ACCEPTING
     allowed, blocked = docs.claims(staged.decision_class, staged.coverage["absence"]["status"])
     document = docs.decision_document(
@@ -155,7 +197,8 @@ def accept_batch(
         accepted_batch_id=staged.batch_id if accepting else None,
     )
     if accepting:
-        _write(conn, staged, proposal, document, head, context, now)
+        with conn.transaction():  # a savepoint: a refusal inside the write leaves nothing
+            _write(conn, staged, proposal, document, head, context, now)
     return Prepared(proposal_id, document, staged.batch_id if accepting else None)
 
 

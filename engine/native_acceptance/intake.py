@@ -72,6 +72,9 @@ from .vocabulary import (
 
 # The F2 run states an intake may stage (a run still planned or fetching cannot be assessed).
 FINISHED: frozenset[str] = frozenset({"staged", "partial", "failed", "quarantined", "suspended"})
+# What a re-extraction keeps from the stream version its captures were made under: a parser
+# change re-interprets the same captures, never relabels them with another epoch, namespace or key.
+REEXTRACTION_KEEPS: tuple[str, ...] = ("source_epoch", "native_namespace", "key_selectors")
 Admit = Callable[[Proposal], str]
 
 
@@ -110,7 +113,8 @@ class NativeIntake:
         self.contracts = contracts
         self._parse = parse
         self._lock = threading.Lock()
-        self._profiles: dict[tuple[str, str, str], _Profile] = {}
+        # (realm, tenant, profile id, version): a profile identity is its tenant's own.
+        self._profiles: dict[tuple[str, str, str, str], _Profile] = {}
         self._staged: dict[tuple[str, str], _Staged] = {}
         self._by_command: dict[tuple[str, str, str], str] = {}
         self._coverage: dict[tuple[str, str], str] = {}  # coverage id → batch id
@@ -142,11 +146,11 @@ class NativeIntake:
             if profile[name] != body[own]:
                 raise AcceptanceRefusal("invalid", f"profile_{own}_differs")
         ref = profile["ref"]
-        key = (realm, str(ref["id"]), str(ref["version"]))
+        key = (realm, tenant_id, str(ref["id"]), str(ref["version"]))
         with self._lock:
             held = self._profiles.get(key)
             if held is not None:
-                if held.document != profile or held.tenant_id != tenant_id:
+                if held.document != profile:
                     raise AcceptanceRefusal("conflict", "profile_version_held")
                 return copy.deepcopy(held.document)
             self._profiles[key] = _Profile(
@@ -173,8 +177,10 @@ class NativeIntake:
         self, realm: str, ref: Mapping[str, Any], *, tenant_id: str
     ) -> dict[str, Any] | None:
         with self._lock:
-            held = self._profiles.get((realm, str(ref.get("id")), str(ref.get("version"))))
-            if held is None or held.tenant_id != tenant_id or held.document["ref"] != dict(ref):
+            held = self._profiles.get(
+                (realm, tenant_id, str(ref.get("id")), str(ref.get("version")))
+            )
+            if held is None or held.document["ref"] != dict(ref):
                 return None
             return copy.deepcopy(held.document)
 
@@ -206,10 +212,12 @@ class NativeIntake:
         if run.state not in FINISHED:
             raise AcceptanceRefusal("conflict", "run_not_finished")
         with self._lock:
+            self._require_unoccupied(realm, tenant_id, run_id, supersedes_batch_id)
+        with self._lock:
             held = self._profiles.get(
-                (realm, str(profile_ref.get("id")), str(profile_ref.get("version")))
+                (realm, tenant_id, str(profile_ref.get("id")), str(profile_ref.get("version")))
             )
-        if held is None or held.tenant_id != tenant_id or held.document["ref"] != dict(profile_ref):
+        if held is None or held.document["ref"] != dict(profile_ref):
             raise AcceptanceRefusal("invalid", "profile_unknown")
         profile = held.document
         stream_record = self.contracts.record(realm, run.stream_id, tenant_id=tenant_id)
@@ -224,6 +232,13 @@ class NativeIntake:
         if intake_stream is None:
             raise AcceptanceRefusal("invalid", "profile_stream_version_differs")
         stream = intake_stream.body()
+        if superseded is not None:
+            origin = stream_record.version(run.stream_ref.version)
+            if origin is None:
+                raise AcceptanceRefusal("invalid", "profile_stream_version_differs")
+            for name in REEXTRACTION_KEEPS:
+                if origin.body()[name] != stream[name]:
+                    raise AcceptanceRefusal("invalid", f"reextraction_changes_{name}")
         binding, evaluation = self._extract_binding(
             realm, extract_evaluation_id, stream, tenant_id, now
         )
@@ -341,6 +356,7 @@ class NativeIntake:
             now,
             "staged",
             (),
+            spec,
         )
         event = Event(
             1,
@@ -357,6 +373,7 @@ class NativeIntake:
             done = self._by_command.get((realm, tenant_id, command_id))
             if done is not None:
                 return self._staged[(realm, done)].view
+            self._require_unoccupied(realm, tenant_id, run_id, supersedes_batch_id)
             record = _Staged(replace(view, events=(event,)), [event])
             self._staged[(realm, batch_id)] = record
             self._coverage[(realm, coverage_id)] = batch_id
@@ -389,6 +406,26 @@ class NativeIntake:
         if found.view.profile["ref"] == profile["ref"]:
             raise AcceptanceRefusal("invalid", "reextraction_profile_unchanged")
         return found
+
+    def _require_unoccupied(
+        self, realm: str, tenant_id: str, run_id: str, supersedes_batch_id: str | None
+    ) -> None:
+        """Under the lock: one live interpretation of a run's captures. A run is staged once
+        (``run_already_staged`` while an intake of it is staged, proposed, of unknown outcome or
+        accepted); a re-extraction supersedes the current interpretation only
+        (``reextraction_superseded`` when a live re-extraction already supersedes that batch)."""
+        for (held_realm, _), held in self._staged.items():
+            view = held.view
+            if held_realm != realm or view.tenant_id != tenant_id or view.run_id != run_id:
+                continue
+            if view.state == "decided":
+                decision = self._decisions.get((realm, view.decision_id))
+                if decision is None or decision.accepted_batch_id != view.batch_id:
+                    continue  # rejected, quarantined or suspended: nothing stands
+            if supersedes_batch_id is None:
+                raise AcceptanceRefusal("conflict", "run_already_staged")
+            if view.supersedes_batch_id == supersedes_batch_id:
+                raise AcceptanceRefusal("conflict", "reextraction_superseded")
 
     def _extract_binding(
         self,
@@ -609,6 +646,12 @@ class NativeIntake:
         recorded = review.evaluation.to_json()
         if _canonical(dict(f1)) != _canonical(recorded):
             raise AcceptanceRefusal("invalid", "store_evaluation_differs")
+        scope = recorded["request_scope"]
+        if dict(staged.spec.resource) not in scope["resource_versions"]:
+            raise AcceptanceRefusal("invalid", "resource_not_in_store_scope")
+        for name, policy in staged.spec.fields.items():
+            if dict(policy) not in scope["field_policy_versions"]:
+                raise AcceptanceRefusal("invalid", f"field_policy_not_in_store_scope:{name}")
         snapshot = desk.policy.snapshot()
         epoch = None if snapshot is None else snapshot.epoch
         if f2.get("current_policy_epoch_at_gate") != recorded["policy_epoch"] or epoch != int(
@@ -618,8 +661,10 @@ class NativeIntake:
         stream = staged.stream_ref
         stream_record = self.contracts.record(realm, staged.stream_id, tenant_id=staged.tenant_id)
         version = None if stream_record is None else stream_record.version(str(stream["version"]))
-        if version is None:
+        if stream_record is None or version is None:
             raise AcceptanceRefusal("absent", "stream_absent")
+        if stream_record.retired:
+            raise AcceptanceRefusal("conflict", "stream_retired")
         rebuilt = policy_binding(recorded, version.body()["retention_ref"], body_sha256(recorded))
         if _canonical(dict(f2)) != _canonical(rebuilt):
             raise AcceptanceRefusal("invalid", "binding_differs")
@@ -644,6 +689,14 @@ class NativeIntake:
         self._extract_binding(
             realm, staged.extract_evaluation_id, version.body(), staged.tenant_id, now
         )
+
+    def check_retained(self, realm: str, staged: StagedBatch) -> None:
+        """Every captured body the observations were parsed from is still retained (an
+        acceptance never stores observations of bytes that are gone)."""
+        for evidence_id, *_ in staged.evidence:
+            held = self.runs.evidence(realm, evidence_id, tenant_id=staged.tenant_id)
+            if held is None or self.runs.retained_bytes(held) is None:
+                raise AcceptanceRefusal("unavailable", "evidence_not_retained")
 
     def pending_decision(self, realm: str, proposal_id: str) -> dict[str, Any] | None:
         """The decision an attempt whose commit outcome was lost would have committed."""

@@ -4,6 +4,7 @@ I19, I24, I29; D-DISC03A-5)."""
 from __future__ import annotations
 
 from dataclasses import replace
+from typing import Any
 
 import pytest
 
@@ -220,3 +221,27 @@ def test_a_profile_version_is_recorded_once(comparable_world: IntakeWorld) -> No
             now=world.tick(),
         )  # fmt: skip
     assert refused.value.code == "profile_version_held"
+
+
+def test_a_profile_identity_is_its_tenants_own(
+    comparable_world: IntakeWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Another tenant recording a profile under the same identity and version records its own
+    (no ``profile_version_held`` that would block it and disclose the first tenant's record);
+    each tenant reads only its own (review MINOR-5). The other tenant's stream is the same
+    fixture stream, answered for it by the stream lookup."""
+    world = comparable_world
+    intake = world.intake
+    lookup = intake._stream_naming
+
+    def theirs_too(realm: str, profile: Any, tenant: str) -> Any:
+        return lookup(realm, profile, world.tenant)
+
+    monkeypatch.setattr(intake, "_stream_naming", theirs_too)
+    theirs = profile_document(world.acquisition) | {"native_grain_statement": "their own grain"}
+    recorded = intake.record_profile(REALM, theirs, tenant_id="tenant-other", now=world.tick())
+    assert recorded["native_grain_statement"] == "their own grain"
+    ref = world.profile["ref"]
+    assert intake.profile(REALM, ref, tenant_id=world.tenant) == world.profile
+    held = intake.profile(REALM, ref, tenant_id="tenant-other")
+    assert held is not None and held["native_grain_statement"] == "their own grain"

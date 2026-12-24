@@ -35,7 +35,7 @@ from tests.engine.workbench.native_acceptance.support import (
 )
 from tests.support.acquisition import ok, page
 from tests.support.native_acceptance import permits, rows_page
-from tests.support.use_policy import resource_json
+from tests.support.use_policy import FP_R2, R2, resource_json
 
 pytestmark = pytest.mark.pg
 
@@ -173,10 +173,19 @@ def _wrong_head_kind(world: AcceptanceRouteWorld, staged: Any) -> dict[str, Any]
     return world.request_body(staged, expected_native_head_ref=head)
 
 
+def _store_of_another_resource(world: AcceptanceRouteWorld, staged: Any) -> dict[str, Any]:
+    other = world.world.use_review((R2,), (FP_R2,), act="store")
+    binding = world.world.binding(staged, evaluation_id=other)
+    return world.request_body(staged, acceptance_policy_binding=binding)
+
+
 @pytest.mark.parametrize(
     ("make", "status", "code"),
     [
         pytest.param(_without_sidecar, 400, "invalid_request", id="sidecar-missing"),
+        pytest.param(
+            _store_of_another_resource, 422, "invalid_semantics", id="store-of-another-resource"
+        ),
         pytest.param(_extract_as_store, 422, "invalid_semantics", id="extract-as-store"),
         pytest.param(_other_batch, 404, "absent", id="unknown-batch"),
         pytest.param(_wrong_head_kind, 422, "invalid_semantics", id="head-not-a-batch"),
@@ -365,4 +374,38 @@ def test_a_receipt_of_another_digest_is_refused_before_any_job(
         "c201_ui13_7", world.request_body(staged, extraction_receipt_refs=[receipt])
     )
     assert (response.status_code, _body(response)["code"]) == (422, "invalid_semantics")
+    assert world.world.intake.proposals_of("synthetic", staged.batch_id) == ()
+
+
+def test_a_grant_without_a_tenant_is_refused_by_the_owner(
+    acceptance_routes: AcceptanceRouteWorld,
+) -> None:
+    """A grant naming no tenant would act platform-wide: the owner refuses its reads and both
+    commands 403 ``platform_scope_required`` before anything is looked up (D-OPS03-10; review
+    MINOR-4, mutant A16)."""
+    from types import SimpleNamespace
+
+    from engine.workbench.commands import CommandRefusal
+    from engine.workbench.native_acceptance import NATIVE_ACCEPTANCE_PURPOSE
+    from tests.engine.workbench.support import T0
+    from tests.support.native_acceptance import acceptance_grant
+
+    world = acceptance_routes
+    staged = world.staged()
+    grant = acceptance_grant("principal", None, "scope", T0, NATIVE_ACCEPTANCE_PURPOSE)
+    for operation in ("c201_ui13_1", "e201_native_intake_inspect"):
+        with pytest.raises(CommandRefusal) as caught:
+            world.owner.read(operation, grant, staged.batch_id, {}, T0)
+        assert (caught.value.status, caught.value.guard) == (403, "platform_scope_required")
+    for command, body in (
+        (world.owner.propose, world.request_body(staged)),
+        (world.owner.rebaseline, {"name": "rebaseline"}),
+    ):
+        invocation = SimpleNamespace(
+            tenant_id=None, input=body, realm="synthetic", principal_id="principal",
+            command_id="command-1", now=T0,
+        )  # fmt: skip
+        with pytest.raises(CommandRefusal) as caught:
+            command(invocation)  # type: ignore[arg-type]
+        assert (caught.value.status, caught.value.guard) == (403, "platform_scope_required")
     assert world.world.intake.proposals_of("synthetic", staged.batch_id) == ()

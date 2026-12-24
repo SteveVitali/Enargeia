@@ -89,6 +89,25 @@ FRAME_KINDS: Final = (
     "metadata_enumeration",
 )
 MISSINGNESS: Final = ("unknown", "documented_complete_frame", "partial")
+# The C201 ``Digest.subject`` and ``EvidenceRef.kind`` values (closed decoding of a ``Frame``).
+DIGEST_SUBJECTS: Final = (
+    "original_bytes",
+    "selected_projection",
+    "extraction",
+    "manifest",
+    "schema",
+    "contract",
+    "safe_request_fingerprint",
+)
+EVIDENCE_KINDS: Final = (
+    "policy_evidence",
+    "metadata_observation",
+    "source_observation",
+    "evidence_object",
+    "review_decision",
+    "capability_observation",
+)
+MAX_FRAME_ITEMS: Final = 1000
 _HEX: Final = frozenset("0123456789abcdef")
 Problem = tuple[str, str]  # (JSON pointer, code)
 
@@ -866,17 +885,36 @@ def _frame(reader: _Reader, raw: object, pointer: str) -> None:
             )
             if digest.get("algorithm", "sha256") != "sha256":
                 reader.bad(f"{pointer}/selection_ref/digest/algorithm", "enum")
+            if "subject" in digest and digest["subject"] not in DIGEST_SUBJECTS:
+                reader.bad(f"{pointer}/selection_ref/digest/subject", "enum")
             hexed = digest.get("hex", "0" * 64)
             if not (type(hexed) is str and len(hexed) == 64 and set(hexed) <= _HEX):
                 reader.bad(f"{pointer}/selection_ref/digest/hex", "pattern")
     for name in ("required_partition_ids", "optional_partition_ids"):
-        for index, value in enumerate(reader.items(got.get(name, []), f"{pointer}/{name}", 1000)):
+        values = reader.items(got.get(name, []), f"{pointer}/{name}", MAX_FRAME_ITEMS)
+        for index, value in enumerate(values):
             reader.text(value, f"{pointer}/{name}/{index}", 512)
     count = got.get("expected_count")
     if "expected_count" in got and count is not None and (type(count) is not int or count < 0):
         reader.bad(f"{pointer}/expected_count", "minimum")
-    if got.get("count_basis_refs") not in (None, []) and type(got["count_basis_refs"]) is not list:
-        reader.bad(f"{pointer}/count_basis_refs", "array_expected")
+    if "count_basis_refs" in got:
+        where = f"{pointer}/count_basis_refs"
+        for index, item in enumerate(reader.items(got["count_basis_refs"], where, MAX_FRAME_ITEMS)):
+            _evidence_ref(reader, item, f"{where}/{index}")
+    token = got.get("source_snapshot_token_ref")
+    if token is not None:
+        _evidence_ref(reader, token, f"{pointer}/source_snapshot_token_ref")
     for name in ("observation_start", "observation_end"):
         if got.get(name) is not None:
             reader.time(got[name], f"{pointer}/{name}")
+
+
+def _evidence_ref(reader: _Reader, raw: object, pointer: str) -> None:
+    """A closed C201 ``EvidenceRef``: its kind, id and nullable locator id."""
+    got = reader.members(raw, pointer, ("kind", "id", "locator_id"))
+    if "kind" in got and got["kind"] not in EVIDENCE_KINDS:
+        reader.bad(f"{pointer}/kind", "enum")
+    if "id" in got:
+        reader.text(got["id"], f"{pointer}/id", 512)
+    if got.get("locator_id") is not None:
+        reader.text(got["locator_id"], f"{pointer}/locator_id", 512)
