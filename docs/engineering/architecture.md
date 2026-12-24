@@ -371,6 +371,10 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `views/semantic_intake.py`; the meaning module mounts the C201-UI14/SEM-C01 view as a
 > configuration of `frontend/src/catalog/record-panel.tsx`. Tests `tests/engine/semantic_intake/`,
 > `tests/engine/workbench/semantic_intake/`; support `tests/support/semantic_intake.py`.
+> **Update (SEM01A repair round 1, ADR-176; 2026-12-24):** current use is judged again at every act
+> (redelivery and repeated delivery included) and read, over an admission bound to the packet's own
+> sources (`SemanticIntake.admission`; the `References` seam adds `stream_sources`) and, for a native
+> batch packet, to the stored batch's `store` evaluation (`SemanticIntake.batch_binding`).
 > Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is

@@ -1188,3 +1188,25 @@ Re-review of 40b8b6a0: review MAJOR-1 and audit items 1-9 fixed with tests that 
 - D-DISC03C-12 → status unchanged (OPEN). SEM01A consumes a packet but publishes nothing and registers no tuple.
 - D-DISC04-1 … D-DISC04-9 → status unchanged. None names a semantic consumer; D-DISC04-6 now also owns D-SEM01A-6.
 - D-OPS03-10 → status unchanged (OPEN). The semantic intake owner answers a tenantless grant 403 `platform_scope_required` (test_semantic_intake_routes.py).
+
+## 2026-12-24T11:51:42Z — SEM01A repair round 1 (ADR-176): notes
+
+No new row; no status changes. Notes on existing rows:
+
+- D-SEM01A-1 → status unchanged (OPEN). The durable store also keeps the identity rules of ADR-176 §§5-6: a command's recorded view is answered again for the same request and actor, and is otherwise a conflict; a need's identity comes from its packet, act, task kind, `max_bytes` and selectors, and a recorded need is reused, never replaced. "How to verify" adds: after a restart, a replayed assembly answers the recorded view, and a retried one reuses the recorded need ids.
+- D-SEM01A-2 → status unchanged (OPEN). Scope extended: the production `References` resolver also answers `stream_sources` (the catalog objects an exactly verified acquisition stream version acquires from; ADR-176 §2), which every packet's admission must cover. "How to verify" adds two cases, each over the real owners (review MINOR-4):
+  - a `native_batch_ready` packet carrying the batch's `{id, version}` but a wrong stream digest, a wrong kind or another coverage version is blocked;
+  - a stream whose sources the admission review does not cover is rejected.
+  - The library already pins the kind (`STREAM_REF_KIND`) and the PG test names the real stream digest. The stream digest and the coverage version are still checked only by the resolver.
+- D-SEM01A-3 → status unchanged (OPEN). The inbox verifies a need's `existing_evidence_refs` before review: the packet's unversioned C201 EvidenceRefs are copied unverified, because no checked resolver of unversioned refs exists here (audit 9; ADR-176 §10). A retry after a partial hand-over now proposes the same need ids, so the inbox's idempotency by need id reconciles it (audit 5).
+- D-SEM01A-4 → status unchanged (OPEN). ADR-175's "met at the direct-HTTP and mounted-shell layers" is corrected by ADR-176 §11: AC-UI is met at direct HTTP only; no browser spec drives the mounted panel.
+- D-SEM01A-5 → status unchanged (OPEN). Readings added for confirmation (ADR-176):
+  - the packet's `policy_epoch` is a canonical decimal equal to its admission evaluation's epoch;
+  - the only supported envelope `schema_version` is `1`;
+  - the admission locator is `f1-use-evaluation:<id>`;
+  - the admission review covers every catalog object and stream source of the packet, so a metadata-only packet's `access_document` review covers its stream's objects too, and an uncovered packet is rejected for good;
+  - a duplicate is the same packet id, effect key and fingerprint (07 §3.1), even with a re-stamped envelope;
+  - a redelivery after a withdrawal is refused, but a validation records `blocked`;
+  - `EvidenceBudgetProposal` is this owner's own record kind, defined by no contract, with no schema URI.
+- D-SEM01A-7 → status unchanged (OPEN). A delivery has no E201 operation. Its history entries name `c201_ui14_5` until the delivery caller supplies its own operation (ADR-176 §10).
+- D-OPS03-10 → status unchanged (OPEN). Correction to the SEM01A note above, which named a test that did not exist. The owner's tenantless 403 `platform_scope_required` on every read and command is now tested (test_currency_and_guards.py::test_the_owner_refuses_a_tenantless_grant_on_every_read_and_command). Over HTTP the shared scope check answers such a grant 404 before the owner is reached (::test_a_tenantless_grant_never_reaches_the_owner_over_http).

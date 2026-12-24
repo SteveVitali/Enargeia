@@ -20,7 +20,7 @@ from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any, cast
 
-from engine.codec import JsonValue, encode, owner_digest
+from engine.codec import JsonValue, encode, escape, owner_digest
 from engine.schemas import C201, C202, InstanceError, schema_validator
 
 from .records import IntakeRefusal
@@ -90,7 +90,7 @@ def _nul_pointer(value: Any, pointer: str) -> str | None:
     items: list[tuple[str, Any]] = []
     if isinstance(value, dict):
         for name, item in value.items():
-            escaped = name.replace("~", "~0").replace("/", "~1")
+            escaped = escape(name)
             if "\x00" in name:
                 return f"{pointer}/{escaped}"
             items.append((escaped, item))
