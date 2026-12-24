@@ -206,3 +206,82 @@ status unchanged). Interface changes for subtype owners: ADR-164 Consequences.
   syntax rather than the rule; they were rewritten and re-run, and only the rewritten results are counted.
 - No fixture, digest, pinned value, pinned SQL or expected fixture value was edited; the two corrected
   landed assertions are listed above.
+
+## Repair round 2
+
+Spec: the coordinator's repair brief (round-1 re-review /private/tmp/…/rereview-data02a/report.md
+MINOR-A/B/C, NIT-1..3 and its probes and mutants; DATA02B review /private/tmp/…/review-data02b/report.md
+MAJOR F1, F4, F5 and kernel gaps K1-K3; DATA02B audit /private/tmp/…/audit-data02b/report.md F1, F5).
+Branch `data02a-fix2` from 261d249c (worktree /Users/stevenvitali/Enargeia-wt/data02a). Decision: ADR-165
+(amends ADR-162/163/164 by reference). Started: 2026-12-24T01:47:18Z (the round's first `date -u`).
+Harness: claude-code/claude-opus-5-5/subagent.
+
+Inputs read: AGENTS.md (the DATA02A notes), DEFERRALS (D-DATA02A-*, both DATA02A sections), the LEDGER
+tail, ADR-164 in full (ADR-162/163 headers), this run ledger and the PR body, the three reports, the
+re-review's probes (Q1-Q5) and `mutants.py`/`mutant-results.json`, DATA02B's
+`engine/native_handles/registration.py` read-only (`git show` of the DATA02B branch), and the D201 §4.5
+frontier text (08_data_platform.md: "complete cumulative prefix frontier … from the prior local prefix").
+
+### Findings and repairs
+
+| finding | repair (ADR-165) | test that fails when reverted (mutant) |
+|---|---|---|
+| DATA02B review F1 / K1 (MAJOR), audit F1 | §1: `accept_change(..., then=)` runs `then(conn, acceptance)` inside the kernel's savepoint after the writes or a replay (acceptance.py `accept_change`); `commit_change(..., then=)` passes it on every retry (`commit_change`); `SubtypeWrites` type alias; overloads type the result | test_subtype_writes_pg.py: …at_the_assigned_commits… (N2-01, N2-03), …shares_the_kernels_savepoint (N2-02), …serialization_failure_inside_then_retries… (N2-18), …exhaust_the_retries, …raises_leaves_nothing_behind[2], …runs_again_on_a_replay…, …lost_commit_after_then…, …commit_refused_for_a_row_then_wrote… |
+| DATA02B review F5 / K2, audit F5 | §2: `SubtypeValidators.with_validator(..., exclusive=)`, `reserved`, the constructor's consistency check (subtypes.py) | test_subtype_dispatch.py: …refuses_a_second_validator… (N2-05), …cannot_be_reserved (N2-06), …only_operations_it_declares[2] (N2-07), …built_directly… (N2-08) |
+| re-review MINOR-A (probe Q1) | §3: `_prior_frontiers` reads each owning scope's prefix (and `_accept` the parents') before the validator and refuses a prefix requiring an unread scope; `_write` uses them and refuses a moved high-water mark | test_read_scope_boundaries_pg.py::…prefix_requiring_a_scope_the_change_does_not_read_is_refused (N2-09), …prefix_requirement_in_a_declared_read_scope_is_kept; test_refusal_isolation_pg.py::…high_water_mark_moved… (N2-10) |
+| re-review MINOR-B (probe Q2) | §4: `_judge` passes `copy.deepcopy(dict(binding))` | test_refusal_isolation_pg.py::test_the_use_gate_changes_nothing_the_transaction_stores (N2-11) |
+| re-review MINOR-C | §5: tests only | test_allocation_manifests_pg.py: …not_read_is_unavailable (M09), …names_another_artifact (M10), …first_bound_disagrees (M11), …read_only_scope_is_read (M32) |
+| re-review NIT-1 (probe Q3) | §6: `_stored_allocation` before `validator.validate` | test_allocation_manifests_pg.py::test_the_stored_allocation_is_read_before_the_validator_runs (N2-12) |
+| re-review NIT-2 | §6: `_check_read_bindings` judges before a stale answer (both branches) | test_read_scope_boundaries_pg.py::test_a_denied_read_scope_never_reveals_its_policy_epoch[2] (N2-13, N2-14) |
+| re-review NIT-3 (M30) | test only | test_commit_races_pg.py::test_an_operational_commit_error_on_a_live_connection_is_outcome_unknown (M30) |
+| re-review NIT-3 (unique violations) | §6: the `identifier_conflict` mapping wraps only `_write` (in `_accept`) | test_refusal_isolation_pg.py::…validators_own_unique_violation… and test_subtype_writes_pg.py::…unique_violation_of_then… (N2-04) |
+| re-review NIT-3 (identities) | §6: `MemberIdentities`, `derived_identifiers` the one spelling; the `ChangeProposal` methods read it (proposal.py) | test_proposal_decoding.py::test_the_written_member_identities_are_the_bounded_ones (a refactor: no behaviour to revert; the existing escaped-identity tests pin the values) |
+| DATA02B review F4 / K3 | §7: `seal_artifact`/`store_artifact` exported, `producer=` required, `producer_ref` an exact `VersionRef` (artifacts.py) | test_subtype_writes_pg.py::…refuses_an_artifact_without_provenance (N2-15, N2-16), …at_the_assigned_commits… (N2-17: the producer column) |
+
+No landed assertion was changed. Test support: the `committed_world` fixture moved from
+test_commit_races_pg.py into tests/engine/canonical_commits/conftest.py (unchanged), shared with the new
+test_subtype_writes_pg.py.
+
+### Mutants (round 2)
+
+The re-review's 32 mutants (M03, M04, M05 re-anchored to the moved text) plus 18 of this round's own
+(N2-01..18, each a revert of one repair), on `git archive` copies of 1eac69c2, `PYTHONPATH=<copy>`, run
+inside the copy with `engine.__file__` checked inside it, one pytest at a time, copies deleted after.
+M01-M08 ran against their whole targeted test files; then (for speed) M09-M32 and N2-* against their
+named killer tests, with the full suites as the fallback for a survivor. Scripts and logs:
+/private/tmp/claude-501/s/226171940502/scratchpad/data02a-fix2/mutants.py, mutants2.py, mutants.log,
+mutants2.log.
+
+| set | killed | survived |
+|---|---|---|
+| re-review M01-M32 | 31 (M09, M10, M11, M30, M32 newly killed) | M06 (the validator given the live reference bodies): survived the full suites (225 passed) and is now equivalent: since NIT-1 every reference body the transaction uses (the stored allocation) is read before the validator runs, and nothing after it reads a body; the deep copies stay as defence |
+| round N2-01..18 | 18 | none |
+
+### Verification (round 2)
+
+| command | result |
+|---|---|
+| `make lint` (ruff, format, mypy strict, tsc, eslint, prettier, wire check, review checker inventory/map/live) | exit 0 |
+| `uv run mypy --platform linux` | 0 issues (344 files) |
+| `pytest tests/engine/canonical_commits tests/engine/workbench/commits tests/engine/execution tests/architecture` (at e9bdc72a) | 834 passed (191 + 26 + 269 + 348) |
+| mutants (table above) | re-review set 31/32 killed (M06 equivalent); round set 18/18 killed |
+| frontend | not run: no frontend source changed |
+| Disk | 14-20 GB free at each check (floor 12) |
+
+### Deferrals (round 2)
+
+No new rows. Notes (status unchanged): D-DATA02A-1 (a later change owning a scope of an earlier multi-scope
+group must read the group's other scopes), D-DATA02A-2 (the gate gets copies and may judge a read binding
+for a scope whose epoch it does not carry), D-DATA02A-5 (no frontend change), D-DATA00F1-2 (the
+allocation read before the validator), and D-DATA02B-1 (on the DATA02B branch: its kernel half delivered,
+for the coordinator to carry). Interface changes for subtype owners: ADR-165 Consequences and the AGENTS
+note.
+
+### Rule slips (round 2)
+
+- The first mutant runner ran M01-M08 against whole test files (about five minutes a mutant); I stopped
+  it by PID (SIGTERM to the runner, SIGINT to its pytest so the harness removed its container) and ran
+  the rest against named killer tests with the full suites as the fallback. M06's full-suite survival is
+  from that first runner.
+- No fixture, digest, pinned value, pinned SQL or expected fixture value was edited, and no landed
+  assertion changed.
