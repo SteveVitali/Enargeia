@@ -19,6 +19,11 @@ stored manifest the transaction resolves and reads itself).
 * One current revision per validator identity: installing another version or digest of an
   installed validator's ``(kind, id)`` is refused (``ValueError``), as is a second installation
   of the same exact identity.
+* An owner may reserve operations its validator declares to that validator alone
+  (``with_validator(validator, exclusive=...)``, ADR-165 §2): installing a second validator that
+  declares a reserved operation is refused (``ValueError``), and so is reserving an operation
+  another installed validator already declares. Operations nobody reserves stay shareable (a
+  ``correction`` across content families).
 
 Nothing is installed in the shipped runtime, so the commit action stays unusable until a subtype
 owner installs its validator.
@@ -26,7 +31,7 @@ owner installs its validator.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from types import MappingProxyType
@@ -154,25 +159,59 @@ class SubtypeValidator(Protocol):
 class SubtypeValidators:
     """The immutable registry of installed subtype validators (module docstring)."""
 
-    __slots__ = ("_installed",)
+    __slots__ = ("_installed", "_reserved")
 
-    def __init__(self, installed: Mapping[tuple[str, str], SubtypeValidator] | None = None) -> None:
+    def __init__(
+        self,
+        installed: Mapping[tuple[str, str], SubtypeValidator] | None = None,
+        reserved: Mapping[str, tuple[str, str]] | None = None,
+    ) -> None:
         self._installed: Mapping[tuple[str, str], SubtypeValidator] = MappingProxyType(
             dict(installed or {})
         )
+        self._reserved: Mapping[str, tuple[str, str]] = MappingProxyType(dict(reserved or {}))
+        for operation, owner in self._reserved.items():
+            declaring = {
+                key for key, v in self._installed.items() if operation in v.identity.operations
+            }
+            if declaring != {owner}:
+                raise ValueError(f"operation {operation} is reserved to exactly {owner}")
 
-    def with_validator(self, validator: SubtypeValidator) -> SubtypeValidators:
+    def with_validator(
+        self, validator: SubtypeValidator, *, exclusive: Iterable[str] = ()
+    ) -> SubtypeValidators:
+        """A new registry with ``validator`` installed and the ``exclusive`` operations (each one
+        it declares) reserved to it (module docstring)."""
         identity = validator.identity
         if type(identity) is not ValidatorIdentity:
             raise TypeError("a subtype validator declares a ValidatorIdentity")
         key = identity.validator.kind, identity.validator.id
         if key in self._installed:
             raise ValueError(f"validator {key} already has a current revision installed")
-        return SubtypeValidators({**self._installed, key: validator})
+        reserving = list(exclusive) if not isinstance(exclusive, str) else [exclusive]
+        if any(type(op) is not str for op in reserving) or not set(reserving) <= set(
+            identity.operations
+        ):
+            raise ValueError("a validator reserves only operations it declares")
+        for operation in sorted(identity.operations):
+            if operation in self._reserved:
+                owner = self._reserved[operation]
+                raise ValueError(f"operation {operation} is reserved to validator {owner}")
+        for operation in sorted(set(reserving)):
+            for other, installed in self._installed.items():
+                if operation in installed.identity.operations:
+                    raise ValueError(f"operation {operation} is already declared by {other}")
+        reserved = {**self._reserved, **dict.fromkeys(reserving, key)}
+        return SubtypeValidators({**self._installed, key: validator}, reserved)
 
     @property
     def installed(self) -> tuple[ValidatorIdentity, ...]:
         return tuple(v.identity for _, v in sorted(self._installed.items()))
+
+    @property
+    def reserved(self) -> Mapping[str, tuple[str, str]]:
+        """Each reserved operation and the ``(kind, id)`` of the one validator it is reserved to."""
+        return self._reserved
 
     def __bool__(self) -> bool:
         return bool(self._installed)

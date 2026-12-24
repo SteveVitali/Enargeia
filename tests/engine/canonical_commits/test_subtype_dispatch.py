@@ -107,3 +107,57 @@ def test_a_validator_identity_takes_an_exact_version_ref() -> None:
             frozenset({"initial_accept"}),
             frozenset({"derive"}),
         )
+
+
+# --- ADR-165 §2: an operation reserved to exactly one validator (DATA02B K2) -----------------
+
+
+def another_validator(operations: frozenset[str], validator_id: str = "other-validator") -> object:
+    """A second trusted handler of another validator identity declaring ``operations``."""
+    handler = trusted_handler()
+    handler.identity = dataclasses.replace(
+        handler.identity,
+        validator=dataclasses.replace(validator_ref(), id=validator_id),
+        operations=operations,
+    )
+    return handler
+
+
+def test_a_reserved_operation_refuses_a_second_validator_declaring_it() -> None:
+    reserved = SubtypeValidators().with_validator(trusted_handler(), exclusive={"initial_accept"})
+    key = (validator_ref().kind, validator_ref().id)
+    assert reserved.reserved == {"initial_accept": key}
+    with pytest.raises(ValueError, match="reserved to validator"):
+        reserved.with_validator(another_validator(frozenset({"initial_accept"})))  # type: ignore[arg-type]
+    # an operation nobody reserved stays shareable
+    shared = reserved.with_validator(another_validator(frozenset({"correction"})))  # type: ignore[arg-type]
+    assert len(shared.installed) == 2
+    assert shared.dispatch(decoded(accepted_proposal())).identity.validator == validator_ref()
+
+
+def test_an_operation_another_validator_declares_cannot_be_reserved() -> None:
+    registry = SubtypeValidators().with_validator(
+        another_validator(frozenset({"initial_accept"}))  # type: ignore[arg-type]
+    )
+    with pytest.raises(ValueError, match="already declared"):
+        registry.with_validator(trusted_handler(), exclusive=("initial_accept",))
+    assert registry.with_validator(trusted_handler()).reserved == {}  # unreserved: allowed
+
+
+@pytest.mark.parametrize(
+    "exclusive",
+    [pytest.param({"retraction"}, id="undeclared"), pytest.param({1}, id="not-text")],
+)
+def test_a_validator_reserves_only_operations_it_declares(exclusive: set[object]) -> None:
+    with pytest.raises(ValueError, match="only operations it declares"):
+        SubtypeValidators().with_validator(trusted_handler(), exclusive=exclusive)  # type: ignore[arg-type]
+
+
+def test_a_registry_built_directly_keeps_each_reservation_exclusive() -> None:
+    key = (validator_ref().kind, validator_ref().id)
+    other = another_validator(frozenset({"initial_accept"}))
+    installed = {key: trusted_handler(), (validator_ref().kind, "other-validator"): other}
+    with pytest.raises(ValueError, match="reserved to exactly"):
+        SubtypeValidators(installed, {"initial_accept": key})  # type: ignore[dict-item]
+    with pytest.raises(ValueError, match="reserved to exactly"):
+        SubtypeValidators({}, {"initial_accept": key})

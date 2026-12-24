@@ -11,8 +11,11 @@ schema). Modules by responsibility:
   torn atomic groups are inconsistent; a missing retained frontier is unavailable);
 * ``subtypes``: the one registered subtype-validator dispatch port (a change with no installed
   validator is refused, never executed);
-* ``artifacts``: exact artifact resolution and the transaction's own logical artifacts;
-* ``acceptance``: ``accept_change``, the TX-A transaction, and same-effect reconciliation;
+* ``artifacts``: exact artifact resolution and the one sealing/insert path of logical artifacts
+  (``seal_artifact``, ``store_artifact``: the transaction's own and a subtype owner's, with
+  producer provenance);
+* ``acceptance``: ``accept_change``/``commit_change``, the TX-A transaction (with a subtype
+  owner's post-assignment ``then`` phase, ADR-165), and same-effect reconciliation;
 * ``inspection``: read-only snapshots of commit groups, their history and dependencies.
 
 Library only and Django-free: it takes the caller's connection and transaction, consumes the
@@ -30,12 +33,19 @@ from .acceptance import (
     Acceptance,
     CommitOutcomeUnknown,
     CurrentGates,
+    SubtypeWrites,
     UseGate,
     Witness,
     accept_change,
     commit_change,
 )
-from .artifacts import D201_SCHEMA_VERSION, require_schema_revision, resolve
+from .artifacts import (
+    D201_SCHEMA_VERSION,
+    require_schema_revision,
+    resolve,
+    seal_artifact,
+    store_artifact,
+)
 from .frontier import (
     Cut,
     VectorCheck,
@@ -108,6 +118,7 @@ __all__ = [
     "StoredArtifact",
     "SubtypeValidator",
     "SubtypeValidators",
+    "SubtypeWrites",
     "UseGate",
     "ValidatedChange",
     "ValidatorIdentity",
@@ -126,6 +137,8 @@ __all__ = [
     "read_group",
     "require_schema_revision",
     "resolve",
+    "seal_artifact",
+    "store_artifact",
     "stored_frontier",
     "validate_vector",
 ]

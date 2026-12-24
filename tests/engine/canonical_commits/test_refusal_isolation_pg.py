@@ -6,8 +6,12 @@ validator holds; derived identities never collide; and every gate answer is repo
 from __future__ import annotations
 
 import dataclasses
+import json
+from collections.abc import Mapping
+from datetime import datetime
 from typing import Any
 
+import psycopg
 import pytest
 
 from engine.canonical_commits import (
@@ -352,3 +356,57 @@ def test_a_validator_result_of_mutable_containers_is_refused(commit_world: Commi
     vs = validators(trusted_handler(shape=listed))
     refusal = refused(commit_world, single_owner_proposal(commit_world, ["B"]), validators=vs)
     assert refusal.code == "validator_result"
+
+
+# --- ADR-165 §4 (re-review MINOR-B): the use gate judges copies ------------------------------
+
+
+class RewritingUse(FixtureUse):
+    """A gate that rewrites the binding it was handed after judging it (probe Q2)."""
+
+    def judge(
+        self, binding: Mapping[str, Any], scope_id: str | None, tenant_id: str, now: datetime
+    ) -> bool | None:
+        answer = super().judge(binding, scope_id, tenant_id, now)
+        binding["f1_evaluation"]["id"] = "rewritten-by-gate"  # type: ignore[index]
+        return answer
+
+
+def test_the_use_gate_changes_nothing_the_transaction_stores(commit_world: CommitWorld) -> None:
+    use = RewritingUse()
+    accept(commit_world, single_owner_proposal(commit_world, ["B"]), gates=gates(use))
+    stored = commit_world.value(
+        "SELECT proposal_body->'attempt' FROM engine_p2.change_set WHERE group_id = 'G-A'"
+    )
+    artifact = commit_world.value(
+        "SELECT body FROM engine_p2.artifact_version WHERE kind = 'ChangeAttempt'"
+    )
+    for attempt in (stored, artifact):
+        assert "rewritten-by-gate" not in json.dumps(attempt)
+    assert all(evaluation != "rewritten-by-gate" for evaluation, _ in use.judged)
+
+
+# --- ADR-165 §6 (re-review NIT-3): a validator's own database error is its own ---------------
+
+
+class Duplicating:
+    """A validator whose own write violates a unique key that is no derived identity."""
+
+    identity = trusted_handler().identity
+
+    def validate(self, conn: Any, change: PendingChange) -> ValidatedChange:
+        conn.execute(
+            "INSERT INTO engine_p2.schema_revision SELECT * FROM engine_p2.schema_revision LIMIT 1"
+        )
+        return trusted_handler(shape=only_a).validate(conn, change)
+
+
+def test_a_validators_own_unique_violation_is_not_an_identifier_conflict(
+    commit_world: CommitWorld,
+) -> None:
+    body = single_owner_proposal(commit_world, ["B"])
+    before = commit_world.written()
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        accept(commit_world, body, validators=validators(Duplicating()))
+    assert commit_world.written() == before
+    assert commit_world.value("SELECT 1") == 1  # the caller's transaction is still usable
