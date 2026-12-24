@@ -62,6 +62,9 @@ from .review_decisions import REVIEW_PURPOSE, ReviewDecisionsOwner
 from .semantic_intake import COMMANDS as SEMANTIC_INTAKE_COMMANDS
 from .semantic_intake import READS as SEMANTIC_INTAKE_READS
 from .semantic_intake import SEMANTIC_INTAKE_PURPOSE, SemanticIntakeOwner
+from .semantic_knowledge import COMMANDS as SEMANTIC_KNOWLEDGE_COMMANDS
+from .semantic_knowledge import READS as SEMANTIC_KNOWLEDGE_READS
+from .semantic_knowledge import SEMANTIC_KNOWLEDGE_PURPOSE, SemanticKnowledgeOwner
 from .source_catalog import CATALOG_PURPOSE, SourceCatalogOwner
 from .source_catalog import COMMANDS as CATALOG_COMMANDS
 from .source_catalog import READS as CATALOG_READS
@@ -91,6 +94,9 @@ OWNED_PURPOSES: Final = MappingProxyType(
         ),
         **dict.fromkeys(
             (*SEMANTIC_INTAKE_READS, *SEMANTIC_INTAKE_COMMANDS), SEMANTIC_INTAKE_PURPOSE
+        ),
+        **dict.fromkeys(
+            (*SEMANTIC_KNOWLEDGE_READS, *SEMANTIC_KNOWLEDGE_COMMANDS), SEMANTIC_KNOWLEDGE_PURPOSE
         ),
     }
 )
@@ -147,6 +153,8 @@ class Runtime:
     native_acceptance: NativeAcceptanceOwner | None = None
     # The C201-UI14 and SEM-C01 owner (ADR-175): ``None`` in the shipped runtime (typed 503).
     semantic_intake: SemanticIntakeOwner | None = None
+    # The SEM-C02 and SEM-C03 owner (ADR-178): ``None`` in the shipped runtime (typed 503).
+    semantic_knowledge: SemanticKnowledgeOwner | None = None
     command_state: CommandState = field(
         default_factory=lambda: CommandState.started(DigestKey.generate(), datetime.now(UTC)),
         repr=False,
@@ -211,6 +219,8 @@ class Runtime:
             return False
         if operation_id in SEMANTIC_INTAKE_COMMANDS and self.semantic_intake is None:
             return False
+        if operation_id in SEMANTIC_KNOWLEDGE_COMMANDS and self.semantic_knowledge is None:
+            return False
         if operation_id == COMMIT_COMMAND and (
             self.commits is None or not self.commits.provides(operation_id)
         ):
@@ -243,6 +253,7 @@ class Runtime:
         connected |= dict.fromkeys(NATIVE_HANDLE_READS, self.native_handles is not None)
         connected |= dict.fromkeys(NATIVE_ACCEPTANCE_READS, self.native_acceptance is not None)
         connected |= dict.fromkeys(SEMANTIC_INTAKE_READS, self.semantic_intake is not None)
+        connected |= dict.fromkeys(SEMANTIC_KNOWLEDGE_READS, self.semantic_knowledge is not None)
         connected |= dict.fromkeys(JOBS_READS, True)  # the owner provides it (above)
         connected |= dict.fromkeys(INVENTORY_READS, self.components is not None)
         connected["arch_c01_4"] = True  # this read itself

@@ -257,6 +257,24 @@ SEMANTIC_INTAKE_ROUTES = (
     ("/v1/engine/semantic/evidence-packets/{id}/validate", "POST", "sem_c01_6"),
 )
 
+# The SEM-C02 source profile and SEM-C03 knowledge package routes (ADR-178).
+SEMANTIC_KNOWLEDGE_ROUTES = (
+    ("/v1/engine/semantic/source-profiles", "GET", "sem_c02_1"),
+    ("/v1/engine/semantic/source-profiles", "POST", "sem_c02_4"),
+    ("/v1/engine/semantic/source-profiles/{id}", "GET", "sem_c02_2"),
+    ("/v1/engine/semantic/source-profiles/{id}/history", "GET", "sem_c02_3"),
+    ("/v1/engine/semantic/source-profiles/{id}/revisions", "POST", "sem_c02_5"),
+    ("/v1/engine/semantic/source-profiles/{id}/revise", "POST", "sem_c02_6"),
+    ("/v1/engine/semantic/packages", "GET", "sem_c03_1"),
+    ("/v1/engine/semantic/packages", "POST", "sem_c03_4"),
+    ("/v1/engine/semantic/packages/{id}", "GET", "sem_c03_2"),
+    ("/v1/engine/semantic/packages/{id}/history", "GET", "sem_c03_3"),
+    ("/v1/engine/semantic/packages/{id}/revisions", "POST", "sem_c03_5"),
+    ("/v1/engine/semantic/packages/{id}/revise", "POST", "sem_c03_6"),
+    ("/v1/engine/semantic/packages/{id}/retire", "POST", "sem_c03_7"),
+    ("/v1/engine/semantic/packages/{id}/retrieve", "POST", "sem_c03_8"),
+)
+
 # The one shared semantic review-decision command (ADR-138).
 REVIEW_DECISION_ROUTES = (
     ("/v1/engine/semantic/review-decisions", "POST", "sem_review_decisions_create"),
@@ -327,6 +345,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *NATIVE_HANDLE_ROUTES,
         *NATIVE_ACCEPTANCE_ROUTES,
         *SEMANTIC_INTAKE_ROUTES,
+        *SEMANTIC_KNOWLEDGE_ROUTES,
     ):
         kind = RequestClass.UNSAFE_JSON if method == "POST" else RequestClass.SAFE_JSON
         add(path, method, kind, (operation,))

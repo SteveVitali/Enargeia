@@ -119,6 +119,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.native_acceptance": "native_acceptance",
         # semantic packet intake, selective receipts, evidence views and needs (ADR-175)
         "engine.semantic_intake": "semantic_intake",
+        # source meaning profiles and domain knowledge packages (ADR-178)
+        "engine.semantic_knowledge": "semantic_knowledge",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
@@ -128,7 +130,7 @@ PRODUCTION_LAYERS = frozenset(
      "synthetic", "workbench", "execution", "current_control", "ontology", "scheduling",
      "provenance", "source_catalog", "review_decisions", "admission", "discovery", "egress",
      "parser_sandbox", "native_contracts", "acquisition", "extraction", "canonical_commits",
-     "native_handles", "native_acceptance", "semantic_intake"}
+     "native_handles", "native_acceptance", "semantic_intake", "semantic_knowledge"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -164,6 +166,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "native_handles",
                 "native_acceptance",
                 "semantic_intake",
+                "semantic_knowledge",
             }
         ),
         "execution": frozenset({"control", "codec"}),
@@ -212,6 +215,17 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
             }
         ),
         "semantic_intake": frozenset({"admission", "use_policy", "schemas", "codec"}),
+        "semantic_knowledge": frozenset(
+            {
+                "semantic_intake",
+                "review_decisions",
+                "ontology",
+                "admission",
+                "use_policy",
+                "schemas",
+                "codec",
+            }
+        ),
         "test_support": PRODUCTION_LAYERS - {"root"},
     }
 )

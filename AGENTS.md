@@ -1676,3 +1676,73 @@ History names each entry's own operation. `projection.record_ref` refuses a kind
 New tests: `tests/engine/semantic_intake/test_admission_binding.py`, `test_view_identity_and_needs.py`
 and `tests/engine/workbench/semantic_intake/test_currency_and_guards.py`. The omitted producer bodies are
 listed in `test_materialized_closure.py::OMITTED_PRODUCER_BODIES`.
+
+## 2026-12-24T13:18:35Z — SEM01B engine.semantic_knowledge and the SEM-C02/SEM-C03 owner (ADR-178)
+
+`engine.semantic_knowledge` (layer `semantic_knowledge -> semantic_intake, review_decisions, ontology,
+schemas, codec`) owns source meaning profiles and knowledge packages, in process and tenant-private
+(D-SEM01B-1):
+
+- `SourceProfiles(evidence, book)` records C202 `SemanticMappingProfile` versions (validated by the one
+  `schema_validator()`; unresolved, hypothesis and contradicted claims kept; `active` never authored).
+  Each cited evidence item must be in the cited view, read only through the `EvidenceSource` seam
+  (`IntakeEvidence(intake, views)` over SEM01A; never re-read a packet). The lifecycle is `draft` ->
+  `proposed` -> the latest review decision on the head, apart from the authored `review_state`.
+- `ProfileReviewTarget(profiles)` is the profile kind's `ReviewTarget`: register it with
+  `ReviewDecisionsOwner.with_target("SemanticMappingProfile", ...)`, never a second review handler.
+- `KnowledgePackages(artifacts, ontology)` records C202 `DomainKnowledgePackage` versions (closed decoder;
+  tests check it against `schema_registry().extend("SEMANTIC-KNOWLEDGE-TEST-ORACLE", ...)`, never the
+  production registry). Ontology refs resolve and are served at their exact version; artifacts resolve at
+  exact version and digest through the `KnowledgeArtifacts` seam (fixture only, D-SEM01B-4).
+- `retrieve` takes typed concept ids (E201 `OntologyType` refs over HTTP), returns hits in C202 precedence
+  with counterexamples kept and `instruction_authority: false`, and a `RetrievalTrace` naming the
+  unsearched space (`embedding_not_executed`: no model runs), concepts without a candidate and truncation.
+
+The workbench owner is `engine.workbench.semantic_knowledge` (purpose `semantic knowledge`; `sem_c02_4`-`6`
+and `sem_c03_4`-`8` via `with_handler`, reads `sem_c02_1`-`3` and `sem_c03_1`-`3`; routes
+`routes.SEMANTIC_KNOWLEDGE_ROUTES`; no authoring kind). `Runtime.semantic_knowledge` is `None` in the
+shipped runtime: typed 503. There is no panel (bundle budget, D-SEM01B-2): AC-UI is direct HTTP only.
+Tests: `tests/engine/semantic_knowledge/` (fixture `knowledge`), `tests/engine/workbench/semantic_knowledge/`
+(fixture `knowledge_routes`); support `tests/support/semantic_knowledge.py` (`knowledge_world`,
+`KnowledgeWorld`, `FixtureEvidence`, `FixtureArtifacts`, `KnowledgeProvider`, `knowledge_grant`). No grant
+(F-018).
+
+## 2026-12-24T14:12:50Z — SEM01B repair round 1: contrary first, member kinds, evidence classes, references (ADR-179)
+
+Read the SEM01B note above with these changes (kept as written). Retrieval charges every matching
+counterexample to `max_entries`/`max_bytes` before any supporting entry; one that cannot fit is in
+`RetrievalTrace.truncated_contrary` and `contrary_complete` is false (omission `contrary_incomplete`);
+never read "0 contrary" as complete. `KnowledgePackages(artifacts, ontology, use)` needs an `EntryUse`
+(production `DeskEntryUse(desk)`: the entry's E201 `UseScope` ref names a recorded desk use review,
+judged again by `engine.use_policy.evaluate_use`; layer now `semantic_knowledge -> semantic_intake,
+review_decisions, ontology, admission, use_policy, schemas, codec`); a non-permitted entry is
+`withheld`. Retrieval re-checks every pinned ontology version (409 `ontology_version_not_current`),
+refuses a concept that is not a type of its cited module (422 `concept_unknown`) and deduplicates.
+Package members take one kind each (`MEMBER_KINDS`: `KnowledgeDefinition`, `KnowledgeRule`,
+`PositiveExample`, `CounterExample`, `EvaluationRubric`), an artifact is declared once, manifest tags
+are module types and a definition's own concept, conflicts compare `MEANING_MEMBERS`, overlays are scoped
+refinements. Profiles: `BASIS_CLASSES` per basis, `evidence_both_ways`; `SourceProfiles(...,
+references=)` resolves `REFERENCE_MEMBERS` through `ProfileReferences` (none in production,
+D-SEM01B-7); an approval cites `claim_obligation(head_ref, claim_id)` for each required unresolved claim;
+`current_use` gates profile reads (403, partial list). A review target may set `single_decision = True`
+(the book refuses a second decision on that exact version under its lock). Texts with a NUL or lone
+surrogate and non-JSON seam bodies are typed refusals. Tests: worlds carry `FixtureReferences` and
+`FixtureUse` (`admit_pinned_references(references, tenant)` for a route tenant); new files
+`test_retrieval_contrary_and_currency.py`, `test_package_member_rules.py`, `test_profile_guards.py`,
+`tests/engine/workbench/semantic_knowledge/test_read_and_owner_guards.py`. Owed: D-SEM01B-6 (joins),
+-7 (references), -8 (the shared 16 KiB body limit).
+
+## 2026-12-24T14:48:01Z — SEM01B repair round 2: indexed counterexamples, exact use scopes, scoped profiles (ADR-180)
+
+Read the SEM01B notes above with these changes (kept as written). A package is refused unless every
+declared counterexample has a manifest entry with a concept tag (`counterexample_unindexed`) whose tags
+include the concept of each package definition or overlay citing it in its E201 `counterexample_refs`
+(`counterexample_concept_mismatch`); at retrieval one the re-read manifest does not index for a
+searched concept it is about is in `RetrievalTrace.unindexed_contrary` and `contrary_complete` is
+false. A manifest entry's `use_scope_ref` must be exactly `engine.semantic_knowledge.use_scope_ref(review)`
+(version `USE_SCOPE_VERSION`, digest `engine.use_policy.body_sha256` of the review's recorded F1
+`UseScope`); `DeskEntryUse` withholds any other ref `use_scope_not_exact`. The profile precondition
+read is 403 once the view's use is withdrawn. A profile's `scope` lies within its cited view's
+(`SCOPE_SUBSETS` subsets, `SCOPE_EQUALS` equal: `scope_beyond_view`) and its `workload_binding` is the
+view's (`workload_binding_differs`). Tests: `FixtureEvidence.add(..., scope=, workload_binding=)` (the
+pinned profile's by default); new file `tests/engine/semantic_knowledge/test_counterexample_and_use_scope_binding.py`.
