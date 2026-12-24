@@ -165,3 +165,43 @@ by its PID); the walk is now bounded and M12 was re-run: killed by ::test_a_list
 | `pytest tests/engine/semantic_knowledge tests/engine/workbench/semantic_knowledge tests/engine/semantic_intake tests/engine/review_decisions tests/architecture` | 641 passed, 0 skipped (PostgreSQL through Docker, 26 GB free) |
 | frontend | unchanged (no file under `frontend/`); bundle stays 153,594 of 153,600 |
 | build-memory validator (pin ca89962), tree and `--range 47007557..HEAD` | see the PHASE LOG entry |
+
+## Repair round 2 (ADR-180, narrow)
+
+Branch: sem01b-fix2 (worktree /Users/stevenvitali/Enargeia-wt/sem01b), round diff base 8a701f74 (the PR #77 head
+after repair round 1). Harness: claude-code/claude-opus-5-5/subagent (one fresh worker).
+Input: the focused re-review of round 1 (READY WITH MINORS: MINOR-1..4, NIT-1..7) and its probes. Read: the round-2
+brief and the common brief, the re-review report, ADR-179, the SEM01B DEFERRALS rows, C202
+`DomainKnowledgePackage`/`SemanticMappingProfile`/`SemanticEvidenceView`/`Scope`, E201 `KnowledgeDefinition`/
+`RetrievalManifest`/`Ref`, F1 `UseScope`/`UseEvaluation`/`LifecycleTransition`, 07 §3, the desk's use reviews and
+SEM01A's `target_head`. Rule slips: the full DEFERRALS file, SETUP.md, worker-context.md and the manifest's global
+rules were not reread (selective reads for a narrow repair). Requirement dispositions are unchanged.
+
+### Repair table (round 2)
+
+| finding | fix | test (fails before the fix) | mutant |
+|---|---|---|---|
+| MINOR-1 | every declared counterexample indexed with a concept tag (`counterexample_unindexed`) covering the concept of each citing definition (`counterexample_concept_mismatch`); at retrieval `unindexed_contrary`, `contrary_complete` false | test_counterexample_and_use_scope_binding.py::test_a_declared_counterexample_the_manifest_never_lists_is_refused, ::test_a_counterexample_listed_without_a_concept_tag_is_unindexed, ::test_a_counterexample_is_tagged_with_the_concept_of_each_definition_citing_it, ::test_a_counterexample_that_stops_being_indexed_makes_the_contrary_space_incomplete, ::test_a_retagged_counterexample_is_unindexed_only_for_what_it_is_about | F1a-F1e killed |
+| MINOR-2 (exact part) | `use_scope_ref(review)`: id, `USE_SCOPE_VERSION`, `body_sha256` of the recorded F1 `UseScope`; otherwise `use_scope_not_exact`. Coverage of artifact, source and act: a reading on D-SEM01B-5 | ::test_the_desk_entry_use_resolves_the_use_scope_by_id_version_and_digest (and test_retrieval_contrary_and_currency.py::test_the_desk_entry_use_evaluates_* input changed, flagged) | F2 killed |
+| MINOR-3 | `target_head` calls `current_use` (403) | test_read_and_owner_guards.py::test_a_withdrawn_profiles_precondition_read_is_403_not_its_head | F3 killed |
+| MINOR-4 | profile scope within the view's (`scope_beyond_view`), workload equal (`workload_binding_differs`); D-SEM01B-7 corrected by a dated note (stays OPEN: the production reference source) | test_profile_guards.py::test_a_profile_scoped_beyond_its_view_is_refused[8], ::test_a_profile_scoped_within_its_view_is_kept, ::test_a_profile_whose_workload_differs_from_its_views_is_refused | F4a-F4d killed |
+| NIT-1..7 | not addressed (outside the narrow brief) | — | — |
+
+Fail-before at 8a701f74 plus the new tests (scratchpad sem01b-fix2-failbefore.txt): the 8 scope cases, the workload
+case and the precondition test fail (10 failed, 29 passed); the new library file cannot be collected on the base
+(`use_scope_ref`/`USE_SCOPE_VERSION` do not exist), so its assertion-level evidence is the mutants and the
+re-review probes: P1, P6 and r1 now fail at the fix (P2 still passes: its fixture definition cites no
+counterexample, so the packet binds nothing; the cited case is the new mismatch test). Mutants: 11 single
+replacements on isolated `git archive e76b1862` copies, run from inside the copy (engine.__file__ =
+/private/var/folders/0r/…/T/rr-<id>-…/engine/__init__.py for each; runner sem01b-fix2-mut/mutate.py): 11 of 11
+killed.
+
+### Repair round 2 commands and results
+
+| command | result |
+|---|---|
+| `make lint` | exit 0 (ruff, format, mypy, wire check, tsc/ESLint/Prettier, review checker inventory/map/live PASS) |
+| `uv run mypy --platform linux` | 0 issues, 394 files |
+| `pytest tests/engine/semantic_knowledge tests/engine/workbench/semantic_knowledge tests/engine/review_decisions tests/architecture tests/engine/semantic_intake` | 658 passed, 0 skipped (in process: no `pg`-marked test is selected, no container) |
+| frontend | unchanged (no file under `frontend/`) |
+| build-memory validator (pinned agent-skills-new copy), tree and `--range 47007557..HEAD` | see the PHASE LOG entry |

@@ -1731,3 +1731,18 @@ surrogate and non-JSON seam bodies are typed refusals. Tests: worlds carry `Fixt
 `test_retrieval_contrary_and_currency.py`, `test_package_member_rules.py`, `test_profile_guards.py`,
 `tests/engine/workbench/semantic_knowledge/test_read_and_owner_guards.py`. Owed: D-SEM01B-6 (joins),
 -7 (references), -8 (the shared 16 KiB body limit).
+
+## 2026-12-24T14:48:01Z — SEM01B repair round 2: indexed counterexamples, exact use scopes, scoped profiles (ADR-180)
+
+Read the SEM01B notes above with these changes (kept as written). A package is refused unless every
+declared counterexample has a manifest entry with a concept tag (`counterexample_unindexed`) whose tags
+include the concept of each package definition or overlay citing it in its E201 `counterexample_refs`
+(`counterexample_concept_mismatch`); at retrieval one the re-read manifest does not index for a
+searched concept it is about is in `RetrievalTrace.unindexed_contrary` and `contrary_complete` is
+false. A manifest entry's `use_scope_ref` must be exactly `engine.semantic_knowledge.use_scope_ref(review)`
+(version `USE_SCOPE_VERSION`, digest `engine.use_policy.body_sha256` of the review's recorded F1
+`UseScope`); `DeskEntryUse` withholds any other ref `use_scope_not_exact`. The profile precondition
+read is 403 once the view's use is withdrawn. A profile's `scope` lies within its cited view's
+(`SCOPE_SUBSETS` subsets, `SCOPE_EQUALS` equal: `scope_beyond_view`) and its `workload_binding` is the
+view's (`workload_binding_differs`). Tests: `FixtureEvidence.add(..., scope=, workload_binding=)` (the
+pinned profile's by default); new file `tests/engine/semantic_knowledge/test_counterexample_and_use_scope_binding.py`.
