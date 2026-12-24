@@ -263,3 +263,15 @@ def test_an_unchanged_key_returns_the_same_operation(knowledge_routes: Knowledge
                          HTTP_IF_MATCH=if_match)  # fmt: skip
     assert _body(again)["operation_id"] == _body(response)["operation_id"]
     assert len(world.world.profiles.profiles("synthetic", tenant_id=world.tenant)) == 1
+
+
+def test_a_proposal_takes_no_basis(knowledge_routes: KnowledgeRouteWorld) -> None:
+    world = knowledge_routes
+    ref = _created(world)
+    basis = [ref]
+    response, _, _, _ = world.command("sem_c02_6", _control(ref, basis), ref["id"])
+    assert (response.status_code, _body(response)["field_errors"]) == (
+        422,
+        [{"pointer": "/input/basis_refs", "code": "max_items"}],
+    )
+    assert world.json(f"{PROFILES}/{ref['id']}")["state"]["lifecycle"] == "draft"
