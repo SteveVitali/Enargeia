@@ -95,6 +95,8 @@ OBSERVABLES: Final = (
     ("reported_revision", "resolved_provider_version"),
     ("reported_fingerprint", "provider_fingerprint"),
 )
+# The observables a provider may stop reporting: a declared one reported null is never a match.
+DROPPABLE: Final = ("reported_revision", "reported_fingerprint")
 PROMPT_MEMBERS: Final = (
     "name",
     "version",

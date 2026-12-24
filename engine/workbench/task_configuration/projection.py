@@ -85,11 +85,45 @@ def challenger(state: RecordState) -> list[str]:
 
 
 def program_omissions(state: RecordState, reasons: Sequence[str]) -> list[str]:
+    """A program head's omissions: why it is not available, that it is a challenger, that cost
+    is unknown and how far its provider revision is evidenced: not reported, or reported by its
+    author but never yet matched by a receipt of this version (``declared_not_observed``)."""
     body = state.head.document()
     omissions = [*reasons, *challenger(state), "cost_unknown"]
     if body["provider_revision_state"] != "reported":
         omissions.append(f"provider_revision:{body['provider_revision_state']}")
+    elif not any(
+        r.document()["reported_revision"] == body["resolved_provider_version"]
+        and r.document()["change_status"] == "same_observable_identity"
+        for r in own_receipts(state)
+    ):
+        omissions.append("provider_revision:declared_not_observed")
     return omissions
+
+
+def policy_availability(held: Sequence[str]) -> str:
+    """An expired policy is ``unavailable``; any other omission that no longer holds is
+    ``partial``."""
+    if "policy_expired" in held:
+        return "unavailable"
+    return "partial" if held else "available"
+
+
+def program_availability(judged: str, omitted: Sequence[str]) -> str:
+    """A disabled program is ``unavailable``; unknown authority or an omitted receipt is
+    ``partial``."""
+    if judged == "disabled":
+        return "unavailable"
+    return "partial" if judged != "available" or omitted else "available"
+
+
+def own_receipts(state: RecordState) -> list[Any]:
+    """The receipts observed of the head version (another version's are not its own)."""
+    return [
+        r
+        for r in state.receipts
+        if r.document()["model_program_ref"]["version"] == (state.head.version)
+    ]
 
 
 def resource_state(
@@ -101,6 +135,7 @@ def resource_state(
     lifecycle: str,
     omissions: Sequence[str],
     links: Sequence[dict[str, str]] = (),
+    availability: str = "available",
 ) -> dict[str, Any]:
     return {
         "ref": wire_ref(state.head.ref).wire(),
@@ -108,7 +143,7 @@ def resource_state(
         "lifecycle": lifecycle,
         "observed_at": wire_time(now),
         "policy_epoch": grant.policy_epoch,
-        "availability": "available",
+        "availability": availability,
         "omissions": list(omissions),
         "actions": [action(operations, grant, REVISE[state.kind], None, _ROLE[state.kind])],
         "links": [_link("history", HISTORY[state.kind], state.record_id), *links],
@@ -116,11 +151,15 @@ def resource_state(
 
 
 def inspection(state: RecordState, availability: str) -> tuple[dict[str, Any], list[str]]:
-    """The E201 ``ModelInspection`` of a program's head: its configuration, its newest
-    observations (at most ``RECEIPTS_SHOWN``; older ones are an omission), its availability,
+    """The E201 ``ModelInspection`` of a program's head: its configuration, the newest
+    observations of that version (at most ``RECEIPTS_SHOWN``; older ones are an omission, and
+    another version's are never listed: ``receipts_of_other_versions:<n>``), its availability,
     an unknown cost and no assurance (evaluation is not this owner's)."""
-    receipts = [r.document() for r in state.receipts]
+    receipts = [r.document() for r in own_receipts(state)]
     omitted = ["receipts_truncated"] if len(receipts) > RECEIPTS_SHOWN else []
+    others = len(state.receipts) - len(receipts)
+    if others:
+        omitted.append(f"receipts_of_other_versions:{others}")
     document = {
         "program": state.head.document(),
         "observable_receipts": receipts[-RECEIPTS_SHOWN:],

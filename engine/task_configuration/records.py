@@ -5,9 +5,10 @@ workbench owner). The seams are what this owner reads but never owns:
 
 * ``BudgetProfiles``: the exact C202 ``BudgetProfile`` a task policy's ``budget_ref`` names (the
   budget owner's record; none is connected in production, D-SEM03A-2);
-* ``ProcessorAuthority``: whether a model program's ``processor_authority_ref`` permits the
-  external processing act now (the production one is ``DeskProcessorAuthority``, which judges the
-  recorded admission desk use review again through ``engine.use_policy``);
+* ``ProcessorAuthority``: whether a model program's ``processor_authority_ref`` permits sending
+  task inputs to the program's own provider now (the production one is ``DeskProcessorAuthority``,
+  which binds the recorded admission desk use review to the provider and a task-processing
+  purpose and judges it again through ``engine.use_policy``);
 * ``CitedReferences``: whether a cited schema, demonstration, prohibition, tool schema, change
   policy, charge bound, source or population ref resolves exactly in the tenant's permitted
   scope (the authored-artifact store, D-ADMIN01B-4; none is connected in production,
@@ -60,9 +61,11 @@ class BudgetProfiles(Protocol):
 
 
 class ProcessorAuthority(Protocol):
-    def judge(self, realm: str, tenant_id: str, ref: Mapping[str, Any], now: datetime) -> str:
-        """``permit`` when the exact processor authority permits external processing now, else
-        the reason (``processor_unknown``, ``processor_not_exact``, ``processor_act_<act>``,
+    def judge(self, realm: str, tenant_id: str, program: Mapping[str, Any], now: datetime) -> str:
+        """``permit`` when the program's exact ``processor_authority_ref`` permits sending task
+        inputs to the program's ``provider`` (and model) for task processing now, else the
+        reason (``processor_unknown``, ``processor_not_exact``, ``processor_act_<act>``,
+        ``processor_provider_not_reviewed``, ``processor_purpose_not_task``,
         ``processor_<result>``); unknown control raises ``unavailable``."""
         ...
 
