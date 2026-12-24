@@ -137,3 +137,25 @@ def test_a_receipt_recorded_during_a_policy_check_is_never_missed(tasks: TaskWor
         "/allowed_model_program_refs/0",
     )
     assert tasks.configurations.records(REALM, POLICY_KIND, tenant_id=TENANT) == ()
+
+
+def test_a_receipt_recorded_during_a_policy_revision_check_is_never_missed(
+    tasks: TaskWorld,
+) -> None:
+    program = tasks.program()
+    policy = tasks.create(POLICY_KIND, policy_body(tasks.budget(), [program.head.ref]))
+    v1 = policy.head
+    body = v1.document() | {"required_review_role": "another-reviewer"}
+    result = interleaved(
+        tasks,
+        lambda: revise(tasks, POLICY_KIND, policy.record_id, body, v1.ref),
+        lambda: tasks.receipt(program, returned_model_id="synthetic-model-next"),
+    )
+    assert isinstance(result, ConfigurationRefusal)
+    assert (result.kind, result.code, result.pointer) == (
+        "conflict",
+        "model_program_revalidation_required",
+        "/allowed_model_program_refs/0",
+    )
+    state = tasks.configurations.record(REALM, POLICY_KIND, policy.record_id, tenant_id=TENANT)
+    assert state is not None and [v.version for v in state.versions] == ["1"]
