@@ -187,7 +187,8 @@ Script: /private/tmp/claude-501/s/226171940502/scratchpad/data02a-fix1/mutants.p
 | frontend unit (`npm run test:unit`) | 244 passed |
 | `make workbench-build`, then Playwright `canonical-commits.spec.ts` + `layout-accessibility.spec.ts` | 17 passed (4 + 13); transfer [1,457-1,462, 149,653, 1,955]: at most 153,070 of 153,600 compressed (no frontend source changed; JS SHA-256 2108456d…) |
 | mutants (table above) | review set 24/25 killed (R07 equivalent); round set 29/29 killed |
-VALIDATORS_PLACEHOLDER
+| `check-build-memory.sh .` (at ef77cdac) | exit 0, no violations (19 warnings, all pre-existing reqindex warnings of other tickets) |
+| `check-build-memory.sh . --range "$(git merge-base origin/main HEAD)..HEAD"` (merge base 87ca246e) and `--range 87ca246e..HEAD` (at ef77cdac) | both exit 0, no violations (0 warnings) |
 | Disk | 15-22 GB free at each check (floor 12) |
 
 ### Deferrals (round 1)
