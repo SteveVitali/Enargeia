@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM02A             # 134 (not yet dispatched); inFlight: SEM03A #78 repair round 1 (CI, focused re-review) (B74 O1/O6)
+nextTicket:      SEM02A             # 134 (dispatched; worker running); inFlight: SEM03A #78 repair round 2 (CI, then ready) (B74 O1/O6)
 lastCompleted:   SEM03A             # partial (D-SEM03A-1..7 owed; AC-UI direct HTTP only)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-24T17:26:05Z
+updatedAt:       2026-12-24T18:32:33Z
 ```
 
 ## OPEN FINDINGS
@@ -1239,3 +1239,5 @@ updatedAt:       2026-12-24T17:26:05Z
 - 2026-12-24T17:26:05Z — coordinator — SEM03A # 133 repair round 1 merged (sem03a-fix1 444743cd..6836c073 → stevenvitali/enargeia-v09-sem03a, --no-ff; ADR-183). First-run CI 51616753631 on 444743cd: FAILURE, 1 of 8573 (tests/engine/execution/test_disabled_kernel.py: `engine/task_configuration/budget.py` imported `engine.execution` unlisted; the worker had not run that suite) — the repair lists it by file with a pinned-import test, and ran the full `make test` (Python 8631 + 1 skipped, checker 356, frontend unit 246, Chromium 165). First-run coordinator mutants: 10 of 11 killed (survivor: the revise head compare-and-set). Review CHANGES REQUIRED (MAJOR-1 a no-op revise cleared revalidation; MAJOR-2 the desk processor authority untested; MINOR-1..5) and audit (14; HIGH: processor not bound to the provider, lost update with no typed head) handed to the repair. F-056 opened (the shared transport refuses non-binary decimals for every owner). D-SEM03A-8 opened: over HTTP the owner cannot receive the admitted head (no body member, no `Invocation` field); operator choice (a) shared protocol passes `owner_head_refs`, (b) a revision's `artifact` member names its base. Repair coordinator mutants on 6836c073 (control 166 passed): 11 of 11 killed — head compare-and-set, in-lock recheck at create and at revise (the revise test added at the coordinator's request), carried revalidation, provider reviewed, task purpose, evaluator result, gate failure, dependency stale, expected head missing. Next: push, CI, focused re-review. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-24T17:54:20Z — worker-close — SEM03A # 133 repair round 2 (fresh worker; sem03a-fix2 2c71b95d..HEAD; ADR-184) · PR #78 (not pushed) · Re-review MAJOR-A: no record-wide answered set; a requiring receipt blocks every version whose declared identity it contradicts until a later-observed receipt matches it, so answer-then-revert (v3 = blocked v1) stays blocked (the probe scenario is the test). MINOR-B: every version is judged after each receipt, siblings recorded before it included; late receipts are judged in observed_at order. MINOR-C: list pages withhold a record with no servable exact decimal, name exact_number_unservable:<id> (partial) and page past it; the item read stays 503. One existing assertion changed (a later m-3 revision is now blocked), flagged in ADR-184. Notes on D-SEM03A-4/-5/-6; D-SEM03A-8 and the shared transport untouched. Fail-before 6 tests on 2c71b95d code; mutants 8/8 killed on archive copies (engine.__file__ checked). make lint exit 0; mypy --platform linux clean; task_configuration + workbench + execution + architecture 791 passed (PostgreSQL). · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-24T18:32:33Z — coordinator — SEM03A # 133 focused re-review of repair round 1 (2c71b95d): CHANGES REQUIRED — MAJOR-A the record-wide answered set released a reverted identity no evidence matched; MINOR-B a receipt blocked only its own version (siblings recorded before it stayed available); MINOR-C one unservable exact decimal made every list page holding it 503. Everything else of the first round fixed (review MAJOR-2, MINOR-1..5; audit F1, F3-F14; the CI import), F7's lost create deferred (D-SEM03A-7), D-SEM03A-8 honest; reviewer mutants 26 of 26. CI 51634374561 on 2c71b95d: success (Python 8630 + 3 skipped, checker 356, Chromium 165; validator tree 0, history 0 at ca89962). Narrow repair round 2 (sem03a-fix2 2c71b95d..60d838dd, merged --no-ff; ADR-184; one existing assertion changed, listed there). Round-2 coordinator mutants (control 173 passed): 8 of 9 killed on 5890c0c1; the survivor (the later-match reset in `blocking`) killed on 60d838dd after two tests added at the coordinator's request. Next: push, CI, mark #78 ready, merge forward into SEM02A. · harness: claude-code/claude-opus-5-5/coordinator
