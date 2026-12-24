@@ -84,6 +84,9 @@ class StagedBatch:
     staged_at: datetime
     state: str  # "staged", "proposed", "decided" or "outcome_unknown"
     events: tuple[Event, ...]
+    # The intake's declared resource and field policies (the ``store`` gate must cover them,
+    # as the ``extract`` gate did at staging).
+    spec: IntakeSpec = field(repr=False)
 
     def extraction_ref(self) -> dict[str, Any]:
         """The E201 ``Ref`` of the staged batch's parse manifest."""

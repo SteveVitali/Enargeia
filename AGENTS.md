@@ -1592,3 +1592,22 @@ transaction is SERIALIZABLE (ADR-171, D-DATA02B-10). Tests: `tests/engine/native
 browser server); the browser server adds `connect_native_acceptance`, `decide_native_acceptance` and
 `lose_native_acceptance_answer` (mirrored in `ServerCommand`); spec `native-acceptance.spec.ts`. No
 grant (F-018).
+
+## 2026-12-24T08:11:05Z — DISC03C repair round 1: what native acceptance stores and where the head moves (ADR-172)
+
+Read the DISC03C note above with these changes (kept as written). The `store` gate covers the batch:
+the recorded `store` evaluation's scope must contain the intake's resource and every projected field
+policy (`resource_not_in_store_scope`, `field_policy_not_in_store_scope:<field>`; `StagedBatch.spec`).
+A run has one live interpretation (`run_already_staged`; a stored batch of the run refuses another,
+`run_already_accepted`); a re-extraction supersedes the current interpretation only
+(`reextraction_superseded`) and keeps the run's epoch, namespace and key (`REEXTRACTION_KEEPS`). A
+comparable frame moves a head only when captured after it (`capture_not_after_head`; a re-extraction
+of the head is exempt). `accept_batch` refuses a retired stream, bytes no longer retained
+(`check_retained`) and any isolation but READ COMMITTED or SERIALIZABLE
+(`isolation_level_unsupported`), and writes in a savepoint. Profiles are keyed by tenant.
+`handle_seeds` has no `continuity` keyword: continuity comes from the key status (`CONTINUITY_OF`) and
+seed identities are derived from the batch and tuple. `IntakeWorld.use_review(resources, field_policies,
+act=, **scope)` records another use review of the world's tenant. New tests:
+`tests/engine/native_acceptance/test_store_scope.py`, `test_interpretation_order_pg.py`,
+`test_head_isolation_pg.py`. Owed: D-DISC03C-8 (stranded `proposed` intake), -9 (F6 retention at
+acceptance), -10 (production stager), -11 (`NativeBatchReady` packet), -12 (REQ-ACQ-0001/0002 legs).

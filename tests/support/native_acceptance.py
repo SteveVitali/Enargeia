@@ -19,6 +19,7 @@ from functools import cache
 from typing import Any
 
 from engine.acquisition import RunView, policy_binding
+from engine.admission import UseReviewInput
 from engine.native_acceptance import (
     IntakeSpec,
     NativeIntake,
@@ -28,15 +29,16 @@ from engine.native_acceptance import (
     record,
 )
 from engine.schemas import C201, F2, SELECTIONS, SchemaValidator, Selection, schema_registry
-from engine.use_policy import body_sha256
+from engine.use_policy import RecordVersion, body_sha256
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.native_acceptance import COMMANDS, NATIVE_ACCEPTANCE_PURPOSE, READS
 
 from .acquisition import AcquisitionWorld, Scripted, acquisition_world, ok
+from .admission import cited, use_scope
 from .canonical_commits import context
 from .native_contracts import REALM, TENANT
 from .source_catalog import CatalogProvider, grant
-from .use_policy import FP_ID, R1
+from .use_policy import FP_ID, R1, ref
 
 Doc = dict[str, Any]
 FIELDS = {"PERMIT_NUM": FP_ID.to_json(), "STATUS": FP_ID.to_json()}
@@ -141,6 +143,7 @@ class IntakeWorld:
     profile: Doc
     admitted: list[Proposal] = field(default_factory=list)
     tenant: str = TENANT
+    reviews: int = 0
 
     @property
     def now(self) -> datetime:
@@ -201,6 +204,29 @@ class IntakeWorld:
             "policy_binding": policy_binding(record, retention, body_sha256(record)),
             "captured_at": "2026-12-24T00:00:00Z",
         }
+
+    def use_review(
+        self,
+        resources: Sequence[RecordVersion],
+        field_policies: Sequence[RecordVersion],
+        *,
+        act: str,
+        **scope: Any,
+    ) -> str:
+        """Another recorded use review of the world's tenant (its evaluation id), over exactly
+        ``resources`` and ``field_policies`` for ``act`` (lineage: each resource's own)."""
+        desk = self.acquisition.contracts.desk
+        snapshot = desk.policy.snapshot()
+        assert snapshot is not None
+        given = UseReviewInput(
+            use_scope(resources, field_policies, act=act, **({"valid_from": self.now} | scope)),
+            (cited("Instrument", "terms-of-use"),),
+            tuple(ref(f"LM-{r.id}") for r in resources), snapshot.epoch,
+        )  # fmt: skip
+        self.reviews += 1
+        review = desk.review_use(REALM, given, "evaluator", f"test-review-{self.reviews}",
+                                 self.tick(), tenant_id=self.tenant)  # fmt: skip
+        return str(review.ref.id)
 
     def propose(
         self,

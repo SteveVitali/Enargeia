@@ -9,8 +9,8 @@ from typing import Any
 import pytest
 
 from engine.native_acceptance import handle_seeds
-from tests.support.native_acceptance import IntakeWorld, accept_here, permits
-from tests.support.native_contracts import TENANT
+from tests.support.native_acceptance import IntakeWorld, accept_here, permits, profile_document
+from tests.support.native_contracts import REALM, TENANT
 from tests.support.native_handles import (
     NativeWorld,
     accept,
@@ -76,3 +76,45 @@ def test_native_handles_register_over_the_batch_native_acceptance_wrote(
         [s["id"] for s in seeds],
     )
     assert attached == 1
+
+
+def test_handle_seeds_are_stable_and_carry_each_tuples_own_continuity(
+    comparable_world: IntakeWorld, handle_rows: NativeWorld
+) -> None:
+    """An at-least-once consumer asking twice gets the same seed identities (derived from the
+    batch and the tuple; review MINOR-8 b); each seed's continuity is its observations' own key
+    status, never a caller default: a candidate key is ``candidate`` and a key seen with
+    different content is one ``conflicting`` seed (audit 8)."""
+    world, rows = comparable_world, handle_rows
+    staged = world.stage(world.staged_run([*permits(1), *permits(8), *permits(8, status="X")]))
+    accept_here(world, rows, world.propose(staged, job="native-job-A"), job="native-job-A")
+
+    def asked() -> list[dict[str, Any]]:
+        return handle_seeds(
+            rows.conn, TENANT, staged.batch_id, record_kind="Permit", discriminator="frame-1"
+        )
+
+    first = asked()
+    assert first == asked()
+    assert [(s["native_key_values"], s["continuity"], len(s["observation_refs"]))
+            for s in first] == [(["P-1"], "candidate", 1), (["P-8"], "conflicting", 2)]  # fmt: skip
+    assert len({s["id"] for s in first}) == 2
+
+
+def test_a_documented_native_key_is_a_source_scoped_seed(
+    comparable_world: IntakeWorld, handle_rows: NativeWorld
+) -> None:
+    """Under a profile whose key semantics are the source's documented native key, a key seen
+    once is ``documented_key`` and its seed is ``source_scoped``."""
+    world, rows = comparable_world, handle_rows
+    documented = world.intake.record_profile(
+        REALM, profile_document(world.acquisition, version="2", key_semantics="documented_native"),
+        tenant_id=world.tenant, now=world.tick(),
+    )  # fmt: skip
+    staged = world.stage(world.staged_run(permits(1)), profile_ref=documented["ref"])
+    assert [o["key_status"] for o in staged.observations] == ["documented_key"]
+    accept_here(world, rows, world.propose(staged, job="native-job-A"), job="native-job-A")
+    seeds = handle_seeds(
+        rows.conn, TENANT, staged.batch_id, record_kind="Permit", discriminator="frame-1"
+    )
+    assert [s["continuity"] for s in seeds] == ["source_scoped"]

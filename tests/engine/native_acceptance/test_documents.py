@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 from datetime import UTC, datetime
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -14,6 +15,7 @@ from engine.native_acceptance.documents import (
     batch_body,
     claims,
     comparison_class,
+    coverage_assessment,
     decision_class,
     decision_document,
 )
@@ -148,3 +150,81 @@ def test_a_rebaseline_draft_problem_is_named_by_its_pointer(
         target = target[part]
     target[parts[-1]] = value
     assert (f"/input{pointer}", code) in rebaseline_problems(draft, "/input")
+
+
+@pytest.mark.parametrize(
+    ("change", "pointer"),
+    [
+        pytest.param({"count_basis_refs": None}, "/count_basis_refs", id="basis-null"),
+        pytest.param({"count_basis_refs": [1]}, "/count_basis_refs/0", id="basis-not-a-ref"),
+        pytest.param(
+            {"count_basis_refs": [{"kind": "anything", "id": "e", "locator_id": None}]},
+            "/count_basis_refs/0/kind", id="basis-kind",
+        ),
+
+        pytest.param(
+            {"source_snapshot_token_ref": {"anything": ["goes"]}},
+            "/source_snapshot_token_ref/kind", id="token-shape",
+        ),
+        pytest.param({"source_snapshot_token_ref": 12}, "/source_snapshot_token_ref", id="token"),
+        pytest.param(
+            {"selection_ref": {"kind": "RunPlan", "id": "r", "version": "1",
+                               "digest": {"algorithm": "sha256", "hex": "a" * 64,
+                                          "subject": "x"}}},
+            "/selection_ref/digest/subject", id="selection-subject",
+        ),
+    ],
+)  # fmt: skip
+def test_the_rebaseline_frame_is_decoded_closed_as_the_pinned_frame(
+    change: dict[str, Any], pointer: str
+) -> None:
+    """Every frame member the pinned C201 ``Frame`` refuses is refused by the decoder too, at its
+    pointer (audit 7): the count basis and snapshot token are exact ``EvidenceRef``s, bounded."""
+    draft = _draft()
+    draft["new_frame"] = draft["new_frame"] | change
+    found = {p for p, _ in rebaseline_problems(draft, "/input")}
+    assert f"/input/new_frame{pointer}" in found, found
+    assert problems(draft["new_frame"], "Frame") != []
+    valid = _draft()
+    valid["new_frame"]["count_basis_refs"] = [
+        {"kind": "evidence_object", "id": "e-1", "locator_id": None}
+    ]
+    valid["new_frame"]["source_snapshot_token_ref"] = {
+        "kind": "source_observation",
+        "id": "token-1",
+        "locator_id": "locator-1",
+    }
+    assert rebaseline_problems(valid, "/input") == []
+    assert problems(valid["new_frame"], "Frame") == []
+
+
+def test_the_rebaseline_count_basis_is_bounded() -> None:
+    """The decoder bounds the count basis (``MAX_FRAME_ITEMS``; the pinned frame states none)."""
+    draft = _draft()
+    draft["new_frame"]["count_basis_refs"] = [
+        {"kind": "evidence_object", "id": f"e-{i}", "locator_id": None} for i in range(1001)
+    ]
+    assert ("/input/new_frame/count_basis_refs", "max_items") in rebaseline_problems(
+        draft, "/input"
+    )
+
+
+def test_a_run_with_some_required_partitions_validated_is_partial_and_blocked() -> None:
+    """Two required partitions, one validated and one failed: transport and declared frame are
+    ``partial``, comparison is ``blocked`` and the reason names the missing partition (review
+    MINOR-3, mutant A9)."""
+    run = SimpleNamespace(
+        run_id="run-1", digest="a" * 64, consistency="source_snapshot_proven", widened=False,
+        plan={"partition_refs": ["p-1", "p-2"], "frame": {"id": "frame-1"}},
+        partition_states=(("p-1", "validated", None), ("p-2", "failed", None)),
+    )  # fmt: skip
+    coverage = coverage_assessment(
+        assessment_id="c-1", run=run, retention={"id": "rd", "version": "1"},
+        evidence=[("e-1", NOW)], retained=True, rows=1, conflicting=False, recorded_at=NOW,
+    )  # fmt: skip
+    assert coverage["transport"]["status"] == "partial"
+    assert coverage["declared_frame"]["status"] == "partial"
+    assert coverage["comparison"]["status"] == "blocked"
+    assert coverage["absence"]["status"] == "disabled"
+    assert "p-2" in coverage["declared_frame"]["reason"]
+    assert "p-1" not in coverage["declared_frame"]["reason"]

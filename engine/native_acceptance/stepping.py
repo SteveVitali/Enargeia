@@ -77,8 +77,11 @@ def _failure(refusal: AcceptanceRefusal) -> Failure:
         return "deadline"
     if code == "native_head_changed":
         return "stale_head"
-    if refusal.kind in ("forbidden", "stale") or code.startswith(
-        ("store_", "extract_", "wrong_act")
+    if (
+        refusal.kind in ("forbidden", "stale")
+        or code.startswith(("store_", "extract_", "wrong_act"))
+        or code.endswith("_store_scope")
+        or code.startswith("field_policy_not_in_store_scope")
     ):
         return "policy"
     return "incomplete"
