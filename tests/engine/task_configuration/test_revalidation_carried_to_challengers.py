@@ -207,3 +207,36 @@ def test_a_late_observation_never_supersedes_a_newer_contradiction(tasks: TaskWo
     state = program_state(tasks, program.record_id)
     assert "1" in state.revalidation
     assert refusal(lambda: cite(tasks, state)).code == "model_program_revalidation_required"
+
+
+def test_a_release_by_later_evidence_holds_for_a_new_version(tasks: TaskWorld) -> None:
+    """A later receipt matching v1 releases it; a revision declaring v1's identity is judged
+    against every receipt and is released by the same evidence (coordinator mutant on
+    ``blocking``)."""
+    program = tasks.program()
+    tasks.receipt(program, returned_model_id=CHANGED)
+    tasks.receipt(program, provider_response_id="resp-again")  # matches v1, observed later
+    released = program_state(tasks, program.record_id)
+    assert not released.revalidation
+    revised = tasks.revise(released, program.head.document())
+    assert "2" not in revised.revalidation
+    assert tasks.configurations.availability(REALM, revised, tasks.tick()) == ("available", [])
+    assert cite(tasks, revised).head.version == "1"
+
+
+def test_a_late_receipt_keeps_a_release_by_the_latest_observation(tasks: TaskWorld) -> None:
+    """A receipt observed before those already recorded re-judges every version in observation
+    order: the latest observation matches v1, so v1 stays released."""
+    program = tasks.program()
+    earliest = tasks.clock.isoformat().replace("+00:00", "Z")
+    tasks.tick()
+    tasks.receipt(program, returned_model_id=CHANGED)
+    tasks.receipt(program, provider_response_id="resp-again")
+    assert not program_state(tasks, program.record_id).revalidation
+    tasks.receipt(
+        program, provider_response_id="resp-late", returned_model_id=CHANGED, observed_at=earliest
+    )
+    state = program_state(tasks, program.record_id)
+    assert not state.revalidation
+    assert tasks.configurations.availability(REALM, state, tasks.tick()) == ("available", [])
+    assert cite(tasks, state).head.version == "1"
