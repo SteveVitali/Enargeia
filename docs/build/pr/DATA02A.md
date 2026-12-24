@@ -128,4 +128,42 @@ Fixes the round-1 re-review's MINOR-A/B/C and NIT-1..3 and the kernel gaps DATA0
 Verification (round 2): see docs/build/runs/DATA02A.md (Repair round 2). No pinned SQL, fixture, digest,
 schema object, grant, role, policy or frontend source changed.
 
+## Coordinator verification
+
+- **Coordinator mutants.** Each ran on a `git archive` copy, with `engine.__file__` checked inside
+  the copy:
+  - **First run:** none of mine. The review ran 25 and the audit ran probes; the round-1 worker
+    re-ran the review's set.
+  - **Round 2 (ab5a140f):** 5/5 killed: the hook run outside the savepoint, the reservation
+    refusal, the prefix unread-scope refusal, the gate's deep copy, and the reservation
+    constructor check.
+- **Independent review: READY WITH MINORS.** A late refusal left writes behind; the allocation was
+  unchecked when stored out of line; a cross-tenant group-ID oracle; read bindings unchecked; 10
+  real mutant survivors.
+- **Adversarial audit:** F1 high: input-vector cuts outside the declared scopes skipped every
+  check, merged into the receipt and leaked high-water marks through refusals. It was latent
+  until a subtype is installed and reachable through the mounted routes in the tests. Medium:
+  F2–F6 (the read-binding epoch, partial writes, the allocation shape, a validator rewriting its
+  inputs, references from any scope); low: F7–F12.
+- **CI on the first run:** 51453009953 on 2909fe1b failed one test: the kernel module was not a
+  named bridge in `test_disabled_kernel.py`.
+- **Repair round 1 (ADR-164)** fixed these. **Focused re-review: READY WITH MINORS.** MINOR-A: an
+  unreadable cut still reached the receipt through the owning scope's history. MINOR-B: the use
+  gate got live bindings. MINOR-C: partition tests were missing. It also recommended a hook,
+  because DATA02B (the first subtype owner) had copied `commit_change`'s retry loop.
+- **Repair round 2 (ADR-165)** added the `commit_change(..., then=)` hook, an exclusive operation
+  reservation and a public artifact store with provenance, and fixed round 1's minors.
+  **Focused re-review: READY WITH MINORS.** MINOR-1: the hook can escape the savepoint with raw
+  transaction-control SQL (D-DATA02A-12). MINOR-2: a cross-scope liveness coupling (on
+  D-DATA02A-1, for you).
+- **CI:**
+  - 51473904599 on 261d249c: success.
+  - 51494689234 on 5a2e8c87: success (Python 7821 + 3 skipped, review checker 356, Chromium 159).
+- **Rule slips:** a guessed DEFERRALS heading time corrected before the commit (first run); a few
+  PostgreSQL runs started without a fresh disk check (round 1); a slow mutant runner stopped by PID
+  (round 2).
+- **Ready for the operator.** Decisions for you, before DATA02F/DATA08: D-DATA02A-1 (cross-scope
+  participant jobs), D-DATA02A-10 (binding a participant job to its planned effect) and the
+  MINOR-2 liveness reading. Also held: D-DATA02A-2..9, -11 and -12; F-018/D-OPS02-1; F-051.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
