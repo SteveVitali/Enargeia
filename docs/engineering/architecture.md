@@ -347,6 +347,19 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > configuration of `frontend/src/catalog/record-panel.tsx`. Tests `tests/engine/native_handles/`,
 > `tests/engine/workbench/native_handles/`; support `tests/support/native_handles.py`,
 > `tests/support/native_handle_routes.py`.
+> **Update (DISC03C, ADR-170, ADR-171; 2026-12-24):** a new library package
+> `engine/native_acceptance/` (`-> acquisition, native_contracts, extraction, use_policy, execution,
+> control, schemas, codec`), the completeness validator and acceptor of C201 §3: `vocabulary`,
+> `records`, `documents` (the C201/F2 documents and the closed sidecar and `RebaselineDraft`
+> decoders), `intake` (`NativeIntake`: preservation profiles, native intakes staged from finished
+> runs, coverage, proposals, decisions and rebaseline proposals, in process), `acceptance`
+> (`accept_batch`: the fenced acceptance transaction over the `engine_p2.native_*` rows),
+> `stepping` (the kernel bridge) and `reads` (the batch inspection and the handle-seed handoff). The
+> workbench owner is `engine/workbench/native_acceptance/` (`owner`, `projection`; `workbench ->
+> native_acceptance`), view `views/native_acceptance.py`; the catalog module mounts the C201-UI13
+> view as a configuration of `frontend/src/catalog/record-panel.tsx`. Tests
+> `tests/engine/native_acceptance/`, `tests/engine/workbench/native_acceptance/`; support
+> `tests/support/native_acceptance.py`.
 > Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
@@ -454,6 +467,9 @@ engine/
   native_handles/      native handle registration and explicit legacy attachment (library):
                        documents (plan, handle, attachment), registry (occurrence reads),
                        validator (the native subtype), registration (TX-A + handle rows), reads
+  native_acceptance/   native acceptance and the V2 batch handoff (library): vocabulary, records,
+                       documents (C201/F2 documents, closed decoders), intake (NativeIntake),
+                       acceptance (the fenced transaction), stepping (kernel bridge), reads
   ontology/            the operational ontology and type registry (library): vocabulary (H1-H8,
                        D1-D8 application map, lifecycle), signatures (E201 OntologyVersion,
                        identity), compatibility, registry, conformance (C202 proposals), profiles
@@ -502,6 +518,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.acquisition` | known-stream refresh schedules separate from discovery (versioned E201 `ScheduleDraft`, due-slot identity, coalesced and missed slots recorded, run-now), acquisition runs of one exact qualified stream version (F2 plans, partitions, attempts and evidence; C201 checkpoints committed atomically with counters and the evidence manifest under the claim's fence; resume bindings; coverage with an unknown denominator), every request through the egress guard with a fresh egress plan and one origin token, and the kernel bridge (each run attempt a child job of its budget root; in-process store; ADR-152) | `RefreshSchedules`, `AcquisitionRuns`, `Collector`, `KernelRuns`, `AcquisitionRunHandler`, `AcquisitionRefusal` (all from `engine.acquisition`) | wheel-owned by construction (reads no checkout file; library only, no network of its own) |
 | `engine.extraction` | document observations of retained acquisition evidence (read by exact identity and digest, never fetched), planned and executed extraction runs with R3 honesty (no invented page, geometry, box or time; a dishonest report quarantined whole), page and segment observations, task-critical field abstention, source locators resolved against the exact retained representation, independent extraction reviews, the one sandboxed parse of evidence and acquisition's sandboxed page reader (in-process store; ADR-158) | `DocumentExtractions`, `resolve`, `parse_evidence_json`, `JsonPageReader`, `PageShape`, `ExtractionRefusal` (all from `engine.extraction`) | wheel-owned by construction (reads no checkout file; library only, no network) |
 | `engine.native_handles` | the `native_handle_registration` subtype: D201 `SourceRecordHandleV2` handles registered at actual positive commits through the sole occurrence registry, explicit V2 attachments of legacy F3 and registered handles, source and observation subjects, no semantic activation (ADR-166) | `NativeRegistrationValidator`, `accept_registration`, `register_native_handles`, `read_handle`, `decode_plan` (all from `engine.native_handles`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
+| `engine.native_acceptance` | the completeness validator and acceptor of C201 §3: preservation profiles bound to exact stream versions, native-only `NativeObservationV2` intakes of finished acquisition runs under a current `extract` evaluation (duplicates kept, conflicts never last-row-wins, re-extraction keeping the capture clock), independent coverage verdicts, acceptance proposals checked against a separate `store` evaluation, one fenced acceptance transaction per proposal (a kernel child job of the run's budget root) writing the `NativeAcceptedBatchV2`, members, adapters and `NativeBatchReady` outbox row and advancing the comparable head only for a complete comparable frame, and the handle-seed handoff (in-process registry; ADR-170) | `NativeIntake`, `accept_batch`, `KernelAcceptances`, `NativeAcceptanceHandler`, `read_native_batch`, `handle_seeds`, `AcceptanceRefusal` (all from `engine.native_acceptance`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.canonical_commits` | the sole TX-A writer: canonical commit groups and members, change sets, `canonical_change` effects and outcomes, accepted manifests, canonical heads and cumulative dependency frontiers; knowledge-vector validation; the one subtype-validator dispatch port (no installed subtype: never executed; ADR-162) | `decode_proposal`, `accept_change`, `commit_change`, `validate_vector`, `SubtypeValidators`, `CommitRefusal` (all from `engine.canonical_commits`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.execution` | the one durable-execution kernel: job states and transitions, root budget ledgers, dependencies, lease scopes and fences, cancellation scopes, effect identity, retry decisions, the atomic transactions over the installed J1/G2 job rows, read-only snapshots and budget adoption (mounted by `engine.scheduling` and `engine.workbench.jobs`; nothing granted) | `register_job`, `claim`, `renew`, `finish`, `cancel`, `reclaim`, `reconcile`, `promote`, `require_effect_authority`, `root_budget_state`, `RootLedger`, `LeaseScope`, `CurrentContext` (all from `engine.execution`) | wheel-owned by construction (reads no checkout file; library only, no entry point; not yet measured by a wheel build) |
 
@@ -524,7 +541,7 @@ codec      control     checkout          (depend on no engine package)
    workbench -> security, schemas, control, codec, checkout, current_control, ontology, execution,
                 provenance, source_catalog, review_decisions, admission, discovery,
                 native_contracts, acquisition, extraction, canonical_commits,
-                native_handles
+                native_handles, native_acceptance
    execution -> control, codec
    scheduling -> execution, control
    ontology -> codec
@@ -541,6 +558,8 @@ codec      control     checkout          (depend on no engine package)
    extraction -> acquisition, admission, use_policy, parser_sandbox, security, codec
    canonical_commits -> execution, schemas, control, codec
    native_handles -> canonical_commits, schemas, codec
+   native_acceptance -> acquisition, native_contracts, extraction, use_policy, execution,
+                        control, schemas, codec
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
@@ -586,7 +605,12 @@ codec      control     checkout          (depend on no engine package)
   `engine.workbench.commits`); `native_handles -> canonical_commits, schemas, codec` and
   `workbench -> native_handles` (ADR-166, ADR-167: the native subtype installed in the kernel's
   one validator registry, the handle rows written in the kernel's TX-A transaction; the ARCH-C09
-  read owner `engine.workbench.native_handles`).
+  read owner `engine.workbench.native_handles`); `native_acceptance -> acquisition,
+  native_contracts, extraction, use_policy, execution, control, schemas, codec` and `workbench ->
+  native_acceptance` (ADR-170: intakes of finished acquisition runs parsed through the extraction
+  owner's one sandboxed parse, every `extract` and `store` evaluation judged by the one evaluator,
+  the deciding job a kernel child of the run's root under its fence, every document checked by the
+  one schema validator; the C201-UI13 owner `engine.workbench.native_acceptance`).
 - Forbidden examples: `security → database` (until CODEORG04 `fund03.isolation` imported the installers),
   `use_policy → security` (until CODEORG06 the evaluator imported `fund03.authorization`; it now
   imports `engine.control`), any production

@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DISC03C            # 130 dispatched 2026-12-24T04:42:55Z; inFlight: DATA02B #74 focused re-review, DISC03C worker (B74 O1/O6)
-lastCompleted:   DATA02B
+nextTicket:      SEM01A             # 131; DISC03C worker closed partial 2026-12-24T06:42:53Z (D-DISC03C-3 outbox consumer open); inFlight: DATA02B #74 focused re-review
+lastCompleted:   DISC03C
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-disc03c  # DISC03C in progress (not pushed); #74 → …data02a (draft, round 1 in re-review); #73 merged
+chainTip:        stevenvitali/enargeia-v09-disc03c  # DISC03C worker-closed (not pushed); #74 → …data02a (draft, round 1 in re-review); #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-24T04:42:55Z
+updatedAt:       2026-12-24T06:42:53Z
 ```
 
 ## OPEN FINDINGS
@@ -1176,3 +1176,5 @@ updatedAt:       2026-12-24T04:42:55Z
 - 2026-12-24T04:22:11Z — repair — DATA02B # 129 round 1 (fresh worker; data02b-fix1 a522622b..8a22d744; ADR-168) merged at 74ebe78b, then the DATA02A closeout (f586a2b1, in main) merged forward. Inputs: review CHANGES REQUIRED (MAJOR F1: the copied commit_change retry loop, already drifted: a definite COMMIT refusal reported unknown; minors F2-F4; 11 mutant survivors); audit (F1 the same; F2 one observation under several identities; F3 cross-tenant attachment and its hint; F4 every unique violation as tuple_collision; F5 = K2; F6-F9). CI 51476322252 on b35b8f64: success. Fixed: registration through the kernel's commit_change/accept_change(then=) (ADR-165; copied loop deleted); install_validator reserves the operation exclusively; attachments through store_artifact with provenance; observation_repeated/observation_registered (one identity per observation, row-locked); cross-tenant attachment allowed for shared handles with read_handle showing only readable groups (reading for the operator, D-DATA02B-5); typed handle_id_collision/handle_storage_held/attachment_identity_held; readable-scope batch reads; replay in plan order; legacy_adapter_ambiguous. D-DATA02B-9 opened (artifact-kind ownership: a squatted attachment identity blocks that attachment; kernel, DATA02C/REC.1). Worker: lint 0, mypy 0 (355), 737 pg-suite passed at 20 GB free, offline 453 + 62; mutants 36/37 (r05 equivalent; r12-r14 gone with the loop); bundle unchanged 153,197 B. Rule slips: selective reads (DEFERRALS by search, ticket and dispatch note not reread); an AGENTS heading time reused; one usage-limit pause. Next: CI, coordinator mutants (disk 9 GB: waiting), focused re-review. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-24T04:42:55Z — dispatch — DISC03C # 130 dispatched to a fresh worker on stevenvitali/enargeia-v09-disc03c (forked from the DATA02B tip 676bfba1 while #74 is in its focused re-review: B74 O1). No closure.json (closure inside the contract companions, as DISC04). ADR-169 reserved for a DATA02B round 2; DISC03C ADRs from 170. Progress: 52/126 rows (51 merged, #74 draft), 74 outstanding. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-24T06:42:53Z — worker-close (partial) — DISC03C # 130 (two fresh workers; disc03c-work 3cb60f85..HEAD; ADR-170, ADR-171). engine.native_acceptance (-> acquisition, native_contracts, extraction, use_policy, execution, control, schemas, codec): profiles of exact stream versions (D-DISC03A-5); finished runs staged as NativeObservationV2 under extract (duplicates kept, conflicts conflicting, re-extraction keeps the capture clock); coverage; proposals checked against the store sidecar; one accept job per proposal under the run's root; accept_batch writes the native rows and NativeBatchReady outbox row under the fence, the comparable head moving only for a complete comparable frame. engine.workbench.native_acceptance: c201_ui13_1..8, e201_native_intake_inspect (typed 503 shipped; tenantless 403); RecordPanel view. D-DATA02B-10: accept_registration refuses below SERIALIZABLE (ADR-171 corrects ADR-168 §4's wording). Worker: lint 0, Linux mypy 0 (369), 1266 passed + test_disabled_kernel fixed (8/8), unit 246, Playwright 29; mutants 6/6; bundle 153,354 of 153,600 B. D-DISC03C-1..7 opened; D-DISC03A-5 DONE; D-DATA02B-3 PARTIAL: no outbox consumer stages a NativeHandlePlan (D-DISC03C-3), hence partial. BUILD_INDEX PR cell #75 assumed. No grant, policy, pinned SQL, fixture or digest change. Rule slips: some DEFERRALS rows read by grep; ACTIVE_WORK.md and EXECUTION_PROTOCOL §2 not read; disk fell to 11 GB during one PostgreSQL run. ci: pending (coordinator records at push). Next: coordinator review, push, draft PR. · harness: claude-code/claude-opus-5-5/subagent

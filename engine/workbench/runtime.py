@@ -42,6 +42,9 @@ from .inventory import READS as INVENTORY_READS
 from .jobs import JOBS_PURPOSE, JobsOwner
 from .jobs import OWNED as JOBS_OWNED
 from .jobs import READS as JOBS_READS
+from .native_acceptance import COMMANDS as NATIVE_ACCEPTANCE_COMMANDS
+from .native_acceptance import NATIVE_ACCEPTANCE_PURPOSE, NativeAcceptanceOwner
+from .native_acceptance import READS as NATIVE_ACCEPTANCE_READS
 from .native_contracts import COMMANDS as NATIVE_CONTRACT_COMMANDS
 from .native_contracts import NATIVE_CONTRACTS_PURPOSE, NativeContractsOwner
 from .native_contracts import READS as NATIVE_CONTRACT_READS
@@ -80,6 +83,9 @@ OWNED_PURPOSES: Final = MappingProxyType(
         **dict.fromkeys((*EXTRACTION_READS, *EXTRACTION_COMMANDS), EXTRACTION_PURPOSE),
         **dict.fromkeys((*COMMIT_READS, COMMIT_COMMAND), COMMITS_PURPOSE),
         **dict.fromkeys(NATIVE_HANDLE_READS, NATIVE_HANDLES_PURPOSE),
+        **dict.fromkeys(
+            (*NATIVE_ACCEPTANCE_READS, *NATIVE_ACCEPTANCE_COMMANDS), NATIVE_ACCEPTANCE_PURPOSE
+        ),
     }
 )
 
@@ -130,6 +136,9 @@ class Runtime:
     commits: CommitsOwner | None = None
     # No native handle read owner until its store and current control are connected (ADR-167).
     native_handles: NativeHandlesOwner | None = None
+    # No coverage and native acceptance owner until its intake registry, the acquisition runs,
+    # the native batch store, the kernel bridge and current control are connected (ADR-170).
+    native_acceptance: NativeAcceptanceOwner | None = None
     command_state: CommandState = field(
         default_factory=lambda: CommandState.started(DigestKey.generate(), datetime.now(UTC)),
         repr=False,
@@ -190,6 +199,8 @@ class Runtime:
             return False
         if operation_id in EXTRACTION_COMMANDS and self.extraction is None:
             return False
+        if operation_id in NATIVE_ACCEPTANCE_COMMANDS and self.native_acceptance is None:
+            return False
         if operation_id == COMMIT_COMMAND and (
             self.commits is None or not self.commits.provides(operation_id)
         ):
@@ -220,6 +231,7 @@ class Runtime:
         connected |= dict.fromkeys(EXTRACTION_READS, self.extraction is not None)
         connected |= dict.fromkeys(COMMIT_READS, self.commits is not None)
         connected |= dict.fromkeys(NATIVE_HANDLE_READS, self.native_handles is not None)
+        connected |= dict.fromkeys(NATIVE_ACCEPTANCE_READS, self.native_acceptance is not None)
         connected |= dict.fromkeys(JOBS_READS, True)  # the owner provides it (above)
         connected |= dict.fromkeys(INVENTORY_READS, self.components is not None)
         connected["arch_c01_4"] = True  # this read itself
