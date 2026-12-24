@@ -436,3 +436,54 @@ def test_only_a_native_handle_registration_is_taken(native_world: NativeWorld) -
     from tests.support.canonical_commits import accepted_proposal
 
     assert refused(native_world, accepted_proposal()) == "subtype_unsupported"
+
+
+def _frozen(value: Any) -> Any:
+    from types import MappingProxyType
+
+    if isinstance(value, dict):
+        return MappingProxyType({k: _frozen(v) for k, v in value.items()})
+    if isinstance(value, list):
+        return tuple(_frozen(v) for v in value)
+    return value
+
+
+def test_the_validator_reads_frozen_references_unchanged(native_world: NativeWorld) -> None:
+    """Handed frozen views of the resolved references (as a kernel may), the validator reaches
+    the same validated result."""
+    from dataclasses import replace
+
+    proposal = decode_proposal(registration_proposal())
+    references = {
+        role: replace(found, body=_frozen(found.body))
+        for role, ref in proposal.references.items()
+        if (found := resolve(native_world.conn, ref)) is not None
+    }
+    heads = (HeadState("A", "scope_manifest", "A", None, 0),
+             HeadState("B", "scope_manifest", "B", None, 0))  # fmt: skip
+    change = PendingChange(proposal, references, heads, TENANT, native_world.now())
+    token = _ACTIVE.set(_Slot(proposal.fingerprint))
+    try:
+        result = validator().validate(native_world.conn, change)
+    finally:
+        _ACTIVE.reset(token)
+    assert [a.owning_scope_id for a in result.allocations] == ["B", "A"]
+
+
+def test_the_effect_cites_exactly_the_seeds_batches(native_world: NativeWorld) -> None:
+    """An effect (and its lineage) naming a batch no seed cites is refused, as is a repeated one."""
+    plan_seeds = seeds()[:1]
+    cited = plan_seeds[0]["accepted_batch_refs"][0]
+    extra = {**cited, "id": "native-licence-batch-v2-1"}
+    for name, batches in (("extra", [cited, extra]), ("repeated", [cited, dict(cited)])):
+        body = native_proposal(native_world, plan_seeds, name=name, owning=["A"], batches=batches)
+        assert refused(native_world, body) == "native_batches"
+
+
+def test_a_batch_of_another_resource_epoch_is_refused(native_world: NativeWorld) -> None:
+    native_world.x(
+        "UPDATE engine_p2.native_batch"
+        " SET body = jsonb_set(body, '{resource_epoch}', '\"epoch-b\"')"
+        " WHERE batch_id = 'native-batch-v2-1'"
+    )
+    assert refused(native_world) == "observation_tuple"

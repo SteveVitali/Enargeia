@@ -1448,3 +1448,35 @@ one rolled-back transaction; fixtures `commit_world`, `committed_commits_db`). T
 the browser server adds `connect_commits`, `lose_commits_answer` and `stale_commit_head` (mirrored in
 `ServerCommand`); spec `canonical-commits.spec.ts`. The shell bundle is 153,071 of 153,600 compressed
 bytes.
+
+## 2026-12-24T00:05:41Z — DATA02B engine.native_handles and the ARCH-C09 read (ADR-166, ADR-167)
+
+`engine.native_handles` (layer `native_handles -> canonical_commits, schemas, codec`) is the
+`native_handle_registration` subtype of the canonical transaction: D201 `SourceRecordHandleV2`
+handles registered at actual positive commits through the sole occurrence registry, with no
+activation, before any semantic execution. `NativeRegistrationValidator(validator_ref)` is installed
+with `SubtypeValidators.with_validator` (kinds `NativeHandlePlan`, operation
+`native_handle_registration`, acts `{derive, store}`) and refuses any caller but the owner's own
+registration (`native_registration_owner_required`): the kernel has no phase after commit
+assignment (D-DATA02B-1), so `accept_registration(conn, body, *, tenant_id, validator, gates,
+retention_ref)` runs the kernel's `accept_change` and then writes the handle's tenantless
+`validated_record`, `native_occurrence`, `native_handle_v2`, `NativeHandleAttachment` artifacts and
+rows, `source_subject` and C202 `observation_subject` at the member cuts, in its own savepoint;
+`register_native_handles` is the committed SERIALIZABLE wrapper (whole-transaction retry, unique
+tuple → `tuple_collision`, lost COMMIT → `CommitOutcomeUnknown`; the same proposal replays with no
+write). A legacy F3 handle holding the tuple keeps its identity and storage and gains attachments;
+a registered V2 handle gains attachments for new observations. Never write handles through the
+generic commit route or a second occurrence index. The plan, seed and attachment definitions are not
+in the production registry (closed decoder; D-DATA02B-2). `read_handle(conn, tenant, id)` serves a
+handle to the tenant whose registration group created it. The workbench owner is
+`engine.workbench.native_handles` (`e201_native_handle_read`, `GET /v1/engine/source-records/{id}`,
+purpose `native handles`; routes `routes.NATIVE_HANDLE_ROUTES`; `Runtime.native_handles` is `None`
+in the shipped runtime: typed 503; the shell serves `data-native-handles-purpose`); the knowledge
+module mounts `frontend/src/knowledge/source-records-panel.tsx` (a `RecordPanel` configuration;
+`RecordPanel` omits its command fieldset without commands). Tests: `tests/engine/native_handles/`
+(fixtures `native_world`, `native_db`, `fresh_native_db`: row-security databases whose owner is a
+member of the validated-writer role, test-only), `tests/engine/workbench/native_handles/`; support
+`tests/support/native_handles.py` (`NativeWorld`, `accept`, `register`, `native_proposal`,
+`legacy_handle`, `writer_database`, `oracle`) and `tests/support/native_handle_routes.py`; the
+browser server adds `connect_native_handles`; spec `source-records.spec.ts`. Native batches are
+installation-owner fixture rows until DISC03C (D-DATA02B-3). No grant (F-018, D-DATA02B-4).

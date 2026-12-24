@@ -50,6 +50,18 @@ MAX_SEEDS: Final = 100_000
 _ID_OCTETS: Final = 512  # engine_p2.id
 
 
+def plain(value: Any) -> Any:
+    """A fresh plain-JSON copy of ``value``: every mapping a ``dict`` and every list or tuple a
+    ``list`` (the kernel may hand frozen views; nothing read is ever kept or changed)."""
+    if isinstance(value, str | bool | int | float) or value is None:
+        return value
+    if isinstance(value, Mapping):
+        return {str(k): plain(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [plain(v) for v in value]
+    return copy.deepcopy(value)
+
+
 def _refuse(code: str, detail: str, *pointers: str) -> CommitRefusal:
     return CommitRefusal(code, "invalid", detail, pointers=tuple(pointers))
 
@@ -177,7 +189,7 @@ def decode_plan(body: Mapping[str, Any] | None, ref: VersionRef) -> Plan:
     """The closed ``NativeHandlePlan`` that ``ref`` resolved (``CommitRefusal`` otherwise)."""
     if body is None:
         raise CommitRefusal("plan_unavailable", "unavailable", "the plan body is not retained")
-    plan = copy.deepcopy(dict(body))
+    plan = plain(body)
     if set(plan) != {"artifact", "seeds"}:
         raise _refuse("plan_shape", "a plan has exactly artifact and seeds", "")
     if plan["artifact"] != ref.to_json():
@@ -206,7 +218,7 @@ def handle_body(
         **body,
         "created_commit": {"scope_id": cut[0], "sequence": cut[1]},
         "created_at": created_at,
-        "policy_binding": copy.deepcopy(dict(binding)),
+        "policy_binding": plain(binding),
     }
     try:
         result = schema_validator().validate(
@@ -226,7 +238,7 @@ def handle_body(
 
 def handle_digest(body: Mapping[str, Any]) -> str:
     """The storage body hash: ``native-handle/1`` over the entire final body."""
-    return digest(HANDLE_PROFILE, copy.deepcopy(dict(body))).hex
+    return digest(HANDLE_PROFILE, plain(body)).hex
 
 
 def attachment_id(handle_id: str, observation_id: str, batch_id: str) -> str:
@@ -260,7 +272,7 @@ def attachment(
         "batch_ref": batch.to_json(),
         "adapter_ref": adapter_id,
         "accepted_at_commit": {"scope_id": cut[0], "sequence": cut[1]},
-        "policy_binding": copy.deepcopy(dict(binding)),
+        "policy_binding": plain(binding),
         "artifact": {
             "kind": ATTACHMENT_KIND,
             "id": attachment_id(handle_id, observation_id, batch.batch_id),

@@ -35,7 +35,6 @@ phase through the call's private slot.
 from __future__ import annotations
 
 import contextvars
-import copy
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, Final, Literal
@@ -63,6 +62,7 @@ from .documents import (
     decode_plan,
     fits,
     handle_body,
+    plain,
     storage_id,
 )
 
@@ -124,18 +124,19 @@ def _invalid(code: str, detail: str) -> CommitRefusal:
 
 def _binding(change: PendingChange, scope: str, act: str, seed: Seed) -> dict[str, Any]:
     participant = next(p for p in change.proposal.participants if p.scope_id == scope)
-    found = [copy.deepcopy(dict(b)) for b in participant.bindings if b.get("gate_act") == act]
+    found = [plain(b) for b in participant.bindings if b.get("gate_act") == act]
     if len(found) != 1:
         raise _invalid("use_binding_ambiguous", f"{scope}: exactly one {act} binding")
     resources = found[0]["f1_evaluation"]["request_scope"]["resource_versions"]
     wanted = {"id": seed.resource_id, "version": seed.resource_version}
     if wanted not in resources:
         raise CommitRefusal("use_binding_scope", "forbidden", f"{scope}: {act} of the resource")
-    return found[0]
+    chosen: dict[str, Any] = found[0]
+    return chosen
 
 
 def _impact(body: Mapping[str, Any] | None, new: list[str]) -> None:
-    impact = copy.deepcopy(dict(body or {}))
+    impact = plain(body or {})
     if (
         set(impact) != {"artifact", "complete", "new_handles", "tuple_collisions"}
         or impact["complete"] is not True
@@ -148,7 +149,7 @@ def _impact(body: Mapping[str, Any] | None, new: list[str]) -> None:
 def _dependencies(
     body: Mapping[str, Any] | None, plan: Plan, batches: list[Any], observations: list[str]
 ) -> None:
-    lineage = copy.deepcopy(dict(body or {}))
+    lineage = plain(body or {})
     if (
         set(lineage) != {"artifact", "seeds", "native_batches", "complete", "observation_ids"}
         or lineage["complete"] is not True
@@ -177,7 +178,7 @@ class NativeRegistrationValidator:
                 "native_registration_owner_required", "unavailable",
                 "native handles register only through the native owner's registration",
             )  # fmt: skip
-        effect = proposal.effect()
+        effect = plain(proposal.effect())
         if effect["activation_refs"] != []:
             raise _invalid("activation_not_applicable", "native registration needs no activation")
         manifest = change.references["proposed_content_manifest"]
@@ -235,7 +236,7 @@ class NativeRegistrationValidator:
                     f"{seed.handle_id}: {observation} in exactly one cited accepted batch",
                 )  # fmt: skip
             batch, member = found[0]
-            body, obs = member.batch, member.observation
+            body, obs = plain(member.batch), plain(member.observation)
             if (
                 observation not in (body.get("observation_refs") or [])
                 or body.get("resource_epoch") != seed.resource_epoch
