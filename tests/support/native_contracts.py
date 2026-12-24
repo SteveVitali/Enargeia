@@ -209,6 +209,8 @@ class ContractWorld:
     tenant: str = TENANT
     routes: FixtureRoutes = field(default_factory=FixtureRoutes)
     extraction_review: str | None = None
+    # The use review of each native intake act (``native_acts``): act → evaluation id.
+    native_reviews: dict[str, str] = field(default_factory=dict)
 
     @property
     def catalog(self) -> SourceCatalog:
@@ -433,10 +435,13 @@ def contract_world(
     registry_class: type[NativeContracts] = NativeContracts,
     routes: FixtureRoutes | None = None,
     extract_processors: Sequence[str] = (),
+    native_acts: Sequence[str] = (),
 ) -> ContractWorld:
     """The synthetic admission world and registry (module docstring). With
     ``extract_processors``, the world also decides and reviews the ``extract`` act over the
-    acquired resources for exactly those processors (``extraction_review``)."""
+    acquired resources for exactly those processors (``extraction_review``). With
+    ``native_acts``, it decides and reviews each of those acts (``extract``, ``store``) over the
+    acquired resources separately, for the native intake (``native_reviews``)."""
     moments = iter(now - timedelta(seconds=60 - i) for i in range(60))
     start = next(moments)
     registry = seeded_registry(start, appointments or {})
@@ -472,10 +477,15 @@ def contract_world(
     scopes = [("D-acq", acquisition), ("D-meta", metadata)]
     if extract_processors:
         scopes.append(("D-extract", extraction))
+    native = {
+        act: use_scope((R1, R2, R3), (FP_ID, FP_R2), act=act, valid_from=at) for act in native_acts
+    }
+    scopes += [(f"D-native-{act}", scope) for act, scope in native.items()]
     for name, scope in scopes:
         registry.record_decision(decision_json(name, scope, assessed_at=at), actor="assessor",
                                  purpose_class="general", now=at)  # fmt: skip
     extra = [ref("D-extract")] if extract_processors else []
+    extra += [ref(f"D-native-{act}") for act in native]
     decisions_of = {
         R1: [ref("D-acq"), ref("D-meta"), *extra],
         R2: [ref("D-acq"), *extra],
@@ -497,6 +507,7 @@ def contract_world(
     reviewed = [(acquisition, ("LM-R1", "LM-R2", "LM-R3")), (metadata, ("LM-R1",))]
     if extract_processors:
         reviewed.append((extraction, ("LM-R1", "LM-R2", "LM-R3")))
+    reviewed += [(scope, ("LM-R1", "LM-R2", "LM-R3")) for scope in native.values()]
     for scope, lineage in reviewed:
         given = UseReviewInput(
             scope, (cited("Instrument", "terms-of-use"),), tuple(ref(n) for n in lineage), epoch
@@ -509,6 +520,8 @@ def contract_world(
     world = ContractWorld(now, desk, contracts, seen, publisher, system, dataset, distribution,
                           reviews[0].ref.id, reviews[1].ref.id, tenant, routed,
                           reviews[2].ref.id if extract_processors else None)  # fmt: skip
+    offset = 3 if extract_processors else 2
+    world.native_reviews = {act: reviews[offset + i].ref.id for i, act in enumerate(native)}
     if routes is None:
         routed.routes.append(world.route())
     return world
