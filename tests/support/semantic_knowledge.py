@@ -3,9 +3,12 @@
 ``FixtureEvidence`` is an ``EvidenceSource`` of synthetic evidence views (each with its
 evidence items, lifecycle and whether its use is current); ``FixtureArtifacts`` a
 ``KnowledgeArtifacts`` store of synthetic authored E201 bodies keyed by their exact identity.
-``knowledge_world`` composes them with a real ontology registry holding one active module
-(``permits``), the one review-decision book with the profile kind's target registered, and the
-two registries. ``profile_body`` starts from the pinned C202 ``SEAM-PROFILE-POS`` instance.
+``FixtureReferences`` a ``ProfileReferences`` of the exact references each tenant may cite and
+``FixtureUse`` an ``EntryUse`` (every entry permitted unless denied). ``knowledge_world``
+composes them with a real ontology registry holding one active module (``permits``), the one
+review-decision book with the profile kind's target registered, and the two registries; the
+pinned profile's assurance policy and workload binding resolve for both tenants.
+``profile_body`` starts from the pinned C202 ``SEAM-PROFILE-POS`` instance.
 """
 
 from __future__ import annotations
@@ -39,6 +42,7 @@ from engine.semantic_knowledge import (
     ProfileReviewTarget,
     ProfileState,
     SourceProfiles,
+    claim_obligation,
 )
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.semantic_knowledge import COMMANDS, READS, SEMANTIC_KNOWLEDGE_PURPOSE
@@ -179,6 +183,41 @@ class FixtureArtifacts:
         return None if found is None else copy.deepcopy(found)
 
 
+@dataclass
+class FixtureReferences:
+    """The exact references each tenant may cite: ``(tenant, member, canonical value)``."""
+
+    known: set[tuple[str, str, str]] = field(default_factory=set)
+
+    @staticmethod
+    def _key(tenant: str, member: str, value: Mapping[str, Any]) -> tuple[str, str, str]:
+        return tenant, member, json.dumps(value, sort_keys=True)
+
+    def add(self, member: str, value: Mapping[str, Any], *, tenant: str = TENANT) -> None:
+        self.known.add(self._key(tenant, member, value))
+
+    def drop(self, member: str, value: Mapping[str, Any], *, tenant: str = TENANT) -> None:
+        self.known.discard(self._key(tenant, member, value))
+
+    def resolves(self, realm: str, tenant_id: str, member: str, value: Mapping[str, Any]) -> bool:
+        return self._key(tenant_id, member, value) in self.known
+
+
+@dataclass
+class FixtureUse:
+    """Each entry's use: ``permit`` unless its use scope ID is denied (``id`` -> reason)."""
+
+    denied: dict[str, str] = field(default_factory=dict)
+    asked: list[str] = field(default_factory=list)
+    unavailable: bool = False
+
+    def use(self, realm: str, tenant_id: str, ref: Mapping[str, Any], now: datetime) -> str:
+        self.asked.append(str(ref["id"]))
+        if self.unavailable:
+            raise KnowledgeRefusal("unavailable", "policy_service_unavailable")
+        return self.denied.get(str(ref["id"]), "permit")
+
+
 def definition(concept: str, text: str, *, jurisdictions: Sequence[str] = ()) -> Doc:
     return {
         "name": f"definition of {concept}",
@@ -197,12 +236,14 @@ def definition(concept: str, text: str, *, jurisdictions: Sequence[str] = ()) ->
     }
 
 
-def manifest_entry(ref: Mapping[str, Any], concepts: Sequence[str], priority: int = 0) -> Doc:
+def manifest_entry(
+    ref: Mapping[str, Any], concepts: Sequence[str], priority: int = 0, *, scope: str = "scope-1"
+) -> Doc:
     return {
         "artifact_ref": e201(ref),
         "concept_ids": list(concepts),
         "roles": ["subject"],
-        "use_scope_ref": {"schema_uri": E201_SCHEMA, "kind": "UseScope", "id": "scope-1"},
+        "use_scope_ref": {"schema_uri": E201_SCHEMA, "kind": "UseScope", "id": scope},
         "priority": priority,
     }
 
@@ -306,6 +347,8 @@ def active_module(registry: OntologyRegistry, now: datetime) -> Doc:
 class KnowledgeWorld:
     evidence: FixtureEvidence
     artifacts: FixtureArtifacts
+    references: FixtureReferences
+    use: FixtureUse
     ontology: OntologyRegistry
     module: Doc
     book: ReviewDecisionBook
@@ -349,19 +392,23 @@ class KnowledgeWorld:
         reviewer: str = REVIEWER,
         readouts: Sequence[Mapping[str, Any]] | None = None,
         impact_ref: Mapping[str, Any] | None = None,
+        remaining: Sequence[Locator] | None = None,
     ) -> Any:
         head = state.head
         body = head.document()
         rubric = body["assurance_policy_ref"]
         views = [body["packet_ref"]] if readouts is None else list(readouts)
         target = dict(head.ref) if impact_ref is None else dict(impact_ref)
+        if remaining is None:  # an approval names every required unresolved claim it leaves
+            claims = body["required_unresolved_claims"] if decision == "approve" else []
+            remaining = [claim_obligation(head.ref, c) for c in claims]
         request = ReviewRequest(
             locator(PROFILE_SCHEMA_URI, head.ref),
             decision,
             locator(C202_SCHEMA, rubric),
             tuple(locator(C202_SCHEMA, v) for v in views),
             locator(PROFILE_SCHEMA_URI, target),
-            (),
+            tuple(remaining),
         )
         authority = artifact_ref("GrantAuthority", f"grant-{reviewer}")
         return self.book.record(
@@ -385,7 +432,7 @@ class KnowledgeWorld:
         counter = self.artifacts.add(
             "CounterExample", {"text": "a permit application"}, tenant=self.tenant
         )
-        rubric = self.artifacts.add("LabelRubric", {"text": "rubric"}, tenant=self.tenant)
+        rubric = self.artifacts.add("EvaluationRubric", {"text": "rubric"}, tenant=self.tenant)
         listed = self.artifacts.add(
             MANIFEST_KIND,
             manifest(
@@ -418,16 +465,38 @@ def locator(schema_uri: str, ref: Mapping[str, Any]) -> Locator:
     )
 
 
+def admit_pinned_references(references: FixtureReferences, tenant: str) -> None:
+    """Let ``tenant`` cite the pinned profile's assurance policy and workload binding."""
+    pinned = _seam_profile()
+    for member in ("assurance_policy_ref", "workload_binding"):
+        references.add(member, pinned[member], tenant=tenant)
+
+
 def knowledge_world(now: datetime | None = None) -> KnowledgeWorld:
     start = now or T0
     evidence, artifacts, ontology = FixtureEvidence(), FixtureArtifacts(), OntologyRegistry()
+    references, use = FixtureReferences(), FixtureUse()
+    for tenant in (TENANT, OTHER):
+        admit_pinned_references(references, tenant)
     module = active_module(ontology, start)
     book = ReviewDecisionBook()
-    profiles = SourceProfiles(evidence, book, clock=lambda: start + timedelta(days=1))
+    profiles = SourceProfiles(
+        evidence, book, references=references, clock=lambda: start + timedelta(days=1)
+    )
     targets = ReviewTargets().with_target("SemanticMappingProfile", ProfileReviewTarget(profiles))
-    packages = KnowledgePackages(artifacts, ontology)
+    packages = KnowledgePackages(artifacts, ontology, use)
     return KnowledgeWorld(
-        evidence, artifacts, ontology, module, book, targets, profiles, packages, start
+        evidence,
+        artifacts,
+        references,
+        use,
+        ontology,
+        module,
+        book,
+        targets,
+        profiles,
+        packages,
+        start,
     )
 
 

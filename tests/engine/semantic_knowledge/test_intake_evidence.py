@@ -19,9 +19,11 @@ from engine.semantic_knowledge import (
 from tests.support.semantic_intake import REALM, IntakeWorld, intake_world
 from tests.support.semantic_knowledge import (
     FixtureArtifacts,
+    FixtureUse,
     KnowledgeWorld,
     claim,
     evidence_item,
+    knowledge_world,
     profile_body,
 )
 
@@ -30,11 +32,14 @@ def world() -> tuple[IntakeWorld, KnowledgeWorld]:
     intake = intake_world()
     evidence = IntakeEvidence(intake.intake, intake.views)
     book = ReviewDecisionBook()
-    profiles = SourceProfiles(evidence, book, clock=intake.tick)
+    references = knowledge_world().references
+    profiles = SourceProfiles(evidence, book, references=references, clock=intake.tick)
     targets = ReviewTargets().with_target("SemanticMappingProfile", ProfileReviewTarget(profiles))
     knowledge = KnowledgeWorld(
         evidence,
         FixtureArtifacts(),
+        references,
+        FixtureUse(),
         None,
         {},
         book,

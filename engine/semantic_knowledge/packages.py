@@ -6,17 +6,28 @@ manifest of separate exact versions, never one "knowledge" version: before a ver
 recorded every ``ontology_refs`` entry must be an exact ontology module version the one ontology
 registry serves now, and every other cited ref (definitions, source overlays, rules, examples,
 counterexamples, rubrics, the retrieval manifest) an exact authored artifact of the tenant
-(``KnowledgeArtifacts``) of the declared kind; definitions and overlays are closed E201
-``KnowledgeDefinition``s and the manifest a closed ``RetrievalManifest`` whose every entry names
-a member of this package. Two domain definitions of one concept that differ are a conflict
-(409 ``definition_conflict``: a declared refinement or module change is needed); a source
-overlay of a defined concept must state its jurisdiction scope (``overlay_unscoped``).
+(``KnowledgeArtifacts``) of its member's one kind (``MEMBER_KINDS``), plain JSON text, and
+declared in exactly one member (``artifact_declared_twice``); definitions and overlays are
+closed E201 ``KnowledgeDefinition``s and the manifest a closed ``RetrievalManifest`` whose every
+entry names a member of this package, tags only types of the cited modules
+(``manifest_concept_unknown``) and, for a definition or overlay, exactly the body's concept
+(``manifest_concept_mismatch``). Two domain definitions of one concept whose meaning differs
+(any ``MEANING_MEMBERS`` member) are a conflict (409 ``definition_conflict``: a declared
+refinement or module change is needed). A source overlay is scoped (07 §3: inherited domain
+definitions plus explicit jurisdiction differences): it states its jurisdiction scope
+(``overlay_unscoped``), refines a domain definition of its concept in the package
+(``overlay_without_definition``), and two overlays of one concept whose scopes overlap and whose
+meaning differs conflict (409 ``overlay_conflict``).
 
 Lifecycle: ``draft`` -> ``proposed`` (the declared ``propose`` transition), and ``retire`` from
 either, with at least one operator-entered disposition basis (``disposition_missing``):
 retirement stops new use (no revision, transition or retrieval) while every recorded version,
 retrieval and history stays readable. ``retrieve`` re-reads the exact manifest and bodies and
-records a ``RetrievalTrace`` (``engine.semantic_knowledge.retrieval``).
+records a ``RetrievalTrace`` (``engine.semantic_knowledge.retrieval``) after checking again
+that every pinned ontology version is still served (409 ``ontology_version_not_current``) and
+judging each entry's ``use_scope_ref`` now (``EntryUse``; an entry not permitted is withheld).
+The queried concepts are deduplicated; a concept of a cited module that is not one of its types
+is refused (422 ``concept_unknown``), one of another module is ``unsearched``.
 """
 
 from __future__ import annotations
@@ -37,17 +48,18 @@ from .documents import (
     decode_package,
     freeze,
     plain,
+    plain_json_problem,
     same_ref,
     scoped_id,
     seal,
 )
-from .records import Event, KnowledgeArtifacts, KnowledgeRefusal, OntologyVersions
+from .records import EntryUse, Event, KnowledgeArtifacts, KnowledgeRefusal, OntologyVersions
 from .retrieval import RetrievalTrace, retrieve_entries
 from .vocabulary import (
-    DEFINITION_KIND,
     DEFINITION_MEMBERS,
     E201_SCHEMA,
     MANIFEST_KIND,
+    MEMBER_KINDS,
     ONTOLOGY_KIND,
     PACKAGE_KIND,
     PRECEDENCE,
@@ -122,6 +134,13 @@ class _Package:
         )
 
 
+def _key(ref: Mapping[str, Any]) -> tuple[str, str, str, str]:
+    kind, identifier, version, digest = (
+        str(ref.get(n)) for n in ("kind", "id", "version", "digest")
+    )
+    return kind, identifier, version, digest
+
+
 def _ontology(ref: Mapping[str, Any]) -> ContractRef:
     return ContractRef(E201_SCHEMA, ONTOLOGY_KIND, ref["id"], ref["version"], ref["digest"])
 
@@ -129,9 +148,16 @@ def _ontology(ref: Mapping[str, Any]) -> ContractRef:
 class KnowledgePackages:
     """The in-process registry of a tenant's domain knowledge packages (module docstring)."""
 
-    def __init__(self, artifacts: KnowledgeArtifacts, ontology: OntologyVersions) -> None:
+    def __init__(
+        self,
+        artifacts: KnowledgeArtifacts,
+        ontology: OntologyVersions,
+        use: EntryUse | None = None,
+    ) -> None:
         self.artifacts = artifacts
         self.ontology = ontology
+        # No entry use judge: a retrieval is refused (503), never served unjudged.
+        self.use = use
         self._lock = threading.Lock()
         self._packages: dict[tuple[str, str, str], _Package] = {}
 
@@ -180,6 +206,9 @@ class KnowledgePackages:
         body = self.artifacts.artifact(realm, tenant_id, ref)
         if body is None:
             raise KnowledgeRefusal("invalid", "artifact_unresolved", pointer)
+        problem = plain_json_problem(body)
+        if problem is not None:
+            raise KnowledgeRefusal("invalid", problem, pointer)
         return body
 
     def _manifest(self, realm: str, tenant_id: str, body: Mapping[str, Any]) -> Manifest:
@@ -195,48 +224,92 @@ class KnowledgePackages:
         except KnowledgeRefusal as refusal:
             raise KnowledgeRefusal("invalid", refusal.code, "/retrieval_manifest_ref") from None
 
-    def _check(self, realm: str, tenant_id: str, body: Mapping[str, Any]) -> None:
+    def _modules(self, realm: str, body: Mapping[str, Any], kind: str) -> dict[str, Any]:
+        """Each cited ontology module's exact served version by module ID; an unresolved or
+        unserved one is refused as ``kind`` (``invalid`` at authoring, ``conflict`` at use)."""
+        modules: dict[str, Any] = {}
         for i, ref in enumerate(body["ontology_refs"]):
             here = f"/ontology_refs/{i}"
             if ref["kind"] != ONTOLOGY_KIND:
                 raise KnowledgeRefusal("invalid", "ontology_ref_wrong_kind", here)
-            if self.ontology.resolve(realm, _ontology(ref)) is None:
+            version = self.ontology.resolve(realm, _ontology(ref))
+            if version is None:
                 raise KnowledgeRefusal("invalid", "ontology_version_unresolved", here)
             if not self.ontology.is_served(realm, _ontology(ref)):
-                raise KnowledgeRefusal("invalid", "ontology_version_not_current", here)
+                raise KnowledgeRefusal(
+                    "invalid" if kind == "invalid" else "conflict",
+                    "ontology_version_not_current",
+                    here,
+                )
+            modules[str(ref["id"])] = version
+        return modules
+
+    @staticmethod
+    def _is_type(modules: Mapping[str, Any], concept: str) -> bool | None:
+        """``True``: a type of a cited module; ``False``: names a cited module but none of its
+        types; ``None``: another module (outside the package's scope)."""
+        module, _, rest = concept.partition("/")
+        if module not in modules:
+            return None
+        found = modules[module]
+        return bool(rest) and "/" not in rest and found.type(rest) is not None
+
+    def _check(self, realm: str, tenant_id: str, body: Mapping[str, Any]) -> None:
+        modules = self._modules(realm, body, "invalid")
         definitions: dict[str, list[tuple[str, Definition, str]]] = {}
+        concept_of: dict[tuple[str, str, str, str], str] = {}
+        seen: list[Mapping[str, Any]] = []
         for name in _CITED:
             for i, ref in enumerate(body[name]):
                 here = f"/{name}/{i}"
-                kind = DEFINITION_KIND if name in DEFINITION_MEMBERS else None
-                raw = self._artifact(realm, tenant_id, ref, here, kind)
-                if kind is not None:
+                if any(same_ref(ref, other) for other in seen):
+                    raise KnowledgeRefusal("invalid", "artifact_declared_twice", here)
+                seen.append(ref)
+                raw = self._artifact(realm, tenant_id, ref, here, MEMBER_KINDS[name])
+                if name in DEFINITION_MEMBERS:
                     try:
                         found = decode_definition(plain(raw))
                     except KnowledgeRefusal as refusal:
                         raise KnowledgeRefusal("invalid", refusal.code, here) from None
                     definitions.setdefault(found.concept_id, []).append((name, found, here))
+                    concept_of[_key(ref)] = found.concept_id
         for entries in definitions.values():
             domain = [(d, here) for name, d, here in entries if name == "definition_refs"]
-            if len({d.definition for d, _ in domain}) > 1:
+            if len({d.meaning for d, _ in domain}) > 1:
                 raise KnowledgeRefusal("conflict", "definition_conflict", domain[-1][1])
+            overlays: list[tuple[Definition, str]] = []
             for name, found, here in entries:
-                if name == "source_overlay_refs" and domain and not found.jurisdiction_scope:
+                if name != "source_overlay_refs":
+                    continue
+                if not found.jurisdiction_scope:
                     raise KnowledgeRefusal("invalid", "overlay_unscoped", here)
+                if not domain:
+                    raise KnowledgeRefusal("invalid", "overlay_without_definition", here)
+                for other, _ in overlays:
+                    shared = set(other.jurisdiction_scope) & set(found.jurisdiction_scope)
+                    if shared and other.meaning != found.meaning:
+                        raise KnowledgeRefusal("conflict", "overlay_conflict", here)
+                overlays.append((found, here))
         manifest = self._manifest(realm, tenant_id, body)
         for i, entry in enumerate(manifest.entries):
+            here = f"/retrieval_manifest_ref/entries/{i}"
             if self._declared(body, entry.artifact_ref) is None:
-                raise KnowledgeRefusal(
-                    "invalid",
-                    "retrieval_entry_outside_package",
-                    f"/retrieval_manifest_ref/entries/{i}",
-                )
+                raise KnowledgeRefusal("invalid", "retrieval_entry_outside_package", here)
+            for concept in entry.concept_ids:
+                if not self._is_type(modules, concept):
+                    raise KnowledgeRefusal("invalid", "manifest_concept_unknown", here)
+            defined = concept_of.get(_key(entry.artifact_ref))
+            if defined is not None and entry.concept_ids != (defined,):
+                raise KnowledgeRefusal("invalid", "manifest_concept_mismatch", here)
 
     @staticmethod
     def _declared(body: Mapping[str, Any], ref: Mapping[str, Any]) -> str | None:
-        """The precedence name of the package member that declares ``ref`` (``None``: none)."""
+        """The precedence name of the package member that declares ``ref`` (``None``: none);
+        a counterexample is ``counterexample`` wherever else it is also declared."""
         if "version" not in ref or "digest" not in ref:
             return None
+        if any(same_ref(item, ref) for item in body["counterexample_refs"]):
+            return "counterexample"
         for name, precedence in PRECEDENCE:
             if any(same_ref(item, ref) for item in body[name]):
                 return precedence
@@ -380,7 +453,15 @@ class KnowledgePackages:
         self._target(current, target)
         if not concepts:
             raise KnowledgeRefusal("invalid", "retrieval_query_missing", "/input/basis_refs")
+        if self.use is None:
+            raise KnowledgeRefusal("unavailable", "entry_use_unavailable")
+        concepts = list(dict.fromkeys(concepts))
         body = current.head.document()
+        modules = self._modules(realm, body, "conflict")
+        scoped = [self._is_type(modules, c) for c in concepts]
+        for i, kind in enumerate(scoped):
+            if kind is False:
+                raise KnowledgeRefusal("invalid", "concept_unknown", f"/input/basis_refs/{i}")
         try:
             manifest = self._manifest(realm, tenant_id, body)
         except KnowledgeRefusal as refusal:
@@ -389,11 +470,11 @@ class KnowledgePackages:
         bodies = []
         for item in manifest.entries:
             found = self.artifacts.artifact(realm, tenant_id, item.artifact_ref)
-            if found is None:
+            if found is None or plain_json_problem(found) is not None:
                 raise KnowledgeRefusal("unavailable", "artifact_unavailable")
             bodies.append(plain(found))
-        modules = {r["id"] for r in body["ontology_refs"]}
-        in_scope = [c.split("/", 1)[0] in modules and c.count("/") == 1 for c in concepts]
+        uses = [self.use.use(realm, tenant_id, e.use_scope_ref, now) for e in manifest.entries]
+        in_scope = [kind is True for kind in scoped]
         trace = retrieve_entries(
             scoped_id("retrieval", realm, tenant_id, command_id),
             current.head.ref,
@@ -404,6 +485,7 @@ class KnowledgePackages:
             bodies,
             concepts,
             in_scope,
+            uses,
         )
         with self._lock:
             entry = self._packages[(realm, tenant_id, package_id)]

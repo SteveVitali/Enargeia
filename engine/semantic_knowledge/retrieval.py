@@ -9,9 +9,18 @@ entry's artifact is declared in, the queried typed concepts and the full bodies,
 * a hit carries its exact artifact ref, origin, use restriction (``use_scope_ref``) and full
   body, and is never instruction authority; its precedence is where the package declares it
   (domain definition, scoped source overlay, rule, example, counterexample, rubric), never its
-  rank; a counterexample hit is ``contrary`` and contrary hits are always returned
-  (``include_contrary``); two hits defining one concept differently are both returned;
-* hits past ``max_entries`` or ``max_bytes`` are ``truncated`` (named, never silently dropped);
+  rank; a counterexample hit is ``contrary``; two hits defining one concept differently are both
+  returned;
+* contrary hits are always returned (``include_contrary`` is a constant of the contract): the
+  bounds ``max_entries`` and ``max_bytes`` admit every matching counterexample (by priority)
+  before any supporting entry, so a bound never drops a counterexample while a supporting entry
+  is kept (ADR-179 §1);
+* entries past a bound are ``truncated`` (named, never silently dropped); a truncated
+  counterexample is also named in ``truncated_contrary``, and the trace then says its contrary
+  space is incomplete (``contrary_complete`` false, omission ``contrary_incomplete``);
+* an entry whose ``use_scope_ref`` is not permitted now (``uses[i]``: ``permit`` or the reason)
+  is ``withheld`` with that reason, its body never returned (a withheld counterexample also
+  makes the contrary space incomplete);
 * a queried concept outside the package's ontology modules is ``unsearched`` (``out_of_scope``);
   an ``approved_embedding`` manifest is never executed here (no model call): every concept is
   ``unsearched`` (``embedding_not_executed``);
@@ -77,10 +86,23 @@ class RetrievalTrace:
     truncated: tuple[Mapping[str, Any], ...] = field(repr=False)
     unsearched: tuple[tuple[str, str], ...]
     no_candidate: tuple[str, ...]
+    truncated_contrary: tuple[Mapping[str, Any], ...] = field(repr=False, default=())
+    # ``(artifact_ref, reason, contrary)`` of every matching entry whose use is not permitted.
+    withheld: tuple[tuple[Mapping[str, Any], str, bool], ...] = field(repr=False, default=())
 
     @property
     def contrary(self) -> tuple[Hit, ...]:
         return tuple(h for h in self.hits if h.contrary)
+
+    @property
+    def contrary_complete(self) -> bool:
+        """Whether every matching counterexample is returned (none truncated or withheld)."""
+        return not self.truncated_contrary and not any(c for _, _, c in self.withheld)
+
+    @property
+    def contrary_missing(self) -> int:
+        """How many matching counterexamples are not returned (truncated or withheld)."""
+        return len(self.truncated_contrary) + sum(1 for _, _, c in self.withheld if c)
 
     def omissions(self) -> list[str]:
         """Every searched-space limit, as ResourceState omission codes."""
@@ -88,6 +110,9 @@ class RetrievalTrace:
             *(f"unsearched:{c}:{why}" for c, why in self.unsearched),
             *(f"no_candidate:{c}" for c in self.no_candidate),
             *(f"truncated:{r['id']}@{r.get('version')}" for r in self.truncated),
+            *(f"truncated_contrary:{r['id']}@{r.get('version')}" for r in self.truncated_contrary),
+            *(f"withheld:{r['id']}@{r.get('version')}:{why}" for r, why, _ in self.withheld),
+            *([] if self.contrary_complete else ["contrary_incomplete"]),
         ]
 
     def document(self) -> dict[str, Any]:
@@ -104,6 +129,12 @@ class RetrievalTrace:
             "hits": [h.document() for h in self.hits],
             "contrary_hits": [plain(h.artifact_ref) for h in self.contrary],
             "truncated_entries": [plain(r) for r in self.truncated],
+            "truncated_contrary_entries": [plain(r) for r in self.truncated_contrary],
+            "withheld_entries": [
+                {"artifact_ref": plain(r), "reason": why, "contrary": contrary}
+                for r, why, contrary in self.withheld
+            ],
+            "contrary_complete": self.contrary_complete,
             "unsearched": [{"concept_id": c, "reason": why} for c, why in self.unsearched],
             "no_candidate": list(self.no_candidate),
         }
@@ -119,9 +150,11 @@ def retrieve_entries(
     bodies: Sequence[Mapping[str, Any]],
     concepts: Sequence[str],
     in_scope: Sequence[bool],
+    uses: Sequence[str] | None = None,
 ) -> RetrievalTrace:
-    """The trace (module docstring). ``declared[i]``, ``bodies[i]``: entry ``i``'s precedence
-    name and full body; ``in_scope[j]``: whether concept ``j`` is in the package's modules."""
+    """The trace (module docstring). ``declared[i]``, ``bodies[i]``, ``uses[i]``: entry ``i``'s
+    precedence name, full body and current use (``permit`` or the reason; all permitted when
+    ``None``); ``in_scope[j]``: whether concept ``j`` is in the package's modules."""
     executed = manifest.search_method in EXECUTED_METHODS
     unsearched: list[tuple[str, str]] = []
     searchable: list[str] = []
@@ -139,33 +172,44 @@ def retrieve_entries(
         precedence = declared[index]
         if named and precedence is not None:
             matches.append((_RANK[precedence], -entry.priority, index, named, precedence))
-    hits: list[Hit] = []
+    # Counterexamples are charged to the bounds first, so a supporting entry never displaces one.
+    ordered = sorted(matches)
+    admission = [m for m in ordered if m[4] == "counterexample"]
+    admission += [m for m in ordered if m[4] != "counterexample"]
+    admitted: list[tuple[int, int, int, tuple[str, ...], str]] = []
     truncated: list[Mapping[str, Any]] = []
+    truncated_contrary: list[Mapping[str, Any]] = []
+    withheld: list[tuple[Mapping[str, Any], str, bool]] = []
     spent = 0
-    for _, _, index, named, precedence in sorted(matches):
+    for match in admission:
+        index, precedence = match[2], match[4]
         entry = manifest.entries[index]
+        contrary = precedence == "counterexample"
+        use = "permit" if uses is None else uses[index]
+        if use != "permit":
+            withheld.append((entry.artifact_ref, use, contrary))
+            continue
         cost = size_of(bodies[index])
-        if len(hits) >= manifest.max_entries or spent + cost > manifest.max_bytes:
+        if len(admitted) >= manifest.max_entries or spent + cost > manifest.max_bytes:
             truncated.append(entry.artifact_ref)
+            if contrary:
+                truncated_contrary.append(entry.artifact_ref)
             continue
         spent += cost
-        hits.append(
-            Hit(
-                entry.artifact_ref,
-                named,
-                precedence,
-                precedence == "counterexample",
-                entry.use_scope_ref,
-                entry.priority,
-                bodies[index],
-            )
+        admitted.append(match)
+    hits = [
+        Hit(
+            manifest.entries[index].artifact_ref,
+            named,
+            precedence,
+            precedence == "counterexample",
+            manifest.entries[index].use_scope_ref,
+            manifest.entries[index].priority,
+            bodies[index],
         )
-    found = {c for h in hits for c in h.concept_ids} | {
-        c
-        for _, _, i, named, _ in matches
-        for c in named
-        if manifest.entries[i].artifact_ref in truncated
-    }
+        for _, _, index, named, precedence in sorted(admitted)
+    ]
+    found = {c for _, _, _, named, _ in matches for c in named}
     no_candidate = tuple(c for c in searchable if c not in found)
     return RetrievalTrace(
         trace_id,
@@ -180,4 +224,6 @@ def retrieve_entries(
         tuple(truncated),
         tuple(unsearched),
         no_candidate,
+        tuple(truncated_contrary),
+        tuple(withheld),
     )

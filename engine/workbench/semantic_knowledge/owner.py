@@ -18,7 +18,11 @@ takes no basis, retire at least one operator-entered disposition basis, retrieve
 typed concept refs (E201 ``OntologyType``, ``module/type``). The library's refusals map to absent
 404, conflict 409, forbidden 403, invalid meaning 422, stale 412 and unknown authority 503.
 ``target_head`` gives the shared admission each record's transport ETag and head reference, so a
-stale preview is 412. A tenantless grant would act platform-wide: 403
+stale preview is 412. A profile read judges the head's evidence view's use again now (as
+SEM01A's reads do): an item or history read of a profile whose use is not current is 403
+``use_not_current``, and the list omits it (a ``partial`` page). A retrieval's unit names an
+incomplete contrary space, never "0 contrary" when a counterexample was truncated or withheld.
+A tenantless grant would act platform-wide: 403
 ``platform_scope_required`` (D-OPS03-10). Nothing is connected in the shipped runtime
 (``Runtime.semantic_knowledge`` is ``None``): every route is a typed 503 (ADR-178).
 """
@@ -377,6 +381,8 @@ class SemanticKnowledgeOwner:
             raise _refused(refusal) from None
         hits = [projection.wire_ref(h.artifact_ref) for h in trace.hits]
         unit = f"retrieval {len(trace.hits)} hits, {len(trace.contrary)} contrary"
+        if not trace.contrary_complete:
+            unit += f", contrary incomplete: {trace.contrary_missing} not returned"
         return self._result(invocation, projection.wire_ref(trace.package_ref), unit, hits)
 
     # --- reads ------------------------------------------------------------------------------
@@ -394,11 +400,14 @@ class SemanticKnowledgeOwner:
         cursor, limit, only = query_parameters(query)
         if operation_id in ("sem_c02_1", "sem_c03_1"):
             if operation_id == "sem_c02_1":
+                listed = self.profiles.profiles(realm, tenant_id=tenant)
                 items = [
                     (p.profile_id, p.head.document())
-                    for p in self.profiles.profiles(realm, tenant_id=tenant)
+                    for p in listed
+                    if self._use_current(realm, tenant, p, now)
                 ]
-                return _paged(items, cursor, limit, only, grant, "SourceProfilePage")
+                omitted = ["use_not_current"] if len(items) < len(listed) else []
+                return _paged(items, cursor, limit, only, grant, "SourceProfilePage", omitted)
             found = [
                 (p.package_id, p.head.document())
                 for p in self.packages.packages(realm, tenant_id=tenant)
@@ -412,6 +421,10 @@ class SemanticKnowledgeOwner:
             profile = self.profiles.profile(realm, identifier, tenant_id=tenant)
             if profile is None:
                 raise CommandRefusal("absent", 404, "profile_absent")
+            try:
+                self.profiles.current_use(realm, tenant, profile, now)
+            except KnowledgeRefusal as refusal:
+                raise _refused(refusal) from None
             if operation_id == "sem_c02_2":
                 state = projection.profile_state(profile, grant, self.operations, now)
                 return {"state": state, "document": profile.head.document()}
@@ -426,6 +439,15 @@ class SemanticKnowledgeOwner:
         entries = projection.package_history(package, grant, self.pseudonyms)
         return history_page(entries, cursor, limit, only, grant, "HistoryPage")
 
+    def _use_current(self, realm: str, tenant: str, profile: ProfileState, now: datetime) -> bool:
+        try:
+            self.profiles.current_use(realm, tenant, profile, now)
+        except KnowledgeRefusal as refusal:
+            if refusal.kind == "unavailable":
+                raise _refused(refusal) from None
+            return False
+        return True
+
 
 def _paged(
     items: Sequence[tuple[str, dict[str, Any]]],
@@ -434,6 +456,7 @@ def _paged(
     only: str | None,
     grant: GrantScope,
     kind: str,
+    omissions: Sequence[str] = (),
 ) -> dict[str, Any]:
     kept = [(k, d) for k, d in items if only is None or k == only]
     start = 0
@@ -444,7 +467,7 @@ def _paged(
         start = found[0] + 1
     shown = kept[start : start + limit]
     more = shown[-1][0] if shown and start + limit < len(kept) else None
-    return page([d for _, d in shown], more, [], grant, kind)
+    return page([d for _, d in shown], more, list(omissions), grant, kind)
 
 
 def read_semantic_knowledge(

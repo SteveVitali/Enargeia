@@ -106,3 +106,62 @@ answers 202).
 | Durable review book; other review kinds | D-DISC01A-3 PARTIAL |
 | Intake citing a profile or package in an assembly | D-SEM01A-5 (unchanged; consumer edge) |
 | Shared-protocol same-key replay after a denial | D-SEM01A-9 (unchanged) |
+
+## Repair round 1 (ADR-179)
+
+Branch: sem01b-fix1 (worktree /Users/stevenvitali/Enargeia-wt/sem01b), round diff base aa381c46 (the PR #77 head).
+Harness: claude-code/claude-opus-5-5/subagent (one fresh worker).
+Inputs: the independent review (CHANGES REQUIRED: MAJOR-1, MINOR-1..5, NIT-1..5) and the adversarial audit
+(findings 1-14; its probes reused as shipped tests where they fit). Read: the repair brief and the common brief,
+the AGENTS SEM01A/SEM01B notes, ADR-178, the ticket's ACs and dispatch note, the SEM01B DEFERRALS rows, C202
+`DomainKnowledgePackage`, `SemanticMappingProfile`, `EvidenceRef`, C201 `WorkloadBinding`, E201
+`KnowledgeDefinition`, `RetrievalManifest`, `EvaluationRubric`, 07 §3, §4 and §4.1, the review book, the
+ontology registry and the SEM01A use judgement. Rule slips: the full DEFERRALS file, SETUP.md, worker-context.md
+and the manifest's global rules were not reread (selective reads for a bounded repair).
+
+### Requirements (amended by this round)
+
+| id | disposition |
+|---|---|
+| REQ-P2-SEM-0002 | unchanged: MET-ENGINEERED / fixture-verified (now also: evidence classes per basis, references resolved, approvals record the required unresolved claims, one decision per version, reads re-judge use) |
+| REQ-P2-SEM-0004 | **PARTIAL** (was MET-ENGINEERED): met-engineered / fixture-verified for the owned legs (packages, contrary-first bounded retrieval naming unsearched, truncated and withheld space, profiles carrying join proposals by exact resolved ref, never approving them); the join-contract semantics legs are D-SEM01B-6; panels D-SEM01B-2 |
+
+### Repair table
+
+| finding | fix | test (fails before the fix) | mutant |
+|---|---|---|---|
+| review MAJOR-1 / audit 1 | counterexamples charged to the bounds first; `truncated_contrary`, `contrary_complete`, `contrary_incomplete`; unit "contrary incomplete: K not returned" | test_retrieval.py::test_entries_past_a_bound_are_named_truncated (corrected, flagged ADR-179 §9), test_retrieval_contrary_and_currency.py::test_a_bound_never_drops_*, ::test_contrary_hits_past_the_bound_*, ::test_a_byte_bound_*, test_read_and_owner_guards.py::test_a_retrieval_unit_names_* | R1a, R1b, R1d killed |
+| audit 2 | `_declared` looks up counterexamples first; double declaration refused | ::test_a_counterexample_also_declared_elsewhere_is_contrary, test_package_member_rules.py::test_an_artifact_is_declared_in_one_member_only | R1c, R2b killed |
+| audit 3 | `MEMBER_KINDS` per member | test_package_member_rules.py::test_each_member_takes_only_its_own_kind[4], ::test_every_member_kind_is_accepted | R2a killed |
+| audit 4 | manifest tags: types of cited modules; a definition's own concept | ::test_a_manifest_tag_is_the_definitions_own_concept, ::test_a_manifest_tag_is_a_type_of_a_cited_module | R2c, R2d killed |
+| audit 7 / review N5 | conflict over `MEANING_MEMBERS`; overlays scoped, refining, non-conflicting | ::test_two_definitions_differing_in_any_meaning_member_conflict[5], ::test_definitions_differing_only_in_name_*, ::test_an_overlay_refines_*, ::test_an_unscoped_overlay_*, ::test_overlapping_overlays_that_differ_conflict[2] | R2e, R2f, R2g, R2h killed |
+| review MINOR-1 / audit 5 | `retrieve` re-resolves and asks `is_served` (409) | test_retrieval_contrary_and_currency.py::test_retrieval_after_the_module_stops_being_served_is_refused | R3 killed |
+| review MINOR-2a | `SourceProfiles.current_use` on item/history reads (403), list omits (partial) | test_read_and_owner_guards.py::test_profile_reads_are_403_*, test_profile_guards.py::test_current_use_is_judged_again_at_read | R4a, R4a' killed |
+| review MINOR-2b | `EntryUse` seam; `DeskEntryUse` through `engine.use_policy.evaluate_use`; withheld entries; no judge 503 | ::test_an_entry_whose_use_is_not_permitted_is_withheld_*, ::test_without_an_entry_use_judge_*, ::test_the_desk_entry_use_evaluates_* | R4b, R4b', R4b'' killed |
+| review MINOR-3 / audit 6 | `BASIS_CLASSES`; `evidence_both_ways` | test_profile_guards.py::test_a_basis_needs_an_item_of_its_own_evidence_class[4], ::test_a_basis_with_its_class_is_kept[3], ::test_one_item_never_both_* (and test_profile_claims.py input changed, flagged) | R5a, R5b killed |
+| review MINOR-4 / audit 8, 11 | `ProfileReferences` for the four members; rubric re-resolved at review; approvals name `claim_obligation`s; REQ-0004 PARTIAL + D-SEM01B-6/-7 | ::test_an_unresolved_reference_is_refused[4], ::test_without_a_reference_seam_*, ::test_an_approval_records_every_required_unresolved_claim, ::test_a_rubric_that_no_longer_resolves_*, ::test_reviewed_needs_its_rubric_to_resolve, test_read_and_owner_guards.py::test_an_approval_without_the_required_* | R6a-R6d killed |
+| audit 9 | snapshot body must equal the decided version's | test_profile_guards.py::test_a_reviewed_snapshot_never_carries_over_to_a_rewrite | R7a killed |
+| audit 10 | `single_decision` checked under the book's lock | ::test_two_concurrent_opposite_reviews_record_one (two threads, barrier) | R7b killed |
+| audit 12 | lone surrogates / NUL / non-JSON seam bodies typed; bounds and priority <= 2^53-1 | test_package_member_rules.py::test_a_seam_body_that_is_not_plain_json_text_is_refused[2], ::test_a_seam_body_that_turns_bad_*, ::test_huge_manifest_integers_are_typed_refusals[4], ::test_a_lone_surrogate_in_a_library_package_body_* | R8a, R8b, R8c, R8f killed |
+| audit 13 / review N1 | concepts checked against the module's types (422), deduplicated | test_retrieval_contrary_and_currency.py::test_a_concept_of_a_cited_module_that_is_not_its_type_is_refused[3], ::test_a_repeated_concept_* | R8d, R8e killed |
+| review MINOR-5 | tests for M02, M06, M07, M08, M09, M12, M14 | test_read_and_owner_guards.py (checkpoint, ETag, item query, pagination bounded walk, installed), ::test_the_higher_priority_counterexample_*, ::[permits/permit/extra] | all 7 killed |
+| audit 14 | not changed (shared transport): D-SEM01B-8 with measured 17,727-byte profile and 22,112-byte retrieval | — | — |
+| review N2, N3, N4 | not addressed (NITs): manifest `schema_uri` unchecked; a non-author proposer may review; M11/M15 equivalent or race-only | — | — |
+
+Fail-before on a `git archive aa381c46` copy: the corrected truncation test fails on the base (2 failed:
+`[limits0-1]`, `[limits1-0]`); the four new test files cannot be collected on the base (the APIs they test do
+not exist: `claim_obligation`, `DeskEntryUse`, the seams), so their assertion-level evidence is the removal
+mutants. Mutants: one per fix plus the reviewer's seven, each a single replacement on an isolated `git archive`
+copy of 0aca7dd6 (engine.__file__ = /private/tmp/claude-501/s/634250339942/scratchpad/sem01b-fix1/head/engine/__init__.py;
+runner sem01b-fix1-tools/mutate.py): 39 of 39 killed. M12 first hung the unbounded pagination walk (run killed
+by its PID); the walk is now bounded and M12 was re-run: killed by ::test_a_list_pages_through_every_profile_once.
+
+### Repair round 1 commands and results
+
+| command | result |
+|---|---|
+| `make lint` | exit 0 (ruff, format, mypy 394 files, wire check, ESLint/Prettier, review checker inventory/map/live PASS) |
+| `uv run mypy --platform linux` | 0 issues, 394 files |
+| `pytest tests/engine/semantic_knowledge tests/engine/workbench/semantic_knowledge tests/engine/semantic_intake tests/engine/review_decisions tests/architecture` | 641 passed, 0 skipped (PostgreSQL through Docker, 26 GB free) |
+| frontend | unchanged (no file under `frontend/`); bundle stays 153,594 of 153,600 |
+| build-memory validator (pin ca89962), tree and `--range 47007557..HEAD` | see the PHASE LOG entry |

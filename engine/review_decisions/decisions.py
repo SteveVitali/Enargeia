@@ -16,7 +16,9 @@
    cited in (``EVIDENCE_ROLES``);
 9. the kind's own validator finds nothing;
 10. this reviewer has not already decided this exact candidate version in this realm and tenant
-    (a changed mind needs a new candidate version; ADR-139 §6);
+    (a changed mind needs a new candidate version; ADR-139 §6), and, for a target that declares
+    ``single_decision`` (one decision per version), nobody has (``candidate_already_decided``,
+    checked under the book's lock so two concurrent reviews record one; ADR-179 §6);
 11. the decision document is a C202 ``SemanticReviewDecision`` under the one schema validator.
 
 The target's answers are checked, never trusted: the subject's ``ArtifactRef`` must name exactly the
@@ -197,6 +199,13 @@ class ReviewDecisionBook:
                 for r in self._records
             ):
                 raise ReviewRefusal("conflict", "decision_already_recorded", "/input/candidate_ref")
+            if getattr(target, "single_decision", False) and any(
+                (r.realm, r.tenant_id, r.request.candidate) == (realm, tenant_id, request.candidate)
+                for r in self._records
+            ):
+                # A kind whose version takes one decision: its guard ran before this lock, so a
+                # concurrent decision on the same exact version is refused here (ADR-179 §6).
+                raise ReviewRefusal("conflict", "candidate_already_decided", "/input/candidate_ref")
             artifact_id = self._new_id()
             if any(r.document["artifact"]["id"] == artifact_id for r in self._records):
                 raise ReviewRefusal("conflict", "identifier_exhausted")

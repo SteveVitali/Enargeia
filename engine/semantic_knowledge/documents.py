@@ -19,15 +19,17 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any, Final
 
-from engine.codec import encode, escape, owner_digest
+from engine.codec import CodecError, encode, escape, owner_digest
 from engine.schemas import C202, InstanceError, schema_validator
 
 from .records import KnowledgeRefusal
 from .vocabulary import (
     ARTIFACT_REF_MEMBERS,
     C202_VERSION,
+    MEANING_MEMBERS,
     PACKAGE_MEMBERS,
     PROFILE_KIND,
+    SAFE_INTEGER,
     SEARCH_METHODS,
 )
 
@@ -55,30 +57,51 @@ def freeze(value: Any) -> Any:
     return value
 
 
-def _nul(value: Any, pointer: str) -> str | None:
-    """The first pointer of a text holding a NUL (member names included)."""
+def _surrogate(text: str) -> bool:
+    return any("\ud800" <= c <= "\udfff" for c in text)
+
+
+def _bad_text(value: Any, pointer: str) -> tuple[str, str] | None:
+    """``(code, pointer)`` of the first text (member names included) holding a NUL
+    (``nul_character``: the durable store cannot hold it) or a lone surrogate
+    (``lone_surrogate``: not JSON text, the codec cannot hash it)."""
     if isinstance(value, str):
-        return pointer if "\x00" in value else None
+        if "\x00" in value:
+            return "nul_character", pointer
+        return ("lone_surrogate", pointer) if _surrogate(value) else None
     if isinstance(value, Mapping):
         for key, item in value.items():
             here = f"{pointer}/{escape(str(key))}"
-            if "\x00" in str(key):
-                return here
-            found = _nul(item, here)
+            found = _bad_text(str(key), here) or _bad_text(item, here)
             if found is not None:
                 return found
     if isinstance(value, list):
         for i, item in enumerate(value):
-            found = _nul(item, f"{pointer}/{i}")
+            found = _bad_text(item, f"{pointer}/{i}")
             if found is not None:
                 return found
     return None
 
 
 def refuse_nul(value: Any, pointer: str = "") -> None:
-    found = _nul(value, pointer)
+    """Refuse a NUL or a lone surrogate in any text of ``value`` (``invalid``)."""
+    found = _bad_text(value, pointer)
     if found is not None:
-        raise KnowledgeRefusal("invalid", "nul_character", found or "/")
+        raise KnowledgeRefusal("invalid", found[0], found[1] or "/")
+
+
+def plain_json_problem(value: Any) -> str | None:
+    """Why a seam body is not plain JSON the codec can hash (``None``: it is): a NUL or lone
+    surrogate (``refuse_nul``), or a value the codec refuses (a float, an integer past the
+    interpreter's digit limit, a non-JSON type)."""
+    found = _bad_text(value, "")
+    if found is not None:
+        return found[0]
+    try:
+        encode(plain(value))
+    except (CodecError, TypeError, ValueError, RecursionError):
+        return "artifact_not_plain_json"
+    return None
 
 
 def profile_problems(instance: Any) -> list[str]:
@@ -193,6 +216,8 @@ class Definition:
     definition: str
     roles: tuple[str, ...]
     jurisdiction_scope: tuple[str, ...]
+    # The canonical bytes of every meaning member (``MEANING_MEMBERS``): equal meaning only.
+    meaning: bytes = b""
 
 
 def decode_definition(raw: Any) -> Definition:
@@ -254,6 +279,7 @@ def decode_definition(raw: Any) -> Definition:
         str(body["definition"]),
         tuple(body["roles"]),
         tuple(body["jurisdiction_scope"]),
+        encode([plain(body[name]) for name in MEANING_MEMBERS]),
     )
 
 
@@ -279,7 +305,7 @@ class Manifest:
 
 
 def _positive(value: Any) -> bool:
-    return type(value) is int and value >= 1
+    return type(value) is int and 1 <= value <= SAFE_INTEGER
 
 
 def decode_manifest(raw: Any) -> Manifest:
@@ -323,7 +349,7 @@ def decode_manifest(raw: Any) -> Manifest:
             if len(shape.array(got.get(name), f"{here}/{name}", _MANY)) <= _MANY:
                 shape.texts(got.get(name), f"{here}/{name}", _SHORT)
         priority = got.get("priority")
-        if type(priority) is not int or priority < 0:
+        if type(priority) is not int or not 0 <= priority <= SAFE_INTEGER:
             shape.fail(f"{here}/priority")
         if shape.first is None:
             entries.append(

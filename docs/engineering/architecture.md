@@ -382,6 +382,12 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > view `views/semantic_knowledge.py`; no panel is mounted (the shell bundle has no room, F-054).
 > Tests `tests/engine/semantic_knowledge/`, `tests/engine/workbench/semantic_knowledge/`; support
 > `tests/support/semantic_knowledge.py`.
+>
+> **Update (SEM01B repair round 1, ADR-179; 2026-12-24):** `engine.semantic_knowledge` adds
+> `entry_use` (`DeskEntryUse`: a retrieval manifest entry's `use_scope_ref` judged through the
+> admission desk's recorded use review and `engine.use_policy.evaluate_use`), so the layer is now
+> `semantic_knowledge -> semantic_intake, review_decisions, ontology, admission, use_policy,
+> schemas, codec`. `engine.review_decisions` honours a target's `single_decision` under its lock.
 > **Update (SEM01A repair round 1, ADR-176; 2026-12-24):** current use is judged again at every act
 > (redelivery and repeated delivery included) and read, over an admission bound to the packet's own
 > sources (`SemanticIntake.admission`; the `References` seam adds `stream_sources`) and, for a native
@@ -596,7 +602,8 @@ codec      control     checkout          (depend on no engine package)
    native_acceptance -> acquisition, native_contracts, extraction, use_policy, execution,
                         control, schemas, codec
    semantic_intake -> admission, use_policy, schemas, codec
-   semantic_knowledge -> semantic_intake, review_decisions, ontology, schemas, codec
+   semantic_knowledge -> semantic_intake, review_decisions, ontology, admission, use_policy,
+                         schemas, codec
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;

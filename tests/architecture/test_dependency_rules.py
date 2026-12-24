@@ -216,7 +216,15 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
         ),
         "semantic_intake": frozenset({"admission", "use_policy", "schemas", "codec"}),
         "semantic_knowledge": frozenset(
-            {"semantic_intake", "review_decisions", "ontology", "schemas", "codec"}
+            {
+                "semantic_intake",
+                "review_decisions",
+                "ontology",
+                "admission",
+                "use_policy",
+                "schemas",
+                "codec",
+            }
         ),
         "test_support": PRODUCTION_LAYERS - {"root"},
     }

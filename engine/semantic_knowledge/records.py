@@ -11,7 +11,13 @@ owner). A record keeps immutable versions in order, its lifecycle events and its
   ``RetrievalManifest`` versions a package cites (the authored-artifact store, D-ADMIN01B-4;
   none is connected in production);
 * ``OntologyVersions``: exact served ontology module versions (``engine.ontology``'s
-  ``OntologyRegistry`` satisfies it).
+  ``OntologyRegistry`` satisfies it);
+* ``EntryUse``: whether a retrieval manifest entry's ``use_scope_ref`` permits its use now (the
+  production one is ``DeskEntryUse``, which evaluates the recorded use review through
+  ``engine.use_policy``; ADR-179 §4);
+* ``ProfileReferences``: whether a profile's assurance policy, mapping and joinability proposal
+  refs and workload binding resolve exactly in the tenant's permitted scope (none is connected
+  in production, D-SEM01B-7; ADR-179 §5).
 """
 
 from __future__ import annotations
@@ -79,3 +85,23 @@ class OntologyVersions(Protocol):
     def resolve(self, realm: str, ref: ContractRef) -> Any: ...
 
     def is_served(self, realm: str, ref: ContractRef) -> bool: ...
+
+
+class EntryUse(Protocol):
+    """The current use of a retrieval manifest entry (its E201 ``use_scope_ref``)."""
+
+    def use(self, realm: str, tenant_id: str, ref: Mapping[str, Any], now: datetime) -> str:
+        """``permit`` when the entry may be used now, else the reason (``use_scope_unknown``,
+        ``use_<result>``); unknown control raises ``KnowledgeRefusal("unavailable", ...)``."""
+        ...
+
+
+class ProfileReferences(Protocol):
+    """The exact references a profile cites besides its evidence view (C202: every ref resolves
+    the exact kind/schema/version/digest and current permitted scope)."""
+
+    def resolves(self, realm: str, tenant_id: str, member: str, value: Mapping[str, Any]) -> bool:
+        """Whether ``value`` (the C202 ``ArtifactRef`` of ``member``, or the whole C201
+        ``WorkloadBinding`` for ``workload_binding``) resolves exactly for the tenant now; an
+        ``assurance_policy_ref`` resolves only to a published assurance policy (the rubric)."""
+        ...

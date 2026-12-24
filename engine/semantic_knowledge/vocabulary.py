@@ -33,6 +33,14 @@ BASES: Final = ("documented", "observed_pattern", "hypothesis", "unresolved", "c
 SUPPORTED_BASES: Final = ("documented", "observed_pattern")
 # Evidence that can only ever be a hypothesis (07 §3: model output never overrides a definition).
 HYPOTHESIS_CLASSES: Final = ("model_hypothesis",)
+# The evidence classes each supported basis needs at least one item of (07 §4 step 1 separates
+# publisher documentation, publisher data, third-party descriptions and model hypotheses):
+# ``documented`` rests on documentation or a human adjudication, ``observed_pattern`` on the
+# publisher's own data (ADR-179 §3).
+BASIS_CLASSES: Final = {
+    "documented": ("publisher_documentation", "third_party_documentation", "human_adjudication"),
+    "observed_pattern": ("publisher_observation",),
+}
 
 # The authored review snapshot (``review_state``) and the owner's lifecycle of one profile
 # version (C202 state transition 9): draft -> proposed -> reviewed | needs_evidence | rejected.
@@ -58,9 +66,30 @@ PACKAGE_MEMBERS: Final = (
     "incompatibilities", "retrieval_manifest_ref",
 )  # fmt: skip
 DEFINITION_MEMBERS: Final = ("definition_refs", "source_overlay_refs")
+# The one artifact kind each cited package member takes (closed; ADR-179 §2): definitions and
+# overlays are E201 ``KnowledgeDefinition``s, rubrics E201 ``EvaluationRubric``s; the packet
+# names no kind for rules, examples and counterexamples, so each has its own (D-SEM01B-5).
+MEMBER_KINDS: Final = {
+    "definition_refs": "KnowledgeDefinition",
+    "source_overlay_refs": "KnowledgeDefinition",
+    "rule_refs": "KnowledgeRule",
+    "positive_example_refs": "PositiveExample",
+    "counterexample_refs": "CounterExample",
+    "rubric_refs": "EvaluationRubric",
+}
+# The members of a ``KnowledgeDefinition`` that are its meaning: two definitions of one concept
+# conflict when any of them differs (names, versions and provenance refs are not meaning).
+MEANING_MEMBERS: Final = (
+    "definition", "identity_criteria", "temporal_meaning", "roles", "prohibited_inferences",
+    "codebook_entries",
+)  # fmt: skip
+# The largest integer a manifest bound or priority may hold (an interoperable JSON integer).
+SAFE_INTEGER: Final = 2**53 - 1
 ARTIFACT_REF_MEMBERS: Final = ("id", "version", "kind", "schema_version", "digest")
 # The precedence of a retrieved entry comes from where the package declares it (explicit
 # ontology scope), never from its retrieval rank (RetrievalManifest ``precedence_rule``).
+# A counterexample is contrary wherever else it is declared, so ``counterexample_refs`` is
+# looked up first (``KnowledgePackages._declared``); the rank order is ``PRECEDENCE``.
 PRECEDENCE: Final = (
     ("definition_refs", "ontology_definition"),
     ("source_overlay_refs", "source_overlay"),
