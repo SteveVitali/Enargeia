@@ -4,9 +4,10 @@ admits (ADR-172 §7; review MINOR-6).
 * At REPEATABLE READ the transaction's snapshot predates the head's advisory lock, so two deciders
   of one stream would both read the old head and fork it: ``accept_batch`` refuses that level
   before it reads anything (``isolation_level_unsupported``).
-* At READ COMMITTED two deciders of one stream (two jobs, so no lease orders them) race on the
-  head: the second waits for the first, then reads the first's batch as the head and is refused
-  ``native_head_changed``; one comparable batch is stored.
+* At READ COMMITTED two deciders of one stream race on the head. They are two root jobs of scope
+  ``A`` with their own budget ledgers, cancellation scopes and lease keys, so no kernel lock orders
+  them and only the head's advisory lock does: the second waits for the first, then reads the
+  first's batch as the head and is refused ``native_head_changed``; one comparable batch is stored.
 
 Synthetic fixture state in a throwaway committed storage installation.
 """
@@ -35,13 +36,14 @@ _TENANT = b"SELECT set_config('app.tenant_id', %s, false)"
 
 @pytest.fixture
 def committed_rows(pg_cluster: PgCluster, storage_factory: StorageFactory) -> Iterator[Any]:
-    """Scope ``A`` with two claimed jobs (``job-A`` and its child ``job-C``) committed in a fresh
-    storage installation; ``(database, fences)``."""
+    """Scope ``A`` with two claimed root jobs (``job-A`` and ``job-D``, each with its own budget
+    ledger and cancellation scope) committed in a fresh storage installation;
+    ``(database, fences)``."""
     db = storage_factory("native_head_isolation")
     with pg_cluster.role_conn(db.name, db.migrator) as conn:
         rows = CommitWorld(conn, tenant=TENANT).seed(scopes=("A",))
-        rows.child("job-C")
-        rows.claim("job-C", scope="A")
+        rows.root("job-D", "A", "cancel-D", ledger="ledger-D")
+        rows.claim("job-D", scope="A")
         fences = {job: claim.fence for job, claim in rows.claims.items()}
         conn.commit()
     yield db, fences
@@ -117,7 +119,7 @@ def test_two_deciders_of_one_head_at_read_committed_store_one_comparable_batch(
     db, fences = committed_rows
     world = comparable_world
     first = world.propose(world.stage(world.staged_run(permits(1))), job="job-A")
-    second = world.propose(world.stage(world.staged_run(permits(1, 2))), job="job-C")
+    second = world.propose(world.stage(world.staged_run(permits(1, 2))), job="job-D")
     with (
         pg_cluster.role_conn(db.name, db.migrator) as one,
         pg_cluster.role_conn(db.name, db.migrator) as two,
@@ -125,7 +127,7 @@ def test_two_deciders_of_one_head_at_read_committed_store_one_comparable_batch(
         for conn in (one, two):
             _for_tenant(conn)
         prepared = _accept(world, one, first, "job-A", fences["job-A"])
-        racer = _InThread(lambda: _accept(world, two, second, "job-C", fences["job-C"]))
+        racer = _InThread(lambda: _accept(world, two, second, "job-D", fences["job-D"]))
         try:
             assert _blocked_on_a_lock(pg_cluster, db, two.info.backend_pid)
         finally:

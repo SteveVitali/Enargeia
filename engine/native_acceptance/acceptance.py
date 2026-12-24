@@ -2,8 +2,9 @@
 atomicity E, R2; F2 ``accept``; D201 native rows).
 
 ``accept_batch`` runs inside the caller's open transaction (the deciding job's connection, with
-``app.tenant_id`` set) and never commits: the caller commits, then records the decision in
-process (``record``). In order:
+``app.tenant_id`` set) at READ COMMITTED or SERIALIZABLE (``isolation_level_unsupported`` otherwise:
+at REPEATABLE READ the snapshot would predate the head lock) and never commits: the caller commits,
+then records the decision in process (``record``). In order:
 
 1. the proposal must be pending (one whose commit outcome was unknown is reconciled first: when
    the stored batch carries exactly the pending decision's fingerprint, it was committed and is
@@ -11,20 +12,25 @@ process (``record``). In order:
 2. the execution kernel's effect guard for the claim (``require_effect_authority``): current
    control, the job's current fence and active lease, an uncancelled generation, a running job
    before its deadline and an unexpired root; the job must be the proposal's;
-3. the ``NativeAcceptancePolicyBinding`` sidecar against the recorded ``store`` evaluation, judged
-   now at the current policy epoch, and the observations' separate ``extract`` evaluation, judged
-   now too (``NativeIntake.check_store_binding``, ``check_extract``);
-4. the run is exactly the one staged (same plan digest): no plan narrowed after the fact;
+3. the ``NativeAcceptancePolicyBinding`` sidecar against the recorded ``store`` evaluation (its
+   scope covering the intake's resource and field policies), judged now at the current policy
+   epoch, on a stream not retired; the observations' separate ``extract`` evaluation, judged now
+   too; and every captured body still retained (``NativeIntake.check_store_binding``,
+   ``check_extract``, ``check_retained``);
+4. the run is exactly the one staged (same plan digest): no plan narrowed after the fact; a run
+   with a stored batch is accepted again only by a re-extraction (``run_already_accepted``);
 5. the stream's comparable native head (the latest ``accept_comparable`` batch of the scope,
    stream and resource epoch, under a transaction advisory lock) must be the proposal's expected
-   head;
+   head, and a comparable frame must have been captured after it (``capture_not_after_head``; a
+   re-extraction of the head keeps its capture clock);
 6. for an accepting decision, the batch, its exact members, the observations, their adapter
    records, the evidence objects they were parsed from and the ``NativeBatchReady`` outbox row
    are written together: an ``accept_comparable`` batch advances the comparable head
    (``prior_batch_id``), an ``accept_observation`` batch never does. A reject, quarantine or
    suspend decision writes nothing.
 
-Every refusal is an ``AcceptanceRefusal`` before any write the caller would keep. See ADR-170.
+Every refusal is an ``AcceptanceRefusal`` before any write the caller would keep: the write runs in
+a savepoint, so a refusal inside it takes its rows back. See ADR-170, ADR-172.
 """
 
 from __future__ import annotations

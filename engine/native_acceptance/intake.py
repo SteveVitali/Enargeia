@@ -17,16 +17,20 @@ C201-UI13).
   re-extraction of an accepted batch's captures under a new preservation profile: new
   observation and extraction identities and a new interpretation time, the same origin and the
   original observation clock, each new observation superseding the one of its origin (C201 I20).
+  A run has one live interpretation: it is staged again only after a rejecting decision, and a
+  re-extraction supersedes the current interpretation only, under a profile whose stream version
+  keeps the run's epoch, namespace and key (ADR-172).
 * ``propose`` checks an acceptance proposal (the exact staged batch and its parse manifest, the
-  ``NativeAcceptancePolicyBinding`` sidecar against the recorded ``store`` evaluation, judged now:
-  a separate act from the observations' ``extract``) and records it only when the caller's kernel
+  ``NativeAcceptancePolicyBinding`` sidecar against the recorded ``store`` evaluation, whose scope
+  covers the intake's resource and field policies, judged now: a separate act from the
+  observations' ``extract``) and records it only when the caller's kernel
   admission of the deciding job succeeds; ``work``, ``decide``, ``refuse`` and ``unknown`` are
   the acceptance transaction's (``engine.native_acceptance.acceptance``).
 * ``author_rebaseline`` records an immutable E201 ``RebaselineDraft`` version (expected-previous
   compare-and-set); applying a rebaseline is not this owner's act here (D-DISC03C-5).
 
 In process under one lock (D-DISC03C-1): no database object; every refusal comes before any
-change. See ADR-170.
+change. Preservation profiles are keyed by tenant. See ADR-170, ADR-172.
 """
 
 from __future__ import annotations
