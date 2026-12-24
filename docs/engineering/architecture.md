@@ -371,6 +371,17 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `views/semantic_intake.py`; the meaning module mounts the C201-UI14/SEM-C01 view as a
 > configuration of `frontend/src/catalog/record-panel.tsx`. Tests `tests/engine/semantic_intake/`,
 > `tests/engine/workbench/semantic_intake/`; support `tests/support/semantic_intake.py`.
+> **Update (SEM01B, ADR-178; 2026-12-24):** a new library package `engine/semantic_knowledge/`
+> (`-> semantic_intake, review_decisions, ontology, schemas, codec`), the C202 owner of source
+> meaning profiles and domain knowledge packages: `vocabulary`, `records` (the refusal type and the
+> `EvidenceSource`, `KnowledgeArtifacts` and `OntologyVersions` seams), `documents` (closed decoding,
+> server identity), `profiles` (`SourceProfiles`, `ProfileReviewTarget`), `packages`
+> (`KnowledgePackages`), `retrieval` (the bounded retrieval trace) and `evidence` (`IntakeEvidence`
+> over `engine.semantic_intake`), in process. The workbench owner is
+> `engine/workbench/semantic_knowledge/` (`owner`, `projection`; `workbench -> semantic_knowledge`),
+> view `views/semantic_knowledge.py`; no panel is mounted (the shell bundle has no room, F-054).
+> Tests `tests/engine/semantic_knowledge/`, `tests/engine/workbench/semantic_knowledge/`; support
+> `tests/support/semantic_knowledge.py`.
 > **Update (SEM01A repair round 1, ADR-176; 2026-12-24):** current use is judged again at every act
 > (redelivery and repeated delivery included) and read, over an admission bound to the packet's own
 > sources (`SemanticIntake.admission`; the `References` seam adds `stream_sources`) and, for a native
@@ -488,6 +499,10 @@ engine/
   semantic_intake/     semantic packet intake (library): vocabulary, records (refusal, seams),
                        documents (closed packet, receipt, need, view), intake (SemanticIntake),
                        evidence (EvidenceViews: selective receipts, needs, validation)
+  semantic_knowledge/  source meaning profiles and knowledge packages (library): vocabulary, records
+                       (refusal, seams), documents (closed decoding, identity), profiles
+                       (SourceProfiles, ProfileReviewTarget), packages (KnowledgePackages),
+                       retrieval (the bounded trace), evidence (IntakeEvidence)
   ontology/            the operational ontology and type registry (library): vocabulary (H1-H8,
                        D1-D8 application map, lifecycle), signatures (E201 OntologyVersion,
                        identity), compatibility, registry, conformance (C202 proposals), profiles
@@ -538,6 +553,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.native_handles` | the `native_handle_registration` subtype: D201 `SourceRecordHandleV2` handles registered at actual positive commits through the sole occurrence registry, explicit V2 attachments of legacy F3 and registered handles, source and observation subjects, no semantic activation (ADR-166) | `NativeRegistrationValidator`, `accept_registration`, `register_native_handles`, `read_handle`, `decode_plan` (all from `engine.native_handles`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.native_acceptance` | the completeness validator and acceptor of C201 §3: preservation profiles bound to exact stream versions, native-only `NativeObservationV2` intakes of finished acquisition runs under a current `extract` evaluation (duplicates kept, conflicts never last-row-wins, re-extraction keeping the capture clock), independent coverage verdicts, acceptance proposals checked against a separate `store` evaluation, one fenced acceptance transaction per proposal (a kernel child job of the run's budget root) writing the `NativeAcceptedBatchV2`, members, adapters and `NativeBatchReady` outbox row and advancing the comparable head only for a complete comparable frame, and the handle-seed handoff (in-process registry; ADR-170) | `NativeIntake`, `accept_batch`, `KernelAcceptances`, `NativeAcceptanceHandler`, `read_native_batch`, `handle_seeds`, `AcceptanceRefusal` (all from `engine.native_acceptance`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.semantic_intake` | the C202 consumer of closed C201 `SemanticPacket`s (metadata-only `source_understanding` and `native_batch_ready`, the batch resolved by exact identity through native acceptance's stored inspection), `ConsumerReceipt`s that never claim activation, task-scoped C202 `SemanticEvidenceView`s with their selection receipts, `EvidenceNeed` proposals that never fetch, and view validation; current use judged again by the one evaluator at every act and read (in-process; ADR-175) | `SemanticIntake`, `EvidenceViews`, `decode_packet`, `IntakeRefusal` (all from `engine.semantic_intake`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
+| `engine.semantic_knowledge` | the C202 owner of source meaning profiles (immutable `SemanticMappingProfile` versions keeping unresolved, hypothesis and contradicted claims, every support and contrary item cited from the exact current evidence view, the declared `propose` transition, the profile kind's review target in the one review-decision book: `reviewed` only over complete validated current evidence) and domain knowledge packages (immutable `DomainKnowledgePackage` versions over exact served ontology versions and exact authored artifacts, explicit definition conflicts and scoped overlays, retirement that stops new use, bounded retrieval traces keeping contrary hits, searched, unsearched and truncated entries and `no_candidate`; precedence by declared ontology scope, never rank) (in-process; ADR-178) | `SourceProfiles`, `ProfileReviewTarget`, `KnowledgePackages`, `IntakeEvidence`, `RetrievalTrace`, `KnowledgeRefusal` (all from `engine.semantic_knowledge`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.canonical_commits` | the sole TX-A writer: canonical commit groups and members, change sets, `canonical_change` effects and outcomes, accepted manifests, canonical heads and cumulative dependency frontiers; knowledge-vector validation; the one subtype-validator dispatch port (no installed subtype: never executed; ADR-162) | `decode_proposal`, `accept_change`, `commit_change`, `validate_vector`, `SubtypeValidators`, `CommitRefusal` (all from `engine.canonical_commits`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.execution` | the one durable-execution kernel: job states and transitions, root budget ledgers, dependencies, lease scopes and fences, cancellation scopes, effect identity, retry decisions, the atomic transactions over the installed J1/G2 job rows, read-only snapshots and budget adoption (mounted by `engine.scheduling` and `engine.workbench.jobs`; nothing granted) | `register_job`, `claim`, `renew`, `finish`, `cancel`, `reclaim`, `reconcile`, `promote`, `require_effect_authority`, `root_budget_state`, `RootLedger`, `LeaseScope`, `CurrentContext` (all from `engine.execution`) | wheel-owned by construction (reads no checkout file; library only, no entry point; not yet measured by a wheel build) |
 
@@ -560,7 +576,7 @@ codec      control     checkout          (depend on no engine package)
    workbench -> security, schemas, control, codec, checkout, current_control, ontology, execution,
                 provenance, source_catalog, review_decisions, admission, discovery,
                 native_contracts, acquisition, extraction, canonical_commits,
-                native_handles, native_acceptance, semantic_intake
+                native_handles, native_acceptance, semantic_intake, semantic_knowledge
    execution -> control, codec
    scheduling -> execution, control
    ontology -> codec
@@ -580,6 +596,7 @@ codec      control     checkout          (depend on no engine package)
    native_acceptance -> acquisition, native_contracts, extraction, use_policy, execution,
                         control, schemas, codec
    semantic_intake -> admission, use_policy, schemas, codec
+   semantic_knowledge -> semantic_intake, review_decisions, ontology, schemas, codec
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
@@ -634,7 +651,12 @@ codec      control     checkout          (depend on no engine package)
   `semantic_intake -> admission, use_policy, schemas, codec` and `workbench -> semantic_intake`
   (ADR-175: packets admitted by a recorded desk use review judged again by the one evaluator, every
   record checked by the one schema validator, batches read through seams the workbench connects to
-  native acceptance's own inspection; the C201-UI14/SEM-C01 owner `engine.workbench.semantic_intake`).
+  native acceptance's own inspection; the C201-UI14/SEM-C01 owner `engine.workbench.semantic_intake`);
+  `semantic_knowledge -> semantic_intake, review_decisions, ontology, schemas, codec` and
+  `workbench -> semantic_knowledge` (ADR-178: evidence views read by exact ref through the intake
+  owner, which judges current use again; the profile kind's review target registered in the one
+  review-decision book; exact ontology versions from the one ontology registry; every profile
+  checked by the one schema validator; the SEM-C02/SEM-C03 owner `engine.workbench.semantic_knowledge`).
 - Forbidden examples: `security → database` (until CODEORG04 `fund03.isolation` imported the installers),
   `use_policy → security` (until CODEORG06 the evaluator imported `fund03.authorization`; it now
   imports `engine.control`), any production
