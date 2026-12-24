@@ -410,3 +410,26 @@ def test_a_validators_own_unique_violation_is_not_an_identifier_conflict(
         accept(commit_world, body, validators=validators(Duplicating()))
     assert commit_world.written() == before
     assert commit_world.value("SELECT 1") == 1  # the caller's transaction is still usable
+
+
+class Advancing:
+    """A validator that advances an owning scope's high-water mark behind the transaction."""
+
+    identity = trusted_handler().identity
+
+    def validate(self, conn: Any, change: PendingChange) -> ValidatedChange:
+        conn.execute(
+            "UPDATE g2_contract.control_scope SET knowledge_high_water = knowledge_high_water + 1"
+            " WHERE scope_id = 'A'"
+        )
+        return trusted_handler(shape=only_a).validate(conn, change)
+
+
+def test_a_high_water_mark_moved_since_its_prefix_was_read_is_unavailable(
+    commit_world: CommitWorld,
+) -> None:
+    """ADR-165 §3: the prefix frontier is read before the validator, so the commit the write
+    assigns must follow exactly that prefix."""
+    body = single_owner_proposal(commit_world, ["B"])
+    refusal = refused(commit_world, body, validators=validators(Advancing()))
+    assert (refusal.code, refusal.detail) == ("frontier_unavailable", "A")
