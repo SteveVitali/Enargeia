@@ -19,6 +19,7 @@ import {
   NativeContractsPanel,
   AcquisitionPanel,
   ExtractionPanel,
+  NativeAcceptancePanel,
   CommitsPanel,
   SourceRecordsPanel,
   CatalogPanel,
@@ -326,6 +327,14 @@ export function Shell({
               client={commands}
               scope={commandScope}
               purpose={root.dataset.extractionPurpose ?? ""}
+            />
+          )}
+          {commands && root.dataset.module === "catalog" && (
+            <NativeAcceptancePanel
+              key={"acceptance-" + mount.generation}
+              client={commands}
+              scope={commandScope}
+              purpose={root.dataset.nativeAcceptancePurpose ?? ""}
             />
           )}
           {commands && root.dataset.module === "meaning" && (
