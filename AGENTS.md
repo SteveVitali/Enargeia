@@ -1813,3 +1813,16 @@ Read the SEM03A note above with these changes (kept as written).
   `test_expected_heads_and_races.py`, `test_dependency_currentness.py`,
   `test_exact_numbers_and_instants.py`, and
   `tests/engine/workbench/task_configuration/test_resource_states_and_pages.py`.
+
+## 2026-12-24T17:54:10Z — SEM03A repair round 2: revalidation by declared identity, withheld list items (ADR-184)
+
+Read the SEM03A notes above with these changes (kept as written).
+
+- There is no record-wide answered set. A requiring receipt disables every version of the record whose declared
+  identity it contradicts, whether recorded before or after it. "Contradicts" means not observed from that
+  version's provider, or judged by `observe` anything but `same_observable_identity`. The block lasts until a
+  receipt observed later matches that identity. Receipts are taken in `observed_at` order. A revert to a
+  contradicted identity stays disabled, and a later matching receipt releases every version declaring it.
+- A list page (`sem_c06_7`/`12`/`17`/`22`) withholds a record holding an exact decimal that no JSON float
+  equals. It names the record as `exact_number_unservable:<record id>` (`partial`) and pages past it.
+  Withheld records do not count toward `limit`. The record's item and model reads stay 503.

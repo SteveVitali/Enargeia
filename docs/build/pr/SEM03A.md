@@ -103,4 +103,18 @@ Deferrals:
 - Opened: D-SEM03A-8.
 - Notes on D-SEM03A-2, -4, -5, -6 and -7.
 
+## Repair round 2 (ADR-184)
+
+Fixes the focused re-review's MAJOR-A, MINOR-B and MINOR-C. Each fix has a test that fails on 2c71b95d, and
+8 of 8 removal mutants are killed.
+
+- **Revalidation by declared identity:** there is no record-wide answered set. A requiring receipt disables
+  every version whose declared identity it contradicts, recorded before or after it, until a receipt observed
+  later matches that identity. Answer-then-revert stays blocked.
+- **List pages:** a record whose exact decimal no JSON float equals is withheld from list pages and named
+  `exact_number_unservable:<id>` (`partial`). Paging continues past it. Its item read stays 503.
+- **Changed existing assertion** (flagged in ADR-184): a later revision to an identity the receipt contradicts
+  is now blocked.
+- **Deferrals:** notes on D-SEM03A-4, -5 and -6. D-SEM03A-8 is unchanged.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

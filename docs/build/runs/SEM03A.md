@@ -154,3 +154,36 @@ The audit's admission-race probe is not shipped: it fails until D-SEM03A-8.
 | `make test` (PostgreSQL via Docker, 25 GB free at start) | exit 0: Python 8631 passed, 1 skipped (`RLIMIT_AS is enforced on Linux only`, macOS), review checker 356 passed, frontend unit 246 passed, Chromium 165 passed |
 | frontend | unchanged (no file under `frontend/`) |
 | build-memory validator (pin ca89962), tree and `--range 62c8ea6f..HEAD` | see the PHASE LOG entry and the hand-back |
+
+## Repair round 2 (ADR-184)
+
+Branch: sem03a-fix2 (worktree /Users/stevenvitali/Enargeia-wt/sem03a), round diff base 2c71b95d (the PR #78 head
+after repair round 1). Harness: claude-code/claude-opus-5-5/subagent (one fresh worker, narrow round).
+Inputs: the focused re-review at 2c71b95d (CHANGES REQUIRED: MAJOR-A, MINOR-B, MINOR-C) and its probes, the round-2
+brief, ADR-182/183 and the SEM03A DEFERRALS rows. D-SEM03A-8 and the shared transport were not touched (brief).
+Rule slips: SETUP.md, worker-context.md, the manifest's global rules and the full DEFERRALS file were not reread
+(selective reads for a narrow repair).
+
+### Round 2 repair table
+
+| finding | fix | test (fails before the fix) | mutant |
+|---|---|---|---|
+| re-review MAJOR-A (F1) | no record-wide `answered` set; a requiring receipt blocks each version whose declared identity it contradicts until a later-observed matching receipt | test_revalidation_carried_to_challengers.py::test_answer_then_revert_keeps_the_contradicted_identity_blocked (the probe's scenario), ::test_a_challenger_answering_the_receipt_is_released (changed, flagged) | F1-answered-set, F2-no-supersession killed |
+| re-review MINOR-B (F2) | every version judged after each receipt, siblings recorded before it included; late receipts re-judge in observation order | ::test_a_receipt_blocks_a_sibling_recorded_before_it, ::test_a_receipt_on_an_older_version_blocks_the_head_with_its_identity, ::test_a_late_observation_never_supersedes_a_newer_contradiction (guards the new supersession rule; passes on the base) | F2-own-version-only, F2-late-branch-off, F2-no-observation-order killed |
+| re-review MINOR-C (F3) | list pages withhold the record, name `exact_number_unservable:<id>` (partial), page past it; item reads stay 503 | test_resource_states_and_pages.py::test_a_record_with_an_unservable_decimal_is_withheld_from_list_pages[programs, models] (limit=1 and size-bounded paging, filter, other tenant) | F3-raise, F3-unnamed, F3-cursor-not-advanced killed |
+
+Fail-before: base code (2c71b95d `registry.py`, `owner.py`) under this round's tests on a `git archive HEAD` copy
+(engine.__file__ inside the copy): 6 failed, 167 passed (the four revalidation tests above, the changed one included, and both F3 cases).
+Mutants: 8 of 8 killed, each on its own `git archive HEAD` copy with engine.__file__ checked inside it (runner
+/private/tmp/claude-501/s/634250339942/scratchpad/sem03a-fix2/mutants.py, log mutants.log). The first
+F3-cursor-not-advanced run survived because the withheld record sorted first; the test now places it between
+shown records, and the mutant is killed.
+
+### Round 2 commands and results
+
+| command | result |
+|---|---|
+| `make lint` | exit 0 |
+| `uv run mypy --platform linux` | 0 issues, 406 files |
+| `pytest tests/engine/task_configuration tests/engine/workbench/task_configuration tests/engine/execution tests/architecture` (PostgreSQL via Docker, 28 GB free) | 791 passed, 0 skipped |
+| build-memory validator (CI pin), tree and `--range 62c8ea6f..HEAD` | see the PHASE LOG entry and the hand-back |
