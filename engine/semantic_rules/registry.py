@@ -22,25 +22,31 @@ is (C202 "SemanticProgram.deterministic is true iff no stochastic/model-dependen
 network access and native preservation are the schema's constants.
 
 **Transforms** (C202 ``TransformRule``): the parameter variant is the operator's own
-(``CONFIG_OF``); ``operator_contract_ref`` is exactly the contract a recorded registry version of
-the tenant binds for that operator (which pins the implementation and its input and output
-schemas); per variant: a lookup maps each native code once, ``no_supported_mapping`` exactly when
-the target is null; a decimal grammar groups exactly when it names a group separator other than its
-decimal separator, and its scale fits its precision; a date grammar lists each format once,
-reaches its declared precision, and names a zone and tz database exactly when the basis is
-documented (an ``instant`` needs an offset format or a documented zone); a unit conversion has a
-non-zero factor and an error bound exactly when it may round; a key names each selector once.
+(``CONFIG_OF``); ``operator_contract_ref`` is a reviewed pinned artifact and exactly the contract a
+recorded registry version of the tenant binds for that operator, and at least one such registry
+version is itself current (it pins the implementation and its input and output schemas): judged
+at create and again at every read (ADR-186 §1); per variant: a lookup maps each native code once,
+``no_supported_mapping`` exactly when the target is null; a decimal grammar groups exactly when it
+names a group separator other than its decimal separator, and its scale fits its precision; a date
+grammar lists each format once, every format reaches its declared precision, and it names a zone
+and tz database exactly when the basis is documented (an ``instant`` takes an offset format, or a
+local-time format under a documented zone); a unit conversion has a non-zero factor and an error
+bound exactly when it may round; a key names each selector once and never the trusted handle.
 
 **Rules** (C202 ``SemanticRule``): a condition is walked by ``expressions`` (bounded, typed slots,
-no derived native-subject handle; a ``parse_date``/``parse_decimal``/``convert_unit`` node bound
-to a recorded transform agrees with its grammar); an evidence selector names each selector once; a
-``valid_extent`` rule's selectors follow its mode and an ``unknown`` extent claims no known endpoint
-("no proposal invents known intervals"); a multiplicity rule has a measure rule exactly when it
-aggregates a declared measure and deduplicates each witness once.
+structurally parsed selectors, no derived native-subject handle; a ``parse_date``/
+``parse_decimal``/``convert_unit``/``lookup_codebook`` node bound to a recorded transform agrees
+with its grammar or codebook); an evidence selector names each selector once and never the handle;
+a ``valid_extent`` rule's selectors follow its mode, never name the handle, and an ``unknown``
+extent claims no known endpoint ("no proposal invents known intervals"); a multiplicity rule has a
+measure rule exactly when it aggregates a declared measure and deduplicates each witness once. A
+measure rule and a geometry uncertainty rule are pinned artifacts: no rule body kind or transform
+operator of this owner is either (ADR-186 §4).
 
 **Currentness.** Cited pinned artifacts are judged again at every read (``omissions``), and so are
-the records a record cites: a stale dependency is named, never hidden; the record itself never
-changes.
+the records a record cites and a transform's operator binding: a stale dependency is named, never
+hidden; a transform whose binding no longer holds, and a record citing a stale record of this
+owner, are ``disabled``. A create refuses what a read would name. The record itself never changes.
 """
 
 from __future__ import annotations
@@ -61,7 +67,7 @@ from .documents import (
     scoped_id,
     seal,
 )
-from .expressions import condition_citations
+from .expressions import condition_citations, require_selector
 from .records import Citation, PinnedArtifacts, RefusalKind, RuleRefusal
 from .vocabulary import (
     CONFIG_OF,
@@ -111,12 +117,27 @@ class Recorded:
 
 
 @dataclass(frozen=True, slots=True)
+class _Binding:
+    """A transform's operator binding now: the first problem of its contract (or that no
+    registry version binds it), the binding registry versions when every one is stale, and
+    whether an authority answer was unknown."""
+
+    problem: Problem | None
+    stale: tuple[str, ...]
+    unknown: bool
+
+
+@dataclass(frozen=True, slots=True)
 class Currentness:
     """What no longer holds for a record now (``omissions``: ``<code>:<pointer>``, a stale cited
-    record ``cited_stale:<id>``) and whether an authority answer was unknown."""
+    record or binding registry version ``cited_stale:<id>``), whether an authority answer was
+    unknown, and whether the record can no longer be bound at all (``disabled``: a transform
+    whose operator binding no longer holds, or a record citing a stale record of this owner;
+    ADR-186 §1)."""
 
     omissions: tuple[str, ...]
     unknown: bool
+    disabled: bool = False
 
 
 def _ordinal(precision: str) -> int:
@@ -152,6 +173,9 @@ class SemanticRules:
         if kind not in KINDS or type(identifier) is not str:
             return None
         found = self.record(realm, str(kind), identifier, tenant_id=tenant_id)
+        # ``same`` already requires the schema version when the record carries one (every record
+        # does); the explicit test is kept deliberately so that neither guard rests on the other
+        # (review NIT-3).
         if found is None or not same(ref, found.ref) or "schema_version" not in ref:
             return None
         return found
@@ -179,9 +203,17 @@ class SemanticRules:
         key = recorded.record_id
         if key in seen:
             return seen[key]
+        seen[key] = Currentness((), False)  # records cite only earlier records: never re-entered
         omissions: list[str] = []
-        unknown = False
+        unknown = disabled = False
         body = recorded.document()
+        if recorded.kind == TRANSFORM_KIND:
+            binding = self._binding(realm, recorded.tenant_id, body, seen)
+            unknown = binding.unknown
+            if binding.problem is not None:
+                omissions.append(f"{binding.problem[1]}:{binding.problem[2]}")
+            omissions.extend(f"cited_stale:{r}" for r in binding.stale)
+            disabled = binding.problem is not None or bool(binding.stale)
         for citation in self._citations(recorded.kind, body):
             owned = self.resolve(realm, citation.ref, tenant_id=recorded.tenant_id)
             if owned is not None:
@@ -189,6 +221,7 @@ class SemanticRules:
                 unknown = unknown or inner.unknown
                 if inner.omissions:
                     omissions.append(f"cited_stale:{owned.record_id}")
+                    disabled = True
                 continue
             try:
                 problem = self._judge(realm, recorded.tenant_id, citation)
@@ -199,9 +232,43 @@ class SemanticRules:
                 continue
             if problem is not None:
                 omissions.append(f"{problem[1]}:{problem[2]}")
-        result = Currentness(tuple(omissions), unknown)
+        result = Currentness(tuple(omissions), unknown, disabled)
         seen[key] = result
         return result
+
+    def _binding(
+        self, realm: str, tenant_id: str, body: Mapping[str, Any], seen: dict[str, Currentness]
+    ) -> _Binding:
+        """Whether a transform's operator binding holds now: its ``operator_contract_ref`` is a
+        reviewed pinned artifact, and at least one of the tenant's registry versions that bind
+        exactly that contract for its operator is itself current (so the implementation, input
+        and output schemas that version binds are too). ``stale`` names every binding registry
+        version when none is current and none is unknown (ADR-186 §1)."""
+        contract = body["operator_contract_ref"]
+        bound = self.registrations(realm, body["operator"], contract, tenant_id=tenant_id)
+        if not bound:
+            unregistered: Problem = (
+                "invalid",
+                "operator_contract_unregistered",
+                "/operator_contract_ref",
+            )
+            return _Binding(unregistered, (), False)
+        unknown = False
+        problem: Problem | None = None
+        try:
+            problem = self._judge(
+                realm, tenant_id, Citation("/operator_contract_ref", contract, "reviewed")
+            )
+        except RuleRefusal as refusal:
+            if refusal.kind != "unavailable":
+                raise
+            unknown = True
+        judged = [(r, self._currentness(realm, r, seen)) for r in bound]
+        if any(not j.omissions and not j.unknown for _, j in judged):
+            return _Binding(problem, (), unknown)
+        if any(j.unknown and not j.omissions for _, j in judged):
+            return _Binding(problem, (), True)
+        return _Binding(problem, tuple(r.record_id for r, _ in judged), unknown)
 
     # --- citations ------------------------------------------------------------------------
 
@@ -220,7 +287,7 @@ class SemanticRules:
                 return [
                     Citation("/config/pipeline_ref", config["pipeline_ref"], "pinned"),
                     Citation(
-                        "/config/uncertainty_rule_ref", config["uncertainty_rule_ref"], "cited"
+                        "/config/uncertainty_rule_ref", config["uncertainty_rule_ref"], "pinned"
                     ),
                 ]
             parameters = config.get("parameters", {})
@@ -237,7 +304,7 @@ class SemanticRules:
         if rule["kind"] == "condition":
             return condition_citations(rule["expression"], "/body/expression")
         if rule["kind"] == "multiplicity_policy" and rule["measure_rule_ref"] is not None:
-            return [Citation("/body/measure_rule_ref", rule["measure_rule_ref"], "cited")]
+            return [Citation("/body/measure_rule_ref", rule["measure_rule_ref"], "pinned")]
         return []
 
     def _judge(self, realm: str, tenant_id: str, citation: Citation) -> Problem | None:
@@ -275,9 +342,7 @@ class SemanticRules:
                 return ("invalid", "transform_operator_mismatch", pointer)
             node = citation.node or {}
             return _grammar_agrees(operator, node, body["config"], pointer)
-        if owned.kind == REGISTRY_KIND:
-            return ("invalid", "reference_kind_not_allowed", pointer)
-        return None
+        return ("invalid", "reference_kind_not_allowed", pointer)  # no other slot takes a record
 
     # --- checks ---------------------------------------------------------------------------
 
@@ -286,10 +351,16 @@ class SemanticRules:
             _check_registry(body)
         elif kind == TRANSFORM_KIND:
             _check_transform(body)
-            contract = body["operator_contract_ref"]
-            if not self.registrations(realm, body["operator"], contract, tenant_id=tenant_id):
+            binding = self._binding(realm, tenant_id, body, {})
+            if binding.problem is not None:
+                raise RuleRefusal(*binding.problem)
+            if binding.stale:
                 raise RuleRefusal(
-                    "invalid", "operator_contract_unregistered", "/operator_contract_ref"
+                    "invalid", "operator_registration_stale", "/operator_contract_ref"
+                )
+            if binding.unknown:
+                raise RuleRefusal(
+                    "unavailable", "current_authority_unknown", "/operator_contract_ref"
                 )
         else:
             _check_rule(body)
@@ -297,6 +368,13 @@ class SemanticRules:
             problem = self._judge(realm, tenant_id, citation)
             if problem is not None:
                 raise RuleRefusal(*problem)
+            owned = self.resolve(realm, citation.ref, tenant_id=tenant_id)
+            if owned is not None:  # a record of this owner is cited only while it is current
+                judged = self.currentness(realm, owned)
+                if judged.omissions:
+                    raise RuleRefusal("invalid", "cited_stale", citation.pointer)
+                if judged.unknown:
+                    raise RuleRefusal("unavailable", "current_authority_unknown", citation.pointer)
 
     def _decoded(self, kind: str, raw: Any) -> dict[str, Any]:
         if kind == RULE_KIND:
@@ -353,10 +431,13 @@ class SemanticRules:
         return found
 
 
-def _repeated(values: Sequence[Any], pointer: str, code: str) -> None:
+def _repeated(values: Sequence[str], pointer: str, code: str) -> None:
+    """Refuse the first text that repeats an earlier one (linear: each text is seen once)."""
+    seen: set[str] = set()
     for i, value in enumerate(values):
-        if value in values[:i]:
+        if value in seen:
             raise RuleRefusal("invalid", code, f"{pointer}/{i}")
+        seen.add(value)
 
 
 def _check_registry(body: Mapping[str, Any]) -> None:
@@ -404,6 +485,9 @@ def _check_transform(body: Mapping[str, Any]) -> None:
             raise RuleRefusal("invalid", "error_bound_mismatch", f"{at}/absolute_error_bound")
     elif config["kind"] == "key":
         selectors = [c["selector"] for c in parameters["components"]]
+        for i, selector in enumerate(selectors):  # a key derives an identity: never the handle's
+            here = f"{at}/components/{i}/selector"
+            require_selector(selector, here, handle="source_handle_derived")
         _repeated(selectors, f"{at}/components", "component_repeated")
 
 
@@ -415,14 +499,17 @@ def _check_date(parameters: Mapping[str, Any], at: str) -> None:
         if documented != (parameters[member] is not None):
             raise RuleRefusal("invalid", "timezone_basis_mismatch", f"{at}/{member}")
     precision = parameters["precision"]
-    reached = max(_ordinal(FORMAT_PRECISION[f]) for f in formats)
-    if precision == "instant":
-        if reached < _ordinal("local_datetime") or (
-            reached != _ordinal("instant") and not documented
-        ):
+    for item in formats:  # every format the grammar allows states the declared precision
+        reached = _ordinal(FORMAT_PRECISION[item])
+        if precision == "instant":
+            # an offset format, or a local-time format under a documented zone
+            holds = reached == _ordinal("instant") or (
+                reached == _ordinal("local_datetime") and documented
+            )
+        else:
+            holds = reached >= _ordinal(precision)
+        if not holds:
             raise RuleRefusal("invalid", "precision_unreachable", f"{at}/precision")
-    elif _ordinal(precision) > reached:
-        raise RuleRefusal("invalid", "precision_unreachable", f"{at}/precision")
 
 
 def _check_rule(body: Mapping[str, Any]) -> None:
@@ -430,6 +517,9 @@ def _check_rule(body: Mapping[str, Any]) -> None:
     kind = rule["kind"]
     if kind == "evidence_selector":
         selectors = rule["cell_or_region_selectors"]
+        for i, selector in enumerate(selectors):  # a cell or region, never the handle
+            here = f"/body/cell_or_region_selectors/{i}"
+            require_selector(selector, here, handle="source_handle_not_allowed")
         _repeated(selectors, "/body/cell_or_region_selectors", "selector_repeated")
     elif kind == "valid_extent":
         _check_extent(rule)
@@ -456,6 +546,12 @@ def _check_extent(rule: Mapping[str, Any]) -> None:
         raise RuleRefusal("invalid", "extent_selector_mismatch", "/body/start_selector")
     if end != (rule["end_selector"] is not None):
         raise RuleRefusal("invalid", "extent_selector_mismatch", "/body/end_selector")
+    for member in (
+        "start_selector",
+        "end_selector",
+    ):  # an endpoint derives a time: never the handle
+        if rule[member] is not None:
+            require_selector(rule[member], f"/body/{member}", handle="source_handle_derived")
     extent = rule["extent"]
     if rule["mode"] == "unknown":
         if extent["kind"] != "unknown":
@@ -474,7 +570,10 @@ def _grammar_agrees(
     node's precision, zone basis, invalid behaviour or units never silently override it)."""
     parameters = config.get("parameters", {})
     pairs: list[tuple[str, str]] = []
-    if operator == "parse_decimal":
+    if operator == "lookup_codebook":  # the codebook's own member, not a parameter
+        parameters = config
+        pairs = [("unknown_behavior", "unknown_behavior")]
+    elif operator == "parse_decimal":
         pairs = [("invalid_behavior", "on_invalid")]
     elif operator == "parse_date":
         pairs = [

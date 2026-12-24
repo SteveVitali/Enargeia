@@ -3,9 +3,10 @@ operator registry version, and their E201 refs.
 
 A record is one immutable version: its state names its exact ref and digest (the ETag), the
 lifecycle ``recorded`` (nothing here compiles, activates or reviews it), and, as omissions, what
-no longer holds now among the artifacts and records it cites (judged again at every read). It
-offers no action and no link: the contract has no revision, list or history route for these
-kinds (a changed rule is a new record).
+no longer holds now among the artifacts and records it cites (judged again at every read); a
+record that can no longer be bound is ``unavailable`` (E201 has no ``disabled`` availability,
+ADR-186 §1). It offers no action and no link: the contract has no revision, list or history
+route for these kinds (a changed rule is a new record).
 """
 
 from __future__ import annotations
@@ -53,8 +54,11 @@ def resource_state(
     *,
     omissions: Sequence[str],
     unknown: bool,
+    disabled: bool = False,
 ) -> dict[str, Any]:
-    """The record's state: ``partial`` when anything it cites no longer holds or is unknown."""
+    """The record's state: ``unavailable`` when it can no longer be bound (``disabled``: its
+    operator binding or a record it cites no longer holds; the omissions name why), else
+    ``partial`` when anything it cites no longer holds or is unknown."""
     shown = [omission(o) for o in omissions]
     if unknown:
         shown.append("current_authority_unknown")
@@ -64,7 +68,7 @@ def resource_state(
         "lifecycle": "recorded",
         "observed_at": wire_time(now),
         "policy_epoch": grant.policy_epoch,
-        "availability": "partial" if shown else "available",
+        "availability": "unavailable" if disabled else "partial" if shown else "available",
         "omissions": shown,
         "actions": [],
         "links": [],

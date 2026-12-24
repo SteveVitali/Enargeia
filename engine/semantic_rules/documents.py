@@ -5,28 +5,42 @@ by the one schema validator, which also checks every ``IRExpression`` and ``Cond
 a condition rule holds. ``TransformRule`` and its four ``Parameter_*`` definitions are not in the
 production schema registry: ``decode_transform`` is a closed decoder of exactly their pinned
 members and constraints (the tests check it against the one validator over a registry extended
-with those definitions, as ADR-178 §2 did). A NUL or a lone surrogate in any text is refused (the
-durable store cannot hold it, the codec cannot hash it). Patterns match the whole text (ECMA-262
-``^...$`` never admits a trailing newline).
+with those definitions, as ADR-178 §2 did). Before any of them reads a body, ``require_plain``
+refuses what is not one plain JSON tree (the one validator's exact-type rule: no tuple, subclass,
+shared or cyclic container), a NUL or a lone surrogate in any text (the durable store cannot hold
+it, the codec cannot hash it) and a number that cannot be served as itself or is longer than
+``MAX_NUMBER_DIGITS`` digits (ADR-186). Patterns match the whole text (ECMA-262 ``^...$`` never
+admits a trailing newline).
 
 Identity is the server's. ``seal`` sets a body's C202 ``ArtifactRef`` (opaque ID, version, kind,
 the C202 schema version) and its ``logical-artifact/1`` digest: the whole record with only
 ``/artifact/digest`` removed, dependency digests included (C202 ``x_digest_contract``). A JSON
 number that is not an integer (an expression ``literal``) is stored and hashed as the exact
 decimal it was written as (``exact_number``): an exact codec ``JsonNumber`` or ``Decimal`` as
-given, a binary float as its own exact value, never ``repr(float)``.
+given, a binary float as its own exact value, never ``repr(float)``; it is recorded only when that
+exact decimal is the shortest form of the float equal to it, which is what a read serves, so the
+served bytes re-hash to the record's digest (ADR-186 §3).
 """
 
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 from collections.abc import Mapping, Sequence
 from decimal import Decimal
 from types import MappingProxyType
 from typing import Any, Final, cast
 
-from engine.codec import CodecError, JsonNumber, JsonValue, encode, escape, owner_digest
+from engine.codec import (
+    MAX_NESTING_DEPTH,
+    CodecError,
+    JsonNumber,
+    JsonValue,
+    encode,
+    escape,
+    owner_digest,
+)
 from engine.schemas import C202, InstanceError, schema_validator
 
 from .records import RuleRefusal
@@ -44,6 +58,7 @@ from .vocabulary import (
     KEY_MAX_COMPONENTS,
     KEY_NATIVE_TYPES,
     LOOKUP_RELATIONS,
+    MAX_NUMBER_DIGITS,
     NORMALIZATION_FORMS,
     ON_INVALID,
     PRECISIONS,
@@ -62,6 +77,7 @@ _DIGEST: Final = re.compile(r"[a-f0-9]{64}")
 _INTEGER: Final = re.compile(r"-?(0|[1-9][0-9]*)")
 _POSITIVE: Final = re.compile(r"[1-9][0-9]*")
 _BOUND: Final = re.compile(r"(0|[1-9][0-9]*)(\.[0-9]+)?")
+_NUMBER_LIMIT: Final = 10**MAX_NUMBER_DIGITS
 
 
 def plain(value: Any) -> Any:
@@ -127,38 +143,121 @@ def _json_view(value: Any) -> Any:
     return value
 
 
-def _bad_text(value: Any, pointer: str) -> tuple[str, str] | None:
-    if isinstance(value, str):
-        if "\x00" in value:
-            return "nul_character", pointer
-        if any("\ud800" <= c <= "\udfff" for c in value):
-            return "lone_surrogate", pointer
-        return None
-    if isinstance(value, Mapping):
-        for key, item in value.items():
-            here = f"{pointer}/{escape(str(key))}"
-            found = _bad_text(str(key), here) or _bad_text(item, here)
-            if found is not None:
-                return found
-    if isinstance(value, list):
-        for i, item in enumerate(value):
-            found = _bad_text(item, f"{pointer}/{i}")
-            if found is not None:
-                return found
+def _digits(number: Decimal) -> int:
+    """The decimal digits of ``number``'s exact plain expansion, counted from its exponent and
+    coefficient (never by expanding it)."""
+    _, digits, exponent = number.as_tuple()
+    assert type(exponent) is int  # a finite decimal
+    if exponent >= 0:
+        return len(digits) + exponent if any(digits) else 1
+    return max(len(digits), -exponent)
+
+
+def _number_problem(value: Any) -> str | None:
+    """Why a JSON number may not be recorded (``None``: it may). An integer is served as itself
+    and a non-integer as the JSON float equal to it, written as that float's shortest form: so
+    a non-integer is recorded only when it is exactly that shortest form, the one number the
+    served bytes say (ADR-186 §3). Every number has at most ``MAX_NUMBER_DIGITS`` digits."""
+    if type(value) is int:
+        return "number_too_long" if abs(value) >= _NUMBER_LIMIT else None
+    if type(value) is float:  # its own exact value, served as its shortest form
+        if not math.isfinite(value):
+            return "number_not_representable"
+        own = Decimal(value)
+        if Decimal(repr(value)) != own:
+            return "number_not_servable"
+        return "number_too_long" if _digits(own) > MAX_NUMBER_DIGITS else None
+    number = exact_number(value)
+    if number is None:
+        return "number_not_representable"
+    if _digits(number) > MAX_NUMBER_DIGITS:  # before any conversion expands it
+        return "number_too_long"
+    converted = float(number)
+    if not math.isfinite(converted) or Decimal(converted) != number:
+        return "number_not_representable"
+    if Decimal(repr(converted)) != number:
+        return "number_not_servable"
     return None
 
 
+def _text_problem(text: str) -> str | None:
+    if "\x00" in text:
+        return "nul_character"
+    if any("\ud800" <= c <= "\udfff" for c in text):
+        return "lone_surrogate"
+    return None
+
+
+def require_plain(value: Any) -> None:
+    """Refuse (``invalid``, at the first offending pointer in document order) what is not one
+    plain JSON tree, before any other walk reads it: the one validator's rule (exactly ``dict``
+    and ``list`` containers with ``str`` member names, no container reached twice, so acyclic and
+    unshared, at most ``MAX_NESTING_DEPTH`` containers deep; exactly ``str``, ``int``, ``bool``,
+    ``None`` leaves; no subclass), whose numbers may also be an exact ``Decimal`` or codec
+    ``JsonNumber``; plus this owner's text and number rules (a NUL or a lone surrogate in any text,
+    a number ``_number_problem`` refuses). Iterative: each container is entered once."""
+    on_path: set[int] = set()
+    walked: set[int] = set()
+    # (node, pointer, depth, member name or None, leaving)
+    stack: list[tuple[Any, str, int, Any, bool]] = [(value, "", 0, None, False)]
+    while stack:
+        node, here, depth, name, leaving = stack.pop()
+        if leaving:
+            on_path.discard(id(node))
+            continue
+        where = here or "/"
+        if name is not None:
+            if type(name) is not str:
+                raise RuleRefusal("invalid", "value_not_plain", where)
+            problem = _text_problem(name)
+            if problem is not None:
+                raise RuleRefusal("invalid", problem, where)
+        kind = type(node)
+        if node is None or kind is bool:
+            continue
+        if kind is str:
+            problem = _text_problem(node)
+            if problem is not None:
+                raise RuleRefusal("invalid", problem, where)
+            continue
+        if kind in (int, float, Decimal, JsonNumber):
+            problem = _number_problem(node)
+            if problem is not None:
+                raise RuleRefusal("invalid", problem, where)
+            continue
+        if kind is not dict and kind is not list:
+            raise RuleRefusal("invalid", "value_not_plain", where)
+        if id(node) in on_path:
+            raise RuleRefusal("invalid", "value_cyclic", where)
+        if id(node) in walked:
+            raise RuleRefusal("invalid", "value_shared", where)
+        if depth >= MAX_NESTING_DEPTH:
+            raise RuleRefusal("invalid", "value_too_deep", where)
+        walked.add(id(node))
+        on_path.add(id(node))
+        stack.append((node, here, depth, None, True))
+        if kind is dict:
+            children = [
+                (item, f"{here}/{escape(key) if type(key) is str else ''}", depth + 1, key, False)
+                for key, item in dict.items(node)
+            ]
+        else:
+            children = [
+                (item, f"{here}/{i}", depth + 1, None, False) for i, item in enumerate(node)
+            ]
+        stack.extend(reversed(children))
+
+
 def refuse_text(value: Any) -> None:
-    """Refuse a NUL or a lone surrogate in any text of ``value`` (``invalid``)."""
-    found = _bad_text(value, "")
-    if found is not None:
-        raise RuleRefusal("invalid", found[0], found[1] or "/")
+    """Refuse a NUL or a lone surrogate in any text of ``value`` (``invalid``), and anything
+    ``require_plain`` refuses."""
+    require_plain(value)
 
 
 def _validated(raw: Any, kind: str, code: str) -> dict[str, Any]:
     """A private exact copy of a registered C202 definition instance, or ``invalid`` ``code`` at
     the one validator's first issue location."""
-    refuse_text(raw)
+    require_plain(raw)
     try:
         result = schema_validator().validate(
             _json_view(plain(raw)),
@@ -439,7 +538,7 @@ def decode_transform(raw: Any) -> dict[str, Any]:
     """A closed C202 ``TransformRule`` (every pinned member, variant and constraint of the
     definition and its ``Parameter_*`` definitions) or ``invalid`` ``transform_schema_invalid``
     at the first failing location."""
-    refuse_text(raw)
+    require_plain(raw)
     shape = _Shape("transform_schema_invalid")
     body = shape.members(raw, "", ("artifact", "operator", "operator_contract_ref", "config"))
     shape.artifact_ref(body.get("artifact"), "/artifact")

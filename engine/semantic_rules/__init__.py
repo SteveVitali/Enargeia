@@ -12,11 +12,18 @@ from .documents import (
     exact_number,
     plain,
     refuse_text,
+    require_plain,
     same,
     scoped_id,
     seal,
 )
-from .expressions import condition_citations, is_source_handle
+from .expressions import (
+    Selector,
+    condition_citations,
+    is_source_handle,
+    parse_selector,
+    require_selector,
+)
 from .records import Citation, PinnedArtifacts, RefusalKind, RuleRefusal, Standing
 from .registry import Currentness, Recorded, SemanticRules
 from .vocabulary import (
@@ -26,6 +33,7 @@ from .vocabulary import (
     KINDS,
     MAX_EXPRESSION_DEPTH,
     MAX_EXPRESSION_NODES,
+    MAX_NUMBER_DIGITS,
     MODEL_OPERATORS,
     OPERATORS,
     REGISTRY_KIND,
@@ -45,6 +53,7 @@ __all__ = [
     "KINDS",
     "MAX_EXPRESSION_DEPTH",
     "MAX_EXPRESSION_NODES",
+    "MAX_NUMBER_DIGITS",
     "MODEL_OPERATORS",
     "OPERATORS",
     "REGISTRY_KIND",
@@ -61,6 +70,7 @@ __all__ = [
     "Recorded",
     "RefusalKind",
     "RuleRefusal",
+    "Selector",
     "SemanticRules",
     "Standing",
     "artifact_digest",
@@ -71,8 +81,11 @@ __all__ = [
     "exact",
     "exact_number",
     "is_source_handle",
+    "parse_selector",
     "plain",
     "refuse_text",
+    "require_plain",
+    "require_selector",
     "same",
     "scoped_id",
     "seal",

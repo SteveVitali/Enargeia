@@ -141,6 +141,25 @@ class RulesRouteWorld:
         )
         return response, if_match, key, sent
 
+    def raw_command(self, operation_id: str, body: Any, number: str) -> Any:
+        """One command whose body's ``"__NUMBER__"`` texts are written as the JSON number text
+        ``number`` (exactly as a client writes it, never through a float)."""
+        self.keys += 1
+        moment = T0 + timedelta(seconds=self.keys)
+        self.mount.now = lambda: moment
+        session, signed = self.sessions["author"]
+        pre = session.precondition(command_target(signed.tenant_id, operation_id))
+        assert pre.status_code == 200, pre.content
+        if_match = json.loads(pre.content)["admission_etag"]
+        sent = {"context": context_body(signed.tenant_id), "input": body}
+        data = json.dumps(sent).replace('"__NUMBER__"', number).encode()
+        return session.post(
+            POSTS[operation_id],
+            data,
+            HTTP_IDEMPOTENCY_KEY=f"raw-{self.keys}",
+            HTTP_IF_MATCH=if_match,
+        )
+
     def created(self, operation_id: str, body: Any, who: str = "author") -> dict[str, Any]:
         response, _, _, _ = self.command(operation_id, body, who)
         assert response.status_code == 202, response.content

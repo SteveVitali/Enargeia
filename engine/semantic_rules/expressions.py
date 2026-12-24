@@ -11,12 +11,18 @@ rule; a ``parse_decimal``/``parse_date`` grammar, a ``convert_unit`` conversion 
 a pinned artifact; a key namespace and epoch and a model node's program, policy and result schema
 are pinned artifacts) and refuses a trusted native-subject handle (``$source_record``) fed to any
 operator that would derive a value from it: "a rule/model cannot invent an identity" (C202
-``NativeSubjectBinding``). Comparing or preserving a handle is not deriving one.
+``NativeSubjectBinding``). Comparing or preserving a handle is not deriving one. Every selector is
+parsed structurally (``parse_selector``), never matched as text: one this owner cannot classify,
+a path into the handle and a pointer holding its text are refused (ADR-186 §2), here and in every
+other member that names a selector (``require_selector``: key components, extent endpoints,
+evidence selectors).
 """
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import Any, Final
 
 from .records import Citation, RuleRefusal
@@ -79,10 +85,61 @@ _CONDITIONS: Final = {
 }
 
 
+# A selector is ``[alias ":"] target``: an observation alias, then either the trusted handle
+# (``$source_record``, exactly) or an RFC 6901 JSON pointer of at least one reference token. Any
+# other text cannot be classified and is refused (``selector_malformed``), and so is a pointer that
+# holds the handle's text anywhere (a path into the handle, or a name only a resolver could tell
+# apart from it): ADR-186 §2.
+_ALIAS: Final = re.compile(r"[A-Za-z][A-Za-z0-9_.-]*")
+_POINTER: Final = re.compile(r"(?:/(?:[^/~]|~[01])*)+")
+
+
+@dataclass(frozen=True, slots=True)
+class Selector:
+    """A parsed selector: its observation alias (``None``: none) and whether its target is the
+    trusted handle (else ``target`` is a JSON pointer)."""
+
+    alias: str | None
+    target: str
+    handle: bool
+
+
+def parse_selector(selector: str, pointer: str) -> Selector:
+    """``selector`` parsed (module comment above), else ``invalid`` ``selector_malformed`` at
+    ``pointer``."""
+    alias: str | None = None
+    target = selector
+    if type(selector) is not str:
+        raise RuleRefusal("invalid", "selector_malformed", pointer)
+    if not selector.startswith(("/", "$")):
+        alias, colon, target = selector.partition(":")
+        if not colon or _ALIAS.fullmatch(alias) is None:
+            raise RuleRefusal("invalid", "selector_malformed", pointer)
+    if target == SOURCE_HANDLE:
+        return Selector(alias, target, True)
+    if _POINTER.fullmatch(target) is None or SOURCE_HANDLE in target:
+        raise RuleRefusal("invalid", "selector_malformed", pointer)
+    return Selector(alias, target, False)
+
+
 def is_source_handle(selector: str) -> bool:
-    """Whether a ``read`` selector names the trusted native-subject handle (``$source_record``,
-    alone or after an observation alias: ``permit:$source_record``)."""
-    return selector == SOURCE_HANDLE or selector.endswith(f":{SOURCE_HANDLE}")
+    """Whether a selector names the trusted native-subject handle (``$source_record``, alone or
+    after an observation alias: ``permit:$source_record``); a selector that cannot be classified
+    names nothing (``parse_selector`` refuses it)."""
+    try:
+        return parse_selector(selector, "/").handle
+    except RuleRefusal:
+        return False
+
+
+def require_selector(selector: str, pointer: str, *, handle: str | None) -> Selector:
+    """``selector`` parsed; when it names the trusted handle, refused with ``handle`` (the
+    member may not read the handle: a key component derives an identity from it, an extent
+    endpoint a time, an evidence selector a cell), else returned."""
+    parsed = parse_selector(selector, pointer)
+    if parsed.handle and handle is not None:
+        raise RuleRefusal("invalid", handle, pointer)
+    return parsed
 
 
 class _Walk:
@@ -100,8 +157,11 @@ class _Walk:
     def value(self, node: Mapping[str, Any], pointer: str, depth: int, deriving: bool) -> None:
         self.count(pointer, depth)
         op = str(node["op"])
-        if op == "read" and deriving and is_source_handle(str(node["selector"])):
-            raise RuleRefusal("invalid", "source_handle_derived", f"{pointer}/selector")
+        if op == "read":
+            here = f"{pointer}/selector"
+            require_selector(
+                node["selector"], here, handle="source_handle_derived" if deriving else None
+            )
         for member, slot in _REFS.get(op, ()):
             self.citations.append(Citation(f"{pointer}/{member}", node[member], slot, node))
         feeds = deriving or op in _DERIVING  # a handle may not reach a deriving operator

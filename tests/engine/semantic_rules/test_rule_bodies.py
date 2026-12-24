@@ -11,7 +11,7 @@ import pytest
 
 from engine.semantic_rules import RULE_KIND
 from tests.engine.semantic_rules.support import refused
-from tests.support.semantic_rules import RulesWorld, journey_instance
+from tests.support.semantic_rules import TENANT, RulesWorld, artifact_ref, journey_instance
 
 SELECTOR, EXTENT, MULTIPLICITY = 7, 9, 13
 
@@ -127,8 +127,30 @@ def test_an_unknown_extent_never_claims_a_known_endpoint(
 
 
 def test_a_declared_measure_with_its_rule_records(rules: RulesWorld) -> None:
-    measure = rules.rule(journey_instance(10))
-    rule = _rule(MULTIPLICITY, aggregate="declared_measure", measure_rule_ref=dict(measure.ref))
+    """The measure rule resolves exactly (ADR-186 §4: it is a pinned artifact, never a record of
+    this owner, which has no measure rule kind; was a recorded condition rule before)."""
+    measure = artifact_ref("ArtifactDescriptor", "measure-fixture")
+    rules.artifacts.pin(TENANT, measure)
+    rule = _rule(MULTIPLICITY, aggregate="declared_measure", measure_rule_ref=measure)
     assert rules.rule(rule).kind == RULE_KIND
-    rule["body"]["measure_rule_ref"] = dict(measure.ref) | {"digest": "e" * 64}
+    rule["body"]["measure_rule_ref"] = measure | {"digest": "e" * 64}
     assert refused(lambda: rules.rule(rule))[1] == "reference_unresolved"
+
+
+@pytest.mark.parametrize("index", [10, 13], ids=["condition-rule", "multiplicity-rule"])
+def test_a_recorded_rule_is_never_a_measure_rule(rules: RulesWorld, index: int) -> None:
+    """No rule body kind of this owner is a measure rule (ADR-186 §4, audit F4)."""
+    recorded = rules.rule(journey_instance(index))
+    rule = _rule(MULTIPLICITY, aggregate="declared_measure", measure_rule_ref=dict(recorded.ref))
+    assert refused(lambda: rules.rule(rule)) == (
+        "invalid",
+        "reference_kind_not_allowed",
+        "/body/measure_rule_ref",
+    )
+
+
+def test_a_transform_is_never_a_measure_rule(rules: RulesWorld) -> None:
+    rules.registry("lookup_codebook")
+    lookup = rules.transform("lookup_codebook")
+    rule = _rule(MULTIPLICITY, aggregate="declared_measure", measure_rule_ref=dict(lookup.ref))
+    assert refused(lambda: rules.rule(rule))[1] == "reference_kind_not_allowed"
