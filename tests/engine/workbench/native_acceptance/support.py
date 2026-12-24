@@ -8,41 +8,27 @@ registry with the real kernel bridge (``KernelAcceptances``) and the batch store
 installation, and connects the fixture ``AcceptanceProvider`` and a permitting identity witness.
 ``command`` runs one command exactly as a client does: the precondition read, then the POST with
 its key and If-Match; ``decide`` claims the deciding job, runs the scheduler's handler and records
-its outcome (``finish``), as the one scheduler does.
+its outcome (``finish``), as the one scheduler does. The mounting is
+``tests.support.native_acceptance_routes.AcceptanceMount`` (shared with the browser test server).
 """
 
 from __future__ import annotations
 
 import json
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 from typing import Any
 
-from engine.execution import claim, finish, read_job
-from engine.native_acceptance import (
-    KernelAcceptances,
-    NativeAcceptanceHandler,
-    StagedBatch,
-    proposal_of,
-)
+from engine.native_acceptance import StagedBatch
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.commands import CommandRegistry
-from engine.workbench.native_acceptance import NATIVE_ACCEPTANCE_PURPOSE, NativeAcceptanceOwner
-from engine.workbench.native_handles import NativeHandleStore
+from engine.workbench.native_acceptance import NATIVE_ACCEPTANCE_PURPOSE
 from engine.workbench.routes import NATIVE_ACCEPTANCE_ROUTES
 from tests.engine.workbench.commands.support import Session
 from tests.engine.workbench.ontology_registry.support import _second_session
 from tests.engine.workbench.support import ORIGIN, T0, ControlWitness, Fields, active
-from tests.support.acquisition import ROOT as RUN_ROOT
-from tests.support.canonical_commits import CommitWorld, available_witness, context
-from tests.support.execution import AUTHORITY, attempt
-from tests.support.native_acceptance import (
-    AcceptanceProvider,
-    IntakeWorld,
-    LosingIntake,
-    intake_world,
-    permits,
-)
-from tests.support.postgres import Connection, PgCluster, StorageFactory
+from tests.support.native_acceptance import AcceptanceProvider, IntakeWorld
+from tests.support.native_acceptance_routes import AcceptanceMount
+from tests.support.postgres import PgCluster, StorageFactory
 from tests.support.source_catalog import BUDGET_ROOT, REALM
 
 OTHER_MAILBOX = "other-tenant@example.invalid"
@@ -93,31 +79,12 @@ class AcceptanceRouteWorld:
         self.sessions = {"author": (Session(client, token, ORIGIN), signed)}
         self.sessions["other"] = _second_session(mount, OTHER_MAILBOX)
         self.tenant: str = signed.tenant_id
-        database = factory("native_acceptance_routes")
-
-        def connect() -> Connection:
-            conn = cluster.connect(database.name, role=database.migrator)
-            conn.execute("SELECT set_config('app.tenant_id', %s, false)", (self.tenant,))
-            conn.commit()
-            return conn
-
-        seed = connect()
-        CommitWorld(seed, tenant=self.tenant).seed(scopes=("A",)).root(
-            "job-R", "A", "cancel-R", ledger=RUN_ROOT
-        )
-        seed.commit()
-        seed.close()
-        self.connect = connect
-        self.world: IntakeWorld = intake_world(T0, capabilities=("snapshot",), tenant=self.tenant)
-        losing = LosingIntake(
-            self.world.acquisition.runs, self.world.acquisition.contracts.contracts
-        )
-        losing.record_profile(REALM, dict(self.world.profile), tenant_id=self.tenant, now=T0)
-        self.world.intake = losing
-        self.jobs = KernelAcceptances(losing, connect, available_witness, "A", AUTHORITY)
-        self.owner = NativeAcceptanceOwner(
-            losing, catalog(), jobs=self.jobs, store=NativeHandleStore(connect)
-        )
+        mounted = AcceptanceMount(cluster, factory("native_acceptance_routes"), self.tenant, T0)
+        self.mounted = mounted
+        self.connect = mounted.connect
+        self.world: IntakeWorld = mounted.world
+        self.jobs = mounted.jobs
+        self.owner = mounted.owner
         self.provider = AcceptanceProvider(None)
         mount.command_provider = self.provider
         mount.command_registry = self.owner.install(CommandRegistry(catalog()))
@@ -126,7 +93,7 @@ class AcceptanceRouteWorld:
 
     def staged(self) -> StagedBatch:
         """A staged intake of a complete comparable frame of two permits."""
-        return self.world.stage(self.world.staged_run(permits(1, 2)))
+        return self.mounted.staged()
 
     def get(self, path: str, who: str = "author") -> Any:
         return self.sessions[who][0].get(path)
@@ -137,13 +104,7 @@ class AcceptanceRouteWorld:
         return json.loads(response.content)
 
     def request_body(self, staged: StagedBatch, **changes: Any) -> dict[str, Any]:
-        return {
-            "batch_ref": {"contract_owner": "C201.NativeAcceptedBatchV2", "id": staged.batch_id,
-                          "evidence_locator": f"native-batch:{staged.batch_id}"},
-            "acceptance_policy_binding": self.world.binding(staged),
-            "expected_native_head_ref": None,
-            "extraction_receipt_refs": [staged.extraction_ref()],
-        } | changes  # fmt: skip
+        return self.mounted.request_body(staged, **changes)
 
     def command(
         self,
@@ -171,21 +132,4 @@ class AcceptanceRouteWorld:
 
     def decide(self, job_id: str) -> Any:
         """Claim the deciding job and run the scheduler's handler for it (its outcome)."""
-        conn = self.connect()
-        try:
-            held = claim(conn, job_id, f"{job_id}-attempt", attempt(),
-                         context("A", self.tenant), lease_seconds=600)  # fmt: skip
-            view = read_job(conn, job_id, ("A",), self.tenant)
-            conn.commit()
-        finally:
-            conn.close()
-        handler = NativeAcceptanceHandler(self.world.intake, self.connect, available_witness, "A")
-        assert view is not None and proposal_of(str(view.spec["payload_ref"])) is not None
-        outcome = handler.run(view, held, lambda: datetime.now(UTC))
-        conn = self.connect()  # the scheduler records the attempt (its claim ends)
-        try:
-            finish(conn, job_id, held.fence, outcome, context("A", self.tenant))
-            conn.commit()
-        finally:
-            conn.close()
-        return outcome
+        return self.mounted.decide(job_id)
