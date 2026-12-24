@@ -10,14 +10,15 @@
   ``no_candidate``; precedence by declared ontology scope, never rank);
 * ``documents``: closed decoding and server identity; ``evidence``: ``IntakeEvidence`` over
   ``engine.semantic_intake``; ``entry_use``: ``DeskEntryUse`` (a manifest entry's use through
-  ``engine.use_policy``); ``records``: the refusal and the seams.
+  ``engine.use_policy``; its ``use_scope_ref`` names the review exactly: ``use_scope_ref``);
+  ``records``: the refusal and the seams.
 
 In process (D-SEM01B-1); no activation, canonical write, network, model or source contact
 (ADR-178).
 """
 
 from .documents import decode_definition, decode_manifest, decode_package, decode_profile
-from .entry_use import USE_SCOPE_KIND, DeskEntryUse
+from .entry_use import USE_SCOPE_KIND, USE_SCOPE_VERSION, DeskEntryUse, use_scope_ref
 from .evidence import IntakeEvidence
 from .packages import KnowledgePackages, PackageState, PackageVersion
 from .profiles import (
@@ -73,6 +74,7 @@ __all__ = [
     "REFERENCE_MEMBERS",
     "REVIEW_PERMISSION",
     "USE_SCOPE_KIND",
+    "USE_SCOPE_VERSION",
     "DeskEntryUse",
     "EntryUse",
     "Event",
@@ -97,4 +99,5 @@ __all__ = [
     "decode_manifest",
     "decode_package",
     "decode_profile",
+    "use_scope_ref",
 ]

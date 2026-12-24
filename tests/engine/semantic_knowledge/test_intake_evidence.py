@@ -55,7 +55,12 @@ def world() -> tuple[IntakeWorld, KnowledgeWorld]:
 def test_a_profile_over_a_real_view_is_proposed_and_reviewed_once_validated() -> None:
     intake, knowledge = world()
     view = intake.assemble(intake.deliver(intake.packet()))
-    state = knowledge.propose(knowledge.create_profile(profile_body(copy.deepcopy(dict(view.ref)))))
+    scoped = {  # a profile is scoped within its view (ADR-180 §4)
+        "scope": copy.deepcopy(view.document()["scope"]),
+        "workload_binding": copy.deepcopy(view.document()["workload_binding"]),
+    }
+    body = profile_body(copy.deepcopy(dict(view.ref)), **scoped)
+    state = knowledge.propose(knowledge.create_profile(body))
     with pytest.raises(ReviewRefusal) as caught:
         knowledge.review(state)
     assert caught.value.code == "evidence_view_not_validated"

@@ -14,7 +14,10 @@ changes. A version is checked before it is recorded (AC1, C202 §4):
   every required unresolved claim names a claim that is still unresolved, a hypothesis or
   contradicted (a profile never resolves one by listing it);
 * every support and contrary item is an evidence item of the exact current evidence view the
-  profile cites as ``packet_ref`` (``EvidenceSource``; never a packet read again);
+  profile cites as ``packet_ref`` (``EvidenceSource``; never a packet read again), and the
+  profile is scoped within that view: each listed ``scope`` member a subset of the view's, each
+  single one (task kind, relation and consequence class, population) equal to it
+  (``scope_beyond_view``), its ``workload_binding`` the view's (``workload_binding_differs``);
 * its ``assurance_policy_ref`` (the review rubric: a published assurance policy), mapping and
   joinability proposal refs and workload binding resolve exactly through the reference seam
   (``ProfileReferences``; ``reference_unresolved`` at the member, 503 with no seam);
@@ -180,6 +183,30 @@ def _claim_problems(body: Mapping[str, Any]) -> list[tuple[str, str]]:
     return found
 
 
+# A profile is scoped within its cited view's C202 ``Scope`` (ADR-180 §4): each listed member a
+# subset of the view's, each single member equal to it; its ``workload_binding`` is the view's.
+SCOPE_SUBSETS: Final = ("family_ids", "source_refs", "jurisdictions", "representation_versions")
+SCOPE_EQUALS: Final = ("task_kind", "relation_class", "consequence_class", "population_ref")
+
+
+def _scope_problems(body: Mapping[str, Any], view: Mapping[str, Any]) -> list[tuple[str, str]]:
+    """``(code, pointer)`` of each way ``body`` claims a scope or workload beyond ``view``'s:
+    ``scope_beyond_view`` at the scope member, ``workload_binding_differs``."""
+    mine, theirs = plain(body["scope"]), plain(view.get("scope") or {})
+    problems = [
+        ("scope_beyond_view", f"/scope/{name}")
+        for name in (*SCOPE_EQUALS, *SCOPE_SUBSETS)
+        if (
+            mine[name] != theirs.get(name)
+            if name in SCOPE_EQUALS
+            else any(item not in (theirs.get(name) or ()) for item in mine[name])
+        )
+    ]
+    if plain(body["workload_binding"]) != plain(view.get("workload_binding")):
+        problems.append(("workload_binding_differs", "/workload_binding"))
+    return problems
+
+
 def _content(body: Mapping[str, Any]) -> dict[str, Any]:
     """A profile body without the members a re-snapshot may change."""
     return {k: plain(v) for k, v in body.items() if k not in _SNAPSHOT_MEMBERS}
@@ -314,6 +341,9 @@ class SourceProfiles:
         for pointer, item in _citations(body):
             if not any(plain(item) == plain(e) for e in items):
                 raise KnowledgeRefusal("invalid", "evidence_not_in_view", pointer)
+        problems = _scope_problems(body, view)
+        if problems:
+            raise KnowledgeRefusal("invalid", problems[0][0], problems[0][1])
 
     def resolves(self, realm: str, tenant_id: str, member: str, value: Mapping[str, Any]) -> bool:
         """Whether one cited reference resolves now (``False`` with no seam)."""

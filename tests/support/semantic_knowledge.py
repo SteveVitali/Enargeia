@@ -114,12 +114,24 @@ class FixtureEvidence:
         tenant: str = TENANT,
         lifecycle: str = "valid",
         identifier: str | None = None,
+        scope: Mapping[str, Any] | None = None,
+        workload_binding: Mapping[str, Any] | None = None,
     ) -> Doc:
+        """A view of ``items``; its ``scope`` and ``workload_binding`` are the pinned profile's
+        unless given (a profile is scoped within its view's, ADR-180 §4)."""
         identifier = identifier or f"view-{len(self.views) + 1}"
         digest = hashlib.sha256(encode([identifier, *map(json.dumps, items)])).hexdigest()
         ref = artifact_ref(VIEW_KIND, identifier, "1", digest)
+        pinned = _seam_profile()
         self.views[(tenant, identifier)] = [
-            {"artifact": ref, "evidence": list(items)},
+            {
+                "artifact": ref,
+                "scope": copy.deepcopy(dict(scope or pinned["scope"])),
+                "evidence": list(items),
+                "workload_binding": copy.deepcopy(
+                    dict(workload_binding or pinned["workload_binding"])
+                ),
+            },
             lifecycle,
             True,
         ]

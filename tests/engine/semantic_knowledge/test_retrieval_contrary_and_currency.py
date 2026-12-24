@@ -18,6 +18,7 @@ from engine.semantic_knowledge import (
     KnowledgeRefusal,
     PackageState,
     RetrievalTrace,
+    use_scope_ref,
 )
 from engine.semantic_knowledge.records import EntryUse
 from tests.support.semantic_intake import intake_world
@@ -207,17 +208,18 @@ def test_without_an_entry_use_judge_a_retrieval_is_unavailable(
 def test_the_desk_entry_use_evaluates_the_recorded_review_through_use_policy() -> None:
     intake = intake_world()
     use: EntryUse = DeskEntryUse(intake.contracts.desk)
-    ref = {"schema_uri": "urn:enargeia:phase2:E201:contracts:1", "kind": "UseScope"}
-    review = intake.metadata_review
-    assert use.use(REALM, intake.tenant, ref | {"id": review}, intake.tick()) == "permit"
-    assert use.use(REALM, "tenant-x", ref | {"id": review}, intake.tick()) == "use_scope_unknown"
+    recorded = intake.contracts.desk.review(REALM, intake.metadata_review)
+    assert recorded is not None
+    ref = use_scope_ref(recorded)  # the exact ref (ADR-180 §2)
+    assert use.use(REALM, intake.tenant, ref, intake.tick()) == "permit"
+    assert use.use(REALM, "tenant-x", ref, intake.tick()) == "use_scope_unknown"
     assert use.use(REALM, intake.tenant, ref | {"id": "nope"}, intake.tick()) == (
         "use_scope_unknown"
     )
-    wrong = ref | {"id": review, "kind": "UseEvaluation"}
+    wrong = ref | {"kind": "UseEvaluation"}
     assert use.use(REALM, intake.tenant, wrong, intake.tick()) == "use_scope_wrong_kind"
     intake.hold()
-    denied = use.use(REALM, intake.tenant, ref | {"id": review}, intake.tick())
+    denied = use.use(REALM, intake.tenant, ref, intake.tick())
     assert denied != "permit" and denied.startswith("use_")
 
 

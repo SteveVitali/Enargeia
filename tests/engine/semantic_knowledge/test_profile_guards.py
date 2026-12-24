@@ -116,6 +116,8 @@ def test_an_unresolved_reference_is_refused(
     knowledge.references.add(member, invented if member != "workload_binding" else body[member])
     if member.endswith("_refs"):
         knowledge.references.add(member, invented)
+    if member == "workload_binding":  # a profile's workload is its view's (ADR-180 §4)
+        body["packet_ref"] = knowledge.evidence.add([DOC], workload_binding=body[member])
     assert knowledge.create_profile(body).head.document()[member] == body[member]
 
 
@@ -251,3 +253,64 @@ def test_current_use_is_judged_again_at_read(knowledge: KnowledgeWorld) -> None:
     with pytest.raises(KnowledgeRefusal) as unknown:
         knowledge.profiles.current_use(REALM, TENANT, state, knowledge.tick())
     assert unknown.value.kind == "unavailable"
+
+
+# --- ADR-180 §4: a profile is scoped within its cited view -------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("member", "value"),
+    [
+        ("task_kind", "another_task"),
+        ("family_ids", ["synthetic_fixture", "H1"]),
+        ("source_refs", [artifact_ref("dataset", "invented-source")]),
+        ("jurisdictions", ["invented-jurisdiction"]),
+        ("representation_versions", ["invented-representation"]),
+        ("relation_class", "another_relation"),
+        ("consequence_class", "another_consequence"),
+        ("population_ref", artifact_ref("CoverageAssessment", "invented-population")),
+    ],
+)
+def test_a_profile_scoped_beyond_its_view_is_refused(
+    knowledge: KnowledgeWorld, member: str, value: Any
+) -> None:
+    body = profile_body(view(knowledge))
+    body["scope"] = body["scope"] | {member: value}
+    caught = refused(knowledge, body)
+    assert (caught.kind, caught.code, caught.pointer) == (
+        "invalid",
+        "scope_beyond_view",
+        f"/scope/{member}",
+    )
+
+
+def test_a_profile_scoped_within_its_view_is_kept(knowledge: KnowledgeWorld) -> None:
+    pinned = profile_body(view(knowledge))["scope"]
+    source = artifact_ref("dataset", "source-1")
+    broad = pinned | {
+        "family_ids": ["synthetic_fixture", "H1"],
+        "source_refs": [source, artifact_ref("dataset", "source-2")],
+        "jurisdictions": ["j1", "j2"],
+        "representation_versions": ["r1", "r2"],
+    }
+    cited = knowledge.evidence.add([DOC], scope=broad)
+    narrow = pinned | {"source_refs": [source], "jurisdictions": ["j2"]}
+    body = profile_body(cited, scope=narrow)
+    assert knowledge.create_profile(body).head.document()["scope"] == narrow
+
+
+def test_a_profile_whose_workload_differs_from_its_views_is_refused(
+    knowledge: KnowledgeWorld,
+) -> None:
+    body = profile_body(view(knowledge))
+    body["workload_binding"] = body["workload_binding"] | {"workload_ids": ["Q14", "Q15"]}
+    knowledge.references.add("workload_binding", body["workload_binding"])
+    caught = refused(knowledge, body)
+    assert (caught.kind, caught.code, caught.pointer) == (
+        "invalid",
+        "workload_binding_differs",
+        "/workload_binding",
+    )
+    cited = knowledge.evidence.add([DOC], workload_binding=body["workload_binding"])
+    kept = knowledge.create_profile(body | {"packet_ref": cited})
+    assert kept.head.document()["workload_binding"] == body["workload_binding"]
