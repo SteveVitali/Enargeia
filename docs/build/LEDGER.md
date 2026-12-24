@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DISC03C            # 130 (not yet dispatched); inFlight: DATA02B #74 round 1 (CI, coordinator mutants, focused re-review) (B74 O1/O6)
+nextTicket:      DISC03C            # 130 dispatched 2026-12-24T04:42:55Z; inFlight: DATA02B #74 focused re-review, DISC03C worker (B74 O1/O6)
 lastCompleted:   DATA02B
 blockedOn:
 pauseRequested:  false            # B77
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-data02b  # PR #74 → stevenvitali/enargeia-v09-data02a (#73 merged); draft
+chainTip:        stevenvitali/enargeia-v09-disc03c  # DISC03C in progress (not pushed); #74 → …data02a (draft, round 1 in re-review); #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-24T04:22:11Z
+updatedAt:       2026-12-24T04:42:55Z
 ```
 
 ## OPEN FINDINGS
@@ -1174,3 +1174,5 @@ updatedAt:       2026-12-24T04:22:11Z
 - 2026-12-24T04:16:00Z — DATA02B repair round 1 worker-close — # 129 (fresh; data02b-fix1 a522622b..HEAD; ADR-168 amends ADR-166/167). Review F1 MAJOR/K1: the copied retry loop is deleted; register_native_handles is commit_change(then=) and accept_registration accept_change(then=) (ADR-165), so commit_refused, retries and CommitOutcomeUnknown are the kernel's. K2: install_validator reserves native_handle_registration (exclusive). K3: attachments via store_artifact with producer provenance. Audit F2: one identity per accepted observation (observation_repeated in a plan, observation_registered across plans). F3: a second tenant may attach to the shared handle; read_handle lists only the reader's attachments (D-DISC01B-10, D-OPS03-10 cited). F4: only the unique tuple is tuple_collision; held storage/attachment identities named. F6 readable observation scopes; F7 replay in plan order; F9 two legacy adapters refused. Review F2/F8 single-field tests. Worker: lint 0, Linux mypy 0 (355), PG 737 passed (native, workbench native, canonical_commits, disabled-kernel, architecture), non-PG 453 + 62; mutants 36/37 killed, r05 equivalent, r12-r14 no target; no frontend change. New row D-DATA02B-9 (artifact-kind ownership); D-DATA02B-1 kernel half delivered (apply phase stays DATA02C). No test corrected; no fixture/digest/SQL/grant change. Disk below 12 GB for about 30 min: PG runs held, then resumed. Next: coordinator merge, push, re-review. · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-24T04:22:11Z — repair — DATA02B # 129 round 1 (fresh worker; data02b-fix1 a522622b..8a22d744; ADR-168) merged at 74ebe78b, then the DATA02A closeout (f586a2b1, in main) merged forward. Inputs: review CHANGES REQUIRED (MAJOR F1: the copied commit_change retry loop, already drifted: a definite COMMIT refusal reported unknown; minors F2-F4; 11 mutant survivors); audit (F1 the same; F2 one observation under several identities; F3 cross-tenant attachment and its hint; F4 every unique violation as tuple_collision; F5 = K2; F6-F9). CI 51476322252 on b35b8f64: success. Fixed: registration through the kernel's commit_change/accept_change(then=) (ADR-165; copied loop deleted); install_validator reserves the operation exclusively; attachments through store_artifact with provenance; observation_repeated/observation_registered (one identity per observation, row-locked); cross-tenant attachment allowed for shared handles with read_handle showing only readable groups (reading for the operator, D-DATA02B-5); typed handle_id_collision/handle_storage_held/attachment_identity_held; readable-scope batch reads; replay in plan order; legacy_adapter_ambiguous. D-DATA02B-9 opened (artifact-kind ownership: a squatted attachment identity blocks that attachment; kernel, DATA02C/REC.1). Worker: lint 0, mypy 0 (355), 737 pg-suite passed at 20 GB free, offline 453 + 62; mutants 36/37 (r05 equivalent; r12-r14 gone with the loop); bundle unchanged 153,197 B. Rule slips: selective reads (DEFERRALS by search, ticket and dispatch note not reread); an AGENTS heading time reused; one usage-limit pause. Next: CI, coordinator mutants (disk 9 GB: waiting), focused re-review. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-24T04:42:55Z — dispatch — DISC03C # 130 dispatched to a fresh worker on stevenvitali/enargeia-v09-disc03c (forked from the DATA02B tip 676bfba1 while #74 is in its focused re-review: B74 O1). No closure.json (closure inside the contract companions, as DISC04). ADR-169 reserved for a DATA02B round 2; DISC03C ADRs from 170. Progress: 52/126 rows (51 merged, #74 draft), 74 outstanding. · harness: claude-code/claude-opus-5-5/coordinator
