@@ -65,4 +65,38 @@ identity and principal-attributed history), -9 (staging and composed layers). No
 D-DATA00F1-2, D-FUND06-4, D-AMEND01-2, D-OPS02-1, D-ADMIN01B-1, D-ADMIN01B-3, D-OPS03-10 (status
 unchanged).
 
+## Repair round 1 (ADR-164)
+
+Fixes the audit's F1-F12, the review's MINOR-1..4, NIT-1/-4/-5 and mutant gaps, and the CI failure
+(`test_disabled_kernel.py` now names `engine/canonical_commits/acceptance.py` as the third kernel
+bridge by file). ADR-164 amends ADR-162/163 by reference.
+
+- **Read scopes (F1, F2, F6):** the input vector names exactly the owning and read scopes (decode-time
+  `input_vector_scope`); an inconsistent vector names only cuts in those scopes (a requirement elsewhere
+  is the pointer `/effect/read_scope_ids`), at `/input/effect/input_vector/<i>/sequence`; each read
+  binding is judged per read scope at that scope's epoch; every reference (and partition) resolves only
+  in the readable scopes (`artifacts.resolve(..., scopes=)`), and dependencies only in the effect's scopes.
+- **Atomicity (F3):** `accept_change` runs under one savepoint after re-decoding and dispatch, so any
+  refusal leaves the caller's transaction unchanged; a held derived identity is `identifier_conflict`.
+- **The transaction's own reads (F4, F5, F7):** the stored allocation is read in its closed shape, inline
+  or partitioned (every partition resolved and checked; object-held: `allocation_unavailable`); the
+  validator gets its own decoding and deep copies, its result must be exact immutable values, and the
+  fingerprint is recomputed; a proposal not equal to the decoding of its own body is refused.
+- **Low items:** escaped member identities (F8), the group check after the gates and per tenant (F9),
+  `current_use_failed` for a failing gate (F10), `nul_character` 400 (F11), `commit_refused` for a COMMIT
+  the database definitely refused (NIT-1), an HTTP shipped-runtime 503 test (NIT-4).
+- **Recorded, not changed:** D-DATA02A-10 (participant job bound to its change; operator, with
+  D-DATA02A-1) and D-DATA02A-11 (commit-order paging). D-FUND06-4 gets the single trigger DATA02C (136).
+- **Tests:** `tests/engine/canonical_commits/` 161 (new: test_read_scope_boundaries_pg.py,
+  test_allocation_manifests_pg.py, test_refusal_isolation_pg.py), `tests/engine/workbench/commits/` 26.
+  Two landed assertions of the faulty behaviour were corrected (run ledger, Repair round 1).
+
+Verification (round 1): `make lint` exit 0; Linux mypy 0 issues (344 files); 804 passed across
+`tests/engine/canonical_commits`, `tests/engine/workbench/commits`, `tests/engine/execution` and
+`tests/architecture`; frontend unit 244; Playwright `canonical-commits.spec.ts` + `layout-accessibility.spec.ts`
+17 passed; transfer 1,462 + 149,653 + 1,955 = 153,070 of 153,600 (no frontend source changed); mutants:
+the review's 25 (24 killed, R07 equivalent) and 29 of the round's own (all killed). Interface changes for
+subtype owners are listed in ADR-164 Consequences. No pinned SQL, fixture, digest, schema object, grant,
+role or policy changed.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

@@ -11,11 +11,13 @@ only with an installed subtype; otherwise the route stays the uninstalled typed 
 inspectors mount whether or not a subtype is installed.
 
 The command's input is the D201 ``CanonicalChangeProposal``: the kernel decodes it (schema-invalid
-400 with its pointers; any other refusal of its shape 422), the effect's root must be the command
+400 with its pointers, and a NUL anywhere in it 400 ``nul_character``, as in a read's identifier,
+cursor or filter; any other refusal of its shape 422), the effect's root must be the command
 guard's budget root (422 ``budget_root_differs``) and its derived identities must fit an E201
 ``Ref`` (422 ``identifier_too_long``). The kernel's refusals map by disposition: invalid 422,
 conflict or stale head/fence 409, a changed policy epoch 412, absent 404, forbidden 403,
-unavailable 503. A lost commit acknowledgement leaves the command's outcome unknown; the same key
+unavailable 503 (a COMMIT the database definitely refused: 503 ``dependency_unavailable``, nothing
+accepted). A lost commit acknowledgement leaves the command's outcome unknown; the same key
 and body reconcile it through the shared lookup, and the same proposal (any key) resolves the
 original receipt after the current gates.
 
@@ -31,6 +33,7 @@ from datetime import datetime
 from typing import Any, Final
 
 from engine.canonical_commits import (
+    ChangeProposal,
     CommitRefusal,
     GroupView,
     decode_proposal,
@@ -73,22 +76,41 @@ _STATUS: Final = {
 }
 _SPECIFIC: Final = {
     "proposal_shape": ("invalid_request", 400),
+    "nul_character": ("invalid_request", 400),
     "policy_epoch_changed": ("stale_version", 412),
     "subtype_unavailable": ("dependency_unavailable", 503),
+    "commit_refused": ("dependency_unavailable", 503),
 }
 
 
-def refusal(error: CommitRefusal) -> CommandRefusal:
-    """The closed Problem of a kernel refusal (module docstring)."""
+def refusal(error: CommitRefusal, proposal: ChangeProposal | None = None) -> CommandRefusal:
+    """The closed Problem of a kernel refusal (module docstring). A missing or future cut is named
+    at its own input-vector entry (``/input/effect/input_vector/<index>/sequence``, a JSON pointer
+    into the submitted array); the kernel names cuts only in the change's own owning and read
+    scopes (the permitted diagnostics, ADR-164 §1)."""
     code, status = _SPECIFIC.get(error.code) or _STATUS[error.disposition]
     errors = [FieldError("/input" + p, error.code) for p in error.pointers]
+    vector = [scope for scope, _ in proposal.input_vector] if proposal is not None else []
     errors += [
-        FieldError(f"/input/effect/input_vector/{s}", f"requires:{n}") for s, n in error.cuts
+        FieldError(
+            f"/input/effect/input_vector/{vector.index(s)}/sequence"
+            if s in vector
+            else "/input/effect/input_vector",
+            f"requires:{n}",
+        )
+        for s, n in error.cuts
     ]
     # Without a pointer the reason is named at the input itself: the caller's own records only,
     # never a name, count or digest of anything the caller cannot see.
     errors = errors or [FieldError("/input", error.code)]
     return CommandRefusal(code, status, error.code, field_errors=errors)
+
+
+def _no_nul(*values: str | None) -> None:
+    """A read identifier, cursor or filter holding a NUL names nothing a column can hold (400,
+    as ADR-126)."""
+    if any(v is not None and "\x00" in v for v in values):
+        raise CommandRefusal("invalid_request", 400, "nul_character")
 
 
 def receipt_ref(ref: VersionRef) -> Ref:
@@ -144,7 +166,7 @@ class CommitsOwner:
         try:
             accepted = self.store.accept(proposal, tenant)
         except CommitRefusal as error:
-            raise refusal(error) from None
+            raise refusal(error, proposal) from None
         target = receipt_ref(accepted.receipt_ref)
         count = len(accepted.members)
         return OwnerResult(
@@ -165,6 +187,7 @@ class CommitsOwner:
         """One of the four reads for ``grant`` (already checked for ``operation_id``)."""
         tenant = _tenant(grant.tenant_id)
         cursor, limit, only = query_parameters(query)
+        _no_nul(identifier, cursor, only)
         if operation_id == "arch_c03_1":
             return self.store.read(
                 tenant, lambda conn: self._list(conn, grant, cursor, limit, only)
