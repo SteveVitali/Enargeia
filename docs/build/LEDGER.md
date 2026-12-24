@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM01A             # 131 dispatched 2026-12-24T09:57:53Z; inFlight: DISC03C #75 (re-review READY WITH MINORS, CI on the ADR-173 pin), SEM01A worker (B74 O1/O6)
-lastCompleted:   DISC03C            # partial (D-DISC03C-3 owed, trigger SEM01A)
+nextTicket:      SEM01B             # 132; SEM01A worker closed 2026-12-24T11:10:10Z (partial: D-DISC03C-3 open, D-DISC03C-11 partial)
+lastCompleted:   SEM01A             # partial (D-SEM01A-1..7 owed; D-DISC03C-3 open)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-sem01a  # SEM01A in progress (dispatch only pushed); #75 → …data02b (draft, CI running); #74 → …data02a (ready); #73 merged
+chainTip:        stevenvitali/enargeia-v09-sem01a  # SEM01A worker closed on sem01a-work (not pushed); #75 → …data02b; #74 → …data02a
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-24T09:57:53Z
+updatedAt:       2026-12-24T11:10:10Z
 ```
 
 ## OPEN FINDINGS
@@ -1194,3 +1194,5 @@ updatedAt:       2026-12-24T09:57:53Z
 - 2026-12-24T09:54:26Z — coordinator — DISC03C # 130 focused re-review of repair round 1 (40b8b6a0): READY WITH MINORS. Review MAJOR-1 and audit 1-9 fixed with tests that fail without them; audit 10's F6 half is D-DISC03C-9. Reviewer mutants 14 of 18 killed (B13 equivalent). New minors → D-DISC03C-13 (an undecidable staged intake blocks its run; a non-head re-extraction is refused for ever) and D-DISC03C-14 (no test for the stage re-check under the lock, the batch in the seed id, the capture boundary; owner SEM01A). CI 51551689299 on 40b8b6a0: tests green (Python 8137 + 3 skipped, checker 356, Chromium 165); the history check failed only because the pinned validator a135161 refuses a same-day status flip dated by a full timestamp (D-DATA02B-3, -10). ADR-173 moves the CI pin to agent-skills main ca89962 (upstream fix ad39ff1); at that pin tree, dc4a8c43..HEAD and --first-parent origin/main pass with 0 violations. Lesson: validate with the CI-pinned validator, not the installed copy. Next: CI, then mark #75 ready. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-24T09:57:53Z — dispatch — SEM01A # 131 dispatched to a fresh worker on stevenvitali/enargeia-v09-sem01a (forked from the DISC03C tip 956b1fa1 while #75's CI runs: B74 O1). ADR-174 reserved for a DISC03C round 2; SEM01A ADRs from 175. Owes D-DISC03C-3 (trigger), -11 and -14. Progress: 53/126 rows (51 merged, #74 ready, #75 draft partial), 73 outstanding. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-24T11:10:10Z — SEM01A done — # 131 worker (fresh; sem01a-work ca8f439d..HEAD; ADR-175) · engine.semantic_intake (-> admission, use_policy, schemas, codec; imports no fetching package): SemanticIntake consumes closed C201 SemanticPackets into ConsumerReceipts (accepted/rejected/blocked/duplicate, never activation): admission is a desk use review of the caller's tenant, act per kind, purpose the packet's, re-judged now; a native_batch_ready batch resolved by exact id, locator, stream version and coverage; every versioned ref resolved exactly. EvidenceViews assembles one closed C202 SemanticEvidenceView per accepted packet (exact ref and fingerprint, selection receipt, exclusions, bounded EvidenceNeed proposals handed to the inbox, no fetch) and validates it. engine.workbench.semantic_intake: c201_ui14_1..5, sem_c01_1/2/3/5/6 (typed 503 shipped; tenantless 403); StoredBatches over read_native_batch; semantic packets RecordPanel in the meaning module; the three wrapper panels became RecordPanel configurations (bundle 153,594 of 153,600 B). Worker: lint 0, mypy --platform linux 0 (380), 2352 passed (execution, architecture, native_acceptance, semantic_intake, workbench), unit 246, Playwright 31; 23/23 mutants killed on an isolated copy (incl. DISC03C B2, B9, B3). AC-AUTH closure: 0 bodies missing. D-SEM01A-1..7 opened; D-DISC03C-14 DONE; D-DISC03C-11 PARTIAL; D-DISC03C-3 OPEN (no outbox delivery protocol in the kernel; trigger DATA08). Rule slips: DEFERRALS outside the named rows read by grep and headings; ACTIVE_WORK.md, EXECUTION_PROTOCOL §2 and the manifest global rules not re-read in full. ci: pending (coordinator records at push) · harness: claude-code/claude-opus-5-5/subagent

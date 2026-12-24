@@ -27,9 +27,10 @@ from engine.semantic_intake import (
 from engine.use_policy import SourceHold
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.semantic_intake import COMMANDS, READS, SEMANTIC_INTAKE_PURPOSE
-from tests.support.native_contracts import REALM, TENANT, ContractWorld, contract_world
-from tests.support.source_catalog import CatalogProvider, grant
-from tests.support.use_policy import R1
+
+from .native_contracts import REALM, TENANT, ContractWorld, contract_world
+from .source_catalog import CatalogProvider, grant
+from .use_policy import R1
 
 Doc = dict[str, Any]
 WORKLOAD = {
