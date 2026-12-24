@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA02B            # 129 (not yet dispatched); inFlight: DATA02A #73 (CI, review + audit; B74 O1/O6)
+nextTicket:      DISC03C            # 130 (not yet dispatched); inFlight: DATA02B #74 repair round 1 (B74 O1/O6)
 lastCompleted:   DATA02A
 blockedOn:
 pauseRequested:  false            # B77
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-data02a  # PR #73 → stevenvitali/enargeia-v09-disc04 (#72 ready); draft
+chainTip:        stevenvitali/enargeia-v09-data02b  # PR #74 → stevenvitali/enargeia-v09-data02a (#73 ready); draft
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-24T02:47:01Z
+updatedAt:       2026-12-24T03:26:01Z
 ```
 
 ## OPEN FINDINGS
@@ -1160,3 +1160,7 @@ updatedAt:       2026-12-24T02:47:01Z
 - 2026-12-24T02:47:01Z — re-review — DATA02A # 128 focused re-review of round 1 (read-only, 261d249c): READY WITH MINORS. F1 closed (exact input-vector scopes are D201 §4.5's reading; probes refuse with input_vector_scope; diagnostics name only owned/read scopes); F2-F11, review MINOR-1..4 and the CI failure closed; F12 and paging deferred (D-DATA02A-10/-11). New: MINOR-A an unreadable scope's cut reached the receipt through the owning scope's history; MINOR-B the use gate got live bindings; MINOR-C four partition branches untested; NITs. On DATA02B's kernel gaps: K1 recommend a commit_change hook now; K2 a narrow exclusive reservation; K3 a correct deferral. Reviewer: 195 tests, 32 mutants (27 killed). CI 51473904599 on 261d249c: success. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-24T02:47:01Z — repair — DATA02A # 128 round 2 (fresh worker; data02a-fix2 261d249c..ab5a140f; ADR-165) merged in this entry's commit. Fixed: H1 `commit_change(..., then=)` / `accept_change(..., then=)` run a subtype's writes inside the acceptance savepoint after every kernel write, re-run on retry, under the one COMMIT classification (DATA02B review F1/K1); H2 `with_validator(..., exclusive=)` reserves an operation to one validator (K2); H3 each owning scope's prefix frontier read before the validator and a prefix needing an unread scope refused (MINOR-A; reading: a later change owning A must declare B read after a group spanning A and B, ADR-165 §3, for confirmation with D-DATA02A-1); H4 deep-copied gate bindings; H5 partition tests; H6 allocation read before the validator, bindings judged before stale answers, COMMIT error classification pinned, kernel-only identifier_conflict, one MemberIdentities; H7 public `seal_artifact`/`store_artifact` with required provenance (K3). Worker: lint 0, mypy 0 (344), 834 passed, validators 0; mutants: re-review's 31/32 (M06 now equivalent), own 18/18. Rule slip: a slow mutant runner stopped by PID. Next: push (CI), coordinator mutants, merge forward into …data02b, DATA02B round 1. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-24T03:26:01Z — re-review — DATA02A # 128 focused re-review of round 2 (read-only, 5a2e8c87): READY WITH MINORS. MINOR-A/B/C and NIT-1..3 of round 1, and DATA02B's K1 (hook), K2 (exclusive reservation) and K3 (artifact store with provenance) fixed with reverting tests; MINOR-A's reading supported by D201 §4.5 and non-disclosing. New: MINOR-1 the hook can escape the savepoint with raw transaction-control SQL (D-DATA02A-12); MINOR-2 the reading's liveness coupling across scopes and tenants (note on D-DATA02A-1, operator); NIT-A..D test gaps (in D-DATA02A-12). Reviewer: 10 mutants (1 killed, 4 real gaps, 1 harmless, 4 not run: disk fell to 10-11 GB, stopped before another PostgreSQL run). Coordinator mutants on ab5a140f (hook outside the savepoint, reservation refusal, prefix unread-scope refusal, gate deep copy, reservation constructor) 5/5 killed. CI 51494689234 on 5a2e8c87: success (Python 7821 + 3 skipped, checker 356, Chromium 159). · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-24T03:26:01Z — ready — DATA02A PR #73 marked ready for the operator. Held for the operator: D-DATA02A-1 (cross-scope participant jobs), D-DATA02A-10 (a participant job bound to its planned effect) and the MINOR-2 liveness reading (decide before DATA02F/DATA08); D-DATA02A-2..9, -11, -12; F-018/D-OPS02-1; F-051. The chain continues on …data02b (#74, repair round 1). · harness: claude-code/claude-opus-5-5/coordinator
