@@ -15,8 +15,10 @@ failure or a semantic refusal is 422 with its pointer; a client's ``artifact`` i
 server's identity). The library's refusals map to absent 404, conflict 409, forbidden 403,
 invalid meaning 422, stale 412 and unknown authority 503. A read names the record's exact ref
 and, as omissions, what it cites that no longer holds now (``partial``; unknown authority is
-``partial`` with ``current_authority_unknown``, never ``available``). An exact decimal is served
-as the JSON float equal to it, or refused 503 ``exact_number_unservable``. A tenantless grant
+``partial`` with ``current_authority_unknown``, never ``available``; a record that can no longer
+be bound is ``unavailable``). An exact decimal is served as the JSON float equal to it, or refused
+503 ``exact_number_unservable``; the library records only a decimal that is that float's shortest
+form, so the served document re-hashes to its digest (ADR-186 §3). A tenantless grant
 would act platform-wide: 403 ``platform_scope_required`` (D-OPS03-10). Nothing is connected in the
 shipped runtime (``Runtime.semantic_rules`` is ``None``): every route is a typed 503 (ADR-185).
 """
@@ -160,7 +162,12 @@ class SemanticRulesOwner:
         except RuleRefusal as refusal:
             raise _refused(refusal) from None
         state = projection.resource_state(
-            recorded, grant, now, omissions=judged.omissions, unknown=judged.unknown
+            recorded,
+            grant,
+            now,
+            omissions=judged.omissions,
+            unknown=judged.unknown,
+            disabled=judged.disabled,
         )
         served: dict[str, Any] = servable({"state": state, "document": recorded.document()})
         return served

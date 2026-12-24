@@ -15,6 +15,7 @@ import pytest
 from engine.semantic_rules import CONFIG_OF, TRANSFORM_KIND
 from tests.engine.semantic_rules.support import refused
 from tests.support.semantic_rules import (
+    GEOMETRY_REFS,
     OTHER,
     TENANT,
     TRANSFORM_OPERATORS,
@@ -285,12 +286,24 @@ def test_every_cited_artifact_resolves_exactly(
     )
 
 
-def test_an_uncertainty_rule_may_be_a_recorded_rule_of_this_owner(registered: RulesWorld) -> None:
-    rule = registered.rule(journey_instance(13))
+@pytest.mark.parametrize("index", [7, 13], ids=["evidence-selector", "multiplicity-rule"])
+def test_an_uncertainty_rule_is_never_a_recorded_rule_of_this_owner(
+    registered: RulesWorld, index: int
+) -> None:
+    """No rule body kind of this owner is an uncertainty rule: the slot takes a pinned artifact
+    only (ADR-186 §4, audit F4; it took a recorded rule before), resolved exactly."""
+    rule = registered.rule(journey_instance(index))
     body = transform_body("normalize_geometry")
     body["config"]["uncertainty_rule_ref"] = dict(rule.ref)
+    assert refused(lambda: registered.create(TRANSFORM_KIND, body)) == (
+        "invalid",
+        "reference_kind_not_allowed",
+        "/config/uncertainty_rule_ref",
+    )
+    pinned = dict(GEOMETRY_REFS)["uncertainty_rule_ref"]
+    body["config"]["uncertainty_rule_ref"] = pinned
     assert registered.create(TRANSFORM_KIND, body).kind == TRANSFORM_KIND
-    body["config"]["uncertainty_rule_ref"] = dict(rule.ref) | {"version": "2"}
+    body["config"]["uncertainty_rule_ref"] = pinned | {"version": "2"}
     assert refused(lambda: registered.create(TRANSFORM_KIND, body))[1] == "reference_unresolved"
 
 

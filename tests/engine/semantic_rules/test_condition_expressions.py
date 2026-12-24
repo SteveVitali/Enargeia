@@ -20,6 +20,7 @@ from engine.semantic_rules import (
 from tests.engine.semantic_rules.support import refused
 from tests.support.semantic_rules import (
     OTHER,
+    TENANT,
     TRANSFORM_OPERATORS,
     RulesWorld,
     artifact_ref,
@@ -164,6 +165,21 @@ def test_a_case_names_a_recorded_condition_rule(rules: RulesWorld) -> None:
     assert refused(lambda: rules.rule(condition(eq(_case(selector.ref), FIELD)))) == (
         "invalid",
         "condition_rule_not_condition",
+        "/body/expression/left/condition_rule_ref",
+    )
+
+
+@pytest.mark.parametrize("standing", ["reviewed", "recorded"])
+def test_a_case_never_takes_a_pinned_artifact_as_its_condition(
+    rules: RulesWorld, standing: str
+) -> None:
+    """A ``case`` condition is a recorded condition rule of this owner, never a pinned artifact
+    however it stands (review MINOR-1: the surviving mutant M16)."""
+    pinned = artifact_ref("ArtifactDescriptor", "guard-fixture")
+    rules.artifacts.pin(TENANT, pinned, standing)
+    assert refused(lambda: rules.rule(condition(eq(_case(pinned), FIELD)))) == (
+        "invalid",
+        "reference_kind_not_allowed",
         "/body/expression/left/condition_rule_ref",
     )
 

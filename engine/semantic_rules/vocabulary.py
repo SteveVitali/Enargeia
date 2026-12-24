@@ -144,6 +144,10 @@ SOURCE_HANDLE: Final = "$source_record"
 # (ADR-185 §4, D-SEM02A-4). The schema validator separately refuses nesting deeper than 128.
 MAX_EXPRESSION_DEPTH: Final = 32
 MAX_EXPRESSION_NODES: Final = 1024
+# The bound of every JSON number a body holds: at most this many decimal digits in its exact plain
+# expansion (``1e4000`` is 4001 digits: refused at decode, never stored or served; a reading for the
+# operator, ADR-186 §3, D-SEM02A-4).
+MAX_NUMBER_DIGITS: Final = 64
 
 ARTIFACT_REF_MEMBERS: Final = ("id", "version", "kind", "schema_version", "digest")
 VERSION_REF_MEMBERS: Final = ("kind", "id", "version", "digest")

@@ -36,8 +36,8 @@ class Citation:
     Slots: ``transform:<op>`` (a recorded TransformRule of that operator), ``condition_rule``
     (a recorded condition SemanticRule), ``bound:<op>`` (a recorded TransformRule of that
     operator, else a pinned artifact), ``reviewed`` (a reviewed pinned artifact, never a record
-    of this owner), ``pinned`` (a pinned artifact, never a record of this owner) and ``cited``
-    (a recorded rule or transform, else a pinned artifact)."""
+    of this owner) and ``pinned`` (a pinned artifact, never a record of this owner: so are a
+    multiplicity rule's measure rule and a geometry transform's uncertainty rule, ADR-186 §4)."""
 
     pointer: str
     ref: Mapping[str, Any] = field(repr=False)

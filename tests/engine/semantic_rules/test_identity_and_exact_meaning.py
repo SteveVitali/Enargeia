@@ -114,7 +114,6 @@ def _direct(rules: RulesWorld, body: Any) -> Any:
     ("literal", "expected"),
     [
         pytest.param(0.25, Decimal("0.25"), id="binary-float-exact"),
-        pytest.param(0.1, Decimal.from_float(0.1), id="binary-float-own-value"),
         pytest.param(Decimal("2.5"), Decimal("2.5"), id="decimal"),
         pytest.param(parse(b"1.75"), Decimal("1.75"), id="codec-number"),
     ],
@@ -130,6 +129,31 @@ def test_a_literal_is_stored_and_hashed_as_its_exact_decimal(
     assert type(stored) is Decimal and stored == expected
     assert (
         recorded.ref["digest"] == owner_digest("logical-artifact/1", exact(recorded.document())).hex
+    )
+
+
+@pytest.mark.parametrize(
+    "literal",
+    [
+        pytest.param(0.1, id="binary-float-own-value"),
+        pytest.param(2.0**-30, id="two-to-the-minus-30"),
+        pytest.param(Decimal("9.31322574615478515625E-10"), id="two-to-the-minus-30-decimal"),
+    ],
+)
+def test_a_float_whose_shortest_form_is_another_decimal_is_refused(
+    rules: RulesWorld, literal: Any
+) -> None:
+    """A binary float is its own exact value (never ``repr``), and a read serves the float's
+    shortest form: a literal recorded as anything else would be served as another number, so it
+    is refused (ADR-186 §3; ``binary-float-own-value`` was stored as its 55-digit expansion
+    before)."""
+    body = condition(
+        {"op": "eq", "left": read("permit:/fields/a"), "right": {"op": "literal", "value": literal}}
+    )
+    assert refused(lambda: _direct(rules, body)) == (
+        "invalid",
+        "number_not_servable",
+        "/body/expression/right/value",
     )
 
 
