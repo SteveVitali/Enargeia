@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM03A             # 133; SEM01B worker closed partial (D-SEM01B-1..5 owed)
+nextTicket:      SEM03A             # 133 (not yet dispatched); inFlight: SEM01B #77 first run (CI, coordinator mutants, review + audit) (B74 O1/O6)
 lastCompleted:   SEM01B             # partial (D-SEM01B-1..5 owed; AC-UI direct HTTP only; D-DISC01A-3 PARTIAL)
 blockedOn:
 pauseRequested:  false            # B77
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-sem01b  # SEM01B worker closed on sem01b-work (not pushed); #76 → …disc03c; #75 → …data02b; #74 → …data02a; #73 merged
+chainTip:        stevenvitali/enargeia-v09-sem01b  # PR #77 → …sem01a (draft, partial); #76 → …disc03c (ready); #75 → …data02b (ready); #74 → …data02a (ready); #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-24T13:35:11Z
+updatedAt:       2026-12-24T13:37:26Z
 ```
 
 ## OPEN FINDINGS
@@ -1211,3 +1211,7 @@ updatedAt:       2026-12-24T13:35:11Z
 - 2026-12-24T12:46:32Z — dispatch — SEM01B # 132 dispatched to a fresh worker on stevenvitali/enargeia-v09-sem01b (forked from the SEM01A tip 47007557 while #76's final CI runs: B74 O1). ADR-177 reserved for a SEM01A round 2; SEM01B ADRs from 178. Bundle 6 B left (F-054 opened): panels only if they fit, else deferred to D-ADMIN01A2-2. Progress: 53/126 rows (51 merged, #74 and #75 ready, #76 in final CI), 73 outstanding. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-24T13:35:21Z — SEM01B done — # 132 worker (fresh; sem01b-work 12489cf5..HEAD; ADR-178) · engine.semantic_knowledge (in process): C202 source profiles keep unresolved, hypothesis and contradicted claims, cite only items of a current SEM01A view; ProfileReviewTarget is the first production review kind (approval needs a validated current view); C202 knowledge packages over exact served ontology versions and exact artifacts; retrieval by typed concepts keeps counterexamples and names unsearched space (no embedding run), no-candidate and truncation. engine.workbench.semantic_knowledge: 14 SEM-C02/C03 operations (typed 503 shipped; tenantless 403; stale 412). No panel (206 gzip bytes needed, 6 left; D-SEM01B-2): AC-UI direct HTTP only. Verify: make lint 0; mypy linux 0/393; pytest 2148 passed 0 skipped; 27/27 mutants killed on an isolated copy; closure 0 bodies missing. D-SEM01B-1..5 opened; D-DISC01A-3 PARTIAL. BUILD_INDEX PR #77 assumed. ci: pending (coordinator records at push) · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-12-24T13:37:26Z — ready — SEM01A PR #76 marked ready 2026-12-24T13:24Z (partial: D-SEM01A-1..10 owed; D-SEM01A-8 needs an operator reading). Final CI 51587826714 on 47007557: success (Python 8298 + 3 skipped, checker 356, Chromium 165; validator tree 0 and history 0 at ca89962). · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-24T13:37:26Z — coordinator — SEM01B # 132 first run merged (sem01b-work 12489cf5..37f9db01 → stevenvitali/enargeia-v09-sem01b, --no-ff; ADR-178). Closed partial: AC-UI direct HTTP only, the SEM-C02/C03 panels deferred (D-SEM01B-2: a minimal panel measured 206 gzip bytes, 6 left; F-054). D-DISC01A-3 PARTIAL; D-SEM01A-5 open (intake still refuses profile and package refs). Next: PR #77, CI, coordinator mutants, review + audit. Progress: 54/126 done (51 merged, #74, #75, #76 ready), 72 outstanding; SEM01B in review. · harness: claude-code/claude-opus-5-5/coordinator
