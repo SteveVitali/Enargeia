@@ -398,3 +398,41 @@ def test_the_validator_never_changes_what_it_reads(native_world: NativeWorld) ->
             heads) == snapshot  # fmt: skip
     assert [a.owning_scope_id for a in result.allocations] == ["B", "A"]
     assert [h.version for h in result.head_changes] == ["native-registration-1"] * 2
+
+
+def test_unavailable_current_control_refuses_the_registration(native_world: NativeWorld) -> None:
+    """The shipped witness answers no scope available: nothing is registered."""
+    from engine.canonical_commits import CurrentGates
+    from engine.control import CONTROL_UNAVAILABLE
+
+    current = CurrentGates(lambda conn, scope: CONTROL_UNAVAILABLE, FixtureUse())
+    assert refused(native_world, current=current) == "control_unavailable"
+    assert refused(native_world, current=CurrentGates(gates().witness, None)) == (
+        "current_use_unavailable"
+    )
+
+
+def test_an_ambiguous_source_record_type_is_unavailable(native_world: NativeWorld) -> None:
+    """Two registered revisions of the record kind's source type: no current revision is chosen."""
+    native_world.x(
+        "INSERT INTO engine_p2.type_revision VALUES ('License', '2', 'native-fixture-module', '1',"
+        " %s)",
+        "0" * 63 + "b",
+    )
+    assert refused(native_world) == "source_type_ambiguous"
+
+
+def test_an_unbindable_observation_subject_is_refused(native_world: NativeWorld) -> None:
+    """An observation with no native grain cannot be a C202 NativeSubjectBinding (the one
+    validator refuses it) and nothing is registered."""
+    native_world.x(
+        "UPDATE engine_p2.native_observation SET body = body - 'grain'"
+        " WHERE observation_id = 'native-licence-v2-1'"
+    )
+    assert refused(native_world) == "subject_binding_invalid"
+
+
+def test_only_a_native_handle_registration_is_taken(native_world: NativeWorld) -> None:
+    from tests.support.canonical_commits import accepted_proposal
+
+    assert refused(native_world, accepted_proposal()) == "subtype_unsupported"
