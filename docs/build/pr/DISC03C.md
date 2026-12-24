@@ -64,6 +64,35 @@ See docs/build/runs/DISC03C.md (commands, test counts, mutants: first run 6/6, r
 repair table, gap table). Bundle 153,354 of
 153,600 compressed bytes.
 
+## Coordinator verification
+
+- **Coordinator mutants** (each on a `git archive` copy, `engine.__file__` checked inside it; native acceptance library
+  and route suites):
+  - first run (5e8b5ab8): 4 of 6 killed. Survivors: m3 (the store evaluation may be the extract evaluation; equivalent)
+    and m4 (a store review from another tenant; a real gap, given to the review).
+  - repair round 1 (12aef3e9): 9 of 9 killed. They cover m4, store resource scope, store field-policy scope, capture
+    order, a re-extraction keeping its origin, run already staged, run already accepted, the isolation pin and the
+    retired stream. The unmutated control passed 122 tests.
+- **Independent review: CHANGES REQUIRED.** MAJOR-1: the store gate ignored the evaluation's resource and field-policy
+  scope. Ten minors.
+- **Adversarial audit:** the store gate (high once connected), capture order on the comparable head, re-extraction under
+  a later-version profile, double staging and acceptance, and items 5-10. None is reachable in the shipped runtime (typed
+  503).
+- **Repair round 1 (ADR-172)** fixed or deferred each item (D-DISC03C-8..12).
+- **Focused re-review: READY WITH MINORS.** MAJOR-1 and audit items 1-9 are fixed, each with a test that fails without
+  the fix; item 10's F6 half is D-DISC03C-9. Its mutants: 14 of 18 killed (B13 equivalent). New minors:
+  - an intake that can never be decided blocks its run, and a re-extraction of a non-head batch is refused for ever
+    (new D-DISC03C-13);
+  - three correct guards have no test: the stage re-check under the lock, the batch in the seed id and the capture
+    boundary (new D-DISC03C-14, owned by SEM01A).
+- **CI:**
+  - 51532157507 on fd6c3227: tests green (Python 8106 + 3 skipped, checker 356, Chromium 165). The history check failed
+    on coordinator record edits; fixed in 078fa0c7.
+  - 51551689299 on 40b8b6a0: tests green (Python 8137 + 3 skipped, checker 356, Chromium 165). The history check failed
+    only because the pinned validator a135161 refuses a same-day status flip dated by a full timestamp (D-DATA02B-3,
+    D-DATA02B-10). ADR-173 moves the pin to agent-skills main, ca89962 (upstream fix ad39ff1). At that pin the tree,
+    this range and main's first-parent history pass with 0 violations.
+
 ## Deferrals
 
 Opened D-DISC03C-1 (durable intake store), -2 (production registration of the native definitions),
