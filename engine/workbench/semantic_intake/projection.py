@@ -19,7 +19,6 @@ from typing import Any
 
 from engine.security import DigestKey
 from engine.semantic_intake import (
-    BUDGET_KIND,
     NEED_KIND,
     NEED_SCHEMA_URI,
     PACKET_KINDS,
@@ -34,19 +33,32 @@ from engine.semantic_intake import (
 )
 
 from ..capability_catalog import Catalog
-from ..commands import Ref
+from ..commands import CommandRefusal, Ref
 from ..registration import GrantScope
-from ..resources import E201, action, actor_display, wire_time
+from ..resources import action, actor_display, wire_time
 
 REDELIVER = "c201_ui14_5"
+ASSEMBLE = "sem_c01_5"
 VALIDATE = "sem_c01_6"
 PACKET_KIND = "SemanticPacket"
+# The schema of every record kind this owner renders as an E201 ``Ref``: exactly the contracts'
+# own definitions. Any other kind (the owner's budget proposal included) has no schema URI and is
+# never rendered (ADR-176 §8).
 _SCHEMA_OF = {
     PACKET_KIND: PACKET_SCHEMA_URI,
     RECEIPT_KIND: RECEIPT_SCHEMA_URI,
     NEED_KIND: NEED_SCHEMA_URI,
     VIEW_KIND: VIEW_SCHEMA_URI,
-    BUDGET_KIND: f"{E201}#/$defs/{BUDGET_KIND}",
+}
+# The operation that made each history action (by its prefix). A delivery has no E201 operation:
+# it is the producer's delivery caller's (D-SEM01A-7), named by the consumer's delivery
+# capability until that caller supplies its own.
+_OPERATION_OF = {
+    "delivered": REDELIVER,
+    "redelivered": REDELIVER,
+    "selected": ASSEMBLE,
+    "assembled": ASSEMBLE,
+    "validated": VALIDATE,
 }
 
 
@@ -67,10 +79,14 @@ def e201_ref(raw: Mapping[str, Any] | None) -> Ref | None:
 
 
 def record_ref(raw: Mapping[str, Any]) -> Ref:
+    """The E201 ``Ref`` of a recorded ref of a known kind; any other kind is refused (503: no
+    schema URI is ever invented for it)."""
     kind = PACKET_KIND if raw.get("kind") in PACKET_KINDS else str(raw.get("kind"))
     digest = raw.get("digest")
     hexed = digest.get("hex") if isinstance(digest, Mapping) else digest
-    schema = _SCHEMA_OF.get(kind, f"{E201}#/$defs/{kind}")
+    schema = _SCHEMA_OF.get(kind)
+    if schema is None:
+        raise CommandRefusal("current_authority_unknown", 503, "record_kind_unknown")
     return Ref(schema, kind, str(raw["id"]), str(raw["version"]), str(hexed))
 
 
@@ -133,10 +149,9 @@ def view_state(
     }
 
 
-def history(
-    events: Sequence[Event], operation_id: str, reader: GrantScope, key: DigestKey
-) -> list[dict[str, Any]]:
-    """The record's events as E201 ``HistoryEntry`` values, in order."""
+def history(events: Sequence[Event], reader: GrantScope, key: DigestKey) -> list[dict[str, Any]]:
+    """The record's events as E201 ``HistoryEntry`` values, in order, each naming the operation
+    that made it (``_OPERATION_OF``)."""
     entries = []
     for event in events:
         before, after = e201_ref(event.before), e201_ref(event.after)
@@ -148,7 +163,7 @@ def history(
             "action": event.action,
             "before_ref": None if before is None else before.wire(),
             "after_ref": None if after is None else after.wire(),
-            "operation_id": operation_id,
+            "operation_id": _OPERATION_OF[event.action.split(":", 1)[0]],
             "evidence_refs": [r.wire() for r in cited if r is not None],
             "outstanding_obligation_refs": [],
         })  # fmt: skip

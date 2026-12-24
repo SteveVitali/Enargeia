@@ -1638,3 +1638,41 @@ is `engine.workbench.semantic_intake` (purpose `semantic intake`; `c201_ui14_5`,
 `tests/support/semantic_intake.py` (`intake_world`, `IntakeWorld`, `FixtureReferences`,
 `FixtureBatches`, `FixtureInbox`, `SemanticIntakeProvider`). Owed: D-SEM01A-1..7; D-DISC03C-3 open.
 No grant (F-018).
+
+## 2026-12-24T11:51:42Z — SEM01A repair round 1: the admission bound to the packet's sources, every act re-judged (ADR-176)
+
+Read the SEM01A note above with these changes (kept as written). Every act on a recorded packet judges
+its use again now. A redelivery, or a repeated delivery, of an accepted packet whose use is withdrawn is
+403 with nothing recorded (an unverified ref is 412). The `c201_ui14_5` precondition read is 403 like the
+item read: `SemanticIntakeOwner(..., clock=)` is the runtime clock for it. A validation still records
+`blocked`.
+
+`SemanticIntake.admission` binds the review to the packet:
+- its candidates cover every `catalog_refs` object and every source of the stream version. The sources
+  come from the new `References.stream_sources` method (`FixtureReferences.add(..., sources=)`; the
+  builder registers the dataset). An uncovered object is rejected `admission_not_covering:<pointer>`;
+- the locator is `f1-use-evaluation:<id>`;
+- `policy_epoch` is the review's epoch, as a canonical decimal;
+- the envelope `schema_version` is `1`;
+- a NUL in any packet string is refused at decode.
+
+`SemanticIntake.batch_binding` checks a native packet at consumption, assembly and validation:
+- the stored inspection's `store_binding` embeds exactly the packet's admission evaluation, at the batch's
+  policy epoch, covering every observation's resource;
+- the batch's `resource_epoch` is the packet's source epoch;
+- `stream_ref.kind` is `STREAM_REF_KIND` (`acquisition_stream`).
+
+Test worlds build this with `IntakeWorld.store_batch(packet, id, binding=, observations=)`.
+
+Views and needs:
+- a command's view is never replaced: the same request answers it, another is 409 `view_identity_reused`;
+- need ids never depend on the command, and a recorded need is reused;
+- the coverage bound as `population_ref` is a consumed ref;
+- extraction selectors stop at `MAX_SELECTORS`, and the rest are named as an exclusion.
+
+History names each entry's own operation. `projection.record_ref` refuses a kind with no contract schema
+(503).
+
+New tests: `tests/engine/semantic_intake/test_admission_binding.py`, `test_view_identity_and_needs.py`
+and `tests/engine/workbench/semantic_intake/test_currency_and_guards.py`. The omitted producer bodies are
+listed in `test_materialized_closure.py::OMITTED_PRODUCER_BODIES`.

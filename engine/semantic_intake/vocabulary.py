@@ -33,6 +33,15 @@ PACKET_KINDS: Final = (SOURCE_UNDERSTANDING, NATIVE_BATCH_READY)
 ACT_OF: Final = MappingProxyType(
     {SOURCE_UNDERSTANDING: "access_document", NATIVE_BATCH_READY: "store"}
 )
+# The envelope ``schema_version`` values this consumer supports (07 §3.1: an unsupported
+# schema is rejected, never read as empty).
+SUPPORTED_ENVELOPE_VERSIONS: Final = ("1",)
+# The C201 ``UseEvaluationRef.evidence_locator`` of an F1 evaluation (``f1-use-evaluation:<id>``,
+# the form every C201 producer writes).
+EVALUATION_LOCATOR_PREFIX: Final = "f1-use-evaluation:"
+# The C201 ``Ref.kind`` of a recorded acquisition stream contract version (the native contract
+# registry's ``STREAM_KIND``; a test pins the two equal).
+STREAM_REF_KIND: Final = "acquisition_stream"
 # The C201 ``ConsumerReceipt.status`` values.
 RECEIPT_STATUSES: Final = ("accepted", "rejected", "blocked", "duplicate")
 
@@ -57,7 +66,8 @@ NEED_ACT_OF: Final = MappingProxyType(
         "extraction": "document_region_extraction",
     }
 )
-# The most selectors one evidence need proposes (a finite, scoped proposal).
+# The most selectors one evidence need proposes (a finite, scoped proposal); more are recorded
+# as an exclusion of the view, never dropped silently.
 MAX_SELECTORS: Final = 64
 
 # The consumer's own identities: the receipts' ``consumer_id`` and the owner a view's assembly
@@ -70,6 +80,8 @@ VIEW_SCHEMA_VERSION: Final = "1"
 # The C201 ``Ref.kind`` of the records this owner names.
 RECEIPT_KIND: Final = RECEIPT_DEFINITION
 NEED_KIND: Final = NEED_DEFINITION
+# This owner's own budget proposal record (ADR-175 §5): no contract defines it, so it has no
+# schema URI and is never rendered as an E201 ``Ref`` (ADR-176 §8, D-SEM01A-5).
 BUDGET_KIND: Final = "EvidenceBudgetProposal"
 VIEW_KIND: Final = VIEW_DEFINITION
 # The locator native acceptance gives an accepted batch (``native-batch:<id>``).

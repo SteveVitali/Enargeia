@@ -84,7 +84,8 @@ class SemanticRouteWorld:
         self.world: IntakeWorld = intake_world(T0, tenant=self.tenant)
         self.views = LosingViews(self.world.intake, self.world.inbox)
         self.world.views = self.views
-        self.owner = SemanticIntakeOwner(self.world.intake, self.views, catalog())
+        self.owner = SemanticIntakeOwner(self.world.intake, self.views, catalog(),
+                                         clock=lambda: mount.now())  # fmt: skip
         self.provider = SemanticIntakeProvider(None, intake_owner=self.owner)
         mount.command_provider = self.provider
         mount.command_registry = self.owner.install(CommandRegistry(catalog()))

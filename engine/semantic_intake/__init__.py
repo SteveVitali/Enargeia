@@ -11,12 +11,14 @@ receipt) and proposes ``EvidenceNeed`` records for what is missing, which never 
 * ``records``: the refusal type, recorded values and the three seams (``References``,
   ``NativeBatches``, ``EvidenceInbox``);
 * ``documents``: closed decoding and the receipt, need and view builders and their refs;
-* ``intake``: ``SemanticIntake`` (delivery, redelivery, reads, current use);
+* ``intake``: ``SemanticIntake`` (delivery, redelivery, reads, current use, the admission's
+  binding to the packet's sources and the stored batch);
 * ``evidence``: ``EvidenceViews`` (assembly, validation, needs).
 
 A library (layer ``semantic_intake -> admission, use_policy, schemas, codec``): no HTTP, no
 Django, no grant, no database write, no network; in process (D-SEM01A-1). It never imports an
-acquisition, discovery or egress owner: an evidence need is a proposal only (AC2). See ADR-175.
+acquisition, discovery or egress owner: an evidence need is a proposal only (AC2). See ADR-175
+and ADR-176.
 """
 
 from .documents import artifact_ref, decode_packet, packet_ref, problems, view_digest
@@ -47,6 +49,7 @@ from .vocabulary import (
     RECEIPT_SCHEMA_URI,
     SECTIONS,
     SOURCE_UNDERSTANDING,
+    STREAM_REF_KIND,
     VIEW_KIND,
     VIEW_SCHEMA_URI,
 )
@@ -65,6 +68,7 @@ __all__ = [
     "RECEIPT_SCHEMA_URI",
     "SECTIONS",
     "SOURCE_UNDERSTANDING",
+    "STREAM_REF_KIND",
     "VIEW_KIND",
     "VIEW_SCHEMA_URI",
     "AssembleRequest",

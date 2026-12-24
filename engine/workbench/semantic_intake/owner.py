@@ -10,10 +10,15 @@ API clients reach the same handler. ``read_semantic_intake`` serves the seven re
 
 Every read and command judges the packet's use again now (``SemanticIntake.use_state``): a list
 omits a packet or view whose use is not current (``use_not_current``, a ``partial`` page), an
-item read of one is 403, unknown current control is 503. A tenantless grant would act
-platform-wide: 403 ``platform_scope_required`` (D-OPS03-10). The redeliver and validate commands
-are item commands: their ``ControlInput.target_ref`` must be the exact packet or view (422
-otherwise), and their If-Match is the record's head (``target_head``). The library's refusals map
+item read of one is 403, unknown current control is 503. A redelivery is judged too: its
+precondition read of a packet whose use is not current is 403 like the item read, and the
+library refuses the duplicate of an accepted packet whose use is withdrawn (403, nothing
+recorded). A validation is the act that records a withdrawn use: it records ``blocked``
+(SEAM-STALE-PERMISSION). A tenantless grant would act platform-wide: the owner refuses it 403
+``platform_scope_required`` (D-OPS03-10; the shared scope check answers such a grant 404 before
+the owner is reached). The redeliver and validate commands are item commands: their
+``ControlInput.target_ref`` must be the exact packet or view (422 otherwise), and their If-Match
+is the record's head (``target_head``). The library's refusals map
 to absent 404, conflict 409, forbidden 403, invalid meaning 422, a ref no longer current 412,
 unknown authority 503. ``StoredBatches`` is the production ``NativeBatches`` seam over native
 acceptance's stored batch inspection (``read_native_batch``). Nothing is connected in the
@@ -22,8 +27,8 @@ shipped runtime (``Runtime.semantic_intake`` is ``None``): every route is a type
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
-from datetime import datetime
+from collections.abc import Callable, Mapping, Sequence
+from datetime import UTC, datetime
 from typing import Any, Final
 
 from engine.native_acceptance import AcceptanceRefusal, read_native_batch
@@ -206,11 +211,14 @@ class SemanticIntakeOwner:
         operations: Catalog,
         *,
         pseudonyms: DigestKey | None = None,
+        clock: Callable[[], datetime] | None = None,
     ) -> None:
         self.intake = intake
         self.views = views
         self.operations = operations
         self.pseudonyms = pseudonyms or DigestKey.generate()
+        # The precondition read judges current use at the runtime's own clock.
+        self.clock = clock or (lambda: datetime.now(UTC))
 
     def install(self, registry: CommandRegistry) -> CommandRegistry:
         """``registry`` with this owner's three handlers under the semantic intake purpose."""
@@ -229,7 +237,8 @@ class SemanticIntakeOwner:
         self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope
     ) -> TargetHead | None:
         """The packet's or view's current head for its item command (``sem_c01_5`` is a
-        collection command: no item head)."""
+        collection command: no item head). A packet whose use is not current is 403, as its item
+        read is."""
         identifier = {p.name: p.value for p in path_parameters}.get("id", "")
         tenant = scope.tenant_id
         if tenant is None:
@@ -238,6 +247,8 @@ class SemanticIntakeOwner:
             packet = self.intake.packet(scope.realm, identifier, tenant_id=tenant)
             if packet is None:
                 return None
+            if not self._current(scope.realm, tenant, packet, self.clock()):
+                raise CommandRefusal("forbidden", 403, "use_not_current")
             return TargetHead(projection.packet_etag(packet), (projection.packet_ref(packet),))
         if operation_id == "sem_c01_6":
             view = self.views.view(scope.realm, identifier, tenant_id=tenant)
@@ -358,7 +369,7 @@ class SemanticIntakeOwner:
                 return {"state": state, "document": packet.document()}
             cursor, limit, only = query_parameters(query)
             if operation_id == "c201_ui14_3":
-                entries = projection.history(packet.events, "c201_ui14_5", grant, self.pseudonyms)
+                entries = projection.history(packet.events, grant, self.pseudonyms)
                 return history_page(entries, cursor, limit, only, grant, "HistoryPage")
             receipts = [(r.receipt_id, dict(r.document)) for r in packet.receipts]
             return _paged(receipts, cursor, limit, only, grant, "ReceiptPage", [])
@@ -372,7 +383,7 @@ class SemanticIntakeOwner:
             state = projection.view_state(view, grant, self.operations, now)
             return {"state": state, "document": view.document()}
         cursor, limit, only = query_parameters(query)
-        entries = projection.history(view.events, "sem_c01_5", grant, self.pseudonyms)
+        entries = projection.history(view.events, grant, self.pseudonyms)
         return history_page(entries, cursor, limit, only, grant, "HistoryPage")
 
     def _list(
