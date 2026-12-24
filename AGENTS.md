@@ -1502,3 +1502,56 @@ stored allocation are read before the validator; the use gate judges deep copies
 answer comes only after the bindings are judged for that scope. `derived_identifiers(group, scope)`
 returns `MemberIdentities`, the one spelling of the member identities. Test fixture `committed_world`
 moved to `tests/engine/canonical_commits/conftest.py`; hook tests in `test_subtype_writes_pg.py`.
+
+## 2026-12-24T00:05:41Z — DATA02B engine.native_handles and the ARCH-C09 read (ADR-166, ADR-167)
+
+`engine.native_handles` (layer `native_handles -> canonical_commits, schemas, codec`) is the
+`native_handle_registration` subtype of the canonical transaction: D201 `SourceRecordHandleV2`
+handles registered at actual positive commits through the sole occurrence registry, with no
+activation, before any semantic execution. `NativeRegistrationValidator(validator_ref)` is installed
+with `SubtypeValidators.with_validator` (kinds `NativeHandlePlan`, operation
+`native_handle_registration`, acts `{derive, store}`) and refuses any caller but the owner's own
+registration (`native_registration_owner_required`): the kernel has no phase after commit
+assignment (D-DATA02B-1), so `accept_registration(conn, body, *, tenant_id, validator, gates,
+retention_ref)` runs the kernel's `accept_change` and then writes the handle's tenantless
+`validated_record`, `native_occurrence`, `native_handle_v2`, `NativeHandleAttachment` artifacts and
+rows, `source_subject` and C202 `observation_subject` at the member cuts, in its own savepoint;
+`register_native_handles` is the committed SERIALIZABLE wrapper (whole-transaction retry, unique
+tuple → `tuple_collision`, lost COMMIT → `CommitOutcomeUnknown`; the same proposal replays with no
+write). A legacy F3 handle holding the tuple keeps its identity and storage and gains attachments;
+a registered V2 handle gains attachments for new observations. Never write handles through the
+generic commit route or a second occurrence index. The plan, seed and attachment definitions are not
+in the production registry (closed decoder; D-DATA02B-2). `read_handle(conn, tenant, id)` serves a
+handle to the tenant whose registration group created it. The workbench owner is
+`engine.workbench.native_handles` (`e201_native_handle_read`, `GET /v1/engine/source-records/{id}`,
+purpose `native handles`; routes `routes.NATIVE_HANDLE_ROUTES`; `Runtime.native_handles` is `None`
+in the shipped runtime: typed 503; the shell serves `data-native-handles-purpose`); the knowledge
+module mounts `frontend/src/knowledge/source-records-panel.tsx` (a `RecordPanel` configuration;
+`RecordPanel` omits its command fieldset without commands). Tests: `tests/engine/native_handles/`
+(fixtures `native_world`, `native_db`, `fresh_native_db`: row-security databases whose owner is a
+member of the validated-writer role, test-only), `tests/engine/workbench/native_handles/`; support
+`tests/support/native_handles.py` (`NativeWorld`, `accept`, `register`, `native_proposal`,
+`legacy_handle`, `writer_database`, `oracle`) and `tests/support/native_handle_routes.py`; the
+browser server adds `connect_native_handles`; spec `source-records.spec.ts`. Native batches are
+installation-owner fixture rows until DISC03C (D-DATA02B-3). No grant (F-018, D-DATA02B-4).
+
+## 2026-12-24T03:24:58Z — DATA02B repair round 1: the kernel's writes phase, one identity per observation (ADR-168)
+
+Read the DATA02B note above with these changes (kept as written). `register_native_handles` is the
+kernel's `commit_change(..., then=...)` and `accept_registration` its `accept_change(..., then=...)`:
+the handle rows are the kernel's post-assignment phase (`registration._phase`, a replay reads the
+stored rows in plan order), and retries, `serialization_exhausted`, `connection_busy`,
+`transaction_required`, `commit_refused` and `CommitOutcomeUnknown` are the kernel's; never add a
+retry loop here. Install the native validator only with `engine.native_handles.install_validator(validators,
+validator)` (`exclusive={"native_handle_registration"}`). Attachments are recorded with the kernel's
+`store_artifact` (producer `native handles`, `producer_ref` the validator's `VersionRef`). One accepted
+observation is the subject of one identity (`observation_repeated` in one plan, `observation_registered`
+across plans; `registry.observation_holders` locks the observation row). Only the seven-column unique
+tuple is `tuple_collision`; the id is `handle_id_collision`; a held storage id or attachment identity is
+`handle_storage_held`/`attachment_identity_held` (a race at the write is the raw unique violation). A batch
+member needs its batch and observation in readable scopes. Two legacy intake adapters are
+`legacy_adapter_ambiguous`. A second tenant may attach its own observation to a shared handle;
+`read_handle` lists only attachments of groups the reader may read. Tests: `test_commit_classification_pg.py`,
+`test_registration_identity_pg.py`, `test_cross_tenant_pg.py` (support `SecondTenant`, `permit_observation`,
+`native_proposal(..., observation_ids=)`), `tests/engine/workbench/native_handles/test_identifier_bounds.py`.
+Owed: D-DATA02B-9 (artifact-kind ownership).

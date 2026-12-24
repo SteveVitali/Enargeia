@@ -261,62 +261,67 @@ export function RecordPanel({
         </section>
       )}
       <History read={history} />
-      <fieldset>
-        <legend>Command</legend>
-        <label>
-          Operation
-          <select value={operation} onChange={(e) => fill(e.target.value)}>
-            {operations.map((op) => (
-              <option key={op}>{op}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Input (closed E201 document)
-          <textarea value={input} onChange={(e) => setInput(e.target.value)} />
-        </label>
-        <label>
-          Reason
-          <input value={reason} onChange={(e) => setReason(e.target.value)} />
-        </label>
-        <label>
-          Budget root
-          <input value={root} onChange={(e) => setRoot(e.target.value)} />
-        </label>
-        <label>
-          Authority references (E201 Ref array, optional)
-          <input
-            value={authority}
-            onChange={(e) => setAuthority(e.target.value)}
+      {operations.length > 0 && (
+        <fieldset>
+          <legend>Command</legend>
+          <label>
+            Operation
+            <select value={operation} onChange={(e) => fill(e.target.value)}>
+              {operations.map((op) => (
+                <option key={op}>{op}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Input (closed E201 document)
+            <textarea
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+            />
+          </label>
+          <label>
+            Reason
+            <input value={reason} onChange={(e) => setReason(e.target.value)} />
+          </label>
+          <label>
+            Budget root
+            <input value={root} onChange={(e) => setRoot(e.target.value)} />
+          </label>
+          <label>
+            Authority references (E201 Ref array, optional)
+            <input
+              value={authority}
+              onChange={(e) => setAuthority(e.target.value)}
+            />
+          </label>
+          <CommandReview
+            client={client}
+            label="Review the command"
+            disabled={
+              !body ||
+              !refs ||
+              !reason ||
+              !root ||
+              (route.includes("{id}") && !selected)
+            }
+            build={() =>
+              prepare(
+                client,
+                scope,
+                purpose,
+                operation,
+                BASE + route.replace("{id}", id),
+                route.includes("{id}") ? selected : null,
+                body ?? {},
+                reason,
+                root,
+                refs as CommandContext["guard"]["authority_refs"],
+              )
+            }
+            onSent={() => setGeneration((g) => g + 1)}
           />
-        </label>
-        <CommandReview
-          client={client}
-          label="Review the command"
-          disabled={
-            !body ||
-            !refs ||
-            !reason ||
-            !root ||
-            (route.includes("{id}") && !selected)
-          }
-          build={() =>
-            prepare(
-              client,
-              scope,
-              purpose,
-              operation,
-              BASE + route.replace("{id}", id),
-              route.includes("{id}") ? selected : null,
-              body ?? {},
-              reason,
-              root,
-              refs as CommandContext["guard"]["authority_refs"],
-            )
-          }
-          onSent={() => setGeneration((g) => g + 1)}
-        />
-      </fieldset>
+        </fieldset>
+      )}
     </section>
   );
 }

@@ -45,6 +45,8 @@ from .jobs import READS as JOBS_READS
 from .native_contracts import COMMANDS as NATIVE_CONTRACT_COMMANDS
 from .native_contracts import NATIVE_CONTRACTS_PURPOSE, NativeContractsOwner
 from .native_contracts import READS as NATIVE_CONTRACT_READS
+from .native_handles import NATIVE_HANDLES_PURPOSE, NativeHandlesOwner
+from .native_handles import READS as NATIVE_HANDLE_READS
 from .ontology_registry import COMMANDS as ONTOLOGY_COMMANDS
 from .ontology_registry import MEANING_PURPOSE, OntologyRegistryOwner
 from .ontology_registry import READS as ONTOLOGY_READS
@@ -77,6 +79,7 @@ OWNED_PURPOSES: Final = MappingProxyType(
         **dict.fromkeys((*ACQUISITION_READS, *ACQUISITION_COMMANDS), ACQUISITION_PURPOSE),
         **dict.fromkeys((*EXTRACTION_READS, *EXTRACTION_COMMANDS), EXTRACTION_PURPOSE),
         **dict.fromkeys((*COMMIT_READS, COMMIT_COMMAND), COMMITS_PURPOSE),
+        **dict.fromkeys(NATIVE_HANDLE_READS, NATIVE_HANDLES_PURPOSE),
     }
 )
 
@@ -125,6 +128,8 @@ class Runtime:
     # No canonical commit owner until its store, current control, a current-use gate and the
     # subtype validators are connected (ADR-163).
     commits: CommitsOwner | None = None
+    # No native handle read owner until its store and current control are connected (ADR-167).
+    native_handles: NativeHandlesOwner | None = None
     command_state: CommandState = field(
         default_factory=lambda: CommandState.started(DigestKey.generate(), datetime.now(UTC)),
         repr=False,
@@ -214,6 +219,7 @@ class Runtime:
         connected |= dict.fromkeys(ACQUISITION_READS, self.acquisition is not None)
         connected |= dict.fromkeys(EXTRACTION_READS, self.extraction is not None)
         connected |= dict.fromkeys(COMMIT_READS, self.commits is not None)
+        connected |= dict.fromkeys(NATIVE_HANDLE_READS, self.native_handles is not None)
         connected |= dict.fromkeys(JOBS_READS, True)  # the owner provides it (above)
         connected |= dict.fromkeys(INVENTORY_READS, self.components is not None)
         connected["arch_c01_4"] = True  # this read itself

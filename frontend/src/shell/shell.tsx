@@ -20,6 +20,7 @@ import {
   AcquisitionPanel,
   ExtractionPanel,
   CommitsPanel,
+  SourceRecordsPanel,
   CatalogPanel,
   ContainmentPanel,
   InventoryPanel,
@@ -167,7 +168,7 @@ export function Shell({
   // sent command whose outcome is unresolved is the command client's pending
   // command, not the panel's: the remounted panel shows it again under the
   // same session, and a session change discards it (ADR-105 §2).
-  const commanding = ["meaning", "operations", "catalog"].includes(
+  const commanding = ["meaning", "operations", "catalog", "knowledge"].includes(
     root.dataset.module ?? "",
   );
   const commands = useMemo(
@@ -363,6 +364,14 @@ export function Shell({
               client={commands}
               scope={commandScope}
               purpose={root.dataset.containmentPurpose ?? ""}
+            />
+          )}
+          {commands && root.dataset.module === "knowledge" && (
+            <SourceRecordsPanel
+              key={"records-" + mount.generation}
+              client={commands}
+              scope={commandScope}
+              purpose={root.dataset.nativeHandlesPurpose ?? ""}
             />
           )}
           {commands && root.dataset.module === "operations" && (
