@@ -25,7 +25,9 @@ an expired policy or a disabled program and ``partial`` for anything else that n
 or is unknown (ADR-183 §7). A model view lists only its own version's receipts; the model page
 stops below ``PAGE_BYTES`` and names every truncation; a prompt page always names its last item
 (its cursor). An exact decimal is served as the JSON float equal to it, or refused 503
-``exact_number_unservable`` when none is (never a different number, ADR-183 §9).
+``exact_number_unservable`` when none is (never a different number, ADR-183 §9); a list page
+withholds such a record and names it instead (``exact_number_unservable:<record id>``, so the
+page is ``partial``) and pages on past it (ADR-184 §3).
 A tenantless grant would act platform-wide: 403 ``platform_scope_required`` (D-OPS03-10).
 Nothing is connected in the shipped runtime (``Runtime.task_configuration`` is ``None``): every
 route is a typed 503 (ADR-182).
@@ -360,8 +362,10 @@ def _paged(
     name_last: bool = False,
 ) -> dict[str, Any]:
     """One page: at most ``limit`` items and, past the first, below ``PAGE_BYTES``; each shown
-    item's omissions are the page's (``<code>:<record id>``). ``name_last``: the cursor names the
-    last shown item even on the last page (a prompt has no identity member, D-SEM03A-7)."""
+    item's omissions are the page's (``<code>:<record id>``). An item with an exact decimal no
+    JSON float equals is withheld and named (``exact_number_unservable:<record id>``, ADR-184 §3):
+    it never fails the page, and the cursor still moves past it. ``name_last``: the cursor names
+    the last item even on the last page (a prompt has no identity member, D-SEM03A-7)."""
     kept = [(k, d) for k, d in items if only is None or k == only]
     start = 0
     if cursor is not None:
@@ -370,14 +374,28 @@ def _paged(
             raise CommandRefusal("expired", 410, "cursor_expired")
         start = found[0] + 1
     shown: list[tuple[str, dict[str, Any]]] = []
+    omissions: list[str] = []
+    last: int | None = None  # the index of the last item this page shows or withholds
     size = 0
-    for key, document in kept[start : start + limit]:
-        size += len(json.dumps(servable(document), separators=(",", ":")).encode())
+    for index in range(start, len(kept)):
+        if len(shown) == limit:
+            break
+        key, document = kept[index]
+        try:
+            served = servable(document)
+        except CommandRefusal:
+            omissions.append(f"exact_number_unservable:{key}")
+            last = index
+            continue
+        size += len(json.dumps(served, separators=(",", ":")).encode())
         if shown and size >= PAGE_BYTES:
             break
         shown.append((key, document))
-    more = shown[-1][0] if shown and (name_last or start + len(shown) < len(kept)) else None
-    omissions = [f"{o}:{k}" for k, _ in shown for o in (item_omissions or {}).get(k, ())]
+        omissions += [f"{o}:{key}" for o in (item_omissions or {}).get(key, ())]
+        last = index
+    more = None
+    if last is not None and (name_last or last + 1 < len(kept)):
+        more = kept[last][0]
     return page([d for _, d in shown], more, omissions, grant, kind)
 
 
