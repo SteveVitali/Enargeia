@@ -192,3 +192,60 @@ def test_a_decimal_with_no_equal_float_is_never_served_as_another(
     )  # fmt: skip
     response = world.get(f"{PROGRAMS}/{state.record_id}")
     assert (response.status_code, _body(response)["code"]) == (503, "dependency_unavailable")
+
+
+def _walk(world: TaskRouteWorld, path: str, query: str = "limit=1") -> tuple[list[str], list[str]]:
+    """Every item ID and omission of ``path`` paged with ``query`` (each page 200)."""
+    seen: list[str] = []
+    omitted: list[str] = []
+    cursor: str | None = None
+    for _ in range(20):
+        page = world.json(f"{path}?{query}" + (f"&cursor={cursor}" if cursor else ""))
+        seen += [i["artifact"]["id"] if "artifact" in i else i["program"]["artifact"]["id"]
+                 for i in page["items"]]  # fmt: skip
+        omitted += page["omission_codes"]
+        cursor = page["next_cursor"]
+        if cursor is None:
+            return seen, omitted
+    raise AssertionError("paging never ended")
+
+
+@pytest.mark.parametrize("path", [PROGRAMS, MODELS])
+def test_a_record_with_an_unservable_decimal_is_withheld_from_list_pages(
+    task_routes: TaskRouteWorld, path: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Re-review MINOR-C: a list page withholds the record and names it (``partial``) and pages
+    on past it; its item read alone is 503 (ADR-184 §3)."""
+    world = task_routes
+    servable = [world.program()["id"] for _ in range(3)]
+    prompt = world.prompt()
+    seven = {"temperature": Decimal("0.7"), "max_output_tokens": 8, "seed": None}
+    poisoned = world.world.configurations.create(
+        "synthetic", PROGRAM_KIND, program_body(artifact(prompt), generation=seven),
+        tenant_id=world.tenant, actor="author", command_id="library-0.7-list",
+        operation_id="fixture", now=world.mount.now(),
+    ).record_id  # fmt: skip
+    for _ in range(20):  # the withheld record lies between two shown ones in list order
+        if min(servable) < poisoned < max(servable):
+            break
+        servable.append(world.program()["id"])
+    assert min(servable) < poisoned < max(servable)
+    named = f"exact_number_unservable:{poisoned}"
+    whole = world.json(path)
+    ids = [i["artifact"]["id"] if "artifact" in i else i["program"]["artifact"]["id"]
+           for i in whole["items"]]  # fmt: skip
+    assert sorted(ids) == sorted(servable) and whole["next_cursor"] is None
+    assert (whole["completeness"], whole["omission_codes"]) == ("partial", [named])
+    seen, omitted = _walk(world, path)
+    assert seen == sorted(servable) and omitted == [named]
+    # Pages stopped by size: a withheld record is named once, by the page that passed it.
+    bound = owner_module.PAGE_BYTES
+    monkeypatch.setattr(owner_module, "PAGE_BYTES", 1)
+    assert _walk(world, path, "limit=50") == (sorted(servable), [named])
+    monkeypatch.setattr(owner_module, "PAGE_BYTES", bound)
+    only = world.json(f"{path}?filter_ref={poisoned}")
+    assert (only["items"], only["omission_codes"]) == ([], [named])
+    assert world.json(path, who="other")["omission_codes"] == []  # tenant-safe
+    item = f"{PROGRAMS}/{poisoned}" if path == PROGRAMS else f"{MODELS}/{poisoned}"
+    response = world.get(item)
+    assert (response.status_code, _body(response)["code"]) == (503, "dependency_unavailable")

@@ -34,10 +34,15 @@ invisibly.
 (SEM03B) records each call's observables through; the server, not the caller, compares them with
 the program version's declared identity (``observe``): a differing observable is ``changed``, an
 observable the version did not declare is ``unknown``, both ``required`` revalidation under the
-version's adopted change policy, which disables the version for new task policies
-(``model_program_revalidation_required``) until a challenger version is recorded; nothing
-observed is ``unknown``/``unavailable``; otherwise ``same_observable_identity``/``not_due``, which
-never proves unchanged behaviour or calibration.
+version's adopted change policy; nothing observed is ``unknown``/``unavailable``; otherwise
+``same_observable_identity``/``not_due``, which never proves unchanged behaviour or calibration.
+Revalidation follows each version's declared identity, never the order of revisions and receipts
+(ADR-184 §§1-2): a requiring receipt disables for new task policies
+(``model_program_revalidation_required``) every version of the record, recorded before or after
+it, whose declared identity it contradicts (not observed from that version's provider, or judged
+against it anything but ``same_observable_identity``), until a receipt observed later matches that
+identity. A challenger declaring what was observed is released; a revert to a contradicted identity
+is not.
 
 **Task policies** (C202 ``TaskPolicyVersion``; AC1): finite and typed. The budget is an exact
 current ``BudgetProfile`` (``kernel_ceiling`` reads it in the kernel's dimensions); a method that
@@ -173,29 +178,61 @@ class _Record:
     versions: list[RecordedVersion]
     events: list[Event] = field(default_factory=list)
     receipts: list[Receipt] = field(default_factory=list)
+    # Derived from the receipts and each version's declared identity (``blocking``), never from
+    # the order of revisions and receipts: version -> the receipt that requires its revalidation.
     revalidation: dict[str, Mapping[str, Any]] = field(default_factory=dict)
-    # The requiring receipts a later version answered (no longer carried to new versions).
-    answered: set[str] = field(default_factory=set)
 
     def version(self, number: str) -> RecordedVersion | None:
         return next((v for v in self.versions if v.version == number), None)
 
-    def outstanding(self) -> list[Receipt]:
-        """The requiring receipts no later version has answered (ADR-183 §1)."""
-        return [
-            r
-            for r in self.receipts
-            if r._document["revalidation_state"] == "required" and r.ref["id"] not in self.answered
-        ]
-
-    def answers(self, receipt: Receipt, challenger: Mapping[str, Any]) -> bool:
-        """Whether ``challenger``'s declared identity answers what ``receipt`` observed: the
-        same provider the receipt was observed from, and the receipt judged against the
-        challenger is ``same_observable_identity`` (nothing changed, dropped or undeclared)."""
+    def matches(self, receipt: Receipt, declared: Mapping[str, Any]) -> bool:
+        """Whether ``receipt`` is evidence for the identity ``declared``: observed from the same
+        provider, and judged against it ``same_observable_identity`` (nothing changed, dropped or
+        undeclared)."""
         observed = self.version(str(receipt._document["model_program_ref"]["version"]))
-        if observed is None or observed.document()["provider"] != challenger["provider"]:
+        if observed is None or observed.document()["provider"] != declared["provider"]:
             return False
-        return observe(receipt.document(), challenger) == ("same_observable_identity", "not_due")
+        return observe(receipt.document(), declared) == ("same_observable_identity", "not_due")
+
+    def ordered(self) -> list[Receipt]:
+        """The receipts in observation order (recording order among equal instants)."""
+        return sorted(self.receipts, key=_observed_at)
+
+    def blocking(self, declared: Mapping[str, Any]) -> list[Receipt]:
+        """The requiring receipts that contradict the identity ``declared`` and that no later
+        receipt matching it superseded (ADR-184 §1): judged against the declared identity of
+        every version, whenever it was recorded, so no record-wide answer releases an identity
+        no evidence matched."""
+        found: list[Receipt] = []
+        for receipt in self.ordered():
+            if self.matches(receipt, declared):
+                found = []
+            elif receipt._document["revalidation_state"] == "required":
+                found.append(receipt)
+        return found
+
+    def judge(self, version: RecordedVersion) -> list[Receipt]:
+        """Record whether ``version`` awaits revalidation now; its blocking receipts."""
+        found = self.blocking(version.document())
+        if found:
+            self.revalidation[version.version] = found[0].ref
+        else:
+            self.revalidation.pop(version.version, None)
+        return found
+
+    def observed(self, receipt: Receipt) -> None:
+        """Re-judge every version of the record after ``receipt`` was appended."""
+        at = _observed_at(receipt)
+        if any(_observed_at(r) > at for r in self.receipts[:-1]):
+            for version in self.versions:  # a late observation: judged again in order
+                self.judge(version)
+            return
+        required = receipt._document["revalidation_state"] == "required"
+        for version in self.versions:
+            if self.matches(receipt, version.document()):
+                self.revalidation.pop(version.version, None)
+            elif required:
+                self.revalidation.setdefault(version.version, receipt.ref)
 
     def event(
         self,
@@ -219,6 +256,12 @@ class _Record:
                 tuple(freeze(e) for e in evidence),
             )
         )
+
+
+def _observed_at(receipt: Receipt) -> datetime:
+    observed = parse_time(receipt._document["observed_at"])
+    assert observed is not None  # checked when the receipt was recorded
+    return observed
 
 
 def prompt_e201_ref(ref: Mapping[str, Any]) -> dict[str, Any]:
@@ -690,16 +733,8 @@ class TaskConfigurations:
             action = "revised"
             if self._substitutes(realm, tenant_id, kind, before.document(), body):
                 action = "revised:substitution"
-            carried: list[Receipt] = []
-            if kind == PROGRAM_KIND:
-                outstanding = entry.outstanding()
-                challenger = version.document()
-                carried = [r for r in outstanding if not entry.answers(r, challenger)]
-                if carried:
-                    entry.revalidation[version.version] = carried[0].ref
-                else:
-                    entry.answered.update(str(r.ref["id"]) for r in outstanding)
             entry.versions.append(version)
+            carried = entry.judge(version) if kind == PROGRAM_KIND else []
             entry.event(
                 now,
                 actor,
@@ -809,8 +844,7 @@ class TaskConfigurations:
                             "conflict", "receipt_identity_conflict", "/provider_response_id"
                         )
             entry.receipts.append(receipt)
-            if revalidation == "required":
-                entry.revalidation.setdefault(version.version, freeze(ref))
+            entry.observed(receipt)
             entry.event(
                 now, actor, f"observed:{status}", operation_id, version.ref, version.ref, (ref,)
             )
