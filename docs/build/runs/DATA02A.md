@@ -265,6 +265,8 @@ mutants2.log.
 | `uv run mypy --platform linux` | 0 issues (344 files) |
 | `pytest tests/engine/canonical_commits tests/engine/workbench/commits tests/engine/execution tests/architecture` (at e9bdc72a) | 834 passed (191 + 26 + 269 + 348) |
 | mutants (table above) | re-review set 31/32 killed (M06 equivalent); round set 18/18 killed |
+| `check-build-memory.sh .` (at 1ab38e76) | exit 0, no violations (19 warnings, all pre-existing reqindex/manifest warnings of other tickets) |
+| `check-build-memory.sh . --range 87ca246e..HEAD` (at 1ab38e76) | exit 0, no violations (0 warnings; 25 record dates, 1,099 protected lines judged) |
 | frontend | not run: no frontend source changed |
 | Disk | 14-20 GB free at each check (floor 12) |
 
