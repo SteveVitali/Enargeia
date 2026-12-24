@@ -218,7 +218,8 @@ class SemanticIntake:
             stored = found["batch"]
             if stored["id"] != batch_id:
                 return Consumption("rejected", "batch_identity_mismatch")
-            if stored["contract_ref"] != packet["stream_ref"]["id"]:
+            stream = packet["stream_ref"]
+            if stored["contract_ref"] != {"id": stream["id"], "version": stream["version"]}:
                 return Consumption("rejected", "batch_stream_mismatch")
             if stored["coverage_ref"] != packet["coverage_ref"]["id"]:
                 return Consumption("rejected", "batch_coverage_mismatch")

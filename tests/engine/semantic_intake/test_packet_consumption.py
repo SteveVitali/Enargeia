@@ -68,7 +68,10 @@ def test_a_native_batch_ready_packet_resolves_its_batch_by_exact_identity(
             id="locator-differs",
         ),
         pytest.param(
-            {"contract_ref": "stream-2"}, "rejected", "batch_stream_mismatch", id="another-stream"
+            {"contract_ref": {"id": "stream-1", "version": "2"}},
+            "rejected",
+            "batch_stream_mismatch",
+            id="another-stream",
         ),
         pytest.param(
             {"coverage_ref": "coverage-2"},
@@ -82,7 +85,7 @@ def test_a_native_batch_ready_packet_resolves_its_batch_by_exact_identity(
     ],
 )
 def test_a_batch_that_is_not_exactly_the_packets_is_never_consumed(
-    world: IntakeWorld, change: dict[str, str], status: str, reason: str
+    world: IntakeWorld, change: dict[str, Any], status: str, reason: str
 ) -> None:
     packet = world.packet(kind="native_batch_ready", batch_id="batch-1")
     locator = change.pop("locator", None)

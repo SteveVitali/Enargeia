@@ -218,7 +218,8 @@ class IntakeWorld:
         """A stored batch inspection for ``packet``'s stream and coverage (the fields intake
         compares; its body is otherwise opaque here)."""
         body = {"kind": "NativeAcceptedBatchV2", "id": batch_id,
-                "contract_ref": packet["stream_ref"]["id"],
+                "contract_ref": {"id": packet["stream_ref"]["id"],
+                                 "version": packet["stream_ref"]["version"]},
                 "coverage_ref": packet["coverage_ref"]["id"]} | changes  # fmt: skip
         document = {"batch": body, "observations": [], "completeness": "complete_in_frame"}
         self.batches.stored[self.tenant, batch_id] = document
