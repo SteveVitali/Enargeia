@@ -5,7 +5,8 @@ PR-Identity: DISC03C
 Implements docs/tickets/130_DISC03C__complete-native-acceptance-and-v2-batch-handoff.md (chain row 130),
 including the 2026-12-24T04:42:55Z dispatch note. Decisions: ADR-170 (native acceptance, the V2 batch
 handoff and the C201-UI13 owner), ADR-171 (native registration runs only at SERIALIZABLE; corrects the
-wording of ADR-168 §4; D-DATA02B-10).
+wording of ADR-168 §4; D-DATA02B-10), ADR-172 (repair round 1: native acceptance gates what it stores
+and where the head moves).
 
 Requirements:
 
@@ -35,9 +36,32 @@ human or production evidence.
 - Layer table, module map, architecture guide, disabled-kernel bridges updated. No grant, role,
   policy, pinned SQL, fixture or digest change.
 
+## Repair round 1 (ADR-172)
+
+Inputs: the independent review (CHANGES REQUIRED: MAJOR-1 the `store` gate never checked its scope)
+and the adversarial audit (findings 1-11). Fixed, each with a test that fails when the fix is removed:
+
+- The `store` evaluation must cover the intake's resource and every projected field policy, at the
+  proposal and in the acceptance transaction; the review's tenant guard is tested (coordinator m4).
+- An older capture never becomes the comparable head (`capture_not_after_head`).
+- One live interpretation per run (`run_already_staged`; stored batches refuse a second,
+  `run_already_accepted`); a re-extraction supersedes the current interpretation only and keeps the
+  run's epoch, namespace and key.
+- `accept_batch` runs only at READ COMMITTED or SERIALIZABLE (two-connection race test), refuses a
+  retired stream and bytes no longer retained, and writes in a savepoint.
+- Closed rebaseline `Frame` decoding, tenant-keyed preservation profiles, stable handle seed
+  identities with continuity from the key status.
+- New tests for the act-time `extract` check, an observation batch after a comparable head, a partial
+  run's verdicts and the tenantless 403.
+
+Opened D-DISC03C-8 (stranded `proposed` intake), -9 (F6 retention at acceptance), -10 (production
+stager), -11 (`NativeBatchReady` packet body), -12 (REQ-ACQ-0001/0002 legs); D-DISC03C-3 now names
+SEM01A (131) / DATA08 (198) as its trigger.
+
 ## Evidence
 
-See docs/build/runs/DISC03C.md (commands, test counts, mutants 6/6, gap table). Bundle 153,354 of
+See docs/build/runs/DISC03C.md (commands, test counts, mutants: first run 6/6, repair round 1 in its
+repair table, gap table). Bundle 153,354 of
 153,600 compressed bytes.
 
 ## Deferrals
