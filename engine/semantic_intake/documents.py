@@ -5,7 +5,7 @@ recorded state (07 §3.1).
 * A packet's C201 ``Ref`` is ``{kind: <packet kind>, id: <envelope id>, version: <packet schema
   version>, digest: <packet fingerprint>}`` exactly (C202 SEAM-VIEW-POS): the fingerprint is
   the producer's, compared exactly and never recomputed (its preimage is the producer's).
-* A receipt or need's C201 ``Ref`` digests its body's engine-cjson/1 bytes (subject
+* A receipt or need's C201 ``Ref`` digests its body's canonical codec bytes (subject
   ``original_bytes``); a view's C202 ``ArtifactRef`` digest is ``logical-artifact/1`` (the whole
   body with only ``/artifact/digest`` removed, C202 ``x_digest_contract``).
 * A C201 ``Ref`` becomes a C202 ``ArtifactRef`` only with the schema version its checked
