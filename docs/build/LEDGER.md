@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM03A             # 133 (not yet dispatched); inFlight: SEM01B #77 first run (CI, coordinator mutants, review + audit) (B74 O1/O6)
+nextTicket:      SEM03A             # 133 (not yet dispatched); inFlight: SEM01B #77 repair round 1 (CI, focused re-review) (B74 O1/O6)
 lastCompleted:   SEM01B             # partial (D-SEM01B-1..5 owed; AC-UI direct HTTP only; D-DISC01A-3 PARTIAL)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-24T13:37:26Z
+updatedAt:       2026-12-24T14:23:07Z
 ```
 
 ## OPEN FINDINGS
@@ -180,6 +180,7 @@ updatedAt:       2026-12-24T13:37:26Z
 - 2026-12-24T05:47:16Z · F-053 · from DATA02B (coordinator) · CI 51509309324 on 676bfba1 failed twice (attempt 1: 8007 passed, 3 skipped, 4 errors; attempt 2: 8008 passed, 3 skipped, 3 errors): every error is a database setup late in the session (`tests/harness/test_storage_db_guard_pg.py`) refused `DiskFull: could not resize shared memory segment … to 33554432 bytes` — the PostgreSQL service's default 64 MB `/dev/shm` is exhausted as the suite grows. Fixed by ADR-169 (`--shm-size 1g` on the CI service and the local harness container; no test, setting or selection changed). Attempt 3 cancelled. · OPEN (until CI on the ADR-169 head passes)
 - 2026-12-24T06:58:33Z · F-053 · resolution · ADR-169 (`--shm-size 1g` on the CI PostgreSQL service and the local harness container): CI 51520805477 on dc4a8c43 (PR #74): success (Python 8011 + 3 skipped, review checker 356, Chromium 162; 35.5 min). · RESOLVED
 - 2026-12-24T12:46:32Z · F-054 · from SEM01A (coordinator) · The shell bundle is 153,594 of 153,600 compressed bytes (6 left) after SEM01A folded three other owners' wrapper panels into `RecordPanel` configurations to fit. Every later owner with a UI (SEM01B onward) can add no panel code: AC-UI falls to direct HTTP and the panels are deferred. The unblock is code splitting (D-ADMIN01A2-2: hashed chunks loaded on selection with separate measured budgets), owned by no remaining ticket in the chain. Operator to decide: a plan-extension ticket for code splitting now, or accept HTTP-only AC-UI with deferred panels until it lands. Raising the budget stays refused. · OPEN
+- 2026-12-24T14:23:07Z · F-055 · from SEM01B (audit 14, coordinator) · The shared HTTP transport refuses any request body over 16 KiB with Django's HTML 400 (the default `DATA_UPLOAD_MAX_MEMORY_SIZE`), before the shared command protocol answers a typed Problem. A realistic source meaning profile (one claim per dimension) is 17,727 bytes and a 200-concept retrieval 22,112 bytes, so neither can be sent over HTTP; every later owner with large documents hits the same limit. Owner: the shared HTTP command protocol (ADMIN01B line; D-SEM01B-8): a declared, measured per-route body bound answered as a typed 413 Problem, with tests. · OPEN
 
 ## GATE DECISIONS
 
@@ -1217,3 +1218,5 @@ updatedAt:       2026-12-24T13:37:26Z
 - 2026-12-24T13:37:26Z — coordinator — SEM01B # 132 first run merged (sem01b-work 12489cf5..37f9db01 → stevenvitali/enargeia-v09-sem01b, --no-ff; ADR-178). Closed partial: AC-UI direct HTTP only, the SEM-C02/C03 panels deferred (D-SEM01B-2: a minimal panel measured 206 gzip bytes, 6 left; F-054). D-DISC01A-3 PARTIAL; D-SEM01A-5 open (intake still refuses profile and package refs). Next: PR #77, CI, coordinator mutants, review + audit. Progress: 54/126 done (51 merged, #74, #75, #76 ready), 72 outstanding; SEM01B in review. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-24T14:20:10Z — worker-close — SEM01B # 132 repair round 1 (fresh worker; sem01b-fix1 aa381c46..HEAD; ADR-179) · PR #77 (not pushed) · Fixed review MAJOR-1 / audit 1-2: counterexamples are charged to the manifest bounds first; one that cannot fit is truncated_contrary and the trace says contrary_incomplete (never a bare "0 contrary"). Audit 3, 4, 7: one kind per package member, one declaration per artifact, manifest tags bound to module types and the definition body, whole-meaning conflicts, scoped overlays. MINOR-1: pinned ontology versions re-checked at retrieval (409). MINOR-2: profile reads re-judge the view's use (403, partial list); each entry's use_scope_ref judged through engine.use_policy (DeskEntryUse; layer adds admission, use_policy). MINOR-3: evidence classes per basis. MINOR-4: profile references and rubric resolved through ProfileReferences; approvals name required unresolved claims; REQ-P2-SEM-0004 PARTIAL. Audit 9-10: no snapshot carry-over; one decision per version under the book lock. MINOR-5 and audit 12-13 tests and typed refusals. Changed assertions flagged (ADR-179 §9). Verify: make lint 0; mypy linux 0/394; pytest 641 passed 0 skipped (PG via Docker); 39/39 removal mutants killed on an isolated copy. D-SEM01B-6..8 opened (D-SEM01B-8: shared 16 KiB body limit, owner ADMIN01B line). Rule slips: selective reads (full DEFERRALS, SETUP, worker-context, manifest global rules not reread) · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-24T14:23:07Z — coordinator — SEM01B # 132 repair round 1 merged (sem01b-fix1 aa381c46..870c0947 → stevenvitali/enargeia-v09-sem01b, --no-ff; ADR-179). First-run CI 51596351222 on aa381c46: success (Python 8378 + 3 skipped, checker 356, Chromium 165; validator tree 0, history 0 at ca89962). First-run coordinator mutants (aa381c46): 11 of 11 killed. Review CHANGES REQUIRED (MAJOR-1 retrieval truncated contrary hits first; MINOR-1..5) and audit (14; HIGH: contrary truncation, counterexample served non-contrary, member kinds, concept tags; none reachable in the shipped runtime) handed to the repair. F-055 opened (16 KiB shared transport body limit). Repair coordinator mutants on 870c0947 (control 182 passed): 10 of 10 killed — contrary first, truncated contrary named, entry use withheld, single decision, snapshot changed, served ontology, member kind, concept tag, basis class, evidence both ways. Next: push, CI, focused re-review. · harness: claude-code/claude-opus-5-5/coordinator
