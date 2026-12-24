@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DISC03C            # 130 partial (D-DISC03C-3 outbox consumer, trigger SEM01A 131): repair round 1 merged; CI, focused re-review; then SEM01A (131)
+nextTicket:      DISC03C            # 130 partial (D-DISC03C-3, trigger SEM01A 131): re-review READY WITH MINORS; CI on the ADR-173 pin, then ready; then SEM01A (131)
 lastCompleted:   DATA02B
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-24T09:02:45Z
+updatedAt:       2026-12-24T09:54:26Z
 ```
 
 ## OPEN FINDINGS
@@ -1190,3 +1190,5 @@ updatedAt:       2026-12-24T09:02:45Z
 - 2026-12-24T08:43:31Z — worker-close — DISC03C # 130 repair round 1 (fresh worker; disc03c-fix1 078fa0c7..HEAD; ADR-172) · PR #75 (draft, not pushed) · Fixed review MAJOR-1 / audit 1: the store evaluation must cover the intake's resource and every projected field policy (proposal and act); audit 2 capture_not_after_head; audit 4 one live interpretation per run (run_already_staged; stored batches refuse run_already_accepted); audit 3/5 a re-extraction keeps the run's epoch, namespace and key and supersedes the current interpretation only; MINOR-6 accept_batch only at READ COMMITTED or SERIALIZABLE (two-root-job race test); retired stream, retention re-check, write savepoint, closed rebaseline Frame, tenant-keyed profiles, stable seeds with continuity from the key status. Tests pin m4, A4, A7, A9, A16, N1. Mutants 34 runs: 31 killed, r3-namespace and m3 equivalent, r1-route killed by the library suite only. Fail-before on 078fa0c7: 23 of the new tests failed. Worker: lint 0, Linux mypy 0 (369), pytest 1278 passed (pg on Docker), unit 246, Playwright native-acceptance 3; no frontend change. New D-DISC03C-8..12; D-DISC03C-3 trigger SEM01A (131) / DATA08 (198). No existing assertion changed. Rule slips: selective reads (full DEFERRALS, ticket contract and manifest global rules not reread). ci: pending (coordinator records at push). · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-24T09:02:45Z — coordinator — DISC03C # 130 repair round 1 merged (disc03c-fix1 → stevenvitali/enargeia-v09-disc03c, --no-ff 650f44f3; ADR-172). First-run CI 51532157507 on fd6c3227: tests green (Python 8106 + 3 skipped, checker 356, Chromium 165; 39 min) but the history check failed on three coordinator record edits (BUILD_INDEX row 129 rewritten, a PHASE LOG insert before the base's last entry, two untimestamped status flips): validated against merge-base(origin/main) instead of the PR base; fixed in 078fa0c7, range dc4a8c43..HEAD now 0 violations. Review CHANGES REQUIRED (MAJOR-1 store gate ignores the batch's resource and field policies) and audit (10 items, none reachable in the shipped runtime) handed to the repair. Coordinator mutants on 12aef3e9 (archive copies, engine.__file__ checked; native acceptance library + route suites, control 122 passed): 9 of 9 killed — m4 store review of another tenant (survived on 5e8b5ab8), store resource scope, store field-policy scope, capture order, re-extraction keeps its origin, run already staged, run already accepted, isolation pin, retired stream. Next: push, CI, focused re-review. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-24T09:54:26Z — coordinator — DISC03C # 130 focused re-review of repair round 1 (40b8b6a0): READY WITH MINORS. Review MAJOR-1 and audit 1-9 fixed with tests that fail without them; audit 10's F6 half is D-DISC03C-9. Reviewer mutants 14 of 18 killed (B13 equivalent). New minors → D-DISC03C-13 (an undecidable staged intake blocks its run; a non-head re-extraction is refused for ever) and D-DISC03C-14 (no test for the stage re-check under the lock, the batch in the seed id, the capture boundary; owner SEM01A). CI 51551689299 on 40b8b6a0: tests green (Python 8137 + 3 skipped, checker 356, Chromium 165); the history check failed only because the pinned validator a135161 refuses a same-day status flip dated by a full timestamp (D-DATA02B-3, -10). ADR-173 moves the CI pin to agent-skills main ca89962 (upstream fix ad39ff1); at that pin tree, dc4a8c43..HEAD and --first-parent origin/main pass with 0 violations. Lesson: validate with the CI-pinned validator, not the installed copy. Next: CI, then mark #75 ready. · harness: claude-code/claude-opus-5-5/coordinator
