@@ -24,7 +24,7 @@ from engine.semantic_intake import (
     SemanticIntake,
     ViewState,
 )
-from engine.use_policy import SourceHold
+from engine.use_policy import RecordVersion, SourceHold
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.semantic_intake import COMMANDS, READS, SEMANTIC_INTAKE_PURPOSE
 
@@ -61,9 +61,11 @@ def fingerprint(label: str) -> Doc:
 @dataclass
 class FixtureReferences:
     """The checked resolver fake: answers a schema version only for an exactly registered ref
-    (kind, ID, version and digest) of the tenant."""
+    (kind, ID, version and digest) of the tenant, and a stream's catalog sources only for an
+    exactly registered stream version registered with them."""
 
     known: dict[tuple[str, str], str] = field(default_factory=dict)
+    sources: dict[tuple[str, str], tuple[str, ...]] = field(default_factory=dict)
     calls: int = 0
 
     @staticmethod
@@ -71,9 +73,19 @@ class FixtureReferences:
         exact = copy.deepcopy(dict(ref))
         return tenant_id, repr(sorted((k, repr(v)) for k, v in exact.items()))
 
-    def add(self, ref: Mapping[str, Any], *, tenant_id: str = TENANT, schema: str = "1") -> None:
-        """Register ``ref`` exactly (its tenant's record now verified)."""
+    def add(
+        self,
+        ref: Mapping[str, Any],
+        *,
+        tenant_id: str = TENANT,
+        schema: str = "1",
+        sources: tuple[str, ...] | None = None,
+    ) -> None:
+        """Register ``ref`` exactly (its tenant's record now verified), with the catalog object
+        IDs it acquires from when it is a stream."""
         self.known[self.key(tenant_id, ref)] = schema
+        if sources is not None:
+            self.sources[self.key(tenant_id, ref)] = tuple(sources)
 
     def drop(self, ref: Mapping[str, Any], *, tenant_id: str | None = None) -> None:
         """Forget ``ref`` (for every tenant when none is named)."""
@@ -84,6 +96,13 @@ class FixtureReferences:
     def schema_version(self, realm: str, tenant_id: str, ref: Mapping[str, Any]) -> str | None:
         self.calls += 1
         return self.known.get(self.key(tenant_id, ref)) if realm == REALM else None
+
+    def stream_sources(
+        self, realm: str, tenant_id: str, ref: Mapping[str, Any]
+    ) -> tuple[str, ...] | None:
+        if self.schema_version(realm, tenant_id, ref) is None:
+            return None
+        return self.sources.get(self.key(tenant_id, ref))
 
 
 @dataclass
@@ -150,13 +169,17 @@ class IntakeWorld:
         effect_key: str | None = None,
         batch_id: str | None = None,
         register: bool = True,
+        stream_sources: tuple[str, ...] | None = None,
         **changes: Any,
     ) -> Doc:
         """A closed C201 packet whose refs the fake resolver verifies (``register``), admitted
-        by the world's ``access_document`` review (``store`` for a native batch packet)."""
+        by the world's ``access_document`` review (``store`` for a native batch packet) at its
+        epoch. Its stream acquires from ``stream_sources`` (the dataset by default)."""
         native = kind == "native_batch_ready"
         review = self.store_review if native else self.metadata_review
-        stream = c201_ref("StreamContract", "stream-1")
+        recorded = self.contracts.desk.review(REALM, review)
+        assert recorded is not None
+        stream = c201_ref("acquisition_stream", "stream-1")
         coverage = c201_ref("CoverageAssessment", "coverage-1", subject="manifest")
         batch = None
         if batch_id is not None:
@@ -189,8 +212,8 @@ class IntakeWorld:
             "candidate_family_ids": [],
             "coverage_ref": coverage,
             "admission": {"contract_owner": "F1.UseEvaluation", "id": review,
-                          "evidence_locator": f"use-evaluation:{review}"},
-            "policy_epoch": "1",
+                          "evidence_locator": f"f1-use-evaluation:{review}"},
+            "policy_epoch": str(recorded.evaluation.epoch),
             "effect_key": effect_key or f"semantic-packet:{packet_id}",
             "fingerprint": fingerprint(packet_id),
             "semantic_truth_claim": False,
@@ -208,21 +231,49 @@ class IntakeWorld:
         }  # fmt: skip
         packet.update(changes)
         if register:
-            for name in ("stream_ref", "schema_ref", "projection_ref", "coverage_ref"):
+            sources = (dataset.id,) if stream_sources is None else stream_sources
+            self.refs.add(packet["stream_ref"], tenant_id=self.tenant, sources=sources)
+            for name in ("schema_ref", "projection_ref", "coverage_ref"):
                 self.refs.add(packet[name], tenant_id=self.tenant)
             self.refs.add(packet["envelope"]["retention_ref"], tenant_id=self.tenant)
             for ref in [*packet["catalog_refs"], *packet["extraction_refs"]]:
                 self.refs.add(ref, tenant_id=self.tenant)
         return packet
 
-    def store_batch(self, packet: Mapping[str, Any], batch_id: str, **changes: Any) -> Doc:
-        """A stored batch inspection for ``packet``'s stream and coverage (the fields intake
-        compares; its body is otherwise opaque here)."""
+    def store_batch(
+        self,
+        packet: Mapping[str, Any],
+        batch_id: str,
+        *,
+        binding: Mapping[str, Any] | None = None,
+        observations: list[Doc] | None = None,
+        **changes: Any,
+    ) -> Doc:
+        """A stored batch inspection for ``packet``: its stream, coverage and source epoch,
+        stored under the packet's own ``store`` review (its sidecar embeds that exact F1
+        evaluation at its epoch) with one observation of the review's first resource; the
+        fields intake compares, the body otherwise opaque here. ``changes`` replace batch
+        members, ``binding`` sidecar members."""
+        review = self.contracts.desk.review(REALM, str(packet["admission"]["id"]))
+        assert review is not None
+        evaluation = review.evaluation.to_json()
+        resource = evaluation["request_scope"]["resource_versions"][0]
         body = {"kind": "NativeAcceptedBatchV2", "id": batch_id,
                 "contract_ref": {"id": packet["stream_ref"]["id"],
                                  "version": packet["stream_ref"]["version"]},
-                "coverage_ref": packet["coverage_ref"]["id"]} | changes  # fmt: skip
-        document = {"batch": body, "observations": [], "completeness": "complete_in_frame"}
+                "resource_epoch": packet["native_continuity"]["source_epoch"],
+                "acceptance_decision_ref": f"decision-{batch_id}",
+                "coverage_ref": packet["coverage_ref"]["id"],
+                "policy_epoch": evaluation["policy_epoch"]} | changes  # fmt: skip
+        sidecar = {"batch_id": batch_id, "acceptance_decision_ref": f"decision-{batch_id}",
+                   "policy_binding": {"gate_act": "store", "f1_evaluation": evaluation,
+                                      "current_policy_epoch_at_gate": evaluation["policy_epoch"]},
+                   "captured_at": "2030-01-01T00:00:00Z"} | dict(binding or {})  # fmt: skip
+        if observations is None:
+            observations = [{"id": "observation-1", "resource_ref": {
+                "id": resource["id"], "version": resource["version"]}}]  # fmt: skip
+        document = {"batch": body, "observations": observations, "store_binding": sidecar,
+                    "adapter_refs": [], "completeness": "complete_in_frame"}  # fmt: skip
         self.batches.stored[self.tenant, batch_id] = document
         return document
 
@@ -248,11 +299,19 @@ class IntakeWorld:
                                    actor="author", command_id=self.command(),
                                    now=self.tick())  # fmt: skip
 
-    def hold(self) -> None:
-        """A source hold on R1: every review over R1 is denied from now on."""
+    def hold(self, resource: RecordVersion = R1, hold_id: str = "H-1") -> None:
+        """A source hold on ``resource`` (R1): every review over it is denied from now on."""
         policy = self.contracts.desk.policy
-        policy.install_hold(SourceHold("H-1", frozenset({R1}), frozenset(), "protected file", True,
-                                       "operator", self.tick()), now=self.tick())  # fmt: skip
+        policy.install_hold(SourceHold(hold_id, frozenset({resource}), frozenset(),
+                                       "protected file", True, "operator", self.tick()),
+                            now=self.tick())  # fmt: skip
+
+    def cited(self, name: str) -> Doc:
+        """The exact C201 ``Ref`` of the contract world's catalog object ``name``."""
+        ref = getattr(self.contracts, name).ref
+        return {"kind": ref.kind, "id": ref.id, "version": ref.version,
+                "digest": {"algorithm": "sha256", "hex": ref.digest,
+                           "subject": ref.subject}}  # fmt: skip
 
 
 def intake_world(

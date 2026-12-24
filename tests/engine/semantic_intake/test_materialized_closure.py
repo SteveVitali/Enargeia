@@ -9,6 +9,13 @@ stated rule (``readable-json-object-overrides/1``); from the interpreted roots (
 followed through the actual design documents. Each definition reached must be a selection of the
 packet with exactly its current body, and each source file must still have its pinned original
 SHA-256. A missing body would stop the ticket (no summary replaces it).
+
+The stored batch inspection the consumer compares (E201 ``NativeIntakeInspection`` and the C201
+bodies it holds) is not a selection of the packet: it is an **omitted producer body**, read only
+through native acceptance's owned ``read_native_batch`` (the ``NativeBatches`` seam), whose
+earlier conformance tests are named in ``OMITTED_PRODUCER_BODIES`` (ADR-176 §7). The last test
+pins that none of them is a packet selection, each is a current design definition, and each
+named conformance test exists.
 """
 
 from __future__ import annotations
@@ -36,6 +43,24 @@ ROOTS = (
     *((E201, f"/$defs/Wire_{op}") for op in OPERATIONS),
     *((E201, f"/$defs/{name}") for name in ("ControlInput", "EvidenceAssembleRequest",
                                             "StatusDocument", "Operation", "Problem")),
+)  # fmt: skip
+
+
+NATIVE_TESTS = "tests/engine/native_acceptance/"
+# (design file, selector, owned interface, earlier conformance test) of each producer body read
+# here but omitted from the packet: the members compared are ``batch.{id, contract_ref,
+# coverage_ref, resource_epoch, acceptance_decision_ref, policy_epoch}``, ``observations[].
+# resource_ref`` and ``store_binding.{batch_id, acceptance_decision_ref, policy_binding.
+# {f1_evaluation, current_policy_epoch_at_gate}}`` (``SemanticIntake.batch_binding``).
+OMITTED_PRODUCER_BODIES = (
+    (E201, "/$defs/NativeIntakeInspection", "read_native_batch",
+     f"{NATIVE_TESTS}test_acceptance_pg.py::test_a_complete_comparable_frame_is_accepted_with_its_exact_members_and_outbox"),
+    (C201, "/$defs/NativeAcceptedBatchV2", "read_native_batch",
+     f"{NATIVE_TESTS}test_documents.py::test_the_batch_body_is_a_registered_native_accepted_batch"),
+    (C201, "/$defs/NativeObservationV2", "read_native_batch",
+     f"{NATIVE_TESTS}test_acceptance_pg.py::test_a_complete_comparable_frame_is_accepted_with_its_exact_members_and_outbox"),
+    (C201, "/$defs/NativeAcceptancePolicyBinding", "read_native_batch",
+     f"{NATIVE_TESTS}test_proposals.py::test_a_wrong_or_missing_sidecar_is_refused_before_anything_is_recorded"),
 )  # fmt: skip
 
 
@@ -121,3 +146,15 @@ def test_the_packet_sources_are_the_current_design_bytes() -> None:
         data = (REPO_ROOT / source["path"]).read_bytes()
         pinned = source.get("original_sha256", source["effective_file_sha256"])
         assert hashlib.sha256(data).hexdigest() == pinned, source["path"]
+
+
+def test_every_omitted_producer_body_is_named_with_its_owned_interface() -> None:
+    packet = _decoded()
+    sources = {k: v["path"] for k, v in packet["sources"].items()}
+    selected = {(sources[s["source"]], s["selector"]) for s in packet["selections"]}
+    for path, selector, interface, conformance in OMITTED_PRODUCER_BODIES:
+        assert (path, selector) not in selected, selector  # else it is a root, not omitted
+        assert isinstance(resolve_pointer(_document(path), selector), dict), selector
+        assert interface == "read_native_batch"
+        file, _, name = conformance.partition("::")
+        assert f"def {name}(" in (REPO_ROOT / file).read_text(encoding="utf-8"), conformance

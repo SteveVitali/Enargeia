@@ -3,20 +3,28 @@ its selective receipt, its evidence needs and its validation (07 §3.1; in proce
 
 Assembly (``sem_c01_5``) reads exactly one accepted packet named by its exact C201 ``Ref`` (kind,
 ID, version and fingerprint digest equal to the recorded packet's, else refused before anything
-is authored: SEAM-FINGERPRINT-MISMATCH), judges its use again now and verifies its refs again.
+is authored: SEAM-FINGERPRINT-MISMATCH), judges its use again now, verifies its refs again and,
+for a native batch packet, its stored batch binding again. A view's identity is its command: the
+same command and request again answers the recorded view, any other request under it is a
+conflict (``view_identity_reused``); a recorded view or need is never replaced.
 Each requested section the packet supplies is included; every other section is named in
 ``excluded_scope_reasons``. A section a metadata-only packet cannot supply (catalog metadata,
 codebook, sample, extraction) proposes one ``EvidenceNeed`` to the admission owner: a finite,
 scoped proposal (``proposed``, with a content-addressed budget proposal, no result plan and no
 fetch authority) that never fetches (``needs_evidence --propose_evidence_need-->
 C201_admission_review``, guards ``no_implicit_fetch``, ``scoped_selectors_and_budget_proposal``).
-The view's ``consumer_receipt_ref`` is the selection receipt that names exactly the refs the view
-consumed and the needs it proposed. The view claims no relation or consequence class (it records
-``unassessed``) and interprets no capture: C201 evidence references stay cited by the packet.
+A need's identity is its packet, act, selectors and request (never the command), so a retry after
+a partial hand-over proposes the same need IDs to the idempotent inbox; at most
+``MAX_SELECTORS`` selectors are proposed and the rest are named as an exclusion. The view's
+``consumer_receipt_ref`` is the selection receipt that names exactly the refs the view consumed
+(the coverage it binds as ``population_ref`` included) and the needs it proposed. The view
+claims no relation or consequence class (it records ``unassessed``) and interprets no capture:
+C201 evidence references stay cited by the packet.
 
 Validation (``sem_c01_6``) re-checks the parent packet's exact ref and fingerprint, the selection
-receipt, the view's own digest and closed shape, current use and every ref; a failing check is
-recorded ``blocked`` with its reasons (SEAM-STALE-PERMISSION).
+receipt, the view's own digest and closed shape, current use, every ref and a native batch
+packet's stored batch binding; a failing check is recorded ``blocked`` with its reasons
+(SEAM-STALE-PERMISSION).
 """
 
 from __future__ import annotations
@@ -47,6 +55,7 @@ from .intake import SemanticIntake
 from .records import AssembleRequest, Event, EvidenceInbox, IntakeRefusal, Receipt, Validation
 from .vocabulary import (
     BUDGET_KIND,
+    MAX_SELECTORS,
     NATIVE_BATCH_READY,
     NEED_ACT_OF,
     SECTIONS,
@@ -90,6 +99,8 @@ class _View:
     document: dict[str, Any]
     receipt: Receipt
     need_ids: tuple[str, ...]
+    request: AssembleRequest
+    actor: str
     validations: list[Validation] = field(default_factory=list)
     events: list[Event] = field(default_factory=list)
 
@@ -103,20 +114,24 @@ class _View:
 
 def _need_plan(
     packet: Mapping[str, Any], sections: tuple[str, ...]
-) -> list[tuple[str, str, list[str]]]:
-    """``(section, reason, selectors)`` of each requested section the packet cannot supply that
-    an admitted act could: catalog metadata, a codebook, a sample, a document extraction."""
-    plan: list[tuple[str, str, list[str]]] = []
+) -> list[tuple[str, str, list[str], int]]:
+    """``(section, reason, selectors, omitted)`` of each requested section the packet cannot
+    supply that an admitted act could: catalog metadata, a codebook, a sample, a document
+    extraction. At most ``MAX_SELECTORS`` selectors; ``omitted`` counts the rest."""
+    plan: list[tuple[str, str, list[str], int]] = []
     metadata_only = packet["kind"] != NATIVE_BATCH_READY
     if "metadata" in sections and not packet["catalog_refs"]:
-        plan.append(("metadata", "packet_names_no_catalog_metadata", ["/catalog_refs"]))
+        plan.append(("metadata", "packet_names_no_catalog_metadata", ["/catalog_refs"], 0))
     if "codebook" in sections:
-        plan.append(("codebook", "packets_carry_no_codebook", ["/schema_ref"]))
+        plan.append(("codebook", "packets_carry_no_codebook", ["/schema_ref"], 0))
     if "sample" in sections and metadata_only:
-        plan.append(("sample", "metadata_only_packet_has_no_admitted_sample", ["/coverage_ref"]))
+        plan.append(("sample", "metadata_only_packet_has_no_admitted_sample", ["/coverage_ref"],
+                     0))  # fmt: skip
     if "extraction" in sections and not packet["extraction_refs"]:
-        selectors = [str(x) for x in packet["locator_ids"]][:64] or ["/evidence_refs"]
-        plan.append(("extraction", "packet_names_no_extraction", selectors))
+        locators = [str(x) for x in packet["locator_ids"]]
+        selectors = locators[:MAX_SELECTORS] or ["/evidence_refs"]
+        plan.append(("extraction", "packet_names_no_extraction", selectors,
+                     max(0, len(locators) - MAX_SELECTORS)))  # fmt: skip
     return plan
 
 
@@ -155,8 +170,10 @@ class EvidenceViews:
         """Assemble and record one view (module docstring). Refused before any change: request
         shape (``invalid``), packet absent (``absent``), exact ref or fingerprint differs
         (``invalid``), packet not accepted (``conflict``), use not permitted now
-        (``forbidden``), a ref no longer verified (``stale``), unknown control
-        (``unavailable``)."""
+        (``forbidden``), a ref or the stored batch binding no longer verified (``stale``),
+        the command already recorded another request (``conflict`` ``view_identity_reused``),
+        unknown control (``unavailable``). The same command and request again answers the
+        recorded view."""
         problem = self._request_problems(request)
         if problem is not None:
             raise IntakeRefusal("invalid", problem)
@@ -178,18 +195,27 @@ class EvidenceViews:
             missing = self.intake.unresolved(realm, tenant_id, packet)
             if missing:
                 raise IntakeRefusal("stale", missing[0])
+            if packet["kind"] == NATIVE_BATCH_READY:
+                status, reason = self.intake.batch_binding(realm, tenant_id, packet)
+                if status != "accepted":
+                    raise IntakeRefusal("stale", reason)
+            view_id = scoped_id("evidence-view", realm, tenant_id, state.packet_id, command_id)
+            recorded = self._views.get((realm, tenant_id, view_id))
+            if recorded is not None:  # a recorded view is never replaced
+                if (recorded.request, recorded.actor) != (request, actor):
+                    raise IntakeRefusal("conflict", "view_identity_reused")
+                return recorded.state()
             families = packet["candidate_family_ids"] or packet["workload_binding"]["horizon_ids"]
             if not families:
                 raise IntakeRefusal("invalid", "no_family_scope")
             return self._author(realm, tenant_id, state.ref, packet, request, families, actor,
-                                command_id, now)  # fmt: skip
+                                command_id, view_id, now)  # fmt: skip
 
     def _author(self, realm: str, tenant_id: str, parent: Mapping[str, Any],
                 packet: dict[str, Any], request: AssembleRequest, families: list[str],
-                actor: str, command_id: str, now: datetime) -> ViewState:  # fmt: skip
+                actor: str, command_id: str, view_id: str, now: datetime) -> ViewState:  # fmt: skip
         sections = request.requested_sections
         packet_id = str(packet["envelope"]["id"])
-        view_id = scoped_id("evidence-view", realm, tenant_id, packet_id, command_id)
 
         def art(ref: Mapping[str, Any]) -> dict[str, Any]:
             return artifact_ref(ref, self.intake.resolved(realm, tenant_id, ref))
@@ -207,8 +233,7 @@ class EvidenceViews:
             included += [packet["schema_ref"], packet["projection_ref"]]
         coverage = art(packet["coverage_ref"])
         coverage_refs = [coverage] if "coverage" in sections else []
-        if coverage_refs:
-            included.append(packet["coverage_ref"])
+        included.append(packet["coverage_ref"])  # the view's population_ref, requested or not
         extractions: list[dict[str, Any]] = []
         if "extraction" in sections and packet["extraction_refs"]:
             extractions = [art(r) for r in packet["extraction_refs"]]
@@ -227,21 +252,33 @@ class EvidenceViews:
         # Evidence needs: each a scoped proposal with its own budget proposal record.
         needs: list[dict[str, Any]] = []
         budgets: list[tuple[str, dict[str, Any]]] = []
-        for section, reason, selectors in _need_plan(packet, sections):
+        fresh: list[dict[str, Any]] = []  # needs not recorded yet: handed over, then recorded
+        for section, reason, selectors, omitted in _need_plan(packet, sections):
             act = NEED_ACT_OF[section]
             excluded.append(f"evidence_needed:{section}:{reason}")
-            need_id = scoped_id("evidence-need", realm, tenant_id, view_id, act)
+            if omitted:
+                excluded.append(f"truncated:{section}:selectors:{omitted}_beyond_{MAX_SELECTORS}")
+            # Never the command: a retry of a refused assembly proposes the same need IDs.
+            need_id = scoped_id("evidence-need", realm, tenant_id, packet_id, act,
+                                request.task_kind, str(request.max_bytes), str(len(selectors)),
+                                *selectors)  # fmt: skip
+            known = self._needs.get((realm, tenant_id, need_id))
+            if known is not None:  # one need per identity, never replaced
+                needs.append(known)
+                continue
             budget = {"kind": BUDGET_KIND, "need_id": need_id, "proposed_act": act,
                       "max_bytes": request.max_bytes, "requested_scope_ref": parent,
                       "auto_fetch_authority": False}  # fmt: skip
             budget_id = scoped_id("evidence-budget", realm, tenant_id, need_id)
             budgets.append((budget_id, budget))
-            needs.append(need_document(
+            need = need_document(
                 need_id, packet, requester_id=VIEW_OWNER_ID, reason=reason,
                 needed_claim=f"{section} evidence for {request.task_kind}", proposed_act=act,
                 selectors=selectors, budget_ref=record_ref(BUDGET_KIND, budget_id, budget),
                 now=now,
-            ))  # fmt: skip
+            )  # fmt: skip
+            needs.append(need)
+            fresh.append(need)
         sample_available = "sample" in sections and packet["kind"] == NATIVE_BATCH_READY
         sample: dict[str, Any] = {
             "availability": "unavailable" if sample_available or "sample" not in sections
@@ -296,12 +333,13 @@ class EvidenceViews:
         if len(encode(cast(JsonValue, view))) > request.max_bytes:
             raise IntakeRefusal("invalid", "max_bytes_exceeded")
         if self.inbox is not None:  # handed over before recording: an unavailable inbox
-            for need in needs:  # refuses the whole act (it is idempotent by need ID)
+            for need in fresh:  # refuses the whole act (it is idempotent by need ID)
                 self.inbox.propose(realm, tenant_id, need)
-        for (budget_id, budget), need in zip(budgets, needs, strict=True):
+        for (budget_id, budget), need in zip(budgets, fresh, strict=True):
             self._budgets[realm, tenant_id, budget_id] = budget
             self._needs[realm, tenant_id, str(need["envelope"]["id"])] = need
-        entry = _View(packet_id, view, selection, tuple(str(n["envelope"]["id"]) for n in needs))
+        entry = _View(packet_id, view, selection, tuple(str(n["envelope"]["id"]) for n in needs),
+                      request, actor)  # fmt: skip
         entry.events.append(Event(1, now, actor, "assembled", None, plain(view["artifact"]),
                                   (plain(parent), selection.ref)))  # fmt: skip
         self._views[realm, tenant_id, view_id] = entry
@@ -362,7 +400,11 @@ class EvidenceViews:
         if use != "permit":
             reasons.append(use)
         reasons += self.intake.unresolved(realm, tenant_id, packet)
-        return reasons
+        if packet["kind"] == NATIVE_BATCH_READY:
+            status, reason = self.intake.batch_binding(realm, tenant_id, packet)
+            if status != "accepted":
+                reasons.append(reason)
+        return list(dict.fromkeys(reasons))  # a stream no longer verified is one reason
 
     # --- reads ---------------------------------------------------------------------------
 

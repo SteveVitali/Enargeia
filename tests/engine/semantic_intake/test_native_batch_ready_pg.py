@@ -2,7 +2,10 @@
 a ``native_batch_ready`` packet built for an accepted batch is consumed only after the batch is
 resolved by its exact identity in the caller's tenant through native acceptance's own stored
 inspection (``read_native_batch``, via the workbench's ``StoredBatches`` seam), and the outbox
-row's pointer names exactly that batch; nothing interprets the batch body."""
+row's pointer names exactly that batch. The packet names the real stream contract version (its
+kind and digest as the native contract registry recorded them, its catalog sources the stream's
+own), and the batch's stored ``store`` binding must be exactly the packet's admission: nothing
+else of the batch body is interpreted."""
 
 from __future__ import annotations
 
@@ -27,6 +30,7 @@ from tests.support.semantic_intake import (
     IntakeWorld,
     c201_ref,
 )
+from tests.support.use_policy import R2
 
 pytestmark = pytest.mark.pg
 
@@ -65,12 +69,33 @@ def _intake(world: AcceptanceWorld, rows: CommitWorld) -> IntakeWorld:
                        intake, views, world.tick(), world.tenant)  # fmt: skip
 
 
-def _packet(semantic: IntakeWorld, batch: dict[str, Any], batch_id: str) -> dict[str, Any]:
+def _stream(
+    world: AcceptanceWorld, batch: dict[str, Any]
+) -> tuple[dict[str, Any], tuple[str, ...]]:
+    """The exact C201 ``Ref`` of the batch's stream version as the native contract registry
+    recorded it, and the catalog objects that version acquires from."""
+    version = world.acquisition.stream
+    ref = version.ref
+    assert (ref.id, ref.version) == (batch["contract_ref"]["id"], batch["contract_ref"]["version"])
+    body = version.body()
+    sources = (body["publisher_ref"]["id"], body["dataset_ref"]["id"],
+               *(r["id"] for r in body["distribution_refs"]),
+               *(r["id"] for r in body["service_refs"]))  # fmt: skip
+    return ({"kind": ref.kind, "id": ref.id, "version": ref.version,
+             "digest": {"algorithm": "sha256", "hex": ref.digest, "subject": "contract"}},
+            sources)  # fmt: skip
+
+
+def _packet(
+    semantic: IntakeWorld, world: AcceptanceWorld, batch: dict[str, Any], batch_id: str,
+    **changes: Any,
+) -> dict[str, Any]:  # fmt: skip
+    stream, sources = _stream(world, batch)
+    continuity = semantic.packet()["native_continuity"] | {"source_epoch": batch["resource_epoch"]}
     return semantic.packet(
-        kind="native_batch_ready", batch_id=batch_id,
-        stream_ref=c201_ref("StreamContract", str(batch["contract_ref"]["id"]),
-                            version=str(batch["contract_ref"]["version"])),
+        kind="native_batch_ready", batch_id=batch_id, stream_ref=stream, stream_sources=sources,
         coverage_ref=c201_ref("CoverageAssessment", str(batch["coverage_ref"]), subject="manifest"),
+        native_continuity=continuity, **changes,
     )  # fmt: skip
 
 
@@ -87,7 +112,8 @@ def test_a_native_batch_ready_packet_resolves_the_stored_batch_exactly(
     )
     assert pointer == batch_id  # the NativeBatchReady row is a pointer to exactly this batch
     semantic = _intake(world, native_rows)
-    packet = _packet(semantic, batch, batch_id)
+    packet = _packet(semantic, world, batch, batch_id)
+    assert packet["stream_ref"]["kind"] == "acquisition_stream"
     state = semantic.deliver(packet)
     receipt = state.receipts[-1].document
     assert receipt["status"] == "accepted", receipt["reason"]
@@ -108,6 +134,15 @@ def test_a_native_batch_ready_packet_resolves_the_stored_batch_exactly(
             {"stream": "stream-other"}, "rejected", "batch_stream_mismatch", id="other-stream"
         ),
         pytest.param({"tenant": "tenant-b"}, "blocked", "admission_unknown", id="other-tenant"),
+        pytest.param(
+            {"stream_kind": "StreamContract"},
+            "rejected",
+            "batch_stream_mismatch",
+            id="other-stream-kind",
+        ),
+        pytest.param(
+            {"epoch": "epoch-other"}, "rejected", "batch_epoch_mismatch", id="other-source-epoch"
+        ),
     ],
 )
 def test_a_packet_for_any_other_batch_is_never_accepted(
@@ -117,14 +152,35 @@ def test_a_packet_for_any_other_batch_is_never_accepted(
     stored = read_native_batch(native_rows.conn, TENANT, batch_id)
     assert stored is not None
     batch = dict(stored.document["batch"])
-    if "stream" in change:
-        batch["contract_ref"] = {"id": change["stream"], "version": "1"}
     semantic = _intake(world, native_rows)
-    packet = _packet(semantic, batch, change.get("batch_id", batch_id))
+    packet = _packet(semantic, world, batch, change.get("batch_id", batch_id))
+    if "stream" in change or "stream_kind" in change:  # verified and covered: only the batch
+        renamed = {"id": change["stream"]} if "stream" in change else {}  # differs
+        kind = {"kind": change["stream_kind"]} if "stream_kind" in change else {}
+        packet["stream_ref"] = packet["stream_ref"] | renamed | kind
+        semantic.refs.add(packet["stream_ref"], tenant_id=semantic.tenant,
+                          sources=_stream(world, batch)[1])  # fmt: skip
+    if "epoch" in change:
+        packet["native_continuity"]["source_epoch"] = change["epoch"]
     state = semantic.deliver(packet, tenant_id=change.get("tenant"))
     receipt = state.receipts[-1].document
     assert (receipt["status"], receipt["reason"]) == (status, reason)
     assert receipt["consumed_imports"] == []
+
+
+def test_a_hold_on_a_source_of_the_batchs_stream_blocks_its_packet(
+    native_rows: CommitWorld,
+) -> None:
+    """The batch was stored under the ``store`` review over the stream's resources: a hold on any
+    of them (here the publisher's R2) blocks the packet, and its redelivery is judged again."""
+    world, batch_id = _accepted_batch(native_rows)
+    stored = read_native_batch(native_rows.conn, TENANT, batch_id)
+    assert stored is not None
+    semantic = _intake(world, native_rows)
+    packet = _packet(semantic, world, dict(stored.document["batch"]), batch_id)
+    semantic.hold(R2, "H-2")
+    state = semantic.deliver(packet)
+    assert (state.status, state.receipts[-1].document["reason"]) == ("blocked", "use_deny")
 
 
 def test_another_tenant_cannot_resolve_the_batch(native_rows: CommitWorld) -> None:

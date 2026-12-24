@@ -76,7 +76,31 @@ def decode_packet(raw: Any) -> dict[str, Any]:
     found = problems(raw, PACKET_DEFINITION)  # before copying: a cycle is refused, not walked
     if found:
         raise IntakeRefusal("invalid", f"packet_schema_invalid:{found[0]}")
-    return cast(dict[str, Any], plain(raw))
+    packet = cast(dict[str, Any], plain(raw))
+    held = _nul_pointer(packet, "")
+    if held is not None:  # a record no route can address and no durable store can hold
+        raise IntakeRefusal("invalid", f"nul_character:{held or '/'}")
+    return packet
+
+
+def _nul_pointer(value: Any, pointer: str) -> str | None:
+    """The RFC 6901 pointer of the first string (member names included) holding a NUL."""
+    if isinstance(value, str):
+        return pointer if "\x00" in value else None
+    items: list[tuple[str, Any]] = []
+    if isinstance(value, dict):
+        for name, item in value.items():
+            escaped = name.replace("~", "~0").replace("/", "~1")
+            if "\x00" in name:
+                return f"{pointer}/{escaped}"
+            items.append((escaped, item))
+    elif isinstance(value, list):
+        items = [(str(i), item) for i, item in enumerate(value)]
+    for step, item in items:
+        found = _nul_pointer(item, f"{pointer}/{step}")
+        if found is not None:
+            return found
+    return None
 
 
 def packet_ref(packet: Mapping[str, Any]) -> dict[str, Any]:

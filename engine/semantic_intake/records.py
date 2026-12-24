@@ -38,15 +38,27 @@ class References(Protocol):
         """The verified record's schema version, or ``None`` (absent, other tenant, changed)."""
         ...
 
+    def stream_sources(
+        self, realm: str, tenant_id: str, ref: Mapping[str, Any]
+    ) -> tuple[str, ...] | None:
+        """The catalog object IDs the exactly verified acquisition stream version ``ref`` acquires
+        from (its publisher, dataset, distributions and data services), or ``None`` when no such
+        version is verified in the tenant's scope. A packet's admission must cover every one
+        (ADR-176 §2)."""
+        ...
+
 
 class NativeBatches(Protocol):
     """The stored native batch inspection of native acceptance (``read_native_batch``): the
-    ``NativeIntakeInspection`` document of one accepted batch of the tenant, ``None`` when no
+    E201 ``NativeIntakeInspection`` document of one accepted batch of the tenant, ``None`` when no
     such batch is stored. A store that cannot answer raises ``IntakeRefusal("unavailable",
-    ...)``."""
+    ...)``. Its bodies (C201 ``NativeAcceptedBatchV2``, ``NativeObservationV2``,
+    ``NativeAcceptancePolicyBinding``) are omitted producer bodies read only through this owned
+    interface (ADR-176 §7)."""
 
     def inspect(self, tenant_id: str, batch_id: str) -> Mapping[str, Any] | None:
-        """The batch's inspection document (``batch``, ``observations``, ...), or ``None``."""
+        """The batch's inspection document (``batch``, ``observations``, ``store_binding``,
+        ...), or ``None``."""
         ...
 
 
