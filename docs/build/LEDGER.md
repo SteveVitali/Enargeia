@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM01B             # 132 (not yet dispatched); inFlight: SEM01A #76 re-review READY WITH MINORS, final CI then ready (B74 O1/O6)
+nextTicket:      SEM01B             # 132 dispatched 2026-12-24T12:46:32Z; inFlight: SEM01A #76 (re-review READY WITH MINORS, final CI), SEM01B worker (B74 O1/O6)
 lastCompleted:   SEM01A             # partial (D-SEM01A-1..7 owed; D-DISC03C-3 open)
 blockedOn:
 pauseRequested:  false            # B77
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-sem01a  # PR #76 → …disc03c (draft, partial); #75 → …data02b (ready); #74 → …data02a (ready); #73 merged
+chainTip:        stevenvitali/enargeia-v09-sem01b  # SEM01B in progress (dispatch only pushed); #76 → …disc03c (draft, final CI); #75 → …data02b (ready); #74 → …data02a (ready); #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-24T12:45:06Z
+updatedAt:       2026-12-24T12:46:32Z
 ```
 
 ## OPEN FINDINGS
@@ -179,6 +179,7 @@ updatedAt:       2026-12-24T12:45:06Z
 - 2026-12-23T21:32:59Z · F-052 · resolution · DISC04 round 1 (ADR-159) adds tests that kill m5, m7, m8 and m12 (and every real survivor in the review's mutants.log); checked by the round's repair worker on an archive copy. · RESOLVED
 - 2026-12-24T05:47:16Z · F-053 · from DATA02B (coordinator) · CI 51509309324 on 676bfba1 failed twice (attempt 1: 8007 passed, 3 skipped, 4 errors; attempt 2: 8008 passed, 3 skipped, 3 errors): every error is a database setup late in the session (`tests/harness/test_storage_db_guard_pg.py`) refused `DiskFull: could not resize shared memory segment … to 33554432 bytes` — the PostgreSQL service's default 64 MB `/dev/shm` is exhausted as the suite grows. Fixed by ADR-169 (`--shm-size 1g` on the CI service and the local harness container; no test, setting or selection changed). Attempt 3 cancelled. · OPEN (until CI on the ADR-169 head passes)
 - 2026-12-24T06:58:33Z · F-053 · resolution · ADR-169 (`--shm-size 1g` on the CI PostgreSQL service and the local harness container): CI 51520805477 on dc4a8c43 (PR #74): success (Python 8011 + 3 skipped, review checker 356, Chromium 162; 35.5 min). · RESOLVED
+- 2026-12-24T12:46:32Z · F-054 · from SEM01A (coordinator) · The shell bundle is 153,594 of 153,600 compressed bytes (6 left) after SEM01A folded three other owners' wrapper panels into `RecordPanel` configurations to fit. Every later owner with a UI (SEM01B onward) can add no panel code: AC-UI falls to direct HTTP and the panels are deferred. The unblock is code splitting (D-ADMIN01A2-2: hashed chunks loaded on selection with separate measured budgets), owned by no remaining ticket in the chain. Operator to decide: a plan-extension ticket for code splitting now, or accept HTTP-only AC-UI with deferred panels until it lands. Raising the budget stays refused. · OPEN
 
 ## GATE DECISIONS
 
@@ -1206,3 +1207,5 @@ updatedAt:       2026-12-24T12:45:06Z
 - 2026-12-24T12:09:20Z — coordinator — SEM01A # 131 repair round 1 merged (sem01a-fix1 975fd85e..6b8b3ec7 → stevenvitali/enargeia-v09-sem01a, --no-ff; ADR-176). First-run CI 51573325060 on 975fd85e: success (Python 8240 + 3 skipped, checker 356, Chromium 165; validator tree 0, history 0 at ca89962). First-run coordinator mutants (975fd85e): 9 of 10 killed; s9 (view parent-fingerprint re-check) survived, equivalent today per the review, tamper test owed. Review CHANGES REQUIRED (MAJOR-1 redeliver and duplicate skip current use; MINOR-1..5) and audit (1 HIGH admission not bound to the packet's sources; 2-9; none reachable in the shipped runtime) handed to the repair. Repair coordinator mutants on 6b8b3ec7 (control 158 passed): 9 of 9 killed — duplicate re-judges use, catalog coverage, stream sources, admission is the batch store evaluation, batch resources covered, view reuse, policy epoch, batch epoch, view fingerprint (s9). Next: push, CI, focused re-review. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-24T12:45:06Z — coordinator — SEM01A # 131 focused re-review of repair round 1 (c9e34651): READY WITH MINORS. Review MAJOR-1, MINOR-1..5 and audit 1-8, 9a fixed with tests that fail without them; 9b is D-SEM01A-3. Reviewer mutants 14 of 17 killed (survivors are NITs: two unreachable guards and the owner's older NUL-identifier check). New minors → D-SEM01A-8 (an accepted batch under a store review covering only the stored resource is rejected for ever; operator reading), D-SEM01A-9 (a same-key replay through the shared protocol answers 202 after a denial), D-SEM01A-10 (need bodies change on retry). CI 51582032565 on c9e34651: success (Python 8298 + 3 skipped, checker 356, Chromium 165; validator tree 0, history 0 at ca89962; 35 min). Next: final CI, mark #76 ready, dispatch SEM01B. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-24T12:46:32Z — dispatch — SEM01B # 132 dispatched to a fresh worker on stevenvitali/enargeia-v09-sem01b (forked from the SEM01A tip 47007557 while #76's final CI runs: B74 O1). ADR-177 reserved for a SEM01A round 2; SEM01B ADRs from 178. Bundle 6 B left (F-054 opened): panels only if they fit, else deferred to D-ADMIN01A2-2. Progress: 53/126 rows (51 merged, #74 and #75 ready, #76 in final CI), 73 outstanding. · harness: claude-code/claude-opus-5-5/coordinator
