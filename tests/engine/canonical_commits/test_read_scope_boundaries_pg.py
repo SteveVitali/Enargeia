@@ -5,6 +5,7 @@ referenced artifact resolves only in those scopes (ADR-164 §§1, 2, 6)."""
 
 from __future__ import annotations
 
+import copy
 from datetime import datetime
 from typing import Any
 
@@ -133,6 +134,21 @@ def test_a_read_binding_at_no_read_scopes_epoch_is_stale(commit_world: CommitWor
         binding["current_policy_epoch_at_gate"] = 999
     refusal = refused(commit_world, body)
     assert (refusal.code, refusal.disposition) == ("policy_epoch_changed", "stale")
+
+
+def test_a_stray_read_binding_beside_a_current_one_is_stale(commit_world: CommitWorld) -> None:
+    """Every read binding stands for some read scope: a second binding at epoch 999 is refused
+    even though the first one covers every read scope."""
+    body = single_owner_proposal(commit_world, ["A", "B"])
+    bindings = body["attempt"]["read_policy_bindings"]
+    stray = copy.deepcopy(bindings[0])
+    stray["current_policy_epoch_at_gate"] = 999
+    bindings.append(stray)
+    refusal = refused(commit_world, body)
+    assert (refusal.code, refusal.detail) == (
+        "policy_epoch_changed",
+        "a read binding of no read scope",
+    )
 
 
 def test_a_read_scope_whose_policy_moved_is_stale(commit_world: CommitWorld) -> None:
