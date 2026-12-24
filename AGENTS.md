@@ -1746,3 +1746,32 @@ read is 403 once the view's use is withdrawn. A profile's `scope` lies within it
 (`SCOPE_SUBSETS` subsets, `SCOPE_EQUALS` equal: `scope_beyond_view`) and its `workload_binding` is the
 view's (`workload_binding_differs`). Tests: `FixtureEvidence.add(..., scope=, workload_binding=)` (the
 pinned profile's by default); new file `tests/engine/semantic_knowledge/test_counterexample_and_use_scope_binding.py`.
+
+## 2026-12-24T15:23:39Z — SEM03A engine.task_configuration and the SEM-C06 configuration owner (ADR-182)
+
+`engine.task_configuration` (layer `task_configuration -> semantic_knowledge, admission, use_policy,
+execution, schemas, codec`) owns task policies, model programs, prompts and model observations, in process
+and tenant-private (D-SEM03A-1). No model is ever called:
+
+- `TaskConfigurations(budgets, processor, references, packages)` records C202 `TaskPolicyVersion` and
+  `ModelProgramVersion` versions and E201 `PromptVersion` versions (`create`/`revise` by kind; every
+  revision a challenger version, a provider or model change `revised:substitution`). Policies and budgets
+  go through the one `schema_validator()`; programs, receipts and prompts through closed decoders (tests
+  check the C202 ones against `schema_registry().extend("TASK-CONFIGURATION-TEST-ORACLE", ...)`).
+- Budgets are the kernel's dimensions: `kernel_ceiling(profile)` gives an `engine.execution.Usage` over
+  every dimension (`KERNEL_OF`); never add a second budget ledger or adopt a root here (D-FUND06-5).
+- A program's processor permission is `DeskProcessorAuthority(desk)`: its `processor_authority_ref` is
+  exactly `processor_authority_ref(review)` of a desk use review of `process_external`, judged again by
+  `evaluate_use`. Retrieval packages are SEM01B's `KnowledgePackages` versions by exact ref.
+- `record_receipt(realm, observation, ...)` is the executor's (SEM03B's) seam for C202 `ModelCallReceipt`
+  observations: pass the observables only; the server judges `change_status`/`revalidation_state`
+  (`observe`) and a `required` revalidation disables that version for new policies.
+
+The workbench owner is `engine.workbench.task_configuration` (purpose `task configuration`; `sem_c06_10`,
+`11`, `15`, `16`, `20`, `21` via `with_handler`, reads `sem_c06_7`-`9`, `12`-`14`, `17`-`19`,
+`22`-`24`; routes `routes.TASK_CONFIGURATION_ROUTES`; no authoring kind). `Runtime.task_configuration` is
+`None` in the shipped runtime: typed 503. There is no panel (bundle budget, D-SEM03A-3): AC-UI is direct
+HTTP only. Tests: `tests/engine/task_configuration/` (fixture `tasks`),
+`tests/engine/workbench/task_configuration/` (fixture `task_routes`); support
+`tests/support/task_configuration.py` (`task_world`, `TaskWorld`, `FixtureBudgets`, `FixtureReferences`,
+`FixtureProcessor`, `TaskConfigurationProvider`, `task_grant`). No grant (F-018).
