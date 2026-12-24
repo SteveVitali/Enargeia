@@ -1855,3 +1855,22 @@ needed, 6 left; D-SEM02A-3). The JSON form of an exact decimal is the shared
 `tests/support/semantic_rules.py` (`rules_world`, `FixtureArtifacts`, `registry_body`, `transform_body`,
 `rule_body`, `condition`, `SemanticRulesProvider`). Transport: a 23-operator registry version is 20,137 bytes
 and exceeds the 16 KiB body limit (D-SEM02A-5). No grant (F-018).
+
+## 2026-12-24T20:53:07Z — SEM02A repair round 1: re-judged binding, structural selectors, servable numbers (ADR-186)
+
+Read the SEM02A note above with these changes (kept as written). A transform's operator binding is judged at
+create and at every read: its `operator_contract_ref` must be reviewed and at least one registry version binding
+it must itself be current (`operator_registration_stale` at create; `cited_stale:<registry id>` at read). A
+record citing a stale record of this owner is refused `cited_stale`. `Currentness` gains `disabled` (a third
+field, default `False`): such a record reads `unavailable` with the reasons in `omissions`. Selectors are parsed
+by `engine.semantic_rules.parse_selector` (`Selector`, `require_selector`; `[alias ":"] ("$source_record" |
+JSON pointer)`, else `selector_malformed`) in expression reads, key transform components, extent endpoints and
+evidence selectors; the handle never reaches a key or extent (`source_handle_derived`) or an evidence cell
+(`source_handle_not_allowed`). `require_plain` runs before every decoder (`value_shared`, `value_cyclic`,
+`value_not_plain`, `value_too_deep`); every number has at most `MAX_NUMBER_DIGITS` (64) digits
+(`number_too_long`) and a non-integer must be its float's shortest form (`number_not_servable`), so a served
+document re-hashes to its digest. A measure rule and an uncertainty rule are pinned artifacts only. A lookup node
+states its codebook's `unknown_behavior`; every date format reaches the declared precision. New tests:
+`tests/engine/semantic_rules/test_{operator_binding_currentness,selector_grammar,recorded_numbers,
+library_input_shapes,grammar_agreement}.py`, `tests/engine/workbench/semantic_rules/
+test_binding_and_served_numbers_routes.py` (route helper `RulesRouteWorld.raw_command`).

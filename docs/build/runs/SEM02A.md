@@ -131,3 +131,56 @@ operator_unknown, operator_determinism, operator_repeated, reference_not_reviewe
 - Synthetic fixture success only: no source, runtime, human or production evidence; no operator, rule or transform executed; no grant, role, policy, schema object, pinned SQL or frontend byte added.
 - Deviations: (1) the dispatch note says both "Run the full `make test` once" and "Do not run the full `make test`"; the named suites, `make lint` and `mypy --platform linux` were run, then the full `make test` once at 26 GB free with no other pytest running. (2) The ticket's "authoring kinds" wording for the three creates is read as catalog mutations through `with_handler` (each E201 row carries x-precondition `collection_admission` and no closed authoring kind), ADR-185 §9. (3) `servable` moved from SEM03A's owner to `engine.workbench.resources`, behaviour unchanged.
 - Unverified: the staging leg and mounted panels (D-SEM02A-3); CI (pending at push).
+
+## Repair round 1 (ADR-186)
+
+Branch: sem02a-fix1 (worktree /Users/stevenvitali/Enargeia-wt/sem02a), round diff base 55842ad8 (the PR #79 head).
+Harness: claude-code/claude-opus-5-5/subagent (one fresh worker).
+Inputs: the independent review at 55842ad8 (CHANGES REQUIRED: MAJOR-1, MAJOR-2, MINOR-1, MINOR-2, NIT-1..4), the
+adversarial audit (F1-F8 and its probes, reused as tests where they fit), the repair brief and the common brief,
+the ticket's dispatch note, ADR-185, ADR-183 §9/ADR-184 §3, the SEM02A DEFERRALS section and D-DATA00F1-1, C202
+`SemanticRule`/`TransformRule`/`IRExpression`/`NativeSubjectBinding`, E201 `ResourceState`, manifest row 138 and the
+SEM02B packet owner sections. Rule slips: SETUP.md, worker-context.md, the manifest's global rules and the full
+DEFERRALS file (516 KB) were not reread (selective reads for a bounded repair: the SEM02A section, the SEM03A
+sections and every row named by the review or the audit), as NIT-4 noted for the first run.
+
+### Repair table
+
+| finding | fix | test (fails before the fix) | mutant |
+|---|---|---|---|
+| review MAJOR-1 / audit F1 (R1) | the operator binding is a citation: contract reviewed and a current binding registry version, judged at create (`operator_registration_stale`, `reference_*`) and at every read (`cited_stale:<registry>`); a citer of a stale record refused `cited_stale`; `Currentness.disabled`, read `unavailable` | test_operator_binding_currentness.py (11), test_binding_and_served_numbers_routes.py (2 binding tests) | R1-create-binding, R1-create-contract, R1-read-binding, R1-create-cited-stale, R1-disabled-availability killed |
+| review MAJOR-2 / audit F3 (R2) | structural `parse_selector` (alias + exact handle or RFC 6901 pointer; anything else `selector_malformed`) in expression reads, key components, extent endpoints and evidence selectors | test_selector_grammar.py (109: nested, alias-nested, whitespace, escapes, key transform, extent start/end, evidence), route key-transform test | R2-textual-handle, R2-key-components, R2-extent, R2-evidence killed |
+| audit F2, F8; review NIT-1 (R3) | a non-integer recorded only as its float's shortest form (`number_not_servable`); every number ≤ 64 digits of exact expansion, counted without expanding (`number_too_long`) | test_recorded_numbers.py (33: 2⁻³⁰, `1e4000`, re-hash and round-trip), test_identity_and_exact_meaning.py (3), route tests (13: 2⁻³⁰ and `1e4000` 422, served bytes re-hash, re-send round-trips) | R3-servable, R3-servable-float, R3-digit-bound, R3-integer-bound killed |
+| review MINOR-1 / audit F4 (R4) | measure and uncertainty slots are `pinned` (no own kind is either); `_binds` refuses an unknown slot | test_rule_bodies.py (3), test_transform_rules.py (2), test_condition_expressions.py::test_a_case_never_takes_a_pinned_artifact_as_its_condition (M16) | R4-measure-slot, R4-uncertainty-slot, R4-M16 killed; R4-cited-slot (the `_binds` default alone) survives as equivalent: every reachable slot returns earlier |
+| audit F5, F6 (R5) | lookup node's `unknown_behavior` agrees with its codebook; every date format reaches the precision | test_grammar_agreement.py (11) | R5-lookup, R5-date-every-format killed |
+| audit F7 (R6) | `require_plain` before every decoder: exact types, no shared/cyclic/over-deep container, typed refusals; `_repeated` linear | test_library_input_shapes.py (20, `time_limit` bound: a 2⁶⁰-node shared chain refused at once) | R6-shared, R6-cyclic, R6-not-plain, R6-depth killed |
+| review MINOR-2 (R7) | D-DATA00F1-1 dated note: SEM02A owns neither `program-1` nor `activation-1`, resolves none; the coordinator leg's trigger moves to SEM02B (138, owns `SemanticProgram` and activation); the reference-form policy stays the operator's; status unchanged | (records only) | — |
+| review NIT-2 | the `Runtime.installed` SEM-C05 guard tested | test_binding_and_served_numbers_routes.py::test_the_commands_are_installed_only_with_their_owner (passes on the base: the guard existed) | NIT2-installed killed |
+| review NIT-3 | kept deliberately; a comment in `resolve` says so | — | (equivalent by design) |
+| review NIT-4 | process: the full DEFERRALS file was again read selectively (above) | — | — |
+
+Existing assertions changed (ADR-186, intent kept, flagged): `binary-float-own-value` (now refused), the measure
+rule of `test_a_declared_measure_with_its_rule_records` (now pinned), and the uncertainty-rule test (now refused,
+renamed `test_an_uncertainty_rule_is_never_a_recorded_rule_of_this_owner`). E201 has no `disabled` availability:
+"reads disabled" is `unavailable` with the reasons named (deviation from the brief's word, ADR-186 §1).
+
+Fail-before: a `git archive 55842ad8` copy with the round's test files overlaid
+(/private/tmp/claude-501/s/634250339942/scratchpad/sem02a-fix1/before, engine.__file__ inside it; three
+import shims for names the base lacks): 166 failed, 6 errors, 261 passed (before.log beside it); every new test
+fails except the controls (records that already held) and the M16/NIT-2 guards (existing checks, mutant tests).
+Mutants: 23 of 24 killed, each on its own copy of the working tree with engine.__file__ checked inside the copy
+(runner /private/tmp/claude-501/s/634250339942/scratchpad/sem02a-fix1/mutants.py, results mutants*.json); the one
+survivor is the equivalent R4-cited-slot.
+
+### Repair round 1 commands and results
+
+| command | result |
+|---|---|
+| `make lint` | exit 0 (ruff, format, strict mypy, wire check, tsc/ESLint/Prettier, review checker inventory/map/live PASS) |
+| `uv run mypy --platform linux` | 0 issues, 417 files |
+| `pytest tests/engine/semantic_rules tests/engine/workbench/semantic_rules tests/engine/workbench/task_configuration tests/architecture tests/engine/workbench/commands` | 987 passed, 0 skipped |
+| `make test` (once, 2026-12-24T21:10:45Z..22:13:06Z, PostgreSQL via Docker, 26 GB free at start) | exit 0: Python 9073 passed, 1 skipped (`test_sandbox_runner.py:194` RLIMIT_AS is Linux-only, pre-existing); review checker 356 passed; frontend unit 246 passed, 0 failed, 0 skipped; headless Chromium 165 passed |
+| frontend | unchanged (no file under `frontend/`) |
+| build-memory validator (CI pin), tree | no violations (19 warnings, none naming a file of this round; F-040) |
+| build-memory validator, `--range 48cedfae..HEAD` | see the hand-back (run on the close commit) |
+| from /Users/stevenvitali/Enargeia, UV_PROJECT_ENVIRONMENT unset: `uv run --frozen python -c "import engine;print(engine.__file__)"` | `/Users/stevenvitali/Enargeia/engine/__init__.py` |
