@@ -90,6 +90,8 @@ class ProfileState:
     lifecycle: str
     decisions: tuple[Mapping[str, Any], ...] = field(repr=False)
     events: tuple[Event, ...] = field(repr=False)
+    # Every decision recorded on any version of this profile, in order.
+    all_decisions: tuple[Mapping[str, Any], ...] = field(repr=False, default=())
 
     @property
     def head(self) -> ProfileVersion:
@@ -219,6 +221,11 @@ class SourceProfiles:
             lifecycle = LIFECYCLE_OF_DECISION[str(decisions[-1].document["decision"])]
         else:
             lifecycle = "proposed" if head.version in proposed else "draft"
+        every = tuple(
+            freeze(d.body())
+            for d in self.book.decisions(realm, tenant_id)
+            if any(same_ref(d.document["subject_ref"], v.ref) for v in versions)
+        )
         return ProfileState(
             profile_id,
             tenant_id,
@@ -226,6 +233,7 @@ class SourceProfiles:
             lifecycle,
             tuple(freeze(d.body()) for d in decisions),
             events,
+            every,
         )
 
     # --- checks ---------------------------------------------------------------------------

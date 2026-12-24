@@ -14,7 +14,7 @@ import copy
 import hashlib
 import json
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -40,9 +40,12 @@ from engine.semantic_knowledge import (
     ProfileState,
     SourceProfiles,
 )
+from engine.workbench.capability_catalog import catalog
+from engine.workbench.semantic_knowledge import COMMANDS, READS, SEMANTIC_KNOWLEDGE_PURPOSE
 
 from .ontology import permits
 from .paths import REPO_ROOT
+from .source_catalog import CatalogProvider, grant
 
 Doc = dict[str, Any]
 REALM = "synthetic"
@@ -311,6 +314,7 @@ class KnowledgeWorld:
     packages: KnowledgePackages
     clock: datetime
     commands: int = 0
+    tenant: str = TENANT  # the tenant ``package_body`` authors its artifacts in
 
     def tick(self) -> datetime:
         self.clock += timedelta(seconds=1)
@@ -375,9 +379,13 @@ class KnowledgeWorld:
     def package_body(self, **changes: Any) -> Doc:
         """A package over the active module: one definition, one counterexample, one rubric and
         a manifest listing the definition and the counterexample."""
-        defined = self.artifacts.add(DEFINITION_KIND, definition("permits/permit", "A permit."))
-        counter = self.artifacts.add("CounterExample", {"text": "a permit application"})
-        rubric = self.artifacts.add("LabelRubric", {"text": "rubric"})
+        defined = self.artifacts.add(
+            DEFINITION_KIND, definition("permits/permit", "A permit."), tenant=self.tenant
+        )
+        counter = self.artifacts.add(
+            "CounterExample", {"text": "a permit application"}, tenant=self.tenant
+        )
+        rubric = self.artifacts.add("LabelRubric", {"text": "rubric"}, tenant=self.tenant)
         listed = self.artifacts.add(
             MANIFEST_KIND,
             manifest(
@@ -386,6 +394,7 @@ class KnowledgeWorld:
                     manifest_entry(counter, ["permits/permit"]),
                 ]
             ),
+            tenant=self.tenant,
         )
         body: Doc = {
             "artifact": artifact_ref("DomainKnowledgePackage", "client-proposed"),
@@ -420,3 +429,44 @@ def knowledge_world(now: datetime | None = None) -> KnowledgeWorld:
     return KnowledgeWorld(
         evidence, artifacts, ontology, module, book, targets, profiles, packages, start
     )
+
+
+def knowledge_grant(
+    principal_id: str, tenant_id: str, scope_ref: str, now: datetime, purpose: str, **changes: Any
+) -> Any:
+    """The fixture grant: the semantic knowledge purpose's own operations and permissions (any
+    other purpose is the catalog provider's grant, the review purpose included)."""
+    scope = grant(principal_id, tenant_id, scope_ref, now, purpose)
+    if purpose == SEMANTIC_KNOWLEDGE_PURPOSE:
+        operations = frozenset(
+            {"e201_precondition_read", "e201_ops_1", "e201_ops_2", *READS, *COMMANDS}
+        )
+        permissions = frozenset(catalog().operation(op).permission for op in operations)
+        scope = replace(scope, operations=operations, permissions=scope.permissions | permissions)
+    return replace(scope, **changes)
+
+
+@dataclass
+class KnowledgeProvider(CatalogProvider):
+    """The fixture provider of the knowledge route tests: the catalog provider with the semantic
+    knowledge purpose's own operations and permissions and the owner's item heads."""
+
+    knowledge_owner: Any = None
+
+    def current(self, context: Any, realm: str, purpose: str, now: datetime) -> Any:
+        if self.unknown:
+            return None
+        scope = knowledge_grant(
+            context.principal_id,
+            context.tenant_id,
+            context.principal_scope_ref,
+            now,
+            purpose,
+            policy_epoch=self.epoch,
+        )
+        return replace(scope, permissions=scope.permissions - self.removed)
+
+    def target_head(self, operation_id: str, path_parameters: Any, scope: Any) -> Any:
+        if self.knowledge_owner is None:
+            return None
+        return self.knowledge_owner.target_head(operation_id, path_parameters, scope)
