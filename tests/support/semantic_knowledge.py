@@ -7,7 +7,8 @@ evidence items, lifecycle and whether its use is current); ``FixtureArtifacts`` 
 ``FixtureUse`` an ``EntryUse`` (every entry permitted unless denied). ``knowledge_world``
 composes them with a real ontology registry holding one active module (``permits``), the one
 review-decision book with the profile kind's target registered, and the two registries; the
-pinned profile's assurance policy and workload binding resolve for both tenants. ``profile_body`` starts from the pinned C202 ``SEAM-PROFILE-POS`` instance.
+pinned profile's assurance policy and workload binding resolve for both tenants.
+``profile_body`` starts from the pinned C202 ``SEAM-PROFILE-POS`` instance.
 """
 
 from __future__ import annotations

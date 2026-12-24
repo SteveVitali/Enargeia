@@ -81,7 +81,7 @@ def test_a_list_pages_through_every_profile_once(knowledge_routes: KnowledgeRout
     made = {_profile(world)[0]["id"] for _ in range(3)}
     seen: list[str] = []
     page = world.json(f"{PROFILES}?limit=1")
-    while True:
+    for _ in range(5):  # bounded: a cursor that repeats an item never ends the walk
         seen += [i["artifact"]["id"] for i in page["items"]]
         if page["next_cursor"] is None:
             break

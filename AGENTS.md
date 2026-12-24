@@ -1706,3 +1706,28 @@ Tests: `tests/engine/semantic_knowledge/` (fixture `knowledge`), `tests/engine/w
 (fixture `knowledge_routes`); support `tests/support/semantic_knowledge.py` (`knowledge_world`,
 `KnowledgeWorld`, `FixtureEvidence`, `FixtureArtifacts`, `KnowledgeProvider`, `knowledge_grant`). No grant
 (F-018).
+
+## 2026-12-24T14:12:50Z — SEM01B repair round 1: contrary first, member kinds, evidence classes, references (ADR-179)
+
+Read the SEM01B note above with these changes (kept as written). Retrieval charges every matching
+counterexample to `max_entries`/`max_bytes` before any supporting entry; one that cannot fit is in
+`RetrievalTrace.truncated_contrary` and `contrary_complete` is false (omission `contrary_incomplete`);
+never read "0 contrary" as complete. `KnowledgePackages(artifacts, ontology, use)` needs an `EntryUse`
+(production `DeskEntryUse(desk)`: the entry's E201 `UseScope` ref names a recorded desk use review,
+judged again by `engine.use_policy.evaluate_use`; layer now `semantic_knowledge -> semantic_intake,
+review_decisions, ontology, admission, use_policy, schemas, codec`); a non-permitted entry is
+`withheld`. Retrieval re-checks every pinned ontology version (409 `ontology_version_not_current`),
+refuses a concept that is not a type of its cited module (422 `concept_unknown`) and deduplicates.
+Package members take one kind each (`MEMBER_KINDS`: `KnowledgeDefinition`, `KnowledgeRule`,
+`PositiveExample`, `CounterExample`, `EvaluationRubric`), an artifact is declared once, manifest tags
+are module types and a definition's own concept, conflicts compare `MEANING_MEMBERS`, overlays are scoped
+refinements. Profiles: `BASIS_CLASSES` per basis, `evidence_both_ways`; `SourceProfiles(...,
+references=)` resolves `REFERENCE_MEMBERS` through `ProfileReferences` (none in production,
+D-SEM01B-7); an approval cites `claim_obligation(head_ref, claim_id)` for each required unresolved claim;
+`current_use` gates profile reads (403, partial list). A review target may set `single_decision = True`
+(the book refuses a second decision on that exact version under its lock). Texts with a NUL or lone
+surrogate and non-JSON seam bodies are typed refusals. Tests: worlds carry `FixtureReferences` and
+`FixtureUse` (`admit_pinned_references(references, tenant)` for a route tenant); new files
+`test_retrieval_contrary_and_currency.py`, `test_package_member_rules.py`, `test_profile_guards.py`,
+`tests/engine/workbench/semantic_knowledge/test_read_and_owner_guards.py`. Owed: D-SEM01B-6 (joins),
+-7 (references), -8 (the shared 16 KiB body limit).

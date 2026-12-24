@@ -19,10 +19,10 @@ from engine.semantic_knowledge import (
 from tests.support.semantic_intake import REALM, IntakeWorld, intake_world
 from tests.support.semantic_knowledge import (
     FixtureArtifacts,
+    FixtureUse,
     KnowledgeWorld,
     claim,
     evidence_item,
-    FixtureUse,
     knowledge_world,
     profile_body,
 )
