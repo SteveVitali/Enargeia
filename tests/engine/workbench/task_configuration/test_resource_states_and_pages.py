@@ -225,6 +225,11 @@ def test_a_record_with_an_unservable_decimal_is_withheld_from_list_pages(
         tenant_id=world.tenant, actor="author", command_id="library-0.7-list",
         operation_id="fixture", now=world.mount.now(),
     ).record_id  # fmt: skip
+    for _ in range(20):  # the withheld record lies between two shown ones in list order
+        if min(servable) < poisoned < max(servable):
+            break
+        servable.append(world.program()["id"])
+    assert min(servable) < poisoned < max(servable)
     named = f"exact_number_unservable:{poisoned}"
     whole = world.json(path)
     ids = [i["artifact"]["id"] if "artifact" in i else i["program"]["artifact"]["id"]
