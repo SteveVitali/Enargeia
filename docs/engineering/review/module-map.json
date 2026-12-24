@@ -60,6 +60,7 @@
   "engine.native_handles": "native_handles",
   "engine.native_acceptance": "native_acceptance",
   "engine.semantic_intake": "semantic_intake",
+  "engine.semantic_knowledge": "semantic_knowledge",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -109,7 +110,8 @@
    "canonical_commits",
    "native_handles",
    "native_acceptance",
-   "semantic_intake"
+   "semantic_intake",
+   "semantic_knowledge"
   ],
   "execution": [
    "control",
@@ -212,6 +214,13 @@
    "schemas",
    "codec"
   ],
+  "semantic_knowledge": [
+   "semantic_intake",
+   "review_decisions",
+   "ontology",
+   "schemas",
+   "codec"
+  ],
   "test_support": [
    "database",
    "security",
@@ -239,7 +248,8 @@
    "canonical_commits",
    "native_handles",
    "native_acceptance",
-   "semantic_intake"
+   "semantic_intake",
+   "semantic_knowledge"
   ]
  },
  "removed_edges": [
