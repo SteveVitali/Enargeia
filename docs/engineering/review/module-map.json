@@ -56,6 +56,7 @@
   "engine.native_contracts": "native_contracts",
   "engine.acquisition": "acquisition",
   "engine.extraction": "extraction",
+  "engine.canonical_commits": "canonical_commits",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -101,7 +102,8 @@
    "discovery",
    "native_contracts",
    "acquisition",
-   "extraction"
+   "extraction",
+   "canonical_commits"
   ],
   "execution": [
    "control",
@@ -177,6 +179,12 @@
    "security",
    "codec"
   ],
+  "canonical_commits": [
+   "execution",
+   "schemas",
+   "control",
+   "codec"
+  ],
   "test_support": [
    "database",
    "security",
@@ -200,7 +208,8 @@
    "parser_sandbox",
    "native_contracts",
    "acquisition",
-   "extraction"
+   "extraction",
+   "canonical_commits"
   ]
  },
  "removed_edges": [

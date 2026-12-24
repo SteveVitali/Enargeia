@@ -1419,3 +1419,86 @@ has `retention` (`FixtureRetention`) and `ScriptedExtractor(identity=, renderer=
 route builders `plan_body`/`review_body`/`document_ref` are in the route `support.py`; module-factory
 probes in `tests/support/sandbox_imports/module_factories.py`. Owed: D-DISC04-8 (F6 lineage), D-DISC04-9
 (report size bounds).
+
+## 2026-12-23T22:13:50Z — DATA02A engine.canonical_commits and the ARCH-C03 owner (ADR-162, ADR-163)
+
+`engine.canonical_commits` (layer `canonical_commits -> execution, schemas, control, codec`) is the
+sole TX-A writer of the installed `engine_p2` commit tables (commit groups and members, change sets,
+`canonical_change` effects and outcomes, accepted manifests, canonical heads, commit requirements):
+`decode_proposal` (the D201 `CanonicalChangeProposal` v2: one validator, the codec's fingerprint,
+exact participant set, all before any lock), `accept_change(conn, proposal, *, tenant_id, validators,
+gates, retention_ref)` inside the caller's transaction and `commit_change` (its own SERIALIZABLE
+transaction, whole retry, `CommitOutcomeUnknown` on a lost COMMIT), `validate_vector`/`check_vector`
+(cumulative frontiers; a future dependency or torn group is inconsistent, a missing frontier
+unavailable; an accepted commit always requires itself), `list_groups`/`read_group` (a tenant's groups
+only) and `CommitRefusal` (code, disposition, pointers, cuts). Subtype owners install exactly one
+`SubtypeValidator` per validator id with `SubtypeValidators.with_validator` (dispatch by the exact
+`validator_version`; none installed: `subtype_unavailable`, never executed) and never copy the
+transaction; the `UseGate` seam judges each policy binding at the act (none connected: every change
+refused). TX-A consumes `require_effect_authority` per participant and requires the D201
+`schema_revision` row (it registers none). No grant (F-018). The kernel admits no cross-scope child
+job (D-DATA02A-1): tests rebind `job-B` (`tests/support/canonical_commits.py` `CommitWorld`, seeded in
+one rolled-back transaction; fixtures `commit_world`, `committed_commits_db`). The workbench owner is
+`engine.workbench.commits` (`CommitStore`, `CommitsOwner`; purpose `canonical commits`;
+`e201_canonical_commit` installed only with a subtype validator, `arch_c03_1`-`4` always; routes
+`routes.COMMIT_ROUTES`; `Runtime.commits` is `None` in the shipped runtime: typed 503; panel
+`frontend/src/operations/commits-panel.tsx`, a `RecordPanel` configuration; the shell serves
+`data-commits-purpose`). Tests: `tests/engine/canonical_commits/`, `tests/engine/workbench/commits/`
+(fixtures `commit_routes`, `commit_routes_factory`); shared support `tests/support/commit_routes.py`;
+the browser server adds `connect_commits`, `lose_commits_answer` and `stale_commit_head` (mirrored in
+`ServerCommand`); spec `canonical-commits.spec.ts`. The shell bundle is 153,071 of 153,600 compressed
+bytes.
+
+## 2026-12-23T23:45:22Z — DATA02A repair round 1: exact read scopes, one savepoint, the transaction's own reads (ADR-164)
+
+Read the DATA02A note above with these changes (kept as written). A proposal's input vector names
+exactly its owning and read scopes (`input_vector_scope`); an inconsistent vector's `cuts` are only in
+those scopes (a requirement elsewhere is the pointer `/effect/read_scope_ids`). A read binding stands
+for each read scope at its `current_policy_epoch_at_gate` and is judged for that scope (the `UseGate`
+always gets a scope); a read scope with no binding at its epoch is `policy_epoch_changed`. Every
+referenced artifact (and every `AllocationPartition`) must be staged in an owning or read scope:
+`artifacts.resolve(conn, ref, *, scopes)` (required keyword). `accept_change` re-decodes the proposal
+it is given (a `dataclasses.replace` value is `proposal_shape`) and runs under one savepoint: a refusal
+at any step leaves the caller's transaction unchanged; a held derived identity is
+`identifier_conflict`. The validator gets its own decoding (`change.proposal`) and read-only deep
+copies (`change.references`); its result must be exact `ValidatedChange`/`Allocation`/`HeadChange`
+tuples; the transaction reads the stored allocation itself (inline, or partitioned with every partition
+resolved; held in an object: `allocation_unavailable`) and recomputes the fingerprint. Member identities
+escape `%`, `-` and `:` in each component (`ChangeProposal.change_set_id`/`outbox_id`/`commit_id`;
+`outbox-G2-A` unchanged). New codes: `read_binding_scope`, `current_use_failed` (a gate that fails),
+`nul_character` (400), `commit_refused` (a COMMIT the database refused; nothing accepted). The group-ID
+check runs after the gates, among the tenant's groups only. TX-A is the third named kernel bridge in
+`tests/engine/execution/test_disabled_kernel.py`. Test support: `CommitWorld.scope`, `stage_in_object`,
+`move_artifact`, `root(..., ledger=)`, `claim(..., scope=)`, `with_vector`, `FixtureUse(raising=,
+denied_in=)`. Owed: D-DATA02A-10 (participant job binding), D-DATA02A-11 (commit-order paging).
+
+## 2026-12-24T02:12:08Z — DATA02A repair round 2: the subtype writes phase, reserved operations, the owned prefix (ADR-165)
+
+Read the DATA02A notes above with these changes (kept as written). A subtype owner that must write its
+own rows at the assigned commits (rows with a non-deferrable foreign key to `g2_contract.commit_point`,
+as the native handle tables) never copies the transaction or its retry loop: it passes
+`then: SubtypeWrites[T]` (`type SubtypeWrites[T] = Callable[[Connection, Acceptance], T]`, exported
+from `engine.canonical_commits`) to `commit_change(conn, proposal, *, tenant_id, validators, gates,
+retention_ref, attempts=3, then=...)` (or to `accept_change(..., then=...)` inside its own open
+transaction). `then(conn, acceptance)` runs inside the kernel's savepoint after every kernel write
+(`acceptance.members` are the assigned `(scope, sequence)` cuts; the receipt's `accepted_at` is the
+commit time), or after a replay resolved the original receipt (`acceptance.replayed` true: read the
+stored rows, write nothing); its result is returned instead of the `Acceptance`. Anything it raises
+rolls the whole acceptance back and propagates unchanged (a `CommitRefusal`, or the raw database error:
+only the kernel's own writes are `identifier_conflict`, so type your own unique violations, e.g. in a
+nested `conn.transaction()`); a serialization failure or deadlock in it retries the whole transaction
+and re-runs it (`serialization_exhausted` after `attempts`); its rows share the kernel's COMMIT
+classification (`CommitOutcomeUnknown` for a lost or operational COMMIT error, `commit_refused` for a
+definite refusal such as a deferred constraint). Reserve an operation to one validator with
+`SubtypeValidators().with_validator(validator, exclusive={"native_handle_registration"})` (a second
+validator declaring it is refused at installation; `registry.reserved`). Record logical artifacts with
+`seal_artifact(body, kind, artifact_id)` and `store_artifact(conn, scope_id, record, *, producer,
+producer_ref, retention_ref, recorded_at)` (formerly the private `artifacts.sealed`/`store`; provenance
+required: a non-empty producer and the producing validator's exact `VersionRef` JSON, else
+`artifact_provenance`). TX-A now refuses an owning scope whose previous prefix requires a scope the change
+neither owns nor reads (`inconsistent_knowledge_vector`, pointer `/effect/read_scope_ids` only): after a
+group spanning A and B, a later change owning A must also read B. Prefix and parent frontiers and the
+stored allocation are read before the validator; the use gate judges deep copies; a stale read-binding
+answer comes only after the bindings are judged for that scope. `derived_identifiers(group, scope)`
+returns `MemberIdentities`, the one spelling of the member identities. Test fixture `committed_world`
+moved to `tests/engine/canonical_commits/conftest.py`; hook tests in `test_subtype_writes_pg.py`.
