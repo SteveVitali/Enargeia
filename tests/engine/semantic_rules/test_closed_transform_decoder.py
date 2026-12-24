@@ -184,3 +184,10 @@ def test_the_first_failing_pointer_is_named() -> None:
         decode_transform(body)
     assert refused.value.pointer == "/config/parameters/max_precision"
     assert refused.value.code == "transform_schema_invalid"
+
+
+def test_an_integral_float_is_refused_although_the_schema_counts_it_an_integer() -> None:
+    """The one deliberate difference (ADR-185 §2): JSON Schema 2020-12 counts ``18.0`` an integer,
+    the closed decoder takes only a JSON integer, so no float reaches the codec."""
+    body = _set(transform_body("parse_decimal"), "config/parameters/max_precision", 18.0)
+    assert valid(body) and not decoded(body)
