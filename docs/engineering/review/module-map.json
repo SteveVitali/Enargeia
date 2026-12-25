@@ -92,6 +92,9 @@
    "checkout"
   ],
   "synthetic": [
+   "native_handles",
+   "canonical_commits",
+   "semantic_intake",
    "schemas",
    "codec",
    "checkout"
