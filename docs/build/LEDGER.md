@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA02C            # 136; SEM01C worker closed (D-SEM01C-1..7 owed)
+nextTicket:      DATA02C            # 136 (not yet dispatched); inFlight: SEM01C #80 first run (CI, coordinator mutants, review + audit) (B74 O1/O6)
 lastCompleted:   SEM01C             # partial (D-SEM01C-1..7 owed; AC-UI direct HTTP only)
 blockedOn:
 pauseRequested:  false            # B77
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-sem01c  # SEM01C worker closed on sem01c-work (not pushed); #79 → …sem03a (draft, repair round 1); #78, #77, #76, #75, #74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-sem01c  # PR #80 → …sem02a (draft, partial); #79, #78, #77, #76, #75, #74 ready; #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-25T05:25:53Z
+updatedAt:       2026-12-25T06:28:28Z
 ```
 
 ## OPEN FINDINGS
@@ -1263,3 +1263,7 @@ updatedAt:       2026-12-25T05:25:53Z
 
 - 2026-12-24T22:17:16Z — dispatch — SEM01C # 135 dispatched to a fresh worker on stevenvitali/enargeia-v09-sem01c (forked from the SEM02A tip ded97844 while #79's repair CI and re-review run: B74 O1). ADR-187 reserved for a SEM02A round 2; SEM01C ADRs from 188. Bundle 6 B left (F-054); 16 KiB bodies (F-055); non-binary decimals (F-056); one full local `make test` per ticket (disk). Progress: 56/126 rows (51 merged, #74–#78 ready, #79 in repair review), 70 outstanding. · harness: claude-code/claude-opus-5-5/coordinator
 - 2026-12-25T06:24:33Z — SEM01C done — # 135 worker (fresh; sem01c-work 64b277e1..HEAD; ADR-188) · engine.semantic_proposals (-> semantic_knowledge, semantic_rules, review_decisions, ontology, schemas, codec; in process; no mapping or join executed): mapping proposals keep the six relations distinct (unsupported narrowing never emits its target; unmapped relations abstain; extension drafts never targets); joinability proposals refuse unknown cardinality/time and missing key authority; approved join contracts (library only) review schema admissibility, never pair truth; judge_pair refuses each per-pair shortcut; extension drafts are adjudicated once in the one review book, and only register_candidate hands a shared candidate to OntologyRegistry as a draft. engine.workbench.semantic_proposals: the 16 sem_c04/e201_semantic_join*/sem_c12 operations (typed 503 shipped; sem_c04_7 503 after its guards). No panel (247 gzip bytes needed, 6 left; D-SEM01C-5): AC-UI direct HTTP only. Verify: make lint 0; mypy linux 0/433; make test once: pytest 9218 passed, 1 skipped, review 356, frontend unit 246, browser 164 + 1 timeout under load (source-records.spec.ts:74, passes standalone); 42/42 mutants killed; closure 69 bodies, 0 missing. D-SEM01C-1..7 opened; D-SEM01B-6/-7 → PARTIAL; notes in DEFERRALS. BUILD_INDEX PR #80 assumed. ci: pending (coordinator records at push) · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-12-25T06:28:28Z — ready — SEM02A PR #79 marked ready 2026-12-25T06:08Z (partial: D-SEM02A-1..5 owed). CI 51731085745 on 4a736c1a: success (Python 9078 + 3 skipped, checker 356, Chromium 165; validator tree 0 and history 0 at ca89962). Round 2 was verified by coordinator mutants (4 of 4), not a further independent re-review. SEM03A #78 stays ready at e642d755 after its test-only fix: CI 51730976738 success (Python 8638 + 3 skipped, checker 356, Chromium 165; validator 0/0). · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-25T06:28:28Z — coordinator — SEM01C # 135 first run merged (sem01c-work 64b277e1..ad70344d → stevenvitali/enargeia-v09-sem01c, --no-ff; ADR-188), then the SEM02A tip 4a736c1a merged forward (record conflicts kept both sides, the base's first; affected suites 964 passed). Closed partial: AC-UI direct HTTP only, panels deferred (D-SEM01C-5: +247 gzip bytes needed, 6 left; F-054); six or more mapping edges exceed 16 KiB (D-SEM01C-6, F-055); mapping revisions carry no expected head (D-SEM03A-8). The worker's one full `make test` (coordinator disk guard, not fired; volume removed): pytest 9218 + 1 skipped, checker 356, frontend unit 246, Chromium 164 + 1 failed (`source-records.spec.ts:74` timed out at 2.0 min under load; passes alone; no frontend change) — CI decides. `engine.semantic_rules` gains four public names for this owner. Next: PR #80, CI, coordinator mutants, review + audit. Progress: 57/126 done (51 merged, #74–#79 ready), 69 outstanding; SEM01C in review. · harness: claude-code/claude-opus-5-5/coordinator
