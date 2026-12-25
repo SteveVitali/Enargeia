@@ -114,19 +114,15 @@ def _object_pointers(value: Any, pointer: str) -> Iterator[str]:
 
 
 def packet_problems(packet: Any) -> list[StartingStateProblem]:
-    """The intake owner's closed decoder accepts the packet unchanged, as a native batch ready."""
+    """The intake owner's closed decoder accepts the packet, as a native batch ready."""
     try:
         decoded = decode_packet(packet)
     except IntakeRefusal as refusal:
         return [StartingStateProblem("owner:semantic_packet", "/parent_packet", refusal.code)]
-    problems = [
-        StartingStateProblem("owner:semantic_packet", "/parent_packet", p)
-        for p in typed_problems(decoded, packet)
-    ]
     if decoded.get("kind") != PACKET_KIND:
-        problems.append(
+        return [
             StartingStateProblem(
                 "owner:semantic_packet", "/parent_packet/kind", f"not {PACKET_KIND}"
             )
-        )
-    return problems
+        ]
+    return []
