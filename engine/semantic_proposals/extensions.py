@@ -346,6 +346,7 @@ class OntologyExtensions:
             raise ProposalRefusal("conflict", "extension_registered")
         if plain(expected) != e201_ref(current.head.ref):
             raise ProposalRefusal("conflict", "expected_previous_stale", "/expected_previous")
+        self.current_use(realm, tenant_id, current)
         self.check(realm, tenant_id, body, signature)
         self._records.append(
             realm,
@@ -379,6 +380,7 @@ class OntologyExtensions:
             raise ProposalRefusal("invalid", "target_differs", "/input/candidate_ref")
         if current.lifecycle == "registered":
             raise ProposalRefusal("conflict", "extension_registered")
+        self.current_use(realm, tenant_id, current)
         try:
             record = self.book.record(
                 self.targets,

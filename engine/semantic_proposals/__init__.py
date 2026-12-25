@@ -18,7 +18,14 @@ In process (D-SEM01C-1). No mapping or join is executed, no source contacted, no
 activated (ADR-188).
 """
 
-from .checks import Resolver
+from .checks import (
+    PROFILE_LISTING_MEMBERS,
+    Resolver,
+    lineage_decision,
+    meaning_lineage,
+    profile_meaning,
+    scopes_disjoint,
+)
 from .documents import decode, decode_extension, e201_ref, extension_digest, extension_ref
 from .extensions import EXTENSION_RUBRIC, ExtensionTarget, OntologyExtensions, adjudication
 from .joins import JOIN_RUBRIC, JoinabilityProposals, JoinContracts, JoinReviewTarget
@@ -68,6 +75,7 @@ __all__ = [
     "MAPPING_KIND",
     "MAPPING_RUBRIC",
     "PAIR_TRUTH",
+    "PROFILE_LISTING_MEMBERS",
     "RELATIONS",
     "REVIEW_PERMISSION",
     "SCHEMA_URI",
@@ -98,5 +106,9 @@ __all__ = [
     "extension_digest",
     "extension_ref",
     "judge_pair",
+    "lineage_decision",
+    "meaning_lineage",
+    "profile_meaning",
     "rubric_ref",
+    "scopes_disjoint",
 ]

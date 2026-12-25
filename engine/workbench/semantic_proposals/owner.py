@@ -214,7 +214,9 @@ class SemanticProposalsOwner:
     def target_head(
         self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope
     ) -> TargetHead | None:
-        """The proposal's or draft's current transport head for an item command."""
+        """The proposal's or draft's current transport head for an item command. A record whose
+        reads are 403 (its use not current) is 403 here too, as SEM01B's profile precondition
+        is (ADR-190 §2); unknown control is 503."""
         identifier = {p.name: p.value for p in path_parameters}.get("id", "")
         tenant = scope.tenant_id
         if tenant is None:
@@ -226,6 +228,7 @@ class SemanticProposalsOwner:
             state = self.extensions.extension(scope.realm, identifier, tenant_id=tenant)
         if state is None:
             return None
+        self._judged(scope.realm, tenant, state, self.mappings.clock())
         return TargetHead(projection.etag(state), (projection.wire_ref(state.head.ref),))
 
     # --- command handlers -------------------------------------------------------------------

@@ -96,4 +96,28 @@ No existing assertion changed; four test-support changes are listed in ADR-189 �
 docs/build/runs/SEM01C.md, "Repair round 1". Deferrals: opened D-SEM01C-8; notes on D-SEM01C-2, D-SEM01C-7,
 D-SEM03A-8, D-FUND05-1, D-SEM01B-6.
 
+## Repair round 2 (ADR-190)
+
+The focused re-review (CHANGES REQUIRED: MAJOR-1, MINOR-1..5) found that head-only profile currentness clashed with
+SEM01B's profile lifecycle. Fixed, each with a test that fails on 104d1123 (or, for a guard that already held, a
+test that kills its removal mutant):
+
+- **Profile meaning lineage** (MAJOR-1): a cited profile version is current while no later version changes its
+  meaning (every member but its identity, review snapshot and listed proposals). SEM01B's same-content reviewed
+  snapshot no longer withdraws the proposals over the profile and a proposal over the snapshot is approvable; a
+  content change still supersedes (`profile_superseded`) and a `reject` of the lineage withdraws
+  (`profile_withdrawn`). A profile may list a servable proposal; `ProposalProfileReferences` resolves only a
+  servable reviewable or approved head (503 for unknown control).
+- **Commands judge use as reads do** (MINOR-1): the precondition read of every item command and the library acts
+  (propose, revise, join diagnostics, extension revise and decide) are 403/503 when the record's reads are.
+- **Scoped contradiction** (MINOR-2): edges with disjoint scopes may relate one source differently; overlapping
+  scopes are still `relation_contradicted`.
+- **One check for read and review** (MINOR-3): mapping and join reads re-run the review's full check.
+- **Exact contract sides and selectors** (MINOR-4): sides follow the grain profile or the proposal's order; a key
+  selector reads exactly `/fields/<component>`.
+- **Survivors killed** (MINOR-5): R2, R3, R17, R19, R22.
+
+No expected value changed; two tests now build "superseded" by a meaning change (ADR-190 §8). Evidence:
+docs/build/runs/SEM01C.md, "Repair round 2". Deferrals: notes on D-SEM01C-7, D-SEM01B-7, D-SEM03A-8.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

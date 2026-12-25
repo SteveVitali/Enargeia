@@ -419,14 +419,16 @@ def extension_body(world: ProposalsWorld | None = None, **changes: Any) -> Doc:
     return doc(body | changes)
 
 
-def _review_profile(knowledge: KnowledgeWorld, state: ProfileState, tenant: str) -> None:
-    """An independent approval of ``state``'s head in ``tenant`` (the knowledge world's own
-    ``review`` acts in its fixed tenant only)."""
+def _review_profile(
+    knowledge: KnowledgeWorld, state: ProfileState, tenant: str, decision: str = "approve"
+) -> None:
+    """An independent decision (default an approval) on ``state``'s head in ``tenant`` (the
+    knowledge world's own ``review`` acts in its fixed tenant only)."""
     head = state.head
     body = head.document()
     request = ReviewRequest(
         locator(PROFILE_SCHEMA_URI, head.ref),
-        "approve",
+        decision,
         locator(_C202, body["assurance_policy_ref"]),
         (locator(_C202, body["packet_ref"]),),
         locator(PROFILE_SCHEMA_URI, head.ref),
@@ -550,6 +552,59 @@ def proposals_world(
         views,
         owner_tenant,
     )
+
+
+def decide_profile(world: ProposalsWorld, state: ProfileState, decision: str) -> ProfileState:
+    """Propose ``state``'s draft head and record one independent ``decision`` on it."""
+    k = world.knowledge
+    proposed = k.propose(state, tenant=world.tenant)
+    _review_profile(k, proposed, world.tenant, decision)
+    found = k.profiles.profile(REALM, state.profile_id, tenant_id=world.tenant)
+    assert found is not None
+    return found
+
+
+def revise_profile(
+    world: ProposalsWorld, name: str, *, tenant: str | None = None, **changes: Any
+) -> ProfileState:
+    """Record the next version of ``world.profiles[name]``'s profile: its head's body with
+    ``changes`` (none: the same content; ADR-190 §1)."""
+    tenant = tenant or world.tenant
+    k = world.knowledge
+    found = k.profiles.profile(REALM, world.profiles[name].profile_id, tenant_id=tenant)
+    assert found is not None
+    body = found.head.document() | {"artifact": dict(found.head.ref)} | copy.deepcopy(changes)
+    return k.profiles.revise(REALM, found.profile_id, unshared(body), tenant_id=tenant,
+                             actor=AUTHOR, command_id=k.command(), now=k.tick())  # fmt: skip
+
+
+def change_profile_meaning(
+    world: ProposalsWorld, name: str, *, tenant: str | None = None
+) -> ProfileState:
+    """A later version of ``name``'s profile that changes what it means (its first claim's
+    statement): every version before it is superseded (``profile_superseded``)."""
+    found = world.knowledge.profiles.profile(
+        REALM, world.profiles[name].profile_id, tenant_id=tenant or world.tenant
+    )
+    assert found is not None
+    claims = copy.deepcopy(found.head.document()["claims"])
+    claims[0]["statement"] = f"{claims[0]['statement']} (restated)"
+    return revise_profile(world, name, tenant=tenant, claims=claims,
+                          review_state="needs_evidence", review_decision_ref=None)  # fmt: skip
+
+
+def snapshot_profile(
+    world: ProposalsWorld, name: str, *, decision: str = "reviewed"
+) -> ProfileState:
+    """SEM01B's authored same-content snapshot of ``name``'s decided head: ``review_state``
+    ``decision`` (``reviewed`` or ``rejected``) and the decision it carries
+    (``review_decision_ref``)."""
+    k = world.knowledge
+    found = k.profiles.profile(REALM, world.profiles[name].profile_id, tenant_id=world.tenant)
+    assert found is not None
+    recorded = k.profiles.decisions_on(REALM, world.tenant, found.head.ref)[-1]
+    return revise_profile(world, name, review_state=decision,
+                          review_decision_ref=dict(recorded.document["artifact"]))  # fmt: skip
 
 
 def namespace_claim(item: Mapping[str, Any]) -> Doc:
