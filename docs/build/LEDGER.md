@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM02B             # 138 (not yet dispatched; after DATA02C is ready); inFlight: DATA02C #81 repair round 3 (CI; local checks wait for the host); RES01A #82 repair round 2 (B74 O1/O6)
+nextTicket:      SEM02B             # 138 (not yet dispatched; after DATA02C is ready); inFlight: DATA02C #81 repair round 4 (CI; local checks wait for the host); RES01A #82 repair round 2 (CI) (B74 O1/O6)
 lastCompleted:   DATA02C            # internal only (D-DATA02C-1..4 owed; no route or panel)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-25T14:23:46Z
+updatedAt:       2026-12-25T15:36:45Z
 ```
 
 ## OPEN FINDINGS
@@ -1303,3 +1303,5 @@ updatedAt:       2026-12-25T14:23:46Z
 - 2026-12-25T14:23:46Z — coordinator — DATA02C # 136 round-3 CI. CI 51795085818 on 7e1d0053: FAILURE (119 failed + 6 errors of 9671; canonical_commits, native_handles, native_acceptance, workbench commit/native-handle routes). Root cause (CI-fix worker, from the log; ADR-199): at SERIALIZABLE every read takes an `SIReadLock` that `pg_locks` lists for this backend, and round 3 allowed only AccessShare/RowShare/RowExclusive, so ordinary reads were refused as DDL. Fix (data02c-fix3b 4c285aa0) merged: `SIReadLock` is a row lock; every DDL/TRUNCATE/LOCK TABLE mode is still refused; new serializable-read test; two round-3 probes corrected (schema `g2_contract.commit_point`; counts read after the proposal is staged). Worker ran ruff/mypy/validator only (host hold); CI is the test. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-25T15:35:29Z — worker-close — DATA02C # 136 repair round 4 (fresh worker; data02c-fix4 b530dc16..HEAD; ADR-200) · PR #81 (not pushed) · Inputs: round-3 re-review READY WITH MINORS (MINOR-1..5, NIT-A..G). Z1/Z2: any deferred check failing in the forced probe refuses the acceptance, commit_refused with its cause (40001/40P01 retried), after the counters are re-checked; PostgreSQL fires nothing after the first error, so a later kernel-writing trigger cannot hide. Z3: every catalog relation, function, type and operator of the guard's SQL is in pg_catalog; pg_locks read once per snapshot. Z4: a non-internal trigger or rule on a kernel table other than INSTALLED_HOOKS (pinned to the packaged SQL) is phase_integrity_unavailable at the baseline. Z5: the native writer is bound to the registration's own then; each condition tested alone. NIT-A copy, NIT-E typed refusal, NIT-B/C/D/F wording. One test changed with intent kept (replaced trigger function). DEFERRALS: notes on D-DATA02C-6, D-DATA02A-12, D-DATA02B-9; none opened or closed. Verify: ruff/format 0; mypy linux 0/444; 15 mutant anchors found once; pytest, fail-before and mutants NOT RUN (host hold). ci: pending (coordinator records at push)
+
+- 2026-12-25T15:36:45Z — coordinator — DATA02C # 136 round-3 gates and repair round 4. CI 51799219901 on b530dc16: success (Python 9672 + 3 skipped, checker 356, Chromium 165; validator 0/0). Narrow re-review 3 (read-only, host hold) READY WITH MINORS: all round-2 items closed, ADR-199 correct, no cooperating-owner regression; MINOR-1 a pre-committed kernel trigger is absorbed; MINOR-2 the forced deferred check stops at the first failure; MINOR-3 regression, a non-integrity deferred failure is a raw error; MINOR-4 unqualified catalog names; MINOR-5 the native writer's conditions untested; NITs. Final small repair round 4 (data02c-fix4 311c64c8; ADR-200) merged: any deferred failure is `commit_refused` and refuses the acceptance; guard SQL fully `pg_catalog`-qualified, `pg_locks` read once per check; undeclared triggers/rules on kernel tables refused at the baseline (three declared triggers pinned to the packaged SQL); native writer bound to the registration's own `then`; NITs; residuals in D-DATA02C-6. Worker ran ruff/mypy/validator only (host hold); CI is the test. · harness: claude-code/claude-opus-5-5/coordinator
