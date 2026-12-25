@@ -1,0 +1,74 @@
+PR-Identity: SEM01C
+
+# SEM01C — Mapping, join and ontology-extension review (SEM-C04, joins, SEM-C12)
+
+Implements docs/tickets/135_SEM01C__mapping-join-and-ontology-extension-review.md (chain row 135),
+including the 2026-12-24T22:17:16Z dispatch note. Decision: ADR-188 (mapping, join and ontology-extension
+proposals).
+
+Requirements: REQ-EVENT-0001, REQ-P2-ALE-0001, REQ-P2-SEM-0005 (compound REQ-NORM-0001).
+
+Acceptance layers:
+
+- AC1 and AC2 are fixture-verified.
+- AC-UI is met-engineered at **direct HTTP only**, across its states and negatives. There is no panel: the
+  6 bytes of bundle budget left cannot hold the measured 247 bytes (D-SEM01C-5, with D-ADMIN01A2-2 and the
+  expression editor D-ADMIN01A2-3).
+- AC-AUTH is engineered: the closure test finds all 69 producer bodies present (0 missing); the E201
+  `AuthoredDocument` union is a delegated selected closed variant (`OntologyExtensionDraft` only).
+
+No mapping or join is executed. Synthetic fixture success supplies no source, runtime, human or production
+evidence.
+
+## What changes
+
+- **`engine.semantic_proposals`** (layer `-> semantic_knowledge, semantic_rules, review_decisions, ontology,
+  schemas, codec`; in process, tenant-private):
+  - C202 `MappingProposal` versions keep the six relations distinct: a broad or approximate edge never
+    emits its narrower target (only a native `preserve_native` value), an unmapped relation has a null
+    target and abstains, an extension draft is never a target, evidence lies in the profile's own view.
+    Propose is the declared `draft -> proposed` transition of exactly the head; review re-judges everything.
+  - C202 `JoinabilityProposal` versions: a proposed join refuses unknown cardinality or time and missing key
+    authority; an opportunity keeps its unknowns and is never reviewable.
+  - C202 `ApprovedJoinContract` (library only) over the latest independent approval, never wider than its
+    proposal; schema admissibility only (`pair_truth_not_reviewed`). `judge_pair` refuses null-key equality,
+    first-match ambiguity, fan-out beyond the cardinality, unknown time, another key authority and an
+    endpoint type outside the contract; an admissible pair is never established truth.
+  - E201 `OntologyExtensionDraft` versions (closed decoder) with their signature checked by the ontology
+    owner, a typed expected head, two independent bases for `shared`, and one adjudication in the one review
+    book (local, shared candidate, needs evidence, reject, out of horizon). Only `register_candidate`
+    (platform scope, no route) hands a shared candidate to the ontology registry, as a draft.
+  - Review targets for `MappingProposal` and `JoinabilityProposal` on the shared review handler;
+    `ProposalProfileReferences` answers a profile's proposal refs.
+- **`engine.semantic_rules`** gains public `decode_c202`, `value_citations`, `value_selectors` and
+  `SemanticRules.judge_citations` (its own judge for another owner's citations) and exports `freeze`;
+  behaviour unchanged.
+- **`engine.workbench.semantic_proposals`**: the sixteen operations (`sem_c04_1`-`7`,
+  `e201_semantic_join_proposals_{post,get}`, `e201_semantic_joins_get`, `sem_c12_1`-`6`) over the shared
+  protocol (purpose `semantic proposals`).
+  - The shipped runtime has no owner connected, so every route is a typed 503.
+  - `sem_c04_7` runs its guards and is then 503 `join_diagnostics_unavailable` (no executor).
+  - A tenantless grant is 403 `platform_scope_required`; another tenant's record is 404.
+  - A stale If-Match is 412; a lost answer is `outcome_unknown`.
+- The layer is added to the dependency rules, module map, review checker and architecture guide.
+
+## Evidence
+
+See docs/build/runs/SEM01C.md for the commands, test counts, mutants on an isolated copy, measurements and
+the gap table. No grant, role, policy, schema object, pinned SQL or frontend byte is added (F-018, F-054).
+
+## Deferrals
+
+- Opened:
+  - D-SEM01C-1: durable store;
+  - D-SEM01C-2: production `ProposalReferences` and `EmissionRules` seams, runtime connection;
+  - D-SEM01C-3: the join diagnostics executor;
+  - D-SEM01C-4: the contract's producer path and the per-pair executor;
+  - D-SEM01C-5: panels and the expression editor (247 B measured, 6 B left) and the staging leg;
+  - D-SEM01C-6: transport limits (six mapping edges are 16,604 bytes; F-055);
+  - D-SEM01C-7: readings to confirm.
+- PARTIAL: D-SEM01B-6 (join-contract legs), D-SEM01B-7 (proposal refs).
+- Notes: D-DISC01A-3, D-DISC01A-5, D-ADMIN01B-4, D-ADMIN01A2-2, D-ADMIN01A2-3, D-SEM01B-8, D-SEM03A-8,
+  D-OPS03-10, D-FUND05-1, D-FUND05-4.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

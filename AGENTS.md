@@ -1874,3 +1874,32 @@ states its codebook's `unknown_behavior`; every date format reaches the declared
 `tests/engine/semantic_rules/test_{operator_binding_currentness,selector_grammar,recorded_numbers,
 library_input_shapes,grammar_agreement}.py`, `tests/engine/workbench/semantic_rules/
 test_binding_and_served_numbers_routes.py` (route helper `RulesRouteWorld.raw_command`).
+
+## 2026-12-25T05:24:21Z — SEM01C engine.semantic_proposals and the SEM-C04/join/SEM-C12 owner (ADR-188)
+
+`engine.semantic_proposals` (layer `semantic_proposals -> semantic_knowledge, semantic_rules, review_decisions,
+ontology, schemas, codec`) owns mapping proposals (`MappingProposals`), joinability proposals
+(`JoinabilityProposals`), approved join contracts (`JoinContracts.record`, library only: E201 has no create
+route) and ontology extension drafts (`OntologyExtensions`), in process and tenant-private (D-SEM01C-1). Nothing
+executes a mapping or a join. C202 bodies decode through the rule owner's `engine.semantic_rules.decode_c202`;
+expressions are walked by `value_citations`/`value_selectors` and judged by `SemanticRules.judge_citations`
+(never a second judge); profiles and views resolve through their owners; every other citation is compared by exact
+identity through the `ProposalReferences` seam, emission rules through `EmissionRules` (neither connected;
+D-SEM01C-2). A broad or approximate edge never emits its narrower target; an unmapped relation has a null target
+and abstains; an extension draft is never a mapping target. A proposed join refuses unknown cardinality or time and
+missing key authority; a contract reviews schema admissibility only (`pair_truth_not_reviewed`); `judge_pair` is
+the pure per-pair guard (null keys, ambiguity, fan-out, unknown time, key authority, endpoint type). Extension
+adjudication is one decision in the one review book through `ExtensionTarget` (approve local/shared, request
+changes needs_evidence, reject reject or `out_of_horizon`); only `register_candidate` (platform scope, no route)
+hands a shared candidate to `OntologyRegistry` as a draft. Review kinds `MappingProposal` and
+`JoinabilityProposal` register `MappingReviewTarget`/`JoinReviewTarget` on the shared `sem_review_decisions_create`
+handler. `ProposalProfileReferences` answers a profile's mapping and joinability refs. The workbench owner is
+`engine.workbench.semantic_proposals` (purpose `semantic proposals`; `sem_c04_4`-`7`,
+`e201_semantic_join_proposals_post`, `sem_c12_4`-`6` via `with_handler`; `OntologyExtensionDraft` via `with_kind`
+for its read; eight reads; routes `routes.SEMANTIC_PROPOSALS_ROUTES`; `sem_c04_7` answers 503
+`join_diagnostics_unavailable` after its guards, D-SEM01C-3; `Runtime.semantic_proposals` is `None` in the shipped
+runtime: typed 503). No panel (+247 gzip bytes measured, 6 left; D-SEM01C-5); six mapping edges exceed 16 KiB
+(D-SEM01C-6). No grant (F-018). Tests: `tests/engine/semantic_proposals/` (fixture `proposals`),
+`tests/engine/workbench/semantic_proposals/` (fixture `proposal_routes`), `tests/engine/semantic_rules/
+test_shared_expression_helpers.py`; support `tests/support/semantic_proposals.py` (`proposals_world`,
+`ProposalsWorld`, `FixtureReferences`, `FixtureEmissions`, `ProposalsProvider`).
