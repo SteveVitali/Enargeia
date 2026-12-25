@@ -109,3 +109,31 @@ Evidence (host hold; every pytest through the guard, no TRIP):
 - Fail-before (base 3fb34bac engine + new tests, `engine.__file__` = scratch copy): 2 failed, 47 errors, 2 passed.
 - Removal mutants (scratchpad/m-sem02b-fix1/run.py; one isolated `git archive` copy each, `engine.__file__` verified, own suites): control survived; 35/35 killed — p1, p3, p4, e1; review M7, M8, M10; audit M3, M5, M6, M9 (M1 = rM10, M10 = rM7, M11 = p1); new n1-n24 (forbidden kept, item 403/503, configuration read, model availability, policy omissions, budget unread, edge emissions, reached models, C201 both ways, VersionRefs walked, leaf requires, role, schema_def, walk in rule_body (also killed by the linear test alone) and binding, program bound, request validated, request pointer, list use_not_current, owner-judged leaves, state withheld, list pages first).
 - Not run: full suite, browser (host hold); CI pending.
+
+## Repair round 2 (ADR-206)
+
+- **Branch:** sem02b-fix2 from the PR #83 head d3b3437c; **Harness:** claude-code/claude-opus-5-5/subagent; **Closed:** 2026-12-25T20:58:43Z
+- **Input:** the focused re-review of round 1 (CHANGES REQUIRED: MAJOR 1-2, MINOR 3-4, nits a-d; probes `test_p01`, `mutant-policy-head`).
+
+| Item | Fix | Test (fails without it) |
+|---|---|---|
+| X1 | `_proposal` asks the owner's `current_use` before not-exact/superseded/not-compilable: withheld record 403 on item/history, `use_not_current` in list, compile 403 | routes `test_a_withheld_record_is_403_after_its_proposal_is_superseded_or_rejected[revise,reject]` (the p01 probe); library `test_a_superseded_or_rejected_proposal_whose_record_is_withheld_is_forbidden` |
+| X2 | every manifest EmissionRule declared, rooted, bound and counted; an uncited one judged by SEM01C `program_emission` (native value, narrowing, native predicate, slot roles) and refused `invalid` | journey `program-1` field for field; `test_every_declared_emission_rule_is_in_the_program`; `..._failing_the_abi_is_refused[derived_value,narrower_target,not_native,role]`; bound/determinism tests |
+| X3 | (reading kept) cited task policy version judged as recorded | `test_a_cited_task_policy_version_is_judged_as_recorded_not_as_its_head` |
+| X4 | PromptVersion read via SEM03A + `prompt_problems`; DomainKnowledgePackage read via its owner, unretired, citations in the manifest; E201 prompt refs outside the manifest (reading, D-SEM02B-7) | `test_a_model_programs_prompt_is_read_and_its_citations_judged`; `test_a_retrieval_packages_citations_enter_the_closure_and_are_judged` |
+| a | leaves judged after the walk (`judge_leaves`), one owner from all citers; roots and shared leaves by the rule owner | `test_a_leaf_a_compiler_target_and_a_model_program_share_is_judged_by_the_rule_owner` |
+| b | `Closure.holds` indexed | `test_closure_holds_is_an_index_lookup` |
+| c | `misconfigured budget_profile_unread`: 503 `dependency_unavailable`, no field error | library budget-unread test; route `test_an_unread_budget_profile_is_a_server_side_503` |
+| d | D-SEM01C-2 note on `current_use` cost | (record) |
+
+Restored assertions (ADR-206 §2; the round-1 departures from the packet): test_journey_conformance compares `program-1` whole; test_compile first test expects every manifest emission rule; test_runtime_seam no longer rebinds `emission_rule_refs`; `ProgramsWorld.draft` declares every recorded rule again. Adapted (intent kept): the inactive-ontology unit test calls `judge_leaves()`; budget-unread expects `misconfigured` with no pointer. Round-1 `test_an_uncited_emission_rule_is_ignored` is replaced by the refusal test (its rule now fails the ABI).
+
+Evidence (guarded = through `pytest_guarded.py`; normal = after the host CLEAR at 19:32Z; no TRIP):
+- Guarded, at d4a9d8a7: targeted suites (semantic_programs, workbench/semantic_programs, semantic_proposals, workbench/semantic_proposals, task_configuration, workbench/task_configuration, interpreter, semantic_rules, semantic_knowledge, architecture): 1724 passed, 0 skipped.
+- `make lint` clean (ruff, format, mypy 480 files, wire check, frontend lint/prettier, check_review inventory/map/live).
+- Guarded fail-before (base d3b3437c engine + HEAD tests, `engine.__file__` = scratchpad/m-sem02b-fix2/failbefore/copy/engine/__init__.py): 29 failed, 110 passed (every new round-2 test fails, incl. both p01 route cases and the 503).
+- Normal, at a0f96f36: own suites 139 passed (the added retired-package test).
+- Removal mutants (scratchpad/m-sem02b-fix2/run.py; one isolated `git archive` copy each, `engine.__file__` verified; own suites): control survived; 30/30 killed. Guarded (27): x1 owner-first; x2a declared ABI, x2c declared all, x2d emission roots, x2e bind declared, x2f unvouched-as-broad; x3 policy head (the re-review's mutant); x4a prompt_problems, x4b prompt read, x4c package read; na1 roots judged, na2 all citers, na3 draft judges, na4 compile judges; nb holds index; nc misconfigured, nc status; round-1 p1, n1, n3, n4, n5, n6, n7, n9, n23, rM10. Normal after the CLEAR (none removes a resource bound; direct.py): x2b narrowing (first attempt's string was ambiguous), x4d package retired (first SURVIVED: masked by the model program's availability; killed after `test_a_retired_package_is_not_current_however_it_is_reached`), aM9.
+- Validator: tree mode no violations (19 warnings, F-040 v0.3 files, none on files added here); `--range d3b3437c..HEAD` no violations.
+- Not run: full `make test` and browser (coordinator: disk tight, no full local run this round; CI runs the full suite after the push); CI pending.
+- Deferrals: notes on D-SEM02B-7 (wording corrected, readings), D-SEM02B-6, D-SEM01C-2 (cost), SEM03A rows.
