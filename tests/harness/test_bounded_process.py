@@ -167,19 +167,25 @@ import subprocess
 import sys
 import time
 
-# a marked sleep every 20 ms, growing 2 MiB each time, so the parent's poll stops the child while
-# processes are still being started (at most 400: a bounded number, whatever the poll does)
+# marked sleeps started back to back, so one is nearly always being started when the sweep stops
+# the spawner; it keeps at most 40 alive (killing and reaping its oldest) and grows 1 MiB per
+# start, so the parent's poll stops the child while processes are still being started (at most
+# 600 starts and 600 MiB, whatever the poll does)
 LOOP = (
-    "import os, subprocess, time\\n"
+    "import collections, os, subprocess, time\\n"
     "marker = os.environ['BOUNDED_MARKER']\\n"
-    "held = []\\n"
+    "alive, held = collections.deque(), []\\n"
     "with open(os.environ['BOUNDED_PID_FILE'], 'a', encoding='utf-8') as written:\\n"
-    "    for _ in range(400):\\n"
+    "    for _ in range(600):\\n"
     "        spawned = subprocess.Popen(['sleep', '60.' + marker], start_new_session=True)\\n"
     "        written.write(f'{spawned.pid}\\\\n')\\n"
     "        written.flush()\\n"
-    "        held.append(b'\\\\x01' * (2 * 1024 * 1024))\\n"
-    "        time.sleep(0.02)\\n"
+    "        alive.append(spawned)\\n"
+    "        if len(alive) > 40:\\n"
+    "            oldest = alive.popleft()\\n"
+    "            oldest.kill()\\n"
+    "            oldest.wait()\\n"
+    "        held.append(b'\\\\x01' * (1024 * 1024))\\n"
     "time.sleep(300)\\n"
 )
 
