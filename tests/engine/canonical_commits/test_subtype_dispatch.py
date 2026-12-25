@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+from typing import Any
 
 import pytest
 
@@ -200,3 +201,29 @@ def test_dispatch_uses_the_identity_copied_at_installation() -> None:
     assert type(found.identity.validator) is VersionRef
     assert registry.installed == (trusted_handler().identity,)
     assert handler.reads == 1
+
+
+def test_a_supplied_dispatched_entry_has_its_identity_copied() -> None:
+    """Re-review NIT-A (ADR-200 §6): a caller-supplied ``Dispatched`` kept its identity as given,
+    so a mutable member set changed after installation changed the dispatched identity. The
+    registry copies it exactly, as ``with_validator`` does; a subclass of ``Dispatched`` is
+    refused."""
+    from engine.canonical_commits import Dispatched
+
+    handler = trusted_handler()
+    exact = handler.identity
+    loose: Any = dataclasses.replace(exact, operations=set(exact.operations))
+    key = (exact.validator.kind, exact.validator.id)
+    registry = SubtypeValidators({key: Dispatched(handler, loose)})
+    loose.operations.clear()
+    found = registry.dispatch(decoded(accepted_proposal()))
+    assert found.validator is handler
+    assert found.identity == exact and found.identity is not loose
+    assert type(found.identity.operations) is frozenset
+    assert registry.installed == (exact,)
+
+    class Wider(Dispatched):
+        __slots__ = ()
+
+    with pytest.raises(TypeError, match="exactly a Dispatched"):
+        SubtypeValidators({key: Wider(handler, exact)})

@@ -8,6 +8,7 @@ misuse among trusted owners."""
 
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import importlib
 import json
@@ -174,6 +175,92 @@ def test_the_native_writer_stores_nothing_outside_its_registration() -> None:
     with pytest.raises(CommitRefusal) as caught:
         registration._store_attachment(object(), "A", attachment, PRODUCER_REF, "r", now)
     assert (caught.value.code, caught.value.disposition) == ("artifact_kind_owned", "forbidden")
+
+
+# One case per condition of the native writer (re-review MINOR-5, NIT-E, ADR-200 §7): each breaks
+# exactly one condition while every other holds, so each refusal pins its own condition.
+WRITER_CASES = (
+    "other-kind",
+    "artifact-not-a-mapping",
+    "no-registration-slot",
+    "another-registrations-slot",
+    "not-the-registrations-then",
+    "no-acceptance",
+    "between-phases",
+    "replayed",
+    "other-validator-type",
+    "other-producer",
+    "producer-not-a-mapping",
+)
+
+
+@pytest.mark.parametrize("case", ("all-hold", *WRITER_CASES))
+def test_each_condition_of_the_native_writer_refuses_alone(
+    monkeypatch: pytest.MonkeyPatch, case: str
+) -> None:
+    """Both earlier probes called the writer with no acceptance running, so every condition but
+    the first was redundant there and its removal survived. Here the acceptance's view and the
+    kernel's store are stand-ins (the integration paths run the all-true case): with every
+    condition holding the writer stores; breaking any one alone is ``artifact_kind_owned``
+    before the store is reached. The writer is bound to the registration's own ``then``
+    (``registration._writing``, entered only by ``_phase``), not to any post-assignment phase."""
+    from types import MappingProxyType
+
+    from engine.native_handles import validator as native_validator
+    from engine.native_handles.validator import NativeRegistrationValidator
+
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    conn: Any = object()
+    record: Any = seal_artifact({"note": "x"}, "NativeHandleAttachment", "attachment:x")
+    producer_ref: Any = dict(PRODUCER_REF)
+    view: Any = phase_guard.PhaseView(
+        True, frozenset({"A"}), MappingProxyType({"A": 2}), VersionRef.from_json(PRODUCER_REF),
+        NativeRegistrationValidator,
+    )  # fmt: skip
+    slot = native_validator._Slot("fingerprint")
+    active, writing = slot, slot
+    if case == "other-kind":
+        record = seal_artifact({"note": "x"}, "FixtureRecord", "attachment:x")
+    elif case == "artifact-not-a-mapping":
+        record = dict(record, artifact="NativeHandleAttachment")
+    elif case == "no-registration-slot":
+        active = None
+    elif case == "another-registrations-slot":
+        active = native_validator._Slot("fingerprint")
+    elif case == "not-the-registrations-then":
+        writing = None
+    elif case == "no-acceptance":
+        view = None
+    elif case == "between-phases":
+        view = dataclasses.replace(view, in_phase=False)
+    elif case == "replayed":
+        view = dataclasses.replace(view, cuts=None)
+    elif case == "other-validator-type":
+        view = dataclasses.replace(view, validator_type=object)
+    elif case == "other-producer":
+        producer_ref = dict(PRODUCER_REF, id="other")
+    elif case == "producer-not-a-mapping":
+        producer_ref = "SubtypeValidator"
+    stored: list[str] = []
+    monkeypatch.setattr(registration, "active_phase", lambda c: view if c is conn else None)
+    monkeypatch.setattr(
+        registration, "store_artifact", lambda c, scope, *args, **kwargs: stored.append(scope)
+    )
+    token = native_validator._ACTIVE.set(active)
+    try:
+        with contextlib.ExitStack() as stack:
+            if writing is not None:
+                stack.enter_context(registration._writing(conn, writing))
+            if case == "all-hold":
+                registration._store_attachment(conn, "A", record, producer_ref, "r", now)
+                assert stored == ["A"]
+                return
+            with pytest.raises(CommitRefusal) as caught:
+                registration._store_attachment(conn, "A", record, producer_ref, "r", now)
+    finally:
+        native_validator._ACTIVE.reset(token)
+    assert (caught.value.code, caught.value.disposition) == ("artifact_kind_owned", "forbidden")
+    assert stored == []
 
 
 def _closure_seal(writer: Any) -> ProducerSeal:

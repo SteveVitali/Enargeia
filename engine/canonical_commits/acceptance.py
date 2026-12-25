@@ -84,11 +84,14 @@ the fingerprint never. Every phase that returns must leave the transaction open 
 allows: a phase writes only a sealed record in an owning scope (``store_artifact``) and an
 acceptance of its validator's record at that scope's assigned commit (``accept_artifact``),
 through the kernel's path. Before the call returns every pending deferred trigger is fired and
-checked once more (``settle_deferred``). Any other insert, update, delete, TRUNCATE, DDL that locks
-a kernel table or changed kernel definition, of any scope or tenant, is ``subtype_kernel_write``
-(unavailable), and nothing is accepted. The counters need PostgreSQL's ``track_counts`` (else
-``phase_integrity_unavailable``). The validator is dispatched from the identity its registry
-copied at installation, so dispatching runs no validator code (ADR-197 §5).
+checked once more (``settle_deferred``); a deferred check that fails there refuses the acceptance
+(``commit_refused``, ADR-200 §1). A kernel table with a trigger or rule the installation does not
+declare is ``phase_integrity_unavailable`` before anything runs (ADR-200 §4). Any other insert,
+update, delete, TRUNCATE, DDL that locks a kernel table or changed kernel definition, of any scope
+or tenant, is ``subtype_kernel_write`` (unavailable), and nothing is accepted. The counters need
+PostgreSQL's ``track_counts`` (else ``phase_integrity_unavailable``). The validator is dispatched
+from the identity its registry copied at installation, so dispatching runs no validator code
+(ADR-197 §5).
 
 Objects and partitions are staged before this transaction by their owners; nothing here writes an
 object store or claims a distributed transaction with one.
@@ -935,7 +938,7 @@ class CommitOutcomeUnknown(Exception):
     resolves the original receipt if it was accepted)."""
 
 
-_RETRIED: Final = (psycopg.errors.SerializationFailure, psycopg.errors.DeadlockDetected)
+_RETRIED: Final = phase_guard.RETRIED
 
 
 @overload
@@ -983,11 +986,13 @@ def commit_change[T](
     A serialization failure or deadlock, in the kernel or in ``then``, retries the whole
     transaction under the same immutable proposal, running ``then`` again (at most ``attempts``
     times, then ``serialization_exhausted``); a refusal or any other exception rolls back and
-    propagates. A COMMIT the server answered with an error on a live connection that is not an
-    operational error (a deferred constraint, the kernel's or ``then``'s) rolled the transaction
-    back: ``commit_refused``, nothing accepted. Any other error of the COMMIT (a lost connection,
-    an operational error such as a cancellation or an administrator shutdown) is
-    ``CommitOutcomeUnknown``."""
+    propagates. A deferred check that fails before the COMMIT, when ``accept_change`` fires the
+    deferred triggers, is ``commit_refused`` whatever its SQLSTATE, but a serialization failure or
+    deadlock, which retries (ADR-200 §1). A COMMIT the server answered with an error on a live
+    connection that is not an operational error (a deferred constraint, the kernel's or
+    ``then``'s) rolled the transaction back: ``commit_refused``, nothing accepted. Any other error
+    of the COMMIT (a lost connection, an operational error such as a cancellation or an
+    administrator shutdown) is ``CommitOutcomeUnknown``."""
     if conn.info.transaction_status != psycopg.pq.TransactionStatus.IDLE:
         raise CommitRefusal("connection_busy", "unavailable", "the connection is not idle")
     for _ in range(attempts):

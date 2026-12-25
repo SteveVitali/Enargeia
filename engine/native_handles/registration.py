@@ -39,7 +39,8 @@ in-TX-A ``SubtypeValidator.apply`` phase stays DATA02C's choice (D-DATA02B-1).
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Final
@@ -126,15 +127,39 @@ def _occurrence(conn: Connection, item: Registered) -> None:
         raise
 
 
-def _attachment_writer() -> Callable[..., VersionRef]:
+type _Writing = Callable[[Connection, _Slot], AbstractContextManager[None]]
+
+
+def _attachment_writer() -> tuple[Callable[..., VersionRef], _Writing]:
     """The reserved ``NativeHandleAttachment``'s writer, holding this owner's seal in its
     closure (ADR-193 §6, ADR-194 §2): no module attribute holds the seal, and the seal stores no
     other owner's reserved kind. It writes only inside this owner's own registration flow
-    (re-review MINOR-4, ADR-197 §7): while a registration's slot is set, inside the kernel's
-    post-assignment phase of an acceptance dispatched to exactly a ``NativeRegistrationValidator``,
-    with that validator's reference as the provenance; anything else is ``artifact_kind_owned``,
-    before the connection is touched."""
+    (re-review MINOR-4, ADR-197 §7, ADR-200 §7): while a registration's slot is set and that
+    registration's own ``then`` runs on the connection (``writing``, entered only by ``_phase``),
+    inside the kernel's post-assignment phase of an acceptance this transaction assigned and
+    dispatched to exactly a ``NativeRegistrationValidator``, with that validator's reference as
+    the provenance; anything else (also a record or reference that is not a mapping) is
+    ``artifact_kind_owned``, before the connection is touched."""
     seal = producer_seal(PRODUCER)
+    running: dict[int, tuple[Connection, _Slot]] = {}
+
+    @contextmanager
+    def writing(conn: Connection, slot: _Slot) -> Iterator[None]:
+        """The registration's own ``then`` on ``conn`` for ``slot`` (``_phase``)."""
+        if id(conn) in running:
+            raise CommitRefusal(
+                "artifact_kind_owned", "forbidden", "a registration's writes are already running"
+            )
+        running[id(conn)] = (conn, slot)
+        try:
+            yield
+        finally:
+            del running[id(conn)]
+
+    def own_phase(conn: Connection) -> bool:
+        slot = _ACTIVE.get()
+        entry = running.get(id(conn))
+        return slot is not None and entry is not None and entry[0] is conn and entry[1] is slot
 
     def store_attachment(
         conn: Connection,
@@ -144,15 +169,17 @@ def _attachment_writer() -> Callable[..., VersionRef]:
         retention: str,
         at: datetime,
     ) -> VersionRef:
+        artifact = record.get("artifact") if isinstance(record, Mapping) else None
+        kind = artifact.get("kind") if isinstance(artifact, Mapping) else None
         view = active_phase(conn)
-        kind = record.get("artifact", {}).get("kind") if isinstance(record, Mapping) else None
         if (
             kind != documents.ATTACHMENT_KIND
-            or _ACTIVE.get() is None
+            or not own_phase(conn)
             or view is None
             or not view.in_phase
             or view.cuts is None
             or view.validator_type is not NativeRegistrationValidator
+            or not isinstance(producer_ref, Mapping)
             or dict(producer_ref) != view.validator.to_json()
         ):
             raise CommitRefusal(
@@ -164,10 +191,12 @@ def _attachment_writer() -> Callable[..., VersionRef]:
             retention_ref=retention, recorded_at=at,
         )  # fmt: skip
 
-    return store_attachment
+    return store_attachment, writing
 
 
-_store_attachment: Final = _attachment_writer()
+_WRITER: Final = _attachment_writer()
+_store_attachment: Final = _WRITER[0]
+_writing: Final = _WRITER[1]
 
 
 def _write(
@@ -282,6 +311,10 @@ def _phase(
     producer_ref = validator.identity.validator.to_json()
 
     def then(conn: Connection, acceptance: Acceptance) -> Registration:
+        with _writing(conn, slot):  # this registration's own writes (ADR-200 §7)
+            return _then(conn, acceptance)
+
+    def _then(conn: Connection, acceptance: Acceptance) -> Registration:
         if acceptance.replayed:
             return Registration(acceptance, _stored(conn, proposal, acceptance))
         plan, slot.plan = slot.plan, None

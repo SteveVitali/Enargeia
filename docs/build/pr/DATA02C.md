@@ -119,6 +119,23 @@ native-acceptance and workbench commit and native-handle suites:
   allocation (`artifact_version` off by one).
 - Verification: ruff, format and mypy only (host hold). CI is the test run.
 
+## Repair round 4 (ADR-200)
+
+The round-3 re-review was READY WITH MINORS. This round fixes the cooperating-owner gaps and states the hostile
+residuals; the threat model (ADR-197 §1) is unchanged.
+- A deferred check that fails when the acceptance fires the deferred triggers refuses it: `commit_refused` with
+  the error as its cause, for any SQLSTATE but a serialization failure or deadlock (retried). This restores the
+  pre-round-3 outcome for every error code, and a kernel-writing trigger can no longer hide behind a failing check.
+- A kernel table with a trigger or rule the installation does not declare (pinned to the packaged SQL) is
+  `phase_integrity_unavailable` before anything runs.
+- The guard's catalog reads name everything in `pg_catalog`, so temporary views and `search_path` cannot blind
+  them; `pg_locks` is read once per snapshot.
+- The native attachment writer is bound to the registration's own `then`, and each of its conditions is tested
+  alone. A supplied `Dispatched` is copied; wording NITs fixed.
+- One test changed with intent kept (the replaced-trigger-function probe now replaces the kernel's own function).
+- Verification: ruff, format and mypy only (host hold). CI is the first test run; fail-before and 15 mutants are
+  scripted.
+
 ## Deferrals
 
 - Opened:
@@ -134,6 +151,8 @@ native-acceptance and workbench commit and native-handle suites:
 - Repair round 2: no row opened or closed; dated notes on D-DATA02A-12 (stays PARTIAL), D-DATA02B-9 (stays DONE,
   read as a guard among trusted owners), D-DATA00F1-2, D-DATA02C-5 and D-DATA02C-2.
 - Repair round 3: opened D-DATA02C-6 (database-enforced phase containment, the F-018 grant owner); dated notes on
+  D-DATA02A-12 (stays PARTIAL) and D-DATA02B-9 (stays DONE).
+- Repair round 4: no row opened or closed; dated notes on D-DATA02C-6 (stays OPEN, residuals updated),
   D-DATA02A-12 (stays PARTIAL) and D-DATA02B-9 (stays DONE).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

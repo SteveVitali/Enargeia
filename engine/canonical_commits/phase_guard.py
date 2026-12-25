@@ -47,30 +47,42 @@ be unchanged. Anything else is ``subtype_kernel_write`` (unavailable):
   resets them), and any DDL that locks a kernel table (``CREATE TABLE ... INHERITS``,
   ``CREATE TRIGGER``, ``CREATE INDEX``, ``ALTER TABLE``): its lock is held to the end of the
   transaction unless its savepoint is rolled back, which also undoes it;
-* any changed definition of a kernel table, also one that takes no lock on it (a replaced
-  trigger function);
+* a changed catalog row of a kernel table's definition (its inheritance links, triggers with
+  their enabled state and their function's own row, rewrite rules, policies, indexes and its
+  ``pg_class`` row), also one made without a lock on the table (a replaced trigger function);
 * a kernel write made by a deferred trigger: before the acceptance returns, ``settle_deferred``
   fires every pending deferred trigger (``SET CONSTRAINTS ALL IMMEDIATE``) in a savepoint that is
   then rolled back (so the caller's constraint modes and pending checks are as they were) and
-  checks again; a deferred check that fails there is left to the caller's COMMIT, which refuses it.
+  checks again. The first deferred check that fails stops the firing, so the triggers queued
+  after it are not judged: any such failure refuses the acceptance (``commit_refused``; a
+  serialization failure or deadlock propagates for ``commit_change`` to retry), after a kernel
+  write made before the failure is reported as ``subtype_kernel_write`` (ADR-200 §1).
 
 A kernel-path insert is counted once it returned. The server counts an attempted tuple even when
 its statement or savepoint is rolled back, so a rolled-back or failed kernel-path insert never
 covers a raw insert made afterwards.
 
-A baseline taken while this backend already holds such a lock on a kernel table, or while a
-kernel table has an inheritance child, cannot tell a phase's change apart, and is
-``phase_integrity_unavailable``, as is a server without ``track_counts``. Nothing is added to the
-shipped installation (no trigger, grant, policy or schema object; F-018): the counters, locks
-and catalogs are the server's own. A concurrent writer is another transaction and is never
-counted; a concurrent administrator's definition change of a kernel table is refused like a
-phase's (fail-closed).
+A baseline taken while this backend already holds such a lock on a kernel table, while a kernel
+table has an inheritance child, or while a kernel table has a non-internal trigger or a rewrite
+rule other than the installation's (``INSTALLED_HOOKS``, enabled; ADR-200 §4), cannot tell a
+phase's change apart (the kernel's own writes would fire the hook), and is
+``phase_integrity_unavailable``, as is a server without ``track_counts``. Every catalog relation,
+function, type and operator the guard reads is named in ``pg_catalog``, so a temporary view or a
+``search_path`` cannot change what it reads (ADR-200 §3). Nothing is added to the shipped
+installation (no trigger, grant, policy or schema object; F-018): the counters, locks and
+catalogs are the server's own. A concurrent writer is another transaction and is never counted.
+A concurrent administrator's definition change that takes a lock waits for the acceptance; one
+that takes none is refused like a phase's at READ COMMITTED only (a SERIALIZABLE transaction's
+catalog reads use its snapshot, so it is not seen).
 
-Residuals (ADR-197 §1; none of them is a cooperating owner's mistake): a phase that commits
-inside itself makes its rows durable before any check (the caller then sees
+Residuals (ADR-197 §1, ADR-200 §5; none of them is a cooperating owner's mistake): a phase that
+commits inside itself makes its rows durable before any check (the caller then sees
 ``CommitOutcomeUnknown``); a second connection opened from ``conn.info``, or a thread left
-writing on ``conn`` after the last check, is not this transaction's or is not yet written; and
-deliberate reflection (closure cells, frames, ``gc``) reaches the guard's state and the seals.
+writing on ``conn`` after the last check, is not this transaction's or is not yet written;
+deliberate reflection (closure cells, frames, ``gc``) reaches the guard's state and the seals;
+and lock-free changes outside the fingerprint: a kernel trigger's function body replaced before
+the acceptance, a function such a trigger calls, and a domain constraint of a kernel column
+(``ALTER DOMAIN``), which are installation (F-018) trust.
 """
 
 from __future__ import annotations
@@ -122,40 +134,105 @@ ACCEPTANCES: Final = "engine_p2.accepted_artifact"
 # ``commit_change`` included; ADR-199 §1): every other mode on a kernel table is DDL, TRUNCATE
 # or LOCK TABLE.
 ROW_LOCK_MODES: Final = ("AccessShareLock", "RowShareLock", "RowExclusiveLock", "SIReadLock")
+# The installation's own non-internal triggers on the kernel tables, as the pinned SQL creates them
+# (table, trigger, function; enabled): no kernel table has a rewrite rule (ADR-200 §4). Pinned to
+# the packaged SQL by tests/engine/canonical_commits/test_kernel_hooks.py.
+_TYPED_REFERENCE: Final = "j1_contract.typed_document_reference"
+KERNEL_TRIGGERS: Final = frozenset(
+    {
+        (
+            "j1_contract.cancellation_scope",
+            "type_cancellation_scope_authority_id",
+            _TYPED_REFERENCE,
+        ),
+        ("j1_contract.job", "type_job_job_document_id", _TYPED_REFERENCE),
+        ("j1_contract.root_budget", "type_root_budget_approved_limits_id", _TYPED_REFERENCE),
+    }
+)
+# Every catalog relation, function, type and operator below is named in ``pg_catalog`` (operators
+# as their functions), so no temporary view and no ``search_path`` changes what the guard reads
+# (ADR-200 §3). ``l`` reads ``pg_locks`` once per snapshot.
+_KERNEL: Final = (
+    "k AS (SELECT pg_catalog.to_regclass(t.name) AS oid"
+    " FROM pg_catalog.unnest(%s::pg_catalog.text[]) AS t(name))"
+)
+
+
+def _of_kernel(column: str) -> str:
+    return f"EXISTS (SELECT 1 FROM k WHERE pg_catalog.oideq(k.oid, {column}))"
+
+
 _SNAPSHOT: Final = (
-    "SELECT current_setting('track_counts'), t.name,"
-    " pg_stat_get_xact_tuples_inserted(r.oid), pg_stat_get_xact_tuples_updated(r.oid),"
-    " pg_stat_get_xact_tuples_deleted(r.oid),"
-    " EXISTS (SELECT 1 FROM pg_locks l WHERE l.pid = pg_backend_pid()"
-    " AND l.locktype = 'relation' AND l.relation = r.oid AND l.mode NOT IN ("
+    "WITH l AS MATERIALIZED (SELECT x.relation FROM pg_catalog.pg_locks x"
+    " WHERE pg_catalog.int4eq(x.pid, pg_catalog.pg_backend_pid())"
+    " AND pg_catalog.texteq(x.locktype, 'relation')"
+    " AND pg_catalog.array_position(ARRAY["
     + ", ".join(f"'{mode}'" for mode in ROW_LOCK_MODES)
-    + "))"
-    " FROM unnest(%s::text[]) AS t(name) LEFT JOIN LATERAL (SELECT to_regclass(t.name) AS oid) r"
-    " ON true ORDER BY t.name"
+    + "]::pg_catalog.text[], x.mode) IS NULL)"
+    " SELECT pg_catalog.current_setting('track_counts'), t.name,"
+    " pg_catalog.pg_stat_get_xact_tuples_inserted(r.oid),"
+    " pg_catalog.pg_stat_get_xact_tuples_updated(r.oid),"
+    " pg_catalog.pg_stat_get_xact_tuples_deleted(r.oid),"
+    " EXISTS (SELECT 1 FROM l WHERE pg_catalog.oideq(l.relation, r.oid))"
+    " FROM pg_catalog.unnest(%s::pg_catalog.text[]) AS t(name)"
+    " LEFT JOIN LATERAL (SELECT pg_catalog.to_regclass(t.name) AS oid) r ON true ORDER BY t.name"
 )
 # One text over every catalog row that defines how a kernel table behaves (module docstring):
 # each row's identity and ``xmin`` (a changed row is a new tuple), plus the enabled states.
 _DEFINITIONS: Final = (
-    "WITH k AS (SELECT to_regclass(t.name) AS oid FROM unnest(%s::text[]) AS t(name))"
-    " SELECT (SELECT count(*) FROM pg_inherits i WHERE i.inhparent IN (SELECT oid FROM k)),"
-    " concat_ws(' | ',"
-    " 'inherits:' || coalesce((SELECT string_agg(i.inhrelid::text || '<' || i.inhparent::text"
-    " || '@' || i.xmin::text, ',' ORDER BY i.inhrelid, i.inhparent) FROM pg_inherits i"
-    " WHERE i.inhparent IN (SELECT oid FROM k) OR i.inhrelid IN (SELECT oid FROM k)), ''),"
-    " 'triggers:' || coalesce((SELECT string_agg(g.oid::text || '@' || g.xmin::text || ':'"
-    " || g.tgenabled::text || ':' || coalesce(p.xmin::text, '-'), ',' ORDER BY g.oid)"
-    " FROM pg_trigger g LEFT JOIN pg_proc p ON p.oid = g.tgfoid"
-    " WHERE g.tgrelid IN (SELECT oid FROM k)), ''),"
-    " 'rules:' || coalesce((SELECT string_agg(w.oid::text || '@' || w.xmin::text || ':'"
-    " || w.ev_enabled::text, ',' ORDER BY w.oid) FROM pg_rewrite w"
-    " WHERE w.ev_class IN (SELECT oid FROM k)), ''),"
-    " 'policies:' || coalesce((SELECT string_agg(o.oid::text || '@' || o.xmin::text, ','"
-    " ORDER BY o.oid) FROM pg_policy o WHERE o.polrelid IN (SELECT oid FROM k)), ''),"
-    " 'indexes:' || coalesce((SELECT string_agg(x.indexrelid::text || '@' || x.xmin::text, ','"
-    " ORDER BY x.indexrelid) FROM pg_index x WHERE x.indrelid IN (SELECT oid FROM k)), ''),"
-    " 'tables:' || coalesce((SELECT string_agg(c.oid::text || '@' || c.xmin::text, ','"
-    " ORDER BY c.oid) FROM pg_class c WHERE c.oid IN (SELECT oid FROM k)), ''))"
+    f"WITH {_KERNEL}"
+    " SELECT (SELECT pg_catalog.count(*) FROM pg_catalog.pg_inherits i"
+    f" WHERE {_of_kernel('i.inhparent')}),"
+    " pg_catalog.concat_ws(' | ',"
+    " pg_catalog.concat('inherits:', (SELECT pg_catalog.string_agg(pg_catalog.concat("
+    "i.inhrelid, '<', i.inhparent, '@', i.xmin), ',' ORDER BY i.inhrelid, i.inhparent)"
+    f" FROM pg_catalog.pg_inherits i WHERE {_of_kernel('i.inhparent')}"
+    f" OR {_of_kernel('i.inhrelid')})),"
+    " pg_catalog.concat('triggers:', (SELECT pg_catalog.string_agg(pg_catalog.concat("
+    "g.oid, '@', g.xmin, ':', g.tgenabled, ':', COALESCE(p.xmin::pg_catalog.text, '-')), ','"
+    " ORDER BY g.oid) FROM pg_catalog.pg_trigger g"
+    " LEFT JOIN pg_catalog.pg_proc p ON pg_catalog.oideq(p.oid, g.tgfoid)"
+    f" WHERE {_of_kernel('g.tgrelid')})),"
+    " pg_catalog.concat('rules:', (SELECT pg_catalog.string_agg(pg_catalog.concat("
+    "w.oid, '@', w.xmin, ':', w.ev_enabled), ',' ORDER BY w.oid) FROM pg_catalog.pg_rewrite w"
+    f" WHERE {_of_kernel('w.ev_class')})),"
+    " pg_catalog.concat('policies:', (SELECT pg_catalog.string_agg(pg_catalog.concat("
+    "o.oid, '@', o.xmin), ',' ORDER BY o.oid) FROM pg_catalog.pg_policy o"
+    f" WHERE {_of_kernel('o.polrelid')})),"
+    " pg_catalog.concat('indexes:', (SELECT pg_catalog.string_agg(pg_catalog.concat("
+    "x.indexrelid, '@', x.xmin), ',' ORDER BY x.indexrelid) FROM pg_catalog.pg_index x"
+    f" WHERE {_of_kernel('x.indrelid')})),"
+    " pg_catalog.concat('tables:', (SELECT pg_catalog.string_agg(pg_catalog.concat("
+    "c.oid, '@', c.xmin), ',' ORDER BY c.oid) FROM pg_catalog.pg_class c"
+    f" WHERE {_of_kernel('c.oid')})))"
 )
+# The non-internal triggers and the rewrite rules on the kernel tables (``start``; ADR-200 §4):
+# (kind, table, name, function, enabled state).
+_HOOKS: Final = (
+    f"WITH {_KERNEL}"
+    " SELECT 'trigger', pg_catalog.concat(n.nspname, '.', c.relname), g.tgname::pg_catalog.text,"
+    " pg_catalog.concat(f.nspname, '.', p.proname), g.tgenabled::pg_catalog.text"
+    " FROM pg_catalog.pg_trigger g"
+    " JOIN pg_catalog.pg_class c ON pg_catalog.oideq(c.oid, g.tgrelid)"
+    " JOIN pg_catalog.pg_namespace n ON pg_catalog.oideq(n.oid, c.relnamespace)"
+    " LEFT JOIN pg_catalog.pg_proc p ON pg_catalog.oideq(p.oid, g.tgfoid)"
+    " LEFT JOIN pg_catalog.pg_namespace f ON pg_catalog.oideq(f.oid, p.pronamespace)"
+    f" WHERE NOT g.tgisinternal AND {_of_kernel('g.tgrelid')}"
+    " UNION ALL"
+    " SELECT 'rule', pg_catalog.concat(n.nspname, '.', c.relname), w.rulename::pg_catalog.text,"
+    " '', w.ev_enabled::pg_catalog.text"
+    " FROM pg_catalog.pg_rewrite w"
+    " JOIN pg_catalog.pg_class c ON pg_catalog.oideq(c.oid, w.ev_class)"
+    " JOIN pg_catalog.pg_namespace n ON pg_catalog.oideq(n.oid, c.relnamespace)"
+    f" WHERE {_of_kernel('w.ev_class')}"
+)
+# What ``_HOOKS`` reads on the installation: exactly ``KERNEL_TRIGGERS``, each enabled ("O").
+INSTALLED_HOOKS: Final = frozenset(
+    ("trigger", table, name, function, "O") for table, name, function in KERNEL_TRIGGERS
+)
+# A deferred check that fails with one of these in the probe is retried whole by
+# ``commit_change`` (as at COMMIT); every other failure refuses the acceptance (ADR-200 §1).
+RETRIED: Final = (psycopg.errors.SerializationFailure, psycopg.errors.DeadlockDetected)
 
 # (table, inserted, updated, deleted, locked beyond ROW_LOCK_MODES); a dropped table reads
 # ``None`` counters.
@@ -181,6 +258,13 @@ def kernel_definitions(conn: Connection) -> tuple[int, str]:
     if row is None:  # pragma: no cover - the server always answers
         raise CommitRefusal("phase_integrity_unavailable", "unavailable", "no catalog answer")
     return int(row[0]), str(row[1])
+
+
+def kernel_hooks(conn: Connection) -> frozenset[tuple[str, str, str, str, str]]:
+    """The non-internal triggers and the rewrite rules on the kernel tables, as (kind, table,
+    name, function, enabled state); the installation's are ``INSTALLED_HOOKS`` (ADR-200 §4)."""
+    rows = conn.execute(_HOOKS.encode(), (list(KERNEL_TABLES),)).fetchall()
+    return frozenset((str(a), str(b), str(c), str(d), str(e)) for a, b, c, d, e in rows)
 
 
 def _int(value: object) -> int | None:
@@ -271,6 +355,11 @@ def _handle(state: _State) -> Guard:
             raise CommitRefusal(
                 "phase_integrity_unavailable", "unavailable", "a kernel table has a child table"
             )
+        if kernel_hooks(conn) != INSTALLED_HOOKS:  # a hook the kernel's writes would fire
+            raise CommitRefusal(
+                "phase_integrity_unavailable", "unavailable",
+                "a kernel table has a trigger or rule the installation does not declare",
+            )  # fmt: skip
         _rebase(conn, state)
 
     @contextmanager
@@ -312,7 +401,10 @@ def _handle(state: _State) -> Guard:
 
     def settle_deferred(conn: Connection) -> None:
         """Fire every pending deferred trigger and check again, in a savepoint rolled back
-        afterwards (module docstring)."""
+        afterwards (module docstring). The first failing deferred check stops the firing, so
+        the triggers queued after it are never judged: any failure (but a serialization failure
+        or deadlock, retried as at COMMIT) refuses the acceptance, ``commit_refused``, after a
+        kernel write made before it is reported (ADR-200 §1)."""
         try:
             with conn.transaction():
                 conn.execute(b"SET CONSTRAINTS ALL IMMEDIATE")
@@ -320,11 +412,18 @@ def _handle(state: _State) -> Guard:
                 raise _Settled
         except _Settled:
             return
-        except (psycopg.errors.IntegrityError, psycopg.errors.RaiseException):
-            # a deferred check that fails now fails at the caller's COMMIT too (commit_refused)
-            if conn.info.transaction_status != psycopg.pq.TransactionStatus.INTRANS:
+        except RETRIED:
+            raise
+        except psycopg.Error as error:
+            if (
+                conn.closed or conn.broken
+                or conn.info.transaction_status != psycopg.pq.TransactionStatus.INTRANS
+            ):  # fmt: skip
                 raise
-            _require_unwritten(conn, state)
+            _require_unwritten(conn, state)  # the counters keep a rolled-back trigger's insert
+            raise CommitRefusal(
+                "commit_refused", "unavailable", "a deferred check failed before the commit"
+            ) from error
 
     return Guard(
         start, phase, require_unwritten, kernel_wrote, replaying, settle_deferred,
