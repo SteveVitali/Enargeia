@@ -11,10 +11,13 @@ depth bound (ADR-196 §12, ADR-198 §7):
   breach (fail closed), never a zero.
 - **The child guards itself** (``tests.support.bounded_child``, loaded with ``-p``): a watchdog
   thread kills the child's whole group when its parent is gone (end of file on a parent-death
-  pipe, so the child can never be left orphaned), when its own peak resident set passes the bound,
-  or past its deadline; ``faulthandler`` ends the process at the deadline even when one long C call
-  holds the interpreter lock. On Linux the kernel also delivers ``SIGKILL`` on parent death
-  (``PR_SET_PDEATHSIG``).
+  pipe, so the child can never be left orphaned), when its own peak resident set passes the bound
+  (its own: never the resident set Linux carries over from this session across ``fork`` and
+  ``execve``, ADR-201), or past its deadline; ``faulthandler`` ends the process at the deadline
+  even when one long C call holds the interpreter lock. Before it kills, it appends the reason to
+  the outcome file, which this side reads (pytest's capture holds the child's descriptor 2 while a
+  test runs).
+  On Linux the kernel also delivers ``SIGKILL`` on parent death (``PR_SET_PDEATHSIG``).
 - **On Linux the kernel limits** the child's address space (``RLIMIT_AS``) to four times the
   resident bound, so a sudden allocation the poll could miss is refused; macOS does not enforce
   that limit, so there the poll and the child's guard are the bound.
@@ -22,7 +25,10 @@ depth bound (ADR-196 §12, ADR-198 §7):
 The child's output (its stdout and stderr, one pipe) is drained by a reader thread while it runs,
 keeping at most the last ``OUTPUT_CAP`` bytes, so a talkative child never blocks on a full pipe.
 A passing child is a passing test only when it reports exactly one passed test (a skipped or
-deselected child fails); any other outcome fails with the tail of the child's report.
+deselected child fails); any other outcome fails with the tail of the child's report. Every
+failure names the kill reason when there is one, the child's exit status (its exit code or the
+signal that ended it) and a diagnostic line (platform, outcome file, last polled resident set,
+this process's own peak), so a failure on a remote runner explains itself.
 
 ``Guards`` is a harness seam: the harness tests (``tests/harness/test_bounded_process.py``)
 switch single bounds off or loosen them to prove each one stops a runaway on its own.
@@ -202,6 +208,36 @@ class _Tail:
         return bytes(self._kept).decode("utf-8", "replace")
 
 
+def exit_status(returncode: int | None) -> str:
+    """The child's exit status in words: its exit code or the signal that ended it."""
+    if returncode is None:
+        return "not reaped"
+    if returncode < 0:
+        try:
+            name = signal.Signals(-returncode).name
+        except ValueError:
+            name = "unknown signal"
+        return f"killed by signal {-returncode} ({name})"
+    return f"exit code {returncode}"
+
+
+def _own_peak_mib() -> int:
+    """This process's peak resident set (what Linux hands a forked child as its ``ru_maxrss``)."""
+    import resource
+
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return (peak if sys.platform == "darwin" else peak * 1024) >> 20
+
+
+def _diagnostics(returncode: int | None, outcome: str, resident: int | None) -> str:
+    polled = "never measured" if resident is None else f"{resident >> 20} MiB"
+    return (
+        f"[child {exit_status(returncode)}; platform {sys.platform}; outcome file "
+        f"{outcome or '(empty)'!r}; last polled resident set {polled}; "
+        f"this process's peak resident set {_own_peak_mib()} MiB]"
+    )
+
+
 def run_bounded(
     node: str, seconds: float, max_rss_mib: int, *, guards: Guards = ALL_GUARDS
 ) -> None:
@@ -247,13 +283,14 @@ def run_bounded(
         os.close(death_read)
     assert child.stdout is not None
     tail = _Tail(child.stdout)
-    started, breach = time.monotonic(), ""
+    started, breach, last_resident = time.monotonic(), "", None
     try:
         while child.poll() is None:
             if time.monotonic() - started > seconds:
                 breach = f"ran longer than {seconds} s"
             elif guards.parent_poll:
                 resident = _resident_bytes(child.pid)
+                last_resident = resident if resident is not None else last_resident
                 if resident is None:
                     if child.poll() is not None:
                         break  # it exited between the two looks
@@ -274,19 +311,30 @@ def run_bounded(
         except subprocess.TimeoutExpired:
             breach = breach or "the child could not be reaped"
         output = tail.text(_REAP_SECONDS)
-        outcome = Path(outcome_path).read_text(encoding="utf-8").strip()
+        recorded = Path(outcome_path).read_text(encoding="utf-8", errors="replace")
         Path(outcome_path).unlink(missing_ok=True)
-    report = "\n".join(output.splitlines()[-40:])
-    stopped = [line for line in output.splitlines() if line.startswith(CHILD_STOPPED)]
+    lines = [line.strip() for line in recorded.splitlines() if line.strip()]
+    # the child's watchdog appends its reason here (its stderr may be pytest's capture file)
+    stopped = [line for line in lines if line.startswith(CHILD_STOPPED)]
+    stopped += [line for line in output.splitlines() if line.startswith(CHILD_STOPPED)]
+    outcome = "\n".join(line for line in lines if not line.startswith(CHILD_STOPPED))
     if not breach and stopped:
-        breach = stopped[-1].removeprefix(CHILD_STOPPED)
+        breach = stopped[0].removeprefix(CHILD_STOPPED)
+    tail_lines = output.splitlines()[-40:]
+    report = "\n".join(tail_lines) if any(line.strip() for line in tail_lines) else "(no output)"
+    found = _diagnostics(child.returncode, recorded.strip(), last_resident)
     if breach:
-        pytest.fail(f"bounded test {node} stopped: {breach}\n{report}", pytrace=False)
+        pytest.fail(f"bounded test {node} stopped: {breach}\n{found}\n{report}", pytrace=False)
     if child.returncode != 0:
-        pytest.fail(f"bounded test {node} failed in its child:\n{report}", pytrace=False)
+        pytest.fail(
+            f"bounded test {node} failed in its child ({exit_status(child.returncode)}):\n"
+            f"{found}\n{report}",
+            pytrace=False,
+        )
     if outcome != PASSED_ONE:
         pytest.fail(
-            f"bounded test {node} did not pass in its child ({outcome or 'no outcome'}):\n{report}",
+            f"bounded test {node} did not pass in its child ({outcome or 'no outcome'}):\n"
+            f"{found}\n{report}",
             pytrace=False,
         )
 

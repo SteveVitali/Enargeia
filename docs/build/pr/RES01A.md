@@ -95,4 +95,17 @@ docs/build/runs/RES01A.md has the commands, the counts, the gap table and the mu
 - Pending the host hold: the fail-before run, the 39 removal mutants (scripted), the suites, `make lint` and
   `make test`. Only ruff and mypy ran (both clean).
 
+## Repair round 2 CI fix (ADR-201)
+
+- On Linux the bounded child's watchdog read `ru_maxrss`, which starts at the forking session's resident set.
+  In CI that was about 847 MiB, so every child with a smaller bound stopped itself at once. It now reads its own
+  peak (`VmHWM`); macOS is unchanged. A peak it cannot read stops the child (fail closed).
+- The stop reason was written to descriptor 2, which pytest's capture holds, and was lost with the kill. It now
+  goes to the outcome file the parent reads.
+- Every failure names the child's exit status (`exit code N` or `killed by signal N (NAME)`) and a diagnostic
+  line.
+- Two new harness tests; no existing assertion changed. A Linux container probe confirmed the inherited
+  `ru_maxrss`. Pending the host hold: the harness run itself (hosted Linux CI is the first run), `make lint` and
+  `make test`. Only ruff and mypy ran (both clean).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

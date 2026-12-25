@@ -213,3 +213,25 @@ budget in `test_one_budget_spans_every_call_of_a_run` (4 → 5) and the exact bu
 | removal mutants: `git archive HEAD` into a scratch copy, `python /private/tmp/claude-501/s/634250339942/scratchpad/res01a-fix2/mutants.py COPY` then `… COPY Y4-parent-death+Y4-pdeathsig` | **pending (host hold)** (39; `engine.__file__` asserted in the copy) |
 | `pytest tests/engine/interpreter tests/engine/semantic_rules tests/harness tests/architecture` (on macOS and Linux CI) | **pending (host hold)** |
 | `make lint`, `make test` | **pending (host hold)** |
+
+### Repair round 2 CI fix (ADR-201; branch res01a-fix2b from 686118d2)
+
+CI 51805008085 on 686118d2: 7 failed (all `tests/harness/test_bounded_process.py`), 9923 passed. Six failed with
+`failed in its child:` and no output; the talkative child with `child watchdog: peak resident set 847 MiB above
+512 MiB`.
+
+| finding | root cause | fix | test |
+|---|---|---|---|
+| CI-1 (6 empty failures, talkative) | the watchdog read `ru_maxrss`, which on Linux starts at the forking session's resident set (fork copies the map's accounting, `execve` keeps its high-water mark); the CI session was about 847 MiB, so each child under that stopped on its first tick | `VmHWM` of `/proc/self/status` on Linux (the child's own), `ru_maxrss` on macOS; unreadable peak is a fail-closed stop | `test_a_child_is_not_charged_this_sessions_peak_memory` (320 MiB held by the parent, 192 MiB bound) |
+| CI-2 (reason lost) | the stop line went to fd 2, which pytest's `fd` capture holds during collection and tests, then `SIGKILL` | the stop line is appended to the outcome file (read by the parent after reaping) and to the stderr duplicated at plugin import; `faulthandler` writes there too | the poll/watchdog/time tests' existing reason assertions |
+| CI-3 (no exit status) | a non-zero child with empty output reported nothing | every failure names `exit code N` / `killed by signal N (NAME)` and a diagnostic line (platform, outcome file, last polled resident set, this process's peak); empty tail `(no output)` | `test_every_child_failure_names_its_exit_status` |
+
+| command | result |
+|---|---|
+| Linux probe (`es-app:local` container, aarch64, Python 3.14, `--network none`; `/private/tmp/claude-501/s/634250339942/scratchpad/maxrss_probe.py`): parent 400 MiB resident, child in the harness's Popen shape | child `ru_maxrss` 412 MiB, `VmHWM` 12 MiB; with the parent's memory freed first, 12 / 12; `vfork` path 414 / 12 |
+| `uv run --frozen ruff check .` / `ruff format --check .` | clean (1050 files) |
+| `uv run --frozen mypy --platform linux` / `mypy` (darwin) / `--strict` on the harness test | 0 issues (467 source files) / 0 / 0 |
+| fail-before of the two new tests, and the harness file on Linux | **pending (host hold)**: hosted Linux CI is the first run (CI 51805008085 is the fail-before of CI-1/CI-2 for the existing tests) |
+| `make lint`, `make test` | **pending (host hold)** |
+
+No existing assertion changed.

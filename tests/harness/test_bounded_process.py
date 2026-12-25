@@ -3,8 +3,9 @@ bound, or that runs past its time, is killed with its process group and fails th
 test that passes passes and one that fails fails. Each bound stops a runaway on its own (the
 parent's poll, on macOS and Linux alike; the child's own watchdog); a resident set that cannot be
 measured fails closed; a grandchild dies with the child, inside its group or out of it; the child
-dies with its parent; a skipped child fails; a talkative child never blocks on its pipe (ADR-198
-§7). Each control's child is a throwaway test file in ``tmp_path`` (no repository conftest),
+dies with its parent; a skipped child fails; a talkative child never blocks on its pipe; a child is
+not charged this session's peak memory and every failure names its exit status (ADR-198 §7,
+ADR-201). Each control's child is a throwaway test file in ``tmp_path`` (no repository conftest),
 allocating slowly so a bound sees it grow."""
 
 from __future__ import annotations
@@ -96,6 +97,12 @@ def test_waits():
     with open(os.environ["BOUNDED_PID_FILE"], "w", encoding="utf-8") as written:
         written.write(str(os.getpid()))
     time.sleep(300)
+"""
+QUITTING = """
+import os
+
+def test_quits():
+    os._exit(3)  # no report, no outcome: only the exit status says what happened
 """
 # bounded by the other two guards when the one under test is removed (a mutant never grows the
 # host past them): the kernel limit at 16 times the bound on Linux, the child's own at 4 times
@@ -241,6 +248,30 @@ def test_the_child_outcome_is_the_test_outcome(tmp_path: Path) -> None:
     with pytest.raises(pytest.fail.Exception) as failed:
         run_bounded(_node(tmp_path, "fails", FAILING, "test_fails"), seconds=60, max_rss_mib=512)
     assert "the child's own failure" in str(failed.value)
+
+
+def test_a_child_is_not_charged_this_sessions_peak_memory(tmp_path: Path) -> None:
+    # ADR-201: on Linux a child forked from this process starts with this process's resident set
+    # as its ``ru_maxrss`` (carried across ``execve``), so a watchdog reading it stopped every child
+    # of a large session at once; the child's own peak (``VmHWM``) is what is bounded
+    ballast = b"\x01" * (320 * 1024 * 1024)  # filled, so resident while the child is forked
+    try:
+        run_bounded(_node(tmp_path, "naps", BRIEF, "test_naps"), seconds=30, max_rss_mib=192)
+    finally:
+        del ballast
+
+
+def test_every_child_failure_names_its_exit_status(tmp_path: Path) -> None:
+    assert bounded_process.exit_status(-signal.SIGKILL) == "killed by signal 9 (SIGKILL)"
+    assert bounded_process.exit_status(3) == "exit code 3"
+    with pytest.raises(pytest.fail.Exception) as failed:
+        run_bounded(_node(tmp_path, "quits", QUITTING, "test_quits"), seconds=60, max_rss_mib=512)
+    message = str(failed.value)
+    assert "failed in its child (exit code 3)" in message
+    assert f"platform {sys.platform}" in message
+    with pytest.raises(pytest.fail.Exception) as failed:
+        run_bounded(_node(tmp_path, "sleeps", SLEEPING, "test_sleeps"), seconds=1, max_rss_mib=512)
+    assert "child killed by signal 9 (SIGKILL)" in str(failed.value)
 
 
 def test_a_skipped_child_is_not_a_pass(tmp_path: Path) -> None:
