@@ -60,4 +60,23 @@ Acceptance layers:
 - Changed to PARTIAL: D-RES01A-1 and D-SEM01C-2.
 - Noted: D-SEM01C-4, D-SEM01B-6, D-DATA00F1-1 and D-SEM02A-1, -2 and -3.
 
+## Repair round 1 (ADR-204)
+
+- Withheld proposal use is `forbidden` everywhere: compile 403, item/history 403, list omission
+  `use_not_current`; unknown authority on item/history 503 (changed assertion).
+- Task policies, model programs and budget profiles are read exactly through SEM03A's
+  `TaskConfigurations` (new layer edge); `bounded_ops` needs the budget read (`budget_profile_unread`).
+- Only edge-cited emission rules are bound and declared; model programs are those the closure reaches;
+  uncited ones are ignored (journey `program-1` conflict recorded, D-SEM02B-7).
+- The manifest states C201 refs exactly and D202 VersionRefs; leaves state nothing; role and schema_def
+  name the entry's kind.
+- One `CurrentnessWalk` per compile (shared with the interpreter binding); the list pages before judging;
+  `PROGRAMS_PER_TENANT`.
+- The CompileRequest is validated through the one validator first (422 at `/input/...`).
+- Changed assertions (ADR-204 §§1, 3): `test_unknown_authority_is_never_available`, the journey
+  `emission_rule_refs` exception, `test_compile.py` edge-cited emissions and the model-program determinism
+  case, `test_runtime_seam.py` budget/emission bindings.
+- Evidence: guarded targeted suites, 36 removal mutants on isolated copies (see the run ledger).
+- Deferrals: opened D-SEM02B-7; notes on D-SEM02B-6, D-RES01A-1, D-SEM01C-2.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

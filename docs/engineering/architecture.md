@@ -477,6 +477,10 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > (purpose `semantic programs`; `Runtime.semantic_programs` is `None` in the shipped runtime:
 > typed 503). No panel (F-054), schema object or grant. Tests `tests/engine/semantic_programs/`,
 > `tests/engine/workbench/semantic_programs/`; support `tests/support/semantic_programs.py`.
+> **Update (SEM02B repair round 1, ADR-204; 2026-12-25):** `semantic_programs` also depends on
+> `task_configuration`: task policies, model programs and budget profiles are read exactly through
+> `TaskConfigurations`. Only edge-cited emission rules and closure-reached model programs enter a
+> program; the manifest states C201 refs and D202 VersionRefs; one `CurrentnessWalk` per compile.
 
 ## What the engine is
 
