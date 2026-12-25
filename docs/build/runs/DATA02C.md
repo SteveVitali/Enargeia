@@ -326,3 +326,48 @@ copy with engine.__file__ checked; expected killed by the new test and the race 
 | build-memory validator (tree; `--range 9869cfd0..HEAD`) | see the worker close |
 | pytest (any), mutant S1 | NOT RUN (host hold); CI is the run |
 
+
+## Repair round 4 (ADR-200)
+
+Branch: data02c-fix4 (worktree /Users/stevenvitali/Enargeia-wt/data02c), round diff base b530dc16 (the PR #81 head;
+CI 51799219901 passed on it). Harness: claude-code/claude-opus-5-5/subagent (one fresh worker, no summarization).
+Inputs: the narrow re-review of round 3 at b530dc16 (READY WITH MINORS: MINOR-1..5, NIT-A..G), ADR-197, ADR-199 and
+the round-4 brief (keep it small; ADR-197 §1's threat model stands). Rule slips: SETUP.md, worker-context.md, the
+manifest and the full DEFERRALS file were read selectively (a bounded repair). HOST HOLD: no pytest and no database.
+
+### Repair table (round 4)
+
+| finding | fix | test (expected to fail before the fix) | mutant |
+|---|---|---|---|
+| Z1 MINOR-3 (regression) | any deferred failure in the probe (but 40001/40P01, retried) is `commit_refused` with its cause | `test_a_deferred_failure_of_any_sqlstate_is_commit_refused` (22023, 42501, 55P03) | Z1-only-integrity |
+| Z2 MINOR-2 | PostgreSQL fires nothing after the first error, so any deferred failure in the probe refuses (chosen alternative, ADR-200 §1); the counters are re-checked first | `test_a_deferred_failure_cannot_hide_a_later_kernel_writing_trigger` (Q2), `test_a_deferred_trigger_that_writes_a_kernel_row_and_then_fails_is_a_kernel_write` (D1) | Z2-failure-accepts, R8-no-recheck |
+| Z3 MINOR-4, NIT-G | every relation, function, type and operator of `_SNAPSHOT`/`_DEFINITIONS`/`_HOOKS` in `pg_catalog` (operators as functions); `pg_locks` read once per snapshot (materialized CTE) | `test_the_guards_catalog_reads_cannot_be_shadowed` (temporary `pg_locks`, temporary `pg_inherits` + P1 child, `search_path` function; Q4, Q5) | Z3-unqualified-locks, Z3-unqualified-pid |
+| Z4 MINOR-1 | `start` refuses `phase_integrity_unavailable` unless the kernel tables' non-internal triggers and rules are exactly `INSTALLED_HOOKS` (done: cheap and exact) | `test_a_hook_the_installation_does_not_declare_cannot_be_guarded` (foreign trigger, rule, disabled kernel trigger; Q1), `test_kernel_hooks.py` (2, offline pin to the packaged SQL) | Z4-no-hook-check |
+| Z5 MINOR-5 | the native writer is bound to the registration's own `then` (`registration._writing`, entered by `_phase`); each condition tested alone | `test_each_condition_of_the_native_writer_refuses_alone` (all-hold + 11) | Z5-no-own-phase, Z5-any-slot, Z5-no-in-phase, Z5-no-cuts, Z5-any-type, Z5-any-producer |
+| NIT-A | a supplied `Dispatched` re-copied with `_snapshot`; a subclass refused | `test_a_supplied_dispatched_entry_has_its_identity_copied` | A-dispatched-kept |
+| NIT-E | a non-mapping `artifact` or `producer_ref` is `artifact_kind_owned` | the two shape cases of the writer test | E-artifact-shape, E-producer-shape |
+| NIT-B, C, D, F | wording: catalogs named, the reflected counter, READ COMMITTED only, "beyond the row modes" (docstring, ADR-200 §5) | — | — |
+| G1 (probe) | — | `grant` case of `DEFINITION_CHANGES` (× validate/apply/then) | — |
+
+Changed test (intent kept; ADR-200 §4, flagged): `test_a_replaced_trigger_function_is_refused_without_any_table_lock`
+now replaces the installation's own trigger function with its own definition instead of committing a foreign trigger
+first (which the baseline now refuses); the expected `subtype_kernel_write` is unchanged.
+
+Fail-before, mutants and suites: PENDING (host hold). Commands:
+- fail-before: `/private/tmp/claude-501/s/634250339942/scratchpad/fix4-tools/failbefore.sh` (a `git archive b530dc16`
+  copy with the round's four test files overlaid; engine.__file__ printed inside the copy);
+- mutants: `.venv/bin/python /private/tmp/claude-501/s/634250339942/scratchpad/fix4-tools/run_mutants.py` (15
+  removal mutants on their own `git archive HEAD` copies through fix3-tools/mutate.py; `--check` found every anchor
+  exactly once at a66128d0);
+- targeted: `uv run pytest tests/engine/canonical_commits tests/engine/canonical_content tests/engine/native_handles
+  tests/engine/native_acceptance tests/engine/workbench/commits`, then `make test`.
+
+### Repair round 4 commands and results
+
+| command | result |
+|---|---|
+| `uv run ruff check engine tests`, `uv run ruff format --check engine tests` | 0 (1004 files formatted) |
+| `uv run mypy --platform linux engine tests/support` | 0 (444 files) |
+| `run_mutants.py --check` | 15 of 15 anchors found once |
+| build-memory validator (tree; `--range 9869cfd0..HEAD`) | see the worker close |
+| pytest (any), `make test`, fail-before, mutants | NOT RUN (host hold); CI is the first run |
