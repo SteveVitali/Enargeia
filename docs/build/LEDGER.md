@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM02B             # 138 (dispatched; fresh worker); inFlight: RES01A #82 repair round 2 (narrow re-review; CI-only under the host hold) (B74 O1/O6)
-lastCompleted:   RES01A             # internal only (D-RES01A-1..4 owed; no route, panel or grant)
+nextTicket:      DATA00J2           # 139 (not yet dispatched); SEM02B #138 first run closed by its worker (PR #83 assumed); inFlight: RES01A #82 (B74 O1/O6)
+lastCompleted:   SEM02B             # AC-UI direct HTTP only (D-SEM02B-1..6 owed; mounted panel D-SEM02B-5; no grant)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-res01a  # PR #82 (assumed) → …data02c #81; #80, #79, #78, #77, #76, #75, #74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-sem02b  # PR #83 (assumed) → …res01a #82; #81, #80, #79, #78, #77, #76, #75, #74 ready; #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-25T16:32:24Z
+updatedAt:       2026-12-25T17:16:34Z
 ```
 
 ## OPEN FINDINGS
@@ -1326,3 +1326,5 @@ updatedAt:       2026-12-25T16:32:24Z
 - 2026-12-25T15:46:07Z — coordinator — RES01A # 137 round-2 CI. #82 was CONFLICTING after DATA02C moved, so no CI ran on e9ff1b1b; DATA02C b530dc16 merged forward (686118d2, ledger resolution corrected in place). CI 51805008085 on 686118d2: FAILURE (7 failed, 9923 passed), all in `tests/harness/test_bounded_process.py`; each failure said only 'failed in its child' with no output. Root cause (CI-fix worker; ADR-201): on Linux a forked child inherits the session's `ru_maxrss` (about 847 MiB in CI), so the child watchdog stopped every child with a smaller bound at its first tick, and its stop line went to captured fd 2 and died with SIGKILL. Fix (res01a-fix2b 43752e6d) merged: the child reads its own peak (`VmHWM` on Linux) and fails closed if it can't; the stop reason goes to the outcome file and the saved original stderr; every failure names its exit code or signal and a diagnostic line; two new harness tests. DATA02C 38bab6b5 merged forward. Worker ran ruff/mypy/validator only (host hold); CI is the test. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-25T16:32:24Z — dispatch — SEM02B # 138 dispatched to a fresh worker on stevenvitali/enargeia-v09-sem02b (forked from the RES01A tip 53552e68 while #82's narrow re-review runs: B74 O1, pipeline depth 2; DATA02C #81 ready). ADRs from ADR-203 (ADR-202 reserved for RES01A). Host hold: targeted suites only through the coordinator's guarded runner if the factory poller agrees; full suite on CI. AC-UI may be direct HTTP only if the 6-byte bundle headroom (F-054) cannot hold the panel. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-25T17:16:34Z — SEM02B done — # 138 worker (fresh; sem02b-work 2db638b1..HEAD; ADR-203) · engine.semantic_programs (-> semantic_proposals, interpreter, semantic_rules, schemas, codec; in process): the one closed IR compiler and IR registry: EmissionRule owner (the EmissionRules seam, D-SEM01C-2 PARTIAL), pinned closed acyclic DependencyManifests, exact transitive closure walk, compile over the current proposal head, exact registry, CompilerTargets seam, owner-judged bodies, pinned leaves, approved joins, IR bound by the one interpreter and determinism over the closure; immutable interpreted_ir_v1 SemanticProgram + CompileRecord, never activation; the CompiledPrograms seam re-judged at every answer (D-RES01A-1 PARTIAL). Workbench owner sem_c05_1/2/3/6 (typed 503 shipped); AC-UI direct HTTP only, mounted panel +200 gzip B vs 6 (D-SEM02B-5). Opened D-SEM02B-1..6. Guarded targeted suites 1394 passed; 19 removal mutants killed. ci: pending (coordinator records at push)

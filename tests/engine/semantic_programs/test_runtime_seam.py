@@ -9,6 +9,7 @@ compiled program ``stale`` before any value is produced.
 from __future__ import annotations
 
 import copy
+import dataclasses
 from typing import Any
 
 import pytest
@@ -103,6 +104,8 @@ def test_conditions_stay_three_valued(full_programs: ProgramsWorld) -> None:
     body = world.base.mapping_body()
     body["edges"][0]["condition_rule_refs"] = [dict(rule.ref)]
     compiled = world.compiled(world.proposed_mapping(body))
+    # the full registry lists model operators, yet describes them only: the program uses none
+    assert compiled.program.document()["deterministic"] is True
     ref = compiled.program.ref
     holds = _run(world, world.programs, ref, program_frames("O1", status="P"))
     assert len(holds.values) == 1 and holds.skipped == ()
@@ -178,3 +181,26 @@ def test_a_changed_join_contract_dependency_makes_the_program_stale(
     with pytest.raises(RuntimeRefusal) as refused:
         programs.programs.program(REALM, programs.tenant, compiled.program.ref)
     assert refused.value.kind == "stale"
+
+
+def test_a_compile_that_would_now_project_another_program_is_stale(
+    programs: ProgramsWorld,
+) -> None:
+    """Every dependency still current and pinned, but the compiler's pinned target for the same
+    compiler identity now names two of the manifest's entries the other way round: the recorded
+    program is no longer what that compile produces (the closure walk alone cannot see it)."""
+    compiled = programs.compiled()
+    ref = compiled.program.ref
+    assert programs.programs.program(REALM, programs.tenant, ref) is not None
+    named = compiled.compile_record.document()["compiler_ref"]
+    held = programs.targets.target(REALM, programs.tenant, named)
+    assert held is not None
+    changed = dataclasses.replace(
+        held, runtime_ref=held.transform_library_ref, transform_library_ref=held.runtime_ref
+    )
+    programs.targets.add(named, changed, tenant=programs.tenant)
+    with pytest.raises(RuntimeRefusal) as refused:
+        programs.programs.program(REALM, programs.tenant, ref)
+    assert (refused.value.kind, refused.value.code) == ("stale", "program_not_current")
+    programs.targets.add(named, held, tenant=programs.tenant)
+    assert programs.programs.program(REALM, programs.tenant, ref) is not None

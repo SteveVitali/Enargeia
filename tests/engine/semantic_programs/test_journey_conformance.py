@@ -208,3 +208,15 @@ def test_a_journey_entry_whose_requires_omit_a_citation_is_refused() -> None:
     with pytest.raises(ProgramRefusal) as refused:
         walk_closure(roots, index, JourneyReader(), limit=10_000)
     assert refused.value.code == "manifest_requires_incomplete"
+
+
+def test_a_closure_past_its_bound_is_refused_not_truncated() -> None:
+    program = journey_instance(PROGRAM_INDEX)
+    index = ManifestIndex.of(journey_instance(MANIFEST_INDEX))
+    roots = compile_roots(_request(program), target_of(program), [], [], [])
+    whole = walk_closure(roots, index, JourneyReader(), limit=10_000)
+    assert len(whole.refs) > 2
+    with pytest.raises(ProgramRefusal) as refused:
+        walk_closure(roots, index, JourneyReader(), limit=len(whole.refs) - 1)
+    assert (refused.value.kind, refused.value.code) == ("invalid", "closure_too_large")
+    assert walk_closure(roots, index, JourneyReader(), limit=len(whole.refs)).refs == whole.refs

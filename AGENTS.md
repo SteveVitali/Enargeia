@@ -2129,3 +2129,44 @@ or the frame's `*_invalid` codes. A non-JSON host literal (a `Decimal`) is `lite
 fail closed when `ps` cannot measure, and pass only on exactly one passed test. Harness seam:
 `bounded_process.Guards`, `run_bounded(..., guards=)`. A fixed-offset zone for tests:
 `tests.support.interpreter.fixed_tzif(offset_seconds)`.
+
+## 2026-12-25T17:15:57Z — SEM02B engine.semantic_programs and the SEM-C05 program owner (ADR-203)
+
+`engine.semantic_programs` (layer `semantic_programs -> semantic_proposals, interpreter, semantic_rules, schemas,
+codec`) is the one closed IR compiler and IR registry (in process, D-SEM02B-1). The modules are:
+- `EmissionRuleRegistry` (C202 `EmissionRule` versions; `rule()` is the mapping owner's `EmissionRules` seam:
+  build `MappingProposals(..., emissions=registry)`);
+- `DependencyManifests.pin` (closed, acyclic, each `(kind, id)` once, no program/compile/activation entry);
+- `walk_closure`/`draft_closure` (`closure`);
+- `Compiler.prepare` (`compiler`);
+- `SemanticPrograms` (`programs`).
+
+`SemanticPrograms.compile(realm, request, *, tenant_id, actor, command_id)` records an immutable
+`interpreted_ir_v1` `SemanticProgram` and its passed `CompileRecord`, never an activation. A refused compile
+records nothing (D-SEM02B-4).
+
+`SemanticPrograms` is the interpreter's `CompiledPrograms` seam: pass it to `run_program`. It answers the
+exact program only after re-running the compile judgment (stale or unavailable otherwise).
+
+What a compile checks and reads:
+- Every reached reference must be an exact manifest entry stated in its parent entry's `requires`.
+- Bodies are read through their owners. Leaves go through the review book, the ontology resolver or the rule
+  owner's `PinnedArtifacts`.
+- IR is bound by the one `Interpreter`, never a second evaluator.
+- A compiler identity's targets come from the `CompilerTargets` seam (D-SEM02B-2).
+- Manifests and emission rules have no route (D-SEM02B-3).
+
+The workbench owner is `engine.workbench.semantic_programs` (purpose `semantic programs`):
+- `sem_c05_6` is installed via `with_handler`, with the path proposal's precondition head. The path id must
+  equal `proposal_ref.id`.
+- The reads are `sem_c05_1/2/3`.
+- The routes are `routes.SEMANTIC_PROGRAMS_ROUTES`.
+- `Runtime.semantic_programs` is `None` in the shipped runtime, so every route is a typed 503.
+- There is no panel (D-SEM02B-5).
+
+Tests are in `tests/engine/semantic_programs/` (fixtures `programs` and `full_programs`) and
+`tests/engine/workbench/semantic_programs/` (fixture `program_routes`). Support is
+`tests/support/semantic_programs.py` (`programs_world`, `ProgramsWorld`, `FixtureTargets`,
+`ProgramsProvider`, `programs_grant`).
+
+The interpreter's boundary test now names the compiler's two importer modules. No grant (F-018).
